@@ -98,16 +98,45 @@ final brainCrossMetricInsightsProvider =
 // Etiket + renk + cümle yardımcıları
 // ─────────────────────────────────────────────────────────────────────────
 
-const Map<String, String> _canonicalLabel = {
-  'water': 'Su', 'sleep': 'Uyku', 'steps': 'Adım', 'mood': 'Ruh hali',
-  'workout': 'Antrenman', 'weight': 'Kilo', 'caffeine': 'Kafein',
-  'screen_time': 'Ekran süresi', 'meditation': 'Meditasyon',
-  'reading': 'Okuma', 'gratitude': 'Şükran', 'energy': 'Enerji',
-  'cycle_phase': 'Döngü fazı',
-};
+/// Kanonik metrik anahtarı → yerelleştirilmiş etiket. Hiçbir dil hardcoded
+/// değildir; gösterilen metin AppLocalizations üzerinden gelir.
+String? _canonicalLabel(BuildContext context, String kind) {
+  final l10n = AppLocalizations.of(context)!;
+  switch (kind) {
+    case 'water':
+      return l10n.brainMetricWater;
+    case 'sleep':
+      return l10n.brainMetricSleep;
+    case 'steps':
+      return l10n.brainMetricSteps;
+    case 'mood':
+      return l10n.brainMetricMood;
+    case 'workout':
+      return l10n.brainMetricWorkout;
+    case 'weight':
+      return l10n.brainMetricWeight;
+    case 'caffeine':
+      return l10n.brainMetricCaffeine;
+    case 'screen_time':
+      return l10n.brainMetricScreenTime;
+    case 'meditation':
+      return l10n.brainMetricMeditation;
+    case 'reading':
+      return l10n.brainMetricReading;
+    case 'gratitude':
+      return l10n.brainMetricGratitude;
+    case 'energy':
+      return l10n.brainMetricEnergy;
+    case 'cycle_phase':
+      return l10n.brainMetricCyclePhase;
+    default:
+      return null;
+  }
+}
 
-String _metricLabel(Map<String, String> labels, String kind) {
-  final l = labels[kind] ?? _canonicalLabel[kind];
+String _metricLabel(
+    BuildContext context, Map<String, String> labels, String kind) {
+  final l = labels[kind] ?? _canonicalLabel(context, kind);
   if (l != null) return l;
   var s = kind.startsWith('routine_') ? kind.substring(8) : kind;
   s = s.replaceAll('_', ' ').trim();
@@ -416,8 +445,8 @@ class _InsightsSection extends StatelessWidget {
           for (final ins in shown)
             _InsightRow(
               insight: ins,
-              labelA: _metricLabel(view.labels, ins.metricA),
-              labelB: _metricLabel(view.labels, ins.metricB),
+              labelA: _metricLabel(context, view.labels, ins.metricA),
+              labelB: _metricLabel(context, view.labels, ins.metricB),
               colorA: _domainColor(view.domains[ins.metricA]),
               colorB: _domainColor(view.domains[ins.metricB]),
               seriesA: view.series[ins.metricA] ?? const [],

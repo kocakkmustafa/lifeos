@@ -54,7 +54,7 @@ class DomainContentScreen extends StatelessWidget {
     required this.title,
     this.subtitle,
     required this.items,
-    this.emptyMessage = 'Henüz veri yok. İlk girişini yap.',
+    this.emptyMessage,
     this.onAdd,
     this.onTap,
     this.loading = false,
@@ -63,7 +63,7 @@ class DomainContentScreen extends StatelessWidget {
   final String title;
   final String? subtitle;
   final List<DomainItem> items;
-  final String emptyMessage;
+  final String? emptyMessage;
   final VoidCallback? onAdd;
   final void Function(DomainItem)? onTap;
   final bool loading;
@@ -98,7 +98,10 @@ class DomainContentScreen extends StatelessWidget {
       return const Center(child: CircularProgressIndicator());
     }
     if (items.isEmpty) {
-      return EmptyState(message: emptyMessage);
+      return EmptyState(
+        message: emptyMessage ??
+            AppLocalizations.of(context)!.domainContentEmptyDefault,
+      );
     }
     return ListView(
       padding: const EdgeInsets.symmetric(

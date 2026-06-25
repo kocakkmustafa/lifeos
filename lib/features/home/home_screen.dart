@@ -10,6 +10,8 @@ import 'package:lifeos/features/finance/providers/finance_dashboard_provider.dar
 import 'package:lifeos/features/life/providers/habit_provider.dart';
 import 'package:lifeos/features/lifecenter/domain/providers/lifecenter_providers.dart';
 import 'package:lifeos/features/lifecenter/presentation/alignment_suggestion_text.dart';
+import 'package:lifeos/features/health/integrations/health_sync_provider.dart';
+import 'package:lifeos/features/health/widgets/health_connect_card.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/features/vehicle/providers/vehicle_provider.dart';
@@ -42,6 +44,12 @@ class HomeScreen extends ConsumerWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
+          // Apple Health / Health Connect primary-feature surface (Apple 2.5.1):
+          // visible on the landing screen until the user connects, then hides.
+          if (!ref.watch(healthSyncProvider).connected) ...[
+            const HealthConnectCard(compact: true),
+            const SizedBox(height: 16),
+          ],
           _buildHealthRow(context, ref, date),
           _buildFinanceRow(context, ref),
           _buildEducationRow(context, ref, date),

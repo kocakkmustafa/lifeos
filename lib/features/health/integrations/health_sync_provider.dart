@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/health/integrations/health_platform_service.dart';
 import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
 
@@ -64,23 +65,34 @@ class HealthSyncState {
 class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
   final HealthPlatformService _healthService;
 
+  /// Hive key persisting whether the user has actually connected the health
+  /// platform. We key `connected` on this — NOT on isAvailable() — because on
+  /// iOS the availability probe returns true on any device even when the user
+  /// has never granted HealthKit access. Using availability would mark the app
+  /// "connected" at launch and auto-hide the Connect card, recreating Apple's
+  /// 2.5.1 "HealthKit isn't a real/primary feature" rejection.
+  static const String _connectedKey = 'health_connected';
+
   HealthSyncNotifier(this._healthService)
       : super(HealthSyncState(connected: false, syncInProgress: false)) {
     _initialize();
   }
 
-  /// Initialize and check health platform availability.
+  /// Restore the persisted connection state. A fresh install (no persisted
+  /// flag) starts disconnected so the Connect card is visible and the reviewer
+  /// can grant HealthKit; once the user connects, the flag is set and the card
+  /// hides on subsequent launches.
   Future<void> _initialize() async {
     try {
-      final available = await _healthService.isAvailable();
-      state = state.copyWith(connected: available);
+      final wasConnected = HiveService.readSecureSetting(_connectedKey) == true;
+      state = state.copyWith(connected: wasConnected);
 
-      if (available) {
-        // Auto-sync today's data on connect
+      if (wasConnected) {
+        // Previously connected — refresh today's data.
         await syncNow();
       }
     } catch (e) {
-      state = state.copyWith(error: 'Intialisierung fehlgeschlagen: $e');
+      state = state.copyWith(error: 'Health init failed: $e');
     }
   }
 
@@ -91,7 +103,7 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
 
       final available = await _healthService.isAvailable();
       if (!available) {
-        state = state.copyWith(error: 'Health-Plattform nicht verfügbar');
+        state = state.copyWith(error: 'Health platform unavailable');
         return false;
       }
 
@@ -112,10 +124,13 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
           .length;
 
       if (authorized == 0) {
-        state = state.copyWith(error: 'Berechtigungen verweigert');
+        state = state.copyWith(error: 'Permissions denied');
         return false;
       }
 
+      // Persist so the connection survives relaunch and the Connect card stays
+      // hidden for returning users.
+      await HiveService.writeSecureSetting(_connectedKey, true);
       state = state.copyWith(connected: true);
 
       // Auto-sync today's data
@@ -123,20 +138,21 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
 
       return true;
     } catch (e) {
-      state = state.copyWith(error: 'Verbindung fehlgeschlagen: $e');
+      state = state.copyWith(error: 'Connection failed: $e');
       return false;
     }
   }
 
   /// Disconnect from health platform.
   Future<void> disconnect() async {
+    await HiveService.writeSecureSetting(_connectedKey, false);
     state = state.copyWith(connected: false, error: null);
   }
 
   /// Trigger a manual sync of today's health data.
   Future<void> syncNow() async {
     if (!state.connected) {
-      state = state.copyWith(error: 'Nicht mit Health-Plattform verbunden');
+      state = state.copyWith(error: 'Not connected to the health platform');
       return;
     }
 
@@ -181,7 +197,7 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
     } catch (e) {
       state = state.copyWith(
         syncInProgress: false,
-        error: 'Sync fehlgeschlagen: $e',
+        error: 'Sync failed: $e',
       );
     }
   }

@@ -774,6 +774,69 @@ class AppLocalizationsTr extends AppLocalizations {
   String get educationPillBooks => 'Kitaplar';
 
   @override
+  String get educationPillHabits => 'Alışkanlıklar';
+
+  @override
+  String get educationCoursesEmpty => 'Henüz kurs eklemedin.';
+
+  @override
+  String get educationBooksEmpty => 'Henüz kitap eklemedin.';
+
+  @override
+  String get educationHabitsEmpty => 'Henüz alışkanlık eklemedin.';
+
+  @override
+  String get educationGoalsEmpty => 'Henüz hedef eklemedin.';
+
+  @override
+  String get lifeDailySummaryTitle => 'Günlük Özet';
+
+  @override
+  String get domainContentEmptyDefault => 'Henüz veri yok. İlk girişini yap.';
+
+  @override
+  String get healthRoleCoach => 'KOÇ';
+
+  @override
+  String get brainMetricWater => 'Su';
+
+  @override
+  String get brainMetricSleep => 'Uyku';
+
+  @override
+  String get brainMetricSteps => 'Adım';
+
+  @override
+  String get brainMetricMood => 'Ruh hali';
+
+  @override
+  String get brainMetricWorkout => 'Antrenman';
+
+  @override
+  String get brainMetricWeight => 'Kilo';
+
+  @override
+  String get brainMetricCaffeine => 'Kafein';
+
+  @override
+  String get brainMetricScreenTime => 'Ekran süresi';
+
+  @override
+  String get brainMetricMeditation => 'Meditasyon';
+
+  @override
+  String get brainMetricReading => 'Okuma';
+
+  @override
+  String get brainMetricGratitude => 'Şükran';
+
+  @override
+  String get brainMetricEnergy => 'Enerji';
+
+  @override
+  String get brainMetricCyclePhase => 'Döngü fazı';
+
+  @override
   String get educationPillPomodoro => 'Pomodoro';
 
   @override

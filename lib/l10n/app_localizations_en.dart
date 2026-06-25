@@ -777,6 +777,69 @@ class AppLocalizationsEn extends AppLocalizations {
   String get educationPillBooks => 'Books';
 
   @override
+  String get educationPillHabits => 'Habits';
+
+  @override
+  String get educationCoursesEmpty => 'You haven\'t added any courses yet.';
+
+  @override
+  String get educationBooksEmpty => 'You haven\'t added any books yet.';
+
+  @override
+  String get educationHabitsEmpty => 'You haven\'t added any habits yet.';
+
+  @override
+  String get educationGoalsEmpty => 'You haven\'t added any goals yet.';
+
+  @override
+  String get lifeDailySummaryTitle => 'Daily Summary';
+
+  @override
+  String get domainContentEmptyDefault => 'No data yet. Make your first entry.';
+
+  @override
+  String get healthRoleCoach => 'COACH';
+
+  @override
+  String get brainMetricWater => 'Water';
+
+  @override
+  String get brainMetricSleep => 'Sleep';
+
+  @override
+  String get brainMetricSteps => 'Steps';
+
+  @override
+  String get brainMetricMood => 'Mood';
+
+  @override
+  String get brainMetricWorkout => 'Workout';
+
+  @override
+  String get brainMetricWeight => 'Weight';
+
+  @override
+  String get brainMetricCaffeine => 'Caffeine';
+
+  @override
+  String get brainMetricScreenTime => 'Screen time';
+
+  @override
+  String get brainMetricMeditation => 'Meditation';
+
+  @override
+  String get brainMetricReading => 'Reading';
+
+  @override
+  String get brainMetricGratitude => 'Gratitude';
+
+  @override
+  String get brainMetricEnergy => 'Energy';
+
+  @override
+  String get brainMetricCyclePhase => 'Cycle phase';
+
+  @override
   String get educationPillPomodoro => 'Pomodoro';
 
   @override

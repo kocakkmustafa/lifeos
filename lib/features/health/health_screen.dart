@@ -42,7 +42,37 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
   // Stres + Ölçüm pill'lerinde basit girdi state'i.
   double _stressLevel = 4.0;
   final _measurementController = TextEditingController();
-  String _measurementType = 'Kilo (kg)';
+
+  // Ölçüm tipleri — DEĞİŞMEYEN dahili anahtarlar (switch/case + state için).
+  // Kullanıcıya gösterilen etiket l10n'dan gelir (_measurementLabel).
+  static const String _mtWeight = 'weight';
+  static const String _mtBodyFat = 'body_fat';
+  static const String _mtWaist = 'waist';
+  static const String _mtHips = 'hips';
+  static const String _mtChest = 'chest';
+  static const String _mtArm = 'arm';
+  String _measurementType = _mtWeight;
+
+  /// Dahili ölçüm anahtarını kullanıcıya gösterilen yerelleştirilmiş etikete
+  /// çevirir (switch mantığını bozmadan).
+  String _measurementLabel(BuildContext context, String key) {
+    final l10n = AppLocalizations.of(context)!;
+    switch (key) {
+      case _mtBodyFat:
+        return l10n.healthMeasureBodyFat;
+      case _mtWaist:
+        return l10n.healthMeasureWaist;
+      case _mtHips:
+        return l10n.healthMeasureHip;
+      case _mtChest:
+        return l10n.healthMeasureChest;
+      case _mtArm:
+        return l10n.healthMeasureArm;
+      case _mtWeight:
+      default:
+        return l10n.healthMeasureWeight;
+    }
+  }
 
   @override
   void dispose() {
@@ -68,7 +98,7 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
           const HealthConnectCard(),
           const SizedBox(height: LifeTokens.space5),
           AiCard(
-            roleTag: 'KOÇ',
+            roleTag: AppLocalizations.of(context)!.healthRoleCoach,
             body: AppLocalizations.of(context)!.healthCoachEmpty,
           ),
           const SizedBox(height: LifeTokens.space4),
@@ -320,27 +350,27 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
               ),
               items: [
                 DropdownMenuItem(
-                    value: 'Kilo (kg)',
+                    value: _mtWeight,
                     child: Text(
                         AppLocalizations.of(context)!.healthMeasureWeight)),
                 DropdownMenuItem(
-                    value: 'Yağ yüzdesi (%)',
+                    value: _mtBodyFat,
                     child: Text(
                         AppLocalizations.of(context)!.healthMeasureBodyFat)),
                 DropdownMenuItem(
-                    value: 'Bel (cm)',
+                    value: _mtWaist,
                     child: Text(
                         AppLocalizations.of(context)!.healthMeasureWaist)),
                 DropdownMenuItem(
-                    value: 'Kalça (cm)',
+                    value: _mtHips,
                     child:
                         Text(AppLocalizations.of(context)!.healthMeasureHip)),
                 DropdownMenuItem(
-                    value: 'Göğüs (cm)',
+                    value: _mtChest,
                     child: Text(
                         AppLocalizations.of(context)!.healthMeasureChest)),
                 DropdownMenuItem(
-                    value: 'Kol (cm)',
+                    value: _mtArm,
                     child:
                         Text(AppLocalizations.of(context)!.healthMeasureArm)),
               ],
@@ -401,26 +431,29 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
 
     final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context)!;
+    // Yerelleştirilmiş etiketi async boşluktan ÖNCE çöz (context'i await
+    // sonrasında kullanma).
+    final typeLabel = _measurementLabel(context, _measurementType);
     final repo = ref.read(healthRepoV2Provider);
     final now = DateTime.now();
 
     switch (_measurementType) {
-      case 'Kilo (kg)':
+      case _mtWeight:
         await repo.saveBiometric(BiometricReading(
             timestamp: now, metricKey: 'weight', value: value, unit: 'kg'));
-      case 'Yağ yüzdesi (%)':
+      case _mtBodyFat:
         await repo.saveBiometric(BiometricReading(
             timestamp: now, metricKey: 'body_fat', value: value, unit: '%'));
-      case 'Bel (cm)':
+      case _mtWaist:
         await repo.saveBodyMeasurement(
             BodyMeasurementRecord(date: now, waistCm: value));
-      case 'Kalça (cm)':
+      case _mtHips:
         await repo.saveBodyMeasurement(
             BodyMeasurementRecord(date: now, hipsCm: value));
-      case 'Göğüs (cm)':
+      case _mtChest:
         await repo.saveBodyMeasurement(
             BodyMeasurementRecord(date: now, chestCm: value));
-      case 'Kol (cm)':
+      case _mtArm:
         await repo.saveBodyMeasurement(
             BodyMeasurementRecord(date: now, leftArmCm: value));
     }
@@ -430,7 +463,7 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
     _measurementController.clear();
     messenger.showSnackBar(
       SnackBar(
-        content: Text(l10n.healthMeasurementSavedSnack(_measurementType, raw)),
+        content: Text(l10n.healthMeasurementSavedSnack(typeLabel, raw)),
       ),
     );
   }

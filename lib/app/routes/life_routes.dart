@@ -39,10 +39,11 @@ final List<RouteBase> lifeRoutes = [
   ),
   GoRoute(
     path: '/life/daily-summary',
-    builder: (_, _) => const DomainContentScreen(
-        title: 'Günlük Özet',
-        items: [],
-        emptyMessage: 'Bugünün özeti birikince burada belirir.'),
+    builder: (context, _) => DomainContentScreen(
+        title: AppLocalizations.of(context)!.lifeDailySummaryTitle,
+        items: const [],
+        emptyMessage:
+            AppLocalizations.of(context)!.brainDomainDailySummaryEmpty),
   ),
   // ── Vehicle ──────────────────────────────────────────
   GoRoute(

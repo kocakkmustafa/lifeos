@@ -22,25 +22,31 @@ final List<RouteBase> educationRoutes = [
       path: '/education-dashboard', redirect: (_, _) => '/education'),
   GoRoute(
     path: '/education/courses',
-    builder: (_, _) => const DomainContentScreen(
-        title: 'Kurslar', items: [], emptyMessage: 'Henüz kurs eklemedin.'),
+    builder: (context, _) => DomainContentScreen(
+        title: AppLocalizations.of(context)!.educationPillCourses,
+        items: const [],
+        emptyMessage: AppLocalizations.of(context)!.educationCoursesEmpty),
   ),
   GoRoute(
     path: '/education/books',
-    builder: (_, _) => const DomainContentScreen(
-        title: 'Kitaplar', items: [], emptyMessage: 'Henüz kitap eklemedin.'),
+    builder: (context, _) => DomainContentScreen(
+        title: AppLocalizations.of(context)!.educationPillBooks,
+        items: const [],
+        emptyMessage: AppLocalizations.of(context)!.educationBooksEmpty),
   ),
   GoRoute(
     path: '/education/habits',
-    builder: (_, _) => const DomainContentScreen(
-        title: 'Alışkanlıklar',
-        items: [],
-        emptyMessage: 'Henüz alışkanlık eklemedin.'),
+    builder: (context, _) => DomainContentScreen(
+        title: AppLocalizations.of(context)!.educationPillHabits,
+        items: const [],
+        emptyMessage: AppLocalizations.of(context)!.educationHabitsEmpty),
   ),
   GoRoute(
     path: '/education/goals',
-    builder: (_, _) => const DomainContentScreen(
-        title: 'Hedefler', items: [], emptyMessage: 'Henüz hedef eklemedin.'),
+    builder: (context, _) => DomainContentScreen(
+        title: AppLocalizations.of(context)!.goals,
+        items: const [],
+        emptyMessage: AppLocalizations.of(context)!.educationGoalsEmpty),
   ),
 
   // ── Pomodoro Timer (10 study techniques) ───────────────

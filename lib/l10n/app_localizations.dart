@@ -1488,6 +1488,132 @@ abstract class AppLocalizations {
   /// **'Books'**
   String get educationPillBooks;
 
+  /// No description provided for @educationPillHabits.
+  ///
+  /// In en, this message translates to:
+  /// **'Habits'**
+  String get educationPillHabits;
+
+  /// No description provided for @educationCoursesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t added any courses yet.'**
+  String get educationCoursesEmpty;
+
+  /// No description provided for @educationBooksEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t added any books yet.'**
+  String get educationBooksEmpty;
+
+  /// No description provided for @educationHabitsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t added any habits yet.'**
+  String get educationHabitsEmpty;
+
+  /// No description provided for @educationGoalsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t added any goals yet.'**
+  String get educationGoalsEmpty;
+
+  /// No description provided for @lifeDailySummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Summary'**
+  String get lifeDailySummaryTitle;
+
+  /// No description provided for @domainContentEmptyDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'No data yet. Make your first entry.'**
+  String get domainContentEmptyDefault;
+
+  /// No description provided for @healthRoleCoach.
+  ///
+  /// In en, this message translates to:
+  /// **'COACH'**
+  String get healthRoleCoach;
+
+  /// No description provided for @brainMetricWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get brainMetricWater;
+
+  /// No description provided for @brainMetricSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep'**
+  String get brainMetricSleep;
+
+  /// No description provided for @brainMetricSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get brainMetricSteps;
+
+  /// No description provided for @brainMetricMood.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood'**
+  String get brainMetricMood;
+
+  /// No description provided for @brainMetricWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout'**
+  String get brainMetricWorkout;
+
+  /// No description provided for @brainMetricWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get brainMetricWeight;
+
+  /// No description provided for @brainMetricCaffeine.
+  ///
+  /// In en, this message translates to:
+  /// **'Caffeine'**
+  String get brainMetricCaffeine;
+
+  /// No description provided for @brainMetricScreenTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen time'**
+  String get brainMetricScreenTime;
+
+  /// No description provided for @brainMetricMeditation.
+  ///
+  /// In en, this message translates to:
+  /// **'Meditation'**
+  String get brainMetricMeditation;
+
+  /// No description provided for @brainMetricReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading'**
+  String get brainMetricReading;
+
+  /// No description provided for @brainMetricGratitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Gratitude'**
+  String get brainMetricGratitude;
+
+  /// No description provided for @brainMetricEnergy.
+  ///
+  /// In en, this message translates to:
+  /// **'Energy'**
+  String get brainMetricEnergy;
+
+  /// No description provided for @brainMetricCyclePhase.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycle phase'**
+  String get brainMetricCyclePhase;
+
   /// No description provided for @educationPillPomodoro.
   ///
   /// In en, this message translates to:
