@@ -151,13 +151,21 @@ final overtrainingRiskProvider = FutureProvider<OvertrainingRisk>((ref) async {
     weekStart: w2Start,
   );
 
+  // Real recovery biometrics (nullable): the risk service applies each signal
+  // only when present, so absent data lowers confidence instead of fabricating.
+  final hrvValues = await ref.watch(hrvValuesProvider.future);
+  final rhrValues = await ref.watch(restingHRValuesProvider.future);
+  final sleepDurations = await ref.watch(sleepDurationsProvider.future);
+
   return TrainingAnalyticsService.assessOvertrainingRisk(
     recentWeeks: [prevWeek, currentWeek],
-    currentHRV: 55,
-    baselineHRV: 60,
-    sleepDebt: 2.5,
-    restingHR: 62,
-    baselineRHR: 60,
+    currentHRV: hrvValues.isNotEmpty ? hrvValues.last : null,
+    baselineHRV: hrvValues.isNotEmpty ? _median(hrvValues) : null,
+    sleepDebt: sleepDurations.isEmpty
+        ? null
+        : SleepScoreService.computeSleepDebt(sleepDurations),
+    restingHR: rhrValues.isNotEmpty ? rhrValues.last.round() : null,
+    baselineRHR: rhrValues.isNotEmpty ? _median(rhrValues).round() : null,
   );
 });
 
@@ -701,7 +709,14 @@ final dataQualityProvider =
 
 // ─── 1. System Strain ────────────────────────────────────────────────────────
 
-final systemStrainProvider = FutureProvider<SystemStrainScore>((ref) async {
+final systemStrainProvider = FutureProvider<SystemStrainScore?>((ref) async {
+  final hrvValues = await ref.watch(hrvValuesProvider.future);
+  final rhrValues = await ref.watch(restingHRValuesProvider.future);
+  // System strain is a cardio-autonomic load metric. Without real HRV and
+  // resting-HR readings there is no honest strain to compute — return null so
+  // consumers render their empty state instead of a constant-derived score.
+  if (hrvValues.isEmpty || rhrValues.isEmpty) return null;
+
   final stressScore = (await ref.watch(evidenceBasedHealthScoreProvider.future))
       .subScores[HealthDimension.stress];
   final sleepDurations = await ref.watch(sleepDurationsProvider.future);
@@ -710,14 +725,16 @@ final systemStrainProvider = FutureProvider<SystemStrainScore>((ref) async {
       : sleepDurations);
 
   return SystemStrainService.compute(
-    restingHRCurrent: 62,
-    restingHRBaseline: 60,
-    hrvCurrent: 55,
-    hrvBaseline: 60,
+    restingHRCurrent: rhrValues.last,
+    restingHRBaseline: _median(rhrValues),
+    hrvCurrent: hrvValues.last,
+    hrvBaseline: _median(hrvValues),
     sleepDebtHours: sleepDebt,
     stressScoreInverse: stressScore?.value ?? 50,
-    currentWeekLoad: 3500,
-    previousWeekLoad: 3000,
+    // Training load (sRPE) is not a tracked biometric in LifeOS, so the
+    // load-spike dimension contributes nothing rather than a fabricated week.
+    currentWeekLoad: 0,
+    previousWeekLoad: 0,
   );
 });
 
