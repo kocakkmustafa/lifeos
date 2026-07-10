@@ -102,12 +102,12 @@ dependencies:
   # injected via --dart-define=SENTRY_DSN=...). Strict opt-out by default
   # via privacy settings.
   sentry_flutter: ^9.6.0
-  # Brain v2 / on-device AI: now UNBLOCKED (drift 2.33 + sqlite3 3.3 above).
+  # Brain v2 / on-device AI: LIVE (drift 2.33 + sqlite3 3.3 above).
   # flutter_gemma drives the on-device Gemma engine + EmbeddingGemma (RAG).
   # The engine wrapper at
-  # lib/features/brain/integrations/flutter_gemma_local_ai_service.dart is still
-  # a SAFE SKELETON (its flutter_gemma import stays commented until activation —
-  # a separate step). Pinned to avoid the package's fast-moving API surprises.
+  # lib/features/brain/integrations/flutter_gemma_local_ai_service.dart calls
+  # the real flutter_gemma API (no longer a stub/skeleton — see that file's
+  # header for details). Pinned to avoid the package's fast-moving API surprises.
   flutter_gemma: ^0.16.4
 
 dev_dependencies:

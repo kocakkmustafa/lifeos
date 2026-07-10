@@ -4704,5 +4704,18 @@
   "legalTermsS7Heading": "7. Fesih",
   "legalTermsS7P1": "Bu koşulları ihlal edersen hesabını askıya alma veya kapatma hakkını saklı tutarız. Sen de istediğin zaman hesabını silebilirsin (Ben → Hesabımı sil).",
   "legalTermsS8Heading": "8. Uygulanacak hukuk",
-  "legalTermsS8P1": "Bu koşullar Türkiye Cumhuriyeti hukukuna tabidir. Anlaşmazlıklar İstanbul mahkemelerinin yetkisindedir."
+  "legalTermsS8P1": "Bu koşullar Türkiye Cumhuriyeti hukukuna tabidir. Anlaşmazlıklar İstanbul mahkemelerinin yetkisindedir.",
+  "routerMissingDateParam": "Eksik tarih parametresi",
+  "routerMissingTrackerId": "Eksik izleyici ID'si",
+  "routerMissingTaskId": "Eksik görev ID'si",
+  "routerNotFoundTitle": "Sayfa bulunamadı",
+  "routerNotFoundMessage": "Aradığını bulamadık.\n{location}",
+  "@routerNotFoundMessage": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "routerNotFoundGoHomeButton": "Ana sayfaya dön"
 }

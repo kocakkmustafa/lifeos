@@ -4704,5 +4704,18 @@
   "legalTermsS7Heading": "7. Termination",
   "legalTermsS7P1": "If you violate these terms, we reserve the right to suspend or close your account. You may also delete your account anytime (Me → Delete account).",
   "legalTermsS8Heading": "8. Governing law",
-  "legalTermsS8P1": "These terms are governed by the laws of the Republic of Türkiye. Disputes are subject to the jurisdiction of the Istanbul courts."
+  "legalTermsS8P1": "These terms are governed by the laws of the Republic of Türkiye. Disputes are subject to the jurisdiction of the Istanbul courts.",
+  "routerMissingDateParam": "Missing date parameter",
+  "routerMissingTrackerId": "Missing tracker id",
+  "routerMissingTaskId": "Missing task id",
+  "routerNotFoundTitle": "Page not found",
+  "routerNotFoundMessage": "We couldn't find what you were looking for.\n{location}",
+  "@routerNotFoundMessage": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "routerNotFoundGoHomeButton": "Go home"
 }

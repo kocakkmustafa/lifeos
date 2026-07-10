@@ -149,7 +149,9 @@ class _GratitudeJournalScreenState
                   padding:
                       const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
                 ),
-                child: Text(_saving ? '…' : 'Kaydet'),
+                child: Text(_saving
+                    ? '…'
+                    : AppLocalizations.of(context)!.lifeSave),
               ),
               const SizedBox(width: 10),
               OutlinedButton(

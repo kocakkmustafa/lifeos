@@ -18741,6 +18741,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'These terms are governed by the laws of the Republic of Türkiye. Disputes are subject to the jurisdiction of the Istanbul courts.'**
   String get legalTermsS8P1;
+
+  /// No description provided for @routerMissingDateParam.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing date parameter'**
+  String get routerMissingDateParam;
+
+  /// No description provided for @routerMissingTrackerId.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing tracker id'**
+  String get routerMissingTrackerId;
+
+  /// No description provided for @routerMissingTaskId.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing task id'**
+  String get routerMissingTaskId;
+
+  /// No description provided for @routerNotFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Page not found'**
+  String get routerNotFoundTitle;
+
+  /// No description provided for @routerNotFoundMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t find what you were looking for.\n{location}'**
+  String routerNotFoundMessage(String location);
+
+  /// No description provided for @routerNotFoundGoHomeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Go home'**
+  String get routerNotFoundGoHomeButton;
 }
 
 class _AppLocalizationsDelegate

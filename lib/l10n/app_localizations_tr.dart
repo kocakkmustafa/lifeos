@@ -10302,4 +10302,24 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get legalTermsS8P1 =>
       'Bu koşullar Türkiye Cumhuriyeti hukukuna tabidir. Anlaşmazlıklar İstanbul mahkemelerinin yetkisindedir.';
+
+  @override
+  String get routerMissingDateParam => 'Eksik tarih parametresi';
+
+  @override
+  String get routerMissingTrackerId => 'Eksik izleyici ID\'si';
+
+  @override
+  String get routerMissingTaskId => 'Eksik görev ID\'si';
+
+  @override
+  String get routerNotFoundTitle => 'Sayfa bulunamadı';
+
+  @override
+  String routerNotFoundMessage(String location) {
+    return 'Aradığını bulamadık.\n$location';
+  }
+
+  @override
+  String get routerNotFoundGoHomeButton => 'Ana sayfaya dön';
 }

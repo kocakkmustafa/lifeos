@@ -10307,4 +10307,24 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get legalTermsS8P1 =>
       'These terms are governed by the laws of the Republic of Türkiye. Disputes are subject to the jurisdiction of the Istanbul courts.';
+
+  @override
+  String get routerMissingDateParam => 'Missing date parameter';
+
+  @override
+  String get routerMissingTrackerId => 'Missing tracker id';
+
+  @override
+  String get routerMissingTaskId => 'Missing task id';
+
+  @override
+  String get routerNotFoundTitle => 'Page not found';
+
+  @override
+  String routerNotFoundMessage(String location) {
+    return 'We couldn\'t find what you were looking for.\n$location';
+  }
+
+  @override
+  String get routerNotFoundGoHomeButton => 'Go home';
 }

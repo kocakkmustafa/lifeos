@@ -5,8 +5,7 @@ import 'package:lifeos/features/education/presentation/providers/education_provi
 
 /// Models for Dashboard consumption
 class EducationDashboardMetrics {
-  final int totalMinutes;
-  final String totalHoursFormatted; // "3h 20m"
+  final int totalMinutes; // raw minutes; UI formats via l10n (locale-correct)
   final double goalCompletionRate; // 0.0 - 1.0 (weighted by target minutes)
   final int tasksDueInRange;
   final int tasksCompletedInRange;
@@ -22,7 +21,6 @@ class EducationDashboardMetrics {
 
   const EducationDashboardMetrics({
     required this.totalMinutes,
-    required this.totalHoursFormatted,
     required this.goalCompletionRate,
     required this.tasksDueInRange,
     required this.tasksCompletedInRange,
@@ -38,7 +36,6 @@ class EducationDashboardMetrics {
 
   factory EducationDashboardMetrics.empty() => const EducationDashboardMetrics(
         totalMinutes: 0,
-        totalHoursFormatted: "0h",
         goalCompletionRate: 0,
         tasksDueInRange: 0,
         tasksCompletedInRange: 0,
@@ -67,9 +64,6 @@ class EducationAnalyticsService {
     // 1. Total Minutes
     final totalMinutes =
         logs.fold<int>(0, (sum, log) => sum + log.minutesStudied);
-    final h = totalMinutes ~/ 60;
-    final m = totalMinutes % 60;
-    final totalHoursStr = "${h}h ${m}m";
 
     // 2. Aggregate per tracker
     final Map<String, int> trackerMinutes = {};
@@ -226,7 +220,6 @@ class EducationAnalyticsService {
 
     return EducationDashboardMetrics(
       totalMinutes: totalMinutes,
-      totalHoursFormatted: totalHoursStr,
       goalCompletionRate: globalRate,
       tasksDueInRange: tasksDue,
       tasksCompletedInRange: tasksDone,

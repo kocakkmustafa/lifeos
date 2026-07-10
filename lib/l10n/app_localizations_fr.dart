@@ -6618,7 +6618,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get onb2HeroTitle => 'La seule IA qui voit toute votre vie.';
 
   @override
-  String get onb2HeroQuote => 'Rien ne quitte votre appareil.';
+  String get onb2HeroQuote =>
+      'Rien ne quitte votre appareil, sauf si vous activez la synchronisation.';
 
   @override
   String get onb2Proof1T => 'Chiffré';
@@ -6924,7 +6925,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pw2RowAnalytics => 'Analyses avancées';
 
   @override
-  String get pw2RowSync => 'Sync et sauvegarde chiffrées';
+  String get pw2RowSync => 'Synchronisation du suivi entre appareils';
 
   @override
   String get pw2RowExport => 'Export de données';
@@ -10382,4 +10383,24 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get legalTermsS8P1 =>
       'These terms are governed by the laws of the Republic of Türkiye. Disputes are subject to the jurisdiction of the Istanbul courts.';
+
+  @override
+  String get routerMissingDateParam => 'Missing date parameter';
+
+  @override
+  String get routerMissingTrackerId => 'Missing tracker id';
+
+  @override
+  String get routerMissingTaskId => 'Missing task id';
+
+  @override
+  String get routerNotFoundTitle => 'Page not found';
+
+  @override
+  String routerNotFoundMessage(String location) {
+    return 'We couldn\'t find what you were looking for.\n$location';
+  }
+
+  @override
+  String get routerNotFoundGoHomeButton => 'Go home';
 }

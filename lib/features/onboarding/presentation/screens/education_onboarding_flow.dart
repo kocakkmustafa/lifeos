@@ -163,7 +163,8 @@ class _EducationOnboardingFlowState
                       .onboardingFlowEducationWeeklyTarget,
                   style: LifeType.body(context)
                       .copyWith(fontWeight: FontWeight.w600)),
-              Text('${state.weeklyTargetHours.toStringAsFixed(1)} saat',
+              Text(
+                  '${state.weeklyTargetHours.toStringAsFixed(1)} ${AppLocalizations.of(context)!.settingsProfileUnitHours}',
                   style: LifeType.numInline(context).copyWith(
                     color: LifeTokens.accent,
                     fontSize: 16,
@@ -373,7 +374,10 @@ class _EducationOnboardingFlowState
                                       .copyWith(fontSize: 14)),
                               Row(
                                 children: [
-                                  Text('${dayEntry.value} dk',
+                                  Text(
+                                      AppLocalizations.of(context)!
+                                          .unitMinutesShort(
+                                              '${dayEntry.value}'),
                                       style: LifeType.numCaption(context)),
                                   const SizedBox(width: 4),
                                   IconButton(
@@ -428,7 +432,8 @@ class _EducationOnboardingFlowState
           _ReviewItem(
               label: AppLocalizations.of(context)!
                   .onboardingFlowEducationWeeklyTarget,
-              value: '${state.weeklyTargetHours.toStringAsFixed(1)} sa'),
+              value:
+                  '${state.weeklyTargetHours.toStringAsFixed(1)} ${AppLocalizations.of(context)!.unitHourShort}'),
           _ReviewItem(
               label: AppLocalizations.of(context)!
                   .onboardingFlowEducationReviewActiveItems,
