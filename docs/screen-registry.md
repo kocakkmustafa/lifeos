@@ -34,10 +34,10 @@ distinctly below. Only the **`ORPHAN - triage`** rows are genuinely unreachable.
 | Class | Count |
 |---|---|
 | Total distinct routes | **132** (was 137; 5 deleted FAZ3.1) |
-| ✓ reachable (UI nav source) | 80 |
+| ✓ reachable (UI nav source) | 81 |
 | ↪ redirect / alias | 14 |
 | ◆ dynamic (`:id` via interpolation) | 11 |
-| ⚠ **ORPHAN — needs triage** | **27** (was 32; 5 deleted FAZ3.1) |
+| ⚠ **ORPHAN — needs triage** | **26** (was 32; 5 deleted FAZ3.1, /search connected) |
 | 🔒 premium-gated | 4 (`/monthly`, `/health/analytics`, `/education/analytics`, `/ai-journal` — all reachable as of FAZ 1.4) |
 
 **FAZ 1 changes already applied (2026-07-10):** `/health/connect` was **deleted** (it was
@@ -152,7 +152,7 @@ so `/vehicle` reachability is by design lower.
 | `/routines/insights` | reachable | — |
 | `/routines/new` | reachable | — |
 | `/routines/templates` | redirect/alias | — |
-| `/search` | ORPHAN - triage | — |
+| `/search` | reachable (Home top-bar, FAZ3) | — |
 | `/settings` | reachable | — |
 | `/settings/ai-memory` | reachable | — |
 | `/settings/archive-center` | reachable | — |

@@ -40,6 +40,18 @@ class HomeScreen extends ConsumerWidget {
         sync: SyncStatus.synced,
         trailing: [
           Tooltip(
+            message: AppLocalizations.of(context)!.searchTitle,
+            child: InkWell(
+              onTap: () => context.push('/search'),
+              borderRadius: BorderRadius.circular(20),
+              child: const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                child: Icon(Icons.search,
+                    size: 20, color: LifeTokens.inkSecondary),
+              ),
+            ),
+          ),
+          Tooltip(
             message: AppLocalizations.of(context)!
                 .monthlyTitle(date.year, date.month.toString().padLeft(2, '0')),
             child: InkWell(
