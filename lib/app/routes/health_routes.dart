@@ -10,7 +10,6 @@ import 'package:lifeos/features/health/screens/medication_detail_screen.dart';
 import 'package:lifeos/features/health/models/health_score_models.dart';
 import 'package:lifeos/features/health/screens/health_score_detail_screen.dart';
 import 'package:lifeos/features/health/screens/body_measurements_screen.dart';
-import 'package:lifeos/features/health/screens/vitals_entry_screen.dart';
 import 'package:lifeos/features/today/presentation/screens/workout_program_screen.dart';
 import 'package:lifeos/features/today/presentation/screens/cardio_program_screen.dart';
 import 'package:lifeos/features/today/presentation/screens/stretch_program_screen.dart';
@@ -60,9 +59,6 @@ final List<RouteBase> healthRoutes = [
   GoRoute(
       path: '/health/body-measurements',
       builder: (_, _) => const BodyMeasurementsScreen()),
-  GoRoute(
-      path: '/health/vitals',
-      builder: (_, _) => const VitalsEntryScreen()),
 
   // ── Bloodwork ───────────────────────────────────────
   GoRoute(

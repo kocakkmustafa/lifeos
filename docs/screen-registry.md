@@ -33,11 +33,11 @@ distinctly below. Only the **`ORPHAN - triage`** rows are genuinely unreachable.
 
 | Class | Count |
 |---|---|
-| Total distinct routes | **132** (was 137; 5 deleted FAZ3.1) |
+| Total distinct routes | **131** (137 −5 FAZ3.1 −1 /health/vitals redundant) |
 | ✓ reachable (UI nav source) | 84 |
 | ↪ redirect / alias | 14 |
 | ◆ dynamic (`:id` via interpolation) | 11 |
-| ⚠ **ORPHAN — needs triage** | **23** (was 32; 5 del + /search /trackers /biology /score-detail connected; 3 health stubs flagged for de-mock) |
+| ⚠ **ORPHAN — needs triage** | **22** (5+1 deleted; /search /trackers /biology /score-detail connected; 2 health stubs pending de-mock) |
 | 🔒 premium-gated | 4 (`/monthly`, `/health/analytics`, `/education/analytics`, `/ai-journal` — all reachable as of FAZ 1.4) |
 
 **FAZ 1 changes already applied (2026-07-10):** `/health/connect` was **deleted** (it was
@@ -111,7 +111,6 @@ so `/vehicle` reachability is by design lower.
 | `/health/stress-analytics` | reachable | — |
 | `/health/timeline` | reachable | — |
 | `/health/training/manage` | reachable | — |
-| `/health/vitals` | ORPHAN - stub (de-mock before connect, R5) | — |
 | `/health/workout` | reachable | — |
 | `/home` | redirect/alias | — |
 | `/insights/cross-domain` | reachable | — |
