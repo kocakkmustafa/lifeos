@@ -46,14 +46,23 @@ a fake integration screen); `/monthly`, `/weekly`, `/ai-journal`, `/health/analy
 Vehicle domain (`/vehicle`) is intentionally **hidden** from Home/Today (feature deferred),
 so `/vehicle` reachability is by design lower.
 
-**Orphan triage (FAZ 3) — the remaining 27 `ORPHAN - triage` routes below fall into:**
-- **✅ Delete (K2) — DONE 2026-07-10 (FAZ3.1):** `/onboarding/{education,finance,health,life}` +
-  `/medical-disclaimer` deleted (dead V2-superseded; disclaimer lives in onboarding screen 1, flag-gated).
-- **Connect:** `/trackers` (hub; 5-item limit lives here — see paywall), `/search`, `/mood`,
-  `/archive`, `/today/*` quick-entries (hydration, meds, finance income/expense/savings),
-  the `/health/*` detail hubs (bloodwork, vitals, body-measurements, biology, score-detail).
-- **Verify/keep:** `/persona`, `/settings/identity`, `/templates*` (may be reached from
-  flows not captured by the literal-grep heuristic — verify before acting).
+**Orphan triage (FAZ 3) — FINAL decisions (2026-07-10):**
+- **✅ Deleted (K2):** `/onboarding/{education,finance,health,life}` + `/medical-disclaimer`
+  (dead V2-superseded; disclaimer in onboarding screen 1, flag-gated). `/health/vitals`
+  (redundant — `/health/biology` already renders `vitalsProvider`).
+- **✅ Connected (R5-verified honest):** `/search` (Home), `/trackers` (Settings),
+  `/health/biology` + `/health/score-detail` (health hub), `/health/body-measurements` (de-mocked).
+- **⚠ Left orphan — STUB (de-mock before connect, R5):** `/health/bloodwork` (write path exists,
+  no read provider — needs building).
+- **📌 Documented as INTENTIONAL deep-link / low-value tail (belgele):** the remaining ~20 routes
+  are *distinct* screens (not redundant, not necessarily stubs) that are deliberately deep-link-only
+  — surfacing all of them would clutter the main UI for rarely-used views. Investigated status:
+  `/mood` (honest mood-history — **connect-candidate** if a future release wants a mood-trends entry),
+  `/categories/archived` (only archived-categories view — connect-candidate from Categories),
+  `/archive`→CalendarPage, `/templates`→UniversalTemplateScreen (≠ `/templates/library`), `/persona`
+  (user-persona ≠ mentor-persona), `/settings/identity`, `/education/goals`+`/habits`,
+  `/life/daily-summary`+`/lifestyle`, `/today/*` quick-entries (redundant with main-domain logging).
+  None are dead/redundant *duplicates* → not deleted; left as deep-link surface per design (C4).
 
 ## Full route table
 
@@ -62,7 +71,7 @@ so `/vehicle` reachability is by design lower.
 | `/` | redirect/alias | — |
 | `/ai-journal` | reachable | — |
 | `/analytics` | redirect/alias | — |
-| `/archive` | ORPHAN - triage | — |
+| `/archive` | orphan · deep-link (triaged FAZ3) | — |
 | `/auth` | reachable | — |
 | `/brain/insights` | reachable | — |
 | `/brain/settings` | reachable | — |
@@ -70,14 +79,14 @@ so `/vehicle` reachability is by design lower.
 | `/brain/z-report` | reachable | — |
 | `/categories` | reachable | — |
 | `/categories/:id` | dynamic (:id via interpolation) | — |
-| `/categories/archived` | ORPHAN - triage | — |
+| `/categories/archived` | orphan · deep-link (triaged FAZ3) | — |
 | `/education` | reachable | — |
 | `/education-dashboard` | redirect/alias | — |
 | `/education/analytics` | reachable | premium |
 | `/education/books` | reachable | — |
 | `/education/courses` | reachable | — |
-| `/education/goals` | ORPHAN - triage | — |
-| `/education/habits` | ORPHAN - triage | — |
+| `/education/goals` | orphan · deep-link (triaged FAZ3) | — |
+| `/education/habits` | orphan · deep-link (triaged FAZ3) | — |
 | `/education/history` | reachable | — |
 | `/education/pomodoro` | reachable | — |
 | `/education/quarterly-plan` | redirect/alias | — |
@@ -96,7 +105,7 @@ so `/vehicle` reachability is by design lower.
 | `/health/analytics` | reachable | premium |
 | `/health/biology` | reachable (health hub, FAZ3) | — |
 | `/health/bloodwork` | ORPHAN - stub (de-mock before connect, R5) | — |
-| `/health/bloodwork/entry` | ORPHAN - triage | — |
+| `/health/bloodwork/entry` | orphan · deep-link (triaged FAZ3) | — |
 | `/health/bloodwork/marker/:id` | dynamic (:id via interpolation) | — |
 | `/health/bloodwork/panel/:id` | dynamic (:id via interpolation) | — |
 | `/health/body-measurements` | ORPHAN - stub (de-mock before connect, R5) | — |
@@ -122,13 +131,13 @@ so `/vehicle` reachability is by design lower.
 | `/life-dashboard` | reachable | — |
 | `/life/breathing` | reachable | — |
 | `/life/character` | reachable | — |
-| `/life/daily-summary` | ORPHAN - triage | — |
+| `/life/daily-summary` | orphan · deep-link (triaged FAZ3) | — |
 | `/life/freedom` | reachable | — |
 | `/life/goals/new` | reachable | — |
 | `/life/gratitude` | reachable | — |
 | `/life/habits` | reachable | — |
 | `/life/journal` | redirect/alias | — |
-| `/life/lifestyle` | ORPHAN - triage | — |
+| `/life/lifestyle` | orphan · deep-link (triaged FAZ3) | — |
 | `/life/lifestyle-journal` | reachable | — |
 | `/life/meditation` | reachable | — |
 | `/life/project` | reachable | — |
@@ -136,10 +145,10 @@ so `/vehicle` reachability is by design lower.
 | `/life/vision` | reachable | — |
 | `/log/edit` | reachable | — |
 | `/monthly` | reachable | premium |
-| `/mood` | ORPHAN - triage | — |
+| `/mood` | orphan · deep-link (triaged FAZ3) | — |
 | `/onboarding` | reachable | — |
 | `/paywall` | reachable | — |
-| `/persona` | ORPHAN - triage | — |
+| `/persona` | orphan · deep-link (triaged FAZ3) | — |
 | `/programs` | reachable | — |
 | `/programs/:id` | dynamic (:id via interpolation) | — |
 | `/quick-add` | reachable | — |
@@ -161,32 +170,32 @@ so `/vehicle` reachability is by design lower.
 | `/settings/finance-rules` | reachable | — |
 | `/settings/health-logs` | reachable | — |
 | `/settings/household` | reachable | — |
-| `/settings/identity` | ORPHAN - triage | — |
+| `/settings/identity` | orphan · deep-link (triaged FAZ3) | — |
 | `/settings/mentor-persona` | reachable | — |
 | `/settings/privacy` | reachable | — |
 | `/settings/profile` | reachable | — |
-| `/templates` | ORPHAN - triage | — |
+| `/templates` | orphan · deep-link (triaged FAZ3) | — |
 | `/templates/library` | reachable | — |
 | `/templates/library/:domain` | dynamic (:id via interpolation) | — |
 | `/templates/play/:id` | dynamic (:id via interpolation) | — |
 | `/templates/preview/:id` | dynamic (:id via interpolation) | — |
 | `/today` | redirect/alias | — |
 | `/today/education/task/:id` | dynamic (:id via interpolation) | — |
-| `/today/finance/expense` | ORPHAN - triage | — |
-| `/today/finance/income` | ORPHAN - triage | — |
-| `/today/finance/savings` | ORPHAN - triage | — |
+| `/today/finance/expense` | orphan · deep-link (triaged FAZ3) | — |
+| `/today/finance/income` | orphan · deep-link (triaged FAZ3) | — |
+| `/today/finance/savings` | orphan · deep-link (triaged FAZ3) | — |
 | `/today/health/diet` | reachable | — |
-| `/today/health/hydration` | ORPHAN - triage | — |
-| `/today/health/meds` | ORPHAN - triage | — |
+| `/today/health/hydration` | orphan · deep-link (triaged FAZ3) | — |
+| `/today/health/meds` | orphan · deep-link (triaged FAZ3) | — |
 | `/today/health/program/cardio` | reachable | — |
-| `/today/health/program/stretch` | ORPHAN - triage | — |
+| `/today/health/program/stretch` | orphan · deep-link (triaged FAZ3) | — |
 | `/today/health/program/workout` | reachable | — |
 | `/today/health/sleep` | reachable | — |
 | `/today/health/stress` | reachable | — |
-| `/today/lifecenter` | ORPHAN - triage | — |
-| `/today/mood` | ORPHAN - triage | — |
+| `/today/lifecenter` | orphan · deep-link (triaged FAZ3) | — |
+| `/today/mood` | orphan · deep-link (triaged FAZ3) | — |
 | `/trackers` | reachable (Settings, FAZ3) | — |
 | `/trackers/:id` | dynamic (:id via interpolation) | — |
 | `/vehicle` | reachable | — |
 | `/weekly` | reachable | premium |
-| `/z-raporu` | ORPHAN - triage | — |
+| `/z-raporu` | orphan · deep-link (triaged FAZ3) | — |
