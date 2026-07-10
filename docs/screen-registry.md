@@ -51,9 +51,11 @@ so `/vehicle` reachability is by design lower.
   (dead V2-superseded; disclaimer in onboarding screen 1, flag-gated). `/health/vitals`
   (redundant — `/health/biology` already renders `vitalsProvider`).
 - **✅ Connected (R5-verified honest):** `/search` (Home), `/trackers` (Settings),
-  `/health/biology` + `/health/score-detail` (health hub), `/health/body-measurements` (de-mocked).
-- **⚠ Left orphan — STUB (de-mock before connect, R5):** `/health/bloodwork` (write path exists,
-  no read provider — needs building).
+  `/health/biology` + `/health/score-detail` (health hub).
+- **⚠ Left orphan — STUB / incomplete feature (de-mock needed, R5):** `/health/bloodwork` (write
+  path exists, no read provider — needs building) + `/health/body-measurements` (granular 12+ field
+  record; view stub never reads `bodyMeasurementsProvider`). Both are real UI+l10n work → deferred
+  backlog; NOT surfaced (R5 forbids reachable mock). Not deleted (distinct incomplete features).
 - **📌 Documented as INTENTIONAL deep-link / low-value tail (belgele):** the remaining ~20 routes
   are *distinct* screens (not redundant, not necessarily stubs) that are deliberately deep-link-only
   — surfacing all of them would clutter the main UI for rarely-used views. Investigated status:
