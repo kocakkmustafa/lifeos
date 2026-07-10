@@ -3480,6 +3480,12 @@ abstract class AppLocalizations {
   /// **'Apple Health / Watch / Fit'**
   String get healthIntegrationsMenuSub;
 
+  /// No description provided for @healthAnalyticsMenuSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Correlations, performance & deficiency insights'**
+  String get healthAnalyticsMenuSub;
+
   /// No description provided for @healthReadinessLabel.
   ///
   /// In en, this message translates to:
@@ -12085,7 +12091,7 @@ abstract class AppLocalizations {
   /// No description provided for @onb2HeroQuote.
   ///
   /// In en, this message translates to:
-  /// **'Nothing leaves your device.'**
+  /// **'Nothing leaves your device unless you turn on sync.'**
   String get onb2HeroQuote;
 
   /// No description provided for @onb2Proof1T.
@@ -12616,6 +12622,12 @@ abstract class AppLocalizations {
   /// **'Active routines'**
   String get pw2RowRoutines;
 
+  /// No description provided for @pw2RowTrackers.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom trackers'**
+  String get pw2RowTrackers;
+
   /// No description provided for @pw2RowAiJournal.
   ///
   /// In en, this message translates to:
@@ -12655,7 +12667,7 @@ abstract class AppLocalizations {
   /// No description provided for @pw2RowSync.
   ///
   /// In en, this message translates to:
-  /// **'Encrypted cloud sync + backup'**
+  /// **'Tracker sync across devices'**
   String get pw2RowSync;
 
   /// No description provided for @pw2RowExport.
@@ -13407,6 +13419,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quiet logs only warnings and errors. Verbose adds more detail for support.'**
   String get privacyVerbosityHelp;
+
+  /// No description provided for @privacyCrashReportsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Crash reports'**
+  String get privacyCrashReportsTitle;
+
+  /// No description provided for @privacyCrashReportsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous crash reports help us fix bugs. They never include your personal data. Turn this off to opt out.'**
+  String get privacyCrashReportsBody;
+
+  /// No description provided for @privacyCrashReportsToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send anonymous crash reports'**
+  String get privacyCrashReportsToggle;
 
   /// No description provided for @privacyControlTitle.
   ///
@@ -18729,6 +18759,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'These terms are governed by the laws of the Republic of Türkiye. Disputes are subject to the jurisdiction of the Istanbul courts.'**
   String get legalTermsS8P1;
+
+  /// No description provided for @routerMissingDateParam.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing date parameter'**
+  String get routerMissingDateParam;
+
+  /// No description provided for @routerMissingTrackerId.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing tracker id'**
+  String get routerMissingTrackerId;
+
+  /// No description provided for @routerMissingTaskId.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing task id'**
+  String get routerMissingTaskId;
+
+  /// No description provided for @routerNotFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Page not found'**
+  String get routerNotFoundTitle;
+
+  /// No description provided for @routerNotFoundMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t find what you were looking for.\n{location}'**
+  String routerNotFoundMessage(String location);
+
+  /// No description provided for @routerNotFoundGoHomeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Go home'**
+  String get routerNotFoundGoHomeButton;
 }
 
 class _AppLocalizationsDelegate

@@ -73,7 +73,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
 
     expect(find.text('Hayatının tamamını gören tek AI.'), findsOneWidget);
-    expect(find.textContaining('Hiçbir şey cihazından çıkmaz'), findsOneWidget);
+    // Honesty rev (FAZ1.6): hero now "Sen açmadıkça hiçbir şey cihazından
+    // çıkmaz." — assert the stable substring so the qualified claim passes.
+    expect(find.textContaining('cihazından çıkmaz'), findsOneWidget);
     // 3 gizlilik kanıtı
     expect(find.text('Şifreli'), findsOneWidget);
     expect(find.text('Hesapsız'), findsOneWidget);

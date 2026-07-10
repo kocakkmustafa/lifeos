@@ -1840,6 +1840,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get healthIntegrationsMenuSub => 'Apple Health / Watch / Fit';
 
   @override
+  String get healthAnalyticsMenuSub =>
+      'Correlations, performance & deficiency insights';
+
+  @override
   String get healthReadinessLabel => 'READINESS';
 
   @override
@@ -6543,7 +6547,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onb2HeroTitle => 'The only AI that sees your whole life.';
 
   @override
-  String get onb2HeroQuote => 'Nothing leaves your device.';
+  String get onb2HeroQuote =>
+      'Nothing leaves your device unless you turn on sync.';
 
   @override
   String get onb2Proof1T => 'Encrypted';
@@ -6823,6 +6828,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pw2RowRoutines => 'Active routines';
 
   @override
+  String get pw2RowTrackers => 'Custom trackers';
+
+  @override
   String get pw2RowAiJournal => 'On-device AI journal analysis';
 
   @override
@@ -6841,7 +6849,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pw2RowAnalytics => 'Advanced analytics';
 
   @override
-  String get pw2RowSync => 'Encrypted cloud sync + backup';
+  String get pw2RowSync => 'Tracker sync across devices';
 
   @override
   String get pw2RowExport => 'Data export';
@@ -7286,6 +7294,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get privacyVerbosityHelp =>
       'Quiet logs only warnings and errors. Verbose adds more detail for support.';
+
+  @override
+  String get privacyCrashReportsTitle => 'Crash reports';
+
+  @override
+  String get privacyCrashReportsBody =>
+      'Anonymous crash reports help us fix bugs. They never include your personal data. Turn this off to opt out.';
+
+  @override
+  String get privacyCrashReportsToggle => 'Send anonymous crash reports';
 
   @override
   String get privacyControlTitle => 'Your Control';
@@ -10299,4 +10317,24 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get legalTermsS8P1 =>
       'These terms are governed by the laws of the Republic of Türkiye. Disputes are subject to the jurisdiction of the Istanbul courts.';
+
+  @override
+  String get routerMissingDateParam => 'Missing date parameter';
+
+  @override
+  String get routerMissingTrackerId => 'Missing tracker id';
+
+  @override
+  String get routerMissingTaskId => 'Missing task id';
+
+  @override
+  String get routerNotFoundTitle => 'Page not found';
+
+  @override
+  String routerNotFoundMessage(String location) {
+    return 'We couldn\'t find what you were looking for.\n$location';
+  }
+
+  @override
+  String get routerNotFoundGoHomeButton => 'Go home';
 }

@@ -1834,6 +1834,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthIntegrationsMenuSub => 'Apple Health / Watch / Fit';
 
   @override
+  String get healthAnalyticsMenuSub =>
+      'Korelasyon, performans ve eksiklik içgörüleri';
+
+  @override
   String get healthReadinessLabel => 'READINESS';
 
   @override
@@ -6536,7 +6540,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get onb2HeroTitle => 'Hayatının tamamını gören tek AI.';
 
   @override
-  String get onb2HeroQuote => 'Hiçbir şey cihazından çıkmaz.';
+  String get onb2HeroQuote => 'Sen açmadıkça hiçbir şey cihazından çıkmaz.';
 
   @override
   String get onb2Proof1T => 'Şifreli';
@@ -6816,6 +6820,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pw2RowRoutines => 'Aktif rutin';
 
   @override
+  String get pw2RowTrackers => 'Özel izleyici';
+
+  @override
   String get pw2RowAiJournal => 'Cihaz-içi AI günlük analiz';
 
   @override
@@ -6834,7 +6841,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pw2RowAnalytics => 'Gelişmiş analitik';
 
   @override
-  String get pw2RowSync => 'Şifreli bulut sync + yedek';
+  String get pw2RowSync => 'Cihazlar arası izleyici senkronu';
 
   @override
   String get pw2RowExport => 'Veri dışa aktarımı';
@@ -7282,6 +7289,16 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get privacyVerbosityHelp =>
       'Sessiz yalnızca uyarıları ve hataları günlüğe kaydeder. Ayrıntılı, destek için daha fazla ayrıntı ekler.';
+
+  @override
+  String get privacyCrashReportsTitle => 'Çökme raporları';
+
+  @override
+  String get privacyCrashReportsBody =>
+      'Anonim çökme raporları hataları düzeltmemize yardımcı olur. Kişisel verini asla içermez. Vazgeçmek için kapat.';
+
+  @override
+  String get privacyCrashReportsToggle => 'Anonim çökme raporu gönder';
 
   @override
   String get privacyControlTitle => 'Kontrol Sizde';
@@ -10295,4 +10312,24 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get legalTermsS8P1 =>
       'Bu koşullar Türkiye Cumhuriyeti hukukuna tabidir. Anlaşmazlıklar İstanbul mahkemelerinin yetkisindedir.';
+
+  @override
+  String get routerMissingDateParam => 'Eksik tarih parametresi';
+
+  @override
+  String get routerMissingTrackerId => 'Eksik izleyici ID\'si';
+
+  @override
+  String get routerMissingTaskId => 'Eksik görev ID\'si';
+
+  @override
+  String get routerNotFoundTitle => 'Sayfa bulunamadı';
+
+  @override
+  String routerNotFoundMessage(String location) {
+    return 'Aradığını bulamadık.\n$location';
+  }
+
+  @override
+  String get routerNotFoundGoHomeButton => 'Ana sayfaya dön';
 }

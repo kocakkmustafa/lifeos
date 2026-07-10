@@ -389,9 +389,9 @@ class _SmartRoutineBuilderScreenState
         );
       }
 
-      // (Re)schedule the OS reminder. The service is a no-op until
-      // faz 1.1.2 swaps in `awesome_notifications`, but every call
-      // site is wired today so the swap is one provider override.
+      // (Re)schedule the OS reminder via AwesomeRoutineNotificationService
+      // (awesome_notifications, faz 1.1.2) — this fires a real OS
+      // notification when the routine has a reminderTime set.
       final notifSvc = ref.read(routineNotificationServiceProvider);
       if (_isEdit) {
         final updated =
@@ -402,8 +402,8 @@ class _SmartRoutineBuilderScreenState
         }
       } else {
         // For create we don't have the new id yet without an extra read;
-        // a rehydrate covers it. Cheap because the no-op just logs;
-        // future real impl will short-circuit if nothing changed.
+        // a rehydrate covers it — it re-schedules every active routine
+        // that has a reminderTime set.
         await notifSvc.rehydrateAll();
       }
 

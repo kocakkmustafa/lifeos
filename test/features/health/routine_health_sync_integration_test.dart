@@ -55,9 +55,6 @@ class _FakeHealth implements HealthPlatformService {
     List<HealthDataType> types,
   ) async =>
       {for (final t in types) t: HealthPermissionStatus.authorized};
-
-  @override
-  Future<bool> writeBiometric(BiometricReading reading) async => false;
 }
 
 WorkoutRecord _oneWorkout() => WorkoutRecord(

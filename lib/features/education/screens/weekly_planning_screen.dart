@@ -107,7 +107,8 @@ class _WeeklyPlanningScreenState extends ConsumerState<WeeklyPlanningScreen> {
                                     fontWeight: FontWeight.w600),
                                 overflow: TextOverflow.ellipsis),
                           ),
-                          Text('${allocated.toStringAsFixed(1)} sa',
+                          Text(
+                              '${allocated.toStringAsFixed(1)} ${AppLocalizations.of(context)!.unitHourShort}',
                               style: LifeType.numInline(context)
                                   .copyWith(fontSize: 13)),
                         ],

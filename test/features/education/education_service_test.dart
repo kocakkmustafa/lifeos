@@ -76,8 +76,8 @@ void main() {
 
       final metrics = await service.computeMetrics();
 
-      expect(metrics.totalMinutes, 50);
-      expect(metrics.totalHoursFormatted, "0h 50m"); // 50/60
+      expect(metrics.totalMinutes, 50); // service exposes raw minutes only;
+      // display formatting (e.g. "0h 50m") now lives in the widget via l10n.
       // 50 / 100 = 0.5
       expect(metrics.goalCompletionRate, 0.5);
       // check enriched

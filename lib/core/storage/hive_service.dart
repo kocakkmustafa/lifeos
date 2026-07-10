@@ -1080,6 +1080,27 @@ class HiveService {
     });
   }
 
+  /// Crash-reporting (Sentry) opt-out flag. Default TRUE (reporting ON): the
+  /// privacy toggle only ever turns it OFF, and any read failure (e.g. the meta
+  /// box not yet open during very early boot) also returns ON so crash
+  /// visibility is never silently lost for the opted-in majority.
+  static bool readCrashReportingEnabled() {
+    try {
+      final v = readAppMeta()?['crashReportingEnabled'];
+      return v is bool ? v : true;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  static Future<void> writeCrashReportingEnabled(bool value) async {
+    final meta = readAppMeta() ?? {};
+    await writeAppMeta({
+      ...meta,
+      'crashReportingEnabled': value,
+    });
+  }
+
   static Future<void> writeAppMeta(Map<String, dynamic> data) async {
     await _metaBox.put('meta', data);
   }

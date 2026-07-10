@@ -18,7 +18,6 @@ import 'package:lifeos/features/brain/presentation/cycle_tracking.dart';
 import 'package:lifeos/features/brain/presentation/twin.dart';
 import 'package:lifeos/features/health/integrations/health_sync_provider.dart';
 import 'package:lifeos/features/health/widgets/health_connect_card.dart';
-import 'package:lifeos/features/vehicle/providers/vehicle_provider.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -58,7 +57,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final currencySymbol = ref.watch(currencySymbolProvider).value ?? r'$';
     final education = ref.watch(educationSummaryProvider(date));
     final alignment = ref.watch(alignmentScoreProvider(date));
-    final vehicles = ref.watch(vehicleProvider);
 
     final streak = StreakService.computeOverallStreak();
     final coachLine =
@@ -88,7 +86,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                     finance.dailyNet != 0,
                     education.totalTasks > 0,
                     alignment.score > 0,
-                    vehicles.isNotEmpty,
                   ].where((x) => x).length,
                   semanticLabel: l10n.twinLabel,
                 ),
@@ -145,14 +142,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                 (alignment.score / 10).toStringAsFixed(1),
                 l10n.todayDomainLife,
                 () => context.push('/life-dashboard'),
-              ),
-              (
-                LifeDomain.vehicle,
-                vehicles.isEmpty
-                    ? '—'
-                    : '${(vehicles.first.mileage / 1000).round()}K',
-                l10n.todayDomainVehicle,
-                () => context.push('/vehicle'),
               ),
             ],
           ),
@@ -319,21 +308,45 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             style: LifeType.body(context).copyWith(fontSize: 14, height: 1.6),
           ),
         ),
-        Align(
-          alignment: Alignment.centerRight,
-          child: InkWell(
-            onTap: _saveJournal,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Text(
-                AppLocalizations.of(context)!.todayJournalSave,
-                style: LifeType.body(context).copyWith(
-                  fontSize: 13,
-                  color: LifeTokens.accent,
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            InkWell(
+              onTap: () => context.push('/ai-journal'),
+              borderRadius: BorderRadius.circular(8),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.auto_awesome,
+                        size: 14, color: LifeTokens.accent),
+                    const SizedBox(width: 4),
+                    Text(
+                      AppLocalizations.of(context)!.aiJournalSubmitButton,
+                      style: LifeType.body(context).copyWith(
+                        fontSize: 13,
+                        color: LifeTokens.accent,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
-          ),
+            InkWell(
+              onTap: _saveJournal,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Text(
+                  AppLocalizations.of(context)!.todayJournalSave,
+                  style: LifeType.body(context).copyWith(
+                    fontSize: 13,
+                    color: LifeTokens.accent,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ],
     );

@@ -9,8 +9,11 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 
 import 'package:lifeos/app/app.dart';
 import 'package:lifeos/core/config/runtime_flags.dart';
+import 'package:lifeos/core/database/database_boot_manager.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/services/app_health_logger.dart';
 import 'package:lifeos/core/services/connectivity_service.dart';
+import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/services/performance_logger.dart';
@@ -217,6 +220,16 @@ Future<void> main() async {
     );
     StartupTracker.mark('T2: Composition root ready');
 
+    // ── Faz 1.7: rehydrate routine reminder notifications ──
+    // OS notification schedulers (Android AlarmManager, iOS
+    // UNUserNotificationCenter) both wipe pending notifications on device
+    // reboot; Android also wipes them on app force-stop/update. Without a
+    // rehydrate on every cold boot, reminders silently stop firing until
+    // the user happens to re-save a routine. Fire-and-forget (unawaited)
+    // so this never delays first paint; every failure mode inside is
+    // caught so it can never crash app launch.
+    unawaited(_rehydrateRoutineNotifications(container));
+
     logger = container.read(appHealthLoggerProvider);
 
     final initDuration =
@@ -245,10 +258,19 @@ Future<void> main() async {
         // Privacy-first: never ship user PII to Sentry.
         options.sendDefaultPii = false;
         options.beforeSend = (event, hint) {
+          // Honour the in-app crash-reporting opt-out (Settings › Privacy):
+          // when off, drop the event entirely. Defaults ON; reads safely even
+          // before the meta box is open (see HiveService).
+          if (!HiveService.readCrashReportingEnabled()) return null;
           // Strip obvious PII envelopes before transmission. The wider
           // PII filtering layer lives in core/error/error_handler.dart.
           event.user = null;
           return event;
+        };
+        // Same opt-out for performance transactions.
+        options.beforeSendTransaction = (transaction, hint) {
+          if (!HiveService.readCrashReportingEnabled()) return null;
+          return transaction;
         };
       },
       appRunner: bootstrap,
@@ -268,4 +290,66 @@ Future<void> main() async {
       Sentry.captureException(error, stackTrace: stackTrace);
     }
   });
+}
+
+/// Faz 1.7: re-arms every persisted routine's reminder notification on app
+/// boot. [RoutineNotificationService.rehydrateAll] itself is idempotent
+/// (cancel-then-recreate per routine, reusing the same [schedule] path the
+/// routine builder and onboarding use) and no-ops when notification
+/// permission isn't granted — so it's safe to call unconditionally on every
+/// launch, not just after onboarding.
+///
+/// Local storage is intentionally NOT opened in [main]'s `bootstrap()` —
+/// `BootScreen` (mounted by `runApp`) owns `HiveService.init()` plus the
+/// plaintext→encrypted DB migration (`DatabaseBootManager` /
+/// `MigrationOrchestrator`), which must finish before anything queries
+/// `AppDatabase`. Querying earlier could race that migration (Drift's lazy
+/// connection would create the encrypted file on first touch, making the
+/// migrator believe migration already happened). So this waits for
+/// [DatabaseBootManager] to report [DbBootStatus.success] before touching
+/// the routines table, bounded so a stuck/failed boot (RecoveryScreen)
+/// can't poll forever in the background.
+Future<void> _rehydrateRoutineNotifications(
+    ProviderContainer container) async {
+  try {
+    // init() is otherwise only called from the onboarding "enable
+    // reminders" step. On relaunch (no onboarding replay) the notification
+    // CHANNEL must be re-created before rehydrate can schedule — but pass
+    // requestPermission:false so this boot path never fires the OS permission
+    // prompt out of context (onboarding still owns the contextual ask).
+    // Idempotent by contract, internally try/catch-guarded.
+    final notifSvc = container.read(routineNotificationServiceProvider);
+    await notifSvc.init(requestPermission: false);
+
+    const pollInterval = Duration(milliseconds: 500);
+    const maxAttempts = 60; // ~30s ceiling — generous for a slow migration
+    for (var attempt = 0; attempt < maxAttempts; attempt++) {
+      final status = DatabaseBootManager.status;
+      if (status == DbBootStatus.success) {
+        await notifSvc.rehydrateAll();
+        return;
+      }
+      final stillBooting = status == DbBootStatus.idle ||
+          status == DbBootStatus.loading ||
+          status == DbBootStatus.migrating;
+      if (!stillBooting) {
+        // Terminal failure (RecoveryScreen is showing) — DB isn't safe to
+        // touch; skip rehydrate for this launch rather than wait forever.
+        if (kDebugMode) {
+          debugPrint(
+              '[Notifications] rehydrate skipped — DB boot failed ($status)');
+        }
+        return;
+      }
+      await Future.delayed(pollInterval);
+    }
+    if (kDebugMode) {
+      debugPrint('[Notifications] rehydrate skipped — DB boot timed out');
+    }
+  } catch (e, s) {
+    ErrorHandler.handle(e, s);
+    if (kDebugMode) {
+      debugPrint('[Notifications] rehydrate failed (graceful): $e');
+    }
+  }
 }

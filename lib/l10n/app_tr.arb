@@ -771,6 +771,7 @@
   "healthPss10MenuSub": "10 soru · algılanan stres",
   "healthIntegrationsMenu": "Sağlık entegrasyonları",
   "healthIntegrationsMenuSub": "Apple Health / Watch / Fit",
+  "healthAnalyticsMenuSub": "Korelasyon, performans ve eksiklik içgörüleri",
   "healthReadinessLabel": "READINESS",
   "healthMetricMovement": "Hareket",
   "healthErrorWithDetail": "Hata: {error}",
@@ -2868,7 +2869,7 @@
   "resetPasswordSuccess": "Şifren güncellendi.",
   "resetPasswordFailed": "Şifre güncellenemedi. Lütfen tekrar dene.",
   "onb2HeroTitle": "Hayatının tamamını gören tek AI.",
-  "onb2HeroQuote": "Hiçbir şey cihazından çıkmaz.",
+  "onb2HeroQuote": "Sen açmadıkça hiçbir şey cihazından çıkmaz.",
   "onb2Proof1T": "Şifreli",
   "onb2Proof1D": "SQLCipher ile cihazda kilitli. Bulut opsiyonel.",
   "onb2Proof2T": "Hesapsız",
@@ -2957,13 +2958,14 @@
   "pw2RowQuickAdd": "Hızlı ekleme",
   "pw2RowWeekly": "Haftalık özet",
   "pw2RowRoutines": "Aktif rutin",
+  "pw2RowTrackers": "Özel izleyici",
   "pw2RowAiJournal": "Cihaz-içi AI günlük analiz",
   "pw2RowCross": "Alanlar-arası korelasyon",
   "pw2RowHealth": "HealthKit / Health Connect",
   "pw2RowMonthly": "Aylık özet",
   "pw2RowVoiceZ": "Sesli Z-Raporu",
   "pw2RowAnalytics": "Gelişmiş analitik",
-  "pw2RowSync": "Şifreli bulut sync + yedek",
+  "pw2RowSync": "Cihazlar arası izleyici senkronu",
   "pw2RowExport": "Veri dışa aktarımı",
   "pw2TrialTitle": "14 günlük deneme · ne zaman ne olur",
   "pw2TrialNoSurprise": "Sürpriz yok. Tarihler net.",
@@ -3180,6 +3182,9 @@
   "privacyVerbosityNormal": "Normal",
   "privacyVerbosityVerbose": "Ayrıntılı",
   "privacyVerbosityHelp": "Sessiz yalnızca uyarıları ve hataları günlüğe kaydeder. Ayrıntılı, destek için daha fazla ayrıntı ekler.",
+  "privacyCrashReportsTitle": "Çökme raporları",
+  "privacyCrashReportsBody": "Anonim çökme raporları hataları düzeltmemize yardımcı olur. Kişisel verini asla içermez. Vazgeçmek için kapat.",
+  "privacyCrashReportsToggle": "Anonim çökme raporu gönder",
   "privacyControlTitle": "Kontrol Sizde",
   "privacyControlBody1": "Verileri istediğiniz zaman silin veya arşivleyin",
   "privacyControlBody2": "Verilerinizi dışa aktarın veya geri yükleyin",
@@ -4702,5 +4707,18 @@
   "legalTermsS7Heading": "7. Fesih",
   "legalTermsS7P1": "Bu koşulları ihlal edersen hesabını askıya alma veya kapatma hakkını saklı tutarız. Sen de istediğin zaman hesabını silebilirsin (Ben → Hesabımı sil).",
   "legalTermsS8Heading": "8. Uygulanacak hukuk",
-  "legalTermsS8P1": "Bu koşullar Türkiye Cumhuriyeti hukukuna tabidir. Anlaşmazlıklar İstanbul mahkemelerinin yetkisindedir."
+  "legalTermsS8P1": "Bu koşullar Türkiye Cumhuriyeti hukukuna tabidir. Anlaşmazlıklar İstanbul mahkemelerinin yetkisindedir.",
+  "routerMissingDateParam": "Eksik tarih parametresi",
+  "routerMissingTrackerId": "Eksik izleyici ID'si",
+  "routerMissingTaskId": "Eksik görev ID'si",
+  "routerNotFoundTitle": "Sayfa bulunamadı",
+  "routerNotFoundMessage": "Aradığını bulamadık.\n{location}",
+  "@routerNotFoundMessage": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "routerNotFoundGoHomeButton": "Ana sayfaya dön"
 }

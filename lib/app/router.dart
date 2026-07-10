@@ -238,8 +238,10 @@ final router = GoRouter(
           builder: (context, state) {
             final date = state.uri.queryParameters['date'];
             if (date == null || date.isEmpty) {
-              return const Scaffold(
-                  body: Center(child: Text('Missing date parameter')));
+              return Scaffold(
+                  body: Center(
+                      child: Text(AppLocalizations.of(context)!
+                          .routerMissingDateParam)));
             }
             return LogEditScreen(dateKey: date);
           },
@@ -252,8 +254,10 @@ final router = GoRouter(
           builder: (context, state) {
             final id = state.pathParameters['id'];
             if (id == null || id.isEmpty) {
-              return const Scaffold(
-                  body: Center(child: Text('Missing tracker id')));
+              return Scaffold(
+                  body: Center(
+                      child: Text(AppLocalizations.of(context)!
+                          .routerMissingTrackerId)));
             }
             return TrackerDetailScreen(trackerId: id);
           },
@@ -381,20 +385,22 @@ class _RouteNotFoundScreen extends StatelessWidget {
               ),
               const SizedBox(height: LifeTokens.space4),
               Text(
-                'Page not found',
+                AppLocalizations.of(context)!.routerNotFoundTitle,
                 style: LifeType.h2(context),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: LifeTokens.space2),
               Text(
-                "We couldn't find what you were looking for.\n$location",
+                AppLocalizations.of(context)!
+                    .routerNotFoundMessage(location),
                 style: LifeType.body(context)
                     .copyWith(color: LifeTokens.inkSecondary),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: LifeTokens.space6),
               LifeButton(
-                label: 'Go home',
+                label: AppLocalizations.of(context)!
+                    .routerNotFoundGoHomeButton,
                 icon: Icons.home_outlined,
                 onPressed: () => context.go('/'),
               ),

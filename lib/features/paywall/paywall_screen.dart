@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:lifeos/core/services/subscription_service.dart';
@@ -466,10 +467,10 @@ class _ComparisonTable extends StatelessWidget {
       (l10n.pw2RowDomains, _check, _check, _check),
       (l10n.pw2RowQuickAdd, _check, _check, _check),
       (l10n.pw2RowWeekly, _check, _check, _check),
-      (l10n.pw2RowRoutines, '5', '∞', '∞'),
+      (l10n.pw2RowTrackers, '5', '∞', '∞'),
       (l10n.pw2RowAiJournal, _dash, _check, _check),
       (l10n.pw2RowCross, _dash, _check, _check),
-      (l10n.pw2RowHealth, _dash, _check, _check),
+      (l10n.pw2RowHealth, _check, _check, _check),
       (l10n.pw2RowMonthly, _dash, _check, _check),
       (l10n.pw2RowVoiceZ, _dash, _dash, _check),
       (l10n.pw2RowAnalytics, _dash, _dash, _check),
@@ -491,8 +492,13 @@ class _ComparisonTable extends StatelessWidget {
             child: Row(
               children: [
                 const Expanded(flex: 5, child: SizedBox()),
-                _planHeader(context, 'Free', l10n.pw2FreePrice,
-                    selectable: false, highlighted: false),
+                _planHeader(
+                  context,
+                  'Free',
+                  NumberFormat.simpleCurrency().format(0),
+                  selectable: false,
+                  highlighted: false,
+                ),
                 _planHeader(context, 'Plus', plusPrice ?? '—',
                     selectable: true,
                     highlighted: selected == SubscriptionTier.plus,

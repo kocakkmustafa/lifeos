@@ -33,6 +33,9 @@ class LifeTokens {
   // ── Accent + status ────────────────────────────────────────────────
   static const Color accent = Color(0xFFC86B3C); // terracotta
   static const Color accentSoft = Color(0xFFEADFCF);
+  // Text/icon color that sits ON an accent fill (buttons, chips). Canonical
+  // replacement for the scattered `Colors.white`-on-accent literals.
+  static const Color onAccent = Color(0xFFFFFFFF);
   static const Color success = Color(0xFF6B8E5A); // sage
   static const Color warning = Color(0xFFB88A3E); // amber
   static const Color danger = Color(0xFFA84A3A); // restrained red
@@ -43,6 +46,18 @@ class LifeTokens {
   static const Color domainEducation = Color(0xFF4A6FA5); // slate blue
   static const Color domainLife = Color(0xFF8E6BA0); // dusty plum
   static const Color domainVehicle = Color(0xFF5C7A8E); // ocean grey
+
+  // ── Categorical chart/series palette ───────────────────────────────
+  // Use instead of inventing a per-screen palette (portfolio et al.). Reuses
+  // the restrained domain/accent hues, ordered for adjacent-contrast on paper.
+  static const List<Color> chartSeries = <Color>[
+    domainFinance, // amber
+    domainHealth, // sage
+    domainEducation, // slate blue
+    domainLife, // dusty plum
+    accent, // terracotta
+    domainVehicle, // ocean grey
+  ];
 
   // ── Dark accent (NowCard inverted variant only) ────────────────────
   // The app is light-only; the only surviving dark token is the accent

@@ -23,7 +23,8 @@ enum SubscriptionTier {
 ///
 /// Tek dönem: aylık. Yearly ve lifetime varyantları v1.5.0+ ile kaldırıldı —
 /// piyasa testi sonucu yıllık discount + lifetime SKU'nun fiyat algısı
-/// zayıflattığı tespit edildi (Plus $8.90/ay, Pro $17.90/ay sabit fiyat).
+/// zayıflattığı tespit edildi (tek sabit aylık fiyat; güncel fiyat App Store
+/// Connect / Play Console'da yönetilir, kodda sabitlenmez).
 enum SubscriptionPeriod { monthly }
 
 /// A purchasable product surfaced on the paywall — combines a tier with a
@@ -108,7 +109,8 @@ class SubscriptionService {
   Stream<SubscriptionTier> get tierStream => _statusController.stream;
 
   // ── Product IDs (must match App Store Connect & Play Console) ─────────────
-  // Sadece 2 aylık SKU — Plus $8.90/ay, Pro $17.90/ay.
+  // Sadece 2 aylık SKU — güncel fiyatlar App Store Connect / Play Console'da
+  // yönetilir (kodda sabit fiyat yok; UI store'dan gelen fiyatı gösterir).
   static const _kPlusMonthlyId = 'com.mustafakaankocak.lifeos.plus.monthly';
   static const _kProMonthlyId = 'com.mustafakaankocak.lifeos.pro.monthly';
 

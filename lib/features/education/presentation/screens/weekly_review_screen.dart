@@ -79,7 +79,13 @@ class WeeklyReviewScreen extends ConsumerWidget {
                                 fontSize: 48, color: gradeColor)),
                       ),
                       const SizedBox(height: 16),
-                      Text(AppLocalizations.of(context)!.educationWeeklyReviewStudyTotal(metrics.totalHoursFormatted),
+                      Text(
+                          AppLocalizations.of(context)!
+                              .educationWeeklyReviewStudyTotal(
+                                  AppLocalizations.of(context)!
+                                      .unitHoursMinutesShort(
+                                          '${metrics.totalMinutes ~/ 60}',
+                                          '${metrics.totalMinutes % 60}')),
                           style: LifeType.body(context).copyWith(
                               fontWeight: FontWeight.w600,
                               fontSize: 17)),

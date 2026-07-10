@@ -87,8 +87,10 @@ final List<RouteBase> educationRoutes = [
     builder: (context, state) {
       final id = state.pathParameters['id'];
       if (id == null || id.isEmpty) {
-        return const Scaffold(
-            body: Center(child: Text('Missing task id')));
+        return Scaffold(
+            body: Center(
+                child: Text(
+                    AppLocalizations.of(context)!.routerMissingTaskId)));
       }
       return TaskDetailScreen(taskId: id);
     },

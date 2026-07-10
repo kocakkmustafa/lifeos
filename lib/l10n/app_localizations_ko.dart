@@ -1812,6 +1812,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthIntegrationsMenuSub => 'Apple Health / Watch / Fit';
 
   @override
+  String get healthAnalyticsMenuSub =>
+      'Correlations, performance & deficiency insights';
+
+  @override
   String get healthReadinessLabel => '준비도';
 
   @override
@@ -6419,7 +6423,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onb2HeroTitle => '당신의 삶 전체를 보는 단 하나의 AI.';
 
   @override
-  String get onb2HeroQuote => '어떤 것도 기기 밖으로 나가지 않습니다.';
+  String get onb2HeroQuote => '동기화를 켜지 않는 한 어떤 것도 기기 밖으로 나가지 않습니다.';
 
   @override
   String get onb2Proof1T => '암호화';
@@ -6690,6 +6694,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pw2RowRoutines => '활성 루틴';
 
   @override
+  String get pw2RowTrackers => 'Custom trackers';
+
+  @override
   String get pw2RowAiJournal => '온디바이스 AI 저널 분석';
 
   @override
@@ -6708,7 +6715,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pw2RowAnalytics => '고급 분석';
 
   @override
-  String get pw2RowSync => '암호화 클라우드 동기화+백업';
+  String get pw2RowSync => '기기 간 트래킹 동기화';
 
   @override
   String get pw2RowExport => '데이터 내보내기';
@@ -7147,6 +7154,16 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get privacyVerbosityHelp =>
       'Quiet logs only warnings and errors. Verbose adds more detail for support.';
+
+  @override
+  String get privacyCrashReportsTitle => 'Crash reports';
+
+  @override
+  String get privacyCrashReportsBody =>
+      'Anonymous crash reports help us fix bugs. They never include your personal data. Turn this off to opt out.';
+
+  @override
+  String get privacyCrashReportsToggle => 'Send anonymous crash reports';
 
   @override
   String get privacyControlTitle => 'Your Control';
@@ -10160,4 +10177,24 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get legalTermsS8P1 =>
       'These terms are governed by the laws of the Republic of Türkiye. Disputes are subject to the jurisdiction of the Istanbul courts.';
+
+  @override
+  String get routerMissingDateParam => 'Missing date parameter';
+
+  @override
+  String get routerMissingTrackerId => 'Missing tracker id';
+
+  @override
+  String get routerMissingTaskId => 'Missing task id';
+
+  @override
+  String get routerNotFoundTitle => 'Page not found';
+
+  @override
+  String routerNotFoundMessage(String location) {
+    return 'We couldn\'t find what you were looking for.\n$location';
+  }
+
+  @override
+  String get routerNotFoundGoHomeButton => 'Go home';
 }

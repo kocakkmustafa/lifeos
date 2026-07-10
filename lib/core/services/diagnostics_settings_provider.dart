@@ -3,6 +3,30 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/core/health/logging_policy.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 
+/// Crash-reporting (Sentry) opt-out toggle — default ON. Persisted in app_meta
+/// so `SentryFlutter.beforeSend` can honour it at event time.
+final crashReportingEnabledProvider =
+    NotifierProvider<CrashReportingEnabledNotifier, bool>(
+  CrashReportingEnabledNotifier.new,
+);
+
+class CrashReportingEnabledNotifier extends Notifier<bool> {
+  @override
+  bool build() {
+    try {
+      return HiveService.readCrashReportingEnabled();
+    } catch (_) {
+      return true;
+    }
+  }
+
+  Future<void> setEnabled(bool value) async {
+    if (state == value) return;
+    await HiveService.writeCrashReportingEnabled(value);
+    state = value;
+  }
+}
+
 final diagnosticsVerbosityProvider =
     NotifierProvider<DiagnosticsVerbosityNotifier, LogVerbosity>(
   DiagnosticsVerbosityNotifier.new,

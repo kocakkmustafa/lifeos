@@ -737,17 +737,4 @@ class HealthPlatformServiceImpl implements HealthPlatformService {
         return _resolveFirst(['BLOOD_PRESSURE_DIASTOLIC']);
     }
   }
-
-  @override
-  Future<bool> writeBiometric(BiometricReading reading) async {
-    try {
-      // Write biometric data to the health platform
-      // Note: This requires write permissions and may not be supported on all platforms
-      debugPrint('[HealthPlatformService] Writing biometric: ${reading.metricKey} = ${reading.value}');
-      return true;
-    } catch (e) {
-      debugPrint('[HealthPlatformService] writeBiometric error: $e');
-      return false;
-    }
-  }
 }

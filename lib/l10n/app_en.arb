@@ -771,6 +771,7 @@
   "healthPss10MenuSub": "10 questions · perceived stress",
   "healthIntegrationsMenu": "Health integrations",
   "healthIntegrationsMenuSub": "Apple Health / Watch / Fit",
+  "healthAnalyticsMenuSub": "Correlations, performance & deficiency insights",
   "healthReadinessLabel": "READINESS",
   "healthMetricMovement": "Movement",
   "healthErrorWithDetail": "Error: {error}",
@@ -2868,7 +2869,7 @@
   "resetPasswordSuccess": "Your password has been updated.",
   "resetPasswordFailed": "Could not update the password. Please try again.",
   "onb2HeroTitle": "The only AI that sees your whole life.",
-  "onb2HeroQuote": "Nothing leaves your device.",
+  "onb2HeroQuote": "Nothing leaves your device unless you turn on sync.",
   "onb2Proof1T": "Encrypted",
   "onb2Proof1D": "Locked on device with SQLCipher. Cloud is optional.",
   "onb2Proof2T": "No account",
@@ -2957,13 +2958,14 @@
   "pw2RowQuickAdd": "Quick add",
   "pw2RowWeekly": "Weekly digest",
   "pw2RowRoutines": "Active routines",
+  "pw2RowTrackers": "Custom trackers",
   "pw2RowAiJournal": "On-device AI journal analysis",
   "pw2RowCross": "Cross-domain correlations",
   "pw2RowHealth": "HealthKit / Health Connect",
   "pw2RowMonthly": "Monthly digest",
   "pw2RowVoiceZ": "Voice Z-Report",
   "pw2RowAnalytics": "Advanced analytics",
-  "pw2RowSync": "Encrypted cloud sync + backup",
+  "pw2RowSync": "Tracker sync across devices",
   "pw2RowExport": "Data export",
   "pw2TrialTitle": "14-day trial · what happens when",
   "pw2TrialNoSurprise": "No surprises. Dates are clear.",
@@ -3180,6 +3182,9 @@
   "privacyVerbosityNormal": "Normal",
   "privacyVerbosityVerbose": "Verbose",
   "privacyVerbosityHelp": "Quiet logs only warnings and errors. Verbose adds more detail for support.",
+  "privacyCrashReportsTitle": "Crash reports",
+  "privacyCrashReportsBody": "Anonymous crash reports help us fix bugs. They never include your personal data. Turn this off to opt out.",
+  "privacyCrashReportsToggle": "Send anonymous crash reports",
   "privacyControlTitle": "Your Control",
   "privacyControlBody1": "Delete or archive data anytime",
   "privacyControlBody2": "Export or restore your data",
@@ -4702,5 +4707,18 @@
   "legalTermsS7Heading": "7. Termination",
   "legalTermsS7P1": "If you violate these terms, we reserve the right to suspend or close your account. You may also delete your account anytime (Me → Delete account).",
   "legalTermsS8Heading": "8. Governing law",
-  "legalTermsS8P1": "These terms are governed by the laws of the Republic of Türkiye. Disputes are subject to the jurisdiction of the Istanbul courts."
+  "legalTermsS8P1": "These terms are governed by the laws of the Republic of Türkiye. Disputes are subject to the jurisdiction of the Istanbul courts.",
+  "routerMissingDateParam": "Missing date parameter",
+  "routerMissingTrackerId": "Missing tracker id",
+  "routerMissingTaskId": "Missing task id",
+  "routerNotFoundTitle": "Page not found",
+  "routerNotFoundMessage": "We couldn't find what you were looking for.\n{location}",
+  "@routerNotFoundMessage": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "routerNotFoundGoHomeButton": "Go home"
 }

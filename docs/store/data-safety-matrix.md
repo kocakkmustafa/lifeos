@@ -11,7 +11,7 @@ Gerçek veri akışına göre (2026-06, cloud AI KAPALI build). Privacy policy �
 | App activity → App interactions | HAYIR | — | — | — | Analytics SDK yok |
 | App info & performance → Crash logs | EVET (Sentry DSN build'e girerse) | Hayır | Evet (opt-out) | Analytics/diagnostics | sendDefaultPii=false, user=null |
 | App info & performance → Diagnostics | EVET (Sentry ile) | Hayır | Evet | Diagnostics | |
-| Device/other IDs | HAYIR | — | — | — | Reklam/tracking ID kullanılmıyor |
+| Device/other IDs | EVET (yalnız sync açıksa) | Hayır | Evet | App functionality | ⚠️ Rastgele **kurulum-başına UUID** (`uuid.v4`, secure storage — `DeviceIdService.getOrCreateDeviceId()`); Supabase `trackers`/`tracker_entries` satırlarına yazılır (`sync_service.dart`), çok-cihaz sync çakışma çözümü için. DONANIM/reklam/tracking ID DEĞİL. **Play Console formu bunu "Collected: Yes / App functionality / Not shared / Not for tracking" olarak GÜNCELLENMELİ** (eski "Hayır" beyanı gerçekle çelişiyordu). |
 | Financial info | HAYIR (cihaz-içi; sync'te tracker değerleri "Health info" değil "Other app activity" altında değerlendirilebilir — formda "Other user-generated content" işaretle) | Hayır | Evet | App functionality | Banka bağlantısı YOK |
 
 **Data deletion bölümü:** "Yes, users can request data deletion" → URL: `https://lifeos-legal.vercel.app/delete-account` + in-app path var.
@@ -24,9 +24,10 @@ Gerçek veri akışına göre (2026-06, cloud AI KAPALI build). Privacy policy �
 | Contact Info → Email | Collected (hesap açılırsa) | Yes | No |
 | Health & Fitness | Collected (yalnız sync açıksa) | Yes | No |
 | Diagnostics → Crash Data | Collected (Sentry varsa) | **No** (user=null) | No |
-| Identifiers / Usage Data / Location | Not collected | — | — |
+| Identifiers → Device ID | Collected (yalnız sync açıksa: kurulum-başına UUID, App Functionality) | Yes | No |
+| Usage Data / Location | Not collected | — | — |
 
-ATT (App Tracking Transparency): GEREKMEZ — tracking yok, reklam SDK'sı yok.
+ATT (App Tracking Transparency): GEREKMEZ — device ID yalnız sync/uygulama-işlevi için; çapraz-uygulama tracking YOK, reklam SDK'sı YOK.
 
 ## 3. Health Connect izin gerekçeleri (Play declaration formuna)
 

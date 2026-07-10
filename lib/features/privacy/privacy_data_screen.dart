@@ -101,6 +101,31 @@ class PrivacyDataScreen extends ConsumerWidget {
               ),
             ),
           ),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.privacyCrashReportsTitle,
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(l10n.privacyCrashReportsBody),
+                  const SizedBox(height: 4),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l10n.privacyCrashReportsToggle),
+                    value: ref.watch(crashReportingEnabledProvider),
+                    onChanged: (v) => ref
+                        .read(crashReportingEnabledProvider.notifier)
+                        .setEnabled(v),
+                  ),
+                ],
+              ),
+            ),
+          ),
           _section(
             title: l10n.privacyControlTitle,
             body: [
