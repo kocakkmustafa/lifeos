@@ -22,7 +22,12 @@ import 'package:lifeos/domain/models/cross_module/routine.dart';
 abstract class RoutineNotificationService {
   /// One-time init at app boot (request permissions, configure channels).
   /// Idempotent — safe to call multiple times.
-  Future<void> init();
+  /// Initialize the notification channel and, when [requestPermission] is
+  /// true, ask for the OS notification permission if not yet decided. The
+  /// onboarding "enable reminders" step uses the default (prompt in context);
+  /// boot-time rehydrate passes false to set up channels WITHOUT a prompt so
+  /// it never pre-empts that contextual ask.
+  Future<void> init({bool requestPermission = true});
 
   /// Schedule (or reschedule) the daily reminder for [routine]. If the
   /// routine has no `metadata.reminderTime`, this is a no-op.
@@ -47,7 +52,7 @@ class NoOpRoutineNotificationService implements RoutineNotificationService {
   final _log = Logger('NoOpRoutineNotificationService');
 
   @override
-  Future<void> init() async {
+  Future<void> init({bool requestPermission = true}) async {
     _log.fine('init() — noop');
   }
 
@@ -133,7 +138,7 @@ class AwesomeRoutineNotificationService
       };
 
   @override
-  Future<void> init() async {
+  Future<void> init({bool requestPermission = true}) async {
     try {
       final l10n = _l10n();
       await AwesomeNotifications().initialize(
@@ -153,12 +158,17 @@ class AwesomeRoutineNotificationService
         debug: false,
       );
 
-      // Permissions are opt-in — only prompt if the user hasn't decided.
-      final allowed =
-          await AwesomeNotifications().isNotificationAllowed();
-      if (!allowed) {
-        await AwesomeNotifications()
-            .requestPermissionToSendNotifications();
+      // Permissions are opt-in — only prompt if the caller wants an
+      // interactive ask AND the user hasn't decided. Boot rehydrate passes
+      // requestPermission:false so it never pre-empts onboarding's prompt;
+      // channels are already set up above so already-granted users still work.
+      if (requestPermission) {
+        final allowed =
+            await AwesomeNotifications().isNotificationAllowed();
+        if (!allowed) {
+          await AwesomeNotifications()
+              .requestPermissionToSendNotifications();
+        }
       }
     } catch (e) {
       _log.warning('init failed (ignoring): $e');
@@ -227,6 +237,22 @@ class AwesomeRoutineNotificationService
 
   @override
   Future<void> rehydrateAll() async {
+    // Faz 1.7: skip the DB scan + reschedule loop entirely when the user
+    // hasn't granted notification permission — rehydration would be pure
+    // overhead (every schedule() call below would fail at the OS level
+    // anyway). Fails OPEN on an inconclusive permission check (still try)
+    // so a transient plugin glitch never blocks a legitimate rehydrate.
+    var allowed = true;
+    try {
+      allowed = await AwesomeNotifications().isNotificationAllowed();
+    } catch (e) {
+      _log.fine('rehydrateAll — permission check failed, proceeding: $e');
+    }
+    if (!allowed) {
+      _log.fine('rehydrateAll — notifications not permitted, skipping');
+      return;
+    }
+
     final rows = await (_db.select(_db.routines)
           ..where((r) => r.deletedAt.isNull()))
         .get();
