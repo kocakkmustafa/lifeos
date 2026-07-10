@@ -11,6 +11,7 @@ import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/z_report_pipeline.dart';
 import 'package:lifeos/features/brain/integrations/capture_services.dart';
 import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
+import 'package:lifeos/features/z_raporu/domain/services/voice_recording_service.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -19,8 +20,11 @@ import 'package:lifeos/shared/design/tokens.dart';
 /// Üç bölüm:
 ///  1. **Sesli rapor** — kayıt başlat/durdur ([audioCaptureServiceProvider]).
 ///     Durunca [LocalAiService.transcribe] transkripti DÜZENLENEBİLİR bir
-///     TextField'a düşürür; model yokken transcribe '' döner → kullanıcı elle
-///     yazabilir.
+///     TextField'a düşürür. Gemma native ses yoksa/boş dönerse (örn.
+///     `standard` profilde — yalnız `full`/E4B native ses destekler), kayıtla
+///     PARALEL dinleyen cihaz-içi [VoiceRecordingService] (`speech_to_text`)
+///     yedeğine düşer; o da boşsa mevcut metin korunur, kullanıcı elle yazar.
+///     Her iki yol da cihaz-içi — bulut yok.
 ///  2. **Yemek fotoğrafı** — çek/galeriden seç ([photoCaptureServiceProvider]),
 ///     küçük önizleme(ler). [LocalAiService.describeImage] stub'da boş → "AI
 ///     hazır olunca otomatik analiz" notu.
@@ -44,6 +48,12 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
   /// Seçilen/çekilen yemek fotoğrafı dosya yolları (birden çok eklenebilir).
   final List<String> _photoPaths = <String>[];
 
+  /// Cihaz-içi `speech_to_text` yedeği — [LocalAiService.transcribe] (Gemma
+  /// native ses) boş dönerse (örn. `standard` profilde native ses yok)
+  /// devreye girer. Kayıtla PARALEL dinler; kendi try/catch'iyle sessizce
+  /// düşer, hiçbir yolu bloklamaz.
+  final VoiceRecordingService _sttFallback = VoiceRecordingService();
+
   bool _recording = false;
   bool _transcribing = false;
   bool _ingesting = false;
@@ -57,6 +67,7 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
   @override
   void dispose() {
     _transcriptCtrl.dispose();
+    _sttFallback.dispose();
     super.dispose();
   }
 
@@ -75,6 +86,13 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
       } catch (_) {
         path = null;
       }
+      // Paralel dinleyen STT yedeğini de durdur (başlatılabildiyse).
+      String fallbackText = '';
+      try {
+        fallbackText = await _sttFallback.stopListening();
+      } catch (_) {
+        fallbackText = '';
+      }
       String text = '';
       if (path != null && path.isNotEmpty) {
         try {
@@ -83,10 +101,16 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
           text = '';
         }
       }
+      // Gemma native ses yoksa/boşsa (örn. `standard` profil) cihaz-içi
+      // speech_to_text yedeğine düş — kullanıcı yine de metin görsün.
+      if (text.trim().isEmpty && fallbackText.trim().isNotEmpty) {
+        text = fallbackText;
+      }
       if (!mounted) return;
       setState(() {
         _transcribing = false;
-        // Model yoksa transcribe '' döner → mevcut metni koru, üzerine yazma.
+        // İkisi de boş döndüyse mevcut metni koru, üzerine yazma — asla
+        // metin uydurma (dürüst boş durum).
         if (text.trim().isNotEmpty) {
           final existing = _transcriptCtrl.text.trim();
           _transcriptCtrl.text =
@@ -98,6 +122,22 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
         await audio.start();
       } catch (_) {
         // İzin/plugin yoksa sessizce yut — kullanıcı elle yazabilir.
+      }
+      // STT yedeğini yalnız Gemma native ses YOKKEN (standard/basic profil)
+      // paralel başlat. `full`/E4B'de native ses zaten çalışır; aynı mikrofonu
+      // iki motorla paylaşıp o (çalışan) yolu bozmayalım.
+      final activeModel =
+          await ref.read(localAiServiceProvider).activeModel();
+      final gemmaHandlesAudio =
+          activeModel.capabilities.contains(AiCapability.transcribe);
+      if (!gemmaHandlesAudio) {
+        try {
+          if (await _sttFallback.initialize()) {
+            _sttFallback.startListening();
+          }
+        } catch (_) {
+          // İzin/plugin yoksa sessizce yut — kullanıcı elle yazabilir.
+        }
       }
       if (!mounted) return;
       setState(() => _recording = true);
