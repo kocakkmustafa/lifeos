@@ -12940,6 +12940,12 @@ abstract class AppLocalizations {
   /// **'Your mentor starts speaking here as you log your study.'**
   String get educationMentorEmpty;
 
+  /// No description provided for @educationMentorRoleTag.
+  ///
+  /// In en, this message translates to:
+  /// **'MENTOR'**
+  String get educationMentorRoleTag;
+
   /// No description provided for @educationHeroEmptyHint.
   ///
   /// In en, this message translates to:

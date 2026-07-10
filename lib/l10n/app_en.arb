@@ -3025,6 +3025,7 @@
   "healthEmptyMeasurementHistory": "No measurements logged yet.",
   "healthEmptyLogCta": "Add log",
   "educationMentorEmpty": "Your mentor starts speaking here as you log your study.",
+  "educationMentorRoleTag": "MENTOR",
   "educationHeroEmptyHint": "Your weekly total and daily breakdown build here as you log study time.",
   "educationEmptyToday": "No study logged for today.",
   "educationEmptyCourses": "You haven't added any courses yet.",

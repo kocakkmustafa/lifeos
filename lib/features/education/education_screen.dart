@@ -37,15 +37,21 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
     ];
   }
 
-  static const _weekDays = [
-    ('Pzt', '—', false),
-    ('Sal', '—', false),
-    ('Çar', '—', false),
-    ('Per', '—', false),
-    ('Cum', '—', false),
-    ('Cmt', '—', false),
-    ('Paz', '—', false),
-  ];
+  /// Day labels come from l10n (`monthlyWeekdayMon`..`monthlyWeekdaySun`);
+  /// the per-day value/active data stays hardcoded here as an honest empty
+  /// state until this hero card is wired to real weekly totals.
+  List<(String, String, bool)> _weekDays(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return [
+      (l10n.monthlyWeekdayMon, '—', false),
+      (l10n.monthlyWeekdayTue, '—', false),
+      (l10n.monthlyWeekdayWed, '—', false),
+      (l10n.monthlyWeekdayThu, '—', false),
+      (l10n.monthlyWeekdayFri, '—', false),
+      (l10n.monthlyWeekdaySat, '—', false),
+      (l10n.monthlyWeekdaySun, '—', false),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +67,7 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
           _hero(context),
           const SizedBox(height: LifeTokens.space5),
           AiCard(
-            roleTag: 'MENTOR',
+            roleTag: AppLocalizations.of(context)!.educationMentorRoleTag,
             body: AppLocalizations.of(context)!.educationMentorEmpty,
           ),
           const SizedBox(height: LifeTokens.space4),
@@ -247,6 +253,7 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
   }
 
   Widget _hero(BuildContext context) {
+    final weekDays = _weekDays(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -274,16 +281,16 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
         const SizedBox(height: 16),
         Row(
           children: [
-            for (var i = 0; i < _weekDays.length; i++)
+            for (var i = 0; i < weekDays.length; i++)
               Expanded(
                 child: Padding(
                   padding: EdgeInsets.only(
-                    right: i == _weekDays.length - 1 ? 0 : 6,
+                    right: i == weekDays.length - 1 ? 0 : 6,
                   ),
                   child: _DayPill(
-                    day: _weekDays[i].$1,
-                    value: _weekDays[i].$2,
-                    active: _weekDays[i].$3,
+                    day: weekDays[i].$1,
+                    value: weekDays[i].$2,
+                    active: weekDays[i].$3,
                   ),
                 ),
               ),

@@ -242,18 +242,9 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
             const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
-              child: ElevatedButton(
+              child: LifeButton.accent(
+                label: AppLocalizations.of(context)!.healthStressSaveNow,
                 onPressed: () => _saveStress(context),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: LifeTokens.accent,
-                  foregroundColor: LifeTokens.bgPrimary,
-                  elevation: 0,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
-                ),
-                child:
-                    Text(AppLocalizations.of(context)!.healthStressSaveNow),
               ),
             ),
           ],
@@ -394,17 +385,9 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
             const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
-              child: ElevatedButton(
+              child: LifeButton.accent(
+                label: AppLocalizations.of(context)!.healthSaveButton,
                 onPressed: () => _saveMeasurement(context),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: LifeTokens.accent,
-                  foregroundColor: LifeTokens.bgPrimary,
-                  elevation: 0,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
-                ),
-                child: Text(AppLocalizations.of(context)!.healthSaveButton),
               ),
             ),
           ],

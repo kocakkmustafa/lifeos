@@ -3025,6 +3025,7 @@
   "healthEmptyMeasurementHistory": "Henüz ölçüm kaydı yok.",
   "healthEmptyLogCta": "Log ekle",
   "educationMentorEmpty": "Çalışmalarını logladıkça mentorun burada konuşmaya başlar.",
+  "educationMentorRoleTag": "MENTÖR",
   "educationHeroEmptyHint": "Çalışma logladıkça haftalık toplamın ve günlük dağılımın burada oluşur.",
   "educationEmptyToday": "Bugün için çalışma kaydı yok.",
   "educationEmptyCourses": "Henüz kurs eklemedin.",

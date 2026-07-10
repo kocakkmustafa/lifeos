@@ -7002,6 +7002,9 @@ class AppLocalizationsTr extends AppLocalizations {
       'Çalışmalarını logladıkça mentorun burada konuşmaya başlar.';
 
   @override
+  String get educationMentorRoleTag => 'MENTÖR';
+
+  @override
   String get educationHeroEmptyHint =>
       'Çalışma logladıkça haftalık toplamın ve günlük dağılımın burada oluşur.';
 

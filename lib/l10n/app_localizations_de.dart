@@ -7059,6 +7059,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Your mentor starts speaking here as you log your study.';
 
   @override
+  String get educationMentorRoleTag => 'MENTOR';
+
+  @override
   String get educationHeroEmptyHint =>
       'Your weekly total and daily breakdown build here as you log study time.';
 
