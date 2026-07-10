@@ -64,6 +64,11 @@ class LifeTokens {
   // used by the inverted NowCard surface (`now_card.dart`).
   static const Color accentDark = Color(0xFFD88255);
 
+  // ── Gradients ────────────────────────────────────────────────────
+  // Two-stop accent gradient shared by ≥2 call sites (avatar rings, CTA
+  // fills). Formerly `GlassTheme.primaryGradient`.
+  static const List<Color> primaryGradient = <Color>[accent, accentSoft];
+
   // ── Spacing scale (8 px grid) ──────────────────────────────────────
   static const double space1 = 4;
   static const double space2 = 8;

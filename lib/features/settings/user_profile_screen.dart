@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
-import 'package:lifeos/shared/theme/glass_theme.dart';
 import 'package:lifeos/shared/widgets/glass_card.dart';
 import 'package:lifeos/features/today/presentation/widgets/marble_background.dart';
 
@@ -99,10 +98,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         gradient: const LinearGradient(
-                          colors: GlassTheme.primaryGradient,
+                          colors: LifeTokens.primaryGradient,
                         ),
                         border: Border.all(
-                          color: GlassTheme.primary.withValues(alpha: 0.4),
+                          color: LifeTokens.accent.withValues(alpha: 0.4),
                           width: 2,
                         ),
                       ),
@@ -127,11 +126,21 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     const SizedBox(height: 8),
                     Text(
                       _nameController.text,
-                      style: GlassTheme.headingSmall,
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                        color: LifeTokens.inkPrimary,
+                        height: 1.4,
+                      ),
                     ),
                     Text(
                       _emailController.text,
-                      style: GlassTheme.bodyMedium,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w400,
+                        color: LifeTokens.inkSecondary,
+                        height: 1.5,
+                      ),
                     ),
                   ],
                 ),
@@ -234,7 +243,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   children: [
                     _goalRow(Icons.local_fire_department_rounded,
                         l10n.settingsProfileGoalDailyCalories, _calorieGoalController, 'kcal',
-                        color: GlassTheme.healthColor),
+                        color: LifeTokens.domainHealth),
                     const SizedBox(height: 12),
                     _goalRow(Icons.water_drop_rounded, l10n.settingsProfileGoalDailyWater,
                         _waterGoalController, 'ml',
@@ -250,11 +259,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     const SizedBox(height: 12),
                     _goalRow(Icons.savings_rounded, l10n.settingsProfileGoalMonthlySavings,
                         _savingsGoalController, 'TL',
-                        color: GlassTheme.financeColor),
+                        color: LifeTokens.domainFinance),
                     const SizedBox(height: 12),
                     _goalRow(Icons.auto_stories_rounded, l10n.settingsProfileGoalYearlyReading,
                         _readingGoalController, l10n.settingsProfileUnitBooks,
-                        color: GlassTheme.educationColor),
+                        color: LifeTokens.domainEducation),
                   ],
                 ),
               ),
@@ -293,12 +302,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: GlassTheme.primaryGradient,
+                      colors: LifeTokens.primaryGradient,
                     ),
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: [
                       BoxShadow(
-                        color: GlassTheme.primary.withValues(alpha: 0.3),
+                        color: LifeTokens.accent.withValues(alpha: 0.3),
                         blurRadius: 12,
                         offset: const Offset(0, 4),
                       ),
@@ -343,7 +352,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         style: const TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w800,
-          color: GlassTheme.primary,
+          color: LifeTokens.accent,
           letterSpacing: 1.2,
         ),
       ),
@@ -361,7 +370,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       children: [
         Text(label,
             style: const TextStyle(
-                color: GlassTheme.textSecondary,
+                color: LifeTokens.inkSecondary,
                 fontSize: 12,
                 fontWeight: FontWeight.w600)),
         const SizedBox(height: 6),
@@ -369,27 +378,27 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           controller: controller,
           keyboardType: keyboardType,
           style:
-              const TextStyle(color: GlassTheme.textPrimary, fontSize: 15),
+              const TextStyle(color: LifeTokens.inkPrimary, fontSize: 15),
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: const TextStyle(
-                color: GlassTheme.textTertiary, fontSize: 14),
+                color: LifeTokens.inkTertiary, fontSize: 14),
             filled: true,
-            fillColor: GlassTheme.cardGlass,
+            fillColor: LifeTokens.bgElevated,
             contentPadding:
                 const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: GlassTheme.cardBorder),
+              borderSide: const BorderSide(color: LifeTokens.line),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: GlassTheme.cardBorder),
+              borderSide: const BorderSide(color: LifeTokens.line),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide:
-                  const BorderSide(color: GlassTheme.primary, width: 1.5),
+                  const BorderSide(color: LifeTokens.accent, width: 1.5),
             ),
           ),
         ),
@@ -404,7 +413,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       children: [
         Text(label,
             style: const TextStyle(
-                color: GlassTheme.textSecondary,
+                color: LifeTokens.inkSecondary,
                 fontSize: 12,
                 fontWeight: FontWeight.w600)),
         const SizedBox(height: 6),
@@ -413,9 +422,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color: GlassTheme.cardGlass,
+              color: LifeTokens.bgElevated,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: GlassTheme.cardBorder),
+              border: Border.all(color: LifeTokens.line),
             ),
             child: Row(
               children: [
@@ -424,13 +433,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     value,
                     style: TextStyle(
                       color: value == 'Sec...'
-                          ? GlassTheme.textTertiary
-                          : GlassTheme.textPrimary,
+                          ? LifeTokens.inkTertiary
+                          : LifeTokens.inkPrimary,
                       fontSize: 15,
                     ),
                   ),
                 ),
-                Icon(icon, color: GlassTheme.textTertiary, size: 18),
+                Icon(icon, color: LifeTokens.inkTertiary, size: 18),
               ],
             ),
           ),
@@ -450,7 +459,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       children: [
         Text(label,
             style: const TextStyle(
-                color: GlassTheme.textSecondary,
+                color: LifeTokens.inkSecondary,
                 fontSize: 12,
                 fontWeight: FontWeight.w600)),
         const SizedBox(height: 6),
@@ -465,13 +474,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         decoration: BoxDecoration(
                           color: selected == opt
-                              ? GlassTheme.primary.withValues(alpha: 0.2)
-                              : GlassTheme.cardGlass,
+                              ? LifeTokens.accent.withValues(alpha: 0.2)
+                              : LifeTokens.bgElevated,
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
                             color: selected == opt
-                                ? GlassTheme.primary
-                                : GlassTheme.cardBorder,
+                                ? LifeTokens.accent
+                                : LifeTokens.line,
                             width: selected == opt ? 1.5 : 1,
                           ),
                         ),
@@ -480,8 +489,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: selected == opt
-                                ? GlassTheme.primary
-                                : GlassTheme.textSecondary,
+                                ? LifeTokens.accent
+                                : LifeTokens.inkSecondary,
                             fontWeight: selected == opt
                                 ? FontWeight.w700
                                 : FontWeight.w500,
@@ -508,26 +517,26 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       children: [
         Text(label,
             style: const TextStyle(
-                color: GlassTheme.textSecondary,
+                color: LifeTokens.inkSecondary,
                 fontSize: 12,
                 fontWeight: FontWeight.w600)),
         const SizedBox(height: 6),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(
-            color: GlassTheme.cardGlass,
+            color: LifeTokens.bgElevated,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: GlassTheme.cardBorder),
+            border: Border.all(color: LifeTokens.line),
           ),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<String>(
               value: value,
               isExpanded: true,
-              dropdownColor: GlassTheme.bgElevated,
+              dropdownColor: LifeTokens.bgElevated,
               style: const TextStyle(
-                  color: GlassTheme.textPrimary, fontSize: 15),
+                  color: LifeTokens.inkPrimary, fontSize: 15),
               icon: const Icon(Icons.keyboard_arrow_down_rounded,
-                  color: GlassTheme.textTertiary),
+                  color: LifeTokens.inkTertiary),
               items: items
                   .map((item) => DropdownMenuItem(
                         value: item,
@@ -549,7 +558,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       children: [
         Text(label,
             style: const TextStyle(
-                color: GlassTheme.textSecondary,
+                color: LifeTokens.inkSecondary,
                 fontSize: 12,
                 fontWeight: FontWeight.w600)),
         const SizedBox(height: 8),
@@ -572,21 +581,21 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           horizontal: 14, vertical: 8),
                       decoration: BoxDecoration(
                         color: selected.contains(opt)
-                            ? GlassTheme.secondary.withValues(alpha: 0.2)
-                            : GlassTheme.cardGlass,
+                            ? LifeTokens.success.withValues(alpha: 0.2)
+                            : LifeTokens.bgElevated,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
                           color: selected.contains(opt)
-                              ? GlassTheme.secondary
-                              : GlassTheme.cardBorder,
+                              ? LifeTokens.success
+                              : LifeTokens.line,
                         ),
                       ),
                       child: Text(
                         opt,
                         style: TextStyle(
                           color: selected.contains(opt)
-                              ? GlassTheme.secondary
-                              : GlassTheme.textSecondary,
+                              ? LifeTokens.success
+                              : LifeTokens.inkSecondary,
                           fontWeight: selected.contains(opt)
                               ? FontWeight.w700
                               : FontWeight.w500,
@@ -606,7 +615,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     String label,
     TextEditingController controller,
     String unit, {
-    Color color = GlassTheme.primary,
+    Color color = LifeTokens.accent,
   }) {
     return Row(
       children: [
@@ -623,7 +632,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         Expanded(
           child: Text(label,
               style: const TextStyle(
-                  color: GlassTheme.textPrimary,
+                  color: LifeTokens.inkPrimary,
                   fontSize: 14,
                   fontWeight: FontWeight.w500)),
         ),
@@ -660,7 +669,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           width: 40,
           child: Text(unit,
               style: const TextStyle(
-                  color: GlassTheme.textTertiary, fontSize: 12)),
+                  color: LifeTokens.inkTertiary, fontSize: 12)),
         ),
       ],
     );
@@ -676,7 +685,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(l10n.settingsProfileUpdatedSnack),
-          backgroundColor: GlassTheme.success.withValues(alpha: 0.9),
+          backgroundColor: LifeTokens.success.withValues(alpha: 0.9),
           behavior: SnackBarBehavior.floating,
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

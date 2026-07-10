@@ -10,7 +10,7 @@ import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/system/recovery/boot_screen.dart';
-import 'package:lifeos/shared/theme/glass_theme.dart';
+import 'package:lifeos/shared/design/app_theme.dart';
 import 'package:lifeos/app/router.dart';
 
 import 'package:lifeos/core/error/global_error_notifier.dart';
@@ -99,7 +99,7 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
           debugShowCheckedModeBanner: false,
           routerConfig: router,
           themeMode: ThemeMode.light,
-          theme: GlassTheme.lightTheme,
+          theme: buildAppTheme(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) {
