@@ -6804,6 +6804,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pw2RowRoutines => 'روتينات نشطة';
 
   @override
+  String get pw2RowTrackers => 'Custom trackers';
+
+  @override
   String get pw2RowAiJournal => 'تحليل اليوميات بالذكاء الاصطناعي على الجهاز';
 
   @override

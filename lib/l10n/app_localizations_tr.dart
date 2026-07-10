@@ -6540,7 +6540,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get onb2HeroTitle => 'Hayatının tamamını gören tek AI.';
 
   @override
-  String get onb2HeroQuote => 'Hiçbir şey cihazından çıkmaz.';
+  String get onb2HeroQuote => 'Sen açmadıkça hiçbir şey cihazından çıkmaz.';
 
   @override
   String get onb2Proof1T => 'Şifreli';
@@ -6820,6 +6820,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pw2RowRoutines => 'Aktif rutin';
 
   @override
+  String get pw2RowTrackers => 'Özel izleyici';
+
+  @override
   String get pw2RowAiJournal => 'Cihaz-içi AI günlük analiz';
 
   @override
@@ -6838,7 +6841,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pw2RowAnalytics => 'Gelişmiş analitik';
 
   @override
-  String get pw2RowSync => 'Şifreli bulut sync + yedek';
+  String get pw2RowSync => 'Cihazlar arası izleyici senkronu';
 
   @override
   String get pw2RowExport => 'Veri dışa aktarımı';

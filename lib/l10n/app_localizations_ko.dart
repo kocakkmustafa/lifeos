@@ -6694,6 +6694,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pw2RowRoutines => '활성 루틴';
 
   @override
+  String get pw2RowTrackers => 'Custom trackers';
+
+  @override
   String get pw2RowAiJournal => '온디바이스 AI 저널 분석';
 
   @override

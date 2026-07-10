@@ -6868,6 +6868,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get pw2RowRoutines => 'Rotinas ativas';
 
   @override
+  String get pw2RowTrackers => 'Custom trackers';
+
+  @override
   String get pw2RowAiJournal => 'Análise de diário com IA no dispositivo';
 
   @override

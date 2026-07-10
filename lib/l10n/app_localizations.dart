@@ -12091,7 +12091,7 @@ abstract class AppLocalizations {
   /// No description provided for @onb2HeroQuote.
   ///
   /// In en, this message translates to:
-  /// **'Nothing leaves your device.'**
+  /// **'Nothing leaves your device unless you turn on sync.'**
   String get onb2HeroQuote;
 
   /// No description provided for @onb2Proof1T.
@@ -12622,6 +12622,12 @@ abstract class AppLocalizations {
   /// **'Active routines'**
   String get pw2RowRoutines;
 
+  /// No description provided for @pw2RowTrackers.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom trackers'**
+  String get pw2RowTrackers;
+
   /// No description provided for @pw2RowAiJournal.
   ///
   /// In en, this message translates to:
@@ -12661,7 +12667,7 @@ abstract class AppLocalizations {
   /// No description provided for @pw2RowSync.
   ///
   /// In en, this message translates to:
-  /// **'Encrypted cloud sync + backup'**
+  /// **'Tracker sync across devices'**
   String get pw2RowSync;
 
   /// No description provided for @pw2RowExport.

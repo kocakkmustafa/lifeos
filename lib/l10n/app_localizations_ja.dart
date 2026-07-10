@@ -6685,6 +6685,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pw2RowRoutines => 'アクティブなルーティン';
 
   @override
+  String get pw2RowTrackers => 'Custom trackers';
+
+  @override
   String get pw2RowAiJournal => 'オンデバイスAIジャーナル分析';
 
   @override

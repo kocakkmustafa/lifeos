@@ -6863,6 +6863,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get pw2RowRoutines => 'Активные рутины';
 
   @override
+  String get pw2RowTrackers => 'Custom trackers';
+
+  @override
   String get pw2RowAiJournal => 'ИИ-анализ дневника на устройстве';
 
   @override

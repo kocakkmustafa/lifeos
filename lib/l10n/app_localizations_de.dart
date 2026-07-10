@@ -6874,6 +6874,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get pw2RowRoutines => 'Aktive Routinen';
 
   @override
+  String get pw2RowTrackers => 'Custom trackers';
+
+  @override
   String get pw2RowAiJournal => 'On-Device-KI-Journalanalyse';
 
   @override

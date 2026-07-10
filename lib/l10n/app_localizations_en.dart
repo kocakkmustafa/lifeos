@@ -6547,7 +6547,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onb2HeroTitle => 'The only AI that sees your whole life.';
 
   @override
-  String get onb2HeroQuote => 'Nothing leaves your device.';
+  String get onb2HeroQuote =>
+      'Nothing leaves your device unless you turn on sync.';
 
   @override
   String get onb2Proof1T => 'Encrypted';
@@ -6827,6 +6828,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pw2RowRoutines => 'Active routines';
 
   @override
+  String get pw2RowTrackers => 'Custom trackers';
+
+  @override
   String get pw2RowAiJournal => 'On-device AI journal analysis';
 
   @override
@@ -6845,7 +6849,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pw2RowAnalytics => 'Advanced analytics';
 
   @override
-  String get pw2RowSync => 'Encrypted cloud sync + backup';
+  String get pw2RowSync => 'Tracker sync across devices';
 
   @override
   String get pw2RowExport => 'Data export';
