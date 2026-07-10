@@ -7291,6 +7291,16 @@ class AppLocalizationsTr extends AppLocalizations {
       'Sessiz yalnızca uyarıları ve hataları günlüğe kaydeder. Ayrıntılı, destek için daha fazla ayrıntı ekler.';
 
   @override
+  String get privacyCrashReportsTitle => 'Çökme raporları';
+
+  @override
+  String get privacyCrashReportsBody =>
+      'Anonim çökme raporları hataları düzeltmemize yardımcı olur. Kişisel verini asla içermez. Vazgeçmek için kapat.';
+
+  @override
+  String get privacyCrashReportsToggle => 'Anonim çökme raporu gönder';
+
+  @override
   String get privacyControlTitle => 'Kontrol Sizde';
 
   @override

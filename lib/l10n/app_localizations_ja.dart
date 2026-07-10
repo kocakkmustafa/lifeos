@@ -7146,6 +7146,16 @@ class AppLocalizationsJa extends AppLocalizations {
       'Quiet logs only warnings and errors. Verbose adds more detail for support.';
 
   @override
+  String get privacyCrashReportsTitle => 'Crash reports';
+
+  @override
+  String get privacyCrashReportsBody =>
+      'Anonymous crash reports help us fix bugs. They never include your personal data. Turn this off to opt out.';
+
+  @override
+  String get privacyCrashReportsToggle => 'Send anonymous crash reports';
+
+  @override
   String get privacyControlTitle => 'Your Control';
 
   @override

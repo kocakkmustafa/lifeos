@@ -10,6 +10,7 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:lifeos/app/app.dart';
 import 'package:lifeos/core/config/runtime_flags.dart';
 import 'package:lifeos/core/database/database_boot_manager.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/services/app_health_logger.dart';
 import 'package:lifeos/core/services/connectivity_service.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
@@ -257,10 +258,19 @@ Future<void> main() async {
         // Privacy-first: never ship user PII to Sentry.
         options.sendDefaultPii = false;
         options.beforeSend = (event, hint) {
+          // Honour the in-app crash-reporting opt-out (Settings › Privacy):
+          // when off, drop the event entirely. Defaults ON; reads safely even
+          // before the meta box is open (see HiveService).
+          if (!HiveService.readCrashReportingEnabled()) return null;
           // Strip obvious PII envelopes before transmission. The wider
           // PII filtering layer lives in core/error/error_handler.dart.
           event.user = null;
           return event;
+        };
+        // Same opt-out for performance transactions.
+        options.beforeSendTransaction = (transaction, hint) {
+          if (!HiveService.readCrashReportingEnabled()) return null;
+          return transaction;
         };
       },
       appRunner: bootstrap,

@@ -13420,6 +13420,24 @@ abstract class AppLocalizations {
   /// **'Quiet logs only warnings and errors. Verbose adds more detail for support.'**
   String get privacyVerbosityHelp;
 
+  /// No description provided for @privacyCrashReportsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Crash reports'**
+  String get privacyCrashReportsTitle;
+
+  /// No description provided for @privacyCrashReportsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous crash reports help us fix bugs. They never include your personal data. Turn this off to opt out.'**
+  String get privacyCrashReportsBody;
+
+  /// No description provided for @privacyCrashReportsToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send anonymous crash reports'**
+  String get privacyCrashReportsToggle;
+
   /// No description provided for @privacyControlTitle.
   ///
   /// In en, this message translates to:
