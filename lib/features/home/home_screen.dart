@@ -14,7 +14,6 @@ import 'package:lifeos/features/health/integrations/health_sync_provider.dart';
 import 'package:lifeos/features/health/widgets/health_connect_card.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
-import 'package:lifeos/features/vehicle/providers/vehicle_provider.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -39,6 +38,33 @@ class HomeScreen extends ConsumerWidget {
         leftLabel: AppLocalizations.of(context)!
             .homeTopBarAreas(_formatDayMonth(context, date)),
         sync: SyncStatus.synced,
+        trailing: [
+          Tooltip(
+            message: AppLocalizations.of(context)!
+                .monthlyTitle(date.year, date.month.toString().padLeft(2, '0')),
+            child: InkWell(
+              onTap: () => context.push('/monthly'),
+              borderRadius: BorderRadius.circular(20),
+              child: const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                child: Icon(Icons.calendar_month_outlined,
+                    size: 20, color: LifeTokens.inkSecondary),
+              ),
+            ),
+          ),
+          Tooltip(
+            message: AppLocalizations.of(context)!.miscWeeklyTopBarLabel,
+            child: InkWell(
+              onTap: () => context.push('/weekly'),
+              borderRadius: BorderRadius.circular(20),
+              child: const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                child: Icon(Icons.auto_stories_outlined,
+                    size: 20, color: LifeTokens.inkSecondary),
+              ),
+            ),
+          ),
+        ],
       ),
       bottomBar: const LifeMainTabs(activeId: 'home'),
       child: ListView(
@@ -54,7 +80,6 @@ class HomeScreen extends ConsumerWidget {
           _buildFinanceRow(context, ref),
           _buildEducationRow(context, ref, date),
           _buildLifeRow(context, ref, date),
-          _buildVehicleRow(context, ref),
         ],
       ),
     );
@@ -162,47 +187,10 @@ class HomeScreen extends ConsumerWidget {
           : null,
       metrics: metrics,
       route: '/life-dashboard',
-    );
-  }
-
-  // ── Vehicle ────────────────────────────────────────────────────────
-  Widget _buildVehicleRow(BuildContext context, WidgetRef ref) {
-    final vehicles = ref.watch(vehicleProvider);
-
-    if (vehicles.isEmpty) {
-      return _DomainRow(
-        domain: LifeDomain.vehicle,
-        label: AppLocalizations.of(context)!.homeDomainVehicle,
-        metrics: [AppLocalizations.of(context)!.homeVehicleNoneAdded],
-        metricColors: const [LifeTokens.inkTertiary],
-        isLast: true,
-        route: '/vehicle',
-      );
-    }
-
-    final v = vehicles.first;
-    final label = '${v.make} ${v.model}'.trim();
-    final metrics = <String>[
-      '${v.mileage.toStringAsFixed(0)} km',
-    ];
-    if (v.nextServiceDate != null) {
-      metrics.add(AppLocalizations.of(context)!
-          .homeVehicleService(_formatDayMonth(context, v.nextServiceDate!)));
-    }
-
-    return _DomainRow(
-      domain: LifeDomain.vehicle,
-      label: label.isEmpty
-          ? AppLocalizations.of(context)!.homeDomainVehicle
-          : AppLocalizations.of(context)!.homeVehicleWithName(label),
-      metrics: metrics,
-      metricColors: metrics.length > 1
-          ? const [null, LifeTokens.inkTertiary]
-          : null,
       isLast: true,
-      route: '/vehicle',
     );
   }
+
 }
 
 // ── Locale-aware day · month formatter ────────────────────────────────
