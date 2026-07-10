@@ -50,7 +50,7 @@ class HealthScoreDetailScreen extends ConsumerWidget {
               icon: Icons.favorite_outline,
               message: AppLocalizations.of(context)!.healthScoreEmptyMessage,
               cta: AppLocalizations.of(context)!.healthScoreEmptyCta,
-              onCta: () => context.go('/health/connect'),
+              onCta: () => context.go('/health'),
             ),
           ),
         );

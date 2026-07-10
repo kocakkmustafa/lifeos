@@ -27,7 +27,6 @@ import 'package:lifeos/features/health/presentation/screens/training_management_
 import 'package:lifeos/features/health/presentation/screens/meds_management_screen.dart';
 import 'package:lifeos/features/health/presentation/screens/nutrition_management_screen.dart';
 import 'package:lifeos/features/health/presentation/screens/health_timeline_screen.dart';
-import 'package:lifeos/features/health/presentation/screens/health_connect_screen.dart';
 import 'package:lifeos/features/health/presentation/screens/recovery_detail_screen.dart';
 import 'package:lifeos/features/health/presentation/screens/routine_management_screen.dart';
 import 'package:lifeos/features/health/presentation/screens/stress_mind_screen.dart';
@@ -107,9 +106,6 @@ final List<RouteBase> healthRoutes = [
   GoRoute(
       path: '/health/timeline',
       builder: (_, _) => const HealthTimelineScreen()),
-  GoRoute(
-      path: '/health/connect',
-      builder: (_, _) => const HealthConnectScreen()),
   GoRoute(
       path: '/health/recovery',
       builder: (_, _) => const RecoveryDetailScreen()),

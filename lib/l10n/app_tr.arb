@@ -771,6 +771,7 @@
   "healthPss10MenuSub": "10 soru · algılanan stres",
   "healthIntegrationsMenu": "Sağlık entegrasyonları",
   "healthIntegrationsMenuSub": "Apple Health / Watch / Fit",
+  "healthAnalyticsMenuSub": "Korelasyon, performans ve eksiklik içgörüleri",
   "healthReadinessLabel": "READINESS",
   "healthMetricMovement": "Hareket",
   "healthErrorWithDetail": "Hata: {error}",

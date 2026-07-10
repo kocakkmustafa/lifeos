@@ -1834,6 +1834,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthIntegrationsMenuSub => 'Apple Health / Watch / Fit';
 
   @override
+  String get healthAnalyticsMenuSub =>
+      'Korelasyon, performans ve eksiklik içgörüleri';
+
+  @override
   String get healthReadinessLabel => 'READINESS';
 
   @override

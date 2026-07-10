@@ -3480,6 +3480,12 @@ abstract class AppLocalizations {
   /// **'Apple Health / Watch / Fit'**
   String get healthIntegrationsMenuSub;
 
+  /// No description provided for @healthAnalyticsMenuSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Correlations, performance & deficiency insights'**
+  String get healthAnalyticsMenuSub;
+
   /// No description provided for @healthReadinessLabel.
   ///
   /// In en, this message translates to:

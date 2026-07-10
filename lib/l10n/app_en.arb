@@ -771,6 +771,7 @@
   "healthPss10MenuSub": "10 questions · perceived stress",
   "healthIntegrationsMenu": "Health integrations",
   "healthIntegrationsMenuSub": "Apple Health / Watch / Fit",
+  "healthAnalyticsMenuSub": "Correlations, performance & deficiency insights",
   "healthReadinessLabel": "READINESS",
   "healthMetricMovement": "Movement",
   "healthErrorWithDetail": "Error: {error}",
