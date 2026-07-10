@@ -1859,6 +1859,18 @@ class AppLocalizationsEs extends AppLocalizations {
       'Correlations, performance & deficiency insights';
 
   @override
+  String get healthBiologyMenu => 'Biology & vitals';
+
+  @override
+  String get healthBiologyMenuSub => 'Vital trends, blood & nutrient panels';
+
+  @override
+  String get healthWellnessScoreMenu => 'Wellness score';
+
+  @override
+  String get healthWellnessScoreMenuSub => 'Daily readiness & domain breakdown';
+
+  @override
   String get healthReadinessLabel => 'PREPARACIÓN';
 
   @override

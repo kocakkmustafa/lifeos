@@ -34,10 +34,10 @@ distinctly below. Only the **`ORPHAN - triage`** rows are genuinely unreachable.
 | Class | Count |
 |---|---|
 | Total distinct routes | **132** (was 137; 5 deleted FAZ3.1) |
-| ✓ reachable (UI nav source) | 82 |
+| ✓ reachable (UI nav source) | 84 |
 | ↪ redirect / alias | 14 |
 | ◆ dynamic (`:id` via interpolation) | 11 |
-| ⚠ **ORPHAN — needs triage** | **25** (was 32; 5 deleted FAZ3.1; /search + /trackers connected) |
+| ⚠ **ORPHAN — needs triage** | **23** (was 32; 5 del + /search /trackers /biology /score-detail connected; 3 health stubs flagged for de-mock) |
 | 🔒 premium-gated | 4 (`/monthly`, `/health/analytics`, `/education/analytics`, `/ai-journal` — all reachable as of FAZ 1.4) |
 
 **FAZ 1 changes already applied (2026-07-10):** `/health/connect` was **deleted** (it was
@@ -94,12 +94,12 @@ so `/vehicle` reachability is by design lower.
 | `/health` | redirect/alias | — |
 | `/health-dashboard` | redirect/alias | — |
 | `/health/analytics` | reachable | premium |
-| `/health/biology` | ORPHAN - triage | — |
-| `/health/bloodwork` | ORPHAN - triage | — |
+| `/health/biology` | reachable (health hub, FAZ3) | — |
+| `/health/bloodwork` | ORPHAN - stub (de-mock before connect, R5) | — |
 | `/health/bloodwork/entry` | ORPHAN - triage | — |
 | `/health/bloodwork/marker/:id` | dynamic (:id via interpolation) | — |
 | `/health/bloodwork/panel/:id` | dynamic (:id via interpolation) | — |
-| `/health/body-measurements` | ORPHAN - triage | — |
+| `/health/body-measurements` | ORPHAN - stub (de-mock before connect, R5) | — |
 | `/health/medications` | reachable | — |
 | `/health/meds/manage` | reachable | — |
 | `/health/nutrition` | reachable | — |
@@ -107,11 +107,11 @@ so `/vehicle` reachability is by design lower.
 | `/health/pss10` | reachable | — |
 | `/health/recovery` | reachable | — |
 | `/health/routines/manage` | reachable | — |
-| `/health/score-detail` | ORPHAN - triage | — |
+| `/health/score-detail` | reachable (health hub, FAZ3) | — |
 | `/health/stress-analytics` | reachable | — |
 | `/health/timeline` | reachable | — |
 | `/health/training/manage` | reachable | — |
-| `/health/vitals` | ORPHAN - triage | — |
+| `/health/vitals` | ORPHAN - stub (de-mock before connect, R5) | — |
 | `/health/workout` | reachable | — |
 | `/home` | redirect/alias | — |
 | `/insights/cross-domain` | reachable | — |

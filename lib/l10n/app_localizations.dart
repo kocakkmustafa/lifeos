@@ -3486,6 +3486,30 @@ abstract class AppLocalizations {
   /// **'Correlations, performance & deficiency insights'**
   String get healthAnalyticsMenuSub;
 
+  /// No description provided for @healthBiologyMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Biology & vitals'**
+  String get healthBiologyMenu;
+
+  /// No description provided for @healthBiologyMenuSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Vital trends, blood & nutrient panels'**
+  String get healthBiologyMenuSub;
+
+  /// No description provided for @healthWellnessScoreMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Wellness score'**
+  String get healthWellnessScoreMenu;
+
+  /// No description provided for @healthWellnessScoreMenuSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily readiness & domain breakdown'**
+  String get healthWellnessScoreMenuSub;
+
   /// No description provided for @healthReadinessLabel.
   ///
   /// In en, this message translates to:

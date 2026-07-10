@@ -1838,6 +1838,18 @@ class AppLocalizationsTr extends AppLocalizations {
       'Korelasyon, performans ve eksiklik içgörüleri';
 
   @override
+  String get healthBiologyMenu => 'Biyoloji & vitaller';
+
+  @override
+  String get healthBiologyMenuSub => 'Vital trendler, kan & besin panelleri';
+
+  @override
+  String get healthWellnessScoreMenu => 'Wellness skoru';
+
+  @override
+  String get healthWellnessScoreMenuSub => 'Günlük hazır olma & alan dağılımı';
+
+  @override
   String get healthReadinessLabel => 'READINESS';
 
   @override
