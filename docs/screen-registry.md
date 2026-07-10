@@ -33,11 +33,11 @@ distinctly below. Only the **`ORPHAN - triage`** rows are genuinely unreachable.
 
 | Class | Count |
 |---|---|
-| Total distinct routes | **137** |
+| Total distinct routes | **132** (was 137; 5 deleted FAZ3.1) |
 | ✓ reachable (UI nav source) | 80 |
 | ↪ redirect / alias | 14 |
 | ◆ dynamic (`:id` via interpolation) | 11 |
-| ⚠ **ORPHAN — needs triage** | **32** |
+| ⚠ **ORPHAN — needs triage** | **27** (was 32; 5 deleted FAZ3.1) |
 | 🔒 premium-gated | 4 (`/monthly`, `/health/analytics`, `/education/analytics`, `/ai-journal` — all reachable as of FAZ 1.4) |
 
 **FAZ 1 changes already applied (2026-07-10):** `/health/connect` was **deleted** (it was
@@ -46,9 +46,9 @@ a fake integration screen); `/monthly`, `/weekly`, `/ai-journal`, `/health/analy
 Vehicle domain (`/vehicle`) is intentionally **hidden** from Home/Today (feature deferred),
 so `/vehicle` reachability is by design lower.
 
-**Orphan triage (FAZ 3, mostly pending) — the 32 `ORPHAN - triage` routes below fall into:**
-- **Delete (K2):** `/onboarding/{education,finance,health,life}` (dead V2-superseded sub-flows),
-  `/medical-disclaimer` (disclaimer moved into onboarding screen 1).
+**Orphan triage (FAZ 3) — the remaining 27 `ORPHAN - triage` routes below fall into:**
+- **✅ Delete (K2) — DONE 2026-07-10 (FAZ3.1):** `/onboarding/{education,finance,health,life}` +
+  `/medical-disclaimer` deleted (dead V2-superseded; disclaimer lives in onboarding screen 1, flag-gated).
 - **Connect:** `/trackers` (hub; 5-item limit lives here — see paywall), `/search`, `/mood`,
   `/archive`, `/today/*` quick-entries (hydration, meds, finance income/expense/savings),
   the `/health/*` detail hubs (bloodwork, vitals, body-measurements, biology, score-detail).
@@ -136,14 +136,9 @@ so `/vehicle` reachability is by design lower.
 | `/life/quarterly-plan` | reachable | — |
 | `/life/vision` | reachable | — |
 | `/log/edit` | reachable | — |
-| `/medical-disclaimer` | ORPHAN - triage | — |
 | `/monthly` | reachable | premium |
 | `/mood` | ORPHAN - triage | — |
 | `/onboarding` | reachable | — |
-| `/onboarding/education` | ORPHAN - triage | — |
-| `/onboarding/finance` | ORPHAN - triage | — |
-| `/onboarding/health` | ORPHAN - triage | — |
-| `/onboarding/life` | ORPHAN - triage | — |
 | `/paywall` | reachable | — |
 | `/persona` | ORPHAN - triage | — |
 | `/programs` | reachable | — |
