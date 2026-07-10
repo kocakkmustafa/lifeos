@@ -1838,6 +1838,18 @@ class AppLocalizationsTr extends AppLocalizations {
       'Korelasyon, performans ve eksiklik içgörüleri';
 
   @override
+  String get healthBiologyMenu => 'Biyoloji & vitaller';
+
+  @override
+  String get healthBiologyMenuSub => 'Vital trendler, kan & besin panelleri';
+
+  @override
+  String get healthWellnessScoreMenu => 'Wellness skoru';
+
+  @override
+  String get healthWellnessScoreMenuSub => 'Günlük hazır olma & alan dağılımı';
+
+  @override
   String get healthReadinessLabel => 'READINESS';
 
   @override
@@ -4429,6 +4441,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsRowCategoriesSub => 'Aktif + arşivli takip kategorileri';
 
   @override
+  String get settingsRowTrackersTitle => 'Özel izleyiciler';
+
+  @override
+  String get settingsRowTrackersSub =>
+      'Kendi günlük metriklerinle her şeyi takip et';
+
+  @override
   String get settingsRowTemplateLibraryTitle => 'Şablon kütüphanesi';
 
   @override
@@ -7000,6 +7019,9 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get educationMentorEmpty =>
       'Çalışmalarını logladıkça mentorun burada konuşmaya başlar.';
+
+  @override
+  String get educationMentorRoleTag => 'MENTÖR';
 
   @override
   String get educationHeroEmptyHint =>

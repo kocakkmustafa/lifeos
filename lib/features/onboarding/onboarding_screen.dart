@@ -15,6 +15,7 @@ import 'package:lifeos/features/onboarding/widgets/claude_design.dart';
 import 'package:lifeos/features/onboarding/widgets/dosed_tag_input.dart';
 import 'package:lifeos/features/onboarding/widgets/numeric_field.dart';
 import 'package:lifeos/features/onboarding/widgets/tag_input.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 /// Five-step onboarding flow.
 ///
@@ -405,7 +406,7 @@ class _Footer extends StatelessWidget {
             onPressed: onNext,
             style: FilledButton.styleFrom(
               backgroundColor: ClaudeDesign.accent,
-              foregroundColor: Colors.white,
+              foregroundColor: LifeTokens.onAccent,
               minimumSize: const Size(160, 52),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
@@ -902,7 +903,7 @@ class _NorthStarStep extends StatelessWidget {
                   loc.onboardingDailyCalories(
                       identity.calculatedTargets.dailyCalories),
                   style: ClaudeDesign.numericLarge(context)
-                      .copyWith(color: Colors.white, fontSize: 38),
+                      .copyWith(color: LifeTokens.onAccent, fontSize: 38),
                 ),
                 const SizedBox(height: 18),
                 Row(
@@ -936,7 +937,7 @@ class _NorthStarStep extends StatelessWidget {
         const SizedBox(height: 4),
         Text(value,
             style: ClaudeDesign.numericInline(context)
-                .copyWith(color: Colors.white, fontSize: 18)),
+                .copyWith(color: LifeTokens.onAccent, fontSize: 18)),
       ],
     );
   }

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
@@ -8,6 +7,7 @@ import 'package:lifeos/features/health/widgets/health_connect_card.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/hub_sheet.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// `/health` — Claude Design V2 (REFACTORED).
@@ -242,18 +242,9 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
             const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
-              child: ElevatedButton(
+              child: LifeButton.accent(
+                label: AppLocalizations.of(context)!.healthStressSaveNow,
                 onPressed: () => _saveStress(context),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: LifeTokens.accent,
-                  foregroundColor: LifeTokens.bgPrimary,
-                  elevation: 0,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
-                ),
-                child:
-                    Text(AppLocalizations.of(context)!.healthStressSaveNow),
               ),
             ),
           ],
@@ -394,17 +385,9 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
             const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
-              child: ElevatedButton(
+              child: LifeButton.accent(
+                label: AppLocalizations.of(context)!.healthSaveButton,
                 onPressed: () => _saveMeasurement(context),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: LifeTokens.accent,
-                  foregroundColor: LifeTokens.bgPrimary,
-                  elevation: 0,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
-                ),
-                child: Text(AppLocalizations.of(context)!.healthSaveButton),
               ),
             ),
           ],
@@ -479,184 +462,124 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
   // ════════════════════════════════════════════════════════════════════
 
   void _openHubSheet(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: LifeTokens.bgPrimary,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) {
-        return SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Center(
-                  child: Container(
-                    width: 36,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: LifeTokens.line,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(AppLocalizations.of(context)!.healthHubSheetTitle,
-                    style: LifeType.h2(context).copyWith(fontSize: 18)),
-                const SizedBox(height: 4),
-                Text(
-                    AppLocalizations.of(context)!.healthHubSheetSubtitle,
-                    style: LifeType.caption(context)),
-                const SizedBox(height: LifeTokens.space4),
-
-                // 1. HIZLI LOG
-                Text(AppLocalizations.of(context)!.healthQuickLog,
-                    style: LifeType.sectionLabel(context)),
-                const SizedBox(height: 8),
-                _sheetRow(
-                    ctx,
-                    Icons.add_chart_outlined,
-                    AppLocalizations.of(context)!.healthAddActivity,
-                    AppLocalizations.of(context)!.healthAddActivitySub,
-                    '/quick-add'),
-
-                const SizedBox(height: LifeTokens.space5),
-
-                // 2. HAZIR ŞABLONLAR
-                Text(AppLocalizations.of(context)!.healthReadyTemplates,
-                    style: LifeType.sectionLabel(context)),
-                const SizedBox(height: 8),
-                _sheetRow(
-                    ctx,
-                    Icons.fitness_center,
-                    AppLocalizations.of(context)!.healthWorkoutPrograms,
-                    AppLocalizations.of(context)!.healthWorkoutProgramsSub,
-                    '/templates/library/workout'),
-                _sheetRow(
-                    ctx,
-                    Icons.restaurant_menu,
-                    AppLocalizations.of(context)!.healthNutritionPlans,
-                    AppLocalizations.of(context)!.healthNutritionPlansSub,
-                    '/templates/library/nutrition'),
-                _sheetRow(
-                    ctx,
-                    Icons.medication,
-                    AppLocalizations.of(context)!.healthSupplementStacks,
-                    AppLocalizations.of(context)!.healthSupplementStacksSub,
-                    '/templates/library/supplement'),
-
-                const SizedBox(height: LifeTokens.space5),
-
-                // 3. YÖNETİM
-                Text(AppLocalizations.of(context)!.healthManagement,
-                    style: LifeType.sectionLabel(context)),
-                const SizedBox(height: 8),
-                _sheetRow(
-                    ctx,
-                    Icons.directions_run,
-                    AppLocalizations.of(context)!.healthTrainingManagementMenu,
-                    AppLocalizations.of(context)!
-                        .healthTrainingManagementMenuSub,
-                    '/health/training/manage'),
-                _sheetRow(
-                    ctx,
-                    Icons.local_dining,
-                    AppLocalizations.of(context)!.healthNutritionManagementMenu,
-                    AppLocalizations.of(context)!
-                        .healthNutritionManagementMenuSub,
-                    '/health/nutrition/manage'),
-                _sheetRow(
-                    ctx,
-                    Icons.healing,
-                    AppLocalizations.of(context)!.healthMedsSupplementMenu,
-                    AppLocalizations.of(context)!.healthMedsSupplementMenuSub,
-                    '/health/meds/manage'),
-                _sheetRow(
-                    ctx,
-                    Icons.repeat,
-                    AppLocalizations.of(context)!.healthRoutinesMenu,
-                    AppLocalizations.of(context)!.healthRoutinesMenuSub,
-                    '/health/routines/manage'),
-                _sheetRow(
-                    ctx,
-                    Icons.timeline_outlined,
-                    AppLocalizations.of(context)!.healthTimelineMenu,
-                    AppLocalizations.of(context)!.healthTimelineMenuSub,
-                    '/health/timeline'),
-                _sheetRow(
-                    ctx,
-                    Icons.spa_outlined,
-                    AppLocalizations.of(context)!.healthRecoveryMenu,
-                    AppLocalizations.of(context)!.healthRecoveryMenuSub,
-                    '/health/recovery'),
-                _sheetRow(
-                    ctx,
-                    Icons.psychology,
-                    AppLocalizations.of(context)!.healthStressAnalyticsMenu,
-                    AppLocalizations.of(context)!.healthStressAnalyticsMenuSub,
-                    '/health/stress-analytics'),
-                _sheetRow(
-                    ctx,
-                    Icons.quiz_outlined,
-                    AppLocalizations.of(context)!.healthPss10Menu,
-                    AppLocalizations.of(context)!.healthPss10MenuSub,
-                    '/health/pss10'),
-                _sheetRow(
-                    ctx,
-                    Icons.insights_outlined,
-                    AppLocalizations.of(context)!.healthAnalyticsScreenTitle,
-                    AppLocalizations.of(context)!.healthAnalyticsMenuSub,
-                    '/health/analytics',
-                    isLast: true),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _sheetRow(BuildContext context, IconData icon, String title,
-      String sub, String route,
-      {bool isLast = false}) {
-    return InkWell(
-      onTap: () {
-        Navigator.of(context).pop();
-        context.push(route);
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: isLast ? Colors.transparent : LifeTokens.line,
-            ),
-          ),
+    showHubSheet(
+      context,
+      title: AppLocalizations.of(context)!.healthHubSheetTitle,
+      subtitle: AppLocalizations.of(context)!.healthHubSheetSubtitle,
+      children: [
+        // 1. HIZLI LOG
+        Text(AppLocalizations.of(context)!.healthQuickLog,
+            style: LifeType.sectionLabel(context)),
+        const SizedBox(height: 8),
+        HubSheetRow(
+          icon: Icons.add_chart_outlined,
+          title: AppLocalizations.of(context)!.healthAddActivity,
+          subtitle: AppLocalizations.of(context)!.healthAddActivitySub,
+          route: '/quick-add',
         ),
-        child: Row(
-          children: [
-            Icon(icon, size: 18, color: LifeTokens.accent),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title,
-                      style: LifeType.body(context)
-                          .copyWith(fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 2),
-                  Text(sub, style: LifeType.caption(context)),
-                ],
-              ),
-            ),
-            const Icon(Icons.chevron_right,
-                color: LifeTokens.inkTertiary, size: 18),
-          ],
+
+        const SizedBox(height: LifeTokens.space5),
+
+        // 2. HAZIR ŞABLONLAR
+        Text(AppLocalizations.of(context)!.healthReadyTemplates,
+            style: LifeType.sectionLabel(context)),
+        const SizedBox(height: 8),
+        HubSheetRow(
+          icon: Icons.fitness_center,
+          title: AppLocalizations.of(context)!.healthWorkoutPrograms,
+          subtitle: AppLocalizations.of(context)!.healthWorkoutProgramsSub,
+          route: '/templates/library/workout',
         ),
-      ),
+        HubSheetRow(
+          icon: Icons.restaurant_menu,
+          title: AppLocalizations.of(context)!.healthNutritionPlans,
+          subtitle: AppLocalizations.of(context)!.healthNutritionPlansSub,
+          route: '/templates/library/nutrition',
+        ),
+        HubSheetRow(
+          icon: Icons.medication,
+          title: AppLocalizations.of(context)!.healthSupplementStacks,
+          subtitle: AppLocalizations.of(context)!.healthSupplementStacksSub,
+          route: '/templates/library/supplement',
+        ),
+
+        const SizedBox(height: LifeTokens.space5),
+
+        // 3. YÖNETİM
+        Text(AppLocalizations.of(context)!.healthManagement,
+            style: LifeType.sectionLabel(context)),
+        const SizedBox(height: 8),
+        HubSheetRow(
+          icon: Icons.directions_run,
+          title: AppLocalizations.of(context)!.healthTrainingManagementMenu,
+          subtitle: AppLocalizations.of(context)!
+              .healthTrainingManagementMenuSub,
+          route: '/health/training/manage',
+        ),
+        HubSheetRow(
+          icon: Icons.local_dining,
+          title: AppLocalizations.of(context)!.healthNutritionManagementMenu,
+          subtitle: AppLocalizations.of(context)!
+              .healthNutritionManagementMenuSub,
+          route: '/health/nutrition/manage',
+        ),
+        HubSheetRow(
+          icon: Icons.healing,
+          title: AppLocalizations.of(context)!.healthMedsSupplementMenu,
+          subtitle: AppLocalizations.of(context)!.healthMedsSupplementMenuSub,
+          route: '/health/meds/manage',
+        ),
+        HubSheetRow(
+          icon: Icons.repeat,
+          title: AppLocalizations.of(context)!.healthRoutinesMenu,
+          subtitle: AppLocalizations.of(context)!.healthRoutinesMenuSub,
+          route: '/health/routines/manage',
+        ),
+        HubSheetRow(
+          icon: Icons.timeline_outlined,
+          title: AppLocalizations.of(context)!.healthTimelineMenu,
+          subtitle: AppLocalizations.of(context)!.healthTimelineMenuSub,
+          route: '/health/timeline',
+        ),
+        HubSheetRow(
+          icon: Icons.biotech_outlined,
+          title: AppLocalizations.of(context)!.healthBiologyMenu,
+          subtitle: AppLocalizations.of(context)!.healthBiologyMenuSub,
+          route: '/health/biology',
+        ),
+        HubSheetRow(
+          icon: Icons.monitor_heart_outlined,
+          title: AppLocalizations.of(context)!.healthWellnessScoreMenu,
+          subtitle: AppLocalizations.of(context)!.healthWellnessScoreMenuSub,
+          route: '/health/score-detail',
+        ),
+        HubSheetRow(
+          icon: Icons.spa_outlined,
+          title: AppLocalizations.of(context)!.healthRecoveryMenu,
+          subtitle: AppLocalizations.of(context)!.healthRecoveryMenuSub,
+          route: '/health/recovery',
+        ),
+        HubSheetRow(
+          icon: Icons.psychology,
+          title: AppLocalizations.of(context)!.healthStressAnalyticsMenu,
+          subtitle:
+              AppLocalizations.of(context)!.healthStressAnalyticsMenuSub,
+          route: '/health/stress-analytics',
+        ),
+        HubSheetRow(
+          icon: Icons.quiz_outlined,
+          title: AppLocalizations.of(context)!.healthPss10Menu,
+          subtitle: AppLocalizations.of(context)!.healthPss10MenuSub,
+          route: '/health/pss10',
+        ),
+        HubSheetRow(
+          icon: Icons.insights_outlined,
+          title: AppLocalizations.of(context)!.healthAnalyticsScreenTitle,
+          subtitle: AppLocalizations.of(context)!.healthAnalyticsMenuSub,
+          route: '/health/analytics',
+          isLast: true,
+        ),
+      ],
     );
   }
 

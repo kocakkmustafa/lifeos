@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/shared/theme/glass_theme.dart';
 
 /// Small contextual AI tip card for embedding inside module screens.
@@ -81,7 +82,7 @@ class _AiMicroTipState extends State<AiMicroTip>
               child: const Icon(
                 Icons.auto_awesome,
                 size: 14,
-                color: Colors.white,
+                color: LifeTokens.onAccent,
               ),
             ),
             const SizedBox(width: 10),

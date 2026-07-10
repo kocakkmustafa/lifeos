@@ -195,7 +195,7 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
                 onPressed: _isProcessing ? null : _submit,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: LifeTokens.accent,
-                  foregroundColor: Colors.white,
+                  foregroundColor: LifeTokens.onAccent,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14)),

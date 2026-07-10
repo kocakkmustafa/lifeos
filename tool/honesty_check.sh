@@ -44,7 +44,7 @@ fi
 # current baseline. FAZ 4 lowers this number as leaks are migrated to LifeTokens;
 # never raise it — that's how the design system erodes.
 echo "Checking Colors.* leak ratchet..."
-BASELINE=31
+BASELINE=2
 CURRENT=$(rg -n -g '!tokens.dart' -g '!glass_theme.dart' -g '!*_test.dart' \
     -e 'Colors\.(white|black|red|green|blue|grey|gray|amber|orange|yellow|purple|teal|cyan|pink|indigo|deepPurple|deepOrange|lightBlue|lightGreen|lime|brown)([0-9]{2,3})?' \
     lib/features lib/shared | wc -l | tr -d ' ')

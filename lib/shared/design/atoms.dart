@@ -441,10 +441,35 @@ class AiCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (roleTag != null) ...[
-            Text(roleTag!, style: LifeType.sectionLabel(context)),
-            const SizedBox(height: 6),
-          ],
+          Row(
+            children: [
+              // EU AI Act Art.50 / Apple 5.1.2(i) / Play GenAI transparency:
+              // every AiCard (the surface where the on-device AI "speaks")
+              // carries an always-present AI-generated marker. "AI" is kept
+              // literal on purpose — a universal abbreviation, not prose.
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                decoration: BoxDecoration(
+                  color: LifeTokens.accentSoft,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text('AI',
+                    style: LifeType.caption(context).copyWith(
+                      color: LifeTokens.accent,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.5,
+                    )),
+              ),
+              if (roleTag != null) ...[
+                const SizedBox(width: 8),
+                Expanded(
+                  child:
+                      Text(roleTag!, style: LifeType.sectionLabel(context)),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 6),
           Text(body, style: LifeType.aiVoice(context)),
         ],
       ),
@@ -721,7 +746,7 @@ class LifeButton extends StatelessWidget {
         ),
       LifeButtonStyle.accent => (
           LifeTokens.accent,
-          Colors.white,
+          LifeTokens.onAccent,
           LifeTokens.accent,
         ),
       LifeButtonStyle.ghost => (

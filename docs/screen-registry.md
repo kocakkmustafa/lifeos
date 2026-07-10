@@ -33,11 +33,11 @@ distinctly below. Only the **`ORPHAN - triage`** rows are genuinely unreachable.
 
 | Class | Count |
 |---|---|
-| Total distinct routes | **137** |
-| ✓ reachable (UI nav source) | 80 |
+| Total distinct routes | **132** (was 137; 5 deleted FAZ3.1) |
+| ✓ reachable (UI nav source) | 84 |
 | ↪ redirect / alias | 14 |
 | ◆ dynamic (`:id` via interpolation) | 11 |
-| ⚠ **ORPHAN — needs triage** | **32** |
+| ⚠ **ORPHAN — needs triage** | **23** (was 32; 5 del + /search /trackers /biology /score-detail connected; 3 health stubs flagged for de-mock) |
 | 🔒 premium-gated | 4 (`/monthly`, `/health/analytics`, `/education/analytics`, `/ai-journal` — all reachable as of FAZ 1.4) |
 
 **FAZ 1 changes already applied (2026-07-10):** `/health/connect` was **deleted** (it was
@@ -46,9 +46,9 @@ a fake integration screen); `/monthly`, `/weekly`, `/ai-journal`, `/health/analy
 Vehicle domain (`/vehicle`) is intentionally **hidden** from Home/Today (feature deferred),
 so `/vehicle` reachability is by design lower.
 
-**Orphan triage (FAZ 3, mostly pending) — the 32 `ORPHAN - triage` routes below fall into:**
-- **Delete (K2):** `/onboarding/{education,finance,health,life}` (dead V2-superseded sub-flows),
-  `/medical-disclaimer` (disclaimer moved into onboarding screen 1).
+**Orphan triage (FAZ 3) — the remaining 27 `ORPHAN - triage` routes below fall into:**
+- **✅ Delete (K2) — DONE 2026-07-10 (FAZ3.1):** `/onboarding/{education,finance,health,life}` +
+  `/medical-disclaimer` deleted (dead V2-superseded; disclaimer lives in onboarding screen 1, flag-gated).
 - **Connect:** `/trackers` (hub; 5-item limit lives here — see paywall), `/search`, `/mood`,
   `/archive`, `/today/*` quick-entries (hydration, meds, finance income/expense/savings),
   the `/health/*` detail hubs (bloodwork, vitals, body-measurements, biology, score-detail).
@@ -94,12 +94,12 @@ so `/vehicle` reachability is by design lower.
 | `/health` | redirect/alias | — |
 | `/health-dashboard` | redirect/alias | — |
 | `/health/analytics` | reachable | premium |
-| `/health/biology` | ORPHAN - triage | — |
-| `/health/bloodwork` | ORPHAN - triage | — |
+| `/health/biology` | reachable (health hub, FAZ3) | — |
+| `/health/bloodwork` | ORPHAN - stub (de-mock before connect, R5) | — |
 | `/health/bloodwork/entry` | ORPHAN - triage | — |
 | `/health/bloodwork/marker/:id` | dynamic (:id via interpolation) | — |
 | `/health/bloodwork/panel/:id` | dynamic (:id via interpolation) | — |
-| `/health/body-measurements` | ORPHAN - triage | — |
+| `/health/body-measurements` | ORPHAN - stub (de-mock before connect, R5) | — |
 | `/health/medications` | reachable | — |
 | `/health/meds/manage` | reachable | — |
 | `/health/nutrition` | reachable | — |
@@ -107,11 +107,11 @@ so `/vehicle` reachability is by design lower.
 | `/health/pss10` | reachable | — |
 | `/health/recovery` | reachable | — |
 | `/health/routines/manage` | reachable | — |
-| `/health/score-detail` | ORPHAN - triage | — |
+| `/health/score-detail` | reachable (health hub, FAZ3) | — |
 | `/health/stress-analytics` | reachable | — |
 | `/health/timeline` | reachable | — |
 | `/health/training/manage` | reachable | — |
-| `/health/vitals` | ORPHAN - triage | — |
+| `/health/vitals` | ORPHAN - stub (de-mock before connect, R5) | — |
 | `/health/workout` | reachable | — |
 | `/home` | redirect/alias | — |
 | `/insights/cross-domain` | reachable | — |
@@ -136,14 +136,9 @@ so `/vehicle` reachability is by design lower.
 | `/life/quarterly-plan` | reachable | — |
 | `/life/vision` | reachable | — |
 | `/log/edit` | reachable | — |
-| `/medical-disclaimer` | ORPHAN - triage | — |
 | `/monthly` | reachable | premium |
 | `/mood` | ORPHAN - triage | — |
 | `/onboarding` | reachable | — |
-| `/onboarding/education` | ORPHAN - triage | — |
-| `/onboarding/finance` | ORPHAN - triage | — |
-| `/onboarding/health` | ORPHAN - triage | — |
-| `/onboarding/life` | ORPHAN - triage | — |
 | `/paywall` | reachable | — |
 | `/persona` | ORPHAN - triage | — |
 | `/programs` | reachable | — |
@@ -157,7 +152,7 @@ so `/vehicle` reachability is by design lower.
 | `/routines/insights` | reachable | — |
 | `/routines/new` | reachable | — |
 | `/routines/templates` | redirect/alias | — |
-| `/search` | ORPHAN - triage | — |
+| `/search` | reachable (Home top-bar, FAZ3) | — |
 | `/settings` | reachable | — |
 | `/settings/ai-memory` | reachable | — |
 | `/settings/archive-center` | reachable | — |
@@ -191,7 +186,7 @@ so `/vehicle` reachability is by design lower.
 | `/today/health/stress` | reachable | — |
 | `/today/lifecenter` | ORPHAN - triage | — |
 | `/today/mood` | ORPHAN - triage | — |
-| `/trackers` | ORPHAN - triage | — |
+| `/trackers` | reachable (Settings, FAZ3) | — |
 | `/trackers/:id` | dynamic (:id via interpolation) | — |
 | `/vehicle` | reachable | — |
 | `/weekly` | reachable | premium |

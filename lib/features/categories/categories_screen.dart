@@ -8,7 +8,7 @@ import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/category_providers.dart';
 import 'package:lifeos/core/utils/icon_resolver.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
-import 'package:lifeos/features/common/bottom_nav_bar.dart';
+import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/features/common/state_view.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -71,7 +71,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
       if (categories.isEmpty) {
         return LifePageScaffold(
           topBar: topBar,
-          bottomBar: const AppBottomNavBar(),
+          bottomBar: const LifeMainTabs(activeId: 'me'),
           child: StateView.empty(
             title: AppLocalizations.of(context)!.categoriesEmptyTitle,
             message: AppLocalizations.of(context)!.categoriesEmptyMessage,
@@ -81,7 +81,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
 
       return LifePageScaffold(
         topBar: topBar,
-        bottomBar: const AppBottomNavBar(),
+        bottomBar: const LifeMainTabs(activeId: 'me'),
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
           children: [
@@ -202,7 +202,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
       return LifePageScaffold(
         topBar:
             LifeTopBar(leftLabel: AppLocalizations.of(context)!.categoriesTitle),
-        bottomBar: const AppBottomNavBar(),
+        bottomBar: const LifeMainTabs(activeId: 'me'),
         child: StateView.error(
           title: AppLocalizations.of(context)!.categoriesLoadFailedTitle,
           message: AppLocalizations.of(context)!.categoriesTryAgain,

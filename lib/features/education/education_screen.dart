@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/hub_sheet.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
@@ -37,15 +37,21 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
     ];
   }
 
-  static const _weekDays = [
-    ('Pzt', '—', false),
-    ('Sal', '—', false),
-    ('Çar', '—', false),
-    ('Per', '—', false),
-    ('Cum', '—', false),
-    ('Cmt', '—', false),
-    ('Paz', '—', false),
-  ];
+  /// Day labels come from l10n (`monthlyWeekdayMon`..`monthlyWeekdaySun`);
+  /// the per-day value/active data stays hardcoded here as an honest empty
+  /// state until this hero card is wired to real weekly totals.
+  List<(String, String, bool)> _weekDays(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return [
+      (l10n.monthlyWeekdayMon, '—', false),
+      (l10n.monthlyWeekdayTue, '—', false),
+      (l10n.monthlyWeekdayWed, '—', false),
+      (l10n.monthlyWeekdayThu, '—', false),
+      (l10n.monthlyWeekdayFri, '—', false),
+      (l10n.monthlyWeekdaySat, '—', false),
+      (l10n.monthlyWeekdaySun, '—', false),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +67,7 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
           _hero(context),
           const SizedBox(height: LifeTokens.space5),
           AiCard(
-            roleTag: 'MENTOR',
+            roleTag: AppLocalizations.of(context)!.educationMentorRoleTag,
             body: AppLocalizations.of(context)!.educationMentorEmpty,
           ),
           const SizedBox(height: LifeTokens.space4),
@@ -162,126 +168,92 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
   // ════════════════════════════════════════════════════════════════════
 
   void _openHubSheet(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: LifeTokens.bgPrimary,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) {
-        return SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Center(
-                  child: Container(
-                    width: 36,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: LifeTokens.line,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(AppLocalizations.of(context)!.educationHubSheetTitle,
-                    style: LifeType.h2(context).copyWith(fontSize: 18)),
-                const SizedBox(height: 4),
-                Text(AppLocalizations.of(context)!.educationHubSheetSubtitle,
-                    style: LifeType.caption(context)),
-                const SizedBox(height: LifeTokens.space4),
-
-                Text(AppLocalizations.of(context)!.educationSectionQuickAdd,
-                    style: LifeType.sectionLabel(context)),
-                const SizedBox(height: 8),
-                _sheetRow(ctx, Icons.task_alt_outlined, AppLocalizations.of(context)!.educationHubNewTaskTitle,
-                    AppLocalizations.of(context)!.educationHubNewTaskSub, '/education/courses'),
-                _sheetRow(ctx, Icons.menu_book_outlined, AppLocalizations.of(context)!.educationHubNewBookTitle,
-                    AppLocalizations.of(context)!.educationHubNewBookSub, '/education/books'),
-
-                const SizedBox(height: LifeTokens.space5),
-                Text(AppLocalizations.of(context)!.educationSectionStudyTemplates,
-                    style: LifeType.sectionLabel(context)),
-                const SizedBox(height: 8),
-                _sheetRow(ctx, Icons.timer, AppLocalizations.of(context)!.educationHubPomodoroVariantsTitle,
-                    AppLocalizations.of(context)!.educationHubPomodoroVariantsSub,
-                    '/templates/library/pomodoro'),
-                _sheetRow(ctx, Icons.psychology_alt, AppLocalizations.of(context)!.educationHubStudyTechniquesTitle,
-                    AppLocalizations.of(context)!.educationHubStudyTechniquesSub,
-                    '/templates/library/study'),
-
-                const SizedBox(height: LifeTokens.space5),
-                Text(AppLocalizations.of(context)!.educationSectionAdvancedTools,
-                    style: LifeType.sectionLabel(context)),
-                const SizedBox(height: 8),
-                _sheetRow(ctx, Icons.event_note, AppLocalizations.of(context)!.educationHubWeeklyPlanningTitle,
-                    AppLocalizations.of(context)!.educationHubWeeklyPlanningSub, '/education/weekly-plan'),
-                _sheetRow(ctx, Icons.fact_check_outlined,
-                    AppLocalizations.of(context)!.educationHubWeeklyReviewTitle,
-                    AppLocalizations.of(context)!.educationHubWeeklyReviewSub,
-                    '/education/weekly-review'),
-                _sheetRow(ctx, Icons.repeat, AppLocalizations.of(context)!.educationHubRoutineTemplatesTitle,
-                    AppLocalizations.of(context)!.educationHubRoutineTemplatesSub, '/education/routines'),
-                _sheetRow(ctx, Icons.insights_outlined,
-                    AppLocalizations.of(context)!.educationAnalyticsAppBar,
-                    AppLocalizations.of(context)!.educationAnalyticsSubtitle,
-                    '/education/analytics'),
-                _sheetRow(ctx, Icons.history, AppLocalizations.of(context)!.educationHubHistoryTitle,
-                    AppLocalizations.of(context)!.educationHubHistorySub,
-                    '/education/history', isLast: true),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _sheetRow(BuildContext context, IconData icon, String title,
-      String sub, String route,
-      {bool isLast = false}) {
-    return InkWell(
-      onTap: () {
-        Navigator.of(context).pop();
-        context.push(route);
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: isLast ? Colors.transparent : LifeTokens.line,
-            ),
-          ),
+    showHubSheet(
+      context,
+      title: AppLocalizations.of(context)!.educationHubSheetTitle,
+      subtitle: AppLocalizations.of(context)!.educationHubSheetSubtitle,
+      children: [
+        Text(AppLocalizations.of(context)!.educationSectionQuickAdd,
+            style: LifeType.sectionLabel(context)),
+        const SizedBox(height: 8),
+        HubSheetRow(
+          icon: Icons.task_alt_outlined,
+          title: AppLocalizations.of(context)!.educationHubNewTaskTitle,
+          subtitle: AppLocalizations.of(context)!.educationHubNewTaskSub,
+          route: '/education/courses',
         ),
-        child: Row(
-          children: [
-            Icon(icon, size: 18, color: LifeTokens.accent),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title,
-                      style: LifeType.body(context)
-                          .copyWith(fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 2),
-                  Text(sub, style: LifeType.caption(context)),
-                ],
-              ),
-            ),
-            const Icon(Icons.chevron_right,
-                color: LifeTokens.inkTertiary, size: 18),
-          ],
+        HubSheetRow(
+          icon: Icons.menu_book_outlined,
+          title: AppLocalizations.of(context)!.educationHubNewBookTitle,
+          subtitle: AppLocalizations.of(context)!.educationHubNewBookSub,
+          route: '/education/books',
         ),
-      ),
+
+        const SizedBox(height: LifeTokens.space5),
+        Text(AppLocalizations.of(context)!.educationSectionStudyTemplates,
+            style: LifeType.sectionLabel(context)),
+        const SizedBox(height: 8),
+        HubSheetRow(
+          icon: Icons.timer,
+          title:
+              AppLocalizations.of(context)!.educationHubPomodoroVariantsTitle,
+          subtitle:
+              AppLocalizations.of(context)!.educationHubPomodoroVariantsSub,
+          route: '/templates/library/pomodoro',
+        ),
+        HubSheetRow(
+          icon: Icons.psychology_alt,
+          title: AppLocalizations.of(context)!
+              .educationHubStudyTechniquesTitle,
+          subtitle:
+              AppLocalizations.of(context)!.educationHubStudyTechniquesSub,
+          route: '/templates/library/study',
+        ),
+
+        const SizedBox(height: LifeTokens.space5),
+        Text(AppLocalizations.of(context)!.educationSectionAdvancedTools,
+            style: LifeType.sectionLabel(context)),
+        const SizedBox(height: 8),
+        HubSheetRow(
+          icon: Icons.event_note,
+          title: AppLocalizations.of(context)!.educationHubWeeklyPlanningTitle,
+          subtitle:
+              AppLocalizations.of(context)!.educationHubWeeklyPlanningSub,
+          route: '/education/weekly-plan',
+        ),
+        HubSheetRow(
+          icon: Icons.fact_check_outlined,
+          title: AppLocalizations.of(context)!.educationHubWeeklyReviewTitle,
+          subtitle: AppLocalizations.of(context)!.educationHubWeeklyReviewSub,
+          route: '/education/weekly-review',
+        ),
+        HubSheetRow(
+          icon: Icons.repeat,
+          title: AppLocalizations.of(context)!
+              .educationHubRoutineTemplatesTitle,
+          subtitle: AppLocalizations.of(context)!
+              .educationHubRoutineTemplatesSub,
+          route: '/education/routines',
+        ),
+        HubSheetRow(
+          icon: Icons.insights_outlined,
+          title: AppLocalizations.of(context)!.educationAnalyticsAppBar,
+          subtitle: AppLocalizations.of(context)!.educationAnalyticsSubtitle,
+          route: '/education/analytics',
+        ),
+        HubSheetRow(
+          icon: Icons.history,
+          title: AppLocalizations.of(context)!.educationHubHistoryTitle,
+          subtitle: AppLocalizations.of(context)!.educationHubHistorySub,
+          route: '/education/history',
+          isLast: true,
+        ),
+      ],
     );
   }
 
   Widget _hero(BuildContext context) {
+    final weekDays = _weekDays(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -309,16 +281,16 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
         const SizedBox(height: 16),
         Row(
           children: [
-            for (var i = 0; i < _weekDays.length; i++)
+            for (var i = 0; i < weekDays.length; i++)
               Expanded(
                 child: Padding(
                   padding: EdgeInsets.only(
-                    right: i == _weekDays.length - 1 ? 0 : 6,
+                    right: i == weekDays.length - 1 ? 0 : 6,
                   ),
                   child: _DayPill(
-                    day: _weekDays[i].$1,
-                    value: _weekDays[i].$2,
-                    active: _weekDays[i].$3,
+                    day: weekDays[i].$1,
+                    value: weekDays[i].$2,
+                    active: weekDays[i].$3,
                   ),
                 ),
               ),

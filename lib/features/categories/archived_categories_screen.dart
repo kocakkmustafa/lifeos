@@ -7,6 +7,7 @@ import 'package:lifeos/core/services/category_providers.dart';
 import 'package:lifeos/core/utils/icon_resolver.dart';
 import 'package:lifeos/features/common/state_view.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 class ArchivedCategoriesScreen extends ConsumerWidget {
   const ArchivedCategoriesScreen({super.key});
@@ -47,7 +48,7 @@ class ArchivedCategoriesScreen extends ConsumerWidget {
                     backgroundColor: _parseColor(category.colorHex),
                     child: Icon(
                       iconFromCodePoint(category.iconCodePoint),
-                      color: Colors.white,
+                      color: LifeTokens.onAccent,
                     ),
                   ),
                   title: Text(category.title),

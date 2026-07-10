@@ -5,6 +5,7 @@ import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/core/integrity/secure_wipe_service.dart';
 import 'package:lifeos/core/integrity/recovery_orchestrator.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 /// Production recovery screen when DB boot fails. Retry or reset local data.
 class RecoveryScreen extends StatefulWidget {
@@ -59,7 +60,8 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
           ElevatedButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFA84A3A), foregroundColor: Colors.white),
+                backgroundColor: const Color(0xFFA84A3A),
+                foregroundColor: LifeTokens.onAccent),
             child: Text(l10n.sysRecoveryResetEverything),
           ),
         ],

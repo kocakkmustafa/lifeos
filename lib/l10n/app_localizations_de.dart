@@ -1857,6 +1857,18 @@ class AppLocalizationsDe extends AppLocalizations {
       'Correlations, performance & deficiency insights';
 
   @override
+  String get healthBiologyMenu => 'Biology & vitals';
+
+  @override
+  String get healthBiologyMenuSub => 'Vital trends, blood & nutrient panels';
+
+  @override
+  String get healthWellnessScoreMenu => 'Wellness score';
+
+  @override
+  String get healthWellnessScoreMenuSub => 'Daily readiness & domain breakdown';
+
+  @override
   String get healthReadinessLabel => 'BEREITSCHAFT';
 
   @override
@@ -4465,6 +4477,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Aktive + archivierte Tracking-Kategorien';
 
   @override
+  String get settingsRowTrackersTitle => 'Custom trackers';
+
+  @override
+  String get settingsRowTrackersSub =>
+      'Track anything with your own daily metrics';
+
+  @override
   String get settingsRowTemplateLibraryTitle => 'Vorlagenbibliothek';
 
   @override
@@ -7057,6 +7076,9 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get educationMentorEmpty =>
       'Your mentor starts speaking here as you log your study.';
+
+  @override
+  String get educationMentorRoleTag => 'MENTOR';
 
   @override
   String get educationHeroEmptyHint =>

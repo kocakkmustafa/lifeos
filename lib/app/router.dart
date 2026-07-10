@@ -20,10 +20,6 @@ import 'package:lifeos/features/onboarding/onboarding_v2_screen.dart';
 import 'package:lifeos/features/onboarding/recommendation_screen.dart';
 import 'package:lifeos/features/routines/routine_insights_screen.dart';
 import 'package:lifeos/features/templates/screens/template_player_screen.dart';
-import 'package:lifeos/features/onboarding/presentation/screens/education_onboarding_flow.dart';
-import 'package:lifeos/features/onboarding/presentation/screens/finance_onboarding_flow.dart';
-import 'package:lifeos/features/onboarding/presentation/screens/life_onboarding_flow.dart';
-import 'package:lifeos/features/onboarding/presentation/screens/health_onboarding_flow.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 
 import 'package:lifeos/features/trackers/trackers_screen.dart';
@@ -43,7 +39,6 @@ import 'package:lifeos/features/templates/models/preset_template.dart';
 import 'package:lifeos/features/legal/legal_screen.dart';
 // Legacy analytics_screen.dart removed; /analytics now redirects to /weekly.
 import 'package:lifeos/features/onboarding/screens/persona_selection_screen.dart';
-import 'package:lifeos/features/onboarding/screens/medical_disclaimer_screen.dart';
 
 // Import route groups
 import 'package:lifeos/app/routes/health_routes.dart';
@@ -74,7 +69,6 @@ final router = GoRouter(
 
     // 1. ALLOW-LIST: never redirect these paths
     if (path == '/auth') return null;
-    if (path == '/medical-disclaimer') return null;
     // Password-recovery deep link must always reach its screen — even on a
     // fresh install where disclaimer/onboarding gates would otherwise fire.
     if (path == '/reset-password') return null;
@@ -124,28 +118,8 @@ final router = GoRouter(
       builder: (_, _) => const ResetPasswordScreen(),
     ),
     GoRoute(
-      path: '/medical-disclaimer',
-      builder: (_, _) => const MedicalDisclaimerScreen(),
-    ),
-    GoRoute(
       path: '/onboarding',
       builder: (_, _) => const OnboardingV2Screen(),
-    ),
-    GoRoute(
-      path: '/onboarding/education',
-      builder: (_, _) => const EducationOnboardingFlow(),
-    ),
-    GoRoute(
-      path: '/onboarding/finance',
-      builder: (_, _) => const FinanceOnboardingFlow(),
-    ),
-    GoRoute(
-      path: '/onboarding/life',
-      builder: (_, _) => const LifeOnboardingFlow(),
-    ),
-    GoRoute(
-      path: '/onboarding/health',
-      builder: (_, _) => const HealthOnboardingFlow(),
     ),
 
     // ── Shell Route: persistent bottom bar on all screens ──────

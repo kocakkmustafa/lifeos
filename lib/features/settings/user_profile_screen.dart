@@ -77,11 +77,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: Text(l10n.settingsProfileAppBarTitle,
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            style: const TextStyle(
+                color: LifeTokens.inkPrimary, fontWeight: FontWeight.bold)),
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
-        iconTheme: const IconThemeData(color: Colors.white),
+        iconTheme: const IconThemeData(color: LifeTokens.inkPrimary),
       ),
       body: MarbleBackground(
         child: SafeArea(
@@ -118,7 +119,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           style: const TextStyle(
                             fontSize: 32,
                             fontWeight: FontWeight.w700,
-                            color: Colors.white,
+                            color: LifeTokens.onAccent,
                           ),
                         ),
                       ),
@@ -310,13 +311,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             height: 20,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Colors.white,
+                              color: LifeTokens.onAccent,
                             ),
                           )
                         : Text(
                             l10n.settingsProfileUpdateButton,
                             style: const TextStyle(
-                              color: Colors.white,
+                              color: LifeTokens.onAccent,
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
                             ),

@@ -167,6 +167,11 @@ class SettingsScreen extends ConsumerWidget {
             onTap: () => context.push('/categories'),
           ),
           _Row(
+            title: l10n.settingsRowTrackersTitle,
+            sub: l10n.settingsRowTrackersSub,
+            onTap: () => context.push('/trackers'),
+          ),
+          _Row(
             title: l10n.settingsRowTemplateLibraryTitle,
             sub: l10n.settingsRowTemplateLibrarySub,
             onTap: () => context.push('/templates/library'),

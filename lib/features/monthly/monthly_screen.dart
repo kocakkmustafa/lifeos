@@ -6,6 +6,7 @@ import 'package:lifeos/features/monthly/presentation/monthly_provider.dart';
 import 'package:lifeos/core/domain/category_models.dart';
 import 'package:lifeos/core/utils/icon_resolver.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 class MonthlyScreen extends ConsumerWidget {
   const MonthlyScreen({super.key});
@@ -90,7 +91,7 @@ class MonthlyScreen extends ConsumerWidget {
                       child: Icon(
                         iconFromCodePoint(c.category.iconCodePoint),
                         size: 14,
-                        color: Colors.white,
+                        color: LifeTokens.onAccent,
                       ),
                     ),
                     const SizedBox(width: 8),

@@ -3486,6 +3486,30 @@ abstract class AppLocalizations {
   /// **'Correlations, performance & deficiency insights'**
   String get healthAnalyticsMenuSub;
 
+  /// No description provided for @healthBiologyMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Biology & vitals'**
+  String get healthBiologyMenu;
+
+  /// No description provided for @healthBiologyMenuSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Vital trends, blood & nutrient panels'**
+  String get healthBiologyMenuSub;
+
+  /// No description provided for @healthWellnessScoreMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Wellness score'**
+  String get healthWellnessScoreMenu;
+
+  /// No description provided for @healthWellnessScoreMenuSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily readiness & domain breakdown'**
+  String get healthWellnessScoreMenuSub;
+
   /// No description provided for @healthReadinessLabel.
   ///
   /// In en, this message translates to:
@@ -8338,6 +8362,18 @@ abstract class AppLocalizations {
   /// **'Active + archived tracking categories'**
   String get settingsRowCategoriesSub;
 
+  /// No description provided for @settingsRowTrackersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom trackers'**
+  String get settingsRowTrackersTitle;
+
+  /// No description provided for @settingsRowTrackersSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Track anything with your own daily metrics'**
+  String get settingsRowTrackersSub;
+
   /// No description provided for @settingsRowTemplateLibraryTitle.
   ///
   /// In en, this message translates to:
@@ -12939,6 +12975,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your mentor starts speaking here as you log your study.'**
   String get educationMentorEmpty;
+
+  /// No description provided for @educationMentorRoleTag.
+  ///
+  /// In en, this message translates to:
+  /// **'MENTOR'**
+  String get educationMentorRoleTag;
 
   /// No description provided for @educationHeroEmptyHint.
   ///
