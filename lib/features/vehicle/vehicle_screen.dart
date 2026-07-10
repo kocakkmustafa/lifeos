@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/hub_sheet.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// `/vehicle` — Claude Design V2.
@@ -55,108 +55,57 @@ class _VehicleScreenState extends ConsumerState<VehicleScreen> {
 
   void _openHubSheet(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: LifeTokens.bgPrimary,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) {
-        return SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Center(
-                  child: Container(
-                    width: 36,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: LifeTokens.line,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(l10n.miscVehicleHubSheetTitle,
-                    style: LifeType.h2(context).copyWith(fontSize: 18)),
-                const SizedBox(height: 4),
-                Text(l10n.miscVehicleHubSheetSubtitle,
-                    style: LifeType.caption(context)),
-                const SizedBox(height: LifeTokens.space4),
+    showHubSheet(
+      context,
+      title: l10n.miscVehicleHubSheetTitle,
+      subtitle: l10n.miscVehicleHubSheetSubtitle,
+      children: [
+        Text(l10n.miscVehicleSectionQuickAdd,
+            style: LifeType.sectionLabel(context)),
+        const SizedBox(height: 8),
+        HubSheetRow(
+          icon: Icons.local_gas_station,
+          title: l10n.miscVehicleQuickFuelTitle,
+          subtitle: l10n.miscVehicleQuickFuelSub,
+          route: '/quick-add',
+        ),
+        HubSheetRow(
+          icon: Icons.build,
+          title: l10n.miscVehicleQuickServiceTitle,
+          subtitle: l10n.miscVehicleQuickServiceSub,
+          route: '/quick-add',
+        ),
+        HubSheetRow(
+          icon: Icons.receipt_long,
+          title: l10n.miscVehicleQuickExpenseTitle,
+          subtitle: l10n.miscVehicleQuickExpenseSub,
+          route: '/quick-add',
+        ),
 
-                Text(l10n.miscVehicleSectionQuickAdd,
-                    style: LifeType.sectionLabel(context)),
-                const SizedBox(height: 8),
-                _sheetRow(ctx, Icons.local_gas_station, l10n.miscVehicleQuickFuelTitle,
-                    l10n.miscVehicleQuickFuelSub, '/quick-add'),
-                _sheetRow(ctx, Icons.build, l10n.miscVehicleQuickServiceTitle,
-                    l10n.miscVehicleQuickServiceSub, '/quick-add'),
-                _sheetRow(ctx, Icons.receipt_long, l10n.miscVehicleQuickExpenseTitle,
-                    l10n.miscVehicleQuickExpenseSub, '/quick-add'),
-
-                const SizedBox(height: LifeTokens.space5),
-                Text(l10n.miscVehicleSectionTemplates,
-                    style: LifeType.sectionLabel(context)),
-                const SizedBox(height: 8),
-                _sheetRow(ctx, Icons.calendar_month, l10n.miscVehicleTplScheduleTitle,
-                    l10n.miscVehicleTplScheduleSub,
-                    '/templates/library/vehicle'),
-                _sheetRow(ctx, Icons.directions_car, l10n.miscVehicleTplByFuelTitle,
-                    l10n.miscVehicleTplByFuelSub,
-                    '/templates/library/vehicle'),
-                _sheetRow(ctx, Icons.ac_unit, l10n.miscVehicleTplSeasonalTitle,
-                    l10n.miscVehicleTplSeasonalSub,
-                    '/templates/library/vehicle', isLast: true),
-              ],
-            ),
-          ),
-        );
-      },
+        const SizedBox(height: LifeTokens.space5),
+        Text(l10n.miscVehicleSectionTemplates,
+            style: LifeType.sectionLabel(context)),
+        const SizedBox(height: 8),
+        HubSheetRow(
+          icon: Icons.calendar_month,
+          title: l10n.miscVehicleTplScheduleTitle,
+          subtitle: l10n.miscVehicleTplScheduleSub,
+          route: '/templates/library/vehicle',
+        ),
+        HubSheetRow(
+          icon: Icons.directions_car,
+          title: l10n.miscVehicleTplByFuelTitle,
+          subtitle: l10n.miscVehicleTplByFuelSub,
+          route: '/templates/library/vehicle',
+        ),
+        HubSheetRow(
+          icon: Icons.ac_unit,
+          title: l10n.miscVehicleTplSeasonalTitle,
+          subtitle: l10n.miscVehicleTplSeasonalSub,
+          route: '/templates/library/vehicle',
+          isLast: true,
+        ),
+      ],
     );
   }
-
-  Widget _sheetRow(BuildContext context, IconData icon, String title,
-      String sub, String route,
-      {bool isLast = false}) {
-    return InkWell(
-      onTap: () {
-        Navigator.of(context).pop();
-        context.push(route);
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: isLast ? Colors.transparent : LifeTokens.line,
-            ),
-          ),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, size: 18, color: LifeTokens.accent),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title,
-                      style: LifeType.body(context)
-                          .copyWith(fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 2),
-                  Text(sub, style: LifeType.caption(context)),
-                ],
-              ),
-            ),
-            const Icon(Icons.chevron_right,
-                color: LifeTokens.inkTertiary, size: 18),
-          ],
-        ),
-      ),
-    );
-  }
-
 }

@@ -14,6 +14,7 @@ import 'package:lifeos/features/lifecenter/presentation/alignment_suggestion_tex
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/hub_sheet.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// `/life-dashboard` — Claude Design V2.
@@ -353,142 +354,105 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
   // ════════════════════════════════════════════════════════════════════
 
   void _openHubSheet(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: LifeTokens.bgPrimary,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) {
-        final l10n = AppLocalizations.of(ctx)!;
-        return SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Center(
-                  child: Container(
-                    width: 36,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: LifeTokens.line,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(l10n.lifeHubTitle,
-                    style: LifeType.h2(ctx).copyWith(fontSize: 18)),
-                const SizedBox(height: 4),
-                Text(l10n.lifeHubSubtitle,
-                    style: LifeType.caption(ctx)),
-                const SizedBox(height: LifeTokens.space4),
-
-                Text(l10n.lifeHubSectionGoalMgmt,
-                    style: LifeType.sectionLabel(ctx)),
-                const SizedBox(height: 8),
-                _sheetRow(ctx, Icons.flag, l10n.lifeHubNewGoal,
-                    l10n.lifeHubNewGoalSub, '/life/goals/new'),
-                _sheetRow(ctx, Icons.calendar_month, l10n.lifeHubQuarterlyPlan,
-                    l10n.lifeHubQuarterlyPlanSub, '/life/quarterly-plan'),
-                _sheetRow(ctx, Icons.task_alt, l10n.lifeHubHabits,
-                    l10n.lifeHubHabitsSub, '/life/habits'),
-
-                const SizedBox(height: LifeTokens.space5),
-                Text(l10n.lifeHubSectionTemplates,
-                    style: LifeType.sectionLabel(ctx)),
-                const SizedBox(height: 8),
-                _sheetRow(ctx, Icons.check_circle_outline,
-                    l10n.lifeHubHabitFrameworks,
-                    'Atomic Habits, 75 Hard, Tiny Habits',
-                    '/templates/library/habit'),
-                _sheetRow(ctx, Icons.self_improvement,
-                    l10n.lifeHubMeditationPrograms,
-                    'Mindfulness, Vipassana, Loving-Kindness',
-                    '/templates/library/meditation'),
-                _sheetRow(ctx, Icons.air, l10n.lifeHubBreathingExercises,
-                    'Box, 4-7-8, Wim Hof, Coherent',
-                    '/templates/library/breathing'),
-                _sheetRow(ctx, Icons.menu_book,
-                    l10n.lifeHubGratitudeJournalTemplate,
-                    'Şükran, Stoik, Morning Pages',
-                    '/templates/library/gratitude'),
-                _sheetRow(ctx, Icons.flag_outlined,
-                    l10n.lifeHubGoalFrameworks,
-                    'SMART, OKR, BHAG, Whole Life',
-                    '/templates/library/goal'),
-
-                const SizedBox(height: LifeTokens.space5),
-                Text(l10n.lifeHubSectionTools,
-                    style: LifeType.sectionLabel(ctx)),
-                const SizedBox(height: 8),
-                _sheetRow(ctx, Icons.layers, l10n.lifeHubProjects,
-                    l10n.lifeHubProjectsSub, '/life/project'),
-                _sheetRow(ctx, Icons.person_outline, l10n.lifeHubCharacterFarm,
-                    l10n.lifeHubCharacterFarmSub, '/life/character'),
-                _sheetRow(ctx, Icons.visibility, l10n.lifeHubVisionNotebook,
-                    l10n.lifeHubVisionNotebookSub, '/life/vision'),
-                _sheetRow(ctx, Icons.calculate_outlined,
-                    l10n.lifeHubFreedomSimulator,
-                    l10n.lifeHubFreedomSimulatorSub, '/life/freedom'),
-                _sheetRow(ctx, Icons.edit_note, l10n.lifeHubLifeJournal,
-                    l10n.lifeHubLifeJournalSub,
-                    '/life/lifestyle-journal'),
-                _sheetRow(ctx, Icons.spa, l10n.lifeHubBreathingExercises,
-                    l10n.lifeHubBreathingSub, '/life/breathing'),
-                _sheetRow(ctx, Icons.favorite_outline, l10n.lifeHubGratitudeJournal,
-                    l10n.lifeHubGratitudeJournalSub, '/life/gratitude'),
-                _sheetRow(ctx, Icons.bedtime, l10n.lifeHubMeditationPrograms,
-                    l10n.lifeHubMeditationProgramsSub, '/life/meditation',
-                    isLast: true),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _sheetRow(BuildContext context, IconData icon, String title,
-      String sub, String route,
-      {bool isLast = false}) {
-    return InkWell(
-      onTap: () {
-        Navigator.of(context).pop();
-        context.push(route);
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: isLast ? Colors.transparent : LifeTokens.line,
-            ),
-          ),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, size: 18, color: LifeTokens.accent),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title,
-                      style: LifeType.body(context)
-                          .copyWith(fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 2),
-                  Text(sub, style: LifeType.caption(context)),
-                ],
-              ),
-            ),
-            const Icon(Icons.chevron_right,
-                color: LifeTokens.inkTertiary, size: 18),
-          ],
-        ),
-      ),
+    final l10n = AppLocalizations.of(context)!;
+    showHubSheet(
+      context,
+      title: l10n.lifeHubTitle,
+      subtitle: l10n.lifeHubSubtitle,
+      children: [
+        Text(l10n.lifeHubSectionGoalMgmt,
+            style: LifeType.sectionLabel(context)),
+        const SizedBox(height: 8),
+        HubSheetRow(
+            icon: Icons.flag,
+            title: l10n.lifeHubNewGoal,
+            subtitle: l10n.lifeHubNewGoalSub,
+            route: '/life/goals/new'),
+        HubSheetRow(
+            icon: Icons.calendar_month,
+            title: l10n.lifeHubQuarterlyPlan,
+            subtitle: l10n.lifeHubQuarterlyPlanSub,
+            route: '/life/quarterly-plan'),
+        HubSheetRow(
+            icon: Icons.task_alt,
+            title: l10n.lifeHubHabits,
+            subtitle: l10n.lifeHubHabitsSub,
+            route: '/life/habits'),
+        const SizedBox(height: LifeTokens.space5),
+        Text(l10n.lifeHubSectionTemplates,
+            style: LifeType.sectionLabel(context)),
+        const SizedBox(height: 8),
+        HubSheetRow(
+            icon: Icons.check_circle_outline,
+            title: l10n.lifeHubHabitFrameworks,
+            subtitle: 'Atomic Habits, 75 Hard, Tiny Habits',
+            route: '/templates/library/habit'),
+        HubSheetRow(
+            icon: Icons.self_improvement,
+            title: l10n.lifeHubMeditationPrograms,
+            subtitle: 'Mindfulness, Vipassana, Loving-Kindness',
+            route: '/templates/library/meditation'),
+        HubSheetRow(
+            icon: Icons.air,
+            title: l10n.lifeHubBreathingExercises,
+            subtitle: 'Box, 4-7-8, Wim Hof, Coherent',
+            route: '/templates/library/breathing'),
+        HubSheetRow(
+            icon: Icons.menu_book,
+            title: l10n.lifeHubGratitudeJournalTemplate,
+            subtitle: 'Şükran, Stoik, Morning Pages',
+            route: '/templates/library/gratitude'),
+        HubSheetRow(
+            icon: Icons.flag_outlined,
+            title: l10n.lifeHubGoalFrameworks,
+            subtitle: 'SMART, OKR, BHAG, Whole Life',
+            route: '/templates/library/goal'),
+        const SizedBox(height: LifeTokens.space5),
+        Text(l10n.lifeHubSectionTools,
+            style: LifeType.sectionLabel(context)),
+        const SizedBox(height: 8),
+        HubSheetRow(
+            icon: Icons.layers,
+            title: l10n.lifeHubProjects,
+            subtitle: l10n.lifeHubProjectsSub,
+            route: '/life/project'),
+        HubSheetRow(
+            icon: Icons.person_outline,
+            title: l10n.lifeHubCharacterFarm,
+            subtitle: l10n.lifeHubCharacterFarmSub,
+            route: '/life/character'),
+        HubSheetRow(
+            icon: Icons.visibility,
+            title: l10n.lifeHubVisionNotebook,
+            subtitle: l10n.lifeHubVisionNotebookSub,
+            route: '/life/vision'),
+        HubSheetRow(
+            icon: Icons.calculate_outlined,
+            title: l10n.lifeHubFreedomSimulator,
+            subtitle: l10n.lifeHubFreedomSimulatorSub,
+            route: '/life/freedom'),
+        HubSheetRow(
+            icon: Icons.edit_note,
+            title: l10n.lifeHubLifeJournal,
+            subtitle: l10n.lifeHubLifeJournalSub,
+            route: '/life/lifestyle-journal'),
+        HubSheetRow(
+            icon: Icons.spa,
+            title: l10n.lifeHubBreathingExercises,
+            subtitle: l10n.lifeHubBreathingSub,
+            route: '/life/breathing'),
+        HubSheetRow(
+            icon: Icons.favorite_outline,
+            title: l10n.lifeHubGratitudeJournal,
+            subtitle: l10n.lifeHubGratitudeJournalSub,
+            route: '/life/gratitude'),
+        HubSheetRow(
+            icon: Icons.bedtime,
+            title: l10n.lifeHubMeditationPrograms,
+            subtitle: l10n.lifeHubMeditationProgramsSub,
+            route: '/life/meditation',
+            isLast: true),
+      ],
     );
   }
 

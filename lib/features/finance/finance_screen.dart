@@ -7,6 +7,7 @@ import 'package:lifeos/data/database/app_database.dart' show FinanceTransactionD
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/hub_sheet.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// `/finance` — Claude Design V2 (REFACTORED).
@@ -134,124 +135,80 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
 
   void _openHubSheet(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: LifeTokens.bgPrimary,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) {
-        return SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Center(
-                  child: Container(
-                    width: 36,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: LifeTokens.line,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(l10n.financeHubSheetTitle,
-                    style: LifeType.h2(context).copyWith(fontSize: 18)),
-                const SizedBox(height: 4),
-                Text(
-                    l10n.financeHubSheetSubtitle,
-                    style: LifeType.caption(context)),
-                const SizedBox(height: LifeTokens.space4),
-
-                Text(l10n.financeSectionQuickTransaction,
-                    style: LifeType.sectionLabel(context)),
-                const SizedBox(height: 8),
-                _sheetRow(ctx, Icons.add, l10n.financeHubQuickEntryTitle,
-                    l10n.financeHubQuickEntrySub,
-                    '/finance/quick-entry'),
-
-                const SizedBox(height: LifeTokens.space5),
-                Text(l10n.financeSectionFinanceTemplates,
-                    style: LifeType.sectionLabel(context)),
-                const SizedBox(height: 8),
-                _sheetRow(ctx, Icons.pie_chart_outline,
-                    l10n.financeHubBudgetSystemsTitle,
-                    l10n.financeHubBudgetSystemsSub,
-                    '/templates/library/budget'),
-                _sheetRow(ctx, Icons.show_chart,
-                    l10n.financeHubInvestmentStrategiesTitle,
-                    l10n.financeHubInvestmentStrategiesSub,
-                    '/templates/library/investment'),
-                _sheetRow(ctx, Icons.payments_outlined,
-                    l10n.financeHubDebtPlansTitle,
-                    l10n.financeHubDebtPlansSub,
-                    '/templates/library/debt'),
-
-                const SizedBox(height: LifeTokens.space5),
-                Text(l10n.financeSectionManagement, style: LifeType.sectionLabel(context)),
-                const SizedBox(height: 8),
-                _sheetRow(ctx, Icons.account_balance_wallet,
-                    l10n.financeHubPortfolioMgmtTitle, l10n.financeHubPortfolioMgmtSub, '/finance/portfolio'),
-                _sheetRow(ctx, Icons.savings_outlined, l10n.financePillBudget,
-                    l10n.financeHubBudgetSub, '/finance/budget'),
-                _sheetRow(ctx, Icons.flag, l10n.financePillGoals,
-                    l10n.financeHubGoalsSub, '/finance/goals'),
-                _sheetRow(ctx, Icons.subscriptions_outlined,
-                    l10n.financePillSubscriptions, l10n.financeHubSubscriptionsSub,
-                    '/finance/subscriptions'),
-                _sheetRow(ctx, Icons.rule, l10n.financeHubRulesTitle,
-                    l10n.financeHubRulesSub, '/settings/finance-rules',
-                    isLast: true),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _sheetRow(BuildContext context, IconData icon, String title,
-      String sub, String route,
-      {bool isLast = false}) {
-    return InkWell(
-      onTap: () {
-        Navigator.of(context).pop();
-        context.push(route);
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: isLast ? Colors.transparent : LifeTokens.line,
-            ),
-          ),
+    showHubSheet(
+      context,
+      title: l10n.financeHubSheetTitle,
+      subtitle: l10n.financeHubSheetSubtitle,
+      children: [
+        Text(l10n.financeSectionQuickTransaction,
+            style: LifeType.sectionLabel(context)),
+        const SizedBox(height: 8),
+        HubSheetRow(
+          icon: Icons.add,
+          title: l10n.financeHubQuickEntryTitle,
+          subtitle: l10n.financeHubQuickEntrySub,
+          route: '/finance/quick-entry',
         ),
-        child: Row(
-          children: [
-            Icon(icon, size: 18, color: LifeTokens.accent),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title,
-                      style: LifeType.body(context)
-                          .copyWith(fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 2),
-                  Text(sub, style: LifeType.caption(context)),
-                ],
-              ),
-            ),
-            const Icon(Icons.chevron_right,
-                color: LifeTokens.inkTertiary, size: 18),
-          ],
+
+        const SizedBox(height: LifeTokens.space5),
+        Text(l10n.financeSectionFinanceTemplates,
+            style: LifeType.sectionLabel(context)),
+        const SizedBox(height: 8),
+        HubSheetRow(
+          icon: Icons.pie_chart_outline,
+          title: l10n.financeHubBudgetSystemsTitle,
+          subtitle: l10n.financeHubBudgetSystemsSub,
+          route: '/templates/library/budget',
         ),
-      ),
+        HubSheetRow(
+          icon: Icons.show_chart,
+          title: l10n.financeHubInvestmentStrategiesTitle,
+          subtitle: l10n.financeHubInvestmentStrategiesSub,
+          route: '/templates/library/investment',
+        ),
+        HubSheetRow(
+          icon: Icons.payments_outlined,
+          title: l10n.financeHubDebtPlansTitle,
+          subtitle: l10n.financeHubDebtPlansSub,
+          route: '/templates/library/debt',
+        ),
+
+        const SizedBox(height: LifeTokens.space5),
+        Text(l10n.financeSectionManagement,
+            style: LifeType.sectionLabel(context)),
+        const SizedBox(height: 8),
+        HubSheetRow(
+          icon: Icons.account_balance_wallet,
+          title: l10n.financeHubPortfolioMgmtTitle,
+          subtitle: l10n.financeHubPortfolioMgmtSub,
+          route: '/finance/portfolio',
+        ),
+        HubSheetRow(
+          icon: Icons.savings_outlined,
+          title: l10n.financePillBudget,
+          subtitle: l10n.financeHubBudgetSub,
+          route: '/finance/budget',
+        ),
+        HubSheetRow(
+          icon: Icons.flag,
+          title: l10n.financePillGoals,
+          subtitle: l10n.financeHubGoalsSub,
+          route: '/finance/goals',
+        ),
+        HubSheetRow(
+          icon: Icons.subscriptions_outlined,
+          title: l10n.financePillSubscriptions,
+          subtitle: l10n.financeHubSubscriptionsSub,
+          route: '/finance/subscriptions',
+        ),
+        HubSheetRow(
+          icon: Icons.rule,
+          title: l10n.financeHubRulesTitle,
+          subtitle: l10n.financeHubRulesSub,
+          route: '/settings/finance-rules',
+          isLast: true,
+        ),
+      ],
     );
   }
 
