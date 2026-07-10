@@ -77,9 +77,7 @@
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>LifeOS uses speech recognition to transcribe your voice journal and Z-Report recordings on device. This permission is optional.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>LifeOS reads steps, heart rate, sleep, and workout data to build your health summaries. Your data stays encrypted on your device.</string>
-	<key>NSHealthUpdateUsageDescription</key>
-	<string>LifeOS can write weight, body measurements, and workout records to Apple Health. This permission is optional.</string>
+	<string>LifeOS reads steps, heart rate and heart rate variability, sleep, workouts, weight, and blood oxygen data to build your health summaries. Your data stays encrypted on your device.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Face ID is used to verify your identity when unlocking LifeOS.</string>
 	<key>UIApplicationSceneManifest</key>

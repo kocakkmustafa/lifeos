@@ -52,9 +52,6 @@ abstract class HealthPlatformService {
 
   /// Fetch workout sessions from the platform.
   Future<List<WorkoutRecord>> fetchWorkouts(DateTime from, DateTime to);
-
-  /// Write a biometric reading to the platform (if supported).
-  Future<bool> writeBiometric(BiometricReading reading);
 }
 
 /// Stub implementation when no health package is available.
@@ -94,7 +91,4 @@ class HealthPlatformServiceStub implements HealthPlatformService {
   @override
   Future<List<WorkoutRecord>> fetchWorkouts(DateTime from, DateTime to) async =>
       [];
-
-  @override
-  Future<bool> writeBiometric(BiometricReading reading) async => false;
 }
