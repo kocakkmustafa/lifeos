@@ -871,7 +871,7 @@ class _SmartRoutineBuilderScreenState
                     height: 18,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation(Colors.white),
+                      valueColor: AlwaysStoppedAnimation(LifeTokens.onAccent),
                     ),
                   )
                 : Text(

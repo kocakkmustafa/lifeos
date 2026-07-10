@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/shared/theme/glass_theme.dart';
 
 /// Keys used in the (now secure) settings store for the persona feature.
@@ -271,7 +272,7 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
                   onPressed: _selected == null || _saving ? null : _confirm,
                   style: FilledButton.styleFrom(
                     backgroundColor: accent,
-                    foregroundColor: Colors.white,
+                    foregroundColor: LifeTokens.onAccent,
                     disabledBackgroundColor:
                         muted.withValues(alpha: 0.2),
                     disabledForegroundColor: muted,

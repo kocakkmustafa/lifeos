@@ -118,7 +118,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           style: const TextStyle(
                             fontSize: 32,
                             fontWeight: FontWeight.w700,
-                            color: Colors.white,
+                            color: LifeTokens.onAccent,
                           ),
                         ),
                       ),
@@ -310,13 +310,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             height: 20,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Colors.white,
+                              color: LifeTokens.onAccent,
                             ),
                           )
                         : Text(
                             l10n.settingsProfileUpdateButton,
                             style: const TextStyle(
-                              color: Colors.white,
+                              color: LifeTokens.onAccent,
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
                             ),

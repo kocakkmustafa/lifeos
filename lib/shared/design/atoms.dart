@@ -721,7 +721,7 @@ class LifeButton extends StatelessWidget {
         ),
       LifeButtonStyle.accent => (
           LifeTokens.accent,
-          Colors.white,
+          LifeTokens.onAccent,
           LifeTokens.accent,
         ),
       LifeButtonStyle.ghost => (

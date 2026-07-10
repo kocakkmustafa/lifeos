@@ -11,6 +11,7 @@ import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 class TrackersScreen extends ConsumerStatefulWidget {
   const TrackersScreen({super.key});
@@ -101,7 +102,7 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
                       backgroundColor: _parseColor(tracker.colorHex),
                       child: Icon(
                         iconFromCodePoint(tracker.iconCodePoint),
-                        color: Colors.white,
+                        color: LifeTokens.onAccent,
                         size: 18,
                       ),
                     ),

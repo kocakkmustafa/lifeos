@@ -7,6 +7,7 @@ import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/category_providers.dart';
 import 'package:lifeos/core/utils/icon_resolver.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 class TrackerDetailScreen extends ConsumerWidget {
   const TrackerDetailScreen({super.key, required this.trackerId});
@@ -75,7 +76,7 @@ class TrackerDetailScreen extends ConsumerWidget {
           backgroundColor: _parseColor(tracker.colorHex),
           child: Icon(
             iconFromCodePoint(tracker.iconCodePoint),
-            color: Colors.white,
+            color: LifeTokens.onAccent,
             size: 18,
           ),
         ),

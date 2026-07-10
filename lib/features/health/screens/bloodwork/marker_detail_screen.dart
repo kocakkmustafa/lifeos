@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/shared/theme/glass_theme.dart';
 import 'package:lifeos/shared/widgets/glass_card.dart';
 import 'package:lifeos/shared/widgets/glass_button.dart';
@@ -216,12 +217,14 @@ class _RangeBar extends StatelessWidget {
               Positioned(
                 left: (w * optLowPct).clamp(0, w - 2),
                 top: -4,
-                child: Container(width: 2, height: 22, color: Colors.white),
+                child: Container(
+                    width: 2, height: 22, color: LifeTokens.onAccent),
               ),
               Positioned(
                 left: (w * optHighPct).clamp(0, w - 2),
                 top: -4,
-                child: Container(width: 2, height: 22, color: Colors.white),
+                child: Container(
+                    width: 2, height: 22, color: LifeTokens.onAccent),
               ),
             ],
           ),
