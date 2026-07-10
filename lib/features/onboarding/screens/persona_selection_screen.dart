@@ -5,7 +5,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
-import 'package:lifeos/shared/theme/glass_theme.dart';
 
 /// Keys used in the (now secure) settings store for the persona feature.
 const String _kPersonaKey = 'user.persona';
@@ -176,10 +175,10 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
   @override
   Widget build(BuildContext context) {
     // Claude Design V2 is light-only — no dark branch.
-    const bg = GlassTheme.lightBg;
-    const fg = GlassTheme.lightOnSurface;
-    const muted = GlassTheme.lightOnSurfaceVariant;
-    const accent = GlassTheme.lightPrimary;
+    const bg = LifeTokens.bgPrimary;
+    const fg = LifeTokens.inkPrimary;
+    const muted = LifeTokens.inkSecondary;
+    const accent = LifeTokens.accent;
 
     return Scaffold(
       backgroundColor: bg,
@@ -355,7 +354,7 @@ class _PersonaCard extends StatelessWidget {
               : Colors.white,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: selected ? persona.color : GlassTheme.lightOutlineVariant,
+            color: selected ? persona.color : LifeTokens.line,
             width: selected ? 2 : 1,
           ),
           boxShadow: selected

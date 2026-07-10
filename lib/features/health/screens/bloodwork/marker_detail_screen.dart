@@ -1,13 +1,45 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
-import 'package:lifeos/shared/theme/glass_theme.dart';
 import 'package:lifeos/shared/widgets/glass_card.dart';
 import 'package:lifeos/shared/widgets/glass_button.dart';
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog.dart';
+
+// Formerly `_bodySmall` / `.label` / `.manrope(...)` — inlined
+// here since the bridge is gone; values unchanged.
+const _bodySmall = TextStyle(
+  fontSize: 12,
+  fontWeight: FontWeight.w400,
+  color: LifeTokens.inkTertiary,
+  height: 1.4,
+);
+
+const _label = TextStyle(
+  fontSize: 11,
+  fontWeight: FontWeight.w600,
+  color: LifeTokens.inkTertiary,
+  letterSpacing: 0.5,
+  height: 1.3,
+);
+
+TextStyle _manrope({
+  double? fontSize,
+  FontWeight? fontWeight,
+  Color? color,
+  double? letterSpacing,
+  double? height,
+}) =>
+    GoogleFonts.fraunces(
+      fontSize: fontSize,
+      fontWeight: fontWeight ?? FontWeight.w500,
+      color: color ?? LifeTokens.inkPrimary,
+      letterSpacing: letterSpacing,
+      height: height,
+    );
 
 /// Single blood marker — reference range visualization + education.
 class MarkerDetailScreen extends StatelessWidget {
@@ -19,27 +51,27 @@ class MarkerDetailScreen extends StatelessWidget {
     final marker = findMarker(markerId);
     if (marker == null) {
       return Scaffold(
-        backgroundColor: GlassTheme.bgPrimary,
+        backgroundColor: LifeTokens.bgPrimary,
         appBar: AppBar(backgroundColor: Colors.transparent),
         body: Center(
           child: Text(AppLocalizations.of(context)!.healthMarkerNotFound,
-              style: const TextStyle(color: GlassTheme.textPrimary)),
+              style: const TextStyle(color: LifeTokens.inkPrimary)),
         ),
       );
     }
 
     return Scaffold(
-      backgroundColor: GlassTheme.bgPrimary,
+      backgroundColor: LifeTokens.bgPrimary,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_rounded,
-              color: GlassTheme.textPrimary, size: 20),
+              color: LifeTokens.inkPrimary, size: 20),
           onPressed: () => context.pop(),
         ),
         title: Text(marker.shortName,
-            style: GlassTheme.manrope(
+            style: _manrope(
                 fontSize: 18, fontWeight: FontWeight.w600)),
       ),
       body: SafeArea(
@@ -85,13 +117,13 @@ class _HeroCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(GlassTheme.radiusMd),
-                  color: GlassTheme.primary.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(LifeTokens.radiusSheet),
+                  color: LifeTokens.accent.withValues(alpha: 0.12),
                   border: Border.all(
-                      color: GlassTheme.primary.withValues(alpha: 0.3)),
+                      color: LifeTokens.accent.withValues(alpha: 0.3)),
                 ),
                 child: Icon(marker.category.icon,
-                    color: GlassTheme.primary, size: 20),
+                    color: LifeTokens.accent, size: 20),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -99,21 +131,21 @@ class _HeroCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(marker.name,
-                        style: GlassTheme.manrope(
+                        style: _manrope(
                             fontSize: 18, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 2),
                     Text(
                         marker.category
                             .labelOf(AppLocalizations.of(context)!),
-                        style: GlassTheme.label
-                            .copyWith(color: GlassTheme.primary)),
+                        style: _label
+                            .copyWith(color: LifeTokens.accent)),
                   ],
                 ),
               ),
             ],
           ),
           const SizedBox(height: 14),
-          Text(marker.description, style: GlassTheme.bodySmall),
+          Text(marker.description, style: _bodySmall),
         ],
       ),
     );
@@ -134,7 +166,7 @@ class _RangeCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(AppLocalizations.of(context)!.healthReferenceRange,
-              style: GlassTheme.manrope(
+              style: _manrope(
                   fontSize: 15, fontWeight: FontWeight.w600)),
           const SizedBox(height: 14),
           _RangeBar(marker: marker),
@@ -166,8 +198,8 @@ class _RangeCard extends StatelessWidget {
             Text(
               'Optimal: ${oLow.toStringAsFixed(oLow < 10 ? 1 : 0)} – '
               '${oHigh.toStringAsFixed(oHigh < 10 ? 1 : 0)} ${marker.unit}',
-              style: GlassTheme.bodySmall
-                  .copyWith(color: GlassTheme.primary),
+              style: _bodySmall
+                  .copyWith(color: LifeTokens.accent),
             ),
           ],
         ],
@@ -247,11 +279,11 @@ class _RangeLabels extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text('${refLow.toStringAsFixed(refLow < 10 ? 2 : 0)} $unit',
-            style: GlassTheme.bodySmall
-                .copyWith(color: GlassTheme.textSecondary)),
+            style: _bodySmall
+                .copyWith(color: LifeTokens.inkSecondary)),
         Text('${refHigh.toStringAsFixed(refHigh < 10 ? 2 : 0)} $unit',
-            style: GlassTheme.bodySmall
-                .copyWith(color: GlassTheme.textSecondary)),
+            style: _bodySmall
+                .copyWith(color: LifeTokens.inkSecondary)),
       ],
     );
   }
@@ -310,7 +342,7 @@ class _ImpactCard extends StatelessWidget {
             body: marker.lowImpact,
           ),
           const SizedBox(height: 14),
-          Container(height: 1, color: GlassTheme.cardBorder),
+          Container(height: 1, color: LifeTokens.line),
           const SizedBox(height: 14),
           _ImpactRow(
             color: const Color(0xFFEF4444),
@@ -354,10 +386,10 @@ class _ImpactRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(title,
-                  style: GlassTheme.manrope(
+                  style: _manrope(
                       fontSize: 14, fontWeight: FontWeight.w600)),
               const SizedBox(height: 4),
-              Text(body, style: GlassTheme.bodySmall),
+              Text(body, style: _bodySmall),
             ],
           ),
         ),

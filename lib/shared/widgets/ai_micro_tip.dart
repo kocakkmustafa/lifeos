@@ -1,6 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:lifeos/shared/design/tokens.dart';
-import 'package:lifeos/shared/theme/glass_theme.dart';
+
+/// Canonical domain colour for a module key. Formerly `GlassTheme.moduleColor`.
+Color _moduleColor(String module) {
+  switch (module.toLowerCase()) {
+    case 'health':
+      return LifeTokens.domainHealth;
+    case 'finance':
+      return LifeTokens.domainFinance;
+    case 'education':
+      return LifeTokens.domainEducation;
+    case 'life':
+      return LifeTokens.domainLife;
+    case 'vehicle':
+      return LifeTokens.domainVehicle;
+    default:
+      return LifeTokens.accent;
+  }
+}
 
 /// Small contextual AI tip card for embedding inside module screens.
 /// Shows an AI avatar, a short message, and a dismiss button.
@@ -54,7 +71,7 @@ class _AiMicroTipState extends State<AiMicroTip>
   Widget build(BuildContext context) {
     if (_dismissed) return const SizedBox.shrink();
 
-    final accentColor = GlassTheme.moduleColor(widget.module);
+    final accentColor = _moduleColor(widget.module);
 
     return FadeTransition(
       opacity: _fadeAnimation,
@@ -77,7 +94,7 @@ class _AiMicroTipState extends State<AiMicroTip>
               height: 28,
               decoration: const BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: LinearGradient(colors: GlassTheme.primaryGradient),
+                gradient: LinearGradient(colors: LifeTokens.primaryGradient),
               ),
               child: const Icon(
                 Icons.auto_awesome,
@@ -90,8 +107,13 @@ class _AiMicroTipState extends State<AiMicroTip>
             Expanded(
               child: Text(
                 widget.message,
-                style: GlassTheme.bodyMedium.copyWith(
-                  color: GlassTheme.textPrimary,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w400,
+                  color: LifeTokens.inkSecondary,
+                  height: 1.5,
+                ).copyWith(
+                  color: LifeTokens.inkPrimary,
                   fontSize: 13,
                   height: 1.45,
                 ),
@@ -104,7 +126,7 @@ class _AiMicroTipState extends State<AiMicroTip>
               child: Icon(
                 Icons.close_rounded,
                 size: 16,
-                color: GlassTheme.textTertiary.withValues(alpha: 0.6),
+                color: LifeTokens.inkTertiary.withValues(alpha: 0.6),
               ),
             ),
           ],

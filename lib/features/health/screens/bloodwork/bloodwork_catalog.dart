@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
-import 'package:lifeos/shared/theme/glass_theme.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 /// Categorization for grouping markers in the UI.
 enum BloodMarkerCategory {
@@ -98,7 +98,7 @@ extension BloodMarkerStatusX on BloodMarkerStatus {
       case BloodMarkerStatus.low:
         return const Color(0xFF60A5FA); // cool blue
       case BloodMarkerStatus.optimal:
-        return GlassTheme.primary;
+        return LifeTokens.accent;
       case BloodMarkerStatus.borderline:
         return const Color(0xFFF59E0B);
       case BloodMarkerStatus.high:
@@ -865,7 +865,7 @@ const List<BloodPanel> kBloodPanels = [
         'Temel kan hücresi sayımı. Anemi, enfeksiyon ve pıhtılaşma sorunlarını tespit eder.',
     markerIds: ['hgb', 'hct', 'rbc', 'wbc', 'plt', 'mcv'],
     icon: Icons.water_drop_rounded,
-    accent: GlassTheme.primary,
+    accent: LifeTokens.accent,
   ),
   BloodPanel(
     id: 'metabolic',
@@ -875,7 +875,7 @@ const List<BloodPanel> kBloodPanels = [
         'Kan şekeri, insülin direnci ve uzun vadeli glikoz kontrolü.',
     markerIds: ['glucose', 'hba1c', 'insulin', 'homa_ir'],
     icon: Icons.local_fire_department_rounded,
-    accent: GlassTheme.primary,
+    accent: LifeTokens.accent,
   ),
   BloodPanel(
     id: 'lipid_full',
@@ -885,7 +885,7 @@ const List<BloodPanel> kBloodPanels = [
         'Klasik lipid panelin ötesinde ApoB ile daha hassas risk değerlendirmesi.',
     markerIds: ['total_chol', 'ldl', 'hdl', 'trig', 'apob'],
     icon: Icons.opacity_rounded,
-    accent: GlassTheme.secondary,
+    accent: LifeTokens.success,
   ),
   BloodPanel(
     id: 'liver_kidney',
@@ -905,7 +905,7 @@ const List<BloodPanel> kBloodPanels = [
       'uric',
     ],
     icon: Icons.shield_rounded,
-    accent: GlassTheme.secondary,
+    accent: LifeTokens.success,
   ),
   BloodPanel(
     id: 'thyroid',
@@ -915,7 +915,7 @@ const List<BloodPanel> kBloodPanels = [
         'Sadece TSH yetmez. FT3, FT4 ve anti-TPO ile tam tiroid değerlendirmesi.',
     markerIds: ['tsh', 'ft4', 'ft3', 'tpo_ab'],
     icon: Icons.radio_button_checked_rounded,
-    accent: GlassTheme.educationColor,
+    accent: LifeTokens.domainEducation,
   ),
   BloodPanel(
     id: 'vit_min',
@@ -934,7 +934,7 @@ const List<BloodPanel> kBloodPanels = [
       'zinc',
     ],
     icon: Icons.wb_sunny_rounded,
-    accent: GlassTheme.primary,
+    accent: LifeTokens.accent,
   ),
   BloodPanel(
     id: 'longevity',
@@ -951,7 +951,7 @@ const List<BloodPanel> kBloodPanels = [
       'vitamin_d',
     ],
     icon: Icons.auto_awesome_rounded,
-    accent: GlassTheme.primary,
+    accent: LifeTokens.accent,
   ),
 ];
 
