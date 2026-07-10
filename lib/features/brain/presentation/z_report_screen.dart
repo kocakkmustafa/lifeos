@@ -123,24 +123,23 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
       } catch (_) {
         // İzin/plugin yoksa sessizce yut — kullanıcı elle yazabilir.
       }
+      if (!mounted) return;
+      // Kayıt göstergesini HEMEN göster — STT yedeği kurulumunu bekletme.
+      setState(() => _recording = true);
       // STT yedeğini yalnız Gemma native ses YOKKEN (standard/basic profil)
-      // paralel başlat. `full`/E4B'de native ses zaten çalışır; aynı mikrofonu
-      // iki motorla paylaşıp o (çalışan) yolu bozmayalım.
-      final activeModel =
-          await ref.read(localAiServiceProvider).activeModel();
-      final gemmaHandlesAudio =
-          activeModel.capabilities.contains(AiCapability.transcribe);
-      if (!gemmaHandlesAudio) {
-        try {
+      // ARKA PLANDA başlat. `full`/E4B'de native ses zaten çalışır; aynı
+      // mikrofonu iki motorla paylaşıp o (çalışan) yolu bozmayalım.
+      try {
+        final activeModel =
+            await ref.read(localAiServiceProvider).activeModel();
+        if (!activeModel.capabilities.contains(AiCapability.transcribe)) {
           if (await _sttFallback.initialize()) {
             _sttFallback.startListening();
           }
-        } catch (_) {
-          // İzin/plugin yoksa sessizce yut — kullanıcı elle yazabilir.
         }
+      } catch (_) {
+        // İzin/plugin yoksa sessizce yut — kullanıcı elle yazabilir.
       }
-      if (!mounted) return;
-      setState(() => _recording = true);
     }
   }
 
