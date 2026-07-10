@@ -1780,6 +1780,8 @@
   "settingsSectionData": "VERİ",
   "settingsRowCategoriesTitle": "Kategoriler",
   "settingsRowCategoriesSub": "Aktif + arşivli takip kategorileri",
+  "settingsRowTrackersTitle": "Özel izleyiciler",
+  "settingsRowTrackersSub": "Kendi günlük metriklerinle her şeyi takip et",
   "settingsRowTemplateLibraryTitle": "Şablon kütüphanesi",
   "settingsRowTemplateLibrarySub": "60+ hazır plan · antrenman, beslenme, finans, alışkanlık",
   "settingsRowSyncNowTitle": "Şimdi senkronize et",

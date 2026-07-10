@@ -4454,6 +4454,13 @@ class AppLocalizationsRu extends AppLocalizations {
       'Активные и архивные категории отслеживания';
 
   @override
+  String get settingsRowTrackersTitle => 'Custom trackers';
+
+  @override
+  String get settingsRowTrackersSub =>
+      'Track anything with your own daily metrics';
+
+  @override
   String get settingsRowTemplateLibraryTitle => 'Библиотека шаблонов';
 
   @override

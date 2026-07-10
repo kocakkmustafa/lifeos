@@ -1780,6 +1780,8 @@
   "settingsSectionData": "DATA",
   "settingsRowCategoriesTitle": "Categories",
   "settingsRowCategoriesSub": "Active + archived tracking categories",
+  "settingsRowTrackersTitle": "Custom trackers",
+  "settingsRowTrackersSub": "Track anything with your own daily metrics",
   "settingsRowTemplateLibraryTitle": "Template library",
   "settingsRowTemplateLibrarySub": "60+ ready-made plans · training, nutrition, finance, habits",
   "settingsRowSyncNowTitle": "Sync now",

@@ -4348,6 +4348,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsRowCategoriesSub => '활성 + 보관된 추적 카테고리';
 
   @override
+  String get settingsRowTrackersTitle => 'Custom trackers';
+
+  @override
+  String get settingsRowTrackersSub =>
+      'Track anything with your own daily metrics';
+
+  @override
   String get settingsRowTemplateLibraryTitle => '템플릿 라이브러리';
 
   @override

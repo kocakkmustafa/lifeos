@@ -4418,6 +4418,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsRowCategoriesSub => 'فئات التتبع النشطة والمؤرشفة';
 
   @override
+  String get settingsRowTrackersTitle => 'Custom trackers';
+
+  @override
+  String get settingsRowTrackersSub =>
+      'Track anything with your own daily metrics';
+
+  @override
   String get settingsRowTemplateLibraryTitle => 'مكتبة القوالب';
 
   @override

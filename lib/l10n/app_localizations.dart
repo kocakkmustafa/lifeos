@@ -8338,6 +8338,18 @@ abstract class AppLocalizations {
   /// **'Active + archived tracking categories'**
   String get settingsRowCategoriesSub;
 
+  /// No description provided for @settingsRowTrackersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom trackers'**
+  String get settingsRowTrackersTitle;
+
+  /// No description provided for @settingsRowTrackersSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Track anything with your own daily metrics'**
+  String get settingsRowTrackersSub;
+
   /// No description provided for @settingsRowTemplateLibraryTitle.
   ///
   /// In en, this message translates to:

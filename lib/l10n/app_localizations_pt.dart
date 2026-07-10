@@ -4457,6 +4457,13 @@ class AppLocalizationsPt extends AppLocalizations {
       'Categorias de acompanhamento ativas e arquivadas';
 
   @override
+  String get settingsRowTrackersTitle => 'Custom trackers';
+
+  @override
+  String get settingsRowTrackersSub =>
+      'Track anything with your own daily metrics';
+
+  @override
   String get settingsRowTemplateLibraryTitle => 'Biblioteca de modelos';
 
   @override

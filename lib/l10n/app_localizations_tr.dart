@@ -4429,6 +4429,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsRowCategoriesSub => 'Aktif + arşivli takip kategorileri';
 
   @override
+  String get settingsRowTrackersTitle => 'Özel izleyiciler';
+
+  @override
+  String get settingsRowTrackersSub =>
+      'Kendi günlük metriklerinle her şeyi takip et';
+
+  @override
   String get settingsRowTemplateLibraryTitle => 'Şablon kütüphanesi';
 
   @override

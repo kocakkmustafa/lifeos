@@ -4431,6 +4431,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Active + archived tracking categories';
 
   @override
+  String get settingsRowTrackersTitle => 'Custom trackers';
+
+  @override
+  String get settingsRowTrackersSub =>
+      'Track anything with your own daily metrics';
+
+  @override
   String get settingsRowTemplateLibraryTitle => 'Template library';
 
   @override
