@@ -77,11 +77,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: Text(l10n.settingsProfileAppBarTitle,
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            style: const TextStyle(
+                color: LifeTokens.inkPrimary, fontWeight: FontWeight.bold)),
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
-        iconTheme: const IconThemeData(color: Colors.white),
+        iconTheme: const IconThemeData(color: LifeTokens.inkPrimary),
       ),
       body: MarbleBackground(
         child: SafeArea(
