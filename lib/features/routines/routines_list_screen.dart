@@ -412,7 +412,7 @@ class _RoutineCard extends StatelessWidget {
                 ]),
                 const SizedBox(height: 2),
                 Text(
-                  '${_moduleLabel(routine.moduleType)} · ${routine.frequency}',
+                  '${_moduleLabel(l10n, routine.moduleType)} · ${routine.frequency}',
                   style: LifeType.caption(context),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -461,14 +461,14 @@ class _RoutineCard extends StatelessWidget {
   static Color _moduleColor(String m) {
     switch (m) {
       case 'health':
-        return const Color(0xFFB85C5C);
+        return LifeTokens.domainHealth;
       case 'education':
-        return const Color(0xFF5C7AB8);
+        return LifeTokens.domainEducation;
       case 'finance':
-        return const Color(0xFF6B8E5A);
+        return LifeTokens.domainFinance;
       case 'life':
       default:
-        return LifeTokens.accent;
+        return LifeTokens.domainLife;
     }
   }
 
@@ -486,17 +486,17 @@ class _RoutineCard extends StatelessWidget {
     }
   }
 
-  static String _moduleLabel(String m) {
+  static String _moduleLabel(AppLocalizations l10n, String m) {
     switch (m) {
       case 'health':
-        return 'Sağlık';
+        return l10n.routinesModuleHealth;
       case 'education':
-        return 'Eğitim';
+        return l10n.routinesModuleEducation;
       case 'finance':
-        return 'Finans';
+        return l10n.routinesModuleFinance;
       case 'life':
       default:
-        return 'Yaşam';
+        return l10n.routinesModuleLife;
     }
   }
 }
