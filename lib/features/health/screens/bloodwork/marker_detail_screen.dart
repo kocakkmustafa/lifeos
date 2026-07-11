@@ -178,7 +178,9 @@ class _RangeCard extends StatelessWidget {
           const SizedBox(height: 14),
           Row(
             children: [
-              const _StatusChip(status: BloodMarkerStatus.low, label: 'Düşük'),
+              _StatusChip(
+                  status: BloodMarkerStatus.low,
+                  label: AppLocalizations.of(context)!.healthStatusLow),
               const SizedBox(width: 8),
               _StatusChip(
                   status: BloodMarkerStatus.optimal,

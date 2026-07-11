@@ -80,16 +80,18 @@ extension BloodMarkerCategoryX on BloodMarkerCategory {
 enum BloodMarkerStatus { low, optimal, borderline, high }
 
 extension BloodMarkerStatusX on BloodMarkerStatus {
-  String get label {
+  /// Localized status label. Pass the active [AppLocalizations] so a non-TR
+  /// user never sees the Turkish literal (reuses the health status keys).
+  String labelOf(AppLocalizations l10n) {
     switch (this) {
       case BloodMarkerStatus.low:
-        return 'Düşük';
+        return l10n.healthStatusLow;
       case BloodMarkerStatus.optimal:
-        return 'Optimal';
+        return l10n.healthStatusOptimal;
       case BloodMarkerStatus.borderline:
-        return 'Sınır';
+        return l10n.healthStatusBorderlineLong;
       case BloodMarkerStatus.high:
-        return 'Yüksek';
+        return l10n.healthStatusHigh;
     }
   }
 

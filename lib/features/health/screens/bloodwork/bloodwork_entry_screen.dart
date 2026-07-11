@@ -374,7 +374,7 @@ class _LiveStatus extends StatelessWidget {
                 BoxDecoration(shape: BoxShape.circle, color: status.color),
           ),
           const SizedBox(width: 10),
-          Text(status.label,
+          Text(status.labelOf(AppLocalizations.of(context)!),
               style: TextStyle(
                   color: status.color,
                   fontSize: 14,
