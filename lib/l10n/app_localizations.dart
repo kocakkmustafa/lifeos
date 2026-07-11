@@ -3510,6 +3510,18 @@ abstract class AppLocalizations {
   /// **'Waist, hips, chest & arm'**
   String get healthBodyMenuSub;
 
+  /// No description provided for @healthBloodworkMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Bloodwork'**
+  String get healthBloodworkMenu;
+
+  /// No description provided for @healthBloodworkMenuSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Markers, reference ranges & trends'**
+  String get healthBloodworkMenuSub;
+
   /// No description provided for @healthWellnessScoreMenu.
   ///
   /// In en, this message translates to:

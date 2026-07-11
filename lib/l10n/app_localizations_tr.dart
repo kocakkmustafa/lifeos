@@ -1850,6 +1850,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthBodyMenuSub => 'Bel, kalça, göğüs & kol';
 
   @override
+  String get healthBloodworkMenu => 'Kan tahlili';
+
+  @override
+  String get healthBloodworkMenuSub =>
+      'Marker\'lar, referans aralıkları & trendler';
+
+  @override
   String get healthWellnessScoreMenu => 'Wellness skoru';
 
   @override

@@ -1828,6 +1828,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthBodyMenuSub => 'Waist, hips, chest & arm';
 
   @override
+  String get healthBloodworkMenu => 'Bloodwork';
+
+  @override
+  String get healthBloodworkMenuSub => 'Markers, reference ranges & trends';
+
+  @override
   String get healthWellnessScoreMenu => 'Wellness score';
 
   @override

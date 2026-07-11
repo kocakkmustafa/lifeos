@@ -776,6 +776,8 @@
   "healthBiologyMenuSub": "Vital trends, blood & nutrient panels",
   "healthBodyMenu": "Body measurements",
   "healthBodyMenuSub": "Waist, hips, chest & arm",
+  "healthBloodworkMenu": "Bloodwork",
+  "healthBloodworkMenuSub": "Markers, reference ranges & trends",
   "healthWellnessScoreMenu": "Wellness score",
   "healthWellnessScoreMenuSub": "Daily readiness & domain breakdown",
   "healthReadinessLabel": "READINESS",
