@@ -689,7 +689,7 @@ class ChipAtom extends StatelessWidget {
 
 // ── Buttons ────────────────────────────────────────────────────────
 
-enum LifeButtonStyle { primary, accent, ghost }
+enum LifeButtonStyle { primary, accent, ghost, danger }
 
 class LifeButton extends StatelessWidget {
   final String label;
@@ -735,6 +735,23 @@ class LifeButton extends StatelessWidget {
     );
   }
 
+  /// Destructive/danger action (delete, reset, sign out) — terracotta-danger
+  /// fill. Use for the confirming button of an irreversible action.
+  factory LifeButton.danger({
+    Key? key,
+    required String label,
+    required VoidCallback? onPressed,
+    IconData? icon,
+  }) {
+    return LifeButton(
+      key: key,
+      label: label,
+      onPressed: onPressed,
+      style: LifeButtonStyle.danger,
+      icon: icon,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final disabled = onPressed == null;
@@ -753,6 +770,11 @@ class LifeButton extends StatelessWidget {
           Colors.transparent,
           LifeTokens.inkPrimary,
           Colors.transparent,
+        ),
+      LifeButtonStyle.danger => (
+          LifeTokens.danger,
+          LifeTokens.onAccent,
+          LifeTokens.danger,
         ),
     };
 

@@ -5,6 +5,7 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/integrations/flutter_gemma_local_ai_service.dart';
 import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
+import 'package:lifeos/features/brain/presentation/ai_report_sheet.dart';
 import 'package:lifeos/features/brain/presentation/cycle_tracking.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -366,6 +367,25 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
             data: (count) => _CellCountView(count: count),
           ),
 
+          const SizedBox(height: LifeTokens.space6),
+
+          // ── AI yanıtını bildir (GenAI-safety report — cihaz-içi) ───
+          Text(AppLocalizations.of(context)!.aiReportTitle,
+              style: LifeType.sectionLabel(context)),
+          const SizedBox(height: LifeTokens.space2),
+          Text(
+            AppLocalizations.of(context)!.brainSettingsReportDesc,
+            style: LifeType.caption(context),
+          ),
+          const SizedBox(height: LifeTokens.space3),
+          SizedBox(
+            width: double.infinity,
+            child: LifeButton.ghost(
+              label: AppLocalizations.of(context)!.aiReportTitle,
+              icon: Icons.flag_outlined,
+              onPressed: () => showAiReportSheet(context),
+            ),
+          ),
           const SizedBox(height: LifeTokens.space6),
 
           // ── 4. Beyni sıfırla ───────────────────────────────────────

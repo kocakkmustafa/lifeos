@@ -289,6 +289,38 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainSettingsStatsSection => '📊 브레인 통계';
 
   @override
+  String get brainSettingsReportDesc =>
+      'See something the on-device AI got wrong or inappropriate? Flag it — your report stays private on this device.';
+
+  @override
+  String get aiReportTitle => 'Report an AI response';
+
+  @override
+  String get aiReportSubtitle =>
+      'Flag an inaccurate or inappropriate AI output. Your report is kept on this device only.';
+
+  @override
+  String get aiReportReasonInaccurate => 'Inaccurate';
+
+  @override
+  String get aiReportReasonInappropriate => 'Inappropriate';
+
+  @override
+  String get aiReportReasonUnhelpful => 'Unhelpful';
+
+  @override
+  String get aiReportReasonOther => 'Other';
+
+  @override
+  String get aiReportNoteHint => 'Add details (optional)';
+
+  @override
+  String get aiReportSubmit => 'Submit report';
+
+  @override
+  String get aiReportSaved => 'Thanks — your report is saved on this device.';
+
+  @override
   String brainSettingsCellCountReadError(Object error) {
     return '셀 수를 읽지 못했습니다: $error';
   }
@@ -2113,6 +2145,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get healthWhenHigh => '높을 때';
+
+  @override
+  String get healthImpactDisclaimer =>
+      'Possible associations, not a diagnosis — discuss any result with a clinician.';
 
   @override
   String get healthTrainingManagementTitle => '운동 관리';

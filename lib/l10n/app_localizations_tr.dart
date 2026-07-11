@@ -292,6 +292,38 @@ class AppLocalizationsTr extends AppLocalizations {
   String get brainSettingsStatsSection => '📊 BEYİN İSTATİSTİĞİ';
 
   @override
+  String get brainSettingsReportDesc =>
+      'Cihaz-içi AI yanlış ya da uygunsuz bir şey mi söyledi? İşaretle — raporun bu cihazda gizli kalır.';
+
+  @override
+  String get aiReportTitle => 'AI yanıtını bildir';
+
+  @override
+  String get aiReportSubtitle =>
+      'Yanlış ya da uygunsuz bir AI çıktısını işaretle. Raporun yalnızca bu cihazda saklanır.';
+
+  @override
+  String get aiReportReasonInaccurate => 'Yanlış';
+
+  @override
+  String get aiReportReasonInappropriate => 'Uygunsuz';
+
+  @override
+  String get aiReportReasonUnhelpful => 'Yararsız';
+
+  @override
+  String get aiReportReasonOther => 'Diğer';
+
+  @override
+  String get aiReportNoteHint => 'Detay ekle (isteğe bağlı)';
+
+  @override
+  String get aiReportSubmit => 'Raporu gönder';
+
+  @override
+  String get aiReportSaved => 'Teşekkürler — raporun bu cihazda saklandı.';
+
+  @override
   String brainSettingsCellCountReadError(Object error) {
     return 'Hücre sayısı okunamadı: $error';
   }
@@ -2138,6 +2170,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get healthWhenHigh => 'Yüksek olduğunda';
+
+  @override
+  String get healthImpactDisclaimer =>
+      'Olası ilişkiler; tanı değildir — sonuçları bir hekimle değerlendir.';
 
   @override
   String get healthTrainingManagementTitle => 'Antrenman Yönetimi';
