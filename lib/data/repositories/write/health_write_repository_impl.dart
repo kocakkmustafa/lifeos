@@ -183,4 +183,17 @@ class HealthWriteRepositoryImpl implements HealthWriteRepository {
       rethrow;
     }
   }
+
+  @override
+  Future<List<Map<String, dynamic>>> getBloodworkEntries() async {
+    try {
+      final box = Hive.isBoxOpen(bloodworkBoxName)
+          ? Hive.box<Map>(bloodworkBoxName)
+          : await Hive.openBox<Map>(bloodworkBoxName);
+      return box.values.map((m) => Map<String, dynamic>.from(m)).toList();
+    } catch (e) {
+      debugPrint('HealthWriteRepository.getBloodworkEntries failed: $e');
+      return const [];
+    }
+  }
 }

@@ -33,4 +33,9 @@ abstract class HealthWriteRepository {
   /// right before store submission; the box is keyed by a generated UUID so
   /// multiple readings per marker per day are supported.
   Future<void> saveBloodworkEntry(Map<String, dynamic> entry);
+
+  /// Read every persisted bloodwork entry (raw maps, same shape
+  /// [saveBloodworkEntry] stores plus the generated 'id'/'savedAt').
+  /// Returns an empty list if nothing has been logged.
+  Future<List<Map<String, dynamic>>> getBloodworkEntries();
 }
