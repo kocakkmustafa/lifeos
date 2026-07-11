@@ -3498,6 +3498,18 @@ abstract class AppLocalizations {
   /// **'Vital trends, blood & nutrient panels'**
   String get healthBiologyMenuSub;
 
+  /// No description provided for @healthBodyMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Body measurements'**
+  String get healthBodyMenu;
+
+  /// No description provided for @healthBodyMenuSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Waist, hips, chest & arm'**
+  String get healthBodyMenuSub;
+
   /// No description provided for @healthWellnessScoreMenu.
   ///
   /// In en, this message translates to:

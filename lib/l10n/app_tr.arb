@@ -774,6 +774,8 @@
   "healthAnalyticsMenuSub": "Korelasyon, performans ve eksiklik içgörüleri",
   "healthBiologyMenu": "Biyoloji & vitaller",
   "healthBiologyMenuSub": "Vital trendler, kan & besin panelleri",
+  "healthBodyMenu": "Vücut ölçümleri",
+  "healthBodyMenuSub": "Bel, kalça, göğüs & kol",
   "healthWellnessScoreMenu": "Wellness skoru",
   "healthWellnessScoreMenuSub": "Günlük hazır olma & alan dağılımı",
   "healthReadinessLabel": "READINESS",

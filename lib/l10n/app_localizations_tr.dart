@@ -1844,6 +1844,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthBiologyMenuSub => 'Vital trendler, kan & besin panelleri';
 
   @override
+  String get healthBodyMenu => 'Vücut ölçümleri';
+
+  @override
+  String get healthBodyMenuSub => 'Bel, kalça, göğüs & kol';
+
+  @override
   String get healthWellnessScoreMenu => 'Wellness skoru';
 
   @override

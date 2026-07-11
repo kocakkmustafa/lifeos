@@ -51,11 +51,12 @@ so `/vehicle` reachability is by design lower.
   (dead V2-superseded; disclaimer in onboarding screen 1, flag-gated). `/health/vitals`
   (redundant — `/health/biology` already renders `vitalsProvider`).
 - **✅ Connected (R5-verified honest):** `/search` (Home), `/trackers` (Settings),
-  `/health/biology` + `/health/score-detail` (health hub).
+  `/health/biology` + `/health/score-detail` (health hub), `/health/body-measurements` (health hub —
+  **DE-MOCKED**: now a ConsumerWidget reading `bodyMeasurementsProvider` with loading/error/empty/
+  data states + widget test locking honest empty vs real render).
 - **⚠ Left orphan — STUB / incomplete feature (de-mock needed, R5):** `/health/bloodwork` (write
-  path exists, no read provider — needs building) + `/health/body-measurements` (granular 12+ field
-  record; view stub never reads `bodyMeasurementsProvider`). Both are real UI+l10n work → deferred
-  backlog; NOT surfaced (R5 forbids reachable mock). Not deleted (distinct incomplete features).
+  path exists, no read provider — needs building). Real UI work → deferred backlog; NOT surfaced
+  (R5 forbids reachable mock). Not deleted (distinct incomplete feature).
 - **📌 Documented as INTENTIONAL deep-link / low-value tail (belgele):** the remaining ~20 routes
   are *distinct* screens (not redundant, not necessarily stubs) that are deliberately deep-link-only
   — surfacing all of them would clutter the main UI for rarely-used views. Investigated status:
@@ -110,7 +111,7 @@ so `/vehicle` reachability is by design lower.
 | `/health/bloodwork/entry` | orphan · deep-link (triaged FAZ3) | — |
 | `/health/bloodwork/marker/:id` | dynamic (:id via interpolation) | — |
 | `/health/bloodwork/panel/:id` | dynamic (:id via interpolation) | — |
-| `/health/body-measurements` | ORPHAN - stub (de-mock before connect, R5) | — |
+| `/health/body-measurements` | ✅ connected (health hub) · de-mocked + widget-tested | — |
 | `/health/medications` | reachable | — |
 | `/health/meds/manage` | reachable | — |
 | `/health/nutrition` | reachable | — |

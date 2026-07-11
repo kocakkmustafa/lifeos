@@ -1844,6 +1844,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get healthBiologyMenuSub => 'Vital trends, blood & nutrient panels';
 
   @override
+  String get healthBodyMenu => 'Body measurements';
+
+  @override
+  String get healthBodyMenuSub => 'Waist, hips, chest & arm';
+
+  @override
   String get healthWellnessScoreMenu => 'Wellness score';
 
   @override

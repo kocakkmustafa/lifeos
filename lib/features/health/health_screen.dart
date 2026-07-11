@@ -548,6 +548,12 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
           route: '/health/biology',
         ),
         HubSheetRow(
+          icon: Icons.straighten,
+          title: AppLocalizations.of(context)!.healthBodyMenu,
+          subtitle: AppLocalizations.of(context)!.healthBodyMenuSub,
+          route: '/health/body-measurements',
+        ),
+        HubSheetRow(
           icon: Icons.monitor_heart_outlined,
           title: AppLocalizations.of(context)!.healthWellnessScoreMenu,
           subtitle: AppLocalizations.of(context)!.healthWellnessScoreMenuSub,
