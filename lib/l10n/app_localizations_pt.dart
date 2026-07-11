@@ -293,6 +293,38 @@ class AppLocalizationsPt extends AppLocalizations {
   String get brainSettingsStatsSection => '📊 ESTATÍSTICAS DO CÉREBRO';
 
   @override
+  String get brainSettingsReportDesc =>
+      'See something the on-device AI got wrong or inappropriate? Flag it — your report stays private on this device.';
+
+  @override
+  String get aiReportTitle => 'Report an AI response';
+
+  @override
+  String get aiReportSubtitle =>
+      'Flag an inaccurate or inappropriate AI output. Your report is kept on this device only.';
+
+  @override
+  String get aiReportReasonInaccurate => 'Inaccurate';
+
+  @override
+  String get aiReportReasonInappropriate => 'Inappropriate';
+
+  @override
+  String get aiReportReasonUnhelpful => 'Unhelpful';
+
+  @override
+  String get aiReportReasonOther => 'Other';
+
+  @override
+  String get aiReportNoteHint => 'Add details (optional)';
+
+  @override
+  String get aiReportSubmit => 'Submit report';
+
+  @override
+  String get aiReportSaved => 'Thanks — your report is saved on this device.';
+
+  @override
   String brainSettingsCellCountReadError(Object error) {
     return 'Não foi possível ler a contagem de células: $error';
   }

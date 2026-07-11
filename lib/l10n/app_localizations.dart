@@ -624,6 +624,66 @@ abstract class AppLocalizations {
   /// **'📊 BRAIN STATISTICS'**
   String get brainSettingsStatsSection;
 
+  /// No description provided for @brainSettingsReportDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'See something the on-device AI got wrong or inappropriate? Flag it — your report stays private on this device.'**
+  String get brainSettingsReportDesc;
+
+  /// No description provided for @aiReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report an AI response'**
+  String get aiReportTitle;
+
+  /// No description provided for @aiReportSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Flag an inaccurate or inappropriate AI output. Your report is kept on this device only.'**
+  String get aiReportSubtitle;
+
+  /// No description provided for @aiReportReasonInaccurate.
+  ///
+  /// In en, this message translates to:
+  /// **'Inaccurate'**
+  String get aiReportReasonInaccurate;
+
+  /// No description provided for @aiReportReasonInappropriate.
+  ///
+  /// In en, this message translates to:
+  /// **'Inappropriate'**
+  String get aiReportReasonInappropriate;
+
+  /// No description provided for @aiReportReasonUnhelpful.
+  ///
+  /// In en, this message translates to:
+  /// **'Unhelpful'**
+  String get aiReportReasonUnhelpful;
+
+  /// No description provided for @aiReportReasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get aiReportReasonOther;
+
+  /// No description provided for @aiReportNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add details (optional)'**
+  String get aiReportNoteHint;
+
+  /// No description provided for @aiReportSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit report'**
+  String get aiReportSubmit;
+
+  /// No description provided for @aiReportSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks — your report is saved on this device.'**
+  String get aiReportSaved;
+
   /// No description provided for @brainSettingsCellCountReadError.
   ///
   /// In en, this message translates to:

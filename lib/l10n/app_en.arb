@@ -135,6 +135,16 @@
   "brainSettingsOpenCycleTracking": "Turn on cycle tracking",
   "brainSettingsCycleCardOpened": "Cycle card enabled on the Today screen.",
   "brainSettingsStatsSection": "📊 BRAIN STATISTICS",
+  "brainSettingsReportDesc": "See something the on-device AI got wrong or inappropriate? Flag it — your report stays private on this device.",
+  "aiReportTitle": "Report an AI response",
+  "aiReportSubtitle": "Flag an inaccurate or inappropriate AI output. Your report is kept on this device only.",
+  "aiReportReasonInaccurate": "Inaccurate",
+  "aiReportReasonInappropriate": "Inappropriate",
+  "aiReportReasonUnhelpful": "Unhelpful",
+  "aiReportReasonOther": "Other",
+  "aiReportNoteHint": "Add details (optional)",
+  "aiReportSubmit": "Submit report",
+  "aiReportSaved": "Thanks — your report is saved on this device.",
   "brainSettingsCellCountReadError": "Couldn't read cell count: {error}",
   "@brainSettingsCellCountReadError": {
     "placeholders": {
