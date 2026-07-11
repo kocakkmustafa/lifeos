@@ -352,6 +352,12 @@ class _ImpactCard extends StatelessWidget {
             title: AppLocalizations.of(context)!.healthWhenHigh,
             body: marker.highImpact,
           ),
+          const SizedBox(height: 16),
+          Text(
+            AppLocalizations.of(context)!.healthImpactDisclaimer,
+            style: _bodySmall.copyWith(
+                color: LifeTokens.inkTertiary, fontStyle: FontStyle.italic),
+          ),
         ],
       ),
     );

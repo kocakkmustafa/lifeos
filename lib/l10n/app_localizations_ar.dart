@@ -2170,6 +2170,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get healthWhenHigh => 'عند الارتفاع';
 
   @override
+  String get healthImpactDisclaimer =>
+      'Possible associations, not a diagnosis — discuss any result with a clinician.';
+
+  @override
   String get healthTrainingManagementTitle => 'إدارة التدريب';
 
   @override

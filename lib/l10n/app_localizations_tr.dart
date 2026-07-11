@@ -2172,6 +2172,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthWhenHigh => 'Yüksek olduğunda';
 
   @override
+  String get healthImpactDisclaimer =>
+      'Olası ilişkiler; tanı değildir — sonuçları bir hekimle değerlendir.';
+
+  @override
   String get healthTrainingManagementTitle => 'Antrenman Yönetimi';
 
   @override

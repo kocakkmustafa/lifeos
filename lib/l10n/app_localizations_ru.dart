@@ -2187,6 +2187,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get healthWhenHigh => 'Когда высокий';
 
   @override
+  String get healthImpactDisclaimer =>
+      'Possible associations, not a diagnosis — discuss any result with a clinician.';
+
+  @override
   String get healthTrainingManagementTitle => 'Управление тренировками';
 
   @override

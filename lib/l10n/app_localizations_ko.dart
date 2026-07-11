@@ -2147,6 +2147,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthWhenHigh => '높을 때';
 
   @override
+  String get healthImpactDisclaimer =>
+      'Possible associations, not a diagnosis — discuss any result with a clinician.';
+
+  @override
   String get healthTrainingManagementTitle => '운동 관리';
 
   @override

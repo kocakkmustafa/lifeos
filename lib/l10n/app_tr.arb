@@ -907,6 +907,7 @@
   "healthStatusHigh": "Yüksek",
   "healthWhenLow": "Düşük olduğunda",
   "healthWhenHigh": "Yüksek olduğunda",
+  "healthImpactDisclaimer": "Olası ilişkiler; tanı değildir — sonuçları bir hekimle değerlendir.",
   "healthTrainingManagementTitle": "Antrenman Yönetimi",
   "healthAddProgram": "Program ekle",
   "healthMedsManagementTitle": "İlaç & Supplement",

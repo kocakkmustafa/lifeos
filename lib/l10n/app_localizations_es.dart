@@ -2193,6 +2193,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get healthWhenHigh => 'Cuando está alto';
 
   @override
+  String get healthImpactDisclaimer =>
+      'Possible associations, not a diagnosis — discuss any result with a clinician.';
+
+  @override
   String get healthTrainingManagementTitle => 'Gestión de entrenamiento';
 
   @override

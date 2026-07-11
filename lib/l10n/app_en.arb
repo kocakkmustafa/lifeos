@@ -907,6 +907,7 @@
   "healthStatusHigh": "High",
   "healthWhenLow": "When low",
   "healthWhenHigh": "When high",
+  "healthImpactDisclaimer": "Possible associations, not a diagnosis — discuss any result with a clinician.",
   "healthTrainingManagementTitle": "Training Management",
   "healthAddProgram": "Add program",
   "healthMedsManagementTitle": "Medication & Supplements",

@@ -4116,6 +4116,12 @@ abstract class AppLocalizations {
   /// **'When high'**
   String get healthWhenHigh;
 
+  /// No description provided for @healthImpactDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible associations, not a diagnosis — discuss any result with a clinician.'**
+  String get healthImpactDisclaimer;
+
   /// No description provided for @healthTrainingManagementTitle.
   ///
   /// In en, this message translates to:
