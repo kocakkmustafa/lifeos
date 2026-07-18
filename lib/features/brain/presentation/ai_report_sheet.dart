@@ -14,7 +14,16 @@ const String aiFeedbackBoxName = 'ai_feedback';
 
 /// Append one AI feedback report to the local box. Best-effort — never throws
 /// (a feedback write must not crash the UI).
-Future<void> saveAiFeedback({required String reason, String note = ''}) async {
+///
+/// [contextType]/[contextId] tie the report to the specific AI output it is
+/// about (e.g. `brain_correlation` / `sleep__mood`), so on-device quality
+/// review can tell WHICH kind of output users flag — still zero network.
+Future<void> saveAiFeedback({
+  required String reason,
+  String note = '',
+  String? contextType,
+  String? contextId,
+}) async {
   try {
     final box = Hive.isBoxOpen(aiFeedbackBoxName)
         ? Hive.box(aiFeedbackBoxName)
@@ -23,6 +32,8 @@ Future<void> saveAiFeedback({required String reason, String note = ''}) async {
       'ts': DateTime.now().toIso8601String(),
       'reason': reason,
       if (note.trim().isNotEmpty) 'note': note.trim(),
+      'contextType': ?contextType,
+      'contextId': ?contextId,
     });
   } catch (_) {
     // Feedback is non-critical; swallow so the UI never breaks over it.

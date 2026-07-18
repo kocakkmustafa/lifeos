@@ -9,9 +9,11 @@ import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
+import 'package:lifeos/features/brain/data/hidden_insights_store.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/correlation_candidate.dart';
 import 'package:lifeos/features/brain/domain/insight_service.dart';
+import 'package:lifeos/features/brain/presentation/ai_report_sheet.dart';
 import 'package:lifeos/features/brain/presentation/twin.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 // tokens.dart kendi LifeDomain enum'unu tanımlar; biz beynin LifeDomain'ini
@@ -196,10 +198,34 @@ class _BrainInsightsScreenState extends ConsumerState<BrainInsightsScreen> {
   /// "Güçlü" filtresi (motor hükmü: CorrelationVerdict.strong).
   bool _strongOnly = false;
 
-  /// Kullanıcının "yanlış · gizle" dediği örüntüler (oturum-içi).
+  /// Kullanıcının "yanlış · gizle" dediği örüntüler. Kalıcı store'dan yüklenir
+  /// (initState) — gizlenen örüntü oturumlar arasında gizli KALIR.
   final Set<String> _hidden = <String>{};
 
   String _key(CrossMetricInsight i) => '${i.metricA}__${i.metricB}';
+
+  @override
+  void initState() {
+    super.initState();
+    loadHiddenInsightKeys().then((keys) {
+      if (mounted && keys.isNotEmpty) setState(() => _hidden.addAll(keys));
+    });
+  }
+
+  /// "Yanlış · gizle": ekranda gizle + kalıcı yaz + cihaz-içi geri bildirim
+  /// kaydı düş (kullanıcı bu çıkarımın yanlış olduğunu beyan etti — hangi
+  /// örüntü olduğu contextId'de; hiçbir veri cihazdan çıkmaz).
+  void _hideInsight(CrossMetricInsight i) {
+    final key = _key(i);
+    setState(() => _hidden.add(key));
+    persistHiddenInsightKey(key);
+    saveAiFeedback(
+      reason: 'inaccurate',
+      contextType: 'brain_correlation',
+      contextId: key,
+      note: 'r=${i.r.toStringAsFixed(2)} n=${i.n}',
+    );
+  }
 
   @override
   void dispose() {
@@ -302,7 +328,7 @@ class _BrainInsightsScreenState extends ConsumerState<BrainInsightsScreen> {
               hidden: _hidden,
               onToggleStrong: () =>
                   setState(() => _strongOnly = !_strongOnly),
-              onHide: (i) => setState(() => _hidden.add(_key(i))),
+              onHide: _hideInsight,
             ),
           ),
 
