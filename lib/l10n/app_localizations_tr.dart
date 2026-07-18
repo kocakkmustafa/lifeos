@@ -199,7 +199,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get brainCorrelationFootnote =>
-      'Örüntüler korelasyondur. Güç ≥ 0.7 sağlam · 0.5–0.7 olası. Nedensellik ima etmez — birlikte değişen sinyallerdir.';
+      'Örüntüler korelasyondur. Güç ≥ 0.85 güçlü · 0.60–0.85 olası · en az 5 ortak gün. Nedensellik ima etmez — birlikte değişen sinyallerdir.';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -212,12 +212,24 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get brainInsightStrengthLabel => 'güç';
+  String get brainVerdictStrong => 'güçlü';
 
   @override
-  String brainInsightDetailMeasured(Object note, Object n, Object r) {
-    return '$note\n$n ortak günde ölçüldü (r = $r).';
+  String get brainVerdictCandidate => 'olası';
+
+  @override
+  String brainInsightDetailStats(Object n, Object r) {
+    return '$n ortak günde ölçüldü (r = $r).';
   }
+
+  @override
+  String brainInsightDetailRange(Object start, Object end) {
+    return 'Pencere: $start – $end';
+  }
+
+  @override
+  String get brainInsightNotCausation =>
+      'Korelasyon, nedensellik değil — teşhis değil, izlemeye değer bir sinyal.';
 
   @override
   String get brainInsightHideWrong => 'Yanlış · gizle';

@@ -198,7 +198,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get brainCorrelationFootnote =>
-      '패턴은 상관관계입니다. 강도 ≥ 0.7 확실 · 0.5–0.7 가능. 인과관계를 의미하지 않으며, 함께 움직이는 신호입니다.';
+      '패턴은 상관관계입니다. 강도 ≥ 0.85 확실 · 0.60–0.85 가능. 인과관계를 의미하지 않으며, 함께 움직이는 신호입니다.';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -211,12 +211,24 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get brainInsightStrengthLabel => '강도';
+  String get brainVerdictStrong => 'strong';
 
   @override
-  String brainInsightDetailMeasured(Object note, Object n, Object r) {
-    return '$note\n공통 $n일 동안 측정됨 (r = $r).';
+  String get brainVerdictCandidate => 'possible';
+
+  @override
+  String brainInsightDetailStats(Object n, Object r) {
+    return 'Measured over $n shared days (r = $r).';
   }
+
+  @override
+  String brainInsightDetailRange(Object start, Object end) {
+    return 'Window: $start – $end';
+  }
+
+  @override
+  String get brainInsightNotCausation =>
+      'Correlation, not causation — a signal worth watching, not a diagnosis.';
 
   @override
   String get brainInsightHideWrong => '틀림 · 숨기기';

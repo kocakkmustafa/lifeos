@@ -59,7 +59,7 @@
   "brainFilterStrong": "강함 · {count}",
   "brainInsightsLast90Days": "지난 90일",
   "brainNoStrongInFilter": "이 필터에는 강한 패턴이 없습니다.",
-  "brainCorrelationFootnote": "패턴은 상관관계입니다. 강도 ≥ 0.7 확실 · 0.5–0.7 가능. 인과관계를 의미하지 않으며, 함께 움직이는 신호입니다.",
+  "brainCorrelationFootnote": "패턴은 상관관계입니다. 강도 ≥ 0.85 확실 · 0.60–0.85 가능. 인과관계를 의미하지 않으며, 함께 움직이는 신호입니다.",
   "brainInsightSentencePositive": "\"{a}\"이(가) 올라갈수록 \"{b}\"도 올라가는 경향이 있습니다.",
   "brainInsightSentenceNegative": "\"{a}\"이(가) 올라갈수록 \"{b}\"는 내려가는 경향이 있습니다.",
   "brainInsightStrengthLabel": "강도",

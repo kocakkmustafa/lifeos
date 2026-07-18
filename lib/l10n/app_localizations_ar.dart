@@ -199,7 +199,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get brainCorrelationFootnote =>
-      'الأنماط هي ارتباطات. القوة ≥ 0.7 متينة · 0.5–0.7 محتملة. لا تعني وجود سببية — بل إشارات تتغيّر معًا.';
+      'الأنماط هي ارتباطات. القوة ≥ 0.85 متينة · 0.60–0.85 محتملة. لا تعني وجود سببية — بل إشارات تتغيّر معًا.';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -212,12 +212,24 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get brainInsightStrengthLabel => 'القوة';
+  String get brainVerdictStrong => 'strong';
 
   @override
-  String brainInsightDetailMeasured(Object note, Object n, Object r) {
-    return '$note\nقيس على مدى $n يومًا مشتركًا (r = $r).';
+  String get brainVerdictCandidate => 'possible';
+
+  @override
+  String brainInsightDetailStats(Object n, Object r) {
+    return 'Measured over $n shared days (r = $r).';
   }
+
+  @override
+  String brainInsightDetailRange(Object start, Object end) {
+    return 'Window: $start – $end';
+  }
+
+  @override
+  String get brainInsightNotCausation =>
+      'Correlation, not causation — a signal worth watching, not a diagnosis.';
 
   @override
   String get brainInsightHideWrong => 'خطأ · إخفاء';

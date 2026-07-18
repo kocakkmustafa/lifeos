@@ -198,7 +198,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get brainCorrelationFootnote =>
-      'パターンは相関です。強さ ≥ 0.7 は確か · 0.5–0.7 は可能性あり。因果関係を示すものではなく、一緒に動くシグナルです。';
+      'パターンは相関です。強さ ≥ 0.85 は確か · 0.60–0.85 は可能性あり。因果関係を示すものではなく、一緒に動くシグナルです。';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -211,12 +211,24 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get brainInsightStrengthLabel => '強さ';
+  String get brainVerdictStrong => 'strong';
 
   @override
-  String brainInsightDetailMeasured(Object note, Object n, Object r) {
-    return '$note\n共通する $n 日で測定 (r = $r)。';
+  String get brainVerdictCandidate => 'possible';
+
+  @override
+  String brainInsightDetailStats(Object n, Object r) {
+    return 'Measured over $n shared days (r = $r).';
   }
+
+  @override
+  String brainInsightDetailRange(Object start, Object end) {
+    return 'Window: $start – $end';
+  }
+
+  @override
+  String get brainInsightNotCausation =>
+      'Correlation, not causation — a signal worth watching, not a diagnosis.';
 
   @override
   String get brainInsightHideWrong => '違う · 隠す';

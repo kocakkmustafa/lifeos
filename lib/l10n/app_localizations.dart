@@ -471,7 +471,7 @@ abstract class AppLocalizations {
   /// No description provided for @brainCorrelationFootnote.
   ///
   /// In en, this message translates to:
-  /// **'Patterns are correlations. Strength ≥ 0.7 solid · 0.5–0.7 possible. They don\'t imply causation — they\'re signals that move together.'**
+  /// **'Patterns are correlations. Strength ≥ 0.85 strong · 0.60–0.85 possible · at least 5 shared days. They don\'t imply causation — they\'re signals that move together.'**
   String get brainCorrelationFootnote;
 
   /// No description provided for @brainInsightSentencePositive.
@@ -486,17 +486,35 @@ abstract class AppLocalizations {
   /// **'As \"{a}\" rises, \"{b}\" tends to fall.'**
   String brainInsightSentenceNegative(Object a, Object b);
 
-  /// No description provided for @brainInsightStrengthLabel.
+  /// No description provided for @brainVerdictStrong.
   ///
   /// In en, this message translates to:
-  /// **'strength'**
-  String get brainInsightStrengthLabel;
+  /// **'strong'**
+  String get brainVerdictStrong;
 
-  /// No description provided for @brainInsightDetailMeasured.
+  /// No description provided for @brainVerdictCandidate.
   ///
   /// In en, this message translates to:
-  /// **'{note}\nMeasured over {n} shared days (r = {r}).'**
-  String brainInsightDetailMeasured(Object note, Object n, Object r);
+  /// **'possible'**
+  String get brainVerdictCandidate;
+
+  /// Source-transparency line under an expanded correlation row.
+  ///
+  /// In en, this message translates to:
+  /// **'Measured over {n} shared days (r = {r}).'**
+  String brainInsightDetailStats(Object n, Object r);
+
+  /// Date window the correlation is based on (source transparency).
+  ///
+  /// In en, this message translates to:
+  /// **'Window: {start} – {end}'**
+  String brainInsightDetailRange(Object start, Object end);
+
+  /// No description provided for @brainInsightNotCausation.
+  ///
+  /// In en, this message translates to:
+  /// **'Correlation, not causation — a signal worth watching, not a diagnosis.'**
+  String get brainInsightNotCausation;
 
   /// No description provided for @brainInsightHideWrong.
   ///

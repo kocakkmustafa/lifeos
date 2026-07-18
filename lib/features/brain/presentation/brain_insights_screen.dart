@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:intl/intl.dart';
+
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/brain/domain/correlation_candidate.dart';
 import 'package:lifeos/features/brain/domain/insight_service.dart';
 import 'package:lifeos/features/brain/presentation/twin.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -190,7 +193,7 @@ class _BrainInsightsScreenState extends ConsumerState<BrainInsightsScreen> {
   bool _asking = false;
   BrainAnswer? _answer;
 
-  /// "Güçlü" filtresi (|r| ≥ 0.7).
+  /// "Güçlü" filtresi (motor hükmü: CorrelationVerdict.strong).
   bool _strongOnly = false;
 
   /// Kullanıcının "yanlış · gizle" dediği örüntüler (oturum-içi).
@@ -235,9 +238,10 @@ class _BrainInsightsScreenState extends ConsumerState<BrainInsightsScreen> {
   @override
   Widget build(BuildContext context) {
     final insightsAsync = ref.watch(brainCrossMetricInsightsProvider);
-    // Güçlü korelasyon (|r|≥0.7) varsa twin "yeni içgörü" nabzı atar (D.3).
+    // Motorun kendi "strong" hükmü (|r|≥0.85) varsa twin "yeni içgörü" nabzı
+    // atar (D.3) — UI ayrı bir eşik uydurmaz, tek doğruluk kaynağı motor.
     final hasStrongInsight = insightsAsync.value?.insights
-            .any((i) => i.r.abs() >= 0.7) ??
+            .any((i) => i.verdict == CorrelationVerdict.strong) ??
         false;
 
     return LifePageScaffold(
@@ -367,7 +371,8 @@ class _InsightsSection extends StatelessWidget {
   final VoidCallback onToggleStrong;
   final void Function(CrossMetricInsight) onHide;
 
-  bool _isStrong(CrossMetricInsight i) => i.r.abs() >= 0.7;
+  bool _isStrong(CrossMetricInsight i) =>
+      i.verdict == CorrelationVerdict.strong;
   String _key(CrossMetricInsight i) => '${i.metricA}__${i.metricB}';
 
   @override
@@ -562,7 +567,13 @@ class _InsightRowState extends State<_InsightRow> {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text(conf, style: LifeType.numCaption(context)),
-                      Text(AppLocalizations.of(context)!.brainInsightStrengthLabel,
+                      // Güven etiketi = motorun hükmü (strong/candidate) —
+                      // UI kendi eşiğini uydurmaz, hüküm sözcüğünü lokalize eder.
+                      Text(
+                          ins.verdict == CorrelationVerdict.strong
+                              ? AppLocalizations.of(context)!.brainVerdictStrong
+                              : AppLocalizations.of(context)!
+                                  .brainVerdictCandidate,
                           style: LifeType.sectionLabel(context)
                               .copyWith(fontSize: 9)),
                     ],
@@ -596,14 +607,22 @@ class _InsightRowState extends State<_InsightRow> {
   }
 
   Widget _detail(BuildContext context, CrossMetricInsight ins) {
+    final l10n = AppLocalizations.of(context)!;
+    // "Kaynak göster": bu örüntünün dayandığı gerçek pencere — gün sayısı,
+    // tarih aralığı ve katsayı. Motor Türkçe note üretir ama UI onu render
+    // etmez (servis-metni kuralı); görünür metin burada l10n ile kurulur.
+    final locale = Localizations.localeOf(context).toString();
+    final range = (ins.firstDay != null && ins.lastDay != null)
+        ? '\n${l10n.brainInsightDetailRange(DateFormat.yMMMd(locale).format(ins.firstDay!), DateFormat.yMMMd(locale).format(ins.lastDay!))}'
+        : '';
     return Padding(
       padding: const EdgeInsets.only(left: 24, top: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            AppLocalizations.of(context)!.brainInsightDetailMeasured(
-                ins.note, ins.n, ins.r.toStringAsFixed(2)),
+            '${l10n.brainInsightDetailStats(ins.n, ins.r.toStringAsFixed(2))}'
+            '$range\n${l10n.brainInsightNotCausation}',
             style: LifeType.caption(context).copyWith(
               fontSize: 12.5,
               color: LifeTokens.inkSecondary,

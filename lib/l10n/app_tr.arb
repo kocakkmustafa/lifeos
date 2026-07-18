@@ -80,7 +80,7 @@
   },
   "brainInsightsLast90Days": "SON 90 GÜN",
   "brainNoStrongInFilter": "Bu filtrede güçlü örüntü yok.",
-  "brainCorrelationFootnote": "Örüntüler korelasyondur. Güç ≥ 0.7 sağlam · 0.5–0.7 olası. Nedensellik ima etmez — birlikte değişen sinyallerdir.",
+  "brainCorrelationFootnote": "Örüntüler korelasyondur. Güç ≥ 0.85 güçlü · 0.60–0.85 olası · en az 5 ortak gün. Nedensellik ima etmez — birlikte değişen sinyallerdir.",
   "brainInsightSentencePositive": "\"{a}\" yükseldikçe \"{b}\" da yükselme eğiliminde.",
   "@brainInsightSentencePositive": {
     "placeholders": {
@@ -95,15 +95,23 @@
       "b": {}
     }
   },
-  "brainInsightStrengthLabel": "güç",
-  "brainInsightDetailMeasured": "{note}\n{n} ortak günde ölçüldü (r = {r}).",
-  "@brainInsightDetailMeasured": {
+  "brainVerdictStrong": "güçlü",
+  "brainVerdictCandidate": "olası",
+  "brainInsightDetailStats": "{n} ortak günde ölçüldü (r = {r}).",
+  "@brainInsightDetailStats": {
     "placeholders": {
-      "note": {},
       "n": {},
       "r": {}
     }
   },
+  "brainInsightDetailRange": "Pencere: {start} – {end}",
+  "@brainInsightDetailRange": {
+    "placeholders": {
+      "start": {},
+      "end": {}
+    }
+  },
+  "brainInsightNotCausation": "Korelasyon, nedensellik değil — teşhis değil, izlemeye değer bir sinyal.",
   "brainInsightHideWrong": "Yanlış · gizle",
   "brainMiniChartInsufficient": "yetersiz veri",
   "brainAskFieldHint": "Beynine bir soru sor…",

@@ -80,7 +80,7 @@
   },
   "brainInsightsLast90Days": "LAST 90 DAYS",
   "brainNoStrongInFilter": "No strong patterns in this filter.",
-  "brainCorrelationFootnote": "Patterns are correlations. Strength ≥ 0.7 solid · 0.5–0.7 possible. They don't imply causation — they're signals that move together.",
+  "brainCorrelationFootnote": "Patterns are correlations. Strength ≥ 0.85 strong · 0.60–0.85 possible · at least 5 shared days. They don't imply causation — they're signals that move together.",
   "brainInsightSentencePositive": "As \"{a}\" rises, \"{b}\" tends to rise too.",
   "@brainInsightSentencePositive": {
     "placeholders": {
@@ -95,15 +95,25 @@
       "b": {}
     }
   },
-  "brainInsightStrengthLabel": "strength",
-  "brainInsightDetailMeasured": "{note}\nMeasured over {n} shared days (r = {r}).",
-  "@brainInsightDetailMeasured": {
+  "brainVerdictStrong": "strong",
+  "brainVerdictCandidate": "possible",
+  "brainInsightDetailStats": "Measured over {n} shared days (r = {r}).",
+  "@brainInsightDetailStats": {
+    "description": "Source-transparency line under an expanded correlation row.",
     "placeholders": {
-      "note": {},
       "n": {},
       "r": {}
     }
   },
+  "brainInsightDetailRange": "Window: {start} – {end}",
+  "@brainInsightDetailRange": {
+    "description": "Date window the correlation is based on (source transparency).",
+    "placeholders": {
+      "start": {},
+      "end": {}
+    }
+  },
+  "brainInsightNotCausation": "Correlation, not causation — a signal worth watching, not a diagnosis.",
   "brainInsightHideWrong": "Wrong · hide",
   "brainMiniChartInsufficient": "insufficient data",
   "brainAskFieldHint": "Ask your brain a question…",

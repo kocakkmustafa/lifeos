@@ -59,7 +59,7 @@
   "brainFilterStrong": "強い · {count}",
   "brainInsightsLast90Days": "過去90日",
   "brainNoStrongInFilter": "このフィルターには強いパターンがありません。",
-  "brainCorrelationFootnote": "パターンは相関です。強さ ≥ 0.7 は確か · 0.5–0.7 は可能性あり。因果関係を示すものではなく、一緒に動くシグナルです。",
+  "brainCorrelationFootnote": "パターンは相関です。強さ ≥ 0.85 は確か · 0.60–0.85 は可能性あり。因果関係を示すものではなく、一緒に動くシグナルです。",
   "brainInsightSentencePositive": "「{a}」が上がると、「{b}」も上がる傾向があります。",
   "brainInsightSentenceNegative": "「{a}」が上がると、「{b}」は下がる傾向があります。",
   "brainInsightStrengthLabel": "強さ",

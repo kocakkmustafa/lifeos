@@ -201,7 +201,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get brainCorrelationFootnote =>
-      'Закономерности — это корреляции. Сила ≥ 0.7 надёжна · 0.5–0.7 возможна. Они не означают причинно-следственной связи — это сигналы, меняющиеся вместе.';
+      'Закономерности — это корреляции. Сила ≥ 0.85 надёжна · 0.60–0.85 возможна. Они не означают причинно-следственной связи — это сигналы, меняющиеся вместе.';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -214,12 +214,24 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get brainInsightStrengthLabel => 'сила';
+  String get brainVerdictStrong => 'strong';
 
   @override
-  String brainInsightDetailMeasured(Object note, Object n, Object r) {
-    return '$note\nИзмерено за $n общих дней (r = $r).';
+  String get brainVerdictCandidate => 'possible';
+
+  @override
+  String brainInsightDetailStats(Object n, Object r) {
+    return 'Measured over $n shared days (r = $r).';
   }
+
+  @override
+  String brainInsightDetailRange(Object start, Object end) {
+    return 'Window: $start – $end';
+  }
+
+  @override
+  String get brainInsightNotCausation =>
+      'Correlation, not causation — a signal worth watching, not a diagnosis.';
 
   @override
   String get brainInsightHideWrong => 'Неверно · скрыть';

@@ -59,7 +59,7 @@
   "brainFilterStrong": "قوية · {count}",
   "brainInsightsLast90Days": "آخر 90 يومًا",
   "brainNoStrongInFilter": "لا توجد أنماط قوية في هذا المرشّح.",
-  "brainCorrelationFootnote": "الأنماط هي ارتباطات. القوة ≥ 0.7 متينة · 0.5–0.7 محتملة. لا تعني وجود سببية — بل إشارات تتغيّر معًا.",
+  "brainCorrelationFootnote": "الأنماط هي ارتباطات. القوة ≥ 0.85 متينة · 0.60–0.85 محتملة. لا تعني وجود سببية — بل إشارات تتغيّر معًا.",
   "brainInsightSentencePositive": "كلما ارتفع \"{a}\"، يميل \"{b}\" إلى الارتفاع أيضًا.",
   "brainInsightSentenceNegative": "كلما ارتفع \"{a}\"، يميل \"{b}\" إلى الانخفاض.",
   "brainInsightStrengthLabel": "القوة",

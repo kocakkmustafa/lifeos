@@ -59,7 +59,7 @@
   "brainFilterStrong": "Fortes · {count}",
   "brainInsightsLast90Days": "ÚLTIMOS 90 DIAS",
   "brainNoStrongInFilter": "Nenhum padrão forte neste filtro.",
-  "brainCorrelationFootnote": "Os padrões são correlações. Força ≥ 0,7 sólida · 0,5–0,7 possível. Não implicam causalidade — são sinais que variam juntos.",
+  "brainCorrelationFootnote": "Os padrões são correlações. Força ≥ 0,85 sólida · 0,60–0,85 possível. Não implicam causalidade — são sinais que variam juntos.",
   "brainInsightSentencePositive": "À medida que \"{a}\" sobe, \"{b}\" tende a subir também.",
   "brainInsightSentenceNegative": "À medida que \"{a}\" sobe, \"{b}\" tende a cair.",
   "brainInsightStrengthLabel": "força",

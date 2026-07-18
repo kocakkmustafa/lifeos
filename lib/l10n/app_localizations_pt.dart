@@ -199,7 +199,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get brainCorrelationFootnote =>
-      'Os padrões são correlações. Força ≥ 0,7 sólida · 0,5–0,7 possível. Não implicam causalidade — são sinais que variam juntos.';
+      'Os padrões são correlações. Força ≥ 0,85 sólida · 0,60–0,85 possível. Não implicam causalidade — são sinais que variam juntos.';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -212,12 +212,24 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get brainInsightStrengthLabel => 'força';
+  String get brainVerdictStrong => 'strong';
 
   @override
-  String brainInsightDetailMeasured(Object note, Object n, Object r) {
-    return '$note\nMedido em $n dias em comum (r = $r).';
+  String get brainVerdictCandidate => 'possible';
+
+  @override
+  String brainInsightDetailStats(Object n, Object r) {
+    return 'Measured over $n shared days (r = $r).';
   }
+
+  @override
+  String brainInsightDetailRange(Object start, Object end) {
+    return 'Window: $start – $end';
+  }
+
+  @override
+  String get brainInsightNotCausation =>
+      'Correlation, not causation — a signal worth watching, not a diagnosis.';
 
   @override
   String get brainInsightHideWrong => 'Errado · ocultar';
