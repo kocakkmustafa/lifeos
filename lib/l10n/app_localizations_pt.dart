@@ -2085,6 +2085,69 @@ class AppLocalizationsPt extends AppLocalizations {
   String get healthDomainDistribution => 'REPARTIÇÃO POR ÁREA';
 
   @override
+  String healthScoreWindow(Object start, Object end) {
+    return 'Last 7 days · $start – $end';
+  }
+
+  @override
+  String healthScoreConfidencePct(Object percent) {
+    return 'CONFIDENCE $percent%';
+  }
+
+  @override
+  String get healthScoreLoadError => 'The score can\'t be computed right now.';
+
+  @override
+  String get healthDimFitness => 'Fitness';
+
+  @override
+  String get healthDimStrength => 'Strength';
+
+  @override
+  String get healthDimSleep => 'Sleep';
+
+  @override
+  String get healthDimNutrition => 'Nutrition';
+
+  @override
+  String get healthDimStress => 'Stress';
+
+  @override
+  String get healthDimCardio => 'Cardiometabolic';
+
+  @override
+  String get healthHowTitle => 'HOW THIS SCORE IS CALCULATED';
+
+  @override
+  String get healthHowShrinkage =>
+      'Each area gets a confidence level based on how much data you\'ve logged. Low-confidence areas are pulled toward the neutral 70 and carry less weight — sparse data can\'t fake a strong score.';
+
+  @override
+  String healthHowWeightConf(Object weight, Object confidence) {
+    return 'Weight $weight% · confidence $confidence%';
+  }
+
+  @override
+  String healthHowExcludedNoData(Object dim) {
+    return '$dim: not included — not enough data yet';
+  }
+
+  @override
+  String healthHowStrain(Object delta) {
+    return 'System-strain adjustment: $delta';
+  }
+
+  @override
+  String healthHowAutonomic(Object delta) {
+    return 'Recovery-balance adjustment: $delta';
+  }
+
+  @override
+  String healthHowDataQuality(Object active, Object total, Object percent) {
+    return '$active of $total areas have enough data · average confidence $percent%';
+  }
+
+  @override
   String get healthFactors => 'Fatores';
 
   @override

@@ -2070,6 +2070,69 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthDomainDistribution => 'ALAN DAĞILIMI';
 
   @override
+  String healthScoreWindow(Object start, Object end) {
+    return 'Son 7 gün · $start – $end';
+  }
+
+  @override
+  String healthScoreConfidencePct(Object percent) {
+    return 'GÜVEN %$percent';
+  }
+
+  @override
+  String get healthScoreLoadError => 'Skor şu anda hesaplanamıyor.';
+
+  @override
+  String get healthDimFitness => 'Kondisyon';
+
+  @override
+  String get healthDimStrength => 'Kuvvet';
+
+  @override
+  String get healthDimSleep => 'Uyku';
+
+  @override
+  String get healthDimNutrition => 'Beslenme';
+
+  @override
+  String get healthDimStress => 'Stres';
+
+  @override
+  String get healthDimCardio => 'Kardiyometabolik';
+
+  @override
+  String get healthHowTitle => 'BU SKOR NASIL HESAPLANIYOR';
+
+  @override
+  String get healthHowShrinkage =>
+      'Her alan, logladığın veri miktarına göre bir güven seviyesi alır. Düşük güvenli alanlar nötr 70\'e çekilir ve daha az ağırlık taşır — az veri güçlü bir skor uyduramaz.';
+
+  @override
+  String healthHowWeightConf(Object weight, Object confidence) {
+    return 'Ağırlık %$weight · güven %$confidence';
+  }
+
+  @override
+  String healthHowExcludedNoData(Object dim) {
+    return '$dim: dahil edilmedi — henüz yeterli veri yok';
+  }
+
+  @override
+  String healthHowStrain(Object delta) {
+    return 'Sistem yükü düzeltmesi: $delta';
+  }
+
+  @override
+  String healthHowAutonomic(Object delta) {
+    return 'Toparlanma dengesi düzeltmesi: $delta';
+  }
+
+  @override
+  String healthHowDataQuality(Object active, Object total, Object percent) {
+    return '$total alandan $active tanesinde yeterli veri var · ortalama güven %$percent';
+  }
+
+  @override
   String get healthFactors => 'Faktörler';
 
   @override

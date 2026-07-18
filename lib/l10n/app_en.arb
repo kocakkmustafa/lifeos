@@ -867,6 +867,62 @@
     }
   },
   "healthDomainDistribution": "DOMAIN BREAKDOWN",
+  "healthScoreWindow": "Last 7 days · {start} – {end}",
+  "@healthScoreWindow": {
+    "description": "Trend-first framing: the score describes a window, not a single day.",
+    "placeholders": {
+      "start": {},
+      "end": {}
+    }
+  },
+  "healthScoreConfidencePct": "CONFIDENCE {percent}%",
+  "@healthScoreConfidencePct": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
+  "healthScoreLoadError": "The score can't be computed right now.",
+  "healthDimFitness": "Fitness",
+  "healthDimStrength": "Strength",
+  "healthDimSleep": "Sleep",
+  "healthDimNutrition": "Nutrition",
+  "healthDimStress": "Stress",
+  "healthDimCardio": "Cardiometabolic",
+  "healthHowTitle": "HOW THIS SCORE IS CALCULATED",
+  "healthHowShrinkage": "Each area gets a confidence level based on how much data you've logged. Low-confidence areas are pulled toward the neutral 70 and carry less weight — sparse data can't fake a strong score.",
+  "healthHowWeightConf": "Weight {weight}% · confidence {confidence}%",
+  "@healthHowWeightConf": {
+    "placeholders": {
+      "weight": {},
+      "confidence": {}
+    }
+  },
+  "healthHowExcludedNoData": "{dim}: not included — not enough data yet",
+  "@healthHowExcludedNoData": {
+    "placeholders": {
+      "dim": {}
+    }
+  },
+  "healthHowStrain": "System-strain adjustment: {delta}",
+  "@healthHowStrain": {
+    "placeholders": {
+      "delta": {}
+    }
+  },
+  "healthHowAutonomic": "Recovery-balance adjustment: {delta}",
+  "@healthHowAutonomic": {
+    "placeholders": {
+      "delta": {}
+    }
+  },
+  "healthHowDataQuality": "{active} of {total} areas have enough data · average confidence {percent}%",
+  "@healthHowDataQuality": {
+    "placeholders": {
+      "active": {},
+      "total": {},
+      "percent": {}
+    }
+  },
   "healthFactors": "Factors",
   "healthSuggestion": "Suggestion",
   "healthMedicalDisclaimer": "For informational purposes; not medical advice.",

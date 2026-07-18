@@ -3924,6 +3924,102 @@ abstract class AppLocalizations {
   /// **'DOMAIN BREAKDOWN'**
   String get healthDomainDistribution;
 
+  /// Trend-first framing: the score describes a window, not a single day.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days · {start} – {end}'**
+  String healthScoreWindow(Object start, Object end);
+
+  /// No description provided for @healthScoreConfidencePct.
+  ///
+  /// In en, this message translates to:
+  /// **'CONFIDENCE {percent}%'**
+  String healthScoreConfidencePct(Object percent);
+
+  /// No description provided for @healthScoreLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'The score can\'t be computed right now.'**
+  String get healthScoreLoadError;
+
+  /// No description provided for @healthDimFitness.
+  ///
+  /// In en, this message translates to:
+  /// **'Fitness'**
+  String get healthDimFitness;
+
+  /// No description provided for @healthDimStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength'**
+  String get healthDimStrength;
+
+  /// No description provided for @healthDimSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep'**
+  String get healthDimSleep;
+
+  /// No description provided for @healthDimNutrition.
+  ///
+  /// In en, this message translates to:
+  /// **'Nutrition'**
+  String get healthDimNutrition;
+
+  /// No description provided for @healthDimStress.
+  ///
+  /// In en, this message translates to:
+  /// **'Stress'**
+  String get healthDimStress;
+
+  /// No description provided for @healthDimCardio.
+  ///
+  /// In en, this message translates to:
+  /// **'Cardiometabolic'**
+  String get healthDimCardio;
+
+  /// No description provided for @healthHowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'HOW THIS SCORE IS CALCULATED'**
+  String get healthHowTitle;
+
+  /// No description provided for @healthHowShrinkage.
+  ///
+  /// In en, this message translates to:
+  /// **'Each area gets a confidence level based on how much data you\'ve logged. Low-confidence areas are pulled toward the neutral 70 and carry less weight — sparse data can\'t fake a strong score.'**
+  String get healthHowShrinkage;
+
+  /// No description provided for @healthHowWeightConf.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight {weight}% · confidence {confidence}%'**
+  String healthHowWeightConf(Object weight, Object confidence);
+
+  /// No description provided for @healthHowExcludedNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'{dim}: not included — not enough data yet'**
+  String healthHowExcludedNoData(Object dim);
+
+  /// No description provided for @healthHowStrain.
+  ///
+  /// In en, this message translates to:
+  /// **'System-strain adjustment: {delta}'**
+  String healthHowStrain(Object delta);
+
+  /// No description provided for @healthHowAutonomic.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery-balance adjustment: {delta}'**
+  String healthHowAutonomic(Object delta);
+
+  /// No description provided for @healthHowDataQuality.
+  ///
+  /// In en, this message translates to:
+  /// **'{active} of {total} areas have enough data · average confidence {percent}%'**
+  String healthHowDataQuality(Object active, Object total, Object percent);
+
   /// No description provided for @healthFactors.
   ///
   /// In en, this message translates to:
