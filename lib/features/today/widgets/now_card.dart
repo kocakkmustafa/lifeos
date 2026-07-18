@@ -28,6 +28,12 @@ class NowCard extends ConsumerStatefulWidget {
 
   final String coachLine;
 
+  /// Fresh-start etkisi (Dai/Milkman/Riis 2014; v2 L2.3): zamansal dönüm
+  /// noktaları — hafta/ay başı — hedef-başlatma davranışını ölçülebilir
+  /// artırır. Yalnız Pazartesi veya ayın 1'i "temiz sayfa" günüdür.
+  static bool isFreshStartDay(DateTime d) =>
+      d.day == 1 || d.weekday == DateTime.monday;
+
   @override
   ConsumerState<NowCard> createState() => _NowCardState();
 }
@@ -37,6 +43,7 @@ class _NowCardState extends ConsumerState<NowCard> {
   /// dark pattern yok; yarın kart zaten bağlama göre yeniden kurulur).
   final Set<String> _snoozedRoutineIds = {};
   bool _eveningDismissed = false;
+  bool _freshStartDismissed = false;
   bool _completing = false;
 
   @override
@@ -59,6 +66,11 @@ class _NowCardState extends ConsumerState<NowCard> {
     }
     if (now.hour >= 21 && !_eveningDismissed) {
       return _eveningCard(l10n);
+    }
+    // Fresh-start daveti: yalnız hafta/ay başı SABAHI, acil iş yokken;
+    // tek dokunuşla reddedilebilir (nazik öneri, dayatma değil).
+    if (NowCard.isFreshStartDay(now) && now.hour < 12 && !_freshStartDismissed) {
+      return _freshStartCard(l10n, monthStart: now.day == 1);
     }
     if (!moodLogged && now.hour >= 11) {
       return _moodCard(l10n);
@@ -305,6 +317,31 @@ class _NowCardState extends ConsumerState<NowCard> {
       body: Text(
         l10n.todayNowAllDone,
         style: LifeType.h2(context).copyWith(fontSize: 16, height: 1.4),
+      ),
+    );
+  }
+
+  /// Fresh-start daveti (v2 L2.3) — hafta/ay başı sabahı, programlara nazik
+  /// köprü. Yargısız ton: "iyi bir an" der, "kaçırdın/geride kaldın" demez.
+  Widget _freshStartCard(AppLocalizations l10n, {required bool monthStart}) {
+    return _shell(
+      kicker: l10n.todayFreshStartKicker,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            monthStart
+                ? l10n.todayFreshStartMonth
+                : l10n.todayFreshStartWeek,
+            style: LifeType.h2(context).copyWith(fontSize: 16, height: 1.4),
+          ),
+          _ctaRow(
+            primary: l10n.todayFreshStartCta,
+            onPrimary: () => context.push('/programs'),
+            secondary: l10n.todayFreshStartDismiss,
+            onSecondary: () => setState(() => _freshStartDismissed = true),
+          ),
+        ],
       ),
     );
   }

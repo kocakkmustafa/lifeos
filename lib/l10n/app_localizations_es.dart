@@ -236,6 +236,23 @@ class AppLocalizationsEs extends AppLocalizations {
       'Missing a day doesn\'t break a habit — research shows a single skip doesn\'t set you back. Pick up where you left off.';
 
   @override
+  String get todayFreshStartKicker => 'FRESH START';
+
+  @override
+  String get todayFreshStartWeek =>
+      'New week — a good moment to start something small.';
+
+  @override
+  String get todayFreshStartMonth =>
+      'New month — a good moment to start something small.';
+
+  @override
+  String get todayFreshStartCta => 'Browse programs';
+
+  @override
+  String get todayFreshStartDismiss => 'Not today';
+
+  @override
   String get routinesStrengthLabel => 'HABIT STRENGTH';
 
   @override

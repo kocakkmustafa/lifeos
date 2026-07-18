@@ -522,6 +522,36 @@ abstract class AppLocalizations {
   /// **'Missing a day doesn\'t break a habit — research shows a single skip doesn\'t set you back. Pick up where you left off.'**
   String get brainStreakForgivenessNote;
 
+  /// No description provided for @todayFreshStartKicker.
+  ///
+  /// In en, this message translates to:
+  /// **'FRESH START'**
+  String get todayFreshStartKicker;
+
+  /// No description provided for @todayFreshStartWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'New week — a good moment to start something small.'**
+  String get todayFreshStartWeek;
+
+  /// No description provided for @todayFreshStartMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'New month — a good moment to start something small.'**
+  String get todayFreshStartMonth;
+
+  /// No description provided for @todayFreshStartCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse programs'**
+  String get todayFreshStartCta;
+
+  /// No description provided for @todayFreshStartDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Not today'**
+  String get todayFreshStartDismiss;
+
   /// No description provided for @routinesStrengthLabel.
   ///
   /// In en, this message translates to:

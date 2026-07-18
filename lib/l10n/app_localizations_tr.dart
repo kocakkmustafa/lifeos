@@ -236,6 +236,23 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bir günü kaçırmak alışkanlığı bozmaz — araştırmalar tek bir atlamanın süreci geriletmediğini gösteriyor. Kaldığın yerden devam et.';
 
   @override
+  String get todayFreshStartKicker => 'TEMİZ SAYFA';
+
+  @override
+  String get todayFreshStartWeek =>
+      'Yeni hafta — küçük bir şeye başlamak için iyi bir an.';
+
+  @override
+  String get todayFreshStartMonth =>
+      'Yeni ay — küçük bir şeye başlamak için iyi bir an.';
+
+  @override
+  String get todayFreshStartCta => 'Programlara bak';
+
+  @override
+  String get todayFreshStartDismiss => 'Bugün değil';
+
+  @override
   String get routinesStrengthLabel => 'ALIŞKANLIK GÜCÜ';
 
   @override
