@@ -522,6 +522,18 @@ abstract class AppLocalizations {
   /// **'Missing a day doesn\'t break a habit — research shows a single skip doesn\'t set you back. Pick up where you left off.'**
   String get brainStreakForgivenessNote;
 
+  /// No description provided for @routinesStrengthLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'HABIT STRENGTH'**
+  String get routinesStrengthLabel;
+
+  /// No description provided for @routinesStrengthHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent days weigh more — a miss dents it, never resets it.'**
+  String get routinesStrengthHint;
+
   /// No description provided for @settingsRowYourDataTitle.
   ///
   /// In en, this message translates to:

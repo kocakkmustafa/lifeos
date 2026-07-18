@@ -236,6 +236,13 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bir günü kaçırmak alışkanlığı bozmaz — araştırmalar tek bir atlamanın süreci geriletmediğini gösteriyor. Kaldığın yerden devam et.';
 
   @override
+  String get routinesStrengthLabel => 'ALIŞKANLIK GÜCÜ';
+
+  @override
+  String get routinesStrengthHint =>
+      'Yakın günler daha ağır sayılır — kaçırma azaltır, asla sıfırlamaz.';
+
+  @override
   String get settingsRowYourDataTitle => 'Verileriniz hakkında';
 
   @override

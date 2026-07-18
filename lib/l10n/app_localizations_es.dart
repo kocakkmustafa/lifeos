@@ -236,6 +236,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'Missing a day doesn\'t break a habit — research shows a single skip doesn\'t set you back. Pick up where you left off.';
 
   @override
+  String get routinesStrengthLabel => 'HABIT STRENGTH';
+
+  @override
+  String get routinesStrengthHint =>
+      'Recent days weigh more — a miss dents it, never resets it.';
+
+  @override
   String get settingsRowYourDataTitle => 'About your data';
 
   @override

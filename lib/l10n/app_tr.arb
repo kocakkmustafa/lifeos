@@ -113,6 +113,8 @@
   },
   "brainInsightNotCausation": "Korelasyon, nedensellik değil — teşhis değil, izlemeye değer bir sinyal.",
   "brainStreakForgivenessNote": "Bir günü kaçırmak alışkanlığı bozmaz — araştırmalar tek bir atlamanın süreci geriletmediğini gösteriyor. Kaldığın yerden devam et.",
+  "routinesStrengthLabel": "ALIŞKANLIK GÜCÜ",
+  "routinesStrengthHint": "Yakın günler daha ağır sayılır — kaçırma azaltır, asla sıfırlamaz.",
   "settingsRowYourDataTitle": "Verileriniz hakkında",
   "settingsRowYourDataSub": "Nerede durur, AI ne görür, ne senkronlanır",
   "yourDataTitle": "Verileriniz",
