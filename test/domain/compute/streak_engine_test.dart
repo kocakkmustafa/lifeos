@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifeos/features/brain/domain/streak_engine.dart';
+import 'package:lifeos/domain/compute/streak_engine.dart';
 
 /// Belirtilen [base] gününden [daysAgo] kadar geri bir tarih üretir.
 /// Saat bileşeni kasten eklenir; motorun güne normalize ettiğini doğrular.
