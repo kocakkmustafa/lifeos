@@ -42,6 +42,28 @@ void main() {
       final entry = Map<String, dynamic>.from(box.getAt(0) as Map);
       expect(entry.containsKey('note'), isFalse);
     });
+
+    test('context fields tie a report to the flagged output (v2 L1.7)',
+        () async {
+      await saveAiFeedback(
+        reason: 'inaccurate',
+        contextType: 'brain_correlation',
+        contextId: 'sleep__mood',
+      );
+      final box = Hive.box(aiFeedbackBoxName);
+      final entry = Map<String, dynamic>.from(box.getAt(0) as Map);
+      expect(entry['contextType'], 'brain_correlation');
+      expect(entry['contextId'], 'sleep__mood');
+    });
+
+    test('context fields are absent when not provided (schema unchanged)',
+        () async {
+      await saveAiFeedback(reason: 'other');
+      final box = Hive.box(aiFeedbackBoxName);
+      final entry = Map<String, dynamic>.from(box.getAt(0) as Map);
+      expect(entry.containsKey('contextType'), isFalse);
+      expect(entry.containsKey('contextId'), isFalse);
+    });
   });
 
   testWidgets('report sheet gates submit until a reason is chosen',

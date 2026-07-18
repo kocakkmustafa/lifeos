@@ -7,7 +7,6 @@ import 'package:lifeos/features/health/screens/fitness_detail_screen.dart';
 import 'package:lifeos/features/health/screens/diet_detail_screen.dart';
 import 'package:lifeos/features/health/screens/biology_detail_screen.dart';
 import 'package:lifeos/features/health/screens/medication_detail_screen.dart';
-import 'package:lifeos/features/health/models/health_score_models.dart';
 import 'package:lifeos/features/health/screens/health_score_detail_screen.dart';
 import 'package:lifeos/features/health/screens/body_measurements_screen.dart';
 import 'package:lifeos/features/today/presentation/screens/workout_program_screen.dart';
@@ -49,10 +48,7 @@ final List<RouteBase> healthRoutes = [
       builder: (_, _) => const MedicationDetailScreen()),
   GoRoute(
     path: '/health/score-detail',
-    builder: (context, state) {
-      final result = state.extra as HealthScoreResult?;
-      return HealthScoreDetailScreen(scoreResult: result);
-    },
+    builder: (_, _) => const HealthScoreDetailScreen(),
   ),
 
   // ── Health data entry ───────────────────────────────

@@ -80,7 +80,7 @@
   },
   "brainInsightsLast90Days": "SON 90 GÜN",
   "brainNoStrongInFilter": "Bu filtrede güçlü örüntü yok.",
-  "brainCorrelationFootnote": "Örüntüler korelasyondur. Güç ≥ 0.7 sağlam · 0.5–0.7 olası. Nedensellik ima etmez — birlikte değişen sinyallerdir.",
+  "brainCorrelationFootnote": "Örüntüler korelasyondur. Güç ≥ 0.85 güçlü · 0.60–0.85 olası · en az 5 ortak gün. Nedensellik ima etmez — birlikte değişen sinyallerdir.",
   "brainInsightSentencePositive": "\"{a}\" yükseldikçe \"{b}\" da yükselme eğiliminde.",
   "@brainInsightSentencePositive": {
     "placeholders": {
@@ -95,15 +95,39 @@
       "b": {}
     }
   },
-  "brainInsightStrengthLabel": "güç",
-  "brainInsightDetailMeasured": "{note}\n{n} ortak günde ölçüldü (r = {r}).",
-  "@brainInsightDetailMeasured": {
+  "brainVerdictStrong": "güçlü",
+  "brainVerdictCandidate": "olası",
+  "brainInsightDetailStats": "{n} ortak günde ölçüldü (r = {r}).",
+  "@brainInsightDetailStats": {
     "placeholders": {
-      "note": {},
       "n": {},
       "r": {}
     }
   },
+  "brainInsightDetailRange": "Pencere: {start} – {end}",
+  "@brainInsightDetailRange": {
+    "placeholders": {
+      "start": {},
+      "end": {}
+    }
+  },
+  "brainInsightNotCausation": "Korelasyon, nedensellik değil — teşhis değil, izlemeye değer bir sinyal.",
+  "brainStreakForgivenessNote": "Bir günü kaçırmak alışkanlığı bozmaz — araştırmalar tek bir atlamanın süreci geriletmediğini gösteriyor. Kaldığın yerden devam et.",
+  "settingsRowYourDataTitle": "Verileriniz hakkında",
+  "settingsRowYourDataSub": "Nerede durur, AI ne görür, ne senkronlanır",
+  "yourDataTitle": "Verileriniz",
+  "yourDataHero": "Sen açmadıkça hiçbir şey cihazından çıkmaz.",
+  "yourDataWhereTitle": "NEREDE DURUYOR",
+  "yourDataWhereBody": "Logladığın her şey bu cihazda, şifreli bir veritabanında (SQLCipher) durur. Hayatının bir kopyasını tutan bir LifeOS sunucusu yoktur.",
+  "yourDataAiTitle": "AI NE GÖRÜYOR",
+  "yourDataAiBody": "AI, telefonunda yerel bir model olarak çalışır. Soruların ve verin cihazda işlenir; hiçbir bulut AI'ına gönderilmez — bulut yolu derleme aşamasında kapalıdır.",
+  "yourDataSyncTitle": "NE SENKRONLANIR — YALNIZ SEN AÇARSAN",
+  "yourDataSyncBody": "Hesap açıp senkronu etkinleştirirsen yalnız tracker'ların ve kayıtları cihazların arasında taşınır. Sağlık, finans, günlük ve AI verisi bu cihazdan asla çıkmaz. Anonim çökme raporları hataları düzeltmemize yardım eder — Ayarlar → Gizlilik'ten kapatabilirsin.",
+  "yourDataProofTitle": "KENDİN DOĞRULA",
+  "yourDataProofBody": "Uçak modunu aç ve LifeOS'u kullanmaya devam et — loglama, içgörüler ve cihaz-içi AI çalışmayı sürdürür. Verine başka bir yerde ihtiyaç duyan bir uygulama bunu yapamazdı.",
+  "yourDataYoursTitle": "VERİ SENİN, GÖTÜREBİLİRSİN",
+  "yourDataBackupCta": "Verini yedekle",
+  "yourDataPolicyCta": "Gizlilik politikası",
   "brainInsightHideWrong": "Yanlış · gizle",
   "brainMiniChartInsufficient": "yetersiz veri",
   "brainAskFieldHint": "Beynine bir soru sor…",
@@ -857,6 +881,61 @@
     }
   },
   "healthDomainDistribution": "ALAN DAĞILIMI",
+  "healthScoreWindow": "Son 7 gün · {start} – {end}",
+  "@healthScoreWindow": {
+    "placeholders": {
+      "start": {},
+      "end": {}
+    }
+  },
+  "healthScoreConfidencePct": "GÜVEN %{percent}",
+  "@healthScoreConfidencePct": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
+  "healthScoreLoadError": "Skor şu anda hesaplanamıyor.",
+  "healthDimFitness": "Kondisyon",
+  "healthDimStrength": "Kuvvet",
+  "healthDimSleep": "Uyku",
+  "healthDimNutrition": "Beslenme",
+  "healthDimStress": "Stres",
+  "healthDimCardio": "Kardiyometabolik",
+  "healthHowTitle": "BU SKOR NASIL HESAPLANIYOR",
+  "healthHowShrinkage": "Her alan, logladığın veri miktarına göre bir güven seviyesi alır. Düşük güvenli alanlar nötr 70'e çekilir ve daha az ağırlık taşır — az veri güçlü bir skor uyduramaz.",
+  "healthHowWeightConf": "Ağırlık %{weight} · güven %{confidence}",
+  "@healthHowWeightConf": {
+    "placeholders": {
+      "weight": {},
+      "confidence": {}
+    }
+  },
+  "healthHowExcludedNoData": "{dim}: dahil edilmedi — henüz yeterli veri yok",
+  "@healthHowExcludedNoData": {
+    "placeholders": {
+      "dim": {}
+    }
+  },
+  "healthHowStrain": "Sistem yükü düzeltmesi: {delta}",
+  "@healthHowStrain": {
+    "placeholders": {
+      "delta": {}
+    }
+  },
+  "healthHowAutonomic": "Toparlanma dengesi düzeltmesi: {delta}",
+  "@healthHowAutonomic": {
+    "placeholders": {
+      "delta": {}
+    }
+  },
+  "healthHowDataQuality": "{total} alandan {active} tanesinde yeterli veri var · ortalama güven %{percent}",
+  "@healthHowDataQuality": {
+    "placeholders": {
+      "active": {},
+      "total": {},
+      "percent": {}
+    }
+  },
   "healthFactors": "Faktörler",
   "healthSuggestion": "Öneri",
   "healthMedicalDisclaimer": "Bilgi amaçlıdır; tıbbi tavsiye değildir.",

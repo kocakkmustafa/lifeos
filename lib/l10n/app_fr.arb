@@ -59,7 +59,7 @@
   "brainFilterStrong": "Forts · {count}",
   "brainInsightsLast90Days": "90 DERNIERS JOURS",
   "brainNoStrongInFilter": "Aucun schéma fort dans ce filtre.",
-  "brainCorrelationFootnote": "Les schémas sont des corrélations. Force ≥ 0,7 solide · 0,5–0,7 possible. Ils n'impliquent pas de causalité — ce sont des signaux qui évoluent ensemble.",
+  "brainCorrelationFootnote": "Les schémas sont des corrélations. Force ≥ 0,85 solide · 0,60–0,85 possible. Ils n'impliquent pas de causalité — ce sont des signaux qui évoluent ensemble.",
   "brainInsightSentencePositive": "Quand \"{a}\" augmente, \"{b}\" a tendance à augmenter aussi.",
   "brainInsightSentenceNegative": "Quand \"{a}\" augmente, \"{b}\" a tendance à diminuer.",
   "brainInsightStrengthLabel": "force",

@@ -200,7 +200,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get brainCorrelationFootnote =>
-      'Patterns are correlations. Strength ≥ 0.7 solid · 0.5–0.7 possible. They don\'t imply causation — they\'re signals that move together.';
+      'Patterns are correlations. Strength ≥ 0.85 strong · 0.60–0.85 possible · at least 5 shared days. They don\'t imply causation — they\'re signals that move together.';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -213,12 +213,79 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get brainInsightStrengthLabel => 'strength';
+  String get brainVerdictStrong => 'strong';
 
   @override
-  String brainInsightDetailMeasured(Object note, Object n, Object r) {
-    return '$note\nMeasured over $n shared days (r = $r).';
+  String get brainVerdictCandidate => 'possible';
+
+  @override
+  String brainInsightDetailStats(Object n, Object r) {
+    return 'Measured over $n shared days (r = $r).';
   }
+
+  @override
+  String brainInsightDetailRange(Object start, Object end) {
+    return 'Window: $start – $end';
+  }
+
+  @override
+  String get brainInsightNotCausation =>
+      'Correlation, not causation — a signal worth watching, not a diagnosis.';
+
+  @override
+  String get brainStreakForgivenessNote =>
+      'Missing a day doesn\'t break a habit — research shows a single skip doesn\'t set you back. Pick up where you left off.';
+
+  @override
+  String get settingsRowYourDataTitle => 'About your data';
+
+  @override
+  String get settingsRowYourDataSub =>
+      'Where it lives, what the AI sees, what syncs';
+
+  @override
+  String get yourDataTitle => 'Your Data';
+
+  @override
+  String get yourDataHero =>
+      'Nothing leaves your device unless you turn on sync.';
+
+  @override
+  String get yourDataWhereTitle => 'WHERE IT LIVES';
+
+  @override
+  String get yourDataWhereBody =>
+      'Everything you log is stored on this device, in an encrypted database (SQLCipher). There is no LifeOS server keeping a copy of your life.';
+
+  @override
+  String get yourDataAiTitle => 'WHAT THE AI SEES';
+
+  @override
+  String get yourDataAiBody =>
+      'The AI runs entirely on your phone as a local model. Your questions and your data are processed on-device and are never sent to a cloud AI — the cloud path is switched off at build time.';
+
+  @override
+  String get yourDataSyncTitle => 'WHAT SYNCS — ONLY IF YOU TURN IT ON';
+
+  @override
+  String get yourDataSyncBody =>
+      'If you create an account and enable sync, only your trackers and their entries travel between your devices. Health, finance, journal and AI data never leave this device. Anonymous crash reports help us fix bugs — you can turn them off in Settings → Privacy.';
+
+  @override
+  String get yourDataProofTitle => 'SEE IT FOR YOURSELF';
+
+  @override
+  String get yourDataProofBody =>
+      'Turn on airplane mode and keep using LifeOS — logging, insights and the on-device AI keep working. An app that needed your data somewhere else couldn\'t do that.';
+
+  @override
+  String get yourDataYoursTitle => 'IT\'S YOURS TO TAKE';
+
+  @override
+  String get yourDataBackupCta => 'Back up your data';
+
+  @override
+  String get yourDataPolicyCta => 'Privacy policy';
 
   @override
   String get brainInsightHideWrong => 'Wrong · hide';
@@ -2061,6 +2128,69 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get healthDomainDistribution => 'DOMAIN BREAKDOWN';
+
+  @override
+  String healthScoreWindow(Object start, Object end) {
+    return 'Last 7 days · $start – $end';
+  }
+
+  @override
+  String healthScoreConfidencePct(Object percent) {
+    return 'CONFIDENCE $percent%';
+  }
+
+  @override
+  String get healthScoreLoadError => 'The score can\'t be computed right now.';
+
+  @override
+  String get healthDimFitness => 'Fitness';
+
+  @override
+  String get healthDimStrength => 'Strength';
+
+  @override
+  String get healthDimSleep => 'Sleep';
+
+  @override
+  String get healthDimNutrition => 'Nutrition';
+
+  @override
+  String get healthDimStress => 'Stress';
+
+  @override
+  String get healthDimCardio => 'Cardiometabolic';
+
+  @override
+  String get healthHowTitle => 'HOW THIS SCORE IS CALCULATED';
+
+  @override
+  String get healthHowShrinkage =>
+      'Each area gets a confidence level based on how much data you\'ve logged. Low-confidence areas are pulled toward the neutral 70 and carry less weight — sparse data can\'t fake a strong score.';
+
+  @override
+  String healthHowWeightConf(Object weight, Object confidence) {
+    return 'Weight $weight% · confidence $confidence%';
+  }
+
+  @override
+  String healthHowExcludedNoData(Object dim) {
+    return '$dim: not included — not enough data yet';
+  }
+
+  @override
+  String healthHowStrain(Object delta) {
+    return 'System-strain adjustment: $delta';
+  }
+
+  @override
+  String healthHowAutonomic(Object delta) {
+    return 'Recovery-balance adjustment: $delta';
+  }
+
+  @override
+  String healthHowDataQuality(Object active, Object total, Object percent) {
+    return '$active of $total areas have enough data · average confidence $percent%';
+  }
 
   @override
   String get healthFactors => 'Factors';

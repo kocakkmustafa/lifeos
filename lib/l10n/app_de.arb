@@ -59,7 +59,7 @@
   "brainFilterStrong": "Stark · {count}",
   "brainInsightsLast90Days": "LETZTE 90 TAGE",
   "brainNoStrongInFilter": "Keine starken Muster in diesem Filter.",
-  "brainCorrelationFootnote": "Muster sind Korrelationen. Stärke ≥ 0,7 belastbar · 0,5–0,7 möglich. Sie implizieren keine Kausalität – es sind Signale, die sich gemeinsam verändern.",
+  "brainCorrelationFootnote": "Muster sind Korrelationen. Stärke ≥ 0,85 belastbar · 0,60–0,85 möglich. Sie implizieren keine Kausalität – es sind Signale, die sich gemeinsam verändern.",
   "brainInsightSentencePositive": "Wenn \"{a}\" steigt, neigt auch \"{b}\" dazu zu steigen.",
   "brainInsightSentenceNegative": "Wenn \"{a}\" steigt, neigt \"{b}\" dazu zu sinken.",
   "brainInsightStrengthLabel": "Stärke",

@@ -471,7 +471,7 @@ abstract class AppLocalizations {
   /// No description provided for @brainCorrelationFootnote.
   ///
   /// In en, this message translates to:
-  /// **'Patterns are correlations. Strength ≥ 0.7 solid · 0.5–0.7 possible. They don\'t imply causation — they\'re signals that move together.'**
+  /// **'Patterns are correlations. Strength ≥ 0.85 strong · 0.60–0.85 possible · at least 5 shared days. They don\'t imply causation — they\'re signals that move together.'**
   String get brainCorrelationFootnote;
 
   /// No description provided for @brainInsightSentencePositive.
@@ -486,17 +486,131 @@ abstract class AppLocalizations {
   /// **'As \"{a}\" rises, \"{b}\" tends to fall.'**
   String brainInsightSentenceNegative(Object a, Object b);
 
-  /// No description provided for @brainInsightStrengthLabel.
+  /// No description provided for @brainVerdictStrong.
   ///
   /// In en, this message translates to:
-  /// **'strength'**
-  String get brainInsightStrengthLabel;
+  /// **'strong'**
+  String get brainVerdictStrong;
 
-  /// No description provided for @brainInsightDetailMeasured.
+  /// No description provided for @brainVerdictCandidate.
   ///
   /// In en, this message translates to:
-  /// **'{note}\nMeasured over {n} shared days (r = {r}).'**
-  String brainInsightDetailMeasured(Object note, Object n, Object r);
+  /// **'possible'**
+  String get brainVerdictCandidate;
+
+  /// Source-transparency line under an expanded correlation row.
+  ///
+  /// In en, this message translates to:
+  /// **'Measured over {n} shared days (r = {r}).'**
+  String brainInsightDetailStats(Object n, Object r);
+
+  /// Date window the correlation is based on (source transparency).
+  ///
+  /// In en, this message translates to:
+  /// **'Window: {start} – {end}'**
+  String brainInsightDetailRange(Object start, Object end);
+
+  /// No description provided for @brainInsightNotCausation.
+  ///
+  /// In en, this message translates to:
+  /// **'Correlation, not causation — a signal worth watching, not a diagnosis.'**
+  String get brainInsightNotCausation;
+
+  /// No description provided for @brainStreakForgivenessNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing a day doesn\'t break a habit — research shows a single skip doesn\'t set you back. Pick up where you left off.'**
+  String get brainStreakForgivenessNote;
+
+  /// No description provided for @settingsRowYourDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About your data'**
+  String get settingsRowYourDataTitle;
+
+  /// No description provided for @settingsRowYourDataSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Where it lives, what the AI sees, what syncs'**
+  String get settingsRowYourDataSub;
+
+  /// No description provided for @yourDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Data'**
+  String get yourDataTitle;
+
+  /// No description provided for @yourDataHero.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing leaves your device unless you turn on sync.'**
+  String get yourDataHero;
+
+  /// No description provided for @yourDataWhereTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'WHERE IT LIVES'**
+  String get yourDataWhereTitle;
+
+  /// No description provided for @yourDataWhereBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything you log is stored on this device, in an encrypted database (SQLCipher). There is no LifeOS server keeping a copy of your life.'**
+  String get yourDataWhereBody;
+
+  /// No description provided for @yourDataAiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'WHAT THE AI SEES'**
+  String get yourDataAiTitle;
+
+  /// No description provided for @yourDataAiBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI runs entirely on your phone as a local model. Your questions and your data are processed on-device and are never sent to a cloud AI — the cloud path is switched off at build time.'**
+  String get yourDataAiBody;
+
+  /// No description provided for @yourDataSyncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'WHAT SYNCS — ONLY IF YOU TURN IT ON'**
+  String get yourDataSyncTitle;
+
+  /// No description provided for @yourDataSyncBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If you create an account and enable sync, only your trackers and their entries travel between your devices. Health, finance, journal and AI data never leave this device. Anonymous crash reports help us fix bugs — you can turn them off in Settings → Privacy.'**
+  String get yourDataSyncBody;
+
+  /// No description provided for @yourDataProofTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'SEE IT FOR YOURSELF'**
+  String get yourDataProofTitle;
+
+  /// No description provided for @yourDataProofBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on airplane mode and keep using LifeOS — logging, insights and the on-device AI keep working. An app that needed your data somewhere else couldn\'t do that.'**
+  String get yourDataProofBody;
+
+  /// No description provided for @yourDataYoursTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'IT\'S YOURS TO TAKE'**
+  String get yourDataYoursTitle;
+
+  /// No description provided for @yourDataBackupCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up your data'**
+  String get yourDataBackupCta;
+
+  /// No description provided for @yourDataPolicyCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get yourDataPolicyCta;
 
   /// No description provided for @brainInsightHideWrong.
   ///
@@ -3905,6 +4019,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'DOMAIN BREAKDOWN'**
   String get healthDomainDistribution;
+
+  /// Trend-first framing: the score describes a window, not a single day.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days · {start} – {end}'**
+  String healthScoreWindow(Object start, Object end);
+
+  /// No description provided for @healthScoreConfidencePct.
+  ///
+  /// In en, this message translates to:
+  /// **'CONFIDENCE {percent}%'**
+  String healthScoreConfidencePct(Object percent);
+
+  /// No description provided for @healthScoreLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'The score can\'t be computed right now.'**
+  String get healthScoreLoadError;
+
+  /// No description provided for @healthDimFitness.
+  ///
+  /// In en, this message translates to:
+  /// **'Fitness'**
+  String get healthDimFitness;
+
+  /// No description provided for @healthDimStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength'**
+  String get healthDimStrength;
+
+  /// No description provided for @healthDimSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep'**
+  String get healthDimSleep;
+
+  /// No description provided for @healthDimNutrition.
+  ///
+  /// In en, this message translates to:
+  /// **'Nutrition'**
+  String get healthDimNutrition;
+
+  /// No description provided for @healthDimStress.
+  ///
+  /// In en, this message translates to:
+  /// **'Stress'**
+  String get healthDimStress;
+
+  /// No description provided for @healthDimCardio.
+  ///
+  /// In en, this message translates to:
+  /// **'Cardiometabolic'**
+  String get healthDimCardio;
+
+  /// No description provided for @healthHowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'HOW THIS SCORE IS CALCULATED'**
+  String get healthHowTitle;
+
+  /// No description provided for @healthHowShrinkage.
+  ///
+  /// In en, this message translates to:
+  /// **'Each area gets a confidence level based on how much data you\'ve logged. Low-confidence areas are pulled toward the neutral 70 and carry less weight — sparse data can\'t fake a strong score.'**
+  String get healthHowShrinkage;
+
+  /// No description provided for @healthHowWeightConf.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight {weight}% · confidence {confidence}%'**
+  String healthHowWeightConf(Object weight, Object confidence);
+
+  /// No description provided for @healthHowExcludedNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'{dim}: not included — not enough data yet'**
+  String healthHowExcludedNoData(Object dim);
+
+  /// No description provided for @healthHowStrain.
+  ///
+  /// In en, this message translates to:
+  /// **'System-strain adjustment: {delta}'**
+  String healthHowStrain(Object delta);
+
+  /// No description provided for @healthHowAutonomic.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery-balance adjustment: {delta}'**
+  String healthHowAutonomic(Object delta);
+
+  /// No description provided for @healthHowDataQuality.
+  ///
+  /// In en, this message translates to:
+  /// **'{active} of {total} areas have enough data · average confidence {percent}%'**
+  String healthHowDataQuality(Object active, Object total, Object percent);
 
   /// No description provided for @healthFactors.
   ///

@@ -10,8 +10,15 @@ class CrossMetricInsight {
   final int n;
   final CorrelationVerdict verdict;
 
-  /// "korelasyon ≠ nedensellik" uyarısı içeren Türkçe açıklama.
+  /// Motor-içi açıklama (Edge.rationale gibi dahili kayıtlar için).
+  /// UI bunu RENDER ETMEZ — görünür metin widget katmanında l10n ile kurulur
+  /// (servisler görünür-metin döndürmez kuralı).
   final String note;
+
+  /// Korelasyonun dayandığı ortak-gün penceresi (ilk/son gün). "Kaynak göster"
+  /// şeffaflığının parçası; commonDays boşsa null.
+  final DateTime? firstDay;
+  final DateTime? lastDay;
 
   const CrossMetricInsight({
     required this.metricA,
@@ -20,6 +27,8 @@ class CrossMetricInsight {
     required this.n,
     required this.verdict,
     required this.note,
+    this.firstDay,
+    this.lastDay,
   });
 }
 
@@ -73,6 +82,10 @@ class BrainInsightService {
             n: res.n,
             verdict: res.verdict,
             note: res.note,
+            firstDay:
+                commonDays.isEmpty ? null : DateTime.parse(commonDays.first),
+            lastDay:
+                commonDays.isEmpty ? null : DateTime.parse(commonDays.last),
           ));
         }
       }

@@ -691,18 +691,6 @@ double _median(List<double> values) {
   return (sorted[n ~/ 2 - 1] + sorted[n ~/ 2]) / 2;
 }
 
-// ─── Data Quality ────────────────────────────────────────────────────────────
-
-/// Provides data quality badge for a given metric category.
-final dataQualityProvider =
-    Provider.family<DataQualityBadge, String>((ref, category) {
-  return const DataQualityBadge(
-    autoPercent: 30,
-    manualPercent: 70,
-    measurementCount: 12,
-  );
-});
-
 // ═══════════════════════════════════════════════════════════════════════════════
 // ADVANCED HEALTH INTELLIGENCE SYSTEMS
 // ═══════════════════════════════════════════════════════════════════════════════

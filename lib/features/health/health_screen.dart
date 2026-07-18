@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
 import 'package:lifeos/features/health/widgets/health_connect_card.dart';
+import 'package:lifeos/features/health/widgets/health_hero.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -91,7 +92,7 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
-          _hero(context),
+          const HealthHero(),
           const SizedBox(height: LifeTokens.space5),
           // Apple Health / Health Connect — primary feature yüzeyi (2.5.1).
           // Panonun en üstünde, herkesin (ve reviewer'ın) ilk gördüğü yer.
@@ -595,109 +596,4 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
     );
   }
 
-  Widget _hero(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        SizedBox(
-          width: 124,
-          height: 124,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              CustomPaint(
-                size: const Size(124, 124),
-                painter: _RingPainter(
-                  progress: 0.0,
-                  trackColor: LifeTokens.bgInset,
-                  fillColor: LifeTokens.accent,
-                  strokeWidth: 6,
-                ),
-              ),
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text('—',
-                      style: LifeType.numLarge(context)
-                          .copyWith(fontSize: 32)),
-                  const SizedBox(height: 4),
-                  Text(AppLocalizations.of(context)!.healthReadinessLabel,
-                      style: LifeType.sectionLabel(context)),
-                ],
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 24),
-        Expanded(
-          child: Column(
-            children: [
-              MetricRow(
-                label: AppLocalizations.of(context)!.healthPillSleep,
-                value: '—',
-                showTopBorder: false,
-              ),
-              MetricRow(
-                label: AppLocalizations.of(context)!.healthMetricMovement,
-                value: '0',
-                sub: '/ 10.000',
-              ),
-              MetricRow(
-                label: AppLocalizations.of(context)!.healthPillNutrition,
-                value: '0',
-                sub: '/ 2.100 kcal',
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _RingPainter extends CustomPainter {
-  final double progress;
-  final Color trackColor;
-  final Color fillColor;
-  final double strokeWidth;
-
-  _RingPainter({
-    required this.progress,
-    required this.trackColor,
-    required this.fillColor,
-    required this.strokeWidth,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = (size.shortestSide - strokeWidth) / 2;
-    final trackPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth
-      ..color = trackColor;
-    canvas.drawCircle(center, radius, trackPaint);
-
-    final fillPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth
-      ..strokeCap = StrokeCap.round
-      ..color = fillColor;
-    const startAngle = -1.5707963267948966; // -π/2
-    final sweep = 6.283185307179586 * progress.clamp(0.0, 1.0);
-    canvas.drawArc(
-      Rect.fromCircle(center: center, radius: radius),
-      startAngle,
-      sweep.toDouble(),
-      false,
-      fillPaint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_RingPainter old) =>
-      old.progress != progress ||
-      old.trackColor != trackColor ||
-      old.fillColor != fillColor ||
-      old.strokeWidth != strokeWidth;
 }

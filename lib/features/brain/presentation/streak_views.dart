@@ -257,19 +257,33 @@ class _HeatCell extends StatelessWidget {
 class _Legend extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      spacing: LifeTokens.space4,
-      runSpacing: LifeTokens.space2,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        _LegendItem(
-            status: DayStatus.completed,
-            label: AppLocalizations.of(context)!.brainStreakLegendCompleted),
-        _LegendItem(
-            status: DayStatus.skipped,
-            label: AppLocalizations.of(context)!.brainStreakLegendSkipped),
-        _LegendItem(
-            status: DayStatus.missed,
-            label: AppLocalizations.of(context)!.brainStreakLegendMissed),
+        Wrap(
+          spacing: LifeTokens.space4,
+          runSpacing: LifeTokens.space2,
+          children: <Widget>[
+            _LegendItem(
+                status: DayStatus.completed,
+                label:
+                    AppLocalizations.of(context)!.brainStreakLegendCompleted),
+            _LegendItem(
+                status: DayStatus.skipped,
+                label: AppLocalizations.of(context)!.brainStreakLegendSkipped),
+            _LegendItem(
+                status: DayStatus.missed,
+                label: AppLocalizations.of(context)!.brainStreakLegendMissed),
+          ],
+        ),
+        const SizedBox(height: LifeTokens.space2),
+        // Affedici çerçeve, kelimelerle de (v2 L1.6, Lally 2010 dayanaklı):
+        // kullanıcı kaçırdığı günü zaten görüyor; ürün suçluluğu büyütmez.
+        Text(
+          AppLocalizations.of(context)!.brainStreakForgivenessNote,
+          style: LifeType.caption(context)
+              .copyWith(fontSize: 11, color: LifeTokens.inkTertiary),
+        ),
       ],
     );
   }
