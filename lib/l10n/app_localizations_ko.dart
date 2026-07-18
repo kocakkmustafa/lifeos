@@ -231,6 +231,10 @@ class AppLocalizationsKo extends AppLocalizations {
       'Correlation, not causation — a signal worth watching, not a diagnosis.';
 
   @override
+  String get brainStreakForgivenessNote =>
+      'Missing a day doesn\'t break a habit — research shows a single skip doesn\'t set you back. Pick up where you left off.';
+
+  @override
   String get brainInsightHideWrong => '틀림 · 숨기기';
 
   @override

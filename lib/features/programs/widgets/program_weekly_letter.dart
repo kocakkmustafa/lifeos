@@ -1,10 +1,5 @@
-import 'dart:async';
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 
-import 'package:lifeos/core/config/ai_config.dart';
 import 'package:lifeos/core/services/programs_repository.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -13,10 +8,12 @@ import 'package:lifeos/shared/design/tokens.dart';
 /// from the coach. Shown on the program detail screen whenever the
 /// user lands on a 7-day milestone (day 7, 14, 21, 28, ...).
 ///
-/// Body text comes from Gemini when [AiConfig.apiKey] is set; falls
-/// back to a behaviourally-grounded template based on the user's
-/// consistency for the past week. Either way, the surface is the same
-/// — caller doesn't know which path provided the text.
+/// Body text is a deterministic, behaviourally-grounded l10n template
+/// driven by the user's REAL consistency for the past week — fully
+/// on-device. (A legacy Gemini path was removed in v2 L1.4: it was the
+/// last user-facing surface that could send data to a cloud AI, which
+/// contradicted the ENABLE_CLOUD_AI kill-switch and the "on-device"
+/// promise. Do not reintroduce a network path here.)
 class ProgramWeeklyLetter extends StatefulWidget {
   final Program program;
   final ProgramEnrollment enrollment;
@@ -63,16 +60,6 @@ class _ProgramWeeklyLetterState extends State<ProgramWeeklyLetter> {
         .where((d) => d > (weekNumber - 1) * 7 && d <= weekNumber * 7)
         .length;
 
-    // Try Gemini first when configured; gracefully fall back on any
-    // failure (network, quota, malformed response).
-    if (AiConfig.apiKey.isNotEmpty) {
-      try {
-        final remote = await _fetchFromGemini(
-                weekNumber: weekNumber, daysThisWeek: daysThisWeek)
-            .timeout(const Duration(seconds: 10));
-        if (remote != null && remote.isNotEmpty) return remote;
-      } catch (_) {/* fall through to template */}
-    }
     return _templateLetter(
         l10n: l10n, weekNumber: weekNumber, daysThisWeek: daysThisWeek);
   }
@@ -96,56 +83,6 @@ class _ProgramWeeklyLetterState extends State<ProgramWeeklyLetter> {
       return l10n.programsWeeklyLetterLow(weekNumber, daysThisWeek);
     }
     return l10n.programsWeeklyLetterZero(weekNumber);
-  }
-
-  Future<String?> _fetchFromGemini({
-    required int weekNumber,
-    required int daysThisWeek,
-  }) async {
-    final apiKey = AiConfig.apiKey;
-    if (apiKey.isEmpty) return null;
-
-    final prompt =
-        'You are a warm, supportive (not shaming) habit coach writing a weekly '
-        'progress note in Turkish.\n\n'
-        'Program: "${widget.program.name}" (${widget.program.durationDays} '
-        'days)\nWeek number: $weekNumber\nDays completed this week: '
-        '$daysThisWeek out of 7\n\n'
-        'Write a 3-4 sentence Turkish letter to the user. Acknowledge what '
-        'they did this week, give one piece of behavioural-science backed '
-        'encouragement, and suggest one concrete thing for next week. No '
-        'markdown, no headings, just the prose. Tone: kind, specific, '
-        'not generic.';
-
-    final uri = Uri.parse(
-        'https://generativelanguage.googleapis.com/v1beta/models/${AiConfig.modelName}:generateContent');
-    final body = jsonEncode({
-      'contents': [
-        {
-          'parts': [
-            {'text': prompt}
-          ]
-        }
-      ],
-      'generationConfig': {
-        'temperature': 0.7,
-        'maxOutputTokens': 400,
-      }
-    });
-
-    final resp = await http.post(
-      uri,
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': apiKey,
-      },
-      body: body,
-    );
-    if (resp.statusCode != 200) return null;
-    final data = jsonDecode(resp.body);
-    final text =
-        data['candidates']?[0]?['content']?['parts']?[0]?['text'] as String?;
-    return text?.trim();
   }
 
   @override

@@ -232,6 +232,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Korelasyon, nedensellik değil — teşhis değil, izlemeye değer bir sinyal.';
 
   @override
+  String get brainStreakForgivenessNote =>
+      'Bir günü kaçırmak alışkanlığı bozmaz — araştırmalar tek bir atlamanın süreci geriletmediğini gösteriyor. Kaldığın yerden devam et.';
+
+  @override
   String get brainInsightHideWrong => 'Yanlış · gizle';
 
   @override

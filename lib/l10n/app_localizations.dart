@@ -516,6 +516,12 @@ abstract class AppLocalizations {
   /// **'Correlation, not causation — a signal worth watching, not a diagnosis.'**
   String get brainInsightNotCausation;
 
+  /// No description provided for @brainStreakForgivenessNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing a day doesn\'t break a habit — research shows a single skip doesn\'t set you back. Pick up where you left off.'**
+  String get brainStreakForgivenessNote;
+
   /// No description provided for @brainInsightHideWrong.
   ///
   /// In en, this message translates to:
