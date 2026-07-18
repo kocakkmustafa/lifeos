@@ -237,6 +237,57 @@ class AppLocalizationsEn extends AppLocalizations {
       'Missing a day doesn\'t break a habit — research shows a single skip doesn\'t set you back. Pick up where you left off.';
 
   @override
+  String get settingsRowYourDataTitle => 'About your data';
+
+  @override
+  String get settingsRowYourDataSub =>
+      'Where it lives, what the AI sees, what syncs';
+
+  @override
+  String get yourDataTitle => 'Your Data';
+
+  @override
+  String get yourDataHero =>
+      'Nothing leaves your device unless you turn on sync.';
+
+  @override
+  String get yourDataWhereTitle => 'WHERE IT LIVES';
+
+  @override
+  String get yourDataWhereBody =>
+      'Everything you log is stored on this device, in an encrypted database (SQLCipher). There is no LifeOS server keeping a copy of your life.';
+
+  @override
+  String get yourDataAiTitle => 'WHAT THE AI SEES';
+
+  @override
+  String get yourDataAiBody =>
+      'The AI runs entirely on your phone as a local model. Your questions and your data are processed on-device and are never sent to a cloud AI — the cloud path is switched off at build time.';
+
+  @override
+  String get yourDataSyncTitle => 'WHAT SYNCS — ONLY IF YOU TURN IT ON';
+
+  @override
+  String get yourDataSyncBody =>
+      'If you create an account and enable sync, only your trackers and their entries travel between your devices. Health, finance, journal and AI data never leave this device. Anonymous crash reports help us fix bugs — you can turn them off in Settings → Privacy.';
+
+  @override
+  String get yourDataProofTitle => 'SEE IT FOR YOURSELF';
+
+  @override
+  String get yourDataProofBody =>
+      'Turn on airplane mode and keep using LifeOS — logging, insights and the on-device AI keep working. An app that needed your data somewhere else couldn\'t do that.';
+
+  @override
+  String get yourDataYoursTitle => 'IT\'S YOURS TO TAKE';
+
+  @override
+  String get yourDataBackupCta => 'Back up your data';
+
+  @override
+  String get yourDataPolicyCta => 'Privacy policy';
+
+  @override
   String get brainInsightHideWrong => 'Wrong · hide';
 
   @override

@@ -236,6 +236,56 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bir günü kaçırmak alışkanlığı bozmaz — araştırmalar tek bir atlamanın süreci geriletmediğini gösteriyor. Kaldığın yerden devam et.';
 
   @override
+  String get settingsRowYourDataTitle => 'Verileriniz hakkında';
+
+  @override
+  String get settingsRowYourDataSub =>
+      'Nerede durur, AI ne görür, ne senkronlanır';
+
+  @override
+  String get yourDataTitle => 'Verileriniz';
+
+  @override
+  String get yourDataHero => 'Sen açmadıkça hiçbir şey cihazından çıkmaz.';
+
+  @override
+  String get yourDataWhereTitle => 'NEREDE DURUYOR';
+
+  @override
+  String get yourDataWhereBody =>
+      'Logladığın her şey bu cihazda, şifreli bir veritabanında (SQLCipher) durur. Hayatının bir kopyasını tutan bir LifeOS sunucusu yoktur.';
+
+  @override
+  String get yourDataAiTitle => 'AI NE GÖRÜYOR';
+
+  @override
+  String get yourDataAiBody =>
+      'AI, telefonunda yerel bir model olarak çalışır. Soruların ve verin cihazda işlenir; hiçbir bulut AI\'ına gönderilmez — bulut yolu derleme aşamasında kapalıdır.';
+
+  @override
+  String get yourDataSyncTitle => 'NE SENKRONLANIR — YALNIZ SEN AÇARSAN';
+
+  @override
+  String get yourDataSyncBody =>
+      'Hesap açıp senkronu etkinleştirirsen yalnız tracker\'ların ve kayıtları cihazların arasında taşınır. Sağlık, finans, günlük ve AI verisi bu cihazdan asla çıkmaz. Anonim çökme raporları hataları düzeltmemize yardım eder — Ayarlar → Gizlilik\'ten kapatabilirsin.';
+
+  @override
+  String get yourDataProofTitle => 'KENDİN DOĞRULA';
+
+  @override
+  String get yourDataProofBody =>
+      'Uçak modunu aç ve LifeOS\'u kullanmaya devam et — loglama, içgörüler ve cihaz-içi AI çalışmayı sürdürür. Verine başka bir yerde ihtiyaç duyan bir uygulama bunu yapamazdı.';
+
+  @override
+  String get yourDataYoursTitle => 'VERİ SENİN, GÖTÜREBİLİRSİN';
+
+  @override
+  String get yourDataBackupCta => 'Verini yedekle';
+
+  @override
+  String get yourDataPolicyCta => 'Gizlilik politikası';
+
+  @override
   String get brainInsightHideWrong => 'Yanlış · gizle';
 
   @override

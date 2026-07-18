@@ -522,6 +522,96 @@ abstract class AppLocalizations {
   /// **'Missing a day doesn\'t break a habit — research shows a single skip doesn\'t set you back. Pick up where you left off.'**
   String get brainStreakForgivenessNote;
 
+  /// No description provided for @settingsRowYourDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About your data'**
+  String get settingsRowYourDataTitle;
+
+  /// No description provided for @settingsRowYourDataSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Where it lives, what the AI sees, what syncs'**
+  String get settingsRowYourDataSub;
+
+  /// No description provided for @yourDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Data'**
+  String get yourDataTitle;
+
+  /// No description provided for @yourDataHero.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing leaves your device unless you turn on sync.'**
+  String get yourDataHero;
+
+  /// No description provided for @yourDataWhereTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'WHERE IT LIVES'**
+  String get yourDataWhereTitle;
+
+  /// No description provided for @yourDataWhereBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything you log is stored on this device, in an encrypted database (SQLCipher). There is no LifeOS server keeping a copy of your life.'**
+  String get yourDataWhereBody;
+
+  /// No description provided for @yourDataAiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'WHAT THE AI SEES'**
+  String get yourDataAiTitle;
+
+  /// No description provided for @yourDataAiBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI runs entirely on your phone as a local model. Your questions and your data are processed on-device and are never sent to a cloud AI — the cloud path is switched off at build time.'**
+  String get yourDataAiBody;
+
+  /// No description provided for @yourDataSyncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'WHAT SYNCS — ONLY IF YOU TURN IT ON'**
+  String get yourDataSyncTitle;
+
+  /// No description provided for @yourDataSyncBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If you create an account and enable sync, only your trackers and their entries travel between your devices. Health, finance, journal and AI data never leave this device. Anonymous crash reports help us fix bugs — you can turn them off in Settings → Privacy.'**
+  String get yourDataSyncBody;
+
+  /// No description provided for @yourDataProofTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'SEE IT FOR YOURSELF'**
+  String get yourDataProofTitle;
+
+  /// No description provided for @yourDataProofBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on airplane mode and keep using LifeOS — logging, insights and the on-device AI keep working. An app that needed your data somewhere else couldn\'t do that.'**
+  String get yourDataProofBody;
+
+  /// No description provided for @yourDataYoursTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'IT\'S YOURS TO TAKE'**
+  String get yourDataYoursTitle;
+
+  /// No description provided for @yourDataBackupCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up your data'**
+  String get yourDataBackupCta;
+
+  /// No description provided for @yourDataPolicyCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get yourDataPolicyCta;
+
   /// No description provided for @brainInsightHideWrong.
   ///
   /// In en, this message translates to:

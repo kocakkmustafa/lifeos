@@ -245,6 +245,11 @@ class SettingsScreen extends ConsumerWidget {
             onTap: () => context.push('/settings/health-logs'),
           ),
           _Row(
+            title: l10n.settingsRowYourDataTitle,
+            sub: l10n.settingsRowYourDataSub,
+            onTap: () => context.push('/settings/your-data'),
+          ),
+          _Row(
             title: l10n.settingsRowPrivacyTitle,
             sub: l10n.settingsRowPrivacySub,
             onTap: () => context.push('/settings/privacy'),
