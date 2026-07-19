@@ -113,7 +113,10 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
 
   Widget _txRow(BuildContext context, FinanceTransactionData tx, String symbol,
       {required bool last}) {
-    final isIncome = tx.type == 'income' || tx.type == 'saving';
+    // Toleranslı okuma: eski AI kayıtları 'saving' (tekil) yazmıştı; kanonik
+    // set 'savings'. Görüntü katmanı ikisini de pozitif akış sayar.
+    const positive = {'income', 'saving', 'savings', 'investment_allocation'};
+    final isIncome = positive.contains(tx.type);
     final sign = isIncome ? '+' : '-';
     final color = isIncome ? LifeTokens.success : LifeTokens.danger;
     final t = tx.createdAt.toLocal();

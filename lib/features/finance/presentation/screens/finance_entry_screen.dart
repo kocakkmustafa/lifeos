@@ -5,6 +5,7 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
 import 'package:lifeos/app/di/exports/finance_models.dart';
 import 'package:lifeos/features/finance/domain/providers/finance_today_providers.dart';
+import 'package:lifeos/features/finance/domain/finance_entry_service.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -365,28 +366,27 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
     }
 
     final date = ref.read(financeTodayDateProvider);
-    final entry = DailyFinanceEntry(
-      date: date,
+    // Tek-yazar köprü (L4.0): Hive (Today) + Drift (hub/bütçe) birlikte.
+    final entrySvc = ref.read(financeEntryServiceProvider);
+    entrySvc.record(
       type: widget.entryType,
       amount: amount,
       category: _selectedCategory,
       targetAssetId: _selectedAssetId,
       note: _noteController.text.isEmpty ? null : _noteController.text,
+      date: date,
     );
-
-    ref.read(financeEntriesProvider(date).notifier).addEntry(entry);
 
     // If savings with target asset, also create allocation + increase asset
     if (widget.entryType == FinanceEntryType.savings &&
         _selectedAssetId != null) {
-      final allocation = DailyFinanceEntry(
-        date: date,
+      entrySvc.record(
         type: FinanceEntryType.investmentAllocation,
         amount: amount,
         targetAssetId: _selectedAssetId,
         note: 'Auto: savings allocation',
+        date: date,
       );
-      ref.read(financeEntriesProvider(date).notifier).addEntry(allocation);
       ref.read(portfolioProvider.notifier).increaseAssetValue(
             _selectedAssetId!,
             amount,
