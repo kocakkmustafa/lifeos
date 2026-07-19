@@ -235,6 +235,20 @@ class AppLocalizationsJa extends AppLocalizations {
       'Missing a day doesn\'t break a habit — research shows a single skip doesn\'t set you back. Pick up where you left off.';
 
   @override
+  String get reengageChannelName => 'Gentle check-ins';
+
+  @override
+  String get reengageChannelDesc =>
+      'A rare, kind invitation to look back at what your twin learned — never a nag.';
+
+  @override
+  String get reengageTitle => 'A quiet week — that\'s okay';
+
+  @override
+  String get reengageBody =>
+      'Two minutes is enough to look at what your twin learned about you. No logging required.';
+
+  @override
   String get routinesTodayCompleteAction => 'Complete';
 
   @override

@@ -522,6 +522,30 @@ abstract class AppLocalizations {
   /// **'Missing a day doesn\'t break a habit — research shows a single skip doesn\'t set you back. Pick up where you left off.'**
   String get brainStreakForgivenessNote;
 
+  /// No description provided for @reengageChannelName.
+  ///
+  /// In en, this message translates to:
+  /// **'Gentle check-ins'**
+  String get reengageChannelName;
+
+  /// No description provided for @reengageChannelDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A rare, kind invitation to look back at what your twin learned — never a nag.'**
+  String get reengageChannelDesc;
+
+  /// No description provided for @reengageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A quiet week — that\'s okay'**
+  String get reengageTitle;
+
+  /// No description provided for @reengageBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Two minutes is enough to look at what your twin learned about you. No logging required.'**
+  String get reengageBody;
+
   /// No description provided for @routinesTodayCompleteAction.
   ///
   /// In en, this message translates to:

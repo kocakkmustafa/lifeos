@@ -236,6 +236,20 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bir günü kaçırmak alışkanlığı bozmaz — araştırmalar tek bir atlamanın süreci geriletmediğini gösteriyor. Kaldığın yerden devam et.';
 
   @override
+  String get reengageChannelName => 'Nazik hatırlamalar';
+
+  @override
+  String get reengageChannelDesc =>
+      'Twin\'inin öğrendiklerine bakmak için nadir, nazik bir davet — asla dırdır değil.';
+
+  @override
+  String get reengageTitle => 'Sessiz bir hafta — sorun değil';
+
+  @override
+  String get reengageBody =>
+      'Twin\'inin senin hakkında öğrendiklerine bakmak için 2 dakika yeter. Log şart değil.';
+
+  @override
   String get routinesTodayCompleteAction => 'Tamamla';
 
   @override

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:ui' show Color, Locale, PlatformDispatcher;
 
 import 'package:awesome_notifications/awesome_notifications.dart';
+import 'package:drift/drift.dart' show OrderingTerm;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
 
@@ -11,6 +12,7 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/mappers/cross_module/cross_module_mappers.dart';
+import 'package:lifeos/domain/compute/reengagement.dart';
 import 'package:lifeos/domain/models/cross_module/routine.dart';
 
 /// Boundary around the platform notification scheduler.
@@ -41,6 +43,11 @@ abstract class RoutineNotificationService {
   /// state. iOS / Android both wipe scheduled notifications on
   /// reinstall + many crashes, so rehydration is essential.
   Future<void> rehydrateAll();
+
+  /// v2 L2.4 — tek bekleyen "geçmişine bak" yeniden-aktivasyon bildirimini
+  /// [at] anına kurar (sabit id: her çağrı öncekini DEĞİŞTİRİR — aktivite
+  /// sürdükçe an ileri kayar, aktif kullanıcı bunu hiç görmez).
+  Future<void> scheduleReengagement(DateTime at);
 }
 
 /// Test/E2E double — logs the intent but does nothing platform-side.
@@ -70,6 +77,11 @@ class NoOpRoutineNotificationService implements RoutineNotificationService {
   @override
   Future<void> cancel(String routineId) async {
     _log.fine('cancel($routineId) — noop');
+  }
+
+  @override
+  Future<void> scheduleReengagement(DateTime at) async {
+    _log.fine('scheduleReengagement($at) — noop');
   }
 
   @override
@@ -114,6 +126,11 @@ class AwesomeRoutineNotificationService
   final _log = Logger('AwesomeRoutineNotificationService');
   static const _channelKey = 'lifeos_routines';
 
+  /// v2 L2.4 — yeniden-aktivasyon ("geçmişine bak") daveti: ayrı, düşük
+  /// önemli kanal + sabit id (tek bekleyen davet; reschedule = replace).
+  static const _reengageChannelKey = 'lifeos_reengage';
+  static const _reengageNotifId = 900001;
+
   /// Bildirim copy'si için l10n. Uygulama sistem dilini takip eder ve bu
   /// serviste BuildContext yok → sistem locale'ini desteklenen 10 dile
   /// çözüp `lookupAppLocalizations` kullanırız (eşleşme yoksa İngilizce).
@@ -153,6 +170,15 @@ class AwesomeRoutineNotificationService
             defaultColor: const Color(0xFFC86B3C),
             importance: NotificationImportance.High,
             channelShowBadge: true,
+          ),
+          NotificationChannel(
+            channelKey: _reengageChannelKey,
+            channelName: l10n.reengageChannelName,
+            channelDescription: l10n.reengageChannelDesc,
+            defaultColor: const Color(0xFFC86B3C),
+            // Bilinçli düşük önem: dönüş daveti acil değildir (anti-nag).
+            importance: NotificationImportance.Default,
+            channelShowBadge: false,
           ),
         ],
         debug: false,
@@ -265,6 +291,46 @@ class AwesomeRoutineNotificationService
       }
     }
     _log.info('rehydrateAll — $scheduled reminders re-armed');
+
+    // v2 L2.4: yeniden-aktivasyon davetini son GERÇEK log tarihine göre
+    // ileri kur (aktivite sürdükçe hiç ateşlenmez; pasiflikte 7. günde
+    // "geçmişine bak" der — tekrar-logla baskısı değil).
+    try {
+      final lastRow = await (_db.select(_db.routineLogs)
+            ..orderBy([(l) => OrderingTerm.desc(l.date)])
+            ..limit(1))
+          .getSingleOrNull();
+      final last =
+          lastRow == null ? null : DateTime.tryParse(lastRow.date);
+      await scheduleReengagement(
+          reengagementFireTime(now: DateTime.now(), lastLogDate: last));
+    } catch (e) {
+      _log.fine('reengagement scheduling skipped: $e');
+    }
+  }
+
+  @override
+  Future<void> scheduleReengagement(DateTime at) async {
+    try {
+      final l10n = _l10n();
+      await AwesomeNotifications().createNotification(
+        content: NotificationContent(
+          id: _reengageNotifId,
+          channelKey: _reengageChannelKey,
+          title: l10n.reengageTitle,
+          body: l10n.reengageBody,
+          notificationLayout: NotificationLayout.Default,
+        ),
+        schedule: NotificationCalendar.fromDate(
+          date: at,
+          preciseAlarm: false,
+          allowWhileIdle: false,
+        ),
+      );
+      _log.info('reengagement invite armed for $at');
+    } catch (e) {
+      _log.warning('scheduleReengagement failed: $e');
+    }
   }
 
   /// Awesome Notifications requires a non-negative 32-bit int id; we
