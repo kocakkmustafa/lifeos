@@ -399,6 +399,43 @@ class AppLocalizationsTr extends AppLocalizations {
   String get captureTypeMood => 'Ruh hali';
 
   @override
+  String get financeDueTitle => 'VADESİ GELENLER';
+
+  @override
+  String get financeDueConfirm => 'Onayla';
+
+  @override
+  String get financeDueSkip => 'Atla';
+
+  @override
+  String financeDueLoggedSnack(Object title) {
+    return '$title kaydedildi';
+  }
+
+  @override
+  String financeSubsYearlyTotal(Object amount) {
+    return '≈ $amount / yıl';
+  }
+
+  @override
+  String get financeSubsDueBadge => 'vadesi geldi';
+
+  @override
+  String get financeSubKindSubscription => 'Abonelik';
+
+  @override
+  String get financeSubKindBill => 'Fatura';
+
+  @override
+  String get financeSubKindRent => 'Kira';
+
+  @override
+  String get financeSubKindSalary => 'Maaş';
+
+  @override
+  String get financeSubsFieldNextCharge => 'Sonraki vade (opsiyonel)';
+
+  @override
   String get brainInsightHideWrong => 'Yanlış · gizle';
 
   @override

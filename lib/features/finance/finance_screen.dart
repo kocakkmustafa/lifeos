@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/data/database/app_database.dart' show FinanceTransactionData;
+import 'package:lifeos/features/finance/domain/recurring_service.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -46,6 +47,7 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
         children: [
           _hero(context),
           const SizedBox(height: LifeTokens.space5),
+          _dueCard(context),
           PillNav(
             items: pills,
             selectedIndex: _pill,
@@ -80,6 +82,89 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
         ],
       ),
     );
+  }
+
+  // ════════════════════════════════════════════════════════════════════
+  // Vadesi gelenler (v2 L4.1) — tek-dokunuş Onayla/Atla. SESSİZ otomatik
+  // kayıt YOK: her tekrar kullanıcı kararıyla deftere düşer. Boşken hiç
+  // görünmez.
+  // ════════════════════════════════════════════════════════════════════
+
+  Widget _dueCard(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final due = ref.watch(dueSubscriptionsProvider).value ?? const [];
+    final symbol = ref.watch(currencySymbolProvider).value ?? r'$';
+    if (due.isEmpty) return const SizedBox.shrink();
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: LifeTokens.space5),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
+      decoration: BoxDecoration(
+        color: LifeTokens.bgInset,
+        borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+        border: Border.all(color: LifeTokens.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.financeDueTitle, style: LifeType.sectionLabel(context)),
+          for (final s in due)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(s.title,
+                            style:
+                                LifeType.h2(context).copyWith(fontSize: 15),
+                            overflow: TextOverflow.ellipsis),
+                        Text('$symbol${s.amount.toStringAsFixed(0)}',
+                            style: LifeType.caption(context)
+                                .copyWith(fontSize: 12)),
+                      ],
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => _skipDue(s),
+                    child: Text(l10n.financeDueSkip,
+                        style: LifeType.body(context).copyWith(
+                            fontSize: 13, color: LifeTokens.inkSecondary)),
+                  ),
+                  TextButton(
+                    onPressed: () => _confirmDue(s),
+                    child: Text(l10n.financeDueConfirm,
+                        style: LifeType.body(context).copyWith(
+                            fontSize: 13,
+                            color: LifeTokens.accent,
+                            fontWeight: FontWeight.w700)),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _confirmDue(SubscriptionView s) async {
+    final l10n = AppLocalizations.of(context)!;
+    await ref.read(recurringServiceProvider).confirm(s);
+    ref.invalidate(dueSubscriptionsProvider);
+    ref.invalidate(todayTransactionsProvider);
+    ref.invalidate(subscriptionsProvider);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.financeDueLoggedSnack(s.title))),
+    );
+  }
+
+  Future<void> _skipDue(SubscriptionView s) async {
+    await ref.read(recurringServiceProvider).skip(s);
+    ref.invalidate(dueSubscriptionsProvider);
+    ref.invalidate(subscriptionsProvider);
   }
 
   // ════════════════════════════════════════════════════════════════════

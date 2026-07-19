@@ -178,6 +178,27 @@
   "captureTypeWorkout": "Exercise",
   "captureTypeSteps": "Steps",
   "captureTypeMood": "Mood",
+  "financeDueTitle": "DUE NOW",
+  "financeDueConfirm": "Log it",
+  "financeDueSkip": "Skip",
+  "financeDueLoggedSnack": "{title} logged",
+  "@financeDueLoggedSnack": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "financeSubsYearlyTotal": "≈ {amount} / year",
+  "@financeSubsYearlyTotal": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "financeSubsDueBadge": "due now",
+  "financeSubKindSubscription": "Subscription",
+  "financeSubKindBill": "Bill",
+  "financeSubKindRent": "Rent",
+  "financeSubKindSalary": "Salary",
+  "financeSubsFieldNextCharge": "Next due date (optional)",
   "brainInsightHideWrong": "Wrong · hide",
   "brainMiniChartInsufficient": "insufficient data",
   "brainAskFieldHint": "Ask your brain a question…",

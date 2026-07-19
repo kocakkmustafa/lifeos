@@ -400,6 +400,43 @@ class AppLocalizationsAr extends AppLocalizations {
   String get captureTypeMood => 'Mood';
 
   @override
+  String get financeDueTitle => 'DUE NOW';
+
+  @override
+  String get financeDueConfirm => 'Log it';
+
+  @override
+  String get financeDueSkip => 'Skip';
+
+  @override
+  String financeDueLoggedSnack(Object title) {
+    return '$title logged';
+  }
+
+  @override
+  String financeSubsYearlyTotal(Object amount) {
+    return '≈ $amount / year';
+  }
+
+  @override
+  String get financeSubsDueBadge => 'due now';
+
+  @override
+  String get financeSubKindSubscription => 'Subscription';
+
+  @override
+  String get financeSubKindBill => 'Bill';
+
+  @override
+  String get financeSubKindRent => 'Rent';
+
+  @override
+  String get financeSubKindSalary => 'Salary';
+
+  @override
+  String get financeSubsFieldNextCharge => 'Next due date (optional)';
+
+  @override
   String get brainInsightHideWrong => 'خطأ · إخفاء';
 
   @override

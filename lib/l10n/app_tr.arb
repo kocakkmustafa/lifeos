@@ -176,6 +176,27 @@
   "captureTypeWorkout": "Egzersiz",
   "captureTypeSteps": "Adım",
   "captureTypeMood": "Ruh hali",
+  "financeDueTitle": "VADESİ GELENLER",
+  "financeDueConfirm": "Onayla",
+  "financeDueSkip": "Atla",
+  "financeDueLoggedSnack": "{title} kaydedildi",
+  "@financeDueLoggedSnack": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "financeSubsYearlyTotal": "≈ {amount} / yıl",
+  "@financeSubsYearlyTotal": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "financeSubsDueBadge": "vadesi geldi",
+  "financeSubKindSubscription": "Abonelik",
+  "financeSubKindBill": "Fatura",
+  "financeSubKindRent": "Kira",
+  "financeSubKindSalary": "Maaş",
+  "financeSubsFieldNextCharge": "Sonraki vade (opsiyonel)",
   "brainInsightHideWrong": "Yanlış · gizle",
   "brainMiniChartInsufficient": "yetersiz veri",
   "brainAskFieldHint": "Beynine bir soru sor…",

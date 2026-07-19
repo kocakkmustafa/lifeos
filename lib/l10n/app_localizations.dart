@@ -810,6 +810,72 @@ abstract class AppLocalizations {
   /// **'Mood'**
   String get captureTypeMood;
 
+  /// No description provided for @financeDueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'DUE NOW'**
+  String get financeDueTitle;
+
+  /// No description provided for @financeDueConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Log it'**
+  String get financeDueConfirm;
+
+  /// No description provided for @financeDueSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get financeDueSkip;
+
+  /// No description provided for @financeDueLoggedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} logged'**
+  String financeDueLoggedSnack(Object title);
+
+  /// No description provided for @financeSubsYearlyTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'≈ {amount} / year'**
+  String financeSubsYearlyTotal(Object amount);
+
+  /// No description provided for @financeSubsDueBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'due now'**
+  String get financeSubsDueBadge;
+
+  /// No description provided for @financeSubKindSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription'**
+  String get financeSubKindSubscription;
+
+  /// No description provided for @financeSubKindBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill'**
+  String get financeSubKindBill;
+
+  /// No description provided for @financeSubKindRent.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent'**
+  String get financeSubKindRent;
+
+  /// No description provided for @financeSubKindSalary.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary'**
+  String get financeSubKindSalary;
+
+  /// No description provided for @financeSubsFieldNextCharge.
+  ///
+  /// In en, this message translates to:
+  /// **'Next due date (optional)'**
+  String get financeSubsFieldNextCharge;
+
   /// No description provided for @brainInsightHideWrong.
   ///
   /// In en, this message translates to:
