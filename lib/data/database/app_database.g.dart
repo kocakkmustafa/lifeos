@@ -10518,6 +10518,26 @@ class $SubscriptionsTable extends Subscriptions
     requiredDuringInsert: false,
     defaultValue: const Constant('USD'),
   );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('subscription'),
+  );
+  static const VerificationMeta _txTypeMeta = const VerificationMeta('txType');
+  @override
+  late final GeneratedColumn<String> txType = GeneratedColumn<String>(
+    'tx_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('expense'),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -10560,6 +10580,8 @@ class $SubscriptionsTable extends Subscriptions
     category,
     nextChargeDate,
     currency,
+    kind,
+    txType,
     createdAt,
     updatedAt,
     deletedAt,
@@ -10624,6 +10646,18 @@ class $SubscriptionsTable extends Subscriptions
         currency.isAcceptableOrUnknown(data['currency']!, _currencyMeta),
       );
     }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    }
+    if (data.containsKey('tx_type')) {
+      context.handle(
+        _txTypeMeta,
+        txType.isAcceptableOrUnknown(data['tx_type']!, _txTypeMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -10683,6 +10717,14 @@ class $SubscriptionsTable extends Subscriptions
         DriftSqlType.string,
         data['${effectivePrefix}currency'],
       )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      txType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tx_type'],
+      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -10713,6 +10755,12 @@ class SubscriptionData extends DataClass
   final String category;
   final String? nextChargeDate;
   final String currency;
+
+  /// v2 L4.1: subscription | bill | rent | salary — envanter ayrımı.
+  final String kind;
+
+  /// v2 L4.1: expense | income (maaş gibi gelir akışları için).
+  final String txType;
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? deletedAt;
@@ -10724,6 +10772,8 @@ class SubscriptionData extends DataClass
     required this.category,
     this.nextChargeDate,
     required this.currency,
+    required this.kind,
+    required this.txType,
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
@@ -10740,6 +10790,8 @@ class SubscriptionData extends DataClass
       map['next_charge_date'] = Variable<String>(nextChargeDate);
     }
     map['currency'] = Variable<String>(currency);
+    map['kind'] = Variable<String>(kind);
+    map['tx_type'] = Variable<String>(txType);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     if (!nullToAbsent || deletedAt != null) {
@@ -10759,6 +10811,8 @@ class SubscriptionData extends DataClass
           ? const Value.absent()
           : Value(nextChargeDate),
       currency: Value(currency),
+      kind: Value(kind),
+      txType: Value(txType),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       deletedAt: deletedAt == null && nullToAbsent
@@ -10780,6 +10834,8 @@ class SubscriptionData extends DataClass
       category: serializer.fromJson<String>(json['category']),
       nextChargeDate: serializer.fromJson<String?>(json['nextChargeDate']),
       currency: serializer.fromJson<String>(json['currency']),
+      kind: serializer.fromJson<String>(json['kind']),
+      txType: serializer.fromJson<String>(json['txType']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
@@ -10796,6 +10852,8 @@ class SubscriptionData extends DataClass
       'category': serializer.toJson<String>(category),
       'nextChargeDate': serializer.toJson<String?>(nextChargeDate),
       'currency': serializer.toJson<String>(currency),
+      'kind': serializer.toJson<String>(kind),
+      'txType': serializer.toJson<String>(txType),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
@@ -10810,6 +10868,8 @@ class SubscriptionData extends DataClass
     String? category,
     Value<String?> nextChargeDate = const Value.absent(),
     String? currency,
+    String? kind,
+    String? txType,
     DateTime? createdAt,
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
@@ -10823,6 +10883,8 @@ class SubscriptionData extends DataClass
         ? nextChargeDate.value
         : this.nextChargeDate,
     currency: currency ?? this.currency,
+    kind: kind ?? this.kind,
+    txType: txType ?? this.txType,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
@@ -10838,6 +10900,8 @@ class SubscriptionData extends DataClass
           ? data.nextChargeDate.value
           : this.nextChargeDate,
       currency: data.currency.present ? data.currency.value : this.currency,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      txType: data.txType.present ? data.txType.value : this.txType,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
@@ -10854,6 +10918,8 @@ class SubscriptionData extends DataClass
           ..write('category: $category, ')
           ..write('nextChargeDate: $nextChargeDate, ')
           ..write('currency: $currency, ')
+          ..write('kind: $kind, ')
+          ..write('txType: $txType, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt')
@@ -10870,6 +10936,8 @@ class SubscriptionData extends DataClass
     category,
     nextChargeDate,
     currency,
+    kind,
+    txType,
     createdAt,
     updatedAt,
     deletedAt,
@@ -10885,6 +10953,8 @@ class SubscriptionData extends DataClass
           other.category == this.category &&
           other.nextChargeDate == this.nextChargeDate &&
           other.currency == this.currency &&
+          other.kind == this.kind &&
+          other.txType == this.txType &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt);
@@ -10898,6 +10968,8 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionData> {
   final Value<String> category;
   final Value<String?> nextChargeDate;
   final Value<String> currency;
+  final Value<String> kind;
+  final Value<String> txType;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> deletedAt;
@@ -10910,6 +10982,8 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionData> {
     this.category = const Value.absent(),
     this.nextChargeDate = const Value.absent(),
     this.currency = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.txType = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -10923,6 +10997,8 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionData> {
     this.category = const Value.absent(),
     this.nextChargeDate = const Value.absent(),
     this.currency = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.txType = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
     this.deletedAt = const Value.absent(),
@@ -10940,6 +11016,8 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionData> {
     Expression<String>? category,
     Expression<String>? nextChargeDate,
     Expression<String>? currency,
+    Expression<String>? kind,
+    Expression<String>? txType,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? deletedAt,
@@ -10953,6 +11031,8 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionData> {
       if (category != null) 'category': category,
       if (nextChargeDate != null) 'next_charge_date': nextChargeDate,
       if (currency != null) 'currency': currency,
+      if (kind != null) 'kind': kind,
+      if (txType != null) 'tx_type': txType,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
@@ -10968,6 +11048,8 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionData> {
     Value<String>? category,
     Value<String?>? nextChargeDate,
     Value<String>? currency,
+    Value<String>? kind,
+    Value<String>? txType,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<DateTime?>? deletedAt,
@@ -10981,6 +11063,8 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionData> {
       category: category ?? this.category,
       nextChargeDate: nextChargeDate ?? this.nextChargeDate,
       currency: currency ?? this.currency,
+      kind: kind ?? this.kind,
+      txType: txType ?? this.txType,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
@@ -11012,6 +11096,12 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionData> {
     if (currency.present) {
       map['currency'] = Variable<String>(currency.value);
     }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (txType.present) {
+      map['tx_type'] = Variable<String>(txType.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -11037,6 +11127,8 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionData> {
           ..write('category: $category, ')
           ..write('nextChargeDate: $nextChargeDate, ')
           ..write('currency: $currency, ')
+          ..write('kind: $kind, ')
+          ..write('txType: $txType, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
@@ -28308,6 +28400,8 @@ typedef $$SubscriptionsTableCreateCompanionBuilder =
       Value<String> category,
       Value<String?> nextChargeDate,
       Value<String> currency,
+      Value<String> kind,
+      Value<String> txType,
       required DateTime createdAt,
       required DateTime updatedAt,
       Value<DateTime?> deletedAt,
@@ -28322,6 +28416,8 @@ typedef $$SubscriptionsTableUpdateCompanionBuilder =
       Value<String> category,
       Value<String?> nextChargeDate,
       Value<String> currency,
+      Value<String> kind,
+      Value<String> txType,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
@@ -28369,6 +28465,16 @@ class $$SubscriptionsTableFilterComposer
 
   ColumnFilters<String> get currency => $composableBuilder(
     column: $table.currency,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get txType => $composableBuilder(
+    column: $table.txType,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -28432,6 +28538,16 @@ class $$SubscriptionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get txType => $composableBuilder(
+    column: $table.txType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -28479,6 +28595,12 @@ class $$SubscriptionsTableAnnotationComposer
 
   GeneratedColumn<String> get currency =>
       $composableBuilder(column: $table.currency, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get txType =>
+      $composableBuilder(column: $table.txType, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -28532,6 +28654,8 @@ class $$SubscriptionsTableTableManager
                 Value<String> category = const Value.absent(),
                 Value<String?> nextChargeDate = const Value.absent(),
                 Value<String> currency = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> txType = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
@@ -28544,6 +28668,8 @@ class $$SubscriptionsTableTableManager
                 category: category,
                 nextChargeDate: nextChargeDate,
                 currency: currency,
+                kind: kind,
+                txType: txType,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
@@ -28558,6 +28684,8 @@ class $$SubscriptionsTableTableManager
                 Value<String> category = const Value.absent(),
                 Value<String?> nextChargeDate = const Value.absent(),
                 Value<String> currency = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> txType = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
                 Value<DateTime?> deletedAt = const Value.absent(),
@@ -28570,6 +28698,8 @@ class $$SubscriptionsTableTableManager
                 category: category,
                 nextChargeDate: nextChargeDate,
                 currency: currency,
+                kind: kind,
+                txType: txType,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,

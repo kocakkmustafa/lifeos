@@ -144,6 +144,8 @@ class FinancePlanningRepository {
     String category = 'diğer',
     String? nextChargeDate,
     String currency = 'USD',
+    String kind = 'subscription',
+    String txType = 'expense',
   }) async {
     final now = DateTime.now().toUtc();
     await _db.into(_db.subscriptions).insert(
@@ -155,6 +157,8 @@ class FinancePlanningRepository {
             category: Value(category),
             nextChargeDate: Value(nextChargeDate),
             currency: Value(currency),
+            kind: Value(kind),
+            txType: Value(txType),
             createdAt: now,
             updatedAt: now,
           ),
@@ -166,6 +170,28 @@ class FinancePlanningRepository {
     await (_db.update(_db.subscriptions)..where((t) => t.id.equals(id)))
         .write(SubscriptionsCompanion(
             deletedAt: Value(DateTime.now().toUtc())));
+  }
+
+  /// v2 L4.1 — vadesi gelmiş tekrarlayanlar (nextChargeDate <= bugün).
+  /// Tarihi olmayan satırlar envanter kaydıdır, vade akışına girmez.
+  Future<List<SubscriptionData>> getDueSubscriptions(String todayIso) {
+    return (_db.select(_db.subscriptions)
+          ..where((t) =>
+              t.deletedAt.isNull() &
+              t.nextChargeDate.isNotNull() &
+              t.nextChargeDate.isSmallerOrEqualValue(todayIso))
+          ..orderBy([(t) => OrderingTerm(expression: t.nextChargeDate)]))
+        .get();
+  }
+
+  /// v2 L4.1 — vadeyi ileri sarar (onay/atlama sonrası). createdAt'e
+  /// dokunmaz (upsert'in insertOrReplace'i meta'yı ezerdi).
+  Future<void> advanceSubscription(String id, String nextChargeDate) async {
+    await (_db.update(_db.subscriptions)..where((t) => t.id.equals(id)))
+        .write(SubscriptionsCompanion(
+      nextChargeDate: Value(nextChargeDate),
+      updatedAt: Value(DateTime.now().toUtc()),
+    ));
   }
 
   // ── Transactions (real, for the hub timeline) ────────────
@@ -288,6 +314,8 @@ class SubscriptionView {
     required this.category,
     required this.currency,
     this.nextChargeDate,
+    this.kind = 'subscription',
+    this.txType = 'expense',
   });
   final String id;
   final String title;
@@ -297,8 +325,21 @@ class SubscriptionView {
   final String currency;
   final String? nextChargeDate;
 
-  /// Monthly-equivalent cost (yearly ÷ 12).
-  double get monthly => period == 'yearly' ? amount / 12 : amount;
+  /// v2 L4.1: subscription | bill | rent | salary.
+  final String kind;
+
+  /// v2 L4.1: expense | income.
+  final String txType;
+
+  /// Yaklaşık aylık eşdeğer (etikette "≈" ile gösterilmeli).
+  double get monthly => switch (period) {
+        'daily' => amount * 30,
+        'weekly' => amount * 4.33,
+        'biweekly' => amount * 2.17,
+        'quarterly' => amount / 3,
+        'yearly' => amount / 12,
+        _ => amount,
+      };
 }
 
 final goalsProvider =
@@ -342,6 +383,34 @@ final subscriptionsProvider =
             category: s.category,
             currency: s.currency,
             nextChargeDate: s.nextChargeDate,
+            kind: s.kind,
+            txType: s.txType,
+          ))
+      .toList();
+});
+
+/// v2 L4.1 — bugünü (dahil) geçmiş vadeli tekrarlayanlar. Hub'daki
+/// "bekleyen onaylar" kartı bunu okur; SESSİZ otomatik kayıt YOKTUR —
+/// her satır kullanıcının tek-dokunuş Onayla/Atla kararını bekler.
+final dueSubscriptionsProvider =
+    FutureProvider.autoDispose<List<SubscriptionView>>((ref) async {
+  final now = DateTime.now();
+  final today =
+      '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+  final subs = await ref
+      .watch(financePlanningRepoProvider)
+      .getDueSubscriptions(today);
+  return subs
+      .map((s) => SubscriptionView(
+            id: s.id,
+            title: s.title,
+            amount: s.amount,
+            period: s.period,
+            category: s.category,
+            currency: s.currency,
+            nextChargeDate: s.nextChargeDate,
+            kind: s.kind,
+            txType: s.txType,
           ))
       .toList();
 });
