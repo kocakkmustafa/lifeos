@@ -236,6 +236,66 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bir günü kaçırmak alışkanlığı bozmaz — araştırmalar tek bir atlamanın süreci geriletmediğini gösteriyor. Kaldığın yerden devam et.';
 
   @override
+  String get reengageChannelName => 'Nazik hatırlamalar';
+
+  @override
+  String get reengageChannelDesc =>
+      'Twin\'inin öğrendiklerine bakmak için nadir, nazik bir davet — asla dırdır değil.';
+
+  @override
+  String get earlyWindowTitle => 'İkinci hafta — en zor viraj';
+
+  @override
+  String get earlyWindowBody =>
+      'Alışkanlıklar ortalama 66 günde oturur; çoğu kişi 2-3. haftada tökezler. Bir gün kaçırmak hiçbir şeyi geri almaz — küçük devamlar yeter.';
+
+  @override
+  String get reengageTitle => 'Sessiz bir hafta — sorun değil';
+
+  @override
+  String get reengageBody =>
+      'Twin\'inin senin hakkında öğrendiklerine bakmak için 2 dakika yeter. Log şart değil.';
+
+  @override
+  String get routinesTodayCompleteAction => 'Tamamla';
+
+  @override
+  String get routinesSkipToday => 'Bugünü bilinçli atla';
+
+  @override
+  String get routinesSkipTodaySub =>
+      'Serine ve gücüne dokunmaz — bu bir kaçırma değil, tercih.';
+
+  @override
+  String routinesTodaySkippedSnack(Object name) {
+    return '$name bugün atlandı — serin güvende.';
+  }
+
+  @override
+  String get todayFreshStartKicker => 'TEMİZ SAYFA';
+
+  @override
+  String get todayFreshStartWeek =>
+      'Yeni hafta — küçük bir şeye başlamak için iyi bir an.';
+
+  @override
+  String get todayFreshStartMonth =>
+      'Yeni ay — küçük bir şeye başlamak için iyi bir an.';
+
+  @override
+  String get todayFreshStartCta => 'Programlara bak';
+
+  @override
+  String get todayFreshStartDismiss => 'Bugün değil';
+
+  @override
+  String get routinesStrengthLabel => 'ALIŞKANLIK GÜCÜ';
+
+  @override
+  String get routinesStrengthHint =>
+      'Yakın günler daha ağır sayılır — kaçırma azaltır, asla sıfırlamaz.';
+
+  @override
   String get settingsRowYourDataTitle => 'Verileriniz hakkında';
 
   @override

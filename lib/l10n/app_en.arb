@@ -115,6 +115,28 @@
   },
   "brainInsightNotCausation": "Correlation, not causation — a signal worth watching, not a diagnosis.",
   "brainStreakForgivenessNote": "Missing a day doesn't break a habit — research shows a single skip doesn't set you back. Pick up where you left off.",
+  "reengageChannelName": "Gentle check-ins",
+  "reengageChannelDesc": "A rare, kind invitation to look back at what your twin learned — never a nag.",
+  "earlyWindowTitle": "Week two — the trickiest bend",
+  "earlyWindowBody": "Habits settle in about 66 days on average, and weeks 2–3 are where most people slip. Missing a day doesn't undo anything — small continues are enough.",
+  "reengageTitle": "A quiet week — that's okay",
+  "reengageBody": "Two minutes is enough to look at what your twin learned about you. No logging required.",
+  "routinesTodayCompleteAction": "Complete",
+  "routinesSkipToday": "Skip today on purpose",
+  "routinesSkipTodaySub": "Doesn't hurt your streak or strength — it's a choice, not a miss.",
+  "routinesTodaySkippedSnack": "{name} skipped today — your streak is safe.",
+  "@routinesTodaySkippedSnack": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "todayFreshStartKicker": "FRESH START",
+  "todayFreshStartWeek": "New week — a good moment to start something small.",
+  "todayFreshStartMonth": "New month — a good moment to start something small.",
+  "todayFreshStartCta": "Browse programs",
+  "todayFreshStartDismiss": "Not today",
+  "routinesStrengthLabel": "HABIT STRENGTH",
+  "routinesStrengthHint": "Recent days weigh more — a miss dents it, never resets it.",
   "settingsRowYourDataTitle": "About your data",
   "settingsRowYourDataSub": "Where it lives, what the AI sees, what syncs",
   "yourDataTitle": "Your Data",

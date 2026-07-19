@@ -522,6 +522,108 @@ abstract class AppLocalizations {
   /// **'Missing a day doesn\'t break a habit — research shows a single skip doesn\'t set you back. Pick up where you left off.'**
   String get brainStreakForgivenessNote;
 
+  /// No description provided for @reengageChannelName.
+  ///
+  /// In en, this message translates to:
+  /// **'Gentle check-ins'**
+  String get reengageChannelName;
+
+  /// No description provided for @reengageChannelDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A rare, kind invitation to look back at what your twin learned — never a nag.'**
+  String get reengageChannelDesc;
+
+  /// No description provided for @earlyWindowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Week two — the trickiest bend'**
+  String get earlyWindowTitle;
+
+  /// No description provided for @earlyWindowBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Habits settle in about 66 days on average, and weeks 2–3 are where most people slip. Missing a day doesn\'t undo anything — small continues are enough.'**
+  String get earlyWindowBody;
+
+  /// No description provided for @reengageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A quiet week — that\'s okay'**
+  String get reengageTitle;
+
+  /// No description provided for @reengageBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Two minutes is enough to look at what your twin learned about you. No logging required.'**
+  String get reengageBody;
+
+  /// No description provided for @routinesTodayCompleteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete'**
+  String get routinesTodayCompleteAction;
+
+  /// No description provided for @routinesSkipToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip today on purpose'**
+  String get routinesSkipToday;
+
+  /// No description provided for @routinesSkipTodaySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Doesn\'t hurt your streak or strength — it\'s a choice, not a miss.'**
+  String get routinesSkipTodaySub;
+
+  /// No description provided for @routinesTodaySkippedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} skipped today — your streak is safe.'**
+  String routinesTodaySkippedSnack(Object name);
+
+  /// No description provided for @todayFreshStartKicker.
+  ///
+  /// In en, this message translates to:
+  /// **'FRESH START'**
+  String get todayFreshStartKicker;
+
+  /// No description provided for @todayFreshStartWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'New week — a good moment to start something small.'**
+  String get todayFreshStartWeek;
+
+  /// No description provided for @todayFreshStartMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'New month — a good moment to start something small.'**
+  String get todayFreshStartMonth;
+
+  /// No description provided for @todayFreshStartCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse programs'**
+  String get todayFreshStartCta;
+
+  /// No description provided for @todayFreshStartDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Not today'**
+  String get todayFreshStartDismiss;
+
+  /// No description provided for @routinesStrengthLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'HABIT STRENGTH'**
+  String get routinesStrengthLabel;
+
+  /// No description provided for @routinesStrengthHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent days weigh more — a miss dents it, never resets it.'**
+  String get routinesStrengthHint;
+
   /// No description provided for @settingsRowYourDataTitle.
   ///
   /// In en, this message translates to:

@@ -236,6 +236,66 @@ class AppLocalizationsEs extends AppLocalizations {
       'Missing a day doesn\'t break a habit — research shows a single skip doesn\'t set you back. Pick up where you left off.';
 
   @override
+  String get reengageChannelName => 'Gentle check-ins';
+
+  @override
+  String get reengageChannelDesc =>
+      'A rare, kind invitation to look back at what your twin learned — never a nag.';
+
+  @override
+  String get earlyWindowTitle => 'Week two — the trickiest bend';
+
+  @override
+  String get earlyWindowBody =>
+      'Habits settle in about 66 days on average, and weeks 2–3 are where most people slip. Missing a day doesn\'t undo anything — small continues are enough.';
+
+  @override
+  String get reengageTitle => 'A quiet week — that\'s okay';
+
+  @override
+  String get reengageBody =>
+      'Two minutes is enough to look at what your twin learned about you. No logging required.';
+
+  @override
+  String get routinesTodayCompleteAction => 'Complete';
+
+  @override
+  String get routinesSkipToday => 'Skip today on purpose';
+
+  @override
+  String get routinesSkipTodaySub =>
+      'Doesn\'t hurt your streak or strength — it\'s a choice, not a miss.';
+
+  @override
+  String routinesTodaySkippedSnack(Object name) {
+    return '$name skipped today — your streak is safe.';
+  }
+
+  @override
+  String get todayFreshStartKicker => 'FRESH START';
+
+  @override
+  String get todayFreshStartWeek =>
+      'New week — a good moment to start something small.';
+
+  @override
+  String get todayFreshStartMonth =>
+      'New month — a good moment to start something small.';
+
+  @override
+  String get todayFreshStartCta => 'Browse programs';
+
+  @override
+  String get todayFreshStartDismiss => 'Not today';
+
+  @override
+  String get routinesStrengthLabel => 'HABIT STRENGTH';
+
+  @override
+  String get routinesStrengthHint =>
+      'Recent days weigh more — a miss dents it, never resets it.';
+
+  @override
   String get settingsRowYourDataTitle => 'About your data';
 
   @override

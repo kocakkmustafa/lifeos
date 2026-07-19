@@ -101,8 +101,12 @@ class DayClosureService {
       );
       if (!scheduled) continue;
 
-      final log = dayLogs.where((l) => l.routineId == routine.id).firstOrNull;
-      if (log == null || !log.completed) {
+      final logsOfRoutine =
+          dayLogs.where((l) => l.routineId == routine.id).toList();
+      final completed = logsOfRoutine.any((l) => l.completed);
+      // Bilinçli atlanan gün (L2.2) "missed" DEĞİLDİR — kullanıcı beyan etti.
+      final skipped = logsOfRoutine.any((l) => l.skipped);
+      if (!completed && !skipped) {
         missed.add(routine.id);
       }
     }

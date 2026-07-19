@@ -38,6 +38,7 @@ RoutineLogData testRoutineLog({
   required String routineId,
   required String date,
   bool completed = false,
+  bool skipped = false,
   DateTime? createdAt,
   DateTime? updatedAt,
 }) {
@@ -47,6 +48,7 @@ RoutineLogData testRoutineLog({
     routineId: routineId,
     date: date,
     completed: completed,
+    skipped: skipped,
     createdAt: createdAt ?? now,
     updatedAt: updatedAt ?? now,
   );

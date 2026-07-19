@@ -89,6 +89,20 @@ class TodayRoutinesSection extends ConsumerWidget {
                         .read(reviewPromptServiceProvider)
                         .recordPositiveMoment());
                   },
+                  // L2.2: bilinçli atlama — kutlama yok, beyin-ingest yok;
+                  // yalnız kayıt + yargısız onay snack'i.
+                  onSkip: () async {
+                    await ref
+                        .read(routineRepositoryProvider)
+                        .markSkipped(r.id, DateTime.now());
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                      behavior: SnackBarBehavior.floating,
+                      content: Text(AppLocalizations.of(context)!
+                          .routinesTodaySkippedSnack(r.name)),
+                      duration: const Duration(milliseconds: 1400),
+                    ));
+                  },
                 )),
           ],
         );
@@ -156,12 +170,16 @@ class _RoutineRow extends StatefulWidget {
   final bool isHealthTracked;
   final Future<void> Function() onComplete;
 
+  /// v2 L2.2 — "bugünü bilinçli atla" (uzun-basış menüsünden).
+  final Future<void> Function() onSkip;
+
   const _RoutineRow({
     required this.name,
     required this.meta,
     required this.isKind,
     this.isHealthTracked = false,
     required this.onComplete,
+    required this.onSkip,
   });
 
   @override
@@ -183,9 +201,66 @@ class _RoutineRowState extends State<_RoutineRow> {
     if (mounted) setState(() => _celebrating = false);
   }
 
+  /// Uzun-basış menüsü (L2.2): tamamla / bugünü bilinçli atla. Atlama
+  /// "günah" değil VERİDİR — seri ve güç cezasız, gün eksen dışı kalır.
+  Future<void> _showActions() async {
+    final l10n = AppLocalizations.of(context)!;
+    Widget row(IconData icon, String title, String sub, VoidCallback onTap) =>
+        InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            child: Row(children: [
+              Icon(icon, size: 20, color: LifeTokens.inkSecondary),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title,
+                        style: LifeType.h2(context).copyWith(fontSize: 15)),
+                    Text(sub,
+                        style: LifeType.caption(context)
+                            .copyWith(fontSize: 12)),
+                  ],
+                ),
+              ),
+            ]),
+          ),
+        );
+
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: LifeTokens.bgPrimary,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            row(Icons.check_circle_outline, l10n.routinesTodayCompleteAction,
+                widget.name, () {
+              Navigator.of(ctx).pop();
+              _handleComplete();
+            }),
+            row(Icons.redo, l10n.routinesSkipToday, l10n.routinesSkipTodaySub,
+                () {
+              Navigator.of(ctx).pop();
+              widget.onSkip();
+            }),
+          ]),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onLongPress: _showActions,
+      child: Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(children: [
         Expanded(
@@ -253,6 +328,7 @@ class _RoutineRowState extends State<_RoutineRow> {
           tooltip: AppLocalizations.of(context)!.routinesTodayCompleteTooltip,
         ),
       ]),
+      ),
     );
   }
 }

@@ -7,6 +7,8 @@ import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
+import 'package:lifeos/domain/compute/habit_strength.dart';
+import 'package:lifeos/domain/compute/routine_compute_service.dart';
 import 'package:lifeos/domain/models/cross_module/routine.dart';
 import 'package:lifeos/domain/models/cross_module/routine_log.dart';
 import 'package:lifeos/features/routines/routines_list_screen.dart';
@@ -66,8 +68,14 @@ class RoutineDetailScreen extends ConsumerWidget {
               .where((l) => l.completed)
               .map((l) => l.date)
               .toSet();
+          // Bilinçli atlanan günler (L2.2) — completion kazanır.
+          final skippedDates = logs
+              .where((l) => l.skipped && !l.completed)
+              .map((l) => l.date)
+              .toSet()
+            ..removeAll(completedDates);
           final stats = _computeStats(completedDates,
-              kindStreak: r.streakType == 'flexible');
+              skippedDates: skippedDates, routine: r);
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
@@ -131,6 +139,11 @@ class RoutineDetailScreen extends ConsumerWidget {
                 freezeActive: stats.freezeActive,
               ),
 
+              // Alışkanlık gücü — binary seriyi yumuşatan dereceli skor
+              // (v2 L2.1; yakın günler ağır basar, kaçırma sıfırlamaz).
+              const SizedBox(height: LifeTokens.space4),
+              _StrengthBar(strength: stats.strength),
+
               // Kilometre taşı rozetleri (7 / 30 / 100 gün).
               const SizedBox(height: LifeTokens.space4),
               MilestoneBadges(best: stats.longestStreak),
@@ -141,7 +154,9 @@ class RoutineDetailScreen extends ConsumerWidget {
               Text(l10n.routinesHeatmapSectionLabel,
                   style: LifeType.sectionLabel(context)),
               const SizedBox(height: LifeTokens.space2),
-              RoutineHeatmap(completedDates: completedDates),
+              RoutineHeatmap(
+                  completedDates: completedDates,
+                  skippedDates: skippedDates),
 
               const SizedBox(height: LifeTokens.space6),
 
@@ -289,58 +304,44 @@ class RoutineDetailScreen extends ConsumerWidget {
     );
   }
 
+  /// v2 L2.1: yerel walk-back hesabı (3. paralel streak motoru) söküldü —
+  /// TEK doğruluk kaynağı `RoutineComputeService.computeRoutineStreak`
+  /// (programlı-gün ekseni + grace motoru; Today kartıyla artık aynı sayı).
   _Stats _computeStats(Set<String> completedDates,
-      {required bool kindStreak}) {
+      {Set<String> skippedDates = const {}, required Routine routine}) {
     if (completedDates.isEmpty) {
-      return const _Stats(currentStreak: 0, longestStreak: 0, last30Count: 0);
+      return const _Stats(
+          currentStreak: 0, longestStreak: 0, last30Count: 0, strength: 0);
     }
     final today = DateTime.now();
-    final dates = completedDates.map(DateTime.parse).toList()..sort();
+    const svc = RoutineComputeService();
+    final streak = svc.computeRoutineStreak(
+      logs: [
+        for (final k in completedDates) {'date': k, 'completed': true},
+        for (final k in skippedDates)
+          {'date': k, 'completed': false, 'skipped': true},
+      ],
+      streakType: routine.streakType,
+      frequencyType: routine.frequencyType,
+      specificDaysJson: routine.specificDays,
+    );
 
-    // Current streak: walk back from today, allow 1 "freeze" day for kind streak.
-    int current = 0;
-    var cursor = today;
-    var freezeUsed = false;
-    while (true) {
-      final key =
-          '${cursor.year}-${cursor.month.toString().padLeft(2, '0')}-${cursor.day.toString().padLeft(2, '0')}';
-      if (completedDates.contains(key)) {
-        current++;
-        cursor = cursor.subtract(const Duration(days: 1));
-        continue;
-      }
-      if (kindStreak && !freezeUsed) {
-        // Allow exactly one miss before breaking the streak.
-        freezeUsed = true;
-        cursor = cursor.subtract(const Duration(days: 1));
-        continue;
-      }
-      break;
-    }
-
-    // Longest streak: scan sorted unique dates, compute max consecutive run.
-    int longest = 0;
-    int run = 0;
-    DateTime? prev;
-    for (final d in dates) {
-      if (prev != null && d.difference(prev).inDays == 1) {
-        run++;
-      } else {
-        run = 1;
-      }
-      if (run > longest) longest = run;
-      prev = d;
-    }
-
-    // Last 30 days count
     final thirty = today.subtract(const Duration(days: 30));
-    final last30 = dates.where((d) => d.isAfter(thirty)).length;
+    final last30 =
+        completedDates.map(DateTime.parse).where((d) => d.isAfter(thirty)).length;
 
     return _Stats(
-      currentStreak: current,
-      longestStreak: longest,
+      currentStreak: streak.current,
+      longestStreak: streak.longest,
       last30Count: last30,
-      freezeActive: kindStreak && freezeUsed && current > 0,
+      freezeActive: streak.freezeActive,
+      strength: computeHabitStrength(
+        completedDayKeys: completedDates,
+        skippedDayKeys: skippedDates,
+        today: today,
+        frequencyType: routine.frequencyType,
+        specificDaysJson: routine.specificDays,
+      ),
     );
   }
 
@@ -653,6 +654,49 @@ class RoutineDetailScreen extends ConsumerWidget {
   }
 }
 
+/// Dereceli alışkanlık gücü çubuğu (v2 L2.1) — Loop habit-strength deseni.
+/// Şeffaflık: değer + kuralın tek-cümle açıklaması birlikte gösterilir.
+class _StrengthBar extends StatelessWidget {
+  const _StrengthBar({required this.strength});
+  final double strength;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final pct = strength.round();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(l10n.routinesStrengthLabel,
+                style: LifeType.sectionLabel(context)),
+            Text('%$pct', style: LifeType.numCaption(context)),
+          ],
+        ),
+        const SizedBox(height: 6),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(3),
+          child: Container(
+            height: 6,
+            color: LifeTokens.bgInset,
+            alignment: Alignment.centerLeft,
+            child: FractionallySizedBox(
+              widthFactor: (strength / 100).clamp(0.0, 1.0),
+              child: Container(color: LifeTokens.accent),
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(l10n.routinesStrengthHint,
+            style: LifeType.caption(context)
+                .copyWith(fontSize: 11, color: LifeTokens.inkTertiary)),
+      ],
+    );
+  }
+}
+
 class _Stats {
   final int currentStreak;
   final int longestStreak;
@@ -662,11 +706,15 @@ class _Stats {
   /// allowed "freeze"/grace day — i.e. a recent miss was bridged. Drives the
   /// recovery copy. Does not change the streak count itself.
   final bool freezeActive;
+
+  /// Dereceli alışkanlık gücü 0-100 (recency-ağırlıklı; sıfırlanmaz).
+  final double strength;
   const _Stats({
     required this.currentStreak,
     required this.longestStreak,
     required this.last30Count,
     this.freezeActive = false,
+    this.strength = 0,
   });
 }
 

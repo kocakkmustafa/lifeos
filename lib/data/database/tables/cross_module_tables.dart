@@ -41,6 +41,13 @@ class RoutineLogs extends Table {
   TextColumn get date => text()();
   BoolColumn get completed => boolean()();
 
+  /// v2 L2.2 — bilinçli atlama (Way of Life "sarı kare" deseni): kullanıcı
+  /// bugünü BİLEREK atladığını beyan etti. `completed=false && skipped=true`
+  /// olan gün seri/güç hesabında EKSEN DIŞIDIR (ceza yok) ve "missed"tan
+  /// ayrışır. Aynı güne hem skip hem completion satırı varsa completion
+  /// kazanır (okuma tarafı kuralı).
+  BoolColumn get skipped => boolean().withDefault(const Constant(false))();
+
   /// Faz 1.2.3 — per-day value for Quantity / Duration / TargetByDate
   /// routine types. Null for Checkbox routines (which only need
   /// `completed`). When set, detail screen heatmap intensity scales
