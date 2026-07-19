@@ -1,0 +1,115 @@
+// v2 L3 — apply-service yönlendirme sözleşmesi.
+//
+// Dürüstlük kilitleri: unknown/sayısız parça ASLA yazılmaz; her tip doğru
+// sink'e gider (kullanıcının GÖRDÜĞÜ yüzey + korelasyon köprüsü); uyku
+// saat→dakika çevrimi Hive tracker sözleşmesine (sleep_tst_min) uyar.
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:lifeos/domain/compute/quick_capture_parser.dart';
+import 'package:lifeos/features/today/domain/quick_capture_apply_service.dart';
+
+class _Rec {
+  final String sink;
+  final Object a;
+  final Object? b;
+  const _Rec(this.sink, this.a, [this.b]);
+  @override
+  String toString() => '$sink($a${b == null ? '' : ', $b'})';
+}
+
+class _FakeSinks implements QuickCaptureSinks {
+  final List<_Rec> calls = [];
+
+  @override
+  Future<void> addFinance(
+          String type, double amount, String? note, DateTime date) async =>
+      calls.add(_Rec('finance', type, amount));
+
+  @override
+  Future<void> addHealthEntry(
+          String trackerType, double value, String? unit, DateTime date) async =>
+      calls.add(_Rec('health', trackerType, value));
+
+  @override
+  Future<void> setMood(int mood, DateTime date) async =>
+      calls.add(_Rec('mood', mood));
+
+  @override
+  Future<void> brainIngest(
+          CaptureType type, double amount, DateTime date) async =>
+      calls.add(_Rec('brain', type.name, amount));
+}
+
+CapturedEntry _e(CaptureType t, double? amount, {bool confident = true}) =>
+    CapturedEntry(type: t, raw: 'x', amount: amount, confident: confident);
+
+void main() {
+  late _FakeSinks sinks;
+  late QuickCaptureApplyService svc;
+  final day = DateTime(2026, 7, 19);
+
+  setUp(() {
+    sinks = _FakeSinks();
+    svc = QuickCaptureApplyService(sinks);
+  });
+
+  test('harcama → finans yüzeyi + spending köprüsü; gelir → yalnız finans',
+      () async {
+    final n = await svc.apply([
+      _e(CaptureType.expense, 45),
+      _e(CaptureType.income, 1000),
+    ], day);
+
+    expect(n, 2);
+    expect(sinks.calls.map((c) => '$c'), [
+      'finance(expense, 45.0)',
+      'brain(expense, 45.0)',
+      'finance(income, 1000.0)',
+    ]);
+  });
+
+  test('su → hydration_ml + köprü; uyku → saat*60 dk yüzeye, SAAT köprüye',
+      () async {
+    await svc.apply([
+      _e(CaptureType.water, 500),
+      _e(CaptureType.sleep, 7.5),
+    ], day);
+
+    expect(sinks.calls.map((c) => '$c'), [
+      'health(hydration_ml, 500.0)',
+      'brain(water, 500.0)',
+      'health(sleep_tst_min, 450.0)',
+      'brain(sleep, 7.5)',
+    ]);
+  });
+
+  test('kafein/egzersiz/adım → yalnız köprü (uydurma UI yüzeyi açılmaz)',
+      () async {
+    await svc.apply([
+      _e(CaptureType.caffeine, 2),
+      _e(CaptureType.workout, 30),
+      _e(CaptureType.steps, 8000),
+    ], day);
+
+    expect(sinks.calls.every((c) => c.sink == 'brain'), isTrue);
+    expect(sinks.calls.length, 3);
+  });
+
+  test('mood → setMood(int)', () async {
+    await svc.apply([_e(CaptureType.mood, 4)], day);
+    expect(sinks.calls.single.sink, 'mood');
+    expect(sinks.calls.single.a, 4);
+  });
+
+  test('unknown ve sayısız parçalar YAZILMAZ; sayaç yalnız yazılanları sayar',
+      () async {
+    final n = await svc.apply([
+      _e(CaptureType.unknown, null),
+      _e(CaptureType.water, null), // sayı çıkarılamadı → yazma
+      _e(CaptureType.water, 300),
+    ], day);
+
+    expect(n, 1);
+    expect(sinks.calls.map((c) => c.sink), ['health', 'brain']);
+  });
+}

@@ -1,0 +1,80 @@
+import 'package:lifeos/domain/compute/quick_capture_parser.dart';
+import 'package:lifeos/features/brain/brain_service.dart';
+import 'package:lifeos/features/brain/domain/brain_repository.dart';
+import 'package:lifeos/features/brain/domain/cell.dart';
+
+/// v2 L3 — hızlı-kayıt → beyin köprüsü.
+///
+/// Rutinlerdeki `markCompleted + ingestCompletion` emsalinin aynısı: UI
+/// yüzeyine yazılan log, korelasyon motorunun görebilmesi için GÜN-DEĞERİ
+/// measurement cell'ine de yansıtılır (ikiz-yol değil, bilinçli köprü).
+///
+/// Kurallar:
+/// - Gün-başına idempotent id: `'water:2026-07-19'` (mood_brain_controller
+///   deseni) — korelasyon motoru günlük seri okur.
+/// - TOPLANAN tipler (su ml, kafein adet, egzersiz dk, harcama tl): mevcut
+///   gün değerinin ÜZERİNE eklenir (gün içi 3 su → toplam).
+/// - GÜN-DEĞERİ tipler (uyku saati, adım): son beyan günü DEĞİŞTİRİR.
+/// - Provenance: userStated (onay adımından geçmiş beyan), confidence 1.0.
+/// - Gelir köprülenmez (günlük korelasyon sinyali değil); mood köprüsü
+///   MoodBrainController'dadır (bu sınıf değil).
+class CaptureBrainBridge {
+  CaptureBrainBridge(this._repo, this._index);
+
+  /// Prod kurulum: BrainService'in repo + indexAndLink çifti.
+  factory CaptureBrainBridge.fromService(BrainService brain) =>
+      CaptureBrainBridge(brain.repo, brain.indexAndLink);
+
+  final BrainRepository _repo;
+  final Future<void> Function(Cell) _index;
+
+  static const _additive = {
+    CaptureType.water,
+    CaptureType.caffeine,
+    CaptureType.workout,
+    CaptureType.expense,
+  };
+
+  static String? kindFor(CaptureType type) => switch (type) {
+        CaptureType.water => 'water',
+        CaptureType.sleep => 'sleep',
+        CaptureType.caffeine => 'caffeine',
+        CaptureType.workout => 'workout',
+        CaptureType.steps => 'steps',
+        CaptureType.expense => 'spending',
+        _ => null, // income/mood/unknown köprülenmez
+      };
+
+  Future<void> ingest(CaptureType type, double amount, DateTime date) async {
+    final kind = kindFor(type);
+    if (kind == null) return;
+
+    final day = DateTime(date.year, date.month, date.day);
+    final dayKey =
+        '${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
+    final id = '$kind:$dayKey';
+
+    var value = amount;
+    if (_additive.contains(type)) {
+      final existing = await _repo.cellById(id);
+      value += (existing?.data['value'] as num?)?.toDouble() ?? 0;
+    }
+
+    final cell = Cell(
+      id: id,
+      family: CellFamily.measurement,
+      domain: type == CaptureType.expense
+          ? LifeDomain.finance
+          : LifeDomain.health,
+      kind: kind,
+      label: kind, // kanonik kind'ler UI'da l10n ile etiketlenir
+      occurredAt: day,
+      recordedAt: DateTime.now(),
+      provenance: Provenance.userStated,
+      confidence: 1.0,
+      data: <String, Object?>{'value': value, 'source': 'quick_capture'},
+    );
+    await _repo.upsertCell(cell);
+    await _index(cell); // model yoksa güvenli no-op
+  }
+}
