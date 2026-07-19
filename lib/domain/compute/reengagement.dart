@@ -27,3 +27,20 @@ DateTime reengagementFireTime({
   }
   return now.add(idle);
 }
+
+/// v2 L2.6 — ilk-66-gün penceresi dokunuşu.
+///
+/// Lally 2010: alışkanlık medyan 66 günde oturur; endüstri verisi en sert
+/// bırakma düşüşünü 2-3. haftada gösterir (research/07). Onboarding'den
+/// [offset] sonra TEK seferlik, affedici bir "hâlâ buradayız" dokunuşu
+/// kurulur. An geçmişse null — eski kullanıcıya bu mesaj hiç atılmaz
+/// (geriye dönük "başlangıç" mesajı yollamak samimiyetsiz olur).
+DateTime? earlyWindowTouchTime({
+  required DateTime now,
+  DateTime? onboardingCompletedAt,
+  Duration offset = const Duration(days: 14),
+}) {
+  if (onboardingCompletedAt == null) return null;
+  final at = onboardingCompletedAt.add(offset);
+  return at.isAfter(now) ? at : null;
+}

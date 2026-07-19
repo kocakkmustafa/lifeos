@@ -28,4 +28,26 @@ void main() {
       now.add(const Duration(days: 7)),
     );
   });
+
+  group('earlyWindowTouchTime (L2.6)', () {
+    test('onboarding yeniyse dokunuş +14g anına kurulur', () {
+      final done = DateTime(2026, 7, 10);
+      expect(
+        earlyWindowTouchTime(now: now, onboardingCompletedAt: done),
+        DateTime(2026, 7, 24),
+      );
+    });
+
+    test('an geçmişse null — eski kullanıcıya başlangıç mesajı atılmaz', () {
+      final done = DateTime(2026, 6, 1);
+      expect(
+        earlyWindowTouchTime(now: now, onboardingCompletedAt: done),
+        isNull,
+      );
+    });
+
+    test('onboarding tamamlanmamışsa null', () {
+      expect(earlyWindowTouchTime(now: now), isNull);
+    });
+  });
 }

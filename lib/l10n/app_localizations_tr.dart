@@ -243,6 +243,13 @@ class AppLocalizationsTr extends AppLocalizations {
       'Twin\'inin öğrendiklerine bakmak için nadir, nazik bir davet — asla dırdır değil.';
 
   @override
+  String get earlyWindowTitle => 'İkinci hafta — en zor viraj';
+
+  @override
+  String get earlyWindowBody =>
+      'Alışkanlıklar ortalama 66 günde oturur; çoğu kişi 2-3. haftada tökezler. Bir gün kaçırmak hiçbir şeyi geri almaz — küçük devamlar yeter.';
+
+  @override
   String get reengageTitle => 'Sessiz bir hafta — sorun değil';
 
   @override

@@ -245,6 +245,13 @@ class AppLocalizationsRu extends AppLocalizations {
       'A rare, kind invitation to look back at what your twin learned — never a nag.';
 
   @override
+  String get earlyWindowTitle => 'Week two — the trickiest bend';
+
+  @override
+  String get earlyWindowBody =>
+      'Habits settle in about 66 days on average, and weeks 2–3 are where most people slip. Missing a day doesn\'t undo anything — small continues are enough.';
+
+  @override
   String get reengageTitle => 'A quiet week — that\'s okay';
 
   @override

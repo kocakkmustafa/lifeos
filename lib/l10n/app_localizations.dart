@@ -534,6 +534,18 @@ abstract class AppLocalizations {
   /// **'A rare, kind invitation to look back at what your twin learned — never a nag.'**
   String get reengageChannelDesc;
 
+  /// No description provided for @earlyWindowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Week two — the trickiest bend'**
+  String get earlyWindowTitle;
+
+  /// No description provided for @earlyWindowBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Habits settle in about 66 days on average, and weeks 2–3 are where most people slip. Missing a day doesn\'t undo anything — small continues are enough.'**
+  String get earlyWindowBody;
+
   /// No description provided for @reengageTitle.
   ///
   /// In en, this message translates to:

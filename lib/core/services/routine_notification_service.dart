@@ -131,6 +131,9 @@ class AwesomeRoutineNotificationService
   static const _reengageChannelKey = 'lifeos_reengage';
   static const _reengageNotifId = 900001;
 
+  /// v2 L2.6 — ilk-66-gün penceresi tek-seferlik dokunuşu (2. hafta).
+  static const _earlyWindowNotifId = 900002;
+
   /// Bildirim copy'si için l10n. Uygulama sistem dilini takip eder ve bu
   /// serviste BuildContext yok → sistem locale'ini desteklenen 10 dile
   /// çözüp `lookupAppLocalizations` kullanırız (eşleşme yoksa İngilizce).
@@ -307,18 +310,55 @@ class AwesomeRoutineNotificationService
     } catch (e) {
       _log.fine('reengagement scheduling skipped: $e');
     }
+
+    // v2 L2.6: ilk-66-gün penceresi — onboarding'den 14 gün sonra tek
+    // seferlik affedici dokunuş (an geçmişse hiç kurulmaz).
+    try {
+      final ob = await (_db.select(_db.onboardingStates)..limit(1))
+          .getSingleOrNull();
+      final touchAt = earlyWindowTouchTime(
+          now: DateTime.now(), onboardingCompletedAt: ob?.completedAt);
+      if (touchAt != null) {
+        final l10n = _l10n();
+        await _armOneOff(
+          id: _earlyWindowNotifId,
+          title: l10n.earlyWindowTitle,
+          body: l10n.earlyWindowBody,
+          at: touchAt,
+          label: 'early-window',
+        );
+      }
+    } catch (e) {
+      _log.fine('early-window scheduling skipped: $e');
+    }
   }
 
   @override
-  Future<void> scheduleReengagement(DateTime at) async {
+  Future<void> scheduleReengagement(DateTime at) =>
+      _armOneOff(
+        id: _reengageNotifId,
+        title: _l10n().reengageTitle,
+        body: _l10n().reengageBody,
+        at: at,
+        label: 'reengagement',
+      );
+
+  /// Nazik kanalda tek-seferlik bildirim kurar; aynı [id] ile tekrar çağrı
+  /// öncekini değiştirir (idempotent re-arm).
+  Future<void> _armOneOff({
+    required int id,
+    required String title,
+    required String body,
+    required DateTime at,
+    required String label,
+  }) async {
     try {
-      final l10n = _l10n();
       await AwesomeNotifications().createNotification(
         content: NotificationContent(
-          id: _reengageNotifId,
+          id: id,
           channelKey: _reengageChannelKey,
-          title: l10n.reengageTitle,
-          body: l10n.reengageBody,
+          title: title,
+          body: body,
           notificationLayout: NotificationLayout.Default,
         ),
         schedule: NotificationCalendar.fromDate(
@@ -327,9 +367,9 @@ class AwesomeRoutineNotificationService
           allowWhileIdle: false,
         ),
       );
-      _log.info('reengagement invite armed for $at');
+      _log.info('$label invite armed for $at');
     } catch (e) {
-      _log.warning('scheduleReengagement failed: $e');
+      _log.warning('$label scheduling failed: $e');
     }
   }
 
