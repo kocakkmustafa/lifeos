@@ -348,6 +348,59 @@ class AppLocalizationsFr extends AppLocalizations {
   String get yourDataPolicyCta => 'Privacy policy';
 
   @override
+  String get todayCaptureHint =>
+      'Type it: \"coffee 45, water 500, slept 8 hours\"';
+
+  @override
+  String todayCaptureSaved(Object count) {
+    return '$count entries saved';
+  }
+
+  @override
+  String get captureSheetTitle => 'HERE\'S WHAT I UNDERSTOOD';
+
+  @override
+  String get captureSheetUnknown => 'not understood — won\'t be saved';
+
+  @override
+  String get captureSheetUnknownLabel => 'Not understood';
+
+  @override
+  String get captureSheetLowConfidence => 'check this';
+
+  @override
+  String captureSheetApply(Object count) {
+    return 'Add $count entries';
+  }
+
+  @override
+  String get captureSheetCancel => 'Cancel';
+
+  @override
+  String get captureTypeExpense => 'Expense';
+
+  @override
+  String get captureTypeIncome => 'Income';
+
+  @override
+  String get captureTypeWater => 'Water';
+
+  @override
+  String get captureTypeSleep => 'Sleep';
+
+  @override
+  String get captureTypeCaffeine => 'Caffeine';
+
+  @override
+  String get captureTypeWorkout => 'Exercise';
+
+  @override
+  String get captureTypeSteps => 'Steps';
+
+  @override
+  String get captureTypeMood => 'Mood';
+
+  @override
   String get brainInsightHideWrong => 'Faux · masquer';
 
   @override

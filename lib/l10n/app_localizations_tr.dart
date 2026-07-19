@@ -346,6 +346,59 @@ class AppLocalizationsTr extends AppLocalizations {
   String get yourDataPolicyCta => 'Gizlilik politikası';
 
   @override
+  String get todayCaptureHint =>
+      'Yaz gitsin: \"kahve 45, su 500, 8 saat uyudum\"';
+
+  @override
+  String todayCaptureSaved(Object count) {
+    return '$count kayıt eklendi';
+  }
+
+  @override
+  String get captureSheetTitle => 'ŞUNU ANLADIM';
+
+  @override
+  String get captureSheetUnknown => 'anlaşılmadı — yazılmayacak';
+
+  @override
+  String get captureSheetUnknownLabel => 'Anlaşılmadı';
+
+  @override
+  String get captureSheetLowConfidence => 'kontrol et';
+
+  @override
+  String captureSheetApply(Object count) {
+    return '$count kaydı ekle';
+  }
+
+  @override
+  String get captureSheetCancel => 'Vazgeç';
+
+  @override
+  String get captureTypeExpense => 'Harcama';
+
+  @override
+  String get captureTypeIncome => 'Gelir';
+
+  @override
+  String get captureTypeWater => 'Su';
+
+  @override
+  String get captureTypeSleep => 'Uyku';
+
+  @override
+  String get captureTypeCaffeine => 'Kafein';
+
+  @override
+  String get captureTypeWorkout => 'Egzersiz';
+
+  @override
+  String get captureTypeSteps => 'Adım';
+
+  @override
+  String get captureTypeMood => 'Ruh hali';
+
+  @override
   String get brainInsightHideWrong => 'Yanlış · gizle';
 
   @override

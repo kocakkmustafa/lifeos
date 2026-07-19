@@ -1,0 +1,127 @@
+// v2 L3 — onay-önizleme sheet'i sözleşmesi.
+//
+// Dürüstlük kilitleri: unknown parça seçilemez ve "yazılmayacak" der;
+// düşük-güven vurgusu görünür; onay YALNIZ seçili parçaları döndürür;
+// iptal null döndürür (hiçbir şey yazılmaz).
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:lifeos/domain/compute/quick_capture_parser.dart';
+import 'package:lifeos/features/today/presentation/widgets/capture_confirm_sheet.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+
+const _entries = [
+  CapturedEntry(
+      type: CaptureType.water, raw: 'su 500', amount: 500, unit: 'ml'),
+  CapturedEntry(
+      type: CaptureType.expense,
+      raw: 'kahve 15',
+      amount: 15,
+      unit: 'tl',
+      confident: false),
+  CapturedEntry(type: CaptureType.unknown, raw: 'asdf qwer'),
+];
+
+Future<List<CapturedEntry>?> _open(WidgetTester tester) async {
+  List<CapturedEntry>? result;
+  var done = false;
+  await tester.pumpWidget(MaterialApp(
+    locale: const Locale('tr'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: Builder(
+      builder: (context) => Scaffold(
+        body: Center(
+          child: ElevatedButton(
+            onPressed: () async {
+              result = await CaptureConfirmSheet.show(context, _entries);
+              done = true;
+            },
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    ),
+  ));
+  await tester.tap(find.text('open'));
+  await tester.pumpAndSettle();
+  expect(done, isFalse); // sheet açık
+  return result;
+}
+
+void main() {
+  testWidgets('unknown parça seçilemez, yazılmayacak etiketi görünür',
+      (tester) async {
+    await _open(tester);
+
+    expect(find.text('ŞUNU ANLADIM'), findsOneWidget);
+    expect(find.textContaining('anlaşılmadı — yazılmayacak'), findsOneWidget);
+    expect(find.text('kontrol et'), findsOneWidget); // düşük-güven çipi
+    // Başlangıçta yazılabilir 2 parça seçili.
+    expect(find.text('2 kaydı ekle'), findsOneWidget);
+  });
+
+  testWidgets('parça çıkarma sayacı günceller; onay seçilenleri döndürür',
+      (tester) async {
+    List<CapturedEntry>? captured;
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('tr'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: Center(
+            child: ElevatedButton(
+              onPressed: () async =>
+                  captured = await CaptureConfirmSheet.show(context, _entries),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    // Düşük-güvenli harcamayı çıkar.
+    await tester.tap(find.textContaining('Harcama'));
+    await tester.pump();
+    expect(find.text('1 kaydı ekle'), findsOneWidget);
+
+    await tester.tap(
+        find.widgetWithText(LifeButton, '1 kaydı ekle'));
+    await tester.pumpAndSettle();
+
+    expect(captured, isNotNull);
+    expect(captured!.length, 1);
+    expect(captured!.single.type, CaptureType.water);
+  });
+
+  testWidgets('iptal null döndürür — hiçbir şey yazılmaz sözleşmesi',
+      (tester) async {
+    List<CapturedEntry>? captured = _entries; // sentinel
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('tr'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: Center(
+            child: ElevatedButton(
+              onPressed: () async =>
+                  captured = await CaptureConfirmSheet.show(context, _entries),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Vazgeç'));
+    await tester.pumpAndSettle();
+    expect(captured, isNull);
+  });
+}
