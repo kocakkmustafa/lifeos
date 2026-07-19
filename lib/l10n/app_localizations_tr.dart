@@ -436,6 +436,83 @@ class AppLocalizationsTr extends AppLocalizations {
   String get financeSubsFieldNextCharge => 'Sonraki vade (opsiyonel)';
 
   @override
+  String get financeBudgetMethodFlat => 'Serbest';
+
+  @override
+  String get financeBudgetMethod503020 => '50/30/20';
+
+  @override
+  String get financeBudgetMethodZeroBased => 'Sıfır-bazlı';
+
+  @override
+  String financeBudgetUnassigned(Object amount) {
+    return 'Atanmamış: $amount';
+  }
+
+  @override
+  String financeBudgetOverAssigned(Object amount) {
+    return 'Fazla atanan: $amount';
+  }
+
+  @override
+  String get financeBudgetAllAssigned => 'Her kuruşun bir görevi var.';
+
+  @override
+  String get financeBudgetNoIncomeNote =>
+      'Bu ay gelir kaydı yok — hedefler türetilemez; biz de uydurmuyoruz.';
+
+  @override
+  String get financeBudgetApply503020 => 'Gerçek gelire göre uygula';
+
+  @override
+  String get financeBudget503020Applied =>
+      'Bu ayın gerçek gelirinden 3 zarf oluşturuldu';
+
+  @override
+  String get financeBudgetCatNeeds => 'İhtiyaçlar';
+
+  @override
+  String get financeBudgetCatWants => 'İstekler';
+
+  @override
+  String get financeBudgetCatSavings => 'Birikim';
+
+  @override
+  String get financeReflectTitle => 'HAFTALIK YANSIMA';
+
+  @override
+  String financeReflectObservation(Object amount, Object category) {
+    return 'Bu hafta $amount harcadın — başı $category çekti.';
+  }
+
+  @override
+  String get financeReflectQuestion =>
+      'Hangisi iyi hissettirdi, hangisi alışkanlıktı? Yargı yok — sadece fark etmek.';
+
+  @override
+  String get financeReflectCta => 'Kısa not al';
+
+  @override
+  String get financeReflectJournalTitle => 'Haftalık para yansıması';
+
+  @override
+  String get financeReflectSaved => 'Günlüğüne kaydedildi';
+
+  @override
+  String get financeDueNotifTitle => 'Vadesi gelen kayıt var';
+
+  @override
+  String get financeDueNotifBody =>
+      'Finans ekranından onayla ya da atla — sensiz hiçbir şey yazılmaz.';
+
+  @override
+  String get financeReflectNotifTitle => '2 dakikalık para yansıması';
+
+  @override
+  String get financeReflectNotifBody =>
+      'Hafta kapanıyor — nereye gittiğine kısa bir bakış.';
+
+  @override
   String get brainInsightHideWrong => 'Yanlış · gizle';
 
   @override

@@ -197,6 +197,44 @@
   "financeSubKindRent": "Kira",
   "financeSubKindSalary": "Maaş",
   "financeSubsFieldNextCharge": "Sonraki vade (opsiyonel)",
+  "financeBudgetMethodFlat": "Serbest",
+  "financeBudgetMethod503020": "50/30/20",
+  "financeBudgetMethodZeroBased": "Sıfır-bazlı",
+  "financeBudgetUnassigned": "Atanmamış: {amount}",
+  "@financeBudgetUnassigned": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "financeBudgetOverAssigned": "Fazla atanan: {amount}",
+  "@financeBudgetOverAssigned": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "financeBudgetAllAssigned": "Her kuruşun bir görevi var.",
+  "financeBudgetNoIncomeNote": "Bu ay gelir kaydı yok — hedefler türetilemez; biz de uydurmuyoruz.",
+  "financeBudgetApply503020": "Gerçek gelire göre uygula",
+  "financeBudget503020Applied": "Bu ayın gerçek gelirinden 3 zarf oluşturuldu",
+  "financeBudgetCatNeeds": "İhtiyaçlar",
+  "financeBudgetCatWants": "İstekler",
+  "financeBudgetCatSavings": "Birikim",
+  "financeReflectTitle": "HAFTALIK YANSIMA",
+  "financeReflectObservation": "Bu hafta {amount} harcadın — başı {category} çekti.",
+  "@financeReflectObservation": {
+    "placeholders": {
+      "amount": {},
+      "category": {}
+    }
+  },
+  "financeReflectQuestion": "Hangisi iyi hissettirdi, hangisi alışkanlıktı? Yargı yok — sadece fark etmek.",
+  "financeReflectCta": "Kısa not al",
+  "financeReflectJournalTitle": "Haftalık para yansıması",
+  "financeReflectSaved": "Günlüğüne kaydedildi",
+  "financeDueNotifTitle": "Vadesi gelen kayıt var",
+  "financeDueNotifBody": "Finans ekranından onayla ya da atla — sensiz hiçbir şey yazılmaz.",
+  "financeReflectNotifTitle": "2 dakikalık para yansıması",
+  "financeReflectNotifBody": "Hafta kapanıyor — nereye gittiğine kısa bir bakış.",
   "brainInsightHideWrong": "Yanlış · gizle",
   "brainMiniChartInsufficient": "yetersiz veri",
   "brainAskFieldHint": "Beynine bir soru sor…",

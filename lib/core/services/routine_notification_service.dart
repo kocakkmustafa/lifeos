@@ -12,6 +12,7 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/mappers/cross_module/cross_module_mappers.dart';
+import 'package:lifeos/domain/compute/finance_reflection.dart';
 import 'package:lifeos/domain/compute/reengagement.dart';
 import 'package:lifeos/domain/models/cross_module/routine.dart';
 
@@ -133,6 +134,12 @@ class AwesomeRoutineNotificationService
 
   /// v2 L2.6 — ilk-66-gün penceresi tek-seferlik dokunuşu (2. hafta).
   static const _earlyWindowNotifId = 900002;
+
+  /// v2 L4 — finans vade hatırlatması (en yakın gelecek vade sabahı).
+  static const _financeDueNotifId = 900003;
+
+  /// v2 L4.5 — haftalık kakeibo-yansıma daveti (Pazar 20:00).
+  static const _reflectionNotifId = 900004;
 
   /// Bildirim copy'si için l10n. Uygulama sistem dilini takip eder ve bu
   /// serviste BuildContext yok → sistem locale'ini desteklenen 10 dile
@@ -330,6 +337,49 @@ class AwesomeRoutineNotificationService
       }
     } catch (e) {
       _log.fine('early-window scheduling skipped: $e');
+    }
+
+    // v2 L4: finans vade hatırlatması — en yakın GELECEK vade sabahı.
+    // Hub'daki "vadesi gelenler" kartı asıl yüzeydir; bu nazik bir yedek.
+    // Onay yine kullanıcıda (bildirim hiçbir şey kaydetmez).
+    try {
+      final subs = await (_db.select(_db.subscriptions)
+            ..where((t) => t.deletedAt.isNull())
+            ..where((t) => t.nextChargeDate.isNotNull()))
+          .get();
+      DateTime? earliest;
+      for (final s in subs) {
+        final d = DateTime.tryParse(s.nextChargeDate!);
+        if (d == null) continue;
+        if (earliest == null || d.isBefore(earliest)) earliest = d;
+      }
+      if (earliest != null) {
+        final l10n = _l10n();
+        await _armOneOff(
+          id: _financeDueNotifId,
+          title: l10n.financeDueNotifTitle,
+          body: l10n.financeDueNotifBody,
+          at: financeDueFireTime(now: DateTime.now(), dueDate: earliest),
+          label: 'finance-due',
+        );
+      }
+    } catch (e) {
+      _log.fine('finance-due scheduling skipped: $e');
+    }
+
+    // v2 L4.5: haftalık kakeibo-yansıma — Pazar 20:00'a tek davet; her boot
+    // ileri kurulur (idempotent re-arm), geçmişe asla kurulmaz.
+    try {
+      final l10n = _l10n();
+      await _armOneOff(
+        id: _reflectionNotifId,
+        title: l10n.financeReflectNotifTitle,
+        body: l10n.financeReflectNotifBody,
+        at: weeklyReflectionFireTime(now: DateTime.now()),
+        label: 'weekly-reflection',
+      );
+    } catch (e) {
+      _log.fine('reflection scheduling skipped: $e');
     }
   }
 

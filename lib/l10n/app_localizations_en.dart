@@ -438,6 +438,83 @@ class AppLocalizationsEn extends AppLocalizations {
   String get financeSubsFieldNextCharge => 'Next due date (optional)';
 
   @override
+  String get financeBudgetMethodFlat => 'Free-form';
+
+  @override
+  String get financeBudgetMethod503020 => '50/30/20';
+
+  @override
+  String get financeBudgetMethodZeroBased => 'Zero-based';
+
+  @override
+  String financeBudgetUnassigned(Object amount) {
+    return 'Unassigned: $amount';
+  }
+
+  @override
+  String financeBudgetOverAssigned(Object amount) {
+    return 'Over-assigned: $amount';
+  }
+
+  @override
+  String get financeBudgetAllAssigned => 'Every unit has a job.';
+
+  @override
+  String get financeBudgetNoIncomeNote =>
+      'No income logged this month — targets can\'t be derived, and we don\'t invent them.';
+
+  @override
+  String get financeBudgetApply503020 => 'Apply from real income';
+
+  @override
+  String get financeBudget503020Applied =>
+      '3 envelopes set from this month\'s real income';
+
+  @override
+  String get financeBudgetCatNeeds => 'Needs';
+
+  @override
+  String get financeBudgetCatWants => 'Wants';
+
+  @override
+  String get financeBudgetCatSavings => 'Savings';
+
+  @override
+  String get financeReflectTitle => 'WEEKLY REFLECTION';
+
+  @override
+  String financeReflectObservation(Object amount, Object category) {
+    return 'This week you spent $amount — $category led.';
+  }
+
+  @override
+  String get financeReflectQuestion =>
+      'Which of it felt right, which was habit? No judgment — just noticing.';
+
+  @override
+  String get financeReflectCta => 'Jot a note';
+
+  @override
+  String get financeReflectJournalTitle => 'Weekly money reflection';
+
+  @override
+  String get financeReflectSaved => 'Saved to your journal';
+
+  @override
+  String get financeDueNotifTitle => 'A recurring item is due';
+
+  @override
+  String get financeDueNotifBody =>
+      'Confirm or skip it on the Finance screen — nothing is logged without you.';
+
+  @override
+  String get financeReflectNotifTitle => '2-minute money reflection';
+
+  @override
+  String get financeReflectNotifBody =>
+      'The week is closing — a quick look at where it went.';
+
+  @override
   String get brainInsightHideWrong => 'Wrong · hide';
 
   @override
