@@ -522,6 +522,30 @@ abstract class AppLocalizations {
   /// **'Missing a day doesn\'t break a habit — research shows a single skip doesn\'t set you back. Pick up where you left off.'**
   String get brainStreakForgivenessNote;
 
+  /// No description provided for @routinesTodayCompleteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete'**
+  String get routinesTodayCompleteAction;
+
+  /// No description provided for @routinesSkipToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip today on purpose'**
+  String get routinesSkipToday;
+
+  /// No description provided for @routinesSkipTodaySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Doesn\'t hurt your streak or strength — it\'s a choice, not a miss.'**
+  String get routinesSkipTodaySub;
+
+  /// No description provided for @routinesTodaySkippedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} skipped today — your streak is safe.'**
+  String routinesTodaySkippedSnack(Object name);
+
   /// No description provided for @todayFreshStartKicker.
   ///
   /// In en, this message translates to:

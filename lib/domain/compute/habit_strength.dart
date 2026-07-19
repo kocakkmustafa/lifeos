@@ -20,6 +20,7 @@ double computeHabitStrength({
   required DateTime today,
   required String frequencyType,
   required String specificDaysJson,
+  Set<String> skippedDayKeys = const {}, // bilinçli atlama (L2.2): eksen dışı
   int windowScheduledDays = 28,
   double halfLifeDays = 7,
 }) {
@@ -51,9 +52,12 @@ double computeHabitStrength({
   for (var i = 0; counted < windowScheduledDays && i < 366; i++) {
     final day = anchor.subtract(Duration(days: i));
     if (weekdays != null && !weekdays.contains(day.weekday)) continue;
+    final k = keyOf(day);
+    // Bilinçli atlanan gün paydaya girmez (ceza yok; completion kazanır).
+    if (skippedDayKeys.contains(k) && !completedDayKeys.contains(k)) continue;
     final w = math.pow(0.5, counted / halfLifeDays).toDouble();
     weightTotal += w;
-    if (completedDayKeys.contains(keyOf(day))) weightedDone += w;
+    if (completedDayKeys.contains(k)) weightedDone += w;
     counted++;
   }
 

@@ -236,6 +236,21 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bir günü kaçırmak alışkanlığı bozmaz — araştırmalar tek bir atlamanın süreci geriletmediğini gösteriyor. Kaldığın yerden devam et.';
 
   @override
+  String get routinesTodayCompleteAction => 'Tamamla';
+
+  @override
+  String get routinesSkipToday => 'Bugünü bilinçli atla';
+
+  @override
+  String get routinesSkipTodaySub =>
+      'Serine ve gücüne dokunmaz — bu bir kaçırma değil, tercih.';
+
+  @override
+  String routinesTodaySkippedSnack(Object name) {
+    return '$name bugün atlandı — serin güvende.';
+  }
+
+  @override
   String get todayFreshStartKicker => 'TEMİZ SAYFA';
 
   @override

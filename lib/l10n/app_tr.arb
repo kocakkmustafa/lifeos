@@ -113,6 +113,15 @@
   },
   "brainInsightNotCausation": "Korelasyon, nedensellik değil — teşhis değil, izlemeye değer bir sinyal.",
   "brainStreakForgivenessNote": "Bir günü kaçırmak alışkanlığı bozmaz — araştırmalar tek bir atlamanın süreci geriletmediğini gösteriyor. Kaldığın yerden devam et.",
+  "routinesTodayCompleteAction": "Tamamla",
+  "routinesSkipToday": "Bugünü bilinçli atla",
+  "routinesSkipTodaySub": "Serine ve gücüne dokunmaz — bu bir kaçırma değil, tercih.",
+  "routinesTodaySkippedSnack": "{name} bugün atlandı — serin güvende.",
+  "@routinesTodaySkippedSnack": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "todayFreshStartKicker": "TEMİZ SAYFA",
   "todayFreshStartWeek": "Yeni hafta — küçük bir şeye başlamak için iyi bir an.",
   "todayFreshStartMonth": "Yeni ay — küçük bir şeye başlamak için iyi bir an.",

@@ -17,6 +17,10 @@ class RoutineHeatmap extends StatelessWidget {
   /// Set of completed dates in `YYYY-MM-DD` string form.
   final Set<String> completedDates;
 
+  /// v2 L2.2 — bilinçli atlanan günler: nötr renkte gösterilir ("sarı kare"
+  /// deseni; kaçırılmış gibi soluk DEĞİL, tamamlanmış gibi dolu DEĞİL).
+  final Set<String> skippedDates;
+
   /// Optional override for "today" — useful for tests / golden snapshots.
   final DateTime? now;
 
@@ -27,6 +31,7 @@ class RoutineHeatmap extends StatelessWidget {
   const RoutineHeatmap({
     super.key,
     required this.completedDates,
+    this.skippedDates = const {},
     this.now,
     this.weeks = 12,
   });
@@ -75,11 +80,12 @@ class RoutineHeatmap extends StatelessWidget {
                       final key =
                           '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
                       final done = completedDates.contains(key);
+                      final skipped = !done && skippedDates.contains(key);
                       final isFuture = date.isAfter(today);
                       return Padding(
                         padding: EdgeInsets.only(bottom: dayIdx == 6 ? 0 : 2),
                         child: Tooltip(
-                          message: '$key${done ? " · ✓" : ""}',
+                          message: '$key${done ? " · ✓" : skipped ? " · —" : ""}',
                           waitDuration: const Duration(milliseconds: 400),
                           child: Container(
                             width: cell,
@@ -90,8 +96,10 @@ class RoutineHeatmap extends StatelessWidget {
                                   : done
                                       ? LifeTokens.accent
                                           .withValues(alpha: 0.9)
-                                      : LifeTokens.accentSoft
-                                          .withValues(alpha: 0.35),
+                                      : skipped
+                                          ? LifeTokens.line
+                                          : LifeTokens.accentSoft
+                                              .withValues(alpha: 0.35),
                               borderRadius: BorderRadius.circular(3),
                               border: isFuture
                                   ? Border.all(

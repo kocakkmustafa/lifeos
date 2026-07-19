@@ -161,6 +161,29 @@ class RoutineRepository {
         );
   }
 
+  /// v2 L2.2 — bugünü BİLİNÇLİ ATLA: `completed=false, skipped=true` satırı
+  /// düşer. Seri/güç hesabında gün eksen dışı olur (ceza yok) ve gün-sonu
+  /// "missed" tespitinden ayrışır. Aynı güne daha sonra markCompleted
+  /// çağrılırsa okuma tarafı kuralı gereği completion kazanır.
+  Future<void> markSkipped(String routineId, DateTime date) async {
+    final now = DateTime.now().toUtc();
+    final dateStr =
+        '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+
+    await _db.into(_db.routineLogs).insert(
+          RoutineLogsCompanion.insert(
+            id: _uuid.v4(),
+            routineId: routineId,
+            date: dateStr,
+            completed: false,
+            skipped: const Value(true),
+            createdAt: now,
+            updatedAt: now,
+          ),
+          mode: InsertMode.insertOrReplace,
+        );
+  }
+
   /// Fetch a single routine by id (or null if soft-deleted / missing).
   Future<Routine?> byId(String id) async {
     final row = await (_db.select(_db.routines)

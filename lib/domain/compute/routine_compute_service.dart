@@ -66,6 +66,18 @@ class RoutineComputeService {
       return const StreakResult(current: 0, longest: 0, freezeActive: false);
     }
 
+    // Bilinçli atlanan günler (L2.2): eksen DIŞI — ne boşluk ne işaret.
+    // Aynı güne hem skip hem completion varsa completion kazanır.
+    final skippedDays = <int>{};
+    for (final log in logs) {
+      if ((log['skipped'] as bool? ?? false) &&
+          !(log['completed'] as bool? ?? false)) {
+        final d = DateTime.tryParse(log['date'] as String? ?? '');
+        if (d != null) skippedDays.add(_dayKey(d));
+      }
+    }
+    skippedDays.removeAll(completedDays);
+
     final now = today ?? DateTime.now();
     final anchor = DateTime(now.year, now.month, now.day);
 
@@ -93,6 +105,7 @@ class RoutineComputeService {
     for (var i = 0; i < _lookbackDays; i++) {
       final day = anchor.subtract(Duration(days: i));
       if (weekdays != null && !weekdays.contains(day.weekday)) continue;
+      if (skippedDays.contains(_dayKey(day))) continue; // bilinçli atlama
       final synthetic = base.add(Duration(days: _lookbackDays - idx));
       axisAnchor ??= synthetic; // en yakın programlı gün = eksen "bugün"ü
       if (completedDays.contains(_dayKey(day))) marked.add(synthetic);

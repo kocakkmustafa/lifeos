@@ -68,7 +68,14 @@ class RoutineDetailScreen extends ConsumerWidget {
               .where((l) => l.completed)
               .map((l) => l.date)
               .toSet();
-          final stats = _computeStats(completedDates, routine: r);
+          // Bilinçli atlanan günler (L2.2) — completion kazanır.
+          final skippedDates = logs
+              .where((l) => l.skipped && !l.completed)
+              .map((l) => l.date)
+              .toSet()
+            ..removeAll(completedDates);
+          final stats = _computeStats(completedDates,
+              skippedDates: skippedDates, routine: r);
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
@@ -147,7 +154,9 @@ class RoutineDetailScreen extends ConsumerWidget {
               Text(l10n.routinesHeatmapSectionLabel,
                   style: LifeType.sectionLabel(context)),
               const SizedBox(height: LifeTokens.space2),
-              RoutineHeatmap(completedDates: completedDates),
+              RoutineHeatmap(
+                  completedDates: completedDates,
+                  skippedDates: skippedDates),
 
               const SizedBox(height: LifeTokens.space6),
 
@@ -298,7 +307,8 @@ class RoutineDetailScreen extends ConsumerWidget {
   /// v2 L2.1: yerel walk-back hesabı (3. paralel streak motoru) söküldü —
   /// TEK doğruluk kaynağı `RoutineComputeService.computeRoutineStreak`
   /// (programlı-gün ekseni + grace motoru; Today kartıyla artık aynı sayı).
-  _Stats _computeStats(Set<String> completedDates, {required Routine routine}) {
+  _Stats _computeStats(Set<String> completedDates,
+      {Set<String> skippedDates = const {}, required Routine routine}) {
     if (completedDates.isEmpty) {
       return const _Stats(
           currentStreak: 0, longestStreak: 0, last30Count: 0, strength: 0);
@@ -307,7 +317,9 @@ class RoutineDetailScreen extends ConsumerWidget {
     const svc = RoutineComputeService();
     final streak = svc.computeRoutineStreak(
       logs: [
-        for (final k in completedDates) {'date': k, 'completed': true}
+        for (final k in completedDates) {'date': k, 'completed': true},
+        for (final k in skippedDates)
+          {'date': k, 'completed': false, 'skipped': true},
       ],
       streakType: routine.streakType,
       frequencyType: routine.frequencyType,
@@ -325,6 +337,7 @@ class RoutineDetailScreen extends ConsumerWidget {
       freezeActive: streak.freezeActive,
       strength: computeHabitStrength(
         completedDayKeys: completedDates,
+        skippedDayKeys: skippedDates,
         today: today,
         frequencyType: routine.frequencyType,
         specificDaysJson: routine.specificDays,

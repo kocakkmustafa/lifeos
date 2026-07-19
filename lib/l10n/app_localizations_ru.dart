@@ -238,6 +238,21 @@ class AppLocalizationsRu extends AppLocalizations {
       'Missing a day doesn\'t break a habit — research shows a single skip doesn\'t set you back. Pick up where you left off.';
 
   @override
+  String get routinesTodayCompleteAction => 'Complete';
+
+  @override
+  String get routinesSkipToday => 'Skip today on purpose';
+
+  @override
+  String get routinesSkipTodaySub =>
+      'Doesn\'t hurt your streak or strength — it\'s a choice, not a miss.';
+
+  @override
+  String routinesTodaySkippedSnack(Object name) {
+    return '$name skipped today — your streak is safe.';
+  }
+
+  @override
   String get todayFreshStartKicker => 'FRESH START';
 
   @override
