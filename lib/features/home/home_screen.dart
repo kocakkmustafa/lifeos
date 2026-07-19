@@ -138,18 +138,13 @@ class HomeScreen extends ConsumerWidget {
         route: '/finance',
       ),
       data: (vm) {
-        final pct = vm.monthlyChangePercent;
-        final sign = pct >= 0 ? '+' : '';
+        // v2 L4 dürüstlük: eski satır hardcoded %0.0 "aylık değişim" ve hep
+        // boş bir sparkline basıyordu (uydurma metrik). Gerçek değişim için
+        // snapshot hattı yok — olmayan trend GÖSTERİLMEZ; net varlık yeter.
         return _DomainRow(
           domain: LifeDomain.finance,
           label: AppLocalizations.of(context)!.homeDomainFinance,
-          metrics: [
-            vm.formattedNetWorth,
-            '$sign${pct.toStringAsFixed(1)}%',
-          ],
-          metricColors: const [null, LifeTokens.inkTertiary],
-          // The one row with a real series.
-          spark: vm.history.map((s) => s.y).toList(),
+          metrics: [vm.formattedNetWorth],
           route: '/finance',
         );
       },
@@ -221,7 +216,6 @@ class _DomainRow extends StatelessWidget {
   final String? aiLine;
   final List<String> metrics;
   final List<Color?>? metricColors;
-  final List<double>? spark;
   final bool isLast;
   final String route;
 
@@ -232,13 +226,11 @@ class _DomainRow extends StatelessWidget {
     required this.route,
     this.aiLine,
     this.metricColors,
-    this.spark,
     this.isLast = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    final spark = this.spark;
     return InkWell(
       onTap: () => context.push(route),
       child: Container(
@@ -274,14 +266,6 @@ class _DomainRow extends StatelessWidget {
             if (metrics.isNotEmpty) ...[
               const SizedBox(height: 8),
               _MetricsLine(metrics: metrics, colors: metricColors),
-            ],
-            if (spark != null && spark.length >= 2) ...[
-              const SizedBox(height: 12),
-              Sparkline(
-                values: spark,
-                color: LifeTokens.domain(domain),
-                height: 24,
-              ),
             ],
           ],
         ),
