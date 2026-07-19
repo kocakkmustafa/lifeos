@@ -61,6 +61,31 @@ class MoodBrainController {
     await put('energy', e.energy.clamp(1, 5), 'Enerji');
   }
 
+  /// v2 L3 — yalnız mood yazımı (hızlı-kayıt "mood 4"). Energy CELL'İ
+  /// YAZILMAZ: kullanıcı beyan etmediği bir enerji değerini uydurmak
+  /// dürüstlük ihlali olur; check-in ekranı iki değeri de sormaya devam eder.
+  Future<void> submitMoodOnly(int mood, DateTime date) async {
+    final occurredAt = DateTime(date.year, date.month, date.day);
+    final day = _dayKey(date);
+    final cell = Cell(
+      id: 'mood:$day',
+      family: CellFamily.measurement,
+      domain: LifeDomain.health,
+      kind: 'mood',
+      label: 'Ruh hali',
+      occurredAt: occurredAt,
+      recordedAt: DateTime.now(),
+      provenance: Provenance.userStated,
+      confidence: 1.0,
+      data: <String, Object?>{
+        'value': mood.clamp(1, 5),
+        'source': 'quick_capture',
+      },
+    );
+    await _brain.repo.upsertCell(cell);
+    await _brain.indexAndLink(cell);
+  }
+
   /// Bugün girildi mi? Girildiyse [MoodEntry], yoksa null (ekran "bugünkü mood"
   /// özetini / boş durumu buna göre çizer).
   Future<MoodEntry?> entryFor(DateTime day) async {

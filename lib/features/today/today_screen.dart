@@ -12,6 +12,7 @@ import 'package:lifeos/features/lifecenter/domain/providers/lifecenter_providers
 import 'package:lifeos/features/lifecenter/presentation/alignment_suggestion_text.dart';
 import 'package:lifeos/features/routines/widgets/today_routines_section.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
+import 'package:lifeos/features/today/widgets/capture_bar.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/features/today/widgets/now_card.dart';
 import 'package:lifeos/features/brain/presentation/cycle_tracking.dart';
@@ -146,9 +147,11 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             ],
           ),
           const SizedBox(height: LifeTokens.space6),
-          // 4 · Hızlı giriş.
+          // 4 · Hızlı giriş — önce doğal-dil çubuğu (v2 L3), altında çipler.
           Text(l10n.todaySectionQuickAdd, style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
+          const CaptureBar(),
+          const SizedBox(height: LifeTokens.space3),
           _quickChips(context),
           const SizedBox(height: LifeTokens.space6),
           // 5 · Günlük + arşiv.

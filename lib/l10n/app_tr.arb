@@ -150,6 +150,32 @@
   "yourDataYoursTitle": "VERİ SENİN, GÖTÜREBİLİRSİN",
   "yourDataBackupCta": "Verini yedekle",
   "yourDataPolicyCta": "Gizlilik politikası",
+  "todayCaptureHint": "Yaz gitsin: \"kahve 45, su 500, 8 saat uyudum\"",
+  "todayCaptureSaved": "{count} kayıt eklendi",
+  "@todayCaptureSaved": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "captureSheetTitle": "ŞUNU ANLADIM",
+  "captureSheetUnknown": "anlaşılmadı — yazılmayacak",
+  "captureSheetUnknownLabel": "Anlaşılmadı",
+  "captureSheetLowConfidence": "kontrol et",
+  "captureSheetApply": "{count} kaydı ekle",
+  "@captureSheetApply": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "captureSheetCancel": "Vazgeç",
+  "captureTypeExpense": "Harcama",
+  "captureTypeIncome": "Gelir",
+  "captureTypeWater": "Su",
+  "captureTypeSleep": "Uyku",
+  "captureTypeCaffeine": "Kafein",
+  "captureTypeWorkout": "Egzersiz",
+  "captureTypeSteps": "Adım",
+  "captureTypeMood": "Ruh hali",
   "brainInsightHideWrong": "Yanlış · gizle",
   "brainMiniChartInsufficient": "yetersiz veri",
   "brainAskFieldHint": "Beynine bir soru sor…",

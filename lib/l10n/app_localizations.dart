@@ -714,6 +714,102 @@ abstract class AppLocalizations {
   /// **'Privacy policy'**
   String get yourDataPolicyCta;
 
+  /// No description provided for @todayCaptureHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type it: \"coffee 45, water 500, slept 8 hours\"'**
+  String get todayCaptureHint;
+
+  /// No description provided for @todayCaptureSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} entries saved'**
+  String todayCaptureSaved(Object count);
+
+  /// No description provided for @captureSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'HERE\'S WHAT I UNDERSTOOD'**
+  String get captureSheetTitle;
+
+  /// No description provided for @captureSheetUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'not understood — won\'t be saved'**
+  String get captureSheetUnknown;
+
+  /// No description provided for @captureSheetUnknownLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Not understood'**
+  String get captureSheetUnknownLabel;
+
+  /// No description provided for @captureSheetLowConfidence.
+  ///
+  /// In en, this message translates to:
+  /// **'check this'**
+  String get captureSheetLowConfidence;
+
+  /// No description provided for @captureSheetApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {count} entries'**
+  String captureSheetApply(Object count);
+
+  /// No description provided for @captureSheetCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get captureSheetCancel;
+
+  /// No description provided for @captureTypeExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get captureTypeExpense;
+
+  /// No description provided for @captureTypeIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get captureTypeIncome;
+
+  /// No description provided for @captureTypeWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get captureTypeWater;
+
+  /// No description provided for @captureTypeSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep'**
+  String get captureTypeSleep;
+
+  /// No description provided for @captureTypeCaffeine.
+  ///
+  /// In en, this message translates to:
+  /// **'Caffeine'**
+  String get captureTypeCaffeine;
+
+  /// No description provided for @captureTypeWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise'**
+  String get captureTypeWorkout;
+
+  /// No description provided for @captureTypeSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get captureTypeSteps;
+
+  /// No description provided for @captureTypeMood.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood'**
+  String get captureTypeMood;
+
   /// No description provided for @brainInsightHideWrong.
   ///
   /// In en, this message translates to:

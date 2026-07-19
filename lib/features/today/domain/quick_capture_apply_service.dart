@@ -1,0 +1,64 @@
+import 'package:lifeos/domain/compute/quick_capture_parser.dart';
+import 'package:lifeos/features/today/data/models/daily_entry.dart';
+
+/// v2 L3 — onaylanmış hızlı-kayıt parçalarını GERÇEK log'lara yönlendirir.
+///
+/// Sink'ler soyut: prod'da Today-Hive provider'ları + MoodBrainController +
+/// CaptureBrainBridge'e bağlanır; testte sahte sink'lerle yönlendirme saf
+/// olarak doğrulanır. Yüzey kararı (keşif §sentez): kullanıcı neyi GÖRÜYORSA
+/// oraya yazılır (finans/su/uyku → Today-Hive), korelasyon görünürlüğü için
+/// köprü cell'i ayrıca yazılır (kafein/egzersiz/adım yalnız köprüye —
+/// Today'de yüzeyleri yok, uydurma yüzey açılmaz).
+abstract class QuickCaptureSinks {
+  Future<void> addFinance(
+      String type, double amount, String? note, DateTime date);
+  Future<void> addHealthEntry(
+      String trackerType, double value, String? unit, DateTime date);
+  Future<void> setMood(int mood, DateTime date);
+  Future<void> brainIngest(CaptureType type, double amount, DateTime date);
+}
+
+class QuickCaptureApplyService {
+  const QuickCaptureApplyService(this._sinks);
+  final QuickCaptureSinks _sinks;
+
+  /// Onaydan geçmiş [entries] listesini uygular; yazılan kayıt sayısını
+  /// döndürür. `unknown`/sayısız parçalar YAZILMAZ (dürüstlük — sheet
+  /// zaten göstermiştir).
+  Future<int> apply(List<CapturedEntry> entries, DateTime date) async {
+    var written = 0;
+    for (final e in entries) {
+      final amount = e.amount;
+      if (e.type == CaptureType.unknown || amount == null) continue;
+
+      switch (e.type) {
+        case CaptureType.expense:
+          await _sinks.addFinance('expense', amount, e.raw, date);
+          await _sinks.brainIngest(CaptureType.expense, amount, date);
+        case CaptureType.income:
+          await _sinks.addFinance('income', amount, e.raw, date);
+        case CaptureType.water:
+          await _sinks.addHealthEntry(
+              TrackerTypes.hydrationMl, amount, 'ml', date);
+          await _sinks.brainIngest(CaptureType.water, amount, date);
+        case CaptureType.sleep:
+          // Hive tracker dakika cinsinden (sleep_tst_min); köprü saat tutar.
+          await _sinks.addHealthEntry(
+              TrackerTypes.sleepTstMin, amount * 60, 'dk', date);
+          await _sinks.brainIngest(CaptureType.sleep, amount, date);
+        case CaptureType.caffeine:
+          await _sinks.brainIngest(CaptureType.caffeine, amount, date);
+        case CaptureType.workout:
+          await _sinks.brainIngest(CaptureType.workout, amount, date);
+        case CaptureType.steps:
+          await _sinks.brainIngest(CaptureType.steps, amount, date);
+        case CaptureType.mood:
+          await _sinks.setMood(amount.toInt(), date);
+        case CaptureType.unknown:
+          continue;
+      }
+      written++;
+    }
+    return written;
+  }
+}

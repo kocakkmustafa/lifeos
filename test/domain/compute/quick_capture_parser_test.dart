@@ -1,0 +1,142 @@
+// v2 L3 — T13 golden korpusu: deterministik hızlı-kayıt parser sözleşmesi.
+//
+// Dürüstlük kilitleri: anlaşılmayan UYDURULMAZ (unknown), belirsiz yorum
+// düşük-güvenle işaretlenir, absürt değerler (25 saat uyku) reddedilir.
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:lifeos/domain/compute/quick_capture_parser.dart';
+
+CapturedEntry _one(String s) {
+  final r = parseQuickCapture(s);
+  expect(r, hasLength(1), reason: 'tek parça beklenirdi: "$s"');
+  return r.single;
+}
+
+void _expectEntry(String input, CaptureType type,
+    {double? amount, String? unit, bool confident = true}) {
+  final e = _one(input);
+  expect(e.type, type, reason: '"$input"');
+  if (amount != null) expect(e.amount, amount, reason: '"$input"');
+  if (unit != null) expect(e.unit, unit, reason: '"$input"');
+  expect(e.confident, confident, reason: '"$input" güven');
+}
+
+void main() {
+  group('uyku (TR+EN)', () {
+    test('temel biçimler', () {
+      _expectEntry('8 saat uyudum', CaptureType.sleep, amount: 8);
+      _expectEntry('uyku 7', CaptureType.sleep, amount: 7);
+      _expectEntry('7,5 saat uyku', CaptureType.sleep, amount: 7.5);
+      _expectEntry('slept 6.5 hours', CaptureType.sleep, amount: 6.5);
+      _expectEntry('sleep 8h', CaptureType.sleep, amount: 8);
+    });
+    test('absürt değer reddedilir (25 saat)', () {
+      _expectEntry('25 saat uyudum', CaptureType.unknown);
+    });
+  });
+
+  group('su', () {
+    test('ml / litre / bardak / çıplak sayı', () {
+      _expectEntry('su 500', CaptureType.water, amount: 500, unit: 'ml');
+      _expectEntry('500 ml su', CaptureType.water, amount: 500);
+      _expectEntry('2 litre su', CaptureType.water, amount: 2000);
+      _expectEntry('3 bardak su', CaptureType.water, amount: 750);
+      _expectEntry('2 su', CaptureType.water, amount: 500); // 2 bardak
+      _expectEntry('water 1.5l', CaptureType.water, amount: 1500);
+      _expectEntry('2 glasses of water', CaptureType.water, amount: 500);
+    });
+    test('sayısız "su" uydurulmaz', () {
+      _expectEntry('su', CaptureType.unknown);
+    });
+  });
+
+  group('kafein vs harcama ayrımı (kritik belirsizlik kuralı)', () {
+    test('para birimi varsa harcamadır', () {
+      _expectEntry('kahve 45 tl', CaptureType.expense, amount: 45, unit: 'tl');
+      _expectEntry('coffee 5\$', CaptureType.expense, amount: 5);
+      _expectEntry('kahve 120₺', CaptureType.expense, amount: 120);
+    });
+    test('küçük çıplak sayı fincan sayısıdır', () {
+      _expectEntry('kahve 2', CaptureType.caffeine, amount: 2, unit: 'adet');
+      _expectEntry('2 kahve', CaptureType.caffeine, amount: 2);
+      _expectEntry('çay 3', CaptureType.caffeine, amount: 3);
+      _expectEntry('espresso', CaptureType.caffeine, amount: 1);
+    });
+    test('birimsiz büyük sayı fiyat okumasıdır ama DÜŞÜK GÜVEN', () {
+      _expectEntry('kahve 45', CaptureType.expense,
+          amount: 45, confident: false);
+    });
+    test('10-20 arası gerçekten belirsiz → unknown + düşük güven', () {
+      _expectEntry('kahve 15', CaptureType.unknown, confident: false);
+    });
+  });
+
+  group('harcama / gelir', () {
+    test('para birimli harcamalar', () {
+      _expectEntry('market 850 tl', CaptureType.expense, amount: 850);
+      _expectEntry('taksi 90₺', CaptureType.expense, amount: 90);
+      _expectEntry('lunch 12.50\$', CaptureType.expense, amount: 12.5);
+      _expectEntry('kira 15000 lira', CaptureType.expense, amount: 15000);
+    });
+    test('gelir sözcükleri', () {
+      _expectEntry('maaş 85000', CaptureType.income, amount: 85000);
+      _expectEntry('income 500', CaptureType.income, amount: 500);
+    });
+    test('para birimsiz çıplak metin uydurulmaz', () {
+      _expectEntry('market 850', CaptureType.unknown);
+    });
+  });
+
+  group('egzersiz', () {
+    test('dk / saat / birimsiz-dk varsayımı', () {
+      _expectEntry('30dk koşu', CaptureType.workout, amount: 30, unit: 'dk');
+      _expectEntry('koşu 45', CaptureType.workout, amount: 45);
+      _expectEntry('1 saat yürüyüş', CaptureType.workout, amount: 60);
+      _expectEntry('run 25 min', CaptureType.workout, amount: 25);
+      _expectEntry('workout 40', CaptureType.workout, amount: 40);
+    });
+    test('süresiz egzersiz uydurulmaz', () {
+      _expectEntry('koşu', CaptureType.unknown);
+    });
+  });
+
+  group('adım & mood', () {
+    test('adım', () {
+      _expectEntry('8000 adım', CaptureType.steps, amount: 8000);
+      _expectEntry('steps 12000', CaptureType.steps, amount: 12000);
+    });
+    test('mood yalnız 1-5', () {
+      _expectEntry('mood 4', CaptureType.mood, amount: 4);
+      _expectEntry('ruh hali 3', CaptureType.mood, amount: 3);
+      _expectEntry('mood 9', CaptureType.unknown);
+    });
+  });
+
+  group('çoklu-varlık ayrıştırma', () {
+    test('virgülle üç parça', () {
+      final r = parseQuickCapture('kahve 45 tl, 8 saat uyudum, su 500');
+      expect(r, hasLength(3));
+      expect(r[0].type, CaptureType.expense);
+      expect(r[1].type, CaptureType.sleep);
+      expect(r[2].type, CaptureType.water);
+    });
+    test('" ve " bağlacı + satır sonu', () {
+      final r = parseQuickCapture('2 kahve ve 30dk koşu\nmood 5');
+      expect(r.map((e) => e.type).toList(), [
+        CaptureType.caffeine,
+        CaptureType.workout,
+        CaptureType.mood,
+      ]);
+    });
+    test('anlaşılmayan parça korunur ama unknown kalır (uydurma yok)', () {
+      final r = parseQuickCapture('su 500, bugün harikaydı');
+      expect(r[0].type, CaptureType.water);
+      expect(r[1].type, CaptureType.unknown);
+      expect(r[1].raw, 'bugün harikaydı');
+    });
+  });
+
+  test('boş girdi → boş liste', () {
+    expect(parseQuickCapture('   '), isEmpty);
+  });
+}
