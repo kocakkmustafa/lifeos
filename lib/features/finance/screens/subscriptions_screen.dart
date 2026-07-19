@@ -146,6 +146,11 @@ class SubscriptionsScreen extends ConsumerWidget {
         Text(l10n.financeSubsActiveCount(subs.length),
             style: LifeType.caption(context)
                 .copyWith(color: LifeTokens.inkTertiary)),
+        const SizedBox(height: 2),
+        // v2 L4.1 — yıllık toplam (araştırma 09/11: yıllık maliyet farkındalığı).
+        Text(l10n.financeSubsYearlyTotal('$symbol${_fmt(monthlyTotal * 12)}'),
+            style: LifeType.caption(context)
+                .copyWith(color: LifeTokens.inkTertiary)),
         const SizedBox(height: LifeTokens.space5),
         Text(l10n.financeSubsSectionActive,
             style: LifeType.sectionLabel(context)),
@@ -188,9 +193,17 @@ class SubscriptionsScreen extends ConsumerWidget {
                   Text(sub.title,
                       style: LifeType.h2(context).copyWith(fontSize: 16)),
                   const SizedBox(height: 2),
-                  Text(sub.category,
+                  Text('${_kindLabel(l10n, sub.kind)} · ${sub.category}',
                       style:
                           LifeType.caption(context).copyWith(fontSize: 12)),
+                  if (_isDue(sub)) ...[
+                    const SizedBox(height: 4),
+                    Text(l10n.financeSubsDueBadge,
+                        style: LifeType.caption(context).copyWith(
+                            fontSize: 11,
+                            color: LifeTokens.warning,
+                            fontWeight: FontWeight.w600)),
+                  ],
                 ],
               ),
             ),
@@ -209,6 +222,23 @@ class SubscriptionsScreen extends ConsumerWidget {
       ),
     );
   }
+
+  static bool _isDue(SubscriptionView sub) {
+    final d = sub.nextChargeDate;
+    if (d == null) return false;
+    final now = DateTime.now();
+    final today =
+        '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+    return d.compareTo(today) <= 0;
+  }
+
+  static String _kindLabel(AppLocalizations l10n, String kind) =>
+      switch (kind) {
+        'bill' => l10n.financeSubKindBill,
+        'rent' => l10n.financeSubKindRent,
+        'salary' => l10n.financeSubKindSalary,
+        _ => l10n.financeSubKindSubscription,
+      };
 
   Future<bool> _confirmDelete(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
@@ -240,6 +270,8 @@ class SubscriptionsScreen extends ConsumerWidget {
         TextEditingController(text: sub == null ? '' : _fmt(sub.amount));
     final categoryCtrl = TextEditingController(text: sub?.category ?? '');
     var period = sub?.period ?? 'monthly';
+    var kind = sub?.kind ?? 'subscription';
+    var nextCharge = sub?.nextChargeDate;
 
     await showModalBottomSheet<void>(
       context: context,
@@ -282,6 +314,26 @@ class SubscriptionsScreen extends ConsumerWidget {
                     labelText: l10n.financeSubsFieldCategory),
               ),
               const SizedBox(height: 12),
+              // v2 L4.1 — tür: abonelik/fatura/kira TEK kavramın görünümleri;
+              // Maaş gelir akışıdır (txType kuralı kaydetmede uygulanır).
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final k in const [
+                    'subscription',
+                    'bill',
+                    'rent',
+                    'salary'
+                  ])
+                    ChoiceChip(
+                      label: Text(_kindLabel(l10n, k)),
+                      selected: kind == k,
+                      onSelected: (_) => setSheet(() => kind = k),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
               Wrap(
                 spacing: 8,
                 children: [
@@ -296,6 +348,32 @@ class SubscriptionsScreen extends ConsumerWidget {
                     onSelected: (_) => setSheet(() => period = 'yearly'),
                   ),
                 ],
+              ),
+              const SizedBox(height: 12),
+              // v2 L4.1 — sonraki vade: verilirse hub'daki "vadesi gelenler"
+              // onay akışına ve hatırlatmalara girer; boş = yalnız envanter.
+              InkWell(
+                onTap: () async {
+                  final now = DateTime.now();
+                  final picked = await showDatePicker(
+                    context: ctx,
+                    initialDate: nextCharge == null
+                        ? now
+                        : (DateTime.tryParse(nextCharge!) ?? now),
+                    firstDate: DateTime(now.year - 1),
+                    lastDate: DateTime(now.year + 5),
+                  );
+                  if (picked != null) {
+                    setSheet(() => nextCharge =
+                        '${picked.year.toString().padLeft(4, '0')}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}');
+                  }
+                },
+                child: InputDecorator(
+                  decoration: InputDecoration(
+                      labelText: l10n.financeSubsFieldNextCharge),
+                  child: Text(nextCharge ?? '—',
+                      style: LifeType.body(context).copyWith(fontSize: 14)),
+                ),
               ),
               const SizedBox(height: 12),
               LifeButton(
@@ -315,8 +393,10 @@ class SubscriptionsScreen extends ConsumerWidget {
                         category: categoryCtrl.text.trim().isEmpty
                             ? l10n.financeAssetTypeOther
                             : categoryCtrl.text.trim(),
-                        nextChargeDate: sub?.nextChargeDate,
+                        nextChargeDate: nextCharge,
                         currency: sub?.currency ?? 'USD',
+                        kind: kind,
+                        txType: kind == 'salary' ? 'income' : 'expense',
                       );
                   if (context.mounted) context.pop();
                   ref.invalidate(subscriptionsProvider);

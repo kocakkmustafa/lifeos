@@ -66,7 +66,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 17;
+  int get schemaVersion => 18;
 
   @override
   Future<void> close() {
@@ -323,6 +323,12 @@ class AppDatabase extends _$AppDatabase {
           // v16 → v17: RoutineLogs.skipped — bilinçli atlama (v2 L2.2).
           if (from < 17) {
             await m.addColumn(routineLogs, routineLogs.skipped);
+          }
+          // v17 → v18: Subscriptions genelleştirme (v2 L4.1) — kind + txType.
+          // Pure additive; mevcut satırlar default'larla abonelik/gider kalır.
+          if (from < 18) {
+            await m.addColumn(subscriptions, subscriptions.kind);
+            await m.addColumn(subscriptions, subscriptions.txType);
           }
         },
         beforeOpen: (details) async {

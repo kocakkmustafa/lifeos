@@ -810,6 +810,204 @@ abstract class AppLocalizations {
   /// **'Mood'**
   String get captureTypeMood;
 
+  /// No description provided for @financeDueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'DUE NOW'**
+  String get financeDueTitle;
+
+  /// No description provided for @financeDueConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Log it'**
+  String get financeDueConfirm;
+
+  /// No description provided for @financeDueSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get financeDueSkip;
+
+  /// No description provided for @financeDueLoggedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} logged'**
+  String financeDueLoggedSnack(Object title);
+
+  /// No description provided for @financeSubsYearlyTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'≈ {amount} / year'**
+  String financeSubsYearlyTotal(Object amount);
+
+  /// No description provided for @financeSubsDueBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'due now'**
+  String get financeSubsDueBadge;
+
+  /// No description provided for @financeSubKindSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription'**
+  String get financeSubKindSubscription;
+
+  /// No description provided for @financeSubKindBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill'**
+  String get financeSubKindBill;
+
+  /// No description provided for @financeSubKindRent.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent'**
+  String get financeSubKindRent;
+
+  /// No description provided for @financeSubKindSalary.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary'**
+  String get financeSubKindSalary;
+
+  /// No description provided for @financeSubsFieldNextCharge.
+  ///
+  /// In en, this message translates to:
+  /// **'Next due date (optional)'**
+  String get financeSubsFieldNextCharge;
+
+  /// No description provided for @financeBudgetMethodFlat.
+  ///
+  /// In en, this message translates to:
+  /// **'Free-form'**
+  String get financeBudgetMethodFlat;
+
+  /// No description provided for @financeBudgetMethod503020.
+  ///
+  /// In en, this message translates to:
+  /// **'50/30/20'**
+  String get financeBudgetMethod503020;
+
+  /// No description provided for @financeBudgetMethodZeroBased.
+  ///
+  /// In en, this message translates to:
+  /// **'Zero-based'**
+  String get financeBudgetMethodZeroBased;
+
+  /// No description provided for @financeBudgetUnassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Unassigned: {amount}'**
+  String financeBudgetUnassigned(Object amount);
+
+  /// No description provided for @financeBudgetOverAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Over-assigned: {amount}'**
+  String financeBudgetOverAssigned(Object amount);
+
+  /// No description provided for @financeBudgetAllAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Every unit has a job.'**
+  String get financeBudgetAllAssigned;
+
+  /// No description provided for @financeBudgetNoIncomeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'No income logged this month — targets can\'t be derived, and we don\'t invent them.'**
+  String get financeBudgetNoIncomeNote;
+
+  /// No description provided for @financeBudgetApply503020.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply from real income'**
+  String get financeBudgetApply503020;
+
+  /// No description provided for @financeBudget503020Applied.
+  ///
+  /// In en, this message translates to:
+  /// **'3 envelopes set from this month\'s real income'**
+  String get financeBudget503020Applied;
+
+  /// No description provided for @financeBudgetCatNeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs'**
+  String get financeBudgetCatNeeds;
+
+  /// No description provided for @financeBudgetCatWants.
+  ///
+  /// In en, this message translates to:
+  /// **'Wants'**
+  String get financeBudgetCatWants;
+
+  /// No description provided for @financeBudgetCatSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings'**
+  String get financeBudgetCatSavings;
+
+  /// No description provided for @financeReflectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'WEEKLY REFLECTION'**
+  String get financeReflectTitle;
+
+  /// No description provided for @financeReflectObservation.
+  ///
+  /// In en, this message translates to:
+  /// **'This week you spent {amount} — {category} led.'**
+  String financeReflectObservation(Object amount, Object category);
+
+  /// No description provided for @financeReflectQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Which of it felt right, which was habit? No judgment — just noticing.'**
+  String get financeReflectQuestion;
+
+  /// No description provided for @financeReflectCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Jot a note'**
+  String get financeReflectCta;
+
+  /// No description provided for @financeReflectJournalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly money reflection'**
+  String get financeReflectJournalTitle;
+
+  /// No description provided for @financeReflectSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to your journal'**
+  String get financeReflectSaved;
+
+  /// No description provided for @financeDueNotifTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A recurring item is due'**
+  String get financeDueNotifTitle;
+
+  /// No description provided for @financeDueNotifBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm or skip it on the Finance screen — nothing is logged without you.'**
+  String get financeDueNotifBody;
+
+  /// No description provided for @financeReflectNotifTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'2-minute money reflection'**
+  String get financeReflectNotifTitle;
+
+  /// No description provided for @financeReflectNotifBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The week is closing — a quick look at where it went.'**
+  String get financeReflectNotifBody;
+
   /// No description provided for @brainInsightHideWrong.
   ///
   /// In en, this message translates to:

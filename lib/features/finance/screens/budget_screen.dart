@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/features/finance/data/finance_prefs_store.dart';
+import 'package:lifeos/features/finance/domain/services/budget_engine.dart';
 import 'package:lifeos/features/finance/domain/services/currency_service.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
@@ -74,6 +76,7 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
             },
           ),
           const SizedBox(height: LifeTokens.space5),
+          _methodologySection(context),
           budgetsAsync.when(
             loading: () => const Padding(
               padding: EdgeInsets.symmetric(vertical: 40),
@@ -94,6 +97,156 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  // ════════════════════════════════════════════════════════════════════
+  // v2 L4.4 — bütçe metodolojisi: flat / 50-30-20 / zero-based.
+  // Kural: her sayı GERÇEK veriden türetilir (bu ayın income işlemleri);
+  // gelir kaydı yoksa hedef UYDURULMAZ — dürüst not gösterilir.
+  // ════════════════════════════════════════════════════════════════════
+
+  Widget _methodologySection(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final method =
+        ref.watch(budgetMethodologyProvider).value ?? budgetMethodFlat;
+    final income = ref.watch(monthlyIncomeProvider).value ?? 0;
+    final rows = ref.watch(budgetsProvider).value ?? const <BudgetRow>[];
+    final symbol = rows.isEmpty
+        ? CurrencyService.symbol('USD')
+        : CurrencyService.symbol(rows.first.currency);
+
+    final chips = <(String, String)>[
+      (budgetMethodFlat, l10n.financeBudgetMethodFlat),
+      (budgetMethodFiftyThirtyTwenty, l10n.financeBudgetMethod503020),
+      (budgetMethodZeroBased, l10n.financeBudgetMethodZeroBased),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: 8,
+          children: [
+            for (final (key, label) in chips)
+              ChoiceChip(
+                label: Text(label),
+                selected: method == key,
+                onSelected: (_) async {
+                  await persistBudgetMethodology(key);
+                  ref.invalidate(budgetMethodologyProvider);
+                },
+              ),
+          ],
+        ),
+        if (method == budgetMethodZeroBased) ...[
+          const SizedBox(height: LifeTokens.space3),
+          _zeroBasedBanner(context, l10n, income, rows, symbol),
+        ],
+        if (method == budgetMethodFiftyThirtyTwenty) ...[
+          const SizedBox(height: LifeTokens.space3),
+          _fiftyThirtyTwentyCard(context, l10n, income, symbol),
+        ],
+        const SizedBox(height: LifeTokens.space4),
+      ],
+    );
+  }
+
+  Widget _zeroBasedBanner(BuildContext context, AppLocalizations l10n,
+      double income, List<BudgetRow> rows, String symbol) {
+    if (income <= 0) {
+      return Text(l10n.financeBudgetNoIncomeNote,
+          style: LifeType.caption(context));
+    }
+    const engine = BudgetEngine();
+    final unassigned = engine.calculateUnassigned(
+      totalIncome: income,
+      envelopes: [
+        for (final r in rows)
+          EnvelopeState(
+            id: r.id,
+            name: r.category,
+            allocatedAmount: r.limit,
+            spentAmount: r.actual,
+            rolloverAmount: 0,
+            allowRollover: false,
+          ),
+      ],
+    );
+    final String text;
+    final Color color;
+    if (unassigned.abs() < 0.01) {
+      text = l10n.financeBudgetAllAssigned;
+      color = LifeTokens.success;
+    } else if (unassigned > 0) {
+      text = l10n
+          .financeBudgetUnassigned('$symbol${unassigned.toStringAsFixed(0)}');
+      color = LifeTokens.accent;
+    } else {
+      text = l10n.financeBudgetOverAssigned(
+          '$symbol${unassigned.abs().toStringAsFixed(0)}');
+      color = LifeTokens.warning;
+    }
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
+        border: Border.all(color: color.withValues(alpha: 0.35)),
+      ),
+      child: Text(text,
+          style: LifeType.body(context)
+              .copyWith(fontSize: 13, fontWeight: FontWeight.w600)),
+    );
+  }
+
+  Widget _fiftyThirtyTwentyCard(BuildContext context, AppLocalizations l10n,
+      double income, String symbol) {
+    if (income <= 0) {
+      return Text(l10n.financeBudgetNoIncomeNote,
+          style: LifeType.caption(context));
+    }
+    final targets = <(String, double)>[
+      (l10n.financeBudgetCatNeeds, income * 0.5),
+      (l10n.financeBudgetCatWants, income * 0.3),
+      (l10n.financeBudgetCatSavings, income * 0.2),
+    ];
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: LifeTokens.bgInset,
+        borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
+        border: Border.all(color: LifeTokens.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final (label, amount) in targets)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text('$label · $symbol${amount.toStringAsFixed(0)}',
+                  style: LifeType.body(context).copyWith(fontSize: 13)),
+            ),
+          const SizedBox(height: 6),
+          LifeButton(
+            label: l10n.financeBudgetApply503020,
+            icon: Icons.playlist_add_check,
+            onPressed: () => _applyFiftyThirtyTwenty(targets),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// 50/30/20 zarflarını GERÇEK aylık gelirden üretir (eşleme repo'da —
+  /// mimari kural: ekran data katmanına inmez).
+  Future<void> _applyFiftyThirtyTwenty(List<(String, double)> targets) async {
+    final l10n = AppLocalizations.of(context)!;
+    await ref.read(financePlanningRepoProvider).applyBudgetTargets(targets);
+    ref.invalidate(budgetsProvider);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.financeBudget503020Applied)),
     );
   }
 

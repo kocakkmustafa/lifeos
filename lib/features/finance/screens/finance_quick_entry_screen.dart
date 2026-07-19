@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/app/di/exports/finance_models.dart';
 import 'package:lifeos/features/finance/domain/providers/finance_today_providers.dart';
+import 'package:lifeos/features/finance/domain/finance_entry_service.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -414,13 +415,13 @@ class _FinanceQuickEntryScreenState
     }
 
     final date = ref.read(financeTodayDateProvider);
-    final entry = DailyFinanceEntry(
-      date: date,
-      type: _entryType,
-      amount: amount,
-      category: _categoryLabels(context)[_categoryIdx],
-    );
-    ref.read(financeEntriesProvider(date).notifier).addEntry(entry);
+    // Tek-yazar köprü (L4.0): Hive (Today) + Drift (hub/bütçe) birlikte.
+    ref.read(financeEntryServiceProvider).record(
+          type: _entryType,
+          amount: amount,
+          category: _categoryLabels(context)[_categoryIdx],
+          date: date,
+        );
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(

@@ -94,18 +94,26 @@ class FinanceBudgets extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-/// A recurring subscription / fixed expense (e.g. streaming, gym). Monthly
-/// equivalent is computed on read (yearly ÷ 12).
+/// A recurring money flow: subscription, bill, rent OR salary (v2 L4.1
+/// generalization — one concept, no twin "recurring rules" table). Monthly
+/// equivalent is computed on read.
 @DataClassName('SubscriptionData')
 class Subscriptions extends Table {
   TextColumn get id => text()();
   TextColumn get title => text()();
   RealColumn get amount => real()();
-  TextColumn get period =>
-      text().withDefault(const Constant('monthly'))(); // monthly | yearly
+  TextColumn get period => text().withDefault(const Constant(
+      'monthly'))(); // daily|weekly|biweekly|monthly|quarterly|yearly
   TextColumn get category => text().withDefault(const Constant('diğer'))();
   TextColumn get nextChargeDate => text().nullable()(); // ISO yyyy-MM-dd
   TextColumn get currency => text().withDefault(const Constant('USD'))();
+
+  /// v2 L4.1: subscription | bill | rent | salary — envanter ayrımı.
+  TextColumn get kind =>
+      text().withDefault(const Constant('subscription'))();
+
+  /// v2 L4.1: expense | income (maaş gibi gelir akışları için).
+  TextColumn get txType => text().withDefault(const Constant('expense'))();
 
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();

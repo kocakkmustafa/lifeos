@@ -4,8 +4,7 @@ import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/capture_brain_bridge.dart';
 import 'package:lifeos/features/brain/mood_brain_controller.dart';
-import 'package:lifeos/features/finance/data/models/finance_models.dart';
-import 'package:lifeos/features/finance/domain/providers/finance_today_providers.dart';
+import 'package:lifeos/features/finance/domain/finance_entry_service.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/domain/quick_capture_apply_service.dart';
@@ -22,10 +21,10 @@ class _RiverpodSinks implements QuickCaptureSinks {
   @override
   Future<void> addFinance(
       String type, double amount, String? note, DateTime date) async {
-    final day = _bucket(date);
-    await _ref.read(financeEntriesProvider(day).notifier).addEntry(
-          DailyFinanceEntry(date: day, type: type, amount: amount, note: note),
-        );
+    // Tek-yazar köprü (L4.0): Hive (Today şeridi) + Drift (hub/bütçe) birlikte.
+    await _ref
+        .read(financeEntryServiceProvider)
+        .record(type: type, amount: amount, note: note, date: date);
   }
 
   @override

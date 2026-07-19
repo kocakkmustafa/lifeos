@@ -4,6 +4,11 @@ import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/data/database/app_database.dart' show FinanceTransactionData;
+import 'package:lifeos/features/finance/domain/recurring_service.dart';
+import 'package:lifeos/domain/compute/finance_reflection.dart';
+import 'package:lifeos/features/finance/data/finance_prefs_store.dart';
+import 'package:lifeos/features/journal/domain/models/journal_entry.dart';
+import 'package:lifeos/features/journal/domain/providers/journal_provider.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -46,6 +51,8 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
         children: [
           _hero(context),
           const SizedBox(height: LifeTokens.space5),
+          _dueCard(context),
+          _reflectionCard(context),
           PillNav(
             items: pills,
             selectedIndex: _pill,
@@ -83,6 +90,204 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
   }
 
   // ════════════════════════════════════════════════════════════════════
+  // Vadesi gelenler (v2 L4.1) — tek-dokunuş Onayla/Atla. SESSİZ otomatik
+  // kayıt YOK: her tekrar kullanıcı kararıyla deftere düşer. Boşken hiç
+  // görünmez.
+  // ════════════════════════════════════════════════════════════════════
+
+  Widget _dueCard(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final due = ref.watch(dueSubscriptionsProvider).value ?? const [];
+    final symbol = ref.watch(currencySymbolProvider).value ?? r'$';
+    if (due.isEmpty) return const SizedBox.shrink();
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: LifeTokens.space5),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
+      decoration: BoxDecoration(
+        color: LifeTokens.bgInset,
+        borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+        border: Border.all(color: LifeTokens.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.financeDueTitle, style: LifeType.sectionLabel(context)),
+          for (final s in due)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(s.title,
+                            style:
+                                LifeType.h2(context).copyWith(fontSize: 15),
+                            overflow: TextOverflow.ellipsis),
+                        Text('$symbol${s.amount.toStringAsFixed(0)}',
+                            style: LifeType.caption(context)
+                                .copyWith(fontSize: 12)),
+                      ],
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => _skipDue(s),
+                    child: Text(l10n.financeDueSkip,
+                        style: LifeType.body(context).copyWith(
+                            fontSize: 13, color: LifeTokens.inkSecondary)),
+                  ),
+                  TextButton(
+                    onPressed: () => _confirmDue(s),
+                    child: Text(l10n.financeDueConfirm,
+                        style: LifeType.body(context).copyWith(
+                            fontSize: 13,
+                            color: LifeTokens.accent,
+                            fontWeight: FontWeight.w700)),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _confirmDue(SubscriptionView s) async {
+    final l10n = AppLocalizations.of(context)!;
+    await ref.read(recurringServiceProvider).confirm(s);
+    ref.invalidate(dueSubscriptionsProvider);
+    ref.invalidate(todayTransactionsProvider);
+    ref.invalidate(subscriptionsProvider);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.financeDueLoggedSnack(s.title))),
+    );
+  }
+
+  Future<void> _skipDue(SubscriptionView s) async {
+    await ref.read(recurringServiceProvider).skip(s);
+    ref.invalidate(dueSubscriptionsProvider);
+    ref.invalidate(subscriptionsProvider);
+  }
+
+  // ════════════════════════════════════════════════════════════════════
+  // Kakeibo-yansıma (v2 L4.5) — hafta sonu, veri-kanıtlı, yargısız.
+  // L1.5 kalıbı: gözlem (gerçek toplam + baş kategori) + yargısız soru.
+  // Not journal'a yazılır; bu hafta yazıldıysa kart görünmez.
+  // ════════════════════════════════════════════════════════════════════
+
+  Widget _reflectionCard(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final now = DateTime.now();
+    if (now.weekday < DateTime.saturday) return const SizedBox.shrink();
+    final data = ref.watch(weeklyReflectionProvider).value;
+    if (data == null || data.done || data.total <= 0) {
+      return const SizedBox.shrink();
+    }
+    final symbol = ref.watch(currencySymbolProvider).value ?? r'$';
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: LifeTokens.space5),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: LifeTokens.bgInset,
+        borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+        border: Border.all(color: LifeTokens.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.financeReflectTitle,
+              style: LifeType.sectionLabel(context)),
+          const SizedBox(height: 8),
+          Text(
+            l10n.financeReflectObservation(
+                '$symbol${data.total.toStringAsFixed(0)}',
+                data.topCategory ?? '—'),
+            style: LifeType.body(context).copyWith(fontSize: 14, height: 1.5),
+          ),
+          const SizedBox(height: 4),
+          Text(l10n.financeReflectQuestion,
+              style: LifeType.caption(context)
+                  .copyWith(fontSize: 12.5, height: 1.5)),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: _openReflectionNote,
+              child: Text(l10n.financeReflectCta,
+                  style: LifeType.body(context).copyWith(
+                      fontSize: 13,
+                      color: LifeTokens.accent,
+                      fontWeight: FontWeight.w700)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _openReflectionNote() async {
+    final l10n = AppLocalizations.of(context)!;
+    final ctrl = TextEditingController();
+    final saved = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: LifeTokens.bgPrimary,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.only(
+          left: 20,
+          right: 20,
+          top: 20,
+          bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l10n.financeReflectTitle, style: LifeType.h2(ctx)),
+            const SizedBox(height: 12),
+            TextField(
+              controller: ctrl,
+              maxLines: 4,
+              autofocus: true,
+              decoration:
+                  InputDecoration(hintText: l10n.financeReflectQuestion),
+            ),
+            const SizedBox(height: 12),
+            LifeButton.accent(
+              label: l10n.financeReflectCta,
+              icon: Icons.check,
+              onPressed: () => Navigator.of(ctx).pop(true),
+            ),
+          ],
+        ),
+      ),
+    );
+    final text = ctrl.text.trim();
+    ctrl.dispose();
+    if (saved != true || text.isEmpty) return;
+    await ref.read(journalProvider.notifier).addEntry(
+          JournalEntry.create(
+            date: DateTime.now(),
+            title: l10n.financeReflectJournalTitle,
+            content: text,
+          ),
+        );
+    await persistReflectionDone(weekKeyOf(DateTime.now()));
+    ref.invalidate(weeklyReflectionProvider);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.financeReflectSaved)),
+    );
+  }
+
+  // ════════════════════════════════════════════════════════════════════
   // Bugün — gerçek işlemler (Drift). Diğer pill'ler dedicated ekrana gider.
   // ════════════════════════════════════════════════════════════════════
 
@@ -113,7 +318,10 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
 
   Widget _txRow(BuildContext context, FinanceTransactionData tx, String symbol,
       {required bool last}) {
-    final isIncome = tx.type == 'income' || tx.type == 'saving';
+    // Toleranslı okuma: eski AI kayıtları 'saving' (tekil) yazmıştı; kanonik
+    // set 'savings'. Görüntü katmanı ikisini de pozitif akış sayar.
+    const positive = {'income', 'saving', 'savings', 'investment_allocation'};
+    final isIncome = positive.contains(tx.type);
     final sign = isIncome ? '+' : '-';
     final color = isIncome ? LifeTokens.success : LifeTokens.danger;
     final t = tx.createdAt.toLocal();

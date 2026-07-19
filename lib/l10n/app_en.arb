@@ -178,6 +178,65 @@
   "captureTypeWorkout": "Exercise",
   "captureTypeSteps": "Steps",
   "captureTypeMood": "Mood",
+  "financeDueTitle": "DUE NOW",
+  "financeDueConfirm": "Log it",
+  "financeDueSkip": "Skip",
+  "financeDueLoggedSnack": "{title} logged",
+  "@financeDueLoggedSnack": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "financeSubsYearlyTotal": "≈ {amount} / year",
+  "@financeSubsYearlyTotal": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "financeSubsDueBadge": "due now",
+  "financeSubKindSubscription": "Subscription",
+  "financeSubKindBill": "Bill",
+  "financeSubKindRent": "Rent",
+  "financeSubKindSalary": "Salary",
+  "financeSubsFieldNextCharge": "Next due date (optional)",
+  "financeBudgetMethodFlat": "Free-form",
+  "financeBudgetMethod503020": "50/30/20",
+  "financeBudgetMethodZeroBased": "Zero-based",
+  "financeBudgetUnassigned": "Unassigned: {amount}",
+  "@financeBudgetUnassigned": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "financeBudgetOverAssigned": "Over-assigned: {amount}",
+  "@financeBudgetOverAssigned": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "financeBudgetAllAssigned": "Every unit has a job.",
+  "financeBudgetNoIncomeNote": "No income logged this month — targets can't be derived, and we don't invent them.",
+  "financeBudgetApply503020": "Apply from real income",
+  "financeBudget503020Applied": "3 envelopes set from this month's real income",
+  "financeBudgetCatNeeds": "Needs",
+  "financeBudgetCatWants": "Wants",
+  "financeBudgetCatSavings": "Savings",
+  "financeReflectTitle": "WEEKLY REFLECTION",
+  "financeReflectObservation": "This week you spent {amount} — {category} led.",
+  "@financeReflectObservation": {
+    "placeholders": {
+      "amount": {},
+      "category": {}
+    }
+  },
+  "financeReflectQuestion": "Which of it felt right, which was habit? No judgment — just noticing.",
+  "financeReflectCta": "Jot a note",
+  "financeReflectJournalTitle": "Weekly money reflection",
+  "financeReflectSaved": "Saved to your journal",
+  "financeDueNotifTitle": "A recurring item is due",
+  "financeDueNotifBody": "Confirm or skip it on the Finance screen — nothing is logged without you.",
+  "financeReflectNotifTitle": "2-minute money reflection",
+  "financeReflectNotifBody": "The week is closing — a quick look at where it went.",
   "brainInsightHideWrong": "Wrong · hide",
   "brainMiniChartInsufficient": "insufficient data",
   "brainAskFieldHint": "Ask your brain a question…",

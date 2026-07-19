@@ -121,7 +121,13 @@ class AiEntryApplyService {
   Future<void> _applyFinanceTx(AiAction action) async {
     final dateStr = action.date.isNotEmpty ? action.date : _todayStr();
     final amt = action.amount ?? 0;
-    final type = action.txType ?? 'expense';
+    // Kanonik type normalizasyonu (L4.0): AI şeması 'saving'/'invest' tekil
+    // üretebiliyor; depoya Hive sabitleriyle aynı kanonik set yazılır.
+    final type = switch (action.txType ?? 'expense') {
+      'saving' => 'savings',
+      'invest' => 'investment_allocation',
+      final t => t,
+    };
     final cat = action.category ?? 'general';
 
     DataValidator.financeTransaction(
