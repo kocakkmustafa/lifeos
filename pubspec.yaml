@@ -108,7 +108,7 @@ dependencies:
   # lib/features/brain/integrations/flutter_gemma_local_ai_service.dart calls
   # the real flutter_gemma API (no longer a stub/skeleton — see that file's
   # header for details). Pinned to avoid the package's fast-moving API surprises.
-  flutter_gemma: ^0.16.4
+  flutter_gemma: ^1.3.1
 
 dev_dependencies:
   flutter_test:
