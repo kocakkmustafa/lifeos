@@ -11138,6 +11138,2267 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionData> {
   }
 }
 
+class $PhysicalAssetsTable extends PhysicalAssets
+    with TableInfo<$PhysicalAssetsTable, PhysicalAssetData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PhysicalAssetsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('vehicle'),
+  );
+  static const VerificationMeta _purchaseDateMeta = const VerificationMeta(
+    'purchaseDate',
+  );
+  @override
+  late final GeneratedColumn<String> purchaseDate = GeneratedColumn<String>(
+    'purchase_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _purchaseCostMeta = const VerificationMeta(
+    'purchaseCost',
+  );
+  @override
+  late final GeneratedColumn<double> purchaseCost = GeneratedColumn<double>(
+    'purchase_cost',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _currencyMeta = const VerificationMeta(
+    'currency',
+  );
+  @override
+  late final GeneratedColumn<String> currency = GeneratedColumn<String>(
+    'currency',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('USD'),
+  );
+  static const VerificationMeta _warrantyUntilMeta = const VerificationMeta(
+    'warrantyUntil',
+  );
+  @override
+  late final GeneratedColumn<String> warrantyUntil = GeneratedColumn<String>(
+    'warranty_until',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _insuranceRenewalMeta = const VerificationMeta(
+    'insuranceRenewal',
+  );
+  @override
+  late final GeneratedColumn<String> insuranceRenewal = GeneratedColumn<String>(
+    'insurance_renewal',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _serialNoMeta = const VerificationMeta(
+    'serialNo',
+  );
+  @override
+  late final GeneratedColumn<String> serialNo = GeneratedColumn<String>(
+    'serial_no',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _makeMeta = const VerificationMeta('make');
+  @override
+  late final GeneratedColumn<String> make = GeneratedColumn<String>(
+    'make',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _modelMeta = const VerificationMeta('model');
+  @override
+  late final GeneratedColumn<String> model = GeneratedColumn<String>(
+    'model',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _modelYearMeta = const VerificationMeta(
+    'modelYear',
+  );
+  @override
+  late final GeneratedColumn<int> modelYear = GeneratedColumn<int>(
+    'model_year',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _mileageKmMeta = const VerificationMeta(
+    'mileageKm',
+  );
+  @override
+  late final GeneratedColumn<double> mileageKm = GeneratedColumn<double>(
+    'mileage_km',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fuelTypeMeta = const VerificationMeta(
+    'fuelType',
+  );
+  @override
+  late final GeneratedColumn<String> fuelType = GeneratedColumn<String>(
+    'fuel_type',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    kind,
+    purchaseDate,
+    purchaseCost,
+    currency,
+    warrantyUntil,
+    insuranceRenewal,
+    serialNo,
+    make,
+    model,
+    modelYear,
+    mileageKm,
+    fuelType,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'physical_assets';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PhysicalAssetData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    }
+    if (data.containsKey('purchase_date')) {
+      context.handle(
+        _purchaseDateMeta,
+        purchaseDate.isAcceptableOrUnknown(
+          data['purchase_date']!,
+          _purchaseDateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('purchase_cost')) {
+      context.handle(
+        _purchaseCostMeta,
+        purchaseCost.isAcceptableOrUnknown(
+          data['purchase_cost']!,
+          _purchaseCostMeta,
+        ),
+      );
+    }
+    if (data.containsKey('currency')) {
+      context.handle(
+        _currencyMeta,
+        currency.isAcceptableOrUnknown(data['currency']!, _currencyMeta),
+      );
+    }
+    if (data.containsKey('warranty_until')) {
+      context.handle(
+        _warrantyUntilMeta,
+        warrantyUntil.isAcceptableOrUnknown(
+          data['warranty_until']!,
+          _warrantyUntilMeta,
+        ),
+      );
+    }
+    if (data.containsKey('insurance_renewal')) {
+      context.handle(
+        _insuranceRenewalMeta,
+        insuranceRenewal.isAcceptableOrUnknown(
+          data['insurance_renewal']!,
+          _insuranceRenewalMeta,
+        ),
+      );
+    }
+    if (data.containsKey('serial_no')) {
+      context.handle(
+        _serialNoMeta,
+        serialNo.isAcceptableOrUnknown(data['serial_no']!, _serialNoMeta),
+      );
+    }
+    if (data.containsKey('make')) {
+      context.handle(
+        _makeMeta,
+        make.isAcceptableOrUnknown(data['make']!, _makeMeta),
+      );
+    }
+    if (data.containsKey('model')) {
+      context.handle(
+        _modelMeta,
+        model.isAcceptableOrUnknown(data['model']!, _modelMeta),
+      );
+    }
+    if (data.containsKey('model_year')) {
+      context.handle(
+        _modelYearMeta,
+        modelYear.isAcceptableOrUnknown(data['model_year']!, _modelYearMeta),
+      );
+    }
+    if (data.containsKey('mileage_km')) {
+      context.handle(
+        _mileageKmMeta,
+        mileageKm.isAcceptableOrUnknown(data['mileage_km']!, _mileageKmMeta),
+      );
+    }
+    if (data.containsKey('fuel_type')) {
+      context.handle(
+        _fuelTypeMeta,
+        fuelType.isAcceptableOrUnknown(data['fuel_type']!, _fuelTypeMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PhysicalAssetData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PhysicalAssetData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      purchaseDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}purchase_date'],
+      ),
+      purchaseCost: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}purchase_cost'],
+      ),
+      currency: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency'],
+      )!,
+      warrantyUntil: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}warranty_until'],
+      ),
+      insuranceRenewal: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}insurance_renewal'],
+      ),
+      serialNo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}serial_no'],
+      ),
+      make: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}make'],
+      ),
+      model: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}model'],
+      ),
+      modelYear: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}model_year'],
+      ),
+      mileageKm: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}mileage_km'],
+      ),
+      fuelType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fuel_type'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $PhysicalAssetsTable createAlias(String alias) {
+    return $PhysicalAssetsTable(attachedDatabase, alias);
+  }
+}
+
+class PhysicalAssetData extends DataClass
+    implements Insertable<PhysicalAssetData> {
+  final String id;
+  final String name;
+
+  /// vehicle | appliance | electronics | other
+  final String kind;
+  final String? purchaseDate;
+  final double? purchaseCost;
+  final String currency;
+  final String? warrantyUntil;
+  final String? insuranceRenewal;
+  final String? serialNo;
+  final String? make;
+  final String? model;
+  final int? modelYear;
+  final double? mileageKm;
+
+  /// gasoline | diesel | hybrid | ev | lpg | other
+  final String? fuelType;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  const PhysicalAssetData({
+    required this.id,
+    required this.name,
+    required this.kind,
+    this.purchaseDate,
+    this.purchaseCost,
+    required this.currency,
+    this.warrantyUntil,
+    this.insuranceRenewal,
+    this.serialNo,
+    this.make,
+    this.model,
+    this.modelYear,
+    this.mileageKm,
+    this.fuelType,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['kind'] = Variable<String>(kind);
+    if (!nullToAbsent || purchaseDate != null) {
+      map['purchase_date'] = Variable<String>(purchaseDate);
+    }
+    if (!nullToAbsent || purchaseCost != null) {
+      map['purchase_cost'] = Variable<double>(purchaseCost);
+    }
+    map['currency'] = Variable<String>(currency);
+    if (!nullToAbsent || warrantyUntil != null) {
+      map['warranty_until'] = Variable<String>(warrantyUntil);
+    }
+    if (!nullToAbsent || insuranceRenewal != null) {
+      map['insurance_renewal'] = Variable<String>(insuranceRenewal);
+    }
+    if (!nullToAbsent || serialNo != null) {
+      map['serial_no'] = Variable<String>(serialNo);
+    }
+    if (!nullToAbsent || make != null) {
+      map['make'] = Variable<String>(make);
+    }
+    if (!nullToAbsent || model != null) {
+      map['model'] = Variable<String>(model);
+    }
+    if (!nullToAbsent || modelYear != null) {
+      map['model_year'] = Variable<int>(modelYear);
+    }
+    if (!nullToAbsent || mileageKm != null) {
+      map['mileage_km'] = Variable<double>(mileageKm);
+    }
+    if (!nullToAbsent || fuelType != null) {
+      map['fuel_type'] = Variable<String>(fuelType);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    return map;
+  }
+
+  PhysicalAssetsCompanion toCompanion(bool nullToAbsent) {
+    return PhysicalAssetsCompanion(
+      id: Value(id),
+      name: Value(name),
+      kind: Value(kind),
+      purchaseDate: purchaseDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(purchaseDate),
+      purchaseCost: purchaseCost == null && nullToAbsent
+          ? const Value.absent()
+          : Value(purchaseCost),
+      currency: Value(currency),
+      warrantyUntil: warrantyUntil == null && nullToAbsent
+          ? const Value.absent()
+          : Value(warrantyUntil),
+      insuranceRenewal: insuranceRenewal == null && nullToAbsent
+          ? const Value.absent()
+          : Value(insuranceRenewal),
+      serialNo: serialNo == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serialNo),
+      make: make == null && nullToAbsent ? const Value.absent() : Value(make),
+      model: model == null && nullToAbsent
+          ? const Value.absent()
+          : Value(model),
+      modelYear: modelYear == null && nullToAbsent
+          ? const Value.absent()
+          : Value(modelYear),
+      mileageKm: mileageKm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(mileageKm),
+      fuelType: fuelType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fuelType),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory PhysicalAssetData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PhysicalAssetData(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      kind: serializer.fromJson<String>(json['kind']),
+      purchaseDate: serializer.fromJson<String?>(json['purchaseDate']),
+      purchaseCost: serializer.fromJson<double?>(json['purchaseCost']),
+      currency: serializer.fromJson<String>(json['currency']),
+      warrantyUntil: serializer.fromJson<String?>(json['warrantyUntil']),
+      insuranceRenewal: serializer.fromJson<String?>(json['insuranceRenewal']),
+      serialNo: serializer.fromJson<String?>(json['serialNo']),
+      make: serializer.fromJson<String?>(json['make']),
+      model: serializer.fromJson<String?>(json['model']),
+      modelYear: serializer.fromJson<int?>(json['modelYear']),
+      mileageKm: serializer.fromJson<double?>(json['mileageKm']),
+      fuelType: serializer.fromJson<String?>(json['fuelType']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'kind': serializer.toJson<String>(kind),
+      'purchaseDate': serializer.toJson<String?>(purchaseDate),
+      'purchaseCost': serializer.toJson<double?>(purchaseCost),
+      'currency': serializer.toJson<String>(currency),
+      'warrantyUntil': serializer.toJson<String?>(warrantyUntil),
+      'insuranceRenewal': serializer.toJson<String?>(insuranceRenewal),
+      'serialNo': serializer.toJson<String?>(serialNo),
+      'make': serializer.toJson<String?>(make),
+      'model': serializer.toJson<String?>(model),
+      'modelYear': serializer.toJson<int?>(modelYear),
+      'mileageKm': serializer.toJson<double?>(mileageKm),
+      'fuelType': serializer.toJson<String?>(fuelType),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+    };
+  }
+
+  PhysicalAssetData copyWith({
+    String? id,
+    String? name,
+    String? kind,
+    Value<String?> purchaseDate = const Value.absent(),
+    Value<double?> purchaseCost = const Value.absent(),
+    String? currency,
+    Value<String?> warrantyUntil = const Value.absent(),
+    Value<String?> insuranceRenewal = const Value.absent(),
+    Value<String?> serialNo = const Value.absent(),
+    Value<String?> make = const Value.absent(),
+    Value<String?> model = const Value.absent(),
+    Value<int?> modelYear = const Value.absent(),
+    Value<double?> mileageKm = const Value.absent(),
+    Value<String?> fuelType = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+  }) => PhysicalAssetData(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    kind: kind ?? this.kind,
+    purchaseDate: purchaseDate.present ? purchaseDate.value : this.purchaseDate,
+    purchaseCost: purchaseCost.present ? purchaseCost.value : this.purchaseCost,
+    currency: currency ?? this.currency,
+    warrantyUntil: warrantyUntil.present
+        ? warrantyUntil.value
+        : this.warrantyUntil,
+    insuranceRenewal: insuranceRenewal.present
+        ? insuranceRenewal.value
+        : this.insuranceRenewal,
+    serialNo: serialNo.present ? serialNo.value : this.serialNo,
+    make: make.present ? make.value : this.make,
+    model: model.present ? model.value : this.model,
+    modelYear: modelYear.present ? modelYear.value : this.modelYear,
+    mileageKm: mileageKm.present ? mileageKm.value : this.mileageKm,
+    fuelType: fuelType.present ? fuelType.value : this.fuelType,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  PhysicalAssetData copyWithCompanion(PhysicalAssetsCompanion data) {
+    return PhysicalAssetData(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      purchaseDate: data.purchaseDate.present
+          ? data.purchaseDate.value
+          : this.purchaseDate,
+      purchaseCost: data.purchaseCost.present
+          ? data.purchaseCost.value
+          : this.purchaseCost,
+      currency: data.currency.present ? data.currency.value : this.currency,
+      warrantyUntil: data.warrantyUntil.present
+          ? data.warrantyUntil.value
+          : this.warrantyUntil,
+      insuranceRenewal: data.insuranceRenewal.present
+          ? data.insuranceRenewal.value
+          : this.insuranceRenewal,
+      serialNo: data.serialNo.present ? data.serialNo.value : this.serialNo,
+      make: data.make.present ? data.make.value : this.make,
+      model: data.model.present ? data.model.value : this.model,
+      modelYear: data.modelYear.present ? data.modelYear.value : this.modelYear,
+      mileageKm: data.mileageKm.present ? data.mileageKm.value : this.mileageKm,
+      fuelType: data.fuelType.present ? data.fuelType.value : this.fuelType,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PhysicalAssetData(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('kind: $kind, ')
+          ..write('purchaseDate: $purchaseDate, ')
+          ..write('purchaseCost: $purchaseCost, ')
+          ..write('currency: $currency, ')
+          ..write('warrantyUntil: $warrantyUntil, ')
+          ..write('insuranceRenewal: $insuranceRenewal, ')
+          ..write('serialNo: $serialNo, ')
+          ..write('make: $make, ')
+          ..write('model: $model, ')
+          ..write('modelYear: $modelYear, ')
+          ..write('mileageKm: $mileageKm, ')
+          ..write('fuelType: $fuelType, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    name,
+    kind,
+    purchaseDate,
+    purchaseCost,
+    currency,
+    warrantyUntil,
+    insuranceRenewal,
+    serialNo,
+    make,
+    model,
+    modelYear,
+    mileageKm,
+    fuelType,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PhysicalAssetData &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.kind == this.kind &&
+          other.purchaseDate == this.purchaseDate &&
+          other.purchaseCost == this.purchaseCost &&
+          other.currency == this.currency &&
+          other.warrantyUntil == this.warrantyUntil &&
+          other.insuranceRenewal == this.insuranceRenewal &&
+          other.serialNo == this.serialNo &&
+          other.make == this.make &&
+          other.model == this.model &&
+          other.modelYear == this.modelYear &&
+          other.mileageKm == this.mileageKm &&
+          other.fuelType == this.fuelType &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class PhysicalAssetsCompanion extends UpdateCompanion<PhysicalAssetData> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String> kind;
+  final Value<String?> purchaseDate;
+  final Value<double?> purchaseCost;
+  final Value<String> currency;
+  final Value<String?> warrantyUntil;
+  final Value<String?> insuranceRenewal;
+  final Value<String?> serialNo;
+  final Value<String?> make;
+  final Value<String?> model;
+  final Value<int?> modelYear;
+  final Value<double?> mileageKm;
+  final Value<String?> fuelType;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const PhysicalAssetsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.purchaseDate = const Value.absent(),
+    this.purchaseCost = const Value.absent(),
+    this.currency = const Value.absent(),
+    this.warrantyUntil = const Value.absent(),
+    this.insuranceRenewal = const Value.absent(),
+    this.serialNo = const Value.absent(),
+    this.make = const Value.absent(),
+    this.model = const Value.absent(),
+    this.modelYear = const Value.absent(),
+    this.mileageKm = const Value.absent(),
+    this.fuelType = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PhysicalAssetsCompanion.insert({
+    required String id,
+    required String name,
+    this.kind = const Value.absent(),
+    this.purchaseDate = const Value.absent(),
+    this.purchaseCost = const Value.absent(),
+    this.currency = const Value.absent(),
+    this.warrantyUntil = const Value.absent(),
+    this.insuranceRenewal = const Value.absent(),
+    this.serialNo = const Value.absent(),
+    this.make = const Value.absent(),
+    this.model = const Value.absent(),
+    this.modelYear = const Value.absent(),
+    this.mileageKm = const Value.absent(),
+    this.fuelType = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<PhysicalAssetData> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? kind,
+    Expression<String>? purchaseDate,
+    Expression<double>? purchaseCost,
+    Expression<String>? currency,
+    Expression<String>? warrantyUntil,
+    Expression<String>? insuranceRenewal,
+    Expression<String>? serialNo,
+    Expression<String>? make,
+    Expression<String>? model,
+    Expression<int>? modelYear,
+    Expression<double>? mileageKm,
+    Expression<String>? fuelType,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (kind != null) 'kind': kind,
+      if (purchaseDate != null) 'purchase_date': purchaseDate,
+      if (purchaseCost != null) 'purchase_cost': purchaseCost,
+      if (currency != null) 'currency': currency,
+      if (warrantyUntil != null) 'warranty_until': warrantyUntil,
+      if (insuranceRenewal != null) 'insurance_renewal': insuranceRenewal,
+      if (serialNo != null) 'serial_no': serialNo,
+      if (make != null) 'make': make,
+      if (model != null) 'model': model,
+      if (modelYear != null) 'model_year': modelYear,
+      if (mileageKm != null) 'mileage_km': mileageKm,
+      if (fuelType != null) 'fuel_type': fuelType,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PhysicalAssetsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String>? kind,
+    Value<String?>? purchaseDate,
+    Value<double?>? purchaseCost,
+    Value<String>? currency,
+    Value<String?>? warrantyUntil,
+    Value<String?>? insuranceRenewal,
+    Value<String?>? serialNo,
+    Value<String?>? make,
+    Value<String?>? model,
+    Value<int?>? modelYear,
+    Value<double?>? mileageKm,
+    Value<String?>? fuelType,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? rowid,
+  }) {
+    return PhysicalAssetsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      kind: kind ?? this.kind,
+      purchaseDate: purchaseDate ?? this.purchaseDate,
+      purchaseCost: purchaseCost ?? this.purchaseCost,
+      currency: currency ?? this.currency,
+      warrantyUntil: warrantyUntil ?? this.warrantyUntil,
+      insuranceRenewal: insuranceRenewal ?? this.insuranceRenewal,
+      serialNo: serialNo ?? this.serialNo,
+      make: make ?? this.make,
+      model: model ?? this.model,
+      modelYear: modelYear ?? this.modelYear,
+      mileageKm: mileageKm ?? this.mileageKm,
+      fuelType: fuelType ?? this.fuelType,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (purchaseDate.present) {
+      map['purchase_date'] = Variable<String>(purchaseDate.value);
+    }
+    if (purchaseCost.present) {
+      map['purchase_cost'] = Variable<double>(purchaseCost.value);
+    }
+    if (currency.present) {
+      map['currency'] = Variable<String>(currency.value);
+    }
+    if (warrantyUntil.present) {
+      map['warranty_until'] = Variable<String>(warrantyUntil.value);
+    }
+    if (insuranceRenewal.present) {
+      map['insurance_renewal'] = Variable<String>(insuranceRenewal.value);
+    }
+    if (serialNo.present) {
+      map['serial_no'] = Variable<String>(serialNo.value);
+    }
+    if (make.present) {
+      map['make'] = Variable<String>(make.value);
+    }
+    if (model.present) {
+      map['model'] = Variable<String>(model.value);
+    }
+    if (modelYear.present) {
+      map['model_year'] = Variable<int>(modelYear.value);
+    }
+    if (mileageKm.present) {
+      map['mileage_km'] = Variable<double>(mileageKm.value);
+    }
+    if (fuelType.present) {
+      map['fuel_type'] = Variable<String>(fuelType.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PhysicalAssetsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('kind: $kind, ')
+          ..write('purchaseDate: $purchaseDate, ')
+          ..write('purchaseCost: $purchaseCost, ')
+          ..write('currency: $currency, ')
+          ..write('warrantyUntil: $warrantyUntil, ')
+          ..write('insuranceRenewal: $insuranceRenewal, ')
+          ..write('serialNo: $serialNo, ')
+          ..write('make: $make, ')
+          ..write('model: $model, ')
+          ..write('modelYear: $modelYear, ')
+          ..write('mileageKm: $mileageKm, ')
+          ..write('fuelType: $fuelType, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AssetMaintenanceRecordsTable extends AssetMaintenanceRecords
+    with TableInfo<$AssetMaintenanceRecordsTable, AssetMaintenanceRecordData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AssetMaintenanceRecordsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _assetIdMeta = const VerificationMeta(
+    'assetId',
+  );
+  @override
+  late final GeneratedColumn<String> assetId = GeneratedColumn<String>(
+    'asset_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES physical_assets (id)',
+    ),
+  );
+  static const VerificationMeta _typeMeta = const VerificationMeta('type');
+  @override
+  late final GeneratedColumn<String> type = GeneratedColumn<String>(
+    'type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
+  @override
+  late final GeneratedColumn<double> amount = GeneratedColumn<double>(
+    'amount',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dateMeta = const VerificationMeta('date');
+  @override
+  late final GeneratedColumn<String> date = GeneratedColumn<String>(
+    'date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _odometerKmMeta = const VerificationMeta(
+    'odometerKm',
+  );
+  @override
+  late final GeneratedColumn<double> odometerKm = GeneratedColumn<double>(
+    'odometer_km',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _energyKwhMeta = const VerificationMeta(
+    'energyKwh',
+  );
+  @override
+  late final GeneratedColumn<double> energyKwh = GeneratedColumn<double>(
+    'energy_kwh',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _financeTxIdMeta = const VerificationMeta(
+    'financeTxId',
+  );
+  @override
+  late final GeneratedColumn<String> financeTxId = GeneratedColumn<String>(
+    'finance_tx_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    assetId,
+    type,
+    amount,
+    date,
+    odometerKm,
+    energyKwh,
+    note,
+    financeTxId,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'asset_maintenance_records';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AssetMaintenanceRecordData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('asset_id')) {
+      context.handle(
+        _assetIdMeta,
+        assetId.isAcceptableOrUnknown(data['asset_id']!, _assetIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_assetIdMeta);
+    }
+    if (data.containsKey('type')) {
+      context.handle(
+        _typeMeta,
+        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_typeMeta);
+    }
+    if (data.containsKey('amount')) {
+      context.handle(
+        _amountMeta,
+        amount.isAcceptableOrUnknown(data['amount']!, _amountMeta),
+      );
+    }
+    if (data.containsKey('date')) {
+      context.handle(
+        _dateMeta,
+        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dateMeta);
+    }
+    if (data.containsKey('odometer_km')) {
+      context.handle(
+        _odometerKmMeta,
+        odometerKm.isAcceptableOrUnknown(data['odometer_km']!, _odometerKmMeta),
+      );
+    }
+    if (data.containsKey('energy_kwh')) {
+      context.handle(
+        _energyKwhMeta,
+        energyKwh.isAcceptableOrUnknown(data['energy_kwh']!, _energyKwhMeta),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('finance_tx_id')) {
+      context.handle(
+        _financeTxIdMeta,
+        financeTxId.isAcceptableOrUnknown(
+          data['finance_tx_id']!,
+          _financeTxIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AssetMaintenanceRecordData map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AssetMaintenanceRecordData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      assetId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}asset_id'],
+      )!,
+      type: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}type'],
+      )!,
+      amount: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}amount'],
+      ),
+      date: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}date'],
+      )!,
+      odometerKm: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}odometer_km'],
+      ),
+      energyKwh: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}energy_kwh'],
+      ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      )!,
+      financeTxId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}finance_tx_id'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $AssetMaintenanceRecordsTable createAlias(String alias) {
+    return $AssetMaintenanceRecordsTable(attachedDatabase, alias);
+  }
+}
+
+class AssetMaintenanceRecordData extends DataClass
+    implements Insertable<AssetMaintenanceRecordData> {
+  final String id;
+  final String assetId;
+
+  /// service | fuel | charge | insurance | tax | repair | inspection | other
+  final String type;
+  final double? amount;
+  final String date;
+  final double? odometerKm;
+  final double? energyKwh;
+  final String note;
+
+  /// Finans köprüsü — yazılan FinanceTransactions.id; null = köprülenmedi.
+  /// v2 L5.4 T15.
+  final String? financeTxId;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  const AssetMaintenanceRecordData({
+    required this.id,
+    required this.assetId,
+    required this.type,
+    this.amount,
+    required this.date,
+    this.odometerKm,
+    this.energyKwh,
+    required this.note,
+    this.financeTxId,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['asset_id'] = Variable<String>(assetId);
+    map['type'] = Variable<String>(type);
+    if (!nullToAbsent || amount != null) {
+      map['amount'] = Variable<double>(amount);
+    }
+    map['date'] = Variable<String>(date);
+    if (!nullToAbsent || odometerKm != null) {
+      map['odometer_km'] = Variable<double>(odometerKm);
+    }
+    if (!nullToAbsent || energyKwh != null) {
+      map['energy_kwh'] = Variable<double>(energyKwh);
+    }
+    map['note'] = Variable<String>(note);
+    if (!nullToAbsent || financeTxId != null) {
+      map['finance_tx_id'] = Variable<String>(financeTxId);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    return map;
+  }
+
+  AssetMaintenanceRecordsCompanion toCompanion(bool nullToAbsent) {
+    return AssetMaintenanceRecordsCompanion(
+      id: Value(id),
+      assetId: Value(assetId),
+      type: Value(type),
+      amount: amount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(amount),
+      date: Value(date),
+      odometerKm: odometerKm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(odometerKm),
+      energyKwh: energyKwh == null && nullToAbsent
+          ? const Value.absent()
+          : Value(energyKwh),
+      note: Value(note),
+      financeTxId: financeTxId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(financeTxId),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory AssetMaintenanceRecordData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AssetMaintenanceRecordData(
+      id: serializer.fromJson<String>(json['id']),
+      assetId: serializer.fromJson<String>(json['assetId']),
+      type: serializer.fromJson<String>(json['type']),
+      amount: serializer.fromJson<double?>(json['amount']),
+      date: serializer.fromJson<String>(json['date']),
+      odometerKm: serializer.fromJson<double?>(json['odometerKm']),
+      energyKwh: serializer.fromJson<double?>(json['energyKwh']),
+      note: serializer.fromJson<String>(json['note']),
+      financeTxId: serializer.fromJson<String?>(json['financeTxId']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'assetId': serializer.toJson<String>(assetId),
+      'type': serializer.toJson<String>(type),
+      'amount': serializer.toJson<double?>(amount),
+      'date': serializer.toJson<String>(date),
+      'odometerKm': serializer.toJson<double?>(odometerKm),
+      'energyKwh': serializer.toJson<double?>(energyKwh),
+      'note': serializer.toJson<String>(note),
+      'financeTxId': serializer.toJson<String?>(financeTxId),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+    };
+  }
+
+  AssetMaintenanceRecordData copyWith({
+    String? id,
+    String? assetId,
+    String? type,
+    Value<double?> amount = const Value.absent(),
+    String? date,
+    Value<double?> odometerKm = const Value.absent(),
+    Value<double?> energyKwh = const Value.absent(),
+    String? note,
+    Value<String?> financeTxId = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+  }) => AssetMaintenanceRecordData(
+    id: id ?? this.id,
+    assetId: assetId ?? this.assetId,
+    type: type ?? this.type,
+    amount: amount.present ? amount.value : this.amount,
+    date: date ?? this.date,
+    odometerKm: odometerKm.present ? odometerKm.value : this.odometerKm,
+    energyKwh: energyKwh.present ? energyKwh.value : this.energyKwh,
+    note: note ?? this.note,
+    financeTxId: financeTxId.present ? financeTxId.value : this.financeTxId,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  AssetMaintenanceRecordData copyWithCompanion(
+    AssetMaintenanceRecordsCompanion data,
+  ) {
+    return AssetMaintenanceRecordData(
+      id: data.id.present ? data.id.value : this.id,
+      assetId: data.assetId.present ? data.assetId.value : this.assetId,
+      type: data.type.present ? data.type.value : this.type,
+      amount: data.amount.present ? data.amount.value : this.amount,
+      date: data.date.present ? data.date.value : this.date,
+      odometerKm: data.odometerKm.present
+          ? data.odometerKm.value
+          : this.odometerKm,
+      energyKwh: data.energyKwh.present ? data.energyKwh.value : this.energyKwh,
+      note: data.note.present ? data.note.value : this.note,
+      financeTxId: data.financeTxId.present
+          ? data.financeTxId.value
+          : this.financeTxId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AssetMaintenanceRecordData(')
+          ..write('id: $id, ')
+          ..write('assetId: $assetId, ')
+          ..write('type: $type, ')
+          ..write('amount: $amount, ')
+          ..write('date: $date, ')
+          ..write('odometerKm: $odometerKm, ')
+          ..write('energyKwh: $energyKwh, ')
+          ..write('note: $note, ')
+          ..write('financeTxId: $financeTxId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    assetId,
+    type,
+    amount,
+    date,
+    odometerKm,
+    energyKwh,
+    note,
+    financeTxId,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AssetMaintenanceRecordData &&
+          other.id == this.id &&
+          other.assetId == this.assetId &&
+          other.type == this.type &&
+          other.amount == this.amount &&
+          other.date == this.date &&
+          other.odometerKm == this.odometerKm &&
+          other.energyKwh == this.energyKwh &&
+          other.note == this.note &&
+          other.financeTxId == this.financeTxId &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class AssetMaintenanceRecordsCompanion
+    extends UpdateCompanion<AssetMaintenanceRecordData> {
+  final Value<String> id;
+  final Value<String> assetId;
+  final Value<String> type;
+  final Value<double?> amount;
+  final Value<String> date;
+  final Value<double?> odometerKm;
+  final Value<double?> energyKwh;
+  final Value<String> note;
+  final Value<String?> financeTxId;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const AssetMaintenanceRecordsCompanion({
+    this.id = const Value.absent(),
+    this.assetId = const Value.absent(),
+    this.type = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.date = const Value.absent(),
+    this.odometerKm = const Value.absent(),
+    this.energyKwh = const Value.absent(),
+    this.note = const Value.absent(),
+    this.financeTxId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AssetMaintenanceRecordsCompanion.insert({
+    required String id,
+    required String assetId,
+    required String type,
+    this.amount = const Value.absent(),
+    required String date,
+    this.odometerKm = const Value.absent(),
+    this.energyKwh = const Value.absent(),
+    this.note = const Value.absent(),
+    this.financeTxId = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       assetId = Value(assetId),
+       type = Value(type),
+       date = Value(date),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<AssetMaintenanceRecordData> custom({
+    Expression<String>? id,
+    Expression<String>? assetId,
+    Expression<String>? type,
+    Expression<double>? amount,
+    Expression<String>? date,
+    Expression<double>? odometerKm,
+    Expression<double>? energyKwh,
+    Expression<String>? note,
+    Expression<String>? financeTxId,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (assetId != null) 'asset_id': assetId,
+      if (type != null) 'type': type,
+      if (amount != null) 'amount': amount,
+      if (date != null) 'date': date,
+      if (odometerKm != null) 'odometer_km': odometerKm,
+      if (energyKwh != null) 'energy_kwh': energyKwh,
+      if (note != null) 'note': note,
+      if (financeTxId != null) 'finance_tx_id': financeTxId,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AssetMaintenanceRecordsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? assetId,
+    Value<String>? type,
+    Value<double?>? amount,
+    Value<String>? date,
+    Value<double?>? odometerKm,
+    Value<double?>? energyKwh,
+    Value<String>? note,
+    Value<String?>? financeTxId,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? rowid,
+  }) {
+    return AssetMaintenanceRecordsCompanion(
+      id: id ?? this.id,
+      assetId: assetId ?? this.assetId,
+      type: type ?? this.type,
+      amount: amount ?? this.amount,
+      date: date ?? this.date,
+      odometerKm: odometerKm ?? this.odometerKm,
+      energyKwh: energyKwh ?? this.energyKwh,
+      note: note ?? this.note,
+      financeTxId: financeTxId ?? this.financeTxId,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (assetId.present) {
+      map['asset_id'] = Variable<String>(assetId.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(type.value);
+    }
+    if (amount.present) {
+      map['amount'] = Variable<double>(amount.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<String>(date.value);
+    }
+    if (odometerKm.present) {
+      map['odometer_km'] = Variable<double>(odometerKm.value);
+    }
+    if (energyKwh.present) {
+      map['energy_kwh'] = Variable<double>(energyKwh.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (financeTxId.present) {
+      map['finance_tx_id'] = Variable<String>(financeTxId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AssetMaintenanceRecordsCompanion(')
+          ..write('id: $id, ')
+          ..write('assetId: $assetId, ')
+          ..write('type: $type, ')
+          ..write('amount: $amount, ')
+          ..write('date: $date, ')
+          ..write('odometerKm: $odometerKm, ')
+          ..write('energyKwh: $energyKwh, ')
+          ..write('note: $note, ')
+          ..write('financeTxId: $financeTxId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AssetRemindersTable extends AssetReminders
+    with TableInfo<$AssetRemindersTable, AssetReminderData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AssetRemindersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _assetIdMeta = const VerificationMeta(
+    'assetId',
+  );
+  @override
+  late final GeneratedColumn<String> assetId = GeneratedColumn<String>(
+    'asset_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES physical_assets (id)',
+    ),
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('custom'),
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _dueDateMeta = const VerificationMeta(
+    'dueDate',
+  );
+  @override
+  late final GeneratedColumn<String> dueDate = GeneratedColumn<String>(
+    'due_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dueMileageKmMeta = const VerificationMeta(
+    'dueMileageKm',
+  );
+  @override
+  late final GeneratedColumn<double> dueMileageKm = GeneratedColumn<double>(
+    'due_mileage_km',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    assetId,
+    kind,
+    title,
+    dueDate,
+    dueMileageKm,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'asset_reminders';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AssetReminderData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('asset_id')) {
+      context.handle(
+        _assetIdMeta,
+        assetId.isAcceptableOrUnknown(data['asset_id']!, _assetIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_assetIdMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    }
+    if (data.containsKey('due_date')) {
+      context.handle(
+        _dueDateMeta,
+        dueDate.isAcceptableOrUnknown(data['due_date']!, _dueDateMeta),
+      );
+    }
+    if (data.containsKey('due_mileage_km')) {
+      context.handle(
+        _dueMileageKmMeta,
+        dueMileageKm.isAcceptableOrUnknown(
+          data['due_mileage_km']!,
+          _dueMileageKmMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AssetReminderData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AssetReminderData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      assetId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}asset_id'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      dueDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}due_date'],
+      ),
+      dueMileageKm: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}due_mileage_km'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $AssetRemindersTable createAlias(String alias) {
+    return $AssetRemindersTable(attachedDatabase, alias);
+  }
+}
+
+class AssetReminderData extends DataClass
+    implements Insertable<AssetReminderData> {
+  final String id;
+  final String assetId;
+
+  /// oil_change | inspection | tire_seasonal | battery_12v | brake_fluid |
+  /// service | custom — makine anahtarı; UI l10n'u kind'dan çözer, DB'de
+  /// LOKALİZE METİN SAKLANMAZ (v2 L4 registry dersi).
+  final String kind;
+
+  /// Yalnız 'custom' için kullanıcı metni.
+  final String title;
+  final String? dueDate;
+  final double? dueMileageKm;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  const AssetReminderData({
+    required this.id,
+    required this.assetId,
+    required this.kind,
+    required this.title,
+    this.dueDate,
+    this.dueMileageKm,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['asset_id'] = Variable<String>(assetId);
+    map['kind'] = Variable<String>(kind);
+    map['title'] = Variable<String>(title);
+    if (!nullToAbsent || dueDate != null) {
+      map['due_date'] = Variable<String>(dueDate);
+    }
+    if (!nullToAbsent || dueMileageKm != null) {
+      map['due_mileage_km'] = Variable<double>(dueMileageKm);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    return map;
+  }
+
+  AssetRemindersCompanion toCompanion(bool nullToAbsent) {
+    return AssetRemindersCompanion(
+      id: Value(id),
+      assetId: Value(assetId),
+      kind: Value(kind),
+      title: Value(title),
+      dueDate: dueDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dueDate),
+      dueMileageKm: dueMileageKm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dueMileageKm),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory AssetReminderData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AssetReminderData(
+      id: serializer.fromJson<String>(json['id']),
+      assetId: serializer.fromJson<String>(json['assetId']),
+      kind: serializer.fromJson<String>(json['kind']),
+      title: serializer.fromJson<String>(json['title']),
+      dueDate: serializer.fromJson<String?>(json['dueDate']),
+      dueMileageKm: serializer.fromJson<double?>(json['dueMileageKm']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'assetId': serializer.toJson<String>(assetId),
+      'kind': serializer.toJson<String>(kind),
+      'title': serializer.toJson<String>(title),
+      'dueDate': serializer.toJson<String?>(dueDate),
+      'dueMileageKm': serializer.toJson<double?>(dueMileageKm),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+    };
+  }
+
+  AssetReminderData copyWith({
+    String? id,
+    String? assetId,
+    String? kind,
+    String? title,
+    Value<String?> dueDate = const Value.absent(),
+    Value<double?> dueMileageKm = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+  }) => AssetReminderData(
+    id: id ?? this.id,
+    assetId: assetId ?? this.assetId,
+    kind: kind ?? this.kind,
+    title: title ?? this.title,
+    dueDate: dueDate.present ? dueDate.value : this.dueDate,
+    dueMileageKm: dueMileageKm.present ? dueMileageKm.value : this.dueMileageKm,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  AssetReminderData copyWithCompanion(AssetRemindersCompanion data) {
+    return AssetReminderData(
+      id: data.id.present ? data.id.value : this.id,
+      assetId: data.assetId.present ? data.assetId.value : this.assetId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      title: data.title.present ? data.title.value : this.title,
+      dueDate: data.dueDate.present ? data.dueDate.value : this.dueDate,
+      dueMileageKm: data.dueMileageKm.present
+          ? data.dueMileageKm.value
+          : this.dueMileageKm,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AssetReminderData(')
+          ..write('id: $id, ')
+          ..write('assetId: $assetId, ')
+          ..write('kind: $kind, ')
+          ..write('title: $title, ')
+          ..write('dueDate: $dueDate, ')
+          ..write('dueMileageKm: $dueMileageKm, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    assetId,
+    kind,
+    title,
+    dueDate,
+    dueMileageKm,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AssetReminderData &&
+          other.id == this.id &&
+          other.assetId == this.assetId &&
+          other.kind == this.kind &&
+          other.title == this.title &&
+          other.dueDate == this.dueDate &&
+          other.dueMileageKm == this.dueMileageKm &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class AssetRemindersCompanion extends UpdateCompanion<AssetReminderData> {
+  final Value<String> id;
+  final Value<String> assetId;
+  final Value<String> kind;
+  final Value<String> title;
+  final Value<String?> dueDate;
+  final Value<double?> dueMileageKm;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const AssetRemindersCompanion({
+    this.id = const Value.absent(),
+    this.assetId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.title = const Value.absent(),
+    this.dueDate = const Value.absent(),
+    this.dueMileageKm = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AssetRemindersCompanion.insert({
+    required String id,
+    required String assetId,
+    this.kind = const Value.absent(),
+    this.title = const Value.absent(),
+    this.dueDate = const Value.absent(),
+    this.dueMileageKm = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       assetId = Value(assetId),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<AssetReminderData> custom({
+    Expression<String>? id,
+    Expression<String>? assetId,
+    Expression<String>? kind,
+    Expression<String>? title,
+    Expression<String>? dueDate,
+    Expression<double>? dueMileageKm,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (assetId != null) 'asset_id': assetId,
+      if (kind != null) 'kind': kind,
+      if (title != null) 'title': title,
+      if (dueDate != null) 'due_date': dueDate,
+      if (dueMileageKm != null) 'due_mileage_km': dueMileageKm,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AssetRemindersCompanion copyWith({
+    Value<String>? id,
+    Value<String>? assetId,
+    Value<String>? kind,
+    Value<String>? title,
+    Value<String?>? dueDate,
+    Value<double?>? dueMileageKm,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? rowid,
+  }) {
+    return AssetRemindersCompanion(
+      id: id ?? this.id,
+      assetId: assetId ?? this.assetId,
+      kind: kind ?? this.kind,
+      title: title ?? this.title,
+      dueDate: dueDate ?? this.dueDate,
+      dueMileageKm: dueMileageKm ?? this.dueMileageKm,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (assetId.present) {
+      map['asset_id'] = Variable<String>(assetId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (dueDate.present) {
+      map['due_date'] = Variable<String>(dueDate.value);
+    }
+    if (dueMileageKm.present) {
+      map['due_mileage_km'] = Variable<double>(dueMileageKm.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AssetRemindersCompanion(')
+          ..write('id: $id, ')
+          ..write('assetId: $assetId, ')
+          ..write('kind: $kind, ')
+          ..write('title: $title, ')
+          ..write('dueDate: $dueDate, ')
+          ..write('dueMileageKm: $dueMileageKm, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $LifeProfilesTable extends LifeProfiles
     with TableInfo<$LifeProfilesTable, LifeProfileData> {
   @override
@@ -21353,6 +23614,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $FinanceBudgetsTable financeBudgets = $FinanceBudgetsTable(this);
   late final $FinanceGoalsTable financeGoals = $FinanceGoalsTable(this);
   late final $SubscriptionsTable subscriptions = $SubscriptionsTable(this);
+  late final $PhysicalAssetsTable physicalAssets = $PhysicalAssetsTable(this);
+  late final $AssetMaintenanceRecordsTable assetMaintenanceRecords =
+      $AssetMaintenanceRecordsTable(this);
+  late final $AssetRemindersTable assetReminders = $AssetRemindersTable(this);
   late final $LifeProfilesTable lifeProfiles = $LifeProfilesTable(this);
   late final $LongTermGoalsTable longTermGoals = $LongTermGoalsTable(this);
   late final $GoalProgressLogsTable goalProgressLogs = $GoalProgressLogsTable(
@@ -21411,6 +23676,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     financeBudgets,
     financeGoals,
     subscriptions,
+    physicalAssets,
+    assetMaintenanceRecords,
+    assetReminders,
     lifeProfiles,
     longTermGoals,
     goalProgressLogs,
@@ -28730,6 +30998,1548 @@ typedef $$SubscriptionsTableProcessedTableManager =
       SubscriptionData,
       PrefetchHooks Function()
     >;
+typedef $$PhysicalAssetsTableCreateCompanionBuilder =
+    PhysicalAssetsCompanion Function({
+      required String id,
+      required String name,
+      Value<String> kind,
+      Value<String?> purchaseDate,
+      Value<double?> purchaseCost,
+      Value<String> currency,
+      Value<String?> warrantyUntil,
+      Value<String?> insuranceRenewal,
+      Value<String?> serialNo,
+      Value<String?> make,
+      Value<String?> model,
+      Value<int?> modelYear,
+      Value<double?> mileageKm,
+      Value<String?> fuelType,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+typedef $$PhysicalAssetsTableUpdateCompanionBuilder =
+    PhysicalAssetsCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<String> kind,
+      Value<String?> purchaseDate,
+      Value<double?> purchaseCost,
+      Value<String> currency,
+      Value<String?> warrantyUntil,
+      Value<String?> insuranceRenewal,
+      Value<String?> serialNo,
+      Value<String?> make,
+      Value<String?> model,
+      Value<int?> modelYear,
+      Value<double?> mileageKm,
+      Value<String?> fuelType,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+
+final class $$PhysicalAssetsTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $PhysicalAssetsTable, PhysicalAssetData> {
+  $$PhysicalAssetsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static MultiTypedResultKey<
+    $AssetMaintenanceRecordsTable,
+    List<AssetMaintenanceRecordData>
+  >
+  _assetMaintenanceRecordsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.assetMaintenanceRecords,
+        aliasName: 'physical_assets__id__asset_maintenance_records__asset_id',
+      );
+
+  $$AssetMaintenanceRecordsTableProcessedTableManager
+  get assetMaintenanceRecordsRefs {
+    final manager = $$AssetMaintenanceRecordsTableTableManager(
+      $_db,
+      $_db.assetMaintenanceRecords,
+    ).filter((f) => f.assetId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _assetMaintenanceRecordsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$AssetRemindersTable, List<AssetReminderData>>
+  _assetRemindersRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.assetReminders,
+    aliasName: 'physical_assets__id__asset_reminders__asset_id',
+  );
+
+  $$AssetRemindersTableProcessedTableManager get assetRemindersRefs {
+    final manager = $$AssetRemindersTableTableManager(
+      $_db,
+      $_db.assetReminders,
+    ).filter((f) => f.assetId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_assetRemindersRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$PhysicalAssetsTableFilterComposer
+    extends Composer<_$AppDatabase, $PhysicalAssetsTable> {
+  $$PhysicalAssetsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get purchaseDate => $composableBuilder(
+    column: $table.purchaseDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get purchaseCost => $composableBuilder(
+    column: $table.purchaseCost,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get warrantyUntil => $composableBuilder(
+    column: $table.warrantyUntil,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get insuranceRenewal => $composableBuilder(
+    column: $table.insuranceRenewal,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get serialNo => $composableBuilder(
+    column: $table.serialNo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get make => $composableBuilder(
+    column: $table.make,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get model => $composableBuilder(
+    column: $table.model,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get modelYear => $composableBuilder(
+    column: $table.modelYear,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get mileageKm => $composableBuilder(
+    column: $table.mileageKm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fuelType => $composableBuilder(
+    column: $table.fuelType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> assetMaintenanceRecordsRefs(
+    Expression<bool> Function($$AssetMaintenanceRecordsTableFilterComposer f) f,
+  ) {
+    final $$AssetMaintenanceRecordsTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.assetMaintenanceRecords,
+          getReferencedColumn: (t) => t.assetId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$AssetMaintenanceRecordsTableFilterComposer(
+                $db: $db,
+                $table: $db.assetMaintenanceRecords,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<bool> assetRemindersRefs(
+    Expression<bool> Function($$AssetRemindersTableFilterComposer f) f,
+  ) {
+    final $$AssetRemindersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.assetReminders,
+      getReferencedColumn: (t) => t.assetId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssetRemindersTableFilterComposer(
+            $db: $db,
+            $table: $db.assetReminders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$PhysicalAssetsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PhysicalAssetsTable> {
+  $$PhysicalAssetsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get purchaseDate => $composableBuilder(
+    column: $table.purchaseDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get purchaseCost => $composableBuilder(
+    column: $table.purchaseCost,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get warrantyUntil => $composableBuilder(
+    column: $table.warrantyUntil,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get insuranceRenewal => $composableBuilder(
+    column: $table.insuranceRenewal,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get serialNo => $composableBuilder(
+    column: $table.serialNo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get make => $composableBuilder(
+    column: $table.make,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get model => $composableBuilder(
+    column: $table.model,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get modelYear => $composableBuilder(
+    column: $table.modelYear,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get mileageKm => $composableBuilder(
+    column: $table.mileageKm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fuelType => $composableBuilder(
+    column: $table.fuelType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PhysicalAssetsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PhysicalAssetsTable> {
+  $$PhysicalAssetsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get purchaseDate => $composableBuilder(
+    column: $table.purchaseDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get purchaseCost => $composableBuilder(
+    column: $table.purchaseCost,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get currency =>
+      $composableBuilder(column: $table.currency, builder: (column) => column);
+
+  GeneratedColumn<String> get warrantyUntil => $composableBuilder(
+    column: $table.warrantyUntil,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get insuranceRenewal => $composableBuilder(
+    column: $table.insuranceRenewal,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get serialNo =>
+      $composableBuilder(column: $table.serialNo, builder: (column) => column);
+
+  GeneratedColumn<String> get make =>
+      $composableBuilder(column: $table.make, builder: (column) => column);
+
+  GeneratedColumn<String> get model =>
+      $composableBuilder(column: $table.model, builder: (column) => column);
+
+  GeneratedColumn<int> get modelYear =>
+      $composableBuilder(column: $table.modelYear, builder: (column) => column);
+
+  GeneratedColumn<double> get mileageKm =>
+      $composableBuilder(column: $table.mileageKm, builder: (column) => column);
+
+  GeneratedColumn<String> get fuelType =>
+      $composableBuilder(column: $table.fuelType, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  Expression<T> assetMaintenanceRecordsRefs<T extends Object>(
+    Expression<T> Function($$AssetMaintenanceRecordsTableAnnotationComposer a)
+    f,
+  ) {
+    final $$AssetMaintenanceRecordsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.assetMaintenanceRecords,
+          getReferencedColumn: (t) => t.assetId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$AssetMaintenanceRecordsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.assetMaintenanceRecords,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> assetRemindersRefs<T extends Object>(
+    Expression<T> Function($$AssetRemindersTableAnnotationComposer a) f,
+  ) {
+    final $$AssetRemindersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.assetReminders,
+      getReferencedColumn: (t) => t.assetId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssetRemindersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.assetReminders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$PhysicalAssetsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PhysicalAssetsTable,
+          PhysicalAssetData,
+          $$PhysicalAssetsTableFilterComposer,
+          $$PhysicalAssetsTableOrderingComposer,
+          $$PhysicalAssetsTableAnnotationComposer,
+          $$PhysicalAssetsTableCreateCompanionBuilder,
+          $$PhysicalAssetsTableUpdateCompanionBuilder,
+          (PhysicalAssetData, $$PhysicalAssetsTableReferences),
+          PhysicalAssetData,
+          PrefetchHooks Function({
+            bool assetMaintenanceRecordsRefs,
+            bool assetRemindersRefs,
+          })
+        > {
+  $$PhysicalAssetsTableTableManager(
+    _$AppDatabase db,
+    $PhysicalAssetsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PhysicalAssetsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PhysicalAssetsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PhysicalAssetsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String?> purchaseDate = const Value.absent(),
+                Value<double?> purchaseCost = const Value.absent(),
+                Value<String> currency = const Value.absent(),
+                Value<String?> warrantyUntil = const Value.absent(),
+                Value<String?> insuranceRenewal = const Value.absent(),
+                Value<String?> serialNo = const Value.absent(),
+                Value<String?> make = const Value.absent(),
+                Value<String?> model = const Value.absent(),
+                Value<int?> modelYear = const Value.absent(),
+                Value<double?> mileageKm = const Value.absent(),
+                Value<String?> fuelType = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PhysicalAssetsCompanion(
+                id: id,
+                name: name,
+                kind: kind,
+                purchaseDate: purchaseDate,
+                purchaseCost: purchaseCost,
+                currency: currency,
+                warrantyUntil: warrantyUntil,
+                insuranceRenewal: insuranceRenewal,
+                serialNo: serialNo,
+                make: make,
+                model: model,
+                modelYear: modelYear,
+                mileageKm: mileageKm,
+                fuelType: fuelType,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                Value<String> kind = const Value.absent(),
+                Value<String?> purchaseDate = const Value.absent(),
+                Value<double?> purchaseCost = const Value.absent(),
+                Value<String> currency = const Value.absent(),
+                Value<String?> warrantyUntil = const Value.absent(),
+                Value<String?> insuranceRenewal = const Value.absent(),
+                Value<String?> serialNo = const Value.absent(),
+                Value<String?> make = const Value.absent(),
+                Value<String?> model = const Value.absent(),
+                Value<int?> modelYear = const Value.absent(),
+                Value<double?> mileageKm = const Value.absent(),
+                Value<String?> fuelType = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PhysicalAssetsCompanion.insert(
+                id: id,
+                name: name,
+                kind: kind,
+                purchaseDate: purchaseDate,
+                purchaseCost: purchaseCost,
+                currency: currency,
+                warrantyUntil: warrantyUntil,
+                insuranceRenewal: insuranceRenewal,
+                serialNo: serialNo,
+                make: make,
+                model: model,
+                modelYear: modelYear,
+                mileageKm: mileageKm,
+                fuelType: fuelType,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$PhysicalAssetsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                assetMaintenanceRecordsRefs = false,
+                assetRemindersRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (assetMaintenanceRecordsRefs) db.assetMaintenanceRecords,
+                    if (assetRemindersRefs) db.assetReminders,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (assetMaintenanceRecordsRefs)
+                        await $_getPrefetchedData<
+                          PhysicalAssetData,
+                          $PhysicalAssetsTable,
+                          AssetMaintenanceRecordData
+                        >(
+                          currentTable: table,
+                          referencedTable: $$PhysicalAssetsTableReferences
+                              ._assetMaintenanceRecordsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$PhysicalAssetsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).assetMaintenanceRecordsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.assetId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (assetRemindersRefs)
+                        await $_getPrefetchedData<
+                          PhysicalAssetData,
+                          $PhysicalAssetsTable,
+                          AssetReminderData
+                        >(
+                          currentTable: table,
+                          referencedTable: $$PhysicalAssetsTableReferences
+                              ._assetRemindersRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$PhysicalAssetsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).assetRemindersRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.assetId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$PhysicalAssetsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PhysicalAssetsTable,
+      PhysicalAssetData,
+      $$PhysicalAssetsTableFilterComposer,
+      $$PhysicalAssetsTableOrderingComposer,
+      $$PhysicalAssetsTableAnnotationComposer,
+      $$PhysicalAssetsTableCreateCompanionBuilder,
+      $$PhysicalAssetsTableUpdateCompanionBuilder,
+      (PhysicalAssetData, $$PhysicalAssetsTableReferences),
+      PhysicalAssetData,
+      PrefetchHooks Function({
+        bool assetMaintenanceRecordsRefs,
+        bool assetRemindersRefs,
+      })
+    >;
+typedef $$AssetMaintenanceRecordsTableCreateCompanionBuilder =
+    AssetMaintenanceRecordsCompanion Function({
+      required String id,
+      required String assetId,
+      required String type,
+      Value<double?> amount,
+      required String date,
+      Value<double?> odometerKm,
+      Value<double?> energyKwh,
+      Value<String> note,
+      Value<String?> financeTxId,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+typedef $$AssetMaintenanceRecordsTableUpdateCompanionBuilder =
+    AssetMaintenanceRecordsCompanion Function({
+      Value<String> id,
+      Value<String> assetId,
+      Value<String> type,
+      Value<double?> amount,
+      Value<String> date,
+      Value<double?> odometerKm,
+      Value<double?> energyKwh,
+      Value<String> note,
+      Value<String?> financeTxId,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+
+final class $$AssetMaintenanceRecordsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $AssetMaintenanceRecordsTable,
+          AssetMaintenanceRecordData
+        > {
+  $$AssetMaintenanceRecordsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $PhysicalAssetsTable _assetIdTable(_$AppDatabase db) => db
+      .physicalAssets
+      .createAlias('asset_maintenance_records__asset_id__physical_assets__id');
+
+  $$PhysicalAssetsTableProcessedTableManager get assetId {
+    final $_column = $_itemColumn<String>('asset_id')!;
+
+    final manager = $$PhysicalAssetsTableTableManager(
+      $_db,
+      $_db.physicalAssets,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_assetIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$AssetMaintenanceRecordsTableFilterComposer
+    extends Composer<_$AppDatabase, $AssetMaintenanceRecordsTable> {
+  $$AssetMaintenanceRecordsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get odometerKm => $composableBuilder(
+    column: $table.odometerKm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get energyKwh => $composableBuilder(
+    column: $table.energyKwh,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get financeTxId => $composableBuilder(
+    column: $table.financeTxId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$PhysicalAssetsTableFilterComposer get assetId {
+    final $$PhysicalAssetsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.assetId,
+      referencedTable: $db.physicalAssets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PhysicalAssetsTableFilterComposer(
+            $db: $db,
+            $table: $db.physicalAssets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AssetMaintenanceRecordsTableOrderingComposer
+    extends Composer<_$AppDatabase, $AssetMaintenanceRecordsTable> {
+  $$AssetMaintenanceRecordsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get odometerKm => $composableBuilder(
+    column: $table.odometerKm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get energyKwh => $composableBuilder(
+    column: $table.energyKwh,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get financeTxId => $composableBuilder(
+    column: $table.financeTxId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$PhysicalAssetsTableOrderingComposer get assetId {
+    final $$PhysicalAssetsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.assetId,
+      referencedTable: $db.physicalAssets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PhysicalAssetsTableOrderingComposer(
+            $db: $db,
+            $table: $db.physicalAssets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AssetMaintenanceRecordsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AssetMaintenanceRecordsTable> {
+  $$AssetMaintenanceRecordsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<double> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => column);
+
+  GeneratedColumn<String> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumn<double> get odometerKm => $composableBuilder(
+    column: $table.odometerKm,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get energyKwh =>
+      $composableBuilder(column: $table.energyKwh, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get financeTxId => $composableBuilder(
+    column: $table.financeTxId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  $$PhysicalAssetsTableAnnotationComposer get assetId {
+    final $$PhysicalAssetsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.assetId,
+      referencedTable: $db.physicalAssets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PhysicalAssetsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.physicalAssets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AssetMaintenanceRecordsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AssetMaintenanceRecordsTable,
+          AssetMaintenanceRecordData,
+          $$AssetMaintenanceRecordsTableFilterComposer,
+          $$AssetMaintenanceRecordsTableOrderingComposer,
+          $$AssetMaintenanceRecordsTableAnnotationComposer,
+          $$AssetMaintenanceRecordsTableCreateCompanionBuilder,
+          $$AssetMaintenanceRecordsTableUpdateCompanionBuilder,
+          (
+            AssetMaintenanceRecordData,
+            $$AssetMaintenanceRecordsTableReferences,
+          ),
+          AssetMaintenanceRecordData,
+          PrefetchHooks Function({bool assetId})
+        > {
+  $$AssetMaintenanceRecordsTableTableManager(
+    _$AppDatabase db,
+    $AssetMaintenanceRecordsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AssetMaintenanceRecordsTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$AssetMaintenanceRecordsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$AssetMaintenanceRecordsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> assetId = const Value.absent(),
+                Value<String> type = const Value.absent(),
+                Value<double?> amount = const Value.absent(),
+                Value<String> date = const Value.absent(),
+                Value<double?> odometerKm = const Value.absent(),
+                Value<double?> energyKwh = const Value.absent(),
+                Value<String> note = const Value.absent(),
+                Value<String?> financeTxId = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AssetMaintenanceRecordsCompanion(
+                id: id,
+                assetId: assetId,
+                type: type,
+                amount: amount,
+                date: date,
+                odometerKm: odometerKm,
+                energyKwh: energyKwh,
+                note: note,
+                financeTxId: financeTxId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String assetId,
+                required String type,
+                Value<double?> amount = const Value.absent(),
+                required String date,
+                Value<double?> odometerKm = const Value.absent(),
+                Value<double?> energyKwh = const Value.absent(),
+                Value<String> note = const Value.absent(),
+                Value<String?> financeTxId = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AssetMaintenanceRecordsCompanion.insert(
+                id: id,
+                assetId: assetId,
+                type: type,
+                amount: amount,
+                date: date,
+                odometerKm: odometerKm,
+                energyKwh: energyKwh,
+                note: note,
+                financeTxId: financeTxId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$AssetMaintenanceRecordsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({assetId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (assetId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.assetId,
+                                referencedTable:
+                                    $$AssetMaintenanceRecordsTableReferences
+                                        ._assetIdTable(db),
+                                referencedColumn:
+                                    $$AssetMaintenanceRecordsTableReferences
+                                        ._assetIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$AssetMaintenanceRecordsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AssetMaintenanceRecordsTable,
+      AssetMaintenanceRecordData,
+      $$AssetMaintenanceRecordsTableFilterComposer,
+      $$AssetMaintenanceRecordsTableOrderingComposer,
+      $$AssetMaintenanceRecordsTableAnnotationComposer,
+      $$AssetMaintenanceRecordsTableCreateCompanionBuilder,
+      $$AssetMaintenanceRecordsTableUpdateCompanionBuilder,
+      (AssetMaintenanceRecordData, $$AssetMaintenanceRecordsTableReferences),
+      AssetMaintenanceRecordData,
+      PrefetchHooks Function({bool assetId})
+    >;
+typedef $$AssetRemindersTableCreateCompanionBuilder =
+    AssetRemindersCompanion Function({
+      required String id,
+      required String assetId,
+      Value<String> kind,
+      Value<String> title,
+      Value<String?> dueDate,
+      Value<double?> dueMileageKm,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+typedef $$AssetRemindersTableUpdateCompanionBuilder =
+    AssetRemindersCompanion Function({
+      Value<String> id,
+      Value<String> assetId,
+      Value<String> kind,
+      Value<String> title,
+      Value<String?> dueDate,
+      Value<double?> dueMileageKm,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+
+final class $$AssetRemindersTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $AssetRemindersTable, AssetReminderData> {
+  $$AssetRemindersTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $PhysicalAssetsTable _assetIdTable(_$AppDatabase db) => db
+      .physicalAssets
+      .createAlias('asset_reminders__asset_id__physical_assets__id');
+
+  $$PhysicalAssetsTableProcessedTableManager get assetId {
+    final $_column = $_itemColumn<String>('asset_id')!;
+
+    final manager = $$PhysicalAssetsTableTableManager(
+      $_db,
+      $_db.physicalAssets,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_assetIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$AssetRemindersTableFilterComposer
+    extends Composer<_$AppDatabase, $AssetRemindersTable> {
+  $$AssetRemindersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dueDate => $composableBuilder(
+    column: $table.dueDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get dueMileageKm => $composableBuilder(
+    column: $table.dueMileageKm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$PhysicalAssetsTableFilterComposer get assetId {
+    final $$PhysicalAssetsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.assetId,
+      referencedTable: $db.physicalAssets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PhysicalAssetsTableFilterComposer(
+            $db: $db,
+            $table: $db.physicalAssets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AssetRemindersTableOrderingComposer
+    extends Composer<_$AppDatabase, $AssetRemindersTable> {
+  $$AssetRemindersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dueDate => $composableBuilder(
+    column: $table.dueDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get dueMileageKm => $composableBuilder(
+    column: $table.dueMileageKm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$PhysicalAssetsTableOrderingComposer get assetId {
+    final $$PhysicalAssetsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.assetId,
+      referencedTable: $db.physicalAssets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PhysicalAssetsTableOrderingComposer(
+            $db: $db,
+            $table: $db.physicalAssets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AssetRemindersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AssetRemindersTable> {
+  $$AssetRemindersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get dueDate =>
+      $composableBuilder(column: $table.dueDate, builder: (column) => column);
+
+  GeneratedColumn<double> get dueMileageKm => $composableBuilder(
+    column: $table.dueMileageKm,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  $$PhysicalAssetsTableAnnotationComposer get assetId {
+    final $$PhysicalAssetsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.assetId,
+      referencedTable: $db.physicalAssets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PhysicalAssetsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.physicalAssets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AssetRemindersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AssetRemindersTable,
+          AssetReminderData,
+          $$AssetRemindersTableFilterComposer,
+          $$AssetRemindersTableOrderingComposer,
+          $$AssetRemindersTableAnnotationComposer,
+          $$AssetRemindersTableCreateCompanionBuilder,
+          $$AssetRemindersTableUpdateCompanionBuilder,
+          (AssetReminderData, $$AssetRemindersTableReferences),
+          AssetReminderData,
+          PrefetchHooks Function({bool assetId})
+        > {
+  $$AssetRemindersTableTableManager(
+    _$AppDatabase db,
+    $AssetRemindersTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AssetRemindersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AssetRemindersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AssetRemindersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> assetId = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String?> dueDate = const Value.absent(),
+                Value<double?> dueMileageKm = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AssetRemindersCompanion(
+                id: id,
+                assetId: assetId,
+                kind: kind,
+                title: title,
+                dueDate: dueDate,
+                dueMileageKm: dueMileageKm,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String assetId,
+                Value<String> kind = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String?> dueDate = const Value.absent(),
+                Value<double?> dueMileageKm = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AssetRemindersCompanion.insert(
+                id: id,
+                assetId: assetId,
+                kind: kind,
+                title: title,
+                dueDate: dueDate,
+                dueMileageKm: dueMileageKm,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$AssetRemindersTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({assetId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (assetId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.assetId,
+                                referencedTable: $$AssetRemindersTableReferences
+                                    ._assetIdTable(db),
+                                referencedColumn:
+                                    $$AssetRemindersTableReferences
+                                        ._assetIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$AssetRemindersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AssetRemindersTable,
+      AssetReminderData,
+      $$AssetRemindersTableFilterComposer,
+      $$AssetRemindersTableOrderingComposer,
+      $$AssetRemindersTableAnnotationComposer,
+      $$AssetRemindersTableCreateCompanionBuilder,
+      $$AssetRemindersTableUpdateCompanionBuilder,
+      (AssetReminderData, $$AssetRemindersTableReferences),
+      AssetReminderData,
+      PrefetchHooks Function({bool assetId})
+    >;
 typedef $$LifeProfilesTableCreateCompanionBuilder =
     LifeProfilesCompanion Function({
       required String userId,
@@ -34852,6 +38662,15 @@ class $AppDatabaseManager {
       $$FinanceGoalsTableTableManager(_db, _db.financeGoals);
   $$SubscriptionsTableTableManager get subscriptions =>
       $$SubscriptionsTableTableManager(_db, _db.subscriptions);
+  $$PhysicalAssetsTableTableManager get physicalAssets =>
+      $$PhysicalAssetsTableTableManager(_db, _db.physicalAssets);
+  $$AssetMaintenanceRecordsTableTableManager get assetMaintenanceRecords =>
+      $$AssetMaintenanceRecordsTableTableManager(
+        _db,
+        _db.assetMaintenanceRecords,
+      );
+  $$AssetRemindersTableTableManager get assetReminders =>
+      $$AssetRemindersTableTableManager(_db, _db.assetReminders);
   $$LifeProfilesTableTableManager get lifeProfiles =>
       $$LifeProfilesTableTableManager(_db, _db.lifeProfiles);
   $$LongTermGoalsTableTableManager get longTermGoals =>
