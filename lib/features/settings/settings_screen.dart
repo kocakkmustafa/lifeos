@@ -212,6 +212,11 @@ class SettingsScreen extends ConsumerWidget {
               if (context.mounted) context.push('/settings/export');
             },
           ),
+          _Row(
+            title: l10n.settingsRowImportTitle,
+            sub: l10n.settingsRowImportSub,
+            onTap: () => context.push('/settings/import'),
+          ),
           // Faz 2.2: doktor/terapist PDF raporu (Pro — PremiumFeature.exportPdf).
           _Row(
             title: l10n.settingsRowDoctorReportTitle,

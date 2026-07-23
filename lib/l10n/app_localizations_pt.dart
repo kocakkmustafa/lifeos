@@ -11076,4 +11076,195 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get assetsDueNotifBody =>
       'Check its reminders — nothing is logged without you.';
+
+  @override
+  String get importTitle => 'Import data';
+
+  @override
+  String get importIntro =>
+      'Your data is yours. Bring a file you exported from another app — you\'ll see and approve every row before anything lands in LifeOS.';
+
+  @override
+  String get importSupportedFormats =>
+      'Supported formats: Fuelio · Daylio · Loop Habit Tracker · Generic CSV';
+
+  @override
+  String get importPickFile => 'Choose file';
+
+  @override
+  String get importDrivvoUnsupported =>
+      'This looks like a Drivvo file, but we haven\'t been able to verify the format against a real export, so it isn\'t supported yet. Share a real Drivvo export file with us and we\'ll add it.';
+
+  @override
+  String get importGenericPreviewTitle => 'First 5 rows';
+
+  @override
+  String get importHasHeader => 'First row is a header';
+
+  @override
+  String get importColumnDate => 'Date *';
+
+  @override
+  String get importColumnAmount => 'Amount *';
+
+  @override
+  String get importColumnType => 'Type';
+
+  @override
+  String get importColumnCategory => 'Category';
+
+  @override
+  String get importColumnNote => 'Note';
+
+  @override
+  String get importColumnNone => 'None';
+
+  @override
+  String importColumnGeneric(int index) {
+    return 'Column $index';
+  }
+
+  @override
+  String get importPreviewButton => 'Preview';
+
+  @override
+  String importPreviewCounts(int read, int errors) {
+    return '$read rows read · $errors errors';
+  }
+
+  @override
+  String importErrorLine(int line, String reason) {
+    return 'Line $line: $reason';
+  }
+
+  @override
+  String get importReasonBadDate => 'Could not read the date';
+
+  @override
+  String get importReasonBadNumber => 'Could not read the number';
+
+  @override
+  String get importReasonMissingField => 'A required field is missing';
+
+  @override
+  String get importReasonUnknownMood => 'Unrecognized mood label';
+
+  @override
+  String get importReasonEmptyRow => 'Empty row';
+
+  @override
+  String get importReasonTooFewColumns => 'Not enough columns';
+
+  @override
+  String get importWarnMultiVehicle =>
+      'This file has more than one vehicle — only the first vehicle\'s records were read.';
+
+  @override
+  String importFormatDetected(String format) {
+    return 'Format: $format';
+  }
+
+  @override
+  String get importFormatFuelio => 'Fuelio';
+
+  @override
+  String get importFormatDaylio => 'Daylio';
+
+  @override
+  String get importFormatLoopHabits => 'Loop Habit Tracker';
+
+  @override
+  String get importFormatGenericFinance => 'Generic CSV';
+
+  @override
+  String get importTargetVehicleLabel => 'Target vehicle';
+
+  @override
+  String get importTargetVehicleMissing =>
+      'Add a vehicle in Assets first — fuel and cost rows need a target.';
+
+  @override
+  String get importTargetVehicleMissingCta => 'Go to Assets';
+
+  @override
+  String get importTargetHabitsTitle => 'Habit mapping';
+
+  @override
+  String get importSkipHabit => 'Skip';
+
+  @override
+  String get importIncludeDuplicates => 'Also add duplicates';
+
+  @override
+  String get importIncludeDuplicatesWarn =>
+      'Duplicate rows will also be written — daily totals may be inflated.';
+
+  @override
+  String importPlanSummary(int apply, int duplicate, int noTarget) {
+    return '$apply to write · $duplicate duplicate · $noTarget no target';
+  }
+
+  @override
+  String get importDecisionApply => 'Apply';
+
+  @override
+  String get importDecisionDuplicate => 'Duplicate';
+
+  @override
+  String get importDecisionNoTarget => 'No target';
+
+  @override
+  String get importApplyCta => 'Import';
+
+  @override
+  String get importResultTitle => 'Import complete';
+
+  @override
+  String importResultSummary(int written, int duplicates, int noTarget) {
+    return '$written written · $duplicates duplicates skipped · $noTarget no-target rows skipped';
+  }
+
+  @override
+  String importResultByKind(String parts) {
+    return '$parts written';
+  }
+
+  @override
+  String get importKindFinanceExpense => 'expenses';
+
+  @override
+  String get importKindFinanceIncome => 'income entries';
+
+  @override
+  String get importKindMood => 'mood entries';
+
+  @override
+  String get importKindFuelRecord => 'fuel records';
+
+  @override
+  String get importKindCostRecord => 'expense records';
+
+  @override
+  String get importKindHabitCheck => 'habit checks';
+
+  @override
+  String get importDoneCta => 'Done';
+
+  @override
+  String get importRestartCta => 'Import another file';
+
+  @override
+  String get settingsRowImportTitle => 'Import data';
+
+  @override
+  String get settingsRowImportSub =>
+      'Bring in data from Fuelio, Daylio, Loop, or a CSV file';
+
+  @override
+  String get yourDataNoLockIn =>
+      'Your data is yours: export it any time, or bring it in from another app.';
+
+  @override
+  String get exportNoLockInIntro =>
+      'No lock-in: everything you export here is yours to keep.';
 }

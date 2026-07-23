@@ -9,6 +9,7 @@ import 'package:lifeos/features/onboarding/onboarding_screen.dart';
 import 'package:lifeos/features/health_logs/health_logs_screen.dart';
 import 'package:lifeos/features/backup_restore/backup_restore_screen.dart';
 import 'package:lifeos/features/export/export_screen.dart';
+import 'package:lifeos/features/import/presentation/import_screen.dart';
 import 'package:lifeos/features/archive_center/archive_center_screen.dart';
 import 'package:lifeos/features/privacy/privacy_data_screen.dart';
 import 'package:lifeos/features/settings/your_data_screen.dart';
@@ -46,6 +47,8 @@ final List<RouteBase> settingsRoutes = [
       builder: (_, _) => const BackupRestoreScreen()),
   GoRoute(
       path: '/settings/export', builder: (_, _) => const ExportScreen()),
+  GoRoute(
+      path: '/settings/import', builder: (_, _) => const ImportScreen()),
   GoRoute(
       path: '/settings/archive-center',
       builder: (_, _) => const ArchiveCenterScreen()),

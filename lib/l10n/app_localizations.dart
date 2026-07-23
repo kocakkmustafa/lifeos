@@ -20001,6 +20001,342 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check its reminders — nothing is logged without you.'**
   String get assetsDueNotifBody;
+
+  /// No description provided for @importTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import data'**
+  String get importTitle;
+
+  /// No description provided for @importIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is yours. Bring a file you exported from another app — you\'ll see and approve every row before anything lands in LifeOS.'**
+  String get importIntro;
+
+  /// No description provided for @importSupportedFormats.
+  ///
+  /// In en, this message translates to:
+  /// **'Supported formats: Fuelio · Daylio · Loop Habit Tracker · Generic CSV'**
+  String get importSupportedFormats;
+
+  /// No description provided for @importPickFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose file'**
+  String get importPickFile;
+
+  /// No description provided for @importDrivvoUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This looks like a Drivvo file, but we haven\'t been able to verify the format against a real export, so it isn\'t supported yet. Share a real Drivvo export file with us and we\'ll add it.'**
+  String get importDrivvoUnsupported;
+
+  /// No description provided for @importGenericPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'First 5 rows'**
+  String get importGenericPreviewTitle;
+
+  /// No description provided for @importHasHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'First row is a header'**
+  String get importHasHeader;
+
+  /// No description provided for @importColumnDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date *'**
+  String get importColumnDate;
+
+  /// No description provided for @importColumnAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount *'**
+  String get importColumnAmount;
+
+  /// No description provided for @importColumnType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get importColumnType;
+
+  /// No description provided for @importColumnCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get importColumnCategory;
+
+  /// No description provided for @importColumnNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get importColumnNote;
+
+  /// No description provided for @importColumnNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get importColumnNone;
+
+  /// No description provided for @importColumnGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Column {index}'**
+  String importColumnGeneric(int index);
+
+  /// No description provided for @importPreviewButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get importPreviewButton;
+
+  /// No description provided for @importPreviewCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'{read} rows read · {errors} errors'**
+  String importPreviewCounts(int read, int errors);
+
+  /// No description provided for @importErrorLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Line {line}: {reason}'**
+  String importErrorLine(int line, String reason);
+
+  /// No description provided for @importReasonBadDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the date'**
+  String get importReasonBadDate;
+
+  /// No description provided for @importReasonBadNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the number'**
+  String get importReasonBadNumber;
+
+  /// No description provided for @importReasonMissingField.
+  ///
+  /// In en, this message translates to:
+  /// **'A required field is missing'**
+  String get importReasonMissingField;
+
+  /// No description provided for @importReasonUnknownMood.
+  ///
+  /// In en, this message translates to:
+  /// **'Unrecognized mood label'**
+  String get importReasonUnknownMood;
+
+  /// No description provided for @importReasonEmptyRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty row'**
+  String get importReasonEmptyRow;
+
+  /// No description provided for @importReasonTooFewColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough columns'**
+  String get importReasonTooFewColumns;
+
+  /// No description provided for @importWarnMultiVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'This file has more than one vehicle — only the first vehicle\'s records were read.'**
+  String get importWarnMultiVehicle;
+
+  /// No description provided for @importFormatDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'Format: {format}'**
+  String importFormatDetected(String format);
+
+  /// No description provided for @importFormatFuelio.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuelio'**
+  String get importFormatFuelio;
+
+  /// No description provided for @importFormatDaylio.
+  ///
+  /// In en, this message translates to:
+  /// **'Daylio'**
+  String get importFormatDaylio;
+
+  /// No description provided for @importFormatLoopHabits.
+  ///
+  /// In en, this message translates to:
+  /// **'Loop Habit Tracker'**
+  String get importFormatLoopHabits;
+
+  /// No description provided for @importFormatGenericFinance.
+  ///
+  /// In en, this message translates to:
+  /// **'Generic CSV'**
+  String get importFormatGenericFinance;
+
+  /// No description provided for @importTargetVehicleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Target vehicle'**
+  String get importTargetVehicleLabel;
+
+  /// No description provided for @importTargetVehicleMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a vehicle in Assets first — fuel and cost rows need a target.'**
+  String get importTargetVehicleMissing;
+
+  /// No description provided for @importTargetVehicleMissingCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Assets'**
+  String get importTargetVehicleMissingCta;
+
+  /// No description provided for @importTargetHabitsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Habit mapping'**
+  String get importTargetHabitsTitle;
+
+  /// No description provided for @importSkipHabit.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get importSkipHabit;
+
+  /// No description provided for @importIncludeDuplicates.
+  ///
+  /// In en, this message translates to:
+  /// **'Also add duplicates'**
+  String get importIncludeDuplicates;
+
+  /// No description provided for @importIncludeDuplicatesWarn.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate rows will also be written — daily totals may be inflated.'**
+  String get importIncludeDuplicatesWarn;
+
+  /// No description provided for @importPlanSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{apply} to write · {duplicate} duplicate · {noTarget} no target'**
+  String importPlanSummary(int apply, int duplicate, int noTarget);
+
+  /// No description provided for @importDecisionApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get importDecisionApply;
+
+  /// No description provided for @importDecisionDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get importDecisionDuplicate;
+
+  /// No description provided for @importDecisionNoTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'No target'**
+  String get importDecisionNoTarget;
+
+  /// No description provided for @importApplyCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get importApplyCta;
+
+  /// No description provided for @importResultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import complete'**
+  String get importResultTitle;
+
+  /// No description provided for @importResultSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{written} written · {duplicates} duplicates skipped · {noTarget} no-target rows skipped'**
+  String importResultSummary(int written, int duplicates, int noTarget);
+
+  /// No description provided for @importResultByKind.
+  ///
+  /// In en, this message translates to:
+  /// **'{parts} written'**
+  String importResultByKind(String parts);
+
+  /// No description provided for @importKindFinanceExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'expenses'**
+  String get importKindFinanceExpense;
+
+  /// No description provided for @importKindFinanceIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'income entries'**
+  String get importKindFinanceIncome;
+
+  /// No description provided for @importKindMood.
+  ///
+  /// In en, this message translates to:
+  /// **'mood entries'**
+  String get importKindMood;
+
+  /// No description provided for @importKindFuelRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'fuel records'**
+  String get importKindFuelRecord;
+
+  /// No description provided for @importKindCostRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'expense records'**
+  String get importKindCostRecord;
+
+  /// No description provided for @importKindHabitCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'habit checks'**
+  String get importKindHabitCheck;
+
+  /// No description provided for @importDoneCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get importDoneCta;
+
+  /// No description provided for @importRestartCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Import another file'**
+  String get importRestartCta;
+
+  /// No description provided for @settingsRowImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import data'**
+  String get settingsRowImportTitle;
+
+  /// No description provided for @settingsRowImportSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring in data from Fuelio, Daylio, Loop, or a CSV file'**
+  String get settingsRowImportSub;
+
+  /// No description provided for @yourDataNoLockIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is yours: export it any time, or bring it in from another app.'**
+  String get yourDataNoLockIn;
+
+  /// No description provided for @exportNoLockInIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'No lock-in: everything you export here is yours to keep.'**
+  String get exportNoLockInIntro;
 }
 
 class _AppLocalizationsDelegate

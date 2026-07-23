@@ -109,6 +109,10 @@ dependencies:
   # the real flutter_gemma API (no longer a stub/skeleton — see that file's
   # header for details). Pinned to avoid the package's fast-moving API surprises.
   flutter_gemma: ^0.16.4
+  # v2 L6 WP3 — import akışı: dosya seçimi (Fuelio/Daylio/Loop/genel CSV) +
+  # Loop'un ZIP export'unu saf-Dart açmak için.
+  file_selector: ^1.0.3
+  archive: ^4.0.2
 
 dev_dependencies:
   flutter_test:

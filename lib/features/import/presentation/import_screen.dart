@@ -1,0 +1,811 @@
+// v2 L6 WP3 — import UI akışı (tek ekran, aşamalı state).
+//
+// Aşamalar: A (dosya seç) → [B (generic CSV kolon eşleme) yalnız generic
+// tespit edildiğinde] → C (önizleme + hedef seçimi) → D (uygula + sonuç).
+// Her aşama geri dönülebilir (kullanıcı "Ayarlar"a geri gidip yeniden
+// başlayabilir); WP1/WP2 sözleşmesi (parser'lar + ImportApplyService) burada
+// yalnız TÜKETİLİR, değiştirilmez.
+//
+// Test edilebilirlik için önizleme bölümü [ImportPreviewSection] ve Drivvo
+// dürüst-red kartı [ImportDrivvoUnsupportedCard] provider'sız SAF widget'lar
+// olarak dışa açılır — widget testleri dosya-seçici tetiklemeden sahte
+// [ImportParseReport]/[ImportPlan] ile bu ikisini doğrudan render edebilir.
+library;
+
+import 'dart:convert';
+
+import 'package:archive/archive.dart';
+import 'package:file_selector/file_selector.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:lifeos/core/services/routine_repository.dart';
+import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/domain/compute/import_model.dart';
+import 'package:lifeos/domain/compute/import_parsers/import_parsers.dart';
+import 'package:lifeos/domain/models/cross_module/routine.dart';
+import 'package:lifeos/features/assets/providers/assets_providers.dart';
+import 'package:lifeos/features/import/domain/import_apply_service.dart';
+import 'package:lifeos/features/import/domain/import_providers.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
+
+enum _ImportStage { pickFile, genericMapping, drivvoUnsupported, preview, result }
+
+/// `/settings/import` — Fuelio / Daylio / Loop Habit Tracker / genel CSV'den
+/// veri getirme akışı.
+class ImportScreen extends ConsumerStatefulWidget {
+  const ImportScreen({super.key});
+
+  @override
+  ConsumerState<ImportScreen> createState() => _ImportScreenState();
+}
+
+class _ImportScreenState extends ConsumerState<ImportScreen> {
+  _ImportStage _stage = _ImportStage.pickFile;
+  bool _loading = false;
+  String? _error;
+
+  // Aşama B — generic CSV kolon eşleme.
+  String? _genericContent;
+  List<CsvRow> _genericPreviewRows = const [];
+  int _genericColumnCount = 0;
+  bool _hasHeader = true;
+  int? _dateCol;
+  int? _amountCol;
+  int? _typeCol;
+  int? _categoryCol;
+  int? _noteCol;
+
+  // Aşama C — önizleme + hedefler.
+  ImportParseReport? _report;
+  ImportPlan? _plan;
+  bool _planLoading = false;
+  String? _targetAssetId;
+  final Map<String, String> _routineIdByHabit = {};
+  bool _includeDuplicates = false;
+  List<Routine> _routines = const [];
+
+  // Aşama D — uygula.
+  bool _saving = false;
+  ImportApplyResult? _result;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return LifePageScaffold(
+      topBar: LifeTopBar(leftLabel: l10n.importTitle),
+      child: _loading
+          ? const Center(
+              child: CircularProgressIndicator(color: LifeTokens.accent))
+          : ListView(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+              children: [
+                if (_error != null) ...[
+                  _errorBanner(context, _error!),
+                  const SizedBox(height: LifeTokens.space4),
+                ],
+                ..._stageContent(context, l10n),
+              ],
+            ),
+    );
+  }
+
+  List<Widget> _stageContent(BuildContext context, AppLocalizations l10n) {
+    switch (_stage) {
+      case _ImportStage.pickFile:
+        return _pickFileStage(context, l10n);
+      case _ImportStage.genericMapping:
+        return _genericMappingStage(context, l10n);
+      case _ImportStage.drivvoUnsupported:
+        return [ImportDrivvoUnsupportedCard(message: l10n.importDrivvoUnsupported)];
+      case _ImportStage.preview:
+        return _previewStage(context, l10n);
+      case _ImportStage.result:
+        return _resultStage(context, l10n);
+    }
+  }
+
+  Widget _errorBanner(BuildContext context, String message) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: LifeTokens.danger.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+        border: Border.all(color: LifeTokens.danger),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.warning_amber_rounded,
+              color: LifeTokens.danger, size: 18),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(message,
+                style: LifeType.caption(context)
+                    .copyWith(color: LifeTokens.danger)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ── Aşama A — dosya seç ──────────────────────────────────────────────
+
+  List<Widget> _pickFileStage(BuildContext context, AppLocalizations l10n) {
+    return [
+      Text(l10n.importIntro,
+          style: LifeType.body(context).copyWith(fontSize: 15)),
+      const SizedBox(height: LifeTokens.space3),
+      Text(l10n.importSupportedFormats,
+          style: LifeType.caption(context).copyWith(fontSize: 13)),
+      const SizedBox(height: LifeTokens.space5),
+      LifeButton.accent(
+        label: l10n.importPickFile,
+        icon: Icons.upload_file_outlined,
+        onPressed: _pickFile,
+      ),
+    ];
+  }
+
+  Future<void> _pickFile() async {
+    setState(() => _error = null);
+    const typeGroup = XTypeGroup(
+      label: 'import',
+      extensions: ['csv', 'zip', 'txt'],
+    );
+    XFile? file;
+    try {
+      file = await openFile(acceptedTypeGroups: [typeGroup]);
+    } catch (e) {
+      if (mounted) setState(() => _error = '$e');
+      return;
+    }
+    if (file == null) return;
+
+    setState(() => _loading = true);
+    try {
+      if (file.name.toLowerCase().endsWith('.zip')) {
+        final bytes = await file.readAsBytes();
+        final archive = ZipDecoder().decodeBytes(bytes);
+        final files = <String, String>{};
+        for (final f in archive) {
+          if (!f.isFile) continue;
+          files[f.name] = utf8.decode(f.content, allowMalformed: true);
+        }
+        await _onReport(parseLoop(files));
+      } else {
+        final content = await file.readAsString();
+        final format = detectFormat(content, fileName: file.name);
+        switch (format) {
+          case 'fuelio':
+            await _onReport(parseFuelio(content));
+          case 'daylio':
+            await _onReport(parseDaylio(content));
+          case 'loopHabits':
+            await _onReport(parseLoop({'Checkmarks.csv': content}));
+          case 'drivvo':
+            setState(() => _stage = _ImportStage.drivvoUnsupported);
+          default:
+            _startGenericMapping(content);
+        }
+      }
+    } catch (e) {
+      if (mounted) setState(() => _error = '$e');
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  // ── Aşama B — generic CSV kolon eşleme ──────────────────────────────
+
+  void _startGenericMapping(String content) {
+    final preview = readCsvRows(content).take(5).toList();
+    setState(() {
+      _genericContent = content;
+      _genericPreviewRows = preview;
+      _genericColumnCount = preview.isEmpty ? 0 : preview.first.cells.length;
+      _hasHeader = true;
+      _dateCol = null;
+      _amountCol = null;
+      _typeCol = null;
+      _categoryCol = null;
+      _noteCol = null;
+      _stage = _ImportStage.genericMapping;
+    });
+  }
+
+  String _columnLabel(AppLocalizations l10n, int index, List<String> headerRow) {
+    if (_hasHeader &&
+        index < headerRow.length &&
+        headerRow[index].trim().isNotEmpty) {
+      return headerRow[index].trim();
+    }
+    return l10n.importColumnGeneric(index + 1);
+  }
+
+  Widget _genericPreviewTable(BuildContext context, AppLocalizations l10n) {
+    if (_genericPreviewRows.isEmpty) return const SizedBox.shrink();
+    final headerRow = _genericPreviewRows.first.cells;
+    final dataRows = (_hasHeader
+            ? _genericPreviewRows.skip(1)
+            : _genericPreviewRows)
+        .toList();
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              for (var i = 0; i < _genericColumnCount; i++)
+                Container(
+                  width: 120,
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+                  child: Text(
+                    _columnLabel(l10n, i, headerRow),
+                    style: LifeType.caption(context)
+                        .copyWith(fontWeight: FontWeight.w600),
+                  ),
+                ),
+            ],
+          ),
+          const Divider(height: 1, color: LifeTokens.line),
+          for (final row in dataRows)
+            Row(
+              children: [
+                for (var i = 0; i < _genericColumnCount; i++)
+                  Container(
+                    width: 120,
+                    padding: const EdgeInsets.symmetric(
+                        vertical: 6, horizontal: 8),
+                    child: Text(
+                      i < row.cells.length ? row.cells[i] : '',
+                      style: LifeType.caption(context).copyWith(fontSize: 12),
+                    ),
+                  ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _columnDropdown(
+    BuildContext context,
+    AppLocalizations l10n, {
+    required String label,
+    required int? value,
+    required bool required,
+    required List<String> headerRow,
+    required ValueChanged<int?> onChanged,
+  }) {
+    return DropdownButtonFormField<int?>(
+      initialValue: value,
+      decoration: InputDecoration(labelText: label),
+      items: [
+        if (!required)
+          DropdownMenuItem(value: null, child: Text(l10n.importColumnNone)),
+        for (var i = 0; i < _genericColumnCount; i++)
+          DropdownMenuItem(
+              value: i, child: Text(_columnLabel(l10n, i, headerRow))),
+      ],
+      onChanged: onChanged,
+    );
+  }
+
+  List<Widget> _genericMappingStage(BuildContext context, AppLocalizations l10n) {
+    final headerRow =
+        _genericPreviewRows.isNotEmpty ? _genericPreviewRows.first.cells : const <String>[];
+    return [
+      Text(l10n.importGenericPreviewTitle, style: LifeType.sectionLabel(context)),
+      const SizedBox(height: LifeTokens.space2),
+      _genericPreviewTable(context, l10n),
+      const SizedBox(height: LifeTokens.space4),
+      SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text(l10n.importHasHeader,
+            style: LifeType.body(context).copyWith(fontSize: 14)),
+        value: _hasHeader,
+        activeThumbColor: LifeTokens.accent,
+        onChanged: (v) => setState(() => _hasHeader = v),
+      ),
+      const SizedBox(height: LifeTokens.space3),
+      _columnDropdown(context, l10n,
+          label: l10n.importColumnDate,
+          value: _dateCol,
+          required: true,
+          headerRow: headerRow,
+          onChanged: (v) => setState(() => _dateCol = v)),
+      const SizedBox(height: LifeTokens.space3),
+      _columnDropdown(context, l10n,
+          label: l10n.importColumnAmount,
+          value: _amountCol,
+          required: true,
+          headerRow: headerRow,
+          onChanged: (v) => setState(() => _amountCol = v)),
+      const SizedBox(height: LifeTokens.space3),
+      _columnDropdown(context, l10n,
+          label: l10n.importColumnType,
+          value: _typeCol,
+          required: false,
+          headerRow: headerRow,
+          onChanged: (v) => setState(() => _typeCol = v)),
+      const SizedBox(height: LifeTokens.space3),
+      _columnDropdown(context, l10n,
+          label: l10n.importColumnCategory,
+          value: _categoryCol,
+          required: false,
+          headerRow: headerRow,
+          onChanged: (v) => setState(() => _categoryCol = v)),
+      const SizedBox(height: LifeTokens.space3),
+      _columnDropdown(context, l10n,
+          label: l10n.importColumnNote,
+          value: _noteCol,
+          required: false,
+          headerRow: headerRow,
+          onChanged: (v) => setState(() => _noteCol = v)),
+      const SizedBox(height: LifeTokens.space5),
+      LifeButton.accent(
+        label: l10n.importPreviewButton,
+        onPressed:
+            (_dateCol != null && _amountCol != null) ? _applyGenericMapping : null,
+      ),
+    ];
+  }
+
+  void _applyGenericMapping() {
+    final mapping = GenericFinanceMapping(
+      dateCol: _dateCol!,
+      amountCol: _amountCol!,
+      hasHeader: _hasHeader,
+      typeCol: _typeCol,
+      categoryCol: _categoryCol,
+      noteCol: _noteCol,
+    );
+    _onReport(parseGenericFinance(_genericContent!, mapping));
+  }
+
+  // ── Aşama C — önizleme + hedefler ────────────────────────────────────
+
+  Future<void> _onReport(ImportParseReport report) async {
+    setState(() {
+      _report = report;
+      _stage = _ImportStage.preview;
+      _targetAssetId = null;
+      _routineIdByHabit.clear();
+      _includeDuplicates = false;
+      _result = null;
+      _plan = null;
+    });
+    final needsRoutines =
+        report.rows.any((r) => r.kind == ImportRowKind.habitCheck);
+    if (needsRoutines) {
+      final routines = await ref.read(routineRepositoryProvider).listActive();
+      if (!mounted) return;
+      setState(() => _routines = routines);
+    }
+    await _recomputePlan();
+  }
+
+  Future<void> _recomputePlan() async {
+    final report = _report;
+    if (report == null) return;
+    setState(() => _planLoading = true);
+    final plan = await ref.read(importApplyServiceProvider).planImport(
+          report.rows,
+          targetAssetId: _targetAssetId,
+          routineIdByHabit: Map.of(_routineIdByHabit),
+        );
+    if (!mounted) return;
+    setState(() {
+      _plan = plan;
+      _planLoading = false;
+    });
+  }
+
+  List<Widget> _previewStage(BuildContext context, AppLocalizations l10n) {
+    final report = _report!;
+    final vehicles =
+        (ref.watch(assetsListProvider).value ?? const <PhysicalAssetData>[])
+            .where((a) => a.kind == 'vehicle')
+            .toList();
+    final needsVehicle = report.rows.any((r) =>
+        r.kind == ImportRowKind.fuelRecord ||
+        r.kind == ImportRowKind.costRecord);
+    final habitNames = <String>[];
+    for (final r in report.rows) {
+      if (r.kind == ImportRowKind.habitCheck &&
+          r.habitName != null &&
+          !habitNames.contains(r.habitName)) {
+        habitNames.add(r.habitName!);
+      }
+    }
+
+    return [
+      ImportPreviewSection(
+        report: report,
+        plan: _plan,
+        needsVehicleTarget: needsVehicle,
+        vehicles: vehicles,
+        targetAssetId: _targetAssetId,
+        onTargetAssetChanged: (id) {
+          setState(() => _targetAssetId = id);
+          _recomputePlan();
+        },
+        onGoToAssets: () => context.push('/assets'),
+        habitNames: habitNames,
+        routines: _routines,
+        routineIdByHabit: _routineIdByHabit,
+        onHabitRoutineChanged: (habit, routineId) {
+          setState(() {
+            if (routineId == null) {
+              _routineIdByHabit.remove(habit);
+            } else {
+              _routineIdByHabit[habit] = routineId;
+            }
+          });
+          _recomputePlan();
+        },
+        includeDuplicates: _includeDuplicates,
+        onIncludeDuplicatesChanged: (v) => setState(() => _includeDuplicates = v),
+        saving: _saving || _planLoading,
+        onApply: _apply,
+      ),
+    ];
+  }
+
+  Future<void> _apply() async {
+    final plan = _plan;
+    if (plan == null || _saving) return;
+    setState(() => _saving = true);
+    try {
+      final result = await ref.read(importApplyServiceProvider).apply(
+            plan,
+            includeDuplicates: _includeDuplicates,
+          );
+      if (!mounted) return;
+      // v2 L5 asset_detail_screen invalidate deseni — aşağı akış görünümleri
+      // yeni yazılan varlık kayıtlarını hemen görsün.
+      ref.invalidate(assetsListProvider);
+      ref.invalidate(assetDueItemsProvider);
+      setState(() {
+        _result = result;
+        _stage = _ImportStage.result;
+      });
+    } catch (e) {
+      if (mounted) setState(() => _error = '$e');
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  // ── Aşama D — sonuç ──────────────────────────────────────────────────
+
+  List<Widget> _resultStage(BuildContext context, AppLocalizations l10n) {
+    final result = _result!;
+    final parts = <String>[];
+    for (final kind in ImportRowKind.values) {
+      final count = result.byKind[kind] ?? 0;
+      if (count == 0) continue;
+      parts.add('$count ${_kindNoun(l10n, kind)}');
+    }
+
+    return [
+      Text(l10n.importResultTitle, style: LifeType.h2(context)),
+      const SizedBox(height: LifeTokens.space3),
+      Text(
+        l10n.importResultSummary(
+            result.written, result.skippedDuplicates, result.skippedNoTarget),
+        style: LifeType.body(context).copyWith(fontSize: 14),
+      ),
+      if (parts.isNotEmpty) ...[
+        const SizedBox(height: LifeTokens.space2),
+        Text(l10n.importResultByKind(parts.join(' · ')),
+            style: LifeType.caption(context).copyWith(fontSize: 13)),
+      ],
+      const SizedBox(height: LifeTokens.space5),
+      Row(
+        children: [
+          Expanded(
+              child: LifeButton.ghost(
+                  label: l10n.importRestartCta, onPressed: _restart)),
+          const SizedBox(width: LifeTokens.space3),
+          Expanded(
+              child: LifeButton.accent(
+                  label: l10n.importDoneCta, onPressed: () => context.pop())),
+        ],
+      ),
+    ];
+  }
+
+  void _restart() {
+    setState(() {
+      _stage = _ImportStage.pickFile;
+      _error = null;
+      _report = null;
+      _plan = null;
+      _result = null;
+      _genericContent = null;
+      _genericPreviewRows = const [];
+      _targetAssetId = null;
+      _routineIdByHabit.clear();
+      _includeDuplicates = false;
+    });
+  }
+}
+
+// ── Drivvo dürüst-red kartı ────────────────────────────────────────────
+//
+// Drivvo dosyası [detectFormat] tarafından TANINIR ama import_parsers.dart
+// barrel'ında bilinçli olarak bir `parseDrivvo` YOKTUR (K22 sapma notu —
+// üçüncü-taraf format varsayımı gerçek bir dosyayla doğrulanamadı). Bu kart
+// provider'sız SAF widget'tır — widget testinde dosya-seçici tetiklemeden
+// doğrudan render edilir.
+class ImportDrivvoUnsupportedCard extends StatelessWidget {
+  final String message;
+  const ImportDrivvoUnsupportedCard({super.key, required this.message});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: LifeTokens.bgInset,
+        borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+        border: Border.all(color: LifeTokens.line),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.info_outline,
+              color: LifeTokens.inkTertiary, size: 20),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(message,
+                style:
+                    LifeType.body(context).copyWith(fontSize: 14, height: 1.5)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Önizleme + hedef seçimi + uygula ────────────────────────────────────
+//
+// Provider'sız SAF widget: [report]/[plan] dışarıdan (ImportScreen) beslenir
+// — widget testinde sahte bir [ImportParseReport]/[ImportPlan] ile doğrudan
+// render edilebilir (gerçek DB veya dosya-seçici gerekmez).
+class ImportPreviewSection extends StatelessWidget {
+  const ImportPreviewSection({
+    super.key,
+    required this.report,
+    required this.plan,
+    required this.needsVehicleTarget,
+    required this.vehicles,
+    required this.targetAssetId,
+    required this.onTargetAssetChanged,
+    required this.onGoToAssets,
+    required this.habitNames,
+    required this.routines,
+    required this.routineIdByHabit,
+    required this.onHabitRoutineChanged,
+    required this.includeDuplicates,
+    required this.onIncludeDuplicatesChanged,
+    required this.saving,
+    required this.onApply,
+  });
+
+  final ImportParseReport report;
+  final ImportPlan? plan;
+  final bool needsVehicleTarget;
+  final List<PhysicalAssetData> vehicles;
+  final String? targetAssetId;
+  final ValueChanged<String?> onTargetAssetChanged;
+  final VoidCallback onGoToAssets;
+  final List<String> habitNames;
+  final List<Routine> routines;
+  final Map<String, String> routineIdByHabit;
+  final void Function(String habitName, String? routineId) onHabitRoutineChanged;
+  final bool includeDuplicates;
+  final ValueChanged<bool> onIncludeDuplicatesChanged;
+  final bool saving;
+  final VoidCallback onApply;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final currentPlan = plan;
+    final applyCount = currentPlan == null
+        ? 0
+        : currentPlan.items
+            .where((i) => i.decision == ImportRowDecision.apply)
+            .length;
+    final duplicateCount = currentPlan == null
+        ? 0
+        : currentPlan.items
+            .where((i) => i.decision == ImportRowDecision.duplicate)
+            .length;
+    final noTargetCount = currentPlan == null
+        ? 0
+        : currentPlan.items
+            .where((i) => i.decision == ImportRowDecision.noTarget)
+            .length;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l10n.importFormatDetected(_formatLabel(l10n, report.format)),
+            style: LifeType.sectionLabel(context)),
+        const SizedBox(height: LifeTokens.space2),
+        Text(l10n.importPreviewCounts(report.rows.length, report.errors.length),
+            style: LifeType.body(context).copyWith(fontSize: 14)),
+        if (report.warnings.contains('multiVehicleFirstOnly')) ...[
+          const SizedBox(height: LifeTokens.space2),
+          Text(l10n.importWarnMultiVehicle,
+              style:
+                  LifeType.caption(context).copyWith(color: LifeTokens.warning)),
+        ],
+        if (report.errors.isNotEmpty) ...[
+          const SizedBox(height: LifeTokens.space3),
+          for (final e in report.errors.take(10))
+            Padding(
+              padding: const EdgeInsets.only(bottom: 2),
+              child: Text(
+                l10n.importErrorLine(e.line, _reasonLabel(l10n, e.reason)),
+                style: LifeType.caption(context)
+                    .copyWith(fontSize: 12, color: LifeTokens.danger),
+              ),
+            ),
+        ],
+        const SizedBox(height: LifeTokens.space5),
+        if (needsVehicleTarget) ...[
+          Text(l10n.importTargetVehicleLabel, style: LifeType.sectionLabel(context)),
+          const SizedBox(height: LifeTokens.space2),
+          if (vehicles.isEmpty)
+            EmptyState(
+              message: l10n.importTargetVehicleMissing,
+              cta: l10n.importTargetVehicleMissingCta,
+              onCta: onGoToAssets,
+            )
+          else
+            DropdownButtonFormField<String?>(
+              initialValue: targetAssetId,
+              decoration: InputDecoration(labelText: l10n.importTargetVehicleLabel),
+              items: [
+                for (final v in vehicles)
+                  DropdownMenuItem(value: v.id, child: Text(v.name)),
+              ],
+              onChanged: onTargetAssetChanged,
+            ),
+          const SizedBox(height: LifeTokens.space5),
+        ],
+        if (habitNames.isNotEmpty) ...[
+          Text(l10n.importTargetHabitsTitle, style: LifeType.sectionLabel(context)),
+          const SizedBox(height: LifeTokens.space2),
+          for (final habit in habitNames) ...[
+            DropdownButtonFormField<String?>(
+              initialValue: routineIdByHabit[habit],
+              decoration: InputDecoration(labelText: habit),
+              items: [
+                DropdownMenuItem(value: null, child: Text(l10n.importSkipHabit)),
+                for (final r in routines)
+                  DropdownMenuItem(value: r.id, child: Text(r.name)),
+              ],
+              onChanged: (v) => onHabitRoutineChanged(habit, v),
+            ),
+            const SizedBox(height: LifeTokens.space3),
+          ],
+        ],
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(l10n.importIncludeDuplicates,
+              style: LifeType.body(context).copyWith(fontSize: 14)),
+          value: includeDuplicates,
+          activeThumbColor: LifeTokens.accent,
+          onChanged: onIncludeDuplicatesChanged,
+        ),
+        if (includeDuplicates)
+          Text(l10n.importIncludeDuplicatesWarn,
+              style: LifeType.caption(context)
+                  .copyWith(fontSize: 12, color: LifeTokens.warning)),
+        const SizedBox(height: LifeTokens.space4),
+        Text(l10n.importPlanSummary(applyCount, duplicateCount, noTargetCount),
+            style: LifeType.body(context)
+                .copyWith(fontSize: 14, fontWeight: FontWeight.w600)),
+        const SizedBox(height: LifeTokens.space3),
+        if (currentPlan != null)
+          for (final item in currentPlan.items.take(30))
+            _rowTile(context, l10n, item),
+        const SizedBox(height: LifeTokens.space5),
+        LifeButton.accent(
+          label: l10n.importApplyCta,
+          onPressed: (currentPlan == null || saving || applyCount == 0)
+              ? null
+              : onApply,
+        ),
+      ],
+    );
+  }
+
+  Widget _rowTile(BuildContext context, AppLocalizations l10n, ImportPlanItem item) {
+    final row = item.row;
+    final badgeLabel = switch (item.decision) {
+      ImportRowDecision.apply => l10n.importDecisionApply,
+      ImportRowDecision.duplicate => l10n.importDecisionDuplicate,
+      ImportRowDecision.noTarget => l10n.importDecisionNoTarget,
+    };
+    final badgeColor = switch (item.decision) {
+      ImportRowDecision.apply => LifeTokens.success,
+      ImportRowDecision.duplicate => LifeTokens.warning,
+      ImportRowDecision.noTarget => LifeTokens.inkTertiary,
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: LifeTokens.line)),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 88,
+            child: Text(_fmtDate(row.date), style: LifeType.numCaption(context)),
+          ),
+          Expanded(
+            child: Text(_kindNoun(l10n, row.kind),
+                style: LifeType.body(context).copyWith(fontSize: 13)),
+          ),
+          Text(_rowValue(row),
+              style: LifeType.numInline(context).copyWith(fontSize: 13)),
+          const SizedBox(width: 8),
+          Text(badgeLabel,
+              style: LifeType.caption(context).copyWith(
+                  fontSize: 11, color: badgeColor, fontWeight: FontWeight.w600)),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Paylaşılan yardımcılar ───────────────────────────────────────────────
+
+String _reasonLabel(AppLocalizations l10n, String reason) => switch (reason) {
+      'badDate' => l10n.importReasonBadDate,
+      'badNumber' => l10n.importReasonBadNumber,
+      'missingField' => l10n.importReasonMissingField,
+      'unknownMood' => l10n.importReasonUnknownMood,
+      'emptyRow' => l10n.importReasonEmptyRow,
+      'tooFewColumns' => l10n.importReasonTooFewColumns,
+      _ => reason,
+    };
+
+String _formatLabel(AppLocalizations l10n, String format) => switch (format) {
+      'fuelio' => l10n.importFormatFuelio,
+      'daylio' => l10n.importFormatDaylio,
+      'loopHabits' => l10n.importFormatLoopHabits,
+      'genericFinance' => l10n.importFormatGenericFinance,
+      _ => format,
+    };
+
+String _kindNoun(AppLocalizations l10n, ImportRowKind kind) => switch (kind) {
+      ImportRowKind.financeExpense => l10n.importKindFinanceExpense,
+      ImportRowKind.financeIncome => l10n.importKindFinanceIncome,
+      ImportRowKind.mood => l10n.importKindMood,
+      ImportRowKind.fuelRecord => l10n.importKindFuelRecord,
+      ImportRowKind.costRecord => l10n.importKindCostRecord,
+      ImportRowKind.habitCheck => l10n.importKindHabitCheck,
+    };
+
+String _fmtDate(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+String _rowValue(ImportRow row) {
+  if (row.amount != null) return row.amount!.toStringAsFixed(2);
+  if (row.mood != null) return 'mood ${row.mood}';
+  if (row.habitDone != null) return row.habitDone! ? '✓' : '×';
+  return '—';
+}

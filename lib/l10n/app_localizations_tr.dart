@@ -11026,4 +11026,195 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get assetsDueNotifBody =>
       'Hatırlatmalarına bak — senin onayın olmadan hiçbir şey kaydedilmez.';
+
+  @override
+  String get importTitle => 'Veri içe aktar';
+
+  @override
+  String get importIntro =>
+      'Verin senin. Başka bir uygulamadan dışa aktardığın dosyayı buraya getir — LifeOS\'a hiçbir şey yazılmadan önce her satırı görüp onaylarsın.';
+
+  @override
+  String get importSupportedFormats =>
+      'Desteklenen formatlar: Fuelio · Daylio · Loop Habit Tracker · Genel CSV';
+
+  @override
+  String get importPickFile => 'Dosya seç';
+
+  @override
+  String get importDrivvoUnsupported =>
+      'Bu bir Drivvo dosyasına benziyor, ama gerçek bir örnek dosyayla doğrulayamadığımız için henüz desteklemiyoruz. Gerçek bir Drivvo dışa aktarım dosyası paylaşırsanız ekleriz.';
+
+  @override
+  String get importGenericPreviewTitle => 'İlk 5 satır';
+
+  @override
+  String get importHasHeader => 'İlk satır başlık';
+
+  @override
+  String get importColumnDate => 'Tarih *';
+
+  @override
+  String get importColumnAmount => 'Tutar *';
+
+  @override
+  String get importColumnType => 'Tür';
+
+  @override
+  String get importColumnCategory => 'Kategori';
+
+  @override
+  String get importColumnNote => 'Not';
+
+  @override
+  String get importColumnNone => 'Yok';
+
+  @override
+  String importColumnGeneric(int index) {
+    return 'Kolon $index';
+  }
+
+  @override
+  String get importPreviewButton => 'Önizle';
+
+  @override
+  String importPreviewCounts(int read, int errors) {
+    return '$read satır okundu · $errors hata';
+  }
+
+  @override
+  String importErrorLine(int line, String reason) {
+    return 'Satır $line: $reason';
+  }
+
+  @override
+  String get importReasonBadDate => 'Tarih okunamadı';
+
+  @override
+  String get importReasonBadNumber => 'Sayı okunamadı';
+
+  @override
+  String get importReasonMissingField => 'Zorunlu bir alan eksik';
+
+  @override
+  String get importReasonUnknownMood => 'Tanınmayan ruh hâli etiketi';
+
+  @override
+  String get importReasonEmptyRow => 'Boş satır';
+
+  @override
+  String get importReasonTooFewColumns => 'Kolon sayısı yetersiz';
+
+  @override
+  String get importWarnMultiVehicle =>
+      'Bu dosyada birden fazla araç var — yalnız ilk aracın kayıtları okundu.';
+
+  @override
+  String importFormatDetected(String format) {
+    return 'Format: $format';
+  }
+
+  @override
+  String get importFormatFuelio => 'Fuelio';
+
+  @override
+  String get importFormatDaylio => 'Daylio';
+
+  @override
+  String get importFormatLoopHabits => 'Loop Habit Tracker';
+
+  @override
+  String get importFormatGenericFinance => 'Genel CSV';
+
+  @override
+  String get importTargetVehicleLabel => 'Hedef araç';
+
+  @override
+  String get importTargetVehicleMissing =>
+      'Önce Varlıklar\'dan bir araç ekle — yakıt ve gider satırlarının bir hedefi olmalı.';
+
+  @override
+  String get importTargetVehicleMissingCta => 'Varlıklar\'a git';
+
+  @override
+  String get importTargetHabitsTitle => 'Alışkanlık eşlemesi';
+
+  @override
+  String get importSkipHabit => 'Atla';
+
+  @override
+  String get importIncludeDuplicates => 'Mükerrer olanları da ekle';
+
+  @override
+  String get importIncludeDuplicatesWarn =>
+      'Mükerrer kayıtlar da yazılır — gün toplamları şişebilir.';
+
+  @override
+  String importPlanSummary(int apply, int duplicate, int noTarget) {
+    return '$apply yazılacak · $duplicate mükerrer · $noTarget hedefsiz';
+  }
+
+  @override
+  String get importDecisionApply => 'Uygula';
+
+  @override
+  String get importDecisionDuplicate => 'Mükerrer';
+
+  @override
+  String get importDecisionNoTarget => 'Hedefsiz';
+
+  @override
+  String get importApplyCta => 'İçe aktar';
+
+  @override
+  String get importResultTitle => 'İçe aktarma tamamlandı';
+
+  @override
+  String importResultSummary(int written, int duplicates, int noTarget) {
+    return '$written yazıldı · $duplicates mükerrer atlandı · $noTarget hedefsiz atlandı';
+  }
+
+  @override
+  String importResultByKind(String parts) {
+    return '$parts yazıldı';
+  }
+
+  @override
+  String get importKindFinanceExpense => 'harcama';
+
+  @override
+  String get importKindFinanceIncome => 'gelir';
+
+  @override
+  String get importKindMood => 'ruh hâli';
+
+  @override
+  String get importKindFuelRecord => 'yakıt kaydı';
+
+  @override
+  String get importKindCostRecord => 'gider kaydı';
+
+  @override
+  String get importKindHabitCheck => 'alışkanlık işareti';
+
+  @override
+  String get importDoneCta => 'Bitti';
+
+  @override
+  String get importRestartCta => 'Başka dosya aktar';
+
+  @override
+  String get settingsRowImportTitle => 'Veri içe aktar';
+
+  @override
+  String get settingsRowImportSub =>
+      'Fuelio, Daylio, Loop ya da bir CSV dosyasından veri getir';
+
+  @override
+  String get yourDataNoLockIn =>
+      'Verin senin: istediğin an dışa aktar, başka uygulamadan getir.';
+
+  @override
+  String get exportNoLockInIntro =>
+      'Kilitlenme yok: burada dışa aktardığın her şey senindir.';
 }

@@ -35,6 +35,12 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          // v2 L6 WP3 — "kilitlenme yok" anlatısı (your_data_screen'deki
+          // aynı vaadin dışa-aktarım tarafı).
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(l10n.exportNoLockInIntro),
+          ),
           _sectionTitle(l10n.exportSectionFormat),
           const SizedBox(height: 8),
           SegmentedButton<ExportFormat>(

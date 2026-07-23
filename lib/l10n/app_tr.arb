@@ -5034,5 +5034,128 @@
   "assetsRecordFinanceSnack": "Kayıt eklendi · Finans'a işlendi",
   "assetsRecordBridgedTag": "Finans'ta",
   "assetsDueNotifTitle": "Bir varlığının yaklaşan tarihi var",
-  "assetsDueNotifBody": "Hatırlatmalarına bak — senin onayın olmadan hiçbir şey kaydedilmez."
+  "assetsDueNotifBody": "Hatırlatmalarına bak — senin onayın olmadan hiçbir şey kaydedilmez.",
+  "importTitle": "Veri içe aktar",
+  "importIntro": "Verin senin. Başka bir uygulamadan dışa aktardığın dosyayı buraya getir — LifeOS'a hiçbir şey yazılmadan önce her satırı görüp onaylarsın.",
+  "importSupportedFormats": "Desteklenen formatlar: Fuelio · Daylio · Loop Habit Tracker · Genel CSV",
+  "importPickFile": "Dosya seç",
+  "importDrivvoUnsupported": "Bu bir Drivvo dosyasına benziyor, ama gerçek bir örnek dosyayla doğrulayamadığımız için henüz desteklemiyoruz. Gerçek bir Drivvo dışa aktarım dosyası paylaşırsanız ekleriz.",
+  "importGenericPreviewTitle": "İlk 5 satır",
+  "importHasHeader": "İlk satır başlık",
+  "importColumnDate": "Tarih *",
+  "importColumnAmount": "Tutar *",
+  "importColumnType": "Tür",
+  "importColumnCategory": "Kategori",
+  "importColumnNote": "Not",
+  "importColumnNone": "Yok",
+  "importColumnGeneric": "Kolon {index}",
+  "@importColumnGeneric": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "importPreviewButton": "Önizle",
+  "importPreviewCounts": "{read} satır okundu · {errors} hata",
+  "@importPreviewCounts": {
+    "placeholders": {
+      "read": {
+        "type": "int"
+      },
+      "errors": {
+        "type": "int"
+      }
+    }
+  },
+  "importErrorLine": "Satır {line}: {reason}",
+  "@importErrorLine": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "importReasonBadDate": "Tarih okunamadı",
+  "importReasonBadNumber": "Sayı okunamadı",
+  "importReasonMissingField": "Zorunlu bir alan eksik",
+  "importReasonUnknownMood": "Tanınmayan ruh hâli etiketi",
+  "importReasonEmptyRow": "Boş satır",
+  "importReasonTooFewColumns": "Kolon sayısı yetersiz",
+  "importWarnMultiVehicle": "Bu dosyada birden fazla araç var — yalnız ilk aracın kayıtları okundu.",
+  "importFormatDetected": "Format: {format}",
+  "@importFormatDetected": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      }
+    }
+  },
+  "importFormatFuelio": "Fuelio",
+  "importFormatDaylio": "Daylio",
+  "importFormatLoopHabits": "Loop Habit Tracker",
+  "importFormatGenericFinance": "Genel CSV",
+  "importTargetVehicleLabel": "Hedef araç",
+  "importTargetVehicleMissing": "Önce Varlıklar'dan bir araç ekle — yakıt ve gider satırlarının bir hedefi olmalı.",
+  "importTargetVehicleMissingCta": "Varlıklar'a git",
+  "importTargetHabitsTitle": "Alışkanlık eşlemesi",
+  "importSkipHabit": "Atla",
+  "importIncludeDuplicates": "Mükerrer olanları da ekle",
+  "importIncludeDuplicatesWarn": "Mükerrer kayıtlar da yazılır — gün toplamları şişebilir.",
+  "importPlanSummary": "{apply} yazılacak · {duplicate} mükerrer · {noTarget} hedefsiz",
+  "@importPlanSummary": {
+    "placeholders": {
+      "apply": {
+        "type": "int"
+      },
+      "duplicate": {
+        "type": "int"
+      },
+      "noTarget": {
+        "type": "int"
+      }
+    }
+  },
+  "importDecisionApply": "Uygula",
+  "importDecisionDuplicate": "Mükerrer",
+  "importDecisionNoTarget": "Hedefsiz",
+  "importApplyCta": "İçe aktar",
+  "importResultTitle": "İçe aktarma tamamlandı",
+  "importResultSummary": "{written} yazıldı · {duplicates} mükerrer atlandı · {noTarget} hedefsiz atlandı",
+  "@importResultSummary": {
+    "placeholders": {
+      "written": {
+        "type": "int"
+      },
+      "duplicates": {
+        "type": "int"
+      },
+      "noTarget": {
+        "type": "int"
+      }
+    }
+  },
+  "importResultByKind": "{parts} yazıldı",
+  "@importResultByKind": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "importKindFinanceExpense": "harcama",
+  "importKindFinanceIncome": "gelir",
+  "importKindMood": "ruh hâli",
+  "importKindFuelRecord": "yakıt kaydı",
+  "importKindCostRecord": "gider kaydı",
+  "importKindHabitCheck": "alışkanlık işareti",
+  "importDoneCta": "Bitti",
+  "importRestartCta": "Başka dosya aktar",
+  "settingsRowImportTitle": "Veri içe aktar",
+  "settingsRowImportSub": "Fuelio, Daylio, Loop ya da bir CSV dosyasından veri getir",
+  "yourDataNoLockIn": "Verin senin: istediğin an dışa aktar, başka uygulamadan getir.",
+  "exportNoLockInIntro": "Kilitlenme yok: burada dışa aktardığın her şey senindir."
 }

@@ -34,8 +34,12 @@ void main() {
     expect(find.text('KENDİN DOĞRULA'), findsOneWidget);
     // Sync kapsam dürüstlüğü: sağlık verisinin çıkmadığı açıkça yazılı.
     expect(find.textContaining('asla çıkmaz'), findsOneWidget);
+    // "Kilitlenme yok" anlatısı (v2 L6 WP3 — import/export kod gerçeği).
+    expect(find.textContaining('istediğin an dışa aktar'), findsOneWidget);
     // Gerçek link satırları (ölü buton değil — InkWell onTap dolu).
     expect(find.text('Verini yedekle'), findsOneWidget);
+    expect(find.text('Dışa aktar'), findsOneWidget);
+    expect(find.text('Veri içe aktar'), findsOneWidget);
     expect(find.text('Gizlilik politikası'), findsOneWidget);
   });
 }
