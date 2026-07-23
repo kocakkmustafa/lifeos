@@ -1,0 +1,140 @@
+import 'package:drift/drift.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:lifeos/core/database/database_provider.dart';
+import 'package:lifeos/core/services/routine_repository.dart';
+import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/domain/compute/quick_capture_parser.dart';
+import 'package:lifeos/features/assets/providers/assets_providers.dart';
+import 'package:lifeos/features/brain/brain_service.dart';
+import 'package:lifeos/features/brain/capture_brain_bridge.dart';
+import 'package:lifeos/features/brain/mood_brain_controller.dart';
+import 'package:lifeos/features/finance/domain/finance_entry_service.dart';
+import 'package:lifeos/features/import/domain/import_apply_service.dart';
+
+/// v2 L6 WP2 — apply-service'in PROD kablolaması: sink'ler kullanıcının
+/// zaten gördüğü GERÇEK yüzeylerin tek-yazar servislerine bağlanır
+/// (quick_capture_providers.dart'taki _RiverpodSinks emsali).
+class _RiverpodImportSinks implements ImportSinks {
+  _RiverpodImportSinks(this._ref);
+  final Ref _ref;
+
+  @override
+  Future<void> addFinance(
+    String type,
+    double amount,
+    String? category,
+    String? note,
+    DateTime date,
+  ) async {
+    await _ref.read(financeEntryServiceProvider).record(
+          type: type,
+          amount: amount,
+          category: category,
+          note: note,
+          date: date,
+        );
+  }
+
+  @override
+  Future<void> financeCell(double amount, DateTime date) =>
+      CaptureBrainBridge.fromService(_ref.read(brainServiceProvider))
+          .ingest(CaptureType.expense, amount, date);
+
+  @override
+  Future<void> setMood(int mood, DateTime date) =>
+      _ref.read(moodBrainControllerProvider).submitMoodOnly(mood, date);
+
+  @override
+  Future<void> addAssetRecord({
+    required String assetId,
+    required String type,
+    double? amount,
+    required DateTime date,
+    double? odometerKm,
+    String note = '',
+  }) async {
+    await _ref.read(assetsRepositoryProvider).insertRecord(
+          assetId: assetId,
+          type: type,
+          amount: amount,
+          date: date,
+          odometerKm: odometerKm,
+          note: note,
+          // Import finansa köprülenmez — bkz. ImportSinks.addAssetRecord dokümanı.
+          financeTxId: null,
+        );
+  }
+
+  @override
+  Future<void> markRoutineDay(String routineId, DateTime day,
+      {required bool done}) {
+    final repo = _ref.read(routineRepositoryProvider);
+    return done ? repo.markCompleted(routineId, day) : repo.markSkipped(routineId, day);
+  }
+}
+
+/// v2 L6 WP2 — mükerrer-koruması sorguları (Drift). Üç hedef yüzeyin de
+/// `deletedAt` kolonu var; soft-delete edilmiş satırlar eşleşme SAYILMAZ.
+class DriftImportDedupSource implements ImportDedupSource {
+  DriftImportDedupSource(this._db);
+  final AppDatabase _db;
+
+  static const _amountTolerance = 0.005;
+
+  static String _iso(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  @override
+  Future<bool> financeExists(DateTime day, double amount) async {
+    final dayStr = _iso(day);
+    final row = await (_db.select(_db.financeTransactions)
+          ..where((t) => t.deletedAt.isNull())
+          ..where((t) => t.date.equals(dayStr))
+          ..where((t) => t.amount.isBetweenValues(
+              amount - _amountTolerance, amount + _amountTolerance))
+          ..limit(1))
+        .getSingleOrNull();
+    return row != null;
+  }
+
+  @override
+  Future<bool> assetRecordExists(
+      String assetId, DateTime day, double? amount) async {
+    final dayStr = _iso(day);
+    final query = _db.select(_db.assetMaintenanceRecords)
+      ..where((t) => t.deletedAt.isNull())
+      ..where((t) => t.assetId.equals(assetId))
+      ..where((t) => t.date.equals(dayStr))
+      ..limit(1);
+    if (amount != null) {
+      query.where((t) => t.amount.isBetweenValues(
+          amount - _amountTolerance, amount + _amountTolerance));
+    }
+    final row = await query.getSingleOrNull();
+    return row != null;
+  }
+
+  @override
+  Future<bool> routineLogExists(String routineId, DateTime day) async {
+    final dayStr = _iso(day);
+    final row = await (_db.select(_db.routineLogs)
+          ..where((t) => t.deletedAt.isNull())
+          ..where((t) => t.routineId.equals(routineId))
+          ..where((t) => t.date.equals(dayStr))
+          ..limit(1))
+        .getSingleOrNull();
+    return row != null;
+  }
+}
+
+final importApplyServiceProvider = Provider<ImportApplyService>((ref) {
+  return ImportApplyService(
+    _RiverpodImportSinks(ref),
+    ref.watch(importDedupSourceProvider),
+  );
+});
+
+final importDedupSourceProvider = Provider<ImportDedupSource>((ref) {
+  return DriftImportDedupSource(ref.watch(appDatabaseProvider));
+});
