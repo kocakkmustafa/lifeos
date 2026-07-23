@@ -6,4 +6,8 @@ abstract class FinanceWriteRepository {
   Future<void> insertFinanceProfile(FinanceProfile profile);
   Future<void> insertTransaction(FinanceTransaction transaction);
   Future<void> insertAsset(Asset asset);
+
+  /// v2 L5.4 — köprülü kaydın silinmesinde Drift tarafını soft-delete eder
+  /// (hard-delete YOK — invariant korunur).
+  Future<void> softDeleteTransaction(String id);
 }

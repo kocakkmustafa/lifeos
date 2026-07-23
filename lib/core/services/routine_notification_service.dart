@@ -12,6 +12,7 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/mappers/cross_module/cross_module_mappers.dart';
+import 'package:lifeos/domain/compute/asset_reminders.dart';
 import 'package:lifeos/domain/compute/finance_reflection.dart';
 import 'package:lifeos/domain/compute/reengagement.dart';
 import 'package:lifeos/domain/models/cross_module/routine.dart';
@@ -140,6 +141,10 @@ class AwesomeRoutineNotificationService
 
   /// v2 L4.5 — haftalık kakeibo-yansıma daveti (Pazar 20:00).
   static const _reflectionNotifId = 900004;
+
+  /// v2 L5 — varlık vade hatırlatması (en yakın gelecek hatırlatma/garanti/
+  /// sigorta tarihi sabahı).
+  static const _assetDueNotifId = 900005;
 
   /// Bildirim copy'si için l10n. Uygulama sistem dilini takip eder ve bu
   /// serviste BuildContext yok → sistem locale'ini desteklenen 10 dile
@@ -380,6 +385,50 @@ class AwesomeRoutineNotificationService
       );
     } catch (e) {
       _log.fine('reflection scheduling skipped: $e');
+    }
+
+    // v2 L5: varlık vade hatırlatması — aktif hatırlatmaların dueDate'i +
+    // tüm varlıkların garanti/sigorta tarihleri arasından en yakın GELECEK
+    // tarih. Detay ekranındaki hatırlatma bölümü asıl yüzeydir; bu nazik bir
+    // yedek — bildirim hiçbir şey KAYDETMEZ, spesifik varlık adı vermez.
+    try {
+      final now = DateTime.now();
+      DateTime? earliest;
+      void consider(String? iso) {
+        if (iso == null) return;
+        final d = DateTime.tryParse(iso);
+        if (d == null || !d.isAfter(now)) return;
+        if (earliest == null || d.isBefore(earliest!)) earliest = d;
+      }
+
+      final reminders = await (_db.select(_db.assetReminders)
+            ..where((t) => t.deletedAt.isNull())
+            ..where((t) => t.dueDate.isNotNull()))
+          .get();
+      for (final r in reminders) {
+        consider(r.dueDate);
+      }
+
+      final assets = await (_db.select(_db.physicalAssets)
+            ..where((t) => t.deletedAt.isNull()))
+          .get();
+      for (final a in assets) {
+        consider(a.warrantyUntil);
+        consider(a.insuranceRenewal);
+      }
+
+      if (earliest != null) {
+        final l10n = _l10n();
+        await _armOneOff(
+          id: _assetDueNotifId,
+          title: l10n.assetsDueNotifTitle,
+          body: l10n.assetsDueNotifBody,
+          at: assetDueFireTime(now: now, dueDate: earliest!),
+          label: 'asset-due',
+        );
+      }
+    } catch (e) {
+      _log.fine('asset-due scheduling skipped: $e');
     }
   }
 

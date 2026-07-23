@@ -3,7 +3,9 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/life/life_dashboard_screen.dart';
 import 'package:lifeos/features/brain/presentation/domain_content_screen.dart';
 import 'package:lifeos/features/life/screens/goal_setting_screen.dart';
-import 'package:lifeos/features/vehicle/vehicle_screen.dart';
+import 'package:lifeos/features/assets/screens/assets_list_screen.dart';
+import 'package:lifeos/features/assets/screens/asset_form_screen.dart';
+import 'package:lifeos/features/assets/screens/asset_detail_screen.dart';
 import 'package:lifeos/features/z_raporu/z_raporu_screen.dart';
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
 import 'package:lifeos/features/life/screens/breathing_screen.dart';
@@ -45,10 +47,25 @@ final List<RouteBase> lifeRoutes = [
         emptyMessage:
             AppLocalizations.of(context)!.brainDomainDailySummaryEmpty),
   ),
-  // ── Vehicle ──────────────────────────────────────────
+  // ── Assets (v2 L5 — vehicle_screen'in yerini alır) ──
   GoRoute(
-      path: '/vehicle',
-      builder: (_, _) => const VehicleScreen()),
+      path: '/assets',
+      builder: (_, _) => const AssetsListScreen()),
+  GoRoute(
+      path: '/assets/new',
+      builder: (_, _) => const AssetFormScreen()),
+  GoRoute(
+    path: '/assets/:id',
+    builder: (context, state) =>
+        AssetDetailScreen(id: state.pathParameters['id']!),
+  ),
+  GoRoute(
+    path: '/assets/:id/edit',
+    builder: (context, state) =>
+        AssetFormScreen(assetId: state.pathParameters['id']!),
+  ),
+  // Eski `/vehicle` rotası — geriye dönük uyumluluk için yönlendirme.
+  GoRoute(path: '/vehicle', redirect: (_, _) => '/assets'),
 
   // ── Z-Raporu (Daily Debrief) ────────────────────────
   GoRoute(

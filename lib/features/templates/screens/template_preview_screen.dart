@@ -420,7 +420,7 @@ class TemplatePreviewScreen extends ConsumerWidget {
       case TemplateDomain.debt:
         return '/finance/goals';
       case TemplateDomain.vehicle:
-        return '/vehicle';
+        return '/assets';
       case TemplateDomain.goal:
         return '/life/goals/new';
     }

@@ -19533,6 +19533,474 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Go home'**
   String get routerNotFoundGoHomeButton;
+
+  /// No description provided for @homeDomainAssets.
+  ///
+  /// In en, this message translates to:
+  /// **'Assets'**
+  String get homeDomainAssets;
+
+  /// No description provided for @assetsHomeCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 asset} other{{count} assets}}'**
+  String assetsHomeCount(int count);
+
+  /// No description provided for @assetsHomeDue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 due} other{{count} due}}'**
+  String assetsHomeDue(int count);
+
+  /// No description provided for @assetsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Assets'**
+  String get assetsTitle;
+
+  /// No description provided for @assetsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No assets yet. Add your first one — a vehicle, appliance, or anything else you want to track.'**
+  String get assetsEmpty;
+
+  /// No description provided for @assetsEmptyCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Add asset'**
+  String get assetsEmptyCta;
+
+  /// No description provided for @assetsKindVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle'**
+  String get assetsKindVehicle;
+
+  /// No description provided for @assetsKindAppliance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appliance'**
+  String get assetsKindAppliance;
+
+  /// No description provided for @assetsKindElectronics.
+  ///
+  /// In en, this message translates to:
+  /// **'Electronics'**
+  String get assetsKindElectronics;
+
+  /// No description provided for @assetsKindOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get assetsKindOther;
+
+  /// No description provided for @assetsFuelGasoline.
+  ///
+  /// In en, this message translates to:
+  /// **'Gasoline'**
+  String get assetsFuelGasoline;
+
+  /// No description provided for @assetsFuelDiesel.
+  ///
+  /// In en, this message translates to:
+  /// **'Diesel'**
+  String get assetsFuelDiesel;
+
+  /// No description provided for @assetsFuelHybrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Hybrid'**
+  String get assetsFuelHybrid;
+
+  /// No description provided for @assetsFuelEv.
+  ///
+  /// In en, this message translates to:
+  /// **'Electric (EV)'**
+  String get assetsFuelEv;
+
+  /// No description provided for @assetsFuelLpg.
+  ///
+  /// In en, this message translates to:
+  /// **'LPG'**
+  String get assetsFuelLpg;
+
+  /// No description provided for @assetsFuelOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get assetsFuelOther;
+
+  /// No description provided for @assetsFieldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get assetsFieldName;
+
+  /// No description provided for @assetsFieldPurchaseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase date (optional)'**
+  String get assetsFieldPurchaseDate;
+
+  /// No description provided for @assetsFieldPurchaseCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase cost (optional)'**
+  String get assetsFieldPurchaseCost;
+
+  /// No description provided for @assetsFieldWarrantyUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty until (optional)'**
+  String get assetsFieldWarrantyUntil;
+
+  /// No description provided for @assetsFieldInsuranceRenewal.
+  ///
+  /// In en, this message translates to:
+  /// **'Insurance renewal (optional)'**
+  String get assetsFieldInsuranceRenewal;
+
+  /// No description provided for @assetsFieldSerialNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Serial number (optional)'**
+  String get assetsFieldSerialNo;
+
+  /// No description provided for @assetsFieldMake.
+  ///
+  /// In en, this message translates to:
+  /// **'Make'**
+  String get assetsFieldMake;
+
+  /// No description provided for @assetsFieldModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get assetsFieldModel;
+
+  /// No description provided for @assetsFieldModelYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Model year'**
+  String get assetsFieldModelYear;
+
+  /// No description provided for @assetsFieldMileage.
+  ///
+  /// In en, this message translates to:
+  /// **'Mileage (km)'**
+  String get assetsFieldMileage;
+
+  /// No description provided for @assetsSectionVehicleDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle details'**
+  String get assetsSectionVehicleDetails;
+
+  /// No description provided for @assetsSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get assetsSave;
+
+  /// No description provided for @assetsFormAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add asset'**
+  String get assetsFormAddTitle;
+
+  /// No description provided for @assetsFormEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit asset'**
+  String get assetsFormEditTitle;
+
+  /// No description provided for @assetsValidationNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Name is required'**
+  String get assetsValidationNameRequired;
+
+  /// No description provided for @assetsEditButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get assetsEditButton;
+
+  /// No description provided for @assetsSectionReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'REMINDERS'**
+  String get assetsSectionReminders;
+
+  /// No description provided for @assetsSectionRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'RECORDS'**
+  String get assetsSectionRecords;
+
+  /// No description provided for @assetsReminderKindOilChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Oil change'**
+  String get assetsReminderKindOilChange;
+
+  /// No description provided for @assetsReminderKindInspection.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspection'**
+  String get assetsReminderKindInspection;
+
+  /// No description provided for @assetsReminderKindTireSeasonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Seasonal tires'**
+  String get assetsReminderKindTireSeasonal;
+
+  /// No description provided for @assetsReminderKindBattery12v.
+  ///
+  /// In en, this message translates to:
+  /// **'12V battery'**
+  String get assetsReminderKindBattery12v;
+
+  /// No description provided for @assetsReminderKindBrakeFluid.
+  ///
+  /// In en, this message translates to:
+  /// **'Brake fluid'**
+  String get assetsReminderKindBrakeFluid;
+
+  /// No description provided for @assetsReminderKindService.
+  ///
+  /// In en, this message translates to:
+  /// **'Service'**
+  String get assetsReminderKindService;
+
+  /// No description provided for @assetsReminderKindCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get assetsReminderKindCustom;
+
+  /// No description provided for @assetsReminderWarranty.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty expiring'**
+  String get assetsReminderWarranty;
+
+  /// No description provided for @assetsReminderInsurance.
+  ///
+  /// In en, this message translates to:
+  /// **'Insurance renewal'**
+  String get assetsReminderInsurance;
+
+  /// No description provided for @assetsDueBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'due now'**
+  String get assetsDueBadge;
+
+  /// No description provided for @assetsDueInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{in 1 day} other{in {days} days}}'**
+  String assetsDueInDays(int days);
+
+  /// No description provided for @assetsKmRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{km, plural, =1{1 km remaining} other{{km} km remaining}}'**
+  String assetsKmRemaining(int km);
+
+  /// No description provided for @assetsApplyTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up maintenance schedule'**
+  String get assetsApplyTemplates;
+
+  /// No description provided for @assetsApplyTemplatesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds standard reminders (oil change, tires, inspection…) based on this vehicle\'s fuel type.'**
+  String get assetsApplyTemplatesSub;
+
+  /// No description provided for @assetsApplyTemplatesDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintenance reminders scheduled — they\'ll appear here as their dates approach.'**
+  String get assetsApplyTemplatesDone;
+
+  /// No description provided for @assetsRemindersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminders yet.'**
+  String get assetsRemindersEmpty;
+
+  /// No description provided for @assetsRecordsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No records yet.'**
+  String get assetsRecordsEmpty;
+
+  /// No description provided for @assetsRecordAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add record'**
+  String get assetsRecordAdd;
+
+  /// No description provided for @assetsRecordTypeService.
+  ///
+  /// In en, this message translates to:
+  /// **'Service'**
+  String get assetsRecordTypeService;
+
+  /// No description provided for @assetsRecordTypeFuel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel'**
+  String get assetsRecordTypeFuel;
+
+  /// No description provided for @assetsRecordTypeCharge.
+  ///
+  /// In en, this message translates to:
+  /// **'Charge'**
+  String get assetsRecordTypeCharge;
+
+  /// No description provided for @assetsRecordTypeInsurance.
+  ///
+  /// In en, this message translates to:
+  /// **'Insurance'**
+  String get assetsRecordTypeInsurance;
+
+  /// No description provided for @assetsRecordTypeTax.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax'**
+  String get assetsRecordTypeTax;
+
+  /// No description provided for @assetsRecordTypeRepair.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair'**
+  String get assetsRecordTypeRepair;
+
+  /// No description provided for @assetsRecordTypeInspection.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspection'**
+  String get assetsRecordTypeInspection;
+
+  /// No description provided for @assetsRecordTypeOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get assetsRecordTypeOther;
+
+  /// No description provided for @assetsRecordFieldAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (optional)'**
+  String get assetsRecordFieldAmount;
+
+  /// No description provided for @assetsRecordFieldDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get assetsRecordFieldDate;
+
+  /// No description provided for @assetsRecordFieldOdometer.
+  ///
+  /// In en, this message translates to:
+  /// **'Odometer (km, optional)'**
+  String get assetsRecordFieldOdometer;
+
+  /// No description provided for @assetsRecordFieldEnergy.
+  ///
+  /// In en, this message translates to:
+  /// **'Energy (kWh, optional)'**
+  String get assetsRecordFieldEnergy;
+
+  /// No description provided for @assetsRecordFieldNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get assetsRecordFieldNote;
+
+  /// No description provided for @assetsDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete asset?'**
+  String get assetsDeleteConfirmTitle;
+
+  /// No description provided for @assetsDeleteConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This will also delete its records and reminders. This cannot be undone.'**
+  String get assetsDeleteConfirmBody;
+
+  /// No description provided for @assetsDeleteConfirmConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get assetsDeleteConfirmConfirm;
+
+  /// No description provided for @assetsDeleteConfirmCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get assetsDeleteConfirmCancel;
+
+  /// No description provided for @assetsRecordDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete record?'**
+  String get assetsRecordDeleteConfirmTitle;
+
+  /// No description provided for @assetsRecordDeleteConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be undone.'**
+  String get assetsRecordDeleteConfirmBody;
+
+  /// No description provided for @assetsMileageUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update mileage'**
+  String get assetsMileageUpdate;
+
+  /// No description provided for @assetsMileageUpdateField.
+  ///
+  /// In en, this message translates to:
+  /// **'Current mileage (km)'**
+  String get assetsMileageUpdateField;
+
+  /// No description provided for @assetsRecordFinanceToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Also record as expense in Finance'**
+  String get assetsRecordFinanceToggle;
+
+  /// No description provided for @assetsRecordFinanceSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Record added · Logged in Finance'**
+  String get assetsRecordFinanceSnack;
+
+  /// No description provided for @assetsRecordBridgedTag.
+  ///
+  /// In en, this message translates to:
+  /// **'In Finance'**
+  String get assetsRecordBridgedTag;
+
+  /// No description provided for @assetsDueNotifTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One of your assets has an upcoming date'**
+  String get assetsDueNotifTitle;
+
+  /// No description provided for @assetsDueNotifBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Check its reminders — nothing is logged without you.'**
+  String get assetsDueNotifBody;
 }
 
 class _AppLocalizationsDelegate

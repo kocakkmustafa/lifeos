@@ -10759,4 +10759,271 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get routerNotFoundGoHomeButton => 'Ana sayfaya dön';
+
+  @override
+  String get homeDomainAssets => 'Varlıklar';
+
+  @override
+  String assetsHomeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count varlık',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assetsHomeDue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count vadesi geldi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assetsTitle => 'Varlıklar';
+
+  @override
+  String get assetsEmpty =>
+      'Henüz varlık yok. İlkini ekle — bir araç, beyaz eşya ya da takip etmek istediğin başka bir şey.';
+
+  @override
+  String get assetsEmptyCta => 'Varlık ekle';
+
+  @override
+  String get assetsKindVehicle => 'Araç';
+
+  @override
+  String get assetsKindAppliance => 'Beyaz eşya';
+
+  @override
+  String get assetsKindElectronics => 'Elektronik';
+
+  @override
+  String get assetsKindOther => 'Diğer';
+
+  @override
+  String get assetsFuelGasoline => 'Benzin';
+
+  @override
+  String get assetsFuelDiesel => 'Dizel';
+
+  @override
+  String get assetsFuelHybrid => 'Hibrit';
+
+  @override
+  String get assetsFuelEv => 'Elektrikli (EV)';
+
+  @override
+  String get assetsFuelLpg => 'LPG';
+
+  @override
+  String get assetsFuelOther => 'Diğer';
+
+  @override
+  String get assetsFieldName => 'Ad';
+
+  @override
+  String get assetsFieldPurchaseDate => 'Satın alma tarihi (opsiyonel)';
+
+  @override
+  String get assetsFieldPurchaseCost => 'Satın alma tutarı (opsiyonel)';
+
+  @override
+  String get assetsFieldWarrantyUntil => 'Garanti bitişi (opsiyonel)';
+
+  @override
+  String get assetsFieldInsuranceRenewal => 'Sigorta yenileme (opsiyonel)';
+
+  @override
+  String get assetsFieldSerialNo => 'Seri numarası (opsiyonel)';
+
+  @override
+  String get assetsFieldMake => 'Marka';
+
+  @override
+  String get assetsFieldModel => 'Model';
+
+  @override
+  String get assetsFieldModelYear => 'Model yılı';
+
+  @override
+  String get assetsFieldMileage => 'Kilometre (km)';
+
+  @override
+  String get assetsSectionVehicleDetails => 'Araç detayları';
+
+  @override
+  String get assetsSave => 'Kaydet';
+
+  @override
+  String get assetsFormAddTitle => 'Varlık ekle';
+
+  @override
+  String get assetsFormEditTitle => 'Varlığı düzenle';
+
+  @override
+  String get assetsValidationNameRequired => 'Ad zorunludur';
+
+  @override
+  String get assetsEditButton => 'Düzenle';
+
+  @override
+  String get assetsSectionReminders => 'HATIRLATMALAR';
+
+  @override
+  String get assetsSectionRecords => 'KAYITLAR';
+
+  @override
+  String get assetsReminderKindOilChange => 'Yağ değişimi';
+
+  @override
+  String get assetsReminderKindInspection => 'Muayene';
+
+  @override
+  String get assetsReminderKindTireSeasonal => 'Mevsimlik lastik';
+
+  @override
+  String get assetsReminderKindBattery12v => '12V akü';
+
+  @override
+  String get assetsReminderKindBrakeFluid => 'Fren hidroliği';
+
+  @override
+  String get assetsReminderKindService => 'Bakım';
+
+  @override
+  String get assetsReminderKindCustom => 'Hatırlatma';
+
+  @override
+  String get assetsReminderWarranty => 'Garanti bitiyor';
+
+  @override
+  String get assetsReminderInsurance => 'Sigorta yenileme';
+
+  @override
+  String get assetsDueBadge => 'vadesi geldi';
+
+  @override
+  String assetsDueInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days gün içinde',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assetsKmRemaining(int km) {
+    String _temp0 = intl.Intl.pluralLogic(
+      km,
+      locale: localeName,
+      other: '$km km kaldı',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assetsApplyTemplates => 'Bakım şablonlarını kur';
+
+  @override
+  String get assetsApplyTemplatesSub =>
+      'Bu aracın yakıt tipine göre standart hatırlatmalar ekler (yağ değişimi, lastik, muayene…).';
+
+  @override
+  String get assetsApplyTemplatesDone =>
+      'Bakım hatırlatmaları kuruldu — tarihleri yaklaştıkça burada görünecek.';
+
+  @override
+  String get assetsRemindersEmpty => 'Henüz hatırlatma yok.';
+
+  @override
+  String get assetsRecordsEmpty => 'Henüz kayıt yok.';
+
+  @override
+  String get assetsRecordAdd => 'Kayıt ekle';
+
+  @override
+  String get assetsRecordTypeService => 'Bakım';
+
+  @override
+  String get assetsRecordTypeFuel => 'Yakıt';
+
+  @override
+  String get assetsRecordTypeCharge => 'Şarj';
+
+  @override
+  String get assetsRecordTypeInsurance => 'Sigorta';
+
+  @override
+  String get assetsRecordTypeTax => 'Vergi';
+
+  @override
+  String get assetsRecordTypeRepair => 'Tamir';
+
+  @override
+  String get assetsRecordTypeInspection => 'Muayene';
+
+  @override
+  String get assetsRecordTypeOther => 'Diğer';
+
+  @override
+  String get assetsRecordFieldAmount => 'Tutar (opsiyonel)';
+
+  @override
+  String get assetsRecordFieldDate => 'Tarih';
+
+  @override
+  String get assetsRecordFieldOdometer => 'Kilometre (opsiyonel)';
+
+  @override
+  String get assetsRecordFieldEnergy => 'Enerji (kWh, opsiyonel)';
+
+  @override
+  String get assetsRecordFieldNote => 'Not (opsiyonel)';
+
+  @override
+  String get assetsDeleteConfirmTitle => 'Varlık silinsin mi?';
+
+  @override
+  String get assetsDeleteConfirmBody =>
+      'Bu, bağlı kayıtları ve hatırlatmaları da silecek. Bu işlem geri alınamaz.';
+
+  @override
+  String get assetsDeleteConfirmConfirm => 'Sil';
+
+  @override
+  String get assetsDeleteConfirmCancel => 'Vazgeç';
+
+  @override
+  String get assetsRecordDeleteConfirmTitle => 'Kayıt silinsin mi?';
+
+  @override
+  String get assetsRecordDeleteConfirmBody => 'Bu işlem geri alınamaz.';
+
+  @override
+  String get assetsMileageUpdate => 'Kilometreyi güncelle';
+
+  @override
+  String get assetsMileageUpdateField => 'Güncel kilometre (km)';
+
+  @override
+  String get assetsRecordFinanceToggle => 'Finans\'a harcama olarak da kaydet';
+
+  @override
+  String get assetsRecordFinanceSnack => 'Kayıt eklendi · Finans\'a işlendi';
+
+  @override
+  String get assetsRecordBridgedTag => 'Finans\'ta';
+
+  @override
+  String get assetsDueNotifTitle => 'Bir varlığının yaklaşan tarihi var';
+
+  @override
+  String get assetsDueNotifBody =>
+      'Hatırlatmalarına bak — senin onayın olmadan hiçbir şey kaydedilmez.';
 }

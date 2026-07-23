@@ -50,4 +50,14 @@ class FinanceWriteRepositoryImpl implements FinanceWriteRepository {
     );
     await db.into(db.assets).insert(prepared, mode: InsertMode.replace);
   }
+
+  @override
+  Future<void> softDeleteTransaction(String id) async {
+    final now = DateTime.now().toUtc();
+    await (db.update(db.financeTransactions)..where((t) => t.id.equals(id)))
+        .write(FinanceTransactionsCompanion(
+      deletedAt: Value(now),
+      updatedAt: Value(now),
+    ));
+  }
 }

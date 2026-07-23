@@ -10805,4 +10805,275 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get routerNotFoundGoHomeButton => 'Go home';
+
+  @override
+  String get homeDomainAssets => 'Assets';
+
+  @override
+  String assetsHomeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count assets',
+      one: '1 asset',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assetsHomeDue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count due',
+      one: '1 due',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assetsTitle => 'Assets';
+
+  @override
+  String get assetsEmpty =>
+      'No assets yet. Add your first one — a vehicle, appliance, or anything else you want to track.';
+
+  @override
+  String get assetsEmptyCta => 'Add asset';
+
+  @override
+  String get assetsKindVehicle => 'Vehicle';
+
+  @override
+  String get assetsKindAppliance => 'Appliance';
+
+  @override
+  String get assetsKindElectronics => 'Electronics';
+
+  @override
+  String get assetsKindOther => 'Other';
+
+  @override
+  String get assetsFuelGasoline => 'Gasoline';
+
+  @override
+  String get assetsFuelDiesel => 'Diesel';
+
+  @override
+  String get assetsFuelHybrid => 'Hybrid';
+
+  @override
+  String get assetsFuelEv => 'Electric (EV)';
+
+  @override
+  String get assetsFuelLpg => 'LPG';
+
+  @override
+  String get assetsFuelOther => 'Other';
+
+  @override
+  String get assetsFieldName => 'Name';
+
+  @override
+  String get assetsFieldPurchaseDate => 'Purchase date (optional)';
+
+  @override
+  String get assetsFieldPurchaseCost => 'Purchase cost (optional)';
+
+  @override
+  String get assetsFieldWarrantyUntil => 'Warranty until (optional)';
+
+  @override
+  String get assetsFieldInsuranceRenewal => 'Insurance renewal (optional)';
+
+  @override
+  String get assetsFieldSerialNo => 'Serial number (optional)';
+
+  @override
+  String get assetsFieldMake => 'Make';
+
+  @override
+  String get assetsFieldModel => 'Model';
+
+  @override
+  String get assetsFieldModelYear => 'Model year';
+
+  @override
+  String get assetsFieldMileage => 'Mileage (km)';
+
+  @override
+  String get assetsSectionVehicleDetails => 'Vehicle details';
+
+  @override
+  String get assetsSave => 'Save';
+
+  @override
+  String get assetsFormAddTitle => 'Add asset';
+
+  @override
+  String get assetsFormEditTitle => 'Edit asset';
+
+  @override
+  String get assetsValidationNameRequired => 'Name is required';
+
+  @override
+  String get assetsEditButton => 'Edit';
+
+  @override
+  String get assetsSectionReminders => 'REMINDERS';
+
+  @override
+  String get assetsSectionRecords => 'RECORDS';
+
+  @override
+  String get assetsReminderKindOilChange => 'Oil change';
+
+  @override
+  String get assetsReminderKindInspection => 'Inspection';
+
+  @override
+  String get assetsReminderKindTireSeasonal => 'Seasonal tires';
+
+  @override
+  String get assetsReminderKindBattery12v => '12V battery';
+
+  @override
+  String get assetsReminderKindBrakeFluid => 'Brake fluid';
+
+  @override
+  String get assetsReminderKindService => 'Service';
+
+  @override
+  String get assetsReminderKindCustom => 'Reminder';
+
+  @override
+  String get assetsReminderWarranty => 'Warranty expiring';
+
+  @override
+  String get assetsReminderInsurance => 'Insurance renewal';
+
+  @override
+  String get assetsDueBadge => 'due now';
+
+  @override
+  String assetsDueInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'in $days days',
+      one: 'in 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assetsKmRemaining(int km) {
+    String _temp0 = intl.Intl.pluralLogic(
+      km,
+      locale: localeName,
+      other: '$km km remaining',
+      one: '1 km remaining',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assetsApplyTemplates => 'Set up maintenance schedule';
+
+  @override
+  String get assetsApplyTemplatesSub =>
+      'Adds standard reminders (oil change, tires, inspection…) based on this vehicle\'s fuel type.';
+
+  @override
+  String get assetsApplyTemplatesDone =>
+      'Maintenance reminders scheduled — they\'ll appear here as their dates approach.';
+
+  @override
+  String get assetsRemindersEmpty => 'No reminders yet.';
+
+  @override
+  String get assetsRecordsEmpty => 'No records yet.';
+
+  @override
+  String get assetsRecordAdd => 'Add record';
+
+  @override
+  String get assetsRecordTypeService => 'Service';
+
+  @override
+  String get assetsRecordTypeFuel => 'Fuel';
+
+  @override
+  String get assetsRecordTypeCharge => 'Charge';
+
+  @override
+  String get assetsRecordTypeInsurance => 'Insurance';
+
+  @override
+  String get assetsRecordTypeTax => 'Tax';
+
+  @override
+  String get assetsRecordTypeRepair => 'Repair';
+
+  @override
+  String get assetsRecordTypeInspection => 'Inspection';
+
+  @override
+  String get assetsRecordTypeOther => 'Other';
+
+  @override
+  String get assetsRecordFieldAmount => 'Amount (optional)';
+
+  @override
+  String get assetsRecordFieldDate => 'Date';
+
+  @override
+  String get assetsRecordFieldOdometer => 'Odometer (km, optional)';
+
+  @override
+  String get assetsRecordFieldEnergy => 'Energy (kWh, optional)';
+
+  @override
+  String get assetsRecordFieldNote => 'Note (optional)';
+
+  @override
+  String get assetsDeleteConfirmTitle => 'Delete asset?';
+
+  @override
+  String get assetsDeleteConfirmBody =>
+      'This will also delete its records and reminders. This cannot be undone.';
+
+  @override
+  String get assetsDeleteConfirmConfirm => 'Delete';
+
+  @override
+  String get assetsDeleteConfirmCancel => 'Cancel';
+
+  @override
+  String get assetsRecordDeleteConfirmTitle => 'Delete record?';
+
+  @override
+  String get assetsRecordDeleteConfirmBody => 'This cannot be undone.';
+
+  @override
+  String get assetsMileageUpdate => 'Update mileage';
+
+  @override
+  String get assetsMileageUpdateField => 'Current mileage (km)';
+
+  @override
+  String get assetsRecordFinanceToggle => 'Also record as expense in Finance';
+
+  @override
+  String get assetsRecordFinanceSnack => 'Record added · Logged in Finance';
+
+  @override
+  String get assetsRecordBridgedTag => 'In Finance';
+
+  @override
+  String get assetsDueNotifTitle => 'One of your assets has an upcoming date';
+
+  @override
+  String get assetsDueNotifBody =>
+      'Check its reminders — nothing is logged without you.';
 }

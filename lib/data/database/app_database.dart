@@ -9,6 +9,7 @@ import 'package:lifeos/data/database/tables/core_tables.dart';
 import 'package:lifeos/data/database/tables/health_tables.dart';
 import 'package:lifeos/data/database/tables/education_tables.dart';
 import 'package:lifeos/data/database/tables/finance_tables.dart';
+import 'package:lifeos/data/database/tables/asset_tables.dart';
 import 'package:lifeos/data/database/tables/life_tables.dart';
 import 'package:lifeos/data/database/tables/cross_module_tables.dart';
 import 'package:lifeos/data/database/tables/today_tables.dart';
@@ -39,6 +40,9 @@ part 'app_database.g.dart';
   FinanceBudgets,
   FinanceGoals,
   Subscriptions,
+  PhysicalAssets,
+  AssetMaintenanceRecords,
+  AssetReminders,
   LifeProfiles,
   LongTermGoals,
   GoalProgressLogs,
@@ -66,7 +70,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 18;
+  int get schemaVersion => 19;
 
   @override
   Future<void> close() {
@@ -329,6 +333,12 @@ class AppDatabase extends _$AppDatabase {
           if (from < 18) {
             await m.addColumn(subscriptions, subscriptions.kind);
             await m.addColumn(subscriptions, subscriptions.txType);
+          }
+          // v18 → v19: Varlıklar modülü (v2 L5) — üç yeni tablo, pure additive.
+          if (from < 19) {
+            await m.createTable(physicalAssets);
+            await m.createTable(assetMaintenanceRecords);
+            await m.createTable(assetReminders);
           }
         },
         beforeOpen: (details) async {

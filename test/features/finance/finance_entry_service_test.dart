@@ -25,7 +25,7 @@ void main() {
 
   test('kayıt iki yüzeye AYNI id ile düşer; tarih bucket + yyyy-MM-dd',
       () async {
-    await svc.record(
+    final returnedId = await svc.record(
       type: FinanceEntryType.expense,
       amount: 45,
       note: 'kahve',
@@ -33,6 +33,8 @@ void main() {
     );
 
     expect(hive.single.id, drift.single.id);
+    expect(returnedId, hive.single.id);
+    expect(returnedId, drift.single.id);
     expect(hive.single.date, DateTime(2026, 7, 19)); // gün bucket
     expect(drift.single.date, '2026-07-19');
     expect(drift.single.type, FinanceEntryType.expense);
