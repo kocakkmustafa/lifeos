@@ -242,6 +242,21 @@ class AssetDetailScreen extends ConsumerWidget {
                   .applyMaintenanceTemplates(asset.id);
               ref.invalidate(assetDetailProvider(asset.id));
               ref.invalidate(assetDueItemsProvider);
+              // Mühür denetimi P2-B: şablonlar uzak vadeli olduğundan liste
+              // görünümü değişmeyebilir — kullanıcıya kurulumu DÜRÜSTÇE söyle.
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(l10n.assetsApplyTemplatesDone,
+                        style: LifeType.body(context)
+                            .copyWith(color: LifeTokens.bgPrimary)),
+                    backgroundColor: LifeTokens.inkPrimary,
+                    behavior: SnackBarBehavior.floating,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10)),
+                  ),
+                );
+              }
             },
           ),
           const SizedBox(height: 4),
@@ -446,6 +461,10 @@ class AssetDetailScreen extends ConsumerWidget {
     // (kaydetmeden önce farkında olur — onay budur). Yalnız tutar geçerliyken
     // etkin.
     var financeToggle = true;
+    // Mühür denetimi P1-B: uçuş-içi çift-gönderim koruması (form ekranındaki
+    // _saving deseninin sheet karşılığı) — hızlı çift dokunuş çift bakım
+    // kaydı + çift finans harcaması üretmesin.
+    var saving = false;
     final amountCtrl = TextEditingController();
     final odometerCtrl = TextEditingController();
     final energyCtrl = TextEditingController();
@@ -555,7 +574,11 @@ class AssetDetailScreen extends ConsumerWidget {
               const SizedBox(height: 16),
               LifeButton(
                 label: l10n.assetsSave,
-                onPressed: () async {
+                onPressed: saving
+                    ? null
+                    : () async {
+                  setSheet(() => saving = true);
+                  try {
                   final amount =
                       double.tryParse(amountCtrl.text.replaceAll(',', '.'));
                   final odometer =
@@ -595,6 +618,8 @@ class AssetDetailScreen extends ConsumerWidget {
                           date: date,
                           assetName: asset.name,
                           recordTypeKey: type,
+                          // P1-A: lokalize kategori etiketi — ham anahtar değil.
+                          categoryLabel: _kindLabel(l10n, asset.kind),
                         );
                   }
                   if (ctx.mounted) Navigator.pop(ctx);
@@ -613,6 +638,11 @@ class AssetDetailScreen extends ConsumerWidget {
                             borderRadius: BorderRadius.circular(10)),
                       ),
                     );
+                  }
+                  } finally {
+                    // Hata yolunda butonu yeniden etkinleştir; başarı yolunda
+                    // sheet zaten kapandı (ctx unmounted → no-op).
+                    if (ctx.mounted) setSheet(() => saving = false);
                   }
                 },
               ),

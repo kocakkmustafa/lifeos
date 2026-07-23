@@ -41,6 +41,11 @@ class AssetFinanceBridge {
   /// Bir bakım/gider kaydını finansa köprüler. `existingFinanceTxId` doluysa
   /// (kayıt zaten köprülü) İKİNCİ bir finans satırı yazmadan onu döndürür.
   /// `amount` null/≤0 ise köprülenecek bir tutar yok — yazım yapılmaz.
+  ///
+  /// `categoryLabel`: finans katmanı kategoriyi HAM gösterdiği ve mevcut
+  /// konvansiyon lokalize etiket yazmak olduğu için (quick-entry deseni),
+  /// UI varlığın türünden lokalize kategori etiketini geçirir — ham makine
+  /// anahtarı yazılmaz (mühür denetimi P1-A).
   Future<String?> bridgeRecord({
     required String recordId,
     required String? existingFinanceTxId,
@@ -48,15 +53,14 @@ class AssetFinanceBridge {
     required DateTime date,
     required String assetName,
     required String recordTypeKey,
+    required String categoryLabel,
   }) async {
     if (existingFinanceTxId != null) return existingFinanceTxId; // T15
     if (amount == null || amount <= 0) return null;
 
     final txId = await _record(
       amount: amount,
-      // Bilinçli sabit non-lokalize anahtar — kayıt defteri notu: Finans
-      // tarafında varlık bakım/gider kayıtları tek kategoride toplanır.
-      category: 'vehicle',
+      category: categoryLabel,
       note: '$assetName — $recordTypeKey',
       date: date,
     );

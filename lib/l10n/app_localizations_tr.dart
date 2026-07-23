@@ -10935,6 +10935,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu aracın yakıt tipine göre standart hatırlatmalar ekler (yağ değişimi, lastik, muayene…).';
 
   @override
+  String get assetsApplyTemplatesDone =>
+      'Bakım hatırlatmaları kuruldu — tarihleri yaklaştıkça burada görünecek.';
+
+  @override
   String get assetsRemindersEmpty => 'Henüz hatırlatma yok.';
 
   @override

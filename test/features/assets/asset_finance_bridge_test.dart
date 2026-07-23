@@ -44,10 +44,14 @@ void main() {
       date: DateTime(2026, 7, 20),
       assetName: 'Honda Civic',
       recordTypeKey: 'fuel',
+      categoryLabel: 'Araç',
     );
 
     expect(txId, 'tx-1');
     expect(recorded, hasLength(1));
+    // Mühür denetimi P1-A regresyon kilidi: finansa yazılan kategori,
+    // UI'dan geçirilen LOKALİZE etikettir — ham makine anahtarı değil.
+    expect(recorded.single['category'], 'Araç');
     expect(links.single, {'recordId': 'rec-1', 'txId': 'tx-1'});
   });
 
@@ -60,6 +64,7 @@ void main() {
       date: DateTime(2026, 7, 20),
       assetName: 'Honda Civic',
       recordTypeKey: 'fuel',
+      categoryLabel: 'Araç',
     );
 
     expect(txId, 'tx-existing');
@@ -75,6 +80,7 @@ void main() {
       date: DateTime(2026, 7, 20),
       assetName: 'Honda Civic',
       recordTypeKey: 'fuel',
+      categoryLabel: 'Araç',
     );
 
     expect(txId, isNull);
@@ -90,6 +96,7 @@ void main() {
       date: DateTime(2026, 7, 20),
       assetName: 'Honda Civic',
       recordTypeKey: 'fuel',
+      categoryLabel: 'Araç',
     );
 
     expect(txId, isNull);
@@ -121,6 +128,7 @@ void main() {
       date: DateTime(2026, 7, 20),
       assetName: 'Honda Civic',
       recordTypeKey: 'oil_change',
+      categoryLabel: 'Araç',
     );
 
     expect(recorded.single['note'], contains('Honda Civic'));

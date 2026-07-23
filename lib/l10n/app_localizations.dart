@@ -19822,6 +19822,12 @@ abstract class AppLocalizations {
   /// **'Adds standard reminders (oil change, tires, inspection…) based on this vehicle\'s fuel type.'**
   String get assetsApplyTemplatesSub;
 
+  /// No description provided for @assetsApplyTemplatesDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintenance reminders scheduled — they\'ll appear here as their dates approach.'**
+  String get assetsApplyTemplatesDone;
+
   /// No description provided for @assetsRemindersEmpty.
   ///
   /// In en, this message translates to:

@@ -5005,6 +5005,7 @@
   },
   "assetsApplyTemplates": "Bakım şablonlarını kur",
   "assetsApplyTemplatesSub": "Bu aracın yakıt tipine göre standart hatırlatmalar ekler (yağ değişimi, lastik, muayene…).",
+  "assetsApplyTemplatesDone": "Bakım hatırlatmaları kuruldu — tarihleri yaklaştıkça burada görünecek.",
   "assetsRemindersEmpty": "Henüz hatırlatma yok.",
   "assetsRecordsEmpty": "Henüz kayıt yok.",
   "assetsRecordAdd": "Kayıt ekle",

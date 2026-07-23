@@ -5008,6 +5008,7 @@
   },
   "assetsApplyTemplates": "Set up maintenance schedule",
   "assetsApplyTemplatesSub": "Adds standard reminders (oil change, tires, inspection…) based on this vehicle's fuel type.",
+  "assetsApplyTemplatesDone": "Maintenance reminders scheduled — they'll appear here as their dates approach.",
   "assetsRemindersEmpty": "No reminders yet.",
   "assetsRecordsEmpty": "No records yet.",
   "assetsRecordAdd": "Add record",

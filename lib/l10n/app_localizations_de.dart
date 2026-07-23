@@ -10992,6 +10992,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Adds standard reminders (oil change, tires, inspection…) based on this vehicle\'s fuel type.';
 
   @override
+  String get assetsApplyTemplatesDone =>
+      'Maintenance reminders scheduled — they\'ll appear here as their dates approach.';
+
+  @override
   String get assetsRemindersEmpty => 'No reminders yet.';
 
   @override
