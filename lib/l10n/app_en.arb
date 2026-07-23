@@ -5037,5 +5037,151 @@
   "assetsRecordFinanceSnack": "Record added · Logged in Finance",
   "assetsRecordBridgedTag": "In Finance",
   "assetsDueNotifTitle": "One of your assets has an upcoming date",
-  "assetsDueNotifBody": "Check its reminders — nothing is logged without you."
+  "assetsDueNotifBody": "Check its reminders — nothing is logged without you.",
+  "importTitle": "Import data",
+  "importIntro": "Your data is yours. Bring a file you exported from another app — you'll see and approve every row before anything lands in LifeOS.",
+  "importSupportedFormats": "Supported formats: Fuelio · Daylio · Loop Habit Tracker · Generic CSV",
+  "importPickFile": "Choose file",
+  "importDrivvoUnsupported": "This looks like a Drivvo file, but we haven't been able to verify the format against a real export, so it isn't supported yet. Share a real Drivvo export file with us and we'll add it.",
+  "importGenericPreviewTitle": "First 5 rows",
+  "importHasHeader": "First row is a header",
+  "importColumnDate": "Date *",
+  "importColumnAmount": "Amount *",
+  "importColumnType": "Type",
+  "importColumnCategory": "Category",
+  "importColumnNote": "Note",
+  "importColumnNone": "None",
+  "importColumnGeneric": "Column {index}",
+  "@importColumnGeneric": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "importPreviewButton": "Preview",
+  "importPreviewCounts": "{read} rows read · {errors} errors",
+  "@importPreviewCounts": {
+    "placeholders": {
+      "read": {
+        "type": "int"
+      },
+      "errors": {
+        "type": "int"
+      }
+    }
+  },
+  "importErrorLine": "Line {line}: {reason}",
+  "@importErrorLine": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "importReasonBadDate": "Could not read the date",
+  "importReasonBadNumber": "Could not read the number",
+  "importReasonMissingField": "A required field is missing",
+  "importReasonUnknownMood": "Unrecognized mood label",
+  "importReasonEmptyRow": "Empty row",
+  "importReasonTooFewColumns": "Not enough columns",
+  "importWarnMultiVehicle": "This file has more than one vehicle — only the first vehicle's records were read.",
+  "importFormatDetected": "Format: {format}",
+  "@importFormatDetected": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      }
+    }
+  },
+  "importFormatFuelio": "Fuelio",
+  "importFormatDaylio": "Daylio",
+  "importFormatLoopHabits": "Loop Habit Tracker",
+  "importFormatGenericFinance": "Generic CSV",
+  "importTargetVehicleLabel": "Target vehicle",
+  "importTargetVehicleMissing": "Add a vehicle in Assets first — fuel and cost rows need a target.",
+  "importTargetVehicleMissingCta": "Go to Assets",
+  "importTargetHabitsTitle": "Habit mapping",
+  "importSkipHabit": "Skip",
+  "importIncludeDuplicates": "Also add duplicates",
+  "importIncludeDuplicatesWarn": "Duplicate rows will also be written — daily totals may be inflated.",
+  "importPlanSummary": "{apply} to write · {duplicate} duplicate · {noTarget} no target",
+  "@importPlanSummary": {
+    "placeholders": {
+      "apply": {
+        "type": "int"
+      },
+      "duplicate": {
+        "type": "int"
+      },
+      "noTarget": {
+        "type": "int"
+      }
+    }
+  },
+  "importDecisionApply": "Apply",
+  "importDecisionDuplicate": "Duplicate",
+  "importDecisionNoTarget": "No target",
+  "importApplyCta": "Import",
+  "importResultTitle": "Import complete",
+  "importResultSummary": "{written} written · {duplicates} duplicates skipped · {noTarget} no-target rows skipped",
+  "@importResultSummary": {
+    "placeholders": {
+      "written": {
+        "type": "int"
+      },
+      "duplicates": {
+        "type": "int"
+      },
+      "noTarget": {
+        "type": "int"
+      }
+    }
+  },
+  "importResultByKind": "{parts} written",
+  "@importResultByKind": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "importKindFinanceExpense": "expenses",
+  "importKindFinanceIncome": "income entries",
+  "importKindMood": "mood entries",
+  "importKindFuelRecord": "fuel records",
+  "importKindCostRecord": "expense records",
+  "importKindHabitCheck": "habit checks",
+  "importDoneCta": "Done",
+  "importRestartCta": "Import another file",
+  "settingsRowImportTitle": "Import data",
+  "settingsRowImportSub": "Bring in data from Fuelio, Daylio, Loop, or a CSV file",
+  "yourDataNoLockIn": "Your data is yours: export it any time, or bring it in from another app.",
+  "exportNoLockInIntro": "No lock-in: everything you export here is yours to keep.",
+  "importMoodMapTitle": "Match your mood labels",
+  "importMoodMapSub": "This file uses custom mood labels we don't recognize by default. Match each one to a level, or skip it.",
+  "importMoodMapSkip": "Skip",
+  "importMoodLevel1": "1 Awful",
+  "importMoodLevel2": "2 Bad",
+  "importMoodLevel3": "3 Meh",
+  "importMoodLevel4": "4 Good",
+  "importMoodLevel5": "5 Rad",
+  "importMoodMapContinue": "Continue",
+  "importDecimalSep": "Decimal separator",
+  "importDecimalSepAuto": "Automatic",
+  "importDecimalSepDot": "Dot (1234.56)",
+  "importDecimalSepComma": "Comma (1234,56)",
+  "importReasonAmbiguousNumber": "Ambiguous number — choose a decimal separator",
+  "importWarnMultiMood": "Some days had more than one mood entry — only the last one in the file was kept.",
+  "importErrorRead": "Could not read the file: {error}",
+  "@importErrorRead": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

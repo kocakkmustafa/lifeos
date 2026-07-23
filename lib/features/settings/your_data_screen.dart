@@ -48,11 +48,24 @@ class YourDataScreen extends StatelessWidget {
           _section(context, l10n.yourDataSyncTitle, l10n.yourDataSyncBody),
           _section(context, l10n.yourDataProofTitle, l10n.yourDataProofBody),
 
+          // v2 L6 WP3 — "kilitlenme yok" anlatısı: içe/dışa aktarım kod
+          // gerçeğiyle birebir (import_screen.dart + export_screen.dart).
+          Padding(
+            padding: const EdgeInsets.only(bottom: LifeTokens.space3),
+            child: Text(l10n.yourDataNoLockIn,
+                style: LifeType.body(context)
+                    .copyWith(fontSize: 14, height: 1.55)),
+          ),
+
           const SizedBox(height: LifeTokens.space3),
           Text(l10n.yourDataYoursTitle, style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
           _linkRow(context, l10n.yourDataBackupCta,
               () => context.push('/settings/backup')),
+          _linkRow(context, l10n.settingsRowExportTitle,
+              () => context.push('/settings/export')),
+          _linkRow(context, l10n.settingsRowImportTitle,
+              () => context.push('/settings/import')),
           _linkRow(context, l10n.yourDataPolicyCta,
               () => context.push('/legal/privacy')),
         ],
