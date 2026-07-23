@@ -5251,5 +5251,60 @@
         "type": "String"
       }
     }
+  },
+  "coursesTitle": "Kurslar",
+  "coursesEmpty": "Henüz kurs eklemedin. İlkini ekle — okul, bir online kurs ya da çalıştığın bir kitap.",
+  "coursesEmptyCta": "Kurs ekle",
+  "courseFormAddTitle": "Kurs ekle",
+  "courseFormEditTitle": "Kursu düzenle",
+  "courseFormFieldName": "Ad",
+  "courseFormFieldPlatform": "Platform (opsiyonel)",
+  "courseFormFieldStartDate": "Başlangıç tarihi",
+  "courseFormFieldEndDate": "Bitiş tarihi (opsiyonel)",
+  "courseFormFieldProgress": "İlerleme (%)",
+  "courseFormFieldCertificateUrl": "Sertifika linki (opsiyonel)",
+  "courseFormSave": "Kaydet",
+  "courseFormValidationNameRequired": "Ad zorunlu",
+  "courseFormValidationCertificateUrl": "Geçerli bir link gir (http:// ya da https:// ile başlamalı)",
+  "courseTypeSchool": "Okul",
+  "courseTypeOnline": "Online",
+  "courseTypeBook": "Kitap",
+  "coursesProgressPct": "%{pct}",
+  "@coursesProgressPct": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "coursesCertificateOpen": "Sertifikayı aç",
+  "coursesDeleteConfirmTitle": "Kurs silinsin mi?",
+  "coursesDeleteConfirmBody": "Bu işlem geri alınamaz.",
+  "coursesDeleteConfirmConfirm": "Sil",
+  "coursesDeleteConfirmCancel": "Vazgeç",
+  "daySummaryPrefix": "Bugün:",
+  "daySummaryLessons": "{count, plural, other{{count} ders}}",
+  "@daySummaryLessons": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daySummaryRoutines": "{count, plural, other{{count} rutin}}",
+  "@daySummaryRoutines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daySummaryWorkouts": "{count, plural, other{{count} antrenman}}",
+  "@daySummaryWorkouts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

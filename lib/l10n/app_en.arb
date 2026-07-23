@@ -5254,5 +5254,60 @@
         "type": "String"
       }
     }
+  },
+  "coursesTitle": "Courses",
+  "coursesEmpty": "No courses yet. Add your first one — school, an online course, or a book you're studying.",
+  "coursesEmptyCta": "Add course",
+  "courseFormAddTitle": "Add course",
+  "courseFormEditTitle": "Edit course",
+  "courseFormFieldName": "Name",
+  "courseFormFieldPlatform": "Platform (optional)",
+  "courseFormFieldStartDate": "Start date",
+  "courseFormFieldEndDate": "End date (optional)",
+  "courseFormFieldProgress": "Progress (%)",
+  "courseFormFieldCertificateUrl": "Certificate URL (optional)",
+  "courseFormSave": "Save",
+  "courseFormValidationNameRequired": "Name is required",
+  "courseFormValidationCertificateUrl": "Enter a valid link (starting with http:// or https://)",
+  "courseTypeSchool": "School",
+  "courseTypeOnline": "Online",
+  "courseTypeBook": "Book",
+  "coursesProgressPct": "{pct}%",
+  "@coursesProgressPct": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "coursesCertificateOpen": "Open certificate",
+  "coursesDeleteConfirmTitle": "Delete course?",
+  "coursesDeleteConfirmBody": "This cannot be undone.",
+  "coursesDeleteConfirmConfirm": "Delete",
+  "coursesDeleteConfirmCancel": "Cancel",
+  "daySummaryPrefix": "Today:",
+  "daySummaryLessons": "{count, plural, =1{1 lesson} other{{count} lessons}}",
+  "@daySummaryLessons": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daySummaryRoutines": "{count, plural, =1{1 routine} other{{count} routines}}",
+  "@daySummaryRoutines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daySummaryWorkouts": "{count, plural, =1{1 workout} other{{count} workouts}}",
+  "@daySummaryWorkouts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

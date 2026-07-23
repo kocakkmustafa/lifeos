@@ -5493,6 +5493,40 @@ class $CoursesTable extends Courses with TableInfo<$CoursesTable, CourseData> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _platformMeta = const VerificationMeta(
+    'platform',
+  );
+  @override
+  late final GeneratedColumn<String> platform = GeneratedColumn<String>(
+    'platform',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _progressPctMeta = const VerificationMeta(
+    'progressPct',
+  );
+  @override
+  late final GeneratedColumn<double> progressPct = GeneratedColumn<double>(
+    'progress_pct',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0.0),
+  );
+  static const VerificationMeta _certificateUrlMeta = const VerificationMeta(
+    'certificateUrl',
+  );
+  @override
+  late final GeneratedColumn<String> certificateUrl = GeneratedColumn<String>(
+    'certificate_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -5533,6 +5567,9 @@ class $CoursesTable extends Courses with TableInfo<$CoursesTable, CourseData> {
     type,
     startDate,
     endDate,
+    platform,
+    progressPct,
+    certificateUrl,
     createdAt,
     updatedAt,
     deletedAt,
@@ -5582,6 +5619,30 @@ class $CoursesTable extends Courses with TableInfo<$CoursesTable, CourseData> {
       context.handle(
         _endDateMeta,
         endDate.isAcceptableOrUnknown(data['end_date']!, _endDateMeta),
+      );
+    }
+    if (data.containsKey('platform')) {
+      context.handle(
+        _platformMeta,
+        platform.isAcceptableOrUnknown(data['platform']!, _platformMeta),
+      );
+    }
+    if (data.containsKey('progress_pct')) {
+      context.handle(
+        _progressPctMeta,
+        progressPct.isAcceptableOrUnknown(
+          data['progress_pct']!,
+          _progressPctMeta,
+        ),
+      );
+    }
+    if (data.containsKey('certificate_url')) {
+      context.handle(
+        _certificateUrlMeta,
+        certificateUrl.isAcceptableOrUnknown(
+          data['certificate_url']!,
+          _certificateUrlMeta,
+        ),
       );
     }
     if (data.containsKey('created_at')) {
@@ -5635,6 +5696,18 @@ class $CoursesTable extends Courses with TableInfo<$CoursesTable, CourseData> {
         DriftSqlType.string,
         data['${effectivePrefix}end_date'],
       ),
+      platform: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}platform'],
+      ),
+      progressPct: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}progress_pct'],
+      )!,
+      certificateUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}certificate_url'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -5662,6 +5735,9 @@ class CourseData extends DataClass implements Insertable<CourseData> {
   final String type;
   final String startDate;
   final String? endDate;
+  final String? platform;
+  final double progressPct;
+  final String? certificateUrl;
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? deletedAt;
@@ -5671,6 +5747,9 @@ class CourseData extends DataClass implements Insertable<CourseData> {
     required this.type,
     required this.startDate,
     this.endDate,
+    this.platform,
+    required this.progressPct,
+    this.certificateUrl,
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
@@ -5684,6 +5763,13 @@ class CourseData extends DataClass implements Insertable<CourseData> {
     map['start_date'] = Variable<String>(startDate);
     if (!nullToAbsent || endDate != null) {
       map['end_date'] = Variable<String>(endDate);
+    }
+    if (!nullToAbsent || platform != null) {
+      map['platform'] = Variable<String>(platform);
+    }
+    map['progress_pct'] = Variable<double>(progressPct);
+    if (!nullToAbsent || certificateUrl != null) {
+      map['certificate_url'] = Variable<String>(certificateUrl);
     }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
@@ -5702,6 +5788,13 @@ class CourseData extends DataClass implements Insertable<CourseData> {
       endDate: endDate == null && nullToAbsent
           ? const Value.absent()
           : Value(endDate),
+      platform: platform == null && nullToAbsent
+          ? const Value.absent()
+          : Value(platform),
+      progressPct: Value(progressPct),
+      certificateUrl: certificateUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(certificateUrl),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       deletedAt: deletedAt == null && nullToAbsent
@@ -5721,6 +5814,9 @@ class CourseData extends DataClass implements Insertable<CourseData> {
       type: serializer.fromJson<String>(json['type']),
       startDate: serializer.fromJson<String>(json['startDate']),
       endDate: serializer.fromJson<String?>(json['endDate']),
+      platform: serializer.fromJson<String?>(json['platform']),
+      progressPct: serializer.fromJson<double>(json['progressPct']),
+      certificateUrl: serializer.fromJson<String?>(json['certificateUrl']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
@@ -5735,6 +5831,9 @@ class CourseData extends DataClass implements Insertable<CourseData> {
       'type': serializer.toJson<String>(type),
       'startDate': serializer.toJson<String>(startDate),
       'endDate': serializer.toJson<String?>(endDate),
+      'platform': serializer.toJson<String?>(platform),
+      'progressPct': serializer.toJson<double>(progressPct),
+      'certificateUrl': serializer.toJson<String?>(certificateUrl),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
@@ -5747,6 +5846,9 @@ class CourseData extends DataClass implements Insertable<CourseData> {
     String? type,
     String? startDate,
     Value<String?> endDate = const Value.absent(),
+    Value<String?> platform = const Value.absent(),
+    double? progressPct,
+    Value<String?> certificateUrl = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
@@ -5756,6 +5858,11 @@ class CourseData extends DataClass implements Insertable<CourseData> {
     type: type ?? this.type,
     startDate: startDate ?? this.startDate,
     endDate: endDate.present ? endDate.value : this.endDate,
+    platform: platform.present ? platform.value : this.platform,
+    progressPct: progressPct ?? this.progressPct,
+    certificateUrl: certificateUrl.present
+        ? certificateUrl.value
+        : this.certificateUrl,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
@@ -5767,6 +5874,13 @@ class CourseData extends DataClass implements Insertable<CourseData> {
       type: data.type.present ? data.type.value : this.type,
       startDate: data.startDate.present ? data.startDate.value : this.startDate,
       endDate: data.endDate.present ? data.endDate.value : this.endDate,
+      platform: data.platform.present ? data.platform.value : this.platform,
+      progressPct: data.progressPct.present
+          ? data.progressPct.value
+          : this.progressPct,
+      certificateUrl: data.certificateUrl.present
+          ? data.certificateUrl.value
+          : this.certificateUrl,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
@@ -5781,6 +5895,9 @@ class CourseData extends DataClass implements Insertable<CourseData> {
           ..write('type: $type, ')
           ..write('startDate: $startDate, ')
           ..write('endDate: $endDate, ')
+          ..write('platform: $platform, ')
+          ..write('progressPct: $progressPct, ')
+          ..write('certificateUrl: $certificateUrl, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt')
@@ -5795,6 +5912,9 @@ class CourseData extends DataClass implements Insertable<CourseData> {
     type,
     startDate,
     endDate,
+    platform,
+    progressPct,
+    certificateUrl,
     createdAt,
     updatedAt,
     deletedAt,
@@ -5808,6 +5928,9 @@ class CourseData extends DataClass implements Insertable<CourseData> {
           other.type == this.type &&
           other.startDate == this.startDate &&
           other.endDate == this.endDate &&
+          other.platform == this.platform &&
+          other.progressPct == this.progressPct &&
+          other.certificateUrl == this.certificateUrl &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt);
@@ -5819,6 +5942,9 @@ class CoursesCompanion extends UpdateCompanion<CourseData> {
   final Value<String> type;
   final Value<String> startDate;
   final Value<String?> endDate;
+  final Value<String?> platform;
+  final Value<double> progressPct;
+  final Value<String?> certificateUrl;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> deletedAt;
@@ -5829,6 +5955,9 @@ class CoursesCompanion extends UpdateCompanion<CourseData> {
     this.type = const Value.absent(),
     this.startDate = const Value.absent(),
     this.endDate = const Value.absent(),
+    this.platform = const Value.absent(),
+    this.progressPct = const Value.absent(),
+    this.certificateUrl = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -5840,6 +5969,9 @@ class CoursesCompanion extends UpdateCompanion<CourseData> {
     required String type,
     required String startDate,
     this.endDate = const Value.absent(),
+    this.platform = const Value.absent(),
+    this.progressPct = const Value.absent(),
+    this.certificateUrl = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
     this.deletedAt = const Value.absent(),
@@ -5856,6 +5988,9 @@ class CoursesCompanion extends UpdateCompanion<CourseData> {
     Expression<String>? type,
     Expression<String>? startDate,
     Expression<String>? endDate,
+    Expression<String>? platform,
+    Expression<double>? progressPct,
+    Expression<String>? certificateUrl,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? deletedAt,
@@ -5867,6 +6002,9 @@ class CoursesCompanion extends UpdateCompanion<CourseData> {
       if (type != null) 'type': type,
       if (startDate != null) 'start_date': startDate,
       if (endDate != null) 'end_date': endDate,
+      if (platform != null) 'platform': platform,
+      if (progressPct != null) 'progress_pct': progressPct,
+      if (certificateUrl != null) 'certificate_url': certificateUrl,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
@@ -5880,6 +6018,9 @@ class CoursesCompanion extends UpdateCompanion<CourseData> {
     Value<String>? type,
     Value<String>? startDate,
     Value<String?>? endDate,
+    Value<String?>? platform,
+    Value<double>? progressPct,
+    Value<String?>? certificateUrl,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<DateTime?>? deletedAt,
@@ -5891,6 +6032,9 @@ class CoursesCompanion extends UpdateCompanion<CourseData> {
       type: type ?? this.type,
       startDate: startDate ?? this.startDate,
       endDate: endDate ?? this.endDate,
+      platform: platform ?? this.platform,
+      progressPct: progressPct ?? this.progressPct,
+      certificateUrl: certificateUrl ?? this.certificateUrl,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
@@ -5916,6 +6060,15 @@ class CoursesCompanion extends UpdateCompanion<CourseData> {
     if (endDate.present) {
       map['end_date'] = Variable<String>(endDate.value);
     }
+    if (platform.present) {
+      map['platform'] = Variable<String>(platform.value);
+    }
+    if (progressPct.present) {
+      map['progress_pct'] = Variable<double>(progressPct.value);
+    }
+    if (certificateUrl.present) {
+      map['certificate_url'] = Variable<String>(certificateUrl.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -5939,6 +6092,9 @@ class CoursesCompanion extends UpdateCompanion<CourseData> {
           ..write('type: $type, ')
           ..write('startDate: $startDate, ')
           ..write('endDate: $endDate, ')
+          ..write('platform: $platform, ')
+          ..write('progressPct: $progressPct, ')
+          ..write('certificateUrl: $certificateUrl, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
@@ -27596,6 +27752,9 @@ typedef $$CoursesTableCreateCompanionBuilder =
       required String type,
       required String startDate,
       Value<String?> endDate,
+      Value<String?> platform,
+      Value<double> progressPct,
+      Value<String?> certificateUrl,
       required DateTime createdAt,
       required DateTime updatedAt,
       Value<DateTime?> deletedAt,
@@ -27608,6 +27767,9 @@ typedef $$CoursesTableUpdateCompanionBuilder =
       Value<String> type,
       Value<String> startDate,
       Value<String?> endDate,
+      Value<String?> platform,
+      Value<double> progressPct,
+      Value<String?> certificateUrl,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
@@ -27686,6 +27848,21 @@ class $$CoursesTableFilterComposer
 
   ColumnFilters<String> get endDate => $composableBuilder(
     column: $table.endDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get platform => $composableBuilder(
+    column: $table.platform,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get progressPct => $composableBuilder(
+    column: $table.progressPct,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get certificateUrl => $composableBuilder(
+    column: $table.certificateUrl,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -27789,6 +27966,21 @@ class $$CoursesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get platform => $composableBuilder(
+    column: $table.platform,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get progressPct => $composableBuilder(
+    column: $table.progressPct,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get certificateUrl => $composableBuilder(
+    column: $table.certificateUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -27828,6 +28020,19 @@ class $$CoursesTableAnnotationComposer
 
   GeneratedColumn<String> get endDate =>
       $composableBuilder(column: $table.endDate, builder: (column) => column);
+
+  GeneratedColumn<String> get platform =>
+      $composableBuilder(column: $table.platform, builder: (column) => column);
+
+  GeneratedColumn<double> get progressPct => $composableBuilder(
+    column: $table.progressPct,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get certificateUrl => $composableBuilder(
+    column: $table.certificateUrl,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -27925,6 +28130,9 @@ class $$CoursesTableTableManager
                 Value<String> type = const Value.absent(),
                 Value<String> startDate = const Value.absent(),
                 Value<String?> endDate = const Value.absent(),
+                Value<String?> platform = const Value.absent(),
+                Value<double> progressPct = const Value.absent(),
+                Value<String?> certificateUrl = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
@@ -27935,6 +28143,9 @@ class $$CoursesTableTableManager
                 type: type,
                 startDate: startDate,
                 endDate: endDate,
+                platform: platform,
+                progressPct: progressPct,
+                certificateUrl: certificateUrl,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
@@ -27947,6 +28158,9 @@ class $$CoursesTableTableManager
                 required String type,
                 required String startDate,
                 Value<String?> endDate = const Value.absent(),
+                Value<String?> platform = const Value.absent(),
+                Value<double> progressPct = const Value.absent(),
+                Value<String?> certificateUrl = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
                 Value<DateTime?> deletedAt = const Value.absent(),
@@ -27957,6 +28171,9 @@ class $$CoursesTableTableManager
                 type: type,
                 startDate: startDate,
                 endDate: endDate,
+                platform: platform,
+                progressPct: progressPct,
+                certificateUrl: certificateUrl,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,

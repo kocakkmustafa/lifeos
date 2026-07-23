@@ -20673,6 +20673,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not read the file: {error}'**
   String importErrorRead(String error);
+
+  /// No description provided for @coursesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Courses'**
+  String get coursesTitle;
+
+  /// No description provided for @coursesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No courses yet. Add your first one — school, an online course, or a book you\'re studying.'**
+  String get coursesEmpty;
+
+  /// No description provided for @coursesEmptyCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Add course'**
+  String get coursesEmptyCta;
+
+  /// No description provided for @courseFormAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add course'**
+  String get courseFormAddTitle;
+
+  /// No description provided for @courseFormEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit course'**
+  String get courseFormEditTitle;
+
+  /// No description provided for @courseFormFieldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get courseFormFieldName;
+
+  /// No description provided for @courseFormFieldPlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform (optional)'**
+  String get courseFormFieldPlatform;
+
+  /// No description provided for @courseFormFieldStartDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Start date'**
+  String get courseFormFieldStartDate;
+
+  /// No description provided for @courseFormFieldEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'End date (optional)'**
+  String get courseFormFieldEndDate;
+
+  /// No description provided for @courseFormFieldProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress (%)'**
+  String get courseFormFieldProgress;
+
+  /// No description provided for @courseFormFieldCertificateUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate URL (optional)'**
+  String get courseFormFieldCertificateUrl;
+
+  /// No description provided for @courseFormSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get courseFormSave;
+
+  /// No description provided for @courseFormValidationNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Name is required'**
+  String get courseFormValidationNameRequired;
+
+  /// No description provided for @courseFormValidationCertificateUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid link (starting with http:// or https://)'**
+  String get courseFormValidationCertificateUrl;
+
+  /// No description provided for @courseTypeSchool.
+  ///
+  /// In en, this message translates to:
+  /// **'School'**
+  String get courseTypeSchool;
+
+  /// No description provided for @courseTypeOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get courseTypeOnline;
+
+  /// No description provided for @courseTypeBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Book'**
+  String get courseTypeBook;
+
+  /// No description provided for @coursesProgressPct.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct}%'**
+  String coursesProgressPct(int pct);
+
+  /// No description provided for @coursesCertificateOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open certificate'**
+  String get coursesCertificateOpen;
+
+  /// No description provided for @coursesDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete course?'**
+  String get coursesDeleteConfirmTitle;
+
+  /// No description provided for @coursesDeleteConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be undone.'**
+  String get coursesDeleteConfirmBody;
+
+  /// No description provided for @coursesDeleteConfirmConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get coursesDeleteConfirmConfirm;
+
+  /// No description provided for @coursesDeleteConfirmCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get coursesDeleteConfirmCancel;
+
+  /// No description provided for @daySummaryPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Today:'**
+  String get daySummaryPrefix;
+
+  /// No description provided for @daySummaryLessons.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 lesson} other{{count} lessons}}'**
+  String daySummaryLessons(int count);
+
+  /// No description provided for @daySummaryRoutines.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 routine} other{{count} routines}}'**
+  String daySummaryRoutines(int count);
+
+  /// No description provided for @daySummaryWorkouts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 workout} other{{count} workouts}}'**
+  String daySummaryWorkouts(int count);
 }
 
 class _AppLocalizationsDelegate

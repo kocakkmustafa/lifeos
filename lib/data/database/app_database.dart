@@ -70,7 +70,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 19;
+  int get schemaVersion => 20;
 
   @override
   Future<void> close() {
@@ -339,6 +339,14 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(physicalAssets);
             await m.createTable(assetMaintenanceRecords);
             await m.createTable(assetReminders);
+          }
+          // v19 → v20: Eğitim — kurs/sertifika genişlemesi (v2 L8.2).
+          // Pure additive; mevcut satırlar default'larla (progressPct=0.0)
+          // kalır.
+          if (from < 20) {
+            await m.addColumn(courses, courses.platform);
+            await m.addColumn(courses, courses.progressPct);
+            await m.addColumn(courses, courses.certificateUrl);
           }
         },
         beforeOpen: (details) async {

@@ -1,0 +1,222 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/features/education/providers/courses_providers.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
+
+/// `/education/courses` — Gerçek kurs/sertifika listesi (v2 L8.2).
+/// `DomainContentScreen(items: const [])` placeholder'ının yerini alır;
+/// `assets_list_screen.dart` desenini taşır.
+class CoursesScreen extends ConsumerWidget {
+  const CoursesScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final coursesAsync = ref.watch(coursesListProvider);
+
+    return LifePageScaffold(
+      topBar: LifeTopBar(
+        leftLabel: l10n.coursesTitle,
+        sync: SyncStatus.synced,
+        trailing: [
+          Tooltip(
+            message: l10n.coursesEmptyCta,
+            child: InkWell(
+              onTap: () => context.push('/education/courses/new'),
+              borderRadius: BorderRadius.circular(20),
+              child: const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                child: Icon(Icons.add, size: 20, color: LifeTokens.inkSecondary),
+              ),
+            ),
+          ),
+        ],
+      ),
+      child: coursesAsync.when(
+        loading: () => const Center(
+            child: CircularProgressIndicator(color: LifeTokens.accent)),
+        error: (e, _) => Center(
+          child: Text('—',
+              style: LifeType.body(context)
+                  .copyWith(color: LifeTokens.inkTertiary)),
+        ),
+        data: (courses) => courses.isEmpty
+            ? _emptyView(context)
+            : _listView(context, ref, l10n, courses),
+      ),
+    );
+  }
+
+  Widget _emptyView(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+      children: [
+        const SizedBox(height: LifeTokens.space5),
+        EmptyState(
+          message: l10n.coursesEmpty,
+          icon: Icons.school_outlined,
+          cta: l10n.coursesEmptyCta,
+          onCta: () => context.push('/education/courses/new'),
+        ),
+      ],
+    );
+  }
+
+  Widget _listView(BuildContext context, WidgetRef ref, AppLocalizations l10n,
+      List<CourseData> courses) {
+    return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+      itemCount: courses.length,
+      itemBuilder: (context, i) => _courseRow(
+        context,
+        ref,
+        l10n,
+        courses[i],
+        showTopBorder: i > 0,
+      ),
+    );
+  }
+
+  Widget _courseRow(BuildContext context, WidgetRef ref, AppLocalizations l10n,
+      CourseData course, {required bool showTopBorder}) {
+    final subtitle = course.platform != null && course.platform!.isNotEmpty
+        ? '${_typeLabel(l10n, course.type)} · ${course.platform}'
+        : _typeLabel(l10n, course.type);
+    final pct = course.progressPct.clamp(0.0, 100.0);
+    final hasCertificate =
+        course.certificateUrl != null && course.certificateUrl!.isNotEmpty;
+
+    return Dismissible(
+      key: ValueKey(course.id),
+      direction: DismissDirection.endToStart,
+      background: Container(
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        color: LifeTokens.danger,
+        child: Text(l10n.coursesDeleteConfirmConfirm,
+            style: LifeType.body(context).copyWith(
+              color: LifeTokens.bgPrimary,
+              fontWeight: FontWeight.w500,
+            )),
+      ),
+      confirmDismiss: (_) => _confirmDelete(context, l10n),
+      onDismissed: (_) async {
+        await ref.read(coursesRepositoryProvider).softDeleteCourse(course.id);
+        ref.invalidate(coursesListProvider);
+      },
+      child: InkWell(
+        onTap: () => context.push('/education/courses/${course.id}/edit'),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          decoration: BoxDecoration(
+            border: Border(
+                top: showTopBorder
+                    ? const BorderSide(color: LifeTokens.line)
+                    : BorderSide.none),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(course.name,
+                              style: LifeType.h2(context)
+                                  .copyWith(fontSize: 16)),
+                        ),
+                        if (pct >= 100)
+                          Padding(
+                            padding: const EdgeInsets.only(left: 6),
+                            child: hasCertificate
+                                ? InkWell(
+                                    onTap: () => _openCertificate(
+                                        course.certificateUrl!),
+                                    child: Tooltip(
+                                      message: l10n.coursesCertificateOpen,
+                                      child: const Icon(
+                                        Icons.workspace_premium,
+                                        size: 18,
+                                        color: LifeTokens.accent,
+                                      ),
+                                    ),
+                                  )
+                                : const Icon(
+                                    Icons.workspace_premium,
+                                    size: 18,
+                                    color: LifeTokens.accent,
+                                  ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text(subtitle,
+                        style:
+                            LifeType.caption(context).copyWith(fontSize: 12)),
+                    const SizedBox(height: 8),
+                    ProgressLine(
+                      label: '',
+                      progress: pct / 100.0,
+                      trailing: l10n.coursesProgressPct(pct.round()),
+                      width: 0,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<bool> _confirmDelete(
+      BuildContext context, AppLocalizations l10n) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: LifeTokens.bgPrimary,
+        title: Text(l10n.coursesDeleteConfirmTitle),
+        content: Text(l10n.coursesDeleteConfirmBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.coursesDeleteConfirmCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.coursesDeleteConfirmConfirm),
+          ),
+        ],
+      ),
+    );
+    return ok ?? false;
+  }
+
+  Future<void> _openCertificate(String url) async {
+    final uri = Uri.tryParse(url);
+    if (uri == null) return;
+    try {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      // Sertifika linki açılamadı — sessizce yut, akışı bozma.
+    }
+  }
+
+  static String _typeLabel(AppLocalizations l10n, String type) => switch (type) {
+        'school' => l10n.courseTypeSchool,
+        'online' => l10n.courseTypeOnline,
+        'book' => l10n.courseTypeBook,
+        _ => l10n.courseTypeOnline,
+      };
+}
