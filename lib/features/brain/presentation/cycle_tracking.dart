@@ -22,7 +22,9 @@ import 'package:flutter_riverpod/legacy.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/domain/compute/cycle_sync.dart';
 import 'package:lifeos/features/brain/cycle_brain_controller.dart';
+import 'package:lifeos/features/health/integrations/health_sync_provider.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Sabitler
@@ -53,6 +55,44 @@ String _phaseBlurb(BuildContext context, CyclePhase phase) {
       return l10n.brainCyclePhaseBlurbOvulation;
     case CyclePhase.luteal:
       return l10n.brainCyclePhaseBlurbLuteal;
+  }
+}
+
+// ── KN5: görüntü etiketleri l10n'dan, SAKLANAN değer değişmez ────────────────
+//
+// `_kRegularity`/`_kStatusOptions` içindeki değerler hem UI seçenek anahtarı
+// HEM DE `CycleProfile.regularity`/`status` alanına yazılıp beyin hücresine
+// (Cell.data) öylece kaydedilen ham değerdir. Kayıtlı formatı değiştirmek
+// (ör. makine-anahtarına çevirmek) mevcut kullanıcıların hücrelerini
+// sessizce bozardı — bu yüzden anahtarlar AYNEN kalır; yalnız render anında
+// yerelleştirilmiş metne çevrilir. Tanınmayan/eski bir değer gelirse (asla
+// veri kaybetmemek için) ham metin aynen gösterilir.
+
+String _regularityLabel(BuildContext context, String key) {
+  final l10n = AppLocalizations.of(context)!;
+  switch (key) {
+    case 'düzenli':
+      return l10n.brainCycleRegularityRegular;
+    case 'düzensiz':
+      return l10n.brainCycleRegularityIrregular;
+    default:
+      return key;
+  }
+}
+
+String _statusLabel(BuildContext context, String key) {
+  final l10n = AppLocalizations.of(context)!;
+  switch (key) {
+    case 'gebelik':
+      return l10n.brainCycleStatusPregnancy;
+    case 'emzirme':
+      return l10n.brainCycleStatusBreastfeeding;
+    case 'doğum kontrolü':
+      return l10n.brainCycleStatusBirthControl;
+    case 'perimenopoz':
+      return l10n.brainCycleStatusPerimenopause;
+    default:
+      return key;
   }
 }
 
@@ -259,6 +299,17 @@ class _CycleSetupFormState extends ConsumerState<CycleSetupForm> {
           onTap: _pickDate,
         ),
 
+        // Sağlık verisinden senkron — yalnız DÜZENLEME modunda (zaten
+        // kurulu bir profil varken). Yeni kurulumda henüz güncellenecek
+        // bir çapa olmadığı için gösterilmez.
+        if (widget.initial != null) ...<Widget>[
+          const SizedBox(height: LifeTokens.space3),
+          _HealthSyncRow(
+            profile: widget.initial!,
+            onSynced: (DateTime d) => setState(() => _lastStart = d),
+          ),
+        ],
+
         const SizedBox(height: LifeTokens.space4),
 
         // Düzenlilik (tek-seçim)
@@ -270,7 +321,7 @@ class _CycleSetupFormState extends ConsumerState<CycleSetupForm> {
           children: <Widget>[
             for (final String r in _kRegularity)
               ChipAtom(
-                label: r,
+                label: _regularityLabel(context, r),
                 accent: _regularity == r,
                 onTap: () => setState(() => _regularity = r),
               ),
@@ -304,7 +355,7 @@ class _CycleSetupFormState extends ConsumerState<CycleSetupForm> {
           children: <Widget>[
             for (final String s in _kStatusOptions)
               ChipAtom(
-                label: s,
+                label: _statusLabel(context, s),
                 accent: _status == s,
                 onTap: () => setState(
                   () => _status = (_status == s) ? null : s,
@@ -537,13 +588,16 @@ class CycleStatusCard extends ConsumerWidget {
         const SizedBox(height: LifeTokens.space2),
         MetricRow(
             label: AppLocalizations.of(context)!.brainCycleRegularityLabel,
-            value: profile.regularity),
+            value: _regularityLabel(context, profile.regularity)),
         if (profile.status != null) ...<Widget>[
           const SizedBox(height: LifeTokens.space2),
           MetricRow(
               label: AppLocalizations.of(context)!.brainCycleStatusRow,
-              value: profile.status!),
+              value: _statusLabel(context, profile.status!)),
         ],
+
+        const SizedBox(height: LifeTokens.space4),
+        _HealthSyncRow(profile: profile),
       ],
     );
   }
@@ -569,6 +623,142 @@ class CycleStatusCard extends ConsumerWidget {
           child: CycleSetupForm(initial: profile),
         ),
       ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Sağlık verisinden senkron — HealthKit/Health Connect menstruation-flow
+// (K18(a)). Yalnız KULLANICI ONAYLI: dokununca izin iste → son 90 günün
+// verisini çek → saf [latestPeriodStart] ile son dönem başlangıcını bul →
+// bulunan tarihi dialog'da göster → onaylanırsa profili yeniden tohumla.
+// Sessiz yazım YOK — her adım kullanıcıya görünür ve durdurulabilir.
+// ─────────────────────────────────────────────────────────────────────────────
+
+class _HealthSyncRow extends ConsumerStatefulWidget {
+  const _HealthSyncRow({required this.profile, this.onSynced});
+
+  /// Yeniden tohumlarken korunacak mevcut profil (cycleLength/regularity/
+  /// status buradan gelir — yalnız lastPeriodStart değişir).
+  final CycleProfile profile;
+
+  /// Başarılı senkrondan sonra bulunan tarihi form state'ine de yansıtmak
+  /// için opsiyonel geri çağrı (yalnız CycleSetupForm düzenleme modunda
+  /// kullanılır; CycleStatusCard'da null bırakılır).
+  final ValueChanged<DateTime>? onSynced;
+
+  @override
+  ConsumerState<_HealthSyncRow> createState() => _HealthSyncRowState();
+}
+
+class _HealthSyncRowState extends ConsumerState<_HealthSyncRow> {
+  bool _busy = false;
+
+  String _format(DateTime d) =>
+      '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}';
+
+  void _showSnack(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _sync() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final AppLocalizations l10n = AppLocalizations.of(context)!;
+      final service = ref.read(healthPlatformServiceProvider);
+
+      final bool granted = await service.requestMenstruationPermission();
+      if (!granted) {
+        _showSnack(l10n.brainCycleSyncDenied);
+        return;
+      }
+
+      final DateTime now = DateTime.now();
+      final List<DateTime> days = await service.fetchMenstruationDays(
+        now.subtract(const Duration(days: 90)),
+        now,
+      );
+      final DateTime? found = latestPeriodStart(days);
+
+      if (found == null) {
+        _showSnack(l10n.brainCycleSyncNoData);
+        return;
+      }
+
+      if (!mounted) return;
+      final bool? confirmed = await showDialog<bool>(
+        context: context,
+        builder: (BuildContext dialogContext) => AlertDialog(
+          title: Text(l10n.brainCycleSyncDialogTitle),
+          content: Text(l10n.brainCycleSyncDialogBody(_format(found))),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(l10n.brainCycleSyncDialogCancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(l10n.brainCycleSyncDialogConfirm),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true) return;
+
+      await ref.read(cycleBrainControllerProvider).submit(
+            CycleProfile(
+              cycleLength: widget.profile.cycleLength,
+              lastPeriodStart: found,
+              regularity: widget.profile.regularity,
+              status: widget.profile.status,
+            ),
+          );
+      ref.invalidate(cycleProfileProvider);
+      widget.onSynced?.call(found);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: _busy ? null : _sync,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              if (_busy)
+                const SizedBox(
+                  width: 14,
+                  height: 14,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              else
+                const Icon(Icons.sync, size: 16, color: LifeTokens.accent),
+              const SizedBox(width: LifeTokens.space2),
+              Text(
+                l10n.brainCycleSyncAction,
+                style: LifeType.caption(context)
+                    .copyWith(color: LifeTokens.accent),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: LifeTokens.space1),
+        Text(
+          l10n.brainCycleSyncPrivacyNote,
+          style: LifeType.numCaption(context)
+              .copyWith(color: LifeTokens.inkTertiary),
+        ),
+      ],
     );
   }
 }

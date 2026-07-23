@@ -55,6 +55,16 @@ class _FakeHealth implements HealthPlatformService {
     List<HealthDataType> types,
   ) async =>
       {for (final t in types) t: HealthPermissionStatus.authorized};
+
+  @override
+  Future<List<DateTime>> fetchMenstruationDays(
+    DateTime from,
+    DateTime to,
+  ) async =>
+      const [];
+
+  @override
+  Future<bool> requestMenstruationPermission() async => false;
 }
 
 WorkoutRecord _oneWorkout() => WorkoutRecord(

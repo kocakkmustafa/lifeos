@@ -52,6 +52,18 @@ abstract class HealthPlatformService {
 
   /// Fetch workout sessions from the platform.
   Future<List<WorkoutRecord>> fetchWorkouts(DateTime from, DateTime to);
+
+  /// Menstruation-flow log günlerini (gün başına, akış şiddeti olmadan) verilen
+  /// aralıkta getirir. Çağırmadan önce [requestMenstruationPermission] ile
+  /// izin alınmış olmalı — bu tür genel [requestPermissions] akışının PARÇASI
+  /// DEĞİLDİR (K18(a)/R18: hassas veri, yalnız kullanıcı döngü-senkronunu
+  /// açıkça başlattığında istenir).
+  Future<List<DateTime>> fetchMenstruationDays(DateTime from, DateTime to);
+
+  /// Menstruation-flow verisine salt-okunur erişim izni ister. Genel sağlık
+  /// bağlantısından AYRI tutulur — yalnız kullanıcı döngü senkronunu açıkça
+  /// başlattığında çağrılmalı (bkz. [fetchMenstruationDays]).
+  Future<bool> requestMenstruationPermission();
 }
 
 /// Stub implementation when no health package is available.
@@ -91,4 +103,14 @@ class HealthPlatformServiceStub implements HealthPlatformService {
   @override
   Future<List<WorkoutRecord>> fetchWorkouts(DateTime from, DateTime to) async =>
       [];
+
+  @override
+  Future<List<DateTime>> fetchMenstruationDays(
+    DateTime from,
+    DateTime to,
+  ) async =>
+      [];
+
+  @override
+  Future<bool> requestMenstruationPermission() async => false;
 }

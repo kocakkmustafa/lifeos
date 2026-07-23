@@ -423,6 +423,27 @@
     }
   },
   "brainCycleStatusRow": "Durum",
+  "brainCycleRegularityRegular": "Düzenli",
+  "brainCycleRegularityIrregular": "Düzensiz",
+  "brainCycleStatusPregnancy": "Gebelik",
+  "brainCycleStatusBreastfeeding": "Emzirme",
+  "brainCycleStatusBirthControl": "Doğum kontrolü",
+  "brainCycleStatusPerimenopause": "Perimenopoz",
+  "brainCycleSyncAction": "Sağlık verisinden güncelle",
+  "brainCycleSyncDialogTitle": "Döngü çapası güncellensin mi?",
+  "brainCycleSyncDialogBody": "Sağlık verinde son adet başlangıcı: {date}. Döngü çapası bu tarihe güncellensin mi?",
+  "@brainCycleSyncDialogBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "brainCycleSyncDialogConfirm": "Güncelle",
+  "brainCycleSyncDialogCancel": "Vazgeç",
+  "brainCycleSyncNoData": "Sağlık verinde adet kaydı bulunamadı.",
+  "brainCycleSyncDenied": "İzin verilmedi. Senkron için Sağlık ayarlarından erişime izin ver.",
+  "brainCycleSyncPrivacyNote": "Bu veri doğrudan Apple Health / Health Connect'ten okunur. Cihazından çıkmaz.",
   "brainMoodErrorRead": "Şu an okunamadı. Verilerin cihazda güvende.",
   "brainMoodRetry": "Tekrar dene",
   "brainMoodTodayLabel": "BUGÜN",
@@ -1094,6 +1115,16 @@
   "healthWhenLow": "Düşük olduğunda",
   "healthWhenHigh": "Yüksek olduğunda",
   "healthImpactDisclaimer": "Olası ilişkiler; tanı değildir — sonuçları bir hekimle değerlendir.",
+  "bloodTrendTitle": "Trend",
+  "bloodTrendSingle": "Trend için en az iki test gerekli — sonraki tahlilinde burada eğrini göreceksin",
+  "bloodTrendLatest": "Son",
+  "bloodTrendPrevious": "Önceki",
+  "bloodTrendRising": "Yükseliyor",
+  "bloodTrendFalling": "Düşüyor",
+  "bloodTrendStable": "Sabit",
+  "bloodConsultPersistent": "Bu değer üst üste iki testte referans aralığının dışında görünüyor. Bir sağlık profesyoneline danışmayı düşünebilirsin.",
+  "bloodConsultSevere": "Bu değer referans aralığının oldukça dışında görünüyor. Bir sağlık profesyoneline danışmayı düşünebilirsin.",
+  "bloodConsultDisclaimer": "LifeOS tanı koymaz; bu yalnız senin verinin özetidir. Kararlar için doktoruna danış.",
   "healthTrainingManagementTitle": "Antrenman Yönetimi",
   "healthAddProgram": "Program ekle",
   "healthMedsManagementTitle": "İlaç & Supplement",

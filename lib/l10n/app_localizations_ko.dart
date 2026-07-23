@@ -974,6 +974,53 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainCycleStatusRow => '상태';
 
   @override
+  String get brainCycleRegularityRegular => 'Regular';
+
+  @override
+  String get brainCycleRegularityIrregular => 'Irregular';
+
+  @override
+  String get brainCycleStatusPregnancy => 'Pregnancy';
+
+  @override
+  String get brainCycleStatusBreastfeeding => 'Breastfeeding';
+
+  @override
+  String get brainCycleStatusBirthControl => 'Birth control';
+
+  @override
+  String get brainCycleStatusPerimenopause => 'Perimenopause';
+
+  @override
+  String get brainCycleSyncAction => 'Update from health data';
+
+  @override
+  String get brainCycleSyncDialogTitle => 'Update cycle anchor?';
+
+  @override
+  String brainCycleSyncDialogBody(String date) {
+    return 'Your health data shows the last period start as $date. Update the cycle anchor to this date?';
+  }
+
+  @override
+  String get brainCycleSyncDialogConfirm => 'Update';
+
+  @override
+  String get brainCycleSyncDialogCancel => 'Cancel';
+
+  @override
+  String get brainCycleSyncNoData =>
+      'No period record found in your health data.';
+
+  @override
+  String get brainCycleSyncDenied =>
+      'Permission denied. Enable access in Health settings to sync.';
+
+  @override
+  String get brainCycleSyncPrivacyNote =>
+      'Reads directly from Apple Health / Health Connect. Nothing leaves your device.';
+
+  @override
   String get brainMoodErrorRead => '지금은 읽을 수 없습니다. 데이터는 기기에서 안전합니다.';
 
   @override
@@ -2506,6 +2553,40 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get healthImpactDisclaimer =>
       'Possible associations, not a diagnosis — discuss any result with a clinician.';
+
+  @override
+  String get bloodTrendTitle => 'Trend';
+
+  @override
+  String get bloodTrendSingle =>
+      'You need at least two tests to see a trend — your curve will appear here after your next test.';
+
+  @override
+  String get bloodTrendLatest => 'Latest';
+
+  @override
+  String get bloodTrendPrevious => 'Previous';
+
+  @override
+  String get bloodTrendRising => 'Rising';
+
+  @override
+  String get bloodTrendFalling => 'Falling';
+
+  @override
+  String get bloodTrendStable => 'Stable';
+
+  @override
+  String get bloodConsultPersistent =>
+      'This value has shown up outside the reference range in your last two tests. You might consider talking to a healthcare professional.';
+
+  @override
+  String get bloodConsultSevere =>
+      'This value is well outside the reference range. You might consider talking to a healthcare professional.';
+
+  @override
+  String get bloodConsultDisclaimer =>
+      'LifeOS doesn\'t diagnose; this is only a summary of your own data. Talk to your doctor about decisions.';
 
   @override
   String get healthTrainingManagementTitle => '운동 관리';

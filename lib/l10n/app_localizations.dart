@@ -1836,6 +1836,90 @@ abstract class AppLocalizations {
   /// **'Status'**
   String get brainCycleStatusRow;
 
+  /// No description provided for @brainCycleRegularityRegular.
+  ///
+  /// In en, this message translates to:
+  /// **'Regular'**
+  String get brainCycleRegularityRegular;
+
+  /// No description provided for @brainCycleRegularityIrregular.
+  ///
+  /// In en, this message translates to:
+  /// **'Irregular'**
+  String get brainCycleRegularityIrregular;
+
+  /// No description provided for @brainCycleStatusPregnancy.
+  ///
+  /// In en, this message translates to:
+  /// **'Pregnancy'**
+  String get brainCycleStatusPregnancy;
+
+  /// No description provided for @brainCycleStatusBreastfeeding.
+  ///
+  /// In en, this message translates to:
+  /// **'Breastfeeding'**
+  String get brainCycleStatusBreastfeeding;
+
+  /// No description provided for @brainCycleStatusBirthControl.
+  ///
+  /// In en, this message translates to:
+  /// **'Birth control'**
+  String get brainCycleStatusBirthControl;
+
+  /// No description provided for @brainCycleStatusPerimenopause.
+  ///
+  /// In en, this message translates to:
+  /// **'Perimenopause'**
+  String get brainCycleStatusPerimenopause;
+
+  /// No description provided for @brainCycleSyncAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Update from health data'**
+  String get brainCycleSyncAction;
+
+  /// No description provided for @brainCycleSyncDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update cycle anchor?'**
+  String get brainCycleSyncDialogTitle;
+
+  /// No description provided for @brainCycleSyncDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your health data shows the last period start as {date}. Update the cycle anchor to this date?'**
+  String brainCycleSyncDialogBody(String date);
+
+  /// No description provided for @brainCycleSyncDialogConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get brainCycleSyncDialogConfirm;
+
+  /// No description provided for @brainCycleSyncDialogCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get brainCycleSyncDialogCancel;
+
+  /// No description provided for @brainCycleSyncNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No period record found in your health data.'**
+  String get brainCycleSyncNoData;
+
+  /// No description provided for @brainCycleSyncDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission denied. Enable access in Health settings to sync.'**
+  String get brainCycleSyncDenied;
+
+  /// No description provided for @brainCycleSyncPrivacyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Reads directly from Apple Health / Health Connect. Nothing leaves your device.'**
+  String get brainCycleSyncPrivacyNote;
+
   /// No description provided for @brainMoodErrorRead.
   ///
   /// In en, this message translates to:
@@ -4727,6 +4811,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Possible associations, not a diagnosis — discuss any result with a clinician.'**
   String get healthImpactDisclaimer;
+
+  /// No description provided for @bloodTrendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trend'**
+  String get bloodTrendTitle;
+
+  /// No description provided for @bloodTrendSingle.
+  ///
+  /// In en, this message translates to:
+  /// **'You need at least two tests to see a trend — your curve will appear here after your next test.'**
+  String get bloodTrendSingle;
+
+  /// No description provided for @bloodTrendLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest'**
+  String get bloodTrendLatest;
+
+  /// No description provided for @bloodTrendPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get bloodTrendPrevious;
+
+  /// No description provided for @bloodTrendRising.
+  ///
+  /// In en, this message translates to:
+  /// **'Rising'**
+  String get bloodTrendRising;
+
+  /// No description provided for @bloodTrendFalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Falling'**
+  String get bloodTrendFalling;
+
+  /// No description provided for @bloodTrendStable.
+  ///
+  /// In en, this message translates to:
+  /// **'Stable'**
+  String get bloodTrendStable;
+
+  /// No description provided for @bloodConsultPersistent.
+  ///
+  /// In en, this message translates to:
+  /// **'This value has shown up outside the reference range in your last two tests. You might consider talking to a healthcare professional.'**
+  String get bloodConsultPersistent;
+
+  /// No description provided for @bloodConsultSevere.
+  ///
+  /// In en, this message translates to:
+  /// **'This value is well outside the reference range. You might consider talking to a healthcare professional.'**
+  String get bloodConsultSevere;
+
+  /// No description provided for @bloodConsultDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'LifeOS doesn\'t diagnose; this is only a summary of your own data. Talk to your doctor about decisions.'**
+  String get bloodConsultDisclaimer;
 
   /// No description provided for @healthTrainingManagementTitle.
   ///

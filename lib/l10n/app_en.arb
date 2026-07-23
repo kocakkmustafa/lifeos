@@ -425,6 +425,27 @@
     }
   },
   "brainCycleStatusRow": "Status",
+  "brainCycleRegularityRegular": "Regular",
+  "brainCycleRegularityIrregular": "Irregular",
+  "brainCycleStatusPregnancy": "Pregnancy",
+  "brainCycleStatusBreastfeeding": "Breastfeeding",
+  "brainCycleStatusBirthControl": "Birth control",
+  "brainCycleStatusPerimenopause": "Perimenopause",
+  "brainCycleSyncAction": "Update from health data",
+  "brainCycleSyncDialogTitle": "Update cycle anchor?",
+  "brainCycleSyncDialogBody": "Your health data shows the last period start as {date}. Update the cycle anchor to this date?",
+  "@brainCycleSyncDialogBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "brainCycleSyncDialogConfirm": "Update",
+  "brainCycleSyncDialogCancel": "Cancel",
+  "brainCycleSyncNoData": "No period record found in your health data.",
+  "brainCycleSyncDenied": "Permission denied. Enable access in Health settings to sync.",
+  "brainCycleSyncPrivacyNote": "Reads directly from Apple Health / Health Connect. Nothing leaves your device.",
   "brainMoodErrorRead": "Couldn't read right now. Your data is safe on your device.",
   "brainMoodRetry": "Try again",
   "brainMoodTodayLabel": "TODAY",
@@ -1097,6 +1118,16 @@
   "healthWhenLow": "When low",
   "healthWhenHigh": "When high",
   "healthImpactDisclaimer": "Possible associations, not a diagnosis — discuss any result with a clinician.",
+  "bloodTrendTitle": "Trend",
+  "bloodTrendSingle": "You need at least two tests to see a trend — your curve will appear here after your next test.",
+  "bloodTrendLatest": "Latest",
+  "bloodTrendPrevious": "Previous",
+  "bloodTrendRising": "Rising",
+  "bloodTrendFalling": "Falling",
+  "bloodTrendStable": "Stable",
+  "bloodConsultPersistent": "This value has shown up outside the reference range in your last two tests. You might consider talking to a healthcare professional.",
+  "bloodConsultSevere": "This value is well outside the reference range. You might consider talking to a healthcare professional.",
+  "bloodConsultDisclaimer": "LifeOS doesn't diagnose; this is only a summary of your own data. Talk to your doctor about decisions.",
   "healthTrainingManagementTitle": "Training Management",
   "healthAddProgram": "Add program",
   "healthMedsManagementTitle": "Medication & Supplements",
