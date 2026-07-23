@@ -65,5 +65,36 @@ void main() {
       // Son blok yalnız 7/4'ten ibaret (7/2 ile bitişik değil).
       expect(latestPeriodStart(days), DateTime(2026, 7, 4));
     });
+
+    // Mühür P1-1 regresyon kilidi: DST geçişi kapsayan bloklar. Bu tarihler
+    // Europe/Berlin (29 Mart) ve America/New_York (8 Mart) 2026 ilkbahar
+    // geçişlerini kapsar. `subtract(Duration(days:1))` MUTLAK-zaman
+    // aritmetiğiyle bu TZ'lerde bloğu erken kopartıyordu (23 saatlik gün);
+    // takvim aritmetiği (`DateTime(y,m,d-1)`) her TZ'de doğru sonucu verir.
+    // Test Türkiye TZ'inde (DST'siz) her iki implementasyonla da geçer —
+    // gerçek reprodüksiyon `TZ=Europe/Berlin flutter test` ile doğrulanır
+    // (mühür denetiminde canlı kanıtlandı); kilit yine de burada dursun.
+    test('DST-pencereli blok: geçiş günü bloğu koparmaz (takvim aritmetiği)',
+        () {
+      final List<DateTime> berlin = <DateTime>[
+        for (int d = 27; d <= 31; d++) DateTime(2026, 3, d),
+      ];
+      expect(latestPeriodStart(berlin), DateTime(2026, 3, 27));
+
+      final List<DateTime> newYork = <DateTime>[
+        for (int d = 6; d <= 10; d++) DateTime(2026, 3, d),
+      ];
+      expect(latestPeriodStart(newYork), DateTime(2026, 3, 6));
+    });
+
+    test('ay sınırı üzerinden blok (takvim gün-taşması doğru çözülür)', () {
+      final List<DateTime> days = <DateTime>[
+        DateTime(2026, 2, 27),
+        DateTime(2026, 2, 28),
+        DateTime(2026, 3, 1),
+        DateTime(2026, 3, 2),
+      ];
+      expect(latestPeriodStart(days), DateTime(2026, 2, 27));
+    });
   });
 }

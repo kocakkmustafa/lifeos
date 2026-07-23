@@ -30,10 +30,17 @@ DateTime? latestPeriodStart(List<DateTime> menstruationDays) {
     ..sort();
 
   // Sondan geriye giderek son ardışık bloğun başlangıcını bul.
+  //
+  // DİKKAT (mühür P1-1): "bir önceki gün" TAKVİM aritmetiğiyle hesaplanır —
+  // `subtract(Duration(days: 1))` MUTLAK-zaman çıkarır ve DST geçişi
+  // kapsayan günlerde (23/25 saatlik gün) önceki gece-yarısına denk
+  // gelmeyip bloğu erken kopartır (Europe/Berlin + America/New_York'ta
+  // reprodüke edildi; test ortamı Türkiye DST'siz olduğundan kapılar
+  // göremez). `DateTime(y, m, d - 1)` gün taşmasını takvimsel çözer.
   DateTime blockStart = days.last;
   for (int i = days.length - 2; i >= 0; i--) {
-    final DateTime expectedPrevious =
-        blockStart.subtract(const Duration(days: 1));
+    final DateTime expectedPrevious = DateTime(
+        blockStart.year, blockStart.month, blockStart.day - 1);
     if (days[i] == expectedPrevious) {
       blockStart = days[i];
     } else {

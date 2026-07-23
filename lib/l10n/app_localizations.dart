@@ -18310,6 +18310,30 @@ abstract class AppLocalizations {
   /// **'A slowing-down phase. Prioritize rest.'**
   String get brainCyclePhaseBlurbLuteal;
 
+  /// No description provided for @brainCyclePhaseMenstrual.
+  ///
+  /// In en, this message translates to:
+  /// **'Menstrual'**
+  String get brainCyclePhaseMenstrual;
+
+  /// No description provided for @brainCyclePhaseFollicular.
+  ///
+  /// In en, this message translates to:
+  /// **'Follicular'**
+  String get brainCyclePhaseFollicular;
+
+  /// No description provided for @brainCyclePhaseOvulation.
+  ///
+  /// In en, this message translates to:
+  /// **'Ovulation'**
+  String get brainCyclePhaseOvulation;
+
+  /// No description provided for @brainCyclePhaseLuteal.
+  ///
+  /// In en, this message translates to:
+  /// **'Luteal'**
+  String get brainCyclePhaseLuteal;
+
   /// No description provided for @onboardingRecoAddFailed.
   ///
   /// In en, this message translates to:

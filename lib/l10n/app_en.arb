@@ -4608,6 +4608,10 @@
   "brainCyclePhaseBlurbFollicular": "Energy rises. A good time for new things.",
   "brainCyclePhaseBlurbOvulation": "Peak energy window.",
   "brainCyclePhaseBlurbLuteal": "A slowing-down phase. Prioritize rest.",
+  "brainCyclePhaseMenstrual": "Menstrual",
+  "brainCyclePhaseFollicular": "Follicular",
+  "brainCyclePhaseOvulation": "Ovulation",
+  "brainCyclePhaseLuteal": "Luteal",
   "onboardingRecoAddFailed": "Couldn't add. Please try again.",
   "onboardingRecoAddedWithProgram": "✓ {count} routines + 1 program added",
   "@onboardingRecoAddedWithProgram": {

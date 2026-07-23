@@ -4605,6 +4605,10 @@
   "brainCyclePhaseBlurbFollicular": "Enerji yükselir. Yeni şeylere iyi zaman.",
   "brainCyclePhaseBlurbOvulation": "Tepe enerji penceresi.",
   "brainCyclePhaseBlurbLuteal": "Yavaşlama dönemi. Dinlenmeye öncelik.",
+  "brainCyclePhaseMenstrual": "Adet",
+  "brainCyclePhaseFollicular": "Foliküler",
+  "brainCyclePhaseOvulation": "Ovülasyon",
+  "brainCyclePhaseLuteal": "Luteal",
   "onboardingRecoAddFailed": "Eklenemedi. Lütfen tekrar dene.",
   "onboardingRecoAddedWithProgram": "✓ {count} rutin + 1 program eklendi",
   "@onboardingRecoAddedWithProgram": {

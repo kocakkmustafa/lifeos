@@ -10079,6 +10079,18 @@ class AppLocalizationsDe extends AppLocalizations {
       'A slowing-down phase. Prioritize rest.';
 
   @override
+  String get brainCyclePhaseMenstrual => 'Menstrual';
+
+  @override
+  String get brainCyclePhaseFollicular => 'Follicular';
+
+  @override
+  String get brainCyclePhaseOvulation => 'Ovulation';
+
+  @override
+  String get brainCyclePhaseLuteal => 'Luteal';
+
+  @override
   String get onboardingRecoAddFailed => 'Couldn\'t add. Please try again.';
 
   @override

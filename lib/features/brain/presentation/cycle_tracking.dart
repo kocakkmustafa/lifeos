@@ -58,6 +58,25 @@ String _phaseBlurb(BuildContext context, CyclePhase phase) {
   }
 }
 
+/// Faz GÖRÜNTÜ adı — kimlik her zaman [CyclePhase] enum'undan gelir (bkz.
+/// cycle_brain_controller.dart'taki `tr` getter'ı — o SAKLAMA/Cell.data
+/// içindir, buraya DOKUNULMADI). Burada yalnız render metni üretilir; hiçbir
+/// yerde string-eşleşmeli karşılaştırma YOK — bu yüzden EN/AR/JA dahil her
+/// dilde doğru başlık + faz şeridi highlight'ı garantidir (P1-2 fix).
+String _phaseLabel(BuildContext context, CyclePhase phase) {
+  final l10n = AppLocalizations.of(context)!;
+  switch (phase) {
+    case CyclePhase.menstrual:
+      return l10n.brainCyclePhaseMenstrual;
+    case CyclePhase.follicular:
+      return l10n.brainCyclePhaseFollicular;
+    case CyclePhase.ovulation:
+      return l10n.brainCyclePhaseOvulation;
+    case CyclePhase.luteal:
+      return l10n.brainCyclePhaseLuteal;
+  }
+}
+
 // ── KN5: görüntü etiketleri l10n'dan, SAKLANAN değer değişmez ────────────────
 //
 // `_kRegularity`/`_kStatusOptions` içindeki değerler hem UI seçenek anahtarı
@@ -538,7 +557,7 @@ class CycleStatusCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final CyclePhase phase =
         CycleBrainController.phaseOn(profile, DateTime.now());
-    final String label = phase.tr;
+    final String label = _phaseLabel(context, phase);
     final String blurb = _phaseBlurb(context, phase);
 
     return Column(
@@ -564,7 +583,7 @@ class CycleStatusCard extends ConsumerWidget {
         // Faz başlığı + nokta göstergesi
         Row(
           children: <Widget>[
-            _PhaseDot(phase: label),
+            _PhaseDot(phase: phase),
             const SizedBox(width: LifeTokens.space3),
             Text(label, style: LifeType.h1(context)),
           ],
@@ -576,8 +595,8 @@ class CycleStatusCard extends ConsumerWidget {
 
         const SizedBox(height: LifeTokens.space4),
 
-        // 4-faz şeridi (bugünkü vurgulu)
-        _PhaseStrip(active: label),
+        // 4-faz şeridi (bugünkü vurgulu) — kimlik enum, etiket l10n.
+        _PhaseStrip(active: phase),
 
         const SizedBox(height: LifeTokens.space4),
 
@@ -639,12 +658,17 @@ class _HealthSyncRow extends ConsumerStatefulWidget {
   const _HealthSyncRow({required this.profile, this.onSynced});
 
   /// Yeniden tohumlarken korunacak mevcut profil (cycleLength/regularity/
-  /// status buradan gelir — yalnız lastPeriodStart değişir).
+  /// status buradan gelir — yalnız lastPeriodStart değişir). Yalnız
+  /// [onSynced] null İKEN (StatusCard yolu) doğrudan submit için kullanılır.
   final CycleProfile profile;
 
-  /// Başarılı senkrondan sonra bulunan tarihi form state'ine de yansıtmak
-  /// için opsiyonel geri çağrı (yalnız CycleSetupForm düzenleme modunda
-  /// kullanılır; CycleStatusCard'da null bırakılır).
+  /// Verilirse (CycleSetupForm düzenleme modu) bu widget SUBMIT ETMEZ —
+  /// yalnız bulunan tarihi bu geri çağrıyla forma bildirir; kayıt kullanıcının
+  /// "Kaydet" butonuyla, formun GÜNCEL (kullanıcının o an düzenlediği)
+  /// alanlarıyla gerçekleşir. Böylece form'daki taze cycleLength/regularity/
+  /// status değerleri, burada elde tutulan bayat [profile] anlık görüntüsüyle
+  /// sessizce ezilmez (P2-2 fix). null bırakılırsa (CycleStatusCard yolu, form
+  /// yok) [profile] zaten güncel kayıtlı profildir → doğrudan submit edilir.
   final ValueChanged<DateTime>? onSynced;
 
   @override
@@ -708,16 +732,26 @@ class _HealthSyncRowState extends ConsumerState<_HealthSyncRow> {
       );
       if (confirmed != true) return;
 
-      await ref.read(cycleBrainControllerProvider).submit(
-            CycleProfile(
-              cycleLength: widget.profile.cycleLength,
-              lastPeriodStart: found,
-              regularity: widget.profile.regularity,
-              status: widget.profile.status,
-            ),
-          );
-      ref.invalidate(cycleProfileProvider);
-      widget.onSynced?.call(found);
+      if (widget.onSynced != null) {
+        // Düzenleme formu bağlamı: formun CANLI state'i (kullanıcı
+        // cycleLength/regularity/status'u değiştirmiş olabilir) burada
+        // yoktur — o yüzden burada SUBMIT ETMEYİZ (P2-2). Yalnız bulunan
+        // tarihi forma bildiririz; gerçek kayıt kullanıcının "Kaydet"
+        // butonuyla, formun güncel alanlarıyla olur.
+        widget.onSynced!(found);
+      } else {
+        // StatusCard (form dışı) yolu: gösterilen profil zaten güncel
+        // kayıtlı profildir → doğrudan yeniden tohumlamak doğrudur.
+        await ref.read(cycleBrainControllerProvider).submit(
+              CycleProfile(
+                cycleLength: widget.profile.cycleLength,
+                lastPeriodStart: found,
+                regularity: widget.profile.regularity,
+                status: widget.profile.status,
+              ),
+            );
+        ref.invalidate(cycleProfileProvider);
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -765,7 +799,7 @@ class _HealthSyncRowState extends ConsumerState<_HealthSyncRow> {
 
 class _PhaseDot extends StatelessWidget {
   const _PhaseDot({required this.phase});
-  final String phase;
+  final CyclePhase phase;
 
   @override
   Widget build(BuildContext context) {
@@ -782,13 +816,17 @@ class _PhaseDot extends StatelessWidget {
 
 class _PhaseStrip extends StatelessWidget {
   const _PhaseStrip({required this.active});
-  final String active;
+  final CyclePhase active;
 
-  static const List<String> _order = <String>[
-    'Adet',
-    'Folliküler',
-    'Ovülasyon',
-    'Luteal',
+  // Kimlik enum sırası (görüntü metni [_phaseLabel] ile render anında
+  // üretilir) — string-eşleşmeli karşılaştırma YOK (P1-2 fix: eskiden
+  // sabit Türkçe string'lerle karşılaştırılıyordu, lokalize edilseydi
+  // sessizce bozulurdu).
+  static const List<CyclePhase> _order = <CyclePhase>[
+    CyclePhase.menstrual,
+    CyclePhase.follicular,
+    CyclePhase.ovulation,
+    CyclePhase.luteal,
   ];
 
   @override
@@ -812,7 +850,7 @@ class _PhaseStrip extends StatelessWidget {
                 ),
                 const SizedBox(height: LifeTokens.space1),
                 Text(
-                  _order[i],
+                  _phaseLabel(context, _order[i]),
                   style: LifeType.numCaption(context).copyWith(
                     color: _order[i] == active
                         ? LifeTokens.inkPrimary
@@ -829,18 +867,17 @@ class _PhaseStrip extends StatelessWidget {
   }
 }
 
-/// Faz tonları — paletten türetilir, yeni renk icat edilmez.
-Color _phaseColor(String phase) {
+/// Faz tonları — paletten türetilir, yeni renk icat edilmez. Kimlik enum
+/// üzerinden (string değil) — lokalize etiketle asla eşleştirilmez.
+Color _phaseColor(CyclePhase phase) {
   switch (phase) {
-    case 'Adet':
+    case CyclePhase.menstrual:
       return LifeTokens.danger; // restrained red
-    case 'Folliküler':
+    case CyclePhase.follicular:
       return LifeTokens.success; // sage
-    case 'Ovülasyon':
+    case CyclePhase.ovulation:
       return LifeTokens.accent; // terracotta
-    case 'Luteal':
+    case CyclePhase.luteal:
       return LifeTokens.warning; // amber
-    default:
-      return LifeTokens.inkTertiary;
   }
 }

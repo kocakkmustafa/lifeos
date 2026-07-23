@@ -10031,6 +10031,18 @@ class AppLocalizationsTr extends AppLocalizations {
       'Yavaşlama dönemi. Dinlenmeye öncelik.';
 
   @override
+  String get brainCyclePhaseMenstrual => 'Adet';
+
+  @override
+  String get brainCyclePhaseFollicular => 'Foliküler';
+
+  @override
+  String get brainCyclePhaseOvulation => 'Ovülasyon';
+
+  @override
+  String get brainCyclePhaseLuteal => 'Luteal';
+
+  @override
   String get onboardingRecoAddFailed => 'Eklenemedi. Lütfen tekrar dene.';
 
   @override

@@ -215,11 +215,18 @@ class ChronicCareScreen extends ConsumerWidget {
               if (dates.isEmpty) {
                 return _dataLine(context, l10n.chronicEmptyBloodwork);
               }
-              final latest = dates.reduce((a, b) => a.isAfter(b) ? a : b);
+              // Mühür P2-1: kayıtlar marker-satırı bazlı (8 marker'lı tek
+              // tahlil = 8 satır) — "N kayıtlı tahlil" etiketi için GÜN
+              // bazında tekilleştir (aynı günün satırları tek panel sayılır).
+              final panelDays = <DateTime>{
+                for (final d in dates) DateTime(d.year, d.month, d.day),
+              };
+              final latest =
+                  panelDays.reduce((a, b) => a.isAfter(b) ? a : b);
               return _dataLine(
                 context,
                 l10n.chronicBloodworkSummary(
-                  '${dates.length}',
+                  '${panelDays.length}',
                   DateFormat.yMMMd().format(latest),
                 ),
               );
