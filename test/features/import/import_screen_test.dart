@@ -121,4 +121,41 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Honda Civic'), findsWidgets);
   });
+
+  testWidgets(
+      'ImportDaylioMoodMappingSection (mühür P1-2): başlık + etiket dropdown\'ları '
+      '+ Devam butonu render olur', (tester) async {
+    String? changedLabel;
+    int? changedLevel;
+
+    await _pumpBare(
+      tester,
+      ImportDaylioMoodMappingSection(
+        unresolvedLabels: const ['harika', 'meh-ish'],
+        selections: const {},
+        onSelectionChanged: (label, level) {
+          changedLabel = label;
+          changedLevel = level;
+        },
+        onContinue: () {},
+      ),
+    );
+
+    expect(find.text('Ruh hâli etiketlerini eşle'), findsOneWidget);
+    // İki benzersiz etiket için iki dropdown alanı (labelText = etiket adı).
+    expect(find.text('harika'), findsOneWidget);
+    expect(find.text('meh-ish'), findsOneWidget);
+    expect(find.text('Devam'), findsOneWidget);
+
+    // İlk dropdown'ı açıp "3 Orta" seçeneğini seçince callback tetiklenir.
+    final dropdowns = find.byType(DropdownButtonFormField<int?>);
+    expect(dropdowns, findsNWidgets(2));
+    await tester.tap(dropdowns.first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('3 Orta').last);
+    await tester.pumpAndSettle();
+
+    expect(changedLabel, 'harika');
+    expect(changedLevel, 3);
+  });
 }

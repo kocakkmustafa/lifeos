@@ -32,7 +32,14 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
-enum _ImportStage { pickFile, genericMapping, drivvoUnsupported, preview, result }
+enum _ImportStage {
+  pickFile,
+  genericMapping,
+  daylioMoodMapping,
+  drivvoUnsupported,
+  preview,
+  result,
+}
 
 /// `/settings/import` — Fuelio / Daylio / Loop Habit Tracker / genel CSV'den
 /// veri getirme akışı.
@@ -58,6 +65,12 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   int? _typeCol;
   int? _categoryCol;
   int? _noteCol;
+  String _decimalSeparator = 'auto';
+
+  // Aşama B' — Daylio bilinmeyen mood eşleme (mühür P1-2).
+  String? _daylioContent;
+  List<String> _daylioUnresolvedLabels = const [];
+  final Map<String, int> _daylioMoodSelections = {};
 
   // Aşama C — önizleme + hedefler.
   ImportParseReport? _report;
@@ -99,6 +112,23 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
         return _pickFileStage(context, l10n);
       case _ImportStage.genericMapping:
         return _genericMappingStage(context, l10n);
+      case _ImportStage.daylioMoodMapping:
+        return [
+          ImportDaylioMoodMappingSection(
+            unresolvedLabels: _daylioUnresolvedLabels,
+            selections: _daylioMoodSelections,
+            onSelectionChanged: (label, level) {
+              setState(() {
+                if (level == null) {
+                  _daylioMoodSelections.remove(label);
+                } else {
+                  _daylioMoodSelections[label] = level;
+                }
+              });
+            },
+            onContinue: _applyDaylioMoodMapping,
+          ),
+        ];
       case _ImportStage.drivvoUnsupported:
         return [ImportDrivvoUnsupportedCard(message: l10n.importDrivvoUnsupported)];
       case _ImportStage.preview:
@@ -177,13 +207,13 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
         }
         await _onReport(parseLoop(files));
       } else {
-        final content = await file.readAsString();
+        final content = await _readTextFile(file);
         final format = detectFormat(content, fileName: file.name);
         switch (format) {
           case 'fuelio':
             await _onReport(parseFuelio(content));
           case 'daylio':
-            await _onReport(parseDaylio(content));
+            await _onDaylioParsed(content);
           case 'loopHabits':
             await _onReport(parseLoop({'Checkmarks.csv': content}));
           case 'drivvo':
@@ -193,10 +223,70 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
         }
       }
     } catch (e) {
-      if (mounted) setState(() => _error = '$e');
+      // mühür P2-2 — ham istisna kullanıcıya GÖSTERİLMEZ; l10n'lu dürüst
+      // mesaj (teknik ayrıntı yine de {error} yer tutucusunda görünür).
+      if (mounted) {
+        final l10n = AppLocalizations.of(context)!;
+        setState(() => _error = l10n.importErrorRead('$e'));
+      }
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  /// mühür P2-2 — bazı dosyalar geçerli UTF-8 değildir (ör. Latin-1/Windows-
+  /// 1254 kaydedilmiş CSV); `readAsString()` bu durumda [FormatException]
+  /// fırlatır. SESSİZCE terk etmek yerine baytları `allowMalformed: true` ile
+  /// yeniden okuyoruz — bozuk karakterler kaybolabilir ama dosya reddedilmez.
+  Future<String> _readTextFile(XFile file) async {
+    try {
+      return await file.readAsString();
+    } on FormatException {
+      final bytes = await file.readAsBytes();
+      return utf8.decode(bytes, allowMalformed: true);
+    }
+  }
+
+  // ── Aşama B' — Daylio bilinmeyen mood eşleme (mühür P1-2) ────────────
+
+  /// İlk parse'ı dener; bilinmeyen mood etiketi varsa kullanıcıya eşleme
+  /// aşaması gösterilir (aşağıda), yoksa doğrudan önizlemeye geçilir.
+  Future<void> _onDaylioParsed(String content) async {
+    _daylioContent = content;
+    final report = parseDaylio(content);
+    final unresolved = _uniqueUnknownMoodLabels(report);
+    if (unresolved.isEmpty) {
+      await _onReport(report);
+      return;
+    }
+    setState(() {
+      _daylioUnresolvedLabels = unresolved;
+      _daylioMoodSelections.clear();
+      _stage = _ImportStage.daylioMoodMapping;
+    });
+  }
+
+  /// `unknownMood` hatalarındaki ham etiketleri (küçük-harf anahtarla)
+  /// benzersizleştirir — parser'ın moodOverrides anahtarları da küçük-harf
+  /// olduğundan bu liste doğrudan eşleşir.
+  List<String> _uniqueUnknownMoodLabels(ImportParseReport report) {
+    final seen = <String>{};
+    final labels = <String>[];
+    for (final e in report.errors) {
+      if (e.reason != 'unknownMood' || e.detail == null) continue;
+      final key = e.detail!.trim().toLowerCase();
+      if (seen.add(key)) labels.add(key);
+    }
+    return labels;
+  }
+
+  /// 'Devam' — kullanıcının seçtiği eşlemeyle Daylio içeriğini YENİDEN
+  /// parse eder (Atla seçilenler override'a girmez, hata olarak kalıp
+  /// önizlemede görünmeye devam eder — sessizce yutulmaz).
+  void _applyDaylioMoodMapping() {
+    final report = parseDaylio(_daylioContent!,
+        moodOverrides: Map.of(_daylioMoodSelections));
+    _onReport(report);
   }
 
   // ── Aşama B — generic CSV kolon eşleme ──────────────────────────────
@@ -328,6 +418,27 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
           headerRow: headerRow,
           onChanged: (v) => setState(() => _amountCol = v)),
       const SizedBox(height: LifeTokens.space3),
+      // mühür P1-3 — ondalık ayracı: "auto" iken tek-ayraçlı+3-hane
+      // belirsiz sayılar ambiguousNumber olarak reddedilir; kullanıcı burada
+      // dosyanın gerçek biçimini seçip belirsizliği baştan giderebilir.
+      Text(l10n.importDecimalSep, style: LifeType.caption(context).copyWith(fontSize: 13)),
+      const SizedBox(height: LifeTokens.space2),
+      Wrap(
+        spacing: 8,
+        children: [
+          for (final (val, label) in [
+            ('auto', l10n.importDecimalSepAuto),
+            ('dot', l10n.importDecimalSepDot),
+            ('comma', l10n.importDecimalSepComma),
+          ])
+            ChoiceChip(
+              label: Text(label),
+              selected: _decimalSeparator == val,
+              onSelected: (_) => setState(() => _decimalSeparator = val),
+            ),
+        ],
+      ),
+      const SizedBox(height: LifeTokens.space3),
       _columnDropdown(context, l10n,
           label: l10n.importColumnType,
           value: _typeCol,
@@ -365,6 +476,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       typeCol: _typeCol,
       categoryCol: _categoryCol,
       noteCol: _noteCol,
+      decimalSeparator: _decimalSeparator,
     );
     _onReport(parseGenericFinance(_genericContent!, mapping));
   }
@@ -478,6 +590,12 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       });
     } catch (e) {
       if (mounted) setState(() => _error = '$e');
+      // mühür P1-1 — apply yarıda kalırsa plan bayatlar; tazelemeden retry
+      // sessiz ikizleme üretir (önceden yazılmış önek satırlar plan'da hâlâ
+      // "apply" görünür ve kullanıcı tekrar dener → aynı satırlar İKİNCİ kez
+      // yazılır). Planı ZORLA yeniden hesapla — dedup artık kısmi-yazılmış
+      // satırları görür, önek `duplicate`'e döner, yalnız kuyruk `apply` kalır.
+      await _recomputePlan();
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -531,6 +649,10 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       _result = null;
       _genericContent = null;
       _genericPreviewRows = const [];
+      _decimalSeparator = 'auto';
+      _daylioContent = null;
+      _daylioUnresolvedLabels = const [];
+      _daylioMoodSelections.clear();
       _targetAssetId = null;
       _routineIdByHabit.clear();
       _includeDuplicates = false;
@@ -571,6 +693,64 @@ class ImportDrivvoUnsupportedCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+// ── Daylio bilinmeyen mood eşleme (mühür P1-2) ──────────────────────────
+//
+// Provider'sız SAF widget: [unresolvedLabels]/[selections] dışarıdan
+// (ImportScreen) beslenir — widget testinde sahte etiket listesiyle
+// doğrudan (dosya-seçici/gerçek parse gerekmeden) render edilebilir.
+class ImportDaylioMoodMappingSection extends StatelessWidget {
+  const ImportDaylioMoodMappingSection({
+    super.key,
+    required this.unresolvedLabels,
+    required this.selections,
+    required this.onSelectionChanged,
+    required this.onContinue,
+  });
+
+  /// Küçük-harf, benzersiz ham mood etiketleri (parser'ın `detail` alanından).
+  final List<String> unresolvedLabels;
+
+  /// label (küçük-harf) → seçilen seviye (1-5). Atla seçilenler haritada YOK.
+  final Map<String, int> selections;
+  final void Function(String label, int? level) onSelectionChanged;
+  final VoidCallback onContinue;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l10n.importMoodMapTitle, style: LifeType.h2(context)),
+        const SizedBox(height: LifeTokens.space2),
+        Text(l10n.importMoodMapSub,
+            style: LifeType.caption(context).copyWith(fontSize: 13)),
+        const SizedBox(height: LifeTokens.space4),
+        for (final label in unresolvedLabels) ...[
+          DropdownButtonFormField<int?>(
+            initialValue: selections[label],
+            decoration: InputDecoration(labelText: label),
+            items: [
+              DropdownMenuItem(
+                  value: null, child: Text(l10n.importMoodMapSkip)),
+              DropdownMenuItem(value: 1, child: Text(l10n.importMoodLevel1)),
+              DropdownMenuItem(value: 2, child: Text(l10n.importMoodLevel2)),
+              DropdownMenuItem(value: 3, child: Text(l10n.importMoodLevel3)),
+              DropdownMenuItem(value: 4, child: Text(l10n.importMoodLevel4)),
+              DropdownMenuItem(value: 5, child: Text(l10n.importMoodLevel5)),
+            ],
+            onChanged: (v) => onSelectionChanged(label, v),
+          ),
+          const SizedBox(height: LifeTokens.space3),
+        ],
+        const SizedBox(height: LifeTokens.space2),
+        LifeButton.accent(
+            label: l10n.importMoodMapContinue, onPressed: onContinue),
+      ],
     );
   }
 }
@@ -647,6 +827,12 @@ class ImportPreviewSection extends StatelessWidget {
         if (report.warnings.contains('multiVehicleFirstOnly')) ...[
           const SizedBox(height: LifeTokens.space2),
           Text(l10n.importWarnMultiVehicle,
+              style:
+                  LifeType.caption(context).copyWith(color: LifeTokens.warning)),
+        ],
+        if (report.warnings.contains('multiMoodDayCollapsed')) ...[
+          const SizedBox(height: LifeTokens.space2),
+          Text(l10n.importWarnMultiMood,
               style:
                   LifeType.caption(context).copyWith(color: LifeTokens.warning)),
         ],
@@ -780,6 +966,7 @@ String _reasonLabel(AppLocalizations l10n, String reason) => switch (reason) {
       'unknownMood' => l10n.importReasonUnknownMood,
       'emptyRow' => l10n.importReasonEmptyRow,
       'tooFewColumns' => l10n.importReasonTooFewColumns,
+      'ambiguousNumber' => l10n.importReasonAmbiguousNumber,
       _ => reason,
     };
 

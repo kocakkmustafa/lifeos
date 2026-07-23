@@ -11217,4 +11217,57 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get exportNoLockInIntro =>
       'Kilitlenme yok: burada dışa aktardığın her şey senindir.';
+
+  @override
+  String get importMoodMapTitle => 'Ruh hâli etiketlerini eşle';
+
+  @override
+  String get importMoodMapSub =>
+      'Bu dosya varsayılan olarak tanımadığımız özel ruh hâli etiketleri kullanıyor. Her birini bir seviyeyle eşleştir ya da atla.';
+
+  @override
+  String get importMoodMapSkip => 'Atla';
+
+  @override
+  String get importMoodLevel1 => '1 Çok kötü';
+
+  @override
+  String get importMoodLevel2 => '2 Kötü';
+
+  @override
+  String get importMoodLevel3 => '3 Orta';
+
+  @override
+  String get importMoodLevel4 => '4 İyi';
+
+  @override
+  String get importMoodLevel5 => '5 Harika';
+
+  @override
+  String get importMoodMapContinue => 'Devam';
+
+  @override
+  String get importDecimalSep => 'Ondalık ayracı';
+
+  @override
+  String get importDecimalSepAuto => 'Otomatik';
+
+  @override
+  String get importDecimalSepDot => 'Nokta (1234.56)';
+
+  @override
+  String get importDecimalSepComma => 'Virgül (1234,56)';
+
+  @override
+  String get importReasonAmbiguousNumber =>
+      'Belirsiz sayı — ondalık ayracı seçin';
+
+  @override
+  String get importWarnMultiMood =>
+      'Bazı günlerde birden fazla ruh hâli kaydı vardı — yalnız dosyada en son görünen tutuldu.';
+
+  @override
+  String importErrorRead(String error) {
+    return 'Dosya okunamadı: $error';
+  }
 }

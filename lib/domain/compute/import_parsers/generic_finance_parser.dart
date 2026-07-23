@@ -16,6 +16,7 @@ class GenericFinanceMapping {
     this.typeCol,
     this.categoryCol,
     this.noteCol,
+    this.decimalSeparator = 'auto',
   });
 
   final int dateCol;
@@ -24,6 +25,12 @@ class GenericFinanceMapping {
   final int? categoryCol;
   final int? noteCol;
   final bool hasHeader;
+
+  /// mühür P1-3 — ondalık ayracı: 'auto' (sezgi, TEK-ayraçlı+3-hane
+  /// belirsizse SESSİZCE YAZMAZ → ambiguousNumber) | 'dot' (nokta ondalık,
+  /// virgül binlik) | 'comma' (virgül ondalık, nokta binlik). Kullanıcı
+  /// UI'da seçer — dürüst varsayılan 'auto'dur.
+  final String decimalSeparator;
 }
 
 /// Genel finans CSV'sini [mapping]'e göre [ImportParseReport]'a çevirir.
@@ -58,8 +65,17 @@ ImportParseReport parseGenericFinance(
     }
 
     final amountRaw = cells[mapping.amountCol].trim();
-    final parsedAmount = _tryParseGenericNumber(amountRaw);
-    if (parsedAmount == null) {
+    final parsedAmount =
+        _parseGenericNumber(amountRaw, mapping.decimalSeparator);
+    if (parsedAmount.ambiguous) {
+      // mühür P1-3 — TEK ayraçlı + tam 3 hane sonrası: binlik mi ondalık mı
+      // BELİRSİZ. Uydurma yorum YAPILMAZ, satır dürüstçe reddedilir; UI
+      // kullanıcıya ondalık-ayracı seçtirip yeniden parse eder.
+      errors.add(ImportRowError(
+          line: row.line, reason: 'ambiguousNumber', detail: amountRaw));
+      continue;
+    }
+    if (parsedAmount.value == null) {
       errors.add(ImportRowError(line: row.line, reason: 'badNumber'));
       continue;
     }
@@ -95,7 +111,7 @@ ImportParseReport parseGenericFinance(
         kind: kind,
         date: date,
         sourceLine: row.line,
-        amount: parsedAmount.abs(),
+        amount: parsedAmount.value!.abs(),
         category: (category != null && category.isNotEmpty) ? category : null,
         note: (note != null && note.isNotEmpty) ? note : null,
       ),
@@ -150,27 +166,55 @@ DateTime? _buildDate(String y, String mo, String d) {
   return date;
 }
 
-/// Hem `1234.56` hem `1.234,56` (nokta binlik/virgül ondalık) hem `1234,56`
-/// (virgül ondalık, binlik yok) formatını dener: son ayraç ondalıktır.
-double? _tryParseGenericNumber(String raw) {
+/// [decimalSeparator]='dot'/'comma' iken sezgi KAPALI: o ayraç ondalık,
+/// diğeri (varsa) binlik olarak silinir. 'auto' iken: hem `1234.56` hem
+/// `1.234,56` (nokta binlik/virgül ondalık) hem `1234,56` (virgül ondalık,
+/// binlik yok) formatını dener (son ayraç ondalıktır) — AMA tek ayraçlı ve
+/// ayraç-sonrası TAM 3 hane varsa (`1,500` / `1.500`) binlik mi ondalık mı
+/// BELİRSİZDİR: [_GenericNumberResult.ambiguous]=true döner, uydurma yorum
+/// YAPILMAZ (mühür P1-3).
+({double? value, bool ambiguous}) _parseGenericNumber(
+  String raw,
+  String decimalSeparator,
+) {
   final s = raw.trim();
-  if (s.isEmpty) return null;
+  if (s.isEmpty) return (value: null, ambiguous: false);
 
+  if (decimalSeparator == 'dot') {
+    return (value: double.tryParse(s.replaceAll(',', '')), ambiguous: false);
+  }
+  if (decimalSeparator == 'comma') {
+    final normalized = s.replaceAll('.', '').replaceFirst(',', '.');
+    return (value: double.tryParse(normalized), ambiguous: false);
+  }
+
+  // 'auto'
   final lastComma = s.lastIndexOf(',');
   final lastDot = s.lastIndexOf('.');
+  final hasComma = lastComma != -1;
+  final hasDot = lastDot != -1;
 
-  if (lastComma == -1 && lastDot == -1) {
-    return double.tryParse(s);
+  if (!hasComma && !hasDot) {
+    return (value: double.tryParse(s), ambiguous: false);
   }
 
-  String normalized;
-  if (lastComma > lastDot) {
-    // Virgül ondalık ayracı; nokta (varsa) binlik → sil.
-    normalized = s.replaceAll('.', '').replaceFirst(',', '.');
-    normalized = normalized.replaceAll(',', '');
-  } else {
-    // Nokta ondalık ayracı; virgül (varsa) binlik → sil.
-    normalized = s.replaceAll(',', '');
+  if (hasComma && hasDot) {
+    // İki ayraç birden var — SON görülen ondalıktır, belirsizlik yok.
+    String normalized;
+    if (lastComma > lastDot) {
+      normalized = s.replaceAll('.', '').replaceFirst(',', '.');
+    } else {
+      normalized = s.replaceAll(',', '');
+    }
+    return (value: double.tryParse(normalized), ambiguous: false);
   }
-  return double.tryParse(normalized);
+
+  // TEK ayraç var (yalnız virgül ya da yalnız nokta).
+  final sepIndex = hasComma ? lastComma : lastDot;
+  final digitsAfter = s.length - sepIndex - 1;
+  if (digitsAfter == 3) {
+    return (value: null, ambiguous: true);
+  }
+  final sep = hasComma ? ',' : '.';
+  return (value: double.tryParse(s.replaceFirst(sep, '.')), ambiguous: false);
 }

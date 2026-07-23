@@ -11262,4 +11262,57 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get exportNoLockInIntro =>
       'No lock-in: everything you export here is yours to keep.';
+
+  @override
+  String get importMoodMapTitle => 'Match your mood labels';
+
+  @override
+  String get importMoodMapSub =>
+      'This file uses custom mood labels we don\'t recognize by default. Match each one to a level, or skip it.';
+
+  @override
+  String get importMoodMapSkip => 'Skip';
+
+  @override
+  String get importMoodLevel1 => '1 Awful';
+
+  @override
+  String get importMoodLevel2 => '2 Bad';
+
+  @override
+  String get importMoodLevel3 => '3 Meh';
+
+  @override
+  String get importMoodLevel4 => '4 Good';
+
+  @override
+  String get importMoodLevel5 => '5 Rad';
+
+  @override
+  String get importMoodMapContinue => 'Continue';
+
+  @override
+  String get importDecimalSep => 'Decimal separator';
+
+  @override
+  String get importDecimalSepAuto => 'Automatic';
+
+  @override
+  String get importDecimalSepDot => 'Dot (1234.56)';
+
+  @override
+  String get importDecimalSepComma => 'Comma (1234,56)';
+
+  @override
+  String get importReasonAmbiguousNumber =>
+      'Ambiguous number — choose a decimal separator';
+
+  @override
+  String get importWarnMultiMood =>
+      'Some days had more than one mood entry — only the last one in the file was kept.';
+
+  @override
+  String importErrorRead(String error) {
+    return 'Could not read the file: $error';
+  }
 }

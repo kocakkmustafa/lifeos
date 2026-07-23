@@ -5157,5 +5157,28 @@
   "settingsRowImportTitle": "Veri içe aktar",
   "settingsRowImportSub": "Fuelio, Daylio, Loop ya da bir CSV dosyasından veri getir",
   "yourDataNoLockIn": "Verin senin: istediğin an dışa aktar, başka uygulamadan getir.",
-  "exportNoLockInIntro": "Kilitlenme yok: burada dışa aktardığın her şey senindir."
+  "exportNoLockInIntro": "Kilitlenme yok: burada dışa aktardığın her şey senindir.",
+  "importMoodMapTitle": "Ruh hâli etiketlerini eşle",
+  "importMoodMapSub": "Bu dosya varsayılan olarak tanımadığımız özel ruh hâli etiketleri kullanıyor. Her birini bir seviyeyle eşleştir ya da atla.",
+  "importMoodMapSkip": "Atla",
+  "importMoodLevel1": "1 Çok kötü",
+  "importMoodLevel2": "2 Kötü",
+  "importMoodLevel3": "3 Orta",
+  "importMoodLevel4": "4 İyi",
+  "importMoodLevel5": "5 Harika",
+  "importMoodMapContinue": "Devam",
+  "importDecimalSep": "Ondalık ayracı",
+  "importDecimalSepAuto": "Otomatik",
+  "importDecimalSepDot": "Nokta (1234.56)",
+  "importDecimalSepComma": "Virgül (1234,56)",
+  "importReasonAmbiguousNumber": "Belirsiz sayı — ondalık ayracı seçin",
+  "importWarnMultiMood": "Bazı günlerde birden fazla ruh hâli kaydı vardı — yalnız dosyada en son görünen tutuldu.",
+  "importErrorRead": "Dosya okunamadı: {error}",
+  "@importErrorRead": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

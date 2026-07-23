@@ -81,6 +81,89 @@ void main() {
     });
   });
 
+  group('parseGenericFinance — mühür P1-3 ondalık ayracı belirsizliği', () {
+    test('"1,500" auto → ambiguousNumber (detail ham değer)', () {
+      const content = 'Date,Amount\n2024-01-01,"1,500"';
+      final report = parseGenericFinance(
+        content,
+        const GenericFinanceMapping(dateCol: 0, amountCol: 1, hasHeader: true),
+      );
+      expect(report.errors.single.reason, 'ambiguousNumber');
+      expect(report.errors.single.detail, '1,500');
+      expect(report.rows, isEmpty);
+    });
+
+    test('"1,500" decimalSeparator=dot → 1500 (virgül binlik)', () {
+      const content = 'Date,Amount\n2024-01-01,"1,500"';
+      final report = parseGenericFinance(
+        content,
+        const GenericFinanceMapping(
+            dateCol: 0, amountCol: 1, hasHeader: true, decimalSeparator: 'dot'),
+      );
+      expect(report.errors, isEmpty);
+      expect(report.rows.single.amount, 1500.0);
+    });
+
+    test('"1,500" decimalSeparator=comma → 1.5 (virgül ondalık)', () {
+      const content = 'Date,Amount\n2024-01-01,"1,500"';
+      final report = parseGenericFinance(
+        content,
+        const GenericFinanceMapping(
+            dateCol: 0,
+            amountCol: 1,
+            hasHeader: true,
+            decimalSeparator: 'comma'),
+      );
+      expect(report.errors, isEmpty);
+      expect(report.rows.single.amount, 1.5);
+    });
+
+    test('"1.500" auto → ambiguousNumber (simetrik)', () {
+      const content = 'Date,Amount\n2024-01-01,1.500';
+      final report = parseGenericFinance(
+        content,
+        const GenericFinanceMapping(dateCol: 0, amountCol: 1, hasHeader: true),
+      );
+      expect(report.errors.single.reason, 'ambiguousNumber');
+    });
+
+    test('"1.500" decimalSeparator=dot → 1.5 (nokta ondalık)', () {
+      const content = 'Date,Amount\n2024-01-01,1.500';
+      final report = parseGenericFinance(
+        content,
+        const GenericFinanceMapping(
+            dateCol: 0, amountCol: 1, hasHeader: true, decimalSeparator: 'dot'),
+      );
+      expect(report.errors, isEmpty);
+      expect(report.rows.single.amount, 1.5);
+    });
+
+    test('"1.500" decimalSeparator=comma → 1500 (nokta binlik)', () {
+      const content = 'Date,Amount\n2024-01-01,1.500';
+      final report = parseGenericFinance(
+        content,
+        const GenericFinanceMapping(
+            dateCol: 0,
+            amountCol: 1,
+            hasHeader: true,
+            decimalSeparator: 'comma'),
+      );
+      expect(report.errors, isEmpty);
+      expect(report.rows.single.amount, 1500.0);
+    });
+
+    test('4+ haneli tek-ayraçlı sayılar auto\'da belirsiz SAYILMAZ (binlik)',
+        () {
+      const content = 'Date,Amount\n2024-01-01,"12,3456"';
+      final report = parseGenericFinance(
+        content,
+        const GenericFinanceMapping(dateCol: 0, amountCol: 1, hasHeader: true),
+      );
+      expect(report.errors, isEmpty);
+      expect(report.rows.single.amount, closeTo(12.3456, 0.0001));
+    });
+  });
+
   group('parseGenericFinance — tür (income/expense) kuralları', () {
     test('typeCol varsa: gelir/income/credit/+ → financeIncome', () {
       const content =

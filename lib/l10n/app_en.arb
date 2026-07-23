@@ -5160,5 +5160,28 @@
   "settingsRowImportTitle": "Import data",
   "settingsRowImportSub": "Bring in data from Fuelio, Daylio, Loop, or a CSV file",
   "yourDataNoLockIn": "Your data is yours: export it any time, or bring it in from another app.",
-  "exportNoLockInIntro": "No lock-in: everything you export here is yours to keep."
+  "exportNoLockInIntro": "No lock-in: everything you export here is yours to keep.",
+  "importMoodMapTitle": "Match your mood labels",
+  "importMoodMapSub": "This file uses custom mood labels we don't recognize by default. Match each one to a level, or skip it.",
+  "importMoodMapSkip": "Skip",
+  "importMoodLevel1": "1 Awful",
+  "importMoodLevel2": "2 Bad",
+  "importMoodLevel3": "3 Meh",
+  "importMoodLevel4": "4 Good",
+  "importMoodLevel5": "5 Rad",
+  "importMoodMapContinue": "Continue",
+  "importDecimalSep": "Decimal separator",
+  "importDecimalSepAuto": "Automatic",
+  "importDecimalSepDot": "Dot (1234.56)",
+  "importDecimalSepComma": "Comma (1234,56)",
+  "importReasonAmbiguousNumber": "Ambiguous number — choose a decimal separator",
+  "importWarnMultiMood": "Some days had more than one mood entry — only the last one in the file was kept.",
+  "importErrorRead": "Could not read the file: {error}",
+  "@importErrorRead": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

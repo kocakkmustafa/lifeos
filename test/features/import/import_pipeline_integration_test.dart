@@ -84,6 +84,78 @@ class _NoDupDedup implements ImportDedupSource {
       false;
 }
 
+/// mühür P1-1 — GERÇEK DB'yi taklit eden dedup: yalnız [_CrashingSinks]
+/// başarıyla yazdığı satırları "var" sayar (bir gerçek Drift dedup sorgusu
+/// da tam olarak böyle davranır — kısmi-apply sonrası önceki satırlar artık
+/// DB'de gerçekten mevcuttur).
+class _RecordingDedup implements ImportDedupSource {
+  final Set<String> writtenFinance = {};
+
+  static String _key(DateTime day, double amount) =>
+      '${day.toIso8601String()}|$amount';
+
+  void markFinanceWritten(DateTime day, double amount) =>
+      writtenFinance.add(_key(day, amount));
+
+  @override
+  Future<bool> financeExists(DateTime day, double amount) async =>
+      writtenFinance.contains(_key(day, amount));
+
+  @override
+  Future<bool> assetRecordExists(
+          String assetId, DateTime day, double? amount) async =>
+      false;
+
+  @override
+  Future<bool> routineLogExists(String routineId, DateTime day) async =>
+      false;
+}
+
+/// [failAtCall]'ıncı `addFinance` çağrısında istisna fırlatır — bir apply
+/// döngüsünün ORTASINDA kesilmesini simüle eder (ör. gerçek cihazda uygulama
+/// arkaplana atılıp DB bağlantısı düşmesi). Başarıyla yazılan her satırı
+/// [dedup]'a "artık DB'de var" olarak işaretler — [ImportScreen._apply]'ın
+/// catch bloğunun neden retry'dan ÖNCE planı yeniden hesapladığını (mühür
+/// P1-1) bu ikisi birlikte kanıtlar.
+class _CrashingSinks implements ImportSinks {
+  _CrashingSinks(this.dedup, {required this.failAtCall});
+  final _RecordingDedup dedup;
+  final int failAtCall;
+  int calls = 0;
+  final List<Map<String, dynamic>> financeCalls = [];
+
+  @override
+  Future<void> addFinance(String type, double amount, String? category,
+      String? note, DateTime date) async {
+    calls++;
+    if (calls == failAtCall) {
+      throw Exception('simulated mid-batch crash at call $calls');
+    }
+    financeCalls.add({'type': type, 'amount': amount, 'date': date});
+    dedup.markFinanceWritten(date, amount);
+  }
+
+  @override
+  Future<void> financeCell(double amount, DateTime date) async {}
+
+  @override
+  Future<void> setMood(int mood, DateTime date) async {}
+
+  @override
+  Future<void> addAssetRecord({
+    required String assetId,
+    required String type,
+    double? amount,
+    required DateTime date,
+    double? odometerKm,
+    String note = '',
+  }) async {}
+
+  @override
+  Future<void> markRoutineDay(String routineId, DateTime day,
+      {required bool done}) async {}
+}
+
 void main() {
   late _FakeSinks sinks;
   late ImportApplyService service;
@@ -173,5 +245,59 @@ void main() {
     expect(sinks.routineCalls, hasLength(1));
     expect(sinks.routineCalls.single['routineId'], 'routine-1');
     expect(sinks.routineCalls.single['done'], isTrue); // YES_MANUAL
+  });
+
+  test(
+      'mühür P1-1 — kısmi apply sonrası planı yeniden hesaplayıp retry '
+      'edince hiçbir satır İKİ kez yazılmaz', () async {
+    final rows = [
+      ImportRow(
+          kind: ImportRowKind.financeExpense,
+          date: DateTime(2026, 7, 1),
+          sourceLine: 1,
+          amount: 100.0),
+      ImportRow(
+          kind: ImportRowKind.financeExpense,
+          date: DateTime(2026, 7, 2),
+          sourceLine: 2,
+          amount: 200.0),
+      ImportRow(
+          kind: ImportRowKind.financeExpense,
+          date: DateTime(2026, 7, 3),
+          sourceLine: 3,
+          amount: 300.0),
+    ];
+
+    final crashDedup = _RecordingDedup();
+    final crashSinks = _CrashingSinks(crashDedup, failAtCall: 3);
+    final crashService = ImportApplyService(crashSinks, crashDedup);
+
+    // 1) İlk apply: satır 1 ve 2 başarıyla yazılır, satır 3'te İSTİSNA fırlar
+    // (apply() döngüsü orada durur — 3. satır hiç yazılmadı).
+    final plan1 = await crashService.planImport(rows);
+    await expectLater(crashService.apply(plan1), throwsException);
+    expect(crashSinks.financeCalls, hasLength(2));
+
+    // 2) ImportScreen._apply'ın catch bloğunun yaptığı gibi: planı ZORLA
+    // yeniden hesapla. Dedup artık 1. ve 2. satırı "yazılmış" görüyor →
+    // onlar `duplicate`'e döner, yalnız 3. satır hâlâ `apply`'dır.
+    final plan2 = await crashService.planImport(rows);
+    final decisions = plan2.items.map((i) => i.decision).toList();
+    expect(decisions[0], ImportRowDecision.duplicate);
+    expect(decisions[1], ImportRowDecision.duplicate);
+    expect(decisions[2], ImportRowDecision.apply);
+
+    // 3) Retry (varsayılan includeDuplicates=false): yalnız kalan (3.) satır
+    // yazılır — 1. ve 2. satır İKİNCİ kez YAZILMAZ (ikizleme yok).
+    final result2 = await crashService.apply(plan2);
+    expect(result2.written, 1);
+    expect(result2.skippedDuplicates, 2);
+
+    // Toplamda her satır TAM OLARAK bir kez yazıldı — tekillik kanıtlandı.
+    expect(crashSinks.financeCalls, hasLength(3));
+    expect(
+      crashSinks.financeCalls.map((c) => c['amount']).toSet(),
+      {100.0, 200.0, 300.0},
+    );
   });
 }

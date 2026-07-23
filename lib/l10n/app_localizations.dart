@@ -20337,6 +20337,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No lock-in: everything you export here is yours to keep.'**
   String get exportNoLockInIntro;
+
+  /// No description provided for @importMoodMapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Match your mood labels'**
+  String get importMoodMapTitle;
+
+  /// No description provided for @importMoodMapSub.
+  ///
+  /// In en, this message translates to:
+  /// **'This file uses custom mood labels we don\'t recognize by default. Match each one to a level, or skip it.'**
+  String get importMoodMapSub;
+
+  /// No description provided for @importMoodMapSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get importMoodMapSkip;
+
+  /// No description provided for @importMoodLevel1.
+  ///
+  /// In en, this message translates to:
+  /// **'1 Awful'**
+  String get importMoodLevel1;
+
+  /// No description provided for @importMoodLevel2.
+  ///
+  /// In en, this message translates to:
+  /// **'2 Bad'**
+  String get importMoodLevel2;
+
+  /// No description provided for @importMoodLevel3.
+  ///
+  /// In en, this message translates to:
+  /// **'3 Meh'**
+  String get importMoodLevel3;
+
+  /// No description provided for @importMoodLevel4.
+  ///
+  /// In en, this message translates to:
+  /// **'4 Good'**
+  String get importMoodLevel4;
+
+  /// No description provided for @importMoodLevel5.
+  ///
+  /// In en, this message translates to:
+  /// **'5 Rad'**
+  String get importMoodLevel5;
+
+  /// No description provided for @importMoodMapContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get importMoodMapContinue;
+
+  /// No description provided for @importDecimalSep.
+  ///
+  /// In en, this message translates to:
+  /// **'Decimal separator'**
+  String get importDecimalSep;
+
+  /// No description provided for @importDecimalSepAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get importDecimalSepAuto;
+
+  /// No description provided for @importDecimalSepDot.
+  ///
+  /// In en, this message translates to:
+  /// **'Dot (1234.56)'**
+  String get importDecimalSepDot;
+
+  /// No description provided for @importDecimalSepComma.
+  ///
+  /// In en, this message translates to:
+  /// **'Comma (1234,56)'**
+  String get importDecimalSepComma;
+
+  /// No description provided for @importReasonAmbiguousNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Ambiguous number — choose a decimal separator'**
+  String get importReasonAmbiguousNumber;
+
+  /// No description provided for @importWarnMultiMood.
+  ///
+  /// In en, this message translates to:
+  /// **'Some days had more than one mood entry — only the last one in the file was kept.'**
+  String get importWarnMultiMood;
+
+  /// No description provided for @importErrorRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the file: {error}'**
+  String importErrorRead(String error);
 }
 
 class _AppLocalizationsDelegate

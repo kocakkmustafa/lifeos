@@ -75,12 +75,19 @@ class ImportRow {
 /// Satır bazlı parse hatası — dosya reddedilmez, satır raporlanır (dürüst
 /// kısmi-import: kullanıcı neyin okunAMAdığını görür).
 class ImportRowError {
-  const ImportRowError({required this.line, required this.reason});
+  const ImportRowError({required this.line, required this.reason, this.detail});
   final int line;
 
   /// Makine-okunur neden anahtarı (UI l10n'a çevirir):
-  /// badDate | badNumber | missingField | unknownMood | emptyRow | tooFewColumns
+  /// badDate | badNumber | missingField | unknownMood | emptyRow |
+  /// tooFewColumns | ambiguousNumber
   final String reason;
+
+  /// Opsiyonel ham bağlam (mühür P1-2/P1-3) — ör. unknownMood için ham mood
+  /// etiketi, ambiguousNumber için ham sayı metni. UI bunu kullanıcıya
+  /// gösterebilir (ör. mood-eşleme aşamasında etiket adı) veya yalnız
+  /// hata satırında görüntüleyebilir. Yalnız bazı reason'larda doludur.
+  final String? detail;
 }
 
 /// Bir dosyanın parse sonucu: uygulanabilir satırlar + satır hataları.

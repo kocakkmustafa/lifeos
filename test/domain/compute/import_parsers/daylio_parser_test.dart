@@ -35,6 +35,13 @@ void main() {
       expect(err.reason, 'unknownMood');
     });
 
+    test('mühür P1-2 — unknownMood detail ham etikete (trim\'li) eşittir', () {
+      final sadErr = report.errors.firstWhere((e) => e.line == 2);
+      expect(sadErr.detail, 'sad'); // "sad " trim sonrası
+      final avgErr = report.errors.firstWhere((e) => e.line == 3);
+      expect(avgErr.detail, 'average');
+    });
+
     test('"good" → mood 4, activities + note_title/note birleşimi', () {
       final row = report.rows.firstWhere((r) => r.sourceLine == 4);
       expect(row.kind, ImportRowKind.mood);
@@ -76,6 +83,30 @@ void main() {
       const content = '$header\n2023-06-05,05.06.2023,Monday,12:00 pm,good,,,';
       final report = parseDaylio(content, moodOverrides: const {'good': 1});
       expect(report.rows.single.mood, 1); // varsayılan 4 değil, override 1
+    });
+  });
+
+  group('parseDaylio — mühür P2 aynı-gün çoklu mood', () {
+    test('2 aynı-gün satır → 1 row + multiMoodDayCollapsed uyarısı', () {
+      const content = '$header\n'
+          '2023-06-01,01.06.2023,Thursday,08:00 am,good,,,\n'
+          '2023-06-01,01.06.2023,Thursday,20:00 pm,bad,,,';
+      final report = parseDaylio(content);
+
+      expect(report.rows.length, 1);
+      expect(report.warnings, contains('multiMoodDayCollapsed'));
+      // Dosya sırasında SON görünen satır (bad, mood 2) kazanır.
+      expect(report.rows.single.mood, 2);
+    });
+
+    test('farklı günler → collapse/uyarı YOK', () {
+      const content = '$header\n'
+          '2023-06-01,01.06.2023,Thursday,08:00 am,good,,,\n'
+          '2023-06-02,02.06.2023,Friday,20:00 pm,bad,,,';
+      final report = parseDaylio(content);
+
+      expect(report.rows.length, 2);
+      expect(report.warnings, isEmpty);
     });
   });
 

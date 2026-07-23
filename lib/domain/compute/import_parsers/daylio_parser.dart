@@ -47,10 +47,14 @@ ImportParseReport parseDaylio(
       continue;
     }
 
-    final moodRaw = cells[4].trim().toLowerCase();
+    final moodRawOriginal = cells[4].trim();
+    final moodRaw = moodRawOriginal.toLowerCase();
     final mood = moodOverrides[moodRaw] ?? _defaultMoodMap[moodRaw];
     if (mood == null) {
-      errors.add(ImportRowError(line: row.line, reason: 'unknownMood'));
+      // mühür P1-2 — ham etiket (trim'li, orijinal harf durumuyla) UI'ın
+      // mood-eşleme aşamasında kullanıcıya göstermesi için detail'e girer.
+      errors.add(ImportRowError(
+          line: row.line, reason: 'unknownMood', detail: moodRawOriginal));
       continue;
     }
 
@@ -87,5 +91,24 @@ ImportParseReport parseDaylio(
     );
   }
 
-  return ImportParseReport(format: 'daylio', rows: resultRows, errors: errors);
+  // mühür P2 — aynı gün birden çok mood satırı varsa TEKLE: dosyada SON
+  // görünen (dosyanın alt kısmındaki) satır kazanır. Daylio export'u genel
+  // olarak yeni→eski sıralıdır; bu yüzden aynı-gün kümesinde dosyada en son
+  // görünen satır, o günün kronolojik olarak İLK kaydına karşılık gelir —
+  // ama kural basitçe "dosya sırasında en son görüneni tut"tur (Map
+  // overwrite ile: konum korunur, değer son yazandan gelir).
+  final byDay = <DateTime, ImportRow>{};
+  var multiMoodCollapsed = false;
+  for (final row in resultRows) {
+    if (byDay.containsKey(row.date)) multiMoodCollapsed = true;
+    byDay[row.date] = row;
+  }
+  final dedupedRows = byDay.values.toList();
+
+  return ImportParseReport(
+    format: 'daylio',
+    rows: dedupedRows,
+    errors: errors,
+    warnings: multiMoodCollapsed ? const ['multiMoodDayCollapsed'] : const [],
+  );
 }
