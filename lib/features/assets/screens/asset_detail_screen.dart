@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/domain/compute/asset_reminders.dart';
+import 'package:lifeos/features/assets/domain/asset_finance_bridge.dart';
 import 'package:lifeos/features/assets/providers/assets_providers.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -354,7 +355,14 @@ class AssetDetailScreen extends ConsumerWidget {
       ),
       confirmDismiss: (_) => _confirmDeleteRecord(context, l10n),
       onDismissed: (_) async {
-        await ref.read(assetsRepositoryProvider).softDeleteRecord(record.id);
+        // T15 — kayıt silinirken köprülüyse finans tarafı (Hive+Drift) da
+        // senkron silinir; köprüsüz kayıtta bridge no-op'tur.
+        final txId =
+            await ref.read(assetsRepositoryProvider).softDeleteRecord(record.id);
+        await ref.read(assetFinanceBridgeProvider).onRecordDeleted(
+              financeTxId: txId,
+              date: DateTime.tryParse(record.date) ?? DateTime.now(),
+            );
         ref.invalidate(assetDetailProvider(asset.id));
       },
       child: Container(
@@ -378,6 +386,15 @@ class AssetDetailScreen extends ConsumerWidget {
                   const SizedBox(height: 2),
                   Text(record.date,
                       style: LifeType.caption(context).copyWith(fontSize: 12)),
+                  if (record.financeTxId != null) ...[
+                    const SizedBox(height: 2),
+                    Text(l10n.assetsRecordBridgedTag,
+                        style: LifeType.caption(context).copyWith(
+                          fontSize: 11,
+                          color: LifeTokens.accent,
+                          fontWeight: FontWeight.w600,
+                        )),
+                  ],
                 ],
               ),
             ),
@@ -425,6 +442,10 @@ class AssetDetailScreen extends ConsumerWidget {
       AppLocalizations l10n, PhysicalAssetData asset) async {
     var type = 'service';
     var date = DateTime.now();
+    // v2 L5.4 — köprü toggle'ı: kullanıcı sheet'te görür, varsayılan AÇIK
+    // (kaydetmeden önce farkında olur — onay budur). Yalnız tutar geçerliyken
+    // etkin.
+    var financeToggle = true;
     final amountCtrl = TextEditingController();
     final odometerCtrl = TextEditingController();
     final energyCtrl = TextEditingController();
@@ -492,7 +513,23 @@ class AssetDetailScreen extends ConsumerWidget {
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration:
                     InputDecoration(labelText: l10n.assetsRecordFieldAmount),
+                onChanged: (_) => setSheet(() {}),
               ),
+              Builder(builder: (_) {
+                final amt =
+                    double.tryParse(amountCtrl.text.replaceAll(',', '.'));
+                final amountValid = amt != null && amt > 0;
+                return SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l10n.assetsRecordFinanceToggle,
+                      style: LifeType.body(context).copyWith(fontSize: 13)),
+                  value: amountValid && financeToggle,
+                  activeThumbColor: LifeTokens.accent,
+                  onChanged: amountValid
+                      ? (v) => setSheet(() => financeToggle = v)
+                      : null,
+                );
+              }),
               const SizedBox(height: 12),
               TextField(
                 controller: odometerCtrl,
@@ -528,7 +565,7 @@ class AssetDetailScreen extends ConsumerWidget {
                       : null;
 
                   final repo = ref.read(assetsRepositoryProvider);
-                  await repo.insertRecord(
+                  final recordId = await repo.insertRecord(
                     assetId: asset.id,
                     type: type,
                     amount: amount,
@@ -544,10 +581,39 @@ class AssetDetailScreen extends ConsumerWidget {
                       (asset.mileageKm == null || odometer > asset.mileageKm!)) {
                     await repo.updateMileage(asset.id, odometer);
                   }
+                  // v2 L5.4 — kullanıcı toggle'ı açık bıraktıysa (varsayılan
+                  // AÇIK) ve tutar geçerliyse Finans'a da harcama olarak
+                  // köprüle. Sessiz yazım yok — onay görünür toggle'dır.
+                  String? bridgedTxId;
+                  if (financeToggle && amount != null && amount > 0) {
+                    bridgedTxId = await ref
+                        .read(assetFinanceBridgeProvider)
+                        .bridgeRecord(
+                          recordId: recordId,
+                          existingFinanceTxId: null,
+                          amount: amount,
+                          date: date,
+                          assetName: asset.name,
+                          recordTypeKey: type,
+                        );
+                  }
                   if (ctx.mounted) Navigator.pop(ctx);
                   ref.invalidate(assetDetailProvider(asset.id));
                   ref.invalidate(assetsListProvider);
                   ref.invalidate(assetDueItemsProvider);
+                  if (bridgedTxId != null && context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(l10n.assetsRecordFinanceSnack,
+                            style: LifeType.body(context)
+                                .copyWith(color: LifeTokens.bgPrimary)),
+                        backgroundColor: LifeTokens.inkPrimary,
+                        behavior: SnackBarBehavior.floating,
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10)),
+                      ),
+                    );
+                  }
                 },
               ),
             ],

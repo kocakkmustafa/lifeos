@@ -11006,4 +11006,20 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get assetsMileageUpdateField => 'Güncel kilometre (km)';
+
+  @override
+  String get assetsRecordFinanceToggle => 'Finans\'a harcama olarak da kaydet';
+
+  @override
+  String get assetsRecordFinanceSnack => 'Kayıt eklendi · Finans\'a işlendi';
+
+  @override
+  String get assetsRecordBridgedTag => 'Finans\'ta';
+
+  @override
+  String get assetsDueNotifTitle => 'Bir varlığının yaklaşan tarihi var';
+
+  @override
+  String get assetsDueNotifBody =>
+      'Hatırlatmalarına bak — senin onayın olmadan hiçbir şey kaydedilmez.';
 }

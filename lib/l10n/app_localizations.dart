@@ -19965,6 +19965,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Current mileage (km)'**
   String get assetsMileageUpdateField;
+
+  /// No description provided for @assetsRecordFinanceToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Also record as expense in Finance'**
+  String get assetsRecordFinanceToggle;
+
+  /// No description provided for @assetsRecordFinanceSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Record added · Logged in Finance'**
+  String get assetsRecordFinanceSnack;
+
+  /// No description provided for @assetsRecordBridgedTag.
+  ///
+  /// In en, this message translates to:
+  /// **'In Finance'**
+  String get assetsRecordBridgedTag;
+
+  /// No description provided for @assetsDueNotifTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One of your assets has an upcoming date'**
+  String get assetsDueNotifTitle;
+
+  /// No description provided for @assetsDueNotifBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Check its reminders — nothing is logged without you.'**
+  String get assetsDueNotifBody;
 }
 
 class _AppLocalizationsDelegate

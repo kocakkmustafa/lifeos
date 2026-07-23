@@ -5028,5 +5028,10 @@
   "assetsRecordDeleteConfirmTitle": "Kayıt silinsin mi?",
   "assetsRecordDeleteConfirmBody": "Bu işlem geri alınamaz.",
   "assetsMileageUpdate": "Kilometreyi güncelle",
-  "assetsMileageUpdateField": "Güncel kilometre (km)"
+  "assetsMileageUpdateField": "Güncel kilometre (km)",
+  "assetsRecordFinanceToggle": "Finans'a harcama olarak da kaydet",
+  "assetsRecordFinanceSnack": "Kayıt eklendi · Finans'a işlendi",
+  "assetsRecordBridgedTag": "Finans'ta",
+  "assetsDueNotifTitle": "Bir varlığının yaklaşan tarihi var",
+  "assetsDueNotifBody": "Hatırlatmalarına bak — senin onayın olmadan hiçbir şey kaydedilmez."
 }

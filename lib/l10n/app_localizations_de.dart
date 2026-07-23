@@ -11063,4 +11063,20 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get assetsMileageUpdateField => 'Current mileage (km)';
+
+  @override
+  String get assetsRecordFinanceToggle => 'Also record as expense in Finance';
+
+  @override
+  String get assetsRecordFinanceSnack => 'Record added · Logged in Finance';
+
+  @override
+  String get assetsRecordBridgedTag => 'In Finance';
+
+  @override
+  String get assetsDueNotifTitle => 'One of your assets has an upcoming date';
+
+  @override
+  String get assetsDueNotifBody =>
+      'Check its reminders — nothing is logged without you.';
 }

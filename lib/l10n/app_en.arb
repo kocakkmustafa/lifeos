@@ -5031,5 +5031,10 @@
   "assetsRecordDeleteConfirmTitle": "Delete record?",
   "assetsRecordDeleteConfirmBody": "This cannot be undone.",
   "assetsMileageUpdate": "Update mileage",
-  "assetsMileageUpdateField": "Current mileage (km)"
+  "assetsMileageUpdateField": "Current mileage (km)",
+  "assetsRecordFinanceToggle": "Also record as expense in Finance",
+  "assetsRecordFinanceSnack": "Record added · Logged in Finance",
+  "assetsRecordBridgedTag": "In Finance",
+  "assetsDueNotifTitle": "One of your assets has an upcoming date",
+  "assetsDueNotifBody": "Check its reminders — nothing is logged without you."
 }

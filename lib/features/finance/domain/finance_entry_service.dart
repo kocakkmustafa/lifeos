@@ -29,7 +29,10 @@ class FinanceEntryService {
   static String _dayStr(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-  Future<void> record({
+  /// Kaydı iki yüzeye birden yazar; yazılan entry id'sini döndürür (v2 L5.4 —
+  /// çağıran taraf bu id'yi köprü/mutabakat için tutabilir; dönüşü yok sayan
+  /// eski çağıranlar kırılmaz).
+  Future<String> record({
     required String type,
     required double amount,
     String? category,
@@ -60,6 +63,7 @@ class FinanceEntryService {
       createdAt: entry.createdAt,
       updatedAt: entry.createdAt,
     ));
+    return entry.id;
   }
 }
 
