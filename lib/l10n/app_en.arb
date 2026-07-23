@@ -3120,6 +3120,7 @@
   "onb2Disclaimer": "LifeOS is not a medical app; it does not diagnose or treat. Patterns shown are correlations, not causation.",
   "onb2DisclaimerAck": "Got it",
   "onb2Start": "Get started",
+  "onboardingPhoneEnough": "A smartwatch isn't required — LifeOS works fully with your phone's data and what you log by hand.",
   "onb2IntentTitle": "What do you most want to improve right now?",
   "onb2IntentSub": "Pick one — your twin starts here. You can always change it later.",
   "onb2IntentSleep": "Better sleep",
@@ -3252,6 +3253,7 @@
     }
   },
   "healthConnectDenied": "Permission needed — enable health access in Settings.",
+  "healthPhoneEnough": "No wearable? LifeOS works fully with just your phone.",
   "healthSourceApple": "Apple Health",
   "healthSourceAndroid": "Health Connect",
   "routinesTodayHealthTrackedTooltip": "Auto-completed from your health data",
@@ -3265,6 +3267,40 @@
   "healthEmptyBloodwork": "No bloodwork logged yet.",
   "healthEmptyMeasurementHistory": "No measurements logged yet.",
   "healthEmptyLogCta": "Add log",
+  "chronicTitle": "Chronic tracking",
+  "chronicIntro": "For anyone who tracks medication, measurements or bloodwork regularly — everything in one place.",
+  "chronicMedsCount": "Active medications: {count}",
+  "@chronicMedsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "chronicEmptyMeds": "No active medications yet. Tap to add one.",
+  "chronicMeasurementsLast": "Last measurement: {date}",
+  "@chronicMeasurementsLast": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "chronicEmptyMeasurements": "No measurements logged yet. Tap to add one.",
+  "chronicBloodworkSummary": "{count} recorded panel(s) · last: {date}",
+  "@chronicBloodworkSummary": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "chronicEmptyBloodwork": "No bloodwork logged yet. Tap to add your first panel.",
+  "healthChronicRowTitle": "Chronic tracking",
+  "healthChronicRowSub": "Track your medication, measurements and bloodwork in one place",
   "educationMentorEmpty": "Your mentor starts speaking here as you log your study.",
   "educationMentorRoleTag": "MENTOR",
   "educationHeroEmptyHint": "Your weekly total and daily breakdown build here as you log study time.",

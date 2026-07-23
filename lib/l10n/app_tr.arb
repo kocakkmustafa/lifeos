@@ -3117,6 +3117,7 @@
   "onb2Disclaimer": "LifeOS bir sağlık uygulaması değildir; teşhis ya da tedavi sunmaz. Gösterilen örüntüler korelasyondur, nedensellik değil.",
   "onb2DisclaimerAck": "Anladım",
   "onb2Start": "Başla",
+  "onboardingPhoneEnough": "Akıllı saat şart değil — LifeOS telefonundaki verilerle ve elle girdiklerinle eksiksiz çalışır.",
   "onb2IntentTitle": "Şu an en çok neyi düzeltmek istiyorsun?",
   "onb2IntentSub": "Birini seç — twin'in buradan başlar. Sonra her zaman değiştirebilirsin.",
   "onb2IntentSleep": "Daha iyi uyku",
@@ -3249,6 +3250,7 @@
     }
   },
   "healthConnectDenied": "İzin gerekli — Ayarlar'dan sağlık erişimini aç.",
+  "healthPhoneEnough": "Akıllı saat yok mu? LifeOS sadece telefonunla da eksiksiz çalışır.",
   "healthSourceApple": "Apple Health",
   "healthSourceAndroid": "Health Connect",
   "routinesTodayHealthTrackedTooltip": "Sağlık verinden otomatik tamamlanır",
@@ -3262,6 +3264,40 @@
   "healthEmptyBloodwork": "Henüz tahlil kaydı yok.",
   "healthEmptyMeasurementHistory": "Henüz ölçüm kaydı yok.",
   "healthEmptyLogCta": "Log ekle",
+  "chronicTitle": "Kronik takip",
+  "chronicIntro": "Düzenli ilaç, ölçüm veya tahlil takibi yapanlar için tek yer.",
+  "chronicMedsCount": "Aktif ilaç: {count}",
+  "@chronicMedsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "chronicEmptyMeds": "Henüz aktif ilaç yok. Eklemek için dokun.",
+  "chronicMeasurementsLast": "Son ölçüm: {date}",
+  "@chronicMeasurementsLast": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "chronicEmptyMeasurements": "Henüz ölçüm kaydı yok. Eklemek için dokun.",
+  "chronicBloodworkSummary": "{count} kayıtlı tahlil · son: {date}",
+  "@chronicBloodworkSummary": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "chronicEmptyBloodwork": "Henüz tahlil kaydı yok. İlk panelini eklemek için dokun.",
+  "healthChronicRowTitle": "Kronik takip",
+  "healthChronicRowSub": "İlaç, ölçüm ve tahlillerini tek yerde izle",
   "educationMentorEmpty": "Çalışmalarını logladıkça mentorun burada konuşmaya başlar.",
   "educationMentorRoleTag": "MENTÖR",
   "educationHeroEmptyHint": "Çalışma logladıkça haftalık toplamın ve günlük dağılımın burada oluşur.",

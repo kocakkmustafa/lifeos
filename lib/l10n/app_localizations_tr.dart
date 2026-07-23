@@ -7075,6 +7075,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get onb2Start => 'Başla';
 
   @override
+  String get onboardingPhoneEnough =>
+      'Akıllı saat şart değil — LifeOS telefonundaki verilerle ve elle girdiklerinle eksiksiz çalışır.';
+
+  @override
   String get onb2IntentTitle => 'Şu an en çok neyi düzeltmek istiyorsun?';
 
   @override
@@ -7459,6 +7463,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'İzin gerekli — Ayarlar\'dan sağlık erişimini aç.';
 
   @override
+  String get healthPhoneEnough =>
+      'Akıllı saat yok mu? LifeOS sadece telefonunla da eksiksiz çalışır.';
+
+  @override
   String get healthSourceApple => 'Apple Health';
 
   @override
@@ -7500,6 +7508,46 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get healthEmptyLogCta => 'Log ekle';
+
+  @override
+  String get chronicTitle => 'Kronik takip';
+
+  @override
+  String get chronicIntro =>
+      'Düzenli ilaç, ölçüm veya tahlil takibi yapanlar için tek yer.';
+
+  @override
+  String chronicMedsCount(String count) {
+    return 'Aktif ilaç: $count';
+  }
+
+  @override
+  String get chronicEmptyMeds => 'Henüz aktif ilaç yok. Eklemek için dokun.';
+
+  @override
+  String chronicMeasurementsLast(String date) {
+    return 'Son ölçüm: $date';
+  }
+
+  @override
+  String get chronicEmptyMeasurements =>
+      'Henüz ölçüm kaydı yok. Eklemek için dokun.';
+
+  @override
+  String chronicBloodworkSummary(String count, String date) {
+    return '$count kayıtlı tahlil · son: $date';
+  }
+
+  @override
+  String get chronicEmptyBloodwork =>
+      'Henüz tahlil kaydı yok. İlk panelini eklemek için dokun.';
+
+  @override
+  String get healthChronicRowTitle => 'Kronik takip';
+
+  @override
+  String get healthChronicRowSub =>
+      'İlaç, ölçüm ve tahlillerini tek yerde izle';
 
   @override
   String get educationMentorEmpty =>

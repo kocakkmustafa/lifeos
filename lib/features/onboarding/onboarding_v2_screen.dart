@@ -355,6 +355,16 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
             ),
           ),
         ),
+        const SizedBox(height: 14),
+        // 7.4 "telefonun yeter" anlatısı — akıllı saat/wearable şart
+        // değil, cihazdaki veriler + elle giriş yeterli (kısa varyantı
+        // health_screen'de HealthConnectCard'ın yanında tekrarlanır).
+        Text(
+          l10n.onboardingPhoneEnough,
+          textAlign: TextAlign.center,
+          style: LifeType.caption(context)
+              .copyWith(fontSize: 11.5, color: LifeTokens.inkTertiary),
+        ),
       ],
       footer: _primaryCta(l10n.onb2Start, _ack ? _acceptStart : null),
     );

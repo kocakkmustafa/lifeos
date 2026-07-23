@@ -6959,6 +6959,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onb2Start => '시작하기';
 
   @override
+  String get onboardingPhoneEnough =>
+      'A smartwatch isn\'t required — LifeOS works fully with your phone\'s data and what you log by hand.';
+
+  @override
   String get onb2IntentTitle => '지금 가장 개선하고 싶은 것은 무엇인가요?';
 
   @override
@@ -7329,6 +7333,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthConnectDenied => '권한 필요 — 설정에서 건강 접근을 켜세요.';
 
   @override
+  String get healthPhoneEnough =>
+      'No wearable? LifeOS works fully with just your phone.';
+
+  @override
   String get healthSourceApple => 'Apple Health';
 
   @override
@@ -7370,6 +7378,46 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get healthEmptyLogCta => 'Add log';
+
+  @override
+  String get chronicTitle => 'Chronic tracking';
+
+  @override
+  String get chronicIntro =>
+      'For anyone who tracks medication, measurements or bloodwork regularly — everything in one place.';
+
+  @override
+  String chronicMedsCount(String count) {
+    return 'Active medications: $count';
+  }
+
+  @override
+  String get chronicEmptyMeds => 'No active medications yet. Tap to add one.';
+
+  @override
+  String chronicMeasurementsLast(String date) {
+    return 'Last measurement: $date';
+  }
+
+  @override
+  String get chronicEmptyMeasurements =>
+      'No measurements logged yet. Tap to add one.';
+
+  @override
+  String chronicBloodworkSummary(String count, String date) {
+    return '$count recorded panel(s) · last: $date';
+  }
+
+  @override
+  String get chronicEmptyBloodwork =>
+      'No bloodwork logged yet. Tap to add your first panel.';
+
+  @override
+  String get healthChronicRowTitle => 'Chronic tracking';
+
+  @override
+  String get healthChronicRowSub =>
+      'Track your medication, measurements and bloodwork in one place';
 
   @override
   String get educationMentorEmpty =>

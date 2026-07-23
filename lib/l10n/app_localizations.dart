@@ -13024,6 +13024,12 @@ abstract class AppLocalizations {
   /// **'Get started'**
   String get onb2Start;
 
+  /// No description provided for @onboardingPhoneEnough.
+  ///
+  /// In en, this message translates to:
+  /// **'A smartwatch isn\'t required — LifeOS works fully with your phone\'s data and what you log by hand.'**
+  String get onboardingPhoneEnough;
+
   /// No description provided for @onb2IntentTitle.
   ///
   /// In en, this message translates to:
@@ -13732,6 +13738,12 @@ abstract class AppLocalizations {
   /// **'Permission needed — enable health access in Settings.'**
   String get healthConnectDenied;
 
+  /// No description provided for @healthPhoneEnough.
+  ///
+  /// In en, this message translates to:
+  /// **'No wearable? LifeOS works fully with just your phone.'**
+  String get healthPhoneEnough;
+
   /// No description provided for @healthSourceApple.
   ///
   /// In en, this message translates to:
@@ -13809,6 +13821,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add log'**
   String get healthEmptyLogCta;
+
+  /// No description provided for @chronicTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chronic tracking'**
+  String get chronicTitle;
+
+  /// No description provided for @chronicIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'For anyone who tracks medication, measurements or bloodwork regularly — everything in one place.'**
+  String get chronicIntro;
+
+  /// No description provided for @chronicMedsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Active medications: {count}'**
+  String chronicMedsCount(String count);
+
+  /// No description provided for @chronicEmptyMeds.
+  ///
+  /// In en, this message translates to:
+  /// **'No active medications yet. Tap to add one.'**
+  String get chronicEmptyMeds;
+
+  /// No description provided for @chronicMeasurementsLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last measurement: {date}'**
+  String chronicMeasurementsLast(String date);
+
+  /// No description provided for @chronicEmptyMeasurements.
+  ///
+  /// In en, this message translates to:
+  /// **'No measurements logged yet. Tap to add one.'**
+  String get chronicEmptyMeasurements;
+
+  /// No description provided for @chronicBloodworkSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} recorded panel(s) · last: {date}'**
+  String chronicBloodworkSummary(String count, String date);
+
+  /// No description provided for @chronicEmptyBloodwork.
+  ///
+  /// In en, this message translates to:
+  /// **'No bloodwork logged yet. Tap to add your first panel.'**
+  String get chronicEmptyBloodwork;
+
+  /// No description provided for @healthChronicRowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chronic tracking'**
+  String get healthChronicRowTitle;
+
+  /// No description provided for @healthChronicRowSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Track your medication, measurements and bloodwork in one place'**
+  String get healthChronicRowSub;
 
   /// No description provided for @educationMentorEmpty.
   ///
