@@ -425,6 +425,27 @@
     }
   },
   "brainCycleStatusRow": "Status",
+  "brainCycleRegularityRegular": "Regular",
+  "brainCycleRegularityIrregular": "Irregular",
+  "brainCycleStatusPregnancy": "Pregnancy",
+  "brainCycleStatusBreastfeeding": "Breastfeeding",
+  "brainCycleStatusBirthControl": "Birth control",
+  "brainCycleStatusPerimenopause": "Perimenopause",
+  "brainCycleSyncAction": "Update from health data",
+  "brainCycleSyncDialogTitle": "Update cycle anchor?",
+  "brainCycleSyncDialogBody": "Your health data shows the last period start as {date}. Update the cycle anchor to this date?",
+  "@brainCycleSyncDialogBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "brainCycleSyncDialogConfirm": "Update",
+  "brainCycleSyncDialogCancel": "Cancel",
+  "brainCycleSyncNoData": "No period record found in your health data.",
+  "brainCycleSyncDenied": "Permission denied. Enable access in Health settings to sync.",
+  "brainCycleSyncPrivacyNote": "Reads directly from Apple Health / Health Connect. Nothing leaves your device.",
   "brainMoodErrorRead": "Couldn't read right now. Your data is safe on your device.",
   "brainMoodRetry": "Try again",
   "brainMoodTodayLabel": "TODAY",
@@ -1097,6 +1118,16 @@
   "healthWhenLow": "When low",
   "healthWhenHigh": "When high",
   "healthImpactDisclaimer": "Possible associations, not a diagnosis — discuss any result with a clinician.",
+  "bloodTrendTitle": "Trend",
+  "bloodTrendSingle": "You need at least two tests to see a trend — your curve will appear here after your next test.",
+  "bloodTrendLatest": "Latest",
+  "bloodTrendPrevious": "Previous",
+  "bloodTrendRising": "Rising",
+  "bloodTrendFalling": "Falling",
+  "bloodTrendStable": "Stable",
+  "bloodConsultPersistent": "This value has shown up outside the reference range in your last two tests. You might consider talking to a healthcare professional.",
+  "bloodConsultSevere": "This value is well outside the reference range. You might consider talking to a healthcare professional.",
+  "bloodConsultDisclaimer": "LifeOS doesn't diagnose; this is only a summary of your own data. Talk to your doctor about decisions.",
   "healthTrainingManagementTitle": "Training Management",
   "healthAddProgram": "Add program",
   "healthMedsManagementTitle": "Medication & Supplements",
@@ -3089,6 +3120,7 @@
   "onb2Disclaimer": "LifeOS is not a medical app; it does not diagnose or treat. Patterns shown are correlations, not causation.",
   "onb2DisclaimerAck": "Got it",
   "onb2Start": "Get started",
+  "onboardingPhoneEnough": "A smartwatch isn't required — LifeOS works fully with your phone's data and what you log by hand.",
   "onb2IntentTitle": "What do you most want to improve right now?",
   "onb2IntentSub": "Pick one — your twin starts here. You can always change it later.",
   "onb2IntentSleep": "Better sleep",
@@ -3221,6 +3253,7 @@
     }
   },
   "healthConnectDenied": "Permission needed — enable health access in Settings.",
+  "healthPhoneEnough": "No wearable? LifeOS works fully with just your phone.",
   "healthSourceApple": "Apple Health",
   "healthSourceAndroid": "Health Connect",
   "routinesTodayHealthTrackedTooltip": "Auto-completed from your health data",
@@ -3234,6 +3267,40 @@
   "healthEmptyBloodwork": "No bloodwork logged yet.",
   "healthEmptyMeasurementHistory": "No measurements logged yet.",
   "healthEmptyLogCta": "Add log",
+  "chronicTitle": "Chronic tracking",
+  "chronicIntro": "For anyone who tracks medication, measurements or bloodwork regularly — everything in one place.",
+  "chronicMedsCount": "Active medications: {count}",
+  "@chronicMedsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "chronicEmptyMeds": "No active medications yet. Tap to add one.",
+  "chronicMeasurementsLast": "Last measurement: {date}",
+  "@chronicMeasurementsLast": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "chronicEmptyMeasurements": "No measurements logged yet. Tap to add one.",
+  "chronicBloodworkSummary": "{count} recorded panel(s) · last: {date}",
+  "@chronicBloodworkSummary": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "chronicEmptyBloodwork": "No bloodwork logged yet. Tap to add your first panel.",
+  "healthChronicRowTitle": "Chronic tracking",
+  "healthChronicRowSub": "Track your medication, measurements and bloodwork in one place",
   "educationMentorEmpty": "Your mentor starts speaking here as you log your study.",
   "educationMentorRoleTag": "MENTOR",
   "educationHeroEmptyHint": "Your weekly total and daily breakdown build here as you log study time.",
@@ -4541,6 +4608,10 @@
   "brainCyclePhaseBlurbFollicular": "Energy rises. A good time for new things.",
   "brainCyclePhaseBlurbOvulation": "Peak energy window.",
   "brainCyclePhaseBlurbLuteal": "A slowing-down phase. Prioritize rest.",
+  "brainCyclePhaseMenstrual": "Menstrual",
+  "brainCyclePhaseFollicular": "Follicular",
+  "brainCyclePhaseOvulation": "Ovulation",
+  "brainCyclePhaseLuteal": "Luteal",
   "onboardingRecoAddFailed": "Couldn't add. Please try again.",
   "onboardingRecoAddedWithProgram": "✓ {count} routines + 1 program added",
   "@onboardingRecoAddedWithProgram": {

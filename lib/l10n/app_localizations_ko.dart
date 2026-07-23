@@ -974,6 +974,53 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainCycleStatusRow => '상태';
 
   @override
+  String get brainCycleRegularityRegular => 'Regular';
+
+  @override
+  String get brainCycleRegularityIrregular => 'Irregular';
+
+  @override
+  String get brainCycleStatusPregnancy => 'Pregnancy';
+
+  @override
+  String get brainCycleStatusBreastfeeding => 'Breastfeeding';
+
+  @override
+  String get brainCycleStatusBirthControl => 'Birth control';
+
+  @override
+  String get brainCycleStatusPerimenopause => 'Perimenopause';
+
+  @override
+  String get brainCycleSyncAction => 'Update from health data';
+
+  @override
+  String get brainCycleSyncDialogTitle => 'Update cycle anchor?';
+
+  @override
+  String brainCycleSyncDialogBody(String date) {
+    return 'Your health data shows the last period start as $date. Update the cycle anchor to this date?';
+  }
+
+  @override
+  String get brainCycleSyncDialogConfirm => 'Update';
+
+  @override
+  String get brainCycleSyncDialogCancel => 'Cancel';
+
+  @override
+  String get brainCycleSyncNoData =>
+      'No period record found in your health data.';
+
+  @override
+  String get brainCycleSyncDenied =>
+      'Permission denied. Enable access in Health settings to sync.';
+
+  @override
+  String get brainCycleSyncPrivacyNote =>
+      'Reads directly from Apple Health / Health Connect. Nothing leaves your device.';
+
+  @override
   String get brainMoodErrorRead => '지금은 읽을 수 없습니다. 데이터는 기기에서 안전합니다.';
 
   @override
@@ -2506,6 +2553,40 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get healthImpactDisclaimer =>
       'Possible associations, not a diagnosis — discuss any result with a clinician.';
+
+  @override
+  String get bloodTrendTitle => 'Trend';
+
+  @override
+  String get bloodTrendSingle =>
+      'You need at least two tests to see a trend — your curve will appear here after your next test.';
+
+  @override
+  String get bloodTrendLatest => 'Latest';
+
+  @override
+  String get bloodTrendPrevious => 'Previous';
+
+  @override
+  String get bloodTrendRising => 'Rising';
+
+  @override
+  String get bloodTrendFalling => 'Falling';
+
+  @override
+  String get bloodTrendStable => 'Stable';
+
+  @override
+  String get bloodConsultPersistent =>
+      'This value has shown up outside the reference range in your last two tests. You might consider talking to a healthcare professional.';
+
+  @override
+  String get bloodConsultSevere =>
+      'This value is well outside the reference range. You might consider talking to a healthcare professional.';
+
+  @override
+  String get bloodConsultDisclaimer =>
+      'LifeOS doesn\'t diagnose; this is only a summary of your own data. Talk to your doctor about decisions.';
 
   @override
   String get healthTrainingManagementTitle => '운동 관리';
@@ -6878,6 +6959,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onb2Start => '시작하기';
 
   @override
+  String get onboardingPhoneEnough =>
+      'A smartwatch isn\'t required — LifeOS works fully with your phone\'s data and what you log by hand.';
+
+  @override
   String get onb2IntentTitle => '지금 가장 개선하고 싶은 것은 무엇인가요?';
 
   @override
@@ -7248,6 +7333,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthConnectDenied => '권한 필요 — 설정에서 건강 접근을 켜세요.';
 
   @override
+  String get healthPhoneEnough =>
+      'No wearable? LifeOS works fully with just your phone.';
+
+  @override
   String get healthSourceApple => 'Apple Health';
 
   @override
@@ -7289,6 +7378,46 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get healthEmptyLogCta => 'Add log';
+
+  @override
+  String get chronicTitle => 'Chronic tracking';
+
+  @override
+  String get chronicIntro =>
+      'For anyone who tracks medication, measurements or bloodwork regularly — everything in one place.';
+
+  @override
+  String chronicMedsCount(String count) {
+    return 'Active medications: $count';
+  }
+
+  @override
+  String get chronicEmptyMeds => 'No active medications yet. Tap to add one.';
+
+  @override
+  String chronicMeasurementsLast(String date) {
+    return 'Last measurement: $date';
+  }
+
+  @override
+  String get chronicEmptyMeasurements =>
+      'No measurements logged yet. Tap to add one.';
+
+  @override
+  String chronicBloodworkSummary(String count, String date) {
+    return '$count recorded panel(s) · last: $date';
+  }
+
+  @override
+  String get chronicEmptyBloodwork =>
+      'No bloodwork logged yet. Tap to add your first panel.';
+
+  @override
+  String get healthChronicRowTitle => 'Chronic tracking';
+
+  @override
+  String get healthChronicRowSub =>
+      'Track your medication, measurements and bloodwork in one place';
 
   @override
   String get educationMentorEmpty =>
@@ -9760,6 +9889,18 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get brainCyclePhaseBlurbLuteal =>
       'A slowing-down phase. Prioritize rest.';
+
+  @override
+  String get brainCyclePhaseMenstrual => 'Menstrual';
+
+  @override
+  String get brainCyclePhaseFollicular => 'Follicular';
+
+  @override
+  String get brainCyclePhaseOvulation => 'Ovulation';
+
+  @override
+  String get brainCyclePhaseLuteal => 'Luteal';
 
   @override
   String get onboardingRecoAddFailed => 'Couldn\'t add. Please try again.';

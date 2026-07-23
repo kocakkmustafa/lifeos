@@ -977,6 +977,52 @@ class AppLocalizationsTr extends AppLocalizations {
   String get brainCycleStatusRow => 'Durum';
 
   @override
+  String get brainCycleRegularityRegular => 'Düzenli';
+
+  @override
+  String get brainCycleRegularityIrregular => 'Düzensiz';
+
+  @override
+  String get brainCycleStatusPregnancy => 'Gebelik';
+
+  @override
+  String get brainCycleStatusBreastfeeding => 'Emzirme';
+
+  @override
+  String get brainCycleStatusBirthControl => 'Doğum kontrolü';
+
+  @override
+  String get brainCycleStatusPerimenopause => 'Perimenopoz';
+
+  @override
+  String get brainCycleSyncAction => 'Sağlık verisinden güncelle';
+
+  @override
+  String get brainCycleSyncDialogTitle => 'Döngü çapası güncellensin mi?';
+
+  @override
+  String brainCycleSyncDialogBody(String date) {
+    return 'Sağlık verinde son adet başlangıcı: $date. Döngü çapası bu tarihe güncellensin mi?';
+  }
+
+  @override
+  String get brainCycleSyncDialogConfirm => 'Güncelle';
+
+  @override
+  String get brainCycleSyncDialogCancel => 'Vazgeç';
+
+  @override
+  String get brainCycleSyncNoData => 'Sağlık verinde adet kaydı bulunamadı.';
+
+  @override
+  String get brainCycleSyncDenied =>
+      'İzin verilmedi. Senkron için Sağlık ayarlarından erişime izin ver.';
+
+  @override
+  String get brainCycleSyncPrivacyNote =>
+      'Bu veri doğrudan Apple Health / Health Connect\'ten okunur. Cihazından çıkmaz.';
+
+  @override
   String get brainMoodErrorRead =>
       'Şu an okunamadı. Verilerin cihazda güvende.';
 
@@ -2530,6 +2576,40 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get healthImpactDisclaimer =>
       'Olası ilişkiler; tanı değildir — sonuçları bir hekimle değerlendir.';
+
+  @override
+  String get bloodTrendTitle => 'Trend';
+
+  @override
+  String get bloodTrendSingle =>
+      'Trend için en az iki test gerekli — sonraki tahlilinde burada eğrini göreceksin';
+
+  @override
+  String get bloodTrendLatest => 'Son';
+
+  @override
+  String get bloodTrendPrevious => 'Önceki';
+
+  @override
+  String get bloodTrendRising => 'Yükseliyor';
+
+  @override
+  String get bloodTrendFalling => 'Düşüyor';
+
+  @override
+  String get bloodTrendStable => 'Sabit';
+
+  @override
+  String get bloodConsultPersistent =>
+      'Bu değer üst üste iki testte referans aralığının dışında görünüyor. Bir sağlık profesyoneline danışmayı düşünebilirsin.';
+
+  @override
+  String get bloodConsultSevere =>
+      'Bu değer referans aralığının oldukça dışında görünüyor. Bir sağlık profesyoneline danışmayı düşünebilirsin.';
+
+  @override
+  String get bloodConsultDisclaimer =>
+      'LifeOS tanı koymaz; bu yalnız senin verinin özetidir. Kararlar için doktoruna danış.';
 
   @override
   String get healthTrainingManagementTitle => 'Antrenman Yönetimi';
@@ -6995,6 +7075,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get onb2Start => 'Başla';
 
   @override
+  String get onboardingPhoneEnough =>
+      'Akıllı saat şart değil — LifeOS telefonundaki verilerle ve elle girdiklerinle eksiksiz çalışır.';
+
+  @override
   String get onb2IntentTitle => 'Şu an en çok neyi düzeltmek istiyorsun?';
 
   @override
@@ -7379,6 +7463,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'İzin gerekli — Ayarlar\'dan sağlık erişimini aç.';
 
   @override
+  String get healthPhoneEnough =>
+      'Akıllı saat yok mu? LifeOS sadece telefonunla da eksiksiz çalışır.';
+
+  @override
   String get healthSourceApple => 'Apple Health';
 
   @override
@@ -7420,6 +7508,46 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get healthEmptyLogCta => 'Log ekle';
+
+  @override
+  String get chronicTitle => 'Kronik takip';
+
+  @override
+  String get chronicIntro =>
+      'Düzenli ilaç, ölçüm veya tahlil takibi yapanlar için tek yer.';
+
+  @override
+  String chronicMedsCount(String count) {
+    return 'Aktif ilaç: $count';
+  }
+
+  @override
+  String get chronicEmptyMeds => 'Henüz aktif ilaç yok. Eklemek için dokun.';
+
+  @override
+  String chronicMeasurementsLast(String date) {
+    return 'Son ölçüm: $date';
+  }
+
+  @override
+  String get chronicEmptyMeasurements =>
+      'Henüz ölçüm kaydı yok. Eklemek için dokun.';
+
+  @override
+  String chronicBloodworkSummary(String count, String date) {
+    return '$count kayıtlı tahlil · son: $date';
+  }
+
+  @override
+  String get chronicEmptyBloodwork =>
+      'Henüz tahlil kaydı yok. İlk panelini eklemek için dokun.';
+
+  @override
+  String get healthChronicRowTitle => 'Kronik takip';
+
+  @override
+  String get healthChronicRowSub =>
+      'İlaç, ölçüm ve tahlillerini tek yerde izle';
 
   @override
   String get educationMentorEmpty =>
@@ -9901,6 +10029,18 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get brainCyclePhaseBlurbLuteal =>
       'Yavaşlama dönemi. Dinlenmeye öncelik.';
+
+  @override
+  String get brainCyclePhaseMenstrual => 'Adet';
+
+  @override
+  String get brainCyclePhaseFollicular => 'Foliküler';
+
+  @override
+  String get brainCyclePhaseOvulation => 'Ovülasyon';
+
+  @override
+  String get brainCyclePhaseLuteal => 'Luteal';
 
   @override
   String get onboardingRecoAddFailed => 'Eklenemedi. Lütfen tekrar dene.';

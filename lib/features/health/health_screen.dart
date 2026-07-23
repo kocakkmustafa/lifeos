@@ -97,6 +97,14 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
           // Apple Health / Health Connect — primary feature yüzeyi (2.5.1).
           // Panonun en üstünde, herkesin (ve reviewer'ın) ilk gördüğü yer.
           const HealthConnectCard(),
+          const SizedBox(height: 6),
+          // 7.4 "telefonun yeter" anlatısı — HealthConnectCard'ın hemen
+          // altında kısa dürüst varyant (uzun anlatı onboarding'de).
+          Text(
+            AppLocalizations.of(context)!.healthPhoneEnough,
+            style: LifeType.caption(context)
+                .copyWith(fontSize: 11.5, color: LifeTokens.inkTertiary),
+          ),
           const SizedBox(height: LifeTokens.space5),
           AiCard(
             roleTag: AppLocalizations.of(context)!.healthRoleCoach,
@@ -553,6 +561,12 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
           title: AppLocalizations.of(context)!.healthBodyMenu,
           subtitle: AppLocalizations.of(context)!.healthBodyMenuSub,
           route: '/health/body-measurements',
+        ),
+        HubSheetRow(
+          icon: Icons.health_and_safety_outlined,
+          title: AppLocalizations.of(context)!.healthChronicRowTitle,
+          subtitle: AppLocalizations.of(context)!.healthChronicRowSub,
+          route: '/health/chronic',
         ),
         HubSheetRow(
           icon: Icons.science_outlined,

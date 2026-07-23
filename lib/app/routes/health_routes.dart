@@ -7,6 +7,7 @@ import 'package:lifeos/features/health/screens/fitness_detail_screen.dart';
 import 'package:lifeos/features/health/screens/diet_detail_screen.dart';
 import 'package:lifeos/features/health/screens/biology_detail_screen.dart';
 import 'package:lifeos/features/health/screens/medication_detail_screen.dart';
+import 'package:lifeos/features/health/screens/chronic_care_screen.dart';
 import 'package:lifeos/features/health/screens/health_score_detail_screen.dart';
 import 'package:lifeos/features/health/screens/body_measurements_screen.dart';
 import 'package:lifeos/features/today/presentation/screens/workout_program_screen.dart';
@@ -46,6 +47,9 @@ final List<RouteBase> healthRoutes = [
   GoRoute(
       path: '/health/medications',
       builder: (_, _) => const MedicationDetailScreen()),
+  GoRoute(
+      path: '/health/chronic',
+      builder: (_, _) => const ChronicCareScreen()),
   GoRoute(
     path: '/health/score-detail',
     builder: (_, _) => const HealthScoreDetailScreen(),

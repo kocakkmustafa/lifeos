@@ -33,6 +33,12 @@
     <uses-permission android:name="android.permission.health.READ_WEIGHT"/>
     <uses-permission android:name="android.permission.health.READ_OXYGEN_SATURATION"/>
 
+    <!-- K18(a): döngü takibi senkronu — AYRI izin, genel bağlantı akışının
+         parçası değil. Yalnız kullanıcı döngü senkronunu açıkça
+         başlattığında (HealthPlatformService.requestMenstruationPermission)
+         istenir; hiçbir zaman connect() akışında toplu istenmez. -->
+    <uses-permission android:name="android.permission.health.READ_MENSTRUATION"/>
+
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and
          https://developer.android.com/reference/android/content/Intent#ACTION_PROCESS_TEXT.

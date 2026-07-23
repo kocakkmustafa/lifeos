@@ -1,13 +1,18 @@
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'package:lifeos/domain/compute/bloodwork_trend.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/shared/widgets/glass_card.dart';
 import 'package:lifeos/shared/widgets/glass_button.dart';
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog.dart';
+import 'package:lifeos/features/health/screens/bloodwork/bloodwork_screen.dart'
+    show bloodworkEntriesProvider;
 
 // Formerly `_bodySmall` / `.label` / `.manrope(...)` — inlined
 // here since the bridge is gone; values unchanged.
@@ -41,13 +46,20 @@ TextStyle _manrope({
       height: height,
     );
 
-/// Single blood marker — reference range visualization + education.
-class MarkerDetailScreen extends StatelessWidget {
+/// Single blood marker — reference range visualization + education + trend.
+///
+/// Trend and "consult a doctor" layer read the same source of truth as
+/// `/health/bloodwork` ([bloodworkEntriesProvider]) — the raw
+/// `{markerId, value, date}` maps written by [BloodworkEntryScreen], matched
+/// against this marker by exact `BloodMarker.id` equality (never fuzzy name
+/// matching). Both sections are KESİNLİKLE non-diagnostic: see
+/// [lifeos.domain.compute.bloodwork_trend] for the rules.
+class MarkerDetailScreen extends ConsumerWidget {
   final String markerId;
   const MarkerDetailScreen({super.key, required this.markerId});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final marker = findMarker(markerId);
     if (marker == null) {
       return Scaffold(
@@ -59,6 +71,8 @@ class MarkerDetailScreen extends StatelessWidget {
         ),
       );
     }
+
+    final entriesAsync = ref.watch(bloodworkEntriesProvider);
 
     return Scaffold(
       backgroundColor: LifeTokens.bgPrimary,
@@ -82,6 +96,29 @@ class MarkerDetailScreen extends StatelessWidget {
             const SizedBox(height: 16),
             _RangeCard(marker: marker),
             const SizedBox(height: 16),
+            ...entriesAsync.when(
+              data: (rows) {
+                final series = markerSeries(rows, markerId: marker.id);
+                if (series.isEmpty) return const <Widget>[];
+                final flag = consultFlag(
+                  series: series,
+                  refLow: marker.refLow,
+                  refHigh: marker.refHigh,
+                );
+                return <Widget>[
+                  _TrendCard(marker: marker, series: series),
+                  const SizedBox(height: 16),
+                  if (flag != ConsultFlag.none) ...[
+                    _ConsultCard(flag: flag),
+                    const SizedBox(height: 16),
+                  ],
+                ];
+              },
+              // Transient states — honest silence rather than a placeholder
+              // that could be mistaken for "no data" or fabricated content.
+              loading: () => const <Widget>[],
+              error: (_, _) => const <Widget>[],
+            ),
             _ImpactCard(marker: marker),
             const SizedBox(height: 24),
             GlassButton(
@@ -320,6 +357,257 @@ class _StatusChip extends StatelessWidget {
                   color: status.color,
                   fontSize: 11,
                   fontWeight: FontWeight.w600)),
+        ],
+      ),
+    );
+  }
+}
+
+/// Trend card — a real per-marker history read from [bloodworkEntriesProvider]
+/// (never fabricated). Two-plus points draw a chart; a single point shows an
+/// honest "not enough data yet" line instead of a fake curve.
+class _TrendCard extends StatelessWidget {
+  final BloodMarker marker;
+  final List<MarkerPoint> series;
+  const _TrendCard({required this.marker, required this.series});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return GlassCard(
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.bloodTrendTitle,
+              style: _manrope(fontSize: 15, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 14),
+          if (series.length < 2)
+            Text(l10n.bloodTrendSingle, style: _bodySmall)
+          else ...[
+            _TrendChart(marker: marker, series: series),
+            const SizedBox(height: 14),
+            _TrendSummary(marker: marker, series: series),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// fl_chart line chart: reference band shaded, points plotted by real value —
+/// including points that fall outside the band, so an out-of-range reading is
+/// never clipped out of view.
+class _TrendChart extends StatelessWidget {
+  final BloodMarker marker;
+  final List<MarkerPoint> series;
+  const _TrendChart({required this.marker, required this.series});
+
+  @override
+  Widget build(BuildContext context) {
+    final spots = <FlSpot>[
+      for (int i = 0; i < series.length; i++)
+        FlSpot(i.toDouble(), series[i].value),
+    ];
+    final values = series.map((p) => p.value).toList();
+    final dataMin = values.reduce((a, b) => a < b ? a : b);
+    final dataMax = values.reduce((a, b) => a > b ? a : b);
+    final lowBound =
+        marker.refLow < dataMin ? marker.refLow : dataMin;
+    final highBound =
+        marker.refHigh > dataMax ? marker.refHigh : dataMax;
+    final pad = (highBound - lowBound) * 0.15;
+    final minY = lowBound - (pad > 0 ? pad : 1);
+    final maxY = highBound + (pad > 0 ? pad : 1);
+
+    String dateLabel(DateTime d) =>
+        '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}';
+
+    return SizedBox(
+      height: 160,
+      child: LineChart(
+        LineChartData(
+          minX: 0,
+          maxX: (series.length - 1).toDouble(),
+          minY: minY,
+          maxY: maxY,
+          gridData: const FlGridData(show: true, drawVerticalLine: false),
+          borderData: FlBorderData(show: false),
+          titlesData: FlTitlesData(
+            topTitles: const AxisTitles(
+                sideTitles: SideTitles(showTitles: false)),
+            rightTitles: const AxisTitles(
+                sideTitles: SideTitles(showTitles: false)),
+            leftTitles: const AxisTitles(
+                sideTitles: SideTitles(showTitles: false)),
+            bottomTitles: AxisTitles(
+              sideTitles: SideTitles(
+                showTitles: true,
+                reservedSize: 22,
+                getTitlesWidget: (value, meta) {
+                  final i = value.round();
+                  if (i != 0 && i != series.length - 1) {
+                    return const SizedBox.shrink();
+                  }
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(dateLabel(series[i].date), style: _bodySmall),
+                  );
+                },
+              ),
+            ),
+          ),
+          rangeAnnotations: RangeAnnotations(
+            horizontalRangeAnnotations: [
+              HorizontalRangeAnnotation(
+                y1: marker.refLow,
+                y2: marker.refHigh,
+                color: LifeTokens.accent.withValues(alpha: 0.08),
+              ),
+            ],
+          ),
+          lineTouchData: LineTouchData(
+            touchTooltipData: LineTouchTooltipData(
+              getTooltipItems: (touched) => touched.map((s) {
+                final p = series[s.spotIndex];
+                final v = p.value.toStringAsFixed(p.value < 10 ? 1 : 0);
+                return LineTooltipItem(
+                  '$v ${marker.unit}\n${dateLabel(p.date)}',
+                  const TextStyle(
+                      color: LifeTokens.onAccent,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600),
+                );
+              }).toList(),
+            ),
+          ),
+          lineBarsData: [
+            LineChartBarData(
+              spots: spots,
+              isCurved: true,
+              color: LifeTokens.accent,
+              barWidth: 2.5,
+              isStrokeCapRound: true,
+              dotData: FlDotData(
+                show: true,
+                getDotPainter: (spot, percent, bar, index) =>
+                    FlDotCirclePainter(
+                        radius: 3, color: LifeTokens.accent, strokeWidth: 0),
+              ),
+              belowBarData: BarAreaData(
+                show: true,
+                color: LifeTokens.accent.withValues(alpha: 0.12),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Latest/previous value + a neutral (non-judgmental) direction label —
+/// "rising" is not framed as good or bad, since that depends on the marker.
+class _TrendSummary extends StatelessWidget {
+  final BloodMarker marker;
+  final List<MarkerPoint> series;
+  const _TrendSummary({required this.marker, required this.series});
+
+  static String _fmt(double v) => v.toStringAsFixed(v < 10 ? 1 : 0);
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final latest = series.last;
+    final previous = series[series.length - 2];
+    final direction = trendDirection(
+      series: series,
+      refLow: marker.refLow,
+      refHigh: marker.refHigh,
+    );
+    final dirLabel = switch (direction) {
+      TrendDirection.rising => l10n.bloodTrendRising,
+      TrendDirection.falling => l10n.bloodTrendFalling,
+      TrendDirection.stable => l10n.bloodTrendStable,
+    };
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.bloodTrendLatest, style: _label),
+              const SizedBox(height: 2),
+              Text('${_fmt(latest.value)} ${marker.unit}',
+                  style: _manrope(fontSize: 16, fontWeight: FontWeight.w700)),
+            ],
+          ),
+        ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.bloodTrendPrevious, style: _label),
+              const SizedBox(height: 2),
+              Text('${_fmt(previous.value)} ${marker.unit}',
+                  style: _bodySmall.copyWith(color: LifeTokens.inkSecondary)),
+            ],
+          ),
+        ),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+          decoration: BoxDecoration(
+            color: LifeTokens.bgInset,
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: LifeTokens.line),
+          ),
+          child: Text(dirLabel,
+              style: _label.copyWith(color: LifeTokens.inkSecondary)),
+        ),
+      ],
+    );
+  }
+}
+
+/// "Talk to a doctor" layer — only rendered when [consultFlag] returns a
+/// non-`none` flag (see `lifeos/domain/compute/bloodwork_trend.dart`).
+/// KESİNLİKLE non-diagnostic: never names a disease, always paired with the
+/// [AppLocalizations.bloodConsultDisclaimer] disclaimer.
+class _ConsultCard extends StatelessWidget {
+  final ConsultFlag flag;
+  const _ConsultCard({required this.flag});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final message = flag == ConsultFlag.severeOutOfRange
+        ? l10n.bloodConsultSevere
+        : l10n.bloodConsultPersistent;
+    return GlassCard(
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(Icons.health_and_safety_rounded,
+                  color: LifeTokens.warning, size: 18),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(message,
+                    style: _bodySmall.copyWith(color: LifeTokens.inkPrimary)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            l10n.bloodConsultDisclaimer,
+            style: _bodySmall.copyWith(
+                color: LifeTokens.inkTertiary, fontStyle: FontStyle.italic),
+          ),
         ],
       ),
     );

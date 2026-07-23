@@ -1836,6 +1836,90 @@ abstract class AppLocalizations {
   /// **'Status'**
   String get brainCycleStatusRow;
 
+  /// No description provided for @brainCycleRegularityRegular.
+  ///
+  /// In en, this message translates to:
+  /// **'Regular'**
+  String get brainCycleRegularityRegular;
+
+  /// No description provided for @brainCycleRegularityIrregular.
+  ///
+  /// In en, this message translates to:
+  /// **'Irregular'**
+  String get brainCycleRegularityIrregular;
+
+  /// No description provided for @brainCycleStatusPregnancy.
+  ///
+  /// In en, this message translates to:
+  /// **'Pregnancy'**
+  String get brainCycleStatusPregnancy;
+
+  /// No description provided for @brainCycleStatusBreastfeeding.
+  ///
+  /// In en, this message translates to:
+  /// **'Breastfeeding'**
+  String get brainCycleStatusBreastfeeding;
+
+  /// No description provided for @brainCycleStatusBirthControl.
+  ///
+  /// In en, this message translates to:
+  /// **'Birth control'**
+  String get brainCycleStatusBirthControl;
+
+  /// No description provided for @brainCycleStatusPerimenopause.
+  ///
+  /// In en, this message translates to:
+  /// **'Perimenopause'**
+  String get brainCycleStatusPerimenopause;
+
+  /// No description provided for @brainCycleSyncAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Update from health data'**
+  String get brainCycleSyncAction;
+
+  /// No description provided for @brainCycleSyncDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update cycle anchor?'**
+  String get brainCycleSyncDialogTitle;
+
+  /// No description provided for @brainCycleSyncDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your health data shows the last period start as {date}. Update the cycle anchor to this date?'**
+  String brainCycleSyncDialogBody(String date);
+
+  /// No description provided for @brainCycleSyncDialogConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get brainCycleSyncDialogConfirm;
+
+  /// No description provided for @brainCycleSyncDialogCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get brainCycleSyncDialogCancel;
+
+  /// No description provided for @brainCycleSyncNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No period record found in your health data.'**
+  String get brainCycleSyncNoData;
+
+  /// No description provided for @brainCycleSyncDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission denied. Enable access in Health settings to sync.'**
+  String get brainCycleSyncDenied;
+
+  /// No description provided for @brainCycleSyncPrivacyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Reads directly from Apple Health / Health Connect. Nothing leaves your device.'**
+  String get brainCycleSyncPrivacyNote;
+
   /// No description provided for @brainMoodErrorRead.
   ///
   /// In en, this message translates to:
@@ -4727,6 +4811,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Possible associations, not a diagnosis — discuss any result with a clinician.'**
   String get healthImpactDisclaimer;
+
+  /// No description provided for @bloodTrendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trend'**
+  String get bloodTrendTitle;
+
+  /// No description provided for @bloodTrendSingle.
+  ///
+  /// In en, this message translates to:
+  /// **'You need at least two tests to see a trend — your curve will appear here after your next test.'**
+  String get bloodTrendSingle;
+
+  /// No description provided for @bloodTrendLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest'**
+  String get bloodTrendLatest;
+
+  /// No description provided for @bloodTrendPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get bloodTrendPrevious;
+
+  /// No description provided for @bloodTrendRising.
+  ///
+  /// In en, this message translates to:
+  /// **'Rising'**
+  String get bloodTrendRising;
+
+  /// No description provided for @bloodTrendFalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Falling'**
+  String get bloodTrendFalling;
+
+  /// No description provided for @bloodTrendStable.
+  ///
+  /// In en, this message translates to:
+  /// **'Stable'**
+  String get bloodTrendStable;
+
+  /// No description provided for @bloodConsultPersistent.
+  ///
+  /// In en, this message translates to:
+  /// **'This value has shown up outside the reference range in your last two tests. You might consider talking to a healthcare professional.'**
+  String get bloodConsultPersistent;
+
+  /// No description provided for @bloodConsultSevere.
+  ///
+  /// In en, this message translates to:
+  /// **'This value is well outside the reference range. You might consider talking to a healthcare professional.'**
+  String get bloodConsultSevere;
+
+  /// No description provided for @bloodConsultDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'LifeOS doesn\'t diagnose; this is only a summary of your own data. Talk to your doctor about decisions.'**
+  String get bloodConsultDisclaimer;
 
   /// No description provided for @healthTrainingManagementTitle.
   ///
@@ -12880,6 +13024,12 @@ abstract class AppLocalizations {
   /// **'Get started'**
   String get onb2Start;
 
+  /// No description provided for @onboardingPhoneEnough.
+  ///
+  /// In en, this message translates to:
+  /// **'A smartwatch isn\'t required — LifeOS works fully with your phone\'s data and what you log by hand.'**
+  String get onboardingPhoneEnough;
+
   /// No description provided for @onb2IntentTitle.
   ///
   /// In en, this message translates to:
@@ -13588,6 +13738,12 @@ abstract class AppLocalizations {
   /// **'Permission needed — enable health access in Settings.'**
   String get healthConnectDenied;
 
+  /// No description provided for @healthPhoneEnough.
+  ///
+  /// In en, this message translates to:
+  /// **'No wearable? LifeOS works fully with just your phone.'**
+  String get healthPhoneEnough;
+
   /// No description provided for @healthSourceApple.
   ///
   /// In en, this message translates to:
@@ -13665,6 +13821,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add log'**
   String get healthEmptyLogCta;
+
+  /// No description provided for @chronicTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chronic tracking'**
+  String get chronicTitle;
+
+  /// No description provided for @chronicIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'For anyone who tracks medication, measurements or bloodwork regularly — everything in one place.'**
+  String get chronicIntro;
+
+  /// No description provided for @chronicMedsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Active medications: {count}'**
+  String chronicMedsCount(String count);
+
+  /// No description provided for @chronicEmptyMeds.
+  ///
+  /// In en, this message translates to:
+  /// **'No active medications yet. Tap to add one.'**
+  String get chronicEmptyMeds;
+
+  /// No description provided for @chronicMeasurementsLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last measurement: {date}'**
+  String chronicMeasurementsLast(String date);
+
+  /// No description provided for @chronicEmptyMeasurements.
+  ///
+  /// In en, this message translates to:
+  /// **'No measurements logged yet. Tap to add one.'**
+  String get chronicEmptyMeasurements;
+
+  /// No description provided for @chronicBloodworkSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} recorded panel(s) · last: {date}'**
+  String chronicBloodworkSummary(String count, String date);
+
+  /// No description provided for @chronicEmptyBloodwork.
+  ///
+  /// In en, this message translates to:
+  /// **'No bloodwork logged yet. Tap to add your first panel.'**
+  String get chronicEmptyBloodwork;
+
+  /// No description provided for @healthChronicRowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chronic tracking'**
+  String get healthChronicRowTitle;
+
+  /// No description provided for @healthChronicRowSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Track your medication, measurements and bloodwork in one place'**
+  String get healthChronicRowSub;
 
   /// No description provided for @educationMentorEmpty.
   ///
@@ -18093,6 +18309,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A slowing-down phase. Prioritize rest.'**
   String get brainCyclePhaseBlurbLuteal;
+
+  /// No description provided for @brainCyclePhaseMenstrual.
+  ///
+  /// In en, this message translates to:
+  /// **'Menstrual'**
+  String get brainCyclePhaseMenstrual;
+
+  /// No description provided for @brainCyclePhaseFollicular.
+  ///
+  /// In en, this message translates to:
+  /// **'Follicular'**
+  String get brainCyclePhaseFollicular;
+
+  /// No description provided for @brainCyclePhaseOvulation.
+  ///
+  /// In en, this message translates to:
+  /// **'Ovulation'**
+  String get brainCyclePhaseOvulation;
+
+  /// No description provided for @brainCyclePhaseLuteal.
+  ///
+  /// In en, this message translates to:
+  /// **'Luteal'**
+  String get brainCyclePhaseLuteal;
 
   /// No description provided for @onboardingRecoAddFailed.
   ///

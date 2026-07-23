@@ -423,6 +423,27 @@
     }
   },
   "brainCycleStatusRow": "Durum",
+  "brainCycleRegularityRegular": "Düzenli",
+  "brainCycleRegularityIrregular": "Düzensiz",
+  "brainCycleStatusPregnancy": "Gebelik",
+  "brainCycleStatusBreastfeeding": "Emzirme",
+  "brainCycleStatusBirthControl": "Doğum kontrolü",
+  "brainCycleStatusPerimenopause": "Perimenopoz",
+  "brainCycleSyncAction": "Sağlık verisinden güncelle",
+  "brainCycleSyncDialogTitle": "Döngü çapası güncellensin mi?",
+  "brainCycleSyncDialogBody": "Sağlık verinde son adet başlangıcı: {date}. Döngü çapası bu tarihe güncellensin mi?",
+  "@brainCycleSyncDialogBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "brainCycleSyncDialogConfirm": "Güncelle",
+  "brainCycleSyncDialogCancel": "Vazgeç",
+  "brainCycleSyncNoData": "Sağlık verinde adet kaydı bulunamadı.",
+  "brainCycleSyncDenied": "İzin verilmedi. Senkron için Sağlık ayarlarından erişime izin ver.",
+  "brainCycleSyncPrivacyNote": "Bu veri doğrudan Apple Health / Health Connect'ten okunur. Cihazından çıkmaz.",
   "brainMoodErrorRead": "Şu an okunamadı. Verilerin cihazda güvende.",
   "brainMoodRetry": "Tekrar dene",
   "brainMoodTodayLabel": "BUGÜN",
@@ -1094,6 +1115,16 @@
   "healthWhenLow": "Düşük olduğunda",
   "healthWhenHigh": "Yüksek olduğunda",
   "healthImpactDisclaimer": "Olası ilişkiler; tanı değildir — sonuçları bir hekimle değerlendir.",
+  "bloodTrendTitle": "Trend",
+  "bloodTrendSingle": "Trend için en az iki test gerekli — sonraki tahlilinde burada eğrini göreceksin",
+  "bloodTrendLatest": "Son",
+  "bloodTrendPrevious": "Önceki",
+  "bloodTrendRising": "Yükseliyor",
+  "bloodTrendFalling": "Düşüyor",
+  "bloodTrendStable": "Sabit",
+  "bloodConsultPersistent": "Bu değer üst üste iki testte referans aralığının dışında görünüyor. Bir sağlık profesyoneline danışmayı düşünebilirsin.",
+  "bloodConsultSevere": "Bu değer referans aralığının oldukça dışında görünüyor. Bir sağlık profesyoneline danışmayı düşünebilirsin.",
+  "bloodConsultDisclaimer": "LifeOS tanı koymaz; bu yalnız senin verinin özetidir. Kararlar için doktoruna danış.",
   "healthTrainingManagementTitle": "Antrenman Yönetimi",
   "healthAddProgram": "Program ekle",
   "healthMedsManagementTitle": "İlaç & Supplement",
@@ -3086,6 +3117,7 @@
   "onb2Disclaimer": "LifeOS bir sağlık uygulaması değildir; teşhis ya da tedavi sunmaz. Gösterilen örüntüler korelasyondur, nedensellik değil.",
   "onb2DisclaimerAck": "Anladım",
   "onb2Start": "Başla",
+  "onboardingPhoneEnough": "Akıllı saat şart değil — LifeOS telefonundaki verilerle ve elle girdiklerinle eksiksiz çalışır.",
   "onb2IntentTitle": "Şu an en çok neyi düzeltmek istiyorsun?",
   "onb2IntentSub": "Birini seç — twin'in buradan başlar. Sonra her zaman değiştirebilirsin.",
   "onb2IntentSleep": "Daha iyi uyku",
@@ -3218,6 +3250,7 @@
     }
   },
   "healthConnectDenied": "İzin gerekli — Ayarlar'dan sağlık erişimini aç.",
+  "healthPhoneEnough": "Akıllı saat yok mu? LifeOS sadece telefonunla da eksiksiz çalışır.",
   "healthSourceApple": "Apple Health",
   "healthSourceAndroid": "Health Connect",
   "routinesTodayHealthTrackedTooltip": "Sağlık verinden otomatik tamamlanır",
@@ -3231,6 +3264,40 @@
   "healthEmptyBloodwork": "Henüz tahlil kaydı yok.",
   "healthEmptyMeasurementHistory": "Henüz ölçüm kaydı yok.",
   "healthEmptyLogCta": "Log ekle",
+  "chronicTitle": "Kronik takip",
+  "chronicIntro": "Düzenli ilaç, ölçüm veya tahlil takibi yapanlar için tek yer.",
+  "chronicMedsCount": "Aktif ilaç: {count}",
+  "@chronicMedsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "chronicEmptyMeds": "Henüz aktif ilaç yok. Eklemek için dokun.",
+  "chronicMeasurementsLast": "Son ölçüm: {date}",
+  "@chronicMeasurementsLast": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "chronicEmptyMeasurements": "Henüz ölçüm kaydı yok. Eklemek için dokun.",
+  "chronicBloodworkSummary": "{count} kayıtlı tahlil · son: {date}",
+  "@chronicBloodworkSummary": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "chronicEmptyBloodwork": "Henüz tahlil kaydı yok. İlk panelini eklemek için dokun.",
+  "healthChronicRowTitle": "Kronik takip",
+  "healthChronicRowSub": "İlaç, ölçüm ve tahlillerini tek yerde izle",
   "educationMentorEmpty": "Çalışmalarını logladıkça mentorun burada konuşmaya başlar.",
   "educationMentorRoleTag": "MENTÖR",
   "educationHeroEmptyHint": "Çalışma logladıkça haftalık toplamın ve günlük dağılımın burada oluşur.",
@@ -4538,6 +4605,10 @@
   "brainCyclePhaseBlurbFollicular": "Enerji yükselir. Yeni şeylere iyi zaman.",
   "brainCyclePhaseBlurbOvulation": "Tepe enerji penceresi.",
   "brainCyclePhaseBlurbLuteal": "Yavaşlama dönemi. Dinlenmeye öncelik.",
+  "brainCyclePhaseMenstrual": "Adet",
+  "brainCyclePhaseFollicular": "Foliküler",
+  "brainCyclePhaseOvulation": "Ovülasyon",
+  "brainCyclePhaseLuteal": "Luteal",
   "onboardingRecoAddFailed": "Eklenemedi. Lütfen tekrar dene.",
   "onboardingRecoAddedWithProgram": "✓ {count} rutin + 1 program eklendi",
   "@onboardingRecoAddedWithProgram": {

@@ -583,6 +583,57 @@ class HealthPlatformServiceImpl implements HealthPlatformService {
     }
   }
 
+  /// Menstruation-flow log günlerini getirir (K18(a)). Genel [requestPermissions]
+  /// akışına DAHİL değildir — çağırmadan önce [requestMenstruationPermission]
+  /// ile ayrı, açık kullanıcı izni alınmış olmalı.
+  @override
+  Future<List<DateTime>> fetchMenstruationDays(
+    DateTime from,
+    DateTime to,
+  ) async {
+    try {
+      final menstruationType = _resolveFirst(['MENSTRUATION_FLOW']);
+      if (menstruationType == null) return [];
+
+      final readings = await _health.getHealthDataFromTypes(
+        types: [menstruationType],
+        startTime: from,
+        endTime: to,
+      );
+
+      // Saat bileşenini at, tekilleştir, artan sırala.
+      final days = <DateTime>{
+        for (final r in readings)
+          DateTime(r.dateFrom.year, r.dateFrom.month, r.dateFrom.day),
+      }.toList()
+        ..sort();
+
+      return days;
+    } catch (e) {
+      debugPrint('[HealthPlatformService] fetchMenstruationDays error: $e');
+      return [];
+    }
+  }
+
+  /// Menstruation-flow verisine salt-okunur erişim ister — genel sağlık
+  /// bağlantısından ayrı, yalnız döngü senkronu başlatıldığında çağrılır.
+  @override
+  Future<bool> requestMenstruationPermission() async {
+    try {
+      final menstruationType = _resolveFirst(['MENSTRUATION_FLOW']);
+      if (menstruationType == null) return false;
+
+      return await _health.requestAuthorization(
+        [menstruationType],
+        permissions: const [health_pkg.HealthDataAccess.READ],
+      );
+    } catch (e) {
+      debugPrint(
+          '[HealthPlatformService] requestMenstruationPermission error: $e');
+      return false;
+    }
+  }
+
   /// Fetch weight data.
   Future<List<WeightReading>> fetchWeight(DateTime from, DateTime to) async {
     try {
