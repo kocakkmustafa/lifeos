@@ -4928,5 +4928,105 @@
       }
     }
   },
-  "routerNotFoundGoHomeButton": "Ana sayfaya dön"
+  "routerNotFoundGoHomeButton": "Ana sayfaya dön",
+  "homeDomainAssets": "Varlıklar",
+  "assetsHomeCount": "{count, plural, other{{count} varlık}}",
+  "@assetsHomeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "assetsHomeDue": "{count, plural, other{{count} vadesi geldi}}",
+  "@assetsHomeDue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "assetsTitle": "Varlıklar",
+  "assetsEmpty": "Henüz varlık yok. İlkini ekle — bir araç, beyaz eşya ya da takip etmek istediğin başka bir şey.",
+  "assetsEmptyCta": "Varlık ekle",
+  "assetsKindVehicle": "Araç",
+  "assetsKindAppliance": "Beyaz eşya",
+  "assetsKindElectronics": "Elektronik",
+  "assetsKindOther": "Diğer",
+  "assetsFuelGasoline": "Benzin",
+  "assetsFuelDiesel": "Dizel",
+  "assetsFuelHybrid": "Hibrit",
+  "assetsFuelEv": "Elektrikli (EV)",
+  "assetsFuelLpg": "LPG",
+  "assetsFuelOther": "Diğer",
+  "assetsFieldName": "Ad",
+  "assetsFieldPurchaseDate": "Satın alma tarihi (opsiyonel)",
+  "assetsFieldPurchaseCost": "Satın alma tutarı (opsiyonel)",
+  "assetsFieldWarrantyUntil": "Garanti bitişi (opsiyonel)",
+  "assetsFieldInsuranceRenewal": "Sigorta yenileme (opsiyonel)",
+  "assetsFieldSerialNo": "Seri numarası (opsiyonel)",
+  "assetsFieldMake": "Marka",
+  "assetsFieldModel": "Model",
+  "assetsFieldModelYear": "Model yılı",
+  "assetsFieldMileage": "Kilometre (km)",
+  "assetsSectionVehicleDetails": "Araç detayları",
+  "assetsSave": "Kaydet",
+  "assetsFormAddTitle": "Varlık ekle",
+  "assetsFormEditTitle": "Varlığı düzenle",
+  "assetsValidationNameRequired": "Ad zorunludur",
+  "assetsEditButton": "Düzenle",
+  "assetsSectionReminders": "HATIRLATMALAR",
+  "assetsSectionRecords": "KAYITLAR",
+  "assetsReminderKindOilChange": "Yağ değişimi",
+  "assetsReminderKindInspection": "Muayene",
+  "assetsReminderKindTireSeasonal": "Mevsimlik lastik",
+  "assetsReminderKindBattery12v": "12V akü",
+  "assetsReminderKindBrakeFluid": "Fren hidroliği",
+  "assetsReminderKindService": "Bakım",
+  "assetsReminderKindCustom": "Hatırlatma",
+  "assetsReminderWarranty": "Garanti bitiyor",
+  "assetsReminderInsurance": "Sigorta yenileme",
+  "assetsDueBadge": "vadesi geldi",
+  "assetsDueInDays": "{days, plural, other{{days} gün içinde}}",
+  "@assetsDueInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "assetsKmRemaining": "{km, plural, other{{km} km kaldı}}",
+  "@assetsKmRemaining": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "assetsApplyTemplates": "Bakım şablonlarını kur",
+  "assetsApplyTemplatesSub": "Bu aracın yakıt tipine göre standart hatırlatmalar ekler (yağ değişimi, lastik, muayene…).",
+  "assetsRemindersEmpty": "Henüz hatırlatma yok.",
+  "assetsRecordsEmpty": "Henüz kayıt yok.",
+  "assetsRecordAdd": "Kayıt ekle",
+  "assetsRecordTypeService": "Bakım",
+  "assetsRecordTypeFuel": "Yakıt",
+  "assetsRecordTypeCharge": "Şarj",
+  "assetsRecordTypeInsurance": "Sigorta",
+  "assetsRecordTypeTax": "Vergi",
+  "assetsRecordTypeRepair": "Tamir",
+  "assetsRecordTypeInspection": "Muayene",
+  "assetsRecordTypeOther": "Diğer",
+  "assetsRecordFieldAmount": "Tutar (opsiyonel)",
+  "assetsRecordFieldDate": "Tarih",
+  "assetsRecordFieldOdometer": "Kilometre (opsiyonel)",
+  "assetsRecordFieldEnergy": "Enerji (kWh, opsiyonel)",
+  "assetsRecordFieldNote": "Not (opsiyonel)",
+  "assetsDeleteConfirmTitle": "Varlık silinsin mi?",
+  "assetsDeleteConfirmBody": "Bu, bağlı kayıtları ve hatırlatmaları da silecek. Bu işlem geri alınamaz.",
+  "assetsDeleteConfirmConfirm": "Sil",
+  "assetsDeleteConfirmCancel": "Vazgeç",
+  "assetsRecordDeleteConfirmTitle": "Kayıt silinsin mi?",
+  "assetsRecordDeleteConfirmBody": "Bu işlem geri alınamaz.",
+  "assetsMileageUpdate": "Kilometreyi güncelle",
+  "assetsMileageUpdateField": "Güncel kilometre (km)"
 }

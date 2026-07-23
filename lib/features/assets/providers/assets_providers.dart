@@ -214,6 +214,54 @@ class AssetsRepository {
             deletedAt: Value(DateTime.now().toUtc())));
   }
 
+  /// v2 L5 WP2 — varlığın yakıt tipine göre önerilen bakım şablonlarından
+  /// (`maintenanceTemplatesFor`) aktif hatırlatma satırları üretir.
+  ///
+  /// İDEMPOTENT: varlıkta aynı `kind`'lı aktif bir reminder zaten varsa o
+  /// şablon atlanır (tekrar tekrar "yağ değişimi" satırı üremez). Her
+  /// şablon için tarih ve/veya km vadesi üretilir; ikisi de üretilemiyorsa
+  /// (km şablonu var ama varlığın km'si bilinmiyorsa) o şablon atlanır —
+  /// uydurma vade yok.
+  Future<void> applyMaintenanceTemplates(String assetId, {DateTime? now}) async {
+    final effectiveNow = now ?? DateTime.now();
+    final asset = await getAsset(assetId);
+    if (asset == null) return;
+
+    final existingKinds =
+        (await getReminders(assetId)).map((r) => r.kind).toSet();
+
+    for (final tpl in maintenanceTemplatesFor(fuelType: asset.fuelType)) {
+      if (existingKinds.contains(tpl.kind)) continue;
+
+      String? dueDate;
+      if (tpl.intervalMonths != null) {
+        // Ay ekleme: DateTime(y, m+k, d) yaklaşımı — ay-sonu hassasiyeti
+        // (ör. 31 Ocak + 1 ay) burada kritik değil, Dart bunu otomatik
+        // taşırıp bir sonraki ayın ilk günlerine yuvarlar.
+        final due = DateTime(
+          effectiveNow.year,
+          effectiveNow.month + tpl.intervalMonths!,
+          effectiveNow.day,
+        );
+        dueDate = _iso(due);
+      }
+
+      double? dueMileageKm;
+      if (tpl.intervalKm != null && asset.mileageKm != null) {
+        dueMileageKm = asset.mileageKm! + tpl.intervalKm!;
+      }
+
+      if (dueDate == null && dueMileageKm == null) continue;
+
+      await upsertReminder(
+        assetId: assetId,
+        kind: tpl.kind,
+        dueDate: dueDate,
+        dueMileageKm: dueMileageKm,
+      );
+    }
+  }
+
   Future<List<AssetReminderData>> getAllActiveReminders() {
     return (_db.select(_db.assetReminders)..where((t) => t.deletedAt.isNull()))
         .get();

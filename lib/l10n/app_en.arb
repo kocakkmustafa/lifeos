@@ -4931,5 +4931,105 @@
       }
     }
   },
-  "routerNotFoundGoHomeButton": "Go home"
+  "routerNotFoundGoHomeButton": "Go home",
+  "homeDomainAssets": "Assets",
+  "assetsHomeCount": "{count, plural, =1{1 asset} other{{count} assets}}",
+  "@assetsHomeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "assetsHomeDue": "{count, plural, =1{1 due} other{{count} due}}",
+  "@assetsHomeDue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "assetsTitle": "Assets",
+  "assetsEmpty": "No assets yet. Add your first one — a vehicle, appliance, or anything else you want to track.",
+  "assetsEmptyCta": "Add asset",
+  "assetsKindVehicle": "Vehicle",
+  "assetsKindAppliance": "Appliance",
+  "assetsKindElectronics": "Electronics",
+  "assetsKindOther": "Other",
+  "assetsFuelGasoline": "Gasoline",
+  "assetsFuelDiesel": "Diesel",
+  "assetsFuelHybrid": "Hybrid",
+  "assetsFuelEv": "Electric (EV)",
+  "assetsFuelLpg": "LPG",
+  "assetsFuelOther": "Other",
+  "assetsFieldName": "Name",
+  "assetsFieldPurchaseDate": "Purchase date (optional)",
+  "assetsFieldPurchaseCost": "Purchase cost (optional)",
+  "assetsFieldWarrantyUntil": "Warranty until (optional)",
+  "assetsFieldInsuranceRenewal": "Insurance renewal (optional)",
+  "assetsFieldSerialNo": "Serial number (optional)",
+  "assetsFieldMake": "Make",
+  "assetsFieldModel": "Model",
+  "assetsFieldModelYear": "Model year",
+  "assetsFieldMileage": "Mileage (km)",
+  "assetsSectionVehicleDetails": "Vehicle details",
+  "assetsSave": "Save",
+  "assetsFormAddTitle": "Add asset",
+  "assetsFormEditTitle": "Edit asset",
+  "assetsValidationNameRequired": "Name is required",
+  "assetsEditButton": "Edit",
+  "assetsSectionReminders": "REMINDERS",
+  "assetsSectionRecords": "RECORDS",
+  "assetsReminderKindOilChange": "Oil change",
+  "assetsReminderKindInspection": "Inspection",
+  "assetsReminderKindTireSeasonal": "Seasonal tires",
+  "assetsReminderKindBattery12v": "12V battery",
+  "assetsReminderKindBrakeFluid": "Brake fluid",
+  "assetsReminderKindService": "Service",
+  "assetsReminderKindCustom": "Reminder",
+  "assetsReminderWarranty": "Warranty expiring",
+  "assetsReminderInsurance": "Insurance renewal",
+  "assetsDueBadge": "due now",
+  "assetsDueInDays": "{days, plural, =1{in 1 day} other{in {days} days}}",
+  "@assetsDueInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "assetsKmRemaining": "{km, plural, =1{1 km remaining} other{{km} km remaining}}",
+  "@assetsKmRemaining": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "assetsApplyTemplates": "Set up maintenance schedule",
+  "assetsApplyTemplatesSub": "Adds standard reminders (oil change, tires, inspection…) based on this vehicle's fuel type.",
+  "assetsRemindersEmpty": "No reminders yet.",
+  "assetsRecordsEmpty": "No records yet.",
+  "assetsRecordAdd": "Add record",
+  "assetsRecordTypeService": "Service",
+  "assetsRecordTypeFuel": "Fuel",
+  "assetsRecordTypeCharge": "Charge",
+  "assetsRecordTypeInsurance": "Insurance",
+  "assetsRecordTypeTax": "Tax",
+  "assetsRecordTypeRepair": "Repair",
+  "assetsRecordTypeInspection": "Inspection",
+  "assetsRecordTypeOther": "Other",
+  "assetsRecordFieldAmount": "Amount (optional)",
+  "assetsRecordFieldDate": "Date",
+  "assetsRecordFieldOdometer": "Odometer (km, optional)",
+  "assetsRecordFieldEnergy": "Energy (kWh, optional)",
+  "assetsRecordFieldNote": "Note (optional)",
+  "assetsDeleteConfirmTitle": "Delete asset?",
+  "assetsDeleteConfirmBody": "This will also delete its records and reminders. This cannot be undone.",
+  "assetsDeleteConfirmConfirm": "Delete",
+  "assetsDeleteConfirmCancel": "Cancel",
+  "assetsRecordDeleteConfirmTitle": "Delete record?",
+  "assetsRecordDeleteConfirmBody": "This cannot be undone.",
+  "assetsMileageUpdate": "Update mileage",
+  "assetsMileageUpdateField": "Current mileage (km)"
 }

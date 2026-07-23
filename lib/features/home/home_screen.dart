@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import 'package:lifeos/core/services/streak_service.dart';
+import 'package:lifeos/features/assets/providers/assets_providers.dart';
 import 'package:lifeos/features/education/domain/providers/education_today_providers.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/finance/providers/finance_dashboard_provider.dart';
@@ -90,6 +91,7 @@ class HomeScreen extends ConsumerWidget {
           ],
           _buildHealthRow(context, ref, date),
           _buildFinanceRow(context, ref),
+          _buildAssetsRow(context, ref),
           _buildEducationRow(context, ref, date),
           _buildLifeRow(context, ref, date),
         ],
@@ -146,6 +148,51 @@ class HomeScreen extends ConsumerWidget {
           label: AppLocalizations.of(context)!.homeDomainFinance,
           metrics: [vm.formattedNetWorth],
           route: '/finance',
+        );
+      },
+    );
+  }
+
+  // ── Assets (v2 L5) ─────────────────────────────────────────────────
+  Widget _buildAssetsRow(BuildContext context, WidgetRef ref) {
+    final assetsAsync = ref.watch(assetsListProvider);
+    final label = AppLocalizations.of(context)!.homeDomainAssets;
+
+    return assetsAsync.when(
+      loading: () => _DomainRow(
+        domain: LifeDomain.vehicle,
+        label: label,
+        metrics: const [],
+        route: '/assets',
+      ),
+      error: (_, _) => _DomainRow(
+        domain: LifeDomain.vehicle,
+        label: label,
+        metrics: const [],
+        route: '/assets',
+      ),
+      data: (assets) {
+        if (assets.isEmpty) {
+          // v2 L5 dürüstlük: varlık yoksa uydurma metrik gösterilmez.
+          return _DomainRow(
+            domain: LifeDomain.vehicle,
+            label: label,
+            metrics: const [],
+            route: '/assets',
+          );
+        }
+        final dueCount = ref.watch(assetDueItemsProvider).value?.length ?? 0;
+        final metrics = <String>[
+          AppLocalizations.of(context)!.assetsHomeCount(assets.length),
+        ];
+        if (dueCount > 0) {
+          metrics.add(AppLocalizations.of(context)!.assetsHomeDue(dueCount));
+        }
+        return _DomainRow(
+          domain: LifeDomain.vehicle,
+          label: label,
+          metrics: metrics,
+          route: '/assets',
         );
       },
     );
