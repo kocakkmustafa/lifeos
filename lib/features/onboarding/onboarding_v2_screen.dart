@@ -11,6 +11,7 @@ import 'package:lifeos/features/onboarding/domain/onboarding_v2_seeder.dart';
 import 'package:lifeos/features/brain/presentation/twin.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// `/onboarding` — V2 (Claude Design Brief A, handoff 2026-06-11).
@@ -365,6 +366,11 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
           style: LifeType.caption(context)
               .copyWith(fontSize: 11.5, color: LifeTokens.inkTertiary),
         ),
+        const SizedBox(height: 18),
+        // 10.4 aha-moment — "ilk 60 saniyede değer" kartı. ÖRNEK etiketli
+        // çapraz-alan korelasyon; SAHTE kişisel içgörü değil (_AhaExampleCard
+        // yapısal olarak etiketsiz render'ı imkansız kılar, bkz. tanımı).
+        _AhaExampleCard(l10n: l10n),
       ],
       footer: _primaryCta(l10n.onb2Start, _ack ? _acceptStart : null),
     );
@@ -645,6 +651,12 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
         Text(l10n.onb2NotifFootnote,
             style: LifeType.caption(context)
                 .copyWith(fontSize: 11.5, color: LifeTokens.inkTertiary)),
+        const SizedBox(height: 4),
+        // 10.3 izin mikro-kopyası — her ayrı izin isteğinde kısa, bağlama
+        // özel teyit (bu ekran bildirim izni istiyor).
+        Text(l10n.privacyHookPermissionMicro,
+            style: LifeType.caption(context)
+                .copyWith(fontSize: 11.5, color: LifeTokens.inkTertiary)),
       ],
       footer: _footerRow(l10n.onb2NotifDecline, () => _go(6),
           l10n.onb2NotifAccept, _enableReminder),
@@ -747,6 +759,39 @@ class _ProofRow extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// 10.4 "ilk 60 saniyede değer" kartı — ÖRNEK çapraz-alan korelasyon.
+///
+/// Dürüstlük sözleşmesi: bu henüz kullanıcının GERÇEK verisi değil, bir
+/// örnek. [AiCard.roleTag] (ÖRNEK İÇGÖRÜ etiketi) ve [AiCard.body] (örnek
+/// içgörü metni) AYNI [AiCard] çağrısında, birbirinden ayrılamaz şekilde
+/// verilir — kod yolunda etiketsiz içgörü render eden bir dal YOKTUR.
+/// Altındaki alt metin ("2 hafta veri girince...") örnekliği bir kez daha
+/// açıkça belirtir. Kilit testi: `onboarding_v2_screen_test.dart`.
+class _AhaExampleCard extends StatelessWidget {
+  const _AhaExampleCard({required this.l10n});
+
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AiCard(
+          roleTag: l10n.onboardingAhaExampleTag,
+          body: l10n.onboardingAhaExampleInsight,
+        ),
+        const SizedBox(height: 6),
+        Text(
+          l10n.onboardingAhaExampleSubtitle,
+          style: LifeType.caption(context)
+              .copyWith(fontSize: 11, color: LifeTokens.inkTertiary),
+        ),
+      ],
     );
   }
 }

@@ -154,6 +154,14 @@ class _BrainSetupScreenState extends ConsumerState<BrainSetupScreen> {
             l10n.brainSetupSubtitle,
             style: LifeType.caption(context),
           ),
+          const SizedBox(height: 4),
+          // 10.3 gizlilik cümle #3 — AI tanıtımı: brainSetupSubtitle "veri
+          // cihazda kalır" der, bu satır AI'nın KENDİSİNİN internete hiç
+          // çıkmadan cihazda düşündüğünü netleştirir (Character.AI korkusu).
+          Text(
+            l10n.privacyHook3,
+            style: LifeType.caption(context).copyWith(fontSize: 11.5),
+          ),
           const SizedBox(height: LifeTokens.space6),
 
           // ── Sağlık profili ─────────────────────────────────────────

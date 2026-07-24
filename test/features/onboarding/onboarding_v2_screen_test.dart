@@ -81,6 +81,18 @@ void main() {
     expect(find.text('Hesapsız'), findsOneWidget);
     expect(find.text('Cihaz-içi AI'), findsOneWidget);
 
+    // 10.4 aha-moment kartı — dürüstlük sözleşmesi: örnek içgörü metni HER
+    // ZAMAN "ÖRNEK İÇGÖRÜ" etiketiyle BİRLİKTE render edilir (_AhaExampleCard
+    // ikisini aynı AiCard çağrısında verir — etiketsiz render kod yolu yok).
+    expect(find.text('ÖRNEK İÇGÖRÜ'), findsOneWidget);
+    expect(
+        find.text('Uykun 6 saatin altına düştüğü haftalarda '
+            'harcamaların %23 artıyor.'),
+        findsOneWidget);
+    expect(
+        find.textContaining('LifeOS bunu SENİN verinle hesaplar'),
+        findsOneWidget);
+
     // Onay yokken Başla disabled
     final startBtn = tester
         .widget<FilledButton>(find.widgetWithText(FilledButton, 'Başla'));
@@ -152,5 +164,7 @@ void main() {
 
     // 6: bildirim pre-prompt göründü
     expect(find.text('Akşam rutinini hatırlatalım mı?'), findsOneWidget);
+    // 10.3 izin mikro-kopyası — bildirim izni ekranında kısa dürüst teyit.
+    expect(find.text('Hatırlatmalar cihazında planlanır — onlara dair hiçbir şey cihazdan çıkmaz.'), findsOneWidget);
   });
 }

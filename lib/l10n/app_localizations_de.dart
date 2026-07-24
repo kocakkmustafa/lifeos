@@ -742,6 +742,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Informationen, die du angibst, bleiben AUF DEINEM GERÄT und bilden dein persönliches Gehirn. Nichts davon wird in die Cloud gesendet – teile so viel du möchtest, alles ist optional.';
 
   @override
+  String get privacyHook3 =>
+      'You\'re not asking a server — you\'re asking your own phone. LifeOS\'s AI thinks entirely on-device, without ever touching the internet.';
+
+  @override
   String get brainSetupHealthSection => '🩺 GESUNDHEITSPROFIL';
 
   @override
@@ -7134,6 +7138,17 @@ class AppLocalizationsDe extends AppLocalizations {
       'A smartwatch isn\'t required — LifeOS works fully with your phone\'s data and what you log by hand.';
 
   @override
+  String get onboardingAhaExampleTag => 'EXAMPLE INSIGHT';
+
+  @override
+  String get onboardingAhaExampleInsight =>
+      'In weeks your sleep drops below 6 hours, your spending rises by 23%.';
+
+  @override
+  String get onboardingAhaExampleSubtitle =>
+      'After 2 weeks of data, LifeOS calculates this from YOUR own data — it doesn\'t make it up, it shows you the evidence.';
+
+  @override
   String get onb2IntentTitle => 'Was möchtest du gerade am meisten verbessern?';
 
   @override
@@ -7290,6 +7305,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get onb2NotifFootnote =>
       'Kein Spam. Ein sanfter Anstoß, nur zur Zeit deiner Routine.';
+
+  @override
+  String get privacyHookPermissionMicro =>
+      'Reminders are scheduled on your device — nothing about them leaves it.';
 
   @override
   String get onb2NotifDecline => 'Jetzt nicht';
@@ -7473,6 +7492,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get pw2FreePrice => '₺0';
 
   @override
+  String get privacyHook5 =>
+      'The one thing that doesn\'t change when you upgrade: your data still stays on your phone — nothing leaves unless you turn on sync.';
+
+  @override
+  String get paywallFreeTierPromise =>
+      'The free tier will never be pulled out from under you — what\'s free today stays free.';
+
+  @override
   String get twinStateEmpty =>
       'Wir lernen uns gerade kennen. Ich werde schärfer, je mehr du mich fütterst.';
 
@@ -7522,6 +7549,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get healthPhoneEnough =>
       'No wearable? LifeOS works fully with just your phone.';
+
+  @override
+  String get privacyHook2 =>
+      'LifeOS isn\'t a cloud service — it\'s a private mind in your pocket. Your health, habits, and routines live encrypted, only on your device.';
 
   @override
   String get healthSourceApple => 'Apple Health';

@@ -739,6 +739,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Verdiğin bilgiler CİHAZINDA kalır; sana özel beynini oluşturur. Hiçbiri buluta gönderilmez — istediğin kadarını paylaş, hepsi opsiyonel.';
 
   @override
+  String get privacyHook3 =>
+      'Sorularınızı bir sunucuya değil, kendi telefonunuza soruyorsunuz: LifeOS\'un yapay zekası internete hiç çıkmadan, tamamen cihazınızda düşünür.';
+
+  @override
   String get brainSetupHealthSection => '🩺 SAĞLIK PROFİLİ';
 
   @override
@@ -7079,6 +7083,17 @@ class AppLocalizationsTr extends AppLocalizations {
       'Akıllı saat şart değil — LifeOS telefonundaki verilerle ve elle girdiklerinle eksiksiz çalışır.';
 
   @override
+  String get onboardingAhaExampleTag => 'ÖRNEK İÇGÖRÜ';
+
+  @override
+  String get onboardingAhaExampleInsight =>
+      'Uykun 6 saatin altına düştüğü haftalarda harcamaların %23 artıyor.';
+
+  @override
+  String get onboardingAhaExampleSubtitle =>
+      '2 hafta veri girince LifeOS bunu SENİN verinle hesaplar — uydurmaz, kanıtıyla gösterir.';
+
+  @override
   String get onb2IntentTitle => 'Şu an en çok neyi düzeltmek istiyorsun?';
 
   @override
@@ -7235,6 +7250,10 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get onb2NotifFootnote =>
       'Spam yok. Sadece seçtiğin rutinin saatinde, tek nazik dokunuş.';
+
+  @override
+  String get privacyHookPermissionMicro =>
+      'Hatırlatmalar cihazında planlanır — onlara dair hiçbir şey cihazdan çıkmaz.';
 
   @override
   String get onb2NotifDecline => 'Şimdilik kapalı';
@@ -7417,6 +7436,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pw2FreePrice => '₺0';
 
   @override
+  String get privacyHook5 =>
+      'Yükselttiğinizde de değişmeyen tek şey: verileriniz hâlâ telefonunuzda — sen senkronu açmadıkça hiçbir şey cihazdan çıkmaz.';
+
+  @override
+  String get paywallFreeTierPromise =>
+      'Ücretsiz katman asla kaldırılmaz — bugün ücretsiz olan, ücretsiz kalır.';
+
+  @override
   String get twinStateEmpty => 'Henüz tanışıyoruz. Besledikçe netleşeceğim.';
 
   @override
@@ -7465,6 +7492,10 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get healthPhoneEnough =>
       'Akıllı saat yok mu? LifeOS sadece telefonunla da eksiksiz çalışır.';
+
+  @override
+  String get privacyHook2 =>
+      'LifeOS bir bulut hizmeti değil, cebinizdeki özel bir zihin: sağlık, alışkanlık ve rutin verileriniz yalnızca sizin cihazınızda, şifreli olarak yaşar.';
 
   @override
   String get healthSourceApple => 'Apple Health';

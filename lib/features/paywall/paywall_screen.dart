@@ -169,6 +169,28 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                     const SizedBox(height: 12),
                     _ErrorBanner(message: _errorMessage!),
                   ],
+                  const SizedBox(height: 16),
+                  // 10.3 gizlilik cümle #5 + 10.7 TR fiyat ilkesi — paywall'ın
+                  // dürüstlük katmanı; iki ayrı tek-satırlık teyit, tablo/
+                  // sheet düzenini bozmaz (paywall_sheet.dart kendi UI'ı
+                  // olmadığı için burada çiftlenmiyor).
+                  Center(
+                    child: Text(
+                      l10n.privacyHook5,
+                      textAlign: TextAlign.center,
+                      style: LifeType.caption(context).copyWith(
+                          fontSize: 11.5, color: LifeTokens.inkTertiary),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Center(
+                    child: Text(
+                      l10n.paywallFreeTierPromise,
+                      textAlign: TextAlign.center,
+                      style: LifeType.caption(context).copyWith(
+                          fontSize: 11.5, color: LifeTokens.inkTertiary),
+                    ),
+                  ),
                   const SizedBox(height: 24),
 
                   // ── Legal footer (her varyantta) ──
