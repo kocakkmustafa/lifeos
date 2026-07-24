@@ -44,13 +44,16 @@ void main() {
     expect(
       find.text(
           'Yükselttiğinizde de değişmeyen tek şey: verileriniz hâlâ '
-          'yalnızca sizin telefonunuzda.'),
+          'telefonunuzda — sen senkronu açmadıkça hiçbir şey cihazdan '
+          'çıkmaz.'),
       findsOneWidget,
     );
-    // 10.7 TR fiyat ilkesi — dürüst tek satır.
+    // 10.7 TR fiyat ilkesi — KURUCU-ONAYLI GENİŞ vaat (2026-07-24):
+    // "bugün ücretsiz olan, ücretsiz kalır" — K17 fiyat çalışması serbest
+    // katmanı DARALTAMAZ. Bu test o vaadin metnini kilitler.
     expect(
-      find.text('Ücretsiz katman asla aniden kaldırılmaz — bugün '
-          'ücretsiz olan çekirdek, ücretsiz kalır.'),
+      find.text('Ücretsiz katman asla kaldırılmaz — bugün '
+          'ücretsiz olan, ücretsiz kalır.'),
       findsOneWidget,
     );
   });

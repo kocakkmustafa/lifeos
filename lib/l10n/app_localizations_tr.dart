@@ -7253,7 +7253,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get privacyHookPermissionMicro =>
-      'Bu veri yalnızca cihazınızda kalır.';
+      'Hatırlatmalar cihazında planlanır — onlara dair hiçbir şey cihazdan çıkmaz.';
 
   @override
   String get onb2NotifDecline => 'Şimdilik kapalı';
@@ -7437,11 +7437,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get privacyHook5 =>
-      'Yükselttiğinizde de değişmeyen tek şey: verileriniz hâlâ yalnızca sizin telefonunuzda.';
+      'Yükselttiğinizde de değişmeyen tek şey: verileriniz hâlâ telefonunuzda — sen senkronu açmadıkça hiçbir şey cihazdan çıkmaz.';
 
   @override
   String get paywallFreeTierPromise =>
-      'Ücretsiz katman asla aniden kaldırılmaz — bugün ücretsiz olan çekirdek, ücretsiz kalır.';
+      'Ücretsiz katman asla kaldırılmaz — bugün ücretsiz olan, ücretsiz kalır.';
 
   @override
   String get twinStateEmpty => 'Henüz tanışıyoruz. Besledikçe netleşeceğim.';

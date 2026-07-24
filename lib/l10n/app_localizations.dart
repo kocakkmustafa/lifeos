@@ -13357,7 +13357,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyHookPermissionMicro.
   ///
   /// In en, this message translates to:
-  /// **'This data stays only on your device.'**
+  /// **'Reminders are scheduled on your device — nothing about them leaves it.'**
   String get privacyHookPermissionMicro;
 
   /// No description provided for @onb2NotifDecline.
@@ -13693,7 +13693,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyHook5.
   ///
   /// In en, this message translates to:
-  /// **'The one thing that doesn\'t change when you upgrade: your data still lives only on your phone.'**
+  /// **'The one thing that doesn\'t change when you upgrade: your data still stays on your phone — nothing leaves unless you turn on sync.'**
   String get privacyHook5;
 
   /// No description provided for @paywallFreeTierPromise.

@@ -7298,7 +7298,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get privacyHookPermissionMicro =>
-      'This data stays only on your device.';
+      'Reminders are scheduled on your device — nothing about them leaves it.';
 
   @override
   String get onb2NotifDecline => 'Не сейчас';
@@ -7482,7 +7482,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get privacyHook5 =>
-      'The one thing that doesn\'t change when you upgrade: your data still lives only on your phone.';
+      'The one thing that doesn\'t change when you upgrade: your data still stays on your phone — nothing leaves unless you turn on sync.';
 
   @override
   String get paywallFreeTierPromise =>

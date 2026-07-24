@@ -165,6 +165,6 @@ void main() {
     // 6: bildirim pre-prompt göründü
     expect(find.text('Akşam rutinini hatırlatalım mı?'), findsOneWidget);
     // 10.3 izin mikro-kopyası — bildirim izni ekranında kısa dürüst teyit.
-    expect(find.text('Bu veri yalnızca cihazınızda kalır.'), findsOneWidget);
+    expect(find.text('Hatırlatmalar cihazında planlanır — onlara dair hiçbir şey cihazdan çıkmaz.'), findsOneWidget);
   });
 }
