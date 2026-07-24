@@ -215,5 +215,20 @@ void main() {
       expect(report.errors, isEmpty);
       expect(report.warnings, ['drivvoUnverifiedVariant']);
     });
+
+    // Mühür P2-2: Refuelling'de dolu-ama-parse-edilemez Total, fallback da
+    // üretilemiyorsa SESSİZCE amount=null geçmez — badNumber verir
+    // (Expense/Service simetrisi).
+    test('Refuelling: virgül-ondalıklı Total + fallback yok → badNumber', () {
+      const content = '##Refuelling\n'
+          '"Odometer (km)","Date","Fuel","Price","Total cost","Volume",'
+          '"Full","Notes"\n'
+          '"1000","2024-05-01 10:00:00","Diesel","","21,15","","Yes",""';
+      final report = parseDrivvo(content);
+      expect(report.rows, isEmpty);
+      expect(report.errors, hasLength(1));
+      expect(report.errors.single.reason, 'badNumber');
+      expect(report.errors.single.detail, '21,15');
+    });
   });
 }

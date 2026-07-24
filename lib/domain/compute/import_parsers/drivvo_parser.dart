@@ -148,10 +148,12 @@ _DrivvoSection? _classifySectionName(String raw) {
       return _DrivvoSection.refuelling;
     case 'expense':
     case 'despesa':
+    case 'gasto': // detection regex'iyle tutarlılık (mühür rid'ı)
       return _DrivvoSection.expense;
     case 'service':
     case 'servicio':
     case 'servico':
+    case 'serviço':
       return _DrivvoSection.service;
     default:
       return null;
@@ -199,6 +201,14 @@ void _parseRefuellingSection({
       if (priceVal != null && volVal != null) {
         amount = priceVal * volVal;
       }
+    }
+    // Mühür P2-2 (Expense/Service simetrisi): Total DOLU ama parse
+    // edilemiyor VE fallback da üretilemiyorsa satırı sessizce amount=null
+    // ile geçirme — dürüst badNumber hatası ver (sessiz eksik-değer yasak).
+    if (totalRaw.isNotEmpty && totalVal == null && amount == null) {
+      errors.add(ImportRowError(
+          line: row.line, reason: 'badNumber', detail: totalRaw));
+      continue;
     }
 
     final volumeNote = volumeRaw.isEmpty

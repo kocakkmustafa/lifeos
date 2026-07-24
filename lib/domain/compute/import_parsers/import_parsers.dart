@@ -36,9 +36,20 @@ String? detectFormat(String content, {String? fileName}) {
     return 'fuelio';
   }
 
-  if (content.contains('##Refuelling') ||
-      content.contains('#Reabastecimiento') ||
-      content.contains('##Abastecimento')) {
+  // Drivvo bölüm işaretçisi — SATIR-DEMİRLİ (mühür P1 fix'i): yalnız
+  // Refuelling imzasına bakmak, parser'ın desteklediği yalnız-Service /
+  // yalnız-Expense gerçek dosyaları generic akışa düşürüyordu (İngilizce-2025
+  // gerçek dosya böyleydi). Tüm bölüm adları + tek/çift # toleransı; tam-satır
+  // eşleşme jenerik kelime çakışmasını ("Service" veri hücresinde geçebilir)
+  // önler. Fuelio'nun boşluklu `"## Vehicle"` başlığı bilinçli EŞLEŞMEZ
+  // (boşluksuz `#{1,2}Vehicle` deseni) ve Fuelio kontrolü zaten önce koşar.
+  final drivvoSection = RegExp(
+    r'^"?#{1,2}(Refuelling|Reabastecimiento|Abastecimento|Expense|Despesa|'
+    r'Gasto|Service|Servicio|Servi[cç]o|Vehicle)"?\s*$',
+    multiLine: true,
+    caseSensitive: false,
+  );
+  if (drivvoSection.hasMatch(content)) {
     return 'drivvo';
   }
 
