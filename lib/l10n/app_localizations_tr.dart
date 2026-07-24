@@ -11456,6 +11456,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Geçerli bir link gir (http:// ya da https:// ile başlamalı)';
 
   @override
+  String get courseFormValidationEndDate =>
+      'Bitiş tarihi başlangıçtan önce olamaz';
+
+  @override
   String get courseTypeSchool => 'Okul';
 
   @override

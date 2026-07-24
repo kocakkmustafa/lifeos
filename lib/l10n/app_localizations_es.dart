@@ -11523,6 +11523,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Enter a valid link (starting with http:// or https://)';
 
   @override
+  String get courseFormValidationEndDate =>
+      'End date can\'t be before the start date';
+
+  @override
   String get courseTypeSchool => 'School';
 
   @override

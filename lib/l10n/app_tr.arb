@@ -5266,6 +5266,7 @@
   "courseFormSave": "Kaydet",
   "courseFormValidationNameRequired": "Ad zorunlu",
   "courseFormValidationCertificateUrl": "Geçerli bir link gir (http:// ya da https:// ile başlamalı)",
+  "courseFormValidationEndDate": "Bitiş tarihi başlangıçtan önce olamaz",
   "courseTypeSchool": "Okul",
   "courseTypeOnline": "Online",
   "courseTypeBook": "Kitap",

@@ -62,6 +62,9 @@ class _CourseFormScreenState extends ConsumerState<CourseFormScreen> {
         uri.host.isNotEmpty;
   }
 
+  /// Bitiş tarihi opsiyoneldir; verilmişse başlangıçtan ÖNCE olamaz.
+  bool get _endDateValid => _endDate == null || !_endDate!.isBefore(_startDate);
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -144,6 +147,9 @@ class _CourseFormScreenState extends ConsumerState<CourseFormScreen> {
             label: l10n.courseFormFieldEndDate,
             value: _endDate,
             onPicked: (d) => setState(() => _endDate = d),
+            errorText: _showValidation && !_endDateValid
+                ? l10n.courseFormValidationEndDate
+                : null,
           ),
           const SizedBox(height: LifeTokens.space5),
           Row(
@@ -192,6 +198,7 @@ class _CourseFormScreenState extends ConsumerState<CourseFormScreen> {
     required String label,
     required DateTime? value,
     required ValueChanged<DateTime> onPicked,
+    String? errorText,
   }) {
     return InkWell(
       onTap: () async {
@@ -205,7 +212,7 @@ class _CourseFormScreenState extends ConsumerState<CourseFormScreen> {
         if (picked != null) onPicked(picked);
       },
       child: InputDecorator(
-        decoration: InputDecoration(labelText: label),
+        decoration: InputDecoration(labelText: label, errorText: errorText),
         child: Text(
           value != null ? _fmtDate(value) : '—',
           style: LifeType.body(context).copyWith(fontSize: 14),
@@ -216,7 +223,7 @@ class _CourseFormScreenState extends ConsumerState<CourseFormScreen> {
 
   Future<void> _handleSave(BuildContext context, AppLocalizations l10n) async {
     final name = _nameCtrl.text.trim();
-    if (name.isEmpty || !_certificateUrlValid) {
+    if (name.isEmpty || !_certificateUrlValid || !_endDateValid) {
       setState(() => _showValidation = true);
       return;
     }

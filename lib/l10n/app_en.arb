@@ -5269,6 +5269,7 @@
   "courseFormSave": "Save",
   "courseFormValidationNameRequired": "Name is required",
   "courseFormValidationCertificateUrl": "Enter a valid link (starting with http:// or https://)",
+  "courseFormValidationEndDate": "End date can't be before the start date",
   "courseTypeSchool": "School",
   "courseTypeOnline": "Online",
   "courseTypeBook": "Book",

@@ -20758,6 +20758,12 @@ abstract class AppLocalizations {
   /// **'Enter a valid link (starting with http:// or https://)'**
   String get courseFormValidationCertificateUrl;
 
+  /// No description provided for @courseFormValidationEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'End date can\'t be before the start date'**
+  String get courseFormValidationEndDate;
+
   /// No description provided for @courseTypeSchool.
   ///
   /// In en, this message translates to:

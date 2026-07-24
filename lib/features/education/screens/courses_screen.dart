@@ -106,10 +106,18 @@ class CoursesScreen extends ConsumerWidget {
               fontWeight: FontWeight.w500,
             )),
       ),
-      confirmDismiss: (_) => _confirmDelete(context, l10n),
-      onDismissed: (_) async {
-        await ref.read(coursesRepositoryProvider).softDeleteCourse(course.id);
-        ref.invalidate(coursesListProvider);
+      // Silme burada, confirmDismiss İÇİNDE olur ve her zaman false döner —
+      // Dismissible kendini asla dismiss etmez (async-sil sırasında
+      // "dismissed ama hâlâ ağaçta" assertion riski yok). Onaylanan silme
+      // sonrası liste `coursesListProvider` invalidate ile yenilenir; satır
+      // veriden düşünce zaten görünümden kalkar.
+      confirmDismiss: (_) async {
+        final ok = await _confirmDelete(context, l10n);
+        if (ok) {
+          await ref.read(coursesRepositoryProvider).softDeleteCourse(course.id);
+          ref.invalidate(coursesListProvider);
+        }
+        return false;
       },
       child: InkWell(
         onTap: () => context.push('/education/courses/${course.id}/edit'),
@@ -206,6 +214,7 @@ class CoursesScreen extends ConsumerWidget {
   Future<void> _openCertificate(String url) async {
     final uri = Uri.tryParse(url);
     if (uri == null) return;
+    if (uri.scheme != 'http' && uri.scheme != 'https') return;
     try {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     } catch (_) {

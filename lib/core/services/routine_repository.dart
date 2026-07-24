@@ -185,7 +185,10 @@ class RoutineRepository {
   }
 
   /// v2 L8.3 — [day]'de tamamlanmış (soft-delete edilmemiş, `completed=true`)
-  /// rutin log satırı sayısı. Today > çapraz-özet kartı için.
+  /// DISTINCT rutin sayısı. Today > çapraz-özet kartı için. `markCompleted`
+  /// idempotent DEĞİL — her çağrı yeni uuid'li bir log satırı yazar, bu
+  /// yüzden satır sayısı değil `routineId.toSet().length` sayılır (aynı
+  /// desen: rutin detay ekranı + streak/heatmap hesaplaması).
   Future<int> countCompletedOn(DateTime day) async {
     final dateStr =
         '${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
@@ -195,7 +198,7 @@ class RoutineRepository {
           l.completed.equals(true) &
           l.deletedAt.isNull());
     final rows = await query.get();
-    return rows.length;
+    return rows.map((r) => r.routineId).toSet().length;
   }
 
   /// Fetch a single routine by id (or null if soft-deleted / missing).

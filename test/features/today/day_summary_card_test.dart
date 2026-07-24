@@ -94,4 +94,67 @@ void main() {
     expect(find.textContaining('1 rutin'), findsOneWidget);
     expect(find.textContaining('antrenman'), findsNothing);
   });
+
+  test(
+      'countCompletedOn aynı rutine iki markCompleted çağrısında DISTINCT '
+      'sayar (1, satır sayısı 2 değil)', () async {
+    final routineId = await routineRepo.createCustom(
+      name: 'Çift dokunuş rutini',
+      moduleType: 'education',
+      frequency: 'Her gün',
+    );
+
+    // markCompleted idempotent DEĞİL — her çağrı yeni uuid'li log satırı
+    // yazar. Aynı rutine aynı gün iki kez dokunmak "2 rutin" göstermemeli.
+    await routineRepo.markCompleted(routineId, testDate);
+    await routineRepo.markCompleted(routineId, testDate);
+
+    final count = await routineRepo.countCompletedOn(testDate);
+
+    expect(count, 1);
+  });
+
+  testWidgets(
+      'tamamlama sonrası invalidate → kart güncel sayıyı gösterir',
+      (tester) async {
+    final container = ProviderContainer(overrides: [
+      todayDateProvider.overrideWith((ref) => testDate),
+      educationSummaryProvider(testDate).overrideWithValue(
+        const EducationSummary(),
+      ),
+      routineRepositoryProvider.overrideWithValue(routineRepo),
+      healthRepoV2Provider.overrideWithValue(_FakeHealthRepo(const [])),
+    ]);
+    addTearDown(container.dispose);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(
+          locale: Locale('tr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: DaySummaryCard()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Başlangıçta 0 rutin (DB boş) → kart hiç görünmez.
+    expect(find.textContaining('Bugün'), findsNothing);
+
+    // Gerçek yazım yolu: rutin tamamlanır, ardından uygulama kodundaki
+    // (today_routines_section.dart / routines_list_screen.dart) gibi
+    // provider invalidate edilir — kart donmamalı, yeni sayıyı göstermeli.
+    final routineId = await routineRepo.createCustom(
+      name: 'Test rutini',
+      moduleType: 'education',
+      frequency: 'Her gün',
+    );
+    await routineRepo.markCompleted(routineId, testDate);
+    container.invalidate(daySummaryRoutinesProvider(testDate));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('1 rutin'), findsOneWidget);
+  });
 }
