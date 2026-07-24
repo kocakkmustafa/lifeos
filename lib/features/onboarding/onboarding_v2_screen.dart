@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/app/di/onboarding_providers.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/core/services/subscription_service.dart';
@@ -142,9 +143,24 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
   }
 
   Future<void> _complete({bool openPaywall = false}) async {
+    // Onboarding'in BİTTİ kaydı Drift'e (OnboardingStates) yazılmak ZORUNDA:
+    // Drift doğruluk kaynağı, Hive yalnız router'ın açılışta okuduğu hızlı
+    // önbellek. Açılışta `OnboardingRepository.normalize()` (boot manager'dan)
+    // Hive'ı HER ZAMAN Drift'ten yeniden kurar.
+    //
+    // ESKİ HATA (2026-07-25 canlı simülatör turunda reprodüke edildi):
+    // burada YALNIZ Hive bayrağı yazılıyordu; Drift'te exitMode 'none'
+    // kaldığı için normalize() bir sonraki açılışta bayrağı false'a çeviriyor
+    // ve kullanıcı onboarding anketine geri atılıyordu — her soğuk açılışta.
     try {
-      await HiveService.writeOnboardingCompleted(true);
-    } catch (_) {}
+      await ref.read(onboardingRepositoryProvider).complete();
+    } catch (_) {
+      // Drift erişilemiyorsa en azından hızlı bayrağı koy: kullanıcı bu
+      // oturumda ankete geri düşmesin (normalize sonraki açılışta düzeltir).
+      try {
+        await HiveService.writeOnboardingCompleted(true);
+      } catch (_) {}
+    }
     if (!mounted) return;
     if (openPaywall) {
       await showPaywall(context);
