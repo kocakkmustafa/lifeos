@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="splash_background">#FFFFFF</color>
+
+    <!-- v2 L9.2 — ana ekran widget'ı (TodayWidgetProvider). Sistem
+         light/dark modundan bağımsız sabit koyu kart; LifeOS'un uygulama-içi
+         warm-paper paletiyle uyumlu (bkz. lib/shared/design/tokens.dart). -->
+    <color name="widget_background">#1F1E1B</color>
+    <color name="widget_text_primary">#FAF9F6</color>
+    <color name="widget_text_secondary">#B9B6AC</color>
+    <color name="widget_accent">#C86B3C</color>
 </resources>

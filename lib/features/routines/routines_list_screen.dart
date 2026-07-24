@@ -1,9 +1,11 @@
+import 'dart:async' show unawaited;
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/core/services/home_widget_service.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/domain/models/cross_module/routine.dart';
@@ -193,6 +195,9 @@ class _RoutinesListScreenState extends ConsumerState<RoutinesListScreen> {
                     await ref
                         .read(routineBrainSyncProvider)
                         .ingestCompletion(routineId: r.id, date: completedAt);
+                    // v2 L9.2 — widget canlı kalsın.
+                    unawaited(
+                        ref.read(homeWidgetServiceProvider).updateToday());
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       behavior: SnackBarBehavior.floating,

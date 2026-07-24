@@ -129,6 +129,25 @@ class RoutineRepository {
     return rows.map(RoutineMapper.fromData).toList();
   }
 
+  /// v2 L9.2 — bugün (veya [day]) tamamlanan DISTINCT rutin sayısı. Ana
+  /// ekran widget'ının "X/Y rutin" özetini beslemek için eklendi.
+  ///
+  /// `markCompleted` her çağrıda yeni bir log satırı ekler (id her seferinde
+  /// taze bir UUID — `insertOrReplace` id üzerinden eşleşmediği için aynı
+  /// rutin+gün için birden fazla `completed=true` satırı birikebilir), bu
+  /// yüzden ham satır sayısı yerine DISTINCT `routineId` sayılır.
+  Future<int> countCompletedOn(DateTime day) async {
+    final dateStr =
+        '${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
+    final rows = await (_db.select(_db.routineLogs)
+          ..where((l) =>
+              l.date.equals(dateStr) &
+              l.completed.equals(true) &
+              l.deletedAt.isNull()))
+        .get();
+    return rows.map((r) => r.routineId).toSet().length;
+  }
+
   /// Mark a routine as completed for a specific date. Idempotent — calling
   /// twice on the same day overwrites the existing log instead of erroring.
   ///

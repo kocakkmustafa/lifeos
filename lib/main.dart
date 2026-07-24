@@ -13,6 +13,7 @@ import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/services/app_health_logger.dart';
 import 'package:lifeos/core/services/connectivity_service.dart';
+import 'package:lifeos/core/services/home_widget_service.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
@@ -327,6 +328,9 @@ Future<void> _rehydrateRoutineNotifications(
       final status = DatabaseBootManager.status;
       if (status == DbBootStatus.success) {
         await notifSvc.rehydrateAll();
+        // v2 L9.2 — widget canlı kalsın: soğuk boot'ta bir kez ana ekran
+        // widget'ını günceller (fire-and-forget, hatası burayı etkilemez).
+        unawaited(container.read(homeWidgetServiceProvider).updateToday());
         return;
       }
       final stillBooting = status == DbBootStatus.idle ||
