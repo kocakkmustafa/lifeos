@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Runner ile paylaşılan App Group — Flutter `home_widget` verisini
+	     (summary/date) bu grup UserDefaults'ından okuruz. Kimlik üç yerde
+	     birebir aynı olmalı: burada, Runner.entitlements'ta ve
+	     LifeOSTodayWidget.swift `lifeOSWidgetGroupId`. -->
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.com.mustafakaankocak.lifeos</string>
+	</array>
+</dict>
+</plist>

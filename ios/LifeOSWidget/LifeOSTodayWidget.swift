@@ -2,10 +2,11 @@
 //  LifeOSTodayWidget.swift
 //  LifeOSWidget
 //
-//  v2 L9.1 — HAZIRLIK dosyası (Xcode'suz). Bu dosya henüz hiçbir Xcode
-//  target'ına dahil DEĞİL — bir sonraki ortak oturumda "LifeOSWidget" Widget
-//  Extension target'ı oluşturulup buraya eklenecek. Adım adım talimat:
-//  lifeos-v2-workspace/IOS-WIDGET-ORTAK-OTURUM.md
+//  v2 L9.1 — "LifeOSWidget" Widget Extension target'ının kaynak dosyası
+//  (target 2026-07-24'te xcodeproj gem'iyle programatik kuruldu; tarihsel
+//  kurulum senaryosu: lifeos-v2-workspace/IOS-WIDGET-ORTAK-OTURUM.md).
+//  Minimum iOS 17 (containerBackground); Runner minimumu 16 kalır —
+//  16'da uygulama çalışır, yalnız widget galeriye düşmez.
 //
 //  Veri kaynağı: Flutter tarafı `home_widget` paketiyle App Group üzerinden
 //  paylaşılan UserDefaults'a `summary` (örn. "Bugün 3/5 rutin") ve `date`
@@ -82,9 +83,14 @@ struct LifeOSTodayWidgetEntryView: View {
                 .lineLimit(2)
             Spacer(minLength: 0)
         }
-        .padding()
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Color(red: 0.12, green: 0.12, blue: 0.10)) // koyu kart (Android ile tutarlı)
+        // iOS 17+ (target minimumu): containerBackground zorunlu — düz
+        // .background() Xcode 15+/iOS 17 SDK'sında widget galerisinde
+        // "Please adopt containerBackground API" hatası üretir. Kenar
+        // boşluğunu sistemin içerik marjları sağlar (.padding() yok).
+        .containerBackground(for: .widget) {
+            Color(red: 0.12, green: 0.12, blue: 0.10) // koyu kart (Android ile tutarlı)
+        }
     }
 }
 
