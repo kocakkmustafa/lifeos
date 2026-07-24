@@ -217,7 +217,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
           case 'loopHabits':
             await _onReport(parseLoop({'Checkmarks.csv': content}));
           case 'drivvo':
-            setState(() => _stage = _ImportStage.drivvoUnsupported);
+            await _onDrivvoParsed(content);
           default:
             _startGenericMapping(content);
         }
@@ -287,6 +287,21 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     final report = parseDaylio(_daylioContent!,
         moodOverrides: Map.of(_daylioMoodSelections));
     _onReport(report);
+  }
+
+  // ── Drivvo (2026-07-24: format doğrulandı, bkz. drivvo_parser.dart) ──
+
+  /// [parseDrivvo] rows boş DÖNDÜRÜP 'drivvoUnverifiedVariant' uyarısı
+  /// verirse (yapısal olarak tutarsız/tanınmayan bir varyant) mevcut dürüst
+  /// "desteklenmiyor" kartı gösterilir; aksi halde normal önizleme akışına
+  /// geçilir (diğer formatlarla aynı yol).
+  Future<void> _onDrivvoParsed(String content) async {
+    final report = parseDrivvo(content);
+    if (report.rows.isEmpty && report.warnings.contains('drivvoUnverifiedVariant')) {
+      setState(() => _stage = _ImportStage.drivvoUnsupported);
+      return;
+    }
+    await _onReport(report);
   }
 
   // ── Aşama B — generic CSV kolon eşleme ──────────────────────────────
@@ -662,11 +677,12 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
 
 // ── Drivvo dürüst-red kartı ────────────────────────────────────────────
 //
-// Drivvo dosyası [detectFormat] tarafından TANINIR ama import_parsers.dart
-// barrel'ında bilinçli olarak bir `parseDrivvo` YOKTUR (K22 sapma notu —
-// üçüncü-taraf format varsayımı gerçek bir dosyayla doğrulanamadı). Bu kart
-// provider'sız SAF widget'tır — widget testinde dosya-seçici tetiklemeden
-// doğrudan render edilir.
+// [parseDrivvo] 2026-07-24'te eklendi (bkz. drivvo_parser.dart) ama her
+// Drivvo varyantını garanti edemez — yapısal olarak tutarsız/tanınmayan bir
+// dosyada rows boş + 'drivvoUnverifiedVariant' uyarısı döner ve bu kart
+// gösterilir (bkz. [_ImportScreenState._onDrivvoParsed]). Provider'sız SAF
+// widget'tır — widget testinde dosya-seçici tetiklemeden doğrudan render
+// edilir.
 class ImportDrivvoUnsupportedCard extends StatelessWidget {
   final String message;
   const ImportDrivvoUnsupportedCard({super.key, required this.message});
@@ -975,6 +991,7 @@ String _formatLabel(AppLocalizations l10n, String format) => switch (format) {
       'daylio' => l10n.importFormatDaylio,
       'loopHabits' => l10n.importFormatLoopHabits,
       'genericFinance' => l10n.importFormatGenericFinance,
+      'drivvo' => l10n.importFormatDrivvo,
       _ => format,
     };
 

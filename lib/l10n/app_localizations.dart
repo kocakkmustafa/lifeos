@@ -20257,7 +20257,7 @@ abstract class AppLocalizations {
   /// No description provided for @importSupportedFormats.
   ///
   /// In en, this message translates to:
-  /// **'Supported formats: Fuelio · Daylio · Loop Habit Tracker · Generic CSV'**
+  /// **'Supported formats: Fuelio · Drivvo · Daylio · Loop Habit Tracker · Generic CSV'**
   String get importSupportedFormats;
 
   /// No description provided for @importPickFile.
@@ -20269,7 +20269,7 @@ abstract class AppLocalizations {
   /// No description provided for @importDrivvoUnsupported.
   ///
   /// In en, this message translates to:
-  /// **'This looks like a Drivvo file, but we haven\'t been able to verify the format against a real export, so it isn\'t supported yet. Share a real Drivvo export file with us and we\'ll add it.'**
+  /// **'We couldn\'t verify this Drivvo file\'s variant — share it with us and we\'ll add support for it.'**
   String get importDrivvoUnsupported;
 
   /// No description provided for @importGenericPreviewTitle.
@@ -20415,6 +20415,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Generic CSV'**
   String get importFormatGenericFinance;
+
+  /// No description provided for @importFormatDrivvo.
+  ///
+  /// In en, this message translates to:
+  /// **'Drivvo'**
+  String get importFormatDrivvo;
 
   /// No description provided for @importTargetVehicleLabel.
   ///

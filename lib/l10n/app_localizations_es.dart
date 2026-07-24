@@ -11243,14 +11243,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get importSupportedFormats =>
-      'Supported formats: Fuelio · Daylio · Loop Habit Tracker · Generic CSV';
+      'Supported formats: Fuelio · Drivvo · Daylio · Loop Habit Tracker · Generic CSV';
 
   @override
   String get importPickFile => 'Choose file';
 
   @override
   String get importDrivvoUnsupported =>
-      'This looks like a Drivvo file, but we haven\'t been able to verify the format against a real export, so it isn\'t supported yet. Share a real Drivvo export file with us and we\'ll add it.';
+      'We couldn\'t verify this Drivvo file\'s variant — share it with us and we\'ll add support for it.';
 
   @override
   String get importGenericPreviewTitle => 'First 5 rows';
@@ -11332,6 +11332,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get importFormatGenericFinance => 'Generic CSV';
+
+  @override
+  String get importFormatDrivvo => 'Drivvo';
 
   @override
   String get importTargetVehicleLabel => 'Target vehicle';

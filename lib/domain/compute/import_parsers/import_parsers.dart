@@ -1,25 +1,32 @@
-/// v2 L6 WP1 — import parser barrel + format algılama (SAF Dart).
+/// v2 L6/L8 WP1 — import parser barrel + format algılama (SAF Dart).
 ///
 /// SAF Dart: drift/data/flutter importu YASAK (tool/architecture_check.sh).
 ///
-/// NOT — Drivvo BİLİNÇLİ desteklenmiyor: format yalnızca gerçek bir dosya
-/// örneğiyle doğrulanamayan, üçüncü-taraf pozisyonel varsayımlarla biliniyordu.
-/// Dürüstlük ilkesi gereği doğrulanmamış bir parser sevk edilmedi — bu bir
-/// eksiklik değil, bilinçli karar (kayıt: K22 sapma notu). [detectFormat]
-/// Drivvo dosyalarını TANIR (UI dürüst "desteklenmiyor" mesajı verebilsin
-/// diye) ama içeriğini PARSE ETMEZ; bir parseDrivvo fonksiyonu YOKTUR.
+/// NOT — Drivvo 2026-07-24'te doğrulandı: format önceden (K22) yalnızca
+/// gerçek bir dosya örneğiyle doğrulanamayan, üçüncü-taraf pozisyonel
+/// varsayımlarla biliniyordu; dürüstlük ilkesi gereği o dönem parser sevk
+/// edilmemişti. 3 gerçek Drivvo dışa aktarım dosyasıyla (İtalyanca/İngilizce/
+/// Danca, iki şema nesli) + iki üçüncü-taraf üretim parser'ıyla çapraz
+/// doğrulama sonrası [parseDrivvo] eklendi (bkz. `drivvo_parser.dart`).
+/// PT/ES başlık varyantları (Reabastecimiento/Abastecimento/Despesa/
+/// Servicio/Servico) yapısal çekirdek eşlemeyle çalışır; yapısal olarak
+/// tutarsız bir varyantla karşılaşılırsa (kolon sayısı<5, tarih parse
+/// edilemiyor) parser satırları reddeder ve dürüst bir uyarı döner —
+/// [detectFormat]'ın 'drivvo' dönüşü AYNEN kalır.
 library;
 
 export 'csv_reader.dart';
 export 'daylio_parser.dart';
+export 'drivvo_parser.dart';
 export 'fuelio_parser.dart';
 export 'generic_finance_parser.dart';
 export 'loop_parser.dart';
 
 /// İçerik/dosya adına bakarak Format algılar.
 ///
-/// Dönüş: 'fuelio' | 'daylio' | 'loopHabits' | 'drivvo' (tanınır ama parse
-/// edilmez — UI dürüst mesaj gösterir) | null (→ generic akışı UI'da seçilir).
+/// Dönüş: 'fuelio' | 'daylio' | 'loopHabits' | 'drivvo' (bkz. [parseDrivvo] —
+/// tutarsız/tanınmayan varyantlarda UI dürüst mesaj gösterir) | null (→
+/// generic akışı UI'da seçilir).
 String? detectFormat(String content, {String? fileName}) {
   if (fileName != null && fileName.toLowerCase().endsWith('.zip')) {
     return 'loopHabits';
