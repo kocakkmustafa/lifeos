@@ -199,6 +199,8 @@ class _RoutinesListScreenState extends ConsumerState<RoutinesListScreen> {
                     await ref
                         .read(routineBrainSyncProvider)
                         .ingestCompletion(routineId: r.id, date: completedAt);
+                    // v2 L9.2 — widget güncellemesi markCompleted'in
+                    // merkezî onMutated kancasından gelir (mühür fix P1).
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       behavior: SnackBarBehavior.floating,

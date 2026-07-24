@@ -113,6 +113,10 @@ dependencies:
   # Loop'un ZIP export'unu saf-Dart açmak için.
   file_selector: ^1.0.3
   archive: ^4.0.2
+  # v2 L9.2 — Android ana ekran widget'ı (bugün X/Y rutin özeti). Flutter ↔
+  # native köprüsü: SharedPreferences (Android) / UserDefaults+App Group
+  # (iOS, L9.1 Xcode ortak oturumunda bağlanacak).
+  home_widget: ^0.7.0
 
 dev_dependencies:
   flutter_test:

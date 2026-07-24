@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v2 L9.2 — LifeOS "Bugün" ana ekran widget'ı boyut/güncelleme
+     tanımı. updatePeriodMillis=0: OS periyodik güncellemesi YOK, güncelleme
+     yalnız uygulamadan `HomeWidget.updateWidget` ile push'lanır (bkz.
+     lib/core/services/home_widget_service.dart). -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="110dp"
+    android:minHeight="40dp"
+    android:targetCellWidth="2"
+    android:targetCellHeight="1"
+    android:updatePeriodMillis="0"
+    android:initialLayout="@layout/lifeos_today_widget"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen">
+</appwidget-provider>

@@ -15,8 +15,11 @@ FAIL=0
 # systemStrain/overtraining regression (restingHR: 62, hrvCurrent: 55, ...).
 # Honest code reads real providers, or passes 0 (no contribution) / null.
 echo "Checking for fabricated biometric constants..."
+# NOT: rg çağrılarına açık `lib` yolu verilir — yol argümanı olmayan rg,
+# stdin bir pipe olduğunda (CI/araç kabukları) dosya taramak yerine hiç
+# kapanmayan stdin'i okumaya geçip SONSUZ ASILIR (2026-07-24 kök-neden).
 if rg -n --glob 'lib/features/**' -g '!*_test.dart' \
-    -e '(restingHR(Current|Baseline)?|hrvCurrent|hrvBaseline|baselineHRV|baselineRHR|currentWeekLoad|previousWeekLoad)\s*:\s*[1-9][0-9.]*'; then
+    -e '(restingHR(Current|Baseline)?|hrvCurrent|hrvBaseline|baselineHRV|baselineRHR|currentWeekLoad|previousWeekLoad)\s*:\s*[1-9][0-9.]*' lib; then
   echo "❌ Hardcoded biometric value passed to a health computation (fabricated data)."
   FAIL=1
 fi
@@ -25,7 +28,7 @@ fi
 # Empty tap/press handlers = a control that looks live but does nothing.
 echo "Checking for dead (empty) tap/press handlers..."
 if rg -nU --glob 'lib/**' -g '!*_test.dart' \
-    -e 'on(Pressed|Tap|Cta)\s*:\s*\(\s*\)\s*(async\s*)?\{\s*\}'; then
+    -e 'on(Pressed|Tap|Cta)\s*:\s*\(\s*\)\s*(async\s*)?\{\s*\}' lib; then
   echo "❌ Empty onPressed/onTap/onCta handler (dead button)."
   FAIL=1
 fi

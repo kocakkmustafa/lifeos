@@ -13,6 +13,7 @@ import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/services/app_health_logger.dart';
 import 'package:lifeos/core/services/connectivity_service.dart';
+import 'package:lifeos/core/services/home_widget_service.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
@@ -20,6 +21,7 @@ import 'package:lifeos/core/services/performance_logger.dart';
 import 'package:lifeos/core/error/error_handler.dart';
 import 'package:lifeos/core/utils/startup_tracker.dart';
 import 'package:lifeos/app/di/health_integration_providers.dart';
+import 'package:lifeos/app/di/home_widget_providers.dart';
 
 import 'package:flutter_gemma/flutter_gemma.dart' show FlutterGemma;
 import 'package:lifeos/features/brain/brain_persistence.dart';
@@ -216,6 +218,8 @@ Future<void> main() async {
       overrides: [
         ...healthIntegrationOverrides,
         ...brainOverrides,
+        // v2 L9.2 mühür fix (P1) — merkezî widget-mutasyon kancası.
+        ...homeWidgetWiringOverrides,
       ],
     );
     StartupTracker.mark('T2: Composition root ready');
@@ -327,6 +331,9 @@ Future<void> _rehydrateRoutineNotifications(
       final status = DatabaseBootManager.status;
       if (status == DbBootStatus.success) {
         await notifSvc.rehydrateAll();
+        // v2 L9.2 — widget canlı kalsın: soğuk boot'ta bir kez ana ekran
+        // widget'ını günceller (fire-and-forget, hatası burayı etkilemez).
+        unawaited(container.read(homeWidgetServiceProvider).updateToday());
         return;
       }
       final stillBooting = status == DbBootStatus.idle ||

@@ -94,6 +94,10 @@ class TodayRoutinesSection extends ConsumerWidget {
                     unawaited(ref
                         .read(reviewPromptServiceProvider)
                         .recordPositiveMoment());
+                    // v2 L9.2 — widget güncellemesi ARTIK burada değil:
+                    // RoutineRepository.markCompleted'in merkezî
+                    // onMutated kancası tetikler (mühür fix P1, bkz.
+                    // lib/app/di/home_widget_providers.dart).
                   },
                   // L2.2: bilinçli atlama — kutlama yok, beyin-ingest yok;
                   // yalnız kayıt + yargısız onay snack'i.
@@ -104,6 +108,9 @@ class TodayRoutinesSection extends ConsumerWidget {
                     // v2 L8.3 — atlama da RoutineLogs'a yazar; kart tazelenir.
                     ref.invalidate(
                         daySummaryRoutinesProvider(ref.read(todayDateProvider)));
+                    // v2 L9.2 — ana-ekran widget'ı için ek çağrı GEREKMEZ:
+                    // güncelleme markSkipped'in merkezî onMutated kancasından
+                    // gelir (mühür fix P1).
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       behavior: SnackBarBehavior.floating,
