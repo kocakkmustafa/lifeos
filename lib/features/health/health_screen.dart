@@ -105,6 +105,15 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
             style: LifeType.caption(context)
                 .copyWith(fontSize: 11.5, color: LifeTokens.inkTertiary),
           ),
+          const SizedBox(height: 4),
+          // 10.3 gizlilik cümle #2 — hassas sağlık izni öncesi güvence;
+          // healthPhoneEnough ("cihazın yeter") ile ÇAKIŞMAZ, veri-nerede-
+          // yaşar sorusunu ayrıca yanıtlar; yan yana anlamlı durur.
+          Text(
+            AppLocalizations.of(context)!.privacyHook2,
+            style: LifeType.caption(context)
+                .copyWith(fontSize: 11.5, color: LifeTokens.inkTertiary),
+          ),
           const SizedBox(height: LifeTokens.space5),
           AiCard(
             roleTag: AppLocalizations.of(context)!.healthRoleCoach,

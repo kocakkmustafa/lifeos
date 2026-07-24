@@ -737,6 +737,10 @@ class AppLocalizationsKo extends AppLocalizations {
       '입력하는 정보는 기기에 저장되어 당신만의 브레인을 만듭니다. 클라우드로 전송되지 않으며, 원하는 만큼만 공유하면 됩니다 — 모두 선택 사항입니다.';
 
   @override
+  String get privacyHook3 =>
+      'You\'re not asking a server — you\'re asking your own phone. LifeOS\'s AI thinks entirely on-device, without ever touching the internet.';
+
+  @override
   String get brainSetupHealthSection => '🩺 건강 프로필';
 
   @override
@@ -6963,6 +6967,17 @@ class AppLocalizationsKo extends AppLocalizations {
       'A smartwatch isn\'t required — LifeOS works fully with your phone\'s data and what you log by hand.';
 
   @override
+  String get onboardingAhaExampleTag => 'EXAMPLE INSIGHT';
+
+  @override
+  String get onboardingAhaExampleInsight =>
+      'In weeks your sleep drops below 6 hours, your spending rises by 23%.';
+
+  @override
+  String get onboardingAhaExampleSubtitle =>
+      'After 2 weeks of data, LifeOS calculates this from YOUR own data — it doesn\'t make it up, it shows you the evidence.';
+
+  @override
   String get onb2IntentTitle => '지금 가장 개선하고 싶은 것은 무엇인가요?';
 
   @override
@@ -7112,6 +7127,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get onb2NotifFootnote => '스팸 없음. 루틴 시간에만, 부드러운 한 번의 알림.';
+
+  @override
+  String get privacyHookPermissionMicro =>
+      'This data stays only on your device.';
 
   @override
   String get onb2NotifDecline => '지금은 끔';
@@ -7290,6 +7309,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pw2FreePrice => '₺0';
 
   @override
+  String get privacyHook5 =>
+      'The one thing that doesn\'t change when you upgrade: your data still lives only on your phone.';
+
+  @override
+  String get paywallFreeTierPromise =>
+      'The free tier will never be pulled out from under you — what\'s free today stays free.';
+
+  @override
   String get twinStateEmpty => '이제 막 만났어요. 채울수록 또렷해질 거예요.';
 
   @override
@@ -7335,6 +7362,10 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get healthPhoneEnough =>
       'No wearable? LifeOS works fully with just your phone.';
+
+  @override
+  String get privacyHook2 =>
+      'LifeOS isn\'t a cloud service — it\'s a private mind in your pocket. Your health, habits, and routines live encrypted, only on your device.';
 
   @override
   String get healthSourceApple => 'Apple Health';

@@ -1410,6 +1410,12 @@ abstract class AppLocalizations {
   /// **'The information you provide stays ON YOUR DEVICE and builds your personal brain. None of it is sent to the cloud — share as much as you like, it\'s all optional.'**
   String get brainSetupSubtitle;
 
+  /// No description provided for @privacyHook3.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re not asking a server — you\'re asking your own phone. LifeOS\'s AI thinks entirely on-device, without ever touching the internet.'**
+  String get privacyHook3;
+
   /// No description provided for @brainSetupHealthSection.
   ///
   /// In en, this message translates to:
@@ -13030,6 +13036,24 @@ abstract class AppLocalizations {
   /// **'A smartwatch isn\'t required — LifeOS works fully with your phone\'s data and what you log by hand.'**
   String get onboardingPhoneEnough;
 
+  /// No description provided for @onboardingAhaExampleTag.
+  ///
+  /// In en, this message translates to:
+  /// **'EXAMPLE INSIGHT'**
+  String get onboardingAhaExampleTag;
+
+  /// No description provided for @onboardingAhaExampleInsight.
+  ///
+  /// In en, this message translates to:
+  /// **'In weeks your sleep drops below 6 hours, your spending rises by 23%.'**
+  String get onboardingAhaExampleInsight;
+
+  /// No description provided for @onboardingAhaExampleSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'After 2 weeks of data, LifeOS calculates this from YOUR own data — it doesn\'t make it up, it shows you the evidence.'**
+  String get onboardingAhaExampleSubtitle;
+
   /// No description provided for @onb2IntentTitle.
   ///
   /// In en, this message translates to:
@@ -13329,6 +13353,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No spam. One gentle nudge, only at your routine\'s time.'**
   String get onb2NotifFootnote;
+
+  /// No description provided for @privacyHookPermissionMicro.
+  ///
+  /// In en, this message translates to:
+  /// **'This data stays only on your device.'**
+  String get privacyHookPermissionMicro;
 
   /// No description provided for @onb2NotifDecline.
   ///
@@ -13660,6 +13690,18 @@ abstract class AppLocalizations {
   /// **'₺0'**
   String get pw2FreePrice;
 
+  /// No description provided for @privacyHook5.
+  ///
+  /// In en, this message translates to:
+  /// **'The one thing that doesn\'t change when you upgrade: your data still lives only on your phone.'**
+  String get privacyHook5;
+
+  /// No description provided for @paywallFreeTierPromise.
+  ///
+  /// In en, this message translates to:
+  /// **'The free tier will never be pulled out from under you — what\'s free today stays free.'**
+  String get paywallFreeTierPromise;
+
   /// No description provided for @twinStateEmpty.
   ///
   /// In en, this message translates to:
@@ -13743,6 +13785,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No wearable? LifeOS works fully with just your phone.'**
   String get healthPhoneEnough;
+
+  /// No description provided for @privacyHook2.
+  ///
+  /// In en, this message translates to:
+  /// **'LifeOS isn\'t a cloud service — it\'s a private mind in your pocket. Your health, habits, and routines live encrypted, only on your device.'**
+  String get privacyHook2;
 
   /// No description provided for @healthSourceApple.
   ///

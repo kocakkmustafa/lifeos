@@ -98,6 +98,8 @@ void main() {
     // Başlık + üst açıklama (cihazda kalır / gizlilik vurgusu).
     expect(find.text('Beynini tohumla'), findsOneWidget);
     expect(find.textContaining('CİHAZINDA kalır'), findsOneWidget);
+    // 10.3 gizlilik cümle #3 — AI internete çıkmadan cihazda düşünür.
+    expect(find.textContaining('internete hiç çıkmadan'), findsOneWidget);
 
     // Tüm bölüm etiketleri.
     expect(find.text('🩺 SAĞLIK PROFİLİ'), findsOneWidget);

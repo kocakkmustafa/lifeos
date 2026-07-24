@@ -742,6 +742,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'As informações que você fornece permanecem NO SEU DISPOSITIVO e criam seu cérebro pessoal. Nada é enviado para a nuvem — compartilhe o quanto quiser, tudo é opcional.';
 
   @override
+  String get privacyHook3 =>
+      'You\'re not asking a server — you\'re asking your own phone. LifeOS\'s AI thinks entirely on-device, without ever touching the internet.';
+
+  @override
   String get brainSetupHealthSection => '🩺 PERFIL DE SAÚDE';
 
   @override
@@ -7129,6 +7133,17 @@ class AppLocalizationsPt extends AppLocalizations {
       'A smartwatch isn\'t required — LifeOS works fully with your phone\'s data and what you log by hand.';
 
   @override
+  String get onboardingAhaExampleTag => 'EXAMPLE INSIGHT';
+
+  @override
+  String get onboardingAhaExampleInsight =>
+      'In weeks your sleep drops below 6 hours, your spending rises by 23%.';
+
+  @override
+  String get onboardingAhaExampleSubtitle =>
+      'After 2 weeks of data, LifeOS calculates this from YOUR own data — it doesn\'t make it up, it shows you the evidence.';
+
+  @override
   String get onb2IntentTitle => 'O que você mais quer melhorar agora?';
 
   @override
@@ -7285,6 +7300,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get onb2NotifFootnote =>
       'Sem spam. Um toque gentil, só na hora da sua rotina.';
+
+  @override
+  String get privacyHookPermissionMicro =>
+      'This data stays only on your device.';
 
   @override
   String get onb2NotifDecline => 'Agora não';
@@ -7467,6 +7486,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get pw2FreePrice => '₺0';
 
   @override
+  String get privacyHook5 =>
+      'The one thing that doesn\'t change when you upgrade: your data still lives only on your phone.';
+
+  @override
+  String get paywallFreeTierPromise =>
+      'The free tier will never be pulled out from under you — what\'s free today stays free.';
+
+  @override
   String get twinStateEmpty =>
       'Estamos nos conhecendo. Vou ficar mais nítido conforme você me alimenta.';
 
@@ -7515,6 +7542,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get healthPhoneEnough =>
       'No wearable? LifeOS works fully with just your phone.';
+
+  @override
+  String get privacyHook2 =>
+      'LifeOS isn\'t a cloud service — it\'s a private mind in your pocket. Your health, habits, and routines live encrypted, only on your device.';
 
   @override
   String get healthSourceApple => 'Apple Health';
