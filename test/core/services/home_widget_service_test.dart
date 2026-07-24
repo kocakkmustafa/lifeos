@@ -10,8 +10,11 @@
 //      `updateToday()` asla hata fırlatmaz.
 import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:lifeos/app/di/home_widget_providers.dart';
+import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/home_widget_service.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/data/database/app_database.dart';
@@ -112,5 +115,59 @@ void main() {
     final service = HomeWidgetService(repo);
 
     await expectLater(service.updateToday(), completes);
+  });
+
+  test(
+      'REGRESYON (2026-07-24 canlı-sim bulgusu): homeWidgetWiringOverrides '
+      'ile mutasyon-anı kancası CircularDependencyError fırlatmadan widget '
+      'yazımını tetikler', () async {
+    // Gerçek üretim grafiği: homeWidgetServiceProvider repo'yu watch'lıyor,
+    // repo'nun onMutated kancası da servisi okuyor. Kanca ref.read ile
+    // kurulursa Riverpod her mutasyonda CircularDependencyError fırlatır —
+    // widget yalnız boot'ta güncellenir, mutasyon-anı güncellemesi sessizce
+    // ölür (iOS simülatör canlı testinde yakalandı; Android'i de etkiliyordu).
+    // Fix: kanca ref.container.read kullanır (bağımlılık kenarı kurmaz).
+    final recorded = <MethodCall>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      recorded.add(call);
+      return true;
+    });
+
+    final container = ProviderContainer(overrides: [
+      appDatabaseProvider.overrideWith((ref) {
+        final memDb = AppDatabase.forTesting(NativeDatabase.memory());
+        ref.onDispose(memDb.close);
+        return memDb;
+      }),
+      ...homeWidgetWiringOverrides,
+    ]);
+    addTearDown(container.dispose);
+
+    // Boot yolu (main.dart:336'nın simülasyonu) — servis önce kök'ten okunur.
+    await container.read(homeWidgetServiceProvider).updateToday();
+    recorded.clear();
+
+    // Mutasyon yolu: createCustom + markCompleted onMutated'ı tetikler.
+    final hookedRepo = container.read(routineRepositoryProvider);
+    final id = await hookedRepo.createCustom(
+      name: 'Meditasyon',
+      moduleType: 'life',
+      frequency: 'Her gün',
+    );
+    await hookedRepo.markCompleted(id, DateTime.now());
+
+    // Kanca unawaited koşuyor — mikro-görev kuyruğunun boşalmasını bekle.
+    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(Duration.zero);
+
+    final summaryWrites = recorded
+        .where((c) =>
+            c.method == 'saveWidgetData' && c.arguments['id'] == 'summary')
+        .toList();
+    expect(summaryWrites, isNotEmpty,
+        reason: 'onMutated kancası widget yazımını tetiklemedi — '
+            'CircularDependencyError geri mi geldi?');
+    expect(summaryWrites.last.arguments['data'], contains('1/1'));
   });
 }

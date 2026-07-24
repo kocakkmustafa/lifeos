@@ -21,7 +21,14 @@ final homeWidgetWiringOverrides = <Override>[
     return RoutineRepository(
       db,
       onMutated: () {
-        unawaited(ref.read(homeWidgetServiceProvider).updateToday());
+        // DİKKAT: ref.read DEĞİL, ref.container.read. homeWidgetServiceProvider
+        // bu repo'yu watch'lıyor (servis→repo kenarı); buradan ref.read ile
+        // okumak ters kenarı (repo→servis) kurar ve Riverpod her mutasyonda
+        // CircularDependencyError fırlatır — widget mutasyon-anı güncellemesi
+        // sessizce ölürdü (yalnız boot yazımı çalışıyordu; 2026-07-24 iOS
+        // simülatör canlı testinde yakalandı, Android'i de etkiliyordu).
+        // container.read kök-seviye okumadır, bağımlılık kenarı KURMAZ.
+        unawaited(ref.container.read(homeWidgetServiceProvider).updateToday());
       },
     );
   }),
