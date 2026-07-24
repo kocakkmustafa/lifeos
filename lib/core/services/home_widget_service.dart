@@ -8,14 +8,14 @@ import 'package:logging/logging.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/domain/compute/widget_summary.dart';
 
-/// v2 L9.2 — Android ana ekran widget'ının (`TodayWidgetProvider`, bkz.
-/// `android/app/src/main/kotlin/.../TodayWidgetProvider.kt`) verisini besler.
+/// v2 L9.2 (Android) + L9.1 (iOS) — ana ekran widget'larının verisini besler:
+/// Android `TodayWidgetProvider` (SharedPreferences) ve iOS `LifeOSTodayWidget`
+/// (UserDefaults + App Group; Xcode target kurulumu için bkz.
+/// `lifeos-v2-workspace/IOS-WIDGET-ORTAK-OTURUM.md`).
 ///
-/// `home_widget` paketi Flutter ↔ native köprüsünü SharedPreferences
-/// (Android) üzerinden kurar; iOS tarafı (UserDefaults + App Group) L9.1'in
-/// Xcode ortak oturumunda bağlanacak (bkz. `lifeos-v2-workspace/
-/// IOS-WIDGET-ORTAK-OTURUM.md`) — `HomeWidget.updateWidget` çağrısı iOS adı
-/// olmadan Android'i etkilemez, bu yüzden burada değişiklik gerekmiyor.
+/// iOS tarafında App Group kimliği `ios/LifeOSWidget/LifeOSTodayWidget.swift`
+/// içindeki `lifeOSWidgetGroupId` ile birebir aynı olmalı; `setAppGroupId`
+/// Android'de zararsız no-op'tur (platform dallandırması gerekmez).
 ///
 /// Hata her zaman YUTULUR: widget güncellemesi uygulamayı asla kilitlemez /
 /// çökertmez. Kullanıcı hiç widget eklemediyse, ya da test ortamında
@@ -31,6 +31,14 @@ class HomeWidgetService {
   /// birebir eşleşmeli.
   static const _androidWidgetName = 'TodayWidgetProvider';
 
+  /// `ios/LifeOSWidget/LifeOSTodayWidget.swift` içindeki `kind` ile birebir
+  /// eşleşmeli — `WidgetCenter.reloadTimelines(ofKind:)` bu adı hedefler.
+  static const _iosWidgetKind = 'LifeOSTodayWidget';
+
+  /// Runner + LifeOSWidget target'larının ortak App Group'u
+  /// (`LifeOSTodayWidget.swift` içindeki `lifeOSWidgetGroupId` ikizi).
+  static const _appGroupId = 'group.com.mustafakaankocak.lifeos';
+
   /// Bugünün done/planned sayılarını hesaplar ve widget verisini yazıp
   /// native tarafı günceller. "Planned" şu an Today ekranının gösterdiği
   /// AYNI kaynaktan gelir (`listActive()`) — bu kod yazıldığı sırada
@@ -39,6 +47,7 @@ class HomeWidgetService {
   /// rutinler" (bkz. widget hattı görev dökümündeki sapma notu).
   Future<void> updateToday() async {
     try {
+      await HomeWidget.setAppGroupId(_appGroupId);
       final now = DateTime.now();
       final active = await _routines.listActive();
       final done = await _routines.countCompletedOn(now);
@@ -53,7 +62,10 @@ class HomeWidgetService {
 
       await HomeWidget.saveWidgetData<String>('summary', summary);
       await HomeWidget.saveWidgetData<String>('date', dateLabel);
-      await HomeWidget.updateWidget(androidName: _androidWidgetName);
+      await HomeWidget.updateWidget(
+        androidName: _androidWidgetName,
+        iOSName: _iosWidgetKind,
+      );
     } catch (e) {
       // Widget güncellemesi uygulamayı asla kırmaz — kullanıcı widget
       // eklemediyse veya platform kanalı yoksa (test ortamı) sessiz no-op.
