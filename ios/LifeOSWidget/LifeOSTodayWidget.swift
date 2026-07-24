@@ -25,6 +25,14 @@ import WidgetKit
 /// eşleşmeli (bkz. IOS-WIDGET-ORTAK-OTURUM.md Adım 2).
 private let lifeOSWidgetGroupId = "group.com.mustafakaankocak.lifeos"
 
+/// `summary` App Group'ta henüz hiç yazılmadıysa (widget uygulama hiç
+/// açılmadan ana ekrana eklendiyse) gösterilen yedek metin — cihazın sistem
+/// diline göre seçilir, TR-dışı bir cihazda sabit Türkçe göstermemek için.
+private func fallbackSummary() -> String {
+    let isTurkish = Locale.current.language.languageCode?.identifier == "tr"
+    return isTurkish ? "Bugün planlı rutin yok" : "No routines planned today"
+}
+
 struct LifeOSTodayEntry: TimelineEntry {
     let date: Date
     let summary: String
@@ -33,7 +41,7 @@ struct LifeOSTodayEntry: TimelineEntry {
 
 struct LifeOSTodayProvider: TimelineProvider {
     func placeholder(in context: Context) -> LifeOSTodayEntry {
-        LifeOSTodayEntry(date: Date(), summary: "Bugün planlı rutin yok", dateLabel: "")
+        LifeOSTodayEntry(date: Date(), summary: fallbackSummary(), dateLabel: "")
     }
 
     func getSnapshot(in context: Context, completion: @escaping (LifeOSTodayEntry) -> Void) {
@@ -47,7 +55,7 @@ struct LifeOSTodayProvider: TimelineProvider {
 
     private func currentEntry() -> LifeOSTodayEntry {
         let store = UserDefaults(suiteName: lifeOSWidgetGroupId)
-        let summary = store?.string(forKey: "summary") ?? "Bugün planlı rutin yok"
+        let summary = store?.string(forKey: "summary") ?? fallbackSummary()
         let dateLabel = store?.string(forKey: "date") ?? ""
         return LifeOSTodayEntry(date: Date(), summary: summary, dateLabel: dateLabel)
     }

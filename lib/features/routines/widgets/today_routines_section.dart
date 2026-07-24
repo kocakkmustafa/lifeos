@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:lifeos/core/services/home_widget_service.dart';
 import 'package:lifeos/core/services/review_prompt_service.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/features/health/integrations/routine_health_sync.dart';
@@ -89,9 +88,10 @@ class TodayRoutinesSection extends ConsumerWidget {
                     unawaited(ref
                         .read(reviewPromptServiceProvider)
                         .recordPositiveMoment());
-                    // v2 L9.2 — widget canlı kalsın.
-                    unawaited(
-                        ref.read(homeWidgetServiceProvider).updateToday());
+                    // v2 L9.2 — widget güncellemesi ARTIK burada değil:
+                    // RoutineRepository.markCompleted'in merkezî
+                    // onMutated kancası tetikler (mühür fix P1, bkz.
+                    // lib/app/di/home_widget_providers.dart).
                   },
                   // L2.2: bilinçli atlama — kutlama yok, beyin-ingest yok;
                   // yalnız kayıt + yargısız onay snack'i.
@@ -99,9 +99,8 @@ class TodayRoutinesSection extends ConsumerWidget {
                     await ref
                         .read(routineRepositoryProvider)
                         .markSkipped(r.id, DateTime.now());
-                    // v2 L9.2 — widget canlı kalsın.
-                    unawaited(
-                        ref.read(homeWidgetServiceProvider).updateToday());
+                    // v2 L9.2 — widget güncellemesi markSkipped'in merkezî
+                    // onMutated kancasından gelir (mühür fix P1).
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       behavior: SnackBarBehavior.floating,

@@ -27,10 +27,20 @@ import 'package:lifeos/features/templates/models/preset_template.dart';
 /// migration (schemaVersion 11 → 12) without touching this repository's
 /// public surface — they will extend the optional parameters here.
 class RoutineRepository {
-  RoutineRepository(this._db, {Uuid? uuid}) : _uuid = uuid ?? const Uuid();
+  RoutineRepository(this._db, {Uuid? uuid, this.onMutated})
+      : _uuid = uuid ?? const Uuid();
 
   final AppDatabase _db;
   final Uuid _uuid;
+
+  /// v2 L9.2 mühür fix (P1) — merkezî mutasyon kancası. Her rutin/rutin-log
+  /// mutasyonundan (create/complete/skip/update/soft-delete) SONRA çağrılır.
+  /// Composition root (`lib/app/di/home_widget_providers.dart`) bunu ana
+  /// ekran widget'ını güncellemeye bağlar — bu dosya widget'ı hiç
+  /// İMPORT ETMEZ, yalnız bu callback'i tetikler, katman ayrımı böyle
+  /// korunur. Yeni bir tamamlama/mutasyon yüzeyi eklendiğinde widget
+  /// kablosu unutulamaz — merkezî tetik hepsini kapsar.
+  final void Function()? onMutated;
 
   /// Create a routine from a preset template. The template's domain is
   /// mapped to one of the canonical module strings (`health`, `life`,
@@ -71,6 +81,7 @@ class RoutineRepository {
           ),
         );
 
+    onMutated?.call();
     return id;
   }
 
@@ -114,6 +125,7 @@ class RoutineRepository {
           ),
         );
 
+    onMutated?.call();
     return id;
   }
 
@@ -148,8 +160,15 @@ class RoutineRepository {
     return rows.map((r) => r.routineId).toSet().length;
   }
 
-  /// Mark a routine as completed for a specific date. Idempotent — calling
-  /// twice on the same day overwrites the existing log instead of erroring.
+  /// Mark a routine as completed for a specific date.
+  ///
+  /// NOT idempotent at the row level: [id] is a fresh UUID on every call, so
+  /// `InsertMode.insertOrReplace` never actually collides/replaces anything
+  /// (replace matches on primary key) — calling this twice for the same
+  /// routine+day inserts a SECOND `completed=true` row rather than
+  /// overwriting the first. Callers that need a per-day distinct count
+  /// (e.g. the home-screen widget summary) must use [countCompletedOn],
+  /// which de-duplicates by `routineId`.
   ///
   /// [value] is the per-day numeric record for Quantity / Duration /
   /// TargetByDate routine types (faz 1.2.3). Pass null for Checkbox
@@ -178,6 +197,8 @@ class RoutineRepository {
           ),
           mode: InsertMode.insertOrReplace,
         );
+
+    onMutated?.call();
   }
 
   /// v2 L2.2 — bugünü BİLİNÇLİ ATLA: `completed=false, skipped=true` satırı
@@ -201,6 +222,8 @@ class RoutineRepository {
           ),
           mode: InsertMode.insertOrReplace,
         );
+
+    onMutated?.call();
   }
 
   /// Fetch a single routine by id (or null if soft-deleted / missing).
@@ -274,6 +297,8 @@ class RoutineRepository {
           : Value(jsonEncode(metadata)),
       updatedAt: Value(now),
     ));
+
+    onMutated?.call();
   }
 
   /// Read the raw `metadataJson` for a routine, decoded into a map.
@@ -300,6 +325,8 @@ class RoutineRepository {
       deletedAt: Value(now),
       updatedAt: Value(now),
     ));
+
+    onMutated?.call();
   }
 
   /// Map a preset template's [TemplateDomain] to the canonical module
