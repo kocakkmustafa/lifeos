@@ -13,6 +13,7 @@ import 'package:lifeos/features/lifecenter/presentation/alignment_suggestion_tex
 import 'package:lifeos/features/routines/widgets/today_routines_section.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/widgets/capture_bar.dart';
+import 'package:lifeos/features/today/widgets/day_summary_card.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/features/today/widgets/now_card.dart';
 import 'package:lifeos/features/brain/presentation/cycle_tracking.dart';
@@ -102,6 +103,10 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           // 1 · Tek "şimdi kartı" — eski AiCard + ayrı mood kartı + ayrı
           //     Z-Raporu CTA'sının yerini saat-bağlamlı tek kart aldı.
           NowCard(coachLine: coachLine),
+          const SizedBox(height: LifeTokens.space3),
+          // 1b · Çapraz-özet: bugün ders/rutin/antrenman sayısı (v2 L8.3).
+          // Üçü de 0 ise kendini gizler (SizedBox.shrink).
+          const DaySummaryCard(),
           const SizedBox(height: LifeTokens.space6),
           // Apple Health / Health Connect nudge — yalnız BAĞLI DEĞİLKEN
           // görünür (primary feature görünürlüğü, 2.5.1). Bağlanınca gizlenir,

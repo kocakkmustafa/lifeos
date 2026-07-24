@@ -11456,4 +11456,117 @@ class AppLocalizationsRu extends AppLocalizations {
   String importErrorRead(String error) {
     return 'Could not read the file: $error';
   }
+
+  @override
+  String get coursesTitle => 'Courses';
+
+  @override
+  String get coursesEmpty =>
+      'No courses yet. Add your first one — school, an online course, or a book you\'re studying.';
+
+  @override
+  String get coursesEmptyCta => 'Add course';
+
+  @override
+  String get courseFormAddTitle => 'Add course';
+
+  @override
+  String get courseFormEditTitle => 'Edit course';
+
+  @override
+  String get courseFormFieldName => 'Name';
+
+  @override
+  String get courseFormFieldPlatform => 'Platform (optional)';
+
+  @override
+  String get courseFormFieldStartDate => 'Start date';
+
+  @override
+  String get courseFormFieldEndDate => 'End date (optional)';
+
+  @override
+  String get courseFormFieldProgress => 'Progress (%)';
+
+  @override
+  String get courseFormFieldCertificateUrl => 'Certificate URL (optional)';
+
+  @override
+  String get courseFormSave => 'Save';
+
+  @override
+  String get courseFormValidationNameRequired => 'Name is required';
+
+  @override
+  String get courseFormValidationCertificateUrl =>
+      'Enter a valid link (starting with http:// or https://)';
+
+  @override
+  String get courseFormValidationEndDate =>
+      'End date can\'t be before the start date';
+
+  @override
+  String get courseTypeSchool => 'School';
+
+  @override
+  String get courseTypeOnline => 'Online';
+
+  @override
+  String get courseTypeBook => 'Book';
+
+  @override
+  String coursesProgressPct(int pct) {
+    return '$pct%';
+  }
+
+  @override
+  String get coursesCertificateOpen => 'Open certificate';
+
+  @override
+  String get coursesDeleteConfirmTitle => 'Delete course?';
+
+  @override
+  String get coursesDeleteConfirmBody => 'This cannot be undone.';
+
+  @override
+  String get coursesDeleteConfirmConfirm => 'Delete';
+
+  @override
+  String get coursesDeleteConfirmCancel => 'Cancel';
+
+  @override
+  String get daySummaryPrefix => 'Today:';
+
+  @override
+  String daySummaryLessons(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lessons',
+      one: '1 lesson',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daySummaryRoutines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count routines',
+      one: '1 routine',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daySummaryWorkouts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count workouts',
+      one: '1 workout',
+    );
+    return '$_temp0';
+  }
 }

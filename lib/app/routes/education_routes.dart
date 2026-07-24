@@ -4,6 +4,8 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/features/paywall/premium_feature_gate.dart';
 import 'package:lifeos/features/education/education_screen.dart';
+import 'package:lifeos/features/education/screens/courses_screen.dart';
+import 'package:lifeos/features/education/screens/course_form_screen.dart';
 import 'package:lifeos/features/brain/presentation/domain_content_screen.dart';
 import 'package:lifeos/features/education/presentation/screens/task_detail_screen.dart';
 import 'package:lifeos/features/education/presentation/screens/pomodoro_screen.dart';
@@ -20,12 +22,19 @@ final List<RouteBase> educationRoutes = [
   ),
   GoRoute(
       path: '/education-dashboard', redirect: (_, _) => '/education'),
+  // ── Courses (v2 L8.2 — gerçek kurs/sertifika CRUD) ─────
   GoRoute(
     path: '/education/courses',
-    builder: (context, _) => DomainContentScreen(
-        title: AppLocalizations.of(context)!.educationPillCourses,
-        items: const [],
-        emptyMessage: AppLocalizations.of(context)!.educationCoursesEmpty),
+    builder: (_, _) => const CoursesScreen(),
+  ),
+  GoRoute(
+    path: '/education/courses/new',
+    builder: (_, _) => const CourseFormScreen(),
+  ),
+  GoRoute(
+    path: '/education/courses/:id/edit',
+    builder: (_, state) =>
+        CourseFormScreen(courseId: state.pathParameters['id']),
   ),
   GoRoute(
     path: '/education/books',

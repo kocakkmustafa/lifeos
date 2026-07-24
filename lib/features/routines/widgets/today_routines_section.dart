@@ -10,6 +10,8 @@ import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/features/health/integrations/routine_health_sync.dart';
 import 'package:lifeos/features/routines/routines_list_screen.dart';
 import 'package:lifeos/features/brain/routine_brain_sync.dart';
+import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
+import 'package:lifeos/features/today/widgets/day_summary_card.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -72,6 +74,10 @@ class TodayRoutinesSection extends ConsumerWidget {
                     await ref
                         .read(routineRepositoryProvider)
                         .markCompleted(r.id, completedAt);
+                    // v2 L8.3 — çapraz-özet kartı donmasın: rutin sayısı
+                    // yazımdan hemen sonra tazelenir.
+                    ref.invalidate(
+                        daySummaryRoutinesProvider(ref.read(todayDateProvider)));
                     // Beyin köprüsü: tamamlama beyni besler (içgörü için).
                     await ref
                         .read(routineBrainSyncProvider)
@@ -95,6 +101,9 @@ class TodayRoutinesSection extends ConsumerWidget {
                     await ref
                         .read(routineRepositoryProvider)
                         .markSkipped(r.id, DateTime.now());
+                    // v2 L8.3 — atlama da RoutineLogs'a yazar; kart tazelenir.
+                    ref.invalidate(
+                        daySummaryRoutinesProvider(ref.read(todayDateProvider)));
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       behavior: SnackBarBehavior.floating,

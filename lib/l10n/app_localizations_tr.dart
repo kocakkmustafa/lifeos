@@ -11410,4 +11410,114 @@ class AppLocalizationsTr extends AppLocalizations {
   String importErrorRead(String error) {
     return 'Dosya okunamadı: $error';
   }
+
+  @override
+  String get coursesTitle => 'Kurslar';
+
+  @override
+  String get coursesEmpty =>
+      'Henüz kurs eklemedin. İlkini ekle — okul, bir online kurs ya da çalıştığın bir kitap.';
+
+  @override
+  String get coursesEmptyCta => 'Kurs ekle';
+
+  @override
+  String get courseFormAddTitle => 'Kurs ekle';
+
+  @override
+  String get courseFormEditTitle => 'Kursu düzenle';
+
+  @override
+  String get courseFormFieldName => 'Ad';
+
+  @override
+  String get courseFormFieldPlatform => 'Platform (opsiyonel)';
+
+  @override
+  String get courseFormFieldStartDate => 'Başlangıç tarihi';
+
+  @override
+  String get courseFormFieldEndDate => 'Bitiş tarihi (opsiyonel)';
+
+  @override
+  String get courseFormFieldProgress => 'İlerleme (%)';
+
+  @override
+  String get courseFormFieldCertificateUrl => 'Sertifika linki (opsiyonel)';
+
+  @override
+  String get courseFormSave => 'Kaydet';
+
+  @override
+  String get courseFormValidationNameRequired => 'Ad zorunlu';
+
+  @override
+  String get courseFormValidationCertificateUrl =>
+      'Geçerli bir link gir (http:// ya da https:// ile başlamalı)';
+
+  @override
+  String get courseFormValidationEndDate =>
+      'Bitiş tarihi başlangıçtan önce olamaz';
+
+  @override
+  String get courseTypeSchool => 'Okul';
+
+  @override
+  String get courseTypeOnline => 'Online';
+
+  @override
+  String get courseTypeBook => 'Kitap';
+
+  @override
+  String coursesProgressPct(int pct) {
+    return '%$pct';
+  }
+
+  @override
+  String get coursesCertificateOpen => 'Sertifikayı aç';
+
+  @override
+  String get coursesDeleteConfirmTitle => 'Kurs silinsin mi?';
+
+  @override
+  String get coursesDeleteConfirmBody => 'Bu işlem geri alınamaz.';
+
+  @override
+  String get coursesDeleteConfirmConfirm => 'Sil';
+
+  @override
+  String get coursesDeleteConfirmCancel => 'Vazgeç';
+
+  @override
+  String get daySummaryPrefix => 'Bugün:';
+
+  @override
+  String daySummaryLessons(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ders',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daySummaryRoutines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rutin',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daySummaryWorkouts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count antrenman',
+    );
+    return '$_temp0';
+  }
 }

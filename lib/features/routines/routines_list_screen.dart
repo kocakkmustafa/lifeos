@@ -7,6 +7,8 @@ import 'package:go_router/go_router.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/domain/models/cross_module/routine.dart';
+import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
+import 'package:lifeos/features/today/widgets/day_summary_card.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/features/brain/routine_brain_sync.dart';
@@ -189,6 +191,10 @@ class _RoutinesListScreenState extends ConsumerState<RoutinesListScreen> {
                     await ref
                         .read(routineRepositoryProvider)
                         .markCompleted(r.id, completedAt);
+                    // v2 L8.3 — çapraz-özet kartı donmasın: rutin sayısı
+                    // yazımdan hemen sonra tazelenir.
+                    ref.invalidate(
+                        daySummaryRoutinesProvider(ref.read(todayDateProvider)));
                     // Beyin köprüsü: tamamlama beyni besler (içgörü için).
                     await ref
                         .read(routineBrainSyncProvider)
