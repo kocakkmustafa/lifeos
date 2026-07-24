@@ -47,4 +47,34 @@ void main() {
     const content = 'Date,Amount\n2024-01-01,100';
     expect(detectFormat(content), isNull);
   });
+
+  // Mühür P1 regresyon kilidi: yakıt-bölümü OLMAYAN Drivvo dosyaları da
+  // tanınmalı (İngilizce-2025 gerçek dosya yalnız ##Service içeriyordu ve
+  // eski imza onu generic akışa düşürüyordu).
+  test('yalnız ##Service içeren Drivvo dosyası tanınır (P1)', () {
+    const content = '##Service\n'
+        '"Odometer (mi)","Date","Total cost","Type of service",'
+        '"Local service","Driver","Payment method","Notes"\n'
+        '"64044.0","2025-12-22 13:02:01","40","Replace Tire",'
+        '"Discount Tire","","",""';
+    expect(detectFormat(content), 'drivvo');
+  });
+
+  test('yalnız tek-# #Despesa (PT gider) tanınır', () {
+    const content = '#Despesa\n"Odo","Data","Custo","Tipo","Local","Notas"\n'
+        '"1000","2024-05-01 10:00:00","50","Seguro","","Nota"';
+    expect(detectFormat(content), 'drivvo');
+  });
+
+  test('veri hücresinde geçen "Service" kelimesi drivvo TETİKLEMEZ '
+      '(satır-demirli desen)', () {
+    const content = 'Date,Amount,Note\n2024-01-01,100,Service fee paid';
+    expect(detectFormat(content), isNull);
+  });
+
+  test('Fuelio "## Vehicle" (boşluklu) hâlâ fuelio — drivvo değil', () {
+    const content = '"## Vehicle"\n"Name"\n"Car"\n"## Log"\n'
+        '"Data","Odo (km)"\n"2024-01-01","1000"';
+    expect(detectFormat(content), 'fuelio');
+  });
 }
