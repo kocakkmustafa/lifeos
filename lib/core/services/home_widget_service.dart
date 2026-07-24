@@ -1,5 +1,6 @@
 import 'dart:ui' show PlatformDispatcher;
 
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -66,10 +67,12 @@ class HomeWidgetService {
         androidName: _androidWidgetName,
         iOSName: _iosWidgetKind,
       );
+      if (kDebugMode) debugPrint('[HomeWidget] wrote "$summary"');
     } catch (e) {
       // Widget güncellemesi uygulamayı asla kırmaz — kullanıcı widget
       // eklemediyse veya platform kanalı yoksa (test ortamı) sessiz no-op.
       _log.fine('updateToday failed (ignoring): $e');
+      if (kDebugMode) debugPrint('[HomeWidget] updateToday FAILED: $e');
     }
   }
 }
