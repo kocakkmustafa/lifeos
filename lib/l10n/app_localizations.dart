@@ -20938,6 +20938,12 @@ abstract class AppLocalizations {
   /// **'Online'**
   String get courseTypeOnline;
 
+  /// No description provided for @courseTypeSelfStudy.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-study'**
+  String get courseTypeSelfStudy;
+
   /// No description provided for @courseTypeBook.
   ///
   /// In en, this message translates to:

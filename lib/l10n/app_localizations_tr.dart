@@ -11564,6 +11564,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get courseTypeOnline => 'Online';
 
   @override
+  String get courseTypeSelfStudy => 'Kendi çalışmam';
+
+  @override
   String get courseTypeBook => 'Kitap';
 
   @override

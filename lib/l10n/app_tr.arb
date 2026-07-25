@@ -5296,6 +5296,7 @@
   "courseFormValidationEndDate": "Bitiş tarihi başlangıçtan önce olamaz",
   "courseTypeSchool": "Okul",
   "courseTypeOnline": "Online",
+  "courseTypeSelfStudy": "Kendi çalışmam",
   "courseTypeBook": "Kitap",
   "coursesProgressPct": "%{pct}",
   "@coursesProgressPct": {

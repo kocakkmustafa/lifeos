@@ -5305,6 +5305,7 @@
   "courseFormValidationEndDate": "End date can't be before the start date",
   "courseTypeSchool": "School",
   "courseTypeOnline": "Online",
+  "courseTypeSelfStudy": "Self-study",
   "courseTypeBook": "Book",
   "coursesProgressPct": "{pct}%",
   "@coursesProgressPct": {

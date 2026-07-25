@@ -226,6 +226,9 @@ class CoursesScreen extends ConsumerWidget {
         'school' => l10n.courseTypeSchool,
         'online' => l10n.courseTypeOnline,
         'book' => l10n.courseTypeBook,
+        // AI/Pomodoro yoluyla açılan kurslar bu türle gelir; eskiden
+        // tanınmadığı için listede yanlışlıkla "Online kurs" yazıyordu.
+        'self_study' => l10n.courseTypeSelfStudy,
         _ => l10n.courseTypeOnline,
       };
 }

@@ -46,7 +46,16 @@ void main() {
     final db = BrainDatabase(NativeDatabase.memory());
     addTearDown(db.close);
 
-    final ok = ProviderContainer(overrides: persistentBrainOverrides(db));
+    // Varsayılan KANITSIZ taraftır: kip açıkça geçilmedikçe "şifreli"
+    // iddiası kurulmaz (denetim bulgusu).
+    final implicit = ProviderContainer(overrides: persistentBrainOverrides(db));
+    addTearDown(implicit.dispose);
+    expect(implicit.read(brainStorageModeProvider),
+        BrainStorageMode.inMemoryFallback);
+
+    final ok = ProviderContainer(
+        overrides:
+            persistentBrainOverrides(db, mode: BrainStorageMode.encrypted));
     addTearDown(ok.dispose);
     expect(ok.read(brainStorageModeProvider), BrainStorageMode.encrypted);
 

@@ -42,7 +42,10 @@ final brainStorageModeProvider = Provider<BrainStorageMode>(
 /// takılır (repo arayüzü aynıdır) ama durum arayüze DÜRÜSTÇE taşınır.
 List<Override> persistentBrainOverrides(
   BrainDatabase db, {
-  BrainStorageMode mode = BrainStorageMode.encrypted,
+  // Denetim bulgusu: varsayılan `encrypted` idi — `mode` geçmeyi unutan
+  // gelecekteki bir çağıran "şifreli" iddiasını SESSİZCE kurardı. Varsayılan
+  // kanıtsız taraftır; iddia yalnız açıkça geçilerek yükseltilir.
+  BrainStorageMode mode = BrainStorageMode.inMemoryFallback,
 }) =>
     [
       brainRepositoryProvider.overrideWithValue(DriftBrainRepository(db)),

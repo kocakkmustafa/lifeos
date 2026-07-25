@@ -11424,6 +11424,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get courseTypeOnline => 'Online';
 
   @override
+  String get courseTypeSelfStudy => 'Self-study';
+
+  @override
   String get courseTypeBook => 'Book';
 
   @override
