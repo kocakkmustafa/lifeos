@@ -64,7 +64,11 @@ fi
 # live iOS — defined but with NO UI nav entry, so a paying user couldn't open
 # them. Each must keep >=1 push/go nav source OUTSIDE the route-definition files.
 echo "Checking premium/orphan-fixed routes stay reachable..."
-for route in /monthly /weekly /ai-journal /health/analytics /education/analytics; do
+# /today/health/hydration (DEFTER L-014, 2026-07-25): su ekranı ORPHAN'dı —
+# route tanımlıydı ama hiçbir nav kaynağı yoktu, dolayısıyla onboarding'in
+# ilk su logu ve L3 hızlı-girişinin 'su 500' kaydı kullanıcıya HİÇ
+# görünmüyordu. Today su kartı giriş kapısı oldu; ratchet geri düşmeyi engeller.
+for route in /monthly /weekly /ai-journal /health/analytics /education/analytics /today/health/hydration; do
   hits=$(rg -l -g '!lib/app/routes/**' -g '!lib/app/router.dart' -g '!*_test.dart' \
       -e "context\.(push|go)\('${route}'|'${route}'" lib 2>/dev/null | wc -l | tr -d ' ')
   if [ "${hits}" -eq 0 ]; then
