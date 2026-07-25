@@ -1,0 +1,126 @@
+-- ============================================================================
+-- TASLAK — ÜRETİME UYGULANMADI.  (v2 L-026 · kurucu kapısı K-D)
+--
+-- Dosya uzantısı bilerek `.sql.pending`: Supabase CLI'ın migration tarayıcısı
+-- bunu ALMAZ. Üretim şeması doğrulandıktan (K-C) ve kurucu onayı alındıktan
+-- sonra `supabase/migrations/<tarih>_household_sharing.sql` adına çevrilir.
+--
+-- KARARLAR (2026-07-25):
+--   K-A → hiçbir paylaşım açık DOĞMAZ (istemci tarafı zaten değiştirildi).
+--   K-B → paylaşım kapsamı YALNIZ gün özetleri (`daily_snapshots`), ham
+--         işlem/log verisi değil. Gerekçe: finans/sağlık/rutin verisi
+--         offline-first olduğu için buluta HİÇ çıkmıyor.
+--   K-D → önce yaz, uygulama ayrı onayla.
+--
+-- ⚠️ AÇIK BAĞIMLILIK (K-C): istemci `daily_snapshots`'ı
+--    `health_snapshot, education_snapshot, finance_snapshot, life_snapshot,
+--     days!inner(date)` diye okuyor
+--    (lib/features/today/data/supabase/daily_supabase_service.dart:56-62)
+--    ama repodaki migration onu `(user_id, snapshot_date, data JSONB)` olarak
+--    tanımlıyor ve `days` tablosu ile `apply_event` RPC'si migration'larda YOK.
+--    Aşağıdaki kolon adları ÜRETİM ŞEMASI DOĞRULANDIKTAN sonra kesinleşecek.
+-- ============================================================================
+
+-- ----------------------------------------------------------------------------
+-- 1. Neden ham tabloya "hane üyesi okuyabilir" politikası YAZILMIYOR
+-- ----------------------------------------------------------------------------
+-- Paylaşım ALAN düzeyindedir (finans paylaş, sağlık paylaşma); RLS ise SATIR
+-- düzeyi. `daily_snapshots` üstüne üye-okuma politikası koymak, satırın
+-- TAMAMINI açar → kullanıcı paylaşmadığı alanları da vermiş olur.
+-- Bu yüzden tek kapı bir SECURITY DEFINER fonksiyondur; paylaşılmayan alanlar
+-- NULL döner. Ham tablolar self-only kalır.
+
+-- ----------------------------------------------------------------------------
+-- 2. Yardımcı: iki kullanıcı aynı hanede mi + hedefin alan izni
+-- ----------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.household_shares_with(
+  target_user_id UUID,
+  domain TEXT
+) RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+  SELECT EXISTS (
+    SELECT 1
+      FROM public.household_members me
+      JOIN public.household_members them
+        ON them.household_id = me.household_id
+     WHERE me.user_id = auth.uid()
+       AND me.deleted_at IS NULL
+       AND them.user_id = target_user_id
+       AND them.deleted_at IS NULL
+       AND them.user_id <> me.user_id          -- kendine paylaşım anlamsız
+       AND CASE domain
+             WHEN 'finance'   THEN them.share_finance
+             WHEN 'calendar'  THEN them.share_calendar
+             WHEN 'life'      THEN them.share_life
+             WHEN 'health'    THEN them.share_health
+             ELSE false
+           END
+  );
+$$;
+
+REVOKE ALL ON FUNCTION public.household_shares_with(UUID, TEXT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.household_shares_with(UUID, TEXT) TO authenticated;
+
+-- ----------------------------------------------------------------------------
+-- 3. Tek okuma kapısı: gün özeti (paylaşılmayan alan NULL döner)
+-- ----------------------------------------------------------------------------
+-- ⚠️ Kolon adları K-C sonrası kesinleşir. Aşağısı istemcinin BEKLEDİĞİ şemaya
+--    göre yazılmıştır (health_snapshot / education_snapshot / finance_snapshot
+--    / life_snapshot + days.date).
+CREATE OR REPLACE FUNCTION public.household_member_snapshot(
+  target_user_id UUID,
+  on_date DATE
+) RETURNS TABLE (
+  health_snapshot    JSONB,
+  finance_snapshot   JSONB,
+  life_snapshot      JSONB,
+  education_snapshot JSONB
+)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+  SELECT
+    CASE WHEN public.household_shares_with(target_user_id, 'health')
+         THEN s.health_snapshot END,
+    CASE WHEN public.household_shares_with(target_user_id, 'finance')
+         THEN s.finance_snapshot END,
+    CASE WHEN public.household_shares_with(target_user_id, 'life')
+         THEN s.life_snapshot END,
+    CASE WHEN public.household_shares_with(target_user_id, 'calendar')
+         THEN s.education_snapshot END
+    FROM public.daily_snapshots s
+    JOIN public.days d ON d.id = s.day_id          -- ⚠️ K-C: join kolonu doğrulanacak
+   WHERE s.user_id = target_user_id
+     AND d.date = on_date
+     -- Hiçbir alan paylaşılmıyorsa satır HİÇ dönmesin (varlık bilgisi de sızmasın)
+     AND (
+       public.household_shares_with(target_user_id, 'health')   OR
+       public.household_shares_with(target_user_id, 'finance')  OR
+       public.household_shares_with(target_user_id, 'life')     OR
+       public.household_shares_with(target_user_id, 'calendar')
+     )
+   LIMIT 1;
+$$;
+
+REVOKE ALL ON FUNCTION public.household_member_snapshot(UUID, DATE) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.household_member_snapshot(UUID, DATE) TO authenticated;
+
+-- ----------------------------------------------------------------------------
+-- 4. UYGULAMADAN ÖNCE ZORUNLU NEGATİF TESTLER (iki gerçek kullanıcı)
+-- ----------------------------------------------------------------------------
+--  T1  B `share_finance=false` iken A'nın çağrısı finance_snapshot NULL döner.
+--  T2  B hiçbir alanı paylaşmıyorken A'ya HİÇ satır dönmez.
+--  T3  Hane DIŞINDAKİ C, A ya da B için hiç satır alamaz.
+--  T4  Üyelik soft-delete edilince erişim ANINDA biter.
+--  T5  A, `daily_snapshots`'ı DOĞRUDAN select ederse B'nin satırını GÖREMEZ
+--      (yalnız RPC yolu açık — ham tablo self-only kalmalı).
+--  T6  `household_members` üstünde A, B'nin bayraklarını DEĞİŞTİREMEZ.
+--
+-- Testler geçmeden istemcideki `kHouseholdSharingLive` bayrağı `true`
+-- YAPILMAZ ve gizlilik metinleri "gerçek zamanlı paylaşım" diline geçmez.

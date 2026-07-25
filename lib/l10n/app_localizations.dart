@@ -9622,6 +9622,12 @@ abstract class AppLocalizations {
   /// **'{count} MEMBERS · 5 SHARES'**
   String settingsHouseholdMembersShares(Object count);
 
+  /// No description provided for @settingsHouseholdFooterPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Your choices are saved, but nothing is shared yet: cross-member sharing isn\'t switched on. When it goes live you\'ll be told exactly what becomes visible before anything leaves your device.'**
+  String get settingsHouseholdFooterPreview;
+
   /// No description provided for @settingsHouseholdFooter.
   ///
   /// In en, this message translates to:
