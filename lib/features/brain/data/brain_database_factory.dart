@@ -10,6 +10,7 @@ import 'package:sqlite3/sqlite3.dart';
 import 'package:lifeos/core/database/encryption_key_manager.dart';
 import 'package:lifeos/core/database/sqlcipher_key_escape.dart';
 
+import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/data/brain_database.dart';
 
 /// LifeOS v2 "beyin" için ŞİFRELİ [BrainDatabase] açıcısı.
@@ -33,14 +34,18 @@ import 'package:lifeos/features/brain/data/brain_database.dart';
 /// engellememek için bellek-içi (in-memory) bir [BrainDatabase]'e zarifçe
 /// düşülür. Böylece brain o oturum için kalıcı OLMAZ ama uygulama yine çalışır
 /// (additif + güvenli entegrasyon ilkesi).
-Future<BrainDatabase> openEncryptedBrainDatabase() async {
+///
+/// v2 L-027 — düşüşün SESSİZ olmaması için sonuç [BrainStorageMode] ile
+/// birlikte döner; arayüz "şifreli" iddiasını yalnız [BrainStorageMode.encrypted]
+/// iken kurar, aksi halde kullanıcıyı açıkça uyarır.
+Future<BrainOpenResult> openEncryptedBrainDatabase() async {
   try {
     final executor = await _openEncryptedExecutor();
     final db = BrainDatabase(executor);
     // Lazy open: bağlantıyı şimdi gerçekten aç ki şifreleme/PRAGMA hataları
     // BURADA (try/catch içinde) yakalansın, ileride sessizce patlamasın.
     await db.customSelect('SELECT 1').getSingle();
-    return db;
+    return BrainOpenResult(db, BrainStorageMode.encrypted);
   } catch (e, s) {
     if (kDebugMode) {
       debugPrint('[Brain DB] Encrypted open failed → in-memory fallback. '
@@ -48,8 +53,21 @@ Future<BrainDatabase> openEncryptedBrainDatabase() async {
       debugPrint(s.toString());
     }
     // Zarif düşüş: bellek-içi beyin (kalıcı değil, ama uygulama açılır).
-    return BrainDatabase(NativeDatabase.memory());
+    // Durum ÇAĞIRANA taşınır — kullanıcı bunu ekranda görecek.
+    return BrainOpenResult(
+      BrainDatabase(NativeDatabase.memory()),
+      BrainStorageMode.inMemoryFallback,
+    );
   }
+}
+
+/// [openEncryptedBrainDatabase] sonucu: açılan DB + gerçekte hangi depolama
+/// kipinde açıldığı.
+class BrainOpenResult {
+  const BrainOpenResult(this.db, this.mode);
+
+  final BrainDatabase db;
+  final BrainStorageMode mode;
 }
 
 /// Şifreli `brain.sqlite` için [QueryExecutor]. Ana [createAppDatabase] ile

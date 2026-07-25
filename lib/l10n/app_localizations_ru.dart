@@ -646,6 +646,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Ваш мозг на 100% находится на устройстве и зашифрован (sqlite3mc). Никакие личные данные его не покидают. Наружу уходят только анонимные запросы для цен/новостей/погоды.';
 
   @override
+  String get brainStorageFallbackWarning =>
+      'The encrypted brain database could not be opened on this device, so the brain is running in temporary memory: anything written this session is NOT saved and will be lost when you close the app. Restarting the app usually fixes it.';
+
+  @override
   String get brainSettingsModelNotDownloaded =>
       'ИИ-мозг ещё не загружен. После загрузки он автоматически структурирует ваши дни, и вы сможете задавать мозгу личные вопросы. А пока мозг находит закономерности только из информации, введённой вручную.';
 

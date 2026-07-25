@@ -641,6 +641,10 @@ class AppLocalizationsKo extends AppLocalizations {
       '당신의 브레인은 100% 기기 내에 있으며 암호화되어 있습니다(sqlite3mc). 개인 데이터는 절대 외부로 나가지 않습니다. 가격/뉴스/날씨를 위한 익명 쿼리만 전송됩니다.';
 
   @override
+  String get brainStorageFallbackWarning =>
+      'The encrypted brain database could not be opened on this device, so the brain is running in temporary memory: anything written this session is NOT saved and will be lost when you close the app. Restarting the app usually fixes it.';
+
+  @override
   String get brainSettingsModelNotDownloaded =>
       'AI 브레인이 아직 다운로드되지 않았습니다. 다운로드하면 하루를 자동으로 구성하고 브레인에 개인적인 질문을 할 수 있습니다. 그전까지는 직접 입력한 정보에서만 패턴을 찾습니다.';
 

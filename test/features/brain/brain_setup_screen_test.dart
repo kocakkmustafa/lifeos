@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
 import 'package:lifeos/features/brain/data/in_memory_semantic_index.dart';
@@ -72,6 +73,9 @@ Widget _harness({
       brainRepositoryProvider.overrideWithValue(repo),
       semanticIndexProvider.overrideWithValue(index),
       localAiServiceProvider.overrideWithValue(ai),
+      // L-027: normal (şifreli kalıcı) oturum; düşüş kipinde kurulum ekranı
+      // başarı yerine uyarı gösterir (brain_storage_honesty_test.dart).
+      brainStorageModeProvider.overrideWithValue(BrainStorageMode.encrypted),
     ],
     child: MaterialApp.router(
       routerConfig: router,

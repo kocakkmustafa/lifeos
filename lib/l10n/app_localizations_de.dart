@@ -645,6 +645,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Dein Gehirn ist zu 100 % auf deinem Gerät, verschlüsselt (sqlite3mc). Keine persönlichen Daten verlassen es. Nur anonyme Abfragen für Preise/Nachrichten/Wetter gehen hinaus.';
 
   @override
+  String get brainStorageFallbackWarning =>
+      'The encrypted brain database could not be opened on this device, so the brain is running in temporary memory: anything written this session is NOT saved and will be lost when you close the app. Restarting the app usually fixes it.';
+
+  @override
   String get brainSettingsModelNotDownloaded =>
       'Das KI-Gehirn ist noch nicht heruntergeladen. Sobald du es lädst, strukturiert es deine Tage automatisch und du kannst dem Gehirn persönliche Fragen stellen. Bis dahin findet das Gehirn nur Muster aus den Informationen, die du manuell eingibst.';
 

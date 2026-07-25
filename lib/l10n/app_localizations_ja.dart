@@ -641,6 +641,10 @@ class AppLocalizationsJa extends AppLocalizations {
       'あなたのブレインは100%デバイス内にあり、暗号化されています（sqlite3mc）。個人データは一切外に出ません。価格・ニュース・天気のための匿名クエリのみが送信されます。';
 
   @override
+  String get brainStorageFallbackWarning =>
+      'The encrypted brain database could not be opened on this device, so the brain is running in temporary memory: anything written this session is NOT saved and will be lost when you close the app. Restarting the app usually fixes it.';
+
+  @override
   String get brainSettingsModelNotDownloaded =>
       'AIブレインはまだダウンロードされていません。ダウンロードすると、あなたの一日を自動的に構造化し、ブレインに個人的な質問ができるようになります。それまでは、手動で入力した情報だけからパターンを見つけます。';
 

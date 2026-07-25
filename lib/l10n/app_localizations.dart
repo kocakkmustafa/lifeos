@@ -1236,6 +1236,12 @@ abstract class AppLocalizations {
   /// **'Your brain is 100% on your device, encrypted (sqlite3mc). No personal data leaves it. Only anonymous queries go out for prices/news/weather.'**
   String get brainSettingsPrivacyCard;
 
+  /// Shown instead of the encrypted-storage privacy claim when the brain DB fell back to in-memory (DEFTER L-027).
+  ///
+  /// In en, this message translates to:
+  /// **'The encrypted brain database could not be opened on this device, so the brain is running in temporary memory: anything written this session is NOT saved and will be lost when you close the app. Restarting the app usually fixes it.'**
+  String get brainStorageFallbackWarning;
+
   /// No description provided for @brainSettingsModelNotDownloaded.
   ///
   /// In en, this message translates to:

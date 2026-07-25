@@ -645,6 +645,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'دماغك بنسبة 100% على جهازك ومشفّر (sqlite3mc). لا تخرج منه أي بيانات شخصية. تُرسَل فقط استعلامات مجهولة للأسعار/الأخبار/الطقس.';
 
   @override
+  String get brainStorageFallbackWarning =>
+      'The encrypted brain database could not be opened on this device, so the brain is running in temporary memory: anything written this session is NOT saved and will be lost when you close the app. Restarting the app usually fixes it.';
+
+  @override
   String get brainSettingsModelNotDownloaded =>
       'لم يُنزَّل ذكاء الدماغ بعد. عند تنزيله، يُنظّم أيامك تلقائيًّا ويمكنك طرح أسئلة شخصية على الدماغ. حتى ذلك الحين، لا يجد الدماغ أنماطًا إلا من المعلومات التي تُدخلها يدويًّا.';
 

@@ -645,6 +645,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Seu cérebro está 100% no seu dispositivo, criptografado (sqlite3mc). Nenhum dado pessoal sai dele. Apenas consultas anônimas são enviadas para preços/notícias/clima.';
 
   @override
+  String get brainStorageFallbackWarning =>
+      'The encrypted brain database could not be opened on this device, so the brain is running in temporary memory: anything written this session is NOT saved and will be lost when you close the app. Restarting the app usually fixes it.';
+
+  @override
   String get brainSettingsModelNotDownloaded =>
       'A IA do cérebro ainda não foi baixada. Depois de baixá-la, ela estrutura seus dias automaticamente e você pode fazer perguntas pessoais ao cérebro. Até lá, o cérebro só encontra padrões a partir das informações que você insere manualmente.';
 

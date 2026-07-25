@@ -643,6 +643,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Beynin %100 cihazında, şifreli (sqlite3mc). Hiçbir kişisel veri dışarı çıkmaz. Yalnız fiyat/haber/hava için anonim sorgu gider.';
 
   @override
+  String get brainStorageFallbackWarning =>
+      'Şifreli beyin veritabanı bu cihazda açılamadı; beyin geçici bellekte çalışıyor: bu oturumda yazılanlar KAYDEDİLMİYOR ve uygulamayı kapatınca kaybolacak. Uygulamayı yeniden başlatmak genellikle sorunu çözer.';
+
+  @override
   String get brainSettingsModelNotDownloaded =>
       'AI beyni henüz indirilmedi. İndirdiğinde günlerini otomatik yapılandırır ve beyne kişisel sorular sorabilirsin. O zamana dek beyin yalnızca senin elle verdiğin bilgiden örüntü çıkarır.';
 

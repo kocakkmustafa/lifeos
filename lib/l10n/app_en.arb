@@ -290,6 +290,10 @@
   "brainSettingsResetButton": "Reset brain",
   "brainSettingsDisclaimer": "Your brain stays on your device, encrypted. Suggestions are for information only; not diagnostic or investment advice.",
   "brainSettingsPrivacyCard": "Your brain is 100% on your device, encrypted (sqlite3mc). No personal data leaves it. Only anonymous queries go out for prices/news/weather.",
+  "brainStorageFallbackWarning": "The encrypted brain database could not be opened on this device, so the brain is running in temporary memory: anything written this session is NOT saved and will be lost when you close the app. Restarting the app usually fixes it.",
+  "@brainStorageFallbackWarning": {
+    "description": "Shown instead of the encrypted-storage privacy claim when the brain DB fell back to in-memory (DEFTER L-027)."
+  },
   "brainSettingsModelNotDownloaded": "The AI brain isn't downloaded yet. Once you download it, it structures your days automatically and you can ask the brain personal questions. Until then, the brain only finds patterns from the information you enter manually.",
   "brainSettingsModelLabel": "Model",
   "brainSettingsTierLabel": "Tier",

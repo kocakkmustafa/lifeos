@@ -288,6 +288,7 @@
   "brainSettingsResetButton": "Beyni sıfırla",
   "brainSettingsDisclaimer": "Beynin cihazında, şifreli kalır. Öneriler bilgilendirme amaçlıdır; teşhis/yatırım tavsiyesi değildir.",
   "brainSettingsPrivacyCard": "Beynin %100 cihazında, şifreli (sqlite3mc). Hiçbir kişisel veri dışarı çıkmaz. Yalnız fiyat/haber/hava için anonim sorgu gider.",
+  "brainStorageFallbackWarning": "Şifreli beyin veritabanı bu cihazda açılamadı; beyin geçici bellekte çalışıyor: bu oturumda yazılanlar KAYDEDİLMİYOR ve uygulamayı kapatınca kaybolacak. Uygulamayı yeniden başlatmak genellikle sorunu çözer.",
   "brainSettingsModelNotDownloaded": "AI beyni henüz indirilmedi. İndirdiğinde günlerini otomatik yapılandırır ve beyne kişisel sorular sorabilirsin. O zamana dek beyin yalnızca senin elle verdiğin bilgiden örüntü çıkarır.",
   "brainSettingsModelLabel": "Model",
   "brainSettingsTierLabel": "Katman",
