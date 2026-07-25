@@ -267,10 +267,10 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
 
   Future<void> _export(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
-    final path =
+    final ok =
         await ref.read(exportControllerProvider.notifier).exportToFile();
     if (!mounted) return;
-    if (path == null) {
+    if (!ok) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.exportSnackFailed)),
       );
