@@ -17842,6 +17842,12 @@ abstract class AppLocalizations {
   /// **'Applied {count} actions'**
   String aiJournalStatusApplied(int count);
 
+  /// No description provided for @aiJournalCloudDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud AI is switched off in this build, so nothing is sent anywhere. Use the quick-capture bar on Today — it parses your text on the device.'**
+  String get aiJournalCloudDisabled;
+
   /// No description provided for @aiJournalStatusError.
   ///
   /// In en, this message translates to:

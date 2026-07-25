@@ -11,6 +11,11 @@ class SmartMemoryService {
   /// Checks if we need to generate a new weekly summary.
   /// Should be called periodically (e.g. on app start or after a new entry).
   static Future<void> checkForWeeklySummary() async {
+    // v2 L12.2 — aynı kill-switch deliği, üstelik DAHA kötü tetiklenme:
+    // bu metot `app_shell` içinden HER AÇILIŞTA koşulsuz çağrılıyordu ve
+    // 7 birikmiş günlük not olunca ham not metnini Google'a gönderiyordu.
+    // Kullanıcı hiçbir şeye dokunmadan kişisel metni cihazdan çıkıyordu.
+    if (!AiConfig.isConfigured) return;
     debugPrint('Checking for Smart Memory summary...');
 
     // 1. Get all daily notes

@@ -9824,6 +9824,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get aiJournalCloudDisabled =>
+      'Cloud AI is switched off in this build, so nothing is sent anywhere. Use the quick-capture bar on Today — it parses your text on the device.';
+
+  @override
   String aiJournalStatusError(String error) {
     return 'Error: $error';
   }

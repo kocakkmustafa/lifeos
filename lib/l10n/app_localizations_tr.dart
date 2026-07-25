@@ -9766,6 +9766,10 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get aiJournalCloudDisabled =>
+      'Bu sürümde bulut AI kapalı; hiçbir şey dışarı gönderilmiyor. Today ekranındaki hızlı giriş çubuğunu kullan — metnini cihazda çözümler.';
+
+  @override
   String aiJournalStatusError(String error) {
     return 'Hata: $error';
   }

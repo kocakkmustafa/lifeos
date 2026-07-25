@@ -4446,6 +4446,7 @@
       }
     }
   },
+  "aiJournalCloudDisabled": "Cloud AI is switched off in this build, so nothing is sent anywhere. Use the quick-capture bar on Today — it parses your text on the device.",
   "aiJournalStatusError": "Error: {error}",
   "@aiJournalStatusError": {
     "placeholders": {
