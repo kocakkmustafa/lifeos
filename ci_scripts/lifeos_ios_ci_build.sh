@@ -3,13 +3,13 @@
 # Bypasses flutter's hanging xcodebuild signing.
 set -x
 set -uo pipefail
-cd "/Users/mustafakaankocak/Documents/YULAlab-AI/Projects/Apps/LifeOS" || exit 1
+cd "/Users/mustafakaankocak/Documents/YULAlab-AI/ventures/lifeos/app" || exit 1
 export PATH="$HOME/.local/bin:$PATH" LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
 
 # lifeos_buildout yoksa oluştur ve build symlink'i kur (2026-06-27 reorg: dizin temizlendi)
 if [ ! -d "$HOME/lifeos_buildout" ]; then
   mkdir -p "$HOME/lifeos_buildout"
-  cd "/Users/mustafakaankocak/Documents/YULAlab-AI/Projects/Apps/LifeOS"
+  cd "/Users/mustafakaankocak/Documents/YULAlab-AI/ventures/lifeos/app"
   rm -rf build
   ln -sfn "$HOME/lifeos_buildout" build
 fi

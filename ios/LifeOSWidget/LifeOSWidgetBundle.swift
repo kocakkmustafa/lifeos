@@ -6,7 +6,7 @@
 //  DEĞİL (pbxproj'a dokunulmadı) — bir sonraki Xcode ortak oturumunda
 //  "LifeOSWidget" Widget Extension target'ı oluşturulup bu dosyalar o
 //  target'a eklendiğinde derlemeye girecek. Adım adım talimat:
-//  lifeos-v2-workspace/IOS-WIDGET-ORTAK-OTURUM.md
+//  ventures/lifeos/workspace/IOS-WIDGET-ORTAK-OTURUM.md
 //
 //  WidgetBundle: birden çok widget aynı extension'da yaşayabilsin diye
 //  Apple'ın önerdiği giriş noktası — `@main` doğrudan tek bir Widget'a değil,

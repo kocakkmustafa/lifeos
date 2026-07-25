@@ -4,7 +4,7 @@
 //
 //  v2 L9.1 — "LifeOSWidget" Widget Extension target'ının kaynak dosyası
 //  (target 2026-07-24'te xcodeproj gem'iyle programatik kuruldu; tarihsel
-//  kurulum senaryosu: lifeos-v2-workspace/IOS-WIDGET-ORTAK-OTURUM.md).
+//  kurulum senaryosu: ventures/lifeos/workspace/IOS-WIDGET-ORTAK-OTURUM.md).
 //  Minimum iOS 17 (containerBackground); Runner minimumu 16 kalır —
 //  16'da uygulama çalışır, yalnız widget galeriye düşmez.
 //

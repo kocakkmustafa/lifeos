@@ -12,7 +12,7 @@ import 'package:lifeos/domain/compute/widget_summary.dart';
 /// v2 L9.2 (Android) + L9.1 (iOS) — ana ekran widget'larının verisini besler:
 /// Android `TodayWidgetProvider` (SharedPreferences) ve iOS `LifeOSTodayWidget`
 /// (UserDefaults + App Group; Xcode target kurulumu için bkz.
-/// `lifeos-v2-workspace/IOS-WIDGET-ORTAK-OTURUM.md`).
+/// `ventures/lifeos/workspace/IOS-WIDGET-ORTAK-OTURUM.md`).
 ///
 /// iOS tarafında App Group kimliği `ios/LifeOSWidget/LifeOSTodayWidget.swift`
 /// içindeki `lifeOSWidgetGroupId` ile birebir aynı olmalı; `setAppGroupId`
