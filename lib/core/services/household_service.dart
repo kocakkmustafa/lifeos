@@ -20,6 +20,10 @@ class HouseholdService {
 
   String? get _userId => _client.auth.currentUser?.id;
 
+  /// Oturum açmış kullanıcının id'si — ekran "hangi kart benim" ayrımını
+  /// buna göre yapar (yalnız kendi paylaşım satırım düzenlenebilir).
+  String? get currentUserId => _userId;
+
   /// Lists every household the current user belongs to (via membership or
   /// ownership).
   Future<List<Household>> myHouseholds() async {
@@ -47,15 +51,17 @@ class HouseholdService {
         .select()
         .single();
     final household = Household.fromRow(Map<String, dynamic>.from(inserted));
-    // Auto-enrol the owner as a member with all shares enabled — owners can
-    // always see their own data, so this is a UX nicety.
+    // v2 L-026 / karar K-A — sahip de üye olarak kaydedilir ama HİÇBİR
+    // paylaşım açık DOĞMAZ. Eskiden finans/takvim/yaşam `true` başlıyordu:
+    // "paylaşım açık doğdu" davranışı gizlilik beyanlarımızla çelişiyordu.
+    // Kullanıcı neyi paylaşacağına kendisi karar verir.
     await _client.from('household_members').insert({
       'household_id': household.id,
       'user_id': userId,
       'role': HouseholdRole.owner.id,
-      'share_finance': true,
-      'share_calendar': true,
-      'share_life': true,
+      'share_finance': false,
+      'share_calendar': false,
+      'share_life': false,
       'share_health': false,
     });
     return household;

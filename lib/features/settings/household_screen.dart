@@ -249,6 +249,9 @@ class _HouseholdDetailViewState extends ConsumerState<_HouseholdDetailView> {
   String? _inviteCode;
   bool _generatingInvite = false;
 
+  String? get _myUserId => ref.read(householdServiceProvider)?.currentUserId;
+
+
   @override
   void initState() {
     super.initState();
@@ -282,6 +285,22 @@ class _HouseholdDetailViewState extends ConsumerState<_HouseholdDetailView> {
         _loading = false;
       });
     }
+  }
+
+  /// Kendi paylaşım tercihimi KALICI yazar (`household_members` RLS'i yalnız
+  /// kendi satırıma izin verir). Yazım başarısızsa hata yukarı fırlatılır;
+  /// `_ShareRow` anahtarı geri alır.
+  Future<void> _updateMyShares(HouseholdMember updated) async {
+    final service = ref.read(householdServiceProvider);
+    if (service == null) throw StateError('household service unavailable');
+    final saved = await service.updateMyShares(updated);
+    if (!mounted) return;
+    setState(() {
+      final list = [...?_members];
+      final i = list.indexWhere((m) => m.id == saved.id);
+      if (i >= 0) list[i] = saved;
+      _members = list;
+    });
   }
 
   Future<void> _generateInvite() async {
@@ -356,7 +375,11 @@ class _HouseholdDetailViewState extends ConsumerState<_HouseholdDetailView> {
           )
         else ...[
           for (final m in (_members ?? const <HouseholdMember>[]))
-            _MemberCard(member: m),
+            _MemberCard(
+              member: m,
+              isMe: m.userId == _myUserId,
+              onShareChanged: m.userId == _myUserId ? _updateMyShares : null,
+            ),
           if ((_members ?? const []).isEmpty)
             const _OwnerStubCard(),
         ],
@@ -373,7 +396,13 @@ class _HouseholdDetailViewState extends ConsumerState<_HouseholdDetailView> {
             border: Border(top: BorderSide(color: LifeTokens.line)),
           ),
           child: Text(
-            l10n.settingsHouseholdFooter,
+            // v2 L-026 — TRIPWIRE: "paylaşım gerçek zamanlıdır" iddiası
+            // yalnız sunucu tarafı (RLS + paylaşım okuma yolu) canlıyken
+            // kurulabilir. Bugün tercihler KAYDEDİLİR ama hiçbir veri
+            // paylaşılmaz; metin bunu açıkça söyler.
+            kHouseholdSharingLive
+                ? l10n.settingsHouseholdFooter
+                : l10n.settingsHouseholdFooterPreview,
             style: LifeType.caption(context).copyWith(fontSize: 12),
           ),
         ),
@@ -439,11 +468,50 @@ class _OwnerStubCard extends StatelessWidget {
   ];
 }
 
+/// v2 L-026 — üye kartı. Paylaşım satırları artık **gerçek** üye
+/// bayraklarını gösterir ve yalnız KULLANICININ KENDİ satırı düzenlenebilir
+/// (Supabase RLS `household_members_self_update` de bunu zorunlu kılar).
+/// Hane paylaşımının SUNUCU tarafı canlı mı?
+///
+/// v2 L-026 — paylaşım bayrakları bugün kaydediliyor ama hiçbir RLS
+/// politikası onları okumuyor ve üye-arası veri okuma yolu yok. Bu bayrak,
+/// gerçek paylaşım (RPC + politikalar) üretime uygulanınca `true` yapılır;
+/// alt bilgi metni de o an "gerçek zamanlı paylaşım" diline geçer.
+/// Tasarım + kapı kararları: `workspace/L-026-HANE-PAYLASIMI-TASARIM.md`.
+const bool kHouseholdSharingLive = false;
+
 class _MemberCard extends StatelessWidget {
   final HouseholdMember member;
-  const _MemberCard({required this.member});
+
+  /// Bu kart oturum açmış kullanıcının kendi üyeliği mi?
+  final bool isMe;
+
+  /// Kendi satırında bir alanı açıp kapatınca çağrılır.
+  final Future<void> Function(HouseholdMember updated)? onShareChanged;
+
+  const _MemberCard({
+    required this.member,
+    this.isMe = false,
+    this.onShareChanged,
+  });
 
   bool get _isOwner => member.role == HouseholdRole.owner;
+
+  bool _flagFor(LifeDomain d) => switch (d) {
+        LifeDomain.finance => member.shareFinance,
+        LifeDomain.education => member.shareCalendar,
+        LifeDomain.life => member.shareLife,
+        LifeDomain.health => member.shareHealth,
+        _ => false,
+      };
+
+  HouseholdMember _withFlag(LifeDomain d, bool v) => switch (d) {
+        LifeDomain.finance => member.copyWith(shareFinance: v),
+        LifeDomain.education => member.copyWith(shareCalendar: v),
+        LifeDomain.life => member.copyWith(shareLife: v),
+        LifeDomain.health => member.copyWith(shareHealth: v),
+        _ => member,
+      };
 
   String get _initial {
     final n = member.userId.trim();
@@ -519,19 +587,20 @@ class _MemberCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 18),
-          // For now show 4 default share-flag rows
+          // Gerçek paylaşım bayrakları (eskiden 4 sabit satır çiziliyor,
+          // dokunuş yalnız widget state'ini değiştiriyordu).
           for (final d in const [
             LifeDomain.finance,
+            LifeDomain.education, // takvim
             LifeDomain.life,
             LifeDomain.health,
-            LifeDomain.vehicle,
           ])
             _ShareRow(
               domain: d,
-              level: _isOwner
-                  ? l10n.settingsHouseholdShareLevelFull
-                  : l10n.settingsHouseholdShareLevelReadOnly,
-              on: _isOwner,
+              level: l10n.settingsHouseholdShareLevelReadOnly,
+              on: _flagFor(d),
+              editable: isMe && onShareChanged != null,
+              onChanged: (v) => onShareChanged!(_withFlag(d, v)),
             ),
         ],
       ),
@@ -564,7 +633,20 @@ class _ShareRow extends StatefulWidget {
   final LifeDomain domain;
   final String level;
   final bool on;
-  const _ShareRow({required this.domain, required this.level, required this.on});
+
+  /// Yalnız kullanıcının KENDİ üyelik satırı düzenlenebilir.
+  final bool editable;
+
+  /// Gerçek yazımı yapan geri çağrı (null → salt-okuma satır).
+  final Future<void> Function(bool value)? onChanged;
+
+  const _ShareRow({
+    required this.domain,
+    required this.level,
+    required this.on,
+    this.editable = false,
+    this.onChanged,
+  });
 
   @override
   State<_ShareRow> createState() => _ShareRowState();
@@ -572,11 +654,38 @@ class _ShareRow extends StatefulWidget {
 
 class _ShareRowState extends State<_ShareRow> {
   late bool _on;
+  bool _busy = false;
 
   @override
   void initState() {
     super.initState();
     _on = widget.on;
+  }
+
+  @override
+  void didUpdateWidget(covariant _ShareRow old) {
+    super.didUpdateWidget(old);
+    // Sunucudan taze veri gelince (ör. başka cihazdan değişti) satır uyum
+    // sağlar; eskiden yalnız initState'te okunuyordu.
+    if (!_busy && old.on != widget.on) _on = widget.on;
+  }
+
+  /// Optimistic UI + gerçek yazım. Yazım başarısızsa anahtar GERİ ALINIR —
+  /// kullanıcı kaydolmamış bir tercihi kaydolmuş sanmaz.
+  Future<void> _toggle() async {
+    if (!widget.editable || _busy) return;
+    final next = !_on;
+    setState(() {
+      _on = next;
+      _busy = true;
+    });
+    try {
+      await widget.onChanged!(next);
+    } catch (_) {
+      if (mounted) setState(() => _on = !next);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   String _domainLabel(AppLocalizations l10n) {
@@ -633,7 +742,7 @@ class _ShareRowState extends State<_ShareRow> {
             ),
           ),
           GestureDetector(
-            onTap: () => setState(() => _on = !_on),
+            onTap: widget.editable ? _toggle : null,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 180),
               width: 28,

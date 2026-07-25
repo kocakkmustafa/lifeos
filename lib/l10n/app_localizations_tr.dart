@@ -5164,6 +5164,10 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get settingsHouseholdFooterPreview =>
+      'Tercihlerin kaydediliyor ama henüz hiçbir şey paylaşılmıyor: üyeler arası paylaşım açık değil. Devreye girdiğinde, cihazından hiçbir şey çıkmadan önce neyin görüneceği sana açıkça söylenecek.';
+
+  @override
   String get settingsHouseholdFooter =>
       'Paylaşım gerçek zamanlıdır; bir üyenin yaptığı kayıt herkeste anında görünür. Sahip her zaman tüm verilere erişebilir.';
 

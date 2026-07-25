@@ -5168,6 +5168,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get settingsHouseholdFooterPreview =>
+      'Your choices are saved, but nothing is shared yet: cross-member sharing isn\'t switched on. When it goes live you\'ll be told exactly what becomes visible before anything leaves your device.';
+
+  @override
   String get settingsHouseholdFooter =>
       'Sharing is real-time; a record made by one member appears instantly for everyone. The owner can always access all data.';
 
