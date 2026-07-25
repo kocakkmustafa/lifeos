@@ -396,13 +396,17 @@ class _HouseholdDetailViewState extends ConsumerState<_HouseholdDetailView> {
             border: Border(top: BorderSide(color: LifeTokens.line)),
           ),
           child: Text(
-            // v2 L-026 — TRIPWIRE: "paylaşım gerçek zamanlıdır" iddiası
-            // yalnız sunucu tarafı (RLS + paylaşım okuma yolu) canlıyken
-            // kurulabilir. Bugün tercihler KAYDEDİLİR ama hiçbir veri
-            // paylaşılmaz; metin bunu açıkça söyler.
-            kHouseholdSharingLive
-                ? l10n.settingsHouseholdFooter
-                : l10n.settingsHouseholdFooterPreview,
+            // v2 L-026/L-041 — üç kademeli DÜRÜST metin:
+            //  * sunucu hiç cevap vermiyorsa (hane tabloları üretimde YOK —
+            //    2026-07-25'te kanıtlandı) hiçbir vaat kurulmaz;
+            //  * tablolar varsa ama paylaşım kapısı canlı değilse "tercihin
+            //    kaydedilir, veri paylaşılmaz";
+            //  * paylaşım canlıysa gerçek-zamanlı metin.
+            _error != null
+                ? l10n.settingsHouseholdUnavailable
+                : kHouseholdSharingLive
+                    ? l10n.settingsHouseholdFooter
+                    : l10n.settingsHouseholdFooterPreview,
             style: LifeType.caption(context).copyWith(fontSize: 12),
           ),
         ),

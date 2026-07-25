@@ -5168,6 +5168,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Tercihlerin kaydediliyor ama henüz hiçbir şey paylaşılmıyor: üyeler arası paylaşım açık değil. Devreye girdiğinde, cihazından hiçbir şey çıkmadan önce neyin görüneceği sana açıkça söylenecek.';
 
   @override
+  String get settingsHouseholdUnavailable =>
+      'Ortak hane şu an kullanılamıyor: bu cihaz hane servisine ulaşamıyor. Hiçbir şey kaydedilmedi ve paylaşılmadı. Kendi verine dokunulmadı.';
+
+  @override
   String get settingsHouseholdFooter =>
       'Paylaşım gerçek zamanlıdır; bir üyenin yaptığı kayıt herkeste anında görünür. Sahip her zaman tüm verilere erişebilir.';
 

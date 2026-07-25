@@ -9628,6 +9628,12 @@ abstract class AppLocalizations {
   /// **'Your choices are saved, but nothing is shared yet: cross-member sharing isn\'t switched on. When it goes live you\'ll be told exactly what becomes visible before anything leaves your device.'**
   String get settingsHouseholdFooterPreview;
 
+  /// No description provided for @settingsHouseholdUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared household isn\'t available right now: this device can\'t reach the household service. Nothing has been saved or shared. Your own data is untouched.'**
+  String get settingsHouseholdUnavailable;
+
   /// No description provided for @settingsHouseholdFooter.
   ///
   /// In en, this message translates to:

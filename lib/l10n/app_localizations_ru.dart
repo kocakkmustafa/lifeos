@@ -5196,6 +5196,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Your choices are saved, but nothing is shared yet: cross-member sharing isn\'t switched on. When it goes live you\'ll be told exactly what becomes visible before anything leaves your device.';
 
   @override
+  String get settingsHouseholdUnavailable =>
+      'Shared household isn\'t available right now: this device can\'t reach the household service. Nothing has been saved or shared. Your own data is untouched.';
+
+  @override
   String get settingsHouseholdFooter =>
       'Обмен происходит в реальном времени; запись одного участника мгновенно появляется у всех. Владелец всегда имеет доступ ко всем данным.';
 

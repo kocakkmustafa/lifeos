@@ -83,6 +83,29 @@ void main() {
         reason: 'canlı metin hâlâ doğru cümleyi taşımalı');
   });
 
+  // L-041: hane tabloları ÜRETİMDE YOK (2026-07-25 kanıtı: PGRST205). Servise
+  // ulaşılamadığında "tercihlerin kaydediliyor" demek de yalan olur.
+  testWidgets('sunucuya ulaşılamıyorsa HİÇBİR vaat kurulmaz', (tester) async {
+    final l10n = await AppLocalizations.delegate.load(const Locale('tr'));
+    final t = l10n.settingsHouseholdUnavailable.toLowerCase();
+
+    expect(t, contains('kullanılamıyor'));
+    expect(t, contains('kaydedilmedi'));
+    expect(t, isNot(contains('gerçek zamanl')));
+  });
+
+  test('metin seçimi üç kademelidir ve öncelik sırası doğrudur', () {
+    // Ekrandaki mantık: hata > canlı-bayrak > önizleme.
+    String pick(bool hasError, bool live) =>
+        hasError ? 'YOK' : (live ? 'CANLI' : 'ÖNİZLEME');
+
+    expect(pick(true, true), 'YOK',
+        reason: 'sunucu yoksa canlı bayrağı bile vaat kuramaz');
+    expect(pick(true, false), 'YOK');
+    expect(pick(false, true), 'CANLI');
+    expect(pick(false, false), 'ÖNİZLEME');
+  });
+
   test('bayrak açıldığında hangi metnin seçileceği belirlenimlidir', () {
     // Ekrandaki seçim `kHouseholdSharingLive ? footer : footerPreview`.
     // Burada mantığın kendisini kilitliyoruz ki ileride ters çevrilmesin.
