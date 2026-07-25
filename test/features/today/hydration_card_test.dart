@@ -1,0 +1,69 @@
+// DEFTER L-014 sözleşmesi: su verisinin GÖRÜNÜR ve ULAŞILABİLİR yüzeyi.
+//
+// 2026-07-25 canlı UI turu: `/today/health/hydration` route tanımlıydı ama
+// hiçbir nav kaynağı yoktu (orphan) → onboarding'in ilk su logu da, L3
+// hızlı-girişinin "su 500" kaydı da kullanıcıya HİÇBİR yerde görünmüyordu.
+// Today su kartı hem o veriyi gösterir hem ekranın giriş kapısıdır.
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
+import 'package:lifeos/features/today/domain/providers/today_viewmodels_provider.dart';
+import 'package:lifeos/features/today/widgets/hydration_card.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+
+Widget _harness(HydrationFrontVM vm, DateTime date) => ProviderScope(
+      overrides: [
+        todayDateProvider.overrideWith((ref) => date),
+        hydrationFrontVMProvider(date).overrideWithValue(vm),
+      ],
+      child: const MaterialApp(
+        locale: Locale('tr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: HydrationCard()),
+      ),
+    );
+
+void main() {
+  final date = DateTime(2026, 7, 25);
+
+  testWidgets('girilen su GÖRÜNÜR (onboarding/L3 kaydı artık kaybolmaz)',
+      (tester) async {
+    await tester.pumpWidget(_harness(
+      const HydrationFrontVM(
+          totalMl: 750, targetMl: 2500, progress: 0.3, entries: []),
+      date,
+    ));
+    await tester.pump();
+
+    expect(find.text('750'), findsOneWidget);
+    expect(find.textContaining('2500'), findsOneWidget);
+  });
+
+  testWidgets('veri yokken uydurma yok — dürüstçe 0 gösterir', (tester) async {
+    await tester.pumpWidget(_harness(
+      const HydrationFrontVM(
+          totalMl: 0, targetMl: 2500, progress: 0, entries: []),
+      date,
+    ));
+    await tester.pump();
+
+    expect(find.text('0'), findsOneWidget);
+  });
+
+  testWidgets('hedef aşılınca ilerleme çubuğu taşmaz (utandırma yok)',
+      (tester) async {
+    await tester.pumpWidget(_harness(
+      const HydrationFrontVM(
+          totalMl: 4000, targetMl: 2500, progress: 1.6, entries: []),
+      date,
+    ));
+    await tester.pump();
+
+    final bar = tester.widget<LinearProgressIndicator>(
+        find.byType(LinearProgressIndicator));
+    expect(bar.value, 1.0);
+  });
+}

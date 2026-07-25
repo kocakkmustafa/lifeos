@@ -11,6 +11,7 @@ import 'package:lifeos/features/journal/domain/providers/journal_provider.dart';
 import 'package:lifeos/features/lifecenter/domain/providers/lifecenter_providers.dart';
 import 'package:lifeos/features/lifecenter/presentation/alignment_suggestion_text.dart';
 import 'package:lifeos/features/routines/widgets/today_routines_section.dart';
+import 'package:lifeos/features/today/widgets/hydration_card.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/widgets/capture_bar.dart';
 import 'package:lifeos/features/today/widgets/day_summary_card.dart';
@@ -151,6 +152,16 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
               ),
             ],
           ),
+          const SizedBox(height: LifeTokens.space6),
+          // 3.5 · Su — günün hidrasyon toplamı + tek dokunuş ekleme.
+          // DEFTER L-014: hidrasyon ekranı ORPHAN'dı (hiç nav kaynağı yoktu),
+          // bu yüzden onboarding'in ilk su logu ve L3'ün "su 500" kaydı
+          // kullanıcıya hiçbir yerde görünmüyordu. Bu kart o verinin görünür
+          // yüzeyi VE hidrasyon ekranının giriş kapısı.
+          Text(l10n.todayHydrationTitle,
+              style: LifeType.sectionLabel(context)),
+          const SizedBox(height: LifeTokens.space2),
+          const HydrationCard(),
           const SizedBox(height: LifeTokens.space6),
           // 4 · Hızlı giriş — önce doğal-dil çubuğu (v2 L3), altında çipler.
           Text(l10n.todaySectionQuickAdd, style: LifeType.sectionLabel(context)),

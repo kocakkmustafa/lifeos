@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
 
+import 'package:lifeos/core/config/legal_urls.dart';
 import 'package:lifeos/core/security/password_policy.dart';
 import 'package:lifeos/core/services/app_health_logger.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
@@ -42,11 +43,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   PasswordStrength _passwordStrength = PasswordStrength.none;
 
   // Apple 3.1.2 / 5.1.1: legal linkler İŞLEVSEL olmalı — underline'lı ölü
-  // metin store reddi sebebi. paywall_screen.dart ile aynı pattern.
+  // metin store reddi sebebi. URL'ler `core/config/legal_urls.dart`'ta
+  // (tek kaynak; eski kopyalanmış `/privacy` sabiti 404 dönüyordu).
   late final TapGestureRecognizer _termsTap = TapGestureRecognizer()
-    ..onTap = () => _openLegal('https://lifeos-legal.vercel.app/terms');
+    ..onTap = () => _openLegal(LegalUrls.terms);
   late final TapGestureRecognizer _privacyTap = TapGestureRecognizer()
-    ..onTap = () => _openLegal('https://lifeos-legal.vercel.app/privacy');
+    ..onTap = () => _openLegal(LegalUrls.privacy);
 
   Future<void> _openLegal(String url) async {
     final uri = Uri.parse(url);

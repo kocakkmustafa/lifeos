@@ -64,7 +64,11 @@ fi
 # live iOS — defined but with NO UI nav entry, so a paying user couldn't open
 # them. Each must keep >=1 push/go nav source OUTSIDE the route-definition files.
 echo "Checking premium/orphan-fixed routes stay reachable..."
-for route in /monthly /weekly /ai-journal /health/analytics /education/analytics; do
+# /today/health/hydration (DEFTER L-014, 2026-07-25): su ekranı ORPHAN'dı —
+# route tanımlıydı ama hiçbir nav kaynağı yoktu, dolayısıyla onboarding'in
+# ilk su logu ve L3 hızlı-girişinin 'su 500' kaydı kullanıcıya HİÇ
+# görünmüyordu. Today su kartı giriş kapısı oldu; ratchet geri düşmeyi engeller.
+for route in /monthly /weekly /ai-journal /health/analytics /education/analytics /today/health/hydration; do
   hits=$(rg -l -g '!lib/app/routes/**' -g '!lib/app/router.dart' -g '!*_test.dart' \
       -e "context\.(push|go)\('${route}'|'${route}'" lib 2>/dev/null | wc -l | tr -d ' ')
   if [ "${hits}" -eq 0 ]; then
@@ -72,6 +76,25 @@ for route in /monthly /weekly /ai-journal /health/analytics /education/analytics
     FAIL=1
   fi
 done
+
+# ── (6) Hardcoded demo/mock CONTENT in screens ─────────────────────────────
+# 2026-07-25 canlı UI turu: finance quick-entry ekranı tasarım mock'undan
+# devralınan sahte verilerle canlıya çıkmıştı — "Migros · Akmerkez",
+# "Garanti · Bonus", ön-dolu ₺342,50 ve KONUM'a dayalı olduğu iddia edilen
+# (öyle bir yetenek/izin YOK) bir AI kategori kartı. Bu kapı route ve renk
+# sızıntısına bakıyordu, İÇERİK mock'unu görmüyordu — bu blok o boşluğu kapatır.
+# Gerçek marka adları demo verisi olarak ekran kodunda ASLA gömülü olmamalı;
+# gerekiyorsa l10n + kullanıcı verisinden gelir.
+echo "Checking screens for hardcoded demo/brand content..."
+BRANDS='Migros|Akmerkez|Garanti · Bonus|Yapı Kredi|İş Bankası|Ziraat|Starbucks|Trendyol|Getir'
+brand_hits=$(rg -n -g 'lib/features/**/*.dart' -g '!*_test.dart' \
+    "'[^']*(${BRANDS})[^']*'" lib 2>/dev/null | wc -l | tr -d ' ')
+if [ "${brand_hits}" -ne 0 ]; then
+  echo "❌ Hardcoded brand/demo content found in feature screens:"
+  rg -n -g 'lib/features/**/*.dart' -g '!*_test.dart' "'[^']*(${BRANDS})[^']*'" lib 2>/dev/null | head -10
+  echo "   Screens must show REAL user data (or an honest empty state) — never demo fixtures."
+  FAIL=1
+fi
 
 if [ "${FAIL}" -eq 1 ]; then
   echo ""
