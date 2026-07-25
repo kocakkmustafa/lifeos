@@ -5588,6 +5588,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get todayAddButton => 'إضافة';
 
   @override
+  String get todayHydrationGoalTitle => 'Daily water goal';
+
+  @override
   String get todayHydrationTitle => 'الترطيب';
 
   @override

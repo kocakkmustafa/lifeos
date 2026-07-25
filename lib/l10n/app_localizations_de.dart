@@ -5637,6 +5637,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get todayAddButton => 'Hinzufügen';
 
   @override
+  String get todayHydrationGoalTitle => 'Daily water goal';
+
+  @override
   String get todayHydrationTitle => 'Flüssigkeitszufuhr';
 
   @override

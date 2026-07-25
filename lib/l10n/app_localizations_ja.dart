@@ -5501,6 +5501,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get todayAddButton => '追加';
 
   @override
+  String get todayHydrationGoalTitle => 'Daily water goal';
+
+  @override
   String get todayHydrationTitle => '水分補給';
 
   @override

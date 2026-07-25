@@ -1,7 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:lifeos/core/config/legal_urls.dart';
@@ -522,7 +521,15 @@ class _ComparisonTable extends StatelessWidget {
                 _planHeader(
                   context,
                   'Free',
-                  NumberFormat.simpleCurrency().format(0),
+                  // Biçimli sıfır DEĞİL, kelime. Eskiden
+                  // `NumberFormat.simpleCurrency().format(0)` kullanılıyordu:
+                  // o CİHAZ locale'ine göre biçimlenirken (TR'de "TL0,00")
+                  // Plus/Pro fiyatları MAĞAZADAN geliyor ($8.99/$15.99) →
+                  // aynı tabloda iki para birimi görünüyordu (TR kullanıcı +
+                  // US App Store hesabı gerçek kombinasyonu; 2026-07-25 canlı
+                  // UI turunda yakalandı). Onboarding 7/7 zaten "Ücretsiz"
+                  // diyor — iki yüzey artık aynı dili konuşuyor.
+                  l10n.miscPaywallFree,
                   selectable: false,
                   highlighted: false,
                 ),

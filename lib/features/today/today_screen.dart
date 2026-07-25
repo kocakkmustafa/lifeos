@@ -272,26 +272,36 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   }
 
   // ── Quick chips ───────────────────────────────────────────────────
+  /// Hızlı çipler — her çip KENDİ giriş ekranına gider.
+  ///
+  /// ESKİ HATA (DEFTER L-020, 2026-07-25 canlı UI turu): altı çip de aynı
+  /// `/quick-add`'e gidiyordu; tıklanan TÜR bilgisi hiç taşınmıyordu. O ekran
+  /// "sabitlenmiş izleyici" listeliyor, yeni kullanıcıda hiç olmadığı için
+  /// "Sabitlenmiş kategori yok" boş durumu geliyordu — üstelik sabitlemeye
+  /// giden bir aksiyon da yoktu. Yani ana ekrandaki ALTI görünür buton, her
+  /// yeni kullanıcı için çıkmaz sokaktı ("ölü buton yok" kuralının ihlali).
+  ///
+  /// Kural: çipin etiketi ne vaat ediyorsa hedefi onu vermeli.
   Widget _quickChips(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final items = [
-      l10n.todayQuickChipWeight,
-      l10n.todayQuickChipMeal,
-      l10n.todayQuickChipTransaction,
-      l10n.todayQuickChipPomodoro,
-      l10n.todayQuickChipMood,
-      l10n.todayQuickChipKm,
+    final items = <(String, String)>[
+      (l10n.todayQuickChipWeight, '/health/body-measurements'),
+      (l10n.todayQuickChipMeal, '/today/health/diet'),
+      (l10n.todayQuickChipTransaction, '/finance/quick-entry'),
+      (l10n.todayQuickChipPomodoro, '/education/pomodoro'),
+      (l10n.todayQuickChipMood, '/today/mood'),
+      (l10n.todayQuickChipKm, '/assets'),
     ];
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
         children: items
             .map(
-              (label) => Padding(
+              (item) => Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: ChipAtom(
-                  label: label,
-                  onTap: () => context.push('/quick-add'),
+                  label: item.$1,
+                  onTap: () => context.push(item.$2),
                 ),
               ),
             )
