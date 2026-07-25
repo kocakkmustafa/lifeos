@@ -837,6 +837,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get brainSetupAddButton => '追加';
 
   @override
+  String get brainZReportPhotoPrompt =>
+      'Describe what food and drink you see in this photo, with rough portion sizes. Answer in one short sentence. If you are not sure, say so instead of guessing.';
+
+  @override
+  String get brainZReportPhotosNotAnalyzed =>
+      'Your photos could not be analysed: the on-device AI isn\'t ready (or this model can\'t read images). They were not added to today\'s report.';
+
+  @override
   String get brainZReportTopBar => 'Zレポート';
 
   @override
@@ -5142,6 +5150,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsMemoryComposerHint => '新しい事実を追加...';
+
+  @override
+  String get settingsMemoryAddPreviewAi =>
+      '\"I\'ll categorise this on your device and save it with the confidence I actually compute. I\'ll take it into account in the next chat.\"';
+
+  @override
+  String get settingsMemoryAddPreviewNoAi =>
+      '\"The on-device AI isn\'t ready, so I\'ll save this exactly as you wrote it — without a category. I\'ll still take it into account.\"';
 
   @override
   String get settingsMemoryAddPreviewQuote =>

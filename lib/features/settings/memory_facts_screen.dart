@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/services/memory_facts_service.dart';
+import 'package:lifeos/features/brain/domain/memory_fact_classifier.dart';
 import 'package:lifeos/domain/ai/memory_fact.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -36,10 +37,25 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
     super.dispose();
   }
 
+  bool _classifying = false;
+
   Future<void> _add() async {
     final text = _controller.text.trim();
-    if (text.isEmpty) return;
-    await ref.read(memoryFactsProvider.notifier).add(text);
+    if (text.isEmpty || _classifying) return;
+    // v2 L-029(a) — kategori/güven artık GERÇEKTEN hesaplanır (şema-bağlı
+    // Gemma çıkarımı). Model yoksa kategorisiz + tam güvenle kaydedilir;
+    // ekran da bunu vaat eder (eski sabit "%72 yaşam" balonu söküldü).
+    setState(() => _classifying = true);
+    final result =
+        await ref.read(memoryFactClassifierProvider).classify(text);
+    if (!mounted) return;
+    await ref.read(memoryFactsProvider.notifier).add(
+          text,
+          category: result.category,
+          confidence: result.confidence,
+        );
+    if (!mounted) return;
+    setState(() => _classifying = false);
     _controller.clear();
   }
 
@@ -184,7 +200,12 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
-                        l10n.settingsMemoryAddPreviewQuote,
+                        // L-029(a): ne olacağını DOĞRU söyler — kategorileme
+                        // ancak cihaz-içi model hazırsa çalışır.
+                        (ref.watch(memoryClassifierAvailableProvider).value ??
+                                false)
+                            ? l10n.settingsMemoryAddPreviewAi
+                            : l10n.settingsMemoryAddPreviewNoAi,
                         style: LifeType.aiVoice(context).copyWith(
                           fontSize: 13,
                           color: LifeTokens.inkPrimary,

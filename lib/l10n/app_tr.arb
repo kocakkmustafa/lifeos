@@ -362,6 +362,8 @@
   "brainSetupResultRoleTag": "BEYİN · KURULDU",
   "brainSetupDisclaimer": "Verdiğin bilgiler cihazında kalır. Öneriler bilgilendirme amaçlıdır; teşhis/yatırım tavsiyesi değildir.",
   "brainSetupAddButton": "Ekle",
+  "brainZReportPhotoPrompt": "Bu fotoğraftaki yiyecek ve içecekleri, kabaca porsiyonlarıyla birlikte tek kısa cümlede anlat. Emin değilsen tahmin etme, emin olmadığını söyle.",
+  "brainZReportPhotosNotAnalyzed": "Fotoğrafların analiz edilemedi: cihaz-içi AI hazır değil (ya da bu model görsel okuyamıyor). Bugünün raporuna eklenmediler.",
   "brainZReportTopBar": "Z-Rapor",
   "brainZReportTitle": "Günü beyne işle",
   "brainZReportSubtitle": "Akşam birkaç cümleyle gününü anlat — beyin, yalnızca SENİN verinden, cihazında gizli kalarak öğrenir.",
@@ -2139,6 +2141,8 @@
     }
   },
   "settingsMemoryComposerHint": "Yeni bir gerçek ekle...",
+  "settingsMemoryAddPreviewAi": "\"Bunu cihazında kategorileyip gerçekten hesapladığım güven skoruyla kaydedeceğim. Sonraki sohbette dikkate alacağım.\"",
+  "settingsMemoryAddPreviewNoAi": "\"Cihaz-içi AI hazır değil; bunu yazdığın gibi, kategorisiz kaydedeceğim. Yine de dikkate alacağım.\"",
   "settingsMemoryAddPreviewQuote": "\"Bunu yaşam kategorisinde, %72 güvenle kaydedeceğim. Sonraki sohbette dikkate alacağım.\"",
   "settingsMemoryFilterAll": "Tümü · {count}",
   "@settingsMemoryFilterAll": {

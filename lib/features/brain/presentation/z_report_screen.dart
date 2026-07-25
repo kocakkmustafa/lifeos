@@ -48,6 +48,10 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
   /// Seçilen/çekilen yemek fotoğrafı dosya yolları (birden çok eklenebilir).
   final List<String> _photoPaths = <String>[];
 
+  /// Fotoğraf eklendi ama cihaz-içi AI hiçbirini açıklayamadı (model yok /
+  /// çok-modlu değil). Ekran bunu açıkça söyler — sessizce yutmaz.
+  bool _photosNotAnalyzed = false;
+
   /// Cihaz-içi `speech_to_text` yedeği — [LocalAiService.transcribe] (Gemma
   /// native ses) boş dönerse (örn. `standard` profilde native ses yok)
   /// devreye girer. Kayıtla PARALEL dinler; kendi try/catch'iyle sessizce
@@ -168,6 +172,7 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
   Future<void> _ingest() async {
     if (_ingesting) return;
     final transcript = _transcriptCtrl.text.trim();
+    final photoPrompt = AppLocalizations.of(context)!.brainZReportPhotoPrompt;
     FocusScope.of(context).unfocus();
 
     // Hiç girdi yoksa (ne metin ne foto) → nazik bilgi, beyne dokunma.
@@ -194,12 +199,40 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
     });
 
     ZReportResult? result;
+    var describedPhotos = 0;
     try {
       final now = DateTime.now();
       final day = DateTime(now.year, now.month, now.day);
-      result = await ref
-          .read(brainServiceProvider)
-          .ingestZReport(transcript, day: day);
+
+      // v2 L-029(b) — fotoğraflar eskiden HİÇBİR yere gitmiyordu:
+      // `describeImage()`'ın kod tabanında 0 çağrısı vardı, `_photoPaths`
+      // yalnız boşluk kontrolünde kullanılıyordu; buna rağmen arayüz "AI
+      // hazır olunca otomatik analiz edilir" diyordu. Artık gerçekten
+      // açıklanır ve açıklama günün raporuna katılır (cihaz-içi, çok-modlu).
+      final descriptions = <String>[];
+      if (_photoPaths.isNotEmpty) {
+        final ai = ref.read(localAiServiceProvider);
+        for (final path in _photoPaths) {
+          try {
+            final desc = await ai.describeImage(path, photoPrompt);
+            if (desc.trim().isNotEmpty) descriptions.add(desc.trim());
+          } catch (_) {
+            // Tek fotoğrafın başarısızlığı raporu düşürmez.
+          }
+        }
+      }
+      describedPhotos = descriptions.length;
+
+      final combined =
+          [transcript, ...descriptions].where((s) => s.isNotEmpty).join('\n');
+      if (combined.isEmpty) {
+        // Ne metin ne de analiz edilebilmiş fotoğraf var → beyne dokunma,
+        // uydurma sonuç gösterme.
+        result = const ZReportResult(cells: [], needsConfirmation: []);
+      } else {
+        result =
+            await ref.read(brainServiceProvider).ingestZReport(combined, day: day);
+      }
     } catch (_) {
       // Beyin patlamaz: hata = boş sonuç (model yok / çıkarım başarısız).
       result = const ZReportResult(cells: [], needsConfirmation: []);
@@ -208,6 +241,8 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
     setState(() {
       _ingesting = false;
       _result = result;
+      // Fotoğraf var ama hiçbiri açıklanamadıysa kullanıcı bunu BİLMELİ.
+      _photosNotAnalyzed = _photoPaths.isNotEmpty && describedPhotos == 0;
     });
   }
 
@@ -282,6 +317,21 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
               ),
             ],
           ),
+          if (_photosNotAnalyzed) ...[
+            const SizedBox(height: LifeTokens.space3),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: LifeTokens.bgInset,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: LifeTokens.warning),
+              ),
+              child: Text(
+                AppLocalizations.of(context)!.brainZReportPhotosNotAnalyzed,
+                style: LifeType.caption(context),
+              ),
+            ),
+          ],
           if (_photoPaths.isNotEmpty) ...[
             const SizedBox(height: LifeTokens.space3),
             _PhotoStrip(paths: _photoPaths, onRemove: _removePhoto),

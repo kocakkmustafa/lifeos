@@ -1590,6 +1590,18 @@ abstract class AppLocalizations {
   /// **'Add'**
   String get brainSetupAddButton;
 
+  /// No description provided for @brainZReportPhotoPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe what food and drink you see in this photo, with rough portion sizes. Answer in one short sentence. If you are not sure, say so instead of guessing.'**
+  String get brainZReportPhotoPrompt;
+
+  /// No description provided for @brainZReportPhotosNotAnalyzed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your photos could not be analysed: the on-device AI isn\'t ready (or this model can\'t read images). They were not added to today\'s report.'**
+  String get brainZReportPhotosNotAnalyzed;
+
   /// No description provided for @brainZReportTopBar.
   ///
   /// In en, this message translates to:
@@ -9759,6 +9771,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add a new fact...'**
   String get settingsMemoryComposerHint;
+
+  /// No description provided for @settingsMemoryAddPreviewAi.
+  ///
+  /// In en, this message translates to:
+  /// **'\"I\'ll categorise this on your device and save it with the confidence I actually compute. I\'ll take it into account in the next chat.\"'**
+  String get settingsMemoryAddPreviewAi;
+
+  /// No description provided for @settingsMemoryAddPreviewNoAi.
+  ///
+  /// In en, this message translates to:
+  /// **'\"The on-device AI isn\'t ready, so I\'ll save this exactly as you wrote it — without a category. I\'ll still take it into account.\"'**
+  String get settingsMemoryAddPreviewNoAi;
 
   /// No description provided for @settingsMemoryAddPreviewQuote.
   ///

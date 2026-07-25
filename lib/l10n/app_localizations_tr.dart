@@ -839,6 +839,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get brainSetupAddButton => 'Ekle';
 
   @override
+  String get brainZReportPhotoPrompt =>
+      'Bu fotoğraftaki yiyecek ve içecekleri, kabaca porsiyonlarıyla birlikte tek kısa cümlede anlat. Emin değilsen tahmin etme, emin olmadığını söyle.';
+
+  @override
+  String get brainZReportPhotosNotAnalyzed =>
+      'Fotoğrafların analiz edilemedi: cihaz-içi AI hazır değil (ya da bu model görsel okuyamıyor). Bugünün raporuna eklenmediler.';
+
+  @override
   String get brainZReportTopBar => 'Z-Rapor';
 
   @override
@@ -5236,6 +5244,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsMemoryComposerHint => 'Yeni bir gerçek ekle...';
+
+  @override
+  String get settingsMemoryAddPreviewAi =>
+      '\"Bunu cihazında kategorileyip gerçekten hesapladığım güven skoruyla kaydedeceğim. Sonraki sohbette dikkate alacağım.\"';
+
+  @override
+  String get settingsMemoryAddPreviewNoAi =>
+      '\"Cihaz-içi AI hazır değil; bunu yazdığın gibi, kategorisiz kaydedeceğim. Yine de dikkate alacağım.\"';
 
   @override
   String get settingsMemoryAddPreviewQuote =>
