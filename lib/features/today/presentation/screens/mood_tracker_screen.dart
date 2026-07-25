@@ -94,6 +94,9 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
           _buildTrendChart(context),
           const SizedBox(height: 20),
 
+          // Geçmiş günlük notları (kendi yazdıkların + Daylio'dan getirdiklerin)
+          _buildRecentNotes(context),
+
           // Mood selector
           _buildMoodSelector(context),
           const SizedBox(height: 16),
@@ -408,6 +411,75 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
   String _dayKey(DateTime d) =>
       '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
+  /// v2 L-034/L-039 — günlük metninin GÖRÜNÜR yüzeyi.
+  ///
+  /// İki kaynak besler: kullanıcının bu ekranda yazdığı günlük/şükran notu ve
+  /// Daylio içe aktarımıyla gelen yılların günlüğü. Notu olmayan gün hiç
+  /// listelenmez (boş satır gürültüsü yok); hiç not yoksa bölüm tamamen
+  /// gizlenir — "yakında" tarzı boş vaat gösterilmez.
+  Widget _buildRecentNotes(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final historyAsync = ref.watch(moodHistoryProvider);
+
+    final entries = historyAsync.value
+            ?.where((e) =>
+                (e.note?.isNotEmpty ?? false) ||
+                (e.gratitude?.isNotEmpty ?? false))
+            .take(10)
+            .toList() ??
+        const <MoodEntry>[];
+    if (entries.isEmpty) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: GlassSection(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.brainMoodHistoryRecentEntries,
+                style: LifeType.sectionLabel(context)),
+            const SizedBox(height: 12),
+            for (final e in entries)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(_moodEmojis[(e.mood - 1).clamp(0, 4)],
+                        style: const TextStyle(fontSize: 18)),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${e.date.day.toString().padLeft(2, '0')}.${e.date.month.toString().padLeft(2, '0')}.${e.date.year}',
+                            style: LifeType.caption(context),
+                          ),
+                          if (e.note != null) ...[
+                            const SizedBox(height: 2),
+                            Text(e.note!, style: LifeType.body(context)),
+                          ],
+                          if (e.gratitude != null) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              '${l10n.todayMoodGratitudeHeader}: ${e.gratitude}',
+                              style: LifeType.caption(context).copyWith(
+                                  color: LifeTokens.inkSecondary),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildMoodSelector(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final moodLabels = [
@@ -659,6 +731,12 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
               energy: energy1to5,
               factors: factors,
               date: DateTime.now(),
+              // v2 L-039 — bu iki alan EKRANDA VARDI ama hiçbir yere
+              // yazılmıyordu: kullanıcı yazıyor, "Kaydedildi" görüyor, metin
+              // uçuyordu. Artık gün hücresinde saklanıyor ve aşağıdaki
+              // "son girişler" bölümünde görünüyor.
+              note: _journalController.text.trim(),
+              gratitude: _gratitudeController.text.trim(),
             ),
           );
       // Refresh today's entry + the trend chart.

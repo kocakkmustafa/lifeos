@@ -49,6 +49,77 @@ void main() {
       expect(e.energy, 2);
     });
 
+    // v2 L-034/L-039 — günlük metni: mood ekranındaki iki metin alanı hiçbir
+    // yere yazılmıyordu, Daylio import'unun notu da sink imzasında yoktu.
+    test('submit → günlük notu + şükran notu gün hücresinde saklanır',
+        () async {
+      await c.submit(MoodEntry(
+        mood: 4,
+        energy: 3,
+        date: DateTime(2026, 6, 1),
+        note: 'Uzun bir gündü ama iyiydi.',
+        gratitude: 'Sabah yürüyüşü',
+      ));
+      final e = await c.entryFor(DateTime(2026, 6, 1));
+      expect(e!.note, 'Uzun bir gündü ama iyiydi.');
+      expect(e.gratitude, 'Sabah yürüyüşü');
+      // Enerji hücresi metin taşımaz — tek yazar mood hücresidir.
+      final energy = await repo.cellById('energy:2026-06-01');
+      expect(energy!.data.containsKey('note'), isFalse);
+    });
+
+    test('boş metin yazılmaz (alan hiç oluşmaz)', () async {
+      await c.submit(MoodEntry(
+        mood: 3,
+        energy: 3,
+        date: DateTime(2026, 6, 1),
+        note: '   ',
+        gratitude: '',
+      ));
+      final mood = await repo.cellById('mood:2026-06-01');
+      expect(mood!.data.containsKey('note'), isFalse);
+      expect(mood.data.containsKey('gratitude'), isFalse);
+      expect((await c.entryFor(DateTime(2026, 6, 1)))!.note, isNull);
+    });
+
+    test('submitMoodOnly (import/hızlı kayıt) notu yazar', () async {
+      await c.submitMoodOnly(2, DateTime(2026, 6, 1),
+          note: 'Daylio günlüğüm [Spor, Kitap]');
+      final e = await c.entryFor(DateTime(2026, 6, 1));
+      expect(e!.mood, 2);
+      expect(e.note, 'Daylio günlüğüm [Spor, Kitap]');
+    });
+
+    test('notsuz yeniden yazım MEVCUT metni ve faktörleri SİLMEZ', () async {
+      await c.submit(MoodEntry(
+        mood: 4,
+        energy: 4,
+        factors: const ['iş'],
+        date: DateTime(2026, 6, 1),
+        note: 'yıllarca tuttuğum günlük',
+        gratitude: 'aile',
+      ));
+      // Sonradan hızlı kayıt ("ruh 2") ve notsuz bir check-in gelir.
+      await c.submitMoodOnly(2, DateTime(2026, 6, 1));
+      var e = await c.entryFor(DateTime(2026, 6, 1));
+      expect(e!.mood, 2, reason: 'değer güncellenir');
+      expect(e.note, 'yıllarca tuttuğum günlük', reason: 'metin korunur');
+      expect(e.gratitude, 'aile');
+      expect(e.factors, ['iş'], reason: 'faktörler korunur');
+
+      await c.submit(MoodEntry(mood: 5, energy: 5, date: DateTime(2026, 6, 1)));
+      e = await c.entryFor(DateTime(2026, 6, 1));
+      expect(e!.note, 'yıllarca tuttuğum günlük');
+      expect(e.gratitude, 'aile');
+    });
+
+    test('history: notlar geçmiş kayıtlarda da okunur', () async {
+      await c.submitMoodOnly(3, DateTime(2026, 6, 1), note: 'ilk gün');
+      await c.submitMoodOnly(4, DateTime(2026, 6, 2), note: 'ikinci gün');
+      final h = await c.history();
+      expect(h.map((e) => e.note), containsAll(['ilk gün', 'ikinci gün']));
+    });
+
     test('aynı gün tekrar → idempotent (üzerine yazar)', () async {
       await c.submit(MoodEntry(mood: 1, energy: 1, date: DateTime(2026, 6, 1)));
       await c.submit(MoodEntry(mood: 5, energy: 4, date: DateTime(2026, 6, 1)));

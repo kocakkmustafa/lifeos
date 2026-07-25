@@ -107,7 +107,7 @@ void main() {
       expect(row.odometerKm, closeTo(64044.0 * 1.60934, 0.01));
       expect(
         row.note,
-        'Replace Tire, Discount Tire, orij. 64044.0 mi, Nail in sidewall\nReplace tire',
+        'Replace Tire, Discount Tire, 64044.0 mi \u2192 km, Nail in sidewall\nReplace tire',
       );
     });
   });

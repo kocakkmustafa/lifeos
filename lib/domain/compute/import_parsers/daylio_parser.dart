@@ -76,7 +76,10 @@ ImportParseReport parseDaylio(
           .where((s) => s.isNotEmpty)
           .join(', ');
       if (activities.isNotEmpty) {
-        noteParts.add('aktiviteler: $activities');
+        // v2 L-037 — eskiden 'aktiviteler: ' TR öneki basılıyordu ve nota
+        // KALICI yazılıyordu (10 dilde Türkçe). Köşeli parantezli liste
+        // dilden bağımsızdır ve kullanıcının kendi etiket metnini korur.
+        noteParts.add('[$activities]');
       }
     }
 

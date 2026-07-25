@@ -41,7 +41,7 @@ void main() {
       expect(fuel.sourceLine, 6);
       expect(fuel.amount, 23.5); // Price (optional) dolu
       expect(fuel.odometerKm, closeTo(118902 * 1.60934, 0.001));
-      expect(fuel.note, '11.36 gal, orij. 118902 mi');
+      expect(fuel.note, '11.36 gal, 118902 mi \u2192 km');
     });
 
     test('costRecord: Service kategorisi → service, kaynak satırı', () {
@@ -150,7 +150,7 @@ void main() {
       final cost = report.rows
           .singleWhere((r) => r.kind == ImportRowKind.costRecord);
       expect(cost.odometerKm, closeTo(1609.34, 0.01));
-      expect(cost.note, contains('orij. 1000 mi'));
+      expect(cost.note, contains('1000 mi \u2192 km'));
     });
   });
 }

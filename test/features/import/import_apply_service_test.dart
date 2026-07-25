@@ -30,8 +30,8 @@ class _FakeSinks implements ImportSinks {
   }
 
   @override
-  Future<void> setMood(int mood, DateTime date) async {
-    moodCalls.add({'mood': mood, 'date': date});
+  Future<void> setMood(int mood, DateTime date, {String? note}) async {
+    moodCalls.add({'mood': mood, 'date': date, 'note': note});
   }
 
   @override
@@ -55,8 +55,9 @@ class _FakeSinks implements ImportSinks {
 
   @override
   Future<void> markRoutineDay(String routineId, DateTime day,
-      {required bool done}) async {
-    routineCalls.add({'routineId': routineId, 'day': day, 'done': done});
+      {required bool done, String? note}) async {
+    routineCalls
+        .add({'routineId': routineId, 'day': day, 'done': done, 'note': note});
   }
 }
 
@@ -105,11 +106,12 @@ void main() {
         amount: 5000.0,
       );
 
-  ImportRow moodRow() => ImportRow(
+  ImportRow moodRow({String? note}) => ImportRow(
         kind: ImportRowKind.mood,
         date: DateTime(2026, 7, 20),
         sourceLine: 3,
         mood: 4,
+        note: note,
       );
 
   ImportRow fuelRow() => ImportRow(
@@ -122,13 +124,15 @@ void main() {
         note: '35 litre',
       );
 
-  ImportRow habitRow({bool? done, String habitName = 'Meditasyon'}) =>
+  ImportRow habitRow(
+          {bool? done, String habitName = 'Meditasyon', String? note}) =>
       ImportRow(
         kind: ImportRowKind.habitCheck,
         date: DateTime(2026, 7, 20),
         sourceLine: 5,
         habitName: habitName,
         habitDone: done,
+        note: note,
       );
 
   test('expense: finans + korelasyon köprü hücresi birlikte yazılır',
@@ -212,6 +216,40 @@ void main() {
 
     expect(result.written, 1);
     expect(sinks.routineCalls.single['done'], isFalse);
+  });
+
+  // v2 L-034/L-035 — parser'ın topladığı not sink imzasında YOKTU; metin
+  // sessizce atılıyordu. Sözleşme testi: not uçtan uca taşınmalı.
+  test('mood: Daylio günlük metni setMood ile birlikte taşınır', () async {
+    final plan = await service.planImport([moodRow(note: 'güzel bir gün')]);
+    await service.apply(plan);
+
+    expect(sinks.moodCalls.single['note'], 'güzel bir gün');
+  });
+
+  test('mood: not yoksa null taşınır (uydurma yok)', () async {
+    final plan = await service.planImport([moodRow()]);
+    await service.apply(plan);
+
+    expect(sinks.moodCalls.single['note'], isNull);
+  });
+
+  test('habitCheck: Loop gün notu markRoutineDay ile taşınır', () async {
+    final plan = await service.planImport([habitRow(note: 'yoğun gün')],
+        routineIdByHabit: {'Meditasyon': 'routine-1'});
+    await service.apply(plan);
+
+    expect(sinks.routineCalls.single['note'], 'yoğun gün');
+  });
+
+  test('habitCheck: atlanan günde de not korunur', () async {
+    final plan = await service.planImport(
+        [habitRow(done: false, note: 'hastaydım')],
+        routineIdByHabit: {'Meditasyon': 'routine-1'});
+    await service.apply(plan);
+
+    expect(sinks.routineCalls.single['done'], isFalse);
+    expect(sinks.routineCalls.single['note'], 'hastaydım');
   });
 
   test('habitCheck: habitDone null → varsayılan done:true', () async {

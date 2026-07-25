@@ -27,7 +27,11 @@ abstract class ImportSinks {
   Future<void> financeCell(double amount, DateTime date);
 
   /// Gün-başına mood yazımı (idempotent — MoodBrainController.submitMoodOnly).
-  Future<void> setMood(int mood, DateTime date);
+  ///
+  /// v2 L-034 — [note] Daylio'nun günlük metnini (başlık+gövde+aktiviteler)
+  /// taşır. İmzada not YOKKEN parser'ın topladığı metin sessizce atılıyordu;
+  /// "verini getir" vaadinin tam kalbindeki veri kaybıydı.
+  Future<void> setMood(int mood, DateTime date, {String? note});
 
   /// Varlık bakım/gider kaydı (AssetsRepository.insertRecord). Import finansa
   /// KÖPRÜLENMEZ — bu yalnız varlığın kendi defterine düşen bir kayıt notudur
@@ -43,8 +47,12 @@ abstract class ImportSinks {
 
   /// [done]=true → RoutineRepository.markCompleted; false → bilinçli atlama
   /// (markSkipped).
+  ///
+  /// v2 L-035 — [note] Loop Habit Tracker'ın uzun-format (`Date,Value,Notes`)
+  /// export'undaki gün notunu taşır; `RoutineLogs.note` kolonu ve rutin
+  /// detay ekranının "son notlar" listesi bunu ZATEN destekliyordu.
   Future<void> markRoutineDay(String routineId, DateTime day,
-      {required bool done});
+      {required bool done, String? note});
 }
 
 /// Uygulamadan ÖNCE, hedef yüzeyde aynı gün için eşdeğer bir kayıt olup
@@ -245,7 +253,7 @@ class ImportApplyService {
               'income', row.amount!, row.category, row.note, day);
 
         case ImportRowKind.mood:
-          await _sinks.setMood(row.mood!, day);
+          await _sinks.setMood(row.mood!, day, note: row.note);
 
         case ImportRowKind.fuelRecord:
         case ImportRowKind.costRecord:
@@ -264,6 +272,7 @@ class ImportApplyService {
             plan.routineIdByHabit[row.habitName]!,
             day,
             done: row.habitDone ?? true,
+            note: row.note,
           );
       }
 

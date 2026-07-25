@@ -4,17 +4,30 @@ import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 
 /// Günlük ruh hali + enerji girdisi (1..5). [factors] etkileyen faktör etiketleri.
+///
+/// v2 L-034/L-039 — [note] (günlük/serbest metin) ve [gratitude] (şükran notu)
+/// gün-başına saklanır. İki kaynak besler: kullanıcının kendi mood ekranı ve
+/// Daylio içe aktarımı (yıllarca tutulmuş günlük metni). Metin uçmasın diye
+/// yazım yolu TEK: mood hücresinin `data`'sı.
 class MoodEntry {
   final int mood;
   final int energy;
   final List<String> factors;
   final DateTime date;
 
+  /// Serbest günlük metni (Daylio import'unda: başlık + gövde + aktiviteler).
+  final String? note;
+
+  /// Şükran notu (yalnız uygulamanın kendi mood ekranı doldurur).
+  final String? gratitude;
+
   const MoodEntry({
     required this.mood,
     required this.energy,
     this.factors = const [],
     required this.date,
+    this.note,
+    this.gratitude,
   });
 }
 
@@ -32,11 +45,18 @@ class MoodBrainController {
   final BrainService _brain;
 
   /// Bugünün ruh hali + enerjisini beyne yazar (gün-başına üzerine yazar).
+  ///
+  /// v2 L-039 — [MoodEntry.note] / [MoodEntry.gratitude] doluysa mood
+  /// hücresine yazılır. BOŞ bırakılırsa o günün mevcut metni KORUNUR
+  /// (üzerine yazıp sessizce silmek, düzeltmeye çalıştığımız hatanın ta
+  /// kendisi olurdu).
   Future<void> submit(MoodEntry e) async {
     final occurredAt = DateTime(e.date.year, e.date.month, e.date.day);
     final day = _dayKey(e.date);
+    final existing = await _brain.repo.cellById('mood:$day');
 
     Future<void> put(String kind, int value, String label) async {
+      final isMood = kind == 'mood';
       final cell = Cell(
         id: '$kind:$day',
         family: CellFamily.measurement,
@@ -50,6 +70,10 @@ class MoodBrainController {
         data: <String, Object?>{
           'value': value,
           if (e.factors.isNotEmpty) 'factors': e.factors,
+          if (isMood) ...{
+            'note': ?_keep(e.note, existing?.data['note']),
+            'gratitude': ?_keep(e.gratitude, existing?.data['gratitude']),
+          },
           'source': 'mood_checkin',
         },
       );
@@ -61,12 +85,29 @@ class MoodBrainController {
     await put('energy', e.energy.clamp(1, 5), 'Enerji');
   }
 
+  /// Yeni metin boşsa mevcut metni koru; ikisi de boşsa alan hiç yazılmaz.
+  static String? _keep(String? incoming, Object? existing) {
+    final fresh = incoming?.trim();
+    if (fresh != null && fresh.isNotEmpty) return fresh;
+    final old = existing is String ? existing.trim() : '';
+    return old.isEmpty ? null : old;
+  }
+
   /// v2 L3 — yalnız mood yazımı (hızlı-kayıt "mood 4"). Energy CELL'İ
   /// YAZILMAZ: kullanıcı beyan etmediği bir enerji değerini uydurmak
   /// dürüstlük ihlali olur; check-in ekranı iki değeri de sormaya devam eder.
-  Future<void> submitMoodOnly(int mood, DateTime date) async {
+  ///
+  /// v2 L-034 — [note] Daylio içe aktarımının günlük metnini taşır (hızlı
+  /// kayıt yolunda null). Not verilmezse o günün mevcut metni KORUNUR.
+  Future<void> submitMoodOnly(int mood, DateTime date, {String? note}) async {
     final occurredAt = DateTime(date.year, date.month, date.day);
     final day = _dayKey(date);
+    final existing = await _brain.repo.cellById('mood:$day');
+    final keptNote = _keep(note, existing?.data['note']);
+    final keptGratitude = _keep(null, existing?.data['gratitude']);
+    // Hızlı kayıt yalnız DEĞERİ beyan eder; check-in'de girilmiş faktörleri
+    // sessizce silmemeli (aynı sessiz-kayıp sınıfı).
+    final keptFactors = existing?.data['factors'];
     final cell = Cell(
       id: 'mood:$day',
       family: CellFamily.measurement,
@@ -79,6 +120,10 @@ class MoodBrainController {
       confidence: 1.0,
       data: <String, Object?>{
         'value': mood.clamp(1, 5),
+        'note': ?keptNote,
+        'gratitude': ?keptGratitude,
+        if (keptFactors is List && keptFactors.isNotEmpty)
+          'factors': keptFactors,
         'source': 'quick_capture',
       },
     );
@@ -99,6 +144,8 @@ class MoodBrainController {
       energy: (energyCell?.data['value'] as num?)?.toInt() ?? 0,
       factors: factors is List ? factors.map((e) => '$e').toList() : const [],
       date: day,
+      note: _text(moodCell?.data['note']),
+      gratitude: _text(moodCell?.data['gratitude']),
     );
   }
 
@@ -123,10 +170,18 @@ class MoodBrainController {
         energy: energyByDay[_dayKey(c.occurredAt)] ?? 0,
         factors: factors is List ? factors.map((e) => '$e').toList() : const [],
         date: c.occurredAt,
+        note: _text(c.data['note']),
+        gratitude: _text(c.data['gratitude']),
       ));
     }
     out.sort((a, b) => b.date.compareTo(a.date)); // en yeni önce
     return out.take(days).toList();
+  }
+
+  static String? _text(Object? raw) {
+    if (raw is! String) return null;
+    final t = raw.trim();
+    return t.isEmpty ? null : t;
   }
 
   String _dayKey(DateTime d) =>
