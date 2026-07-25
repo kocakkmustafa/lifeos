@@ -1435,7 +1435,6 @@
   "settingsMemoryHero": "O que a IA lembra.",
   "settingsMemoryFactsCount": "{count} FATOS SALVOS",
   "settingsMemoryComposerHint": "Adicione um novo fato...",
-  "settingsMemoryAddPreviewQuote": "\"Vou salvar isto na categoria vida com 72% de confiança. Levarei em conta na próxima conversa.\"",
   "settingsMemoryFilterAll": "Todos · {count}",
   "settingsMemoryFilterHealth": "Saúde · {count}",
   "settingsMemoryFilterFinance": "Finanças · {count}",

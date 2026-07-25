@@ -4,7 +4,6 @@ import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/data/database/app_database.dart';
-import 'package:lifeos/features/education/presentation/providers/education_providers.dart';
 
 /// v2 L-028/L-030/L-040 — çalışma süresinin TEK YAZAR yolu.
 ///
@@ -188,13 +187,23 @@ class StudyRangeStats {
   bool get isEmpty => totalMinutes <= 0;
 }
 
+/// Analitiğin okuduğu aralık: **son 30 gün** (bugün dahil).
+///
+/// Denetim bulgusu: eskiden `educationRangeProvider` okunuyordu; onun
+/// başlangıç değeri "içinde bulunulan hafta" (Pzt–Paz) ve ekranda aralık
+/// seçici YOK — oysa başlık "30 günün haritası" diyor. Geçen hafta 40 saat
+/// çalışmış bir Pro kullanıcı Pazartesi sabahı boş ekran görüyordu.
+const kEducationStatsWindowDays = 30;
+
 final educationRangeStatsProvider =
     FutureProvider<StudyRangeStats>((ref) async {
-  final range = ref.watch(educationRangeProvider);
   final svc = ref.watch(studyLogServiceProvider);
+  final end = DateTime.now();
+  final start = DateTime(end.year, end.month, end.day)
+      .subtract(const Duration(days: kEducationStatsWindowDays - 1));
 
-  final byDay = await svc.minutesByDay(range.start, range.end);
-  final byCourseMap = await svc.minutesByCourse(range.start, range.end);
+  final byDay = await svc.minutesByDay(start, end);
+  final byCourseMap = await svc.minutesByCourse(start, end);
   final total = byDay.values.fold<int>(0, (s, v) => s + v);
   final activeDays = byDay.values.where((v) => v > 0).length;
 
@@ -203,15 +212,18 @@ final educationRangeStatsProvider =
   // kavramı filtreye göre değişmesin.
   final today = DateTime.now();
   final wide = await svc.minutesByDay(
-      today.subtract(const Duration(days: 365)), today);
+      DateTime(today.year, today.month, today.day - 365), today);
   var streak = 0;
+  // DST güvenliği: `Duration(days: 1)` saat-değişimi olan günde takvim
+  // gününü atlayabilir/tekrarlayabilir → seri yanlış kopar. Takvim
+  // aritmetiği kullanılır (L7'deki DST düzeltmesinin aynısı).
   var cursor = DateTime(today.year, today.month, today.day);
   if ((wide[StudyLogService.dayKey(cursor)] ?? 0) <= 0) {
-    cursor = cursor.subtract(const Duration(days: 1)); // bugün henüz boş
+    cursor = DateTime(cursor.year, cursor.month, cursor.day - 1);
   }
   while ((wide[StudyLogService.dayKey(cursor)] ?? 0) > 0) {
     streak++;
-    cursor = cursor.subtract(const Duration(days: 1));
+    cursor = DateTime(cursor.year, cursor.month, cursor.day - 1);
   }
 
   final byCourse = byCourseMap.entries

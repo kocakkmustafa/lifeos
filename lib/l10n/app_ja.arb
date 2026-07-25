@@ -1435,7 +1435,6 @@
   "settingsMemoryHero": "AIが覚えていること。",
   "settingsMemoryFactsCount": "{count} 件の事実を保存",
   "settingsMemoryComposerHint": "新しい事実を追加...",
-  "settingsMemoryAddPreviewQuote": "「これをライフのカテゴリに、72%の確信度で保存します。次の会話で考慮します。」",
   "settingsMemoryFilterAll": "すべて · {count}",
   "settingsMemoryFilterHealth": "ヘルス · {count}",
   "settingsMemoryFilterFinance": "ファイナンス · {count}",

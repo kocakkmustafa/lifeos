@@ -41,7 +41,12 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
   PomodoroMode _mode = PomodoroMode.focus;
   int _secondsLeft = _focusDurSec;
   Timer? _timer;
-  bool _running = true;
+  /// v2 denetim bulgusu — DURAKLATILMIŞ başlar. Eskiden ekran açılır açılmaz
+  /// sayaç koşuyordu; oturumlar yalnız bellekteyken bu zararsızdı, ama
+  /// kalıcı yazıma bağladıktan sonra ekranı açıp bırakan kullanıcıya 25
+  /// dakikalık HAYALET çalışma logu yazıyordu (ısı haritasını, seriyi ve
+  /// paralı analitiği şişirirdi) — "uydurma veri yok" ilkesinin ihlali.
+  bool _running = false;
   int _completedSessions = 0;
   static const _totalSessions = 4;
 

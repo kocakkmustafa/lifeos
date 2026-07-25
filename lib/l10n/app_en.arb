@@ -288,6 +288,7 @@
   "brainSettingsResetDesc": "Permanently deletes all the knowledge cells in your brain. This can't be undone — be careful.",
   "brainSettingsResetting": "Resetting…",
   "brainSettingsResetButton": "Reset brain",
+  "brainSettingsDisclaimerPlain": "Your brain stays on this device. Suggestions are informational; they are not medical or investment advice.",
   "brainSettingsDisclaimer": "Your brain stays on your device, encrypted. Suggestions are for information only; not diagnostic or investment advice.",
   "brainSettingsPrivacyCard": "Your brain is 100% on your device, encrypted (sqlite3mc). No personal data leaves it. Only anonymous queries go out for prices/news/weather.",
   "brainStorageFallbackWarning": "The encrypted brain database could not be opened on this device, so the brain is running in temporary memory: anything written this session is NOT saved and will be lost when you close the app. Restarting the app usually fixes it.",
@@ -368,6 +369,7 @@
   "brainSetupDisclaimer": "The information you provide stays on your device. Suggestions are for information only; not diagnostic or investment advice.",
   "brainSetupAddButton": "Add",
   "brainZReportPhotoPrompt": "Describe what food and drink you see in this photo, with rough portion sizes. Answer in one short sentence. If you are not sure, say so instead of guessing.",
+  "brainZReportPhotosPartlyAnalyzed": "Some photos could not be analysed and were left out. Check the text above before processing.",
   "brainZReportPhotosNotAnalyzed": "Your photos could not be analysed: the on-device AI isn't ready (or this model can't read images). They were not added to today's report.",
   "brainZReportTopBar": "Z-Report",
   "brainZReportTitle": "Process your day into the brain",
@@ -2149,7 +2151,6 @@
   "settingsMemoryComposerHint": "Add a new fact...",
   "settingsMemoryAddPreviewAi": "\"I'll categorise this on your device and save it with the confidence I actually compute. I'll take it into account in the next chat.\"",
   "settingsMemoryAddPreviewNoAi": "\"The on-device AI isn't ready, so I'll save this exactly as you wrote it — without a category. I'll still take it into account.\"",
-  "settingsMemoryAddPreviewQuote": "\"I'll save this under the life category with 72% confidence. I'll take it into account in the next chat.\"",
   "settingsMemoryFilterAll": "All · {count}",
   "@settingsMemoryFilterAll": {
     "placeholders": {

@@ -1435,7 +1435,6 @@
   "settingsMemoryHero": "Ce que l'IA retient.",
   "settingsMemoryFactsCount": "{count} FAITS ENREGISTRÉS",
   "settingsMemoryComposerHint": "Ajoute un nouveau fait...",
-  "settingsMemoryAddPreviewQuote": "\"Je vais enregistrer ceci dans la catégorie vie avec 72 % de confiance. J'en tiendrai compte lors du prochain échange.\"",
   "settingsMemoryFilterAll": "Tous · {count}",
   "settingsMemoryFilterHealth": "Santé · {count}",
   "settingsMemoryFilterFinance": "Finances · {count}",

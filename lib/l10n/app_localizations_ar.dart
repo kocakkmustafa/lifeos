@@ -637,6 +637,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get brainSettingsResetButton => 'إعادة ضبط الدماغ';
 
   @override
+  String get brainSettingsDisclaimerPlain =>
+      'Your brain stays on this device. Suggestions are informational; they are not medical or investment advice.';
+
+  @override
   String get brainSettingsDisclaimer =>
       'يبقى دماغك على جهازك مشفّرًا. الاقتراحات لأغراض المعلومات فقط؛ وليست تشخيصًا أو نصيحة استثمارية.';
 
@@ -844,6 +848,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get brainZReportPhotoPrompt =>
       'Describe what food and drink you see in this photo, with rough portion sizes. Answer in one short sentence. If you are not sure, say so instead of guessing.';
+
+  @override
+  String get brainZReportPhotosPartlyAnalyzed =>
+      'Some photos could not be analysed and were left out. Check the text above before processing.';
 
   @override
   String get brainZReportPhotosNotAnalyzed =>
@@ -5242,10 +5250,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settingsMemoryAddPreviewNoAi =>
       '\"The on-device AI isn\'t ready, so I\'ll save this exactly as you wrote it — without a category. I\'ll still take it into account.\"';
-
-  @override
-  String get settingsMemoryAddPreviewQuote =>
-      '\"سأحفظ هذا ضمن فئة الحياة بثقة 72%. وسآخذه بعين الاعتبار في المحادثة التالية.\"';
 
   @override
   String settingsMemoryFilterAll(Object count) {

@@ -422,7 +422,13 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
               border: Border(top: BorderSide(color: LifeTokens.line)),
             ),
             child: Text(
-              AppLocalizations.of(context)!.brainSettingsDisclaimer,
+              // Denetim düzeltmesi: bu cümle de KOŞULSUZ "şifreli" diyordu —
+              // düşüş kipinde kullanıcı uyarı kartıyla bu cümleyi AYNI
+              // ekranda yan yana görüyordu.
+              ref.watch(brainStorageModeProvider) ==
+                      BrainStorageMode.inMemoryFallback
+                  ? AppLocalizations.of(context)!.brainSettingsDisclaimerPlain
+                  : AppLocalizations.of(context)!.brainSettingsDisclaimer,
               style: LifeType.caption(context).copyWith(fontSize: 11),
             ),
           ),

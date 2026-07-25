@@ -75,9 +75,10 @@ class EducationHistoryScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final today = DateTime.now();
     final days = <DateTime>[
+      // DST güvenliği: takvim aritmetiği (Duration(days:) saat-değişiminde
+      // günü atlayabilir).
       for (var i = 89; i >= 0; i--)
-        DateTime(today.year, today.month, today.day)
-            .subtract(Duration(days: i)),
+        DateTime(today.year, today.month, today.day - i),
     ];
     final maxMinutes =
         byDay.values.fold<int>(0, (m, v) => v > m ? v : m).clamp(1, 1 << 30);
@@ -142,17 +143,18 @@ class EducationHistoryScreen extends ConsumerWidget {
       l10n.educationHistoryThreeWeeksAgo,
     ];
     final now = DateTime.now();
-    final startOfThisWeek = DateTime(now.year, now.month, now.day)
-        .subtract(Duration(days: now.weekday - 1));
+    final startOfThisWeek =
+        DateTime(now.year, now.month, now.day - (now.weekday - 1));
 
     return [
       for (var w = 0; w < labels.length; w++)
         () {
-          final start = startOfThisWeek.subtract(Duration(days: 7 * w));
+          final start = DateTime(startOfThisWeek.year, startOfThisWeek.month,
+              startOfThisWeek.day - 7 * w);
           var total = 0;
           for (var d = 0; d < 7; d++) {
-            total += byDay[StudyLogService.dayKey(start.add(Duration(days: d)))] ??
-                0;
+            final day = DateTime(start.year, start.month, start.day + d);
+            total += byDay[StudyLogService.dayKey(day)] ?? 0;
           }
           return _weekRow(context, labels[w], total);
         }(),

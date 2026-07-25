@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lifeos/features/education/presentation/providers/education_providers.dart';
+import 'package:lifeos/features/education/domain/services/study_plan_service.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -10,7 +10,7 @@ class WeeklyReviewScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final metricsAsync = ref.watch(educationMetricsProvider);
+    final metricsAsync = ref.watch(weeklyReviewStatsProvider);
 
     return LifePageScaffold(
       topBar: LifeTopBar(
@@ -25,10 +25,16 @@ class WeeklyReviewScreen extends ConsumerWidget {
                   .copyWith(color: LifeTokens.danger)),
         ),
         data: (metrics) {
-          final score = (metrics.goalCompletionRate * 100).toInt();
-          String grade = 'F';
-          Color gradeColor = LifeTokens.danger;
-          if (score >= 90) {
+          // Denetim düzeltmesi: hedef girilmemişse NOT VERİLMEZ. Eskiden
+          // hedefsiz kullanıcıya koşulsuz kırmızı "F" gösteriliyordu.
+          final completion = metrics.completion;
+          final score = completion == null ? 0 : (completion * 100).toInt();
+          String grade = completion == null ? '—' : 'F';
+          Color gradeColor =
+              completion == null ? LifeTokens.inkTertiary : LifeTokens.danger;
+          if (completion == null) {
+            // not yok
+          } else if (score >= 90) {
             grade = 'A';
             gradeColor = LifeTokens.success;
           } else if (score >= 80) {
@@ -101,10 +107,10 @@ class WeeklyReviewScreen extends ConsumerWidget {
                 Text(AppLocalizations.of(context)!.educationWeeklyReviewBySubject,
                     style: LifeType.sectionLabel(context)),
                 const SizedBox(height: 10),
-                ...metrics.trackersWithStats.map((t) {
-                  final progress = t.progressWeeklyMinutes;
-                  final target = t.goal.weeklyTargetMinutes;
-                  final ratio = target > 0 ? progress / target : 0.0;
+                ...metrics.subjects.map((t) {
+                  final progress = t.actualMinutes;
+                  final target = t.plannedMinutes;
+                  final ratio = t.ratio;
 
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 8),
@@ -120,14 +126,14 @@ class WeeklyReviewScreen extends ConsumerWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(t.title,
+                                Text(t.name,
                                     style: LifeType.body(context).copyWith(
                                         fontWeight: FontWeight.w600)),
                                 const SizedBox(height: 8),
                                 ClipRRect(
                                   borderRadius: BorderRadius.circular(3),
                                   child: LinearProgressIndicator(
-                                    value: ratio.clamp(0.0, 1.0),
+                                    value: (ratio ?? 0).clamp(0.0, 1.0),
                                     minHeight: 4,
                                     backgroundColor: LifeTokens.line,
                                     color: LifeTokens.accent,
@@ -143,10 +149,10 @@ class WeeklyReviewScreen extends ConsumerWidget {
                             ),
                           ),
                           const SizedBox(width: 10),
-                          if (ratio >= 1.0)
+                          if (ratio != null && ratio >= 1.0)
                             const Icon(Icons.star,
                                 color: LifeTokens.warning, size: 20)
-                          else if (ratio < 0.5)
+                          else if (ratio != null && ratio < 0.5)
                             const Icon(Icons.warning_amber_rounded,
                                 color: LifeTokens.danger, size: 20),
                         ],

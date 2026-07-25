@@ -24,6 +24,11 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
   final _journalController = TextEditingController();
   bool _saved = false;
 
+  /// Bugünün kayıtlı not/şükran metni alanlara bir kez yüklendi mi?
+  /// Zorunlu: boş alan artık "sil" anlamına geliyor (bkz. `_keep`); alanları
+  /// doldurmazsak ekranı açıp mood kaydeden kullanıcı kendi notunu silerdi.
+  bool _notesHydrated = false;
+
   late AnimationController _saveAnimController;
   late Animation<double> _saveScaleAnim;
 
@@ -85,6 +90,12 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
 
   @override
   Widget build(BuildContext context) {
+    final today = ref.watch(moodTodayProvider).value;
+    if (!_notesHydrated && today != null) {
+      _notesHydrated = true;
+      _journalController.text = today.note ?? '';
+      _gratitudeController.text = today.gratitude ?? '';
+    }
     return GlassScreenScaffold(
       title: AppLocalizations.of(context)!.todayMoodTitle,
       child: ListView(
@@ -742,6 +753,8 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
       // Refresh today's entry + the trend chart.
       ref.invalidate(moodTodayProvider);
       ref.invalidate(moodHistoryProvider);
+      // NOT: alanlar TEMİZLENMEZ — boş alan artık "sil" demek. Alanlar
+      // bugünün kaydını gösterir; kullanıcı silmek isterse kendisi temizler.
 
       if (!mounted) return;
       _saveAnimController.forward().then((_) {

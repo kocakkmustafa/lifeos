@@ -20,6 +20,7 @@ class AiEntryApplyService {
   Future<int> apply(AiParseResult result) async {
     return _db.transaction(() async {
       int applied = 0;
+      final appliedActions = <AiAction>[];
 
       for (final action in result.actions) {
         try {
@@ -27,18 +28,22 @@ class AiEntryApplyService {
             case 'health_log':
               await _applyHealthLog(action);
               applied++;
+              appliedActions.add(action);
               break;
             case 'education_log':
               await _applyEducationLog(action);
               applied++;
+              appliedActions.add(action);
               break;
             case 'finance_tx':
               await _applyFinanceTx(action);
               applied++;
+              appliedActions.add(action);
               break;
             case 'life_alignment':
               await _applyLifeAlignment(action);
               applied++;
+              appliedActions.add(action);
               break;
             case 'unknown':
               break;
@@ -52,7 +57,10 @@ class AiEntryApplyService {
       }
 
       if (applied > 0) {
-        await _ensureDailyEntry(result.actions);
+        // Denetim düzeltmesi: eskiden TÜM aksiyonlar veriliyordu; yazılamayan
+        // (ör. konusuz eğitim kaydı) aksiyon da günü "eğitim girildi" diye
+        // işaretliyordu. Yalnız GERÇEKTEN uygulananlar sayılır.
+        await _ensureDailyEntry(appliedActions);
       }
 
       return applied;

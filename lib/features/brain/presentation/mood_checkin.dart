@@ -369,6 +369,8 @@ class _MoodEntryForm extends ConsumerWidget {
             ),
           );
       ref.invalidate(moodTodayProvider);
+            // Not/şükran metni 'son girişler' listesinde de anında görünsün.
+            ref.invalidate(moodHistoryProvider);
       // Taslağı temizle ki bir sonraki girişte sıfırdan başlasın.
       ref.read(_moodDraftProvider.notifier).state = const _MoodDraft();
       ref.read(_factorsOpenProvider.notifier).state = false;

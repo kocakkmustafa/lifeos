@@ -85,10 +85,20 @@ class MoodBrainController {
     await put('energy', e.energy.clamp(1, 5), 'Enerji');
   }
 
-  /// Yeni metin boşsa mevcut metni koru; ikisi de boşsa alan hiç yazılmaz.
+  /// Metin birleştirme kuralı:
+  ///  * dolu metin → yazılır;
+  ///  * **null** = "bu çağrı metne hiç dokunmuyor" (hızlı kayıt/import) →
+  ///    mevcut metin KORUNUR;
+  ///  * **boş string** = kullanıcı alanı bilerek TEMİZLEDİ → metin SİLİNİR.
+  ///
+  /// Denetim bulgusu: eskiden boş string de "koru" sayılıyordu; kullanıcı
+  /// yanlışlıkla yazdığı hassas bir günlüğü temizleyip kaydettiğinde eski
+  /// metin hücrede kalıyor ve listede görünmeye devam ediyordu.
   static String? _keep(String? incoming, Object? existing) {
-    final fresh = incoming?.trim();
-    if (fresh != null && fresh.isNotEmpty) return fresh;
+    if (incoming != null) {
+      final fresh = incoming.trim();
+      return fresh.isEmpty ? null : fresh;
+    }
     final old = existing is String ? existing.trim() : '';
     return old.isEmpty ? null : old;
   }

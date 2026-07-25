@@ -186,13 +186,13 @@ class _VisionAi implements LocalAiService {
 }
 
 void _photoTests() {
-  testWidgets('fotoğraf eklenince describeImage GERÇEKTEN çağrılır ve '
-      'açıklama günün raporuna girer', (tester) async {
+  testWidgets(
+      'fotoğraf → describeImage çağrılır, açıklama GÖRÜNÜR transkripte düşer, '
+      'beyne ancak kullanıcı onaylayınca yazılır', (tester) async {
     _useTallView(tester);
     final ai = _VisionAi();
-    final repo = InMemoryBrainRepository();
     await tester.pumpWidget(_harness(
-      repo: repo,
+      repo: InMemoryBrainRepository(),
       index: InMemorySemanticIndex(),
       ai: ai,
     ));
@@ -202,14 +202,26 @@ void _photoTests() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
+    // 1. basış: yalnız açıklama üretilir ve METNE eklenir — beyne YAZILMAZ.
     await tester.tap(find.widgetWithText(LifeButton, 'Günü beyne işle'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(ai.describedPaths, [_FakePhoto.path],
-        reason: 'fotoğraf gerçekten AI\'a verilmeli');
-    expect(ai.extractedTexts.single, contains('mercimek çorbası'),
-        reason: 'açıklama günün raporuna katılmalı');
+    expect(ai.describedPaths, [_FakePhoto.path]);
+    expect(find.text('Bir tabak mercimek çorbası ve 2 dilim ekmek'),
+        findsOneWidget,
+        reason: 'kullanıcı modelin ne gördüğünü GÖRMELİ ve düzeltebilmeli');
+    expect(ai.extractedTexts, isEmpty,
+        reason: 'onaysız yazım yok — kullanıcı görmeden beyne gitmez');
+
+    // 2. basış: kullanıcı metni onayladı → şimdi işlenir.
+    await tester.tap(find.widgetWithText(LifeButton, 'Günü beyne işle'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(ai.extractedTexts.single, contains('mercimek çorbası'));
+    expect(ai.describedPaths.length, 1,
+        reason: 'ikinci basışta fotoğraf yeniden açıklanmaz');
   });
 
   testWidgets('AI fotoğrafı açıklayamazsa kullanıcı UYARILIR (sessiz yutma yok)',

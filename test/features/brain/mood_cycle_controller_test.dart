@@ -113,6 +113,40 @@ void main() {
       expect(e.gratitude, 'aile');
     });
 
+    // Denetim bulgusu: boş metin de "koru" sayılıyordu → kullanıcı yanlışlıkla
+    // yazdığı hassas günlüğü temizleyip kaydettiğinde metin silinmiyordu.
+    test('kullanıcı alanı temizlerse not GERÇEKTEN silinir', () async {
+      await c.submit(MoodEntry(
+        mood: 3,
+        energy: 3,
+        date: DateTime(2026, 6, 1),
+        note: 'silinmesi gereken hassas metin',
+        gratitude: 'aile',
+      ));
+      // Boş string = "bilerek temizledim"
+      await c.submit(MoodEntry(
+        mood: 3,
+        energy: 3,
+        date: DateTime(2026, 6, 1),
+        note: '',
+        gratitude: '',
+      ));
+      final e = await c.entryFor(DateTime(2026, 6, 1));
+      expect(e!.note, isNull);
+      expect(e.gratitude, isNull);
+    });
+
+    test('null = "metne dokunma" → korunur (silme ile karışmaz)', () async {
+      await c.submit(MoodEntry(
+        mood: 3,
+        energy: 3,
+        date: DateTime(2026, 6, 1),
+        note: 'korunmalı',
+      ));
+      await c.submit(MoodEntry(mood: 5, energy: 5, date: DateTime(2026, 6, 1)));
+      expect((await c.entryFor(DateTime(2026, 6, 1)))!.note, 'korunmalı');
+    });
+
     test('history: notlar geçmiş kayıtlarda da okunur', () async {
       await c.submitMoodOnly(3, DateTime(2026, 6, 1), note: 'ilk gün');
       await c.submitMoodOnly(4, DateTime(2026, 6, 2), note: 'ikinci gün');

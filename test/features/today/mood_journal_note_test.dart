@@ -99,7 +99,12 @@ void main() {
     await tester.pumpWidget(harness());
     await tester.pumpAndSettle();
 
-    expect(find.text('Daylio günlüğümden gelen satır'), findsOneWidget);
+    // Not iki yerde görünür: "son girişler" listesinde ve (bugünün kaydı
+    // olduğu için) düzenlenebilir günlük alanında — ikincisi silme/düzeltme
+    // için gerekli, çünkü boş alan artık "sil" anlamına geliyor.
+    expect(find.text('Daylio günlüğümden gelen satır'), findsWidgets);
+    final l10n = await AppLocalizations.delegate.load(const Locale('tr'));
+    expect(find.text(l10n.brainMoodHistoryRecentEntries), findsOneWidget);
   });
 
   testWidgets('not yokken bölüm hiç çizilmez (boş vaat yok)', (tester) async {

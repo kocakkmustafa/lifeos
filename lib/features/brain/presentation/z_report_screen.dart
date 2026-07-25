@@ -52,6 +52,14 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
   /// çok-modlu değil). Ekran bunu açıkça söyler — sessizce yutmaz.
   bool _photosNotAnalyzed = false;
 
+  /// Fotoğraflar bu turda AI'a verildi mi (açıklamalar transkripte eklendi).
+  /// İkinci basışta yeniden açıklanmaz — kullanıcı metni onaylamış olur.
+  bool _photosDescribed = false;
+
+  /// Bazı fotoğraflar açıklanamadı (hepsi değil) — kısmi başarısızlık da
+  /// sessizce yutulmamalı.
+  bool _photosPartlyFailed = false;
+
   /// Cihaz-içi `speech_to_text` yedeği — [LocalAiService.transcribe] (Gemma
   /// native ses) boş dönerse (örn. `standard` profilde native ses yok)
   /// devreye girer. Kayıtla PARALEL dinler; kendi try/catch'iyle sessizce
@@ -207,31 +215,54 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
       // v2 L-029(b) — fotoğraflar eskiden HİÇBİR yere gitmiyordu:
       // `describeImage()`'ın kod tabanında 0 çağrısı vardı, `_photoPaths`
       // yalnız boşluk kontrolünde kullanılıyordu; buna rağmen arayüz "AI
-      // hazır olunca otomatik analiz edilir" diyordu. Artık gerçekten
-      // açıklanır ve açıklama günün raporuna katılır (cihaz-içi, çok-modlu).
-      final descriptions = <String>[];
-      if (_photoPaths.isNotEmpty) {
+      // hazır olunca otomatik analiz edilir" diyordu.
+      //
+      // DENETİM DÜZELTMESİ (onaysız yazım): açıklamayı doğrudan beyne
+      // göndermek, kullanıcının HİÇ GÖRMEDİĞİ bir model metninden kalıcı
+      // hücre üretmek olurdu — L3 hızlı-kayıt akışının zorunlu onay-sheet'i
+      // ile açık çelişki. Bunun yerine açıklama, kullanıcının kendi
+      // DÜZENLENEBİLİR transkript alanına eklenir: ne yazıldığını görür,
+      // silebilir/düzeltebilir, işlemeyi kendisi tetikler.
+      if (_photoPaths.isNotEmpty && !_photosDescribed) {
         final ai = ref.read(localAiServiceProvider);
+        final descriptions = <String>[];
+        var failed = 0;
         for (final path in _photoPaths) {
           try {
             final desc = await ai.describeImage(path, photoPrompt);
-            if (desc.trim().isNotEmpty) descriptions.add(desc.trim());
+            if (desc.trim().isNotEmpty) {
+              descriptions.add(desc.trim());
+            } else {
+              failed++;
+            }
           } catch (_) {
-            // Tek fotoğrafın başarısızlığı raporu düşürmez.
+            failed++;
           }
         }
+        describedPhotos = descriptions.length;
+        if (!mounted) return;
+        if (descriptions.isNotEmpty) {
+          final existing = _transcriptCtrl.text.trim();
+          _transcriptCtrl.text =
+              [existing, ...descriptions].where((s) => s.isNotEmpty).join('\n');
+        }
+        setState(() {
+          _ingesting = false;
+          _photosDescribed = true;
+          _photosNotAnalyzed = descriptions.isEmpty;
+          _photosPartlyFailed = descriptions.isNotEmpty && failed > 0;
+        });
+        // Kullanıcı metni görüp onaylasın diye BURADA duruyoruz; işlemeyi
+        // yeniden "Günü beyne işle"ye basarak kendisi başlatır.
+        return;
       }
-      describedPhotos = descriptions.length;
 
-      final combined =
-          [transcript, ...descriptions].where((s) => s.isNotEmpty).join('\n');
-      if (combined.isEmpty) {
-        // Ne metin ne de analiz edilebilmiş fotoğraf var → beyne dokunma,
-        // uydurma sonuç gösterme.
+      if (transcript.isEmpty) {
         result = const ZReportResult(cells: [], needsConfirmation: []);
       } else {
-        result =
-            await ref.read(brainServiceProvider).ingestZReport(combined, day: day);
+        result = await ref
+            .read(brainServiceProvider)
+            .ingestZReport(transcript, day: day);
       }
     } catch (_) {
       // Beyin patlamaz: hata = boş sonuç (model yok / çıkarım başarısız).
@@ -317,6 +348,13 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
               ),
             ],
           ),
+          if (_photosPartlyFailed) ...[
+            const SizedBox(height: LifeTokens.space3),
+            Text(
+              AppLocalizations.of(context)!.brainZReportPhotosPartlyAnalyzed,
+              style: LifeType.caption(context),
+            ),
+          ],
           if (_photosNotAnalyzed) ...[
             const SizedBox(height: LifeTokens.space3),
             Container(

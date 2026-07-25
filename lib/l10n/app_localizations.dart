@@ -1224,6 +1224,12 @@ abstract class AppLocalizations {
   /// **'Reset brain'**
   String get brainSettingsResetButton;
 
+  /// No description provided for @brainSettingsDisclaimerPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Your brain stays on this device. Suggestions are informational; they are not medical or investment advice.'**
+  String get brainSettingsDisclaimerPlain;
+
   /// No description provided for @brainSettingsDisclaimer.
   ///
   /// In en, this message translates to:
@@ -1595,6 +1601,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Describe what food and drink you see in this photo, with rough portion sizes. Answer in one short sentence. If you are not sure, say so instead of guessing.'**
   String get brainZReportPhotoPrompt;
+
+  /// No description provided for @brainZReportPhotosPartlyAnalyzed.
+  ///
+  /// In en, this message translates to:
+  /// **'Some photos could not be analysed and were left out. Check the text above before processing.'**
+  String get brainZReportPhotosPartlyAnalyzed;
 
   /// No description provided for @brainZReportPhotosNotAnalyzed.
   ///
@@ -9783,12 +9795,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'\"The on-device AI isn\'t ready, so I\'ll save this exactly as you wrote it — without a category. I\'ll still take it into account.\"'**
   String get settingsMemoryAddPreviewNoAi;
-
-  /// No description provided for @settingsMemoryAddPreviewQuote.
-  ///
-  /// In en, this message translates to:
-  /// **'\"I\'ll save this under the life category with 72% confidence. I\'ll take it into account in the next chat.\"'**
-  String get settingsMemoryAddPreviewQuote;
 
   /// No description provided for @settingsMemoryFilterAll.
   ///

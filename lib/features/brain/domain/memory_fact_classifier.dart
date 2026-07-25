@@ -32,13 +32,16 @@ class MemoryFactClassifier {
 
   /// Kanonik kategori kümesi — modele enum olarak verilir, dönüşü buna göre
   /// doğrulanır. Serbest metin kategori KABUL EDİLMEZ.
+  /// Denetim düzeltmesi: küme, AI Hafıza ekranının GERÇEKTEN bildiği
+  /// kategorilerle birebir aynı olmalı. Eskiden 'work'/'relationships'
+  /// üretiliyordu ama ekran onları tanımıyordu → kart "YAŞAM" yazıyor, hiçbir
+  /// filtre çipi kaydı göstermiyordu; 'vehicle' çipi ise hep 0 kalıyordu.
   static const categories = <String>[
     'health',
     'finance',
     'education',
-    'work',
-    'relationships',
     'life',
+    'vehicle',
   ];
 
   static const _schema = <String, Object?>{

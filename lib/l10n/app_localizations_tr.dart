@@ -635,6 +635,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get brainSettingsResetButton => 'Beyni sıfırla';
 
   @override
+  String get brainSettingsDisclaimerPlain =>
+      'Beynin bu cihazda kalır. Öneriler bilgilendirme amaçlıdır; teşhis/yatırım tavsiyesi değildir.';
+
+  @override
   String get brainSettingsDisclaimer =>
       'Beynin cihazında, şifreli kalır. Öneriler bilgilendirme amaçlıdır; teşhis/yatırım tavsiyesi değildir.';
 
@@ -841,6 +845,10 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get brainZReportPhotoPrompt =>
       'Bu fotoğraftaki yiyecek ve içecekleri, kabaca porsiyonlarıyla birlikte tek kısa cümlede anlat. Emin değilsen tahmin etme, emin olmadığını söyle.';
+
+  @override
+  String get brainZReportPhotosPartlyAnalyzed =>
+      'Bazı fotoğraflar analiz edilemedi ve dışarıda kaldı. İşlemeden önce yukarıdaki metni kontrol et.';
 
   @override
   String get brainZReportPhotosNotAnalyzed =>
@@ -5252,10 +5260,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get settingsMemoryAddPreviewNoAi =>
       '\"Cihaz-içi AI hazır değil; bunu yazdığın gibi, kategorisiz kaydedeceğim. Yine de dikkate alacağım.\"';
-
-  @override
-  String get settingsMemoryAddPreviewQuote =>
-      '\"Bunu yaşam kategorisinde, %72 güvenle kaydedeceğim. Sonraki sohbette dikkate alacağım.\"';
 
   @override
   String settingsMemoryFilterAll(Object count) {

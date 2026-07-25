@@ -16,7 +16,6 @@ class WeeklyPlanningScreen extends ConsumerStatefulWidget {
 }
 
 class _WeeklyPlanningScreenState extends ConsumerState<WeeklyPlanningScreen> {
-  final _targetHoursController = TextEditingController(text: '15');
   // Map courseId -> hours
   final Map<String, double> _courseAllocations = {};
 
@@ -27,7 +26,6 @@ class _WeeklyPlanningScreenState extends ConsumerState<WeeklyPlanningScreen> {
 
   @override
   void dispose() {
-    _targetHoursController.dispose();
     super.dispose();
   }
 
@@ -42,7 +40,11 @@ class _WeeklyPlanningScreenState extends ConsumerState<WeeklyPlanningScreen> {
     final courses = ref.watch(coursesListProvider).value ?? const <CourseData>[];
     final savedPlan = ref.watch(weeklyStudyPlanProvider).value;
 
-    if (!_hydrated && savedPlan != null) {
+    // Denetim bulgusu: eskiden yalnız `savedPlan != null` bakılıyordu; plan
+    // future'ı kurs future'ından önce çözülürse (Drift'te sıradan) döngü boş
+    // listede dönüyor, `_hydrated` kalıcı true oluyor ve kayıtlı plan BİR
+    // DAHA okunmuyordu → kullanıcı "planım kayboldu" görüyordu.
+    if (!_hydrated && savedPlan != null && courses.isNotEmpty) {
       _hydrated = true;
       for (final course in courses) {
         final mins = savedPlan[course.id];
@@ -65,21 +67,27 @@ class _WeeklyPlanningScreenState extends ConsumerState<WeeklyPlanningScreen> {
             Text(AppLocalizations.of(context)!.educationWeeklyPlanSetGoal,
                 style: LifeType.h1(context).copyWith(fontSize: 24)),
             const SizedBox(height: 16),
-            TextField(
-              controller: _targetHoursController,
-              keyboardType: TextInputType.number,
-              style: LifeType.body(context),
-              decoration: InputDecoration(
-                labelText: AppLocalizations.of(context)!.educationWeeklyPlanTotalHours,
-                labelStyle: LifeType.caption(context),
-                filled: true,
-                fillColor: LifeTokens.bgInset,
-                border: OutlineInputBorder(
-                  borderSide: const BorderSide(color: LifeTokens.line),
-                  borderRadius:
-                      BorderRadius.circular(LifeTokens.radiusInput),
-                ),
-                suffixText: AppLocalizations.of(context)!.unitHourShort,
+            // Denetim bulgusu: buradaki serbest "haftalık toplam hedef" alanı
+            // HİÇBİR yere yazılmıyordu (varsayılan '15' ile açılıp kaydedildi
+            // sanılıyordu) — kapatmaya çalıştığımız sahte-kaydetme deseninin
+            // ekranda kalan artığıydı. Toplam artık konu dağılımından
+            // HESAPLANIR: tek doğruluk kaynağı kullanıcının kendi dağılımı.
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: LifeTokens.bgInset,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(AppLocalizations.of(context)!.educationWeeklyPlanTotalHours,
+                      style: LifeType.body(context)),
+                  Text(
+                    '${_courseAllocations.values.fold<double>(0, (a, b) => a + b).toStringAsFixed(1)} ${AppLocalizations.of(context)!.unitHourShort}',
+                    style: LifeType.numInline(context),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: LifeTokens.space5),

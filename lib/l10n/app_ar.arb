@@ -1435,7 +1435,6 @@
   "settingsMemoryHero": "ما يتذكره الذكاء الاصطناعي.",
   "settingsMemoryFactsCount": "{count} حقيقة محفوظة",
   "settingsMemoryComposerHint": "أضف حقيقة جديدة...",
-  "settingsMemoryAddPreviewQuote": "\"سأحفظ هذا ضمن فئة الحياة بثقة 72%. وسآخذه بعين الاعتبار في المحادثة التالية.\"",
   "settingsMemoryFilterAll": "الكل · {count}",
   "settingsMemoryFilterHealth": "الصحة · {count}",
   "settingsMemoryFilterFinance": "المالية · {count}",
