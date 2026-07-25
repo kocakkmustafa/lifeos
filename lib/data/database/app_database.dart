@@ -70,7 +70,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 20;
+  int get schemaVersion => 21;
 
   @override
   Future<void> close() {
@@ -347,6 +347,11 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(courses, courses.platform);
             await m.addColumn(courses, courses.progressPct);
             await m.addColumn(courses, courses.certificateUrl);
+          }
+          // v20 → v21: Hedeflere kilometre taşı alanı (DEFTER L-024).
+          // Pure additive; mevcut satırlar null ile devam eder.
+          if (from < 21) {
+            await m.addColumn(longTermGoals, longTermGoals.milestonesJson);
           }
         },
         beforeOpen: (details) async {
