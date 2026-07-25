@@ -73,6 +73,25 @@ for route in /monthly /weekly /ai-journal /health/analytics /education/analytics
   fi
 done
 
+# ── (6) Hardcoded demo/mock CONTENT in screens ─────────────────────────────
+# 2026-07-25 canlı UI turu: finance quick-entry ekranı tasarım mock'undan
+# devralınan sahte verilerle canlıya çıkmıştı — "Migros · Akmerkez",
+# "Garanti · Bonus", ön-dolu ₺342,50 ve KONUM'a dayalı olduğu iddia edilen
+# (öyle bir yetenek/izin YOK) bir AI kategori kartı. Bu kapı route ve renk
+# sızıntısına bakıyordu, İÇERİK mock'unu görmüyordu — bu blok o boşluğu kapatır.
+# Gerçek marka adları demo verisi olarak ekran kodunda ASLA gömülü olmamalı;
+# gerekiyorsa l10n + kullanıcı verisinden gelir.
+echo "Checking screens for hardcoded demo/brand content..."
+BRANDS='Migros|Akmerkez|Garanti · Bonus|Yapı Kredi|İş Bankası|Ziraat|Starbucks|Trendyol|Getir'
+brand_hits=$(rg -n -g 'lib/features/**/*.dart' -g '!*_test.dart' \
+    "'[^']*(${BRANDS})[^']*'" lib 2>/dev/null | wc -l | tr -d ' ')
+if [ "${brand_hits}" -ne 0 ]; then
+  echo "❌ Hardcoded brand/demo content found in feature screens:"
+  rg -n -g 'lib/features/**/*.dart' -g '!*_test.dart' "'[^']*(${BRANDS})[^']*'" lib 2>/dev/null | head -10
+  echo "   Screens must show REAL user data (or an honest empty state) — never demo fixtures."
+  FAIL=1
+fi
+
 if [ "${FAIL}" -eq 1 ]; then
   echo ""
   echo "🚫 HONESTY VIOLATION DETECTED. Fix before committing."

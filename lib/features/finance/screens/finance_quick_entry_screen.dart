@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import 'package:lifeos/app/di/exports/finance_models.dart';
 import 'package:lifeos/features/finance/domain/providers/finance_today_providers.dart';
@@ -9,12 +10,16 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
-/// `/finance/quick-entry` — Claude Design V2.
+/// `/finance/quick-entry` — hızlı işlem girişi.
 ///
-/// 1:1 port of `Finance Details.html` → screen-entry. Three-segment type
-/// switch (Gider / Gelir / Transfer), giant serif amount display with
-/// blinking accent cursor, 4 field rows, AI category suggestion, 4×2
-/// category grid, 3×4 numpad, ink-primary "İşlemi kaydet" CTA.
+/// Üç-parçalı tür seçici (Gider / Gelir / Transfer) · büyük serif tutar
+/// göstergesi + 3×4 numpad · kaydın düşeceği gerçek tarih · 4×2 kategori
+/// ızgarası · "İşlemi kaydet".
+///
+/// EKRANDA GÖRÜNEN = KAYDEDİLEN. Tasarım mock'undan devralınan dekoratif
+/// alanlar (sahte açıklama/hesap/etiket satırları + konum-tabanlı AI
+/// kategori iddiası) 2026-07-25 canlı UI turunda söküldü; gerçek açıklama
+/// alanı ve hesap seçici v2.1 kapsamında.
 class FinanceQuickEntryScreen extends ConsumerStatefulWidget {
   const FinanceQuickEntryScreen({super.key});
 
@@ -28,8 +33,11 @@ enum _TxType { expense, income, transfer }
 class _FinanceQuickEntryScreenState
     extends ConsumerState<FinanceQuickEntryScreen> {
   _TxType _type = _TxType.expense;
-  String _whole = '342';
-  String _decimal = '50';
+  // Tutar SIFIRDAN başlar. Eskiden '342'/'50' ile ön-doluydu (tasarım
+  // mock'unun kalıntısı): kullanıcı dokunmadan "Kaydet"e basınca yapmadığı
+  // ₺342,50'lik bir harcama kaydediliyordu (2026-07-25 canlı UI turu).
+  String _whole = '0';
+  String _decimal = '';
   bool _editingDecimal = false;
   int _categoryIdx = 0;
 
@@ -83,14 +91,18 @@ class _FinanceQuickEntryScreenState
           const SizedBox(height: LifeTokens.space5),
           _amountDisplay(context),
           const SizedBox(height: LifeTokens.space4),
-          _field(context, l10n.financeQuickFieldDescription, 'Migros · Akmerkez'),
-          _field(context, l10n.financeQuickFieldDate, 'Bugün · 18:42'),
-          _field(context, l10n.financeQuickFieldAccount, 'Garanti · Bonus',
-              trailingIcon: Icons.keyboard_arrow_down),
-          _field(context, l10n.financeQuickFieldTag,
-              l10n.financeQuickAddTagPlaceholder, placeholder: true),
-          const SizedBox(height: LifeTokens.space5),
-          _aiSuggestion(context),
+          // DÜRÜSTLÜK (2026-07-25 canlı UI turu): burada dört "alan" daha
+          // vardı — Açıklama "Migros · Akmerkez", Tarih "Bugün · 18:42",
+          // Hesap "Garanti · Bonus" (ölü açılır-ok) ve "+ etiket ekle".
+          // HİÇBİRİ gerçek değildi: hepsi hardcoded, düzenlenemez ve
+          // `_save()` hiçbirini yazmıyordu. Altlarındaki AI kartı ayrıca
+          // "Konum + tutar + saat → Migros pattern'iyle eşleşti" diyordu;
+          // uygulamada konum izni de böyle bir çıkarım da YOK (yanlış
+          // yetenek iddiası + gizlilik anlatısıyla çelişki).
+          // Ekran artık YALNIZCA gerçekten kaydedilen üç şeyi gösterir:
+          // tür (üstteki segment) · tutar (numpad) · kategori (ızgara).
+          // Gerçek açıklama alanı ve hesap seçici v2.1 kapsamında.
+          _dateRow(context),
           const SizedBox(height: LifeTokens.space5),
           Text(l10n.financeQuickCategoryLabel, style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
@@ -211,6 +223,20 @@ class _FinanceQuickEntryScreenState
     );
   }
 
+  /// Kaydın HANGİ GÜNE düşeceğini gösterir — salt-bilgi, uydurma yok.
+  /// Değer `financeTodayDateProvider`'dan gelir; `_save()` de aynı kaynağı
+  /// kullanır, yani ekranda yazan tarih ile yazılan tarih AYNIDIR.
+  Widget _dateRow(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final date = ref.watch(financeTodayDateProvider);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    return _field(
+      context,
+      l10n.financeQuickFieldDate,
+      DateFormat.yMMMMd(locale).format(date),
+    );
+  }
+
   Widget _field(BuildContext context, String label, String value,
       {IconData? trailingIcon, bool placeholder = false}) {
     return Container(
@@ -244,49 +270,6 @@ class _FinanceQuickEntryScreenState
     );
   }
 
-  Widget _aiSuggestion(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: LifeTokens.bgInset,
-        borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Container(
-              width: 8,
-              height: 8,
-              decoration: const BoxDecoration(
-                color: LifeTokens.accent,
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.financeQuickAiCategorized,
-                  style: LifeType.aiVoice(context).copyWith(fontSize: 14),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  l10n.financeQuickAiCategorizedDetail,
-                  style: LifeType.caption(context).copyWith(fontSize: 13),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   Widget _categoryGrid(BuildContext context) {
     final labels = _categoryLabels(context);
