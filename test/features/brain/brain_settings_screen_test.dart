@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
@@ -103,6 +104,10 @@ Widget _harness({
     overrides: [
       brainRepositoryProvider.overrideWithValue(repo),
       localAiServiceProvider.overrideWithValue(ai),
+      // L-027: bu testler NORMAL (şifreli kalıcı) oturumu kurgular; depolama
+      // kipi artık iddianın koşuludur (düşüş kipi ayrı dosyada sınanır:
+      // brain_storage_honesty_test.dart).
+      brainStorageModeProvider.overrideWithValue(BrainStorageMode.encrypted),
     ],
     child: const MaterialApp(
       locale: Locale('tr'),

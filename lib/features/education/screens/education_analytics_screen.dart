@@ -1,42 +1,45 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:lifeos/features/education/domain/entities/education_tracker.dart';
-import 'package:lifeos/features/education/presentation/providers/education_providers.dart';
+import 'package:lifeos/features/education/domain/services/study_log_service.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
 /// `/education/analytics` — Claude Design V2.
 ///
-/// Renders real study analytics computed from the user's own logs and
-/// trackers: total hours, streak, goal completion, and a per-subject
-/// distribution. When the user hasn't logged any study time, an honest
-/// [EmptyState] is shown instead of fabricated charts.
+/// Renders real study analytics computed from the user's own study logs:
+/// total hours, streak, active days, and a per-subject distribution. When the
+/// user hasn't logged any study time, an honest [EmptyState] is shown instead
+/// of fabricated charts.
+///
+/// v2 L-030 — bu ekran paywall'lı olduğu hâlde HİÇBİR yazarı olmayan eski
+/// Hive tracker yığınından besleniyordu: yapısal olarak asla dolamıyordu
+/// (premium değer vaadi karşılıksız). Artık Pomodoro'nun ve AI kaydının
+/// yazdığı kanonik `StudyDailyLogs`'tan okur. "Hedef tamamlama %" KPI'sı
+/// kaldırıldı — kullanıcının belirlediği bir çalışma hedefi yok, o yüzden
+/// oran uydurma olurdu; yerine gerçek "çalışılan gün" sayısı geldi.
 class EducationAnalyticsScreen extends ConsumerWidget {
   const EducationAnalyticsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context)!;
-    final metricsAsync = ref.watch(educationMetricsProvider);
-    final range = ref.watch(educationRangeProvider);
+    final statsAsync = ref.watch(educationRangeStatsProvider);
 
     return LifePageScaffold(
       topBar: LifeTopBar(
         leftLabel: l.educationAnalyticsAppBar,
         sync: SyncStatus.synced,
       ),
-      child: metricsAsync.when(
+      child: statsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, _) => EmptyState(
           message: l.educationAnalyticsError,
           icon: Icons.bar_chart_outlined,
         ),
-        data: (metrics) {
-          final hasData =
-              metrics.totalMinutes > 0 || metrics.trackersWithStats.isNotEmpty;
-          if (!hasData) {
+        data: (stats) {
+          if (stats.isEmpty) {
             return ListView(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
               children: [
@@ -51,27 +54,9 @@ class EducationAnalyticsScreen extends ConsumerWidget {
             );
           }
 
-          // Per-subject minutes for the selected range.
-          int minutesInRange(EducationTracker t) {
-            switch (range.type) {
-              case TimeRangeType.week:
-                return t.progressWeeklyMinutes;
-              case TimeRangeType.month:
-                return t.progressMonthlyMinutes;
-              case TimeRangeType.year:
-                return t.progressYearlyMinutes;
-            }
-          }
-
-          final subjects = metrics.trackersWithStats
-              .map((t) => (t.title, minutesInRange(t)))
-              .where((e) => e.$2 > 0)
-              .toList()
-            ..sort((a, b) => b.$2.compareTo(a.$2));
           final subjectTotal =
-              subjects.fold<int>(0, (sum, e) => sum + e.$2);
-
-          final totalHours = (metrics.totalMinutes / 60).floor();
+              stats.byCourse.fold<int>(0, (sum, e) => sum + e.minutes);
+          final totalHours = (stats.totalMinutes / 60).floor();
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
@@ -91,15 +76,15 @@ class EducationAnalyticsScreen extends ConsumerWidget {
                   Expanded(
                     child: _Kpi(
                       l: l.educationAnalyticsKpiStreak,
-                      v: '${metrics.currentStreakDays}',
+                      v: '${stats.streakDays}',
                       u: l.educationAnalyticsUnitDays,
                     ),
                   ),
                   Expanded(
                     child: _Kpi(
-                      l: l.educationAnalyticsKpiFocusPercent,
-                      v: '${(metrics.goalCompletionRate * 100).round()}',
-                      u: '%',
+                      l: l.educationAnalyticsKpiActiveDays,
+                      v: '${stats.activeDays}',
+                      u: l.educationAnalyticsUnitDays,
                     ),
                   ),
                 ],
@@ -108,18 +93,18 @@ class EducationAnalyticsScreen extends ConsumerWidget {
               Text(l.educationAnalyticsSubjectDistribution,
                   style: LifeType.sectionLabel(context)),
               const SizedBox(height: LifeTokens.space2),
-              if (subjects.isEmpty)
+              if (stats.byCourse.isEmpty)
                 EmptyState(
                   message: l.educationAnalyticsNoSubjects,
                   icon: Icons.menu_book_outlined,
                 )
               else
-                for (final s in subjects)
+                for (final s in stats.byCourse)
                   _subjectRow(
                     context,
-                    s.$1,
-                    s.$2,
-                    subjectTotal == 0 ? 0 : s.$2 / subjectTotal,
+                    s.name,
+                    s.minutes,
+                    subjectTotal == 0 ? 0 : s.minutes / subjectTotal,
                   ),
             ],
           );

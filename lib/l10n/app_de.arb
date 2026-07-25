@@ -1435,7 +1435,6 @@
   "settingsMemoryHero": "Woran sich die KI erinnert.",
   "settingsMemoryFactsCount": "{count} FAKTEN GESPEICHERT",
   "settingsMemoryComposerHint": "Neuen Fakt hinzufügen ...",
-  "settingsMemoryAddPreviewQuote": "\"Ich speichere das in der Kategorie Leben mit 72 % Sicherheit. Im nächsten Chat berücksichtige ich es.\"",
   "settingsMemoryFilterAll": "Alle · {count}",
   "settingsMemoryFilterHealth": "Gesundheit · {count}",
   "settingsMemoryFilterFinance": "Finanzen · {count}",

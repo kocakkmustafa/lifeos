@@ -42,8 +42,9 @@ class _RiverpodImportSinks implements ImportSinks {
           .ingest(CaptureType.expense, amount, date);
 
   @override
-  Future<void> setMood(int mood, DateTime date) =>
-      _ref.read(moodBrainControllerProvider).submitMoodOnly(mood, date);
+  Future<void> setMood(int mood, DateTime date, {String? note}) => _ref
+      .read(moodBrainControllerProvider)
+      .submitMoodOnly(mood, date, note: note);
 
   @override
   Future<void> addAssetRecord({
@@ -68,9 +69,11 @@ class _RiverpodImportSinks implements ImportSinks {
 
   @override
   Future<void> markRoutineDay(String routineId, DateTime day,
-      {required bool done}) {
+      {required bool done, String? note}) {
     final repo = _ref.read(routineRepositoryProvider);
-    return done ? repo.markCompleted(routineId, day) : repo.markSkipped(routineId, day);
+    return done
+        ? repo.markCompleted(routineId, day, note: note)
+        : repo.markSkipped(routineId, day, note: note);
   }
 }
 

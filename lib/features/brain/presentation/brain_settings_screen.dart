@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/integrations/flutter_gemma_local_ai_service.dart';
 import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
@@ -421,7 +422,13 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
               border: Border(top: BorderSide(color: LifeTokens.line)),
             ),
             child: Text(
-              AppLocalizations.of(context)!.brainSettingsDisclaimer,
+              // Denetim düzeltmesi: bu cümle de KOŞULSUZ "şifreli" diyordu —
+              // düşüş kipinde kullanıcı uyarı kartıyla bu cümleyi AYNI
+              // ekranda yan yana görüyordu.
+              ref.watch(brainStorageModeProvider) ==
+                      BrainStorageMode.inMemoryFallback
+                  ? AppLocalizations.of(context)!.brainSettingsDisclaimerPlain
+                  : AppLocalizations.of(context)!.brainSettingsDisclaimer,
               style: LifeType.caption(context).copyWith(fontSize: 11),
             ),
           ),
@@ -431,29 +438,42 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
   }
 }
 
-/// Gizlilik kartı — accentSoft zeminli, beynin tamamen cihazda + şifreli +
-/// hiçbir kişisel verinin dışarı çıkmadığını net biçimde anlatır.
-class _PrivacyCard extends StatelessWidget {
+/// Gizlilik kartı — beynin tamamen cihazda + şifreli olduğunu anlatır.
+///
+/// v2 L-027 — KOŞULLU: "şifreli (sqlite3mc)" iddiası yalnız depolama gerçekten
+/// [BrainStorageMode.encrypted] iken kurulur. Şifreli açılış başarısız olup
+/// bellek-içi yedeğe düşüldüğünde kart uyarı kipine geçer ve o oturumda
+/// yazılanların KALICI OLMADIĞINI söyler (eskiden kart koşulsuz "şifreli"
+/// diyordu — kullanıcı veri kaybını hiç öğrenemiyordu).
+class _PrivacyCard extends ConsumerWidget {
   const _PrivacyCard();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final degraded = ref.watch(brainStorageModeProvider) ==
+        BrainStorageMode.inMemoryFallback;
+
+    final accent = degraded ? LifeTokens.warning : LifeTokens.accent;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: LifeTokens.accentSoft,
+        color: degraded ? LifeTokens.bgInset : LifeTokens.accentSoft,
         borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-        border: Border.all(color: LifeTokens.accent),
+        border: Border.all(color: accent),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.lock_outline, size: 18, color: LifeTokens.accent),
+          Icon(degraded ? Icons.lock_open_outlined : Icons.lock_outline,
+              size: 18, color: accent),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              AppLocalizations.of(context)!.brainSettingsPrivacyCard,
+              degraded
+                  ? l10n.brainStorageFallbackWarning
+                  : l10n.brainSettingsPrivacyCard,
               style: LifeType.body(context).copyWith(
                 fontSize: 14,
                 color: LifeTokens.inkPrimary,

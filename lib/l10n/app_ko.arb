@@ -1435,7 +1435,6 @@
   "settingsMemoryHero": "AI가 기억하는 것.",
   "settingsMemoryFactsCount": "{count}개 사실 저장됨",
   "settingsMemoryComposerHint": "새 사실 추가...",
-  "settingsMemoryAddPreviewQuote": "\"이것을 라이프 카테고리에 72% 확신으로 저장할게요. 다음 대화에서 반영하겠습니다.\"",
   "settingsMemoryFilterAll": "전체 · {count}",
   "settingsMemoryFilterHealth": "건강 · {count}",
   "settingsMemoryFilterFinance": "금융 · {count}",

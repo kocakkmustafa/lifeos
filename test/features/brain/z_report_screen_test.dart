@@ -132,7 +132,126 @@ Widget _harness({
   );
 }
 
+
+// ── DEFTER L-029(b): fotoğraflar GERÇEKTEN analiz edilir ─────────────────
+//
+// Eskiden `_photoPaths` yalnız boşluk kontrolünde kullanılıyordu;
+// `describeImage()`'ın kod tabanında 0 çağrısı vardı — ama arayüz "AI hazır
+// olunca otomatik analiz edilir" diyordu. Kullanıcı fotoğraf çekiyor, girdi
+// sayılıyor, veri uçuyordu.
+
+/// describeImage çağrılarını kaydeden, açıklamayı transkripte katan sahte AI.
+class _VisionAi implements LocalAiService {
+  _VisionAi({this.description = 'Bir tabak mercimek çorbası ve 2 dilim ekmek'});
+
+  final String description;
+  final List<String> describedPaths = [];
+  final List<String> extractedTexts = [];
+
+  @override
+  Future<bool> isAvailable() async => true;
+  @override
+  Future<AiModelInfo> activeModel() async => AiModelInfo.none;
+  @override
+  Future<String> generate(String prompt,
+          {int maxTokens = 1024, double temperature = 0.7}) async =>
+      '';
+  @override
+  Future<List<double>> embed(String text) async => const [1.0, 0.0];
+  @override
+  Future<Map<String, Object?>> extractStructured(
+      String prompt, Map<String, Object?> jsonSchema) async {
+    extractedTexts.add(prompt);
+    return const {
+      'metrics': [
+        {
+          'metricKind': 'water',
+          'domain': 'health',
+          'value': 1,
+          'kind': 'increment',
+          'unit': 'L',
+        }
+      ],
+    };
+  }
+
+  @override
+  Future<String> transcribe(String audioPath, {String locale = 'tr-TR'}) async =>
+      '';
+  @override
+  Future<String> describeImage(String imagePath, String prompt) async {
+    describedPaths.add(imagePath);
+    return description;
+  }
+}
+
+void _photoTests() {
+  testWidgets(
+      'fotoğraf → describeImage çağrılır, açıklama GÖRÜNÜR transkripte düşer, '
+      'beyne ancak kullanıcı onaylayınca yazılır', (tester) async {
+    _useTallView(tester);
+    final ai = _VisionAi();
+    await tester.pumpWidget(_harness(
+      repo: InMemoryBrainRepository(),
+      index: InMemorySemanticIndex(),
+      ai: ai,
+    ));
+    await tester.pump();
+
+    await tester.tap(find.widgetWithText(LifeButton, 'Fotoğraf çek'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    // 1. basış: yalnız açıklama üretilir ve METNE eklenir — beyne YAZILMAZ.
+    await tester.tap(find.widgetWithText(LifeButton, 'Günü beyne işle'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(ai.describedPaths, [_FakePhoto.path]);
+    expect(find.text('Bir tabak mercimek çorbası ve 2 dilim ekmek'),
+        findsOneWidget,
+        reason: 'kullanıcı modelin ne gördüğünü GÖRMELİ ve düzeltebilmeli');
+    expect(ai.extractedTexts, isEmpty,
+        reason: 'onaysız yazım yok — kullanıcı görmeden beyne gitmez');
+
+    // 2. basış: kullanıcı metni onayladı → şimdi işlenir.
+    await tester.tap(find.widgetWithText(LifeButton, 'Günü beyne işle'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(ai.extractedTexts.single, contains('mercimek çorbası'));
+    expect(ai.describedPaths.length, 1,
+        reason: 'ikinci basışta fotoğraf yeniden açıklanmaz');
+  });
+
+  testWidgets('AI fotoğrafı açıklayamazsa kullanıcı UYARILIR (sessiz yutma yok)',
+      (tester) async {
+    _useTallView(tester);
+    final ai = _VisionAi(description: '');
+    await tester.pumpWidget(_harness(
+      repo: InMemoryBrainRepository(),
+      index: InMemorySemanticIndex(),
+      ai: ai,
+    ));
+    await tester.pump();
+
+    await tester.tap(find.widgetWithText(LifeButton, 'Fotoğraf çek'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    await tester.tap(find.widgetWithText(LifeButton, 'Günü beyne işle'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.textContaining('analiz edilemedi'), findsOneWidget);
+    expect(ai.extractedTexts, isEmpty,
+        reason: 'açıklanamayan fotoğraftan uydurma çıkarım yapılmaz');
+  });
+}
+
 void main() {
+  _photoTests();
+
   testWidgets('ekran exception\'sız render olur ve 3 bölüm görünür',
       (tester) async {
     _useTallView(tester);

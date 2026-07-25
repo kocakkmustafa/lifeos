@@ -191,8 +191,12 @@ class MemoryFactsNotifier extends StateNotifier<List<MemoryFact>> {
     state = _service.all();
   }
 
-  Future<void> add(String content, {String? category}) async {
-    await _service.add(content: content, category: category);
+  /// v2 L-029(a) — [confidence] artık çağırandan gelir: gerçek sınıflandırma
+  /// varsa modelin skoru, yoksa 1.0 (kullanıcının kendi beyanı kesindir).
+  Future<void> add(String content,
+      {String? category, double confidence = 1.0}) async {
+    await _service.add(
+        content: content, category: category, confidence: confidence);
     await refresh();
   }
 

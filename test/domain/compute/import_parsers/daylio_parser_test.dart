@@ -47,7 +47,7 @@ void main() {
       expect(row.kind, ImportRowKind.mood);
       expect(row.mood, 4);
       expect(row.date, DateTime(2023, 6, 3));
-      expect(row.note, 'Morning Felt great, aktiviteler: Exercise, Reading');
+      expect(row.note, 'Morning Felt great, [Exercise, Reading]');
     });
 
     test('"bad" → mood 2, not/aktivite yoksa note null', () {

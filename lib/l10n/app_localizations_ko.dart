@@ -633,12 +633,20 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainSettingsResetButton => '브레인 초기화';
 
   @override
+  String get brainSettingsDisclaimerPlain =>
+      'Your brain stays on this device. Suggestions are informational; they are not medical or investment advice.';
+
+  @override
   String get brainSettingsDisclaimer =>
       '당신의 브레인은 암호화되어 기기에 남습니다. 제안은 정보 제공용이며, 진단이나 투자 조언이 아닙니다.';
 
   @override
   String get brainSettingsPrivacyCard =>
       '당신의 브레인은 100% 기기 내에 있으며 암호화되어 있습니다(sqlite3mc). 개인 데이터는 절대 외부로 나가지 않습니다. 가격/뉴스/날씨를 위한 익명 쿼리만 전송됩니다.';
+
+  @override
+  String get brainStorageFallbackWarning =>
+      'The encrypted brain database could not be opened on this device, so the brain is running in temporary memory: anything written this session is NOT saved and will be lost when you close the app. Restarting the app usually fixes it.';
 
   @override
   String get brainSettingsModelNotDownloaded =>
@@ -831,6 +839,18 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get brainSetupAddButton => '추가';
+
+  @override
+  String get brainZReportPhotoPrompt =>
+      'Describe what food and drink you see in this photo, with rough portion sizes. Answer in one short sentence. If you are not sure, say so instead of guessing.';
+
+  @override
+  String get brainZReportPhotosPartlyAnalyzed =>
+      'Some photos could not be analysed and were left out. Check the text above before processing.';
+
+  @override
+  String get brainZReportPhotosNotAnalyzed =>
+      'Your photos could not be analysed: the on-device AI isn\'t ready (or this model can\'t read images). They were not added to today\'s report.';
 
   @override
   String get brainZReportTopBar => 'Z-리포트';
@@ -1330,6 +1350,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get educationHistorySubtitle => '일관성과 최근 몇 주.';
 
   @override
+  String get educationHistoryEmpty =>
+      'No study time recorded yet. Finished Pomodoro sessions (and study logs you enter) will build your history here.';
+
+  @override
   String get educationHistoryRecentWeeks => '최근 몇 주';
 
   @override
@@ -1552,6 +1576,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get educationAnalyticsKpiTotalHours => '총 시간';
+
+  @override
+  String get educationAnalyticsKpiActiveDays => 'Active days';
 
   @override
   String get educationAnalyticsKpiStreak => '연속 기록';
@@ -5139,8 +5166,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsMemoryComposerHint => '새 사실 추가...';
 
   @override
-  String get settingsMemoryAddPreviewQuote =>
-      '\"이것을 라이프 카테고리에 72% 확신으로 저장할게요. 다음 대화에서 반영하겠습니다.\"';
+  String get settingsMemoryAddPreviewAi =>
+      '\"I\'ll categorise this on your device and save it with the confidence I actually compute. I\'ll take it into account in the next chat.\"';
+
+  @override
+  String get settingsMemoryAddPreviewNoAi =>
+      '\"The on-device AI isn\'t ready, so I\'ll save this exactly as you wrote it — without a category. I\'ll still take it into account.\"';
 
   @override
   String settingsMemoryFilterAll(Object count) {
@@ -9792,6 +9823,27 @@ class AppLocalizationsKo extends AppLocalizations {
       'No completed sessions yet today. Your first finished focus session will appear here.';
 
   @override
+  String get educationPomodoroCourseLabel => 'SUBJECT';
+
+  @override
+  String get educationPomodoroCoursePick => 'Pick a subject';
+
+  @override
+  String get educationPomodoroNoCourses =>
+      'Add a subject first so your focus time is saved and shows up in your analytics.';
+
+  @override
+  String get educationPomodoroAddCourse => 'Add subject';
+
+  @override
+  String educationPomodoroUnsavedBlocks(int count) {
+    return '$count finished focus block(s) were NOT saved because no subject was selected.';
+  }
+
+  @override
+  String get educationPomodoroSavedToday => 'Saved today';
+
+  @override
   String get educationPomodoroStatusDone => 'done';
 
   @override
@@ -11380,6 +11432,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get courseTypeOnline => 'Online';
+
+  @override
+  String get courseTypeSelfStudy => 'Self-study';
 
   @override
   String get courseTypeBook => 'Book';

@@ -344,7 +344,9 @@ _OdoParsed _parseOdometer(String raw, bool milesUnit) {
   if (t.isEmpty) return const _OdoParsed(null, null);
   final v = double.tryParse(t);
   if (v == null) return const _OdoParsed(null, null);
-  if (milesUnit) return _OdoParsed(v * 1.60934, 'orij. $t mi');
+  // v2 L-037 — dile gömülü 'orij. … mi' yerine dilden bağımsız dönüşüm
+  // gösterimi (not DB'ye KALICI yazılıyor, 10 dilde Türkçe kalıyordu).
+  if (milesUnit) return _OdoParsed(v * 1.60934, '$t mi \u2192 km');
   return _OdoParsed(v, null);
 }
 

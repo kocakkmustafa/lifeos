@@ -1435,7 +1435,6 @@
   "settingsMemoryHero": "Что помнит ИИ.",
   "settingsMemoryFactsCount": "{count} ФАКТОВ СОХРАНЕНО",
   "settingsMemoryComposerHint": "Добавь новый факт...",
-  "settingsMemoryAddPreviewQuote": "\"Я сохраню это в категории «жизнь» с уверенностью 72%. Учту это в следующем разговоре.\"",
   "settingsMemoryFilterAll": "Все · {count}",
   "settingsMemoryFilterHealth": "Здоровье · {count}",
   "settingsMemoryFilterFinance": "Финансы · {count}",

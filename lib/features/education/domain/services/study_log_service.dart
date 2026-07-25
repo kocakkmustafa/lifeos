@@ -1,0 +1,249 @@
+import 'package:drift/drift.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
+
+import 'package:lifeos/core/database/database_provider.dart';
+import 'package:lifeos/data/database/app_database.dart';
+
+/// v2 L-028/L-030/L-040 — çalışma süresinin TEK YAZAR yolu.
+///
+/// Eğitim modülünde iki paralel dünya vardı: (1) eski Hive yığını
+/// (`education_trackers` + `DailySummary.education.focusedMinutes`) — hiçbir
+/// yazarı olmayan, dolayısıyla YAPISAL olarak hep boş; (2) Drift v20 yığını
+/// (`Courses` + `StudyDailyLogs`) — kurs CRUD'u canlı ama çalışma logunu
+/// yalnız AI yolu yazıyor, o da bozuk. Kanonik olan (2)'dir; bu servis onun
+/// tek giriş kapısıdır.
+///
+/// **L-040 (bu oturumda kanıtlandı):** `ai_entry_apply_service` çalışma logunu
+/// `courseId: action.courseName` ile yazıyordu — kurs ADI, FK'lı ID kolonuna.
+/// `PRAGMA foreign_keys = ON` açık olduğu için insert
+/// `FOREIGN KEY constraint failed (787)` veriyor ve çağıran `catch (_) {}` ile
+/// SESSİZCE yutuyordu → AI ile girilen her çalışma kaydı %100 kayboluyordu.
+/// Bu servis adı ID'ye çözerek (gerekirse kursu kullanıcının kendi
+/// kelimeleriyle oluşturarak) o sınıfı kapatır.
+class StudyLogService {
+  StudyLogService(this._db, {Uuid? uuid}) : _uuid = uuid ?? const Uuid();
+
+  final AppDatabase _db;
+  final Uuid _uuid;
+
+  static String dayKey(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  /// Kurs ADINI mevcut bir kurs ID'sine çözer (büyük/küçük harf duyarsız,
+  /// soft-delete hariç). Eşleşme yoksa ve [createIfMissing] ise kursu
+  /// KULLANICININ KENDİ KELİMELERİYLE oluşturur — uydurma/çeviri isim yok,
+  /// dolayısıyla dil sızıntısı da yok.
+  Future<String?> resolveCourseId(
+    String? courseName, {
+    bool createIfMissing = false,
+  }) async {
+    final name = courseName?.trim() ?? '';
+    if (name.isEmpty) return null;
+
+    final courses = await (_db.select(_db.courses)
+          ..where((t) => t.deletedAt.isNull()))
+        .get();
+    final lower = name.toLowerCase();
+    for (final c in courses) {
+      if (c.id == name) return c.id; // zaten ID verilmişse aynen kabul
+      if (c.name.trim().toLowerCase() == lower) return c.id;
+    }
+    if (!createIfMissing) return null;
+
+    final id = _uuid.v4();
+    final now = DateTime.now().toUtc();
+    await _db.into(_db.courses).insert(
+          CoursesCompanion.insert(
+            id: id,
+            name: name,
+            type: 'self_study',
+            startDate: dayKey(DateTime.now()),
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+    return id;
+  }
+
+  /// Bir çalışma oturumunu kalıcı yazar.
+  ///
+  /// [courseId] doğrudan verilebilir (ekrandaki seçici) ya da [courseName]
+  /// çözülür. Hedef kurs bulunamazsa **yazmaz ve `false` döner** — sessiz
+  /// yutma YOK; çağıran kullanıcıya durumu söyleyebilir.
+  Future<bool> logStudy({
+    required int minutes,
+    String? courseId,
+    String? courseName,
+    bool createCourseIfMissing = false,
+    DateTime? date,
+    bool completed = true,
+  }) async {
+    if (minutes <= 0) return false;
+
+    var resolved = courseId;
+    if (resolved != null) {
+      final exists = await (_db.select(_db.courses)
+            ..where((t) => t.id.equals(resolved!) & t.deletedAt.isNull())
+            ..limit(1))
+          .getSingleOrNull();
+      if (exists == null) resolved = null;
+    }
+    resolved ??= await resolveCourseId(courseName,
+        createIfMissing: createCourseIfMissing);
+    if (resolved == null) return false;
+
+    final now = DateTime.now();
+    await _db.into(_db.studyDailyLogs).insert(
+          StudyDailyLogsCompanion.insert(
+            id: _uuid.v4(),
+            date: dayKey(date ?? now),
+            courseId: resolved,
+            minutesStudied: minutes,
+            completed: completed,
+            createdAt: now.toUtc(),
+            updatedAt: now.toUtc(),
+          ),
+        );
+    return true;
+  }
+
+  /// [start]–[end] (dahil) aralığındaki çalışma logları, eski→yeni.
+  Future<List<StudyDailyLogData>> logsBetween(
+      DateTime start, DateTime end) async {
+    final s = dayKey(start);
+    final e = dayKey(end);
+    return (_db.select(_db.studyDailyLogs)
+          ..where((t) => t.deletedAt.isNull())
+          ..where((t) => t.date.isBiggerOrEqualValue(s))
+          ..where((t) => t.date.isSmallerOrEqualValue(e))
+          ..orderBy([(t) => OrderingTerm(expression: t.date)]))
+        .get();
+  }
+
+  /// Gün → toplam dakika (ısı haritası + haftalık özet için).
+  Future<Map<String, int>> minutesByDay(DateTime start, DateTime end) async {
+    final logs = await logsBetween(start, end);
+    final out = <String, int>{};
+    for (final l in logs) {
+      out[l.date] = (out[l.date] ?? 0) + l.minutesStudied;
+    }
+    return out;
+  }
+
+  /// Kurs → toplam dakika (analitiğin "konu dağılımı" bölümü).
+  Future<Map<String, int>> minutesByCourse(DateTime start, DateTime end) async {
+    final logs = await logsBetween(start, end);
+    final courses = await (_db.select(_db.courses)
+          ..where((t) => t.deletedAt.isNull()))
+        .get();
+    final nameById = {for (final c in courses) c.id: c.name};
+    final out = <String, int>{};
+    for (final l in logs) {
+      final name = nameById[l.courseId] ?? l.courseId;
+      out[name] = (out[name] ?? 0) + l.minutesStudied;
+    }
+    return out;
+  }
+}
+
+final studyLogServiceProvider = Provider<StudyLogService>(
+  (ref) => StudyLogService(ref.watch(appDatabaseProvider)),
+);
+
+/// Bugünün çalışma oturumları — Pomodoro ekranı bunu okur (oturumlar artık
+/// ekrandan çıkınca uçmaz).
+final todayStudyLogsProvider =
+    FutureProvider<List<StudyDailyLogData>>((ref) async {
+  final now = DateTime.now();
+  return ref.watch(studyLogServiceProvider).logsBetween(now, now);
+});
+
+/// Seçili aralığın GERÇEK çalışma istatistiği — analitik ekranının kaynağı.
+///
+/// v2 L-030 — `/education/analytics` paywall'lı olduğu hâlde eski Hive
+/// tracker yığınından besleniyordu; o yığının HİÇBİR yazarı olmadığı için
+/// ekran yapısal olarak asla dolamıyordu (premium vaat karşılıksız). Artık
+/// Pomodoro'nun ve AI kaydının yazdığı kanonik `StudyDailyLogs`'tan okur.
+class StudyRangeStats {
+  const StudyRangeStats({
+    required this.totalMinutes,
+    required this.activeDays,
+    required this.streakDays,
+    required this.byCourse,
+  });
+
+  final int totalMinutes;
+
+  /// Aralıkta çalışma kaydı olan gün sayısı.
+  final int activeDays;
+
+  /// Bugünden geriye kesintisiz çalışılan gün sayısı.
+  final int streakDays;
+
+  /// Kurs adı → dakika (çoktan aza sıralı).
+  final List<({String name, int minutes})> byCourse;
+
+  bool get isEmpty => totalMinutes <= 0;
+}
+
+/// Analitiğin okuduğu aralık: **son 30 gün** (bugün dahil).
+///
+/// Denetim bulgusu: eskiden `educationRangeProvider` okunuyordu; onun
+/// başlangıç değeri "içinde bulunulan hafta" (Pzt–Paz) ve ekranda aralık
+/// seçici YOK — oysa başlık "30 günün haritası" diyor. Geçen hafta 40 saat
+/// çalışmış bir Pro kullanıcı Pazartesi sabahı boş ekran görüyordu.
+const kEducationStatsWindowDays = 30;
+
+final educationRangeStatsProvider =
+    FutureProvider<StudyRangeStats>((ref) async {
+  final svc = ref.watch(studyLogServiceProvider);
+  final end = DateTime.now();
+  final start = DateTime(end.year, end.month, end.day)
+      .subtract(const Duration(days: kEducationStatsWindowDays - 1));
+
+  final byDay = await svc.minutesByDay(start, end);
+  final byCourseMap = await svc.minutesByCourse(start, end);
+  final total = byDay.values.fold<int>(0, (s, v) => s + v);
+  final activeDays = byDay.values.where((v) => v > 0).length;
+
+  // Seri: bugünden (veya dün — bugün henüz çalışılmamış olabilir) geriye
+  // kesintisiz çalışılan gün sayısı. Aralıktan bağımsız okunur ki "seri"
+  // kavramı filtreye göre değişmesin.
+  final today = DateTime.now();
+  final wide = await svc.minutesByDay(
+      DateTime(today.year, today.month, today.day - 365), today);
+  var streak = 0;
+  // DST güvenliği: `Duration(days: 1)` saat-değişimi olan günde takvim
+  // gününü atlayabilir/tekrarlayabilir → seri yanlış kopar. Takvim
+  // aritmetiği kullanılır (L7'deki DST düzeltmesinin aynısı).
+  var cursor = DateTime(today.year, today.month, today.day);
+  if ((wide[StudyLogService.dayKey(cursor)] ?? 0) <= 0) {
+    cursor = DateTime(cursor.year, cursor.month, cursor.day - 1);
+  }
+  while ((wide[StudyLogService.dayKey(cursor)] ?? 0) > 0) {
+    streak++;
+    cursor = DateTime(cursor.year, cursor.month, cursor.day - 1);
+  }
+
+  final byCourse = byCourseMap.entries
+      .map((e) => (name: e.key, minutes: e.value))
+      .where((e) => e.minutes > 0)
+      .toList()
+    ..sort((a, b) => b.minutes.compareTo(a.minutes));
+
+  return StudyRangeStats(
+    totalMinutes: total,
+    activeDays: activeDays,
+    streakDays: streak,
+    byCourse: byCourse,
+  );
+});
+
+/// Son 90 günün gün→dakika haritası (geçmiş ekranının ısı haritası).
+final studyHeatmapProvider = FutureProvider<Map<String, int>>((ref) async {
+  final now = DateTime.now();
+  return ref
+      .watch(studyLogServiceProvider)
+      .minutesByDay(now.subtract(const Duration(days: 89)), now);
+});

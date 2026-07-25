@@ -637,12 +637,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get brainSettingsResetButton => 'Réinitialiser le cerveau';
 
   @override
+  String get brainSettingsDisclaimerPlain =>
+      'Your brain stays on this device. Suggestions are informational; they are not medical or investment advice.';
+
+  @override
   String get brainSettingsDisclaimer =>
       'Ton cerveau reste sur ton appareil, chiffré. Les suggestions sont fournies à titre informatif uniquement ; ni diagnostic ni conseil en investissement.';
 
   @override
   String get brainSettingsPrivacyCard =>
       'Ton cerveau est à 100 % sur ton appareil, chiffré (sqlite3mc). Aucune donnée personnelle n\'en sort. Seules des requêtes anonymes sont envoyées pour les prix/actus/météo.';
+
+  @override
+  String get brainStorageFallbackWarning =>
+      'The encrypted brain database could not be opened on this device, so the brain is running in temporary memory: anything written this session is NOT saved and will be lost when you close the app. Restarting the app usually fixes it.';
 
   @override
   String get brainSettingsModelNotDownloaded =>
@@ -836,6 +844,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get brainSetupAddButton => 'Ajouter';
+
+  @override
+  String get brainZReportPhotoPrompt =>
+      'Describe what food and drink you see in this photo, with rough portion sizes. Answer in one short sentence. If you are not sure, say so instead of guessing.';
+
+  @override
+  String get brainZReportPhotosPartlyAnalyzed =>
+      'Some photos could not be analysed and were left out. Check the text above before processing.';
+
+  @override
+  String get brainZReportPhotosNotAnalyzed =>
+      'Your photos could not be analysed: the on-device AI isn\'t ready (or this model can\'t read images). They were not added to today\'s report.';
 
   @override
   String get brainZReportTopBar => 'Rapport Z';
@@ -1347,6 +1367,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get educationHistorySubtitle => 'Régularité et semaines récentes.';
 
   @override
+  String get educationHistoryEmpty =>
+      'No study time recorded yet. Finished Pomodoro sessions (and study logs you enter) will build your history here.';
+
+  @override
   String get educationHistoryRecentWeeks => 'SEMAINES RÉCENTES';
 
   @override
@@ -1578,6 +1602,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get educationAnalyticsKpiTotalHours => 'Heures totales';
+
+  @override
+  String get educationAnalyticsKpiActiveDays => 'Active days';
 
   @override
   String get educationAnalyticsKpiStreak => 'Série';
@@ -5282,8 +5309,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsMemoryComposerHint => 'Ajoute un nouveau fait...';
 
   @override
-  String get settingsMemoryAddPreviewQuote =>
-      '\"Je vais enregistrer ceci dans la catégorie vie avec 72 % de confiance. J\'en tiendrai compte lors du prochain échange.\"';
+  String get settingsMemoryAddPreviewAi =>
+      '\"I\'ll categorise this on your device and save it with the confidence I actually compute. I\'ll take it into account in the next chat.\"';
+
+  @override
+  String get settingsMemoryAddPreviewNoAi =>
+      '\"The on-device AI isn\'t ready, so I\'ll save this exactly as you wrote it — without a category. I\'ll still take it into account.\"';
 
   @override
   String settingsMemoryFilterAll(Object count) {
@@ -10008,6 +10039,27 @@ class AppLocalizationsFr extends AppLocalizations {
       'No completed sessions yet today. Your first finished focus session will appear here.';
 
   @override
+  String get educationPomodoroCourseLabel => 'SUBJECT';
+
+  @override
+  String get educationPomodoroCoursePick => 'Pick a subject';
+
+  @override
+  String get educationPomodoroNoCourses =>
+      'Add a subject first so your focus time is saved and shows up in your analytics.';
+
+  @override
+  String get educationPomodoroAddCourse => 'Add subject';
+
+  @override
+  String educationPomodoroUnsavedBlocks(int count) {
+    return '$count finished focus block(s) were NOT saved because no subject was selected.';
+  }
+
+  @override
+  String get educationPomodoroSavedToday => 'Saved today';
+
+  @override
   String get educationPomodoroStatusDone => 'done';
 
   @override
@@ -11596,6 +11648,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get courseTypeOnline => 'Online';
+
+  @override
+  String get courseTypeSelfStudy => 'Self-study';
 
   @override
   String get courseTypeBook => 'Book';

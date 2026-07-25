@@ -205,7 +205,8 @@ class RoutineRepository {
   /// düşer. Seri/güç hesabında gün eksen dışı olur (ceza yok) ve gün-sonu
   /// "missed" tespitinden ayrışır. Aynı güne daha sonra markCompleted
   /// çağrılırsa okuma tarafı kuralı gereği completion kazanır.
-  Future<void> markSkipped(String routineId, DateTime date) async {
+  Future<void> markSkipped(String routineId, DateTime date,
+      {String? note}) async {
     final now = DateTime.now().toUtc();
     final dateStr =
         '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
@@ -217,6 +218,9 @@ class RoutineRepository {
             date: dateStr,
             completed: false,
             skipped: const Value(true),
+            // v2 L-035 — Loop export'undaki gün notu atlanan günlerde de
+            // korunur (markCompleted'le simetrik).
+            note: Value(note),
             createdAt: now,
             updatedAt: now,
           ),

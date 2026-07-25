@@ -25,7 +25,6 @@ import 'package:lifeos/app/di/home_widget_providers.dart';
 
 import 'package:flutter_gemma/flutter_gemma.dart' show FlutterGemma;
 import 'package:lifeos/features/brain/brain_persistence.dart';
-import 'package:lifeos/features/brain/data/brain_database.dart';
 import 'package:lifeos/features/brain/data/brain_database_factory.dart';
 import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
 import 'package:lifeos/features/brain/integrations/flutter_gemma_local_ai_service.dart';
@@ -145,8 +144,9 @@ Future<void> main() async {
     try {
       // 1) Şifreli BrainDatabase (sqlite3mc + AppDatabase ile aynı anahtar).
       //    Açılış başarısızsa factory kendi içinde in-memory'ye düşer.
-      final BrainDatabase brainDb = await openEncryptedBrainDatabase();
-      brainOverrides.addAll(persistentBrainOverrides(brainDb));
+      final BrainOpenResult brainOpen = await openEncryptedBrainDatabase();
+      brainOverrides
+          .addAll(persistentBrainOverrides(brainOpen.db, mode: brainOpen.mode));
 
       // 2) Cihaz-içi AI motorunu (flutter_gemma) DI'a tak. Stub-güvenli:
       //    model/token yokken tüm çağrılar güvenli boş döner → override her

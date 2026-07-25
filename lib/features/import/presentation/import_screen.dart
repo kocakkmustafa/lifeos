@@ -26,8 +26,11 @@ import 'package:lifeos/domain/compute/import_model.dart';
 import 'package:lifeos/domain/compute/import_parsers/import_parsers.dart';
 import 'package:lifeos/domain/models/cross_module/routine.dart';
 import 'package:lifeos/features/assets/providers/assets_providers.dart';
+import 'package:lifeos/features/brain/mood_brain_controller.dart';
+import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
 import 'package:lifeos/features/import/domain/import_apply_service.dart';
 import 'package:lifeos/features/import/domain/import_providers.dart';
+import 'package:lifeos/features/today/widgets/day_summary_card.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -599,6 +602,17 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       // yeni yazılan varlık kayıtlarını hemen görsün.
       ref.invalidate(assetsListProvider);
       ref.invalidate(assetDueItemsProvider);
+      // v2 L-036 — mood sağlayıcıları autoDispose DEĞİL: import'tan sonra
+      // tazelenmezse Today mood kartı ve geçmiş listesi BAYAT kalıyordu
+      // (uygulamanın kendi mood ekranları bunu zaten yapıyor). Rutin tarafı
+      // repo'nun onMutated kancasıyla widget'ı günceller ama gün-özeti
+      // sayacı ayrı bir sağlayıcıdır; import geçmiş günlere de yazdığı için
+      // ailenin tamamı geçersizleştirilir.
+      ref.invalidate(moodTodayProvider);
+      ref.invalidate(moodHistoryProvider);
+      ref.invalidate(daySummaryRoutinesProvider);
+      // Yeni ölçümler korelasyon taramasına anında yansısın (capture_bar emsali).
+      ref.invalidate(brainCrossMetricInsightsProvider);
       setState(() {
         _result = result;
         _stage = _ImportStage.result;
@@ -1009,7 +1023,10 @@ String _fmtDate(DateTime d) =>
 
 String _rowValue(ImportRow row) {
   if (row.amount != null) return row.amount!.toStringAsFixed(2);
-  if (row.mood != null) return 'mood ${row.mood}';
+  // v2 L-037 — eskiden hardcoded İngilizce 'mood N' basılıyordu (10 dilde
+  // aynı). Satırın türü zaten yandaki sütunda lokalize yazıyor; değer
+  // sütununda dilden bağımsız ölçek gösterimi yeter.
+  if (row.mood != null) return '${row.mood}/5';
   if (row.habitDone != null) return row.habitDone! ? '✓' : '×';
   return '—';
 }

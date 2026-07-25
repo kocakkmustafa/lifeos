@@ -635,12 +635,20 @@ class AppLocalizationsTr extends AppLocalizations {
   String get brainSettingsResetButton => 'Beyni sıfırla';
 
   @override
+  String get brainSettingsDisclaimerPlain =>
+      'Beynin bu cihazda kalır. Öneriler bilgilendirme amaçlıdır; teşhis/yatırım tavsiyesi değildir.';
+
+  @override
   String get brainSettingsDisclaimer =>
       'Beynin cihazında, şifreli kalır. Öneriler bilgilendirme amaçlıdır; teşhis/yatırım tavsiyesi değildir.';
 
   @override
   String get brainSettingsPrivacyCard =>
       'Beynin %100 cihazında, şifreli (sqlite3mc). Hiçbir kişisel veri dışarı çıkmaz. Yalnız fiyat/haber/hava için anonim sorgu gider.';
+
+  @override
+  String get brainStorageFallbackWarning =>
+      'Şifreli beyin veritabanı bu cihazda açılamadı; beyin geçici bellekte çalışıyor: bu oturumda yazılanlar KAYDEDİLMİYOR ve uygulamayı kapatınca kaybolacak. Uygulamayı yeniden başlatmak genellikle sorunu çözer.';
 
   @override
   String get brainSettingsModelNotDownloaded =>
@@ -833,6 +841,18 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get brainSetupAddButton => 'Ekle';
+
+  @override
+  String get brainZReportPhotoPrompt =>
+      'Bu fotoğraftaki yiyecek ve içecekleri, kabaca porsiyonlarıyla birlikte tek kısa cümlede anlat. Emin değilsen tahmin etme, emin olmadığını söyle.';
+
+  @override
+  String get brainZReportPhotosPartlyAnalyzed =>
+      'Bazı fotoğraflar analiz edilemedi ve dışarıda kaldı. İşlemeden önce yukarıdaki metni kontrol et.';
+
+  @override
+  String get brainZReportPhotosNotAnalyzed =>
+      'Fotoğrafların analiz edilemedi: cihaz-içi AI hazır değil (ya da bu model görsel okuyamıyor). Bugünün raporuna eklenmediler.';
 
   @override
   String get brainZReportTopBar => 'Z-Rapor';
@@ -1340,6 +1360,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get educationHistorySubtitle => 'Tutarlılık ve son haftalar.';
 
   @override
+  String get educationHistoryEmpty =>
+      'Henüz kayıtlı çalışma süresi yok. Tamamladığın Pomodoro oturumları (ve girdiğin çalışma kayıtları) geçmişini burada oluşturur.';
+
+  @override
   String get educationHistoryRecentWeeks => 'SON HAFTALAR';
 
   @override
@@ -1567,6 +1591,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get educationAnalyticsKpiTotalHours => 'Toplam saat';
+
+  @override
+  String get educationAnalyticsKpiActiveDays => 'Çalışılan gün';
 
   @override
   String get educationAnalyticsKpiStreak => 'Streak';
@@ -5227,8 +5254,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsMemoryComposerHint => 'Yeni bir gerçek ekle...';
 
   @override
-  String get settingsMemoryAddPreviewQuote =>
-      '\"Bunu yaşam kategorisinde, %72 güvenle kaydedeceğim. Sonraki sohbette dikkate alacağım.\"';
+  String get settingsMemoryAddPreviewAi =>
+      '\"Bunu cihazında kategorileyip gerçekten hesapladığım güven skoruyla kaydedeceğim. Sonraki sohbette dikkate alacağım.\"';
+
+  @override
+  String get settingsMemoryAddPreviewNoAi =>
+      '\"Cihaz-içi AI hazır değil; bunu yazdığın gibi, kategorisiz kaydedeceğim. Yine de dikkate alacağım.\"';
 
   @override
   String settingsMemoryFilterAll(Object count) {
@@ -9931,6 +9962,27 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bugün henüz tamamlanan seans yok. İlk odak seansını bitirince burada görünecek.';
 
   @override
+  String get educationPomodoroCourseLabel => 'KONU';
+
+  @override
+  String get educationPomodoroCoursePick => 'Konu seç';
+
+  @override
+  String get educationPomodoroNoCourses =>
+      'Odak sürenin kaydedilmesi ve analitiğinde görünmesi için önce bir konu ekle.';
+
+  @override
+  String get educationPomodoroAddCourse => 'Konu ekle';
+
+  @override
+  String educationPomodoroUnsavedBlocks(int count) {
+    return '$count tamamlanan odak bloğu konu seçilmediği için KAYDEDİLMEDİ.';
+  }
+
+  @override
+  String get educationPomodoroSavedToday => 'Bugün kaydedilen';
+
+  @override
   String get educationPomodoroStatusDone => 'tamam';
 
   @override
@@ -11510,6 +11562,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get courseTypeOnline => 'Online';
+
+  @override
+  String get courseTypeSelfStudy => 'Kendi çalışmam';
 
   @override
   String get courseTypeBook => 'Kitap';

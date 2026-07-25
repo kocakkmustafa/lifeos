@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
+import 'package:lifeos/features/brain/mood_brain_controller.dart';
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
 import 'package:lifeos/features/today/data/capture_event_store.dart';
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
@@ -65,6 +66,11 @@ class _CaptureBarState extends ConsumerState<CaptureBar> {
       _ctrl.clear();
       // Yeni ölçümler korelasyon taramasına anında yansısın.
       ref.invalidate(brainCrossMetricInsightsProvider);
+      // v2 L-036 — hızlı kayıt "ruh 4" yazdığında mood sağlayıcıları
+      // (autoDispose DEĞİL) tazelenmezse Today mood kartı bayat kalıyordu;
+      // import akışıyla AYNI boşluktu (paylaşılan sink mimarisi).
+      ref.invalidate(moodTodayProvider);
+      ref.invalidate(moodHistoryProvider);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.todayCaptureSaved(written))),
       );

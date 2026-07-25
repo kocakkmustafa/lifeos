@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/core/providers/identity_provider.dart';
+import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/domain/identity_brain_seeder.dart';
@@ -123,12 +124,24 @@ class _BrainSetupScreenState extends ConsumerState<BrainSetupScreen> {
       _seededCount = count;
     });
 
+    // v2 L-027 — başarı mesajı KOŞULSUZ verilemez: şifreli beyin DB'si
+    // açılamamışsa hücreler yalnız bellekte durur ve uygulama kapanınca
+    // kaybolur. Kullanıcı bunu ekranda öğrenmeli.
+    final degraded = ref.read(brainStorageModeProvider) ==
+        BrainStorageMode.inMemoryFallback;
     messenger.showSnackBar(
-      SnackBar(content: Text(l10n.brainSetupBuiltSnack(count))),
+      SnackBar(
+        content: Text(degraded
+            ? l10n.brainStorageFallbackWarning
+            : l10n.brainSetupBuiltSnack(count)),
+        duration: Duration(seconds: degraded ? 8 : 4),
+      ),
     );
 
-    // Kısa bir başarı anı sonrası ana sayfaya geç.
-    await Future<void>.delayed(const Duration(milliseconds: 700));
+    // Kısa bir başarı anı sonrası ana sayfaya geç (uyarı okunabilsin diye
+    // düşüş kipinde daha uzun beklenir).
+    await Future<void>.delayed(
+        Duration(milliseconds: degraded ? 2500 : 700));
     if (!mounted) return;
     router.go('/today');
   }

@@ -1435,7 +1435,6 @@
   "settingsMemoryHero": "Lo que la IA recuerda.",
   "settingsMemoryFactsCount": "{count} DATOS GUARDADOS",
   "settingsMemoryComposerHint": "Añade un dato nuevo...",
-  "settingsMemoryAddPreviewQuote": "\"Guardaré esto en la categoría vida con un 72 % de confianza. Lo tendré en cuenta en el próximo chat.\"",
   "settingsMemoryFilterAll": "Todos · {count}",
   "settingsMemoryFilterHealth": "Salud · {count}",
   "settingsMemoryFilterFinance": "Finanzas · {count}",

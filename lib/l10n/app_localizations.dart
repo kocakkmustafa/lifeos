@@ -1224,6 +1224,12 @@ abstract class AppLocalizations {
   /// **'Reset brain'**
   String get brainSettingsResetButton;
 
+  /// No description provided for @brainSettingsDisclaimerPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Your brain stays on this device. Suggestions are informational; they are not medical or investment advice.'**
+  String get brainSettingsDisclaimerPlain;
+
   /// No description provided for @brainSettingsDisclaimer.
   ///
   /// In en, this message translates to:
@@ -1235,6 +1241,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your brain is 100% on your device, encrypted (sqlite3mc). No personal data leaves it. Only anonymous queries go out for prices/news/weather.'**
   String get brainSettingsPrivacyCard;
+
+  /// Shown instead of the encrypted-storage privacy claim when the brain DB fell back to in-memory (DEFTER L-027).
+  ///
+  /// In en, this message translates to:
+  /// **'The encrypted brain database could not be opened on this device, so the brain is running in temporary memory: anything written this session is NOT saved and will be lost when you close the app. Restarting the app usually fixes it.'**
+  String get brainStorageFallbackWarning;
 
   /// No description provided for @brainSettingsModelNotDownloaded.
   ///
@@ -1583,6 +1595,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add'**
   String get brainSetupAddButton;
+
+  /// No description provided for @brainZReportPhotoPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe what food and drink you see in this photo, with rough portion sizes. Answer in one short sentence. If you are not sure, say so instead of guessing.'**
+  String get brainZReportPhotoPrompt;
+
+  /// No description provided for @brainZReportPhotosPartlyAnalyzed.
+  ///
+  /// In en, this message translates to:
+  /// **'Some photos could not be analysed and were left out. Check the text above before processing.'**
+  String get brainZReportPhotosPartlyAnalyzed;
+
+  /// No description provided for @brainZReportPhotosNotAnalyzed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your photos could not be analysed: the on-device AI isn\'t ready (or this model can\'t read images). They were not added to today\'s report.'**
+  String get brainZReportPhotosNotAnalyzed;
 
   /// No description provided for @brainZReportTopBar.
   ///
@@ -2520,6 +2550,12 @@ abstract class AppLocalizations {
   /// **'Consistency and recent weeks.'**
   String get educationHistorySubtitle;
 
+  /// No description provided for @educationHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No study time recorded yet. Finished Pomodoro sessions (and study logs you enter) will build your history here.'**
+  String get educationHistoryEmpty;
+
   /// No description provided for @educationHistoryRecentWeeks.
   ///
   /// In en, this message translates to:
@@ -2921,6 +2957,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Total hours'**
   String get educationAnalyticsKpiTotalHours;
+
+  /// No description provided for @educationAnalyticsKpiActiveDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Active days'**
+  String get educationAnalyticsKpiActiveDays;
 
   /// No description provided for @educationAnalyticsKpiStreak.
   ///
@@ -9742,11 +9784,17 @@ abstract class AppLocalizations {
   /// **'Add a new fact...'**
   String get settingsMemoryComposerHint;
 
-  /// No description provided for @settingsMemoryAddPreviewQuote.
+  /// No description provided for @settingsMemoryAddPreviewAi.
   ///
   /// In en, this message translates to:
-  /// **'\"I\'ll save this under the life category with 72% confidence. I\'ll take it into account in the next chat.\"'**
-  String get settingsMemoryAddPreviewQuote;
+  /// **'\"I\'ll categorise this on your device and save it with the confidence I actually compute. I\'ll take it into account in the next chat.\"'**
+  String get settingsMemoryAddPreviewAi;
+
+  /// No description provided for @settingsMemoryAddPreviewNoAi.
+  ///
+  /// In en, this message translates to:
+  /// **'\"The on-device AI isn\'t ready, so I\'ll save this exactly as you wrote it — without a category. I\'ll still take it into account.\"'**
+  String get settingsMemoryAddPreviewNoAi;
 
   /// No description provided for @settingsMemoryFilterAll.
   ///
@@ -18130,6 +18178,42 @@ abstract class AppLocalizations {
   /// **'No completed sessions yet today. Your first finished focus session will appear here.'**
   String get educationPomodoroSessionsEmpty;
 
+  /// No description provided for @educationPomodoroCourseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'SUBJECT'**
+  String get educationPomodoroCourseLabel;
+
+  /// No description provided for @educationPomodoroCoursePick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a subject'**
+  String get educationPomodoroCoursePick;
+
+  /// No description provided for @educationPomodoroNoCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a subject first so your focus time is saved and shows up in your analytics.'**
+  String get educationPomodoroNoCourses;
+
+  /// No description provided for @educationPomodoroAddCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'Add subject'**
+  String get educationPomodoroAddCourse;
+
+  /// No description provided for @educationPomodoroUnsavedBlocks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} finished focus block(s) were NOT saved because no subject was selected.'**
+  String educationPomodoroUnsavedBlocks(int count);
+
+  /// No description provided for @educationPomodoroSavedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved today'**
+  String get educationPomodoroSavedToday;
+
   /// No description provided for @educationPomodoroStatusDone.
   ///
   /// In en, this message translates to:
@@ -20853,6 +20937,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Online'**
   String get courseTypeOnline;
+
+  /// No description provided for @courseTypeSelfStudy.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-study'**
+  String get courseTypeSelfStudy;
 
   /// No description provided for @courseTypeBook.
   ///

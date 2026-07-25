@@ -48,6 +48,18 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
   /// Seçilen/çekilen yemek fotoğrafı dosya yolları (birden çok eklenebilir).
   final List<String> _photoPaths = <String>[];
 
+  /// Fotoğraf eklendi ama cihaz-içi AI hiçbirini açıklayamadı (model yok /
+  /// çok-modlu değil). Ekran bunu açıkça söyler — sessizce yutmaz.
+  bool _photosNotAnalyzed = false;
+
+  /// Fotoğraflar bu turda AI'a verildi mi (açıklamalar transkripte eklendi).
+  /// İkinci basışta yeniden açıklanmaz — kullanıcı metni onaylamış olur.
+  bool _photosDescribed = false;
+
+  /// Bazı fotoğraflar açıklanamadı (hepsi değil) — kısmi başarısızlık da
+  /// sessizce yutulmamalı.
+  bool _photosPartlyFailed = false;
+
   /// Cihaz-içi `speech_to_text` yedeği — [LocalAiService.transcribe] (Gemma
   /// native ses) boş dönerse (örn. `standard` profilde native ses yok)
   /// devreye girer. Kayıtla PARALEL dinler; kendi try/catch'iyle sessizce
@@ -168,6 +180,7 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
   Future<void> _ingest() async {
     if (_ingesting) return;
     final transcript = _transcriptCtrl.text.trim();
+    final photoPrompt = AppLocalizations.of(context)!.brainZReportPhotoPrompt;
     FocusScope.of(context).unfocus();
 
     // Hiç girdi yoksa (ne metin ne foto) → nazik bilgi, beyne dokunma.
@@ -194,12 +207,63 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
     });
 
     ZReportResult? result;
+    var describedPhotos = 0;
     try {
       final now = DateTime.now();
       final day = DateTime(now.year, now.month, now.day);
-      result = await ref
-          .read(brainServiceProvider)
-          .ingestZReport(transcript, day: day);
+
+      // v2 L-029(b) — fotoğraflar eskiden HİÇBİR yere gitmiyordu:
+      // `describeImage()`'ın kod tabanında 0 çağrısı vardı, `_photoPaths`
+      // yalnız boşluk kontrolünde kullanılıyordu; buna rağmen arayüz "AI
+      // hazır olunca otomatik analiz edilir" diyordu.
+      //
+      // DENETİM DÜZELTMESİ (onaysız yazım): açıklamayı doğrudan beyne
+      // göndermek, kullanıcının HİÇ GÖRMEDİĞİ bir model metninden kalıcı
+      // hücre üretmek olurdu — L3 hızlı-kayıt akışının zorunlu onay-sheet'i
+      // ile açık çelişki. Bunun yerine açıklama, kullanıcının kendi
+      // DÜZENLENEBİLİR transkript alanına eklenir: ne yazıldığını görür,
+      // silebilir/düzeltebilir, işlemeyi kendisi tetikler.
+      if (_photoPaths.isNotEmpty && !_photosDescribed) {
+        final ai = ref.read(localAiServiceProvider);
+        final descriptions = <String>[];
+        var failed = 0;
+        for (final path in _photoPaths) {
+          try {
+            final desc = await ai.describeImage(path, photoPrompt);
+            if (desc.trim().isNotEmpty) {
+              descriptions.add(desc.trim());
+            } else {
+              failed++;
+            }
+          } catch (_) {
+            failed++;
+          }
+        }
+        describedPhotos = descriptions.length;
+        if (!mounted) return;
+        if (descriptions.isNotEmpty) {
+          final existing = _transcriptCtrl.text.trim();
+          _transcriptCtrl.text =
+              [existing, ...descriptions].where((s) => s.isNotEmpty).join('\n');
+        }
+        setState(() {
+          _ingesting = false;
+          _photosDescribed = true;
+          _photosNotAnalyzed = descriptions.isEmpty;
+          _photosPartlyFailed = descriptions.isNotEmpty && failed > 0;
+        });
+        // Kullanıcı metni görüp onaylasın diye BURADA duruyoruz; işlemeyi
+        // yeniden "Günü beyne işle"ye basarak kendisi başlatır.
+        return;
+      }
+
+      if (transcript.isEmpty) {
+        result = const ZReportResult(cells: [], needsConfirmation: []);
+      } else {
+        result = await ref
+            .read(brainServiceProvider)
+            .ingestZReport(transcript, day: day);
+      }
     } catch (_) {
       // Beyin patlamaz: hata = boş sonuç (model yok / çıkarım başarısız).
       result = const ZReportResult(cells: [], needsConfirmation: []);
@@ -208,6 +272,8 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
     setState(() {
       _ingesting = false;
       _result = result;
+      // Fotoğraf var ama hiçbiri açıklanamadıysa kullanıcı bunu BİLMELİ.
+      _photosNotAnalyzed = _photoPaths.isNotEmpty && describedPhotos == 0;
     });
   }
 
@@ -282,6 +348,28 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
               ),
             ],
           ),
+          if (_photosPartlyFailed) ...[
+            const SizedBox(height: LifeTokens.space3),
+            Text(
+              AppLocalizations.of(context)!.brainZReportPhotosPartlyAnalyzed,
+              style: LifeType.caption(context),
+            ),
+          ],
+          if (_photosNotAnalyzed) ...[
+            const SizedBox(height: LifeTokens.space3),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: LifeTokens.bgInset,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: LifeTokens.warning),
+              ),
+              child: Text(
+                AppLocalizations.of(context)!.brainZReportPhotosNotAnalyzed,
+                style: LifeType.caption(context),
+              ),
+            ),
+          ],
           if (_photoPaths.isNotEmpty) ...[
             const SizedBox(height: LifeTokens.space3),
             _PhotoStrip(paths: _photoPaths, onRemove: _removePhoto),

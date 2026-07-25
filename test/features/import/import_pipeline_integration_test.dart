@@ -37,8 +37,8 @@ class _FakeSinks implements ImportSinks {
   }
 
   @override
-  Future<void> setMood(int mood, DateTime date) async {
-    moodCalls.add({'mood': mood, 'date': date});
+  Future<void> setMood(int mood, DateTime date, {String? note}) async {
+    moodCalls.add({'mood': mood, 'date': date, 'note': note});
   }
 
   @override
@@ -62,8 +62,9 @@ class _FakeSinks implements ImportSinks {
 
   @override
   Future<void> markRoutineDay(String routineId, DateTime day,
-      {required bool done}) async {
-    routineCalls.add({'routineId': routineId, 'day': day, 'done': done});
+      {required bool done, String? note}) async {
+    routineCalls
+        .add({'routineId': routineId, 'day': day, 'done': done, 'note': note});
   }
 }
 
@@ -139,7 +140,7 @@ class _CrashingSinks implements ImportSinks {
   Future<void> financeCell(double amount, DateTime date) async {}
 
   @override
-  Future<void> setMood(int mood, DateTime date) async {}
+  Future<void> setMood(int mood, DateTime date, {String? note}) async {}
 
   @override
   Future<void> addAssetRecord({
@@ -153,7 +154,7 @@ class _CrashingSinks implements ImportSinks {
 
   @override
   Future<void> markRoutineDay(String routineId, DateTime day,
-      {required bool done}) async {}
+      {required bool done, String? note}) async {}
 }
 
 void main() {

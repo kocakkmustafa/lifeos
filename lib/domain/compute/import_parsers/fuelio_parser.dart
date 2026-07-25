@@ -149,7 +149,8 @@ ImportParseReport parseFuelio(String content) {
         if (odoVal != null) {
           if (odoIsMiles) {
             odometerKm = odoVal * 1.60934;
-            mileageNote = 'orij. $odoRaw mi';
+            // v2 L-037 — dilden bağımsız dönüşüm notu (bkz. drivvo_parser).
+            mileageNote = '$odoRaw mi \u2192 km';
           } else {
             odometerKm = odoVal;
           }
@@ -216,7 +217,8 @@ ImportParseReport parseFuelio(String content) {
         if (odoVal != null && odoVal != 0) {
           if (fileOdoIsMiles) {
             odometerKm = odoVal * 1.60934;
-            costMileageNote = 'orij. $odoRaw mi';
+            // v2 L-037 — dilden bağımsız dönüşüm notu (bkz. drivvo_parser).
+            costMileageNote = '$odoRaw mi \u2192 km';
           } else {
             odometerKm = odoVal;
           }

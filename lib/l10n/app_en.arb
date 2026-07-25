@@ -288,8 +288,13 @@
   "brainSettingsResetDesc": "Permanently deletes all the knowledge cells in your brain. This can't be undone — be careful.",
   "brainSettingsResetting": "Resetting…",
   "brainSettingsResetButton": "Reset brain",
+  "brainSettingsDisclaimerPlain": "Your brain stays on this device. Suggestions are informational; they are not medical or investment advice.",
   "brainSettingsDisclaimer": "Your brain stays on your device, encrypted. Suggestions are for information only; not diagnostic or investment advice.",
   "brainSettingsPrivacyCard": "Your brain is 100% on your device, encrypted (sqlite3mc). No personal data leaves it. Only anonymous queries go out for prices/news/weather.",
+  "brainStorageFallbackWarning": "The encrypted brain database could not be opened on this device, so the brain is running in temporary memory: anything written this session is NOT saved and will be lost when you close the app. Restarting the app usually fixes it.",
+  "@brainStorageFallbackWarning": {
+    "description": "Shown instead of the encrypted-storage privacy claim when the brain DB fell back to in-memory (DEFTER L-027)."
+  },
   "brainSettingsModelNotDownloaded": "The AI brain isn't downloaded yet. Once you download it, it structures your days automatically and you can ask the brain personal questions. Until then, the brain only finds patterns from the information you enter manually.",
   "brainSettingsModelLabel": "Model",
   "brainSettingsTierLabel": "Tier",
@@ -363,6 +368,9 @@
   "brainSetupResultRoleTag": "BRAIN · BUILT",
   "brainSetupDisclaimer": "The information you provide stays on your device. Suggestions are for information only; not diagnostic or investment advice.",
   "brainSetupAddButton": "Add",
+  "brainZReportPhotoPrompt": "Describe what food and drink you see in this photo, with rough portion sizes. Answer in one short sentence. If you are not sure, say so instead of guessing.",
+  "brainZReportPhotosPartlyAnalyzed": "Some photos could not be analysed and were left out. Check the text above before processing.",
+  "brainZReportPhotosNotAnalyzed": "Your photos could not be analysed: the on-device AI isn't ready (or this model can't read images). They were not added to today's report.",
   "brainZReportTopBar": "Z-Report",
   "brainZReportTitle": "Process your day into the brain",
   "brainZReportSubtitle": "In the evening, describe your day in a few sentences — the brain learns only from YOUR data, staying private on your device.",
@@ -568,6 +576,7 @@
   "educationHistoryAppBar": "Education · History",
   "educationHistoryStudyHistory": "STUDY HISTORY",
   "educationHistorySubtitle": "Consistency and recent weeks.",
+  "educationHistoryEmpty": "No study time recorded yet. Finished Pomodoro sessions (and study logs you enter) will build your history here.",
   "educationHistoryRecentWeeks": "RECENT WEEKS",
   "educationHistoryThisWeek": "This Week",
   "educationHistoryLastWeek": "Last Week",
@@ -692,6 +701,7 @@
   "educationAnalyticsAppBar": "Education · Analytics",
   "educationAnalyticsSubtitle": "Map of your 30 days.",
   "educationAnalyticsKpiTotalHours": "Total hours",
+  "educationAnalyticsKpiActiveDays": "Active days",
   "educationAnalyticsKpiStreak": "Streak",
   "educationAnalyticsKpiFocusPercent": "Focus %",
   "educationAnalyticsDailyHours": "LAST 30 DAYS · DAILY HOURS",
@@ -2139,7 +2149,8 @@
     }
   },
   "settingsMemoryComposerHint": "Add a new fact...",
-  "settingsMemoryAddPreviewQuote": "\"I'll save this under the life category with 72% confidence. I'll take it into account in the next chat.\"",
+  "settingsMemoryAddPreviewAi": "\"I'll categorise this on your device and save it with the confidence I actually compute. I'll take it into account in the next chat.\"",
+  "settingsMemoryAddPreviewNoAi": "\"The on-device AI isn't ready, so I'll save this exactly as you wrote it — without a category. I'll still take it into account.\"",
   "settingsMemoryFilterAll": "All · {count}",
   "@settingsMemoryFilterAll": {
     "placeholders": {
@@ -4540,6 +4551,15 @@
   "educationPomodoroFocusLabel": "Focus session",
   "educationPomodoroBreakLabel": "Break",
   "educationPomodoroSessionsEmpty": "No completed sessions yet today. Your first finished focus session will appear here.",
+  "educationPomodoroCourseLabel": "SUBJECT",
+  "educationPomodoroCoursePick": "Pick a subject",
+  "educationPomodoroNoCourses": "Add a subject first so your focus time is saved and shows up in your analytics.",
+  "educationPomodoroAddCourse": "Add subject",
+  "educationPomodoroUnsavedBlocks": "{count} finished focus block(s) were NOT saved because no subject was selected.",
+  "educationPomodoroSavedToday": "Saved today",
+  "@educationPomodoroUnsavedBlocks": {
+    "placeholders": { "count": { "type": "int" } }
+  },
   "educationPomodoroStatusDone": "done",
   "educationPomodoroDurationMinutes": "{minutes} min",
   "@educationPomodoroDurationMinutes": {
@@ -5285,6 +5305,7 @@
   "courseFormValidationEndDate": "End date can't be before the start date",
   "courseTypeSchool": "School",
   "courseTypeOnline": "Online",
+  "courseTypeSelfStudy": "Self-study",
   "courseTypeBook": "Book",
   "coursesProgressPct": "{pct}%",
   "@coursesProgressPct": {
