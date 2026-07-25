@@ -2102,6 +2102,7 @@
     }
   },
   "settingsHouseholdFooterPreview": "Tercihlerin kaydediliyor ama henüz hiçbir şey paylaşılmıyor: üyeler arası paylaşım açık değil. Devreye girdiğinde, cihazından hiçbir şey çıkmadan önce neyin görüneceği sana açıkça söylenecek.",
+  "settingsHouseholdUnavailable": "Ortak hane şu an kullanılamıyor: bu cihaz hane servisine ulaşamıyor. Hiçbir şey kaydedilmedi ve paylaşılmadı. Kendi verine dokunulmadı.",
   "settingsHouseholdFooter": "Paylaşım gerçek zamanlıdır; bir üyenin yaptığı kayıt herkeste anında görünür. Sahip her zaman tüm verilere erişebilir.",
   "settingsHouseholdSelf": "Sen",
   "settingsHouseholdRoleOwnerQuoted": "\"sahip\"",
