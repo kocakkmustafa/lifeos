@@ -5312,6 +5312,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsProfileFieldWeight => 'Kilo (kg)';
 
   @override
+  String get settingsProfileGenderMale => 'Erkek';
+
+  @override
+  String get settingsProfileGenderFemale => 'Kadın';
+
+  @override
+  String get settingsProfileGenderOther => 'Diğer';
+
+  @override
   String get settingsProfileFieldBloodType => 'Kan Grubu';
 
   @override

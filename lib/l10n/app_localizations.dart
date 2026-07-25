@@ -9880,6 +9880,24 @@ abstract class AppLocalizations {
   /// **'Weight (kg)'**
   String get settingsProfileFieldWeight;
 
+  /// No description provided for @settingsProfileGenderMale.
+  ///
+  /// In en, this message translates to:
+  /// **'Male'**
+  String get settingsProfileGenderMale;
+
+  /// No description provided for @settingsProfileGenderFemale.
+  ///
+  /// In en, this message translates to:
+  /// **'Female'**
+  String get settingsProfileGenderFemale;
+
+  /// No description provided for @settingsProfileGenderOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get settingsProfileGenderOther;
+
   /// No description provided for @settingsProfileFieldBloodType.
   ///
   /// In en, this message translates to:
