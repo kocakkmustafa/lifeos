@@ -32,14 +32,16 @@ class VoiceRecordingService {
   }
 
   /// Start listening to microphone input
-  void startListening() {
+  void startListening({String localeId = 'tr-TR'}) {
     if (!_speechToText.isAvailable) return;
 
     _lastTranscript = '';
     _speechToText.listen(
       onResult: _onSpeechResult,
       // localeId moved into SpeechListenOptions in speech_to_text 7.4.
-      listenOptions: SpeechListenOptions(localeId: 'tr-TR'),
+      // v2 L12.2 — sabit 'tr-TR' idi; 10 dilli uygulamada diğer 9 dilde
+      // konuşma tanıma bozuk çalışıyordu. Dil çağırandan gelir.
+      listenOptions: SpeechListenOptions(localeId: localeId),
     );
   }
 

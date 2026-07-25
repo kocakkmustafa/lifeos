@@ -843,6 +843,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get brainSetupAddButton => 'Ekle';
 
   @override
+  String get brainZReportMicFailed =>
+      'Mikrofon başlatılamadı — kayıt başlamadı, hiçbir şey kaydedilmedi. Mikrofon iznini kontrol et ya da gününü aşağıya yazabilirsin.';
+
+  @override
   String get brainZReportPhotoPrompt =>
       'Bu fotoğraftaki yiyecek ve içecekleri, kabaca porsiyonlarıyla birlikte tek kısa cümlede anlat. Emin değilsen tahmin etme, emin olmadığını söyle.';
 

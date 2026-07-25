@@ -1596,6 +1596,12 @@ abstract class AppLocalizations {
   /// **'Add'**
   String get brainSetupAddButton;
 
+  /// No description provided for @brainZReportMicFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The microphone couldn\'t be started — recording did not begin and nothing was captured. Check the mic permission, or just type your day below.'**
+  String get brainZReportMicFailed;
+
   /// No description provided for @brainZReportPhotoPrompt.
   ///
   /// In en, this message translates to:

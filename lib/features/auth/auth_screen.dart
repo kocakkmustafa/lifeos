@@ -127,9 +127,17 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         setState(() => _error = null);
         if (authService.currentUser != null) {
           try {
-            await ref.read(syncEnabledProvider.notifier).setEnabled(true);
-            await SyncService.startBackground();
-            await SyncService.syncNow();
+            // v2 L12.2 — GİRİŞ, BULUT SYNC RIZASI DEĞİLDİR.
+            // Eskiden burada `setEnabled(true)` vardı: kullanıcı sadece
+            // hesabına giriyor, sync sessizce açılıyor ve hemen `syncNow()`
+            // koşuyordu. Oysa paywall'ın dürüstlük satırı (privacyHook5)
+            // "SEN açmadıkça hiçbir şey çıkmaz" diyor. Artık yalnız kullanıcı
+            // daha önce AÇTIYSA arka plan senkronu başlar; kapalıysa hiçbir
+            // şey gönderilmez. Açma yeri: Ayarlar.
+            if (ref.read(syncEnabledProvider)) {
+              await SyncService.startBackground();
+              await SyncService.syncNow();
+            }
             ref.read(appRefreshProvider.notifier).bump();
           } catch (e) {
             debugPrint('Sync start failed: $e');
