@@ -1,44 +1,87 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/features/education/domain/services/study_log_service.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
+/// `/education/history` — çalışma geçmişi (ısı haritası + son haftalar).
+///
+/// v2 L-028a — bu ekran TAMAMEN UYDURMAYDI: ısı haritasının yoğunluğu
+/// `(index % 7) / 6.0` ile üretiliyor, haftalık özetler '12s 30dk' gibi
+/// literal sabitlerdi; `ConsumerWidget` olmasına rağmen `build()` tek bir
+/// provider bile okumuyordu. Artık gerçek `StudyDailyLogs` kayıtlarından
+/// beslenir; kayıt yoksa dürüst boş durum gösterir (sahte grafik YOK).
 class EducationHistoryScreen extends ConsumerWidget {
   const EducationHistoryScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final heatmapAsync = ref.watch(studyHeatmapProvider);
+
     return LifePageScaffold(
       topBar: LifeTopBar(
-        leftLabel: AppLocalizations.of(context)!.educationHistoryAppBar,
+        leftLabel: l10n.educationHistoryAppBar,
         sync: SyncStatus.synced,
       ),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text(AppLocalizations.of(context)!.educationHistoryStudyHistory,
+          Text(l10n.educationHistoryStudyHistory,
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: 6),
-          Text(AppLocalizations.of(context)!.educationHistorySubtitle,
+          Text(l10n.educationHistorySubtitle,
               style: LifeType.h1(context).copyWith(fontSize: 24)),
           const SizedBox(height: 16),
-          _buildHeatmapSection(context),
-          const SizedBox(height: LifeTokens.space5),
-          Text(AppLocalizations.of(context)!.educationHistoryRecentWeeks,
-              style: LifeType.sectionLabel(context)),
-          const SizedBox(height: 10),
-          _buildWeeklySummaryItem(context, AppLocalizations.of(context)!.educationHistoryThisWeek, '12s 30dk', true),
-          _buildWeeklySummaryItem(context, AppLocalizations.of(context)!.educationHistoryLastWeek, '15s 10dk', true),
-          _buildWeeklySummaryItem(context, AppLocalizations.of(context)!.educationHistoryTwoWeeksAgo, '8s 45dk', false),
-          _buildWeeklySummaryItem(context, AppLocalizations.of(context)!.educationHistoryThreeWeeksAgo, '20s 00dk', true),
+          heatmapAsync.when(
+            loading: () => const SizedBox(
+              height: 120,
+              child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+            ),
+            error: (_, _) => EmptyState(
+              icon: Icons.school_outlined,
+              message: l10n.educationHistoryEmpty,
+            ),
+            data: (byDay) {
+              if (byDay.values.every((m) => m <= 0)) {
+                return EmptyState(
+                  icon: Icons.school_outlined,
+                  message: l10n.educationHistoryEmpty,
+                );
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _heatmap(context, byDay),
+                  const SizedBox(height: LifeTokens.space5),
+                  Text(l10n.educationHistoryRecentWeeks,
+                      style: LifeType.sectionLabel(context)),
+                  const SizedBox(height: 10),
+                  ..._weeklyRows(context, byDay),
+                ],
+              );
+            },
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildHeatmapSection(BuildContext context) {
+  /// Son 90 günün ısı haritası — hücre yoğunluğu O GÜNÜN gerçek dakikasının
+  /// dönemdeki en yoğun güne oranıdır (uydurma değil, ölçüm).
+  Widget _heatmap(BuildContext context, Map<String, int> byDay) {
+    final l10n = AppLocalizations.of(context)!;
+    final today = DateTime.now();
+    final days = <DateTime>[
+      for (var i = 89; i >= 0; i--)
+        DateTime(today.year, today.month, today.day)
+            .subtract(Duration(days: i)),
+    ];
+    final maxMinutes =
+        byDay.values.fold<int>(0, (m, v) => v > m ? v : m).clamp(1, 1 << 30);
+
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -52,36 +95,78 @@ class EducationHistoryScreen extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(AppLocalizations.of(context)!.educationHistoryConsistencyHeatmap,
-                  style: LifeType.body(context)
-                      .copyWith(fontWeight: FontWeight.w600)),
-              Text(AppLocalizations.of(context)!.educationHistoryLast90Days, style: LifeType.numCaption(context)),
+              Expanded(
+                child: Text(l10n.educationHistoryConsistencyHeatmap,
+                    style: LifeType.body(context)
+                        .copyWith(fontWeight: FontWeight.w600)),
+              ),
+              Text(l10n.educationHistoryLast90Days,
+                  style: LifeType.numCaption(context)),
             ],
           ),
           const SizedBox(height: 16),
           Wrap(
             spacing: 4,
             runSpacing: 4,
-            children: List.generate(90, (index) {
-              final intensity = (index % 7) / 6.0;
-              return Container(
-                width: 12,
-                height: 12,
-                decoration: BoxDecoration(
-                  color: LifeTokens.success
-                      .withValues(alpha: 0.1 + (intensity * 0.9)),
-                  borderRadius: BorderRadius.circular(2),
+            children: [
+              for (final day in days)
+                Container(
+                  width: 12,
+                  height: 12,
+                  decoration: BoxDecoration(
+                    color: LifeTokens.success.withValues(
+                      alpha: 0.08 +
+                          ((byDay[StudyLogService.dayKey(day)] ?? 0) /
+                                  maxMinutes) *
+                              0.92,
+                    ),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
-              );
-            }),
+            ],
           ),
         ],
       ),
     );
   }
 
-  Widget _buildWeeklySummaryItem(
-      BuildContext context, String label, String duration, bool metGoal) {
+  /// Son 4 haftanın gerçek toplamları (bu hafta → 3 hafta önce). Hedef
+  /// karşılaştırması YOK: haftalık çalışma hedefi diye bir kullanıcı ayarı
+  /// yok, uydurma bir hedefe göre ✓/⚠ göstermek eski ekranın yalanıydı.
+  List<Widget> _weeklyRows(BuildContext context, Map<String, int> byDay) {
+    final l10n = AppLocalizations.of(context)!;
+    final labels = [
+      l10n.educationHistoryThisWeek,
+      l10n.educationHistoryLastWeek,
+      l10n.educationHistoryTwoWeeksAgo,
+      l10n.educationHistoryThreeWeeksAgo,
+    ];
+    final now = DateTime.now();
+    final startOfThisWeek = DateTime(now.year, now.month, now.day)
+        .subtract(Duration(days: now.weekday - 1));
+
+    return [
+      for (var w = 0; w < labels.length; w++)
+        () {
+          final start = startOfThisWeek.subtract(Duration(days: 7 * w));
+          var total = 0;
+          for (var d = 0; d < 7; d++) {
+            total += byDay[StudyLogService.dayKey(start.add(Duration(days: d)))] ??
+                0;
+          }
+          return _weekRow(context, labels[w], total);
+        }(),
+    ];
+  }
+
+  Widget _weekRow(BuildContext context, String label, int minutes) {
+    final l10n = AppLocalizations.of(context)!;
+    final h = minutes ~/ 60;
+    final m = minutes % 60;
+    final duration = h > 0
+        ? l10n.educationPomodoroDurationHoursMinutes(h, m)
+        : l10n.educationPomodoroDurationMinutes(m);
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Container(
@@ -103,11 +188,6 @@ class EducationHistoryScreen extends ConsumerWidget {
                   Text(duration, style: LifeType.caption(context)),
                 ],
               ),
-            ),
-            Icon(
-              metGoal ? Icons.check_circle : Icons.warning_amber_rounded,
-              color: metGoal ? LifeTokens.success : LifeTokens.warning,
-              size: 20,
             ),
           ],
         ),

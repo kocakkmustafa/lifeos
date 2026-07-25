@@ -1344,6 +1344,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get educationHistorySubtitle => 'Tutarlılık ve son haftalar.';
 
   @override
+  String get educationHistoryEmpty =>
+      'Henüz kayıtlı çalışma süresi yok. Tamamladığın Pomodoro oturumları (ve girdiğin çalışma kayıtları) geçmişini burada oluşturur.';
+
+  @override
   String get educationHistoryRecentWeeks => 'SON HAFTALAR';
 
   @override
@@ -1571,6 +1575,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get educationAnalyticsKpiTotalHours => 'Toplam saat';
+
+  @override
+  String get educationAnalyticsKpiActiveDays => 'Çalışılan gün';
 
   @override
   String get educationAnalyticsKpiStreak => 'Streak';
@@ -9933,6 +9940,27 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get educationPomodoroSessionsEmpty =>
       'Bugün henüz tamamlanan seans yok. İlk odak seansını bitirince burada görünecek.';
+
+  @override
+  String get educationPomodoroCourseLabel => 'KONU';
+
+  @override
+  String get educationPomodoroCoursePick => 'Konu seç';
+
+  @override
+  String get educationPomodoroNoCourses =>
+      'Odak sürenin kaydedilmesi ve analitiğinde görünmesi için önce bir konu ekle.';
+
+  @override
+  String get educationPomodoroAddCourse => 'Konu ekle';
+
+  @override
+  String educationPomodoroUnsavedBlocks(int count) {
+    return '$count tamamlanan odak bloğu konu seçilmediği için KAYDEDİLMEDİ.';
+  }
+
+  @override
+  String get educationPomodoroSavedToday => 'Bugün kaydedilen';
 
   @override
   String get educationPomodoroStatusDone => 'tamam';

@@ -2526,6 +2526,12 @@ abstract class AppLocalizations {
   /// **'Consistency and recent weeks.'**
   String get educationHistorySubtitle;
 
+  /// No description provided for @educationHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No study time recorded yet. Finished Pomodoro sessions (and study logs you enter) will build your history here.'**
+  String get educationHistoryEmpty;
+
   /// No description provided for @educationHistoryRecentWeeks.
   ///
   /// In en, this message translates to:
@@ -2927,6 +2933,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Total hours'**
   String get educationAnalyticsKpiTotalHours;
+
+  /// No description provided for @educationAnalyticsKpiActiveDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Active days'**
+  String get educationAnalyticsKpiActiveDays;
 
   /// No description provided for @educationAnalyticsKpiStreak.
   ///
@@ -18135,6 +18147,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No completed sessions yet today. Your first finished focus session will appear here.'**
   String get educationPomodoroSessionsEmpty;
+
+  /// No description provided for @educationPomodoroCourseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'SUBJECT'**
+  String get educationPomodoroCourseLabel;
+
+  /// No description provided for @educationPomodoroCoursePick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a subject'**
+  String get educationPomodoroCoursePick;
+
+  /// No description provided for @educationPomodoroNoCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a subject first so your focus time is saved and shows up in your analytics.'**
+  String get educationPomodoroNoCourses;
+
+  /// No description provided for @educationPomodoroAddCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'Add subject'**
+  String get educationPomodoroAddCourse;
+
+  /// No description provided for @educationPomodoroUnsavedBlocks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} finished focus block(s) were NOT saved because no subject was selected.'**
+  String educationPomodoroUnsavedBlocks(int count);
+
+  /// No description provided for @educationPomodoroSavedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved today'**
+  String get educationPomodoroSavedToday;
 
   /// No description provided for @educationPomodoroStatusDone.
   ///

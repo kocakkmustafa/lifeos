@@ -1,5 +1,6 @@
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/core/validation/data_validator.dart';
+import 'package:lifeos/features/education/domain/services/study_log_service.dart';
 import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
 
 /// Applies AI-parsed actions to the database via proper DB operations.
@@ -98,24 +99,29 @@ class AiEntryApplyService {
         );
   }
 
+  /// v2 L-040 — eskiden `courseId: action.courseName ?? 'general'` yazıyordu:
+  /// kurs ADI, FK'lı ID kolonuna. `PRAGMA foreign_keys = ON` açık olduğu için
+  /// insert `FOREIGN KEY constraint failed (787)` veriyor, [apply]'ın
+  /// `catch (_)` bloğu da sessizce yutuyordu → AI ile girilen HER çalışma
+  /// kaydı kayboluyordu (eğitim analitiğinin hiç dolmamasının ikinci yapısal
+  /// nedeni). Artık ad → ID çözülür; kurs yoksa kullanıcının kendi
+  /// kelimeleriyle oluşturulur. Adsız kayıt yazılamaz (uydurma kurs yok) —
+  /// bu durumda [apply] onu uygulanmamış sayar, sessizce "oldu" demez.
   Future<void> _applyEducationLog(AiAction action) async {
     final dateStr = action.date.isNotEmpty ? action.date : _todayStr();
     final mins = action.minutesStudied ?? 0;
 
     DataValidator.educationLog(date: dateStr, minutesStudied: mins);
 
-    final id = DateTime.now().millisecondsSinceEpoch.toString();
-    await _db.into(_db.studyDailyLogs).insert(
-          StudyDailyLogsCompanion.insert(
-            id: id,
-            date: dateStr,
-            courseId: action.courseName ?? 'general',
-            minutesStudied: mins,
-            completed: true,
-            createdAt: DateTime.now(),
-            updatedAt: DateTime.now(),
-          ),
-        );
+    final written = await StudyLogService(_db).logStudy(
+      minutes: mins,
+      courseName: action.courseName,
+      createCourseIfMissing: true,
+      date: DateTime.tryParse(dateStr) ?? DateTime.now(),
+    );
+    if (!written) {
+      throw StateError('education_log: hedef kurs çözülemedi (ad yok)');
+    }
   }
 
   Future<void> _applyFinanceTx(AiAction action) async {

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lifeos/features/education/providers/education_provider.dart';
+import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/features/education/domain/services/study_plan_service.dart';
+import 'package:lifeos/features/education/providers/courses_providers.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -29,14 +31,24 @@ class _WeeklyPlanningScreenState extends ConsumerState<WeeklyPlanningScreen> {
     super.dispose();
   }
 
+  /// Kayıtlı plan bir kez yüklendi mi (kullanıcının o anki düzenlemesini
+  /// her rebuild'de ezmemek için).
+  bool _hydrated = false;
+
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(educationProvider);
-    final courses = state.courses;
+    // v2 L-028b — eski kaynak `educationProvider` kursları HER ZAMAN boş
+    // döndürüyordu; gerçek kurs listesi Drift'tedir.
+    final courses = ref.watch(coursesListProvider).value ?? const <CourseData>[];
+    final savedPlan = ref.watch(weeklyStudyPlanProvider).value;
 
-    if (_courseAllocations.isEmpty && courses.isNotEmpty) {
-      for (var course in courses) {
-        _courseAllocations[course.id] = course.weeklyHoursTarget;
+    if (!_hydrated && savedPlan != null) {
+      _hydrated = true;
+      for (final course in courses) {
+        final mins = savedPlan[course.id];
+        if (mins != null && mins > 0) {
+          _courseAllocations[course.id] = mins / 60.0;
+        }
       }
     }
 
@@ -102,7 +114,7 @@ class _WeeklyPlanningScreenState extends ConsumerState<WeeklyPlanningScreen> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Expanded(
-                            child: Text(course.title,
+                            child: Text(course.name,
                                 style: LifeType.body(context).copyWith(
                                     fontWeight: FontWeight.w600),
                                 overflow: TextOverflow.ellipsis),
@@ -143,12 +155,22 @@ class _WeeklyPlanningScreenState extends ConsumerState<WeeklyPlanningScreen> {
             const SizedBox(height: 24),
             LifeButton.accent(
               label: AppLocalizations.of(context)!.educationWeeklyPlanSave,
-              onPressed: () {
-                ref.read(educationProvider.notifier)
-                    .updateWeeklyPlan(_courseAllocations);
-                ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(AppLocalizations.of(context)!.educationWeeklyPlanSaved)));
-                Navigator.pop(context);
+              onPressed: () async {
+                // v2 L-028b — eskiden yalnız bellek state'i güncelleniyor,
+                // buna rağmen "Plan kaydedildi!" deniyordu. Artık gerçekten
+                // yazılır ve başarı mesajı YAZIMDAN SONRA gösterilir.
+                final messenger = ScaffoldMessenger.of(context);
+                final navigator = Navigator.of(context);
+                final l10n = AppLocalizations.of(context)!;
+                await ref.read(studyPlanServiceProvider).saveWeeklyPlan({
+                  for (final e in _courseAllocations.entries)
+                    e.key: (e.value * 60).round(),
+                });
+                if (!context.mounted) return;
+                ref.invalidate(weeklyStudyPlanProvider);
+                messenger.showSnackBar(
+                    SnackBar(content: Text(l10n.educationWeeklyPlanSaved)));
+                navigator.pop();
               },
             ),
           ],

@@ -2,7 +2,12 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/features/education/domain/services/study_log_service.dart';
+import 'package:lifeos/features/education/providers/courses_providers.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -13,16 +18,22 @@ import 'package:lifeos/l10n/app_localizations.dart';
 /// ring (CustomPaint), serif 48px mono timer "17:24", italic task,
 /// 4-dot session tracker (2 done · 1 active · 1 pending), 3 control
 /// chips (Duraklat / Mola / Sıfırla), today's sessions timeline.
-class PomodoroScreen extends StatefulWidget {
+///
+/// v2 L-028c/L-030 — oturumlar eskiden YALNIZ widget state'indeydi: ekrandan
+/// çıkınca uçuyordu ve hiçbir yere çalışma süresi yazılmıyordu (paywall'lı
+/// `/education/analytics` bu yüzden yapısal olarak asla dolamıyordu). Artık
+/// tamamlanan her odak bloğu seçilen konuya `StudyDailyLogs`'a yazılır ve
+/// "bugünkü oturumlar" listesi kalıcı kayıtlardan okunur.
+class PomodoroScreen extends ConsumerStatefulWidget {
   const PomodoroScreen({super.key});
 
   @override
-  State<PomodoroScreen> createState() => _PomodoroScreenState();
+  ConsumerState<PomodoroScreen> createState() => _PomodoroScreenState();
 }
 
 enum PomodoroMode { focus, shortBreak, longBreak }
 
-class _PomodoroScreenState extends State<PomodoroScreen> {
+class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
   static const _focusDurSec = 25 * 60;
   static const _shortBreakSec = 5 * 60;
   static const _longBreakSec = 15 * 60;
@@ -34,16 +45,17 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
   int _completedSessions = 0;
   static const _totalSessions = 4;
 
-  // Real focus sessions completed during this live run. Starts empty —
-  // no fabricated history. Each entry records the wall-clock window and
-  // the focus duration of a session the user actually finished here.
-  final List<_PomSession> _sessions = [];
-  DateTime _currentSessionStart = DateTime.now();
+  /// Çalışma süresinin yazılacağı konu. `StudyDailyLogs.courseId` gerçek bir
+  /// FK — konusuz kayıt YAZILAMAZ. Konu seçili değilken biten blok kalıcı
+  /// olmaz ve kullanıcıya bu açıkça söylenir (sessiz kayıp yok).
+  String? _courseId;
+
+  /// Bu koşumda konu seçili olmadığı için kalıcı yazılamayan blok sayısı.
+  int _unsavedBlocks = 0;
 
   @override
   void initState() {
     super.initState();
-    _currentSessionStart = DateTime.now();
     _startTimer();
   }
 
@@ -62,12 +74,10 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
 
   void _next() {
     if (_mode == PomodoroMode.focus) {
-      // A real focus block just finished — record it honestly.
-      _sessions.add(_PomSession(
-        start: _currentSessionStart,
-        end: DateTime.now(),
-        focusSeconds: _focusDurSec,
-      ));
+      // Gerçekten biten odak bloğu → KALICI yazım (L-028c): ekrandan çıkınca
+      // uçmasın, analitik dolsun. Ekrandaki liste kalıcı kayıtları okur, bu
+      // yüzden ayrıca bir "bu koşumun oturumları" state'i TUTULMAZ.
+      _persistBlock(_focusDurSec ~/ 60);
       _completedSessions++;
       if (_completedSessions % 4 == 0) {
         _mode = PomodoroMode.longBreak;
@@ -79,7 +89,26 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
     } else {
       _mode = PomodoroMode.focus;
       _secondsLeft = _focusDurSec;
-      _currentSessionStart = DateTime.now();
+    }
+  }
+
+  /// Tamamlanan odak bloğunu kalıcı çalışma logu olarak yazar. Konu seçili
+  /// değilse YAZMAZ ve sayacı artırır — ekran bunu kullanıcıya söyler.
+  Future<void> _persistBlock(int minutes) async {
+    final courseId = _courseId;
+    if (courseId == null) {
+      setState(() => _unsavedBlocks++);
+      return;
+    }
+    final ok = await ref
+        .read(studyLogServiceProvider)
+        .logStudy(minutes: minutes, courseId: courseId);
+    if (!mounted) return;
+    if (ok) {
+      ref.invalidate(todayStudyLogsProvider);
+      ref.invalidate(studyHeatmapProvider);
+    } else {
+      setState(() => _unsavedBlocks++);
     }
   }
 
@@ -129,7 +158,9 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
               style: LifeType.aiVoice(context).copyWith(fontSize: 16),
             ),
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 20),
+          _courseSelector(context),
+          const SizedBox(height: 20),
           Center(
             child: SizedBox(
               width: 240,
@@ -238,8 +269,6 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
                     _mode = PomodoroMode.focus;
                     _secondsLeft = _focusDurSec;
                     _completedSessions = 0;
-                    _sessions.clear();
-                    _currentSessionStart = DateTime.now();
                   }),
                   style: OutlinedButton.styleFrom(
                     side: const BorderSide(color: LifeTokens.line),
@@ -255,14 +284,73 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
           const SizedBox(height: LifeTokens.space5),
           Text(AppLocalizations.of(context)!.educationPomodoroTodaySessions, style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
-          if (_sessions.isEmpty)
-            EmptyState(
-              icon: Icons.timer_outlined,
-              message:
-                  AppLocalizations.of(context)!.educationPomodoroSessionsEmpty,
-            )
-          else ...[
-            for (final s in _sessions) _sessionRow(context, s),
+          if (_unsavedBlocks > 0) ...[
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: LifeTokens.bgInset,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: LifeTokens.warning),
+              ),
+              child: Text(
+                AppLocalizations.of(context)!
+                    .educationPomodoroUnsavedBlocks(_unsavedBlocks),
+                style: LifeType.caption(context),
+              ),
+            ),
+            const SizedBox(height: LifeTokens.space2),
+          ],
+          // v2 L-028c — liste artık KALICI kayıtlardan gelir; ekrandan çıkıp
+          // dönünce de durur (eskiden yalnız widget state'indeydi).
+          _todaySessions(context),
+        ],
+      ),
+    );
+  }
+
+  /// Bugün KALICI yazılmış çalışma logları (konu + dakika) + gün toplamı.
+  Widget _todaySessions(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final logsAsync = ref.watch(todayStudyLogsProvider);
+    final courses = ref.watch(coursesListProvider).value ?? const <CourseData>[];
+    final nameById = {for (final c in courses) c.id: c.name};
+
+    return logsAsync.when(
+      loading: () => const SizedBox(height: 60),
+      error: (_, _) => EmptyState(
+        icon: Icons.timer_outlined,
+        message: l10n.educationPomodoroSessionsEmpty,
+      ),
+      data: (logs) {
+        if (logs.isEmpty) {
+          return EmptyState(
+            icon: Icons.timer_outlined,
+            message: l10n.educationPomodoroSessionsEmpty,
+          );
+        }
+        final total = logs.fold<int>(0, (s, l) => s + l.minutesStudied);
+        return Column(
+          children: [
+            for (final log in logs)
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                decoration: const BoxDecoration(
+                  border: Border(top: BorderSide(color: LifeTokens.line)),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(nameById[log.courseId] ?? log.courseId,
+                          style: LifeType.h2(context).copyWith(fontSize: 14)),
+                    ),
+                    Text(
+                        l10n.educationPomodoroDurationMinutes(
+                            log.minutesStudied),
+                        style:
+                            LifeType.numInline(context).copyWith(fontSize: 13)),
+                  ],
+                ),
+              ),
             const SizedBox(height: 18),
             Container(
               padding: const EdgeInsets.only(top: 14),
@@ -272,29 +360,21 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                      AppLocalizations.of(context)!
-                          .educationPomodoroTodayTotalFocus,
+                  Text(l10n.educationPomodoroTodayTotalFocus,
                       style: LifeType.body(context).copyWith(
-                        fontSize: 13,
-                        color: LifeTokens.inkSecondary,
-                      )),
-                  Text(_totalFocusLabel(context),
-                      style:
-                          LifeType.numInline(context).copyWith(fontSize: 14)),
+                          fontSize: 13, color: LifeTokens.inkSecondary)),
+                  Text(_durationLabel(context, total),
+                      style: LifeType.numInline(context).copyWith(fontSize: 14)),
                 ],
               ),
             ),
           ],
-        ],
-      ),
+        );
+      },
     );
   }
 
-  /// Localized "Xsa Ydk" / "X h Y min" summary of all real sessions today.
-  String _totalFocusLabel(BuildContext context) {
-    final totalMinutes =
-        _sessions.fold<int>(0, (sum, s) => sum + s.focusSeconds) ~/ 60;
+  String _durationLabel(BuildContext context, int totalMinutes) {
     final h = totalMinutes ~/ 60;
     final m = totalMinutes % 60;
     final l10n = AppLocalizations.of(context)!;
@@ -303,68 +383,75 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
         : l10n.educationPomodoroDurationMinutes(m);
   }
 
-  Widget _sessionRow(BuildContext context, _PomSession s) {
-    final t = '${_clock(s.start)} — ${_clock(s.end)}';
-    final dur = AppLocalizations.of(context)!
-        .educationPomodoroDurationMinutes(s.focusSeconds ~/ 60);
-    final status = AppLocalizations.of(context)!.educationPomodoroStatusDone;
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: LifeTokens.line)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 96,
-            child: Text(t,
-                style: LifeType.numCaption(context).copyWith(
-                  fontSize: 11,
-                  color: LifeTokens.inkTertiary,
-                )),
-          ),
-          const SizedBox(width: 6),
-          Expanded(
-            child: Text(
-                AppLocalizations.of(context)!.educationPomodoroFocusLabel,
-                style: LifeType.h2(context).copyWith(
-                  fontSize: 14,
-                  color: LifeTokens.inkPrimary,
-                )),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(dur,
-                  style: LifeType.numInline(context).copyWith(
-                    fontSize: 13,
-                    color: LifeTokens.inkPrimary,
-                  )),
-              const SizedBox(height: 2),
-              Text(status,
-                  style: LifeType.sectionLabel(context).copyWith(fontSize: 10)),
-            ],
-          ),
-        ],
-      ),
+  /// Konu seçici — çalışma süresinin hangi konuya yazılacağını belirler.
+  /// Hiç konu yoksa dürüst yönlendirme gösterir (sessizce kaybetmek yerine).
+  Widget _courseSelector(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final coursesAsync = ref.watch(coursesListProvider);
+
+    return coursesAsync.when(
+      loading: () => const SizedBox(height: 48),
+      error: (_, _) => const SizedBox.shrink(),
+      data: (courses) {
+        if (courses.isEmpty) {
+          return Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: LifeTokens.bgInset,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: LifeTokens.warning),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.educationPomodoroNoCourses,
+                    style: LifeType.body(context).copyWith(fontSize: 13)),
+                const SizedBox(height: 10),
+                OutlinedButton(
+                  onPressed: () => context.push('/education/courses/new'),
+                  style: OutlinedButton.styleFrom(
+                    side: const BorderSide(color: LifeTokens.line),
+                    foregroundColor: LifeTokens.inkPrimary,
+                    shape: const StadiumBorder(),
+                  ),
+                  child: Text(l10n.educationPomodoroAddCourse),
+                ),
+              ],
+            ),
+          );
+        }
+        // Seçim yoksa ilk konuyu ön-seç: kullanıcı bir şey yapmadan da
+        // süresi kaydedilsin (konuyu istediğinde değiştirir).
+        _courseId ??= courses.first.id;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.educationPomodoroCourseLabel,
+                style: LifeType.sectionLabel(context)),
+            const SizedBox(height: 6),
+            DropdownButtonFormField<String>(
+              initialValue: _courseId,
+              isExpanded: true,
+              decoration: InputDecoration(
+                isDense: true,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: const BorderSide(color: LifeTokens.line),
+                ),
+                hintText: l10n.educationPomodoroCoursePick,
+              ),
+              items: [
+                for (final c in courses)
+                  DropdownMenuItem(value: c.id, child: Text(c.name)),
+              ],
+              onChanged: (v) => setState(() => _courseId = v),
+            ),
+          ],
+        );
+      },
     );
   }
 
-  String _clock(DateTime d) =>
-      '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
-}
-
-/// A focus block the user actually completed during this live run.
-class _PomSession {
-  final DateTime start;
-  final DateTime end;
-  final int focusSeconds;
-  const _PomSession({
-    required this.start,
-    required this.end,
-    required this.focusSeconds,
-  });
 }
 
 class _PomRingPainter extends CustomPainter {

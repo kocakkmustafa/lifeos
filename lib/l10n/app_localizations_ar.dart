@@ -1347,6 +1347,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get educationHistorySubtitle => 'الاستمرارية والأسابيع الأخيرة.';
 
   @override
+  String get educationHistoryEmpty =>
+      'No study time recorded yet. Finished Pomodoro sessions (and study logs you enter) will build your history here.';
+
+  @override
   String get educationHistoryRecentWeeks => 'الأسابيع الأخيرة';
 
   @override
@@ -1572,6 +1576,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get educationAnalyticsKpiTotalHours => 'إجمالي الساعات';
+
+  @override
+  String get educationAnalyticsKpiActiveDays => 'Active days';
 
   @override
   String get educationAnalyticsKpiStreak => 'التتابع';
@@ -9908,6 +9915,27 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get educationPomodoroSessionsEmpty =>
       'No completed sessions yet today. Your first finished focus session will appear here.';
+
+  @override
+  String get educationPomodoroCourseLabel => 'SUBJECT';
+
+  @override
+  String get educationPomodoroCoursePick => 'Pick a subject';
+
+  @override
+  String get educationPomodoroNoCourses =>
+      'Add a subject first so your focus time is saved and shows up in your analytics.';
+
+  @override
+  String get educationPomodoroAddCourse => 'Add subject';
+
+  @override
+  String educationPomodoroUnsavedBlocks(int count) {
+    return '$count finished focus block(s) were NOT saved because no subject was selected.';
+  }
+
+  @override
+  String get educationPomodoroSavedToday => 'Saved today';
 
   @override
   String get educationPomodoroStatusDone => 'done';

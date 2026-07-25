@@ -572,6 +572,7 @@
   "educationHistoryAppBar": "Education · History",
   "educationHistoryStudyHistory": "STUDY HISTORY",
   "educationHistorySubtitle": "Consistency and recent weeks.",
+  "educationHistoryEmpty": "No study time recorded yet. Finished Pomodoro sessions (and study logs you enter) will build your history here.",
   "educationHistoryRecentWeeks": "RECENT WEEKS",
   "educationHistoryThisWeek": "This Week",
   "educationHistoryLastWeek": "Last Week",
@@ -696,6 +697,7 @@
   "educationAnalyticsAppBar": "Education · Analytics",
   "educationAnalyticsSubtitle": "Map of your 30 days.",
   "educationAnalyticsKpiTotalHours": "Total hours",
+  "educationAnalyticsKpiActiveDays": "Active days",
   "educationAnalyticsKpiStreak": "Streak",
   "educationAnalyticsKpiFocusPercent": "Focus %",
   "educationAnalyticsDailyHours": "LAST 30 DAYS · DAILY HOURS",
@@ -4544,6 +4546,15 @@
   "educationPomodoroFocusLabel": "Focus session",
   "educationPomodoroBreakLabel": "Break",
   "educationPomodoroSessionsEmpty": "No completed sessions yet today. Your first finished focus session will appear here.",
+  "educationPomodoroCourseLabel": "SUBJECT",
+  "educationPomodoroCoursePick": "Pick a subject",
+  "educationPomodoroNoCourses": "Add a subject first so your focus time is saved and shows up in your analytics.",
+  "educationPomodoroAddCourse": "Add subject",
+  "educationPomodoroUnsavedBlocks": "{count} finished focus block(s) were NOT saved because no subject was selected.",
+  "educationPomodoroSavedToday": "Saved today",
+  "@educationPomodoroUnsavedBlocks": {
+    "placeholders": { "count": { "type": "int" } }
+  },
   "educationPomodoroStatusDone": "done",
   "educationPomodoroDurationMinutes": "{minutes} min",
   "@educationPomodoroDurationMinutes": {
