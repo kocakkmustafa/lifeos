@@ -141,7 +141,15 @@ String? _canonicalLabel(BuildContext context, String kind) {
 
 String _metricLabel(
     BuildContext context, Map<String, String> labels, String kind) {
-  final l = labels[kind] ?? _canonicalLabel(context, kind);
+  // ÖNCELİK: lokalize kanonik etiket > hücrede saklanan etiket.
+  // Eskiden tersiydi ve hücre etiketleri yazım anında HARDCODED TÜRKÇE
+  // konuyor ('Ruh hali', 'Enerji', 'Döngü fazı', 'Boy', 'Kilo' —
+  // mood/cycle controller + identity seeder), bu yüzden 10 dilin tamamında
+  // İçgörü ekranı Türkçe metrik adı gösteriyordu (2026-07-25 tarama bulgusu).
+  // Kanonik karşılığı OLMAYAN kind'lar (kullanıcının kendi adlandırdığı
+  // rutin metrikleri) hâlâ saklanan etiketi kullanır — kullanıcının verdiği
+  // ad çevrilmez, korunur.
+  final l = _canonicalLabel(context, kind) ?? labels[kind];
   if (l != null) return l;
   var s = kind.startsWith('routine_') ? kind.substring(8) : kind;
   s = s.replaceAll('_', ' ').trim();
