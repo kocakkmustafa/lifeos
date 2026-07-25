@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/shared/widgets/glass_card.dart';
@@ -14,14 +15,17 @@ class UserProfileScreen extends StatefulWidget {
 }
 
 class _UserProfileScreenState extends State<UserProfileScreen> {
-  // Personal info
-  final _nameController = TextEditingController(text: 'Kullanici');
-  final _emailController = TextEditingController(text: 'user@lifeos.app');
+  // Personal info — MOCK YOK: alanlar boş başlar, kayıtlı profil varsa
+  // initState'te doldurulur (DEFTER L-023: ekran "Kullanici /
+  // user@lifeos.app / Erkek / 175 / 75 / A+" ile açılıyordu; kullanıcının
+  // girmediği SAĞLIK verisi görünüyordu).
+  final _nameController = TextEditingController();
+  final _emailController = TextEditingController();
   DateTime? _birthDate;
-  String _gender = 'Erkek';
-  final _heightController = TextEditingController(text: '175');
-  final _weightController = TextEditingController(text: '75');
-  String _bloodType = 'A+';
+  String? _gender;
+  final _heightController = TextEditingController();
+  final _weightController = TextEditingController();
+  String? _bloodType;
   final Set<String> _chronicDiseases = {};
   final _allergiesController = TextEditingController();
 
@@ -51,6 +55,34 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     'Tiroid',
     'Diger',
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSavedProfile();
+  }
+
+  /// Kayıtlı profili forma doldurur. Kayıt yoksa alanlar BOŞ kalır —
+  /// uydurma varsayılan yazılmaz (DEFTER L-023).
+  void _loadSavedProfile() {
+    final p = HiveService.readUserProfile();
+    if (p == null) return;
+    _nameController.text = (p['name'] as String?) ?? '';
+    _emailController.text = (p['email'] as String?) ?? '';
+    _heightController.text = (p['heightCm']?.toString()) ?? '';
+    _weightController.text = (p['weightKg']?.toString()) ?? '';
+    _gender = p['gender'] as String?;
+    _bloodType = p['bloodType'] as String?;
+    final birth = p['birthDate'] as String?;
+    if (birth != null) _birthDate = DateTime.tryParse(birth);
+    final chronic = p['chronicDiseases'];
+    if (chronic is List) {
+      _chronicDiseases
+        ..clear()
+        ..addAll(chronic.map((e) => e.toString()));
+    }
+    _allergiesController.text = (p['allergies'] as String?) ?? '';
+  }
 
   @override
   void dispose() {
@@ -196,7 +228,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     // Gender
                     _segmentField(
                       l10n.settingsProfileFieldGender,
-                      ['Erkek', 'Kadin', 'Diger'],
+                      [
+                        l10n.settingsProfileGenderMale,
+                        l10n.settingsProfileGenderFemale,
+                        l10n.settingsProfileGenderOther,
+                      ],
                       _gender,
                       (v) => setState(() => _gender = v),
                     ),
@@ -451,7 +487,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   Widget _segmentField(
     String label,
     List<String> options,
-    String selected,
+    // Seçim YAPILMAMIŞ olabilir (kayıtsız profil) — o durumda hiçbir seçenek
+    // vurgulanmaz; uydurma varsayılan seçilmez (DEFTER L-023).
+    String? selected,
     ValueChanged<String> onChanged,
   ) {
     return Column(
@@ -508,7 +546,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
 
   Widget _dropdownField(
     String label,
-    String value,
+    // null = henüz seçilmedi (hint gösterilir).
+    String? value,
     List<String> items,
     ValueChanged<String?> onChanged,
   ) {
@@ -678,8 +717,21 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   Future<void> _handleSave() async {
     final l10n = AppLocalizations.of(context)!;
     setState(() => _saving = true);
-    // Simulate save — in production this would write to Hive
-    await Future.delayed(const Duration(milliseconds: 600));
+    // GERÇEK yazım (DEFTER L-023). Eskiden burada `// Simulate save` +
+    // 600 ms sahte gecikme vardı ve ardından "Profil güncellendi" BAŞARI
+    // mesajı gösteriliyordu — kullanıcı gerçek boy/kilo/kan grubu/kronik
+    // hastalık girip onay alıyor, veri hiçbir yere yazılmıyordu.
+    await HiveService.writeUserProfile({
+      'name': _nameController.text.trim(),
+      'email': _emailController.text.trim(),
+      'birthDate': _birthDate?.toIso8601String(),
+      'gender': _gender,
+      'heightCm': double.tryParse(_heightController.text.replaceAll(',', '.')),
+      'weightKg': double.tryParse(_weightController.text.replaceAll(',', '.')),
+      'bloodType': _bloodType,
+      'chronicDiseases': _chronicDiseases.toList(),
+      'allergies': _allergiesController.text.trim(),
+    });
     if (mounted) {
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(

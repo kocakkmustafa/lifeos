@@ -5216,6 +5216,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsProfileFieldWeight => '体重 (kg)';
 
   @override
+  String get settingsProfileGenderMale => 'Male';
+
+  @override
+  String get settingsProfileGenderFemale => 'Female';
+
+  @override
+  String get settingsProfileGenderOther => 'Other';
+
+  @override
   String get settingsProfileFieldBloodType => '血液型';
 
   @override

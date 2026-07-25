@@ -818,9 +818,38 @@ final cardiometabolicRiskProvider =
 /// [_HealthUserProfile].
 final _healthUserProfileProvider =
     FutureProvider<_HealthUserProfile?>((ref) async {
-  // TODO: Wire to the persisted user profile (age + biological sex). Until
-  // then, return null so dependent providers stay honestly empty/neutral.
-  return null;
+  // Kalıcı profile BAĞLI (DEFTER L-023): kullanıcı Ben → Kimliğin ekranında
+  // doğum tarihi + cinsiyet kaydettiyse risk/tarama sağlayıcıları çalışır.
+  // Kayıt yoksa ya da alanlar eksikse hâlâ null döner — uydurma yaş/cinsiyet
+  // ÜRETİLMEZ (risk motorları bunlara dayanır; sahte değer store-güvensiz
+  // sonuç doğurur).
+  final p = HiveService.readUserProfile();
+  if (p == null) return null;
+
+  final birthRaw = p['birthDate'] as String?;
+  final birth = birthRaw == null ? null : DateTime.tryParse(birthRaw);
+  if (birth == null) return null;
+
+  final now = DateTime.now();
+  var age = now.year - birth.year;
+  if (now.month < birth.month ||
+      (now.month == birth.month && now.day < birth.day)) {
+    age--;
+  }
+  if (age <= 0 || age > 120) return null;
+
+  // sex: 0 = kadın, 1 = erkek (CardiometabolicRiskEngine konvansiyonu).
+  // Etiket kullanıcının DİLİNDE saklanıyor; yalnız kesin eşleşmede sayıya
+  // çevrilir, aksi halde null (ikili olmayan/boş seçim uydurulmaz).
+  final gender = (p['gender'] as String?)?.toLowerCase();
+  final sex = switch (gender) {
+    'erkek' || 'male' => 1,
+    'kadın' || 'kadin' || 'female' => 0,
+    _ => null,
+  };
+  if (sex == null) return null;
+
+  return _HealthUserProfile(age: age, sex: sex);
 });
 
 /// Minimal profile shape needed by health risk + screening providers.

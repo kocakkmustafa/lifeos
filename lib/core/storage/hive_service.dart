@@ -999,6 +999,26 @@ class HiveService {
     return value == null ? null : Map<String, dynamic>.from(value);
   }
 
+  /// Kullanıcı profili (Ben → Kimliğin). `app_meta` içinde tek harita.
+  ///
+  /// NEDEN BURADA (DEFTER L-023, 2026-07-25): profil ekranı mock değerlerle
+  /// açılıyor ve "Kaydet" HİÇBİR ŞEY yazmıyordu — 600 ms sahte gecikme +
+  /// "Profil güncellendi" mesajı (`// Simulate save`). Kullanıcı gerçek
+  /// boy/kilo/kan grubu/kronik hastalık girip onay alıyor, veri kayboluyordu.
+  ///
+  /// Drift'teki `userProfiles` tablosu KULLANILMADI: onu besleyen tek yol
+  /// ulaşılamaz eski modül-onboarding'i ve okuyucusu yok (L-022) — canlı
+  /// ayarlar zaten app_meta'da yaşıyor (reduceMotion, hydrationGoalMl…).
+  static Map<String, dynamic>? readUserProfile() {
+    final raw = readAppMeta()?['userProfile'];
+    return raw == null ? null : Map<String, dynamic>.from(raw as Map);
+  }
+
+  static Future<void> writeUserProfile(Map<String, dynamic> profile) async {
+    final meta = readAppMeta() ?? {};
+    await writeAppMeta({...meta, 'userProfile': profile});
+  }
+
   /// Günlük su hedefi (ml). Varsayılan **2500** — onboarding ekran 5'teki
   /// "hedef 2.5 L" ifadesiyle aynı sayı (DEFTER L-019: uygulama 3000 ml
   /// gösterirken onboarding 2.5 L diyordu; ayrıca değer hiçbir ekrandan

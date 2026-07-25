@@ -5222,6 +5222,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsProfileFieldWeight => '체중 (kg)';
 
   @override
+  String get settingsProfileGenderMale => 'Male';
+
+  @override
+  String get settingsProfileGenderFemale => 'Female';
+
+  @override
+  String get settingsProfileGenderOther => 'Other';
+
+  @override
   String get settingsProfileFieldBloodType => '혈액형';
 
   @override

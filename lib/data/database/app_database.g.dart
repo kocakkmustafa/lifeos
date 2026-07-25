@@ -14352,6 +14352,17 @@ class $LongTermGoalsTable extends LongTermGoals
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _milestonesJsonMeta = const VerificationMeta(
+    'milestonesJson',
+  );
+  @override
+  late final GeneratedColumn<String> milestonesJson = GeneratedColumn<String>(
+    'milestones_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -14394,6 +14405,7 @@ class $LongTermGoalsTable extends LongTermGoals
     targetDate,
     linkedModule,
     measurableTarget,
+    milestonesJson,
     createdAt,
     updatedAt,
     deletedAt,
@@ -14466,6 +14478,15 @@ class $LongTermGoalsTable extends LongTermGoals
         ),
       );
     }
+    if (data.containsKey('milestones_json')) {
+      context.handle(
+        _milestonesJsonMeta,
+        milestonesJson.isAcceptableOrUnknown(
+          data['milestones_json']!,
+          _milestonesJsonMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -14525,6 +14546,10 @@ class $LongTermGoalsTable extends LongTermGoals
         DriftSqlType.string,
         data['${effectivePrefix}measurable_target'],
       ),
+      milestonesJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}milestones_json'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -14555,6 +14580,11 @@ class LongTermGoalData extends DataClass
   final String targetDate;
   final String? linkedModule;
   final String? measurableTarget;
+
+  /// Kilometre taşları — JSON liste: `[{"title": "...", "date": "ISO?"}]`.
+  /// v21 (DEFTER L-024): hedef ekranı kilometre taşı topluyor ama tabloda
+  /// yeri yoktu; kullanıcı verisini sessizce düşürmemek için eklendi.
+  final String? milestonesJson;
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? deletedAt;
@@ -14566,6 +14596,7 @@ class LongTermGoalData extends DataClass
     required this.targetDate,
     this.linkedModule,
     this.measurableTarget,
+    this.milestonesJson,
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
@@ -14583,6 +14614,9 @@ class LongTermGoalData extends DataClass
     }
     if (!nullToAbsent || measurableTarget != null) {
       map['measurable_target'] = Variable<String>(measurableTarget);
+    }
+    if (!nullToAbsent || milestonesJson != null) {
+      map['milestones_json'] = Variable<String>(milestonesJson);
     }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
@@ -14605,6 +14639,9 @@ class LongTermGoalData extends DataClass
       measurableTarget: measurableTarget == null && nullToAbsent
           ? const Value.absent()
           : Value(measurableTarget),
+      milestonesJson: milestonesJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(milestonesJson),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       deletedAt: deletedAt == null && nullToAbsent
@@ -14626,6 +14663,7 @@ class LongTermGoalData extends DataClass
       targetDate: serializer.fromJson<String>(json['targetDate']),
       linkedModule: serializer.fromJson<String?>(json['linkedModule']),
       measurableTarget: serializer.fromJson<String?>(json['measurableTarget']),
+      milestonesJson: serializer.fromJson<String?>(json['milestonesJson']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
@@ -14642,6 +14680,7 @@ class LongTermGoalData extends DataClass
       'targetDate': serializer.toJson<String>(targetDate),
       'linkedModule': serializer.toJson<String?>(linkedModule),
       'measurableTarget': serializer.toJson<String?>(measurableTarget),
+      'milestonesJson': serializer.toJson<String?>(milestonesJson),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
@@ -14656,6 +14695,7 @@ class LongTermGoalData extends DataClass
     String? targetDate,
     Value<String?> linkedModule = const Value.absent(),
     Value<String?> measurableTarget = const Value.absent(),
+    Value<String?> milestonesJson = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
@@ -14669,6 +14709,9 @@ class LongTermGoalData extends DataClass
     measurableTarget: measurableTarget.present
         ? measurableTarget.value
         : this.measurableTarget,
+    milestonesJson: milestonesJson.present
+        ? milestonesJson.value
+        : this.milestonesJson,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
@@ -14690,6 +14733,9 @@ class LongTermGoalData extends DataClass
       measurableTarget: data.measurableTarget.present
           ? data.measurableTarget.value
           : this.measurableTarget,
+      milestonesJson: data.milestonesJson.present
+          ? data.milestonesJson.value
+          : this.milestonesJson,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
@@ -14706,6 +14752,7 @@ class LongTermGoalData extends DataClass
           ..write('targetDate: $targetDate, ')
           ..write('linkedModule: $linkedModule, ')
           ..write('measurableTarget: $measurableTarget, ')
+          ..write('milestonesJson: $milestonesJson, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt')
@@ -14722,6 +14769,7 @@ class LongTermGoalData extends DataClass
     targetDate,
     linkedModule,
     measurableTarget,
+    milestonesJson,
     createdAt,
     updatedAt,
     deletedAt,
@@ -14737,6 +14785,7 @@ class LongTermGoalData extends DataClass
           other.targetDate == this.targetDate &&
           other.linkedModule == this.linkedModule &&
           other.measurableTarget == this.measurableTarget &&
+          other.milestonesJson == this.milestonesJson &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt);
@@ -14750,6 +14799,7 @@ class LongTermGoalsCompanion extends UpdateCompanion<LongTermGoalData> {
   final Value<String> targetDate;
   final Value<String?> linkedModule;
   final Value<String?> measurableTarget;
+  final Value<String?> milestonesJson;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> deletedAt;
@@ -14762,6 +14812,7 @@ class LongTermGoalsCompanion extends UpdateCompanion<LongTermGoalData> {
     this.targetDate = const Value.absent(),
     this.linkedModule = const Value.absent(),
     this.measurableTarget = const Value.absent(),
+    this.milestonesJson = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -14775,6 +14826,7 @@ class LongTermGoalsCompanion extends UpdateCompanion<LongTermGoalData> {
     required String targetDate,
     this.linkedModule = const Value.absent(),
     this.measurableTarget = const Value.absent(),
+    this.milestonesJson = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
     this.deletedAt = const Value.absent(),
@@ -14793,6 +14845,7 @@ class LongTermGoalsCompanion extends UpdateCompanion<LongTermGoalData> {
     Expression<String>? targetDate,
     Expression<String>? linkedModule,
     Expression<String>? measurableTarget,
+    Expression<String>? milestonesJson,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? deletedAt,
@@ -14806,6 +14859,7 @@ class LongTermGoalsCompanion extends UpdateCompanion<LongTermGoalData> {
       if (targetDate != null) 'target_date': targetDate,
       if (linkedModule != null) 'linked_module': linkedModule,
       if (measurableTarget != null) 'measurable_target': measurableTarget,
+      if (milestonesJson != null) 'milestones_json': milestonesJson,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
@@ -14821,6 +14875,7 @@ class LongTermGoalsCompanion extends UpdateCompanion<LongTermGoalData> {
     Value<String>? targetDate,
     Value<String?>? linkedModule,
     Value<String?>? measurableTarget,
+    Value<String?>? milestonesJson,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<DateTime?>? deletedAt,
@@ -14834,6 +14889,7 @@ class LongTermGoalsCompanion extends UpdateCompanion<LongTermGoalData> {
       targetDate: targetDate ?? this.targetDate,
       linkedModule: linkedModule ?? this.linkedModule,
       measurableTarget: measurableTarget ?? this.measurableTarget,
+      milestonesJson: milestonesJson ?? this.milestonesJson,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
@@ -14865,6 +14921,9 @@ class LongTermGoalsCompanion extends UpdateCompanion<LongTermGoalData> {
     if (measurableTarget.present) {
       map['measurable_target'] = Variable<String>(measurableTarget.value);
     }
+    if (milestonesJson.present) {
+      map['milestones_json'] = Variable<String>(milestonesJson.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -14890,6 +14949,7 @@ class LongTermGoalsCompanion extends UpdateCompanion<LongTermGoalData> {
           ..write('targetDate: $targetDate, ')
           ..write('linkedModule: $linkedModule, ')
           ..write('measurableTarget: $measurableTarget, ')
+          ..write('milestonesJson: $milestonesJson, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
@@ -33209,6 +33269,7 @@ typedef $$LongTermGoalsTableCreateCompanionBuilder =
       required String targetDate,
       Value<String?> linkedModule,
       Value<String?> measurableTarget,
+      Value<String?> milestonesJson,
       required DateTime createdAt,
       required DateTime updatedAt,
       Value<DateTime?> deletedAt,
@@ -33223,6 +33284,7 @@ typedef $$LongTermGoalsTableUpdateCompanionBuilder =
       Value<String> targetDate,
       Value<String?> linkedModule,
       Value<String?> measurableTarget,
+      Value<String?> milestonesJson,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
@@ -33300,6 +33362,11 @@ class $$LongTermGoalsTableFilterComposer
 
   ColumnFilters<String> get measurableTarget => $composableBuilder(
     column: $table.measurableTarget,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get milestonesJson => $composableBuilder(
+    column: $table.milestonesJson,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -33388,6 +33455,11 @@ class $$LongTermGoalsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get milestonesJson => $composableBuilder(
+    column: $table.milestonesJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -33439,6 +33511,11 @@ class $$LongTermGoalsTableAnnotationComposer
 
   GeneratedColumn<String> get measurableTarget => $composableBuilder(
     column: $table.measurableTarget,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get milestonesJson => $composableBuilder(
+    column: $table.milestonesJson,
     builder: (column) => column,
   );
 
@@ -33512,6 +33589,7 @@ class $$LongTermGoalsTableTableManager
                 Value<String> targetDate = const Value.absent(),
                 Value<String?> linkedModule = const Value.absent(),
                 Value<String?> measurableTarget = const Value.absent(),
+                Value<String?> milestonesJson = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
@@ -33524,6 +33602,7 @@ class $$LongTermGoalsTableTableManager
                 targetDate: targetDate,
                 linkedModule: linkedModule,
                 measurableTarget: measurableTarget,
+                milestonesJson: milestonesJson,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
@@ -33538,6 +33617,7 @@ class $$LongTermGoalsTableTableManager
                 required String targetDate,
                 Value<String?> linkedModule = const Value.absent(),
                 Value<String?> measurableTarget = const Value.absent(),
+                Value<String?> milestonesJson = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
                 Value<DateTime?> deletedAt = const Value.absent(),
@@ -33550,6 +33630,7 @@ class $$LongTermGoalsTableTableManager
                 targetDate: targetDate,
                 linkedModule: linkedModule,
                 measurableTarget: measurableTarget,
+                milestonesJson: milestonesJson,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,

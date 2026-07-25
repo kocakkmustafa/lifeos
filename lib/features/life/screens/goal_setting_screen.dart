@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:lifeos/domain/models/life/long_term_goal.dart';
+import 'package:lifeos/app/di/repository_providers.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'dart:convert';
 
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -8,14 +12,14 @@ import 'package:lifeos/shared/design/tokens.dart';
 ///
 /// SMART hedef oluşturma ekranı. Kategori, vade, ölçüt, son tarih,
 /// kilometre taşları ve öncelik seçimi + aktif hedef listesi.
-class GoalSettingScreen extends StatefulWidget {
+class GoalSettingScreen extends ConsumerStatefulWidget {
   const GoalSettingScreen({super.key});
 
   @override
-  State<GoalSettingScreen> createState() => _GoalSettingScreenState();
+  ConsumerState<GoalSettingScreen> createState() => _GoalSettingScreenState();
 }
 
-class _GoalSettingScreenState extends State<GoalSettingScreen> {
+class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
   final _titleController = TextEditingController();
   final _descController = TextEditingController();
   final _targetController = TextEditingController();
@@ -94,6 +98,12 @@ class _GoalSettingScreenState extends State<GoalSettingScreen> {
       'critical' => l10n.lifeGoalPriorityCritical,
       _ => key,
     };
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadGoals();
   }
 
   @override
@@ -796,6 +806,45 @@ class _GoalSettingScreenState extends State<GoalSettingScreen> {
     }
   }
 
+  /// Ekran tipi (short/medium/long) → tablo ufku (1Y/3Y/10Y).
+  static String _horizonFor(String type) => switch (type) {
+        'short' => '1Y',
+        'medium' => '3Y',
+        _ => '10Y',
+      };
+
+  /// "10 kg" gibi ölçülebilir hedef; ikisi de boşsa null (uydurma yok).
+  String? _measurableTarget() {
+    final target = _targetController.text.trim();
+    final unit = _unitController.text.trim();
+    if (target.isEmpty && unit.isEmpty) return null;
+    return [target, unit].where((e) => e.isNotEmpty).join(' ');
+  }
+
+  /// Kayıtlı hedefleri okur — liste artık widget state'inden değil GERÇEK
+  /// depodan gelir (DEFTER L-024).
+  Future<void> _loadGoals() async {
+    try {
+      final goals = await ref.read(lifeReadRepositoryProvider).getLongTermGoals();
+      if (!mounted) return;
+      setState(() {
+        _activeGoals
+          ..clear()
+          ..addAll(goals.map((g) => _ActiveGoal(
+                title: g.title,
+                category: g.linkedModule ?? 'growth',
+                progress: 0.0, // ilerleme GoalProgressLogs işi — uydurulmaz
+                color: _categories
+                    .firstWhere((c) => c.$1 == (g.linkedModule ?? 'growth'),
+                        orElse: () => _categories.last)
+                    .$3,
+              )));
+      });
+    } catch (_) {
+      // okuma başarısızsa liste boş kalır — sahte hedef gösterilmez
+    }
+  }
+
   Future<void> _handleCreate() async {
     if (_titleController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -812,21 +861,36 @@ class _GoalSettingScreenState extends State<GoalSettingScreen> {
     }
 
     setState(() => _saving = true);
-    await Future.delayed(const Duration(milliseconds: 600));
+
+    // GERÇEK yazım (DEFTER L-024). Eskiden burada 600 ms sahte gecikme vardı
+    // ve hedef yalnız widget state'indeki `_activeGoals` listesine ekleniyor,
+    // ardından "Hedef oluşturuldu" BAŞARI mesajı gösteriliyordu — ekran
+    // kapanınca hedef yok oluyordu.
+    final deadline = _deadline;
+    await ref.read(lifeWriteRepositoryProvider).insertLongTermGoal(
+          LongTermGoal(
+            id: '',           // repo boşsa uuid üretir
+            horizon: _horizonFor(_type),
+            title: _titleController.text.trim(),
+            description: _descController.text.trim(),
+            targetDate: deadline?.toIso8601String() ?? '',
+            linkedModule: _category,
+            measurableTarget: _measurableTarget(),
+            milestonesJson: _milestones.isEmpty
+                ? null
+                : jsonEncode([
+                    for (final m in _milestones)
+                      {'title': m.title, 'date': m.date?.toIso8601String()},
+                  ]),
+            createdAt: DateTime.now(),
+            updatedAt: DateTime.now(),
+          ),
+        );
+    await _loadGoals();
 
     if (mounted) {
       setState(() {
         _saving = false;
-        _activeGoals.insert(
-          0,
-          _ActiveGoal(
-            title: _titleController.text.trim(),
-            category: _category,
-            progress: 0.0,
-            color:
-                _categories.firstWhere((c) => c.$1 == _category).$3,
-          ),
-        );
         _titleController.clear();
         _descController.clear();
         _targetController.clear();
