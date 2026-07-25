@@ -5626,6 +5626,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get todayAddButton => 'Добавить';
 
   @override
+  String get todayHydrationGoalTitle => 'Daily water goal';
+
+  @override
   String get todayHydrationTitle => 'Гидратация';
 
   @override

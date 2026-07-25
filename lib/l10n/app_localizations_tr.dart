@@ -5597,6 +5597,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get todayAddButton => 'Ekle';
 
   @override
+  String get todayHydrationGoalTitle => 'Günlük su hedefi';
+
+  @override
   String get todayHydrationTitle => 'Hidrasyon';
 
   @override

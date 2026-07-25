@@ -2300,6 +2300,7 @@
   "todayDietCustomFoodHeader": "ADD CUSTOM FOOD",
   "todayDietFoodNameHint": "Food name",
   "todayAddButton": "Add",
+  "todayHydrationGoalTitle": "Daily water goal",
   "todayHydrationTitle": "Hydration",
   "todaySectionQuickAddShort": "QUICK ADD",
   "todayHydrationCustomMlHint": "Custom ml",

@@ -5507,6 +5507,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get todayAddButton => '추가';
 
   @override
+  String get todayHydrationGoalTitle => 'Daily water goal';
+
+  @override
   String get todayHydrationTitle => '수분 섭취';
 
   @override

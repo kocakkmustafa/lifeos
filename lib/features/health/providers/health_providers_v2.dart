@@ -1,5 +1,7 @@
 import 'dart:ui' show Locale, PlatformDispatcher;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
@@ -292,7 +294,19 @@ final calorieTargetProvider = StateProvider<double>((ref) => 2200);
 final proteinTargetProvider = StateProvider<double>((ref) => 160);
 final carbsTargetProvider = StateProvider<double>((ref) => 250);
 final fatsTargetProvider = StateProvider<double>((ref) => 75);
-final hydrationGoalMlProvider = StateProvider<double>((ref) => 3000);
+/// Günlük su hedefi (ml) — Hive'da kalıcı, kullanıcı hidrasyon ekranından
+/// değiştirir. Varsayılan 2500 = onboarding'in "hedef 2.5 L" ifadesi
+/// (DEFTER L-019: iki yüzey farklı sayı söylüyordu ve değer hiçbir ekrandan
+/// değiştirilemiyordu). Yazım için `setHydrationGoalMl` kullanın —
+/// yalnız state'i set etmek kalıcılığı ATLAR.
+final hydrationGoalMlProvider = StateProvider<double>(
+    (ref) => HiveService.readHydrationGoalMl().toDouble());
+
+/// Hedefi hem ekranda hem diskte günceller.
+Future<void> setHydrationGoalMl(WidgetRef ref, int ml) async {
+  ref.read(hydrationGoalMlProvider.notifier).state = ml.toDouble();
+  await HiveService.writeHydrationGoalMl(ml);
+}
 final stepsGoalProvider = StateProvider<double?>((ref) => 10000);
 
 // ═══════════════════════════════════════════════════════════════════════════════

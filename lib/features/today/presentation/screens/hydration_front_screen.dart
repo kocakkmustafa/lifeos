@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/app/di/exports/today_models.dart';
+import 'package:lifeos/features/health/providers/health_providers_v2.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/domain/providers/today_viewmodels_provider.dart';
 import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
@@ -43,9 +44,28 @@ class _HydrationFrontScreenState extends ConsumerState<HydrationFrontScreen> {
                   '${vm.totalMl}',
                   style: LifeType.numLarge(context).copyWith(fontSize: 48),
                 ),
-                Text(
-                  '/ ${vm.targetMl} ml',
-                  style: LifeType.caption(context).copyWith(fontSize: 14),
+                // Hedef DÜZENLENEBİLİR (DEFTER L-019): eskiden sabit 3000
+                // gösteriliyordu ve hiçbir ekrandan değiştirilemiyordu —
+                // üstelik onboarding "hedef 2.5 L" diyordu. Artık kullanıcı
+                // seçer, seçim Hive'da kalıcıdır.
+                GestureDetector(
+                  onTap: () => _editGoal(context, vm.targetMl),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          '/ ${vm.targetMl} ml',
+                          style:
+                              LifeType.caption(context).copyWith(fontSize: 14),
+                        ),
+                        const SizedBox(width: 4),
+                        const Icon(Icons.edit_outlined,
+                            size: 13, color: LifeTokens.inkTertiary),
+                      ],
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 16),
                 // Progress bar
@@ -204,6 +224,38 @@ class _HydrationFrontScreenState extends ConsumerState<HydrationFrontScreen> {
         ),
       ),
     );
+  }
+
+  /// Hedef seçici — hazır kademeler (yaygın öneri aralığı 2-3.5 L).
+  /// Uydurma "kişiye özel hesap" iddiası YOK: kullanıcı kendi seçer.
+  Future<void> _editGoal(BuildContext context, int current) async {
+    final l10n = AppLocalizations.of(context)!;
+    final picked = await showModalBottomSheet<int>(
+      context: context,
+      builder: (sheetCtx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+              child: Text(l10n.todayHydrationGoalTitle,
+                  style: LifeType.sectionLabel(sheetCtx)),
+            ),
+            for (final ml in const [2000, 2500, 3000, 3500])
+              ListTile(
+                title: Text('$ml ml', style: LifeType.body(sheetCtx)),
+                trailing: ml == current
+                    ? const Icon(Icons.check, size: 18, color: LifeTokens.accent)
+                    : null,
+                onTap: () => Navigator.of(sheetCtx).pop(ml),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (picked != null && picked != current) {
+      await setHydrationGoalMl(ref, picked);
+    }
   }
 
   Future<void> _addWater(int ml) async {

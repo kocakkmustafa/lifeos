@@ -10438,6 +10438,12 @@ abstract class AppLocalizations {
   /// **'Add'**
   String get todayAddButton;
 
+  /// No description provided for @todayHydrationGoalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily water goal'**
+  String get todayHydrationGoalTitle;
+
   /// No description provided for @todayHydrationTitle.
   ///
   /// In en, this message translates to:

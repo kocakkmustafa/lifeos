@@ -999,6 +999,26 @@ class HiveService {
     return value == null ? null : Map<String, dynamic>.from(value);
   }
 
+  /// Günlük su hedefi (ml). Varsayılan **2500** — onboarding ekran 5'teki
+  /// "hedef 2.5 L" ifadesiyle aynı sayı (DEFTER L-019: uygulama 3000 ml
+  /// gösterirken onboarding 2.5 L diyordu; ayrıca değer hiçbir ekrandan
+  /// değiştirilemiyordu).
+  static int readHydrationGoalMl() {
+    final meta = readAppMeta();
+    final raw = meta?['hydrationGoalMl'];
+    if (raw is int && raw > 0) return raw;
+    if (raw is num && raw > 0) return raw.toInt();
+    return 2500;
+  }
+
+  static Future<void> writeHydrationGoalMl(int value) async {
+    final meta = readAppMeta() ?? {};
+    await writeAppMeta({
+      ...meta,
+      'hydrationGoalMl': value,
+    });
+  }
+
   static bool readReduceMotion() {
     final meta = readAppMeta();
     return meta?['reduceMotion'] == true;
