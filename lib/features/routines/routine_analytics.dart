@@ -33,8 +33,11 @@ class RoutineAnalytics {
   final String? topRoutineName;
   final int topRoutineLast30;
 
-  /// Weekday label ('Pzt'..'Paz') with the most completions ever (null if none).
-  final String? strongestWeekday;
+  /// v2 L-031(d) — en çok tamamlama yapılan hafta günü **indeksi**
+  /// (1=Pazartesi … 7=Pazar; null = hiç kayıt yok). Eskiden burada Türkçe
+  /// etiket üretiliyor ve UI onu ham basıyordu → 10 dilde Türkçe.
+  /// Hesap katmanı dil bilmez; etiketi `WeekdayLabels.short` verir.
+  final int? strongestWeekday;
 
   /// All-time completions per moduleType.
   final Map<String, int> completionsByModule;
@@ -61,8 +64,6 @@ class RoutineAnalytics {
     completionsByModule: {},
   );
 }
-
-const _weekdayLabels = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 
 /// Compute the aggregate analytics. The 30-day window is [today-29 .. today]
 /// inclusive (30 calendar days). `now` defaults to the wall clock.
@@ -105,12 +106,12 @@ RoutineAnalytics computeRoutineAnalytics(
     }
   }
 
-  String? strongest;
+  int? strongest;
   var maxWd = 0;
   for (var i = 0; i < 7; i++) {
     if (byWeekday[i] > maxWd) {
       maxWd = byWeekday[i];
-      strongest = _weekdayLabels[i];
+      strongest = i + 1;
     }
   }
 

@@ -6,6 +6,7 @@ import 'package:lifeos/features/education/domain/entities/education_tracker.dart
 import 'package:lifeos/features/education/domain/entities/routine_template.dart';
 import 'package:lifeos/features/education/presentation/providers/education_providers.dart';
 import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/features/routines/domain/routine_frequency_label.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
@@ -92,7 +93,9 @@ class _RoutineTemplateEditorScreenState
               itemBuilder: (context, index) {
                 final day = index + 1;
                 final isSelected = day == _selectedDay;
-                final dayName = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'][index];
+                // v2 L-031(d) — sabit Türkçe liste yerine lokalize kaynak.
+                final dayName = WeekdayLabels.short(
+                    AppLocalizations.of(context)!, index + 1);
 
                 return GestureDetector(
                   onTap: () => setState(() => _selectedDay = day),

@@ -12,6 +12,7 @@ import 'package:lifeos/features/today/widgets/day_summary_card.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/features/brain/routine_brain_sync.dart';
+import 'package:lifeos/features/routines/domain/routine_frequency_label.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// Provides the user's active routines from the canonical `Routines`
@@ -420,7 +421,7 @@ class _RoutineCard extends StatelessWidget {
                 ]),
                 const SizedBox(height: 2),
                 Text(
-                  '${_moduleLabel(l10n, routine.moduleType)} · ${routine.frequency}',
+                  '${_moduleLabel(l10n, routine.moduleType)} · ${RoutineFrequency.label(l10n, routine.frequency)}',
                   style: LifeType.caption(context),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
