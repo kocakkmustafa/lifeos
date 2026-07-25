@@ -1,3 +1,4 @@
+import 'dart:io';
 // DEFTER L-014 sözleşmesi: su verisinin GÖRÜNÜR ve ULAŞILABİLİR yüzeyi.
 //
 // 2026-07-25 canlı UI turu: `/today/health/hydration` route tanımlıydı ama
@@ -65,5 +66,21 @@ void main() {
     final bar = tester.widget<LinearProgressIndicator>(
         find.byType(LinearProgressIndicator));
     expect(bar.value, 1.0);
+  });
+
+  // KAPI ZAYIFLIĞI DÜZELTMESİ (2026-07-25): `honesty_check.sh`'ın rota
+  // erişilebilirlik ratchet'ı bu kartı korumaya YETMİYOR — ratchet
+  // `/today/health/hydration`'a giden bir `push` arıyor, o çağrı da bu
+  // widget'ın İÇİNDE. Kart Today'den kaldırılsa bile dosya durduğu için
+  // ratchet yeşil kalıyordu (yanlış güvence; kapıyı bozarak test ettim).
+  // Bu test kartın GERÇEKTEN Today'de mount edildiğini kilitler.
+  test('Today ekranı su kartını GERÇEKTEN mount eder', () {
+    final today =
+        File('lib/features/today/today_screen.dart').readAsLinesSync()
+            .where((l) => !l.trimLeft().startsWith('//'))
+            .join('\n');
+    expect(today.contains('HydrationCard()'), isTrue,
+        reason: 'kart kaldırılırsa su verisi yine görünmez olur ve '
+            'hidrasyon ekranı tekrar orphan\'a düşer (DEFTER L-014)');
   });
 }
