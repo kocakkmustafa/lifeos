@@ -2198,6 +2198,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'Méditerranéen, Kéto, Jeûne intermittent, Sèche/Prise · 9 plans';
 
   @override
+  String get healthHubMedsTitle => 'Medications';
+
+  @override
+  String get healthHubMedsSub => 'Track what you take and when';
+
+  @override
+  String get healthHubStretchTitle => 'Stretching program';
+
+  @override
+  String get healthHubStretchSub => 'Mobility routine, step by step';
+
+  @override
   String get healthSupplementStacks => 'Piles de compléments';
 
   @override
@@ -4874,6 +4886,13 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settingsRowIdentitySub =>
       'Biométrie, objectifs, fenêtre de sommeil';
+
+  @override
+  String get settingsRowArchivedCategoriesTitle => 'Archived categories';
+
+  @override
+  String get settingsRowArchivedCategoriesSub =>
+      'See and restore what you archived';
 
   @override
   String get settingsRowMentorPersonaTitle => 'Persona du mentor';

@@ -166,6 +166,14 @@ class SettingsScreen extends ConsumerWidget {
             sub: l10n.settingsRowCategoriesSub,
             onTap: () => context.push('/categories'),
           ),
+          // v2 L-021 triyajı — BAĞLANDI. `/categories/archived` yazılmıştı
+          // ama hiçbir UI kaynağı yoktu; arşivlenmiş kategorileri görmenin
+          // tek yolu buydu.
+          _Row(
+            title: l10n.settingsRowArchivedCategoriesTitle,
+            sub: l10n.settingsRowArchivedCategoriesSub,
+            onTap: () => context.push('/categories/archived'),
+          ),
           _Row(
             title: l10n.settingsRowTrackersTitle,
             sub: l10n.settingsRowTrackersSub,

@@ -4062,6 +4062,30 @@ abstract class AppLocalizations {
   /// **'Mediterranean, Keto, IF, Cut/Bulk · 9 plans'**
   String get healthNutritionPlansSub;
 
+  /// No description provided for @healthHubMedsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Medications'**
+  String get healthHubMedsTitle;
+
+  /// No description provided for @healthHubMedsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Track what you take and when'**
+  String get healthHubMedsSub;
+
+  /// No description provided for @healthHubStretchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stretching program'**
+  String get healthHubStretchTitle;
+
+  /// No description provided for @healthHubStretchSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobility routine, step by step'**
+  String get healthHubStretchSub;
+
   /// No description provided for @healthSupplementStacks.
   ///
   /// In en, this message translates to:
@@ -9021,6 +9045,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Biometrics, goals, sleep window'**
   String get settingsRowIdentitySub;
+
+  /// No description provided for @settingsRowArchivedCategoriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived categories'**
+  String get settingsRowArchivedCategoriesTitle;
+
+  /// No description provided for @settingsRowArchivedCategoriesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'See and restore what you archived'**
+  String get settingsRowArchivedCategoriesSub;
 
   /// No description provided for @settingsRowMentorPersonaTitle.
   ///

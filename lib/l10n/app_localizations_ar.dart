@@ -2178,6 +2178,18 @@ class AppLocalizationsAr extends AppLocalizations {
       'متوسطي، كيتو، الصيام المتقطع، تنشيف/تضخيم · 9 خطط';
 
   @override
+  String get healthHubMedsTitle => 'Medications';
+
+  @override
+  String get healthHubMedsSub => 'Track what you take and when';
+
+  @override
+  String get healthHubStretchTitle => 'Stretching program';
+
+  @override
+  String get healthHubStretchSub => 'Mobility routine, step by step';
+
+  @override
   String get healthSupplementStacks => 'حزم المكملات';
 
   @override
@@ -4820,6 +4832,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsRowIdentitySub => 'القياسات الحيوية، الأهداف، نافذة النوم';
+
+  @override
+  String get settingsRowArchivedCategoriesTitle => 'Archived categories';
+
+  @override
+  String get settingsRowArchivedCategoriesSub =>
+      'See and restore what you archived';
 
   @override
   String get settingsRowMentorPersonaTitle => 'شخصية المرشد';

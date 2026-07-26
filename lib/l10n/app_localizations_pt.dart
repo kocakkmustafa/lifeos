@@ -2194,6 +2194,18 @@ class AppLocalizationsPt extends AppLocalizations {
       'Mediterrânica, Keto, JI, Definição/Volume · 9 planos';
 
   @override
+  String get healthHubMedsTitle => 'Medications';
+
+  @override
+  String get healthHubMedsSub => 'Track what you take and when';
+
+  @override
+  String get healthHubStretchTitle => 'Stretching program';
+
+  @override
+  String get healthHubStretchSub => 'Mobility routine, step by step';
+
+  @override
   String get healthSupplementStacks => 'Stacks de suplementos';
 
   @override
@@ -4856,6 +4868,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsRowIdentitySub => 'Biometria, metas, janela de sono';
+
+  @override
+  String get settingsRowArchivedCategoriesTitle => 'Archived categories';
+
+  @override
+  String get settingsRowArchivedCategoriesSub =>
+      'See and restore what you archived';
 
   @override
   String get settingsRowMentorPersonaTitle => 'Persona do mentor';

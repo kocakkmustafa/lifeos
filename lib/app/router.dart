@@ -27,7 +27,6 @@ import 'package:lifeos/features/trackers/tracker_detail_screen.dart';
 import 'package:lifeos/app/shell/app_shell.dart';
 import 'package:lifeos/features/home/home_screen.dart';
 // Legacy journal_screen.dart removed; /journal now redirects to /today.
-import 'package:lifeos/features/calendar/calendar_page.dart';
 import 'package:lifeos/features/lifecenter/presentation/screens/lifecenter_screen.dart';
 import 'package:lifeos/features/today/presentation/screens/ai_journal_entry_screen.dart';
 import 'package:lifeos/core/services/premium_service.dart';
@@ -144,7 +143,8 @@ final router = GoRouter(
             builder: (_, _) => const LifeCenterScreen()),
 
         // ── Archive ────────────────────────────────────────────
-        GoRoute(path: '/archive', builder: (_, _) => const CalendarPage()),
+        // v2 L-021 triyajı — SİLİNDİ. `/archive` → `CalendarPage`, hiçbir
+        // provider okumayan 137 satırlık iskelet ve öksüz rota.
         GoRoute(path: '/weekly', builder: (_, _) => const WeeklyScreen()),
         GoRoute(
             path: '/monthly',

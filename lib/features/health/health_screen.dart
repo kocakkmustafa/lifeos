@@ -514,6 +514,21 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
           subtitle: AppLocalizations.of(context)!.healthNutritionPlansSub,
           route: '/templates/library/nutrition',
         ),
+        // v2 L-021 triyajı (kurucu onayı) — BAĞLANDI. İki ekran yazılmıştı ama
+        // hiçbir UI kaynağı yoktu: `/today/health/meds` (ilaç takibi) ve
+        // `/today/health/program/stretch` (esneme programı).
+        HubSheetRow(
+          icon: Icons.medical_services_outlined,
+          title: AppLocalizations.of(context)!.healthHubMedsTitle,
+          subtitle: AppLocalizations.of(context)!.healthHubMedsSub,
+          route: '/today/health/meds',
+        ),
+        HubSheetRow(
+          icon: Icons.self_improvement,
+          title: AppLocalizations.of(context)!.healthHubStretchTitle,
+          subtitle: AppLocalizations.of(context)!.healthHubStretchSub,
+          route: '/today/health/program/stretch',
+        ),
         HubSheetRow(
           icon: Icons.medication,
           title: AppLocalizations.of(context)!.healthSupplementStacks,

@@ -2193,6 +2193,18 @@ class AppLocalizationsRu extends AppLocalizations {
       'Средиземноморская, кето, ИГ, сушка/масса · 9 планов';
 
   @override
+  String get healthHubMedsTitle => 'Medications';
+
+  @override
+  String get healthHubMedsSub => 'Track what you take and when';
+
+  @override
+  String get healthHubStretchTitle => 'Stretching program';
+
+  @override
+  String get healthHubStretchSub => 'Mobility routine, step by step';
+
+  @override
   String get healthSupplementStacks => 'Наборы добавок';
 
   @override
@@ -4853,6 +4865,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsRowIdentitySub => 'Биометрия, цели, окно сна';
+
+  @override
+  String get settingsRowArchivedCategoriesTitle => 'Archived categories';
+
+  @override
+  String get settingsRowArchivedCategoriesSub =>
+      'See and restore what you archived';
 
   @override
   String get settingsRowMentorPersonaTitle => 'Образ наставника';

@@ -2154,6 +2154,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get healthNutritionPlansSub => '地中海式、ケト、IF、減量/増量 · 9プラン';
 
   @override
+  String get healthHubMedsTitle => 'Medications';
+
+  @override
+  String get healthHubMedsSub => 'Track what you take and when';
+
+  @override
+  String get healthHubStretchTitle => 'Stretching program';
+
+  @override
+  String get healthHubStretchSub => 'Mobility routine, step by step';
+
+  @override
   String get healthSupplementStacks => 'サプリメントスタック';
 
   @override
@@ -4752,6 +4764,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsRowIdentitySub => '生体データ、目標、睡眠ウィンドウ';
+
+  @override
+  String get settingsRowArchivedCategoriesTitle => 'Archived categories';
+
+  @override
+  String get settingsRowArchivedCategoriesSub =>
+      'See and restore what you archived';
 
   @override
   String get settingsRowMentorPersonaTitle => 'メンターのペルソナ';
