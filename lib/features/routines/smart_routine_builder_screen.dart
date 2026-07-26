@@ -10,6 +10,7 @@ import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/features/routines/routines_list_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/features/routines/domain/routine_frequency_label.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// `/routines/new` — Smart Routine Builder.
@@ -43,7 +44,11 @@ class _SmartRoutineBuilderScreenState
     extends ConsumerState<SmartRoutineBuilderScreen> {
   final _nameController = TextEditingController();
   final _identityController = TextEditingController();
-  final _frequencyController = TextEditingController(text: 'Her gün');
+  // v2 L-031(b) — eskiden TÜRKÇE ön-dolu ('Her gün') idi ve bu değer
+  // DB'ye yazılıyordu: kullanıcı hangi dilde olursa olsun veriye Türkçe
+  // sızıyordu. Artık kanonik anahtar tutulur, etiket çeviriden gelir.
+  final _frequencyController =
+      TextEditingController(text: RoutineFrequency.daily);
   String _moduleType = 'life';
   String _frequencyType = 'daily';
   final Set<int> _specificDays = <int>{}; // Mon=1 .. Sun=7
@@ -204,15 +209,8 @@ class _SmartRoutineBuilderScreenState
     ('finance', 'Finans', Icons.savings_outlined),
   ];
 
-  static const _weekdays = [
-    (1, 'Pzt'),
-    (2, 'Sal'),
-    (3, 'Çar'),
-    (4, 'Per'),
-    (5, 'Cum'),
-    (6, 'Cmt'),
-    (7, 'Paz'),
-  ];
+  /// v2 L-031(d) — yalnız gün İNDEKSLERİ; etiket çeviriden gelir.
+  static const _weekdayIndexes = [1, 2, 3, 4, 5, 6, 7];
 
   // ── Localized label resolvers for the const option lists above. The const
   // tuples keep the stable logic key in `$1`; the display label comes from
@@ -259,25 +257,6 @@ class _SmartRoutineBuilderScreenState
     }
   }
 
-  String _weekdayLabel(AppLocalizations l10n, int day) {
-    switch (day) {
-      case 1:
-        return l10n.routinesWeekdayMon;
-      case 2:
-        return l10n.routinesWeekdayTue;
-      case 3:
-        return l10n.routinesWeekdayWed;
-      case 4:
-        return l10n.routinesWeekdayThu;
-      case 5:
-        return l10n.routinesWeekdayFri;
-      case 6:
-        return l10n.routinesWeekdaySat;
-      case 7:
-      default:
-        return l10n.routinesWeekdaySun;
-    }
-  }
 
   @override
   void dispose() {
@@ -310,7 +289,7 @@ class _SmartRoutineBuilderScreenState
     setState(() => _saving = true);
     final repo = ref.read(routineRepositoryProvider);
     final frequency = _frequencyController.text.trim().isEmpty
-        ? (_frequencyType == 'daily' ? 'Her gün' : 'Haftada belirli günler')
+        ? RoutineFrequency.canonicalFor(_frequencyType)
         : _frequencyController.text.trim();
     final streakType = _kindStreak ? 'flexible' : 'strict';
     final sortedDays = _specificDays.toList()..sort();
@@ -718,8 +697,9 @@ class _SmartRoutineBuilderScreenState
                   setState(() {
                     _frequencyType = 'daily';
                     _specificDays.clear();
-                    if (_frequencyController.text.trim() == 'Haftada belirli günler') {
-                      _frequencyController.text = 'Her gün';
+                    if (_frequencyController.text.trim() ==
+                        RoutineFrequency.specificDays) {
+                      _frequencyController.text = RoutineFrequency.daily;
                     }
                   });
                 },
@@ -733,8 +713,10 @@ class _SmartRoutineBuilderScreenState
                 onTap: () {
                   setState(() {
                     _frequencyType = 'weekly_specific_days';
-                    if (_frequencyController.text.trim() == 'Her gün') {
-                      _frequencyController.text = 'Haftada belirli günler';
+                    if (_frequencyController.text.trim() ==
+                        RoutineFrequency.daily) {
+                      _frequencyController.text =
+                          RoutineFrequency.specificDays;
                     }
                   });
                 },
@@ -746,16 +728,16 @@ class _SmartRoutineBuilderScreenState
             Wrap(
               spacing: 6,
               runSpacing: 6,
-              children: _weekdays.map((d) {
-                final selected = _specificDays.contains(d.$1);
+              children: _weekdayIndexes.map((d) {
+                final selected = _specificDays.contains(d);
                 return _DayChip(
-                  label: _weekdayLabel(l10n, d.$1),
+                  label: WeekdayLabels.short(l10n, d),
                   selected: selected,
                   onTap: () => setState(() {
                     if (selected) {
-                      _specificDays.remove(d.$1);
+                      _specificDays.remove(d);
                     } else {
-                      _specificDays.add(d.$1);
+                      _specificDays.add(d);
                     }
                   }),
                 );

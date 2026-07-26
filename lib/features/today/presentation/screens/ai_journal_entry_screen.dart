@@ -103,7 +103,12 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
       if (!mounted) return;
       setState(() {
         _isProcessing = false;
-        _statusMessage = '⚠️ ${e.message}';
+        // v2 L12.2 — bulut AI derleme zamanında kapalı (store build'lerinin
+        // NORMAL hâli). Bunu ham hata gibi göstermek hem yanıltıcı hem de
+        // "ödedim çalışmıyor" algısı yaratır; ne olduğunu düz anlatırız.
+        _statusMessage = e.isCloudDisabled
+            ? '⚠️ ${l10n.aiJournalCloudDisabled}'
+            : '⚠️ ${e.message}';
       });
     } catch (e) {
       if (!mounted) return;

@@ -1596,6 +1596,12 @@ abstract class AppLocalizations {
   /// **'Add'**
   String get brainSetupAddButton;
 
+  /// No description provided for @brainZReportMicFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The microphone couldn\'t be started — recording did not begin and nothing was captured. Check the mic permission, or just type your day below.'**
+  String get brainZReportMicFailed;
+
   /// No description provided for @brainZReportPhotoPrompt.
   ///
   /// In en, this message translates to:
@@ -17841,6 +17847,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Applied {count} actions'**
   String aiJournalStatusApplied(int count);
+
+  /// No description provided for @aiJournalCloudDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud AI is switched off in this build, so nothing is sent anywhere. Use the quick-capture bar on Today — it parses your text on the device.'**
+  String get aiJournalCloudDisabled;
 
   /// No description provided for @aiJournalStatusError.
   ///

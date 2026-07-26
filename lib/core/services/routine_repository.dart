@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/features/routines/domain/routine_frequency_label.dart';
 import 'package:lifeos/data/mappers/cross_module/cross_module_mappers.dart';
 import 'package:lifeos/domain/models/cross_module/routine.dart';
 import 'package:lifeos/domain/models/cross_module/routine_log.dart';
@@ -71,7 +72,8 @@ class RoutineRepository {
             id: id,
             moduleType: _moduleTypeForDomain(t.domain),
             name: t.title,
-            frequency: t.duration ?? 'Her gün',
+            // v2 L-031(b) — kanonik anahtar; etiket çeviriden gelir.
+            frequency: t.duration ?? RoutineFrequency.daily,
             // Kind-streak by default — Gentler Streak / 2026 trend. Strict
             // streak is opt-in via Settings later.
             streakType: const Value('flexible'),

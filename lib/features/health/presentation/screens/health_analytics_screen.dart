@@ -68,29 +68,14 @@ class HealthAnalyticsScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Correlation Matrix — honest empty until enough longitudinal data
-            // exists to compute real correlations.
-            GlassHealthCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  GlassCardHeader(
-                    title: AppLocalizations.of(context)!
-                        .healthAnalyticsCorrelationTitle,
-                    icon: Icons.grid_on,
-                    accentColor: const Color(0xFF6B8E5A),
-                  ),
-                  const SizedBox(height: 12),
-                  EmptyState(
-                    message: AppLocalizations.of(context)!
-                        .healthAnalyticsNeedsMoreData,
-                    icon: Icons.insights_outlined,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-
+            // v2 L12.2 — "Korelasyon Matrisi" ve "Sakatlık Tahmini" kartları
+            // KALDIRILDI. İkisi de veriden bağımsız, KOŞULSUZ `EmptyState`
+            // çiziyordu: hiçbir hesap çağrısı yoktu, yani "birkaç haftalık
+            // veri gerekiyor" mesajı ödeyen kullanıcıyı ASLA dolmayacak bir
+            // kart için beklemeye ikna ediyordu (bu ekran Pro kapısının
+            // arkasında). Gerçek korelasyon motoru zaten var ve ayrı bir
+            // yüzeyde çalışıyor: `/brain/insights`. Sakatlık tahmini ise
+            // olmayan bir risk modeli — üstelik uydurulsa tıbbi iddia olurdu.
             // Performance Analysis
             GlassHealthCard(
               child: Column(
@@ -172,27 +157,6 @@ class HealthAnalyticsScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 12),
 
-            // Injury Prediction — honest empty until a real risk model with
-            // sufficient training-load history exists.
-            GlassHealthCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  GlassCardHeader(
-                    title: AppLocalizations.of(context)!
-                        .healthAnalyticsInjuryTitle,
-                    icon: Icons.health_and_safety,
-                    accentColor: const Color(0xFFA84A3A),
-                  ),
-                  const SizedBox(height: 12),
-                  EmptyState(
-                    message: AppLocalizations.of(context)!
-                        .healthAnalyticsNeedsMoreData,
-                    icon: Icons.shield_outlined,
-                  ),
-                ],
-              ),
-            ),
           ],
         ),
     );

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/hub_sheet.dart';
+import 'package:lifeos/features/education/domain/services/study_log_service.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
@@ -37,20 +38,46 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
     ];
   }
 
-  /// Day labels come from l10n (`monthlyWeekdayMon`..`monthlyWeekdaySun`);
-  /// the per-day value/active data stays hardcoded here as an honest empty
-  /// state until this hero card is wired to real weekly totals.
-  List<(String, String, bool)> _weekDays(BuildContext context) {
+  /// v2 L12.2 — hafta şeridi GERÇEK çalışma loglarından gelir.
+  ///
+  /// Eskiden yedi gün de sabit '—' idi ve hero "BU HAFTA 0 sa 0 dk" yazıyordu.
+  /// Bu bir boş durum DEĞİL, YANLIŞ SAYIYDI: kullanıcı Pomodoro'yla saatlerce
+  /// çalışıp kurs eklemiş olsa bile hub'da sıfır görüyordu (kardeş ekranlar
+  /// `/education/history` ve `/analytics` doğru veriyi gösteriyordu).
+  List<(String, String, bool)> _weekDays(
+      BuildContext context, Map<String, int> byDay) {
     final l10n = AppLocalizations.of(context)!;
-    return [
-      (l10n.monthlyWeekdayMon, '—', false),
-      (l10n.monthlyWeekdayTue, '—', false),
-      (l10n.monthlyWeekdayWed, '—', false),
-      (l10n.monthlyWeekdayThu, '—', false),
-      (l10n.monthlyWeekdayFri, '—', false),
-      (l10n.monthlyWeekdaySat, '—', false),
-      (l10n.monthlyWeekdaySun, '—', false),
+    final labels = [
+      l10n.monthlyWeekdayMon,
+      l10n.monthlyWeekdayTue,
+      l10n.monthlyWeekdayWed,
+      l10n.monthlyWeekdayThu,
+      l10n.monthlyWeekdayFri,
+      l10n.monthlyWeekdaySat,
+      l10n.monthlyWeekdaySun,
     ];
+    final now = DateTime.now();
+    final monday = DateTime(now.year, now.month, now.day - (now.weekday - 1));
+    return [
+      for (var i = 0; i < 7; i++)
+        () {
+          final day = DateTime(monday.year, monday.month, monday.day + i);
+          final mins = byDay[StudyLogService.dayKey(day)] ?? 0;
+          return (labels[i], mins > 0 ? '$mins' : '—', mins > 0);
+        }(),
+    ];
+  }
+
+  /// Bu haftanın (Pzt–Paz) gerçek toplam çalışma dakikası.
+  int _weekMinutes(Map<String, int> byDay) {
+    final now = DateTime.now();
+    final monday = DateTime(now.year, now.month, now.day - (now.weekday - 1));
+    var total = 0;
+    for (var i = 0; i < 7; i++) {
+      final day = DateTime(monday.year, monday.month, monday.day + i);
+      total += byDay[StudyLogService.dayKey(day)] ?? 0;
+    }
+    return total;
   }
 
   @override
@@ -253,7 +280,10 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
   }
 
   Widget _hero(BuildContext context) {
-    final weekDays = _weekDays(context);
+    // Gerçek veri: Pomodoro'nun ve AI kaydının yazdığı StudyDailyLogs.
+    final byDay = ref.watch(studyHeatmapProvider).value ?? const <String, int>{};
+    final weekDays = _weekDays(context, byDay);
+    final weekMinutes = _weekMinutes(byDay);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -263,7 +293,9 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
           children: [
-            Text(AppLocalizations.of(context)!.unitHoursMinutesShort('0', '0'),
+            Text(
+                AppLocalizations.of(context)!.unitHoursMinutesShort(
+                    '${weekMinutes ~/ 60}', '${weekMinutes % 60}'),
                 style: LifeType.hero(context).copyWith(fontSize: 32)),
             const SizedBox(width: 10),
             Text(

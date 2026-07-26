@@ -76,7 +76,8 @@ class MentorPersonaScreen extends ConsumerWidget {
                     icon: const Icon(Icons.chevron_left,
                         size: 18, color: LifeTokens.inkSecondary),
                     label: Text(
-                      'Ayarlar',
+                      // v2 L-031(f) — geri butonu sabit Türkçeydi.
+                      AppLocalizations.of(context)!.settingsTopBarTitle,
                       style: LifeType.body(context).copyWith(
                         fontSize: 14,
                         color: LifeTokens.inkSecondary,

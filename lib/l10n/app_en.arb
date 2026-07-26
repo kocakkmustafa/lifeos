@@ -368,6 +368,7 @@
   "brainSetupResultRoleTag": "BRAIN · BUILT",
   "brainSetupDisclaimer": "The information you provide stays on your device. Suggestions are for information only; not diagnostic or investment advice.",
   "brainSetupAddButton": "Add",
+  "brainZReportMicFailed": "The microphone couldn't be started — recording did not begin and nothing was captured. Check the mic permission, or just type your day below.",
   "brainZReportPhotoPrompt": "Describe what food and drink you see in this photo, with rough portion sizes. Answer in one short sentence. If you are not sure, say so instead of guessing.",
   "brainZReportPhotosPartlyAnalyzed": "Some photos could not be analysed and were left out. Check the text above before processing.",
   "brainZReportPhotosNotAnalyzed": "Your photos could not be analysed: the on-device AI isn't ready (or this model can't read images). They were not added to today's report.",
@@ -4446,6 +4447,7 @@
       }
     }
   },
+  "aiJournalCloudDisabled": "Cloud AI is switched off in this build, so nothing is sent anywhere. Use the quick-capture bar on Today — it parses your text on the device.",
   "aiJournalStatusError": "Error: {error}",
   "@aiJournalStatusError": {
     "placeholders": {

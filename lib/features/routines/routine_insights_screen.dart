@@ -6,6 +6,7 @@ import 'package:lifeos/features/health/integrations/routine_health_sync.dart';
 import 'package:lifeos/features/routines/routine_analytics.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/features/routines/domain/routine_frequency_label.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// Loads every active routine + its completion logs and folds them into the
@@ -108,7 +109,8 @@ class RoutineInsightsScreen extends ConsumerWidget {
                         a.topRoutineName!, a.topRoutineLast30)),
               if (a.strongestWeekday != null)
                 _insightRow(context, Icons.calendar_today_outlined,
-                    l10n.routinesInsightStrongestWeekday, a.strongestWeekday!),
+                    l10n.routinesInsightStrongestWeekday,
+                    WeekdayLabels.short(l10n, a.strongestWeekday!)),
               const SizedBox(height: LifeTokens.space6),
               if (modules.isNotEmpty) ...[
                 Text(l10n.routinesModuleBreakdownLabel,

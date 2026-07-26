@@ -59,14 +59,12 @@ void main() {
           completedDates: ['2026-05-25', '2026-05-18', '2026-05-11'],
         ),
       ], now: now);
+      // v2 L-031(d) — hesap katmanı artık DİL BİLMEZ: etiket değil, gün
+      // indeksi (1=Pzt … 7=Paz) döner. Etiketi UI `WeekdayLabels.short` ile
+      // çevirir. 2026-05-25/18/11 hepsi Pazartesi.
       expect(a.strongestWeekday, isNotNull);
-      expect(
-        a.strongestWeekday,
-        const ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz']
-            .contains(a.strongestWeekday)
-            ? a.strongestWeekday
-            : 'INVALID',
-      );
+      expect(a.strongestWeekday, inInclusiveRange(1, 7));
+      expect(a.strongestWeekday, DateTime.parse('2026-05-25').weekday);
     });
 
     test('avgConsistency30d is the per-routine 30-day rate average', () {

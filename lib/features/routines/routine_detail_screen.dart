@@ -18,6 +18,7 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/features/brain/presentation/streak_views.dart';
 import 'package:lifeos/features/brain/routine_brain_sync.dart';
+import 'package:lifeos/features/routines/domain/routine_frequency_label.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// Loads a single routine + its log history for the detail screen.
@@ -89,11 +90,12 @@ class RoutineDetailScreen extends ConsumerWidget {
                 runSpacing: 6,
                 children: [
                   _Pill(
-                      label: _moduleLabel(r.moduleType),
+                      label: _moduleLabel(context, r.moduleType),
                       icon: _moduleIcon(r.moduleType),
                       color: _moduleColor(r.moduleType)),
                   _Pill(
-                      label: r.frequency,
+                      label: RoutineFrequency.label(
+                          AppLocalizations.of(context)!, r.frequency),
                       icon: Icons.repeat,
                       color: LifeTokens.inkSecondary),
                   if (r.critical)
@@ -639,19 +641,15 @@ class RoutineDetailScreen extends ConsumerWidget {
     }
   }
 
-  static String _moduleLabel(String m) {
-    switch (m) {
-      case 'health':
-        return 'Sağlık';
-      case 'education':
-        return 'Eğitim';
-      case 'finance':
-        return 'Finans';
-      case 'life':
-      default:
-        return 'Yaşam';
-    }
-  }
+  /// v2 L-031(c) — sabit Türkçe etiketler yerine çeviri (aynı dosyada
+  /// zaten doğru l10n örneği vardı).
+  static String _moduleLabel(BuildContext context, String m) => switch (m) {
+        'health' => AppLocalizations.of(context)!.lifeModuleHealth,
+        'education' => AppLocalizations.of(context)!.lifeModuleEducation,
+        'finance' => AppLocalizations.of(context)!.lifeModuleFinance,
+        'life' => AppLocalizations.of(context)!.lifeModuleLife,
+        _ => m,
+      };
 }
 
 /// Dereceli alışkanlık gücü çubuğu (v2 L2.1) — Loop habit-strength deseni.

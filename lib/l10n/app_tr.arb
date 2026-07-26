@@ -363,6 +363,7 @@
   "brainSetupResultRoleTag": "BEYİN · KURULDU",
   "brainSetupDisclaimer": "Verdiğin bilgiler cihazında kalır. Öneriler bilgilendirme amaçlıdır; teşhis/yatırım tavsiyesi değildir.",
   "brainSetupAddButton": "Ekle",
+  "brainZReportMicFailed": "Mikrofon başlatılamadı — kayıt başlamadı, hiçbir şey kaydedilmedi. Mikrofon iznini kontrol et ya da gününü aşağıya yazabilirsin.",
   "brainZReportPhotoPrompt": "Bu fotoğraftaki yiyecek ve içecekleri, kabaca porsiyonlarıyla birlikte tek kısa cümlede anlat. Emin değilsen tahmin etme, emin olmadığını söyle.",
   "brainZReportPhotosPartlyAnalyzed": "Bazı fotoğraflar analiz edilemedi ve dışarıda kaldı. İşlemeden önce yukarıdaki metni kontrol et.",
   "brainZReportPhotosNotAnalyzed": "Fotoğrafların analiz edilemedi: cihaz-içi AI hazır değil (ya da bu model görsel okuyamıyor). Bugünün raporuna eklenmediler.",
@@ -4440,6 +4441,7 @@
       }
     }
   },
+  "aiJournalCloudDisabled": "Bu sürümde bulut AI kapalı; hiçbir şey dışarı gönderilmiyor. Today ekranındaki hızlı giriş çubuğunu kullan — metnini cihazda çözümler.",
   "aiJournalStatusError": "Hata: {error}",
   "@aiJournalStatusError": {
     "placeholders": {

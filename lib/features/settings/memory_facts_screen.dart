@@ -112,7 +112,8 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
                       color: LifeTokens.inkSecondary,
                     ),
                     label: Text(
-                      'Ayarlar',
+                      // v2 L-031(f) — geri butonu sabit Türkçeydi.
+                      AppLocalizations.of(context)!.settingsTopBarTitle,
                       style: LifeType.body(
                         context,
                       ).copyWith(fontSize: 14, color: LifeTokens.inkSecondary),
@@ -346,20 +347,16 @@ class _FactRow extends StatelessWidget {
     }
   }
 
-  String _label(AppLocalizations l10n, String? cat) {
-    switch (cat) {
-      case 'health':
-        return 'Sağlık';
-      case 'finance':
-        return 'Finans';
-      case 'education':
-        return l10n.settingsDomainEducation;
-      case 'vehicle':
-        return 'Araç';
-      default:
-        return 'Yaşam';
-    }
-  }
+  /// v2 L-031(e) — dört etiketten üçü sabit Türkçeydi (biri doğru l10n
+  /// kullanıyordu, yani kopyala-yapıştır kalıntısı). AI Hafıza kartındaki
+  /// kategori rozeti 10 dilde Türkçe basılıyordu.
+  String _label(AppLocalizations l10n, String? cat) => switch (cat) {
+        'health' => l10n.settingsDomainHealth,
+        'finance' => l10n.settingsDomainFinance,
+        'education' => l10n.settingsDomainEducation,
+        'vehicle' => l10n.settingsDomainVehicle,
+        _ => l10n.settingsDomainLife,
+      };
 
   @override
   Widget build(BuildContext context) {

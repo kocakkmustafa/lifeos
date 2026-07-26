@@ -46,6 +46,19 @@ Rules:
 
   /// Build prompt and call Gemini, return parsed result.
   Future<AiParseResult> parse(AiInput input) async {
+    // v2 L12.2 — BULUT AI KİLL-SWITCH DELİĞİ (adversarial denetim bulgusu).
+    //
+    // `AiConfig.cloudAiEnabled` store build'lerinde false, `apiKey` boş; ama
+    // bu metot bayrağı HİÇ okumuyordu ve kullanıcının serbest günlük metnini
+    // doğrudan generativelanguage.googleapis.com'a POST ediyordu. Anahtar boş
+    // olduğu için Google 400 dönüyor — yani cevap gelmiyor — AMA İSTEK GÖVDESİ
+    // (kişisel metin) ZATEN GÖNDERİLMİŞ OLUYOR. Uygulamanın kendi vaadi:
+    // "sorularınız ve günlükleriniz cihazdan ÇIKMAZ" (legalPrivacyS1P8,
+    // yourDataAiBody, privacyHook3). Kapı burada kurulur; bayrak kapalıyken
+    // ağa HİÇBİR ŞEY çıkmaz.
+    if (!AiConfig.isConfigured) {
+      throw const AiParseException.cloudDisabled();
+    }
     final todayStr = DateTime.now().toIso8601String().split('T')[0];
 
     final userPrompt =
@@ -154,6 +167,13 @@ Rules:
 class AiParseException implements Exception {
   final String message;
   AiParseException(this.message);
+
+  /// Bulut AI derleme zamanında kapalı (store build'lerinin normal hâli).
+  /// Ekran bunu "hata" gibi değil, "bu özellik bu sürümde cihaz-içi AI ile
+  /// çalışır" biçiminde sunmalı — mesaj l10n'dan gelir, burada anahtar taşınır.
+  const AiParseException.cloudDisabled() : message = 'cloudDisabled';
+
+  bool get isCloudDisabled => message == 'cloudDisabled';
 
   @override
   String toString() => 'AiParseException: $message';

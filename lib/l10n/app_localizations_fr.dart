@@ -846,6 +846,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get brainSetupAddButton => 'Ajouter';
 
   @override
+  String get brainZReportMicFailed =>
+      'The microphone couldn\'t be started — recording did not begin and nothing was captured. Check the mic permission, or just type your day below.';
+
+  @override
   String get brainZReportPhotoPrompt =>
       'Describe what food and drink you see in this photo, with rough portion sizes. Answer in one short sentence. If you are not sure, say so instead of guessing.';
 
@@ -9841,6 +9845,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String aiJournalStatusApplied(int count) {
     return 'Applied $count actions';
   }
+
+  @override
+  String get aiJournalCloudDisabled =>
+      'Cloud AI is switched off in this build, so nothing is sent anywhere. Use the quick-capture bar on Today — it parses your text on the device.';
 
   @override
   String aiJournalStatusError(String error) {

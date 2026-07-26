@@ -52,6 +52,20 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
   /// çok-modlu değil). Ekran bunu açıkça söyler — sessizce yutmaz.
   bool _photosNotAnalyzed = false;
 
+  /// Konuşma tanıma için BCP-47 etiketi (`tr` → `tr-TR`). Uygulamanın aktif
+  /// dilinden türetilir; eskiden her yerde 'tr-TR' sabitti.
+  static String _sttLocaleFor(BuildContext context) {
+    final l = Localizations.localeOf(context);
+    final country = (l.countryCode ?? '').isNotEmpty
+        ? l.countryCode!
+        : l.languageCode.toUpperCase();
+    return '${l.languageCode}-$country';
+  }
+
+  /// Mikrofon açılamadı (izin yok / plugin yok) — kayıt göstergesi YANMAZ ve
+  /// kullanıcıya elle yazabileceği söylenir.
+  bool _micFailed = false;
+
   /// Fotoğraflar bu turda AI'a verildi mi (açıklamalar transkripte eklendi).
   /// İkinci basışta yeniden açıklanmaz — kullanıcı metni onaylamış olur.
   bool _photosDescribed = false;
@@ -85,6 +99,7 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
 
   // ── Sesli rapor ────────────────────────────────────────────────────
   Future<void> _toggleRecording() async {
+    final sttLocale = _sttLocaleFor(context);
     final audio = ref.read(audioCaptureServiceProvider);
     if (_recording) {
       // Durdur → ses yolu → transkribe.
@@ -108,7 +123,12 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
       String text = '';
       if (path != null && path.isNotEmpty) {
         try {
-          text = await ref.read(localAiServiceProvider).transcribe(path);
+          // v2 L12.2 — locale VERİLMİYORDU, imza varsayılanı 'tr-TR' idi:
+          // 10 dil yayınlayan uygulamada Türkçe olmayan 9 dildeki Pro
+          // abonesi boş/bozuk transkript alıyordu.
+          text = await ref
+              .read(localAiServiceProvider)
+              .transcribe(path, locale: sttLocale);
         } catch (_) {
           text = '';
         }
@@ -130,14 +150,27 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
         }
       });
     } else {
+      // v2 L12.2 — gösterge KOŞULSUZ yanıyordu: izin reddedilse ya da plugin
+      // patlasa bile kırmızı nabız + "Kaydediliyor" görünüyordu. Kullanıcı
+      // gününü baştan sona anlatıp durduruyor, hiçbir şey kaydedilmemiş
+      // oluyor ve bunu ASLA öğrenmiyordu. Artık mikrofon gerçekten açıldıysa
+      // yanar; açılmadıysa kullanıcıya söylenir.
+      var micStarted = false;
       try {
         await audio.start();
+        micStarted = true;
       } catch (_) {
-        // İzin/plugin yoksa sessizce yut — kullanıcı elle yazabilir.
+        micStarted = false;
       }
       if (!mounted) return;
-      // Kayıt göstergesini HEMEN göster — STT yedeği kurulumunu bekletme.
-      setState(() => _recording = true);
+      if (!micStarted) {
+        setState(() => _micFailed = true);
+        return;
+      }
+      setState(() {
+        _micFailed = false;
+        _recording = true;
+      });
       // STT yedeğini yalnız Gemma native ses YOKKEN (standard/basic profil)
       // ARKA PLANDA başlat. `full`/E4B'de native ses zaten çalışır; aynı
       // mikrofonu iki motorla paylaşıp o (çalışan) yolu bozmayalım.
@@ -146,7 +179,7 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
             await ref.read(localAiServiceProvider).activeModel();
         if (!activeModel.capabilities.contains(AiCapability.transcribe)) {
           if (await _sttFallback.initialize()) {
-            _sttFallback.startListening();
+            _sttFallback.startListening(localeId: sttLocale);
           }
         }
       } catch (_) {
@@ -348,6 +381,21 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
               ),
             ],
           ),
+          if (_micFailed) ...[
+            const SizedBox(height: LifeTokens.space3),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: LifeTokens.bgInset,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: LifeTokens.warning),
+              ),
+              child: Text(
+                AppLocalizations.of(context)!.brainZReportMicFailed,
+                style: LifeType.caption(context),
+              ),
+            ),
+          ],
           if (_photosPartlyFailed) ...[
             const SizedBox(height: LifeTokens.space3),
             Text(

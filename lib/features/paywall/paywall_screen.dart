@@ -219,11 +219,17 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                             ),
                             children: [
                               TextSpan(text: l10n.miscPaywallDisclaimerBody),
+                              // v2 L12.2 — bu metin ALTI ÇİZİLİ olduğu için
+                              // link gibi görünüyordu ama `recognizer` yoktu:
+                              // tıklanınca hiçbir şey olmuyordu (yanındaki
+                              // Şartlar/Gizlilik span'lerinde recognizer VAR).
+                              // Ölü link 3.1.2(c)/5.1.1 ret sebebi; bu bir
+                              // link değil, açıklama cümlesinin parçası —
+                              // link görünümü kaldırıldı.
                               TextSpan(
                                 text: l10n.miscPaywallRightOfWithdrawal,
                                 style: const TextStyle(
                                   color: LifeTokens.inkSecondary,
-                                  decoration: TextDecoration.underline,
                                 ),
                               ),
                               const TextSpan(text: ' · '),
