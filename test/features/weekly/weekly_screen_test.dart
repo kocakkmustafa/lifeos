@@ -290,6 +290,65 @@ void main() {
         reason: 'sıfır-metrikli satırlar aylık ortalamayı aşağı çekerdi');
   });
 
+  test('SONRADAN eklenen log bir sonraki görüntülemede sayıya YANSIR',
+      () async {
+    // Adversarial tur bulgusu: provider satır varsa olduğu gibi dönüyordu ve
+    // satırı tazeleyecek başka bir yol yoktu (olay veri yolu bağlı değil).
+    // Pazartesi "6,5 sa" gören kullanıcı hafta boyunca log girip Cuma yine
+    // "6,5 sa" görüyordu — KALICI BAYAT SAYI.
+    await seedHealth('2026-07-20', sleep: 6.0);
+
+    final container = ProviderContainer(
+      overrides: [appDatabaseProvider.overrideWithValue(db)],
+    );
+    addTearDown(container.dispose);
+
+    final first = await container.read(weeklySummaryProvider(weekKey).future);
+    expect(first!.metrics['health_sleep_avg'], 6.0);
+
+    await seedHealth('2026-07-21', sleep: 8.0);
+    container.invalidate(weeklySummaryProvider(weekKey));
+
+    final second = await container.read(weeklySummaryProvider(weekKey).future);
+    expect(second!.metrics['health_sleep_avg'], 7.0,
+        reason: 'eskiden 6,0 kalıyordu — satır varsa yeniden hesaplanmıyordu');
+  });
+
+  test('SOFT-SİLİNMİŞ log haftalık sayıya girmez', () async {
+    // Bu uygulamada silme = soft-delete. Orkestratör `deletedAt` filtresi
+    // uygulamıyordu: kullanıcının sildiği kayıt sayılmaya devam ediyordu.
+    await seedHealth('2026-07-20', sleep: 8.0);
+    await db.into(db.healthDailyLogs).insert(
+          HealthDailyLogsCompanion.insert(
+            id: 'h-silinmis',
+            date: '2026-07-21',
+            caloriesConsumed: 0,
+            protein: 0,
+            carbs: 0,
+            fats: 0,
+            waterMl: 0,
+            sleepHours: 2.0,
+            workoutCompleted: false,
+            cardioMinutes: 0,
+            stretchCompleted: false,
+            createdAt: DateTime(2026, 7, 21),
+            updatedAt: DateTime(2026, 7, 21),
+            deletedAt: Value(DateTime(2026, 7, 22)),
+          ),
+        );
+
+    final container = ProviderContainer(
+      overrides: [appDatabaseProvider.overrideWithValue(db)],
+    );
+    addTearDown(container.dispose);
+
+    final summary = await container.read(weeklySummaryProvider(weekKey).future);
+    expect(summary!.metrics['health_log_count'], 1,
+        reason: 'silinen kayıt sayılmamalı');
+    expect(summary.metrics['health_sleep_avg'], 8.0,
+        reason: 'silinen 2 saat ortalamayı düşürmemeli');
+  });
+
   test('veri olan haftaya bakmak satırı üretir ve kalıcılaştırır', () async {
     await seedHealth('2026-07-20', waterMl: 500, sleep: 6.0);
 

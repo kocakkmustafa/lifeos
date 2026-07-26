@@ -4549,9 +4549,9 @@
       }
     }
   },
-  "healthNoTrainingYet": "No training logged yet. Your workouts will appear here once you add them.",
+  "healthNoTrainingYet": "No training logged yet. Workout entry isn't available in this build yet.",
   "healthNoBodyDataYet": "No body composition data yet.",
-  "healthNoNutritionYet": "No nutrition logged yet. Your meals will appear here once you add them.",
+  "healthNoNutritionYet": "No nutrition logged yet. Meal entry isn't available in this build yet.",
   "healthNoMealsLogged": "No meals logged for today.",
   "healthBiologyTopBarLabel": "Health · Biology",
   "healthNoVitalsYet": "No vital measurements yet.",
@@ -4945,6 +4945,7 @@
   "paywallLabelMonthlySummary": "Monthly Summary",
   "paywallLabelHealthAnalytics": "Health Analytics",
   "paywallLabelEducationAnalytics": "Education Analytics",
+  "appShellOfflineBanner": "Offline — your changes are being saved locally",
   "paywallLabelAiJournal": "AI Journal",
   "lifeJournalSaveFailed": "Couldn't save — your text is still in the box, try again.",
   "paywallLabelTrackers": "Trackers",

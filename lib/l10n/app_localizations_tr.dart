@@ -9915,14 +9915,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get healthNoTrainingYet =>
-      'Henüz antrenman kaydı yok. Egzersizini ekleyince burada görünecek.';
+      'Henüz antrenman kaydı yok. Antrenman girişi bu sürümde henüz açık değil.';
 
   @override
   String get healthNoBodyDataYet => 'Henüz vücut kompozisyonu verisi yok.';
 
   @override
   String get healthNoNutritionYet =>
-      'Henüz beslenme kaydı yok. Öğünlerini ekleyince burada görünecek.';
+      'Henüz beslenme kaydı yok. Öğün girişi bu sürümde henüz açık değil.';
 
   @override
   String get healthNoMealsLogged => 'Bugün için kayıtlı öğün yok.';
@@ -10695,6 +10695,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get paywallLabelEducationAnalytics => 'Eğitim Analitiği';
+
+  @override
+  String get appShellOfflineBanner =>
+      'Çevrimdışı — değişikliklerin yerel kaydediliyor';
 
   @override
   String get paywallLabelAiJournal => 'AI Günlüğü';

@@ -42,27 +42,38 @@ class SummaryOrchestrator implements SummaryRecomputeRunner {
         final logsQueryEnd =
             '${weekEndDt.year}-${weekEndDt.month.toString().padLeft(2, '0')}-${weekEndDt.day.toString().padLeft(2, '0')}';
 
+        // v2 L-044 (adversarial düzeltme): `deletedAt.isNull()` ŞART.
+        // Bu uygulamada silme = SOFT-DELETE ("raw user data is never
+        // hard-deleted"); filtresiz okuma, kullanıcının sildiği kaydı
+        // haftalık sayıya katmaya devam ediyordu. Somut vaka: bir rutini
+        // 5 gün işaretleyip rutini silen kullanıcıya `/weekly` hâlâ
+        // "Alışkanlık tamamlama %100" diyordu.
         final healthLogs = await (_db.select(_db.healthDailyLogs)
-              ..where(
-                  (t) => t.date.isBetweenValues(logsQueryStart, logsQueryEnd)))
+              ..where((t) =>
+                  t.date.isBetweenValues(logsQueryStart, logsQueryEnd) &
+                  t.deletedAt.isNull()))
             .get();
         final studyLogs = await (_db.select(_db.studyDailyLogs)
-              ..where(
-                  (t) => t.date.isBetweenValues(logsQueryStart, logsQueryEnd)))
+              ..where((t) =>
+                  t.date.isBetweenValues(logsQueryStart, logsQueryEnd) &
+                  t.deletedAt.isNull()))
             .get();
         final routineLogs = await (_db.select(_db.routineLogs)
-              ..where(
-                  (t) => t.date.isBetweenValues(logsQueryStart, logsQueryEnd)))
+              ..where((t) =>
+                  t.date.isBetweenValues(logsQueryStart, logsQueryEnd) &
+                  t.deletedAt.isNull()))
             .get();
         final dailyEntries = await (_db.select(_db.dailyEntries)
-              ..where(
-                  (t) => t.date.isBetweenValues(logsQueryStart, logsQueryEnd)))
+              ..where((t) =>
+                  t.date.isBetweenValues(logsQueryStart, logsQueryEnd) &
+                  t.deletedAt.isNull()))
             .get();
         // v2 L-044: hizalama günleri de haftalık özete girer — `/weekly`
         // "Hizalama" kartının kaynağı budur.
         final alignmentDays = await (_db.select(_db.alignmentDays)
-              ..where(
-                  (t) => t.date.isBetweenValues(logsQueryStart, logsQueryEnd)))
+              ..where((t) =>
+                  t.date.isBetweenValues(logsQueryStart, logsQueryEnd) &
+                  t.deletedAt.isNull()))
             .get();
 
         final newWeek = WeeklySummaryCalculator.compute(

@@ -10,12 +10,20 @@ import 'package:lifeos/shared/design/tokens.dart';
 
 /// `/health/fitness` — antrenman + vücut kompozisyonu.
 ///
-/// v2 L-043 — SPLIT-BRAIN KAPANDI. Bu ekran `bodyComp` anahtarını okuyordu;
-/// o anahtara yazan kod yoktu. Kullanıcı ölçümünü GERÇEKTEN kaydediyordu
-/// (`saveBiometric('weight'|'body_fat')` + `saveBodyMeasurement`) ve
-/// `/health/body-measurements`'ta görüyordu — burada ise "Henüz vücut verisi
-/// yok" KALICI yazıyordu. Aynı şey `fitness` anahtarı için de geçerliydi.
-/// Artık her iki bölüm de tek yazarın (`HealthRepositoryV2`) deposunu okur.
+/// v2 L-043 — VÜCUT KOMPOZİSYONU split-brain'i KAPANDI. Bu ekran `bodyComp`
+/// anahtarını okuyordu; o anahtara yazan kod yoktu. Kullanıcı ölçümünü
+/// GERÇEKTEN kaydediyordu (`saveBiometric('weight'|'body_fat')` +
+/// `saveBodyMeasurement`) ve `/health/body-measurements`'ta görüyordu —
+/// burada ise "Henüz vücut verisi yok" KALICI yazıyordu. O yarı kapandı.
+///
+/// ⚠️ ANTRENMAN BÖLÜMÜ İÇİN KAPANMADI (adversarial tur, 2026-07-27).
+/// `trainingEntriesProvider` `workouts_list`/`cardio_list` okuyor ama
+/// `saveWorkout`/`saveCardioSession`'ın lib içinde **0 çağıranı** var;
+/// kullanıcının antrenman girdiği gerçek yol `training_management_repository`
+/// ve o BAŞKA bir anahtara (`health_training_programs`) yazıyor. Yani okuyucu
+/// bir yazarsız anahtardan başka bir yazarsız anahtara taşındı. Boş-durum
+/// metni bu yüzden artık "ekleyince görünecek" DEMİYOR — kayıt girişi bu
+/// sürümde yok ve bunu söylemek zorundayız. Kapanışı: DEFTER L-051/L-057.
 class FitnessDetailScreen extends ConsumerWidget {
   const FitnessDetailScreen({super.key});
 
@@ -164,16 +172,18 @@ class _BodyComposition extends StatelessWidget {
 
     // Yalnız GERÇEKTEN kaydı olan istatistik çizilir — eksik olan için
     // "-" basmak yerine sütun hiç açılmaz.
+    final m = snapshot.measurement;
     final stats = <(String, String)>[
       if (snapshot.weightKg != null)
         (l10n.healthStatWeight, '${decimal.format(snapshot.weightKg)} kg'),
       if (snapshot.bodyFatPct != null)
         (l10n.healthStatFat, '${decimal.format(snapshot.bodyFatPct)}%'),
-      if (snapshot.measurement?.waistCm != null)
-        (
-          l10n.healthStatWaist,
-          '${decimal.format(snapshot.measurement!.waistCm)} cm'
-        ),
+      if (m?.waistCm != null)
+        (l10n.healthMeasureWaist, '${decimal.format(m!.waistCm)} cm'),
+      if (m?.hipsCm != null)
+        (l10n.healthMeasureHip, '${decimal.format(m!.hipsCm)} cm'),
+      if (m?.chestCm != null)
+        (l10n.healthMeasureChest, '${decimal.format(m!.chestCm)} cm'),
     ];
 
     return Column(

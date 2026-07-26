@@ -449,16 +449,23 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
           );
         }
         final l10n = AppLocalizations.of(context)!;
+        final m = snapshot.measurement;
+        // Kaydedilebilen ALTI türün altısı da gösterilir. Önceki sürüm
+        // yalnız kilo/yağ/bel çiziyordu: yalnız göğüs ölçüsü giren kullanıcı
+        // "veri var" durumundaydı ama tek bir satır bile göremiyordu.
         final rows = <(String, String)>[
           if (snapshot.weightKg != null)
             (l10n.healthStatWeight, '${decimal.format(snapshot.weightKg)} kg'),
           if (snapshot.bodyFatPct != null)
             (l10n.healthStatFat, '${decimal.format(snapshot.bodyFatPct)}%'),
-          if (snapshot.measurement?.waistCm != null)
-            (
-              l10n.healthStatWaist,
-              '${decimal.format(snapshot.measurement!.waistCm)} cm'
-            ),
+          if (m?.waistCm != null)
+            (l10n.healthMeasureWaist, '${decimal.format(m!.waistCm)} cm'),
+          if (m?.hipsCm != null)
+            (l10n.healthMeasureHip, '${decimal.format(m!.hipsCm)} cm'),
+          if (m?.chestCm != null)
+            (l10n.healthMeasureChest, '${decimal.format(m!.chestCm)} cm'),
+          if (m?.leftArmCm != null)
+            (l10n.healthMeasureArm, '${decimal.format(m!.leftArmCm)} cm'),
         ];
         // Ölçüm TARİHİ zorunlu: bu bölüm "en son" kaydı gösteriyor ve
         // pencere 2020'ye kadar açık. Tarihsiz gösterilen aylar öncesi bir

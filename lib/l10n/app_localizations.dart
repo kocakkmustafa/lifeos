@@ -18091,7 +18091,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthNoTrainingYet.
   ///
   /// In en, this message translates to:
-  /// **'No training logged yet. Your workouts will appear here once you add them.'**
+  /// **'No training logged yet. Workout entry isn\'t available in this build yet.'**
   String get healthNoTrainingYet;
 
   /// No description provided for @healthNoBodyDataYet.
@@ -18103,7 +18103,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthNoNutritionYet.
   ///
   /// In en, this message translates to:
-  /// **'No nutrition logged yet. Your meals will appear here once you add them.'**
+  /// **'No nutrition logged yet. Meal entry isn\'t available in this build yet.'**
   String get healthNoNutritionYet;
 
   /// No description provided for @healthNoMealsLogged.
@@ -19389,6 +19389,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Education Analytics'**
   String get paywallLabelEducationAnalytics;
+
+  /// No description provided for @appShellOfflineBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline — your changes are being saved locally'**
+  String get appShellOfflineBanner;
 
   /// No description provided for @paywallLabelAiJournal.
   ///

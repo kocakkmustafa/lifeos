@@ -9776,14 +9776,14 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get healthNoTrainingYet =>
-      'No training logged yet. Your workouts will appear here once you add them.';
+      'No training logged yet. Workout entry isn\'t available in this build yet.';
 
   @override
   String get healthNoBodyDataYet => 'No body composition data yet.';
 
   @override
   String get healthNoNutritionYet =>
-      'No nutrition logged yet. Your meals will appear here once you add them.';
+      'No nutrition logged yet. Meal entry isn\'t available in this build yet.';
 
   @override
   String get healthNoMealsLogged => 'No meals logged for today.';
@@ -10563,6 +10563,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get paywallLabelEducationAnalytics => 'Education Analytics';
+
+  @override
+  String get appShellOfflineBanner =>
+      'Offline — your changes are being saved locally';
 
   @override
   String get paywallLabelAiJournal => 'AI Journal';

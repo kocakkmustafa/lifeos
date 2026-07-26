@@ -65,12 +65,25 @@ final weekCursorAtCurrentProvider = Provider<bool>((ref) {
 final weeklySummaryProvider = FutureProvider.autoDispose
     .family<WeeklySummary?, String>((ref, weekStart) async {
   final repo = ref.watch(summaryRepositoryProvider);
-  final existing = await repo.getWeeklySummary(weekStart);
-  if (existing != null) return existing;
+  // `ref` await'ten SONRA kullanılmamalı: autoDispose provider bekleme
+  // sırasında atılırsa (hızlı hafta gezinme / geri tuşu) hata fırlar ve
+  // ekran veri VARKEN "veri yok" çizerdi. İkisini de önden çöz.
+  final orchestrator = ref.watch(summaryOrchestratorProvider);
 
-  await ref
-      .watch(summaryOrchestratorProvider)
-      .recomputeForDates({DateTime.parse(weekStart)});
+  // HER görüntülemede yeniden hesapla.
+  //
+  // Adversarial tur (2026-07-27) bunu yakaladı: önceki sürüm satır varsa
+  // olduğu gibi dönüyordu. Satırı tazeleyecek BAŞKA hiçbir yol da yok
+  // (bkz. DEFTER L-056: olay veri yolu write-repo'lara hiç bağlanmamış).
+  // Sonuç: Pazartesi `/weekly` açan kullanıcı "6,5 sa" görüyor, hafta
+  // boyunca log giriyor, Cuma yine "6,5 sa" görüyordu — KALICI BAYAT SAYI.
+  // L-044'ün içeriğe duyarlı hash'i tam da bunun için yazılmıştı ama
+  // hiç çağrılmadığı için işe yaramıyordu.
+  //
+  // Maliyet sınırlı: 5 sorgu + hash karşılaştırması. Hash aynıysa
+  // orkestratör YAZMAZ (`sourceVersionHash` kapısı), yani gereksiz yazma
+  // olmaz — hesabın kendisi zaten haftaya sınırlı.
+  await orchestrator.recomputeForDates({DateTime.parse(weekStart)});
   return repo.getWeeklySummary(weekStart);
 });
 

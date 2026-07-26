@@ -53,21 +53,59 @@ final _latestBiometricProvider =
 
 final bodyCompositionSnapshotProvider =
     FutureProvider<BodyCompositionSnapshot>((ref) async {
+  final repo = ref.watch(healthRepoV2Provider);
   final weight = await ref.watch(_latestBiometricProvider('weight').future);
   final fat = await ref.watch(_latestBiometricProvider('body_fat').future);
-  final measurements = await ref.watch(bodyMeasurementsProvider.future);
 
-  BodyMeasurementRecord? latest;
+  // Adversarial tur (2026-07-27) iki delik buldu — ikisi de aynı kökten:
+  //
+  // (1) ZAMAN FİLTRESİ YUTUYORDU. `bodyMeasurementsProvider`
+  //     `healthTimeFilterProvider`a bağlı (varsayılan: son 7 gün). 1 Temmuz'da
+  //     bel ölçüsü giren kullanıcı 20 Temmuz'da "Henüz vücut verisi yok"
+  //     görüyordu — kapattığımız bug'ın ta kendisi, 7 günlük pencerenin
+  //     arkasında. Biyometri tarafında bu bilinçli olarak geniş pencereyle
+  //     çözülmüştü; ölçüm tarafına uygulanmamıştı.
+  // (2) HER KAYIT TEK ALAN DOLDURUYOR. `health_screen` "Bel 85" için
+  //     `BodyMeasurementRecord(date: now, waistCm: 85)`, sonra "Kalça 95"
+  //     için ayrı bir kayıt yazıyor. Yalnız EN SON kaydı almak, bir önceki
+  //     ölçümü EKRANDAN SİLİYORDU: iki "kaydedildi" mesajı, sıfır satır.
+  //     Alan alan en yeni dolu değer birleştirilir.
+  final measurements =
+      await repo.getBodyMeasurements(DateTime(2020), DateTime.now());
+
+  BodyMeasurementRecord? merged;
   if (measurements.isNotEmpty) {
-    final sorted = [...measurements]
+    final oldestFirst = [...measurements]
       ..sort((a, b) => a.date.compareTo(b.date));
-    latest = sorted.last;
+    double? pick(double? Function(BodyMeasurementRecord) f) {
+      double? out;
+      for (final m in oldestFirst) {
+        final v = f(m);
+        if (v != null) out = v;
+      }
+      return out;
+    }
+
+    merged = BodyMeasurementRecord(
+      date: oldestFirst.last.date,
+      chestCm: pick((m) => m.chestCm),
+      waistCm: pick((m) => m.waistCm),
+      hipsCm: pick((m) => m.hipsCm),
+      leftArmCm: pick((m) => m.leftArmCm),
+      rightArmCm: pick((m) => m.rightArmCm),
+      leftThighCm: pick((m) => m.leftThighCm),
+      rightThighCm: pick((m) => m.rightThighCm),
+      leftCalfCm: pick((m) => m.leftCalfCm),
+      rightCalfCm: pick((m) => m.rightCalfCm),
+      neckCm: pick((m) => m.neckCm),
+      shouldersCm: pick((m) => m.shouldersCm),
+    );
   }
 
   return BodyCompositionSnapshot(
     weightKg: weight?.value,
     bodyFatPct: fat?.value,
-    measurement: latest,
+    measurement: merged,
   );
 });
 

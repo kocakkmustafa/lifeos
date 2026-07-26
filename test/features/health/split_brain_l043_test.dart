@@ -109,6 +109,43 @@ void main() {
     expect(snapshot.weightKg, 81.0);
   });
 
+  test('ARDIŞIK ölçümler birbirini EKRANDAN SİLMEZ', () async {
+    // Adversarial tur bulgusu: her kayıt tek alan dolduruyor ve yalnız EN SON
+    // kayıt okunuyordu. "Bel 85" kaydet → görünür; "Kalça 95" kaydet → en son
+    // kaydın waistCm'i null olduğu için BEL SATIRI KAYBOLUYORDU.
+    final container = makeContainer();
+    final repo = container.read(healthRepoV2Provider);
+
+    await repo.saveBodyMeasurement(
+        BodyMeasurementRecord(date: DateTime(2026, 7, 20), waistCm: 85));
+    await repo.saveBodyMeasurement(
+        BodyMeasurementRecord(date: DateTime(2026, 7, 21), hipsCm: 95));
+
+    final snapshot =
+        await container.read(bodyCompositionSnapshotProvider.future);
+
+    expect(snapshot.measurement?.waistCm, 85, reason: 'bel kaybolmamalı');
+    expect(snapshot.measurement?.hipsCm, 95);
+  });
+
+  test('7 GÜNDEN eski ölçüm zaman filtresine takılıp KAYBOLMAZ', () async {
+    // `bodyMeasurementsProvider` `healthTimeFilterProvider`a bağlıydı
+    // (varsayılan: son 7 gün) → 3 hafta önce ölçüm giren kullanıcı
+    // "Henüz vücut verisi yok" görüyordu. Kapandığı iddia edilen bug,
+    // 7 günlük pencerenin arkasında duruyordu.
+    final container = makeContainer();
+    final repo = container.read(healthRepoV2Provider);
+
+    final threeWeeksAgo = DateTime.now().subtract(const Duration(days: 21));
+    await repo.saveBodyMeasurement(
+        BodyMeasurementRecord(date: threeWeeksAgo, waistCm: 82));
+
+    final snapshot =
+        await container.read(bodyCompositionSnapshotProvider.future);
+    expect(snapshot.hasData, isTrue);
+    expect(snapshot.measurement?.waistCm, 82);
+  });
+
   test('antrenman ve kardiyo kayıtları tek listede, yeniden eskiye', () async {
     final container = makeContainer();
     final repo = container.read(healthRepoV2Provider);
