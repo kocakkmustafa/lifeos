@@ -5,7 +5,6 @@ import 'package:lifeos/features/finance/screens/finance_rules_screen.dart';
 import 'package:lifeos/features/settings/household_screen.dart';
 import 'package:lifeos/features/settings/memory_facts_screen.dart';
 import 'package:lifeos/features/settings/mentor_persona_screen.dart';
-import 'package:lifeos/features/onboarding/onboarding_screen.dart';
 import 'package:lifeos/features/health_logs/health_logs_screen.dart';
 import 'package:lifeos/features/backup_restore/backup_restore_screen.dart';
 import 'package:lifeos/features/export/export_screen.dart';
@@ -24,9 +23,14 @@ final List<RouteBase> settingsRoutes = [
   GoRoute(
       path: '/settings/profile',
       builder: (_, _) => const UserProfileScreen()),
-  GoRoute(
-      path: '/settings/identity',
-      builder: (_, _) => const OnboardingScreen()),
+  // v2 L-021 triyajı — SİLİNDİ (kendi önerimin düzeltmesi).
+  // Başta "BAĞLA" önermiştim; sonra kanıt aksini gösterdi:
+  //  * `/settings/identity` ESKİ v1 `OnboardingScreen`'e bakıyor, canlı akış
+  //    `OnboardingV2Screen` (`router.dart:121`);
+  //  * kimlik düzenleme zaten `/settings/profile` satırında var;
+  //  * o ekran, gizlilik politikasıyla ÇELİŞEN ölü bir "AI sorguları Google
+  //    Gemini'ya gönderilir" onay kutusu taşıyor (L12.2 denetimi) — bağlamak
+  //    kullanıcıya yanlış bir beyan göstermek olurdu.
   GoRoute(
       path: '/settings/mentor-persona',
       builder: (_, _) => const MentorPersonaScreen()),

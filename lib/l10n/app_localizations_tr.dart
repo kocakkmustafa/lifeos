@@ -2177,6 +2177,18 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthNutritionPlansSub => 'Akdeniz, Keto, IF, Cut/Bulk · 9 plan';
 
   @override
+  String get healthHubMedsTitle => 'İlaçlar';
+
+  @override
+  String get healthHubMedsSub => 'Ne aldığını ve ne zaman aldığını takip et';
+
+  @override
+  String get healthHubStretchTitle => 'Esneme programı';
+
+  @override
+  String get healthHubStretchSub => 'Adım adım hareketlilik rutini';
+
+  @override
   String get healthSupplementStacks => 'Supplement stack\'leri';
 
   @override
@@ -4831,6 +4843,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsRowIdentitySub => 'Biyometriler, hedef, sleep window';
+
+  @override
+  String get settingsRowArchivedCategoriesTitle => 'Arşivlenen kategoriler';
+
+  @override
+  String get settingsRowArchivedCategoriesSub =>
+      'Arşivlediklerini gör ve geri getir';
 
   @override
   String get settingsRowMentorPersonaTitle => 'Mentor Persona';

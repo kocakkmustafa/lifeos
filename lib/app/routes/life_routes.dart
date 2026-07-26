@@ -6,7 +6,6 @@ import 'package:lifeos/features/life/screens/goal_setting_screen.dart';
 import 'package:lifeos/features/assets/screens/assets_list_screen.dart';
 import 'package:lifeos/features/assets/screens/asset_form_screen.dart';
 import 'package:lifeos/features/assets/screens/asset_detail_screen.dart';
-import 'package:lifeos/features/z_raporu/z_raporu_screen.dart';
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
 import 'package:lifeos/features/life/screens/breathing_screen.dart';
 import 'package:lifeos/features/templates/universal_template_screen.dart';
@@ -67,10 +66,9 @@ final List<RouteBase> lifeRoutes = [
   // Eski `/vehicle` rotası — geriye dönük uyumluluk için yönlendirme.
   GoRoute(path: '/vehicle', redirect: (_, _) => '/assets'),
 
-  // ── Z-Raporu (Daily Debrief) ────────────────────────
-  GoRoute(
-      path: '/z-raporu',
-      builder: (_, _) => const ZRaporuScreen()),
+  // v2 L-021 triyajı — SİLİNDİ. `/z-raporu` → `ZRaporuScreen`, ama ÇALIŞAN
+  // Z-Rapor ayrı bir sınıf: `ZReportScreen` @ `/brain/z-report` (Ayarlar +
+  // NowCard'dan ulaşılıyor). Bu, eski bir paralel implementasyondu.
 
   // ── Cross-Domain Insights ───────────────────────────
   GoRoute(

@@ -2157,6 +2157,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthNutritionPlansSub => '지중해식, 키토, 간헐적 단식, 감량/증량 · 9개 플랜';
 
   @override
+  String get healthHubMedsTitle => 'Medications';
+
+  @override
+  String get healthHubMedsSub => 'Track what you take and when';
+
+  @override
+  String get healthHubStretchTitle => 'Stretching program';
+
+  @override
+  String get healthHubStretchSub => 'Mobility routine, step by step';
+
+  @override
   String get healthSupplementStacks => '보충제 스택';
 
   @override
@@ -4759,6 +4771,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsRowIdentitySub => '생체 정보, 목표, 수면 시간대';
+
+  @override
+  String get settingsRowArchivedCategoriesTitle => 'Archived categories';
+
+  @override
+  String get settingsRowArchivedCategoriesSub =>
+      'See and restore what you archived';
 
   @override
   String get settingsRowMentorPersonaTitle => '멘토 페르소나';

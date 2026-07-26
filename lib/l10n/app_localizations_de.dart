@@ -2197,6 +2197,18 @@ class AppLocalizationsDe extends AppLocalizations {
       'Mediterran, Keto, IF, Cut/Bulk · 9 Pläne';
 
   @override
+  String get healthHubMedsTitle => 'Medications';
+
+  @override
+  String get healthHubMedsSub => 'Track what you take and when';
+
+  @override
+  String get healthHubStretchTitle => 'Stretching program';
+
+  @override
+  String get healthHubStretchSub => 'Mobility routine, step by step';
+
+  @override
   String get healthSupplementStacks => 'Supplement-Stacks';
 
   @override
@@ -4864,6 +4876,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsRowIdentitySub => 'Biometrie, Ziele, Schlaffenster';
+
+  @override
+  String get settingsRowArchivedCategoriesTitle => 'Archived categories';
+
+  @override
+  String get settingsRowArchivedCategoriesSub =>
+      'See and restore what you archived';
 
   @override
   String get settingsRowMentorPersonaTitle => 'Mentor-Persona';
