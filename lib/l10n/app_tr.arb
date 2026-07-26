@@ -4888,6 +4888,11 @@
   "paywallLabelMonthlySummary": "Aylık Özet",
   "paywallLabelHealthAnalytics": "Sağlık Analitiği",
   "paywallLabelEducationAnalytics": "Eğitim Analitiği",
+  "paywallLabelAiJournal": "AI Günlüğü",
+  "lifeJournalSaveFailed": "Kaydedilemedi — metnin kutuda duruyor, tekrar dene.",
+  "paywallLabelTrackers": "Takipçiler",
+  "paywallLabelCrossDomain": "Alanlar Arası İçgörüler",
+  "paywallLabelZReport": "Z-Raporu",
   "unitMinutesShort": "{value} dk",
   "@unitMinutesShort": {
     "placeholders": {

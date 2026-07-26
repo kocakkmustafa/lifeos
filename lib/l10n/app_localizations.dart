@@ -19390,6 +19390,36 @@ abstract class AppLocalizations {
   /// **'Education Analytics'**
   String get paywallLabelEducationAnalytics;
 
+  /// No description provided for @paywallLabelAiJournal.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Journal'**
+  String get paywallLabelAiJournal;
+
+  /// No description provided for @lifeJournalSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save — your text is still in the box, try again.'**
+  String get lifeJournalSaveFailed;
+
+  /// No description provided for @paywallLabelTrackers.
+  ///
+  /// In en, this message translates to:
+  /// **'Trackers'**
+  String get paywallLabelTrackers;
+
+  /// No description provided for @paywallLabelCrossDomain.
+  ///
+  /// In en, this message translates to:
+  /// **'Cross-Domain Insights'**
+  String get paywallLabelCrossDomain;
+
+  /// No description provided for @paywallLabelZReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Z-Report'**
+  String get paywallLabelZReport;
+
   /// No description provided for @unitMinutesShort.
   ///
   /// In en, this message translates to:

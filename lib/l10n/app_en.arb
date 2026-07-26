@@ -4945,6 +4945,11 @@
   "paywallLabelMonthlySummary": "Monthly Summary",
   "paywallLabelHealthAnalytics": "Health Analytics",
   "paywallLabelEducationAnalytics": "Education Analytics",
+  "paywallLabelAiJournal": "AI Journal",
+  "lifeJournalSaveFailed": "Couldn't save — your text is still in the box, try again.",
+  "paywallLabelTrackers": "Trackers",
+  "paywallLabelCrossDomain": "Cross-Domain Insights",
+  "paywallLabelZReport": "Z-Report",
   "unitMinutesShort": "{value} min",
   "@unitMinutesShort": {
     "placeholders": {

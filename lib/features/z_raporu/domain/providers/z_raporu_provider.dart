@@ -178,14 +178,14 @@ class ZRaporuNotifier extends StateNotifier<ZRaporuState> {
     }
   }
 
+  /// v2 L-046: eski sürüm `catch { /* silently fail */ }` ile susuyordu —
+  /// yorumu "rapor bellekte kalır" diyordu ama bellek uygulama kapanınca
+  /// gider; kullanıcı raporunun kaydedildiğini sanıyordu. Artık istisna
+  /// yukarı taşınır ve çağıran `recordingState: error` durumuna geçer.
   Future<void> _saveReportToHive(ZReportEntry entry) async {
-    try {
-      await _ensureBoxOpen();
-      final box = Hive.box<Map>(_boxName);
-      await box.put(entry.id, entry.toMap());
-    } catch (e) {
-      // Silently fail, report still in memory
-    }
+    await _ensureBoxOpen();
+    final box = Hive.box<Map>(_boxName);
+    await box.put(entry.id, entry.toMap());
   }
 
   List<String> _extractDomains(ZReportResult result) {

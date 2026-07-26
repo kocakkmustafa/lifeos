@@ -10753,6 +10753,22 @@ class AppLocalizationsDe extends AppLocalizations {
   String get paywallLabelEducationAnalytics => 'Education Analytics';
 
   @override
+  String get paywallLabelAiJournal => 'AI Journal';
+
+  @override
+  String get lifeJournalSaveFailed =>
+      'Couldn\'t save — your text is still in the box, try again.';
+
+  @override
+  String get paywallLabelTrackers => 'Trackers';
+
+  @override
+  String get paywallLabelCrossDomain => 'Cross-Domain Insights';
+
+  @override
+  String get paywallLabelZReport => 'Z-Report';
+
+  @override
   String unitMinutesShort(String value) {
     return '$value min';
   }

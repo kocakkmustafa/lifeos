@@ -229,7 +229,7 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
     if (!ref
         .read(premiumServiceProvider)
         .hasAccess(PremiumFeature.aiCompanion)) {
-      await showPaywall(context, contextLabel: 'Z-Raporu');
+      await showPaywall(context, contextLabel: AppLocalizations.of(context)!.paywallLabelZReport);
       return;
     }
 

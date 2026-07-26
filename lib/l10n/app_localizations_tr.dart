@@ -10697,6 +10697,22 @@ class AppLocalizationsTr extends AppLocalizations {
   String get paywallLabelEducationAnalytics => 'Eğitim Analitiği';
 
   @override
+  String get paywallLabelAiJournal => 'AI Günlüğü';
+
+  @override
+  String get lifeJournalSaveFailed =>
+      'Kaydedilemedi — metnin kutuda duruyor, tekrar dene.';
+
+  @override
+  String get paywallLabelTrackers => 'Takipçiler';
+
+  @override
+  String get paywallLabelCrossDomain => 'Alanlar Arası İçgörüler';
+
+  @override
+  String get paywallLabelZReport => 'Z-Raporu';
+
+  @override
   String unitMinutesShort(String value) {
     return '$value dk';
   }

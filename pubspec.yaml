@@ -63,7 +63,12 @@ dependencies:
   # record 7.x needs Dart >=3.12; this toolchain is 3.11, so pinned to the 6.x
   # line (last supporting Dart 3.11). Bump to ^7 once the SDK floor rises.
   record: ^6.2.1
-  geolocator: ^14.0.2
+  # v2 L-047: `geolocator` KALDIRILDI — Dart tarafında 0 çağrısı vardı ve
+  # `NSLocation*` purpose string'i yoktu. Konum API'si linklenmiş ama
+  # gerekçesi beyan edilmemiş bir binary, mağaza taramasında ve App
+  # Privacy/Data Safety beyanında uyuşmazlık riskidir. Konum yakalama
+  # gerçek impl'i (capture_services stub'larının arkası) yazıldığında
+  # purpose string'lerle BİRLİKTE geri gelir.
   fl_chart: ^1.1.1
   table_calendar: ^3.2.0
   timeago: ^3.7.1

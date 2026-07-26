@@ -18,8 +18,10 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 
     <!-- Biometric auth (local_auth paketi için) -->
-    <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
-    <uses-permission android:name="android.permission.USE_FINGERPRINT"/>
+    <!-- v2 L-047: USE_BIOMETRIC / USE_FINGERPRINT KALDIRILDI. `local_auth`
+         pubspec'te yok ve kod tabanında biyometrik kilit YOK; kullanılmayan
+         izin beyanı mağaza incelemesinde ve Data Safety formunda uyuşmazlık
+         üretir. Biyometrik kilit gerçekten yazıldığında geri eklenir. -->
 
     <!-- Health Connect read permissions (read only; uygulama veri yazmıyor).
          Matches exactly the 7 types requested in
