@@ -210,7 +210,41 @@ void main() {
     await moveCursor(tester);
 
     expect(find.text('Başka bir haftanın metni.'), findsNothing);
-    expect(find.textContaining('Henüz refleksiyon yok'), findsOneWidget);
+  });
+
+  // ── Üreticisi koşamayan bölüm HİÇ ÇİZİLMEZ ──────────────────────────────
+  //
+  // Adversarial tur bulgusu: refleksiyon bölümünün tek üreticisi
+  // `SmartMemoryService` ve o BULUT AI gerektiriyor; `build_store.sh`
+  // `ENABLE_CLOUD_AI`/`GEMINI_API_KEY` define'larını BİLİNÇLİ olarak
+  // geçmiyor. Yani mağaza build'inde bölüm YAPISAL OLARAK asla dolamazdı —
+  // ama boş-durum metni "…takip ettikçe burada görünür" diyordu. Testler
+  // `ENABLE_CLOUD_AI` olmadan koşar, yani mağaza build'inin tam koşulu.
+
+  testWidgets(
+      'bulut AI kapalıyken ve içgörü yokken refleksiyon bölümü HİÇ ÇİZİLMEZ',
+      (tester) async {
+    await pumpScreen(tester);
+    await moveCursor(tester);
+
+    expect(find.text('3 SORULUK İNZİVA'), findsNothing,
+        reason: 'üreticisi koşamayan bölüm vaat üretmemeli');
+    expect(find.textContaining('Henüz refleksiyon yok'), findsNothing);
+  });
+
+  testWidgets('eski bir build\'den kalan içgörü VARSA bölüm yine gösterilir',
+      (tester) async {
+    await pumpScreen(tester, insights: [
+      {
+        'startDate': '2026-07-18',
+        'endDate': '2026-07-24',
+        'weekly_summary': 'Eski build içgörüsü.',
+      },
+    ]);
+    await moveCursor(tester);
+
+    expect(find.text('3 SORULUK İNZİVA'), findsOneWidget);
+    expect(find.text('Eski build içgörüsü.'), findsOneWidget);
   });
 
   // ── Hafta imleci ────────────────────────────────────────────────────────

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import 'package:lifeos/core/config/ai_config.dart';
 import 'package:lifeos/domain/summary/entities/weekly_summary.dart';
 import 'package:lifeos/domain/summary/services/weekly_summary_calculator.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
@@ -90,22 +91,41 @@ class WeeklyScreen extends ConsumerWidget {
                     message: l10n.weeklyEssenceEmpty,
                   ),
           ),
-          const SizedBox(height: LifeTokens.space5),
-          Text(l10n.miscWeeklySectionRetreat,
-              style: LifeType.sectionLabel(context)),
-          const SizedBox(height: LifeTokens.space2),
-          insightAsync.when(
-            loading: () => const SizedBox(height: LifeTokens.space5),
-            error: (_, _) => EmptyState(
-              icon: Icons.self_improvement_outlined,
-              message: l10n.weeklyReflectionEmpty,
-            ),
-            data: (insight) => insight == null
-                ? EmptyState(
+          // Refleksiyon bölümü — ÜRETİCİSİ ÇALIŞABİLİYORSA çizilir.
+          //
+          // Adversarial tur (2026-07-27) yakaladı: bu bölümü eklemek, tam da
+          // bu dalganın avladığı hatayı üretiyordu. Tek üreticisi
+          // `SmartMemoryService` ve o BULUT AI gerektiriyor; `build_store.sh`
+          // `ENABLE_CLOUD_AI`/`GEMINI_API_KEY` define'larını BİLİNÇLİ olarak
+          // geçmiyor (gizlilik kapısı). Yani mağaza build'inde bu bölüm
+          // YAPISAL OLARAK asla dolamazdı — ama boş-durum metni
+          // "…takip ettikçe burada görünür" diyordu. Karşılıksız söz.
+          //
+          // Kural: elde gösterilecek bir içgörü VARSA göster (eski bir
+          // build'den kalmış olabilir); yoksa yalnız üretici gerçekten
+          // koşabiliyorken "birikince gelecek" DE. İkisi de değilse bölümü
+          // hiç açma — olmayan bir şeyi vaat etme.
+          ...insightAsync.when(
+            loading: () => const <Widget>[SizedBox(height: LifeTokens.space5)],
+            error: (_, _) => const <Widget>[],
+            data: (insight) {
+              if (insight == null && !AiConfig.isConfigured) {
+                return const <Widget>[];
+              }
+              return <Widget>[
+                const SizedBox(height: LifeTokens.space5),
+                Text(l10n.miscWeeklySectionRetreat,
+                    style: LifeType.sectionLabel(context)),
+                const SizedBox(height: LifeTokens.space2),
+                if (insight == null)
+                  EmptyState(
                     icon: Icons.self_improvement_outlined,
                     message: l10n.weeklyReflectionEmpty,
                   )
-                : _ReflectionCard(insight: insight, locale: locale),
+                else
+                  _ReflectionCard(insight: insight, locale: locale),
+              ];
+            },
           ),
         ],
       ),

@@ -460,6 +460,10 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
               '${decimal.format(snapshot.measurement!.waistCm)} cm'
             ),
         ];
+        // Ölçüm TARİHİ zorunlu: bu bölüm "en son" kaydı gösteriyor ve
+        // pencere 2020'ye kadar açık. Tarihsiz gösterilen aylar öncesi bir
+        // kilo/bel değeri GÜNCEL sanılır.
+        final latestDate = snapshot.measurement?.date;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -469,6 +473,15 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
                 value: rows[i].$2,
                 showTopBorder: i == 0,
               ),
+            if (latestDate != null) ...[
+              const SizedBox(height: 6),
+              Text(
+                l10n.healthBodyCompLatest(
+                    DateFormat.yMMMd(locale).format(latestDate)),
+                style: LifeType.caption(context)
+                    .copyWith(color: LifeTokens.inkTertiary),
+              ),
+            ],
           ],
         );
       },
