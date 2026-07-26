@@ -1929,7 +1929,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get financeRulesFooterNote =>
-      'Kurallar sırayla işler. Eşleşme olmazsa AI kategori önerir — onayla ya da düzelt, sonraki sefer öğrenir.';
+      'Kurallar sırayla işler — ilk eşleşen kazanır. Yeni işlemler otomatik kategorilenir; kategoriyi istediğin zaman elle değiştirebilirsin.';
 
   @override
   String get financeRulesDismissDelete => 'Sil';
@@ -1979,7 +1979,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get financeRulesApplyNote =>
-      '\"Bu kuralı son 30 gün işlemine uygulayacağım — eşleşenler otomatik kategorize olur.\"';
+      '\"Bundan sonra bu kurala uyan işlemler, sen eklerken otomatik kategorilenir. Mevcut işlemler hâlihazırdaki kategorilerinde kalır.\"';
 
   @override
   String get financeRulesCancelButton => 'Vazgeç';

@@ -822,7 +822,7 @@
       "name": {}
     }
   },
-  "financeRulesFooterNote": "Kurallar sırayla işler. Eşleşme olmazsa AI kategori önerir — onayla ya da düzelt, sonraki sefer öğrenir.",
+  "financeRulesFooterNote": "Kurallar sırayla işler — ilk eşleşen kazanır. Yeni işlemler otomatik kategorilenir; kategoriyi istediğin zaman elle değiştirebilirsin.",
   "financeRulesDismissDelete": "Sil",
   "financeRulesPriorityLabel": "öncelik {priority}",
   "@financeRulesPriorityLabel": {
@@ -842,7 +842,7 @@
   "financeRulesValueHint": "starbucks, kahve dünyası",
   "financeRulesAssignCategoryLabel": "KATEGORİ ATA",
   "financeRulesCategoryHint": "cafes",
-  "financeRulesApplyNote": "\"Bu kuralı son 30 gün işlemine uygulayacağım — eşleşenler otomatik kategorize olur.\"",
+  "financeRulesApplyNote": "\"Bundan sonra bu kurala uyan işlemler, sen eklerken otomatik kategorilenir. Mevcut işlemler hâlihazırdaki kategorilerinde kalır.\"",
   "financeRulesCancelButton": "Vazgeç",
   "financeRulesSaveButton": "Kuralı kaydet",
   "financeGoalsSectionActive": "AKTİF HEDEFLER",

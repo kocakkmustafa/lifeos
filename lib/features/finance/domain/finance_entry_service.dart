@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/app/di/repository_providers.dart';
+import 'package:lifeos/core/services/finance_rules_service.dart';
+import 'package:lifeos/domain/finance/finance_rule.dart' as rules_domain;
 import 'package:lifeos/domain/models/finance/finance_transaction.dart';
 import 'package:lifeos/features/finance/data/models/finance_models.dart';
 import 'package:lifeos/features/finance/domain/providers/finance_today_providers.dart';
@@ -21,10 +23,13 @@ typedef HiveEntryAdd = Future<void> Function(DailyFinanceEntry entry);
 typedef DriftTxInsert = Future<void> Function(FinanceTransaction tx);
 
 class FinanceEntryService {
-  const FinanceEntryService(this._hiveAdd, this._driftInsert);
+  const FinanceEntryService(this._hiveAdd, this._driftInsert, [this._rules]);
 
   final HiveEntryAdd _hiveAdd;
   final DriftTxInsert _driftInsert;
+
+  /// v2 L-042 — oto-kategori motoru (opsiyonel: testlerde verilmeyebilir).
+  final FinanceRulesService? _rules;
 
   static String _dayStr(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
@@ -44,11 +49,30 @@ class FinanceEntryService {
     final d = date ?? now;
     final day = DateTime(d.year, d.month, d.day);
 
+    // v2 L-042 — OTO-KATEGORİ KURALLARI burada devreye girer.
+    //
+    // `FinanceRulesService.apply()` yazılmıştı ama lib içinde 0 çağıranı
+    // vardı: kullanıcı kural tanımlıyor, hiçbir işlem kategorilenmiyordu.
+    // Kullanıcı kategoriyi KENDİ seçtiyse ona dokunulmaz — kural yalnız
+    // boş/`general` kategoriyi doldurur. Uygulamada ayrı bir "merchant"
+    // alanı yok; serbest metin `note` hem satıcı hem açıklama yerine geçer,
+    // bu yüzden iki alana da o beslenir (`account` alanı bu sürümde boştur).
+    var resolvedCategory = category;
+    if (resolvedCategory == null || resolvedCategory.trim().isEmpty ||
+        resolvedCategory == 'general') {
+      final match = _rules?.apply(rules_domain.FinanceTransaction(
+        merchant: note ?? '',
+        description: note ?? '',
+        amount: amount,
+      ));
+      if (match?.category != null) resolvedCategory = match!.category;
+    }
+
     final entry = DailyFinanceEntry(
       date: day,
       type: type,
       amount: amount,
-      category: category,
+      category: resolvedCategory,
       targetAssetId: targetAssetId,
       note: note,
     );
@@ -58,7 +82,7 @@ class FinanceEntryService {
       date: _dayStr(day),
       type: type,
       amount: amount,
-      category: category ?? 'general',
+      category: resolvedCategory ?? 'general',
       note: note ?? '',
       createdAt: entry.createdAt,
       updatedAt: entry.createdAt,
@@ -75,5 +99,6 @@ final financeEntryServiceProvider = Provider<FinanceEntryService>((ref) {
       return ref.read(financeEntriesProvider(day).notifier).addEntry(entry);
     },
     (tx) => ref.read(financeWriteRepositoryProvider).insertTransaction(tx),
+    ref.read(financeRulesServiceProvider),
   );
 });

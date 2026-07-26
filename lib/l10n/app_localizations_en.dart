@@ -1935,7 +1935,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get financeRulesFooterNote =>
-      'Rules run in order. If there\'s no match, the AI suggests a category — approve or correct it, and it learns for next time.';
+      'Rules run in order — the first match wins. New transactions are categorised automatically; you can always override the category by hand.';
 
   @override
   String get financeRulesDismissDelete => 'Delete';
@@ -1985,7 +1985,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get financeRulesApplyNote =>
-      '\"I\'ll apply this rule to the last 30 days of transactions — matches are categorized automatically.\"';
+      '\"From now on, transactions matching this rule are categorised automatically as you add them. Existing transactions keep the category they already have.\"';
 
   @override
   String get financeRulesCancelButton => 'Cancel';
