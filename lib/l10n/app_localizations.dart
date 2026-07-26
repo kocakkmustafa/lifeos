@@ -14164,6 +14164,90 @@ abstract class AppLocalizations {
   /// **'Not enough entries yet for a theme cloud. As you add more, the standout themes of your last 30 days will appear here.'**
   String get weeklyThemesEmpty;
 
+  /// No description provided for @weeklyRangeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} – {end}'**
+  String weeklyRangeLabel(String start, String end);
+
+  /// No description provided for @weeklyPrevWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous week'**
+  String get weeklyPrevWeek;
+
+  /// No description provided for @weeklyNextWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get weeklyNextWeek;
+
+  /// No description provided for @weeklyMetricSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg sleep'**
+  String get weeklyMetricSleep;
+
+  /// No description provided for @weeklyMetricWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get weeklyMetricWater;
+
+  /// No description provided for @weeklyMetricFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus time'**
+  String get weeklyMetricFocus;
+
+  /// No description provided for @weeklyMetricHabits.
+  ///
+  /// In en, this message translates to:
+  /// **'Habit completion'**
+  String get weeklyMetricHabits;
+
+  /// No description provided for @weeklyMetricAlignment.
+  ///
+  /// In en, this message translates to:
+  /// **'Alignment'**
+  String get weeklyMetricAlignment;
+
+  /// No description provided for @weeklyMetricJournal.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal entries'**
+  String get weeklyMetricJournal;
+
+  /// No description provided for @weeklyValueHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String weeklyValueHours(String hours);
+
+  /// No description provided for @weeklyValueLiters.
+  ///
+  /// In en, this message translates to:
+  /// **'{liters} L'**
+  String weeklyValueLiters(String liters);
+
+  /// No description provided for @weeklyValuePercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct}%'**
+  String weeklyValuePercent(int pct);
+
+  /// No description provided for @weeklyValueScore.
+  ///
+  /// In en, this message translates to:
+  /// **'{score}/100'**
+  String weeklyValueScore(int score);
+
+  /// No description provided for @weeklyInsightRange.
+  ///
+  /// In en, this message translates to:
+  /// **'From notes between {start} – {end}'**
+  String weeklyInsightRange(String start, String end);
+
   /// No description provided for @lifeFreedomEmptyMessage.
   ///
   /// In en, this message translates to:

@@ -58,6 +58,12 @@ class SummaryOrchestrator implements SummaryRecomputeRunner {
               ..where(
                   (t) => t.date.isBetweenValues(logsQueryStart, logsQueryEnd)))
             .get();
+        // v2 L-044: hizalama günleri de haftalık özete girer — `/weekly`
+        // "Hizalama" kartının kaynağı budur.
+        final alignmentDays = await (_db.select(_db.alignmentDays)
+              ..where(
+                  (t) => t.date.isBetweenValues(logsQueryStart, logsQueryEnd)))
+            .get();
 
         final newWeek = WeeklySummaryCalculator.compute(
           weekStartDate: weekStart,
@@ -65,10 +71,25 @@ class SummaryOrchestrator implements SummaryRecomputeRunner {
           studyLogs: studyLogs,
           routineLogs: routineLogs,
           dailyEntries: dailyEntries,
+          alignmentDays: alignmentDays,
           clock: _clock,
         );
 
         final existingWeek = await _summaryRepo.getWeeklySummary(weekStart);
+
+        // v2 L-044: HİÇ ham kaydı olmayan bir hafta için satır AÇILMAZ.
+        // `/weekly` ekranı geçmiş haftalarda gezinirken satırı olmayan
+        // haftayı talep anında hesaplatır; bu koruma olmasa boş haftalar
+        // için sıfır-metrikli satırlar birikir ve AYLIK ortalamaları
+        // (haftalar üzerinden ortalama alınıyor) aşağı çekerdi.
+        // Satır ZATEN varsa yazılır — silinen loglar özete yansımalı.
+        final hasAnySource = healthLogs.isNotEmpty ||
+            studyLogs.isNotEmpty ||
+            routineLogs.isNotEmpty ||
+            dailyEntries.isNotEmpty ||
+            alignmentDays.isNotEmpty;
+        if (!hasAnySource && existingWeek == null) continue;
+
         if (existingWeek?.sourceVersionHash != newWeek.sourceVersionHash) {
           await _summaryRepo.upsertWeeklySummary(newWeek);
           affectedMonths

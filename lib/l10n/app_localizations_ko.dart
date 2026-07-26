@@ -7589,6 +7589,60 @@ class AppLocalizationsKo extends AppLocalizations {
       'Not enough entries yet for a theme cloud. As you add more, the standout themes of your last 30 days will appear here.';
 
   @override
+  String weeklyRangeLabel(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String get weeklyPrevWeek => 'Previous week';
+
+  @override
+  String get weeklyNextWeek => 'Next week';
+
+  @override
+  String get weeklyMetricSleep => 'Avg sleep';
+
+  @override
+  String get weeklyMetricWater => 'Water';
+
+  @override
+  String get weeklyMetricFocus => 'Focus time';
+
+  @override
+  String get weeklyMetricHabits => 'Habit completion';
+
+  @override
+  String get weeklyMetricAlignment => 'Alignment';
+
+  @override
+  String get weeklyMetricJournal => 'Journal entries';
+
+  @override
+  String weeklyValueHours(String hours) {
+    return '$hours h';
+  }
+
+  @override
+  String weeklyValueLiters(String liters) {
+    return '$liters L';
+  }
+
+  @override
+  String weeklyValuePercent(int pct) {
+    return '$pct%';
+  }
+
+  @override
+  String weeklyValueScore(int score) {
+    return '$score/100';
+  }
+
+  @override
+  String weeklyInsightRange(String start, String end) {
+    return 'From notes between $start – $end';
+  }
+
+  @override
   String get lifeFreedomEmptyMessage =>
       'The freedom simulator runs on your real net-worth and savings data. Add your assets and monthly savings in Finance, and you\'ll see when you reach financial freedom here.';
 

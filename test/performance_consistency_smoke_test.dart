@@ -112,6 +112,9 @@ class _DummyDb extends Fake implements AppDatabase {
   $RoutineLogsTable get routineLogs => $RoutineLogsTable(this);
   @override
   $DailyEntriesTable get dailyEntries => $DailyEntriesTable(this);
+  // v2 L-044 — hizalama günleri haftalık özete girdi oldu.
+  @override
+  $AlignmentDaysTable get alignmentDays => $AlignmentDaysTable(this);
 }
 
 class _MockSelectStatement<T extends HasResultSet, R> extends Fake implements SimpleSelectStatement<T, R> {
@@ -123,8 +126,22 @@ class _MockSelectStatement<T extends HasResultSet, R> extends Fake implements Si
 }
 
 class _DummyRepo extends Fake implements SummaryRepository {
+  // v2 L-044: orkestratör artık HİÇ ham kaydı olmayan VE satırı da olmayan
+  // hafta için satır açmıyor (boş satırlar aylık ortalamayı bozuyordu).
+  // Bu testin konusu yeniden-giriş (reentrancy) kilidi, boş hafta politikası
+  // değil — bu yüzden BAYAT hash'li mevcut bir satır döndürülür: akış aynen
+  // upsert'e kadar ilerler, kilit ölçülebilir kalır.
   @override
-  Future<domain.WeeklySummary?> getWeeklySummary(String weekStartDate) async => null;
+  Future<domain.WeeklySummary?> getWeeklySummary(String weekStartDate) async =>
+      domain.WeeklySummary(
+        id: weekStartDate,
+        weekStartDate: weekStartDate,
+        weekEndDate: weekStartDate,
+        sourceVersionHash: 'stale-hash',
+        metrics: const {},
+        createdAt: DateTime(2024, 1, 1),
+        updatedAt: DateTime(2024, 1, 1),
+      );
   
   @override
   Future<void> upsertWeeklySummary(domain.WeeklySummary summary) async {

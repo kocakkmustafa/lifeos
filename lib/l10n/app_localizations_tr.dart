@@ -7719,6 +7719,60 @@ class AppLocalizationsTr extends AppLocalizations {
       'Tema bulutu için henüz yeterli kayıt yok. Daha fazla girdi ekledikçe son 30 gününün öne çıkan temaları burada belirir.';
 
   @override
+  String weeklyRangeLabel(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String get weeklyPrevWeek => 'Önceki hafta';
+
+  @override
+  String get weeklyNextWeek => 'Sonraki hafta';
+
+  @override
+  String get weeklyMetricSleep => 'Uyku ortalaması';
+
+  @override
+  String get weeklyMetricWater => 'Su';
+
+  @override
+  String get weeklyMetricFocus => 'Odak süresi';
+
+  @override
+  String get weeklyMetricHabits => 'Alışkanlık tamamlama';
+
+  @override
+  String get weeklyMetricAlignment => 'Hizalama';
+
+  @override
+  String get weeklyMetricJournal => 'Günlük girişi';
+
+  @override
+  String weeklyValueHours(String hours) {
+    return '$hours sa';
+  }
+
+  @override
+  String weeklyValueLiters(String liters) {
+    return '$liters L';
+  }
+
+  @override
+  String weeklyValuePercent(int pct) {
+    return '%$pct';
+  }
+
+  @override
+  String weeklyValueScore(int score) {
+    return '$score/100';
+  }
+
+  @override
+  String weeklyInsightRange(String start, String end) {
+    return '$start – $end arası notlardan';
+  }
+
+  @override
   String get lifeFreedomEmptyMessage =>
       'Özgürlük simülatörü gerçek net değer ve birikim verilerinle çalışır. Finans bölümüne varlıklarını ve aylık birikimini ekledikçe ne zaman finansal özgürlüğe ulaşacağını burada görürsün.';
 

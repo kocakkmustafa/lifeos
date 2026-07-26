@@ -3351,6 +3351,52 @@
   "weeklyEssenceEmpty": "Not enough data yet for your weekly summary. As you track mood, focus and habits, this week's essence will appear here.",
   "weeklyReflectionEmpty": "No reflection yet. As notes and entries build up over the week, guided questions and insights will show up here.",
   "weeklyThemesEmpty": "Not enough entries yet for a theme cloud. As you add more, the standout themes of your last 30 days will appear here.",
+  "weeklyRangeLabel": "{start} – {end}",
+  "@weeklyRangeLabel": {
+    "placeholders": {
+      "start": { "type": "String" },
+      "end": { "type": "String" }
+    }
+  },
+  "weeklyPrevWeek": "Previous week",
+  "weeklyNextWeek": "Next week",
+  "weeklyMetricSleep": "Avg sleep",
+  "weeklyMetricWater": "Water",
+  "weeklyMetricFocus": "Focus time",
+  "weeklyMetricHabits": "Habit completion",
+  "weeklyMetricAlignment": "Alignment",
+  "weeklyMetricJournal": "Journal entries",
+  "weeklyValueHours": "{hours} h",
+  "@weeklyValueHours": {
+    "placeholders": {
+      "hours": { "type": "String" }
+    }
+  },
+  "weeklyValueLiters": "{liters} L",
+  "@weeklyValueLiters": {
+    "placeholders": {
+      "liters": { "type": "String" }
+    }
+  },
+  "weeklyValuePercent": "{pct}%",
+  "@weeklyValuePercent": {
+    "placeholders": {
+      "pct": { "type": "int" }
+    }
+  },
+  "weeklyValueScore": "{score}/100",
+  "@weeklyValueScore": {
+    "placeholders": {
+      "score": { "type": "int" }
+    }
+  },
+  "weeklyInsightRange": "From notes between {start} – {end}",
+  "@weeklyInsightRange": {
+    "placeholders": {
+      "start": { "type": "String" },
+      "end": { "type": "String" }
+    }
+  },
   "lifeFreedomEmptyMessage": "The freedom simulator runs on your real net-worth and savings data. Add your assets and monthly savings in Finance, and you'll see when you reach financial freedom here.",
   "lifeProjectMilestonesEmpty": "No milestones yet. Edit this project to add your goals.",
   "lifeProjectResourcesEmpty": "No resources yet. Add resources like budget and time for this project.",

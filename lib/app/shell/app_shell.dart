@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/app/di/summary_providers.dart';
 import 'package:lifeos/core/config/runtime_flags.dart';
 import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/connectivity_service.dart';
@@ -34,6 +35,15 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   @override
   Widget build(BuildContext context) {
+    // v2 L-044 — haftalık/aylık özet hattını AÇAR.
+    // `SummaryEventListener` domain olay veri yoluna abone olup değişen
+    // günlerin özetini yeniden hesaplatıyor; ama `summaryEventListenerProvider`
+    // lib içinde HİÇ izlenmiyordu → Riverpod dinleyiciyi hiç kurmuyordu →
+    // `WeeklySummaries`/`MonthlySummaries` üretimde HİÇ yazılmıyordu.
+    // Motor yazılmıştı, fişi takılı değildi (L-042 deseni).
+    // Yerel-yalnız hesap: ağ çağrısı yok, gizlilik yüzeyi değişmez.
+    ref.watch(summaryEventListenerProvider);
+
     final authState = ref.watch(authUserProvider);
     final authService = ref.watch(authServiceProvider);
     final user = authState.value ?? authService.currentUser;
