@@ -3351,6 +3351,39 @@
   "weeklyEssenceEmpty": "Not enough data yet for your weekly summary. As you track mood, focus and habits, this week's essence will appear here.",
   "weeklyReflectionEmpty": "No reflection yet. As notes and entries build up over the week, guided questions and insights will show up here.",
   "weeklyThemesEmpty": "Not enough entries yet for a theme cloud. As you add more, the standout themes of your last 30 days will appear here.",
+  "mealBreakfast": "Breakfast",
+  "mealLunch": "Lunch",
+  "mealDinner": "Dinner",
+  "mealSnack": "Snack",
+  "mealPreWorkout": "Pre-workout",
+  "mealPostWorkout": "Post-workout",
+  "healthVitalRestingHr": "Resting heart rate",
+  "healthVitalSystolic": "Systolic",
+  "healthVitalDiastolic": "Diastolic",
+  "healthTrainingTypeHiit": "HIIT",
+  "healthTrainingTypeMobility": "Mobility",
+  "healthTrainingTypeOther": "Other",
+  "healthTrainingSessionsCount": "{count} sessions · {minutes} min",
+  "@healthTrainingSessionsCount": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "minutes": { "type": "int" }
+    }
+  },
+  "healthBodyCompAllMeasurements": "All measurements",
+  "healthBodyCompLatest": "Latest: {date}",
+  "@healthBodyCompLatest": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "healthStatWaist": "Waist",
+  "healthMealsCount": "{count} meals",
+  "@healthMealsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "weeklyRangeLabel": "{start} – {end}",
   "@weeklyRangeLabel": {
     "placeholders": {

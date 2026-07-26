@@ -7770,6 +7770,63 @@ class AppLocalizationsPt extends AppLocalizations {
       'Not enough entries yet for a theme cloud. As you add more, the standout themes of your last 30 days will appear here.';
 
   @override
+  String get mealBreakfast => 'Breakfast';
+
+  @override
+  String get mealLunch => 'Lunch';
+
+  @override
+  String get mealDinner => 'Dinner';
+
+  @override
+  String get mealSnack => 'Snack';
+
+  @override
+  String get mealPreWorkout => 'Pre-workout';
+
+  @override
+  String get mealPostWorkout => 'Post-workout';
+
+  @override
+  String get healthVitalRestingHr => 'Resting heart rate';
+
+  @override
+  String get healthVitalSystolic => 'Systolic';
+
+  @override
+  String get healthVitalDiastolic => 'Diastolic';
+
+  @override
+  String get healthTrainingTypeHiit => 'HIIT';
+
+  @override
+  String get healthTrainingTypeMobility => 'Mobility';
+
+  @override
+  String get healthTrainingTypeOther => 'Other';
+
+  @override
+  String healthTrainingSessionsCount(int count, int minutes) {
+    return '$count sessions · $minutes min';
+  }
+
+  @override
+  String get healthBodyCompAllMeasurements => 'All measurements';
+
+  @override
+  String healthBodyCompLatest(String date) {
+    return 'Latest: $date';
+  }
+
+  @override
+  String get healthStatWaist => 'Waist';
+
+  @override
+  String healthMealsCount(int count) {
+    return '$count meals';
+  }
+
+  @override
   String weeklyRangeLabel(String start, String end) {
     return '$start – $end';
   }

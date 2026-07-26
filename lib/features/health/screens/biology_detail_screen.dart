@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
-import 'package:lifeos/features/health/models/health_models.dart';
-import 'package:lifeos/features/health/providers/health_provider.dart';
+import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
+import 'package:lifeos/features/health/providers/health_detail_providers.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -11,13 +11,16 @@ import 'package:lifeos/shared/design/tokens.dart';
 ///
 /// Hero: serif başlık + italic AI line. 4 bölüm: vital trendler, kan
 /// paneli özeti, besin paneli, sağlık kayıtları.
+///
+/// v2 L-043: "vital trendler" bölümü `vitals` Hive anahtarını okuyordu; o
+/// anahtara YAZAN kod yoktu → yapısal olarak kalıcı boş. Artık kullanıcının
+/// gerçekten kaydettiği biyometrik okumaları (`saveBiometric`) gösterir.
 class BiologyDetailScreen extends ConsumerWidget {
   const BiologyDetailScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final date = ref.watch(selectedDateProvider);
-    final vitalsAsync = ref.watch(vitalsProvider(date));
+    final vitalsAsync = ref.watch(latestVitalsProvider);
 
     return LifePageScaffold(
       topBar: LifeTopBar(
@@ -108,7 +111,7 @@ class BiologyDetailScreen extends ConsumerWidget {
     );
   }
 
-  Widget _vitalRow(BuildContext context, VitalMeasurementModel v) {
+  Widget _vitalRow(BuildContext context, BiometricReading v) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Container(
@@ -120,7 +123,7 @@ class BiologyDetailScreen extends ConsumerWidget {
         child: Row(
           children: [
             Expanded(
-              child: Text(_label(context, v.type),
+              child: Text(_label(context, v.metricKey),
                   style: LifeType.body(context)
                       .copyWith(fontWeight: FontWeight.w600)),
             ),
@@ -135,19 +138,21 @@ class BiologyDetailScreen extends ConsumerWidget {
     );
   }
 
-  String _label(BuildContext context, HealthMetricType type) {
-    switch (type) {
-      case HealthMetricType.heartRate:
-        return AppLocalizations.of(context)!.healthVitalHeartRate;
-      case HealthMetricType.bloodOxygen:
-        return AppLocalizations.of(context)!.healthVitalBloodOxygen;
-      case HealthMetricType.bodyTemp:
-        return AppLocalizations.of(context)!.healthVitalBodyTemp;
-      case HealthMetricType.bloodGlucose:
-        return AppLocalizations.of(context)!.healthVitalBloodGlucose;
-      default:
-        return type.name;
-    }
+  /// Metrik anahtarı → yerelleştirilmiş etiket. Eski sürüm tanımadığı türde
+  /// `type.name` (ham İngilizce enum adı) döndürüyordu — 10 dilli uygulamada
+  /// dil sızıntısı. Artık tanınmayan anahtar için satır ÇİZİLMEZ
+  /// (`kVitalMetricKeys` dışına çıkılamaz).
+  String _label(BuildContext context, String metricKey) {
+    final l10n = AppLocalizations.of(context)!;
+    return switch (metricKey) {
+      'resting_hr' => l10n.healthVitalRestingHr,
+      'hrv_rmssd' => l10n.healthConnectMetricHrv,
+      'systolic_bp' => l10n.healthVitalSystolic,
+      'diastolic_bp' => l10n.healthVitalDiastolic,
+      'spo2' => l10n.healthVitalBloodOxygen,
+      'body_temp' => l10n.healthVitalBodyTemp,
+      'blood_glucose' => l10n.healthVitalBloodGlucose,
+      _ => l10n.healthVitalHeartRate,
+    };
   }
-
 }

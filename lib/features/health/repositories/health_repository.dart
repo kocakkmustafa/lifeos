@@ -2,12 +2,25 @@ import 'package:lifeos/core/services/supabase_service.dart' as supabase;
 import 'package:lifeos/features/health/models/health_models.dart' as models;
 import 'package:lifeos/core/storage/hive_service.dart' as hive;
 
+/// v2 L-043 — SÖKÜLEN DÖRT OKUYUCU.
+///
+/// Bu sınıf `_key('fitness'|'nutrition'|'vitals'|'bodyComp', date)`
+/// anahtarlarını okuyordu. `healthV2CacheBox.put` çağrılarının tamamı
+/// tarandı: bu dört anahtara YAZAN kod yoktu — dördü de yapısal olarak
+/// kalıcı boştu. En keskin hâli split-brain'di: kullanıcı vücut ölçümünü
+/// GERÇEKTEN kaydediyor (`HealthRepositoryV2.saveBodyMeasurement` /
+/// `saveBiometric`) ama ekran `bodyComp`'u okuduğu için "Henüz vücut verisi
+/// yok" diyordu.
+///
+/// Dördü de `health_detail_providers.dart` üzerinden kanonik depoya
+/// (`HealthRepositoryV2` — tek yazar) taşındı ve buradan SÖKÜLDÜ. İkinci bir
+/// okuma yolu bırakmak, aynı ayrışmanın geri gelmesinin yoludur.
+///
+/// Burada kalan iki metot yazarıyla TUTARLI: `meds` anahtarına
+/// `medication_detail_screen` yazıyor, `score` anahtarını Supabase yolu
+/// dolduruyor.
 abstract class HealthRepository {
   Future<models.HealthScoreModel> getDailyScore(DateTime date);
-  Future<models.FitnessProgressModel> getFitnessProgress(DateTime date);
-  Future<models.NutritionProgressModel> getNutritionProgress(DateTime date);
-  Future<List<models.VitalMeasurementModel>> getVitals(DateTime date);
-  Future<models.BodyCompositionModel?> getBodyComposition(DateTime date);
   Future<List<models.MedicationScheduleModel>> getMedications(DateTime date);
   Future<void> syncData(DateTime date);
 }
@@ -61,109 +74,6 @@ class HealthRepositoryImpl implements HealthRepository {
       }
       // If no cache and no network, return default empty model
       return models.HealthScoreModel(date: date);
-    }
-  }
-
-  @override
-  Future<models.FitnessProgressModel> getFitnessProgress(DateTime date) async {
-    final key = _key('fitness', date);
-    try {
-      // Read real data from local cache if present; never fabricate.
-      final cached = hive.HiveService.healthV2CacheBox.get(key);
-      if (cached != null) {
-        return models.FitnessProgressModel.fromMap(
-            Map<String, dynamic>.from(cached));
-      }
-      // No data yet -> honest empty/zeroed model (screen renders empty-state).
-      return models.FitnessProgressModel(
-          date: date,
-          steps: 0,
-          activeMinutes: 0,
-          caloriesBurned: 0,
-          workoutCompleted: false,
-          completionPercentage: 0);
-    } catch (e) {
-      return models.FitnessProgressModel(
-          date: date,
-          steps: 0,
-          activeMinutes: 0,
-          caloriesBurned: 0,
-          workoutCompleted: false,
-          completionPercentage: 0);
-    }
-  }
-
-  @override
-  Future<models.NutritionProgressModel> getNutritionProgress(
-      DateTime date) async {
-    final key = _key('nutrition', date);
-    try {
-      // Read real data from local cache if present; never fabricate.
-      final cached = hive.HiveService.healthV2CacheBox.get(key);
-      if (cached != null) {
-        return models.NutritionProgressModel.fromMap(
-            Map<String, dynamic>.from(cached));
-      }
-      // No data yet -> honest zeroed consumption (only targets defaulted).
-      return models.NutritionProgressModel(
-          date: date,
-          caloriesConsumed: 0,
-          calorieTarget: 2000,
-          proteinConsumed: 0,
-          proteinTarget: 150,
-          carbsConsumed: 0,
-          carbsTarget: 200,
-          fatConsumed: 0,
-          fatTarget: 60);
-    } catch (e) {
-      return models.NutritionProgressModel(
-          date: date,
-          caloriesConsumed: 0,
-          calorieTarget: 2000,
-          proteinConsumed: 0,
-          proteinTarget: 150,
-          carbsConsumed: 0,
-          carbsTarget: 200,
-          fatConsumed: 0,
-          fatTarget: 60);
-    }
-  }
-
-  @override
-  Future<List<models.VitalMeasurementModel>> getVitals(DateTime date) async {
-    final key = _key('vitals', date);
-    try {
-      // Read real data from local cache if present; never fabricate.
-      final cached = hive.HiveService.healthV2CacheBox.get(key);
-      if (cached != null) {
-        final list = (cached['list'] as List)
-            .map((e) => Map<String, dynamic>.from(e))
-            .toList();
-        return list
-            .map((e) => models.VitalMeasurementModel.fromMap(e))
-            .toList();
-      }
-      // No data yet -> empty list (screen renders empty-state).
-      return [];
-    } catch (e) {
-      return [];
-    }
-  }
-
-  @override
-  Future<models.BodyCompositionModel?> getBodyComposition(DateTime date) async {
-    final key = _key('bodyComp', date);
-    try {
-      // Read real data from local cache if present; never fabricate.
-      final cached = hive.HiveService.healthV2CacheBox.get(key);
-      if (cached != null) {
-        return models.BodyCompositionModel.fromMap(
-            Map<String, dynamic>.from(cached));
-      }
-      // No data yet -> null (screen renders empty-state).
-      return null;
-    } catch (e) {
-      return null;
     }
   }
 

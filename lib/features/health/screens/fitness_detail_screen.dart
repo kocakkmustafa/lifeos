@@ -1,136 +1,218 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
-import 'package:lifeos/features/health/models/health_models.dart';
-import 'package:lifeos/features/health/providers/health_provider.dart';
+import 'package:lifeos/features/health/providers/health_detail_providers.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
-/// `/health/workout` — Claude Design V2.
+/// `/health/fitness` — antrenman + vücut kompozisyonu.
 ///
-/// Hero: serif başlık + italic AI line. 3 bölüm: Haftalık ilerleme
-/// placeholder, antrenman programı kartı, vücut kompozisyonu metrikleri.
+/// v2 L-043 — SPLIT-BRAIN KAPANDI. Bu ekran `bodyComp` anahtarını okuyordu;
+/// o anahtara yazan kod yoktu. Kullanıcı ölçümünü GERÇEKTEN kaydediyordu
+/// (`saveBiometric('weight'|'body_fat')` + `saveBodyMeasurement`) ve
+/// `/health/body-measurements`'ta görüyordu — burada ise "Henüz vücut verisi
+/// yok" KALICI yazıyordu. Aynı şey `fitness` anahtarı için de geçerliydi.
+/// Artık her iki bölüm de tek yazarın (`HealthRepositoryV2`) deposunu okur.
 class FitnessDetailScreen extends ConsumerWidget {
   const FitnessDetailScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final date = ref.watch(selectedDateProvider);
-    final fitnessAsync = ref.watch(fitnessProgressProvider(date));
-    final bodyCompAsync = ref.watch(bodyCompositionProvider(date));
+    final l10n = AppLocalizations.of(context)!;
+    final trainingAsync = ref.watch(trainingEntriesProvider);
+    final bodyAsync = ref.watch(bodyCompositionSnapshotProvider);
 
     return LifePageScaffold(
       topBar: LifeTopBar(
-        leftLabel: AppLocalizations.of(context)!.healthTrainingTopBarLabel,
+        leftLabel: l10n.healthTrainingTopBarLabel,
         sync: SyncStatus.synced,
       ),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text(AppLocalizations.of(context)!.healthFitnessBodyHeader,
+          Text(l10n.healthFitnessBodyHeader,
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: 6),
-          Text(AppLocalizations.of(context)!.healthTrainingFormTitle,
+          Text(l10n.healthTrainingFormTitle,
               style: LifeType.h1(context).copyWith(fontSize: 24)),
           const SizedBox(height: LifeTokens.space5),
-          Text(AppLocalizations.of(context)!.healthTrainingProgramHeader,
+          Text(l10n.healthTrainingProgramHeader,
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: 10),
-          fitnessAsync.when(
-            data: (data) => (data.workoutPlanName == null &&
-                    data.activeMinutes == 0 &&
-                    !data.workoutCompleted)
+          trainingAsync.when(
+            data: (entries) => entries.isEmpty
                 ? EmptyState(
                     icon: Icons.fitness_center_outlined,
-                    message:
-                        AppLocalizations.of(context)!.healthNoTrainingYet,
+                    message: l10n.healthNoTrainingYet,
                   )
-                : _trainingRow(context, data),
+                : _TrainingList(entries: entries),
             loading: () => const LinearProgressIndicator(
                 color: LifeTokens.accent, minHeight: 2),
-            error: (e, _) => Text(
-                AppLocalizations.of(context)!.healthFitnessLoadError,
-                style: LifeType.body(context)
-                    .copyWith(color: LifeTokens.danger)),
+            error: (e, _) => Text(l10n.healthFitnessLoadError,
+                style:
+                    LifeType.body(context).copyWith(color: LifeTokens.danger)),
           ),
           const SizedBox(height: LifeTokens.space5),
-          Text(AppLocalizations.of(context)!.healthBodyCompositionHeader,
+          Text(l10n.healthBodyCompositionHeader,
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: 10),
-          bodyCompAsync.when(
-            data: (data) => data == null
-                ? EmptyState(
+          bodyAsync.when(
+            data: (snapshot) => snapshot.hasData
+                ? _BodyComposition(snapshot: snapshot)
+                : EmptyState(
                     icon: Icons.monitor_weight_outlined,
-                    message: AppLocalizations.of(context)!.healthNoBodyDataYet,
-                  )
-                : _bodyCompRow(context, data),
+                    message: l10n.healthNoBodyDataYet,
+                    // Ölçüm ekranı GERÇEK yazma yolu — boş durum oraya
+                    // götürür (eskiden ölü uçtu).
+                    cta: l10n.healthBodyCompAllMeasurements,
+                    onCta: () => context.push('/health/body-measurements'),
+                  ),
             loading: () => const LinearProgressIndicator(
                 color: LifeTokens.accent, minHeight: 2),
-            error: (e, _) => Text(
-                AppLocalizations.of(context)!.healthFitnessLoadError,
-                style: LifeType.body(context)
-                    .copyWith(color: LifeTokens.danger)),
+            error: (e, _) => Text(l10n.healthFitnessLoadError,
+                style:
+                    LifeType.body(context).copyWith(color: LifeTokens.danger)),
           ),
         ],
       ),
     );
   }
+}
 
-  Widget _trainingRow(BuildContext context, FitnessProgressModel data) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: LifeTokens.bgInset,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(data.workoutPlanName ?? AppLocalizations.of(context)!.healthNoPlan,
-                    style: LifeType.body(context)
-                        .copyWith(fontWeight: FontWeight.w600)),
-                const SizedBox(height: 4),
-                Text(AppLocalizations.of(context)!.healthActiveMinutes(data.activeMinutes),
-                    style: LifeType.caption(context)),
-              ],
+class _TrainingList extends StatelessWidget {
+  const _TrainingList({required this.entries});
+  final List<TrainingEntry> entries;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context).toString();
+    final totalMinutes =
+        entries.fold<int>(0, (sum, e) => sum + e.durationMinutes);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(l10n.healthTrainingSessionsCount(entries.length, totalMinutes),
+            style: LifeType.caption(context)),
+        const SizedBox(height: 10),
+        for (final entry in entries.take(10))
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: LifeTokens.bgInset,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    entry.isCardio
+                        ? Icons.directions_run
+                        : Icons.fitness_center,
+                    size: 18,
+                    color: LifeTokens.inkTertiary,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          // Kullanıcı ad vermediyse tür etiketi UI'dan gelir —
+                          // veri katmanında dile gömülü metin YOK.
+                          entry.title.isNotEmpty
+                              ? entry.title
+                              : (entry.isCardio
+                                  ? l10n.healthTrainingTypeCardio
+                                  : l10n.healthTrainingTypeStrength),
+                          style: LifeType.body(context)
+                              .copyWith(fontWeight: FontWeight.w600),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(DateFormat.MMMd(locale).format(entry.date),
+                            style: LifeType.caption(context)),
+                      ],
+                    ),
+                  ),
+                  Text(l10n.unitMinutesShort('${entry.durationMinutes}'),
+                      style: LifeType.numCaption(context)
+                          .copyWith(color: LifeTokens.inkPrimary)),
+                ],
+              ),
             ),
           ),
-          Icon(
-            data.workoutCompleted
-                ? Icons.check_circle
-                : Icons.circle_outlined,
-            color: data.workoutCompleted
-                ? LifeTokens.success
-                : LifeTokens.inkTertiary,
-            size: 20,
-          ),
-        ],
-      ),
+      ],
     );
   }
+}
 
-  Widget _bodyCompRow(BuildContext context, BodyCompositionModel data) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: LifeTokens.bgInset,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          _stat(context, AppLocalizations.of(context)!.healthStatWeight,
-              '${data.weight} kg'),
-          _stat(context, AppLocalizations.of(context)!.healthStatFat,
-              '${data.bodyFatPercentage ?? '-'}%'),
-          _stat(context, AppLocalizations.of(context)!.healthStatMuscle,
-              '${data.muscleMassPercentage ?? '-'}%'),
+class _BodyComposition extends StatelessWidget {
+  const _BodyComposition({required this.snapshot});
+  final BodyCompositionSnapshot snapshot;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context).toString();
+    final decimal = NumberFormat.decimalPattern(locale)
+      ..maximumFractionDigits = 1;
+
+    // Yalnız GERÇEKTEN kaydı olan istatistik çizilir — eksik olan için
+    // "-" basmak yerine sütun hiç açılmaz.
+    final stats = <(String, String)>[
+      if (snapshot.weightKg != null)
+        (l10n.healthStatWeight, '${decimal.format(snapshot.weightKg)} kg'),
+      if (snapshot.bodyFatPct != null)
+        (l10n.healthStatFat, '${decimal.format(snapshot.bodyFatPct)}%'),
+      if (snapshot.measurement?.waistCm != null)
+        (
+          l10n.healthStatWaist,
+          '${decimal.format(snapshot.measurement!.waistCm)} cm'
+        ),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: LifeTokens.bgInset,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              for (final stat in stats) _stat(context, stat.$1, stat.$2),
+            ],
+          ),
+        ),
+        if (snapshot.measurement != null) ...[
+          const SizedBox(height: 8),
+          Text(
+            l10n.healthBodyCompLatest(
+                DateFormat.yMMMd(locale).format(snapshot.measurement!.date)),
+            style: LifeType.caption(context)
+                .copyWith(color: LifeTokens.inkTertiary),
+          ),
         ],
-      ),
+        const SizedBox(height: 8),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => context.push('/health/body-measurements'),
+            child: Text(l10n.healthBodyCompAllMeasurements,
+                style: LifeType.caption(context)
+                    .copyWith(color: LifeTokens.accent)),
+          ),
+        ),
+      ],
     );
   }
 

@@ -22,34 +22,11 @@ final healthScoreProvider =
   return repository.getDailyScore(date);
 });
 
-// 2. Fitness Progress Provider
-final fitnessProgressProvider =
-    FutureProvider.family<FitnessProgressModel, DateTime>((ref, date) async {
-  final repository = ref.watch(healthRepositoryProvider);
-  return repository.getFitnessProgress(date);
-});
-
-// 3. Nutrition Progress Provider
-final nutritionProgressProvider =
-    FutureProvider.family<NutritionProgressModel, DateTime>((ref, date) async {
-  final repository = ref.watch(healthRepositoryProvider);
-  return repository.getNutritionProgress(date);
-});
-
-// 4. Vitals Provider
-final vitalsProvider =
-    FutureProvider.family<List<VitalMeasurementModel>, DateTime>(
-        (ref, date) async {
-  final repository = ref.watch(healthRepositoryProvider);
-  return repository.getVitals(date);
-});
-
-// 5. Body Composition Provider
-final bodyCompositionProvider =
-    FutureProvider.family<BodyCompositionModel?, DateTime>((ref, date) async {
-  final repository = ref.watch(healthRepositoryProvider);
-  return repository.getBodyComposition(date);
-});
+// v2 L-043 — 2..5 numaralı provider'lar (fitness / nutrition / vitals /
+// bodyComp) SÖKÜLDÜ: yazarı olmayan Hive anahtarlarını okuyorlardı, yani
+// yapısal olarak kalıcı boştular. Kanonik karşılıkları
+// `health_detail_providers.dart` içinde, tek yazarın (`HealthRepositoryV2`)
+// deposuna bağlı.
 
 // 6. Medication Provider
 final medicationProvider =

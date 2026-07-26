@@ -143,9 +143,22 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
     return getNutritionRange(date, date);
   }
 
+  /// v2 L-043 — GÜN sınırıyla filtreler, AN'la değil.
+  ///
+  /// Eski sürüm `!n.date.isBefore(from)` diyordu ve `getNutritionRecords`
+  /// `from = to = DateTime.now()` ile çağrılıyordu (saat bilgisiyle birlikte).
+  /// Sonuç: saat 14:32'de ekranı açan kullanıcının 08:00'de girdiği kahvaltı
+  /// `isBefore(from)` olduğu için ELENİYORDU — pratikte "bugünün öğünleri"
+  /// yalnız o andan SONRA girilenleri gösteriyordu, yani günün başındaki
+  /// kayıtlar hiç görünmüyordu.
+  ///
+  /// Gün aritmetiği `DateTime(y, m, d + 1)` ile yapılır; `add(Duration(days:1))`
+  /// DST sınırında aynı güne geri düşebiliyor.
   @override
   Future<List<NutritionRecord>> getNutritionRange(
       DateTime from, DateTime to) async {
+    final start = DateTime(from.year, from.month, from.day);
+    final endExclusive = DateTime(to.year, to.month, to.day + 1);
     try {
       final cached =
           hive.HiveService.healthV2CacheBox.get(_rangeKey('nutrition'));
@@ -154,8 +167,7 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
             .map((e) =>
                 NutritionRecord.fromJson(Map<String, dynamic>.from(e as Map)))
             .where((n) =>
-                !n.date.isBefore(from) &&
-                n.date.isBefore(to.add(const Duration(days: 1))))
+                !n.date.isBefore(start) && n.date.isBefore(endExclusive))
             .toList();
       }
     } catch (_) {}

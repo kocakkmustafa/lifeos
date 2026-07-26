@@ -14164,6 +14164,108 @@ abstract class AppLocalizations {
   /// **'Not enough entries yet for a theme cloud. As you add more, the standout themes of your last 30 days will appear here.'**
   String get weeklyThemesEmpty;
 
+  /// No description provided for @mealBreakfast.
+  ///
+  /// In en, this message translates to:
+  /// **'Breakfast'**
+  String get mealBreakfast;
+
+  /// No description provided for @mealLunch.
+  ///
+  /// In en, this message translates to:
+  /// **'Lunch'**
+  String get mealLunch;
+
+  /// No description provided for @mealDinner.
+  ///
+  /// In en, this message translates to:
+  /// **'Dinner'**
+  String get mealDinner;
+
+  /// No description provided for @mealSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Snack'**
+  String get mealSnack;
+
+  /// No description provided for @mealPreWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Pre-workout'**
+  String get mealPreWorkout;
+
+  /// No description provided for @mealPostWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Post-workout'**
+  String get mealPostWorkout;
+
+  /// No description provided for @healthVitalRestingHr.
+  ///
+  /// In en, this message translates to:
+  /// **'Resting heart rate'**
+  String get healthVitalRestingHr;
+
+  /// No description provided for @healthVitalSystolic.
+  ///
+  /// In en, this message translates to:
+  /// **'Systolic'**
+  String get healthVitalSystolic;
+
+  /// No description provided for @healthVitalDiastolic.
+  ///
+  /// In en, this message translates to:
+  /// **'Diastolic'**
+  String get healthVitalDiastolic;
+
+  /// No description provided for @healthTrainingTypeHiit.
+  ///
+  /// In en, this message translates to:
+  /// **'HIIT'**
+  String get healthTrainingTypeHiit;
+
+  /// No description provided for @healthTrainingTypeMobility.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobility'**
+  String get healthTrainingTypeMobility;
+
+  /// No description provided for @healthTrainingTypeOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get healthTrainingTypeOther;
+
+  /// No description provided for @healthTrainingSessionsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} sessions · {minutes} min'**
+  String healthTrainingSessionsCount(int count, int minutes);
+
+  /// No description provided for @healthBodyCompAllMeasurements.
+  ///
+  /// In en, this message translates to:
+  /// **'All measurements'**
+  String get healthBodyCompAllMeasurements;
+
+  /// No description provided for @healthBodyCompLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest: {date}'**
+  String healthBodyCompLatest(String date);
+
+  /// No description provided for @healthStatWaist.
+  ///
+  /// In en, this message translates to:
+  /// **'Waist'**
+  String get healthStatWaist;
+
+  /// No description provided for @healthMealsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} meals'**
+  String healthMealsCount(int count);
+
   /// No description provided for @weeklyRangeLabel.
   ///
   /// In en, this message translates to:

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
+import 'package:lifeos/features/health/providers/health_detail_providers.dart';
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
 import 'package:lifeos/features/health/widgets/health_connect_card.dart';
 import 'package:lifeos/features/health/widgets/health_hero.dart';
@@ -415,11 +417,62 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
       Text(AppLocalizations.of(context)!.healthRecentMeasurements,
           style: LifeType.sectionLabel(context)),
       const SizedBox(height: 8),
-      EmptyState(
+      // v2 L-043: burası KOŞULSUZ `EmptyState` idi. Hemen üstündeki form
+      // ölçümü GERÇEKTEN kaydediyor ("kaydedildi" snackbar'ı da doğruydu) ama
+      // "Son ölçümler" bölümü hiçbir zaman dolmuyordu → kullanıcı kaydının
+      // gittiğini sanıyordu. Aynı sınıf: veri yazılıyor, yüzey göstermiyor.
+      _recentMeasurements(context),
+    ];
+  }
+
+  /// Kullanıcının gerçekten kaydettiği son ölçümler (kilo / yağ oranı +
+  /// çevre ölçümü). Boşsa dürüst boş durum.
+  Widget _recentMeasurements(BuildContext context) {
+    final snapshotAsync = ref.watch(bodyCompositionSnapshotProvider);
+    final locale = Localizations.localeOf(context).toString();
+    final decimal = NumberFormat.decimalPattern(locale)
+      ..maximumFractionDigits = 1;
+
+    return snapshotAsync.when(
+      loading: () => const LinearProgressIndicator(
+          color: LifeTokens.accent, minHeight: 2),
+      error: (e, _) => EmptyState(
         message: AppLocalizations.of(context)!.healthEmptyMeasurementHistory,
         icon: Icons.straighten_outlined,
       ),
-    ];
+      data: (snapshot) {
+        if (!snapshot.hasData) {
+          return EmptyState(
+            message:
+                AppLocalizations.of(context)!.healthEmptyMeasurementHistory,
+            icon: Icons.straighten_outlined,
+          );
+        }
+        final l10n = AppLocalizations.of(context)!;
+        final rows = <(String, String)>[
+          if (snapshot.weightKg != null)
+            (l10n.healthStatWeight, '${decimal.format(snapshot.weightKg)} kg'),
+          if (snapshot.bodyFatPct != null)
+            (l10n.healthStatFat, '${decimal.format(snapshot.bodyFatPct)}%'),
+          if (snapshot.measurement?.waistCm != null)
+            (
+              l10n.healthStatWaist,
+              '${decimal.format(snapshot.measurement!.waistCm)} cm'
+            ),
+        ];
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (int i = 0; i < rows.length; i++)
+              MetricRow(
+                label: rows[i].$1,
+                value: rows[i].$2,
+                showTopBorder: i == 0,
+              ),
+          ],
+        );
+      },
+    );
   }
 
   /// Persists the entered measurement to the real (Hive-backed) repository.

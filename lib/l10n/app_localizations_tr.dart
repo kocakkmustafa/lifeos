@@ -7719,6 +7719,63 @@ class AppLocalizationsTr extends AppLocalizations {
       'Tema bulutu için henüz yeterli kayıt yok. Daha fazla girdi ekledikçe son 30 gününün öne çıkan temaları burada belirir.';
 
   @override
+  String get mealBreakfast => 'Kahvaltı';
+
+  @override
+  String get mealLunch => 'Öğle yemeği';
+
+  @override
+  String get mealDinner => 'Akşam yemeği';
+
+  @override
+  String get mealSnack => 'Atıştırmalık';
+
+  @override
+  String get mealPreWorkout => 'Antrenman öncesi';
+
+  @override
+  String get mealPostWorkout => 'Antrenman sonrası';
+
+  @override
+  String get healthVitalRestingHr => 'Dinlenme nabzı';
+
+  @override
+  String get healthVitalSystolic => 'Büyük tansiyon';
+
+  @override
+  String get healthVitalDiastolic => 'Küçük tansiyon';
+
+  @override
+  String get healthTrainingTypeHiit => 'HIIT';
+
+  @override
+  String get healthTrainingTypeMobility => 'Mobilite';
+
+  @override
+  String get healthTrainingTypeOther => 'Diğer';
+
+  @override
+  String healthTrainingSessionsCount(int count, int minutes) {
+    return '$count seans · $minutes dk';
+  }
+
+  @override
+  String get healthBodyCompAllMeasurements => 'Tüm ölçümler';
+
+  @override
+  String healthBodyCompLatest(String date) {
+    return 'Son ölçüm: $date';
+  }
+
+  @override
+  String get healthStatWaist => 'Bel';
+
+  @override
+  String healthMealsCount(int count) {
+    return '$count öğün';
+  }
+
+  @override
   String weeklyRangeLabel(String start, String end) {
     return '$start – $end';
   }
