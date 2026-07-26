@@ -11425,6 +11425,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get coursesEmptyCta => 'Add course';
 
   @override
+  String get booksAddCta => 'Add book';
+
+  @override
   String get courseFormAddTitle => 'Add course';
 
   @override

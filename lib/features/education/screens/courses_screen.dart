@@ -12,8 +12,36 @@ import 'package:lifeos/shared/design/tokens.dart';
 /// `/education/courses` — Gerçek kurs/sertifika listesi (v2 L8.2).
 /// `DomainContentScreen(items: const [])` placeholder'ının yerini alır;
 /// `assets_list_screen.dart` desenini taşır.
+///
+/// v2 L-045: `/education/books` de BU ekranı kullanır — `typeFilter: 'book'`
+/// ile. Ayrı bir "kitap" deposu AÇILMAZ: `Courses.type` zaten `'book'`
+/// değerini taşıyor ve `CourseFormScreen` o chip'i zaten çiziyor. İkinci bir
+/// depo açmak split-brain üretirdi (aynı veri iki yerde, biri yazar biri
+/// okur — L4 tek-yazar disiplini). Kitaplar listesi bir GÖRÜNÜMdür; filtresiz
+/// `/education/courses` hepsini gösterdiği için hiçbir kayıt gizlenmez.
 class CoursesScreen extends ConsumerWidget {
-  const CoursesScreen({super.key});
+  const CoursesScreen({super.key, this.typeFilter});
+
+  /// Yalnız bu `Courses.type` değerini gösterir. `null` = filtresiz (hepsi).
+  final String? typeFilter;
+
+  bool get _isBooks => typeFilter == 'book';
+
+  String _title(AppLocalizations l10n) =>
+      _isBooks ? l10n.educationPillBooks : l10n.coursesTitle;
+
+  String _emptyMessage(AppLocalizations l10n) =>
+      _isBooks ? l10n.educationBooksEmpty : l10n.coursesEmpty;
+
+  String _addCta(AppLocalizations l10n) =>
+      _isBooks ? l10n.booksAddCta : l10n.coursesEmptyCta;
+
+  IconData get _emptyIcon =>
+      _isBooks ? Icons.menu_book_outlined : Icons.school_outlined;
+
+  /// Yeni kayıt formu — kitap görünümünden açıldığında tür ÖN-SEÇİLİ gelir.
+  String get _newRoute =>
+      _isBooks ? '/education/courses/new?type=book' : '/education/courses/new';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -22,13 +50,13 @@ class CoursesScreen extends ConsumerWidget {
 
     return LifePageScaffold(
       topBar: LifeTopBar(
-        leftLabel: l10n.coursesTitle,
+        leftLabel: _title(l10n),
         sync: SyncStatus.synced,
         trailing: [
           Tooltip(
-            message: l10n.coursesEmptyCta,
+            message: _addCta(l10n),
             child: InkWell(
-              onTap: () => context.push('/education/courses/new'),
+              onTap: () => context.push(_newRoute),
               borderRadius: BorderRadius.circular(20),
               child: const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
@@ -46,9 +74,14 @@ class CoursesScreen extends ConsumerWidget {
               style: LifeType.body(context)
                   .copyWith(color: LifeTokens.inkTertiary)),
         ),
-        data: (courses) => courses.isEmpty
-            ? _emptyView(context)
-            : _listView(context, ref, l10n, courses),
+        data: (courses) {
+          final visible = typeFilter == null
+              ? courses
+              : courses.where((c) => c.type == typeFilter).toList();
+          return visible.isEmpty
+              ? _emptyView(context)
+              : _listView(context, ref, l10n, visible);
+        },
       ),
     );
   }
@@ -60,10 +93,10 @@ class CoursesScreen extends ConsumerWidget {
       children: [
         const SizedBox(height: LifeTokens.space5),
         EmptyState(
-          message: l10n.coursesEmpty,
-          icon: Icons.school_outlined,
-          cta: l10n.coursesEmptyCta,
-          onCta: () => context.push('/education/courses/new'),
+          message: _emptyMessage(l10n),
+          icon: _emptyIcon,
+          cta: _addCta(l10n),
+          onCta: () => context.push(_newRoute),
         ),
       ],
     );
@@ -86,9 +119,15 @@ class CoursesScreen extends ConsumerWidget {
 
   Widget _courseRow(BuildContext context, WidgetRef ref, AppLocalizations l10n,
       CourseData course, {required bool showTopBorder}) {
-    final subtitle = course.platform != null && course.platform!.isNotEmpty
-        ? '${_typeLabel(l10n, course.type)} · ${course.platform}'
-        : _typeLabel(l10n, course.type);
+    final hasPlatform =
+        course.platform != null && course.platform!.isNotEmpty;
+    // Tek türe filtrelenmiş görünümde tür etiketi her satırda tekrarlanırdı
+    // ("Kitap · Yayınevi" × N) — filtre varken yalnız kaynak gösterilir.
+    final subtitle = typeFilter != null
+        ? (hasPlatform ? course.platform! : _typeLabel(l10n, course.type))
+        : (hasPlatform
+            ? '${_typeLabel(l10n, course.type)} · ${course.platform}'
+            : _typeLabel(l10n, course.type));
     final pct = course.progressPct.clamp(0.0, 100.0);
     final hasCertificate =
         course.certificateUrl != null && course.certificateUrl!.isNotEmpty;

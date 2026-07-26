@@ -5292,6 +5292,7 @@
   "coursesTitle": "Kurslar",
   "coursesEmpty": "Henüz kurs eklemedin. İlkini ekle — okul, bir online kurs ya da çalıştığın bir kitap.",
   "coursesEmptyCta": "Kurs ekle",
+  "booksAddCta": "Kitap ekle",
   "courseFormAddTitle": "Kurs ekle",
   "courseFormEditTitle": "Kursu düzenle",
   "courseFormFieldName": "Ad",

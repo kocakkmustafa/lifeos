@@ -20914,6 +20914,12 @@ abstract class AppLocalizations {
   /// **'Add course'**
   String get coursesEmptyCta;
 
+  /// No description provided for @booksAddCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Add book'**
+  String get booksAddCta;
+
   /// No description provided for @courseFormAddTitle.
   ///
   /// In en, this message translates to:

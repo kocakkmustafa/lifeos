@@ -5301,6 +5301,7 @@
   "coursesTitle": "Courses",
   "coursesEmpty": "No courses yet. Add your first one — school, an online course, or a book you're studying.",
   "coursesEmptyCta": "Add course",
+  "booksAddCta": "Add book",
   "courseFormAddTitle": "Add course",
   "courseFormEditTitle": "Edit course",
   "courseFormFieldName": "Name",

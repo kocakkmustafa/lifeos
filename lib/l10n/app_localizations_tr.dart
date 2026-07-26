@@ -11555,6 +11555,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get coursesEmptyCta => 'Kurs ekle';
 
   @override
+  String get booksAddCta => 'Kitap ekle';
+
+  @override
   String get courseFormAddTitle => 'Kurs ekle';
 
   @override

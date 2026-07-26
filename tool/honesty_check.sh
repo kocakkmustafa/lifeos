@@ -68,9 +68,24 @@ echo "Checking premium/orphan-fixed routes stay reachable..."
 # route tanımlıydı ama hiçbir nav kaynağı yoktu, dolayısıyla onboarding'in
 # ilk su logu ve L3 hızlı-girişinin 'su 500' kaydı kullanıcıya HİÇ
 # görünmüyordu. Today su kartı giriş kapısı oldu; ratchet geri düşmeyi engeller.
-for route in /monthly /weekly /ai-journal /health/analytics /education/analytics /today/health/hydration; do
-  hits=$(rg -l -g '!lib/app/routes/**' -g '!lib/app/router.dart' -g '!*_test.dart' \
-      -e "context\.(push|go)\('${route}'|'${route}'" lib 2>/dev/null | wc -l | tr -d ' ')
+# /education/books (DEFTER L-045, 2026-07-27): eğitim hub'ı "Yeni kitap ·
+# Okuma listesine ekle" diyor. Rota artık Courses(type='book') görünümüne
+# bağlı ve GERÇEK bir ekleme yolu taşıyor; hub satırı sökülürse vaat de,
+# tek giriş kapısı da kaybolur — ratchet bunu yakalar.
+#
+# ⚠️ 2026-07-27 (L-045) — bu blok ÖNCEDEN KIRILAMIYORDU. Desen
+# `context.push('/x')|'/x'` idi; ikinci alternatif rotanın adının lib içinde
+# HERHANGİ bir yerde — bir yorum satırında bile — geçmesini yeterli sayıyordu.
+# Kapıyı kırma denemesinde nav satırı söküldüğü hâlde kapı YEŞİL kaldı.
+# Artık yalnız GERÇEK bir gezinme kaynağı sayılır: `context.push/go/
+# pushReplacement('/x')` ya da hub satırı `route: '/x'`. Yorum satırları
+# elenir — yoruma yazılmış bir rota kullanıcıyı hiçbir yere götürmez.
+for route in /monthly /weekly /ai-journal /health/analytics /education/analytics /today/health/hydration /education/books; do
+  hits=$(rg -n --no-heading -g '!lib/app/routes/**' -g '!lib/app/router.dart' -g '!*_test.dart' \
+      -e "context\.(push|go|pushReplacement)\('${route}'\)" \
+      -e "route:[[:space:]]*'${route}'" \
+      lib 2>/dev/null | rg -cv '^[^:]*:[0-9]+:[[:space:]]*//' || true)
+  hits=${hits:-0}
   if [ "${hits}" -eq 0 ]; then
     echo "❌ Route ${route} has no UI nav source — orphaned again (R14: premium sold but unreachable)."
     FAIL=1
