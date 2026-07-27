@@ -591,7 +591,11 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
         LifeType.body(context).copyWith(color: LifeTokens.bgPrimary);
 
     final notifier = ref.read(journalProvider.notifier);
-    await notifier.addEntry(
+    // v2 L-067: `state.error` YAZMA sonucunu güvenilir biçimde temsil
+    // etmiyordu — yazma başarılı olup liste tazeleme hata atarsa da doluyor
+    // ve kullanıcı "Kaydedilemedi" görüp tekrar deneyerek ÇİFT KAYIT
+    // oluşturuyordu. Artık yazmanın kendi dönüş değerine bakılır.
+    final saved = await notifier.addEntry(
       JournalEntry.create(
         date: DateTime.now(),
         title: title,
@@ -599,9 +603,6 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
       ),
     );
     if (!mounted) return;
-
-    final error = ref.read(journalProvider).error;
-    final saved = error == null;
 
     // Başarısızsa metni SİLME — kullanıcının yazdığı tek nüsha o.
     if (saved) _journalCtrl.clear();

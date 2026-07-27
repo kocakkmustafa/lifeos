@@ -42,4 +42,22 @@ void main() {
             'göstermeyeceğine karar veriyor');
     provider.dispose();
   });
+
+  test('L-067 — addEntry YAZMANIN sonucunu döndürür', () async {
+    // Ekran eskiden `state.error`'a bakıyordu; yazma BAŞARILI olup liste
+    // tazeleme hata atarsa da o alan doluyor ve kullanıcı kırmızı
+    // "Kaydedilemedi" görüp tekrar deneyerek ÇİFT KAYIT oluşturuyordu.
+    // Hive init edilmediği için burada yazma gerçekten başarısız olur.
+    final provider = JournalProvider();
+
+    final saved = await provider.addEntry(JournalEntry.create(
+      date: DateTime(2026, 7, 27),
+      title: 'Test',
+      content: 'Metin',
+    ));
+
+    expect(saved, isFalse,
+        reason: 'yazma başarısız → çağıran bunu dönüş değerinden bilmeli');
+    provider.dispose();
+  });
 }

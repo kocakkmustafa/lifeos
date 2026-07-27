@@ -15,7 +15,12 @@ class SummaryOrchestrator implements SummaryRecomputeRunner {
   final AppDatabase _db;
   final SummaryRepository _summaryRepo;
   final Clock _clock;
-  final Set<String> _processingWeeks = {};
+  /// v2 L-063 — devam eden hesap DÜŞÜRÜLMEZ, BEKLENİR.
+  ///
+  /// Eski sürüm işlenmekte olan haftayı `targetWeeks`'ten çıkarıp sessizce
+  /// dönüyordu. `weeklySummaryProvider` hemen ardından satırı okuyunca henüz
+  /// yazılmamış oluyor ve ekran veri VARKEN "veri yok" çiziyordu.
+  final Map<String, Future<void>> _inFlight = {};
 
   SummaryOrchestrator(this._db, this._summaryRepo, this._clock);
 
@@ -27,11 +32,31 @@ class SummaryOrchestrator implements SummaryRecomputeRunner {
     for (final date in dates) {
       targetWeeks.add(WeeklySummaryCalculator.getWeekStartDate(date));
     }
-    targetWeeks.removeWhere((w) => _processingWeeks.contains(w));
-    if (targetWeeks.isEmpty) return;
 
-    _processingWeeks.addAll(targetWeeks);
+    // Zaten uçuşta olan haftayı ATLAMA — onun future'ını bekle.
+    final waitFor = <Future<void>>[];
+    final own = <String>{};
+    for (final week in targetWeeks) {
+      final inflight = _inFlight[week];
+      if (inflight != null) {
+        waitFor.add(inflight);
+      } else {
+        own.add(week);
+      }
+    }
 
+    if (own.isNotEmpty) {
+      final work = _recompute(own);
+      for (final week in own) {
+        _inFlight[week] = work;
+      }
+      waitFor.add(work);
+    }
+
+    await Future.wait(waitFor);
+  }
+
+  Future<void> _recompute(Set<String> targetWeeks) async {
     try {
       final affectedMonths = <String>{};
 
@@ -128,7 +153,9 @@ class SummaryOrchestrator implements SummaryRecomputeRunner {
         }
       }
     } finally {
-      _processingWeeks.removeAll(targetWeeks);
+      for (final week in targetWeeks) {
+        _inFlight.remove(week);
+      }
     }
   }
 }

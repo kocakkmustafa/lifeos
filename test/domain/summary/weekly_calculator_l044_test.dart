@@ -216,4 +216,18 @@ void main() {
       expect(monthly.metrics['health_active_sum'], 20);
     });
   });
+
+  test('L-062 — weekEndDate DST geçiş haftasında da doğru', () {
+    // Avrupa sonbahar geçişi: 2026-10-26 Pazartesi. `add(Duration(days: 6))`
+    // saat kaydırıp günü bir geri atabiliyordu.
+    final s = WeeklySummaryCalculator.compute(
+      weekStartDate: '2026-10-26',
+      healthLogs: [],
+      studyLogs: [],
+      routineLogs: [],
+      dailyEntries: [],
+      clock: clock,
+    );
+    expect(s.weekEndDate, '2026-11-01');
+  });
 }

@@ -72,13 +72,24 @@ class JournalProvider extends StateNotifier<JournalState> {
   }
 
   /// Add a new journal entry
-  Future<void> addEntry(JournalEntry entry) async {
+  /// Girdiyi diske yazar. **Dönüş değeri YAZMANIN sonucudur.**
+  ///
+  /// v2 L-067: eskiden yazma ve liste tazeleme aynı `try` içindeydi ve ekran
+  /// `state.error`'a bakıyordu. `_saveEntry` BAŞARILI olup `_loadEntries()`
+  /// hata atarsa `state.error` doluyordu → kullanıcı kırmızı "Kaydedilemedi"
+  /// görüyor, metin kutuda kalıyor, tekrar kaydedince ÇİFT KAYIT oluşuyordu.
+  /// Yazma sonucu artık çağırana doğrudan döner; okuma hatası ayrı raporlanır.
+  Future<bool> addEntry(JournalEntry entry) async {
     try {
       await _saveEntry(entry);
-      _loadEntries();
     } catch (e) {
       state = state.copyWith(error: 'Failed to add entry: $e');
+      return false;
     }
+    // Yazma diskte. Listeyi tazelemek AYRI bir iş; başarısız olursa kendi
+    // hatasını yazar ama bu "kaydedilemedi" DEMEK DEĞİLDİR.
+    _loadEntries();
+    return true;
   }
 
   /// Update an existing entry

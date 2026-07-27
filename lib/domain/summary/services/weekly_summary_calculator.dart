@@ -56,7 +56,10 @@ class WeeklySummaryCalculator {
     List<dynamic> alignmentDays = const [],
   }) {
     final start = DateTime.parse(weekStartDate);
-    final end = start.add(const Duration(days: 6));
+    // v2 L-062: `add(Duration(days: 6))` DST sınırında saat kaydırıp günü bir
+    // geri atabiliyor (Avrupa sonbahar geçişi) → `weekEndDate` yanlış yazılır.
+    // Projenin kendi kuralı takvim aritmetiği; bu dosya onu ihlal ediyordu.
+    final end = DateTime(start.year, start.month, start.day + 6);
 
     final metrics = <String, dynamic>{};
 

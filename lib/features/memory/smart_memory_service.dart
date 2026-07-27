@@ -18,8 +18,14 @@ class SmartMemoryService {
     if (!AiConfig.isConfigured) return;
     debugPrint('Checking for Smart Memory summary...');
 
-    // 1. Get all daily notes
-    final allNotes = HiveService.readDailyNotes();
+    // 1. Günlük notlar — LEGACY kutu + GÜNCEL günlük kayıtları birlikte.
+    //
+    // v2 L-061: burası yalnız `readDailyNotes()` okuyordu, yani `lifeos_daily
+    // _notes` LEGACY kutusunu. `JournalProvider.migrateLegacyNotes()` o kutuyu
+    // güncel `journal_entries`'e taşıyor ve `writeDailyNote`'un lib içinde 0
+    // UI çağıranı var → YENİ kullanıcıda o kutu HİÇ dolmuyor. Sonuç: bulut AI
+    // açılsa bile içgörü üretilemiyordu (yapısal boşluk, ikinci kat).
+    final allNotes = _collectNotes();
     if (allNotes.isEmpty) return;
 
     // Sort by date (Assuming dateKey is comparable, e.g. YYYY-MM-DD or simple string sort works for ISO-like)
@@ -113,6 +119,45 @@ class SmartMemoryService {
       debugPrint(
           'Not enough new notes for summary. (${newNotes.length}/$_summaryThreshold)');
     }
+  }
+
+
+  /// Legacy kutu + güncel günlük kayıtları, `{dateKey, note}` biçiminde
+  /// birleşik ve tarihe göre TEKİL. Güncel kayıt legacy'yi ezer.
+  static List<Map<String, dynamic>> _collectNotes() {
+    final byDate = <String, String>{};
+
+    for (final n in HiveService.readDailyNotes()) {
+      final key = n['dateKey'] as String?;
+      final note = n['note'] as String?;
+      if (key == null || key.isEmpty) continue;
+      if (note == null || note.trim().isEmpty) continue;
+      byDate[key] = note;
+    }
+
+    // Güncel günlük kayıtları (`journal_entries`).
+    final raw = HiveService.readBox('journal_entries');
+    if (raw is List) {
+      for (final item in raw) {
+        if (item is! Map) continue;
+        final map = Map<String, dynamic>.from(item);
+        final content = (map['content'] as String? ?? '').trim();
+        if (content.isEmpty) continue;
+        final dateStr = map['date'] as String?;
+        final parsed = dateStr == null ? null : DateTime.tryParse(dateStr);
+        if (parsed == null) continue;
+        final key = '${parsed.year.toString().padLeft(4, '0')}-'
+            '${parsed.month.toString().padLeft(2, '0')}-'
+            '${parsed.day.toString().padLeft(2, '0')}';
+        // Aynı güne birden çok giriş varsa birleştir — kaybetme.
+        byDate[key] =
+            byDate.containsKey(key) ? '${byDate[key]}\n$content' : content;
+      }
+    }
+
+    return [
+      for (final e in byDate.entries) {'dateKey': e.key, 'note': e.value},
+    ];
   }
 
   static Future<String?> _generateSummary(String rawNotes) async {
