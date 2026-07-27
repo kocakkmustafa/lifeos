@@ -3421,7 +3421,7 @@
   "weeklyMetricSleep": "Avg sleep",
   "weeklyMetricWater": "Water",
   "weeklyMetricFocus": "Focus time",
-  "weeklyMetricHabits": "Habit completion",
+  "weeklyMetricRoutines": "Routine completion",
   "weeklyMetricAlignment": "Alignment",
   "weeklyMetricJournal": "Journal entries",
   "weeklyValueHours": "{hours} h",

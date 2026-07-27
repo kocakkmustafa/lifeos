@@ -240,10 +240,17 @@ class _EssenceMetrics extends StatelessWidget {
       ));
     }
 
+    // v2 L-060: bu satır "Alışkanlık tamamlama" diye etiketliydi ama ölçtüğü
+    // şey Drift `routineLogs` — yani RUTİNLER. Uygulamada ayrı bir alışkanlık
+    // sistemi var (`/life/habits`, Hive `life_habits`) ve o buraya HİÇ
+    // girmiyor: kullanıcı 5 alışkanlık işaretleyip bu satırı boş görüyordu.
+    // Katman kuralı gereği domain-saf hesaplayıcı Hive'a uzanamaz, bu yüzden
+    // doğru düzeltme metriği GERÇEKTE ölçtüğü şeyle adlandırmaktır.
+    // Alışkanlıkların özete katılması ayrı bir iş (DEFTER L-060 notu).
     if (n(WeeklySummaryCalculator.kRoutineLogCount) > 0) {
       final pct =
           (n(WeeklySummaryCalculator.kRoutinesRate) * 100).round();
-      rows.add((l10n.weeklyMetricHabits, l10n.weeklyValuePercent(pct)));
+      rows.add((l10n.weeklyMetricRoutines, l10n.weeklyValuePercent(pct)));
     }
 
     if (n(WeeklySummaryCalculator.kAlignmentDayCount) > 0) {

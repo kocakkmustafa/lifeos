@@ -11,6 +11,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:lifeos/domain/core/clock.dart';
+import 'package:lifeos/domain/summary/entities/weekly_summary.dart';
+import 'package:lifeos/domain/summary/services/monthly_summary_calculator.dart';
 import 'package:lifeos/domain/summary/services/weekly_summary_calculator.dart';
 import '../../helpers/data_factories.dart';
 
@@ -158,6 +160,60 @@ void main() {
       );
       expect(a.sourceVersionHash, b.sourceVersionHash);
       expect(a.metricsJson, b.metricsJson);
+    });
+  });
+
+  group('L-059 — uydurma sıfır metrikler', () {
+    test('aktif dakika GERÇEK cardioMinutes\'ten gelir (eskiden daima 0)',
+        () {
+      final s = WeeklySummaryCalculator.compute(
+        weekStartDate: '2026-07-20',
+        healthLogs: [
+          testHealthDailyLog(date: '2026-07-20', cardioMinutes: 30),
+          testHealthDailyLog(date: '2026-07-21', cardioMinutes: 45),
+        ],
+        studyLogs: [],
+        routineLogs: [],
+        dailyEntries: [],
+        clock: clock,
+      );
+      expect(s.metrics[WeeklySummaryCalculator.kActiveMinutes], 75);
+    });
+
+    test('cardioMinutes değişimi hash\'i geçersizleştirir', () {
+      WeeklySummary run(int minutes) => WeeklySummaryCalculator.compute(
+            weekStartDate: '2026-07-20',
+            healthLogs: [
+              testHealthDailyLog(date: '2026-07-20', cardioMinutes: minutes)
+            ],
+            studyLogs: [],
+            routineLogs: [],
+            dailyEntries: [],
+            clock: clock,
+          );
+      expect(run(30).sourceVersionHash, isNot(run(60).sourceVersionHash));
+    });
+
+    test('aylık özet artık uydurma life_mood_avg YAYINLAMAZ', () {
+      final week = WeeklySummaryCalculator.compute(
+        weekStartDate: '2026-07-20',
+        healthLogs: [
+          testHealthDailyLog(date: '2026-07-20', cardioMinutes: 20)
+        ],
+        studyLogs: [],
+        routineLogs: [],
+        dailyEntries: [testDailyEntry(date: '2026-07-20', hasLifeEntry: true)],
+        clock: clock,
+      );
+      final monthly = MonthlySummaryCalculator.compute(
+        month: '2026-07',
+        weeks: [week],
+        clock: clock,
+      );
+      // Yapısal olarak doldurulamayan alan 0.0 diye YAYINLANMAZ.
+      expect(monthly.metrics.containsKey('life_mood_avg'), isFalse);
+      // Buna karşılık aktif dakika artık GERÇEK.
+      expect(monthly.metrics['health_active_sum'], 20);
     });
   });
 }

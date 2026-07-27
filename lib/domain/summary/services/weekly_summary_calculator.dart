@@ -28,6 +28,11 @@ class WeeklySummaryCalculator {
   static const kWaterSum = 'health_water_sum';
   static const kSleepAvg = 'health_sleep_avg';
   static const kHealthLogCount = 'health_log_count';
+  // v2 L-059: aylık toplayıcı `health_active_sum` OKUYORDU ama haftalık
+  // hesaplayıcı bunu hiç yazmıyordu; aylık taraftaki `activeSum` değişkeni
+  // de tanımlanıp HİÇ artırılmıyordu → metrik daima 0.0 idi. Kaynak zaten
+  // vardı: `HealthDailyLogs.cardioMinutes`.
+  static const kActiveMinutes = 'health_active_minutes';
   static const kStudyMinutes = 'study_minutes_sum';
   static const kStudySessions = 'study_sessions_sum';
   static const kStudyLogCount = 'study_log_count';
@@ -58,10 +63,13 @@ class WeeklySummaryCalculator {
     // ── Sağlık ────────────────────────────────────────────────────────────
     int waterSum = 0;
     double sleepSum = 0.0;
+    int activeMinutes = 0;
     for (final log in healthLogs) {
       waterSum += (log.waterMl as int? ?? 0);
       sleepSum += (log.sleepHours as num? ?? 0).toDouble();
+      activeMinutes += (log.cardioMinutes as int? ?? 0);
     }
+    metrics[kActiveMinutes] = activeMinutes;
     metrics[kWaterSum] = waterSum;
     metrics[kSleepAvg] =
         healthLogs.isEmpty ? 0.0 : _round2(sleepSum / healthLogs.length);
@@ -157,8 +165,8 @@ class WeeklySummaryCalculator {
   }) {
     List<String> sorted(Iterable<String> parts) => parts.toList()..sort();
 
-    final h = sorted(healthLogs
-        .map((l) => 'H|${l.date}|${l.waterMl}|${l.sleepHours}'));
+    final h = sorted(healthLogs.map(
+        (l) => 'H|${l.date}|${l.waterMl}|${l.sleepHours}|${l.cardioMinutes}'));
     final s = sorted(studyLogs
         .map((l) => 'S|${l.date}|${l.minutesStudied}|${l.completed}'));
     final r = sorted(routineLogs

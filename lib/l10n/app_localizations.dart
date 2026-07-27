@@ -14422,11 +14422,11 @@ abstract class AppLocalizations {
   /// **'Focus time'**
   String get weeklyMetricFocus;
 
-  /// No description provided for @weeklyMetricHabits.
+  /// No description provided for @weeklyMetricRoutines.
   ///
   /// In en, this message translates to:
-  /// **'Habit completion'**
-  String get weeklyMetricHabits;
+  /// **'Routine completion'**
+  String get weeklyMetricRoutines;
 
   /// No description provided for @weeklyMetricAlignment.
   ///

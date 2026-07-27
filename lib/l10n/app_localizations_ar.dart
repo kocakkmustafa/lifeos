@@ -7844,7 +7844,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get weeklyMetricFocus => 'Focus time';
 
   @override
-  String get weeklyMetricHabits => 'Habit completion';
+  String get weeklyMetricRoutines => 'Routine completion';
 
   @override
   String get weeklyMetricAlignment => 'Alignment';
