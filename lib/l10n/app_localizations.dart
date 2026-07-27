@@ -14200,6 +14200,126 @@ abstract class AppLocalizations {
   /// **'Post-workout'**
   String get mealPostWorkout;
 
+  /// No description provided for @healthLogWorkoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log workout'**
+  String get healthLogWorkoutTitle;
+
+  /// No description provided for @healthLogCardioTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log cardio'**
+  String get healthLogCardioTitle;
+
+  /// No description provided for @healthLogMealTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log meal'**
+  String get healthLogMealTitle;
+
+  /// No description provided for @healthLogVitalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log measurement'**
+  String get healthLogVitalTitle;
+
+  /// No description provided for @healthLogSheetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Only what you enter is saved — nothing is estimated.'**
+  String get healthLogSheetSubtitle;
+
+  /// No description provided for @healthFieldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (optional)'**
+  String get healthFieldName;
+
+  /// No description provided for @healthFieldDurationMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration (min)'**
+  String get healthFieldDurationMin;
+
+  /// No description provided for @healthFieldCaloriesKcal.
+  ///
+  /// In en, this message translates to:
+  /// **'Calories (kcal)'**
+  String get healthFieldCaloriesKcal;
+
+  /// No description provided for @healthFieldActivityName.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get healthFieldActivityName;
+
+  /// No description provided for @healthFieldDistanceKm.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance (km, optional)'**
+  String get healthFieldDistanceKm;
+
+  /// No description provided for @healthFieldProteinG.
+  ///
+  /// In en, this message translates to:
+  /// **'Protein (g)'**
+  String get healthFieldProteinG;
+
+  /// No description provided for @healthFieldCarbsG.
+  ///
+  /// In en, this message translates to:
+  /// **'Carbs (g)'**
+  String get healthFieldCarbsG;
+
+  /// No description provided for @healthFieldFatG.
+  ///
+  /// In en, this message translates to:
+  /// **'Fat (g)'**
+  String get healthFieldFatG;
+
+  /// No description provided for @healthFieldValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get healthFieldValue;
+
+  /// No description provided for @healthLogSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get healthLogSave;
+
+  /// No description provided for @healthLogRequiredField.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get healthLogRequiredField;
+
+  /// No description provided for @healthLogPositiveNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number greater than 0'**
+  String get healthLogPositiveNumber;
+
+  /// No description provided for @healthLogSavedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get healthLogSavedSnack;
+
+  /// No description provided for @healthLogFailedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save — nothing was written, try again.'**
+  String get healthLogFailedSnack;
+
+  /// No description provided for @healthDietFromAiJournal.
+  ///
+  /// In en, this message translates to:
+  /// **'From AI journal · {calories} kcal'**
+  String healthDietFromAiJournal(int calories);
+
   /// No description provided for @healthVitalRestingHr.
   ///
   /// In en, this message translates to:
@@ -18091,7 +18211,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthNoTrainingYet.
   ///
   /// In en, this message translates to:
-  /// **'No training logged yet. Workout entry isn\'t available in this build yet.'**
+  /// **'No training logged yet. Use the add button to log your first session.'**
   String get healthNoTrainingYet;
 
   /// No description provided for @healthNoBodyDataYet.
@@ -18103,7 +18223,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthNoNutritionYet.
   ///
   /// In en, this message translates to:
-  /// **'No nutrition logged yet. Meal entry isn\'t available in this build yet.'**
+  /// **'No nutrition logged yet. Use the add button to log your first meal.'**
   String get healthNoNutritionYet;
 
   /// No description provided for @healthNoMealsLogged.
@@ -18121,7 +18241,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthNoVitalsYet.
   ///
   /// In en, this message translates to:
-  /// **'No vital measurements yet.'**
+  /// **'No vital measurements yet. Use the add button to log your first reading.'**
   String get healthNoVitalsYet;
 
   /// No description provided for @healthNoBloodPanelYet.

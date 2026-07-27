@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
 import 'package:lifeos/features/health/providers/health_detail_providers.dart';
+import 'package:lifeos/features/health/widgets/health_log_sheets.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -27,6 +28,19 @@ class BiologyDetailScreen extends ConsumerWidget {
       topBar: LifeTopBar(
         leftLabel: AppLocalizations.of(context)!.healthBiologyTopBarLabel,
         sync: SyncStatus.synced,
+        trailing: [
+          Tooltip(
+            message: AppLocalizations.of(context)!.healthLogVitalTitle,
+            child: InkWell(
+              onTap: () => showVitalLogSheet(context, ref),
+              borderRadius: BorderRadius.circular(20),
+              child: const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                child: Icon(Icons.add, size: 20, color: LifeTokens.inkSecondary),
+              ),
+            ),
+          ),
+        ],
       ),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
@@ -54,6 +68,8 @@ class BiologyDetailScreen extends ConsumerWidget {
                 return EmptyState(
                   icon: Icons.favorite_border,
                   message: AppLocalizations.of(context)!.healthNoVitalsYet,
+                  cta: AppLocalizations.of(context)!.healthLogVitalTitle,
+                  onCta: () => showVitalLogSheet(context, ref),
                 );
               }
               return Column(

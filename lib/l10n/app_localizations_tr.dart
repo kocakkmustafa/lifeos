@@ -7737,6 +7737,70 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mealPostWorkout => 'Antrenman sonrası';
 
   @override
+  String get healthLogWorkoutTitle => 'Antrenman ekle';
+
+  @override
+  String get healthLogCardioTitle => 'Kardiyo ekle';
+
+  @override
+  String get healthLogMealTitle => 'Öğün ekle';
+
+  @override
+  String get healthLogVitalTitle => 'Ölçüm ekle';
+
+  @override
+  String get healthLogSheetSubtitle =>
+      'Yalnız girdiğin kaydedilir — hiçbir değer tahmin edilmez.';
+
+  @override
+  String get healthFieldName => 'Ad (opsiyonel)';
+
+  @override
+  String get healthFieldDurationMin => 'Süre (dk)';
+
+  @override
+  String get healthFieldCaloriesKcal => 'Kalori (kcal)';
+
+  @override
+  String get healthFieldActivityName => 'Aktivite';
+
+  @override
+  String get healthFieldDistanceKm => 'Mesafe (km, opsiyonel)';
+
+  @override
+  String get healthFieldProteinG => 'Protein (g)';
+
+  @override
+  String get healthFieldCarbsG => 'Karbonhidrat (g)';
+
+  @override
+  String get healthFieldFatG => 'Yağ (g)';
+
+  @override
+  String get healthFieldValue => 'Değer';
+
+  @override
+  String get healthLogSave => 'Kaydet';
+
+  @override
+  String get healthLogRequiredField => 'Zorunlu';
+
+  @override
+  String get healthLogPositiveNumber => '0\'dan büyük bir sayı gir';
+
+  @override
+  String get healthLogSavedSnack => 'Kaydedildi';
+
+  @override
+  String get healthLogFailedSnack =>
+      'Kaydedilemedi — hiçbir şey yazılmadı, tekrar dene.';
+
+  @override
+  String healthDietFromAiJournal(int calories) {
+    return 'AI günlüğünden · $calories kcal';
+  }
+
+  @override
   String get healthVitalRestingHr => 'Dinlenme nabzı';
 
   @override
@@ -9915,14 +9979,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get healthNoTrainingYet =>
-      'Henüz antrenman kaydı yok. Antrenman girişi bu sürümde henüz açık değil.';
+      'Henüz antrenman kaydı yok. Ekle butonuyla ilk antrenmanını kaydet.';
 
   @override
   String get healthNoBodyDataYet => 'Henüz vücut kompozisyonu verisi yok.';
 
   @override
   String get healthNoNutritionYet =>
-      'Henüz beslenme kaydı yok. Öğün girişi bu sürümde henüz açık değil.';
+      'Henüz beslenme kaydı yok. Ekle butonuyla ilk öğününü kaydet.';
 
   @override
   String get healthNoMealsLogged => 'Bugün için kayıtlı öğün yok.';
@@ -9931,7 +9995,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthBiologyTopBarLabel => 'Sağlık · Biyoloji';
 
   @override
-  String get healthNoVitalsYet => 'Henüz vital ölçümü yok.';
+  String get healthNoVitalsYet =>
+      'Henüz vital ölçümü yok. Ekle butonuyla ilk ölçümünü kaydet.';
 
   @override
   String get healthNoBloodPanelYet => 'Henüz kan paneli kaydı yok.';

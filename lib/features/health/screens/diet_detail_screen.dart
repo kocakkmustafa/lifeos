@@ -6,6 +6,7 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
 import 'package:lifeos/features/health/domain/services/nutrition_analytics_service.dart';
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
+import 'package:lifeos/features/health/widgets/health_log_sheets.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -31,6 +32,19 @@ class DietDetailScreen extends ConsumerWidget {
       topBar: LifeTopBar(
         leftLabel: l10n.healthNutritionTopBarLabel,
         sync: SyncStatus.synced,
+        trailing: [
+          Tooltip(
+            message: l10n.healthLogMealTitle,
+            child: InkWell(
+              onTap: () => showMealLogSheet(context, ref),
+              borderRadius: BorderRadius.circular(20),
+              child: const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                child: Icon(Icons.add, size: 20, color: LifeTokens.inkSecondary),
+              ),
+            ),
+          ),
+        ],
       ),
       child: aggregateAsync.when(
         data: (aggregate) => ListView(
@@ -46,6 +60,8 @@ class DietDetailScreen extends ConsumerWidget {
               EmptyState(
                 icon: Icons.restaurant_outlined,
                 message: l10n.healthNoNutritionYet,
+                cta: l10n.healthLogMealTitle,
+                onCta: () => showMealLogSheet(context, ref),
               )
             else ...[
               _MacroSummary(aggregate: aggregate),

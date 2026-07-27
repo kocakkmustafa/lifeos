@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/health/providers/health_detail_providers.dart';
+import 'package:lifeos/features/health/widgets/health_log_sheets.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -16,14 +17,12 @@ import 'package:lifeos/shared/design/tokens.dart';
 /// `saveBodyMeasurement`) ve `/health/body-measurements`'ta görüyordu —
 /// burada ise "Henüz vücut verisi yok" KALICI yazıyordu. O yarı kapandı.
 ///
-/// ⚠️ ANTRENMAN BÖLÜMÜ İÇİN KAPANMADI (adversarial tur, 2026-07-27).
-/// `trainingEntriesProvider` `workouts_list`/`cardio_list` okuyor ama
-/// `saveWorkout`/`saveCardioSession`'ın lib içinde **0 çağıranı** var;
-/// kullanıcının antrenman girdiği gerçek yol `training_management_repository`
-/// ve o BAŞKA bir anahtara (`health_training_programs`) yazıyor. Yani okuyucu
-/// bir yazarsız anahtardan başka bir yazarsız anahtara taşındı. Boş-durum
-/// metni bu yüzden artık "ekleyince görünecek" DEMİYOR — kayıt girişi bu
-/// sürümde yok ve bunu söylemek zorundayız. Kapanışı: DEFTER L-051/L-057.
+/// v2 L-051 — ANTRENMAN BÖLÜMÜ DE KAPANDI. `saveWorkout`/`saveCardioSession`
+/// bu turdan önce **0 çağıranlıydı**: ekran okuyordu, hiçbir şey yazmıyordu.
+/// Üst bardaki iki aksiyon artık aynı depoya (`workouts_list`/`cardio_list`)
+/// yazıyor — okuyan ile yazan aynı anahtarda buluştu.
+/// Not: `training_management_repository` (`health_training_programs`) AYRI
+/// bir kavramdır — o PROGRAM/plan saklar, bu ise tamamlanmış SEANS.
 class FitnessDetailScreen extends ConsumerWidget {
   const FitnessDetailScreen({super.key});
 
@@ -37,6 +36,31 @@ class FitnessDetailScreen extends ConsumerWidget {
       topBar: LifeTopBar(
         leftLabel: l10n.healthTrainingTopBarLabel,
         sync: SyncStatus.synced,
+        trailing: [
+          Tooltip(
+            message: l10n.healthLogCardioTitle,
+            child: InkWell(
+              onTap: () => showCardioLogSheet(context, ref),
+              borderRadius: BorderRadius.circular(20),
+              child: const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                child: Icon(Icons.directions_run,
+                    size: 20, color: LifeTokens.inkSecondary),
+              ),
+            ),
+          ),
+          Tooltip(
+            message: l10n.healthLogWorkoutTitle,
+            child: InkWell(
+              onTap: () => showWorkoutLogSheet(context, ref),
+              borderRadius: BorderRadius.circular(20),
+              child: const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                child: Icon(Icons.add, size: 20, color: LifeTokens.inkSecondary),
+              ),
+            ),
+          ),
+        ],
       ),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
@@ -55,6 +79,8 @@ class FitnessDetailScreen extends ConsumerWidget {
                 ? EmptyState(
                     icon: Icons.fitness_center_outlined,
                     message: l10n.healthNoTrainingYet,
+                    cta: l10n.healthLogWorkoutTitle,
+                    onCta: () => showWorkoutLogSheet(context, ref),
                   )
                 : _TrainingList(entries: entries),
             loading: () => const LinearProgressIndicator(

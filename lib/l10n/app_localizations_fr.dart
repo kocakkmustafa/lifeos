@@ -7823,6 +7823,70 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mealPostWorkout => 'Post-workout';
 
   @override
+  String get healthLogWorkoutTitle => 'Log workout';
+
+  @override
+  String get healthLogCardioTitle => 'Log cardio';
+
+  @override
+  String get healthLogMealTitle => 'Log meal';
+
+  @override
+  String get healthLogVitalTitle => 'Log measurement';
+
+  @override
+  String get healthLogSheetSubtitle =>
+      'Only what you enter is saved — nothing is estimated.';
+
+  @override
+  String get healthFieldName => 'Name (optional)';
+
+  @override
+  String get healthFieldDurationMin => 'Duration (min)';
+
+  @override
+  String get healthFieldCaloriesKcal => 'Calories (kcal)';
+
+  @override
+  String get healthFieldActivityName => 'Activity';
+
+  @override
+  String get healthFieldDistanceKm => 'Distance (km, optional)';
+
+  @override
+  String get healthFieldProteinG => 'Protein (g)';
+
+  @override
+  String get healthFieldCarbsG => 'Carbs (g)';
+
+  @override
+  String get healthFieldFatG => 'Fat (g)';
+
+  @override
+  String get healthFieldValue => 'Value';
+
+  @override
+  String get healthLogSave => 'Save';
+
+  @override
+  String get healthLogRequiredField => 'Required';
+
+  @override
+  String get healthLogPositiveNumber => 'Enter a number greater than 0';
+
+  @override
+  String get healthLogSavedSnack => 'Saved';
+
+  @override
+  String get healthLogFailedSnack =>
+      'Couldn\'t save — nothing was written, try again.';
+
+  @override
+  String healthDietFromAiJournal(int calories) {
+    return 'From AI journal · $calories kcal';
+  }
+
+  @override
   String get healthVitalRestingHr => 'Resting heart rate';
 
   @override
@@ -9992,14 +10056,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get healthNoTrainingYet =>
-      'No training logged yet. Workout entry isn\'t available in this build yet.';
+      'No training logged yet. Use the add button to log your first session.';
 
   @override
   String get healthNoBodyDataYet => 'No body composition data yet.';
 
   @override
   String get healthNoNutritionYet =>
-      'No nutrition logged yet. Meal entry isn\'t available in this build yet.';
+      'No nutrition logged yet. Use the add button to log your first meal.';
 
   @override
   String get healthNoMealsLogged => 'No meals logged for today.';
@@ -10008,7 +10072,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get healthBiologyTopBarLabel => 'Health · Biology';
 
   @override
-  String get healthNoVitalsYet => 'No vital measurements yet.';
+  String get healthNoVitalsYet =>
+      'No vital measurements yet. Use the add button to log your first reading.';
 
   @override
   String get healthNoBloodPanelYet => 'No blood panel recorded yet.';
