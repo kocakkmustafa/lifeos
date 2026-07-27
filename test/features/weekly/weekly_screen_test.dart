@@ -227,7 +227,7 @@ void main() {
     await pumpScreen(tester);
     await moveCursor(tester);
 
-    expect(find.text('3 SORULUK İNZİVA'), findsNothing,
+    expect(find.text('HAFTALIK REFLEKSİYON'), findsNothing,
         reason: 'üreticisi koşamayan bölüm vaat üretmemeli');
     expect(find.textContaining('Henüz refleksiyon yok'), findsNothing);
   });
@@ -243,7 +243,7 @@ void main() {
     ]);
     await moveCursor(tester);
 
-    expect(find.text('3 SORULUK İNZİVA'), findsOneWidget);
+    expect(find.text('HAFTALIK REFLEKSİYON'), findsOneWidget);
     expect(find.text('Eski build içgörüsü.'), findsOneWidget);
   });
 

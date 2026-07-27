@@ -1182,19 +1182,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get educationPillBooks => 'Bücher';
 
   @override
-  String get educationPillHabits => 'Habits';
-
-  @override
   String get educationCoursesEmpty => 'You haven\'t added any courses yet.';
 
   @override
   String get educationBooksEmpty => 'You haven\'t added any books yet.';
-
-  @override
-  String get educationHabitsEmpty => 'You haven\'t added any habits yet.';
-
-  @override
-  String get educationGoalsEmpty => 'You haven\'t added any goals yet.';
 
   @override
   String get lifeDailySummaryTitle => 'Daily Summary';
@@ -3891,40 +3882,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get miscWeeklySectionEssence => 'DIE ESSENZ DIESER WOCHE';
 
   @override
-  String get miscWeeklyCardMood => 'Durchschnittliche Stimmung';
-
-  @override
-  String get miscWeeklyCardFocus => 'Fokusstunden';
-
-  @override
-  String get miscWeeklyCardHabit => 'Gewohnheiten';
-
-  @override
-  String get miscWeeklyCardAlignment => 'Ausrichtung';
-
-  @override
   String get miscWeeklyAiRoleTag => 'REFLEXION · KI';
 
   @override
   String get miscWeeklySectionRetreat => 'RÜCKZUG MIT 3 FRAGEN';
-
-  @override
-  String get miscWeeklyQuestion1Label => 'Frage 1';
-
-  @override
-  String get miscWeeklyQuestion2Label => 'Frage 2';
-
-  @override
-  String get miscWeeklyQuestion3Label => 'Frage 3';
-
-  @override
-  String get miscWeeklySectionThemes => 'THEMENWOLKEN (LETZTE 30T)';
-
-  @override
-  String get miscWeeklySaveReport => 'Wochenbericht speichern';
-
-  @override
-  String get miscWeeklyPastReports => 'Frühere Berichte (28)';
 
   @override
   String get miscErrorStateTitle => 'Etwas ist schiefgelaufen';
@@ -7770,11 +7731,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get weeklyReflectionEmpty =>
-      'No reflection yet. As notes and entries build up over the week, guided questions and insights will show up here.';
-
-  @override
-  String get weeklyThemesEmpty =>
-      'Not enough entries yet for a theme cloud. As you add more, the standout themes of your last 30 days will appear here.';
+      'No reflection yet. Once enough journal entries pile up, a weekly summary appears here.';
 
   @override
   String get mealBreakfast => 'Breakfast';

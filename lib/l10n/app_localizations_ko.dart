@@ -1166,19 +1166,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get educationPillBooks => '도서';
 
   @override
-  String get educationPillHabits => 'Habits';
-
-  @override
   String get educationCoursesEmpty => 'You haven\'t added any courses yet.';
 
   @override
   String get educationBooksEmpty => 'You haven\'t added any books yet.';
-
-  @override
-  String get educationHabitsEmpty => 'You haven\'t added any habits yet.';
-
-  @override
-  String get educationGoalsEmpty => 'You haven\'t added any goals yet.';
 
   @override
   String get lifeDailySummaryTitle => 'Daily Summary';
@@ -3823,40 +3814,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get miscWeeklySectionEssence => '이번 주의 핵심';
 
   @override
-  String get miscWeeklyCardMood => '평균 기분';
-
-  @override
-  String get miscWeeklyCardFocus => '집중 시간';
-
-  @override
-  String get miscWeeklyCardHabit => '습관';
-
-  @override
-  String get miscWeeklyCardAlignment => '정렬';
-
-  @override
   String get miscWeeklyAiRoleTag => '회고 · AI';
 
   @override
   String get miscWeeklySectionRetreat => '3가지 질문 리트릿';
-
-  @override
-  String get miscWeeklyQuestion1Label => '질문 1';
-
-  @override
-  String get miscWeeklyQuestion2Label => '질문 2';
-
-  @override
-  String get miscWeeklyQuestion3Label => '질문 3';
-
-  @override
-  String get miscWeeklySectionThemes => '테마 클라우드 (최근 30일)';
-
-  @override
-  String get miscWeeklySaveReport => '주간 리포트 저장';
-
-  @override
-  String get miscWeeklyPastReports => '지난 리포트 (28)';
 
   @override
   String get miscErrorStateTitle => '문제가 발생했습니다';
@@ -7582,11 +7543,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get weeklyReflectionEmpty =>
-      'No reflection yet. As notes and entries build up over the week, guided questions and insights will show up here.';
-
-  @override
-  String get weeklyThemesEmpty =>
-      'Not enough entries yet for a theme cloud. As you add more, the standout themes of your last 30 days will appear here.';
+      'No reflection yet. Once enough journal entries pile up, a weekly summary appears here.';
 
   @override
   String get mealBreakfast => 'Breakfast';

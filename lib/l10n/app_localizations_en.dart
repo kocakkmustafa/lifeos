@@ -1178,19 +1178,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get educationPillBooks => 'Books';
 
   @override
-  String get educationPillHabits => 'Habits';
-
-  @override
   String get educationCoursesEmpty => 'You haven\'t added any courses yet.';
 
   @override
   String get educationBooksEmpty => 'You haven\'t added any books yet.';
-
-  @override
-  String get educationHabitsEmpty => 'You haven\'t added any habits yet.';
-
-  @override
-  String get educationGoalsEmpty => 'You haven\'t added any goals yet.';
 
   @override
   String get lifeDailySummaryTitle => 'Daily Summary';
@@ -3869,40 +3860,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get miscWeeklySectionEssence => 'THIS WEEK\'S ESSENCE';
 
   @override
-  String get miscWeeklyCardMood => 'Average mood';
-
-  @override
-  String get miscWeeklyCardFocus => 'Focus hours';
-
-  @override
-  String get miscWeeklyCardHabit => 'Habits';
-
-  @override
-  String get miscWeeklyCardAlignment => 'Alignment';
-
-  @override
   String get miscWeeklyAiRoleTag => 'REFLECTION · AI';
 
   @override
-  String get miscWeeklySectionRetreat => '3-QUESTION RETREAT';
-
-  @override
-  String get miscWeeklyQuestion1Label => 'question 1';
-
-  @override
-  String get miscWeeklyQuestion2Label => 'question 2';
-
-  @override
-  String get miscWeeklyQuestion3Label => 'question 3';
-
-  @override
-  String get miscWeeklySectionThemes => 'THEME CLOUDS (LAST 30D)';
-
-  @override
-  String get miscWeeklySaveReport => 'Save weekly report';
-
-  @override
-  String get miscWeeklyPastReports => 'Past reports (28)';
+  String get miscWeeklySectionRetreat => 'WEEKLY REFLECTION';
 
   @override
   String get miscErrorStateTitle => 'Something went wrong';
@@ -7722,11 +7683,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get weeklyReflectionEmpty =>
-      'No reflection yet. As notes and entries build up over the week, guided questions and insights will show up here.';
-
-  @override
-  String get weeklyThemesEmpty =>
-      'Not enough entries yet for a theme cloud. As you add more, the standout themes of your last 30 days will appear here.';
+      'No reflection yet. Once enough journal entries pile up, a weekly summary appears here.';
 
   @override
   String get mealBreakfast => 'Breakfast';

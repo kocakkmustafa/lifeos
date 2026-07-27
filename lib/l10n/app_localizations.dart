@@ -2184,12 +2184,6 @@ abstract class AppLocalizations {
   /// **'Books'**
   String get educationPillBooks;
 
-  /// No description provided for @educationPillHabits.
-  ///
-  /// In en, this message translates to:
-  /// **'Habits'**
-  String get educationPillHabits;
-
   /// No description provided for @educationCoursesEmpty.
   ///
   /// In en, this message translates to:
@@ -2201,18 +2195,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You haven\'t added any books yet.'**
   String get educationBooksEmpty;
-
-  /// No description provided for @educationHabitsEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'You haven\'t added any habits yet.'**
-  String get educationHabitsEmpty;
-
-  /// No description provided for @educationGoalsEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'You haven\'t added any goals yet.'**
-  String get educationGoalsEmpty;
 
   /// No description provided for @lifeDailySummaryTitle.
   ///
@@ -7180,30 +7162,6 @@ abstract class AppLocalizations {
   /// **'THIS WEEK\'S ESSENCE'**
   String get miscWeeklySectionEssence;
 
-  /// No description provided for @miscWeeklyCardMood.
-  ///
-  /// In en, this message translates to:
-  /// **'Average mood'**
-  String get miscWeeklyCardMood;
-
-  /// No description provided for @miscWeeklyCardFocus.
-  ///
-  /// In en, this message translates to:
-  /// **'Focus hours'**
-  String get miscWeeklyCardFocus;
-
-  /// No description provided for @miscWeeklyCardHabit.
-  ///
-  /// In en, this message translates to:
-  /// **'Habits'**
-  String get miscWeeklyCardHabit;
-
-  /// No description provided for @miscWeeklyCardAlignment.
-  ///
-  /// In en, this message translates to:
-  /// **'Alignment'**
-  String get miscWeeklyCardAlignment;
-
   /// No description provided for @miscWeeklyAiRoleTag.
   ///
   /// In en, this message translates to:
@@ -7213,44 +7171,8 @@ abstract class AppLocalizations {
   /// No description provided for @miscWeeklySectionRetreat.
   ///
   /// In en, this message translates to:
-  /// **'3-QUESTION RETREAT'**
+  /// **'WEEKLY REFLECTION'**
   String get miscWeeklySectionRetreat;
-
-  /// No description provided for @miscWeeklyQuestion1Label.
-  ///
-  /// In en, this message translates to:
-  /// **'question 1'**
-  String get miscWeeklyQuestion1Label;
-
-  /// No description provided for @miscWeeklyQuestion2Label.
-  ///
-  /// In en, this message translates to:
-  /// **'question 2'**
-  String get miscWeeklyQuestion2Label;
-
-  /// No description provided for @miscWeeklyQuestion3Label.
-  ///
-  /// In en, this message translates to:
-  /// **'question 3'**
-  String get miscWeeklyQuestion3Label;
-
-  /// No description provided for @miscWeeklySectionThemes.
-  ///
-  /// In en, this message translates to:
-  /// **'THEME CLOUDS (LAST 30D)'**
-  String get miscWeeklySectionThemes;
-
-  /// No description provided for @miscWeeklySaveReport.
-  ///
-  /// In en, this message translates to:
-  /// **'Save weekly report'**
-  String get miscWeeklySaveReport;
-
-  /// No description provided for @miscWeeklyPastReports.
-  ///
-  /// In en, this message translates to:
-  /// **'Past reports (28)'**
-  String get miscWeeklyPastReports;
 
   /// No description provided for @miscErrorStateTitle.
   ///
@@ -14155,14 +14077,8 @@ abstract class AppLocalizations {
   /// No description provided for @weeklyReflectionEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No reflection yet. As notes and entries build up over the week, guided questions and insights will show up here.'**
+  /// **'No reflection yet. Once enough journal entries pile up, a weekly summary appears here.'**
   String get weeklyReflectionEmpty;
-
-  /// No description provided for @weeklyThemesEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'Not enough entries yet for a theme cloud. As you add more, the standout themes of your last 30 days will appear here.'**
-  String get weeklyThemesEmpty;
 
   /// No description provided for @mealBreakfast.
   ///

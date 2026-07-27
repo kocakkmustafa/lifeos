@@ -1173,19 +1173,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get educationPillBooks => 'Kitaplar';
 
   @override
-  String get educationPillHabits => 'Alışkanlıklar';
-
-  @override
   String get educationCoursesEmpty => 'Henüz kurs eklemedin.';
 
   @override
   String get educationBooksEmpty => 'Henüz kitap eklemedin.';
-
-  @override
-  String get educationHabitsEmpty => 'Henüz alışkanlık eklemedin.';
-
-  @override
-  String get educationGoalsEmpty => 'Henüz hedef eklemedin.';
 
   @override
   String get lifeDailySummaryTitle => 'Günlük Özet';
@@ -3864,40 +3855,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get miscWeeklySectionEssence => 'BU HAFTANIN ÖZÜ';
 
   @override
-  String get miscWeeklyCardMood => 'Mood ortalama';
-
-  @override
-  String get miscWeeklyCardFocus => 'Odak saati';
-
-  @override
-  String get miscWeeklyCardHabit => 'Alışkanlık';
-
-  @override
-  String get miscWeeklyCardAlignment => 'Hizalama';
-
-  @override
   String get miscWeeklyAiRoleTag => 'REFLEKSİYON · YAPAY ZEKA';
 
   @override
-  String get miscWeeklySectionRetreat => '3 SORULUK İNZİVA';
-
-  @override
-  String get miscWeeklyQuestion1Label => 'soru 1';
-
-  @override
-  String get miscWeeklyQuestion2Label => 'soru 2';
-
-  @override
-  String get miscWeeklyQuestion3Label => 'soru 3';
-
-  @override
-  String get miscWeeklySectionThemes => 'TEMA BULUTLARI (SON 30G)';
-
-  @override
-  String get miscWeeklySaveReport => 'Haftalık raporu kaydet';
-
-  @override
-  String get miscWeeklyPastReports => 'Geçmiş raporlar (28)';
+  String get miscWeeklySectionRetreat => 'HAFTALIK REFLEKSİYON';
 
   @override
   String get miscErrorStateTitle => 'Bir şeyler ters gitti';
@@ -7712,11 +7673,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get weeklyReflectionEmpty =>
-      'Henüz refleksiyon yok. Hafta boyunca notlar ve girdiler biriktikçe rehberli sorular ve içgörüler burada görünür.';
-
-  @override
-  String get weeklyThemesEmpty =>
-      'Tema bulutu için henüz yeterli kayıt yok. Daha fazla girdi ekledikçe son 30 gününün öne çıkan temaları burada belirir.';
+      'Henüz refleksiyon yok. Yeterli günlük girdisi biriktiğinde haftalık bir özet burada görünür.';
 
   @override
   String get mealBreakfast => 'Kahvaltı';
