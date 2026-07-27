@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
-import 'package:lifeos/features/health/models/health_models.dart';
-import 'package:lifeos/features/health/providers/health_provider.dart';
+import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
+import 'package:lifeos/features/health/providers/health_detail_providers.dart';
+import 'package:lifeos/features/health/widgets/health_log_sheets.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -11,18 +13,34 @@ import 'package:lifeos/shared/design/tokens.dart';
 ///
 /// Hero: serif başlık + italic AI line. 4 bölüm: vital trendler, kan
 /// paneli özeti, besin paneli, sağlık kayıtları.
+///
+/// v2 L-043: "vital trendler" bölümü `vitals` Hive anahtarını okuyordu; o
+/// anahtara YAZAN kod yoktu → yapısal olarak kalıcı boş. Artık kullanıcının
+/// gerçekten kaydettiği biyometrik okumaları (`saveBiometric`) gösterir.
 class BiologyDetailScreen extends ConsumerWidget {
   const BiologyDetailScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final date = ref.watch(selectedDateProvider);
-    final vitalsAsync = ref.watch(vitalsProvider(date));
+    final vitalsAsync = ref.watch(latestVitalsProvider);
 
     return LifePageScaffold(
       topBar: LifeTopBar(
         leftLabel: AppLocalizations.of(context)!.healthBiologyTopBarLabel,
         sync: SyncStatus.synced,
+        trailing: [
+          Tooltip(
+            message: AppLocalizations.of(context)!.healthLogVitalTitle,
+            child: InkWell(
+              onTap: () => showVitalLogSheet(context, ref),
+              borderRadius: BorderRadius.circular(20),
+              child: const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                child: Icon(Icons.add, size: 20, color: LifeTokens.inkSecondary),
+              ),
+            ),
+          ),
+        ],
       ),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
@@ -37,16 +55,30 @@ class BiologyDetailScreen extends ConsumerWidget {
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: 10),
           vitalsAsync.when(
-            data: (vitals) => vitals.isEmpty
-                ? EmptyState(
-                    icon: Icons.favorite_border,
-                    message:
-                        AppLocalizations.of(context)!.healthNoVitalsYet,
-                  )
-                : Column(
-                    children:
-                        vitals.map((v) => _vitalRow(context, v)).toList(),
-                  ),
+            data: (vitals) {
+              // Etiketi çözülemeyen anahtar ÇİZİLMEZ — yorumun söylediği
+              // buydu, kod ise bilinmeyeni "Kalp atışı" diye gösteriyordu.
+              // Sağlık verisinde yanlış etiket, boş satırdan çok daha kötü.
+              final labelled = <(BiometricReading, String)>[
+                for (final v in vitals)
+                  if (_label(context, v.metricKey) case final label?)
+                    (v, label),
+              ];
+              if (labelled.isEmpty) {
+                return EmptyState(
+                  icon: Icons.favorite_border,
+                  message: AppLocalizations.of(context)!.healthNoVitalsYet,
+                  cta: AppLocalizations.of(context)!.healthLogVitalTitle,
+                  onCta: () => showVitalLogSheet(context, ref),
+                );
+              }
+              return Column(
+                children: [
+                  for (final entry in labelled)
+                    _vitalRow(context, entry.$1, entry.$2),
+                ],
+              );
+            },
             loading: () => const Center(
                 child: CircularProgressIndicator(color: LifeTokens.accent)),
             error: (e, _) {
@@ -108,7 +140,8 @@ class BiologyDetailScreen extends ConsumerWidget {
     );
   }
 
-  Widget _vitalRow(BuildContext context, VitalMeasurementModel v) {
+  Widget _vitalRow(BuildContext context, BiometricReading v, String label) {
+    final locale = Localizations.localeOf(context).toString();
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Container(
@@ -120,9 +153,25 @@ class BiologyDetailScreen extends ConsumerWidget {
         child: Row(
           children: [
             Expanded(
-              child: Text(_label(context, v.type),
-                  style: LifeType.body(context)
-                      .copyWith(fontWeight: FontWeight.w600)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label,
+                      style: LifeType.body(context)
+                          .copyWith(fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 2),
+                  // ÖLÇÜM TARİHİ zorunlu: bu ekran "en son" kaydı gösteriyor
+                  // ve pencere 2020'ye kadar açık. Tarihsiz gösterilen 18 ay
+                  // önceki bir tansiyon/şeker değeri GÜNCEL sanılır — sağlık
+                  // uygulamasında yanıltıcı veri.
+                  Text(
+                    AppLocalizations.of(context)!.healthBodyCompLatest(
+                        DateFormat.yMMMd(locale).format(v.timestamp)),
+                    style: LifeType.caption(context)
+                        .copyWith(color: LifeTokens.inkTertiary),
+                  ),
+                ],
+              ),
             ),
             Text('${v.value}',
                 style: LifeType.numCaption(context)
@@ -135,19 +184,25 @@ class BiologyDetailScreen extends ConsumerWidget {
     );
   }
 
-  String _label(BuildContext context, HealthMetricType type) {
-    switch (type) {
-      case HealthMetricType.heartRate:
-        return AppLocalizations.of(context)!.healthVitalHeartRate;
-      case HealthMetricType.bloodOxygen:
-        return AppLocalizations.of(context)!.healthVitalBloodOxygen;
-      case HealthMetricType.bodyTemp:
-        return AppLocalizations.of(context)!.healthVitalBodyTemp;
-      case HealthMetricType.bloodGlucose:
-        return AppLocalizations.of(context)!.healthVitalBloodGlucose;
-      default:
-        return type.name;
-    }
+  /// Metrik anahtarı → yerelleştirilmiş etiket; tanınmayan anahtarda `null`.
+  ///
+  /// Eski sürüm tanımadığı türde `type.name` (ham İngilizce enum adı)
+  /// döndürüyordu — 10 dilli uygulamada dil sızıntısı. İlk düzeltmede
+  /// `_ => healthVitalHeartRate` yazmıştım: yorumu "satır çizilmez" diyordu
+  /// ama kod bilinmeyen bir anahtarı (ör. yeni eklenen `blood_glucose`)
+  /// "Kalp atışı" diye ETİKETLERDİ. Sağlık verisinde yanlış etiket, boş
+  /// satırdan çok daha kötü — artık `null` döner ve çağıran satırı atlar.
+  String? _label(BuildContext context, String metricKey) {
+    final l10n = AppLocalizations.of(context)!;
+    return switch (metricKey) {
+      'resting_hr' => l10n.healthVitalRestingHr,
+      'hrv_rmssd' => l10n.healthConnectMetricHrv,
+      'systolic_bp' => l10n.healthVitalSystolic,
+      'diastolic_bp' => l10n.healthVitalDiastolic,
+      'spo2' => l10n.healthVitalBloodOxygen,
+      'body_temp' => l10n.healthVitalBodyTemp,
+      'blood_glucose' => l10n.healthVitalBloodGlucose,
+      _ => null,
+    };
   }
-
 }

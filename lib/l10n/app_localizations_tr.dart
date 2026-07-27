@@ -1173,19 +1173,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get educationPillBooks => 'Kitaplar';
 
   @override
-  String get educationPillHabits => 'Alışkanlıklar';
-
-  @override
   String get educationCoursesEmpty => 'Henüz kurs eklemedin.';
 
   @override
   String get educationBooksEmpty => 'Henüz kitap eklemedin.';
-
-  @override
-  String get educationHabitsEmpty => 'Henüz alışkanlık eklemedin.';
-
-  @override
-  String get educationGoalsEmpty => 'Henüz hedef eklemedin.';
 
   @override
   String get lifeDailySummaryTitle => 'Günlük Özet';
@@ -3864,40 +3855,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get miscWeeklySectionEssence => 'BU HAFTANIN ÖZÜ';
 
   @override
-  String get miscWeeklyCardMood => 'Mood ortalama';
-
-  @override
-  String get miscWeeklyCardFocus => 'Odak saati';
-
-  @override
-  String get miscWeeklyCardHabit => 'Alışkanlık';
-
-  @override
-  String get miscWeeklyCardAlignment => 'Hizalama';
-
-  @override
   String get miscWeeklyAiRoleTag => 'REFLEKSİYON · YAPAY ZEKA';
 
   @override
-  String get miscWeeklySectionRetreat => '3 SORULUK İNZİVA';
-
-  @override
-  String get miscWeeklyQuestion1Label => 'soru 1';
-
-  @override
-  String get miscWeeklyQuestion2Label => 'soru 2';
-
-  @override
-  String get miscWeeklyQuestion3Label => 'soru 3';
-
-  @override
-  String get miscWeeklySectionThemes => 'TEMA BULUTLARI (SON 30G)';
-
-  @override
-  String get miscWeeklySaveReport => 'Haftalık raporu kaydet';
-
-  @override
-  String get miscWeeklyPastReports => 'Geçmiş raporlar (28)';
+  String get miscWeeklySectionRetreat => 'HAFTALIK REFLEKSİYON';
 
   @override
   String get miscErrorStateTitle => 'Bir şeyler ters gitti';
@@ -7712,11 +7673,182 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get weeklyReflectionEmpty =>
-      'Henüz refleksiyon yok. Hafta boyunca notlar ve girdiler biriktikçe rehberli sorular ve içgörüler burada görünür.';
+      'Henüz refleksiyon yok. Yeterli günlük girdisi biriktiğinde haftalık bir özet burada görünür.';
 
   @override
-  String get weeklyThemesEmpty =>
-      'Tema bulutu için henüz yeterli kayıt yok. Daha fazla girdi ekledikçe son 30 gününün öne çıkan temaları burada belirir.';
+  String get mealBreakfast => 'Kahvaltı';
+
+  @override
+  String get mealLunch => 'Öğle yemeği';
+
+  @override
+  String get mealDinner => 'Akşam yemeği';
+
+  @override
+  String get mealSnack => 'Atıştırmalık';
+
+  @override
+  String get mealPreWorkout => 'Antrenman öncesi';
+
+  @override
+  String get mealPostWorkout => 'Antrenman sonrası';
+
+  @override
+  String get healthLogWorkoutTitle => 'Antrenman ekle';
+
+  @override
+  String get healthLogCardioTitle => 'Kardiyo ekle';
+
+  @override
+  String get healthLogMealTitle => 'Öğün ekle';
+
+  @override
+  String get healthLogVitalTitle => 'Ölçüm ekle';
+
+  @override
+  String get healthLogSheetSubtitle =>
+      'Yalnız girdiğin kaydedilir — hiçbir değer tahmin edilmez.';
+
+  @override
+  String get healthFieldName => 'Ad (opsiyonel)';
+
+  @override
+  String get healthFieldDurationMin => 'Süre (dk)';
+
+  @override
+  String get healthFieldCaloriesKcal => 'Kalori (kcal)';
+
+  @override
+  String get healthFieldActivityName => 'Aktivite';
+
+  @override
+  String get healthFieldDistanceKm => 'Mesafe (km, opsiyonel)';
+
+  @override
+  String get healthFieldProteinG => 'Protein (g)';
+
+  @override
+  String get healthFieldCarbsG => 'Karbonhidrat (g)';
+
+  @override
+  String get healthFieldFatG => 'Yağ (g)';
+
+  @override
+  String get healthFieldValue => 'Değer';
+
+  @override
+  String get healthLogSave => 'Kaydet';
+
+  @override
+  String get healthLogRequiredField => 'Zorunlu';
+
+  @override
+  String get healthLogPositiveNumber => '0\'dan büyük bir sayı gir';
+
+  @override
+  String get healthLogSavedSnack => 'Kaydedildi';
+
+  @override
+  String get healthLogFailedSnack =>
+      'Kaydedilemedi — hiçbir şey yazılmadı, tekrar dene.';
+
+  @override
+  String healthDietFromAiJournal(int calories) {
+    return 'AI günlüğünden · $calories kcal';
+  }
+
+  @override
+  String get healthVitalRestingHr => 'Dinlenme nabzı';
+
+  @override
+  String get healthVitalSystolic => 'Büyük tansiyon';
+
+  @override
+  String get healthVitalDiastolic => 'Küçük tansiyon';
+
+  @override
+  String get healthTrainingTypeHiit => 'HIIT';
+
+  @override
+  String get healthTrainingTypeMobility => 'Mobilite';
+
+  @override
+  String get healthTrainingTypeOther => 'Diğer';
+
+  @override
+  String healthTrainingSessionsCount(int count, int minutes) {
+    return '$count seans · $minutes dk';
+  }
+
+  @override
+  String get healthBodyCompAllMeasurements => 'Tüm ölçümler';
+
+  @override
+  String healthBodyCompLatest(String date) {
+    return 'Son ölçüm: $date';
+  }
+
+  @override
+  String get healthStatWaist => 'Bel';
+
+  @override
+  String healthMealsCount(int count) {
+    return '$count öğün';
+  }
+
+  @override
+  String weeklyRangeLabel(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String get weeklyPrevWeek => 'Önceki hafta';
+
+  @override
+  String get weeklyNextWeek => 'Sonraki hafta';
+
+  @override
+  String get weeklyMetricSleep => 'Uyku ortalaması';
+
+  @override
+  String get weeklyMetricWater => 'Su';
+
+  @override
+  String get weeklyMetricFocus => 'Odak süresi';
+
+  @override
+  String get weeklyMetricRoutines => 'Rutin tamamlama';
+
+  @override
+  String get weeklyMetricAlignment => 'Hizalama';
+
+  @override
+  String get weeklyMetricJournal => 'Günlük girişi';
+
+  @override
+  String weeklyValueHours(String hours) {
+    return '$hours sa';
+  }
+
+  @override
+  String weeklyValueLiters(String liters) {
+    return '$liters L';
+  }
+
+  @override
+  String weeklyValuePercent(int pct) {
+    return '%$pct';
+  }
+
+  @override
+  String weeklyValueScore(int score) {
+    return '$score/100';
+  }
+
+  @override
+  String weeklyInsightRange(String start, String end) {
+    return '$start – $end arası notlardan';
+  }
 
   @override
   String get lifeFreedomEmptyMessage =>
@@ -9804,14 +9936,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get healthNoTrainingYet =>
-      'Henüz antrenman kaydı yok. Egzersizini ekleyince burada görünecek.';
+      'Henüz antrenman kaydı yok. Ekle butonuyla ilk antrenmanını kaydet.';
 
   @override
   String get healthNoBodyDataYet => 'Henüz vücut kompozisyonu verisi yok.';
 
   @override
   String get healthNoNutritionYet =>
-      'Henüz beslenme kaydı yok. Öğünlerini ekleyince burada görünecek.';
+      'Henüz beslenme kaydı yok. Ekle butonuyla ilk öğününü kaydet.';
 
   @override
   String get healthNoMealsLogged => 'Bugün için kayıtlı öğün yok.';
@@ -9820,7 +9952,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthBiologyTopBarLabel => 'Sağlık · Biyoloji';
 
   @override
-  String get healthNoVitalsYet => 'Henüz vital ölçümü yok.';
+  String get healthNoVitalsYet =>
+      'Henüz vital ölçümü yok. Ekle butonuyla ilk ölçümünü kaydet.';
 
   @override
   String get healthNoBloodPanelYet => 'Henüz kan paneli kaydı yok.';
@@ -10584,6 +10717,26 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get paywallLabelEducationAnalytics => 'Eğitim Analitiği';
+
+  @override
+  String get appShellOfflineBanner =>
+      'Çevrimdışı — değişikliklerin yerel kaydediliyor';
+
+  @override
+  String get paywallLabelAiJournal => 'AI Günlüğü';
+
+  @override
+  String get lifeJournalSaveFailed =>
+      'Kaydedilemedi — metnin kutuda duruyor, tekrar dene.';
+
+  @override
+  String get paywallLabelTrackers => 'Takipçiler';
+
+  @override
+  String get paywallLabelCrossDomain => 'Alanlar Arası İçgörüler';
+
+  @override
+  String get paywallLabelZReport => 'Z-Raporu';
 
   @override
   String unitMinutesShort(String value) {
@@ -11553,6 +11706,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get coursesEmptyCta => 'Kurs ekle';
+
+  @override
+  String get booksAddCta => 'Kitap ekle';
 
   @override
   String get courseFormAddTitle => 'Kurs ekle';

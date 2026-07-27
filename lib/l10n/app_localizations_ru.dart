@@ -1181,19 +1181,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get educationPillBooks => 'Книги';
 
   @override
-  String get educationPillHabits => 'Habits';
-
-  @override
   String get educationCoursesEmpty => 'You haven\'t added any courses yet.';
 
   @override
   String get educationBooksEmpty => 'You haven\'t added any books yet.';
-
-  @override
-  String get educationHabitsEmpty => 'You haven\'t added any habits yet.';
-
-  @override
-  String get educationGoalsEmpty => 'You haven\'t added any goals yet.';
 
   @override
   String get lifeDailySummaryTitle => 'Daily Summary';
@@ -3882,40 +3873,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get miscWeeklySectionEssence => 'СУТЬ ЭТОЙ НЕДЕЛИ';
 
   @override
-  String get miscWeeklyCardMood => 'Среднее настроение';
-
-  @override
-  String get miscWeeklyCardFocus => 'Часы фокуса';
-
-  @override
-  String get miscWeeklyCardHabit => 'Привычки';
-
-  @override
-  String get miscWeeklyCardAlignment => 'Согласованность';
-
-  @override
   String get miscWeeklyAiRoleTag => 'РЕФЛЕКСИЯ · ИИ';
 
   @override
   String get miscWeeklySectionRetreat => 'РЕТРИТ ИЗ 3 ВОПРОСОВ';
-
-  @override
-  String get miscWeeklyQuestion1Label => 'вопрос 1';
-
-  @override
-  String get miscWeeklyQuestion2Label => 'вопрос 2';
-
-  @override
-  String get miscWeeklyQuestion3Label => 'вопрос 3';
-
-  @override
-  String get miscWeeklySectionThemes => 'ОБЛАКА ТЕМ (ПОСЛЕДНИЕ 30 ДН)';
-
-  @override
-  String get miscWeeklySaveReport => 'Сохранить недельный отчёт';
-
-  @override
-  String get miscWeeklyPastReports => 'Прошлые отчёты (28)';
 
   @override
   String get miscErrorStateTitle => 'Что-то пошло не так';
@@ -7758,11 +7719,182 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get weeklyReflectionEmpty =>
-      'No reflection yet. As notes and entries build up over the week, guided questions and insights will show up here.';
+      'No reflection yet. Once enough journal entries pile up, a weekly summary appears here.';
 
   @override
-  String get weeklyThemesEmpty =>
-      'Not enough entries yet for a theme cloud. As you add more, the standout themes of your last 30 days will appear here.';
+  String get mealBreakfast => 'Breakfast';
+
+  @override
+  String get mealLunch => 'Lunch';
+
+  @override
+  String get mealDinner => 'Dinner';
+
+  @override
+  String get mealSnack => 'Snack';
+
+  @override
+  String get mealPreWorkout => 'Pre-workout';
+
+  @override
+  String get mealPostWorkout => 'Post-workout';
+
+  @override
+  String get healthLogWorkoutTitle => 'Log workout';
+
+  @override
+  String get healthLogCardioTitle => 'Log cardio';
+
+  @override
+  String get healthLogMealTitle => 'Log meal';
+
+  @override
+  String get healthLogVitalTitle => 'Log measurement';
+
+  @override
+  String get healthLogSheetSubtitle =>
+      'Only what you enter is saved — nothing is estimated.';
+
+  @override
+  String get healthFieldName => 'Name (optional)';
+
+  @override
+  String get healthFieldDurationMin => 'Duration (min)';
+
+  @override
+  String get healthFieldCaloriesKcal => 'Calories (kcal)';
+
+  @override
+  String get healthFieldActivityName => 'Activity';
+
+  @override
+  String get healthFieldDistanceKm => 'Distance (km, optional)';
+
+  @override
+  String get healthFieldProteinG => 'Protein (g)';
+
+  @override
+  String get healthFieldCarbsG => 'Carbs (g)';
+
+  @override
+  String get healthFieldFatG => 'Fat (g)';
+
+  @override
+  String get healthFieldValue => 'Value';
+
+  @override
+  String get healthLogSave => 'Save';
+
+  @override
+  String get healthLogRequiredField => 'Required';
+
+  @override
+  String get healthLogPositiveNumber => 'Enter a number greater than 0';
+
+  @override
+  String get healthLogSavedSnack => 'Saved';
+
+  @override
+  String get healthLogFailedSnack =>
+      'Couldn\'t save — nothing was written, try again.';
+
+  @override
+  String healthDietFromAiJournal(int calories) {
+    return 'From AI journal · $calories kcal';
+  }
+
+  @override
+  String get healthVitalRestingHr => 'Resting heart rate';
+
+  @override
+  String get healthVitalSystolic => 'Systolic';
+
+  @override
+  String get healthVitalDiastolic => 'Diastolic';
+
+  @override
+  String get healthTrainingTypeHiit => 'HIIT';
+
+  @override
+  String get healthTrainingTypeMobility => 'Mobility';
+
+  @override
+  String get healthTrainingTypeOther => 'Other';
+
+  @override
+  String healthTrainingSessionsCount(int count, int minutes) {
+    return '$count sessions · $minutes min';
+  }
+
+  @override
+  String get healthBodyCompAllMeasurements => 'All measurements';
+
+  @override
+  String healthBodyCompLatest(String date) {
+    return 'Latest: $date';
+  }
+
+  @override
+  String get healthStatWaist => 'Waist';
+
+  @override
+  String healthMealsCount(int count) {
+    return '$count meals';
+  }
+
+  @override
+  String weeklyRangeLabel(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String get weeklyPrevWeek => 'Previous week';
+
+  @override
+  String get weeklyNextWeek => 'Next week';
+
+  @override
+  String get weeklyMetricSleep => 'Avg sleep';
+
+  @override
+  String get weeklyMetricWater => 'Water';
+
+  @override
+  String get weeklyMetricFocus => 'Focus time';
+
+  @override
+  String get weeklyMetricRoutines => 'Routine completion';
+
+  @override
+  String get weeklyMetricAlignment => 'Alignment';
+
+  @override
+  String get weeklyMetricJournal => 'Journal entries';
+
+  @override
+  String weeklyValueHours(String hours) {
+    return '$hours h';
+  }
+
+  @override
+  String weeklyValueLiters(String liters) {
+    return '$liters L';
+  }
+
+  @override
+  String weeklyValuePercent(int pct) {
+    return '$pct%';
+  }
+
+  @override
+  String weeklyValueScore(int score) {
+    return '$score/100';
+  }
+
+  @override
+  String weeklyInsightRange(String start, String end) {
+    return 'From notes between $start – $end';
+  }
 
   @override
   String get lifeFreedomEmptyMessage =>
@@ -9841,14 +9973,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get healthNoTrainingYet =>
-      'No training logged yet. Your workouts will appear here once you add them.';
+      'No training logged yet. Use the add button to log your first session.';
 
   @override
   String get healthNoBodyDataYet => 'No body composition data yet.';
 
   @override
   String get healthNoNutritionYet =>
-      'No nutrition logged yet. Your meals will appear here once you add them.';
+      'No nutrition logged yet. Use the add button to log your first meal.';
 
   @override
   String get healthNoMealsLogged => 'No meals logged for today.';
@@ -9857,7 +9989,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get healthBiologyTopBarLabel => 'Health · Biology';
 
   @override
-  String get healthNoVitalsYet => 'No vital measurements yet.';
+  String get healthNoVitalsYet =>
+      'No vital measurements yet. Use the add button to log your first reading.';
 
   @override
   String get healthNoBloodPanelYet => 'No blood panel recorded yet.';
@@ -10628,6 +10761,26 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get paywallLabelEducationAnalytics => 'Education Analytics';
+
+  @override
+  String get appShellOfflineBanner =>
+      'Offline — your changes are being saved locally';
+
+  @override
+  String get paywallLabelAiJournal => 'AI Journal';
+
+  @override
+  String get lifeJournalSaveFailed =>
+      'Couldn\'t save — your text is still in the box, try again.';
+
+  @override
+  String get paywallLabelTrackers => 'Trackers';
+
+  @override
+  String get paywallLabelCrossDomain => 'Cross-Domain Insights';
+
+  @override
+  String get paywallLabelZReport => 'Z-Report';
 
   @override
   String unitMinutesShort(String value) {
@@ -11599,6 +11752,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get coursesEmptyCta => 'Add course';
+
+  @override
+  String get booksAddCta => 'Add book';
 
   @override
   String get courseFormAddTitle => 'Add course';

@@ -509,11 +509,8 @@
   "educationPillToday": "Today",
   "educationPillCourses": "Courses",
   "educationPillBooks": "Books",
-  "educationPillHabits": "Habits",
   "educationCoursesEmpty": "You haven't added any courses yet.",
   "educationBooksEmpty": "You haven't added any books yet.",
-  "educationHabitsEmpty": "You haven't added any habits yet.",
-  "educationGoalsEmpty": "You haven't added any goals yet.",
   "lifeDailySummaryTitle": "Daily Summary",
   "domainContentEmptyDefault": "No data yet. Make your first entry.",
   "healthRoleCoach": "COACH",
@@ -1680,18 +1677,8 @@
   "miscWeeklyTopBarLabel": "Life · Reflection",
   "miscWeeklyTitle": "Z-Report",
   "miscWeeklySectionEssence": "THIS WEEK'S ESSENCE",
-  "miscWeeklyCardMood": "Average mood",
-  "miscWeeklyCardFocus": "Focus hours",
-  "miscWeeklyCardHabit": "Habits",
-  "miscWeeklyCardAlignment": "Alignment",
   "miscWeeklyAiRoleTag": "REFLECTION · AI",
-  "miscWeeklySectionRetreat": "3-QUESTION RETREAT",
-  "miscWeeklyQuestion1Label": "question 1",
-  "miscWeeklyQuestion2Label": "question 2",
-  "miscWeeklyQuestion3Label": "question 3",
-  "miscWeeklySectionThemes": "THEME CLOUDS (LAST 30D)",
-  "miscWeeklySaveReport": "Save weekly report",
-  "miscWeeklyPastReports": "Past reports (28)",
+  "miscWeeklySectionRetreat": "WEEKLY REFLECTION",
   "miscErrorStateTitle": "Something went wrong",
   "onboardingConsentDialogTitle": "Final confirmations",
   "onboardingConsentIntro": "Before you start using LifeOS, we need the following confirmations:",
@@ -3349,8 +3336,111 @@
   "healthVitalsEmptyMessage": "Your vital signs will appear here once Apple Health or Health Connect is connected, or as you log data.",
   "healthBodyMeasurementsEmpty": "No body measurements yet. Once you record your first measurement, your weight, waist, body-fat and muscle trends will appear here.",
   "weeklyEssenceEmpty": "Not enough data yet for your weekly summary. As you track mood, focus and habits, this week's essence will appear here.",
-  "weeklyReflectionEmpty": "No reflection yet. As notes and entries build up over the week, guided questions and insights will show up here.",
-  "weeklyThemesEmpty": "Not enough entries yet for a theme cloud. As you add more, the standout themes of your last 30 days will appear here.",
+  "weeklyReflectionEmpty": "No reflection yet. Once enough journal entries pile up, a weekly summary appears here.",
+  "mealBreakfast": "Breakfast",
+  "mealLunch": "Lunch",
+  "mealDinner": "Dinner",
+  "mealSnack": "Snack",
+  "mealPreWorkout": "Pre-workout",
+  "mealPostWorkout": "Post-workout",
+  "healthLogWorkoutTitle": "Log workout",
+  "healthLogCardioTitle": "Log cardio",
+  "healthLogMealTitle": "Log meal",
+  "healthLogVitalTitle": "Log measurement",
+  "healthLogSheetSubtitle": "Only what you enter is saved — nothing is estimated.",
+  "healthFieldName": "Name (optional)",
+  "healthFieldDurationMin": "Duration (min)",
+  "healthFieldCaloriesKcal": "Calories (kcal)",
+  "healthFieldActivityName": "Activity",
+  "healthFieldDistanceKm": "Distance (km, optional)",
+  "healthFieldProteinG": "Protein (g)",
+  "healthFieldCarbsG": "Carbs (g)",
+  "healthFieldFatG": "Fat (g)",
+  "healthFieldValue": "Value",
+  "healthLogSave": "Save",
+  "healthLogRequiredField": "Required",
+  "healthLogPositiveNumber": "Enter a number greater than 0",
+  "healthLogSavedSnack": "Saved",
+  "healthLogFailedSnack": "Couldn't save — nothing was written, try again.",
+  "healthDietFromAiJournal": "From AI journal · {calories} kcal",
+  "@healthDietFromAiJournal": {
+    "placeholders": {
+      "calories": { "type": "int" }
+    }
+  },
+  "healthVitalRestingHr": "Resting heart rate",
+  "healthVitalSystolic": "Systolic",
+  "healthVitalDiastolic": "Diastolic",
+  "healthTrainingTypeHiit": "HIIT",
+  "healthTrainingTypeMobility": "Mobility",
+  "healthTrainingTypeOther": "Other",
+  "healthTrainingSessionsCount": "{count} sessions · {minutes} min",
+  "@healthTrainingSessionsCount": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "minutes": { "type": "int" }
+    }
+  },
+  "healthBodyCompAllMeasurements": "All measurements",
+  "healthBodyCompLatest": "Latest: {date}",
+  "@healthBodyCompLatest": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "healthStatWaist": "Waist",
+  "healthMealsCount": "{count} meals",
+  "@healthMealsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "weeklyRangeLabel": "{start} – {end}",
+  "@weeklyRangeLabel": {
+    "placeholders": {
+      "start": { "type": "String" },
+      "end": { "type": "String" }
+    }
+  },
+  "weeklyPrevWeek": "Previous week",
+  "weeklyNextWeek": "Next week",
+  "weeklyMetricSleep": "Avg sleep",
+  "weeklyMetricWater": "Water",
+  "weeklyMetricFocus": "Focus time",
+  "weeklyMetricRoutines": "Routine completion",
+  "weeklyMetricAlignment": "Alignment",
+  "weeklyMetricJournal": "Journal entries",
+  "weeklyValueHours": "{hours} h",
+  "@weeklyValueHours": {
+    "placeholders": {
+      "hours": { "type": "String" }
+    }
+  },
+  "weeklyValueLiters": "{liters} L",
+  "@weeklyValueLiters": {
+    "placeholders": {
+      "liters": { "type": "String" }
+    }
+  },
+  "weeklyValuePercent": "{pct}%",
+  "@weeklyValuePercent": {
+    "placeholders": {
+      "pct": { "type": "int" }
+    }
+  },
+  "weeklyValueScore": "{score}/100",
+  "@weeklyValueScore": {
+    "placeholders": {
+      "score": { "type": "int" }
+    }
+  },
+  "weeklyInsightRange": "From notes between {start} – {end}",
+  "@weeklyInsightRange": {
+    "placeholders": {
+      "start": { "type": "String" },
+      "end": { "type": "String" }
+    }
+  },
   "lifeFreedomEmptyMessage": "The freedom simulator runs on your real net-worth and savings data. Add your assets and monthly savings in Finance, and you'll see when you reach financial freedom here.",
   "lifeProjectMilestonesEmpty": "No milestones yet. Edit this project to add your goals.",
   "lifeProjectResourcesEmpty": "No resources yet. Add resources like budget and time for this project.",
@@ -4470,12 +4560,12 @@
       }
     }
   },
-  "healthNoTrainingYet": "No training logged yet. Your workouts will appear here once you add them.",
+  "healthNoTrainingYet": "No training logged yet. Use the add button to log your first session.",
   "healthNoBodyDataYet": "No body composition data yet.",
-  "healthNoNutritionYet": "No nutrition logged yet. Your meals will appear here once you add them.",
+  "healthNoNutritionYet": "No nutrition logged yet. Use the add button to log your first meal.",
   "healthNoMealsLogged": "No meals logged for today.",
   "healthBiologyTopBarLabel": "Health · Biology",
-  "healthNoVitalsYet": "No vital measurements yet.",
+  "healthNoVitalsYet": "No vital measurements yet. Use the add button to log your first reading.",
   "healthNoBloodPanelYet": "No blood panel recorded yet.",
   "healthNoNutrientPanelYet": "No nutrient panel recorded yet.",
   "healthSupplementStackTitle": "Today's supplements",
@@ -4866,6 +4956,12 @@
   "paywallLabelMonthlySummary": "Monthly Summary",
   "paywallLabelHealthAnalytics": "Health Analytics",
   "paywallLabelEducationAnalytics": "Education Analytics",
+  "appShellOfflineBanner": "Offline — your changes are being saved locally",
+  "paywallLabelAiJournal": "AI Journal",
+  "lifeJournalSaveFailed": "Couldn't save — your text is still in the box, try again.",
+  "paywallLabelTrackers": "Trackers",
+  "paywallLabelCrossDomain": "Cross-Domain Insights",
+  "paywallLabelZReport": "Z-Report",
   "unitMinutesShort": "{value} min",
   "@unitMinutesShort": {
     "placeholders": {
@@ -5301,6 +5397,7 @@
   "coursesTitle": "Courses",
   "coursesEmpty": "No courses yet. Add your first one — school, an online course, or a book you're studying.",
   "coursesEmptyCta": "Add course",
+  "booksAddCta": "Add book",
   "courseFormAddTitle": "Add course",
   "courseFormEditTitle": "Edit course",
   "courseFormFieldName": "Name",

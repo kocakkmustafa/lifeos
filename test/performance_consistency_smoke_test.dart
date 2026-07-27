@@ -44,38 +44,47 @@ void main() {
       aggregator.dispose();
     });
 
-    test('SummaryOrchestrator reentrancy guard prevents redundant concurrent work', () async {
+    // v2 L-063 — SÖZLEŞME DEĞİŞTİ ve test onu takip ediyor.
+    //
+    // Eski davranış: uçuştaki hafta `targetWeeks`'ten çıkarılıp ikinci çağrı
+    // SESSİZCE hemen dönüyordu. Sonuç: `weeklySummaryProvider` hemen ardından
+    // satırı okuyor, henüz yazılmamış oluyor ve ekran veri VARKEN "veri yok"
+    // çiziyordu. Yeni davranış: ikinci çağrı gereksiz İŞ yapmaz ama uçuştaki
+    // hesabı BEKLER — döndüğünde satır garanti yazılmıştır.
+    test('SummaryOrchestrator eşzamanlı isteği tekrarlamaz ama BEKLETİR',
+        () async {
       final orch = GuardTestOrchestrator();
       _activeOrchestrator = orch;
-      final date = DateTime(2024, 1, 1);
-      final dates = {date};
+      final dates = {DateTime(2024, 1, 1)};
 
-      // 1. Start a recompute
       final future1 = orch.recomputeForDates(dates);
-      
-      // Wait to ensure it reached the repository (which blocks)
       await Future.delayed(const Duration(milliseconds: 100));
-      expect(orch.workCount, 1, reason: 'First recompute should be in progress');
+      expect(orch.workCount, 1, reason: 'ilk hesap sürüyor olmalı');
 
-      // 2. Start a second recompute for the same week while the first is pending
+      // Aynı hafta için ikinci çağrı — İŞ TEKRARLANMAMALI.
       final future2 = orch.recomputeForDates(dates);
-      
-      // 3. Assert: workCount should still be 1 because the second call was guarded
-      // The second call returns immediately because it's filtered out of targetWeeks
-      await future2; 
-      expect(orch.workCount, 1, reason: 'Second call should have been guarded');
+      await Future.delayed(const Duration(milliseconds: 100));
+      expect(orch.workCount, 1,
+          reason: 'ikinci çağrı gereksiz iş üretmemeli');
 
-      // 4. Complete work
+      // ...ve HENÜZ TAMAMLANMAMIŞ olmalı (eskiden hemen dönüyordu).
+      var future2Done = false;
+      unawaited(future2.then((_) => future2Done = true));
+      await Future.delayed(const Duration(milliseconds: 50));
+      expect(future2Done, isFalse,
+          reason: 'ikinci çağrı uçuştaki hesabı beklemeli, hemen dönmemeli');
+
       orch.completeWork();
-      await future1;
+      await Future.wait([future1, future2]);
+      expect(orch.workCount, 1);
 
-      // 5. Start a third recompute after completion
+      // Tamamlandıktan sonraki çağrı YENİ iş üretir.
       orch.resetWork();
       await orch.recomputeForDates(dates);
-      // Wait for async work
       await Future.delayed(const Duration(milliseconds: 50));
-      expect(orch.workCount, 1, reason: 'Call after completion should trigger NEW work');
-      
+      expect(orch.workCount, 1,
+          reason: 'tamamlanma sonrası çağrı yeni iş tetiklemeli');
+
       _activeOrchestrator = null;
     });
   });
@@ -112,6 +121,9 @@ class _DummyDb extends Fake implements AppDatabase {
   $RoutineLogsTable get routineLogs => $RoutineLogsTable(this);
   @override
   $DailyEntriesTable get dailyEntries => $DailyEntriesTable(this);
+  // v2 L-044 — hizalama günleri haftalık özete girdi oldu.
+  @override
+  $AlignmentDaysTable get alignmentDays => $AlignmentDaysTable(this);
 }
 
 class _MockSelectStatement<T extends HasResultSet, R> extends Fake implements SimpleSelectStatement<T, R> {
@@ -123,8 +135,22 @@ class _MockSelectStatement<T extends HasResultSet, R> extends Fake implements Si
 }
 
 class _DummyRepo extends Fake implements SummaryRepository {
+  // v2 L-044: orkestratör artık HİÇ ham kaydı olmayan VE satırı da olmayan
+  // hafta için satır açmıyor (boş satırlar aylık ortalamayı bozuyordu).
+  // Bu testin konusu yeniden-giriş (reentrancy) kilidi, boş hafta politikası
+  // değil — bu yüzden BAYAT hash'li mevcut bir satır döndürülür: akış aynen
+  // upsert'e kadar ilerler, kilit ölçülebilir kalır.
   @override
-  Future<domain.WeeklySummary?> getWeeklySummary(String weekStartDate) async => null;
+  Future<domain.WeeklySummary?> getWeeklySummary(String weekStartDate) async =>
+      domain.WeeklySummary(
+        id: weekStartDate,
+        weekStartDate: weekStartDate,
+        weekEndDate: weekStartDate,
+        sourceVersionHash: 'stale-hash',
+        metrics: const {},
+        createdAt: DateTime(2024, 1, 1),
+        updatedAt: DateTime(2024, 1, 1),
+      );
   
   @override
   Future<void> upsertWeeklySummary(domain.WeeklySummary summary) async {

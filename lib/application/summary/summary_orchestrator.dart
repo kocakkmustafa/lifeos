@@ -15,7 +15,12 @@ class SummaryOrchestrator implements SummaryRecomputeRunner {
   final AppDatabase _db;
   final SummaryRepository _summaryRepo;
   final Clock _clock;
-  final Set<String> _processingWeeks = {};
+  /// v2 L-063 — devam eden hesap DÜŞÜRÜLMEZ, BEKLENİR.
+  ///
+  /// Eski sürüm işlenmekte olan haftayı `targetWeeks`'ten çıkarıp sessizce
+  /// dönüyordu. `weeklySummaryProvider` hemen ardından satırı okuyunca henüz
+  /// yazılmamış oluyor ve ekran veri VARKEN "veri yok" çiziyordu.
+  final Map<String, Future<void>> _inFlight = {};
 
   SummaryOrchestrator(this._db, this._summaryRepo, this._clock);
 
@@ -27,11 +32,31 @@ class SummaryOrchestrator implements SummaryRecomputeRunner {
     for (final date in dates) {
       targetWeeks.add(WeeklySummaryCalculator.getWeekStartDate(date));
     }
-    targetWeeks.removeWhere((w) => _processingWeeks.contains(w));
-    if (targetWeeks.isEmpty) return;
 
-    _processingWeeks.addAll(targetWeeks);
+    // Zaten uçuşta olan haftayı ATLAMA — onun future'ını bekle.
+    final waitFor = <Future<void>>[];
+    final own = <String>{};
+    for (final week in targetWeeks) {
+      final inflight = _inFlight[week];
+      if (inflight != null) {
+        waitFor.add(inflight);
+      } else {
+        own.add(week);
+      }
+    }
 
+    if (own.isNotEmpty) {
+      final work = _recompute(own);
+      for (final week in own) {
+        _inFlight[week] = work;
+      }
+      waitFor.add(work);
+    }
+
+    await Future.wait(waitFor);
+  }
+
+  Future<void> _recompute(Set<String> targetWeeks) async {
     try {
       final affectedMonths = <String>{};
 
@@ -42,21 +67,38 @@ class SummaryOrchestrator implements SummaryRecomputeRunner {
         final logsQueryEnd =
             '${weekEndDt.year}-${weekEndDt.month.toString().padLeft(2, '0')}-${weekEndDt.day.toString().padLeft(2, '0')}';
 
+        // v2 L-044 (adversarial düzeltme): `deletedAt.isNull()` ŞART.
+        // Bu uygulamada silme = SOFT-DELETE ("raw user data is never
+        // hard-deleted"); filtresiz okuma, kullanıcının sildiği kaydı
+        // haftalık sayıya katmaya devam ediyordu. Somut vaka: bir rutini
+        // 5 gün işaretleyip rutini silen kullanıcıya `/weekly` hâlâ
+        // "Alışkanlık tamamlama %100" diyordu.
         final healthLogs = await (_db.select(_db.healthDailyLogs)
-              ..where(
-                  (t) => t.date.isBetweenValues(logsQueryStart, logsQueryEnd)))
+              ..where((t) =>
+                  t.date.isBetweenValues(logsQueryStart, logsQueryEnd) &
+                  t.deletedAt.isNull()))
             .get();
         final studyLogs = await (_db.select(_db.studyDailyLogs)
-              ..where(
-                  (t) => t.date.isBetweenValues(logsQueryStart, logsQueryEnd)))
+              ..where((t) =>
+                  t.date.isBetweenValues(logsQueryStart, logsQueryEnd) &
+                  t.deletedAt.isNull()))
             .get();
         final routineLogs = await (_db.select(_db.routineLogs)
-              ..where(
-                  (t) => t.date.isBetweenValues(logsQueryStart, logsQueryEnd)))
+              ..where((t) =>
+                  t.date.isBetweenValues(logsQueryStart, logsQueryEnd) &
+                  t.deletedAt.isNull()))
             .get();
         final dailyEntries = await (_db.select(_db.dailyEntries)
-              ..where(
-                  (t) => t.date.isBetweenValues(logsQueryStart, logsQueryEnd)))
+              ..where((t) =>
+                  t.date.isBetweenValues(logsQueryStart, logsQueryEnd) &
+                  t.deletedAt.isNull()))
+            .get();
+        // v2 L-044: hizalama günleri de haftalık özete girer — `/weekly`
+        // "Hizalama" kartının kaynağı budur.
+        final alignmentDays = await (_db.select(_db.alignmentDays)
+              ..where((t) =>
+                  t.date.isBetweenValues(logsQueryStart, logsQueryEnd) &
+                  t.deletedAt.isNull()))
             .get();
 
         final newWeek = WeeklySummaryCalculator.compute(
@@ -65,10 +107,25 @@ class SummaryOrchestrator implements SummaryRecomputeRunner {
           studyLogs: studyLogs,
           routineLogs: routineLogs,
           dailyEntries: dailyEntries,
+          alignmentDays: alignmentDays,
           clock: _clock,
         );
 
         final existingWeek = await _summaryRepo.getWeeklySummary(weekStart);
+
+        // v2 L-044: HİÇ ham kaydı olmayan bir hafta için satır AÇILMAZ.
+        // `/weekly` ekranı geçmiş haftalarda gezinirken satırı olmayan
+        // haftayı talep anında hesaplatır; bu koruma olmasa boş haftalar
+        // için sıfır-metrikli satırlar birikir ve AYLIK ortalamaları
+        // (haftalar üzerinden ortalama alınıyor) aşağı çekerdi.
+        // Satır ZATEN varsa yazılır — silinen loglar özete yansımalı.
+        final hasAnySource = healthLogs.isNotEmpty ||
+            studyLogs.isNotEmpty ||
+            routineLogs.isNotEmpty ||
+            dailyEntries.isNotEmpty ||
+            alignmentDays.isNotEmpty;
+        if (!hasAnySource && existingWeek == null) continue;
+
         if (existingWeek?.sourceVersionHash != newWeek.sourceVersionHash) {
           await _summaryRepo.upsertWeeklySummary(newWeek);
           affectedMonths
@@ -96,7 +153,9 @@ class SummaryOrchestrator implements SummaryRecomputeRunner {
         }
       }
     } finally {
-      _processingWeeks.removeAll(targetWeeks);
+      for (final week in targetWeeks) {
+        _inFlight.remove(week);
+      }
     }
   }
 }

@@ -109,14 +109,25 @@ class SubscriptionService {
   Stream<SubscriptionTier> get tierStream => _statusController.stream;
 
   // ── Product IDs (must match App Store Connect & Play Console) ─────────────
-  // Sadece 2 aylık SKU — güncel fiyatlar App Store Connect / Play Console'da
-  // yönetilir (kodda sabit fiyat yok; UI store'dan gelen fiyatı gösterir).
+  // Güncel fiyatlar App Store Connect / Play Console'da yönetilir (kodda
+  // sabit fiyat yok; UI store'dan gelen fiyatı gösterir).
+  //
+  // v2 L-053: Pro YILLIK SKU burada TANINMIYORDU. Konsolda oluşturulsa bile
+  // `kProductIds` içinde olmadığı için `queryProductDetails` onu hiç
+  // istemiyor → kullanıcıya GÖRÜNMÜYORDU. Konsol kurulumu tek başına
+  // yetmez; ürün kimliği kodda da bilinmek zorunda.
+  //
+  // ⚠️ Konsolda bu kimlikle bir ürün YOKSA store sorgusu onu "not found"
+  // olarak döner ve diğerleri normal gelir — yani kodda önden tanımlamak
+  // güvenlidir, ekranı bozmaz.
   static const _kPlusMonthlyId = 'com.mustafakaankocak.lifeos.plus.monthly';
   static const _kProMonthlyId = 'com.mustafakaankocak.lifeos.pro.monthly';
+  static const _kProYearlyId = 'com.mustafakaankocak.lifeos.pro.yearly';
 
   static const Set<String> kProductIds = {
     _kPlusMonthlyId,
     _kProMonthlyId,
+    _kProYearlyId,
   };
 
   bool _initialized = false;
@@ -327,7 +338,9 @@ class SubscriptionService {
 
   SubscriptionTier? _tierFromProductId(String id) {
     if (id == _kPlusMonthlyId) return SubscriptionTier.plus;
-    if (id == _kProMonthlyId) return SubscriptionTier.pro;
+    if (id == _kProMonthlyId || id == _kProYearlyId) {
+      return SubscriptionTier.pro;
+    }
     return null;
   }
 

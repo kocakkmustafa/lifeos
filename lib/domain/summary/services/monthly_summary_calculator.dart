@@ -34,10 +34,6 @@ class MonthlySummaryCalculator {
     int routinesCompleted = 0;
     int routinesSkipped = 0;
 
-    // 4. Life Aggregation
-    double moodSum = 0.0;
-    int lifeWeeksCount = 0;
-
     for (final w in weeks) {
       final m = w.metrics;
 
@@ -47,6 +43,9 @@ class MonthlySummaryCalculator {
         sleepSum += (m['health_sleep_avg'] as num? ?? 0).toDouble();
         healthWeeksCount++;
       }
+      // v2 L-059: `activeSum` tanımlıydı ama HİÇ artırılmıyordu → metrik
+      // daima 0. Haftalık hesaplayıcı artık gerçek değeri yazıyor.
+      activeSum += (m['health_active_minutes'] as int? ?? 0);
 
       studyMinsSum += (m['study_minutes_sum'] as int? ?? 0);
       studySessions += (m['study_sessions_sum'] as int? ?? 0);
@@ -54,10 +53,6 @@ class MonthlySummaryCalculator {
       routinesCompleted += (m['routines_completed'] as int? ?? 0);
       routinesSkipped += (m['routines_skipped'] as int? ?? 0);
 
-      if ((m['life_entry_count'] as int? ?? 0) > 0) {
-        moodSum += (m['life_mood_avg'] as num? ?? 0).toDouble();
-        lifeWeeksCount++;
-      }
     }
 
     metrics['health_water_sum'] = waterSum;
@@ -74,8 +69,11 @@ class MonthlySummaryCalculator {
     metrics['routines_completion_rate'] =
         totalRoutines == 0 ? 0.0 : _round2(routinesCompleted / totalRoutines);
 
-    metrics['life_mood_avg'] =
-        lifeWeeksCount == 0 ? 0.0 : _round2(moodSum / lifeWeeksCount);
+    // v2 L-059: `life_mood_avg` KALDIRILDI. Haftalık hesaplayıcı bu anahtarı
+    // hiç yazmıyordu (ruh hâli Drift'te değil, Hive'da yaşıyor ve bu katman
+    // domain-saf) → metrik her ay 0.0 raporluyordu. Yapısal olarak
+    // doldurulamayan bir alanı 0.0 diye yayınlamak uydurma veridir; kaynak
+    // katmanı değişirse geri eklenir.
 
     final hash = _generateHash(weeks);
 

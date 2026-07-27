@@ -557,7 +557,7 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
     );
   }
 
-  void _saveJournal() {
+  Future<void> _saveJournal() async {
     final text = _journalCtrl.text.trim();
     if (text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -580,22 +580,40 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
     final title =
         firstLine.isEmpty ? AppLocalizations.of(context)!.lifeJournalDefaultTitle : firstLine;
 
-    ref.read(journalProvider.notifier).addEntry(
-          JournalEntry.create(
-            date: DateTime.now(),
-            title: title,
-            content: text,
-          ),
-        );
+    // v2 L-046: `addEntry` AWAIT EDİLMEDEN çağrılıyor, hemen ardından
+    // "Günlüğe kaydedildi" gösteriliyordu. `JournalProvider` hatayı
+    // `state.error`'a yazıyordu ama hiçbir UI onu okumuyordu — yazma
+    // başarısız olsa bile kullanıcı başarı mesajı görüyordu.
+    // Async boşluktan ÖNCE context'e bağlı her şeyi çöz.
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    final bodyStyle =
+        LifeType.body(context).copyWith(color: LifeTokens.bgPrimary);
 
-    _journalCtrl.clear();
-    ScaffoldMessenger.of(context).showSnackBar(
+    final notifier = ref.read(journalProvider.notifier);
+    // v2 L-067: `state.error` YAZMA sonucunu güvenilir biçimde temsil
+    // etmiyordu — yazma başarılı olup liste tazeleme hata atarsa da doluyor
+    // ve kullanıcı "Kaydedilemedi" görüp tekrar deneyerek ÇİFT KAYIT
+    // oluşturuyordu. Artık yazmanın kendi dönüş değerine bakılır.
+    final saved = await notifier.addEntry(
+      JournalEntry.create(
+        date: DateTime.now(),
+        title: title,
+        content: text,
+      ),
+    );
+    if (!mounted) return;
+
+    // Başarısızsa metni SİLME — kullanıcının yazdığı tek nüsha o.
+    if (saved) _journalCtrl.clear();
+
+    messenger.showSnackBar(
       SnackBar(
         content: Text(
-          AppLocalizations.of(context)!.lifeJournalSaved,
-          style: LifeType.body(context).copyWith(color: LifeTokens.bgPrimary),
+          saved ? l10n.lifeJournalSaved : l10n.lifeJournalSaveFailed,
+          style: bodyStyle,
         ),
-        backgroundColor: LifeTokens.success,
+        backgroundColor: saved ? LifeTokens.success : LifeTokens.danger,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),

@@ -248,7 +248,7 @@ class _BrainInsightsScreenState extends ConsumerState<BrainInsightsScreen> {
     if (!ref
         .read(premiumServiceProvider)
         .hasAccess(PremiumFeature.crossDomainInsights)) {
-      await showPaywall(context, contextLabel: 'Cross-Domain Insights');
+      await showPaywall(context, contextLabel: AppLocalizations.of(context)!.paywallLabelCrossDomain);
       return;
     }
     FocusScope.of(context).unfocus();

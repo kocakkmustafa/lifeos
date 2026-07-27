@@ -56,6 +56,34 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
 
   String _rangeKey(String prefix) => '${prefix}_list';
 
+  // ── v2 L-064: oku-değiştir-yaz için FİLTRESİZ okuyucular ────────────────
+  //
+  // Kalıcılık deseni "listeyi oku → değiştir → TÜMÜNÜ geri yaz". Okuma
+  // tarafı tarih penceresiyle filtrelenirse, pencere dışında kalan kayıtlar
+  // yazma sırasında sessizce KAYBOLUR. Yazma yolları bu yüzden asla
+  // `getX(from, to)` kullanmaz — ham listenin tamamını okur.
+  List<Map<String, dynamic>> _rawList(String prefix) {
+    try {
+      final cached = hive.HiveService.healthV2CacheBox.get(_rangeKey(prefix));
+      final list = cached?['list'];
+      if (list is! List) return const [];
+      return list
+          .map((e) => Map<String, dynamic>.from(e as Map))
+          .toList();
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  List<WorkoutRecord> _allWorkouts() =>
+      _rawList('workouts').map(WorkoutRecord.fromJson).toList();
+
+  List<CardioRecord> _allCardio() =>
+      _rawList('cardio').map(CardioRecord.fromJson).toList();
+
+  List<NutritionRecord> _allNutrition() =>
+      _rawList('nutrition').map(NutritionRecord.fromJson).toList();
+
   // ─── Workouts ──────────────────────────────────────────────────────────────
 
   @override
@@ -77,12 +105,16 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
     return [];
   }
 
+  /// v2 L-064 — oku-değiştir-yaz TAM liste üzerinde yapılır.
+  ///
+  /// Eski sürüm `record.date ± 365 gün` penceresiyle okuyup **tüm listeyi**
+  /// geri yazıyordu: pencere dışındaki antrenmanlar her kayıtta sessizce
+  /// SİLİNİYORDU. Bugüne kadar zararsızdı çünkü `saveWorkout`'un hiç
+  /// çağıranı yoktu — L-051 kayıt akışı bağlandığı an aktifleşecek bir
+  /// veri kaybıydı. Adversarial tur bunu "uykuda" diye işaretlemişti.
   @override
   Future<void> saveWorkout(WorkoutRecord record) async {
-    final existing = await getWorkouts(
-      record.date.subtract(const Duration(days: 365)),
-      record.date.add(const Duration(days: 365)),
-    );
+    final existing = _allWorkouts();
     existing.removeWhere((w) => w.id == record.id);
     existing.add(record);
     await hive.HiveService.healthV2CacheBox.put(
@@ -93,10 +125,7 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
 
   @override
   Future<void> deleteWorkout(String id) async {
-    final existing = await getWorkouts(
-      DateTime(2020),
-      DateTime.now().add(const Duration(days: 1)),
-    );
+    final existing = _allWorkouts();
     existing.removeWhere((w) => w.id == id);
     await hive.HiveService.healthV2CacheBox.put(
       _rangeKey('workouts'),
@@ -124,10 +153,11 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
     return [];
   }
 
+  /// v2 L-064: aynı sınıf hata — `DateTime(2020) → now+1g` penceresi
+  /// gelecek tarihli (ör. planlanmış) kaydı düşürürdü. Tam liste okunur.
   @override
   Future<void> saveCardioSession(CardioRecord record) async {
-    final existing = await getCardioSessions(
-        DateTime(2020), DateTime.now().add(const Duration(days: 1)));
+    final existing = _allCardio();
     existing.removeWhere((c) => c.id == record.id);
     existing.add(record);
     await hive.HiveService.healthV2CacheBox.put(
@@ -143,9 +173,22 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
     return getNutritionRange(date, date);
   }
 
+  /// v2 L-043 — GÜN sınırıyla filtreler, AN'la değil.
+  ///
+  /// Eski sürüm `!n.date.isBefore(from)` diyordu ve `getNutritionRecords`
+  /// `from = to = DateTime.now()` ile çağrılıyordu (saat bilgisiyle birlikte).
+  /// Sonuç: saat 14:32'de ekranı açan kullanıcının 08:00'de girdiği kahvaltı
+  /// `isBefore(from)` olduğu için ELENİYORDU — pratikte "bugünün öğünleri"
+  /// yalnız o andan SONRA girilenleri gösteriyordu, yani günün başındaki
+  /// kayıtlar hiç görünmüyordu.
+  ///
+  /// Gün aritmetiği `DateTime(y, m, d + 1)` ile yapılır; `add(Duration(days:1))`
+  /// DST sınırında aynı güne geri düşebiliyor.
   @override
   Future<List<NutritionRecord>> getNutritionRange(
       DateTime from, DateTime to) async {
+    final start = DateTime(from.year, from.month, from.day);
+    final endExclusive = DateTime(to.year, to.month, to.day + 1);
     try {
       final cached =
           hive.HiveService.healthV2CacheBox.get(_rangeKey('nutrition'));
@@ -154,18 +197,17 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
             .map((e) =>
                 NutritionRecord.fromJson(Map<String, dynamic>.from(e as Map)))
             .where((n) =>
-                !n.date.isBefore(from) &&
-                n.date.isBefore(to.add(const Duration(days: 1))))
+                !n.date.isBefore(start) && n.date.isBefore(endExclusive))
             .toList();
       }
     } catch (_) {}
     return [];
   }
 
+  /// v2 L-064: tam liste okunur (pencereli okuma kayıt düşürüyordu).
   @override
   Future<void> saveNutritionRecord(NutritionRecord record) async {
-    final existing = await getNutritionRange(
-        DateTime(2020), DateTime.now().add(const Duration(days: 1)));
+    final existing = _allNutrition();
     existing.removeWhere((n) => n.id == record.id);
     existing.add(record);
     await hive.HiveService.healthV2CacheBox.put(
@@ -176,8 +218,7 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
 
   @override
   Future<void> deleteNutritionRecord(String id) async {
-    final existing = await getNutritionRange(
-        DateTime(2020), DateTime.now().add(const Duration(days: 1)));
+    final existing = _allNutrition();
     existing.removeWhere((n) => n.id == id);
     await hive.HiveService.healthV2CacheBox.put(
       _rangeKey('nutrition'),

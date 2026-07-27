@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/app/di/summary_providers.dart';
 import 'package:lifeos/core/config/runtime_flags.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/connectivity_service.dart';
 import 'package:lifeos/features/auth/auth_screen.dart';
@@ -34,6 +36,22 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   @override
   Widget build(BuildContext context) {
+    // v2 L-044 — özet hattının dinleyicisini kurar (yerel-yalnız hesap,
+    // ağ çağrısı yok).
+    //
+    // ⚠️ DÜZELTME (adversarial tur, 2026-07-27): "motorun fişini takar"
+    // demiştim — YARIM DOĞRU. Abonelik gerçekten kuruluyor (auth kapısından
+    // önce, provider autoDispose değil) ama dinlediği veri yoluna kimse
+    // YAYIN YAPMIYOR: `LogChangedEvent` yayan beş nokta da
+    // `if (domainEventBus != null)` korumalı ve `domainEventBus:` parametresi
+    // kompozisyon kökünde hiçbir write-repo'ya VERİLMİYOR. Üstelik günlük
+    // logların asıl yazarları (routine_repository, study_log_service,
+    // ai_entry_apply_service) o repo'lardan hiç geçmiyor.
+    // Fiş prizde ama prizde elektrik yok → DEFTER L-056.
+    // Ekranın DOĞRU sayı göstermesi buna bağlı değil: `weeklySummaryProvider`
+    // her görüntülemede yeniden hesaplıyor.
+    ref.watch(summaryEventListenerProvider);
+
     final authState = ref.watch(authUserProvider);
     final authService = ref.watch(authServiceProvider);
     final user = authState.value ?? authService.currentUser;
@@ -56,17 +74,18 @@ class _AppShellState extends ConsumerState<AppShell> {
               bottom: false,
               child: Material(
                 color: LifeTokens.warning.withValues(alpha: 0.95),
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.cloud_off,
+                      const Icon(Icons.cloud_off,
                           size: 14, color: Color(0xFFFAF9F6)),
-                      SizedBox(width: 6),
+                      const SizedBox(width: 6),
                       Text(
-                        'Çevrimdışı — değişikliklerin yerel kaydediliyor',
-                        style: TextStyle(
+                        AppLocalizations.of(context)!.appShellOfflineBanner,
+                        style: const TextStyle(
                           color: Color(0xFFFAF9F6),
                           fontSize: 11,
                           fontWeight: FontWeight.w500,

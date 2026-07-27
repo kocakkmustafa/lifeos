@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
+import 'package:lifeos/features/health/providers/health_detail_providers.dart';
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
 import 'package:lifeos/features/health/widgets/health_connect_card.dart';
 import 'package:lifeos/features/health/widgets/health_hero.dart';
@@ -415,11 +417,82 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
       Text(AppLocalizations.of(context)!.healthRecentMeasurements,
           style: LifeType.sectionLabel(context)),
       const SizedBox(height: 8),
-      EmptyState(
+      // v2 L-043: burası KOŞULSUZ `EmptyState` idi. Hemen üstündeki form
+      // ölçümü GERÇEKTEN kaydediyor ("kaydedildi" snackbar'ı da doğruydu) ama
+      // "Son ölçümler" bölümü hiçbir zaman dolmuyordu → kullanıcı kaydının
+      // gittiğini sanıyordu. Aynı sınıf: veri yazılıyor, yüzey göstermiyor.
+      _recentMeasurements(context),
+    ];
+  }
+
+  /// Kullanıcının gerçekten kaydettiği son ölçümler (kilo / yağ oranı +
+  /// çevre ölçümü). Boşsa dürüst boş durum.
+  Widget _recentMeasurements(BuildContext context) {
+    final snapshotAsync = ref.watch(bodyCompositionSnapshotProvider);
+    final locale = Localizations.localeOf(context).toString();
+    final decimal = NumberFormat.decimalPattern(locale)
+      ..maximumFractionDigits = 1;
+
+    return snapshotAsync.when(
+      loading: () => const LinearProgressIndicator(
+          color: LifeTokens.accent, minHeight: 2),
+      error: (e, _) => EmptyState(
         message: AppLocalizations.of(context)!.healthEmptyMeasurementHistory,
         icon: Icons.straighten_outlined,
       ),
-    ];
+      data: (snapshot) {
+        if (!snapshot.hasData) {
+          return EmptyState(
+            message:
+                AppLocalizations.of(context)!.healthEmptyMeasurementHistory,
+            icon: Icons.straighten_outlined,
+          );
+        }
+        final l10n = AppLocalizations.of(context)!;
+        final m = snapshot.measurement;
+        // Kaydedilebilen ALTI türün altısı da gösterilir. Önceki sürüm
+        // yalnız kilo/yağ/bel çiziyordu: yalnız göğüs ölçüsü giren kullanıcı
+        // "veri var" durumundaydı ama tek bir satır bile göremiyordu.
+        final rows = <(String, String)>[
+          if (snapshot.weightKg != null)
+            (l10n.healthStatWeight, '${decimal.format(snapshot.weightKg)} kg'),
+          if (snapshot.bodyFatPct != null)
+            (l10n.healthStatFat, '${decimal.format(snapshot.bodyFatPct)}%'),
+          if (m?.waistCm != null)
+            (l10n.healthMeasureWaist, '${decimal.format(m!.waistCm)} cm'),
+          if (m?.hipsCm != null)
+            (l10n.healthMeasureHip, '${decimal.format(m!.hipsCm)} cm'),
+          if (m?.chestCm != null)
+            (l10n.healthMeasureChest, '${decimal.format(m!.chestCm)} cm'),
+          if (m?.leftArmCm != null)
+            (l10n.healthMeasureArm, '${decimal.format(m!.leftArmCm)} cm'),
+        ];
+        // Ölçüm TARİHİ zorunlu: bu bölüm "en son" kaydı gösteriyor ve
+        // pencere 2020'ye kadar açık. Tarihsiz gösterilen aylar öncesi bir
+        // kilo/bel değeri GÜNCEL sanılır.
+        final latestDate = snapshot.measurement?.date;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (int i = 0; i < rows.length; i++)
+              MetricRow(
+                label: rows[i].$1,
+                value: rows[i].$2,
+                showTopBorder: i == 0,
+              ),
+            if (latestDate != null) ...[
+              const SizedBox(height: 6),
+              Text(
+                l10n.healthBodyCompLatest(
+                    DateFormat.yMMMd(locale).format(latestDate)),
+                style: LifeType.caption(context)
+                    .copyWith(color: LifeTokens.inkTertiary),
+              ),
+            ],
+          ],
+        );
+      },
+    );
   }
 
   /// Persists the entered measurement to the real (Hive-backed) repository.

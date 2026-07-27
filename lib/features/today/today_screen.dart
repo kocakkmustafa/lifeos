@@ -390,24 +390,33 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         ? AppLocalizations.of(context)!.todayJournalDefaultTitle
         : firstLine;
 
-    try {
-      await ref.read(journalProvider.notifier).addEntry(
-            JournalEntry.create(
-              date: DateTime.now(),
-              title: title,
-              content: text,
-            ),
-          );
-    } catch (_) {
-      // Save failed — keep the user's text so nothing is lost, surface an error.
-      if (!mounted) return;
+    // v2 L-067: buradaki `try/catch` ÖLÜ KODDU — `addEntry` hatayı içeride
+    // yakalayıp `state.error`'a yazıyor, hiçbir zaman FIRLATMIYORDU. Yani
+    // yazma başarısız olsa bile catch dalı hiç çalışmıyor, kullanıcı
+    // "Kaydedildi" görüyor ve metni siliniyordu. (Aynı sınıfın
+    // `life_dashboard` dışındaki ikinci vakası.) Artık yazmanın dönüş
+    // değerine bakılır.
+    final saved = await ref.read(journalProvider.notifier).addEntry(
+          JournalEntry.create(
+            date: DateTime.now(),
+            title: title,
+            content: text,
+          ),
+        );
+
+    if (!mounted) return;
+    if (!saved) {
+      // Kullanıcının metni TEK NÜSHA — silme.
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.miscErrorStateTitle)),
+        SnackBar(
+          content:
+              Text(AppLocalizations.of(context)!.lifeJournalSaveFailed),
+          backgroundColor: LifeTokens.danger,
+        ),
       );
       return;
     }
 
-    if (!mounted) return;
     _journalCtrl.clear();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(AppLocalizations.of(context)!.todaySaved)),

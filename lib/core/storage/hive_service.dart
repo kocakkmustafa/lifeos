@@ -984,13 +984,24 @@ class HiveService {
 
   /// Generic Hive box write method.
   /// Writes a value to the main 'lifeos' box by key.
+  /// v2 L-046 — SESSİZ YAZMA KAYBI KAPANDI.
+  ///
+  /// Eski sürüm iki yerden birden susuyordu: `if (!_initialized) return;`
+  /// (hiç yazmadan başarı gibi dönüyordu) ve `catch (_) {}`. Günlük
+  /// kalıcılığı bu metodun ÜSTÜNDE duruyor: `JournalProvider.addEntry`
+  /// zaten hatayı yakalayıp `state.error`'a yazacak şekilde yazılmıştı ama
+  /// buradan hiçbir zaman istisna çıkmadığı için o dal HİÇ çalışmıyordu —
+  /// kullanıcı "Günlüğe kaydedildi" görüyor, metin hiçbir yere yazılmıyordu.
+  ///
+  /// Artık başarısızlık YUKARI taşınır; çağıran karar verir.
   static Future<void> writeBox(String key, dynamic data) async {
-    if (!_initialized) return;
-    try {
-      final box = Hive.box('lifeos');
-      await box.put(key, data);
-      _notifyDataChanged();
-    } catch (_) {}
+    if (!_initialized) {
+      throw StateError(
+          'HiveService.writeBox("$key") called before init — nothing written.');
+    }
+    final box = Hive.box('lifeos');
+    await box.put(key, data);
+    _notifyDataChanged();
   }
 
   static Map<String, dynamic>? readAppMeta() {

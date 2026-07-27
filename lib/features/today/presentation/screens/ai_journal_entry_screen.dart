@@ -44,7 +44,7 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
     if (!ref
         .read(premiumServiceProvider)
         .hasAccess(PremiumFeature.aiJournalAnalysis)) {
-      await showPaywall(context, contextLabel: 'AI Journal');
+      await showPaywall(context, contextLabel: AppLocalizations.of(context)!.paywallLabelAiJournal);
       return;
     }
 

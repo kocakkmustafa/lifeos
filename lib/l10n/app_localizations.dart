@@ -2184,12 +2184,6 @@ abstract class AppLocalizations {
   /// **'Books'**
   String get educationPillBooks;
 
-  /// No description provided for @educationPillHabits.
-  ///
-  /// In en, this message translates to:
-  /// **'Habits'**
-  String get educationPillHabits;
-
   /// No description provided for @educationCoursesEmpty.
   ///
   /// In en, this message translates to:
@@ -2201,18 +2195,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You haven\'t added any books yet.'**
   String get educationBooksEmpty;
-
-  /// No description provided for @educationHabitsEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'You haven\'t added any habits yet.'**
-  String get educationHabitsEmpty;
-
-  /// No description provided for @educationGoalsEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'You haven\'t added any goals yet.'**
-  String get educationGoalsEmpty;
 
   /// No description provided for @lifeDailySummaryTitle.
   ///
@@ -7180,30 +7162,6 @@ abstract class AppLocalizations {
   /// **'THIS WEEK\'S ESSENCE'**
   String get miscWeeklySectionEssence;
 
-  /// No description provided for @miscWeeklyCardMood.
-  ///
-  /// In en, this message translates to:
-  /// **'Average mood'**
-  String get miscWeeklyCardMood;
-
-  /// No description provided for @miscWeeklyCardFocus.
-  ///
-  /// In en, this message translates to:
-  /// **'Focus hours'**
-  String get miscWeeklyCardFocus;
-
-  /// No description provided for @miscWeeklyCardHabit.
-  ///
-  /// In en, this message translates to:
-  /// **'Habits'**
-  String get miscWeeklyCardHabit;
-
-  /// No description provided for @miscWeeklyCardAlignment.
-  ///
-  /// In en, this message translates to:
-  /// **'Alignment'**
-  String get miscWeeklyCardAlignment;
-
   /// No description provided for @miscWeeklyAiRoleTag.
   ///
   /// In en, this message translates to:
@@ -7213,44 +7171,8 @@ abstract class AppLocalizations {
   /// No description provided for @miscWeeklySectionRetreat.
   ///
   /// In en, this message translates to:
-  /// **'3-QUESTION RETREAT'**
+  /// **'WEEKLY REFLECTION'**
   String get miscWeeklySectionRetreat;
-
-  /// No description provided for @miscWeeklyQuestion1Label.
-  ///
-  /// In en, this message translates to:
-  /// **'question 1'**
-  String get miscWeeklyQuestion1Label;
-
-  /// No description provided for @miscWeeklyQuestion2Label.
-  ///
-  /// In en, this message translates to:
-  /// **'question 2'**
-  String get miscWeeklyQuestion2Label;
-
-  /// No description provided for @miscWeeklyQuestion3Label.
-  ///
-  /// In en, this message translates to:
-  /// **'question 3'**
-  String get miscWeeklyQuestion3Label;
-
-  /// No description provided for @miscWeeklySectionThemes.
-  ///
-  /// In en, this message translates to:
-  /// **'THEME CLOUDS (LAST 30D)'**
-  String get miscWeeklySectionThemes;
-
-  /// No description provided for @miscWeeklySaveReport.
-  ///
-  /// In en, this message translates to:
-  /// **'Save weekly report'**
-  String get miscWeeklySaveReport;
-
-  /// No description provided for @miscWeeklyPastReports.
-  ///
-  /// In en, this message translates to:
-  /// **'Past reports (28)'**
-  String get miscWeeklyPastReports;
 
   /// No description provided for @miscErrorStateTitle.
   ///
@@ -14155,14 +14077,314 @@ abstract class AppLocalizations {
   /// No description provided for @weeklyReflectionEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No reflection yet. As notes and entries build up over the week, guided questions and insights will show up here.'**
+  /// **'No reflection yet. Once enough journal entries pile up, a weekly summary appears here.'**
   String get weeklyReflectionEmpty;
 
-  /// No description provided for @weeklyThemesEmpty.
+  /// No description provided for @mealBreakfast.
   ///
   /// In en, this message translates to:
-  /// **'Not enough entries yet for a theme cloud. As you add more, the standout themes of your last 30 days will appear here.'**
-  String get weeklyThemesEmpty;
+  /// **'Breakfast'**
+  String get mealBreakfast;
+
+  /// No description provided for @mealLunch.
+  ///
+  /// In en, this message translates to:
+  /// **'Lunch'**
+  String get mealLunch;
+
+  /// No description provided for @mealDinner.
+  ///
+  /// In en, this message translates to:
+  /// **'Dinner'**
+  String get mealDinner;
+
+  /// No description provided for @mealSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Snack'**
+  String get mealSnack;
+
+  /// No description provided for @mealPreWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Pre-workout'**
+  String get mealPreWorkout;
+
+  /// No description provided for @mealPostWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Post-workout'**
+  String get mealPostWorkout;
+
+  /// No description provided for @healthLogWorkoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log workout'**
+  String get healthLogWorkoutTitle;
+
+  /// No description provided for @healthLogCardioTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log cardio'**
+  String get healthLogCardioTitle;
+
+  /// No description provided for @healthLogMealTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log meal'**
+  String get healthLogMealTitle;
+
+  /// No description provided for @healthLogVitalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log measurement'**
+  String get healthLogVitalTitle;
+
+  /// No description provided for @healthLogSheetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Only what you enter is saved — nothing is estimated.'**
+  String get healthLogSheetSubtitle;
+
+  /// No description provided for @healthFieldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (optional)'**
+  String get healthFieldName;
+
+  /// No description provided for @healthFieldDurationMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration (min)'**
+  String get healthFieldDurationMin;
+
+  /// No description provided for @healthFieldCaloriesKcal.
+  ///
+  /// In en, this message translates to:
+  /// **'Calories (kcal)'**
+  String get healthFieldCaloriesKcal;
+
+  /// No description provided for @healthFieldActivityName.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get healthFieldActivityName;
+
+  /// No description provided for @healthFieldDistanceKm.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance (km, optional)'**
+  String get healthFieldDistanceKm;
+
+  /// No description provided for @healthFieldProteinG.
+  ///
+  /// In en, this message translates to:
+  /// **'Protein (g)'**
+  String get healthFieldProteinG;
+
+  /// No description provided for @healthFieldCarbsG.
+  ///
+  /// In en, this message translates to:
+  /// **'Carbs (g)'**
+  String get healthFieldCarbsG;
+
+  /// No description provided for @healthFieldFatG.
+  ///
+  /// In en, this message translates to:
+  /// **'Fat (g)'**
+  String get healthFieldFatG;
+
+  /// No description provided for @healthFieldValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get healthFieldValue;
+
+  /// No description provided for @healthLogSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get healthLogSave;
+
+  /// No description provided for @healthLogRequiredField.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get healthLogRequiredField;
+
+  /// No description provided for @healthLogPositiveNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number greater than 0'**
+  String get healthLogPositiveNumber;
+
+  /// No description provided for @healthLogSavedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get healthLogSavedSnack;
+
+  /// No description provided for @healthLogFailedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save — nothing was written, try again.'**
+  String get healthLogFailedSnack;
+
+  /// No description provided for @healthDietFromAiJournal.
+  ///
+  /// In en, this message translates to:
+  /// **'From AI journal · {calories} kcal'**
+  String healthDietFromAiJournal(int calories);
+
+  /// No description provided for @healthVitalRestingHr.
+  ///
+  /// In en, this message translates to:
+  /// **'Resting heart rate'**
+  String get healthVitalRestingHr;
+
+  /// No description provided for @healthVitalSystolic.
+  ///
+  /// In en, this message translates to:
+  /// **'Systolic'**
+  String get healthVitalSystolic;
+
+  /// No description provided for @healthVitalDiastolic.
+  ///
+  /// In en, this message translates to:
+  /// **'Diastolic'**
+  String get healthVitalDiastolic;
+
+  /// No description provided for @healthTrainingTypeHiit.
+  ///
+  /// In en, this message translates to:
+  /// **'HIIT'**
+  String get healthTrainingTypeHiit;
+
+  /// No description provided for @healthTrainingTypeMobility.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobility'**
+  String get healthTrainingTypeMobility;
+
+  /// No description provided for @healthTrainingTypeOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get healthTrainingTypeOther;
+
+  /// No description provided for @healthTrainingSessionsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} sessions · {minutes} min'**
+  String healthTrainingSessionsCount(int count, int minutes);
+
+  /// No description provided for @healthBodyCompAllMeasurements.
+  ///
+  /// In en, this message translates to:
+  /// **'All measurements'**
+  String get healthBodyCompAllMeasurements;
+
+  /// No description provided for @healthBodyCompLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest: {date}'**
+  String healthBodyCompLatest(String date);
+
+  /// No description provided for @healthStatWaist.
+  ///
+  /// In en, this message translates to:
+  /// **'Waist'**
+  String get healthStatWaist;
+
+  /// No description provided for @healthMealsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} meals'**
+  String healthMealsCount(int count);
+
+  /// No description provided for @weeklyRangeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} – {end}'**
+  String weeklyRangeLabel(String start, String end);
+
+  /// No description provided for @weeklyPrevWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous week'**
+  String get weeklyPrevWeek;
+
+  /// No description provided for @weeklyNextWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get weeklyNextWeek;
+
+  /// No description provided for @weeklyMetricSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg sleep'**
+  String get weeklyMetricSleep;
+
+  /// No description provided for @weeklyMetricWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get weeklyMetricWater;
+
+  /// No description provided for @weeklyMetricFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus time'**
+  String get weeklyMetricFocus;
+
+  /// No description provided for @weeklyMetricRoutines.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine completion'**
+  String get weeklyMetricRoutines;
+
+  /// No description provided for @weeklyMetricAlignment.
+  ///
+  /// In en, this message translates to:
+  /// **'Alignment'**
+  String get weeklyMetricAlignment;
+
+  /// No description provided for @weeklyMetricJournal.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal entries'**
+  String get weeklyMetricJournal;
+
+  /// No description provided for @weeklyValueHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String weeklyValueHours(String hours);
+
+  /// No description provided for @weeklyValueLiters.
+  ///
+  /// In en, this message translates to:
+  /// **'{liters} L'**
+  String weeklyValueLiters(String liters);
+
+  /// No description provided for @weeklyValuePercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct}%'**
+  String weeklyValuePercent(int pct);
+
+  /// No description provided for @weeklyValueScore.
+  ///
+  /// In en, this message translates to:
+  /// **'{score}/100'**
+  String weeklyValueScore(int score);
+
+  /// No description provided for @weeklyInsightRange.
+  ///
+  /// In en, this message translates to:
+  /// **'From notes between {start} – {end}'**
+  String weeklyInsightRange(String start, String end);
 
   /// No description provided for @lifeFreedomEmptyMessage.
   ///
@@ -17905,7 +18127,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthNoTrainingYet.
   ///
   /// In en, this message translates to:
-  /// **'No training logged yet. Your workouts will appear here once you add them.'**
+  /// **'No training logged yet. Use the add button to log your first session.'**
   String get healthNoTrainingYet;
 
   /// No description provided for @healthNoBodyDataYet.
@@ -17917,7 +18139,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthNoNutritionYet.
   ///
   /// In en, this message translates to:
-  /// **'No nutrition logged yet. Your meals will appear here once you add them.'**
+  /// **'No nutrition logged yet. Use the add button to log your first meal.'**
   String get healthNoNutritionYet;
 
   /// No description provided for @healthNoMealsLogged.
@@ -17935,7 +18157,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthNoVitalsYet.
   ///
   /// In en, this message translates to:
-  /// **'No vital measurements yet.'**
+  /// **'No vital measurements yet. Use the add button to log your first reading.'**
   String get healthNoVitalsYet;
 
   /// No description provided for @healthNoBloodPanelYet.
@@ -19203,6 +19425,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Education Analytics'**
   String get paywallLabelEducationAnalytics;
+
+  /// No description provided for @appShellOfflineBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline — your changes are being saved locally'**
+  String get appShellOfflineBanner;
+
+  /// No description provided for @paywallLabelAiJournal.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Journal'**
+  String get paywallLabelAiJournal;
+
+  /// No description provided for @lifeJournalSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save — your text is still in the box, try again.'**
+  String get lifeJournalSaveFailed;
+
+  /// No description provided for @paywallLabelTrackers.
+  ///
+  /// In en, this message translates to:
+  /// **'Trackers'**
+  String get paywallLabelTrackers;
+
+  /// No description provided for @paywallLabelCrossDomain.
+  ///
+  /// In en, this message translates to:
+  /// **'Cross-Domain Insights'**
+  String get paywallLabelCrossDomain;
+
+  /// No description provided for @paywallLabelZReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Z-Report'**
+  String get paywallLabelZReport;
 
   /// No description provided for @unitMinutesShort.
   ///
@@ -20913,6 +21171,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add course'**
   String get coursesEmptyCta;
+
+  /// No description provided for @booksAddCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Add book'**
+  String get booksAddCta;
 
   /// No description provided for @courseFormAddTitle.
   ///

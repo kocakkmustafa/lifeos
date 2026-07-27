@@ -268,7 +268,7 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
           !ref
               .read(premiumServiceProvider)
               .hasAccess(PremiumFeature.unlimitedTrackers)) {
-        await showPaywall(context, contextLabel: 'Trackers');
+        await showPaywall(context, contextLabel: AppLocalizations.of(context)!.paywallLabelTrackers);
         return;
       }
     }

@@ -11,9 +11,17 @@ import 'package:lifeos/shared/design/tokens.dart';
 /// `/education/courses/new` ve `/education/courses/:id/edit` — Kurs
 /// ekle/düzenle formu (v2 L8.2). `asset_form_screen.dart` stilini taşır
 /// (ChoiceChip tür seçimi, InkWell+InputDecorator tarih seçici).
+///
+/// v2 L-045: `/education/books` "kitap ekle" akışı da buraya gelir
+/// (`?type=book` → [initialType]). Ayrı bir kitap formu/deposu yoktur.
 class CourseFormScreen extends ConsumerStatefulWidget {
   final String? courseId;
-  const CourseFormScreen({super.key, this.courseId});
+
+  /// Yeni kayıtta ön-seçili tür (`school` / `online` / `book` / `self_study`).
+  /// Düzenlemede yok sayılır — orada tür kaydın kendisinden gelir.
+  final String? initialType;
+
+  const CourseFormScreen({super.key, this.courseId, this.initialType});
 
   @override
   ConsumerState<CourseFormScreen> createState() => _CourseFormScreenState();
@@ -24,7 +32,9 @@ class _CourseFormScreenState extends ConsumerState<CourseFormScreen> {
   final _platformCtrl = TextEditingController();
   final _certificateUrlCtrl = TextEditingController();
 
-  String _type = 'online';
+  static const _types = ['school', 'online', 'book', 'self_study'];
+
+  late String _type;
   DateTime _startDate = DateTime.now();
   DateTime? _endDate;
   double _progressPct = 0.0;
@@ -33,6 +43,20 @@ class _CourseFormScreenState extends ConsumerState<CourseFormScreen> {
   bool _showValidation = false;
 
   bool get _isEdit => widget.courseId != null;
+
+  /// Kitap akışından gelindiyse başlık/etiketler kitap dilinde olur.
+  bool get _isBookFlow => !_isEdit && widget.initialType == 'book';
+
+  @override
+  void initState() {
+    super.initState();
+    // Bilinmeyen bir tür query'den gelirse sessizce `online`'a düşülür —
+    // tanınmayan değer tabloya YAZILMAZ (`_typeLabel` de onu çizemezdi).
+    final requested = widget.initialType;
+    _type = (requested != null && _types.contains(requested))
+        ? requested
+        : 'online';
+  }
 
   @override
   void dispose() {
@@ -101,8 +125,9 @@ class _CourseFormScreenState extends ConsumerState<CourseFormScreen> {
   Widget _buildForm(BuildContext context, AppLocalizations l10n) {
     return LifePageScaffold(
       topBar: LifeTopBar(
-        leftLabel:
-            _isEdit ? l10n.courseFormEditTitle : l10n.courseFormAddTitle,
+        leftLabel: _isEdit
+            ? l10n.courseFormEditTitle
+            : (_isBookFlow ? l10n.booksAddCta : l10n.courseFormAddTitle),
       ),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
@@ -121,7 +146,7 @@ class _CourseFormScreenState extends ConsumerState<CourseFormScreen> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final t in const ['school', 'online', 'book', 'self_study'])
+              for (final t in _types)
                 ChoiceChip(
                   label: Text(_typeLabel(l10n, t)),
                   selected: _type == t,
@@ -251,11 +276,20 @@ class _CourseFormScreenState extends ConsumerState<CourseFormScreen> {
 
     if (!context.mounted) return;
     if (widget.courseId == null) {
-      context.pushReplacement('/education/courses');
+      context.pushReplacement(_listRouteAfterCreate);
     } else {
       context.pop();
     }
   }
+
+  /// Kaydedilen kaydın GERÇEKTEN göründüğü listeye dönülür.
+  /// Kitap akışından girip türü değiştiren kullanıcı filtreli listeye
+  /// dönseydi kaydını orada bulamazdı ("kaydettim ama yok") — o durumda
+  /// filtresiz kurs listesine dönülür.
+  String get _listRouteAfterCreate =>
+      (widget.initialType == 'book' && _type == 'book')
+          ? '/education/books'
+          : '/education/courses';
 
   static String _typeLabel(AppLocalizations l10n, String type) => switch (type) {
         'school' => l10n.courseTypeSchool,
