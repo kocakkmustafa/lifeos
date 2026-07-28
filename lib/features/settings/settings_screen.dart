@@ -107,11 +107,10 @@ class SettingsScreen extends ConsumerWidget {
             sub: l10n.settingsRowProgramsSub,
             onTap: () => context.push('/programs'),
           ),
-          _Row(
-            title: l10n.settingsRowHouseholdTitle,
-            sub: l10n.settingsRowHouseholdSub,
-            onTap: () => context.push('/settings/household'),
-          ),
+          // v2 C dalgası (2026-07-29): Hane satırı söküldü — sunucu tarafı
+          // üretime hiç uygulanmadı (L-041: tablolar yok), kullanıcı ham hata
+          // görüyordu. Tasarım workspace'te (L-026) duruyor; sunucu şeması
+          // kurulursa git tarihinden geri getirilebilir.
 
           // ── Finans ───────────────────────────────────────
           const SizedBox(height: LifeTokens.space5),

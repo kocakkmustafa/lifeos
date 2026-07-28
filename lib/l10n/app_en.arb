@@ -4558,7 +4558,7 @@
       }
     }
   },
-  "aiJournalCloudDisabled": "Cloud AI is switched off in this build, so nothing is sent anywhere. Use the quick-capture bar on Today — it parses your text on the device.",
+  "aiJournalCloudDisabled": "On-device AI isn\u0027t set up yet — download the model in Brain Setup and this works fully offline. Nothing is ever sent anywhere.",
   "aiJournalStatusError": "Error: {error}",
   "@aiJournalStatusError": {
     "placeholders": {

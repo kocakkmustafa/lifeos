@@ -8,17 +8,11 @@ import 'package:lifeos/domain/today/entities/today_integrity_report.dart';
 import 'package:lifeos/features/today/domain/ai_entry_apply_service.dart';
 import 'package:lifeos/application/today/today_builder_service_v2.dart';
 import 'package:lifeos/application/today/config_integrity_service.dart';
-import 'package:lifeos/features/today/domain/repositories/daily_repository.dart';
-import 'package:lifeos/features/today/data/repositories/daily_repository_impl.dart';
 import 'package:lifeos/app/di/onboarding_providers.dart';
 import 'package:lifeos/app/di/routine_providers.dart';
 import 'package:lifeos/application/providers/compute_providers.dart';
 
 /// Composition root: today config, builder, integrity. Domain does not import data/core/database.
-
-final dailyRepositoryProvider = Provider<DailyRepository>((ref) {
-  return DailyRepositoryImpl();
-});
 
 final todayConfigRepositoryProvider = Provider<TodayConfigRepository>((ref) {
   final db = ref.watch(appDatabaseProvider);

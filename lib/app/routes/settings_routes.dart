@@ -2,7 +2,6 @@ import 'package:go_router/go_router.dart';
 import 'package:lifeos/features/settings/settings_screen.dart';
 import 'package:lifeos/features/settings/user_profile_screen.dart';
 import 'package:lifeos/features/finance/screens/finance_rules_screen.dart';
-import 'package:lifeos/features/settings/household_screen.dart';
 import 'package:lifeos/features/settings/memory_facts_screen.dart';
 import 'package:lifeos/features/settings/mentor_persona_screen.dart';
 import 'package:lifeos/features/health_logs/health_logs_screen.dart';
@@ -40,9 +39,6 @@ final List<RouteBase> settingsRoutes = [
   GoRoute(
       path: '/settings/finance-rules',
       builder: (_, _) => const FinanceRulesScreen()),
-  GoRoute(
-      path: '/settings/household',
-      builder: (_, _) => const HouseholdScreen()),
   GoRoute(
       path: '/settings/health-logs',
       builder: (_, _) => const HealthLogsScreen()),

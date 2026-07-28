@@ -9958,7 +9958,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aiJournalCloudDisabled =>
-      'Cloud AI is switched off in this build, so nothing is sent anywhere. Use the quick-capture bar on Today — it parses your text on the device.';
+      'On-device AI isn\'t set up yet — download the model in Brain Setup and this works fully offline. Nothing is ever sent anywhere.';
 
   @override
   String aiJournalStatusError(String error) {

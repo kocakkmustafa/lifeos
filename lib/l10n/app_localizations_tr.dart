@@ -9981,7 +9981,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get aiJournalCloudDisabled =>
-      'Bu sürümde bulut AI kapalı; hiçbir şey dışarı gönderilmiyor. Today ekranındaki hızlı giriş çubuğunu kullan — metnini cihazda çözümler.';
+      'Cihaz-içi AI henüz kurulu değil — Beyin Kurulumu\'ndan modeli indir, bu özellik tamamen çevrimdışı çalışır. Hiçbir şey hiçbir yere gönderilmez.';
 
   @override
   String aiJournalStatusError(String error) {

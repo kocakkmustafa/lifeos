@@ -53,7 +53,6 @@ import 'package:lifeos/features/programs/program_detail_screen.dart';
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
 import 'package:lifeos/features/brain/presentation/brain_settings_screen.dart';
 import 'package:lifeos/features/brain/presentation/brain_setup_screen.dart';
-import 'package:lifeos/features/brain/presentation/mood_checkin.dart';
 import 'package:lifeos/features/brain/presentation/z_report_screen.dart';
 
 final router = GoRouter(
@@ -182,9 +181,6 @@ final router = GoRouter(
         GoRoute(
             path: '/brain/settings',
             builder: (_, _) => const BrainSettingsScreen()),
-        GoRoute(
-            path: '/mood', builder: (_, _) => const MoodHistoryScreen()),
-
         // NOT: '/paywall' YALNIZCA settingsRoutes'taki GERÇEK IAP paywall'ında
         // kayıtlı. Buradaki brain stub-paywall route'u kaldırıldı (çift kayıttı;
         // ileride sıralama değişirse satın-almasız paywall'ı sessizce devreye

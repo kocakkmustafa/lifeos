@@ -5,6 +5,7 @@ import 'dart:async';
 
 import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -79,6 +80,12 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       SyncService.syncNow();
+      // v2 C3 (denetim 2026-07-29): reconcileFromServer 0 çağıranlıydı —
+      // apple-asn-v2/google-rtdn webhook'ları iptal/iade yazsa bile istemci
+      // ASLA okumuyordu; yerel yetki yalnız satın-alma anındaki önbellekti.
+      // Fail-safe tasarımı gereği (belirsiz okumada düşürmez) her devam
+      // edişte fırsatçı çağrılması güvenlidir.
+      unawaited(const PremiumService().reconcileFromServer());
     }
   }
 

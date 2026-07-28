@@ -1,12 +1,42 @@
 import 'package:flutter/foundation.dart';
 import 'package:meta/meta.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:uuid/uuid.dart';
+import 'package:lifeos/app/di/repository_providers.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/domain/models/cross_module/daily_entry.dart';
 import 'package:lifeos/features/journal/domain/models/journal_entry.dart';
 
 final journalProvider =
     StateNotifierProvider<JournalProvider, JournalState>((ref) {
-  return JournalProvider();
+  // v2 E3 (denetim 2026-07-29): /weekly "Günlük girişi" metriğinin
+  // (kLifeEntryCount ← Drift dailyEntries.hasLifeEntry) onboarding dışında
+  // HİÇBİR runtime yazarı yoktu — metrik yapısal olarak donuktu. Gerçek
+  // kullanıcı eylemi = günlük kaydı; başarılı her kayıtta gün satırının
+  // hasLifeEntry bayrağı kaldırılır (upsert; diğer modül bayrakları korunur,
+  // yazım LogChangedEvent yayar → özet arka planda tazelenir).
+  return JournalProvider(onEntryPersisted: (date) async {
+    final dateStr = '${date.year.toString().padLeft(4, '0')}-'
+        '${date.month.toString().padLeft(2, '0')}-'
+        '${date.day.toString().padLeft(2, '0')}';
+    final existing = await ref
+        .read(crossModuleReadRepositoryProvider)
+        .getDailyEntry(dateStr);
+    if (existing?.hasLifeEntry == true) return; // zaten işaretli
+    final now = DateTime.now().toUtc();
+    await ref.read(crossModuleWriteRepositoryProvider).insertDailyEntry(
+          DailyEntry(
+            id: existing?.id ?? const Uuid().v4(),
+            date: dateStr,
+            hasHealthEntry: existing?.hasHealthEntry ?? false,
+            hasEducationEntry: existing?.hasEducationEntry ?? false,
+            hasFinanceEntry: existing?.hasFinanceEntry ?? false,
+            hasLifeEntry: true,
+            createdAt: existing?.createdAt ?? now,
+            updatedAt: now,
+          ),
+        );
+  });
 });
 
 class JournalState {
@@ -52,9 +82,14 @@ class JournalState {
 class JournalProvider extends StateNotifier<JournalState> {
   static const String _journalBox = 'journal_entries';
 
-  JournalProvider() : super(const JournalState()) {
+  JournalProvider({this.onEntryPersisted}) : super(const JournalState()) {
     _initialize();
   }
+
+  /// v2 E3: başarılı kayıt sonrası çağrılan metrik köprüsü (Drift
+  /// dailyEntries.hasLifeEntry). Köprü hatası GÜNLÜĞÜ etkilemez — yazım
+  /// zaten diskte; yalnız haftalık metrik o gün eksik kalır.
+  final Future<void> Function(DateTime date)? onEntryPersisted;
 
   void _initialize() {
     _loadEntries();
@@ -94,7 +129,17 @@ class JournalProvider extends StateNotifier<JournalState> {
       state = state.copyWith(error: 'Failed to add entry: $e');
       return false;
     }
-    // Yazma diskte. Listeyi tazelemek AYRI bir iş; başarısız olursa kendi
+    // Yazma diskte. Metrik köprüsü (E3) ayrı ve yumuşak: hatası günlük
+    // yazımını "başarısız" YAPMAZ (veri diskte), yalnız loglanır.
+    final hook = onEntryPersisted;
+    if (hook != null) {
+      try {
+        await hook(entry.date);
+      } catch (e) {
+        debugPrint('Journal→dailyEntries köprüsü başarısız: $e');
+      }
+    }
+    // Listeyi tazelemek AYRI bir iş; başarısız olursa kendi
     // hatasını yazar ama bu "kaydedilemedi" DEMEK DEĞİLDİR.
     _loadEntries();
     return true;

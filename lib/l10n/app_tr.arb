@@ -4499,7 +4499,7 @@
       }
     }
   },
-  "aiJournalCloudDisabled": "Bu sürümde bulut AI kapalı; hiçbir şey dışarı gönderilmiyor. Today ekranındaki hızlı giriş çubuğunu kullan — metnini cihazda çözümler.",
+  "aiJournalCloudDisabled": "Cihaz-içi AI henüz kurulu değil — Beyin Kurulumu\u0027ndan modeli indir, bu özellik tamamen çevrimdışı çalışır. Hiçbir şey hiçbir yere gönderilmez.",
   "aiJournalStatusError": "Hata: {error}",
   "@aiJournalStatusError": {
     "placeholders": {
