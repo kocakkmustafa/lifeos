@@ -196,11 +196,25 @@ class SettingsScreen extends ConsumerWidget {
                     contextLabel: l10n.settingsRowSyncNowTitle);
                 return;
               }
+              // v2 B3 (denetim 2026-07-29): eskiden sonuç ne olursa olsun
+              // "senkron başlatıldı" gösteriliyordu; gerçek hata yalnız
+              // tanılama dökümünde yaşıyordu. Sonuç artık gerçek durumdan
+              // okunur ve dürüstçe raporlanır.
+              final messenger = ScaffoldMessenger.of(context);
               await SyncService.syncNow();
+              final meta = HiveService.readScopedMeta();
+              final failed = meta['syncStatus'] == 'error';
+              final err = (meta['lastSyncError'] as String?) ?? '';
               if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
+                messenger.showSnackBar(
                   SnackBar(
-                      content: Text(l10n.settingsSyncStartedSnack)),
+                    content: Text(failed
+                        ? l10n.settingsSyncFailedSnack(err.length > 80
+                            ? '${err.substring(0, 80)}…'
+                            : err)
+                        : l10n.settingsSyncDoneSnack),
+                    duration: const Duration(seconds: 4),
+                  ),
                 );
               }
             },

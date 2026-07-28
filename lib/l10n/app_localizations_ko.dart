@@ -4883,6 +4883,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsSyncStartedSnack => '동기화를 시작했습니다.';
 
   @override
+  String get settingsSyncDoneSnack =>
+      'Sync complete — your data is up to date.';
+
+  @override
+  String settingsSyncFailedSnack(Object error) {
+    return 'Sync failed: $error';
+  }
+
+  @override
   String get settingsRowExportTitle => '내보내기';
 
   @override

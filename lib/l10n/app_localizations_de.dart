@@ -5001,6 +5001,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsSyncStartedSnack => 'Synchronisierung gestartet.';
 
   @override
+  String get settingsSyncDoneSnack =>
+      'Sync complete — your data is up to date.';
+
+  @override
+  String settingsSyncFailedSnack(Object error) {
+    return 'Sync failed: $error';
+  }
+
+  @override
   String get settingsRowExportTitle => 'Exportieren';
 
   @override

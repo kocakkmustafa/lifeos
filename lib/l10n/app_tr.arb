@@ -2025,6 +2025,8 @@
   "settingsRowSyncNowTitle": "Şimdi senkronize et",
   "settingsRowSyncNowSub": "Bulutla manuel sync",
   "settingsSyncStartedSnack": "Senkronizasyon başlatıldı.",
+  "settingsSyncDoneSnack": "Senkron tamamlandı — verilerin güncel.",
+  "settingsSyncFailedSnack": "Senkron başarısız: {error}",
   "settingsRowExportTitle": "Dışa aktar",
   "settingsRowExportSub": "JSON / CSV indirme",
   "settingsRowDoctorReportTitle": "Doktor raporu (PDF)",

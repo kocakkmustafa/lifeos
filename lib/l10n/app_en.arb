@@ -2031,6 +2031,8 @@
   "settingsRowSyncNowTitle": "Sync now",
   "settingsRowSyncNowSub": "Manual sync with the cloud",
   "settingsSyncStartedSnack": "Sync started.",
+  "settingsSyncDoneSnack": "Sync complete — your data is up to date.",
+  "settingsSyncFailedSnack": "Sync failed: {error}",
   "settingsRowExportTitle": "Export",
   "settingsRowExportSub": "Download JSON / CSV",
   "settingsRowDoctorReportTitle": "Doctor report (PDF)",

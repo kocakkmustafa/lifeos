@@ -4964,6 +4964,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsSyncStartedSnack => 'Senkronizasyon başlatıldı.';
 
   @override
+  String get settingsSyncDoneSnack => 'Senkron tamamlandı — verilerin güncel.';
+
+  @override
+  String settingsSyncFailedSnack(Object error) {
+    return 'Senkron başarısız: $error';
+  }
+
+  @override
   String get settingsRowExportTitle => 'Dışa aktar';
 
   @override

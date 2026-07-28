@@ -9256,6 +9256,18 @@ abstract class AppLocalizations {
   /// **'Sync started.'**
   String get settingsSyncStartedSnack;
 
+  /// No description provided for @settingsSyncDoneSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync complete — your data is up to date.'**
+  String get settingsSyncDoneSnack;
+
+  /// No description provided for @settingsSyncFailedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync failed: {error}'**
+  String settingsSyncFailedSnack(Object error);
+
   /// No description provided for @settingsRowExportTitle.
   ///
   /// In en, this message translates to:

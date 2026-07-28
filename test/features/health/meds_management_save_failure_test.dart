@@ -47,6 +47,9 @@ Future<void> _pump(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+AppLocalizations _l10n(WidgetTester tester) =>
+    AppLocalizations.of(tester.element(find.byType(MedsManagementScreen)))!;
+
 void main() {
   testWidgets(
       'yazma başarısız → sheet açık kalır, hata gösterilir, state boş kalır',
@@ -67,10 +70,7 @@ void main() {
     // Sheet KAPANMADI.
     expect(find.byType(BottomSheet), findsOneWidget);
     // Hata mesajı gösterildi.
-    expect(
-      find.text("Uygulanamadı — hiçbir şey değişmedi, tekrar dene."),
-      findsOneWidget,
-    );
+    expect(find.text(_l10n(tester).commonNotSavedSnack), findsOneWidget);
     // Girilen metin sheet'te hâlâ duruyor (kaybolmadı).
     expect(find.text('Vitamin D'), findsOneWidget);
 
@@ -79,5 +79,9 @@ void main() {
       tester.element(find.byType(MedsManagementScreen)),
     );
     expect(container.read(medsManagementProvider).items, isEmpty);
+
+    // SnackBar'ın varsayılan gösterim süresini (4sn) test bitmeden boşalt —
+    // aksi halde bekleyen zamanlayıcı test sonunda uyarı üretebilir.
+    await tester.pump(const Duration(seconds: 5));
   });
 }
