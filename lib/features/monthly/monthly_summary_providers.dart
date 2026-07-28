@@ -15,6 +15,15 @@ import 'package:lifeos/domain/summary/entities/monthly_summary.dart';
 /// talep anında hesaplatılır (aylık kol haftalık yazımın ardından koşar),
 /// sonra tekrar okunur.
 
+/// ⚠️ AY ATAMASI HAFTA BAŞLANGICINA GÖRE (adversarial tur, 2026-07-28).
+/// `SummaryRepository.getWeeklySummariesForMonth` `weekStartDate LIKE 'YYYY-MM-%'`
+/// kullanıyor; yani 31 Ağustos'ta başlayan hafta 1-6 Eylül'ü taşır ve
+/// AĞUSTOS'a sayılır, 1-2 Ağustos (Cmt/Paz) ise Temmuz'a. Toplamlar bu
+/// yüzden takvim ayıyla birebir örtüşmez. Motorun mevcut davranışı bu;
+/// L-070 onu ilk kez kullanıcıya gösterdiği için ekran başlığı da bunu
+/// SÖYLÜYOR ("Bu ay başlayan haftalar") — sessizce ay adı kullanmıyoruz.
+/// Gün-bazlı takvim ayı toplamı ayrı bir iş: DEFTER L-078.
+///
 /// Ayın içindeki tüm Pazartesi'ler. Gün aritmetiği `DateTime(y, m, d + 7)` —
 /// `Duration(days: 7)` DST sınırında gün kaydırıyor.
 List<DateTime> mondaysOfMonth(int year, int month) {

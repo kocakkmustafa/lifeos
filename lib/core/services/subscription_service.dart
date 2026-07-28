@@ -112,22 +112,34 @@ class SubscriptionService {
   // Güncel fiyatlar App Store Connect / Play Console'da yönetilir (kodda
   // sabit fiyat yok; UI store'dan gelen fiyatı gösterir).
   //
-  // v2 L-053: Pro YILLIK SKU burada TANINMIYORDU. Konsolda oluşturulsa bile
-  // `kProductIds` içinde olmadığı için `queryProductDetails` onu hiç
-  // istemiyor → kullanıcıya GÖRÜNMÜYORDU. Konsol kurulumu tek başına
-  // yetmez; ürün kimliği kodda da bilinmek zorunda.
+  // ── Pro YILLIK: kod HAZIR DEĞİL, bilinçli olarak KAPALI ────────────────
   //
-  // ⚠️ Konsolda bu kimlikle bir ürün YOKSA store sorgusu onu "not found"
-  // olarak döner ve diğerleri normal gelir — yani kodda önden tanımlamak
-  // güvenlidir, ekranı bozmaz.
+  // L-053'te `_kProYearlyId`'yi `kProductIds`'e ekledim ve "ürün konsolda
+  // yoksa güvenlidir" diye gerekçelendirdim. Adversarial tur (2026-07-28)
+  // eksik yarıyı gösterdi: gerekçe yalnız ürün YOKKEN doğruydu. Ürün
+  // konsolda açıldığı GÜN şu zincir canlıya çıkıyordu —
+  //   • `SubscriptionPeriod` enum'unun tek üyesi `monthly`
+  //   • `_periodFromProductId` id'ye HİÇ bakmadan `monthly` dönüyor
+  //   • `_defaultTitle` sabit "… — Aylık" yazıyor
+  //   • paywall `_find(products, tier)` bir tier için İLK ürünü seçiyor,
+  //     iki Pro SKU'sunu ayırt etmiyor
+  //   • `pw2PriceCaption` = "{price}/ay · otomatik yenilenir"
+  // → Kullanıcı YILLIK tutarla ücretlendirilip ekranda "/ay" görebilirdi;
+  //   aylık planı seçme imkânı da kaybolurdu. Para + App Review 3.1.2.
+  //
+  // Yarım bir özelliği "hazır" ilan etmektense kapalı tutmak doğrudur.
+  // AÇMADAN ÖNCE gerekenler (DEFTER L-077):
+  //   1. `SubscriptionPeriod`'a `yearly` ekle
+  //   2. `_periodFromProductId`'yi ürün kimliği sonekinden türet
+  //   3. `_defaultTitle`'ı periyoda göre kur
+  //   4. paywall'da `(tier, period)` ikilisiyle ara + aylık/yıllık seçici
+  //   5. `pw2PriceCaption`'ın yıllık varyantını ekle (10 dil)
   static const _kPlusMonthlyId = 'com.mustafakaankocak.lifeos.plus.monthly';
   static const _kProMonthlyId = 'com.mustafakaankocak.lifeos.pro.monthly';
-  static const _kProYearlyId = 'com.mustafakaankocak.lifeos.pro.yearly';
 
   static const Set<String> kProductIds = {
     _kPlusMonthlyId,
     _kProMonthlyId,
-    _kProYearlyId,
   };
 
   bool _initialized = false;
@@ -338,9 +350,7 @@ class SubscriptionService {
 
   SubscriptionTier? _tierFromProductId(String id) {
     if (id == _kPlusMonthlyId) return SubscriptionTier.plus;
-    if (id == _kProMonthlyId || id == _kProYearlyId) {
-      return SubscriptionTier.pro;
-    }
+    if (id == _kProMonthlyId) return SubscriptionTier.pro;
     return null;
   }
 

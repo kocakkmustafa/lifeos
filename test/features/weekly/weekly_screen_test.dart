@@ -366,4 +366,29 @@ void main() {
     expect(rows.length, 1);
     expect(rows.single.weekEndDate, '2026-07-26');
   });
+
+  test('alışkanlık okunamayınca metrik TAŞINIR, diğerleri TAZELENİR',
+      () async {
+    // Adversarial tur R2 + kendi ilk düzeltmemin regresyonu:
+    //   • bilinmeyeni 0 yazmak → ekrandaki alışkanlık satırı yok olur
+    //   • o haftayı hiç yazmamak → özet TAMAMEN donar (uyku/su da güncellenmez)
+    // Doğrusu: bilinmeyen metriği önceki değerinden taşı, gerisini tazele.
+    // Bu testte Hive init EDİLMEZ → alışkanlık okuyucusu null döner.
+    await seedHealth('2026-07-20', sleep: 6.0);
+
+    final container = ProviderContainer(
+      overrides: [appDatabaseProvider.overrideWithValue(db)],
+    );
+    addTearDown(container.dispose);
+
+    final first = await container.read(weeklySummaryProvider(weekKey).future);
+    expect(first!.metrics['health_sleep_avg'], 6.0);
+
+    await seedHealth('2026-07-21', sleep: 8.0);
+    container.invalidate(weeklySummaryProvider(weekKey));
+
+    final second = await container.read(weeklySummaryProvider(weekKey).future);
+    expect(second!.metrics['health_sleep_avg'], 7.0,
+        reason: 'alışkanlık okunamasa da diğer metrikler tazelenmeli');
+  });
 }

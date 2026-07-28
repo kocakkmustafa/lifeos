@@ -91,6 +91,11 @@ dependencies:
   crypto: ^3.0.7
   rxdart: ^0.28.0
   intl: ^0.20.2
+  # v2 (adversarial tur 2026-07-28): `@useResult` anotasyonu için. Yazma
+  # sonucunu YOK SAYAN çağıranları `flutter analyze` yakalasın diye — metin
+  # taramalı kapı bunu göremiyordu (çağrı yazma DENİYOR, sonucu kontrol
+  # edilmiyordu; finans refleksiyonunda metin kaybına yol açmıştı).
+  meta: ^1.16.0
   equatable: ^2.0.8
   url_launcher: ^6.3.2
   health: ^13.3.1

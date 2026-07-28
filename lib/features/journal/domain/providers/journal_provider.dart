@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:meta/meta.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/journal/domain/models/journal_entry.dart';
@@ -79,6 +80,13 @@ class JournalProvider extends StateNotifier<JournalState> {
   /// hata atarsa `state.error` doluyordu → kullanıcı kırmızı "Kaydedilemedi"
   /// görüyor, metin kutuda kalıyor, tekrar kaydedince ÇİFT KAYIT oluşuyordu.
   /// Yazma sonucu artık çağırana doğrudan döner; okuma hatası ayrı raporlanır.
+  /// `@useResult`: adversarial tur (2026-07-28) L-067'nin ÜÇÜNCÜ çağıranının
+  /// (`finance_screen`) dönüşü yok saydığını buldu — metin kaybı + sahte
+  /// "Kaydedildi". Metin taramalı bir kapı bunu yakalayamıyordu (çağrı
+  /// gerçekten yazma DENİYORDU, sadece SONUCU kontrol edilmiyordu).
+  /// Bu anotasyon analizciyi kapı yapar: dönüşü kullanmayan her çağıran
+  /// `flutter analyze` ile kırılır.
+  @useResult
   Future<bool> addEntry(JournalEntry entry) async {
     try {
       await _saveEntry(entry);

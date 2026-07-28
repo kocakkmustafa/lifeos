@@ -42,12 +42,15 @@ final summaryOrchestratorProvider = Provider<SummaryRecomputeRunner>((ref) {
       // Yanlış beyan riski YOK: ekran alışkanlık satırını yalnız sayım
       // > 0 iken çiziyor, okunamayan durum "0 alışkanlık" diye
       // gösterilmiyor — hiç gösterilmiyor.
+      // `null` = okuma BAŞARISIZ (bilinmiyor). Orkestratör bunu görünce
+      // mevcut satırı EZMİYOR — bilinmeyeni 0 diye yazmak, ekrandaki
+      // alışkanlık satırını sessizce yok ederdi (adversarial tur R2).
       try {
         await habits.ensureBoxOpen();
       } catch (_) {
-        return const <dynamic>[];
+        return null;
       }
-      if (!habits.isReady) return const <dynamic>[];
+      if (!habits.isReady) return null;
       final out = <dynamic>[];
       for (var d = DateTime(from.year, from.month, from.day);
           !d.isAfter(to);

@@ -35,8 +35,12 @@ Future<void> _showLogSheet({
       fields,
   required Future<void> Function() onSave,
   required bool Function() validate,
-}) {
-  return showModalBottomSheet<void>(
+  // Adversarial tur (2026-07-28, R4): sheet'ler her açılışta 1-5
+  // `TextEditingController` yaratıyor ve hiçbiri dispose EDİLMİYORDU.
+  // Sheet kapandığında hepsi burada serbest bırakılır.
+  List<TextEditingController> controllers = const [],
+}) async {
+  await showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     backgroundColor: LifeTokens.bgPrimary,
@@ -52,6 +56,9 @@ Future<void> _showLogSheet({
       );
     },
   );
+  for (final c in controllers) {
+    c.dispose();
+  }
 }
 
 class _LogSheetBody extends StatefulWidget {
@@ -190,18 +197,36 @@ Widget _textField(TextEditingController controller, String label) {
   );
 }
 
-/// Boş alan 0 döner — TAHMİN ÜRETİLMEZ.
-int _int(TextEditingController c) =>
-    int.tryParse(c.text.trim().replaceAll(',', '.').split('.').first) ?? 0;
-
-double _double(TextEditingController c) =>
-    double.tryParse(c.text.trim().replaceAll(',', '.')) ?? 0;
-
-double? _doubleOrNull(TextEditingController c) {
+/// BOŞ alan → `null` (kullanıcı girmedi) · AYRIŞTIRILAMAYAN → `null`
+/// (kullanıcı bir şey yazdı ama sayı değil).
+///
+/// v2 (adversarial tur, 2026-07-28): eski `_double` her iki durumda da **0**
+/// dönüyordu. Formatter birden çok ayırıcıya izin verdiği için `1,5,` ya da
+/// `12.5.5` gibi girdiler ayrıştırılamıyor ve makro **0 g** olarak diske
+/// yazılıp kullanıcıya "Kaydedildi" deniyordu. "Hiçbir değer TAHMİN EDİLMEZ"
+/// iddiasının deliği tam buradaydı: girilen değer yerine 0 yazmak da bir
+/// uydurmadır. Artık ayrıştırılamayan girdi kaydı ENGELLER.
+double? _parse(TextEditingController c) {
   final t = c.text.trim();
   if (t.isEmpty) return null;
   return double.tryParse(t.replaceAll(',', '.'));
 }
+
+/// Test görünürlüğü — `_isUnparseable` özel; sözleşmesi testle sabitlensin.
+@visibleForTesting
+bool isUnparseableForTest(TextEditingController c) => _isUnparseable(c);
+
+/// Kullanıcı bir şey YAZDI ama sayıya çevrilemiyor mu?
+bool _isUnparseable(TextEditingController c) =>
+    c.text.trim().isNotEmpty && _parse(c) == null;
+
+/// Boş alan 0 sayılır (kullanıcı girmedi = katkı yok). Ayrıştırılamayan
+/// girdi buraya HİÇ ULAŞMAZ — `validate` önce reddeder.
+int _int(TextEditingController c) => (_parse(c) ?? 0).round();
+
+double _double(TextEditingController c) => _parse(c) ?? 0;
+
+double? _doubleOrNull(TextEditingController c) => _parse(c);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 1) Antrenman
@@ -237,7 +262,9 @@ Future<void> showWorkoutLogSheet(BuildContext context, WidgetRef ref) {
   return _showLogSheet(
     context: context,
     title: AppLocalizations.of(context)!.healthLogWorkoutTitle,
-    validate: () => _int(durationCtrl) > 0,
+    controllers: [nameCtrl, durationCtrl, caloriesCtrl],
+    validate: () =>
+        _int(durationCtrl) > 0 && !_isUnparseable(caloriesCtrl),
     fields: (ctx, setSheetState) {
       final l10n = AppLocalizations.of(ctx)!;
       return [
@@ -288,8 +315,12 @@ Future<void> showCardioLogSheet(BuildContext context, WidgetRef ref) {
   return _showLogSheet(
     context: context,
     title: AppLocalizations.of(context)!.healthLogCardioTitle,
+    controllers: [activityCtrl, durationCtrl, distanceCtrl, caloriesCtrl],
     validate: () =>
-        activityCtrl.text.trim().isNotEmpty && _int(durationCtrl) > 0,
+        activityCtrl.text.trim().isNotEmpty &&
+        _int(durationCtrl) > 0 &&
+        !_isUnparseable(distanceCtrl) &&
+        !_isUnparseable(caloriesCtrl),
     fields: (ctx, _) {
       final l10n = AppLocalizations.of(ctx)!;
       return [
@@ -344,7 +375,12 @@ Future<void> showMealLogSheet(BuildContext context, WidgetRef ref) {
   return _showLogSheet(
     context: context,
     title: AppLocalizations.of(context)!.healthLogMealTitle,
-    validate: () => _int(caloriesCtrl) > 0,
+    controllers: [nameCtrl, caloriesCtrl, proteinCtrl, carbsCtrl, fatCtrl],
+    validate: () =>
+        _int(caloriesCtrl) > 0 &&
+        !_isUnparseable(proteinCtrl) &&
+        !_isUnparseable(carbsCtrl) &&
+        !_isUnparseable(fatCtrl),
     fields: (ctx, setSheetState) {
       final l10n = AppLocalizations.of(ctx)!;
       return [
@@ -425,6 +461,7 @@ Future<void> showVitalLogSheet(BuildContext context, WidgetRef ref) {
   return _showLogSheet(
     context: context,
     title: AppLocalizations.of(context)!.healthLogVitalTitle,
+    controllers: [valueCtrl],
     validate: () => _double(valueCtrl) > 0,
     fields: (ctx, setSheetState) {
       final l10n = AppLocalizations.of(ctx)!;
