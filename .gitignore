@@ -80,3 +80,12 @@ test_results*.txt
 # Git worktree artifacts
 .claude/worktrees/
 .claude/settings.local.json
+
+# ── iCloud çakışma kopyaları (v2 L-071) ─────────────────────────────────
+# Repo iCloud-senkron bir dizinde (~/Documents/YULAlab-AI). Eşzamanlı yazımda
+# macOS "dosya 2.dart" / "dosya 3.dart" kopyaları üretiyor. 2026-07-28'de 7
+# adet belirdi ve İKİ kapıyı birden kırdı: `flutter analyze` (file_names lint)
+# ve `honesty_fake_save_test` (kopyadaki `_handleSave` allowlist yolunu
+# tutturamıyor). Kopyalar orijinalle bayt-bayt aynıydı — commit'e sızmasınlar.
+* 2.*
+* 3.*
