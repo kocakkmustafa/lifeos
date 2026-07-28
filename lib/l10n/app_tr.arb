@@ -3487,7 +3487,7 @@
       }
     }
   },
-  "backupPreviewNotes": "Notlar: {count}",
+  "backupPreviewNotes": "Günlük girişleri: {count}",
   "@backupPreviewNotes": {
     "placeholders": {
       "count": {

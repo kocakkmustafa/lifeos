@@ -3546,7 +3546,7 @@
       }
     }
   },
-  "backupPreviewNotes": "Notes: {count}",
+  "backupPreviewNotes": "Journal entries: {count}",
   "@backupPreviewNotes": {
     "placeholders": {
       "count": {

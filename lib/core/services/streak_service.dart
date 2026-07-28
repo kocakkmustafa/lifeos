@@ -308,11 +308,10 @@ class StreakService {
               .toSet()
               .toList();
         case 'journal':
-          return HiveService.readDailyNotes()
-              .map((e) => e['dateKey'] as String? ?? '')
-              .where((k) => k.isNotEmpty)
-              .toSet()
-              .toList();
+          // v2 L-089: eskiden legacy `lifeos_daily_notes` kutusu okunuyordu —
+          // kutu hiç dolmadığı için günlük streak'i YAPISAL olarak hep 0'dı.
+          // Gerçek kaynak: `journal_entries`.
+          return HiveService.readJournalEntryDateKeys();
         default:
           return [];
       }

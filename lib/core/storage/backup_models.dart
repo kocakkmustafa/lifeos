@@ -9,7 +9,11 @@ class BackupPreview {
   final int categoriesCount;
   final int entriesCount;
   final int plansCount;
-  final int notesCount;
+
+  /// v2 L-089: legacy "not" kavramı kalktı — yedek gerçek günlüğü taşır.
+  /// Eski yedeklerin 'notes' bölümü de bu sayıya katılır (restore'da
+  /// journal girdisine çevrildikleri için).
+  final int journalCount;
   final int invalidCount;
 
   const BackupPreview({
@@ -21,7 +25,7 @@ class BackupPreview {
     required this.categoriesCount,
     required this.entriesCount,
     required this.plansCount,
-    required this.notesCount,
+    required this.journalCount,
     required this.invalidCount,
   });
 }

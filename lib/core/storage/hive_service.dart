@@ -21,7 +21,10 @@ class HiveService {
   static const String _categoriesBoxName = 'lifeos_categories';
   static const String _entriesBoxName = 'lifeos_category_entries';
   static const String _plansBoxName = 'lifeos_category_plans';
-  static const String _dailyNotesBoxName = 'lifeos_daily_notes';
+  // v2 L-089: legacy 'lifeos_daily_notes' kutusu söküldü — hiçbir mağaza
+  // build'i o kutuya yazmadı; günlüğün tek kaynağı ana kutudaki
+  // `journal_entries`. Eski yedeklerin 'notes' bölümü restore sınırında
+  // journal girdisine çevrilir.
   static const String _tombstonesBoxName = 'lifeos_tombstones';
   static const String _metaBoxName = 'app_meta';
   static const String _appHealthLogsBoxName = 'app_health_logs';
@@ -121,7 +124,6 @@ class HiveService {
     _educationDailyProgressBoxName,
     _educationDailyCompletionBoxName,
     _entriesBoxName,
-    _dailyNotesBoxName,
     _tombstonesBoxName,
     _lifeCenterEntriesBoxName,
     _lifeCenterAlignmentSnapshotsBoxName,
@@ -269,7 +271,6 @@ class HiveService {
       _openMapBox(_categoriesBoxName, compactionStrategy: strategy),
       _openMapBox(_entriesBoxName, compactionStrategy: strategy),
       _openMapBox(_plansBoxName, compactionStrategy: strategy),
-      _openMapBox(_dailyNotesBoxName, compactionStrategy: strategy),
       _openMapBox(_tombstonesBoxName, compactionStrategy: strategy),
       _openMapBox(_metaBoxName, compactionStrategy: strategy),
       _openMapBox(_lifestyleBoxName, compactionStrategy: strategy),
@@ -491,7 +492,6 @@ class HiveService {
     await _migrateBoxToGuest(_categoriesBox);
     await _migrateBoxToGuest(_entriesBox);
     await _migrateBoxToGuest(_plansBox);
-    await _migrateBoxToGuest(_dailyNotesBox);
     await _migrateBoxToGuest(_tombstonesBox);
     await _migrateBoxToGuest(_lifestyleBox);
   }
@@ -524,7 +524,6 @@ class HiveService {
   static Box<Map> get _categoriesBox => Hive.box<Map>(_categoriesBoxName);
   static Box<Map> get _entriesBox => Hive.box<Map>(_entriesBoxName);
   static Box<Map> get _plansBox => Hive.box<Map>(_plansBoxName);
-  static Box<Map> get _dailyNotesBox => Hive.box<Map>(_dailyNotesBoxName);
   static Box<Map> get _tombstonesBox => Hive.box<Map>(_tombstonesBoxName);
   static Box<Map> get _metaBox => Hive.box<Map>(_metaBoxName);
   static Box<Map> get _lifestyleBox => Hive.box<Map>(_lifestyleBoxName);
@@ -817,49 +816,44 @@ class HiveService {
   static Future<void> deletePlansByCategoryId(String categoryId) =>
       deletePlansByTrackerId(categoryId);
 
-  static String? readDailyNote(String dateKey) {
-    final raw = _dailyNotesBox.get(_scopedKey(_scope(), dateKey));
-    if (raw is Map && raw['note'] is String) {
-      return raw['note'] as String;
+  // ── Günlük (journal) okuma yardımcıları ────────────────────────────
+  //
+  // v2 L-089 (2026-07-29): legacy `lifeos_daily_notes` hattı SÖKÜLDÜ.
+  // Kanıt zinciri: kutuya yeni kayıt yazan tek UI v3.3'te (2026-02) kalktı,
+  // ilk mağaza build'i Haziran 2026 → hiçbir gerçek kullanıcıda legacy not
+  // yok; `migrateLegacyNotes()` 0 çağıranlıydı ve idempotent değildi.
+  // Günlüğün tek doğruluk kaynağı ana kutudaki `journal_entries` listesi
+  // (JournalProvider yazar). Eski bir yedeğin 'notes' bölümü restore
+  // sınırında journal girdisine ÇEVRİLİR — veri kaybı yolu yok.
+
+  static const String _journalEntriesKey = 'journal_entries';
+
+  /// Ana kutudaki `journal_entries` listesinin ham kopyası.
+  static List<Map<String, dynamic>> readJournalEntriesRaw() {
+    final raw = readBox(_journalEntriesKey);
+    if (raw is! List) return const [];
+    return [
+      for (final item in raw)
+        if (item is Map) Map<String, dynamic>.from(item),
+    ];
+  }
+
+  /// Günlük girişi olan günlerin `YYYY-MM-DD` anahtarları (streak kaynağı).
+  ///
+  /// L-089'dan önce streak'in 'journal' kategorisi legacy kutuyu okuyordu —
+  /// kutu hiç dolmadığı için günlük streak'i YAPISAL olarak hep 0'dı.
+  static List<String> readJournalEntryDateKeys() {
+    final out = <String>{};
+    for (final map in readJournalEntriesRaw()) {
+      final content = (map['content'] as String? ?? '').trim();
+      if (content.isEmpty) continue;
+      final parsed = DateTime.tryParse(map['date'] as String? ?? '');
+      if (parsed == null) continue;
+      out.add('${parsed.year.toString().padLeft(4, '0')}-'
+          '${parsed.month.toString().padLeft(2, '0')}-'
+          '${parsed.day.toString().padLeft(2, '0')}');
     }
-    return null;
-  }
-
-  static Future<void> writeDailyNote(String dateKey, String note) async {
-    final deviceId = await getOrCreateDeviceId();
-    await _dailyNotesBox.put(_scopedKey(_scope(), dateKey), {
-      'note': note,
-      'deviceId': deviceId,
-      'updatedAtEpochMs': DateTime.now().millisecondsSinceEpoch,
-    });
-  }
-
-  static Future<void> writeDailyNoteRaw({
-    required String dateKey,
-    required String note,
-    required int updatedAtEpochMs,
-    String? deviceId,
-  }) async {
-    await _dailyNotesBox.put(_scopedKey(_scope(), dateKey), {
-      'note': note,
-      'deviceId': deviceId,
-      'updatedAtEpochMs': updatedAtEpochMs,
-    });
-  }
-
-  static List<Map<String, dynamic>> readDailyNotes() {
-    final scope = _scope();
-    final out = <Map<String, dynamic>>[];
-    for (final key in _scopedKeys(_dailyNotesBox, scope)) {
-      final raw = _dailyNotesBox.get(key);
-      if (raw is Map) {
-        out.add({
-          'dateKey': _stripScope(key.toString()),
-          ...Map<String, dynamic>.from(raw),
-        });
-      }
-    }
-    return out;
+    return out.toList();
   }
 
   static List<({String storageKey, Map<String, dynamic> value})>
@@ -910,27 +904,6 @@ class HiveService {
     return out;
   }
 
-  static List<({String storageKey, String dateKey, Map<String, dynamic> value})>
-      readDailyNoteRecords() {
-    final scope = _scope();
-    final out =
-        <({String storageKey, String dateKey, Map<String, dynamic> value})>[];
-    for (final key in _scopedKeys(_dailyNotesBox, scope)) {
-      final raw = _dailyNotesBox.get(key);
-      if (raw is Map) {
-        final keyStr = key.toString();
-        final dateKey =
-            keyStr.contains('::') ? keyStr.split('::').last : keyStr;
-        out.add((
-          storageKey: keyStr,
-          dateKey: dateKey,
-          value: Map<String, dynamic>.from(raw),
-        ));
-      }
-    }
-    return out;
-  }
-
   static Future<void> deleteTrackerByStorageKey(String key) async {
     await _categoriesBox.delete(key);
     _notifyDataChanged();
@@ -943,11 +916,6 @@ class HiveService {
 
   static Future<void> deletePlanByStorageKey(String key) async {
     await _plansBox.delete(key);
-    _notifyDataChanged();
-  }
-
-  static Future<void> deleteNoteByStorageKey(String key) async {
-    await _dailyNotesBox.delete(key);
     _notifyDataChanged();
   }
 
@@ -1357,7 +1325,10 @@ class HiveService {
     final categories = readTrackers();
     final entries = readTrackerEntries();
     final plans = readTrackerPlans();
-    final notes = readDailyNotes();
+    // v2 L-089: yedek artık GERÇEK günlüğü taşıyor (`journal_entries`).
+    // Eski 'notes' bölümü legacy kutuyla birlikte söküldü; eski yedeklerin
+    // 'notes' bölümü restore sınırında journal girdisine çevrilir.
+    final journal = readJournalEntriesRaw();
     final meta = <String, dynamic>{
       'schemaVersion': schemaVersion,
       'exportedAt': exportedAt,
@@ -1367,7 +1338,7 @@ class HiveService {
         'categories': categories.length,
         'entries': entries.length,
         'plans': plans.length,
-        'notes': notes.length,
+        'journal': journal.length,
       },
     };
     return {
@@ -1376,7 +1347,7 @@ class HiveService {
         'categories': categories,
         'entries': entries,
         'plans': plans,
-        'notes': notes,
+        'journal': journal,
       },
     };
   }
@@ -1419,9 +1390,13 @@ class HiveService {
       final categories = _readList(data['categories']);
       final entries = _readList(data['entries']);
       final plans = _readList(data['plans']);
-      final notes = _readList(data['notes']);
-      final invalidCount =
-          _countInvalidRecords(categories, entries, plans, notes);
+      // v2 L-089: yeni yedekler 'journal' taşır; ESKİ yedeklerin 'notes'
+      // bölümü restore'da journal girdisine çevrildiği için önizlemede de
+      // journal sayısına katılır.
+      final journal = _readList(data['journal']);
+      final legacyNotes = _readList(data['notes']);
+      final invalidCount = _countInvalidRecords(
+          categories, entries, plans, journal, legacyNotes);
       return BackupPreview(
         schemaVersion: schemaVersion,
         exportedAt: exportedAt,
@@ -1431,7 +1406,7 @@ class HiveService {
         categoriesCount: categories.length,
         entriesCount: entries.length,
         plansCount: plans.length,
-        notesCount: notes.length,
+        journalCount: journal.length + legacyNotes.length,
         invalidCount: invalidCount,
       );
     } catch (error) {
@@ -1465,7 +1440,9 @@ class HiveService {
     final categories = _readList(data['categories']);
     final entries = _readList(data['entries']);
     final plans = _readList(data['plans']);
-    final notes = _readList(data['notes']);
+    // v2 L-089: yeni yedeklerde 'journal', eski yedeklerde 'notes' bölümü.
+    final journal = _readList(data['journal']);
+    final legacyNotes = _readList(data['notes']);
 
     try {
       await exportBackupToFile();
@@ -1479,7 +1456,7 @@ class HiveService {
     int restoredCategories = 0;
     int restoredEntries = 0;
     int restoredPlans = 0;
-    int restoredNotes = 0;
+    final restoredJournal = <Map<String, dynamic>>[];
 
     for (final item in categories) {
       if (item is Map && item['id'] is String) {
@@ -1521,27 +1498,52 @@ class HiveService {
       }
     }
 
-    for (final item in notes) {
+    // v2 L-089: günlük tek listede yaşar — geçerli kayıtlar toplanıp
+    // `journal_entries` anahtarına TEK yazımla konur (replace modu).
+    for (final item in journal) {
+      if (item is Map &&
+          item['date'] is String &&
+          DateTime.tryParse(item['date'] as String) != null) {
+        restoredJournal.add(Map<String, dynamic>.from(item));
+      } else {
+        skipped++;
+      }
+    }
+    // ESKİ yedeklerin 'notes' bölümü journal girdisine ÇEVRİLİR — bu,
+    // `migrateLegacyNotes`'un doğru yeri: legacy verinin sisteme
+    // girebildiği tek sınır artık burası. Deterministik id sayesinde
+    // aynı yedeği iki kez geri yüklemek çift kayıt üretmez.
+    for (final item in legacyNotes) {
       if (item is Map) {
         final mapItem = Map<String, dynamic>.from(item);
         final dateKey = mapItem['dateKey']?.toString();
-        final note = mapItem['note']?.toString();
-        if (dateKey != null && note != null) {
-          final updatedAt = _parseInt(mapItem['updatedAtEpochMs']) ??
-              DateTime.now().millisecondsSinceEpoch;
-          await writeDailyNoteRaw(
-            dateKey: dateKey,
-            note: note,
-            updatedAtEpochMs: updatedAt,
-            deviceId: mapItem['deviceId']?.toString(),
-          );
-          restoredNotes++;
+        final note = mapItem['note']?.toString().trim();
+        final date = dateKey == null ? null : DateTime.tryParse(dateKey);
+        if (date != null && note != null && note.isNotEmpty) {
+          final updatedAt = _parseInt(mapItem['updatedAtEpochMs']);
+          final updatedIso = (updatedAt == null
+                  ? DateTime.now()
+                  : DateTime.fromMillisecondsSinceEpoch(updatedAt))
+              .toIso8601String();
+          restoredJournal.add({
+            'id': 'legacy-note-$dateKey',
+            'date': date.toIso8601String(),
+            'title': note.split('\n').first,
+            'content': note,
+            'sentiment': 'neutral',
+            'tags': const <String>[],
+            'createdAt': updatedIso,
+            'updatedAt': updatedIso,
+          });
         } else {
           skipped++;
         }
       } else {
         skipped++;
       }
+    }
+    if (data.containsKey('journal') || restoredJournal.isNotEmpty) {
+      await writeBox(_journalEntriesKey, restoredJournal);
     }
 
     final schemaVersion = _parseInt(meta['schemaVersion']);
@@ -1554,7 +1556,7 @@ class HiveService {
       'categories': restoredCategories,
       'entries': restoredEntries,
       'plans': restoredPlans,
-      'notes': restoredNotes,
+      'journal': restoredJournal.length,
       'skipped': skipped,
     });
   }
@@ -1570,9 +1572,6 @@ class HiveService {
     for (final key in _scopedKeys(_plansBox, scope)) {
       await _plansBox.delete(key);
     }
-    for (final key in _scopedKeys(_dailyNotesBox, scope)) {
-      await _dailyNotesBox.delete(key);
-    }
     for (final key in _scopedKeys(_tombstonesBox, scope)) {
       await _tombstonesBox.delete(key);
     }
@@ -1587,7 +1586,7 @@ class HiveService {
     final trackerCount = readTrackers().length;
     final entryCount = readTrackerEntries().length;
     final planCount = readTrackerPlans().length;
-    final noteCount = readDailyNotes().length;
+    final journalCount = readJournalEntriesRaw().length;
     final trackerIds =
         readTrackers().map((e) => e['id']).whereType<String>().toSet();
     final entries = readTrackerEntries();
@@ -1602,7 +1601,7 @@ class HiveService {
       'categories': trackerCount,
       'entries': entryCount,
       'plans': planCount,
-      'notes': noteCount,
+      'journal': journalCount,
       'missingTrackerRefs': missingTracker,
     });
   }
@@ -1622,6 +1621,7 @@ class HiveService {
     List<dynamic> categories,
     List<dynamic> entries,
     List<dynamic> plans,
+    List<dynamic> journal,
     List<dynamic> notes,
   ) {
     int invalid = 0;
@@ -1644,6 +1644,14 @@ class HiveService {
       final trackerId = item['trackerId'] ?? item['categoryId'];
       if (trackerId is! String) invalid++;
     }
+    for (final item in journal) {
+      if (item is! Map ||
+          item['date'] is! String ||
+          DateTime.tryParse(item['date'] as String) == null) {
+        invalid++;
+      }
+    }
+    // Legacy 'notes' bölümü (eski yedekler) — restore'da journal'a çevrilir.
     for (final item in notes) {
       if (item is! Map || item['note'] == null) invalid++;
     }
@@ -1730,9 +1738,6 @@ class HiveService {
     }
     for (final key in _scopedKeys(_plansBox, scope)) {
       await _plansBox.delete(key);
-    }
-    for (final key in _scopedKeys(_dailyNotesBox, scope)) {
-      await _dailyNotesBox.delete(key);
     }
     for (final key in _scopedKeys(_tombstonesBox, scope)) {
       await _tombstonesBox.delete(key);
@@ -1899,10 +1904,8 @@ class HiveService {
       for (final k in _plansBox.keys)
         k.toString(): Map<String, dynamic>.from(_plansBox.get(k) as Map),
     };
-    out['daily_notes'] = {
-      for (final k in _dailyNotesBox.keys)
-        k.toString(): Map<String, dynamic>.from(_dailyNotesBox.get(k) as Map),
-    };
+    // v2 L-089: 'daily_notes' bölümü kaldırıldı — legacy kutu söküldü,
+    // günlük ana kutudaki `journal_entries` listesinde yaşıyor.
     out['tombstones'] = {
       for (final k in _tombstonesBox.keys)
         k.toString(): Map<String, dynamic>.from(_tombstonesBox.get(k) as Map),

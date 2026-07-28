@@ -210,6 +210,7 @@ class SummaryOrchestrator implements SummaryRecomputeRunner {
   /// bu metodu görüntüleme anında da çağırır (haftalıkla aynı kendini-onaran
   /// desen); eski hafta-bazlı satırlar hash uyuşmadığı için ilk okumada
   /// gün-bazlı içerikle üzerine yazılır — ayrı bir veri migrasyonu gerekmez.
+  @override
   Future<void> recomputeMonth(String month) async {
     final parts = month.split('-');
     final year = int.tryParse(parts.first);

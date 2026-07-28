@@ -288,48 +288,11 @@ class JournalProvider extends StateNotifier<JournalState> {
     }
   }
 
-  /// Migrate legacy daily notes to journal entries (one-time migration)
-  Future<void> migrateLegacyNotes() async {
-    try {
-      final legacyNotes = HiveService.readDailyNotes();
-      if (legacyNotes.isEmpty) return;
-
-      final existingIds = state.entries.map((e) => e.id).toSet();
-
-      for (final note in legacyNotes) {
-        final dateKeyStr = note['dateKey'] as String?;
-        final noteContent = note['note'] as String? ?? '';
-
-        if (dateKeyStr == null || dateKeyStr.isEmpty || noteContent.isEmpty) {
-          continue;
-        }
-
-        // Skip if we've already migrated this
-        if (existingIds.contains(dateKeyStr)) {
-          continue;
-        }
-
-        try {
-          final date = DateTime.parse(dateKeyStr);
-          final lines = noteContent.split('\n');
-          final title = lines.isNotEmpty ? lines.first : 'Journal Entry';
-
-          final entry = JournalEntry.create(
-            date: date,
-            title: title,
-            content: noteContent,
-            sentiment: 'neutral',
-          );
-
-          await _saveEntry(entry);
-        } catch (_) {
-          // Skip malformed entries
-        }
-      }
-
-      _loadEntries();
-    } catch (e) {
-      debugPrint('Failed to migrate legacy notes: $e');
-    }
-  }
+  // v2 L-089: `migrateLegacyNotes()` SİLİNDİ. 0 çağıranlıydı, idempotent
+  // değildi (id eşleşme kontrolü dateKey'e bakıyordu, id'ler UUID) ve
+  // docstring'i "ezer" derken kod birleştiriyordu. Kanıt: legacy kutuya
+  // yazan tek UI v3.3'te (2026-02) kalktı, ilk mağaza build'i Haziran 2026 —
+  // hiçbir gerçek kullanıcıda legacy not yok. Eski bir YEDEK geri yüklenirse
+  // 'notes' bölümü artık restore sınırında (HiveService.restoreBackupFromJson)
+  // deterministik id'yle journal girdisine çevriliyor.
 }
