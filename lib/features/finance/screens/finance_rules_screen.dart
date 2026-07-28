@@ -102,19 +102,33 @@ class FinanceRulesScreen extends ConsumerWidget {
                       _RuleRow(
                         index: i,
                         rule: rules[i],
-                        onToggle: (v) => ref
-                            .read(financeRulesProvider.notifier)
-                            .toggleEnabled(rules[i].id, v),
+                        // v2 L-087: sonuç kontrol edilir; başarısızlıkta
+                        // refresh anahtarı görsel olarak geri döndürür.
+                        onToggle: (v) async {
+                          final ok = await ref
+                              .read(financeRulesProvider.notifier)
+                              .toggleEnabled(rules[i].id, v);
+                          if (!ok && context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                  content:
+                                      Text(l10n.commonNotSavedSnack)),
+                            );
+                          }
+                        },
                         onDelete: () async {
                           final id = rules[i].id;
                           final name = rules[i].name;
-                          await ref
+                          // v2 L-087: "silindi" yalnız GERÇEKTEN
+                          // silindiyse söylenir.
+                          final ok = await ref
                               .read(financeRulesProvider.notifier)
                               .delete(id);
                           if (!context.mounted) return;
                           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                            content: Text(
-                                l10n.financeRulesDeletedSnack(name)),
+                            content: Text(ok
+                                ? l10n.financeRulesDeletedSnack(name)
+                                : l10n.commonNotSavedSnack),
                             duration: const Duration(seconds: 4),
                           ));
                         },

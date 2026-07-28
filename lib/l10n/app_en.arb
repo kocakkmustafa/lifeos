@@ -3366,6 +3366,7 @@
   "healthLogPositiveNumber": "Enter a number greater than 0",
   "healthLogSavedSnack": "Saved",
   "healthLogFailedSnack": "Couldn't save — nothing was written, try again.",
+  "commonNotSavedSnack": "Couldn't apply — nothing changed. Try again.",
   "healthVitalRestingHr": "Resting heart rate",
   "healthVitalSystolic": "Systolic",
   "healthVitalDiastolic": "Diastolic",

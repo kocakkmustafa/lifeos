@@ -7837,6 +7837,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Couldn\'t save — nothing was written, try again.';
 
   @override
+  String get commonNotSavedSnack =>
+      'Couldn\'t apply — nothing changed. Try again.';
+
+  @override
   String get healthVitalRestingHr => 'Resting heart rate';
 
   @override
@@ -8071,7 +8075,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String backupPreviewNotes(int count) {
-    return 'Notes: $count';
+    return 'Journal entries: $count';
   }
 
   @override

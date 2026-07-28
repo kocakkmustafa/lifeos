@@ -7770,6 +7770,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Kaydedilemedi — hiçbir şey yazılmadı, tekrar dene.';
 
   @override
+  String get commonNotSavedSnack =>
+      'Uygulanamadı — hiçbir şey değişmedi, tekrar dene.';
+
+  @override
   String get healthVitalRestingHr => 'Dinlenme nabzı';
 
   @override
@@ -8006,7 +8010,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String backupPreviewNotes(int count) {
-    return 'Notlar: $count';
+    return 'Günlük girişleri: $count';
   }
 
   @override

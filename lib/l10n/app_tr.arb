@@ -3360,6 +3360,7 @@
   "healthLogPositiveNumber": "0'dan büyük bir sayı gir",
   "healthLogSavedSnack": "Kaydedildi",
   "healthLogFailedSnack": "Kaydedilemedi — hiçbir şey yazılmadı, tekrar dene.",
+  "commonNotSavedSnack": "Uygulanamadı — hiçbir şey değişmedi, tekrar dene.",
   "healthVitalRestingHr": "Dinlenme nabzı",
   "healthVitalSystolic": "Büyük tansiyon",
   "healthVitalDiastolic": "Küçük tansiyon",

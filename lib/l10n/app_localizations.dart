@@ -14254,6 +14254,12 @@ abstract class AppLocalizations {
   /// **'Couldn\'t save — nothing was written, try again.'**
   String get healthLogFailedSnack;
 
+  /// No description provided for @commonNotSavedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t apply — nothing changed. Try again.'**
+  String get commonNotSavedSnack;
+
   /// No description provided for @healthVitalRestingHr.
   ///
   /// In en, this message translates to:
@@ -14641,7 +14647,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupPreviewNotes.
   ///
   /// In en, this message translates to:
-  /// **'Notes: {count}'**
+  /// **'Journal entries: {count}'**
   String backupPreviewNotes(int count);
 
   /// No description provided for @backupPreviewSkippedInvalid.

@@ -295,9 +295,20 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
                       _FactRow(
                         fact: filtered[i],
                         isLast: i == filtered.length - 1,
-                        onDelete: () => ref
-                            .read(memoryFactsProvider.notifier)
-                            .delete(filtered[i].id),
+                        // v2 L-087: silme sonucu kontrol edilir — kutu
+                        // kapalıyken sessiz sahte-başarı olmaz (KVKK).
+                        onDelete: () async {
+                          final ok = await ref
+                              .read(memoryFactsProvider.notifier)
+                              .delete(filtered[i].id);
+                          if (!ok && context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                  content:
+                                      Text(l10n.commonNotSavedSnack)),
+                            );
+                          }
+                        },
                       ),
 
                   const SizedBox(height: 28),
