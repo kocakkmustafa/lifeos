@@ -10,6 +10,22 @@ echo "🔍 Running Honesty Check..."
 
 FAIL=0
 
+# ── (0) ARB dosyaları geçerli JSON mu? ──────────────────────────────────────
+# 2026-07-29 (DEFTER L-090): `lib/l10n/app_en.arb` 2026-07-27'den (818e1dc)
+# beri BOZUK JSON'dı (başıboş `},`) — yani `flutter gen-l10n` ana dalda
+# ÇALIŞMIYORDU ve o tarihten sonra eklenen hiçbir çeviri anahtarı üretilmiş
+# dosyalara geçemezdi. Kimse fark etmedi çünkü tüm kapılar ÜRETİLMİŞ
+# `app_localizations*.dart` dosyalarını OKUYOR, üretimi hiç DENEMİYORDU.
+# Bu blok o boşluğu kapatır: kaynak ARB'ler ayrıştırılamıyorsa kapı kırılır.
+echo "Checking ARB files parse as JSON..."
+for arb in lib/l10n/*.arb; do
+  if ! python3 -c "import json,sys; json.load(open(sys.argv[1]))" "${arb}" 2>/dev/null; then
+    echo "❌ ${arb} is not valid JSON — flutter gen-l10n cannot run."
+    python3 -c "import json,sys; json.load(open(sys.argv[1]))" "${arb}" 2>&1 | tail -1
+    FAIL=1
+  fi
+done
+
 # ── (1) Fabricated biometrics ───────────────────────────────────────────────
 # A non-zero numeric literal assigned to a biometric input param is the exact
 # systemStrain/overtraining regression (restingHR: 62, hrvCurrent: 55, ...).
