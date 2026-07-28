@@ -195,4 +195,83 @@ void main() {
     expect(find.text('Kan şekeri'), findsOneWidget);
     expect(find.text('Kaydet'), findsOneWidget);
   });
+
+  // ── Adversarial tur 2026-07-28 düzeltmeleri ─────────────────────────────
+
+  test('BOZUK kutu üzerine YAZILMAZ — geçmiş tek kayıtla yer değiştirmez',
+      () async {
+    // R1: `_rawList` bozuk kutuda sessizce [] dönüyordu; ardından yazma
+    // "boş listeye tek kayıt ekle" deyip TÜM anahtarı eziyordu.
+    final box = Hive.box<Map>('health_v2_cache');
+    await box.put('workouts_list', {'list': 'bu bir liste değil'});
+
+    final container = makeContainer();
+    final repo = container.read(healthRepoV2Provider);
+
+    await expectLater(
+      repo.saveWorkout(WorkoutRecord(
+        date: DateTime.now(),
+        type: WorkoutType.strength,
+        durationMinutes: 30,
+      )),
+      throwsA(isA<StateError>()),
+      reason: 'bozuk veriyi sessizce ezmektense kaydetmeyi reddet',
+    );
+
+    // Bozuk değer HÂLÂ yerinde — üzerine yazılmadı.
+    expect(box.get('workouts_list')?['list'], 'bu bir liste değil');
+  });
+
+  test('TEK bozuk kayıt ne okumayı öldürür ne yazmayı engeller', () async {
+    // R1b: `fromJson` try dışındaydı — tek bozuk kayıt yazmayı KALICI olarak
+    // fırlatıyordu; okuma tarafı ise tüm listeyi görünmez yapıyordu.
+    final box = Hive.box<Map>('health_v2_cache');
+    final good = WorkoutRecord(
+      id: 'iyi',
+      date: DateTime(2026, 7, 20),
+      type: WorkoutType.strength,
+      sessionName: 'Sağlam',
+      durationMinutes: 40,
+    );
+    await box.put('workouts_list', {
+      'list': [
+        good.toJson(),
+        {'id': 'bozuk', 'date': 'bu tarih değil'},
+      ]
+    });
+
+    final container = makeContainer();
+    final repo = container.read(healthRepoV2Provider);
+
+    // Okuma: bozuk atlanır, sağlam görünür.
+    final read = await repo.getWorkouts(DateTime(2020), DateTime(2030));
+    expect(read.map((w) => w.sessionName), ['Sağlam']);
+
+    // Yazma: fırlatmaz VE bozuk kayıt korunur (silinmez).
+    await repo.saveWorkout(WorkoutRecord(
+      date: DateTime(2026, 7, 22),
+      type: WorkoutType.cardio,
+      sessionName: 'Yeni',
+      durationMinutes: 20,
+    ));
+    final rawIds =
+        (box.get('workouts_list')!['list'] as List).map((e) => e['id']).toList();
+    expect(rawIds, containsAll(['iyi', 'bozuk']),
+        reason: 'ayrıştırılamayan kayıt yazma sırasında KAYBOLMAMALI');
+  });
+
+  test('ayrıştırılamayan makro girdisi KAYDI ENGELLER (sessiz 0 yok)', () {
+    // P1-5: formatter birden çok ayırıcıya izin veriyor; `1,5,` gibi girdi
+    // eski `_double` ile 0 dönüyor ve öğün "0 g protein" yazılıyordu.
+    final ctrl = TextEditingController(text: '1,5,');
+    addTearDown(ctrl.dispose);
+    expect(isUnparseableForTest(ctrl), isTrue);
+
+    ctrl.text = '70,5';
+    expect(isUnparseableForTest(ctrl), isFalse);
+
+    ctrl.text = '';
+    expect(isUnparseableForTest(ctrl), isFalse,
+        reason: 'boş alan geçerli — kullanıcı girmedi demektir');
+  });
 }

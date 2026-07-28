@@ -270,15 +270,43 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
       ),
     );
     final text = ctrl.text.trim();
-    ctrl.dispose();
-    if (saved != true || text.isEmpty) return;
-    await ref.read(journalProvider.notifier).addEntry(
+    if (saved != true || text.isEmpty) {
+      ctrl.dispose();
+      return;
+    }
+
+    // v2 P0-1 (adversarial tur, 2026-07-28) — L-067'nin ÜÇÜNCÜ çağıranı
+    // atlanmıştı. Eski hâli üç şeyi birden yanlış yapıyordu:
+    //   1) `addEntry`'nin `bool` dönüşünü YOK SAYIYORDU,
+    //   2) haftayı `persistReflectionDone` ile "yapıldı" işaretliyordu →
+    //      soru bir daha sorulmuyor,
+    //   3) koşulsuz "Kaydedildi" gösteriyordu; üstelik `ctrl.dispose()`
+    //      metnin tek nüshasını çoktan imha etmişti.
+    // Yazma patlarsa kullanıcı metnini geri alamıyordu. Artık: yazma
+    // başarısızsa hafta İŞARETLENMEZ, dürüst hata gösterilir ve metin
+    // controller'da durur (dispose yalnız başarıdan sonra).
+    final written = await ref.read(journalProvider.notifier).addEntry(
           JournalEntry.create(
             date: DateTime.now(),
             title: l10n.financeReflectJournalTitle,
             content: text,
           ),
         );
+    if (!mounted) {
+      ctrl.dispose();
+      return;
+    }
+    if (!written) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.lifeJournalSaveFailed),
+          backgroundColor: LifeTokens.danger,
+        ),
+      );
+      return; // controller SAĞ — metin kaybolmasın.
+    }
+
+    ctrl.dispose();
     await persistReflectionDone(weekKeyOf(DateTime.now()));
     ref.invalidate(weeklyReflectionProvider);
     if (!mounted) return;

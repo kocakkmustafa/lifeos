@@ -3358,15 +3358,9 @@
   "healthFieldFatG": "Fat (g)",
   "healthFieldValue": "Value",
   "healthLogSave": "Save",
-  "healthLogRequiredField": "Required",
   "healthLogPositiveNumber": "Enter a number greater than 0",
   "healthLogSavedSnack": "Saved",
   "healthLogFailedSnack": "Couldn't save — nothing was written, try again.",
-  "healthDietFromAiJournal": "From AI journal · {calories} kcal",
-  "@healthDietFromAiJournal": {
-    "placeholders": {
-      "calories": { "type": "int" }
-    }
   },
   "healthVitalRestingHr": "Resting heart rate",
   "healthVitalSystolic": "Systolic",
@@ -3407,7 +3401,7 @@
   "weeklyMetricSleep": "Avg sleep",
   "weeklyMetricWater": "Water",
   "weeklyMetricFocus": "Focus time",
-  "monthlySummarySection": "THIS MONTH",
+  "monthlySummarySection": "WEEKS STARTING THIS MONTH",
   "weeklyMetricHabits": "Habits",
   "weeklyValueCompletions": "{count} completions",
   "@weeklyValueCompletions": {

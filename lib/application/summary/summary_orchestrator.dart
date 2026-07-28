@@ -14,7 +14,12 @@ import 'package:lifeos/domain/core/clock.dart';
 /// v2 L-069: alışkanlık logları Hive'da yaşıyor ve domain-saf hesaplayıcı
 /// oraya uzanamıyor. Okuma DIŞARIDAN enjekte edilir — kompozisyon kökü
 /// gerçek `HabitRepository`'yi bağlar, testler boş bırakır.
-typedef HabitLogReader = Future<List<dynamic>> Function(
+/// `null` = okuma BAŞARISIZ (bilinmiyor) · `[]` = gerçekten kayıt yok.
+/// Bu ayrım şart: adversarial tur (2026-07-28) gösterdi ki ikisi
+/// karıştırılınca, alışkanlık kutusu geçici olarak açılamadığında daha önce
+/// `habits_completed: 5` yazılmış bir hafta `0` ile EZİLİYOR ve ekrandaki
+/// alışkanlık satırı kayboluyordu.
+typedef HabitLogReader = Future<List<dynamic>?> Function(
     DateTime from, DateTime to);
 
 class SummaryOrchestrator implements SummaryRecomputeRunner {
@@ -71,7 +76,15 @@ class SummaryOrchestrator implements SummaryRecomputeRunner {
 
       for (final weekStart in targetWeeks) {
         final weekStartDt = DateTime.parse(weekStart);
-        final weekEndDt = weekStartDt.add(const Duration(days: 6));
+        // v2 L-062 (adversarial tur ile tamamlandı): burada da takvim
+        // aritmetiği ŞART ve burası DAHA SONUÇLU — bu değer ham log sorgu
+        // ÜST SINIRINI (`logsQueryEnd`) ve alışkanlık okuma sınırını
+        // belirliyor. Skeptik ölçtü: gece-yarısı DST geçişli bölgelerde
+        // (America/Santiago, Asia/Beirut) yılda bir hafta `add()` Cumartesi'ye
+        // düşüyor → o haftanın PAZAR logları özete HİÇ girmiyor ve her
+        // yeniden hesapta aynı şekilde eksik kalıyor (kendini onarmıyor).
+        final weekEndDt = DateTime(
+            weekStartDt.year, weekStartDt.month, weekStartDt.day + 6);
         final logsQueryStart = weekStart;
         final logsQueryEnd =
             '${weekEndDt.year}-${weekEndDt.month.toString().padLeft(2, '0')}-${weekEndDt.day.toString().padLeft(2, '0')}';
@@ -110,12 +123,14 @@ class SummaryOrchestrator implements SummaryRecomputeRunner {
                   t.deletedAt.isNull()))
             .get();
 
-        // Alışkanlık logları — okuyucu bağlı değilse boş (uydurulmaz).
-        final habitLogs = _habitLogReader == null
+        // Alışkanlık logları. `null` → okuma başarısız (bilinmiyor).
+        final habitLogsOrNull = _habitLogReader == null
             ? const <dynamic>[]
             : await _habitLogReader(weekStartDt, weekEndDt);
+        final habitReadFailed = habitLogsOrNull == null;
+        final habitLogs = habitLogsOrNull ?? const <dynamic>[];
 
-        final newWeek = WeeklySummaryCalculator.compute(
+        var newWeek = WeeklySummaryCalculator.compute(
           weekStartDate: weekStart,
           healthLogs: healthLogs,
           studyLogs: studyLogs,
@@ -127,6 +142,26 @@ class SummaryOrchestrator implements SummaryRecomputeRunner {
         );
 
         final existingWeek = await _summaryRepo.getWeeklySummary(weekStart);
+
+        // Alışkanlık okuması BAŞARISIZ ise o metriği KORU, gerisini yaz.
+        //
+        // İlk denemem "o haftayı hiç yazma" idi; testler gösterdi ki bu daha
+        // kötü — alışkanlık kutusu açılamayan kullanıcıda özet TAMAMEN
+        // DONUYOR (uyku/su/çalışma da güncellenmiyor). Doğrusu: bilinmeyen
+        // tek metriği önceki değerinden taşı, diğer her şeyi tazele.
+        // Bilinmeyeni 0 diye yazmak da (ekrandaki satırı yok eder), her şeyi
+        // dondurmak da yanlıştı.
+        if (habitReadFailed && existingWeek != null) {
+          final carried = existingWeek
+              .metrics[WeeklySummaryCalculator.kHabitsCompleted];
+          if (carried != null) {
+            newWeek = newWeek.copyWith(metrics: {
+              ...newWeek.metrics,
+              WeeklySummaryCalculator.kHabitsCompleted: carried,
+            });
+          }
+        }
+
 
         // v2 L-044: HİÇ ham kaydı olmayan bir hafta için satır AÇILMAZ.
         // `/weekly` ekranı geçmiş haftalarda gezinirken satırı olmayan

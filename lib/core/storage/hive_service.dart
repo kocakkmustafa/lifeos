@@ -69,7 +69,6 @@ class HiveService {
 
   /// "Z raporu" voice-journal entries — transcripts + AI summaries of the
   /// user's day. Personal narrative content → encrypted.
-  static const String _zRaporuEntriesBoxName = 'z_raporu_entries';
 
   /// AI Companion long-term memory cards — small JSON-ish records the AI
   /// references for continuity. Encrypted because facts can be sensitive
@@ -92,8 +91,26 @@ class HiveService {
   /// Initialised during [init] and passed to [_openAllBoxes].
   static HiveAesCipher? _cipher;
 
+  /// v2 P0 (adversarial tur sonrası, 2026-07-28) — `'lifeos'` ANA KUTUSU
+  /// HİÇBİR SÜRÜMDE AÇILMAMIŞTI.
+  ///
+  /// `readBox`/`writeBox` bu kutuya `Hive.box('lifeos')` ile erişiyor ama
+  /// `_openAllBoxes` onu hiç açmıyordu (`git log -S "openBox('lifeos')"` →
+  /// 0 sonuç). Sonuç: kutu bulunamıyor →
+  ///   • `readBox` `catch → null` (sessiz)
+  ///   • `writeBox` L-046'dan beri FIRLATIYOR
+  /// Yani GÜNLÜK ÖZELLİĞİ HİÇ KALICI OLMADI — L-046 sessizliği kapattı ama
+  /// kök neden buydu. Yeni başarı-yolu testi (`silent_write_loss_l046_test`)
+  /// bunu yakaladı; iki adversarial skeptik de kaçırmıştı çünkü ikisi de
+  /// yalnız init-ÖNCESİ yolu sınamıştı.
+  ///
+  /// Kutu hiç var olmadığı için mevcut kullanıcıda içinde veri YOK →
+  /// şifreli açmak migration riski taşımaz (günlük metni kişisel veridir).
+  static const String _mainBoxName = 'lifeos';
+
   /// Box names that contain sensitive user data and must be encrypted.
   static const Set<String> _sensitiveBoxNames = {
+    _mainBoxName,
     _dailySummariesBoxName,
     _healthV2CacheBoxName,
     _healthDailyEntriesBoxName,
@@ -117,7 +134,6 @@ class HiveService {
     _financeRulesBoxName,
     _healthBaselinesRollingBoxName,
     _vehiclesDataBoxName,
-    _zRaporuEntriesBoxName,
   };
 
   /// Sensitive boxes whose on-disk value type is NOT `Box<Map>`.
@@ -126,6 +142,7 @@ class HiveService {
   /// - [_healthBaselinesRollingBoxName] stores `List<dynamic>` values.
   static const Set<String> _sensitiveDynamicBoxNames = {
     _healthBaselinesRollingBoxName,
+    _mainBoxName,
   };
 
   static Future<void> init() async {
@@ -284,8 +301,10 @@ class HiveService {
       // health_baselines_rolling stores List<dynamic> values → untyped box.
       _openDynamicBox(_healthBaselinesRollingBoxName,
           compactionStrategy: strategy),
+      // v2 P0: ana 'lifeos' kutusu — `readBox`/`writeBox`'ın hedefi.
+      // Değerler List/Map karışık olduğu için untyped.
+      _openDynamicBox(_mainBoxName, compactionStrategy: strategy),
       _openMapBox(_vehiclesDataBoxName, compactionStrategy: strategy),
-      _openMapBox(_zRaporuEntriesBoxName, compactionStrategy: strategy),
       _openSecureSettingsBox(),
       _openAppHealthLogsBox(),
       _openConflictAuditsBox(),
@@ -975,7 +994,7 @@ class HiveService {
   static dynamic readBox(String key) {
     if (!_initialized) return null;
     try {
-      final box = Hive.box('lifeos');
+      final box = Hive.box<dynamic>(_mainBoxName);
       return box.get(key);
     } catch (_) {
       return null;
@@ -999,7 +1018,7 @@ class HiveService {
       throw StateError(
           'HiveService.writeBox("$key") called before init — nothing written.');
     }
-    final box = Hive.box('lifeos');
+    final box = Hive.box<dynamic>(_mainBoxName);
     await box.put(key, data);
     _notifyDataChanged();
   }
