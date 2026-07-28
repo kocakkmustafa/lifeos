@@ -14359,7 +14359,7 @@ abstract class AppLocalizations {
   /// No description provided for @monthlySummarySection.
   ///
   /// In en, this message translates to:
-  /// **'WEEKS STARTING THIS MONTH'**
+  /// **'MONTH SUMMARY'**
   String get monthlySummarySection;
 
   /// No description provided for @weeklyMetricHabits.

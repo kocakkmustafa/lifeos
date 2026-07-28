@@ -7698,7 +7698,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get weeklyMetricFocus => 'Focus time';
 
   @override
-  String get monthlySummarySection => 'WEEKS STARTING THIS MONTH';
+  String get monthlySummarySection => 'MONTH SUMMARY';
 
   @override
   String get weeklyMetricHabits => 'Habits';

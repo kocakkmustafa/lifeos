@@ -7829,7 +7829,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get weeklyMetricFocus => 'Odak süresi';
 
   @override
-  String get monthlySummarySection => 'BU AY BAŞLAYAN HAFTALAR';
+  String get monthlySummarySection => 'AY ÖZETİ';
 
   @override
   String get weeklyMetricHabits => 'Alışkanlık';

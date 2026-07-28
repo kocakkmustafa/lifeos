@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:lifeos/domain/summary/services/weekly_summary_calculator.dart';
 import 'package:lifeos/domain/summary/services/monthly_summary_calculator.dart';
-import 'package:lifeos/domain/summary/entities/weekly_summary.dart';
 import 'package:lifeos/domain/core/clock.dart';
 import '../../helpers/data_factories.dart';
 
@@ -123,55 +122,109 @@ void main() {
     });
   });
 
-  group('MonthlySummaryCalculator Pure Compute', () {
-    final t1 = DateTime(2023, 1, 1);
-    final w1 = WeeklySummary(
-      id: '2023-01-02',
-      weekStartDate: '2023-01-02',
-      weekEndDate: '2023-01-08',
-      metrics: const {
-        'health_water_sum': 10,
-        'health_sleep_avg': 480.0,
-        'health_log_count': 5,
-        'routines_completed': 10,
-        'routines_skipped': 2,
-      },
-      sourceVersionHash: 'hash1',
-      createdAt: t1,
-      updatedAt: t1,
+  // v2 L-078: aylık özet artık haftalık satırlardan DEĞİL, takvim ayının
+  // HAM loglarından hesaplanır (gün-bazlı). Metrik gövdesi haftalıkla ortak.
+  group('MonthlySummaryCalculator.computeFromRawLogs (L-078)', () {
+    final h1 = testHealthDailyLog(
+      date: '2023-01-02',
+      waterMl: 1250,
+      sleepHours: 8.0,
+      caloriesConsumed: 2000,
+      protein: 100,
+      carbs: 200,
+      fats: 60,
+      workoutCompleted: false,
+      cardioMinutes: 0,
+      stretchCompleted: false,
     );
-    final w2 = WeeklySummary(
-      id: '2023-01-09',
-      weekStartDate: '2023-01-09',
-      weekEndDate: '2023-01-15',
-      metrics: const {
-        'health_water_sum': 20,
-        'health_sleep_avg': 400.0, // Avg dropped
-        'health_log_count': 7,
-        'routines_completed': 14,
-        'routines_skipped': 0,
-      },
-      sourceVersionHash: 'hash2',
-      createdAt: t1,
-      updatedAt: t1,
+    final h2 = testHealthDailyLog(
+      date: '2023-01-31',
+      waterMl: 750,
+      sleepHours: 7.0,
+      caloriesConsumed: 1800,
+      protein: 80,
+      carbs: 150,
+      fats: 50,
+      workoutCompleted: true,
+      cardioMinutes: 30,
+      stretchCompleted: true,
+    );
+    final r1 = testRoutineLog(
+      id: 'r1',
+      routineId: 'rout1',
+      date: '2023-01-02',
+      completed: true,
+    );
+    final r2 = testRoutineLog(
+      id: 'r2',
+      routineId: 'rout2',
+      date: '2023-01-31',
+      completed: false,
     );
 
-    test('1. Predictable monthly map-reduce from weeks', () {
-      final monthly = MonthlySummaryCalculator.compute(
+    test('1. Ham loglardan deterministik ay toplamı — sıra bağımsız hash', () {
+      final a = MonthlySummaryCalculator.computeFromRawLogs(
         month: '2023-01',
-        weeks: [w1, w2],
+        healthLogs: [h1, h2],
+        studyLogs: [],
+        routineLogs: [r1, r2],
+        dailyEntries: [],
+        clock: const SystemClock(),
+      );
+      final b = MonthlySummaryCalculator.computeFromRawLogs(
+        month: '2023-01',
+        healthLogs: [h2, h1],
+        studyLogs: [],
+        routineLogs: [r2, r1],
+        dailyEntries: [],
         clock: const SystemClock(),
       );
 
-      expect(monthly.metrics['health_water_sum'], 30); // 10 + 20
-      expect(monthly.metrics['health_sleep_avg'], 440.0); // (480 + 400) / 2
-      expect(monthly.metrics['routines_completed'], 24); // 10 + 14
-      expect(monthly.metrics['routines_skipped'], 2); // 2 + 0
+      expect(a.metrics['health_water_sum'], 2000); // 1250 + 750
+      expect(a.metrics['health_sleep_avg'], 7.5);
+      expect(a.metrics['health_active_minutes'], 30);
+      expect(a.metrics['routines_completed'], 1);
+      expect(a.metrics['routines_skipped'], 1);
+      expect(a.metrics['routines_completion_rate'], 0.5);
 
-      // Completion rate: 24 completed out of 26 total = 0.9230... -> rounds to 0.92
-      expect(monthly.metrics['routines_completion_rate'], 0.92);
+      expect(a.sourceWeekHash, isNotEmpty);
+      expect(a.sourceWeekHash, equals(b.sourceWeekHash));
+      expect(a.metricsJson, equals(b.metricsJson));
+    });
 
-      expect(monthly.sourceWeekHash, isNotEmpty);
+    test('2. Hash İÇERİĞE duyarlı — log değeri değişince hash değişir', () {
+      // L-044 dersi aylıkta da geçerli: kullanıcı "3 saat uyudum"u "8 saat"e
+      // düzeltince kayıt SAYISI değişmez; hash içerikten türemezse
+      // orkestratör yazmayı atlar ve özet sessizce donar.
+      final before = MonthlySummaryCalculator.computeFromRawLogs(
+        month: '2023-01',
+        healthLogs: [h1],
+        studyLogs: [],
+        routineLogs: [],
+        dailyEntries: [],
+        clock: const SystemClock(),
+      );
+      final edited = testHealthDailyLog(
+        date: '2023-01-02',
+        waterMl: 1250,
+        sleepHours: 3.0, // yalnız DEĞER değişti
+        caloriesConsumed: 2000,
+        protein: 100,
+        carbs: 200,
+        fats: 60,
+        workoutCompleted: false,
+        cardioMinutes: 0,
+        stretchCompleted: false,
+      );
+      final after = MonthlySummaryCalculator.computeFromRawLogs(
+        month: '2023-01',
+        healthLogs: [edited],
+        studyLogs: [],
+        routineLogs: [],
+        dailyEntries: [],
+        clock: const SystemClock(),
+      );
+      expect(after.sourceWeekHash, isNot(equals(before.sourceWeekHash)));
     });
   });
 }

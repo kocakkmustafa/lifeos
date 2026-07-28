@@ -195,8 +195,9 @@ void main() {
     });
 
     test('aylık özet artık uydurma life_mood_avg YAYINLAMAZ', () {
-      final week = WeeklySummaryCalculator.compute(
-        weekStartDate: '2026-07-20',
+      // L-078: aylık hesap haftalık satırlardan değil, ham loglardan.
+      final monthly = MonthlySummaryCalculator.computeFromRawLogs(
+        month: '2026-07',
         healthLogs: [
           testHealthDailyLog(date: '2026-07-20', cardioMinutes: 20)
         ],
@@ -205,15 +206,11 @@ void main() {
         dailyEntries: [testDailyEntry(date: '2026-07-20', hasLifeEntry: true)],
         clock: clock,
       );
-      final monthly = MonthlySummaryCalculator.compute(
-        month: '2026-07',
-        weeks: [week],
-        clock: clock,
-      );
       // Yapısal olarak doldurulamayan alan 0.0 diye YAYINLANMAZ.
       expect(monthly.metrics.containsKey('life_mood_avg'), isFalse);
-      // Buna karşılık aktif dakika artık GERÇEK.
-      expect(monthly.metrics['health_active_sum'], 20);
+      // Buna karşılık aktif dakika artık GERÇEK (anahtar haftalıkla ortak).
+      expect(
+          monthly.metrics[WeeklySummaryCalculator.kActiveMinutes], 20);
     });
   });
 

@@ -3405,7 +3405,7 @@
   "weeklyMetricSleep": "Avg sleep",
   "weeklyMetricWater": "Water",
   "weeklyMetricFocus": "Focus time",
-  "monthlySummarySection": "WEEKS STARTING THIS MONTH",
+  "monthlySummarySection": "MONTH SUMMARY",
   "weeklyMetricHabits": "Habits",
   "weeklyValueCompletions": "{count} completions",
   "@weeklyValueCompletions": {
