@@ -7581,13 +7581,37 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthEmptyNutrition => 'Henüz öğün kaydı yok.';
 
   @override
-  String get healthEmptySleep => 'Henüz uyku kaydı yok.';
+  String get healthEmptySleep => 'Uyku takibi bu sürümde henüz açık değil.';
 
   @override
   String get healthEmptyMedication => 'Henüz ilaç veya supplement kaydı yok.';
 
   @override
   String get healthEmptyBloodwork => 'Henüz tahlil kaydı yok.';
+
+  @override
+  String healthPillMinutesKcal(Object kcal, Object minutes) {
+    return '$minutes dk · $kcal kcal';
+  }
+
+  @override
+  String healthPillMacros(Object c, Object f, Object p) {
+    return 'P $p · K $c · Y $f';
+  }
+
+  @override
+  String get healthHubWorkoutLogTitle => 'Antrenman kaydet';
+
+  @override
+  String get healthHubWorkoutLogSub =>
+      'Süre ve kaloriyle güç ya da kardiyo seansı';
+
+  @override
+  String get healthHubNutritionLogTitle => 'Öğün kaydet';
+
+  @override
+  String get healthHubNutritionLogSub =>
+      'Kalori ve makrolarla öğün — hiçbir değer tahmin edilmez';
 
   @override
   String get healthEmptyMeasurementHistory => 'Henüz ölçüm kaydı yok.';

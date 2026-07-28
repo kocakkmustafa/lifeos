@@ -4,7 +4,11 @@ import 'package:intl/intl.dart';
 
 import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
 import 'package:lifeos/features/health/providers/health_detail_providers.dart';
+import 'package:lifeos/features/health/providers/health_management_providers.dart';
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
+import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog.dart';
+import 'package:lifeos/features/health/screens/bloodwork/bloodwork_screen.dart';
+import 'package:lifeos/features/health/widgets/health_log_sheets.dart';
 import 'package:lifeos/features/health/widgets/health_connect_card.dart';
 import 'package:lifeos/features/health/widgets/health_hero.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
@@ -193,23 +197,92 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
         Icons.today_outlined,
       );
 
-  /// 1 — Antrenman: bugünkü antrenman detayı + tamamlananlar.
-  List<Widget> _workoutList() => _emptyPill(
-        AppLocalizations.of(context)!.healthEmptyWorkout,
-        Icons.fitness_center,
-      );
+  /// Pill satırlarında yerel-duyarlı kısa tarih (dil sızıntısı yok).
+  String _pillDate(DateTime d) =>
+      DateFormat.Md(Localizations.localeOf(context).toString()).format(d);
 
-  /// 2 — Beslenme: bugünkü öğünler ve makrolar.
-  List<Widget> _nutritionList() => _emptyPill(
-        AppLocalizations.of(context)!.healthEmptyNutrition,
-        Icons.restaurant_menu,
-      );
+  // v2 B1 (denetim 2026-07-29): bu pill fonksiyonları KOŞULSUZ boş-durum
+  // döndürüyordu — kullanıcı kayıt girmiş olsa bile hub hep boş görünüyordu;
+  // gerçek veri yalnız şablon akışından ulaşılan detay ekranlarındaydı.
+  // Artık kanonik provider'lar okunur; boş durum yalnız GERÇEKTEN veri
+  // yokken çizilir.
 
-  /// 3 — Uyku: dünkü uyku detayı + uyku borcu.
-  List<Widget> _sleepList() => _emptyPill(
-        AppLocalizations.of(context)!.healthEmptySleep,
-        Icons.bedtime_outlined,
-      );
+  /// 1 — Antrenman: gerçek antrenman + kardiyo kayıtları (L-051 yazarları).
+  List<Widget> _workoutList() {
+    final l10n = AppLocalizations.of(context)!;
+    final async = ref.watch(trainingEntriesProvider);
+    return async.when(
+      loading: () => const [LinearProgressIndicator(minHeight: 2)],
+      error: (_, e) =>
+          _emptyPill(l10n.healthEmptyWorkout, Icons.fitness_center),
+      data: (entries) {
+        if (entries.isEmpty) {
+          return _emptyPill(l10n.healthEmptyWorkout, Icons.fitness_center);
+        }
+        final shown = entries.take(14).toList();
+        return [
+          for (var i = 0; i < shown.length; i++)
+            TimelineRow(
+              time: _pillDate(shown[i].date),
+              title: shown[i].title.isEmpty
+                  ? (shown[i].isCardio
+                      ? l10n.healthTrainingTypeCardio
+                      : l10n.healthTrainingTypeStrength)
+                  : shown[i].title,
+              trailing: l10n.healthPillMinutesKcal(
+                  shown[i].durationMinutes, shown[i].caloriesBurned),
+              showBottomBorder: i == shown.length - 1,
+            ),
+        ];
+      },
+    );
+  }
+
+  /// 2 — Beslenme: gerçek öğün kayıtları + makrolar (L-051 yazarı).
+  List<Widget> _nutritionList() {
+    final l10n = AppLocalizations.of(context)!;
+    final async = ref.watch(nutritionRecordsProvider);
+    return async.when(
+      loading: () => const [LinearProgressIndicator(minHeight: 2)],
+      error: (_, e) =>
+          _emptyPill(l10n.healthEmptyNutrition, Icons.restaurant_menu),
+      data: (records) {
+        if (records.isEmpty) {
+          return _emptyPill(l10n.healthEmptyNutrition, Icons.restaurant_menu);
+        }
+        final shown = [...records]..sort((a, b) => b.date.compareTo(a.date));
+        final visible = shown.take(14).toList();
+        return [
+          for (var i = 0; i < visible.length; i++)
+            TimelineRow(
+              time: _pillDate(visible[i].date),
+              title: (visible[i].mealName?.isNotEmpty ?? false)
+                  ? visible[i].mealName!
+                  : mealTypeLabel(l10n, visible[i].mealType),
+              detail: l10n.healthPillMacros(
+                visible[i].proteinG.round(),
+                visible[i].carbsG.round(),
+                visible[i].fatG.round(),
+              ),
+              trailing: '${visible[i].calories} kcal',
+              showBottomBorder: i == visible.length - 1,
+            ),
+        ];
+      },
+    );
+  }
+
+  /// 3 — Uyku: bu sürümde uyku YAZARI yok (`sleep_duration_hours`
+  /// biyometriğine yazan tek bir akış bile bulunmuyor — denetim 2026-07-29).
+  /// Var olmayan bir kayıt akışına CTA ile davet etmek sahte vaat olurdu;
+  /// dürüst, CTA'sız boş durum gösterilir. Yazar açıldığında
+  /// `sleepDurationsProvider` hazır bekliyor.
+  List<Widget> _sleepList() => [
+        EmptyState(
+          message: AppLocalizations.of(context)!.healthEmptySleep,
+          icon: Icons.bedtime_outlined,
+        ),
+      ];
 
   /// 4 — Stres: hızlı stres skoru girişi + son kayıtlar.
   List<Widget> _stressInput(BuildContext context) {
@@ -329,11 +402,28 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
     ];
   }
 
-  /// 5 — İlaç & supplement: bugünkü alımlar.
-  List<Widget> _medicationList() => _emptyPill(
-        AppLocalizations.of(context)!.healthEmptyMedication,
-        Icons.medication_outlined,
-      );
+  /// 5 — İlaç & supplement: kullanıcının tanımladığı AKTİF ilaç/takviyeler
+  /// (yazar: /health/meds/manage — MedsManagementNotifier).
+  List<Widget> _medicationList() {
+    final l10n = AppLocalizations.of(context)!;
+    final meds = ref.watch(medsManagementProvider);
+    if (meds.isLoading) {
+      return const [LinearProgressIndicator(minHeight: 2)];
+    }
+    final active = meds.items.where((m) => m.isActive).toList();
+    if (active.isEmpty) {
+      return _emptyPill(l10n.healthEmptyMedication, Icons.medication_outlined);
+    }
+    return [
+      for (var i = 0; i < active.length; i++)
+        TimelineRow(
+          time: '${i + 1}',
+          title: active[i].name,
+          detail: active[i].dose.isEmpty ? null : active[i].dose,
+          showBottomBorder: i == active.length - 1,
+        ),
+    ];
+  }
 
   /// 6 — Ölçüm: kilo/yağ/bel ölçüm girişi + geçmiş.
   List<Widget> _measurementInput(BuildContext context) {
@@ -542,11 +632,47 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
     );
   }
 
-  /// 7 — Kan tahlili: son panel sonuçları.
-  List<Widget> _bloodworkList() => _emptyPill(
-        AppLocalizations.of(context)!.healthEmptyBloodwork,
-        Icons.science_outlined,
-      );
+  /// 7 — Kan tahlili: kullanıcının GERÇEKTEN girdiği belirteç kayıtları
+  /// (yazar: /health/bloodwork/entry → `bloodwork_entries`). Bilinmeyen
+  /// belirteç/bozuk kayıt atlanır — uydurulmaz.
+  List<Widget> _bloodworkList() {
+    final l10n = AppLocalizations.of(context)!;
+    final async = ref.watch(bloodworkEntriesProvider);
+    return async.when(
+      loading: () => const [LinearProgressIndicator(minHeight: 2)],
+      error: (_, e) =>
+          _emptyPill(l10n.healthEmptyBloodwork, Icons.science_outlined),
+      data: (entries) {
+        final parsed = <({DateTime date, String title, String trailing})>[];
+        for (final e in entries) {
+          final markerId = e['markerId']?.toString();
+          final date = DateTime.tryParse(e['date']?.toString() ?? '');
+          final value = e['value'];
+          if (markerId == null || date == null || value == null) continue;
+          final marker = findMarker(markerId);
+          parsed.add((
+            date: date,
+            title: marker?.name ?? markerId,
+            trailing: '$value ${marker?.unit ?? ''}'.trim(),
+          ));
+        }
+        if (parsed.isEmpty) {
+          return _emptyPill(l10n.healthEmptyBloodwork, Icons.science_outlined);
+        }
+        parsed.sort((a, b) => b.date.compareTo(a.date));
+        final visible = parsed.take(14).toList();
+        return [
+          for (var i = 0; i < visible.length; i++)
+            TimelineRow(
+              time: _pillDate(visible[i].date),
+              title: visible[i].title,
+              trailing: visible[i].trailing,
+              showBottomBorder: i == visible.length - 1,
+            ),
+        ];
+      },
+    );
+  }
 
   // ════════════════════════════════════════════════════════════════════
   // "Rutin / log ekle" tek buton bottom sheet — tüm hub'lar burada.
@@ -567,6 +693,21 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
           title: AppLocalizations.of(context)!.healthAddActivity,
           subtitle: AppLocalizations.of(context)!.healthAddActivitySub,
           route: '/quick-add',
+        ),
+        // v2 B1 (denetim 2026-07-29): LOG ekranlarına doğrudan giriş —
+        // eskiden tek ulaşım yolu şablon-uygulama otomatik yönlendirmesiydi;
+        // şablon kullanmayan kullanıcı bu ekranları hiç göremiyordu.
+        HubSheetRow(
+          icon: Icons.fitness_center,
+          title: AppLocalizations.of(context)!.healthHubWorkoutLogTitle,
+          subtitle: AppLocalizations.of(context)!.healthHubWorkoutLogSub,
+          route: '/health/workout',
+        ),
+        HubSheetRow(
+          icon: Icons.restaurant_menu,
+          title: AppLocalizations.of(context)!.healthHubNutritionLogTitle,
+          subtitle: AppLocalizations.of(context)!.healthHubNutritionLogSub,
+          route: '/health/nutrition',
         ),
 
         const SizedBox(height: LifeTokens.space5),

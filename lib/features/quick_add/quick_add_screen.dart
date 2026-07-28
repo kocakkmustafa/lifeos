@@ -8,11 +8,54 @@ import 'package:lifeos/features/common/state_view.dart';
 import 'package:lifeos/features/quick_add/presentation/quick_add_provider.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
-class QuickAddScreen extends ConsumerWidget {
+class QuickAddScreen extends ConsumerStatefulWidget {
   const QuickAddScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<QuickAddScreen> createState() => _QuickAddScreenState();
+}
+
+class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
+  // v2 perf-P0: satır içi TextField'lar her rebuild'de (onChanged → provider
+  // state değişimi → tüm ekran rebuild) satır içinde `TextEditingController(...)`
+  // ile yeniden yaratılıyor, referans saklanmadığı için hiç dispose edilmiyordu
+  // → her tuş vuruşunda sızan controller + imleç zıplaması. Anahtar (tracker id)
+  // başına TEK controller tutup yeniden kullanıyoruz; dışarıdan gelen değer
+  // (temizleme/undo) controller.text'ten farklıysa senkronize ediyoruz ama
+  // kullanıcı yazarken (metin zaten eşitken) imleci ZIPLATMIYORUZ.
+  final Map<String, TextEditingController> _valueControllers = {};
+  final Map<String, TextEditingController> _noteControllers = {};
+
+  TextEditingController _controllerFor(
+    Map<String, TextEditingController> pool,
+    String id,
+    String text,
+  ) {
+    final controller = pool.putIfAbsent(
+      id,
+      () => TextEditingController(text: text)
+        ..selection = TextSelection.collapsed(offset: text.length),
+    );
+    if (controller.text != text) {
+      controller.text = text;
+      controller.selection = TextSelection.collapsed(offset: text.length);
+    }
+    return controller;
+  }
+
+  @override
+  void dispose() {
+    for (final c in _valueControllers.values) {
+      c.dispose();
+    }
+    for (final c in _noteControllers.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final pinned = ref.watch(pinnedTrackersProvider);
     final state = ref.watch(quickAddControllerProvider);
     final controller = ref.read(quickAddControllerProvider.notifier);
@@ -148,9 +191,8 @@ class QuickAddScreen extends ConsumerWidget {
               )
             else
               TextField(
-                controller: TextEditingController(text: valueText)
-                  ..selection =
-                      TextSelection.collapsed(offset: valueText.length),
+                controller:
+                    _controllerFor(_valueControllers, tracker.id, valueText),
                 keyboardType: isText
                     ? TextInputType.text
                     : const TextInputType.numberWithOptions(
@@ -175,9 +217,8 @@ class QuickAddScreen extends ConsumerWidget {
             if (showNote) ...[
               const SizedBox(height: 8),
               TextField(
-                controller: TextEditingController(text: noteText)
-                  ..selection =
-                      TextSelection.collapsed(offset: noteText.length),
+                controller:
+                    _controllerFor(_noteControllers, tracker.id, noteText),
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context)!.quickAddNoteLabel,
                 ),

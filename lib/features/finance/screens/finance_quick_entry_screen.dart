@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:lifeos/app/di/exports/finance_models.dart';
 import 'package:lifeos/features/finance/domain/providers/finance_today_providers.dart';
 import 'package:lifeos/features/finance/domain/finance_entry_service.dart';
+import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -374,7 +375,7 @@ class _FinanceQuickEntryScreenState
     }
   }
 
-  void _save() {
+  Future<void> _save() async {
     final l10n = AppLocalizations.of(context)!;
     // Build the amount from the numpad state (whole + up to 2 decimals).
     final decimals = _decimal.isEmpty ? '0' : _decimal;
@@ -399,12 +400,17 @@ class _FinanceQuickEntryScreenState
 
     final date = ref.read(financeTodayDateProvider);
     // Tek-yazar köprü (L4.0): Hive (Today) + Drift (hub/bütçe) birlikte.
-    ref.read(financeEntryServiceProvider).record(
+    await ref.read(financeEntryServiceProvider).record(
           type: _entryType,
           amount: amount,
           category: _categoryLabels(context)[_categoryIdx],
           date: date,
         );
+    if (!mounted) return;
+    // v2 kapı-3: kayıt başarılı olduktan sonra finans hub'ın "bugün"
+    // listesi tazelenir — autoDispose olsa da push navigasyonu FinanceScreen'i
+    // yığında canlı tuttuğu için kendiliğinden tetiklenmiyordu (denetim 2026-07-29).
+    ref.invalidate(todayTransactionsProvider);
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(

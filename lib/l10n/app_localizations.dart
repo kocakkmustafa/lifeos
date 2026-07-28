@@ -13921,7 +13921,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthEmptySleep.
   ///
   /// In en, this message translates to:
-  /// **'No sleep logged yet.'**
+  /// **'Sleep tracking isn\'t open in this version yet.'**
   String get healthEmptySleep;
 
   /// No description provided for @healthEmptyMedication.
@@ -13935,6 +13935,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No bloodwork logged yet.'**
   String get healthEmptyBloodwork;
+
+  /// No description provided for @healthPillMinutesKcal.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min · {kcal} kcal'**
+  String healthPillMinutesKcal(Object kcal, Object minutes);
+
+  /// No description provided for @healthPillMacros.
+  ///
+  /// In en, this message translates to:
+  /// **'P {p} · C {c} · F {f}'**
+  String healthPillMacros(Object c, Object f, Object p);
+
+  /// No description provided for @healthHubWorkoutLogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log a workout'**
+  String get healthHubWorkoutLogTitle;
+
+  /// No description provided for @healthHubWorkoutLogSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength or cardio session with duration and calories'**
+  String get healthHubWorkoutLogSub;
+
+  /// No description provided for @healthHubNutritionLogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log a meal'**
+  String get healthHubNutritionLogTitle;
+
+  /// No description provided for @healthHubNutritionLogSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal with calories and macros — nothing is estimated'**
+  String get healthHubNutritionLogSub;
 
   /// No description provided for @healthEmptyMeasurementHistory.
   ///

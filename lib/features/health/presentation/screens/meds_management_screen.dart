@@ -210,7 +210,7 @@ class MedsManagementScreen extends ConsumerWidget {
                         child: Text(l10n.healthMedsCancel)),
                     const SizedBox(width: 8),
                     FilledButton(
-                      onPressed: () {
+                      onPressed: () async {
                         final now = DateTime.now();
                         final model = MedManagementModel(
                           id: existing?.id ?? '',
@@ -227,13 +227,29 @@ class MedsManagementScreen extends ConsumerWidget {
                           createdAt: existing?.createdAt ?? now,
                           updatedAt: now,
                         );
-                        if (existing != null) {
-                          ref
-                              .read(medsManagementProvider.notifier)
-                              .update(model.copyWith(id: existing.id));
-                        } else {
-                          ref.read(medsManagementProvider.notifier).add(model);
+                        // v2 P0: yazma await edilmeden pop ediliyordu —
+                        // başarısız kayıt sessizce kayboluyordu (denetim
+                        // 2026-07-29). Şimdi sonuç beklenir; başarısızsa
+                        // sheet AÇIK kalır ve hata gösterilir.
+                        final messenger = ScaffoldMessenger.of(context);
+                        try {
+                          if (existing != null) {
+                            await ref
+                                .read(medsManagementProvider.notifier)
+                                .update(model.copyWith(id: existing.id));
+                          } else {
+                            await ref
+                                .read(medsManagementProvider.notifier)
+                                .add(model);
+                          }
+                        } catch (_) {
+                          if (!ctx.mounted) return;
+                          messenger.showSnackBar(
+                            SnackBar(content: Text(l10n.commonNotSavedSnack)),
+                          );
+                          return;
                         }
+                        if (!ctx.mounted) return;
                         Navigator.pop(ctx);
                       },
                       child: Text(l10n.healthMedsSave),

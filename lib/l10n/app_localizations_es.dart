@@ -7647,7 +7647,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get healthEmptyNutrition => 'No meals logged yet.';
 
   @override
-  String get healthEmptySleep => 'No sleep logged yet.';
+  String get healthEmptySleep =>
+      'Sleep tracking isn\'t open in this version yet.';
 
   @override
   String get healthEmptyMedication =>
@@ -7655,6 +7656,30 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get healthEmptyBloodwork => 'No bloodwork logged yet.';
+
+  @override
+  String healthPillMinutesKcal(Object kcal, Object minutes) {
+    return '$minutes min · $kcal kcal';
+  }
+
+  @override
+  String healthPillMacros(Object c, Object f, Object p) {
+    return 'P $p · C $c · F $f';
+  }
+
+  @override
+  String get healthHubWorkoutLogTitle => 'Log a workout';
+
+  @override
+  String get healthHubWorkoutLogSub =>
+      'Strength or cardio session with duration and calories';
+
+  @override
+  String get healthHubNutritionLogTitle => 'Log a meal';
+
+  @override
+  String get healthHubNutritionLogSub =>
+      'Meal with calories and macros — nothing is estimated';
 
   @override
   String get healthEmptyMeasurementHistory => 'No measurements logged yet.';

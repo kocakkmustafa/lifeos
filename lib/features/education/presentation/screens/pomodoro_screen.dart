@@ -112,6 +112,8 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
     if (ok) {
       ref.invalidate(todayStudyLogsProvider);
       ref.invalidate(studyHeatmapProvider);
+      // v2 kapı-3: kayıt sonrası eğitim analitiği (30 günlük istatistik) tazelenir (denetim 2026-07-29)
+      ref.invalidate(educationRangeStatsProvider);
     } else {
       setState(() => _unsavedBlocks++);
     }

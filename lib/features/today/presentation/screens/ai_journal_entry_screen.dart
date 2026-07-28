@@ -6,6 +6,7 @@ import 'package:lifeos/features/today/domain/ai_parse_service.dart';
 import 'package:lifeos/features/today/domain/ai_providers.dart';
 import 'package:lifeos/app/di/today_providers.dart';
 import 'package:lifeos/core/services/premium_service.dart';
+import 'package:lifeos/features/education/domain/services/study_log_service.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/features/today/presentation/widgets/ai_confirmation_sheet.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -87,6 +88,12 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
       final count = await applyService.apply(result);
 
       if (!mounted) return;
+
+      if (count > 0) {
+        // v2 kapı-3: AiEntryApplyService çalışma logu da yazabildiği için
+        // eğitim analitiği (30 günlük istatistik) tazelenir (denetim 2026-07-29).
+        ref.invalidate(educationRangeStatsProvider);
+      }
 
       setState(() {
         _isProcessing = false;

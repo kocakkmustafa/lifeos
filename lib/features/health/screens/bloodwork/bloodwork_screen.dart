@@ -39,7 +39,11 @@ class BloodworkScreen extends ConsumerWidget {
         foregroundColor: LifeTokens.bgPrimary,
         elevation: 0,
         tooltip: l10n.healthBloodworkEntryTitle,
-        onPressed: () => context.push('/health/bloodwork/entry'),
+        onPressed: () async {
+          await context.push('/health/bloodwork/entry');
+          // v2 kapı-3: kayıt ekranından dönünce marker listesi tazelenir (denetim 2026-07-29)
+          ref.invalidate(bloodworkEntriesProvider);
+        },
         child: const Icon(Icons.add),
       ),
       child: ListView(
