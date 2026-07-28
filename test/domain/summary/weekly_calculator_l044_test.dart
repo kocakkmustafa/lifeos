@@ -230,4 +230,57 @@ void main() {
     );
     expect(s.weekEndDate, '2026-11-01');
   });
+
+  group('L-069 — alışkanlıklar özete giriyor', () {
+    test('alışkanlık logları SAYIM olarak toplanır (oran uydurulmaz)', () {
+      final s = WeeklySummaryCalculator.compute(
+        weekStartDate: '2026-07-20',
+        healthLogs: [],
+        studyLogs: [],
+        routineLogs: [],
+        dailyEntries: [],
+        habitLogs: [
+          _FakeHabitLog('h1', '2026-07-20', 1),
+          _FakeHabitLog('h2', '2026-07-20', 2),
+          _FakeHabitLog('h1', '2026-07-21', 1),
+        ],
+        clock: clock,
+      );
+      expect(s.metrics[WeeklySummaryCalculator.kHabitsCompleted], 4);
+    });
+
+    test('alışkanlık logu verilmezse metrik 0 kalır — uydurulmaz', () {
+      final s = WeeklySummaryCalculator.compute(
+        weekStartDate: '2026-07-20',
+        healthLogs: [],
+        studyLogs: [],
+        routineLogs: [],
+        dailyEntries: [],
+        clock: clock,
+      );
+      expect(s.metrics[WeeklySummaryCalculator.kHabitsCompleted], 0);
+    });
+
+    test('alışkanlık değişimi hash\'i geçersizleştirir', () {
+      WeeklySummary run(int count) => WeeklySummaryCalculator.compute(
+            weekStartDate: '2026-07-20',
+            healthLogs: [],
+            studyLogs: [],
+            routineLogs: [],
+            dailyEntries: [],
+            habitLogs: [_FakeHabitLog('h1', '2026-07-20', count)],
+            clock: clock,
+          );
+      expect(run(1).sourceVersionHash, isNot(run(3).sourceVersionHash));
+    });
+  });
+}
+
+/// Hesaplayıcı ördek-tiplemesiyle okuduğu için sahte log yeterli — domain
+/// katmanı Hive modeline BAĞLANMAZ (katman kuralı).
+class _FakeHabitLog {
+  _FakeHabitLog(this.habitId, this.date, this.count);
+  final String habitId;
+  final String date;
+  final int count;
 }

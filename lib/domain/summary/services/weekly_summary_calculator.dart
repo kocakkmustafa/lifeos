@@ -41,6 +41,15 @@ class WeeklySummaryCalculator {
   static const kRoutinesRate = 'routines_completion_rate';
   static const kRoutineLogCount = 'routine_log_count';
   static const kLifeEntryCount = 'life_entry_count';
+  // v2 L-069: alışkanlıklar (`/life/habits`, Hive) haftalık özete HİÇ
+  // girmiyordu — rutinler Drift'te olduğu için görülüyor, alışkanlıklar
+  // görülmüyordu. Katman kuralı gereği bu dosya Hive'a uzanamaz, bu yüzden
+  // loglar DIŞARIDAN verilir (kompozisyon kökü okur).
+  //
+  // ORAN DEĞİL SAYIM raporlanır: alışkanlık logu yalnız YAPILDIĞINDA
+  // yazılıyor, "atlandı" kaydı yok → dürüst bir payda üretilemez.
+  // Uydurma bir oran yerine kesin bilinen tamamlama sayısı verilir.
+  static const kHabitsCompleted = 'habits_completed';
   static const kAlignmentAvg = 'alignment_avg';
   static const kAlignmentDayCount = 'alignment_day_count';
 
@@ -54,6 +63,7 @@ class WeeklySummaryCalculator {
     // Opsiyonel: `AlignmentDays` satırları. Verilmezse hizalama metrikleri
     // 0 sayımla döner — UYDURULMAZ, ekran o kartı hiç çizmez.
     List<dynamic> alignmentDays = const [],
+    List<dynamic> habitLogs = const [],
   }) {
     final start = DateTime.parse(weekStartDate);
     // v2 L-062: `add(Duration(days: 6))` DST sınırında saat kaydırıp günü bir
@@ -112,6 +122,14 @@ class WeeklySummaryCalculator {
     }
     metrics[kLifeEntryCount] = lifeEntries;
 
+    // ── Alışkanlıklar ─────────────────────────────────────────────────────
+    int habitsCompleted = 0;
+    for (final log in habitLogs) {
+      final c = (log.count as int? ?? 0);
+      habitsCompleted += c > 0 ? c : 1;
+    }
+    metrics[kHabitsCompleted] = habitsCompleted;
+
     // ── Hizalama ──────────────────────────────────────────────────────────
     int alignmentSum = 0;
     for (final day in alignmentDays) {
@@ -133,6 +151,7 @@ class WeeklySummaryCalculator {
         routineLogs: routineLogs,
         dailyEntries: dailyEntries,
         alignmentDays: alignmentDays,
+        habitLogs: habitLogs,
       ),
       createdAt: clock.now(),
       updatedAt: clock.now(),
@@ -165,6 +184,7 @@ class WeeklySummaryCalculator {
     required List<dynamic> routineLogs,
     required List<dynamic> dailyEntries,
     required List<dynamic> alignmentDays,
+    required List<dynamic> habitLogs,
   }) {
     List<String> sorted(Iterable<String> parts) => parts.toList()..sort();
 
@@ -178,6 +198,8 @@ class WeeklySummaryCalculator {
         sorted(dailyEntries.map((e) => 'D|${e.date}|${e.hasLifeEntry}'));
     final a =
         sorted(alignmentDays.map((x) => 'A|${x.date}|${x.overallScore}'));
+    final hb = sorted(
+        habitLogs.map((l) => 'B|${l.habitId}|${l.date}|${l.count}'));
 
     final buffer = StringBuffer()
       ..writeAll(h, ',')
@@ -188,7 +210,9 @@ class WeeklySummaryCalculator {
       ..write(';')
       ..writeAll(d, ',')
       ..write(';')
-      ..writeAll(a, ',');
+      ..writeAll(a, ',')
+      ..write(';')
+      ..writeAll(hb, ',');
 
     return sha256.convert(utf8.encode(buffer.toString())).toString();
   }

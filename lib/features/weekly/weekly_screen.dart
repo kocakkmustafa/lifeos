@@ -253,6 +253,15 @@ class _EssenceMetrics extends StatelessWidget {
       rows.add((l10n.weeklyMetricRoutines, l10n.weeklyValuePercent(pct)));
     }
 
+    // v2 L-069: alışkanlıklar artık özete giriyor. ORAN DEĞİL SAYIM —
+    // "atlandı" logu olmadığı için dürüst bir payda üretilemez.
+    final habitCompletions =
+        n(WeeklySummaryCalculator.kHabitsCompleted).toInt();
+    if (habitCompletions > 0) {
+      rows.add((l10n.weeklyMetricHabits,
+          l10n.weeklyValueCompletions(habitCompletions)));
+    }
+
     if (n(WeeklySummaryCalculator.kAlignmentDayCount) > 0) {
       rows.add((
         l10n.weeklyMetricAlignment,

@@ -3407,6 +3407,14 @@
   "weeklyMetricSleep": "Avg sleep",
   "weeklyMetricWater": "Water",
   "weeklyMetricFocus": "Focus time",
+  "monthlySummarySection": "THIS MONTH",
+  "weeklyMetricHabits": "Habits",
+  "weeklyValueCompletions": "{count} completions",
+  "@weeklyValueCompletions": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "weeklyMetricRoutines": "Routine completion",
   "weeklyMetricAlignment": "Alignment",
   "weeklyMetricJournal": "Journal entries",

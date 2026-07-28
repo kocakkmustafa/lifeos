@@ -14338,6 +14338,24 @@ abstract class AppLocalizations {
   /// **'Focus time'**
   String get weeklyMetricFocus;
 
+  /// No description provided for @monthlySummarySection.
+  ///
+  /// In en, this message translates to:
+  /// **'THIS MONTH'**
+  String get monthlySummarySection;
+
+  /// No description provided for @weeklyMetricHabits.
+  ///
+  /// In en, this message translates to:
+  /// **'Habits'**
+  String get weeklyMetricHabits;
+
+  /// No description provided for @weeklyValueCompletions.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} completions'**
+  String weeklyValueCompletions(int count);
+
   /// No description provided for @weeklyMetricRoutines.
   ///
   /// In en, this message translates to:

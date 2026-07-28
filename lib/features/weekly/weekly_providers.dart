@@ -96,7 +96,8 @@ bool weeklySummaryHasData(WeeklySummary? s) {
       count(WeeklySummaryCalculator.kStudyLogCount) > 0 ||
       count(WeeklySummaryCalculator.kRoutineLogCount) > 0 ||
       count(WeeklySummaryCalculator.kLifeEntryCount) > 0 ||
-      count(WeeklySummaryCalculator.kAlignmentDayCount) > 0;
+      count(WeeklySummaryCalculator.kAlignmentDayCount) > 0 ||
+      count(WeeklySummaryCalculator.kHabitsCompleted) > 0;
 }
 
 // ─── AI haftalık içgörüsü ───────────────────────────────────────────────────
