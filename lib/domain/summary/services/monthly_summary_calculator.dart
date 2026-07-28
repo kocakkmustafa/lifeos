@@ -34,6 +34,9 @@ class MonthlySummaryCalculator {
     int routinesCompleted = 0;
     int routinesSkipped = 0;
 
+    // v2 L-069: alışkanlıklar haftalıkta sayılıyor, aylıkta da toplanır.
+    int habitsCompleted = 0;
+
     for (final w in weeks) {
       final m = w.metrics;
 
@@ -52,6 +55,7 @@ class MonthlySummaryCalculator {
 
       routinesCompleted += (m['routines_completed'] as int? ?? 0);
       routinesSkipped += (m['routines_skipped'] as int? ?? 0);
+      habitsCompleted += (m['habits_completed'] as int? ?? 0);
 
     }
 
@@ -68,6 +72,7 @@ class MonthlySummaryCalculator {
     final totalRoutines = routinesCompleted + routinesSkipped;
     metrics['routines_completion_rate'] =
         totalRoutines == 0 ? 0.0 : _round2(routinesCompleted / totalRoutines);
+    metrics['habits_completed'] = habitsCompleted;
 
     // v2 L-059: `life_mood_avg` KALDIRILDI. Haftalık hesaplayıcı bu anahtarı
     // hiç yazmıyordu (ruh hâli Drift'te değil, Hive'da yaşıyor ve bu katman

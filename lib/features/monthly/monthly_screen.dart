@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/features/monthly/monthly_summary_providers.dart';
 import 'package:lifeos/features/monthly/presentation/monthly_provider.dart';
 import 'package:lifeos/core/domain/category_models.dart';
 import 'package:lifeos/core/utils/icon_resolver.dart';
@@ -49,6 +50,13 @@ class MonthlyScreen extends ConsumerWidget {
           children: [
             _totalsCard(l10n, state),
             const SizedBox(height: 12),
+            // v2 L-070: özet motorunun aylık kolu buraya bağlandı. Önceden
+            // `MonthlySummaries` tablosuna yazılıyor ama lib içinde HİÇ
+            // okunmuyordu — paywall'da paralı satılan "Aylık özet" satırının
+            // arkasındaki hesap kimsenin görmediği bir tabloya gidiyordu.
+            _MonthlyEngineSummary(
+              month: '${state.year}-${state.month.toString().padLeft(2, '0')}',
+            ),
             _weekHeader(l10n),
             const SizedBox(height: 8),
             Expanded(
@@ -216,3 +224,76 @@ class MonthlyScreen extends ConsumerWidget {
     return null;
   }
 }
+
+/// Özet motorunun aylık metrikleri. Verisi olmayan satır ÇİZİLMEZ; hiç veri
+/// yoksa bölüm hiç açılmaz (boş bir kart "veri yok"tan başka bir şey iddia
+/// etmesin).
+class _MonthlyEngineSummary extends ConsumerWidget {
+  const _MonthlyEngineSummary({required this.month});
+  final String month;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final async = ref.watch(monthlySummaryProvider(month));
+
+    return async.maybeWhen(
+      orElse: () => const SizedBox.shrink(),
+      data: (summary) {
+        if (!monthlySummaryHasData(summary)) return const SizedBox.shrink();
+        final m = summary!.metrics;
+        num n(String k) => m[k] as num? ?? 0;
+
+        final rows = <(String, String)>[
+          if (n('health_sleep_avg') > 0)
+            (l10n.weeklyMetricSleep,
+                l10n.weeklyValueHours(n('health_sleep_avg').toStringAsFixed(1))),
+          if (n('health_water_sum') > 0)
+            (l10n.weeklyMetricWater,
+                l10n.weeklyValueLiters(
+                    (n('health_water_sum') / 1000).toStringAsFixed(1))),
+          if (n('study_minutes_sum') > 0)
+            (l10n.weeklyMetricFocus,
+                l10n.unitHoursMinutesShort(
+                    '${n('study_minutes_sum') ~/ 60}',
+                    '${n('study_minutes_sum').toInt() % 60}')),
+          if (n('routines_completed') > 0)
+            (l10n.weeklyMetricRoutines,
+                l10n.weeklyValuePercent(
+                    (n('routines_completion_rate') * 100).round())),
+          if (n('habits_completed') > 0)
+            (l10n.weeklyMetricHabits,
+                l10n.weeklyValueCompletions(n('habits_completed').toInt())),
+        ];
+        if (rows.isEmpty) return const SizedBox.shrink();
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(l10n.monthlySummarySection,
+                  style: LifeType.sectionLabel(context)),
+            ),
+            const SizedBox(height: 6),
+            for (final r in rows)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(r.$1, style: LifeType.body(context)),
+                    Text(r.$2,
+                        style: LifeType.numCaption(context)
+                            .copyWith(color: LifeTokens.inkPrimary)),
+                  ],
+                ),
+              ),
+            const SizedBox(height: 12),
+          ],
+        );
+      },
+    );
+  }
+}
+

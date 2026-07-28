@@ -7677,6 +7677,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get weeklyMetricFocus => 'Focus time';
 
   @override
+  String get monthlySummarySection => 'THIS MONTH';
+
+  @override
+  String get weeklyMetricHabits => 'Habits';
+
+  @override
+  String weeklyValueCompletions(int count) {
+    return '$count completions';
+  }
+
+  @override
   String get weeklyMetricRoutines => 'Routine completion';
 
   @override

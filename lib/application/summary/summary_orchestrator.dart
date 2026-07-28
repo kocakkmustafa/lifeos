@@ -11,10 +11,17 @@ import 'package:lifeos/domain/core/clock.dart';
 /// Orchestrates RAW -> WEEK -> MONTH summary recompute. Lives in application
 /// so it can use DB and SummaryRepository; domain depends only on
 /// SummaryRecomputeRunner.
+/// v2 L-069: alışkanlık logları Hive'da yaşıyor ve domain-saf hesaplayıcı
+/// oraya uzanamıyor. Okuma DIŞARIDAN enjekte edilir — kompozisyon kökü
+/// gerçek `HabitRepository`'yi bağlar, testler boş bırakır.
+typedef HabitLogReader = Future<List<dynamic>> Function(
+    DateTime from, DateTime to);
+
 class SummaryOrchestrator implements SummaryRecomputeRunner {
   final AppDatabase _db;
   final SummaryRepository _summaryRepo;
   final Clock _clock;
+  final HabitLogReader? _habitLogReader;
   /// v2 L-063 — devam eden hesap DÜŞÜRÜLMEZ, BEKLENİR.
   ///
   /// Eski sürüm işlenmekte olan haftayı `targetWeeks`'ten çıkarıp sessizce
@@ -22,7 +29,9 @@ class SummaryOrchestrator implements SummaryRecomputeRunner {
   /// yazılmamış oluyor ve ekran veri VARKEN "veri yok" çiziyordu.
   final Map<String, Future<void>> _inFlight = {};
 
-  SummaryOrchestrator(this._db, this._summaryRepo, this._clock);
+  SummaryOrchestrator(this._db, this._summaryRepo, this._clock,
+      {HabitLogReader? habitLogReader})
+      : _habitLogReader = habitLogReader;
 
   @override
   Future<void> recomputeForDates(Set<DateTime> dates) async {
@@ -101,6 +110,11 @@ class SummaryOrchestrator implements SummaryRecomputeRunner {
                   t.deletedAt.isNull()))
             .get();
 
+        // Alışkanlık logları — okuyucu bağlı değilse boş (uydurulmaz).
+        final habitLogs = _habitLogReader == null
+            ? const <dynamic>[]
+            : await _habitLogReader(weekStartDt, weekEndDt);
+
         final newWeek = WeeklySummaryCalculator.compute(
           weekStartDate: weekStart,
           healthLogs: healthLogs,
@@ -108,6 +122,7 @@ class SummaryOrchestrator implements SummaryRecomputeRunner {
           routineLogs: routineLogs,
           dailyEntries: dailyEntries,
           alignmentDays: alignmentDays,
+          habitLogs: habitLogs,
           clock: _clock,
         );
 
@@ -123,7 +138,8 @@ class SummaryOrchestrator implements SummaryRecomputeRunner {
             studyLogs.isNotEmpty ||
             routineLogs.isNotEmpty ||
             dailyEntries.isNotEmpty ||
-            alignmentDays.isNotEmpty;
+            alignmentDays.isNotEmpty ||
+            habitLogs.isNotEmpty;
         if (!hasAnySource && existingWeek == null) continue;
 
         if (existingWeek?.sourceVersionHash != newWeek.sourceVersionHash) {

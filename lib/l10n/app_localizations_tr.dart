@@ -7817,6 +7817,17 @@ class AppLocalizationsTr extends AppLocalizations {
   String get weeklyMetricFocus => 'Odak süresi';
 
   @override
+  String get monthlySummarySection => 'BU AY';
+
+  @override
+  String get weeklyMetricHabits => 'Alışkanlık';
+
+  @override
+  String weeklyValueCompletions(int count) {
+    return '$count tamamlama';
+  }
+
+  @override
   String get weeklyMetricRoutines => 'Rutin tamamlama';
 
   @override
