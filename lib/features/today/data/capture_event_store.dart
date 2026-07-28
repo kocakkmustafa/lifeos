@@ -1,4 +1,5 @@
 import 'package:hive_ce/hive.dart';
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
 
 /// v2 L3 — correction-rate YEREL sayacı (append-only olay defteri).
 ///
@@ -19,7 +20,7 @@ Future<void> logCaptureEvent({
   try {
     final box = Hive.isBoxOpen(captureEventsBoxName)
         ? Hive.box(captureEventsBoxName)
-        : await Hive.openBox(captureEventsBoxName);
+        : await EncryptedBoxOpener.open(captureEventsBoxName);
     await box.add(<String, dynamic>{
       'ts': DateTime.now().toIso8601String(),
       'parsed': parsed,

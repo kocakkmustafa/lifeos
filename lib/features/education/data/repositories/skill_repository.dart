@@ -1,6 +1,7 @@
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/features/education/domain/entities/skill_metric.dart';
 import 'package:lifeos/features/education/data/models/skill_metric_model.dart';
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
 
 class SkillRepository {
   static const String boxName = 'education_skills';
@@ -11,7 +12,7 @@ class SkillRepository {
     if (Hive.isBoxOpen(boxName)) {
       _boxCache = Hive.box<SkillMetricModel>(boxName);
     } else {
-      _boxCache = await Hive.openBox<SkillMetricModel>(boxName);
+      _boxCache = await EncryptedBoxOpener.open<SkillMetricModel>(boxName);
     }
     return _boxCache!;
   }

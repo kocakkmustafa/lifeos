@@ -1,4 +1,5 @@
 import 'package:hive_ce/hive.dart';
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
 
 /// v2 L4 — küçük finans tercihleri (cihaz-içi, best-effort; asla throw
 /// etmez — `hidden_insights_store` deseni). İçerik: bütçe metodolojisi
@@ -11,7 +12,7 @@ const String budgetMethodZeroBased = 'zero_based';
 
 Future<Box<dynamic>> _box() async => Hive.isBoxOpen(financePrefsBoxName)
     ? Hive.box(financePrefsBoxName)
-    : await Hive.openBox(financePrefsBoxName);
+    : await EncryptedBoxOpener.open(financePrefsBoxName);
 
 Future<String> readBudgetMethodology() async {
   try {

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/features/life/domain/models/quarterly_plan_models.dart';
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
 
 /// Offline-first repository for Quarterly Plans using Hive.
 class QuarterlyPlanRepository {
@@ -11,7 +12,7 @@ class QuarterlyPlanRepository {
   Future<void> ensureBoxOpen() async {
     _box ??= Hive.isBoxOpen(boxName)
         ? Hive.box<Map>(boxName)
-        : await Hive.openBox<Map>(boxName);
+        : await EncryptedBoxOpener.open<Map>(boxName);
   }
 
   bool get isReady => _box?.isOpen ?? false;

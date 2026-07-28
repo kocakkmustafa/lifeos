@@ -7,6 +7,7 @@ import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'package:lifeos/core/health/logging_policy.dart';
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
 import 'package:lifeos/core/services/device_id_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
@@ -194,6 +195,14 @@ class HiveService {
       } else {
         rethrow;
       }
+    }
+    // v2 L-088: HiveService'in şifreli açtığı kutular EncryptedBoxOpener
+    // defterine işlenir. Bir feature repo aynı kutuyu boot yarışında
+    // açıcıdan isterse düz-metin denemesi yapılmaz — Hive yanlış cipher'da
+    // FIRLATMAYIP "Recovering corrupted box" ile içeriği SİLDİĞİ için bu
+    // kayıt veri koruması demektir.
+    if (_cipher != null) {
+      await EncryptedBoxOpener.registerExternallyEncrypted(_sensitiveBoxNames);
     }
     await _migrateUnscopedToGuest();
     _initialized = true;

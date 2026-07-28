@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/features/finance/data/models/finance_models.dart';
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
 
 /// Offline-first repository for Finance data.
 /// Three Hive boxes: entries, portfolio assets, portfolio snapshots.
@@ -16,13 +17,13 @@ class FinanceRepository {
   Future<void> ensureBoxOpen() async {
     _entriesBox ??= Hive.isBoxOpen(entriesBoxName)
         ? Hive.box<Map>(entriesBoxName)
-        : await Hive.openBox<Map>(entriesBoxName);
+        : await EncryptedBoxOpener.open<Map>(entriesBoxName);
     _assetsBox ??= Hive.isBoxOpen(assetsBoxName)
         ? Hive.box<Map>(assetsBoxName)
-        : await Hive.openBox<Map>(assetsBoxName);
+        : await EncryptedBoxOpener.open<Map>(assetsBoxName);
     _snapshotsBox ??= Hive.isBoxOpen(snapshotsBoxName)
         ? Hive.box<Map>(snapshotsBoxName)
-        : await Hive.openBox<Map>(snapshotsBoxName);
+        : await EncryptedBoxOpener.open<Map>(snapshotsBoxName);
   }
 
   bool get isReady =>

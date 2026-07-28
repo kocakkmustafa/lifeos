@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/domain/core/clock.dart';
 import 'package:lifeos/domain/models/education/education_task_item.dart';
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
 
 /// Offline-first repository for EducationTaskItem records.
 /// Stores tasks as JSON maps in a dedicated Hive box.
@@ -28,7 +29,7 @@ class EducationTaskRepository {
     if (Hive.isBoxOpen(boxName)) {
       _boxCache = Hive.box<Map>(boxName);
     } else {
-      _boxCache = await Hive.openBox<Map>(boxName);
+      _boxCache = await EncryptedBoxOpener.open<Map>(boxName);
       debugPrint('EducationTaskRepo: Opened box $boxName on demand');
     }
     return _boxCache!;

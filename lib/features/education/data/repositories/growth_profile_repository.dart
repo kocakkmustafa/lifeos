@@ -1,6 +1,7 @@
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/features/education/domain/entities/growth_profile.dart';
 import 'package:lifeos/features/education/data/models/growth_profile_model.dart';
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
 
 class GrowthProfileRepository {
   static const String boxName = 'education_growth_profile';
@@ -12,7 +13,7 @@ class GrowthProfileRepository {
     if (Hive.isBoxOpen(boxName)) {
       _boxCache = Hive.box<GrowthProfileModel>(boxName);
     } else {
-      _boxCache = await Hive.openBox<GrowthProfileModel>(boxName);
+      _boxCache = await EncryptedBoxOpener.open<GrowthProfileModel>(boxName);
     }
     return _boxCache!;
   }

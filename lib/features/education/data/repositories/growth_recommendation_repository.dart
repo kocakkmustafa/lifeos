@@ -1,6 +1,7 @@
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/features/education/domain/entities/growth_recommendation.dart';
 import 'package:lifeos/features/education/data/models/growth_recommendation_model.dart';
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
 
 class GrowthRecommendationRepository {
   static const String boxName = 'education_growth_feed';
@@ -11,7 +12,7 @@ class GrowthRecommendationRepository {
     if (Hive.isBoxOpen(boxName)) {
       _boxCache = Hive.box<GrowthRecommendationModel>(boxName);
     } else {
-      _boxCache = await Hive.openBox<GrowthRecommendationModel>(boxName);
+      _boxCache = await EncryptedBoxOpener.open<GrowthRecommendationModel>(boxName);
     }
     return _boxCache!;
   }

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/features/education/domain/entities/education_task_entity.dart';
 import 'package:lifeos/features/education/data/models/education_task_entity_model.dart';
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
 
 /// CRUD for dashboard assignments/tasks (EducationTaskEntity).
 /// Uses Hive box education_task_entities.
@@ -14,7 +15,7 @@ class EducationTaskEntityRepository {
     if (Hive.isBoxOpen(boxName)) {
       _boxCache = Hive.box<Map>(boxName);
     } else {
-      _boxCache = await Hive.openBox<Map>(boxName);
+      _boxCache = await EncryptedBoxOpener.open<Map>(boxName);
     }
     return _boxCache!;
   }

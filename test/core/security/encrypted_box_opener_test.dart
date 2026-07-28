@@ -1,0 +1,133 @@
+// v2 L-088 + Hive güvenlik dalgası — EncryptedBoxOpener sözleşmesi.
+//
+// Bu test dosyasının İLK sürümü kritik bir Hive CE davranışı yakaladı:
+// yanlış/eksik cipher'la açılan kutu FIRLATMAZ — "Recovering corrupted box"
+// deyip içeriği SESSİZCE SİLER. Yani "şifreli dene, catch'te göç" deseni
+// üretimde kullanıcı verisini yok ederdi. Açıcı bu yüzden yıkıcı deneme
+// yapmaz: hangi kutunun şifreli olduğunu kalıcı deftere yazar; kayıtsız
+// kutuyu önce DÜZ açıp güvenle şifreliye göçürür.
+//
+// Şifreleme kanıtı davranışsal ve doğrudan: kutunun HAM disk baytlarında
+// düz metin içerik aranır — göç öncesi görünür, göç sonrası görünmez.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
+
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
+
+void main() {
+  late Directory tempDir;
+  final testKey = List<int>.generate(32, (i) => i * 7 % 256);
+
+  Future<bool> rawFileContains(String boxName, String needle) async {
+    final f = File('${tempDir.path}/$boxName.hive');
+    if (!await f.exists()) return false;
+    final bytes = await f.readAsBytes();
+    final pattern = utf8.encode(needle);
+    for (var i = 0; i + pattern.length <= bytes.length; i++) {
+      var match = true;
+      for (var j = 0; j < pattern.length; j++) {
+        if (bytes[i + j] != pattern[j]) {
+          match = false;
+          break;
+        }
+      }
+      if (match) return true;
+    }
+    return false;
+  }
+
+  setUp(() async {
+    tempDir = await Directory.systemTemp.createTemp('lifeos_l088_');
+    Hive.init(tempDir.path);
+    EncryptedBoxOpener.debugCipherProvider =
+        () async => HiveAesCipher(testKey);
+  });
+
+  tearDown(() async {
+    EncryptedBoxOpener.debugCipherProvider = null;
+    await Hive.close();
+    await tempDir.delete(recursive: true);
+  });
+
+  test('DÜZ METİN eski kutu şifreliye GÖÇER — veri korunur, disk şifreli',
+      () async {
+    // Eski sürüm davranışı: cipher'sız kutu + gerçek kullanıcı verisi.
+    final plain = await Hive.openBox<Map>('l088_habits');
+    await plain.put('h1', {'name': 'SuIcAliskanligi', 'createdAt': '2026-07-01'});
+    await plain.put('h2', {'name': 'YuruyusAliskanligi', 'createdAt': '2026-07-02'});
+    await plain.close();
+
+    // Göç ÖNCESİ ham dosya düz metni içerir — kanıtın kontrol grubu.
+    expect(await rawFileContains('l088_habits', 'SuIcAliskanligi'), isTrue,
+        reason: 'kontrol grubu: eski kutu gerçekten düz metin olmalı');
+
+    // Yeni sürüm: açıcı kayıtsız kutuyu düz açar, şifreliye göçürür.
+    final migrated = await EncryptedBoxOpener.open<Map>('l088_habits');
+    expect(migrated.length, 2);
+    expect(migrated.get('h1')?['name'], 'SuIcAliskanligi');
+    await migrated.close();
+
+    // Göç SONRASI ham dosyada düz metin YOK — şifreleme iddiasının kanıtı.
+    expect(await rawFileContains('l088_habits', 'SuIcAliskanligi'), isFalse,
+        reason: 'göçten sonra disk baytlarında düz metin kalamaz');
+
+    // Yeniden açılış (defter kayıtlı → doğrudan şifreli): veri yerinde.
+    final again = await EncryptedBoxOpener.open<Map>('l088_habits');
+    expect(again.length, 2);
+    expect(again.get('h2')?['name'], 'YuruyusAliskanligi');
+  });
+
+  test('yeni kutu doğrudan şifreli açılır — disk baytlarında düz metin yok',
+      () async {
+    final box = await EncryptedBoxOpener.open<Map>('l088_fresh');
+    await box.put('k', {'v': 'GizliDeger12345'});
+    await box.close();
+
+    expect(await rawFileContains('l088_fresh', 'GizliDeger12345'), isFalse,
+        reason: 'yeni kutunun diski düz metin içeriyorsa şifreleme sahte');
+  });
+
+  test('cipher üretilemiyorsa eski davranış korunur (düz metin, kilitlenme yok)',
+      () async {
+    EncryptedBoxOpener.debugCipherProvider = () async => null;
+    final box = await EncryptedBoxOpener.open<Map>('l088_nocipher');
+    await box.put('k', {'v': 1});
+    expect(box.get('k')?['v'], 1);
+
+    // Defter kaydı DÜŞÜLMEDİ — cipher geri gelince göç hâlâ çalışmalı.
+    await box.close();
+    EncryptedBoxOpener.debugCipherProvider =
+        () async => HiveAesCipher(testKey);
+    final migrated = await EncryptedBoxOpener.open<Map>('l088_nocipher');
+    expect(migrated.get('k')?['v'], 1,
+        reason: 'cipher\'sız dönemde yazılan veri, cipher gelince göçmeli');
+  });
+
+  test('kutu zaten açıksa aynı örnek döner (çift açılış yarışı yok)',
+      () async {
+    final first = await EncryptedBoxOpener.open<Map>('l088_race');
+    final second = await EncryptedBoxOpener.open<Map>('l088_race');
+    expect(identical(first, second), isTrue);
+  });
+
+  test(
+      'registerExternallyEncrypted: HiveService kutusu açıcıdan istenirse '
+      'düz-metin denemesi yapılmaz (Hive sessiz-silme koruması)', () async {
+    // HiveService'in şifreli açtığı bir kutuyu taklit et.
+    final cipher = HiveAesCipher(testKey);
+    final serviceBox =
+        await Hive.openBox<Map>('l088_service', encryptionCipher: cipher);
+    await serviceBox.put('k', {'v': 'KorunacakVeri999'});
+    await serviceBox.close();
+    await EncryptedBoxOpener.registerExternallyEncrypted(['l088_service']);
+
+    // Açıcı deftere bakar → doğrudan şifreli açar; Hive'ın "Recovering
+    // corrupted box" silmesi tetiklenmez, veri yerindedir.
+    final viaOpener = await EncryptedBoxOpener.open<Map>('l088_service');
+    expect(viaOpener.get('k')?['v'], 'KorunacakVeri999',
+        reason: 'defter kaydı olmasaydı düz-metin denemesi kutuyu boşaltırdı');
+  });
+}

@@ -4,6 +4,7 @@ import 'package:hive_ce/hive.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
 
 /// Hive box holding on-device AI-content feedback reports. Reports NEVER leave
 /// the device (no network) — consistent with LifeOS's privacy model. This is
@@ -27,7 +28,7 @@ Future<void> saveAiFeedback({
   try {
     final box = Hive.isBoxOpen(aiFeedbackBoxName)
         ? Hive.box(aiFeedbackBoxName)
-        : await Hive.openBox(aiFeedbackBoxName);
+        : await EncryptedBoxOpener.open(aiFeedbackBoxName);
     await box.add(<String, dynamic>{
       'ts': DateTime.now().toIso8601String(),
       'reason': reason,

@@ -1,6 +1,7 @@
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/features/education/domain/entities/education_settings.dart';
 import 'package:lifeos/features/education/data/models/education_settings_model.dart';
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
 
 /// Single-document settings for Education module.
 class EducationSettingsRepository {
@@ -13,7 +14,7 @@ class EducationSettingsRepository {
     if (Hive.isBoxOpen(boxName)) {
       _boxCache = Hive.box<Map>(boxName);
     } else {
-      _boxCache = await Hive.openBox<Map>(boxName);
+      _boxCache = await EncryptedBoxOpener.open<Map>(boxName);
     }
     return _boxCache!;
   }

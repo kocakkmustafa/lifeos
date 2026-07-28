@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/features/lifecenter/data/models/lifecenter_models.dart';
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
 
 /// Offline-first repository for LifeCenter entries and alignment snapshots.
 class LifeCenterRepository {
@@ -13,10 +14,10 @@ class LifeCenterRepository {
   Future<void> ensureBoxOpen() async {
     _entriesBox ??= Hive.isBoxOpen(entriesBoxName)
         ? Hive.box<Map>(entriesBoxName)
-        : await Hive.openBox<Map>(entriesBoxName);
+        : await EncryptedBoxOpener.open<Map>(entriesBoxName);
     _snapshotsBox ??= Hive.isBoxOpen(snapshotsBoxName)
         ? Hive.box<Map>(snapshotsBoxName)
-        : await Hive.openBox<Map>(snapshotsBoxName);
+        : await EncryptedBoxOpener.open<Map>(snapshotsBoxName);
   }
 
   bool get isReady =>
