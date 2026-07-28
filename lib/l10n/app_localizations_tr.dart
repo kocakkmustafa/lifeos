@@ -7453,6 +7453,26 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String pw2PriceCaptionYearly(Object price) {
+    return '$price/yıl · otomatik yenilenir · istediğin an iptal';
+  }
+
+  @override
+  String get pw2PeriodMonthly => 'Aylık';
+
+  @override
+  String get pw2PeriodYearly => 'Yıllık';
+
+  @override
+  String pw2YearlySavings(Object percent) {
+    return '%$percent tasarruf';
+  }
+
+  @override
+  String get pw2YearlyTrialNote =>
+      'Ücretsiz deneme aylık planlarda geçerli — yıllık plan hemen başlar.';
+
+  @override
   String get pw2NoTrialNote =>
       'Deneme bu üründe yok — ama Free her zaman tam ve süresiz. İstersen önce onu yaşa.';
 
@@ -7740,9 +7760,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthLogSave => 'Kaydet';
 
   @override
-  String get healthLogRequiredField => 'Zorunlu';
-
-  @override
   String get healthLogPositiveNumber => '0\'dan büyük bir sayı gir';
 
   @override
@@ -7751,11 +7768,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get healthLogFailedSnack =>
       'Kaydedilemedi — hiçbir şey yazılmadı, tekrar dene.';
-
-  @override
-  String healthDietFromAiJournal(int calories) {
-    return 'AI günlüğünden · $calories kcal';
-  }
 
   @override
   String get healthVitalRestingHr => 'Dinlenme nabzı';
@@ -7817,7 +7829,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get weeklyMetricFocus => 'Odak süresi';
 
   @override
-  String get monthlySummarySection => 'BU AY';
+  String get monthlySummarySection => 'BU AY BAŞLAYAN HAFTALAR';
 
   @override
   String get weeklyMetricHabits => 'Alışkanlık';

@@ -7503,6 +7503,26 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String pw2PriceCaptionYearly(Object price) {
+    return '$price/ano · renova automaticamente · cancele quando quiser';
+  }
+
+  @override
+  String get pw2PeriodMonthly => 'Mensal';
+
+  @override
+  String get pw2PeriodYearly => 'Anual';
+
+  @override
+  String pw2YearlySavings(Object percent) {
+    return 'Economize $percent%';
+  }
+
+  @override
+  String get pw2YearlyTrialNote =>
+      'O teste grátis vale para os planos mensais — o plano anual começa imediatamente.';
+
+  @override
   String get pw2NoTrialNote =>
       'Este produto não tem teste — mas o Free é sempre completo e ilimitado. Experimente primeiro.';
 
@@ -7791,9 +7811,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get healthLogSave => 'Save';
 
   @override
-  String get healthLogRequiredField => 'Required';
-
-  @override
   String get healthLogPositiveNumber => 'Enter a number greater than 0';
 
   @override
@@ -7802,11 +7819,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get healthLogFailedSnack =>
       'Couldn\'t save — nothing was written, try again.';
-
-  @override
-  String healthDietFromAiJournal(int calories) {
-    return 'From AI journal · $calories kcal';
-  }
 
   @override
   String get healthVitalRestingHr => 'Resting heart rate';
@@ -7868,7 +7880,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get weeklyMetricFocus => 'Focus time';
 
   @override
-  String get monthlySummarySection => 'THIS MONTH';
+  String get monthlySummarySection => 'WEEKS STARTING THIS MONTH';
 
   @override
   String get weeklyMetricHabits => 'Habits';

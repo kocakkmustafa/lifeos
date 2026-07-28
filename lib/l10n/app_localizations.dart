@@ -13708,6 +13708,36 @@ abstract class AppLocalizations {
   /// **'{price}/mo · renews automatically · cancel anytime'**
   String pw2PriceCaption(Object price);
 
+  /// No description provided for @pw2PriceCaptionYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'{price}/yr · renews automatically · cancel anytime'**
+  String pw2PriceCaptionYearly(Object price);
+
+  /// No description provided for @pw2PeriodMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get pw2PeriodMonthly;
+
+  /// No description provided for @pw2PeriodYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get pw2PeriodYearly;
+
+  /// No description provided for @pw2YearlySavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Save {percent}%'**
+  String pw2YearlySavings(Object percent);
+
+  /// No description provided for @pw2YearlyTrialNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The free trial applies to monthly plans — the yearly plan starts right away.'**
+  String get pw2YearlyTrialNote;
+
   /// No description provided for @pw2NoTrialNote.
   ///
   /// In en, this message translates to:
@@ -14206,12 +14236,6 @@ abstract class AppLocalizations {
   /// **'Save'**
   String get healthLogSave;
 
-  /// No description provided for @healthLogRequiredField.
-  ///
-  /// In en, this message translates to:
-  /// **'Required'**
-  String get healthLogRequiredField;
-
   /// No description provided for @healthLogPositiveNumber.
   ///
   /// In en, this message translates to:
@@ -14229,12 +14253,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t save — nothing was written, try again.'**
   String get healthLogFailedSnack;
-
-  /// No description provided for @healthDietFromAiJournal.
-  ///
-  /// In en, this message translates to:
-  /// **'From AI journal · {calories} kcal'**
-  String healthDietFromAiJournal(int calories);
 
   /// No description provided for @healthVitalRestingHr.
   ///
@@ -14341,7 +14359,7 @@ abstract class AppLocalizations {
   /// No description provided for @monthlySummarySection.
   ///
   /// In en, this message translates to:
-  /// **'THIS MONTH'**
+  /// **'WEEKS STARTING THIS MONTH'**
   String get monthlySummarySection;
 
   /// No description provided for @weeklyMetricHabits.
