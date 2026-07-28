@@ -2917,6 +2917,29 @@ class AppLocalizationsTr extends AppLocalizations {
   String get lifeHubHabitsSub => 'Takip + ilerleme';
 
   @override
+  String get lifeHubLifeCenter => 'Yaşam merkezi';
+
+  @override
+  String get lifeHubLifeCenterSub =>
+      'Bugün önemli olanı yaz — hizalama skorunu besler';
+
+  @override
+  String get todayQuickChipLifeCenter => '+ yaşam merkezi';
+
+  @override
+  String get lifeHubLifestyle => 'Yaşam Tarzı';
+
+  @override
+  String get lifeHubLifestyleSub =>
+      'Günlüğünden yakalanan film, dizi, kitap ve oyunlar';
+
+  @override
+  String get lifeHubTemplates => 'Şablon tarayıcı';
+
+  @override
+  String get lifeHubTemplatesSub => 'Her alan için hazır programlar';
+
+  @override
   String get lifeHubSectionTemplates => 'YAŞAM ŞABLONLARI';
 
   @override

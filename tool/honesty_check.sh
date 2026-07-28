@@ -80,7 +80,14 @@ echo "Checking premium/orphan-fixed routes stay reachable..."
 # Artık yalnız GERÇEK bir gezinme kaynağı sayılır: `context.push/go/
 # pushReplacement('/x')` ya da hub satırı `route: '/x'`. Yorum satırları
 # elenir — yoruma yazılmış bir rota kullanıcıyı hiçbir yere götürmez.
-for route in /monthly /weekly /ai-journal /health/analytics /education/analytics /today/health/hydration /education/books; do
+# 2026-07-29 (kapsamlı tarama) — dört ekran daha ratchet'e alındı. Hepsi
+# GERÇEK veri gösteriyordu ama hiçbir nav kaynağı yoktu:
+#   /health/bloodwork/marker (belirteç trendi; bloodwork satırı bağladı)
+#   /today/lifecenter (hizalama skorunun TEK manuel besleme kanalı)
+#   /life/lifestyle (günlükten otomatik dolan hub)
+#   /templates (şablon tarayıcı — ayrıca /today/health/program/* ekranlarının
+#               tek giriş kapısı; sökülürse üç ekran birden öksüz kalır)
+for route in /monthly /weekly /ai-journal /health/analytics /education/analytics /today/health/hydration /education/books /today/lifecenter /life/lifestyle /templates; do
   hits=$(rg -n --no-heading -g '!lib/app/routes/**' -g '!lib/app/router.dart' -g '!*_test.dart' \
       -e "context\.(push|go|pushReplacement)\('${route}'\)" \
       -e "route:[[:space:]]*'${route}'" \

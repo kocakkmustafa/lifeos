@@ -378,6 +378,31 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
             title: l10n.lifeHubHabits,
             subtitle: l10n.lifeHubHabitsSub,
             route: '/life/habits'),
+        // v2 E-bağla (denetim 2026-07-29): üç ekran GERÇEK veri gösteriyordu
+        // ama hiçbir yerden ulaşılamıyordu.
+        //  · /today/lifecenter — hizalama skorunun TEK manuel besleme kanalı.
+        //    Today'de hızlı çip olarak da var; oradaki hedef bir tuple
+        //    değişkeninden geldiği için honesty ratchet'i (literal-bağımlı,
+        //    L-066) göremiyor — bu satır hem ikinci gerçek giriş kapısı hem
+        //    ratchet görünürlüğü.
+        //  · /life/lifestyle — günlükten otomatik dolan film/dizi/kitap hub'ı.
+        //  · /templates — şablon tarayıcı; AYRICA /today/health/program/*
+        //    ekranlarının tek giriş kapısı (sökülürse üç ekran birden öksüz).
+        HubSheetRow(
+            icon: Icons.center_focus_strong_outlined,
+            title: l10n.lifeHubLifeCenter,
+            subtitle: l10n.lifeHubLifeCenterSub,
+            route: '/today/lifecenter'),
+        HubSheetRow(
+            icon: Icons.movie_outlined,
+            title: l10n.lifeHubLifestyle,
+            subtitle: l10n.lifeHubLifestyleSub,
+            route: '/life/lifestyle'),
+        HubSheetRow(
+            icon: Icons.grid_view_outlined,
+            title: l10n.lifeHubTemplates,
+            subtitle: l10n.lifeHubTemplatesSub,
+            route: '/templates'),
         const SizedBox(height: LifeTokens.space5),
         Text(l10n.lifeHubSectionTemplates,
             style: LifeType.sectionLabel(context)),

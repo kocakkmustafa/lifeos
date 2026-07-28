@@ -5424,6 +5424,48 @@ abstract class AppLocalizations {
   /// **'Tracking + progress'**
   String get lifeHubHabitsSub;
 
+  /// No description provided for @lifeHubLifeCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Life center'**
+  String get lifeHubLifeCenter;
+
+  /// No description provided for @lifeHubLifeCenterSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Log what mattered today — it feeds your alignment score'**
+  String get lifeHubLifeCenterSub;
+
+  /// No description provided for @todayQuickChipLifeCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'+ life center'**
+  String get todayQuickChipLifeCenter;
+
+  /// No description provided for @lifeHubLifestyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lifestyle'**
+  String get lifeHubLifestyle;
+
+  /// No description provided for @lifeHubLifestyleSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Films, series, books and games captured from your journal'**
+  String get lifeHubLifestyleSub;
+
+  /// No description provided for @lifeHubTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'Template browser'**
+  String get lifeHubTemplates;
+
+  /// No description provided for @lifeHubTemplatesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready-made programs across every domain'**
+  String get lifeHubTemplatesSub;
+
   /// No description provided for @lifeHubSectionTemplates.
   ///
   /// In en, this message translates to:

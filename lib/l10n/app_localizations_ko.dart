@@ -2891,6 +2891,29 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lifeHubHabitsSub => '추적 + 진행 상황';
 
   @override
+  String get lifeHubLifeCenter => 'Life center';
+
+  @override
+  String get lifeHubLifeCenterSub =>
+      'Log what mattered today — it feeds your alignment score';
+
+  @override
+  String get todayQuickChipLifeCenter => '+ life center';
+
+  @override
+  String get lifeHubLifestyle => 'Lifestyle';
+
+  @override
+  String get lifeHubLifestyleSub =>
+      'Films, series, books and games captured from your journal';
+
+  @override
+  String get lifeHubTemplates => 'Template browser';
+
+  @override
+  String get lifeHubTemplatesSub => 'Ready-made programs across every domain';
+
+  @override
   String get lifeHubSectionTemplates => '라이프 템플릿';
 
   @override

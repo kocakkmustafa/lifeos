@@ -291,6 +291,10 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       (l10n.todayQuickChipPomodoro, '/education/pomodoro'),
       (l10n.todayQuickChipMood, '/today/mood'),
       (l10n.todayQuickChipKm, '/assets'),
+      // v2 E-bağla: /today/lifecenter, hizalama skorunu besleyen TEK manuel
+      // giriş kanalıydı ve hiçbir yerden ulaşılamıyordu (skor kartı her yerde
+      // görünüyor, besleyeni görünmüyordu).
+      (l10n.todayQuickChipLifeCenter, '/today/lifecenter'),
     ];
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,

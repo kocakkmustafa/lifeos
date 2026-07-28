@@ -91,7 +91,17 @@ class BloodworkScreen extends ConsumerWidget {
               entries.sort((a, b) => b.date.compareTo(a.date));
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [for (final e in entries) _BloodworkRow(entry: e)],
+                // v2 E-bağla (denetim 2026-07-29): /health/bloodwork/marker/:id
+                // ekranı (trend grafiği + geçmiş) yazılmıştı ama HİÇBİR
+                // yerden tıklanmıyordu — satırlar artık oraya götürüyor.
+                children: [
+                  for (final e in entries)
+                    InkWell(
+                      onTap: () => context
+                          .push('/health/bloodwork/marker/${e.marker.id}'),
+                      child: _BloodworkRow(entry: e),
+                    ),
+                ],
               );
             },
           ),
