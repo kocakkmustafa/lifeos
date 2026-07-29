@@ -126,18 +126,24 @@ void main() {
       'P0-3: göç sırasında düz kopya silinmeden ÖNCE şifreli kopya yazılır '
       '(çökme penceresi kapalı)', () async {
     final plain = await Hive.openBox<Map>('l088_p03');
-    await plain.put('a', {'v': 1});
-    await plain.put('b', {'v': 2});
+    // ⚠️ Ayırt edici, UZUN değerler şart. İlk sürümde `{'v': 1}` yazıp ham
+    // baytlarda `'v'` aranıyordu; tek bayt, şifreli çıktıda tesadüfen
+    // bulunabildiği için test FLAKY oldu (~3 koşumda 1 kırmızı, merge
+    // doğrulamasında yakalandı). Şifreleme iddiası ancak rastlantı
+    // olasılığı ihmal edilebilir bir dizeyle sınanabilir.
+    await plain.put('a', {'v': 'AtomikGocKanitiAAA'});
+    await plain.put('b', {'v': 'AtomikGocKanitiBBB'});
     await plain.close();
 
     final migrated = await EncryptedBoxOpener.open<Map>('l088_p03');
     expect(migrated.length, 2);
+    expect(migrated.get('a')?['v'], 'AtomikGocKanitiAAA');
 
     // Ara (staging) kutu temizlenmiş olmalı — artık dosya bırakmaz.
     expect(File('${tempDir.path}/l088_p03__enc.hive').existsSync(), isFalse,
         reason: 'göç tamamlandıysa ara dosya kalmamalı');
     // Ve kutu gerçekten şifreli.
-    expect(await rawFileContains('l088_p03', 'v'), isFalse);
+    expect(await rawFileContains('l088_p03', 'AtomikGocKanitiAAA'), isFalse);
   });
 
   test('cipher üretilemiyorsa eski davranış korunur (düz metin, kilitlenme yok)',
