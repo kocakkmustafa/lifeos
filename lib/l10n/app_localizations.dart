@@ -5676,6 +5676,30 @@ abstract class AppLocalizations {
   /// **'Custom'**
   String get lifeFreqCustom;
 
+  /// No description provided for @lifeFreqFlexible.
+  ///
+  /// In en, this message translates to:
+  /// **'Flexible'**
+  String get lifeFreqFlexible;
+
+  /// No description provided for @lifeWeeklyTargetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Days per week'**
+  String get lifeWeeklyTargetLabel;
+
+  /// No description provided for @lifeWeeklyTargetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing a day won\'t break anything — only the week counts.'**
+  String get lifeWeeklyTargetHint;
+
+  /// No description provided for @lifeWeeklyProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done}/{target} this week'**
+  String lifeWeeklyProgress(Object done, Object target);
+
   /// No description provided for @lifeAddHabitButton.
   ///
   /// In en, this message translates to:

@@ -3046,6 +3046,21 @@ class AppLocalizationsTr extends AppLocalizations {
   String get lifeFreqCustom => 'Özel';
 
   @override
+  String get lifeFreqFlexible => 'Esnek';
+
+  @override
+  String get lifeWeeklyTargetLabel => 'Haftada kaç gün';
+
+  @override
+  String get lifeWeeklyTargetHint =>
+      'Bir gün kaçırmak hiçbir şeyi bozmaz — sadece hafta sayılır.';
+
+  @override
+  String lifeWeeklyProgress(Object done, Object target) {
+    return 'bu hafta $done/$target';
+  }
+
+  @override
   String get lifeAddHabitButton => 'Alışkanlık Ekle';
 
   @override

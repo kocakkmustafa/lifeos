@@ -3016,6 +3016,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get lifeFreqCustom => 'カスタム';
 
   @override
+  String get lifeFreqFlexible => 'Flexible';
+
+  @override
+  String get lifeWeeklyTargetLabel => 'Days per week';
+
+  @override
+  String get lifeWeeklyTargetHint =>
+      'Missing a day won\'t break anything — only the week counts.';
+
+  @override
+  String lifeWeeklyProgress(Object done, Object target) {
+    return '$done/$target this week';
+  }
+
+  @override
   String get lifeAddHabitButton => '習慣を追加';
 
   @override

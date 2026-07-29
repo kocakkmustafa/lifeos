@@ -4,7 +4,15 @@ const _uuid = Uuid();
 
 // ─── HabitFrequency ─────────────────────────────────────────────
 
-enum HabitFrequency { daily, weekdays, weekends, custom }
+/// v2 (araştırma turu 2026-07-29): `flexible` EKLENDİ.
+///
+/// Kullanıcı araştırmasının EN SIK bırakma nedeni: hayat araya giriyor,
+/// gün kaçıyor, streak sıfırlanıyor, utanç → takibi tamamen bırakma.
+/// Rakiplerin cezalandırıcı günlük-streak mantığı bu döngüyü besliyor;
+/// "gün atlamayı affeden" sistemler (Way of Life vb.) kullanıcı yorumlarında
+/// açıkça tercih ediliyor. `flexible` = "haftada X gün yeterli" — belirli
+/// GÜNLERİ değil, haftalık SAYIYI hedefler.
+enum HabitFrequency { daily, weekdays, weekends, custom, flexible }
 
 // ─── Habit ──────────────────────────────────────────────────────
 
@@ -15,6 +23,10 @@ class Habit {
   final String? color; // hex color
   final HabitFrequency frequency;
   final int targetCount;
+
+  /// `flexible` frekansında haftada kaç GÜN hedefleniyor (1-7).
+  /// Diğer frekanslarda anlamsızdır ve okunmaz.
+  final int weeklyTarget;
   final bool isActive;
   final String? stackedAfter; // habit stacking: ID of habit this follows
   final DateTime createdAt;
@@ -26,6 +38,7 @@ class Habit {
     this.color,
     this.frequency = HabitFrequency.daily,
     this.targetCount = 1,
+    this.weeklyTarget = 4,
     this.isActive = true,
     this.stackedAfter,
     DateTime? createdAt,
@@ -38,6 +51,7 @@ class Habit {
     String? color,
     HabitFrequency? frequency,
     int? targetCount,
+    int? weeklyTarget,
     bool? isActive,
     String? stackedAfter,
   }) {
@@ -48,6 +62,7 @@ class Habit {
       color: color ?? this.color,
       frequency: frequency ?? this.frequency,
       targetCount: targetCount ?? this.targetCount,
+      weeklyTarget: weeklyTarget ?? this.weeklyTarget,
       isActive: isActive ?? this.isActive,
       stackedAfter: stackedAfter ?? this.stackedAfter,
       createdAt: createdAt,
@@ -61,6 +76,7 @@ class Habit {
         'color': color,
         'frequency': frequency.name,
         'targetCount': targetCount,
+        'weeklyTarget': weeklyTarget,
         'isActive': isActive,
         'stackedAfter': stackedAfter,
         'createdAt': createdAt.toIso8601String(),
@@ -77,6 +93,10 @@ class Habit {
         orElse: () => HabitFrequency.daily,
       ),
       targetCount: json['targetCount'] as int? ?? 1,
+      // Eski kayıtlarda alan YOK → varsayılan 4. Mevcut alışkanlıkların
+      // frekansı `flexible` olmadığı için bu değer okunmaz; kullanıcı
+      // esnek moda geçerse anlam kazanır.
+      weeklyTarget: (json['weeklyTarget'] as int? ?? 4).clamp(1, 7),
       isActive: json['isActive'] as bool? ?? true,
       stackedAfter: json['stackedAfter'] as String?,
       createdAt: json['createdAt'] != null
@@ -133,11 +153,20 @@ class HabitStats {
   final double completionRate; // last 30 days
   final int totalCompletions;
 
+  /// v2 esnek hedef: BU haftanın tamamlama sayısı (Pazartesi başlangıçlı).
+  final int weekCompletions;
+
+  /// Hedefi tutturulan ARDIŞIK hafta sayısı — "af mekanizmalı streak".
+  /// Bir gün kaçırmak bunu sıfırlamaz; hafta hedefi tutmadığında sıfırlanır.
+  final int weeklyStreak;
+
   const HabitStats({
     required this.habit,
     this.currentStreak = 0,
     this.longestStreak = 0,
     this.completionRate = 0.0,
     this.totalCompletions = 0,
+    this.weekCompletions = 0,
+    this.weeklyStreak = 0,
   });
 }

@@ -190,12 +190,60 @@ class HabitRepository {
         logs.where((l) => l.date.isAfter(thirtyDaysAgo)).length;
     final completionRate = (recentLogs / 30.0).clamp(0.0, 1.0);
 
+    // ── v2 esnek hedef (araştırma turu 2026-07-29) ────────────────────
+    //
+    // Terk nedeni #1: bir gün kaçınca streak sıfırlanıyor, utanç sarmalı,
+    // takip tamamen bırakılıyor. `flexible` alışkanlıklarda ölçü GÜN değil
+    // HAFTA: hedef tutulan ardışık hafta sayısı sayılır, tek gün kaçırmak
+    // hiçbir şeyi sıfırlamaz.
+    //
+    // Gün aritmetiği takvim tabanlı (DST dersi: L-062/L-085) —
+    // `Duration(days: n)` DST sınırında günü kaydırıyor.
+    final weekStart = DateTime(today.year, today.month,
+        today.day - (today.weekday - DateTime.monday));
+    int completionsInWeek(DateTime start) {
+      final end = DateTime(start.year, start.month, start.day + 7);
+      final days = <String>{};
+      for (final l in logs) {
+        final d = DateTime(l.date.year, l.date.month, l.date.day);
+        if (!d.isBefore(start) && d.isBefore(end)) {
+          days.add(d.toIso8601String().split('T').first);
+        }
+      }
+      return days.length; // aynı güne birden çok log = 1 gün
+    }
+
+    final weekCompletions = completionsInWeek(weekStart);
+
+    // Haftalık seri: BU hafta henüz bitmediği için hedefi tutmuş olması
+    // seriyi uzatır, tutmamış olması BOZMAZ (hafta sürüyor) — ceza ancak
+    // hafta kapandığında işler.
+    int weeklyStreak = 0;
+    if (habit.frequency == HabitFrequency.flexible) {
+      final target = habit.weeklyTarget.clamp(1, 7);
+      if (weekCompletions >= target) weeklyStreak++;
+      var cursor = DateTime(weekStart.year, weekStart.month, weekStart.day - 7);
+      // Alışkanlığın oluşturulmasından öncesine bakma.
+      final createdDay = DateTime(
+          habit.createdAt.year, habit.createdAt.month, habit.createdAt.day);
+      while (!cursor.isBefore(createdDay)) {
+        if (completionsInWeek(cursor) >= target) {
+          weeklyStreak++;
+          cursor = DateTime(cursor.year, cursor.month, cursor.day - 7);
+        } else {
+          break;
+        }
+      }
+    }
+
     return HabitStats(
       habit: habit,
       currentStreak: currentStreak,
       longestStreak: longestStreak,
       completionRate: completionRate,
       totalCompletions: logs.length,
+      weekCompletions: weekCompletions,
+      weeklyStreak: weeklyStreak,
     );
   }
 }

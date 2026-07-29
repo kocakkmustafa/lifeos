@@ -217,7 +217,11 @@ class _HabitTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final streak = stats?.currentStreak ?? 0;
+    final isFlexible = habit.frequency == HabitFrequency.flexible;
+    // v2 esnek hedef: esnek alışkanlıkta gösterilen sayı GÜN serisi değil,
+    // hedefi tutturulan HAFTA serisidir — tek gün kaçırmak sıfırlamaz.
+    final streak =
+        isFlexible ? (stats?.weeklyStreak ?? 0) : (stats?.currentStreak ?? 0);
     final completionRate = stats?.completionRate ?? 0.0;
     final parsedColor = habit.color != null
         ? int.tryParse(habit.color!.replaceFirst('#', '0xFF'))
@@ -294,6 +298,23 @@ class _HabitTile extends StatelessWidget {
                             isDone ? TextDecoration.lineThrough : null,
                       ),
                     ),
+                    if (isFlexible)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Text(
+                          AppLocalizations.of(context)!.lifeWeeklyProgress(
+                            stats?.weekCompletions ?? 0,
+                            habit.weeklyTarget,
+                          ),
+                          style: LifeType.caption(context).copyWith(
+                            fontSize: 11,
+                            color: (stats?.weekCompletions ?? 0) >=
+                                    habit.weeklyTarget
+                                ? LifeTokens.success
+                                : LifeTokens.inkTertiary,
+                          ),
+                        ),
+                      ),
                     if (habit.stackedAfter != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 2),
@@ -377,6 +398,7 @@ class _AddHabitSheetState extends State<_AddHabitSheet> {
   final _nameController = TextEditingController();
   String _selectedEmoji = '\u{2705}';
   HabitFrequency _frequency = HabitFrequency.daily;
+  int _weeklyTarget = 4;
 
   static const _emojiOptions = [
     '\u{2705}',
@@ -506,6 +528,8 @@ class _AddHabitSheetState extends State<_AddHabitSheet> {
                   AppLocalizations.of(context)!.lifeFreqWeekends,
                 HabitFrequency.custom =>
                   AppLocalizations.of(context)!.lifeFreqCustom,
+                HabitFrequency.flexible =>
+                  AppLocalizations.of(context)!.lifeFreqFlexible,
               };
               return Padding(
                 padding: const EdgeInsets.only(right: 8),
@@ -542,6 +566,54 @@ class _AddHabitSheetState extends State<_AddHabitSheet> {
               );
             }).toList(),
           ),
+          // v2 esnek hedef (araştırma turu 2026-07-29): "haftada X gün".
+          // Kullanıcı araştırmasının EN SIK bırakma nedeni katı günlük
+          // streak'ti (gün kaçınca sıfırlanıyor → utanç → takibi bırakma);
+          // bu seçenek hedefi güne değil HAFTAYA bağlar.
+          if (_frequency == HabitFrequency.flexible) ...[
+            const SizedBox(height: 16),
+            Text(AppLocalizations.of(context)!.lifeWeeklyTargetLabel,
+                style: LifeType.sectionLabel(context)),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                for (var d = 1; d <= 7; d++)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: GestureDetector(
+                      onTap: () => setState(() => _weeklyTarget = d),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        width: 36,
+                        height: 36,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: _weeklyTarget == d
+                              ? LifeTokens.accent.withValues(alpha: 0.12)
+                              : LifeTokens.bgInset,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: _weeklyTarget == d
+                                ? LifeTokens.accent
+                                : LifeTokens.line,
+                          ),
+                        ),
+                        child: Text('$d',
+                            style: LifeType.body(context).copyWith(
+                              fontSize: 13,
+                              fontWeight: _weeklyTarget == d
+                                  ? FontWeight.w600
+                                  : FontWeight.w400,
+                            )),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(AppLocalizations.of(context)!.lifeWeeklyTargetHint,
+                style: LifeType.caption(context).copyWith(fontSize: 11.5)),
+          ],
           const SizedBox(height: 24),
           SizedBox(
             width: double.infinity,
@@ -563,6 +635,7 @@ class _AddHabitSheetState extends State<_AddHabitSheet> {
                     name: name,
                     icon: _selectedEmoji,
                     frequency: _frequency,
+                    weeklyTarget: _weeklyTarget,
                   ),
                 );
               },
