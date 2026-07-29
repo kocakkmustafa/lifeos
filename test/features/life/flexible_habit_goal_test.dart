@@ -52,7 +52,7 @@ void main() {
   }
 
   test('haftalık hedef modelde kalıcı — JSON roundtrip', () async {
-    final habit = await addFlexible(target: 5);
+    await addFlexible(target: 5);
     final loaded = (await repo.getHabits()).single;
     expect(loaded.frequency, HabitFrequency.flexible);
     expect(loaded.weeklyTarget, 5);

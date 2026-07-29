@@ -4676,6 +4676,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get routinesReminderNone => 'Hatırlatma yok (ekle)';
 
   @override
+  String routinesReminderSuggestion(Object time) {
+    return 'Genelde $time civarında kaydediyorsun';
+  }
+
+  @override
+  String get routinesReminderUseSuggestion => 'Kullan';
+
+  @override
   String get routinesReminderComingSoon =>
       'Bildirim sistemi sonraki güncellemeyle gelecek; şimdilik kayıtlı kalır.';
 
@@ -7343,11 +7351,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get onb2NotifAccept => 'Hatırlat';
 
   @override
-  String get onb2PaywallTitle => 'Twin\'in derinleşsin mi?';
+  String get onb2PaywallTitle => 'Üçü de tek uygulamada?';
 
   @override
   String get onb2PaywallSub =>
-      'Free ile sınırsız başlayabilirsin. Pro daha derin analiz açar.';
+      'Sağlık, para ve öğrenme tek yerde. Free sınırsız kalır; Pro üçünü birbirine bağlar.';
 
   @override
   String get onb2FreeFeatures =>
@@ -7406,11 +7414,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get todayArchiveRow => 'Arşiv — geçmiş günler';
 
   @override
-  String get pw2Hero => 'Twin\'in derinleşsin.';
+  String get pw2Hero => 'Sağlık, para ve öğrenme — tek ikizde.';
 
   @override
   String get pw2HeroSub =>
-      'Free ile sınırsız başlarsın. Pro, alanlar-arası korelasyonu ve günlük cihaz-içi analizi açar.';
+      'Free sınırsız kalır. Pro üçünü birbirine bağlar — cihazında analiz edilir, hiçbir yere yüklenmez.';
 
   @override
   String get pw2TableTitle => 'Dürüst karşılaştırma';

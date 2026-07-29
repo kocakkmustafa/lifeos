@@ -4678,6 +4678,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get routinesReminderNone => 'No reminder (add one)';
 
   @override
+  String routinesReminderSuggestion(Object time) {
+    return 'You usually log around $time';
+  }
+
+  @override
+  String get routinesReminderUseSuggestion => 'Use';
+
+  @override
   String get routinesReminderComingSoon =>
       'The notification system is coming in a future update; for now it\'s just saved.';
 
@@ -7353,11 +7361,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onb2NotifAccept => 'Remind me';
 
   @override
-  String get onb2PaywallTitle => 'Want your twin to go deeper?';
+  String get onb2PaywallTitle => 'One app for all three?';
 
   @override
   String get onb2PaywallSub =>
-      'Start unlimited with Free. Pro unlocks deeper analysis.';
+      'Health, money and learning in one place. Free stays unlimited; Pro connects them to each other.';
 
   @override
   String get onb2FreeFeatures =>
@@ -7416,11 +7424,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get todayArchiveRow => 'Archive — past days';
 
   @override
-  String get pw2Hero => 'Let your twin go deeper.';
+  String get pw2Hero => 'Health, money and learning — one twin.';
 
   @override
   String get pw2HeroSub =>
-      'Start unlimited with Free. Pro unlocks cross-domain correlations and daily on-device analysis.';
+      'Free stays unlimited. Pro connects the three across each other — analysed on your device, never uploaded.';
 
   @override
   String get pw2TableTitle => 'Honest comparison';

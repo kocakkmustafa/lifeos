@@ -4665,6 +4665,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get routinesReminderNone => 'لا تذكير (أضف واحدًا)';
 
   @override
+  String routinesReminderSuggestion(Object time) {
+    return 'You usually log around $time';
+  }
+
+  @override
+  String get routinesReminderUseSuggestion => 'Use';
+
+  @override
   String get routinesReminderComingSoon =>
       'نظام الإشعارات سيأتي في تحديث لاحق؛ في الوقت الحالي يُحفظ فقط.';
 

@@ -4701,6 +4701,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get routinesReminderNone => 'Sem lembrete (adicionar)';
 
   @override
+  String routinesReminderSuggestion(Object time) {
+    return 'You usually log around $time';
+  }
+
+  @override
+  String get routinesReminderUseSuggestion => 'Use';
+
+  @override
   String get routinesReminderComingSoon =>
       'O sistema de notificações chegará em uma atualização futura; por enquanto, fica apenas salvo.';
 

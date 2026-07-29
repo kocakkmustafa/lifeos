@@ -12,6 +12,8 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/features/routines/domain/routine_frequency_label.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/domain/notifications/active_hour_estimator.dart';
 
 /// `/routines/new` — Smart Routine Builder.
 ///
@@ -59,6 +61,10 @@ class _SmartRoutineBuilderScreenState
   String? _healthSource; // null = no health auto-completion
   TimeOfDay? _reminderTime; // null = no reminder
 
+  /// v2 bağlamsal hatırlatma: kullanıcının kendi kayıt saatlerinden
+  /// türetilen `HH:mm` önerisi. Yetersiz/dağınık veride null → çip çizilmez.
+  String? _suggestedReminder;
+
   // RoutineType discriminator + per-type fields (faz 1.2.1 + 1.2.2)
   String _routineKind = 'checkbox'; // checkbox | quantity | duration | targetByDate | avoid
   final _targetUnitController = TextEditingController();
@@ -88,6 +94,29 @@ class _SmartRoutineBuilderScreenState
     if (_isEdit) {
       _loading = true;
       WidgetsBinding.instance.addPostFrameCallback((_) => _prefill());
+    }
+    _computeReminderSuggestion();
+  }
+
+  /// v2 bağlamsal hatırlatma: kullanıcının GERÇEK kayıt saatlerinden öneri.
+  /// Tamamen cihaz-içi; okuma başarısız olursa çip hiç çizilmez (sessiz
+  /// yutma değil — burada yutulan kullanıcı YAZIMI değil, yardımcı bir
+  /// okuma girdisi; öneri yoksa ekran zaten önerisiz çalışır).
+  void _computeReminderSuggestion() {
+    try {
+      final stamps = <DateTime>[];
+      for (final e in HiveService.readTrackerEntries()) {
+        final ms = e['occurredAtEpochMs'] ?? e['createdAtEpochMs'];
+        if (ms is int) {
+          stamps.add(DateTime.fromMillisecondsSinceEpoch(ms));
+        }
+      }
+      final suggestion = ActiveHourEstimator.suggestReminderTime(stamps);
+      if (suggestion != null && mounted) {
+        setState(() => _suggestedReminder = suggestion);
+      }
+    } catch (_) {
+      // Öneri üretilemedi — çip çizilmez, akış değişmez.
     }
   }
 
@@ -760,6 +789,57 @@ class _SmartRoutineBuilderScreenState
           // 5. Reminder time (optional)
           _SectionLabel(l10n.routinesReminderLabel),
           const SizedBox(height: 8),
+          // v2 bağlamsal hatırlatma (araştırma turu 2026-07-29):
+          // Araştırmanın bildirim bulgusu — sabit-saat hatırlatmalar
+          // bildirim yorgunluğu yaratıp kapatılıyor, uygunsuz saatteki
+          // hatırlatma suçluluk üretiyor. Burada kullanıcının KENDİ kayıt
+          // saatlerinden türetilmiş bir ÖNERİ sunulur (cihazda hesaplanır,
+          // hiçbir yere gönderilmez). Dayatma değil: saati uygulama
+          // kendiliğinden değiştirmez, tek dokunuşluk kısayoldur.
+          // Veri yetersiz ya da dağınıksa çip HİÇ görünmez — üç kayıttan
+          // "senin saatin şu" demek uydurma içgörü olurdu.
+          if (_suggestedReminder != null &&
+              _formatTime(_reminderTime ?? const TimeOfDay(hour: -1, minute: 0)) !=
+                  _suggestedReminder) ...[
+            GestureDetector(
+              onTap: () {
+                final parsed = _parseTime(_suggestedReminder!);
+                if (parsed != null) {
+                  setState(() => _reminderTime = parsed);
+                }
+              },
+              child: Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: LifeTokens.bgInset,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: LifeTokens.line),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.schedule,
+                        size: 15, color: LifeTokens.inkTertiary),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        l10n.routinesReminderSuggestion(_suggestedReminder!),
+                        style: LifeType.caption(context)
+                            .copyWith(fontSize: 12),
+                      ),
+                    ),
+                    Text(l10n.routinesReminderUseSuggestion,
+                        style: LifeType.caption(context).copyWith(
+                          fontSize: 12,
+                          color: LifeTokens.accent,
+                          fontWeight: FontWeight.w600,
+                        )),
+                  ],
+                ),
+              ),
+            ),
+          ],
           GestureDetector(
             onTap: () async {
               final picked = await showTimePicker(

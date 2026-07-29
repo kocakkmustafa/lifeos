@@ -8716,6 +8716,18 @@ abstract class AppLocalizations {
   /// **'No reminder (add one)'**
   String get routinesReminderNone;
 
+  /// No description provided for @routinesReminderSuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'You usually log around {time}'**
+  String routinesReminderSuggestion(Object time);
+
+  /// No description provided for @routinesReminderUseSuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Use'**
+  String get routinesReminderUseSuggestion;
+
   /// No description provided for @routinesReminderComingSoon.
   ///
   /// In en, this message translates to:
@@ -13501,13 +13513,13 @@ abstract class AppLocalizations {
   /// No description provided for @onb2PaywallTitle.
   ///
   /// In en, this message translates to:
-  /// **'Want your twin to go deeper?'**
+  /// **'One app for all three?'**
   String get onb2PaywallTitle;
 
   /// No description provided for @onb2PaywallSub.
   ///
   /// In en, this message translates to:
-  /// **'Start unlimited with Free. Pro unlocks deeper analysis.'**
+  /// **'Health, money and learning in one place. Free stays unlimited; Pro connects them to each other.'**
   String get onb2PaywallSub;
 
   /// No description provided for @onb2FreeFeatures.
@@ -13621,13 +13633,13 @@ abstract class AppLocalizations {
   /// No description provided for @pw2Hero.
   ///
   /// In en, this message translates to:
-  /// **'Let your twin go deeper.'**
+  /// **'Health, money and learning — one twin.'**
   String get pw2Hero;
 
   /// No description provided for @pw2HeroSub.
   ///
   /// In en, this message translates to:
-  /// **'Start unlimited with Free. Pro unlocks cross-domain correlations and daily on-device analysis.'**
+  /// **'Free stays unlimited. Pro connects the three across each other — analysed on your device, never uploaded.'**
   String get pw2HeroSub;
 
   /// No description provided for @pw2TableTitle.

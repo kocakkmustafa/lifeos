@@ -4609,6 +4609,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String get routinesReminderNone => '알림 없음 (추가)';
 
   @override
+  String routinesReminderSuggestion(Object time) {
+    return 'You usually log around $time';
+  }
+
+  @override
+  String get routinesReminderUseSuggestion => 'Use';
+
+  @override
   String get routinesReminderComingSoon =>
       '알림 시스템은 다음 업데이트에서 제공됩니다. 지금은 저장만 됩니다.';
 

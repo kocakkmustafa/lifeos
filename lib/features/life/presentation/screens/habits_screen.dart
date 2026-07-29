@@ -516,7 +516,10 @@ class _AddHabitSheetState extends State<_AddHabitSheet> {
           Text(AppLocalizations.of(context)!.lifeFrequency,
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: 8),
-          Row(
+          // v2: beşinci seçenek (Esnek) eklenince Row dar ekranda 54px
+          // taşıyordu — testin yakaladığı gerçek layout hatası. Wrap ile
+          // küçük ekranda alt satıra iner.
+          Wrap(
             children: HabitFrequency.values.map((freq) {
               final isSelected = _frequency == freq;
               final label = switch (freq) {
@@ -532,7 +535,7 @@ class _AddHabitSheetState extends State<_AddHabitSheet> {
                   AppLocalizations.of(context)!.lifeFreqFlexible,
               };
               return Padding(
-                padding: const EdgeInsets.only(right: 8),
+                padding: const EdgeInsets.only(right: 8, bottom: 8),
                 child: GestureDetector(
                   onTap: () => setState(() => _frequency = freq),
                   child: AnimatedContainer(
