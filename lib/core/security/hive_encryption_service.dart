@@ -18,6 +18,20 @@ import 'package:hive_ce/hive.dart';
 /// back to a deterministic dev key so the app can boot. **This is NOT
 /// secure** and is gated behind `kDebugMode` checks — production iOS /
 /// Android builds always use the keychain.
+/// v2 P0-2: şifreleme anahtarına ULAŞILAMADIĞINI bildirir.
+///
+/// Bu bir "hata" değil bir KARAR: anahtar okunamıyorsa yeni anahtar üretmek
+/// mevcut şifreli kutuların içeriğini yok etmek demektir (Hive yanlış
+/// cipher'da sessizce siler). Çağıranlar bu istisnayı görünce şifreli
+/// depoya DOKUNMAMALI.
+class HiveKeyUnavailableException implements Exception {
+  const HiveKeyUnavailableException(this.reason);
+  final String reason;
+
+  @override
+  String toString() => 'HiveKeyUnavailableException: $reason';
+}
+
 class HiveEncryptionService {
   HiveEncryptionService._();
 
@@ -50,29 +64,51 @@ class HiveEncryptionService {
       return _deterministicDevKey();
     }
 
+    // ⚠️ v2 P0-2 (adversarial tur 2026-07-29): OKUMA HATASI YUTULAMAZ.
+    //
+    // Eski hâlde `read` fırlatınca hata `debugPrint`'e düşüyor, akış aşağı
+    // devam ediyor, YENİ rastgele anahtar üretilip keychain'e YAZILIYORDU —
+    // yani mevcut anahtarın ÜZERİNE. Sonuç: aynı açılışta tüm şifreli
+    // kutular YANLIŞ cipher'la açılır; Hive yanlış cipher'da fırlatmaz,
+    // "Recovering corrupted box" deyip içeriği SESSİZCE SİLER (L-091) →
+    // kan tahlili, sağlık günlüğü, finans ve `journal_entries` tek
+    // açılışta boşalır, üstelik anahtar ezildiği için geri dönüş yoktur.
+    //
+    // Bilinen tetikleyiciler nadir ama gerçek: Android Keystore'un
+    // yedekten-geri-yükleme sonrası BadPaddingException'ı, iOS'ta kilitli
+    // cihazda erişilebilirlik hatası. Bu yollarda DOĞRU davranış "yeni
+    // anahtar üret" değil, "bu oturumda şifre çözülemiyor" demektir.
+    final String? stored;
     try {
-      final stored = await _secureStorage.read(key: _keyName);
-      if (stored != null && stored.isNotEmpty) {
-        final decoded = base64Url.decode(stored);
-        if (decoded.length == 32) {
-          return decoded;
-        }
-        // Key is malformed — regenerate.
-        debugPrint(
-            'HiveEncryptionService: stored key has invalid length (${decoded.length}), regenerating.');
-      }
+      stored = await _secureStorage.read(key: _keyName);
     } catch (e) {
-      debugPrint('HiveEncryptionService: failed to read key from secure storage: $e');
+      throw HiveKeyUnavailableException(
+          'secure storage read failed — refusing to mint a new key: $e');
     }
 
-    // Generate a cryptographically secure 256-bit key.
+    if (stored != null && stored.isNotEmpty) {
+      final decoded = base64Url.decode(stored);
+      if (decoded.length == 32) {
+        return decoded;
+      }
+      // Anahtar bozuk. Yeni üretmek, o anahtarla yazılmış kutuları silmek
+      // demektir — sessizce yapılamaz.
+      throw HiveKeyUnavailableException(
+          'stored key has invalid length (${decoded.length})');
+    }
+
+    // Buraya YALNIZCA anahtar HİÇ YOKKEN gelinir (ilk kurulum ya da kullanıcı
+    // verisini sildikten sonra) — yeni anahtar üretmek burada güvenlidir.
     final key = _generate256BitKey();
     final encoded = base64Url.encode(key);
     try {
       await _secureStorage.write(key: _keyName, value: encoded);
     } catch (e) {
-      debugPrint(
-          'HiveEncryptionService: failed to persist key to secure storage: $e — using in-memory key for this session.');
+      // Yazamadıysak bellek-içi anahtarla devam etmek, bir sonraki açılışta
+      // "anahtar yok" → başka bir anahtar üretmek demektir; bu oturumda
+      // yazılan şifreli veri okunamaz hâle gelir.
+      throw HiveKeyUnavailableException(
+          'failed to persist a freshly generated key: $e');
     }
     return key;
   }

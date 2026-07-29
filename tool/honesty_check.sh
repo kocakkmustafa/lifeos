@@ -10,6 +10,22 @@ echo "🔍 Running Honesty Check..."
 
 FAIL=0
 
+# ── (0) ARB dosyaları geçerli JSON mu? ──────────────────────────────────────
+# 2026-07-29 (DEFTER L-090): `lib/l10n/app_en.arb` 2026-07-27'den (818e1dc)
+# beri BOZUK JSON'dı (başıboş `},`) — yani `flutter gen-l10n` ana dalda
+# ÇALIŞMIYORDU ve o tarihten sonra eklenen hiçbir çeviri anahtarı üretilmiş
+# dosyalara geçemezdi. Kimse fark etmedi çünkü tüm kapılar ÜRETİLMİŞ
+# `app_localizations*.dart` dosyalarını OKUYOR, üretimi hiç DENEMİYORDU.
+# Bu blok o boşluğu kapatır: kaynak ARB'ler ayrıştırılamıyorsa kapı kırılır.
+echo "Checking ARB files parse as JSON..."
+for arb in lib/l10n/*.arb; do
+  if ! python3 -c "import json,sys; json.load(open(sys.argv[1]))" "${arb}" 2>/dev/null; then
+    echo "❌ ${arb} is not valid JSON — flutter gen-l10n cannot run."
+    python3 -c "import json,sys; json.load(open(sys.argv[1]))" "${arb}" 2>&1 | tail -1
+    FAIL=1
+  fi
+done
+
 # ── (1) Fabricated biometrics ───────────────────────────────────────────────
 # A non-zero numeric literal assigned to a biometric input param is the exact
 # systemStrain/overtraining regression (restingHR: 62, hrvCurrent: 55, ...).
@@ -80,7 +96,17 @@ echo "Checking premium/orphan-fixed routes stay reachable..."
 # Artık yalnız GERÇEK bir gezinme kaynağı sayılır: `context.push/go/
 # pushReplacement('/x')` ya da hub satırı `route: '/x'`. Yorum satırları
 # elenir — yoruma yazılmış bir rota kullanıcıyı hiçbir yere götürmez.
-for route in /monthly /weekly /ai-journal /health/analytics /education/analytics /today/health/hydration /education/books; do
+# 2026-07-29 (kapsamlı tarama) — ÜÇ rota ratchet'e alındı. Hepsi GERÇEK veri
+# gösteriyordu ama hiçbir nav kaynağı yoktu:
+#   /today/lifecenter (hizalama skorunun TEK manuel besleme kanalı)
+#   /life/lifestyle (günlükten otomatik dolan hub)
+#   /templates (şablon tarayıcı — ayrıca /today/health/program/* ekranlarının
+#               tek giriş kapısı; sökülürse üç ekran birden öksüz kalır)
+# NOT (adversarial tur düzeltmesi): /health/bloodwork/marker/:id de bu turda
+# bağlandı ama PARAMETRELİ rota olduğu için literal-eşleşmeli bu kapıya
+# ALINAMAZ (L-066 sınırı). Onun koruması `bloodwork_screen`'deki satır
+# tıklaması; ayrı bir sözleşme testi gerekirse orada yazılmalı.
+for route in /monthly /weekly /ai-journal /health/analytics /education/analytics /today/health/hydration /education/books /today/lifecenter /life/lifestyle /templates; do
   hits=$(rg -n --no-heading -g '!lib/app/routes/**' -g '!lib/app/router.dart' -g '!*_test.dart' \
       -e "context\.(push|go|pushReplacement)\('${route}'\)" \
       -e "route:[[:space:]]*'${route}'" \

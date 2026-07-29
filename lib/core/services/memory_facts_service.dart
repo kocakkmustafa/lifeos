@@ -1,3 +1,4 @@
+import 'package:meta/meta.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:hive_ce/hive.dart';
@@ -106,6 +107,9 @@ class MemoryFactsService {
   }
 
   /// Soft-deletes a fact (KVKK / GDPR right-to-erasure with audit trail).
+  /// v2 L-087: dönüş YAZMANIN sonucudur — yok sayan çağıran, silinmemiş
+  /// bir kaydı 'silindi' gösterir (KVKK silme hakkı sahte onaya döner).
+  @useResult
   Future<bool> delete(String id) async {
     final box = _box();
     if (box == null) return false;
@@ -200,9 +204,13 @@ class MemoryFactsNotifier extends StateNotifier<List<MemoryFact>> {
     await refresh();
   }
 
-  Future<void> delete(String id) async {
-    await _service.delete(id);
+  /// v2 L-087: sonuç çağırana taşınır — KVKK silme talebi sahte onaya
+  /// dönmesin (kutu kapalıyken sessizce "başarılı" görünüyordu).
+  @useResult
+  Future<bool> delete(String id) async {
+    final ok = await _service.delete(id);
     await refresh();
+    return ok;
   }
 
   Future<void> edit(String id, String newContent) async {

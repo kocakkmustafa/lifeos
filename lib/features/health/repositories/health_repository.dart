@@ -20,7 +20,6 @@ import 'package:lifeos/core/storage/hive_service.dart' as hive;
 /// `medication_detail_screen` yazıyor, `score` anahtarını Supabase yolu
 /// dolduruyor.
 abstract class HealthRepository {
-  Future<models.HealthScoreModel> getDailyScore(DateTime date);
   Future<List<models.MedicationScheduleModel>> getMedications(DateTime date);
   Future<void> syncData(DateTime date);
 }
@@ -29,53 +28,6 @@ class HealthRepositoryImpl implements HealthRepository {
   // Helper to generate keys
   String _key(String prefix, DateTime date) =>
       '${prefix}_${date.year}_${date.month}_${date.day}';
-
-  @override
-  Future<models.HealthScoreModel> getDailyScore(DateTime date) async {
-    final key = _key('score', date);
-
-    try {
-      if (supabase.SupabaseService.isConfigured) {
-        try {
-          final dateStr = '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
-          final response = await supabase.SupabaseService.client
-              .from('health_scores')
-              .select()
-              .eq('date', dateStr)
-              .maybeSingle();
-          if (response != null) {
-            final data = models.HealthScoreModel.fromMap(
-                Map<String, dynamic>.from(response));
-            await hive.HiveService.healthV2CacheBox.put(key, data.toMap());
-            return data;
-          }
-        } catch (e) {
-          // Fall through to local/default data
-        }
-      }
-
-      // Check local cache first
-      final cached = hive.HiveService.healthV2CacheBox.get(key);
-      if (cached != null) {
-        return models.HealthScoreModel.fromMap(
-            Map<String, dynamic>.from(cached));
-      }
-
-      // No remote or cache available -> honest empty model (zeroed scores).
-      // Do not fabricate scores or poison the cache; the screen renders an
-      // empty-state until real data arrives.
-      return models.HealthScoreModel(date: date);
-    } catch (e) {
-      // Return cached if failed
-      final cached = hive.HiveService.healthV2CacheBox.get(key);
-      if (cached != null) {
-        return models.HealthScoreModel.fromMap(
-            Map<String, dynamic>.from(cached));
-      }
-      // If no cache and no network, return default empty model
-      return models.HealthScoreModel(date: date);
-    }
-  }
 
   @override
   Future<List<models.MedicationScheduleModel>> getMedications(

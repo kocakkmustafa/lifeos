@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
+import 'package:lifeos/features/today/data/models/daily_entry.dart';
+import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 
 /// v2 L-043 — `/health/fitness`, `/health/diet`, `/health/biology`
 /// ekranlarının KANONİK veri kaynağı.
@@ -183,4 +185,25 @@ final latestVitalsProvider =
   }
   out.sort((a, b) => b.timestamp.compareTo(a.timestamp));
   return out;
+});
+
+/// v2 P1-2 (adversarial tur 2026-07-29) — `/health` Uyku pill'inin kaynağı.
+///
+/// Bu turda "uyku yazarı YOK" diye rapor edip ekrana "bu sürümde henüz açık
+/// değil" yazmıştım. **İDDİA YANLIŞTI.** Üç canlı yazar var:
+///   • `/today/health/sleep` (`sleep_front_screen._saveSleep`) — TST/TIB/SE
+///   • hızlı yakalama (`quick_capture_apply_service`) — `sleepTstMin`
+///   • AI günlük (`ai_entry_apply_service`) — `healthDailyLogs.sleepHours`
+/// Üstelik veri Home ekranında ZATEN gösteriliyordu. Yani bu, projenin
+/// tekrar eden "bir taraf üretiyor, öteki taraf başka yere bakıyor"
+/// hatasının yeni bir vakasıydı — üstüne dürüstlük iddiası eklenmiş hâli.
+///
+/// Son 14 günün uyku kayıtları, yeniden eskiye.
+final sleepEntriesProvider = Provider<List<DailyEntry>>((ref) {
+  final repo = ref.watch(dailyEntryRepositoryProvider);
+  final now = DateTime.now();
+  final from = DateTime(now.year, now.month, now.day - 13);
+  final entries = repo.listEntriesByDateRange(
+      from, now, TrackerTypes.sleepTstMin);
+  return [...entries]..sort((a, b) => b.date.compareTo(a.date));
 });

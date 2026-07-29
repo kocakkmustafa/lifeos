@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/services/subscription_service.dart';
 
 /// Manages premium feature gating and subscription state.
 ///
@@ -113,12 +114,21 @@ class PremiumService {
         final expires = expiresAt != null
             ? DateTime.tryParse(expiresAt)
             : null;
+        // v2 P2 (adversarial tur 2026-07-29): fallback 31 gün sabitti;
+        // `expires_at` boş dönen bir satırda YILLIK abone 31 gün sonra
+        // offline "süresi dolmuş" olurdu. Süre artık ürün kimliğinden.
+        final productId =
+            HiveService.readAppMeta()?['subscriptionProductId'] as String?;
+        final fallback = productId != null &&
+                SubscriptionService.periodFromProductId(productId) ==
+                    SubscriptionPeriod.yearly
+            ? const Duration(days: 366)
+            : const Duration(days: 31);
         await activatePremium(
           transactionId:
               (HiveService.readAppMeta()?['premiumTransactionId'] as String?) ??
                   '',
-          expiresAt: expires ??
-              DateTime.now().add(const Duration(days: 31)),
+          expiresAt: expires ?? DateTime.now().add(fallback),
         );
         final meta = HiveService.readAppMeta() ?? {};
         await HiveService.writeAppMeta({

@@ -71,6 +71,43 @@ class WeeklySummaryCalculator {
     // Projenin kendi kuralı takvim aritmetiği; bu dosya onu ihlal ediyordu.
     final end = DateTime(start.year, start.month, start.day + 6);
 
+    return WeeklySummary(
+      id: weekStartDate,
+      weekStartDate: weekStartDate,
+      weekEndDate: _fmt(end),
+      metrics: computeMetrics(
+        healthLogs: healthLogs,
+        studyLogs: studyLogs,
+        routineLogs: routineLogs,
+        dailyEntries: dailyEntries,
+        alignmentDays: alignmentDays,
+        habitLogs: habitLogs,
+      ),
+      sourceVersionHash: contentHash(
+        healthLogs: healthLogs,
+        studyLogs: studyLogs,
+        routineLogs: routineLogs,
+        dailyEntries: dailyEntries,
+        alignmentDays: alignmentDays,
+        habitLogs: habitLogs,
+      ),
+      createdAt: clock.now(),
+      updatedAt: clock.now(),
+    );
+  }
+
+  /// Metrik gövdesi — haftalık VE aylık (L-078) özet aynı mantığı koşar;
+  /// tek fark çağıranın verdiği log aralığıdır. Aylık tarafın bunu ayrı bir
+  /// kopyada tutması, L-044'te avlanan "iki paralel hesaplayıcı" hatasını
+  /// geri getirirdi.
+  static Map<String, dynamic> computeMetrics({
+    required List<dynamic> healthLogs,
+    required List<dynamic> studyLogs,
+    required List<dynamic> routineLogs,
+    required List<dynamic> dailyEntries,
+    List<dynamic> alignmentDays = const [],
+    List<dynamic> habitLogs = const [],
+  }) {
     final metrics = <String, dynamic>{};
 
     // ── Sağlık ────────────────────────────────────────────────────────────
@@ -140,22 +177,7 @@ class WeeklySummaryCalculator {
         : _round2(alignmentSum / alignmentDays.length);
     metrics[kAlignmentDayCount] = alignmentDays.length;
 
-    return WeeklySummary(
-      id: weekStartDate,
-      weekStartDate: weekStartDate,
-      weekEndDate: _fmt(end),
-      metrics: metrics,
-      sourceVersionHash: _generateHash(
-        healthLogs: healthLogs,
-        studyLogs: studyLogs,
-        routineLogs: routineLogs,
-        dailyEntries: dailyEntries,
-        alignmentDays: alignmentDays,
-        habitLogs: habitLogs,
-      ),
-      createdAt: clock.now(),
-      updatedAt: clock.now(),
-    );
+    return metrics;
   }
 
   static String getWeekStartDate(DateTime date) {
@@ -178,7 +200,8 @@ class WeeklySummaryCalculator {
   /// karıştırıyordu; bir logun değeri değişip sayısı değişmediğinde hash
   /// sabit kalıyor ve orkestratör yazmayı atlıyordu (sessiz bayatlama).
   /// Satır listeleri sıralanır — sonuç giriş SIRASINDAN bağımsızdır.
-  static String _generateHash({
+  /// L-078'den beri AYLIK özet de aynı hash'i kullanır (kaynak = ham loglar).
+  static String contentHash({
     required List<dynamic> healthLogs,
     required List<dynamic> studyLogs,
     required List<dynamic> routineLogs,

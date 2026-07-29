@@ -6,7 +6,7 @@ class SelfCheckReport {
   final int categoriesChecked;
   final int entriesChecked;
   final int plansChecked;
-  final int notesChecked;
+  final int journalChecked;
   final int invalidCount;
   final List<String> issues;
   final List<String> fixesApplied;
@@ -15,7 +15,7 @@ class SelfCheckReport {
     required this.categoriesChecked,
     required this.entriesChecked,
     required this.plansChecked,
-    required this.notesChecked,
+    required this.journalChecked,
     required this.invalidCount,
     required this.issues,
     required this.fixesApplied,
@@ -26,7 +26,7 @@ class SelfCheckReport {
       'categoriesChecked': categoriesChecked,
       'entriesChecked': entriesChecked,
       'plansChecked': plansChecked,
-      'notesChecked': notesChecked,
+      'journalChecked': journalChecked,
       'invalidCount': invalidCount,
       'issues': issues,
       'fixesApplied': fixesApplied,
@@ -35,7 +35,7 @@ class SelfCheckReport {
 
   String toHumanString() {
     return 'categories=$categoriesChecked, entries=$entriesChecked, '
-        'plans=$plansChecked, notes=$notesChecked, '
+        'plans=$plansChecked, journal=$journalChecked, '
         'invalid=$invalidCount, fixes=${fixesApplied.length}, '
         'issues=${issues.length}';
   }
@@ -303,33 +303,16 @@ Future<SelfCheckReport> runSelfCheck() async {
     }
   }
 
-  final noteRecords = HiveService.readDailyNoteRecords();
-  for (final record in noteRecords) {
-    final map = Map<String, dynamic>.from(record.value);
-    final dateKey = record.dateKey;
-    final note = map['note']?.toString();
-    if (dateKey.isEmpty || note == null) {
+  // v2 L-089: legacy not onarımı kalktı — günlük `journal_entries`
+  // listesinde yaşıyor ve JournalProvider tarafından yönetiliyor. Burada
+  // yalnız bütünlük SAYILIR (tarih ayrıştırılamayan girdi = invalid);
+  // silme/onarma yapılmaz — kullanıcı verisine kendi kendine dokunulmaz.
+  final journalRecords = HiveService.readJournalEntriesRaw();
+  for (final map in journalRecords) {
+    final date = DateTime.tryParse(map['date']?.toString() ?? '');
+    if (date == null) {
       invalid++;
-      issues.add('note missing date or text');
-      await HiveService.deleteNoteByStorageKey(record.storageKey);
-      continue;
-    }
-    bool changed = false;
-    if (map['updatedAtEpochMs'] == null) {
-      map['updatedAtEpochMs'] = now;
-      changed = true;
-    }
-    if (map['deviceId'] == null) {
-      map['deviceId'] = deviceId;
-      changed = true;
-    }
-    if (changed) {
-      await HiveService.writeDailyNoteRaw(
-        dateKey: dateKey,
-        note: note,
-        updatedAtEpochMs: _parseInt(map['updatedAtEpochMs']) ?? now,
-        deviceId: map['deviceId']?.toString(),
-      );
+      issues.add('journal entry with unparseable date');
     }
   }
 
@@ -337,7 +320,7 @@ Future<SelfCheckReport> runSelfCheck() async {
     categoriesChecked: trackerRecords.length,
     entriesChecked: entryRecords.length,
     plansChecked: planRecords.length,
-    notesChecked: noteRecords.length,
+    journalChecked: journalRecords.length,
     invalidCount: invalid,
     issues: issues,
     fixesApplied: fixes,

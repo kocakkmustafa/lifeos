@@ -21,11 +21,10 @@ enum SubscriptionTier {
 
 /// Billing period for a subscription product.
 ///
-/// Tek dönem: aylık. Yearly ve lifetime varyantları v1.5.0+ ile kaldırıldı —
-/// piyasa testi sonucu yıllık discount + lifetime SKU'nun fiyat algısı
-/// zayıflattığı tespit edildi (tek sabit aylık fiyat; güncel fiyat App Store
-/// Connect / Play Console'da yönetilir, kodda sabitlenmez).
-enum SubscriptionPeriod { monthly }
+/// K17 kararı (2026-07-24): tek yıllık SKU = Pro yıllık; Plus yıllık YOK,
+/// lifetime YOK (v1.5.0 kararı korunur), trial yalnız aylıklarda. Fiyatlar
+/// App Store Connect / Play Console'da yönetilir, kodda sabitlenmez.
+enum SubscriptionPeriod { monthly, yearly }
 
 /// A purchasable product surfaced on the paywall — combines a tier with a
 /// billing period and the resolved store metadata (price, currency, locale).
@@ -112,34 +111,21 @@ class SubscriptionService {
   // Güncel fiyatlar App Store Connect / Play Console'da yönetilir (kodda
   // sabit fiyat yok; UI store'dan gelen fiyatı gösterir).
   //
-  // ── Pro YILLIK: kod HAZIR DEĞİL, bilinçli olarak KAPALI ────────────────
-  //
-  // L-053'te `_kProYearlyId`'yi `kProductIds`'e ekledim ve "ürün konsolda
-  // yoksa güvenlidir" diye gerekçelendirdim. Adversarial tur (2026-07-28)
-  // eksik yarıyı gösterdi: gerekçe yalnız ürün YOKKEN doğruydu. Ürün
-  // konsolda açıldığı GÜN şu zincir canlıya çıkıyordu —
-  //   • `SubscriptionPeriod` enum'unun tek üyesi `monthly`
-  //   • `_periodFromProductId` id'ye HİÇ bakmadan `monthly` dönüyor
-  //   • `_defaultTitle` sabit "… — Aylık" yazıyor
-  //   • paywall `_find(products, tier)` bir tier için İLK ürünü seçiyor,
-  //     iki Pro SKU'sunu ayırt etmiyor
-  //   • `pw2PriceCaption` = "{price}/ay · otomatik yenilenir"
-  // → Kullanıcı YILLIK tutarla ücretlendirilip ekranda "/ay" görebilirdi;
-  //   aylık planı seçme imkânı da kaybolurdu. Para + App Review 3.1.2.
-  //
-  // Yarım bir özelliği "hazır" ilan etmektense kapalı tutmak doğrudur.
-  // AÇMADAN ÖNCE gerekenler (DEFTER L-077):
-  //   1. `SubscriptionPeriod`'a `yearly` ekle
-  //   2. `_periodFromProductId`'yi ürün kimliği sonekinden türet
-  //   3. `_defaultTitle`'ı periyoda göre kur
-  //   4. paywall'da `(tier, period)` ikilisiyle ara + aylık/yıllık seçici
-  //   5. `pw2PriceCaption`'ın yıllık varyantını ekle (10 dil)
+  // ── Pro YILLIK (L-077, 2026-07-29): kod desteği TAM ────────────────────
+  // L-081'in beş kırık halkasının hepsi kapandı: `SubscriptionPeriod.yearly`
+  // var · periyot ürün kimliği SONEKİNDEN türetilir · başlık periyoda göre ·
+  // paywall `(tier, period)` ikilisiyle arar ve aylık/yıllık seçici çizer ·
+  // `pw2PriceCaptionYearly` 10 dilde. Ürün konsolda TANIMLI DEĞİLKEN hiçbir
+  // yıllık UI ögesi görünmez (seçici yalnız yıllık ürün yüklenince çizilir) —
+  // konsol adımı kurucunundur (DEFTER L-076).
   static const _kPlusMonthlyId = 'com.mustafakaankocak.lifeos.plus.monthly';
   static const _kProMonthlyId = 'com.mustafakaankocak.lifeos.pro.monthly';
+  static const _kProYearlyId = 'com.mustafakaankocak.lifeos.pro.yearly';
 
   static const Set<String> kProductIds = {
     _kPlusMonthlyId,
     _kProMonthlyId,
+    _kProYearlyId,
   };
 
   bool _initialized = false;
@@ -312,7 +298,7 @@ class SubscriptionService {
     for (final purchase in updates) {
       if (purchase.status == PurchaseStatus.purchased ||
           purchase.status == PurchaseStatus.restored) {
-        final tier = _tierFromProductId(purchase.productID);
+        final tier = tierFromProductId(purchase.productID);
         if (tier != null) {
           await _persistEntitlement(tier, purchase);
         }
@@ -344,23 +330,34 @@ class SubscriptionService {
   }
 
   Duration _durationFor(String productId) {
-    // Tüm SKU'lar aylık (31 gün) — yearly/lifetime kaldırıldı.
-    return const Duration(days: 31);
+    // Offline yetki önbelleği için kaba süre; gerçek bitiş tarihi sunucu
+    // tarafında doğrulanan makbuzdur. Yıllıkta artık yıl payı için 366.
+    return periodFromProductId(productId) == SubscriptionPeriod.yearly
+        ? const Duration(days: 366)
+        : const Duration(days: 31);
   }
 
-  SubscriptionTier? _tierFromProductId(String id) {
+  /// Ürün kimliği → tier. Bilinmeyen kimlikte `null` — uydurma tier üretilmez.
+  static SubscriptionTier? tierFromProductId(String id) {
     if (id == _kPlusMonthlyId) return SubscriptionTier.plus;
-    if (id == _kProMonthlyId) return SubscriptionTier.pro;
+    if (id == _kProMonthlyId || id == _kProYearlyId) {
+      return SubscriptionTier.pro;
+    }
     return null;
   }
 
-  SubscriptionPeriod _periodFromProductId(String id) {
-    return SubscriptionPeriod.monthly;
+  /// Ürün kimliği → periyot, SONEKTEN türetilir (L-077/L-081: id'ye
+  /// bakmayan sabit `monthly`, yıllık SKU açıldığı gün yanlış fiyat
+  /// etiketi üretiyordu).
+  static SubscriptionPeriod periodFromProductId(String id) {
+    return id.endsWith('.yearly')
+        ? SubscriptionPeriod.yearly
+        : SubscriptionPeriod.monthly;
   }
 
   SubscriptionProduct _toSubscriptionProduct(ProductDetails details) {
-    final tier = _tierFromProductId(details.id) ?? SubscriptionTier.free;
-    final period = _periodFromProductId(details.id);
+    final tier = tierFromProductId(details.id) ?? SubscriptionTier.free;
+    final period = periodFromProductId(details.id);
     return SubscriptionProduct(
       id: details.id,
       tier: tier,
@@ -375,7 +372,9 @@ class SubscriptionService {
 
   String _defaultTitle(SubscriptionTier tier, SubscriptionPeriod period) {
     final tierLabel = tier == SubscriptionTier.pro ? 'Pro' : 'Plus';
-    return 'LifeOS $tierLabel — Aylık';
+    final periodLabel =
+        period == SubscriptionPeriod.yearly ? 'Yıllık' : 'Aylık';
+    return 'LifeOS $tierLabel — $periodLabel';
   }
 
   Future<void> dispose() async {

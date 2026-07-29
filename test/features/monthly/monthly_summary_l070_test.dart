@@ -80,6 +80,34 @@ void main() {
     expect(monthlySummaryHasData(summary), isTrue);
     expect(summary!.metrics['health_water_sum'], 3000);
     // L-059: eskiden `activeSum` hiç artırılmadığı için DAİMA 0 idi.
-    expect(summary.metrics['health_active_sum'], 45);
+    // L-078: anahtar artık haftalıkla ortak (`health_active_minutes`).
+    expect(summary.metrics['health_active_minutes'], 45);
+  });
+
+  // ── v2 L-078: ay sınırı GÜNLE çizilir, hafta başlangıcıyla değil ──────
+  //
+  // Eski davranışta 27 Tem 2026 Pazartesi'siyle başlayan hafta 31 Tem +
+  // 1-2 Ağu günlerini birlikte taşıyor ve TAMAMEN Temmuz'a sayıyordu
+  // (`weekStartDate LIKE '2026-07-%'`). Gün-bazlı hesapta 31 Temmuz kaydı
+  // Temmuz'a, 1 Ağustos kaydı Ağustos'a gider — bu test o ayrımı kilitler.
+  test('L-078: ay sınırındaki hafta iki aya GÜN bazında bölünür', () async {
+    await seedHealth('2026-07-31', waterMl: 700, sleep: 7.0);
+    await seedHealth('2026-08-01', waterMl: 800, sleep: 8.0, cardio: 20);
+
+    final container = makeContainer();
+
+    final july =
+        await container.read(monthlySummaryProvider('2026-07').future);
+    expect(july, isNotNull);
+    expect(july!.metrics['health_water_sum'], 700,
+        reason: '1 Ağustos kaydı Temmuz özetine SIZMAMALI');
+    expect(july.metrics['health_active_minutes'], 0);
+
+    final august =
+        await container.read(monthlySummaryProvider('2026-08').future);
+    expect(august, isNotNull);
+    expect(august!.metrics['health_water_sum'], 800,
+        reason: '31 Temmuz kaydı Ağustos özetine SIZMAMALI');
+    expect(august.metrics['health_active_minutes'], 20);
   });
 }

@@ -25,7 +25,9 @@ class MedsManagementScreen extends ConsumerWidget {
         title: Text(
           l10n.healthMedsManagementTitle,
           style: const TextStyle(
-              color: LifeTokens.inkPrimary, fontWeight: FontWeight.w600),
+            color: LifeTokens.inkPrimary,
+            fontWeight: FontWeight.w600,
+          ),
         ),
         backgroundColor: LifeTokens.bgPrimary,
         scrolledUnderElevation: 0,
@@ -58,24 +60,28 @@ class MedsManagementScreen extends ConsumerWidget {
                     ),
                   if (state.isLoading)
                     const Center(
-                        child: Padding(
-                      padding: EdgeInsets.all(24),
-                      child:
-                          CircularProgressIndicator(color: LifeTokens.accent),
-                    ))
+                      child: Padding(
+                        padding: EdgeInsets.all(24),
+                        child: CircularProgressIndicator(
+                          color: LifeTokens.accent,
+                        ),
+                      ),
+                    )
                   else if (state.items.isEmpty)
                     EmptyState(
                       message: l10n.healthMedsEmpty,
                       icon: Icons.medication,
                     )
                   else
-                    ...state.items.map((m) => _MedTile(
-                          med: m,
-                          onEdit: () => _showMedForm(context, ref, m),
-                          onDelete: () => ref
-                              .read(medsManagementProvider.notifier)
-                              .delete(m.id),
-                        )),
+                    ...state.items.map(
+                      (m) => _MedTile(
+                        med: m,
+                        onEdit: () => _showMedForm(context, ref, m),
+                        onDelete: () => ref
+                            .read(medsManagementProvider.notifier)
+                            .delete(m.id),
+                      ),
+                    ),
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
                     onPressed: () => _showMedForm(context, ref, null),
@@ -98,7 +104,10 @@ class MedsManagementScreen extends ConsumerWidget {
   }
 
   void _showMedForm(
-      BuildContext context, WidgetRef ref, MedManagementModel? existing) {
+    BuildContext context,
+    WidgetRef ref,
+    MedManagementModel? existing,
+  ) {
     final l10n = AppLocalizations.of(context)!;
     final nameC = TextEditingController(text: existing?.name ?? '');
     final doseC = TextEditingController(text: existing?.dose ?? '');
@@ -106,6 +115,8 @@ class MedsManagementScreen extends ConsumerWidget {
     var type = existing?.type ?? 'med';
     var frequency = existing?.frequency ?? 'daily';
     var active = existing?.isActive ?? true;
+    // v2 P2 (adversarial tur 2026-07-29): çift-dokunuş kilidi.
+    var saving = false;
 
     showModalBottomSheet<void>(
       context: context,
@@ -148,11 +159,13 @@ class MedsManagementScreen extends ConsumerWidget {
                   style: const TextStyle(color: LifeTokens.inkPrimary),
                   items: [
                     DropdownMenuItem(
-                        value: 'med',
-                        child: Text(l10n.healthMedsTypeMedication)),
+                      value: 'med',
+                      child: Text(l10n.healthMedsTypeMedication),
+                    ),
                     DropdownMenuItem(
-                        value: 'supplement',
-                        child: Text(l10n.healthMedsTypeSupplement)),
+                      value: 'supplement',
+                      child: Text(l10n.healthMedsTypeSupplement),
+                    ),
                   ],
                   onChanged: (v) => setState(() => type = v ?? type),
                 ),
@@ -172,11 +185,13 @@ class MedsManagementScreen extends ConsumerWidget {
                   style: const TextStyle(color: LifeTokens.inkPrimary),
                   items: [
                     DropdownMenuItem(
-                        value: 'daily',
-                        child: Text(l10n.healthMedsFrequencyDaily)),
+                      value: 'daily',
+                      child: Text(l10n.healthMedsFrequencyDaily),
+                    ),
                     DropdownMenuItem(
-                        value: 'weekly',
-                        child: Text(l10n.healthMedsFrequencyWeekly)),
+                      value: 'weekly',
+                      child: Text(l10n.healthMedsFrequencyWeekly),
+                    ),
                   ],
                   onChanged: (v) => setState(() => frequency = v ?? frequency),
                 ),
@@ -197,8 +212,10 @@ class MedsManagementScreen extends ConsumerWidget {
                       onChanged: (v) => setState(() => active = v ?? true),
                       activeColor: LifeTokens.accent,
                     ),
-                    Text(l10n.healthMedsActive,
-                        style: const TextStyle(color: LifeTokens.inkSecondary)),
+                    Text(
+                      l10n.healthMedsActive,
+                      style: const TextStyle(color: LifeTokens.inkSecondary),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -206,36 +223,64 @@ class MedsManagementScreen extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     TextButton(
-                        onPressed: () => Navigator.pop(ctx),
-                        child: Text(l10n.healthMedsCancel)),
+                      onPressed: () => Navigator.pop(ctx),
+                      child: Text(l10n.healthMedsCancel),
+                    ),
                     const SizedBox(width: 8),
                     FilledButton(
-                      onPressed: () {
-                        final now = DateTime.now();
-                        final model = MedManagementModel(
-                          id: existing?.id ?? '',
-                          name: nameC.text.trim().isEmpty
-                              ? l10n.healthMedsUnnamed
-                              : nameC.text.trim(),
-                          type: type,
-                          dose: doseC.text.trim().isEmpty
-                              ? '—'
-                              : doseC.text.trim(),
-                          frequency: frequency,
-                          notes: notesC.text.trim(),
-                          isActive: active,
-                          createdAt: existing?.createdAt ?? now,
-                          updatedAt: now,
-                        );
-                        if (existing != null) {
-                          ref
-                              .read(medsManagementProvider.notifier)
-                              .update(model.copyWith(id: existing.id));
-                        } else {
-                          ref.read(medsManagementProvider.notifier).add(model);
-                        }
-                        Navigator.pop(ctx);
-                      },
+                      // v2 P2 (adversarial tur 2026-07-29): çift-dokunuş
+                      // guard'ı. Yazma artık state'ten ÖNCE koştuğu için,
+                      // await sürerken başlayan ikinci kayıt listeyi ESKİ
+                      // state'ten kurar ve `saveAll` tam-liste değiştirme
+                      // olduğundan biri kaybolur.
+                      onPressed: saving
+                          ? null
+                          : () async {
+                              setState(() => saving = true);
+                              final now = DateTime.now();
+                              final model = MedManagementModel(
+                                id: existing?.id ?? '',
+                                name: nameC.text.trim().isEmpty
+                                    ? l10n.healthMedsUnnamed
+                                    : nameC.text.trim(),
+                                type: type,
+                                dose: doseC.text.trim().isEmpty
+                                    ? '—'
+                                    : doseC.text.trim(),
+                                frequency: frequency,
+                                notes: notesC.text.trim(),
+                                isActive: active,
+                                createdAt: existing?.createdAt ?? now,
+                                updatedAt: now,
+                              );
+                              // v2 P0: yazma await edilmeden pop ediliyordu —
+                              // başarısız kayıt sessizce kayboluyordu (denetim
+                              // 2026-07-29). Şimdi sonuç beklenir; başarısızsa
+                              // sheet AÇIK kalır ve hata gösterilir.
+                              final messenger = ScaffoldMessenger.of(context);
+                              try {
+                                if (existing != null) {
+                                  await ref
+                                      .read(medsManagementProvider.notifier)
+                                      .update(model.copyWith(id: existing.id));
+                                } else {
+                                  await ref
+                                      .read(medsManagementProvider.notifier)
+                                      .add(model);
+                                }
+                              } catch (_) {
+                                if (!ctx.mounted) return;
+                                setState(() => saving = false);
+                                messenger.showSnackBar(
+                                  SnackBar(
+                                    content: Text(l10n.commonNotSavedSnack),
+                                  ),
+                                );
+                                return;
+                              }
+                              if (!ctx.mounted) return;
+                              Navigator.pop(ctx);
+                            },
                       child: Text(l10n.healthMedsSave),
                     ),
                   ],
@@ -297,8 +342,11 @@ class _MedTile extends StatelessWidget {
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.delete_outline,
-                    color: LifeTokens.danger, size: 20),
+                icon: const Icon(
+                  Icons.delete_outline,
+                  color: LifeTokens.danger,
+                  size: 20,
+                ),
                 onPressed: onDelete,
               ),
             ],
@@ -307,7 +355,9 @@ class _MedTile extends StatelessWidget {
           Text(
             '${med.dose} · $frequencyLabel',
             style: const TextStyle(
-                color: LifeTokens.inkSecondary, fontSize: 12),
+              color: LifeTokens.inkSecondary,
+              fontSize: 12,
+            ),
           ),
         ],
       ),

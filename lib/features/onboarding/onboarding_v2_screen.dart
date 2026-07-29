@@ -682,8 +682,16 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
   // ── 7/7 Soft paywall ──
   Widget _paywallStep(AppLocalizations l10n) {
     final products = ref.watch(subscriptionProductsProvider);
+    // v2 P1-1 (adversarial tur 2026-07-29): burası `tier == pro` ile İLK
+    // ürünü alıyordu — L-077'nin paywall'da öldürdüğü desenin AYNISI, altıncı
+    // halka. `loadProducts` tier içinde YILLIĞI öne sıralıyor; yıllık SKU
+    // açıldığı gün bu kart "₺1.199,99" gösterip periyot yazmıyor, iki dokunuş
+    // sonraki paywall ise "₺149,99/ay" diyordu — aynı planın iki ekranda iki
+    // fiyatı. Onboarding'de kasıtlı olarak AYLIK gösterilir (giriş fiyatı).
     final pro = products.value
-        ?.where((p) => p.tier == SubscriptionTier.pro)
+        ?.where((p) =>
+            p.tier == SubscriptionTier.pro &&
+            p.period == SubscriptionPeriod.monthly)
         .firstOrNull;
     return _frame(
       stepLabel: '7 / 7',

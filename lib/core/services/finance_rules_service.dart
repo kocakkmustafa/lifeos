@@ -1,3 +1,4 @@
+import 'package:meta/meta.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:hive_ce/hive.dart';
@@ -88,6 +89,8 @@ class FinanceRulesService {
     return rule;
   }
 
+  /// v2 L-087: dönüş yazmanın sonucudur — yok sayılamaz (analizci kapısı).
+  @useResult
   Future<bool> update(FinanceRule rule) async {
     final box = _box();
     if (box == null) return false;
@@ -96,6 +99,8 @@ class FinanceRulesService {
     return true;
   }
 
+  /// v2 L-087: dönüş yazmanın sonucudur — yok sayılamaz (analizci kapısı).
+  @useResult
   Future<bool> setEnabled(String id, bool enabled) async {
     final box = _box();
     if (box == null) return false;
@@ -106,6 +111,8 @@ class FinanceRulesService {
     return true;
   }
 
+  /// v2 L-087: dönüş yazmanın sonucudur — yok sayılamaz (analizci kapısı).
+  @useResult
   Future<bool> delete(String id) async {
     final box = _box();
     if (box == null) return false;
@@ -219,13 +226,20 @@ class FinanceRulesNotifier extends StateNotifier<List<FinanceRule>> {
     refresh();
   }
 
-  Future<void> delete(String id) async {
-    await _service.delete(id);
+  /// v2 L-087: sonuç çağırana taşınır — ekran sahte "silindi" göstermesin.
+  @useResult
+  Future<bool> delete(String id) async {
+    final ok = await _service.delete(id);
     refresh();
+    return ok;
   }
 
-  Future<void> toggleEnabled(String id, bool enabled) async {
-    await _service.setEnabled(id, enabled);
+  /// v2 L-087: sonuç çağırana taşınır; başarısızlıkta refresh eski durumu
+  /// geri getirir (anahtar görsel olarak yerine döner).
+  @useResult
+  Future<bool> toggleEnabled(String id, bool enabled) async {
+    final ok = await _service.setEnabled(id, enabled);
     refresh();
+    return ok;
   }
 }

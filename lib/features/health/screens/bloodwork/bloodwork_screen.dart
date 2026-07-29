@@ -39,7 +39,11 @@ class BloodworkScreen extends ConsumerWidget {
         foregroundColor: LifeTokens.bgPrimary,
         elevation: 0,
         tooltip: l10n.healthBloodworkEntryTitle,
-        onPressed: () => context.push('/health/bloodwork/entry'),
+        onPressed: () async {
+          await context.push('/health/bloodwork/entry');
+          // v2 kapı-3: kayıt ekranından dönünce marker listesi tazelenir (denetim 2026-07-29)
+          ref.invalidate(bloodworkEntriesProvider);
+        },
         child: const Icon(Icons.add),
       ),
       child: ListView(
@@ -87,7 +91,17 @@ class BloodworkScreen extends ConsumerWidget {
               entries.sort((a, b) => b.date.compareTo(a.date));
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [for (final e in entries) _BloodworkRow(entry: e)],
+                // v2 E-bağla (denetim 2026-07-29): /health/bloodwork/marker/:id
+                // ekranı (trend grafiği + geçmiş) yazılmıştı ama HİÇBİR
+                // yerden tıklanmıyordu — satırlar artık oraya götürüyor.
+                children: [
+                  for (final e in entries)
+                    InkWell(
+                      onTap: () => context
+                          .push('/health/bloodwork/marker/${e.marker.id}'),
+                      child: _BloodworkRow(entry: e),
+                    ),
+                ],
               );
             },
           ),

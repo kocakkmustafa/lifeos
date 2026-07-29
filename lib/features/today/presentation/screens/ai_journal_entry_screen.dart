@@ -6,6 +6,7 @@ import 'package:lifeos/features/today/domain/ai_parse_service.dart';
 import 'package:lifeos/features/today/domain/ai_providers.dart';
 import 'package:lifeos/app/di/today_providers.dart';
 import 'package:lifeos/core/services/premium_service.dart';
+import 'package:lifeos/features/education/domain/services/study_log_service.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/features/today/presentation/widgets/ai_confirmation_sheet.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -87,6 +88,26 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
       final count = await applyService.apply(result);
 
       if (!mounted) return;
+
+      if (count > 0) {
+        // v2 kapı-3: AiEntryApplyService çalışma logu da yazabildiği için
+        // eğitim analitiği (30 günlük istatistik) tazelenir (denetim 2026-07-29).
+        ref.invalidate(educationRangeStatsProvider);
+      }
+
+      // v2 P1-3 (adversarial tur 2026-07-29): `count == 0` de YEŞİL ✅ ile
+      // "başarı" sayılıyor, kullanıcının metni SİLİNİYOR ve ekran 2 sn sonra
+      // kapanıyordu. `apply()` her aksiyon hatasını yutuyor (`catch (_)`) —
+      // yani onaylanmış aksiyonların HİÇBİRİ yazılamadığında bile kullanıcı
+      // yeşil tik görüp yazdığını kaybediyordu. Sıfır uygulama artık
+      // BAŞARISIZLIK: metin kutuda kalır, ekran kapanmaz.
+      if (count == 0) {
+        setState(() {
+          _isProcessing = false;
+          _statusMessage = '⚠️ ${l10n.aiJournalNothingApplied}';
+        });
+        return;
+      }
 
       setState(() {
         _isProcessing = false;

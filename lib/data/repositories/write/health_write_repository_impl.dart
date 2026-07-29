@@ -16,6 +16,7 @@ import 'package:lifeos/domain/models/health/workout_program.dart';
 import 'package:lifeos/domain/models/health/workout_exercise.dart';
 import 'package:lifeos/domain/models/health/supplement.dart';
 import 'package:lifeos/domain/models/health/health_daily_log.dart';
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
 
 class HealthWriteRepositoryImpl implements HealthWriteRepository {
   final AppDatabase db;
@@ -153,7 +154,7 @@ class HealthWriteRepositoryImpl implements HealthWriteRepository {
     try {
       final box = Hive.isBoxOpen(bloodworkBoxName)
           ? Hive.box<Map>(bloodworkBoxName)
-          : await Hive.openBox<Map>(bloodworkBoxName);
+          : await EncryptedBoxOpener.open<Map>(bloodworkBoxName);
       final id = (entry['id'] as String?) ?? _uuid.v4();
       final stored = <String, dynamic>{
         ...entry,
@@ -189,7 +190,7 @@ class HealthWriteRepositoryImpl implements HealthWriteRepository {
     try {
       final box = Hive.isBoxOpen(bloodworkBoxName)
           ? Hive.box<Map>(bloodworkBoxName)
-          : await Hive.openBox<Map>(bloodworkBoxName);
+          : await EncryptedBoxOpener.open<Map>(bloodworkBoxName);
       return box.values.map((m) => Map<String, dynamic>.from(m)).toList();
     } catch (e) {
       debugPrint('HealthWriteRepository.getBloodworkEntries failed: $e');

@@ -2936,6 +2936,29 @@ class AppLocalizationsRu extends AppLocalizations {
   String get lifeHubHabitsSub => 'Отслеживание + прогресс';
 
   @override
+  String get lifeHubLifeCenter => 'Life center';
+
+  @override
+  String get lifeHubLifeCenterSub =>
+      'Log what mattered today — it feeds your alignment score';
+
+  @override
+  String get todayQuickChipLifeCenter => '+ life center';
+
+  @override
+  String get lifeHubLifestyle => 'Lifestyle';
+
+  @override
+  String get lifeHubLifestyleSub =>
+      'Films, series, books and games captured from your journal';
+
+  @override
+  String get lifeHubTemplates => 'Template browser';
+
+  @override
+  String get lifeHubTemplatesSub => 'Ready-made programs across every domain';
+
+  @override
   String get lifeHubSectionTemplates => 'ШАБЛОНЫ ЖИЗНИ';
 
   @override
@@ -4988,6 +5011,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsSyncStartedSnack => 'Синхронизация запущена.';
+
+  @override
+  String get settingsSyncDoneSnack =>
+      'Sync complete — your data is up to date.';
+
+  @override
+  String settingsSyncFailedSnack(Object error) {
+    return 'Sync failed: $error';
+  }
 
   @override
   String get settingsRowExportTitle => 'Экспорт';
@@ -7498,6 +7530,26 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String pw2PriceCaptionYearly(Object price) {
+    return '$price/год · автопродление · отмена в любой момент';
+  }
+
+  @override
+  String get pw2PeriodMonthly => 'Ежемесячно';
+
+  @override
+  String get pw2PeriodYearly => 'Ежегодно';
+
+  @override
+  String pw2YearlySavings(Object percent) {
+    return 'Экономия $percent%';
+  }
+
+  @override
+  String get pw2YearlyTrialNote =>
+      'Бесплатный пробный период действует для месячных планов — годовой план начинается сразу.';
+
+  @override
   String get pw2NoTrialNote =>
       'У этого продукта нет пробного — но Free всегда полный и бессрочный. Попробуй сначала его.';
 
@@ -7614,6 +7666,35 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get healthEmptyBloodwork => 'No bloodwork logged yet.';
+
+  @override
+  String healthPillMinutesKcal(Object kcal, Object minutes) {
+    return '$minutes min · $kcal kcal';
+  }
+
+  @override
+  String healthPillMacros(Object c, Object f, Object p) {
+    return 'P $p · C $c · F $f';
+  }
+
+  @override
+  String healthPillSleepDuration(Object hours, Object minutes) {
+    return '${hours}h ${minutes}m sleep';
+  }
+
+  @override
+  String get healthHubWorkoutLogTitle => 'Log a workout';
+
+  @override
+  String get healthHubWorkoutLogSub =>
+      'Strength or cardio session with duration and calories';
+
+  @override
+  String get healthHubNutritionLogTitle => 'Log a meal';
+
+  @override
+  String get healthHubNutritionLogSub =>
+      'Meal with calories and macros — nothing is estimated';
 
   @override
   String get healthEmptyMeasurementHistory => 'No measurements logged yet.';
@@ -7786,9 +7867,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get healthLogSave => 'Save';
 
   @override
-  String get healthLogRequiredField => 'Required';
-
-  @override
   String get healthLogPositiveNumber => 'Enter a number greater than 0';
 
   @override
@@ -7799,9 +7877,8 @@ class AppLocalizationsRu extends AppLocalizations {
       'Couldn\'t save — nothing was written, try again.';
 
   @override
-  String healthDietFromAiJournal(int calories) {
-    return 'From AI journal · $calories kcal';
-  }
+  String get commonNotSavedSnack =>
+      'Couldn\'t apply — nothing changed. Try again.';
 
   @override
   String get healthVitalRestingHr => 'Resting heart rate';
@@ -7863,7 +7940,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get weeklyMetricFocus => 'Focus time';
 
   @override
-  String get monthlySummarySection => 'THIS MONTH';
+  String get monthlySummarySection => 'MONTH SUMMARY';
 
   @override
   String get weeklyMetricHabits => 'Habits';
@@ -8038,7 +8115,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String backupPreviewNotes(int count) {
-    return 'Notes: $count';
+    return 'Journal entries: $count';
   }
 
   @override
@@ -9964,13 +10041,17 @@ class AppLocalizationsRu extends AppLocalizations {
   String get aiJournalStatusCancelled => 'Cancelled.';
 
   @override
+  String get aiJournalNothingApplied =>
+      'Nothing could be saved — your text is still here. Try again or log it manually.';
+
+  @override
   String aiJournalStatusApplied(int count) {
     return 'Applied $count actions';
   }
 
   @override
   String get aiJournalCloudDisabled =>
-      'Cloud AI is switched off in this build, so nothing is sent anywhere. Use the quick-capture bar on Today — it parses your text on the device.';
+      'On-device AI isn\'t set up yet — download the model in Brain Setup and this works fully offline. Nothing is ever sent anywhere.';
 
   @override
   String aiJournalStatusError(String error) {

@@ -28,6 +28,7 @@ import 'package:lifeos/domain/models/cross_module/routine.dart';
 import 'package:lifeos/features/assets/providers/assets_providers.dart';
 import 'package:lifeos/features/brain/mood_brain_controller.dart';
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
+import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/features/import/domain/import_apply_service.dart';
 import 'package:lifeos/features/import/domain/import_providers.dart';
 import 'package:lifeos/features/today/widgets/day_summary_card.dart';
@@ -613,6 +614,9 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       ref.invalidate(daySummaryRoutinesProvider);
       // Yeni ölçümler korelasyon taramasına anında yansısın (capture_bar emsali).
       ref.invalidate(brainCrossMetricInsightsProvider);
+      // v2 kapı-3: addFinance ile yazılan satırlar finans hub'ın "bugün"
+      // listesine anında yansısın (denetim 2026-07-29).
+      ref.invalidate(todayTransactionsProvider);
       setState(() {
         _result = result;
         _stage = _ImportStage.result;

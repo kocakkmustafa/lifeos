@@ -2,16 +2,27 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:lifeos/core/config/ai_config.dart';
+import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
 import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
 
-/// Builds a minimal prompt and parses the Gemini response into [AiParseResult].
+/// Builds a minimal prompt and parses the AI response into [AiParseResult].
 ///
 /// Hard rules:
 /// - Output MUST be strict JSON conforming to our schema.
 /// - Prompt kept under ~400 tokens for economy.
 /// - If uncertain, AI returns confidence < 0.6 and includes `unknown` action.
+///
+/// v2 F1 (denetim 2026-07-29): bulut kapalıyken (store build'lerinin normal
+/// hâli) CİHAZ-İÇİ Gemma yedeği eklendi — Plus-paywall'lı bu özellik mağaza
+/// sürümünde HİÇBİR ZAMAN çalışmıyordu; ödeyen kullanıcı hep "bulut kapalı"
+/// görüyordu. Yedek, memory_fact_classifier ile aynı ilkeyi izler:
+/// yalnız ŞEMA-BAĞLI çıkarım ([LocalAiService.extractStructured]) —
+/// v2 araştırması Gemma'yı serbest üretimde %79+ halüsinasyonlu, şema-bağlı
+/// çıkarımda güvenli bulmuştu. Model kurulu değilse dürüst cloudDisabled.
 class AiParseService {
-  const AiParseService();
+  const AiParseService({LocalAiService? localAi}) : _localAi = localAi;
+
+  final LocalAiService? _localAi;
 
   static const _systemPrompt = '''
 You are a LifeOS Data Extraction AI. 
@@ -57,6 +68,11 @@ Rules:
     // yourDataAiBody, privacyHook3). Kapı burada kurulur; bayrak kapalıyken
     // ağa HİÇBİR ŞEY çıkmaz.
     if (!AiConfig.isConfigured) {
+      // Cihaz-içi yol: metin CİHAZDAN ÇIKMAZ (gizlilik vaadiyle uyumlu).
+      final local = _localAi;
+      if (local != null && await local.isAvailable()) {
+        return _parseOnDevice(local, input);
+      }
       throw const AiParseException.cloudDisabled();
     }
     final todayStr = DateTime.now().toIso8601String().split('T')[0];
@@ -135,6 +151,78 @@ Rules:
   /// is true when confidence < 0.6, a malformed/empty Gemini response routes to
   /// the manual confirmation path rather than throwing.
   static const _emptyResult = AiParseResult(confidence: 0.0, actions: []);
+
+  /// Cihaz-içi çıkarım şeması — bulut yolunun _systemPrompt şemasının düz
+  /// (flat) karşılığı. `AiAction.fromJson` alanları data haritasından
+  /// okuduğu için eylem alanları tek seviyede toplanır.
+  static const _onDeviceSchema = <String, Object?>{
+    'type': 'object',
+    'properties': {
+      'confidence': {'type': 'number'},
+      'actions': {
+        'type': 'array',
+        'items': {
+          'type': 'object',
+          'properties': {
+            'type': {
+              'type': 'string',
+              'enum': [
+                'health_log',
+                'education_log',
+                'finance_tx',
+                'life_alignment',
+                'unknown',
+              ],
+            },
+            'date': {'type': 'string'},
+            'calories': {'type': 'integer'},
+            'protein_g': {'type': 'integer'},
+            'carbs_g': {'type': 'integer'},
+            'fats_g': {'type': 'integer'},
+            'water_ml': {'type': 'integer'},
+            'sleep_hours': {'type': 'number'},
+            'cardio_minutes': {'type': 'integer'},
+            'workout_completed': {'type': 'boolean'},
+            'stretch_completed': {'type': 'boolean'},
+            'course_name': {'type': 'string'},
+            'minutes_studied': {'type': 'integer'},
+            'completed': {'type': 'boolean'},
+            'tx_type': {
+              'type': 'string',
+              'enum': ['income', 'expense', 'saving', 'invest', 'withdraw'],
+            },
+            'amount': {'type': 'number'},
+            'category': {'type': 'string'},
+            'note': {'type': 'string'},
+            'alignment_score': {'type': 'integer'},
+            'reason': {'type': 'string'},
+          },
+          'required': ['type'],
+        },
+      },
+    },
+    'required': ['confidence', 'actions'],
+  };
+
+  /// Cihaz-içi Gemma ile şema-bağlı çıkarım. Başarısız/şema-dışı çıktı →
+  /// düşük güvenli boş sonuç: akış manuel onaya düşer, UYDURMA VERİ ÜRETİLMEZ.
+  Future<AiParseResult> _parseOnDevice(
+      LocalAiService ai, AiInput input) async {
+    final todayStr = DateTime.now().toIso8601String().split('T')[0];
+    try {
+      final out = await ai.extractStructured(
+        'Extract trackable data from this journal entry as actions. '
+        'Today is $todayStr; use it when the entry says today. '
+        'Use type "unknown" with a reason when unsure. '
+        'Omit any field you are not sure about — never invent values. '
+        'Entry: "${input.rawText}"',
+        _onDeviceSchema,
+      );
+      return AiParseResult.fromJson(Map<String, dynamic>.from(out));
+    } catch (_) {
+      return _emptyResult;
+    }
+  }
 
   /// Safely walks `candidate['content']['parts'][0]['text']`, returning null if
   /// any hop is missing or the wrong type.

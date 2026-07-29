@@ -107,11 +107,10 @@ class SettingsScreen extends ConsumerWidget {
             sub: l10n.settingsRowProgramsSub,
             onTap: () => context.push('/programs'),
           ),
-          _Row(
-            title: l10n.settingsRowHouseholdTitle,
-            sub: l10n.settingsRowHouseholdSub,
-            onTap: () => context.push('/settings/household'),
-          ),
+          // v2 C dalgası (2026-07-29): Hane satırı söküldü — sunucu tarafı
+          // üretime hiç uygulanmadı (L-041: tablolar yok), kullanıcı ham hata
+          // görüyordu. Tasarım workspace'te (L-026) duruyor; sunucu şeması
+          // kurulursa git tarihinden geri getirilebilir.
 
           // ── Finans ───────────────────────────────────────
           const SizedBox(height: LifeTokens.space5),
@@ -196,11 +195,25 @@ class SettingsScreen extends ConsumerWidget {
                     contextLabel: l10n.settingsRowSyncNowTitle);
                 return;
               }
+              // v2 B3 (denetim 2026-07-29): eskiden sonuç ne olursa olsun
+              // "senkron başlatıldı" gösteriliyordu; gerçek hata yalnız
+              // tanılama dökümünde yaşıyordu. Sonuç artık gerçek durumdan
+              // okunur ve dürüstçe raporlanır.
+              final messenger = ScaffoldMessenger.of(context);
               await SyncService.syncNow();
+              final meta = HiveService.readScopedMeta();
+              final failed = meta['syncStatus'] == 'error';
+              final err = (meta['lastSyncError'] as String?) ?? '';
               if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
+                messenger.showSnackBar(
                   SnackBar(
-                      content: Text(l10n.settingsSyncStartedSnack)),
+                    content: Text(failed
+                        ? l10n.settingsSyncFailedSnack(err.length > 80
+                            ? '${err.substring(0, 80)}…'
+                            : err)
+                        : l10n.settingsSyncDoneSnack),
+                    duration: const Duration(seconds: 4),
+                  ),
                 );
               }
             },

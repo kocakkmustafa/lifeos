@@ -61,12 +61,14 @@ final educationWriteRepositoryProvider = Provider<EducationWriteRepository>((ref
 
 final financeWriteRepositoryProvider = Provider<FinanceWriteRepository>((ref) {
   final db = ref.watch(appDatabaseProvider);
-  return FinanceWriteRepositoryImpl(db);
+  return FinanceWriteRepositoryImpl(db,
+      domainEventBus: ref.watch(domainEventBusProvider));
 });
 
 final lifeWriteRepositoryProvider = Provider<LifeWriteRepository>((ref) {
   final db = ref.watch(appDatabaseProvider);
-  return LifeWriteRepositoryImpl(db);
+  return LifeWriteRepositoryImpl(db,
+      domainEventBus: ref.watch(domainEventBusProvider));
 });
 
 final crossModuleWriteRepositoryProvider = Provider<CrossModuleWriteRepository>((ref) {

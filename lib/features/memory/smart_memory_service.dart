@@ -18,13 +18,14 @@ class SmartMemoryService {
     if (!AiConfig.isConfigured) return;
     debugPrint('Checking for Smart Memory summary...');
 
-    // 1. Günlük notlar — LEGACY kutu + GÜNCEL günlük kayıtları birlikte.
+    // 1. Günlük kayıtları — TEK kaynak: `journal_entries` (v2 L-089).
     //
-    // v2 L-061: burası yalnız `readDailyNotes()` okuyordu, yani `lifeos_daily
-    // _notes` LEGACY kutusunu. `JournalProvider.migrateLegacyNotes()` o kutuyu
-    // güncel `journal_entries`'e taşıyor ve `writeDailyNote`'un lib içinde 0
-    // UI çağıranı var → YENİ kullanıcıda o kutu HİÇ dolmuyor. Sonuç: bulut AI
-    // açılsa bile içgörü üretilemiyordu (yapısal boşluk, ikinci kat).
+    // Tarihçe: L-061'de burası yalnız legacy `lifeos_daily_notes` kutusunu
+    // okuyordu (yeni kullanıcıda hiç dolmayan kutu → içgörü üretilemiyordu);
+    // araya "iki kaynağı birleştir" dönemi girdi. L-089 legacy hattı tamamen
+    // söktü — eski yedeklerin notları restore sınırında journal'a çevrilir,
+    // dolayısıyla buranın ikinci bir kaynağa bakması gerekmez (çift-metin
+    // riski de böylece kapandı).
     final allNotes = _collectNotes();
     if (allNotes.isEmpty) return;
 
@@ -122,37 +123,23 @@ class SmartMemoryService {
   }
 
 
-  /// Legacy kutu + güncel günlük kayıtları, `{dateKey, note}` biçiminde
-  /// birleşik ve tarihe göre TEKİL. Güncel kayıt legacy'yi ezer.
+  /// Günlük kayıtları (`journal_entries`), `{dateKey, note}` biçiminde ve
+  /// tarihe göre TEKİL. Aynı güne birden çok giriş varsa birleştirilir —
+  /// kaybedilmez. (v2 L-089: legacy kutu okuma ayağı söküldü.)
   static List<Map<String, dynamic>> _collectNotes() {
     final byDate = <String, String>{};
 
-    for (final n in HiveService.readDailyNotes()) {
-      final key = n['dateKey'] as String?;
-      final note = n['note'] as String?;
-      if (key == null || key.isEmpty) continue;
-      if (note == null || note.trim().isEmpty) continue;
-      byDate[key] = note;
-    }
-
-    // Güncel günlük kayıtları (`journal_entries`).
-    final raw = HiveService.readBox('journal_entries');
-    if (raw is List) {
-      for (final item in raw) {
-        if (item is! Map) continue;
-        final map = Map<String, dynamic>.from(item);
-        final content = (map['content'] as String? ?? '').trim();
-        if (content.isEmpty) continue;
-        final dateStr = map['date'] as String?;
-        final parsed = dateStr == null ? null : DateTime.tryParse(dateStr);
-        if (parsed == null) continue;
-        final key = '${parsed.year.toString().padLeft(4, '0')}-'
-            '${parsed.month.toString().padLeft(2, '0')}-'
-            '${parsed.day.toString().padLeft(2, '0')}';
-        // Aynı güne birden çok giriş varsa birleştir — kaybetme.
-        byDate[key] =
-            byDate.containsKey(key) ? '${byDate[key]}\n$content' : content;
-      }
+    for (final map in HiveService.readJournalEntriesRaw()) {
+      final content = (map['content'] as String? ?? '').trim();
+      if (content.isEmpty) continue;
+      final dateStr = map['date'] as String?;
+      final parsed = dateStr == null ? null : DateTime.tryParse(dateStr);
+      if (parsed == null) continue;
+      final key = '${parsed.year.toString().padLeft(4, '0')}-'
+          '${parsed.month.toString().padLeft(2, '0')}-'
+          '${parsed.day.toString().padLeft(2, '0')}';
+      byDate[key] =
+          byDate.containsKey(key) ? '${byDate[key]}\n$content' : content;
     }
 
     return [

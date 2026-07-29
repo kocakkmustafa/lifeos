@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/features/life/domain/models/habit_models.dart';
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
 
 /// Offline-first repository for habits and habit logs using Hive.
 class HabitRepository {
@@ -13,10 +14,10 @@ class HabitRepository {
   Future<void> ensureBoxOpen() async {
     _habitsBox ??= Hive.isBoxOpen(habitsBoxName)
         ? Hive.box<Map>(habitsBoxName)
-        : await Hive.openBox<Map>(habitsBoxName);
+        : await EncryptedBoxOpener.open<Map>(habitsBoxName);
     _logsBox ??= Hive.isBoxOpen(logsBoxName)
         ? Hive.box<Map>(logsBoxName)
-        : await Hive.openBox<Map>(logsBoxName);
+        : await EncryptedBoxOpener.open<Map>(logsBoxName);
   }
 
   bool get isReady =>

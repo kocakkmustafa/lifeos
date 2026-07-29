@@ -2917,6 +2917,29 @@ class AppLocalizationsTr extends AppLocalizations {
   String get lifeHubHabitsSub => 'Takip + ilerleme';
 
   @override
+  String get lifeHubLifeCenter => 'Yaşam merkezi';
+
+  @override
+  String get lifeHubLifeCenterSub =>
+      'Bugün önemli olanı yaz — hizalama skorunu besler';
+
+  @override
+  String get todayQuickChipLifeCenter => '+ yaşam merkezi';
+
+  @override
+  String get lifeHubLifestyle => 'Yaşam Tarzı';
+
+  @override
+  String get lifeHubLifestyleSub =>
+      'Günlüğünden yakalanan film, dizi, kitap ve oyunlar';
+
+  @override
+  String get lifeHubTemplates => 'Şablon tarayıcı';
+
+  @override
+  String get lifeHubTemplatesSub => 'Her alan için hazır programlar';
+
+  @override
   String get lifeHubSectionTemplates => 'YAŞAM ŞABLONLARI';
 
   @override
@@ -4962,6 +4985,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsSyncStartedSnack => 'Senkronizasyon başlatıldı.';
+
+  @override
+  String get settingsSyncDoneSnack => 'Senkron tamamlandı — verilerin güncel.';
+
+  @override
+  String settingsSyncFailedSnack(Object error) {
+    return 'Senkron başarısız: $error';
+  }
 
   @override
   String get settingsRowExportTitle => 'Dışa aktar';
@@ -7453,6 +7484,26 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String pw2PriceCaptionYearly(Object price) {
+    return '$price/yıl · otomatik yenilenir · istediğin an iptal';
+  }
+
+  @override
+  String get pw2PeriodMonthly => 'Aylık';
+
+  @override
+  String get pw2PeriodYearly => 'Yıllık';
+
+  @override
+  String pw2YearlySavings(Object percent) {
+    return '%$percent tasarruf';
+  }
+
+  @override
+  String get pw2YearlyTrialNote =>
+      'Ücretsiz deneme aylık planlarda geçerli — yıllık plan hemen başlar.';
+
+  @override
   String get pw2NoTrialNote =>
       'Deneme bu üründe yok — ama Free her zaman tam ve süresiz. İstersen önce onu yaşa.';
 
@@ -7568,6 +7619,35 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get healthEmptyBloodwork => 'Henüz tahlil kaydı yok.';
+
+  @override
+  String healthPillMinutesKcal(Object kcal, Object minutes) {
+    return '$minutes dk · $kcal kcal';
+  }
+
+  @override
+  String healthPillMacros(Object c, Object f, Object p) {
+    return 'P $p · K $c · Y $f';
+  }
+
+  @override
+  String healthPillSleepDuration(Object hours, Object minutes) {
+    return '${hours}s ${minutes}dk uyku';
+  }
+
+  @override
+  String get healthHubWorkoutLogTitle => 'Antrenman kaydet';
+
+  @override
+  String get healthHubWorkoutLogSub =>
+      'Süre ve kaloriyle güç ya da kardiyo seansı';
+
+  @override
+  String get healthHubNutritionLogTitle => 'Öğün kaydet';
+
+  @override
+  String get healthHubNutritionLogSub =>
+      'Kalori ve makrolarla öğün — hiçbir değer tahmin edilmez';
 
   @override
   String get healthEmptyMeasurementHistory => 'Henüz ölçüm kaydı yok.';
@@ -7740,9 +7820,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthLogSave => 'Kaydet';
 
   @override
-  String get healthLogRequiredField => 'Zorunlu';
-
-  @override
   String get healthLogPositiveNumber => '0\'dan büyük bir sayı gir';
 
   @override
@@ -7753,9 +7830,8 @@ class AppLocalizationsTr extends AppLocalizations {
       'Kaydedilemedi — hiçbir şey yazılmadı, tekrar dene.';
 
   @override
-  String healthDietFromAiJournal(int calories) {
-    return 'AI günlüğünden · $calories kcal';
-  }
+  String get commonNotSavedSnack =>
+      'Uygulanamadı — hiçbir şey değişmedi, tekrar dene.';
 
   @override
   String get healthVitalRestingHr => 'Dinlenme nabzı';
@@ -7817,7 +7893,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get weeklyMetricFocus => 'Odak süresi';
 
   @override
-  String get monthlySummarySection => 'BU AY';
+  String get monthlySummarySection => 'AY ÖZETİ';
 
   @override
   String get weeklyMetricHabits => 'Alışkanlık';
@@ -7994,7 +8070,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String backupPreviewNotes(int count) {
-    return 'Notlar: $count';
+    return 'Günlük girişleri: $count';
   }
 
   @override
@@ -9927,13 +10003,17 @@ class AppLocalizationsTr extends AppLocalizations {
   String get aiJournalStatusCancelled => 'İptal edildi.';
 
   @override
+  String get aiJournalNothingApplied =>
+      'Hiçbir şey kaydedilemedi — metnin duruyor. Tekrar dene ya da elle gir.';
+
+  @override
   String aiJournalStatusApplied(int count) {
     return '$count işlem uygulandı';
   }
 
   @override
   String get aiJournalCloudDisabled =>
-      'Bu sürümde bulut AI kapalı; hiçbir şey dışarı gönderilmiyor. Today ekranındaki hızlı giriş çubuğunu kullan — metnini cihazda çözümler.';
+      'Cihaz-içi AI henüz kurulu değil — Beyin Kurulumu\'ndan modeli indir, bu özellik tamamen çevrimdışı çalışır. Hiçbir şey hiçbir yere gönderilmez.';
 
   @override
   String aiJournalStatusError(String error) {

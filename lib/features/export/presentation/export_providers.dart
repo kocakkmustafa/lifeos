@@ -1,3 +1,4 @@
+import 'package:meta/meta.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -214,6 +215,9 @@ class ExportController extends Notifier<ExportState> {
     return const ExportState(isBusy: false, lastPath: null, error: null);
   }
 
+  /// v2 L-087 (+L-025 ikinci yarısı): dönüş dışa aktarmanın sonucudur —
+  /// yok sayan çağıran başarısız dışa aktarmayı 'paylaşıldı' gösterir.
+  @useResult
   Future<bool> exportToFile() async {
     // Zaten koşuyorsa yeni tetikleme yok — bu bir HATA değil, çift-dokunuş koruması.
     if (state.isBusy) return false;

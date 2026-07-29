@@ -95,8 +95,23 @@ class HabitsScreen extends ConsumerWidget {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => _AddHabitSheet(
-        onAdd: (habit) {
-          ref.read(habitProvider.notifier).addHabit(habit);
+        // v2 P0: yazma await edilmeden pop ediliyordu — başarısız kayıt
+        // sessizce kayboluyordu (denetim 2026-07-29). Şimdi sonuç beklenir;
+        // başarısızsa sheet AÇIK kalır ve hata gösterilir.
+        onAdd: (habit) async {
+          final messenger = ScaffoldMessenger.of(context);
+          try {
+            await ref.read(habitProvider.notifier).addHabit(habit);
+          } catch (_) {
+            if (!ctx.mounted) return;
+            messenger.showSnackBar(
+              SnackBar(
+                  content:
+                      Text(AppLocalizations.of(context)!.commonNotSavedSnack)),
+            );
+            return;
+          }
+          if (!ctx.mounted) return;
           Navigator.of(ctx).pop();
         },
       ),
@@ -350,7 +365,7 @@ class _HabitTile extends StatelessWidget {
 // ─── Alışkanlık Ekleme Sayfası ─────────────────────────────────
 
 class _AddHabitSheet extends StatefulWidget {
-  final void Function(Habit habit) onAdd;
+  final Future<void> Function(Habit habit) onAdd;
 
   const _AddHabitSheet({required this.onAdd});
 
@@ -540,10 +555,10 @@ class _AddHabitSheetState extends State<_AddHabitSheet> {
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
-              onPressed: () {
+              onPressed: () async {
                 final name = _nameController.text.trim();
                 if (name.isEmpty) return;
-                widget.onAdd(
+                await widget.onAdd(
                   Habit(
                     name: name,
                     icon: _selectedEmoji,

@@ -1,7 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/life/life_dashboard_screen.dart';
-import 'package:lifeos/features/brain/presentation/domain_content_screen.dart';
 import 'package:lifeos/features/life/screens/goal_setting_screen.dart';
 import 'package:lifeos/features/assets/screens/assets_list_screen.dart';
 import 'package:lifeos/features/assets/screens/asset_form_screen.dart';
@@ -37,14 +36,6 @@ final List<RouteBase> lifeRoutes = [
   GoRoute(
     path: '/life/journal',
     redirect: (_, _) => '/today',
-  ),
-  GoRoute(
-    path: '/life/daily-summary',
-    builder: (context, _) => DomainContentScreen(
-        title: AppLocalizations.of(context)!.lifeDailySummaryTitle,
-        items: const [],
-        emptyMessage:
-            AppLocalizations.of(context)!.brainDomainDailySummaryEmpty),
   ),
   // ── Assets (v2 L5 — vehicle_screen'in yerini alır) ──
   GoRoute(

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/domain/models/education/daily_task_progress.dart';
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
 
 /// Offline-first repository for DailyTaskProgress records.
 /// Supports multiple entries per task per day with proper aggregation.
@@ -41,7 +42,7 @@ class DailyTaskProgressRepository {
       if (Hive.isBoxOpen(boxName)) {
         _boxCache = Hive.box<Map>(boxName);
       } else {
-        _boxCache = await Hive.openBox<Map>(boxName);
+        _boxCache = await EncryptedBoxOpener.open<Map>(boxName);
         debugPrint('DailyTaskProgressRepo: Opened box $boxName on demand');
       }
     }
@@ -49,7 +50,7 @@ class DailyTaskProgressRepository {
       if (Hive.isBoxOpen(_completionBoxName)) {
         _completionBoxCache = Hive.box<Map>(_completionBoxName);
       } else {
-        _completionBoxCache = await Hive.openBox<Map>(_completionBoxName);
+        _completionBoxCache = await EncryptedBoxOpener.open<Map>(_completionBoxName);
         debugPrint(
             'DailyTaskProgressRepo: Opened box $_completionBoxName on demand');
       }

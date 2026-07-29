@@ -1,12 +1,42 @@
 import 'package:flutter/foundation.dart';
 import 'package:meta/meta.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:uuid/uuid.dart';
+import 'package:lifeos/app/di/repository_providers.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/domain/models/cross_module/daily_entry.dart';
 import 'package:lifeos/features/journal/domain/models/journal_entry.dart';
 
 final journalProvider =
     StateNotifierProvider<JournalProvider, JournalState>((ref) {
-  return JournalProvider();
+  // v2 E3 (denetim 2026-07-29): /weekly "Günlük girişi" metriğinin
+  // (kLifeEntryCount ← Drift dailyEntries.hasLifeEntry) onboarding dışında
+  // HİÇBİR runtime yazarı yoktu — metrik yapısal olarak donuktu. Gerçek
+  // kullanıcı eylemi = günlük kaydı; başarılı her kayıtta gün satırının
+  // hasLifeEntry bayrağı kaldırılır (upsert; diğer modül bayrakları korunur,
+  // yazım LogChangedEvent yayar → özet arka planda tazelenir).
+  return JournalProvider(onEntryPersisted: (date) async {
+    final dateStr = '${date.year.toString().padLeft(4, '0')}-'
+        '${date.month.toString().padLeft(2, '0')}-'
+        '${date.day.toString().padLeft(2, '0')}';
+    final existing = await ref
+        .read(crossModuleReadRepositoryProvider)
+        .getDailyEntry(dateStr);
+    if (existing?.hasLifeEntry == true) return; // zaten işaretli
+    final now = DateTime.now().toUtc();
+    await ref.read(crossModuleWriteRepositoryProvider).insertDailyEntry(
+          DailyEntry(
+            id: existing?.id ?? const Uuid().v4(),
+            date: dateStr,
+            hasHealthEntry: existing?.hasHealthEntry ?? false,
+            hasEducationEntry: existing?.hasEducationEntry ?? false,
+            hasFinanceEntry: existing?.hasFinanceEntry ?? false,
+            hasLifeEntry: true,
+            createdAt: existing?.createdAt ?? now,
+            updatedAt: now,
+          ),
+        );
+  });
 });
 
 class JournalState {
@@ -52,9 +82,14 @@ class JournalState {
 class JournalProvider extends StateNotifier<JournalState> {
   static const String _journalBox = 'journal_entries';
 
-  JournalProvider() : super(const JournalState()) {
+  JournalProvider({this.onEntryPersisted}) : super(const JournalState()) {
     _initialize();
   }
+
+  /// v2 E3: başarılı kayıt sonrası çağrılan metrik köprüsü (Drift
+  /// dailyEntries.hasLifeEntry). Köprü hatası GÜNLÜĞÜ etkilemez — yazım
+  /// zaten diskte; yalnız haftalık metrik o gün eksik kalır.
+  final Future<void> Function(DateTime date)? onEntryPersisted;
 
   void _initialize() {
     _loadEntries();
@@ -94,7 +129,17 @@ class JournalProvider extends StateNotifier<JournalState> {
       state = state.copyWith(error: 'Failed to add entry: $e');
       return false;
     }
-    // Yazma diskte. Listeyi tazelemek AYRI bir iş; başarısız olursa kendi
+    // Yazma diskte. Metrik köprüsü (E3) ayrı ve yumuşak: hatası günlük
+    // yazımını "başarısız" YAPMAZ (veri diskte), yalnız loglanır.
+    final hook = onEntryPersisted;
+    if (hook != null) {
+      try {
+        await hook(entry.date);
+      } catch (e) {
+        debugPrint('Journal→dailyEntries köprüsü başarısız: $e');
+      }
+    }
+    // Listeyi tazelemek AYRI bir iş; başarısız olursa kendi
     // hatasını yazar ama bu "kaydedilemedi" DEMEK DEĞİLDİR.
     _loadEntries();
     return true;
@@ -111,7 +156,14 @@ class JournalProvider extends StateNotifier<JournalState> {
   }
 
   /// Delete an entry by ID
+  ///
+  /// v2 P2 (adversarial tur 2026-07-29): silme köprüyü ÇAĞIRMIYORDU — bir
+  /// günün tek günlük girişi silinse bile `/weekly` "Günlük girişi" o günü
+  /// saymaya devam ediyordu (L-044'ün "silinen rutin hâlâ %100" vakasının
+  /// yeni hâli). Silinen girdinin günü köprüye bildirilir; köprü o günde
+  /// başka giriş kalmadıysa bayrağı düşürür.
   Future<void> deleteEntry(String id) async {
+    final removedDate = getEntryById(id)?.date;
     try {
       final rawData = HiveService.readBox(_journalBox) as List?;
       if (rawData != null) {
@@ -128,6 +180,14 @@ class JournalProvider extends StateNotifier<JournalState> {
         await HiveService.writeBox(_journalBox, data);
       }
       _loadEntries();
+      final hook = onEntryPersisted;
+      if (hook != null && removedDate != null) {
+        try {
+          await hook(removedDate);
+        } catch (e) {
+          debugPrint('Journal→dailyEntries köprüsü (silme) başarısız: $e');
+        }
+      }
     } catch (e) {
       state = state.copyWith(error: 'Failed to delete entry: $e');
     }
@@ -288,48 +348,11 @@ class JournalProvider extends StateNotifier<JournalState> {
     }
   }
 
-  /// Migrate legacy daily notes to journal entries (one-time migration)
-  Future<void> migrateLegacyNotes() async {
-    try {
-      final legacyNotes = HiveService.readDailyNotes();
-      if (legacyNotes.isEmpty) return;
-
-      final existingIds = state.entries.map((e) => e.id).toSet();
-
-      for (final note in legacyNotes) {
-        final dateKeyStr = note['dateKey'] as String?;
-        final noteContent = note['note'] as String? ?? '';
-
-        if (dateKeyStr == null || dateKeyStr.isEmpty || noteContent.isEmpty) {
-          continue;
-        }
-
-        // Skip if we've already migrated this
-        if (existingIds.contains(dateKeyStr)) {
-          continue;
-        }
-
-        try {
-          final date = DateTime.parse(dateKeyStr);
-          final lines = noteContent.split('\n');
-          final title = lines.isNotEmpty ? lines.first : 'Journal Entry';
-
-          final entry = JournalEntry.create(
-            date: date,
-            title: title,
-            content: noteContent,
-            sentiment: 'neutral',
-          );
-
-          await _saveEntry(entry);
-        } catch (_) {
-          // Skip malformed entries
-        }
-      }
-
-      _loadEntries();
-    } catch (e) {
-      debugPrint('Failed to migrate legacy notes: $e');
-    }
-  }
+  // v2 L-089: `migrateLegacyNotes()` SİLİNDİ. 0 çağıranlıydı, idempotent
+  // değildi (id eşleşme kontrolü dateKey'e bakıyordu, id'ler UUID) ve
+  // docstring'i "ezer" derken kod birleştiriyordu. Kanıt: legacy kutuya
+  // yazan tek UI v3.3'te (2026-02) kalktı, ilk mağaza build'i Haziran 2026 —
+  // hiçbir gerçek kullanıcıda legacy not yok. Eski bir YEDEK geri yüklenirse
+  // 'notes' bölümü artık restore sınırında (HiveService.restoreBackupFromJson)
+  // deterministik id'yle journal girdisine çevriliyor.
 }

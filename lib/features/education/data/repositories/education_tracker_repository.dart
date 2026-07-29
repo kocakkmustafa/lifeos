@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/features/education/domain/entities/education_tracker.dart';
 import 'package:lifeos/features/education/data/models/education_tracker_model.dart';
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
 
 /// CRUD for education trackers. Uses Hive box education_trackers.
 class EducationTrackerRepository {
@@ -13,7 +14,7 @@ class EducationTrackerRepository {
     if (Hive.isBoxOpen(boxName)) {
       _boxCache = Hive.box<Map>(boxName);
     } else {
-      _boxCache = await Hive.openBox<Map>(boxName);
+      _boxCache = await EncryptedBoxOpener.open<Map>(boxName);
     }
     return _boxCache!;
   }

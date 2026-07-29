@@ -15,12 +15,9 @@ final selectedDateProvider = StateProvider<DateTime>((ref) {
 
 // ─── DOMAIN PROVIDERS ────────────────────────────────────────────────────────
 
-// 1. Health Score Provider
-final healthScoreProvider =
-    FutureProvider.family<HealthScoreModel, DateTime>((ref, date) async {
-  final repository = ref.watch(healthRepositoryProvider);
-  return repository.getDailyScore(date);
-});
+// v2 C dalgası (2026-07-29): healthScoreProvider SÖKÜLDÜ — üretimde
+// OLMAYAN 'health_scores' tablosunu sorguluyordu (L-041 kanıtı) ve hiçbir
+// ekran tüketmiyordu; hata sessizce yutulup boş modele düşüyordu.
 
 // v2 L-043 — 2..5 numaralı provider'lar (fitness / nutrition / vitals /
 // bodyComp) SÖKÜLDÜ: yazarı olmayan Hive anahtarlarını okuyorlardı, yani

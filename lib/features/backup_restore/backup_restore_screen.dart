@@ -239,7 +239,7 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
             Text(l10n.backupPreviewCategories(preview.categoriesCount)),
             Text(l10n.backupPreviewEntries(preview.entriesCount)),
             Text(l10n.backupPreviewPlans(preview.plansCount)),
-            Text(l10n.backupPreviewNotes(preview.notesCount)),
+            Text(l10n.backupPreviewNotes(preview.journalCount)),
             if (preview.invalidCount > 0)
               Text(l10n.backupPreviewSkippedInvalid(preview.invalidCount)),
           ],

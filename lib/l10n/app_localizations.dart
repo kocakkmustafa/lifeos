@@ -5424,6 +5424,48 @@ abstract class AppLocalizations {
   /// **'Tracking + progress'**
   String get lifeHubHabitsSub;
 
+  /// No description provided for @lifeHubLifeCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Life center'**
+  String get lifeHubLifeCenter;
+
+  /// No description provided for @lifeHubLifeCenterSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Log what mattered today — it feeds your alignment score'**
+  String get lifeHubLifeCenterSub;
+
+  /// No description provided for @todayQuickChipLifeCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'+ life center'**
+  String get todayQuickChipLifeCenter;
+
+  /// No description provided for @lifeHubLifestyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lifestyle'**
+  String get lifeHubLifestyle;
+
+  /// No description provided for @lifeHubLifestyleSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Films, series, books and games captured from your journal'**
+  String get lifeHubLifestyleSub;
+
+  /// No description provided for @lifeHubTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'Template browser'**
+  String get lifeHubTemplates;
+
+  /// No description provided for @lifeHubTemplatesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready-made programs across every domain'**
+  String get lifeHubTemplatesSub;
+
   /// No description provided for @lifeHubSectionTemplates.
   ///
   /// In en, this message translates to:
@@ -9255,6 +9297,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sync started.'**
   String get settingsSyncStartedSnack;
+
+  /// No description provided for @settingsSyncDoneSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync complete — your data is up to date.'**
+  String get settingsSyncDoneSnack;
+
+  /// No description provided for @settingsSyncFailedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync failed: {error}'**
+  String settingsSyncFailedSnack(Object error);
 
   /// No description provided for @settingsRowExportTitle.
   ///
@@ -13708,6 +13762,36 @@ abstract class AppLocalizations {
   /// **'{price}/mo · renews automatically · cancel anytime'**
   String pw2PriceCaption(Object price);
 
+  /// No description provided for @pw2PriceCaptionYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'{price}/yr · renews automatically · cancel anytime'**
+  String pw2PriceCaptionYearly(Object price);
+
+  /// No description provided for @pw2PeriodMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get pw2PeriodMonthly;
+
+  /// No description provided for @pw2PeriodYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get pw2PeriodYearly;
+
+  /// No description provided for @pw2YearlySavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Save {percent}%'**
+  String pw2YearlySavings(Object percent);
+
+  /// No description provided for @pw2YearlyTrialNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The free trial applies to monthly plans — the yearly plan starts right away.'**
+  String get pw2YearlyTrialNote;
+
   /// No description provided for @pw2NoTrialNote.
   ///
   /// In en, this message translates to:
@@ -13905,6 +13989,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No bloodwork logged yet.'**
   String get healthEmptyBloodwork;
+
+  /// No description provided for @healthPillMinutesKcal.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min · {kcal} kcal'**
+  String healthPillMinutesKcal(Object kcal, Object minutes);
+
+  /// No description provided for @healthPillMacros.
+  ///
+  /// In en, this message translates to:
+  /// **'P {p} · C {c} · F {f}'**
+  String healthPillMacros(Object c, Object f, Object p);
+
+  /// No description provided for @healthPillSleepDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h {minutes}m sleep'**
+  String healthPillSleepDuration(Object hours, Object minutes);
+
+  /// No description provided for @healthHubWorkoutLogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log a workout'**
+  String get healthHubWorkoutLogTitle;
+
+  /// No description provided for @healthHubWorkoutLogSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength or cardio session with duration and calories'**
+  String get healthHubWorkoutLogSub;
+
+  /// No description provided for @healthHubNutritionLogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log a meal'**
+  String get healthHubNutritionLogTitle;
+
+  /// No description provided for @healthHubNutritionLogSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal with calories and macros — nothing is estimated'**
+  String get healthHubNutritionLogSub;
 
   /// No description provided for @healthEmptyMeasurementHistory.
   ///
@@ -14206,12 +14332,6 @@ abstract class AppLocalizations {
   /// **'Save'**
   String get healthLogSave;
 
-  /// No description provided for @healthLogRequiredField.
-  ///
-  /// In en, this message translates to:
-  /// **'Required'**
-  String get healthLogRequiredField;
-
   /// No description provided for @healthLogPositiveNumber.
   ///
   /// In en, this message translates to:
@@ -14230,11 +14350,11 @@ abstract class AppLocalizations {
   /// **'Couldn\'t save — nothing was written, try again.'**
   String get healthLogFailedSnack;
 
-  /// No description provided for @healthDietFromAiJournal.
+  /// No description provided for @commonNotSavedSnack.
   ///
   /// In en, this message translates to:
-  /// **'From AI journal · {calories} kcal'**
-  String healthDietFromAiJournal(int calories);
+  /// **'Couldn\'t apply — nothing changed. Try again.'**
+  String get commonNotSavedSnack;
 
   /// No description provided for @healthVitalRestingHr.
   ///
@@ -14341,7 +14461,7 @@ abstract class AppLocalizations {
   /// No description provided for @monthlySummarySection.
   ///
   /// In en, this message translates to:
-  /// **'THIS MONTH'**
+  /// **'MONTH SUMMARY'**
   String get monthlySummarySection;
 
   /// No description provided for @weeklyMetricHabits.
@@ -14623,7 +14743,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupPreviewNotes.
   ///
   /// In en, this message translates to:
-  /// **'Notes: {count}'**
+  /// **'Journal entries: {count}'**
   String backupPreviewNotes(int count);
 
   /// No description provided for @backupPreviewSkippedInvalid.
@@ -18118,6 +18238,12 @@ abstract class AppLocalizations {
   /// **'Cancelled.'**
   String get aiJournalStatusCancelled;
 
+  /// No description provided for @aiJournalNothingApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing could be saved — your text is still here. Try again or log it manually.'**
+  String get aiJournalNothingApplied;
+
   /// No description provided for @aiJournalStatusApplied.
   ///
   /// In en, this message translates to:
@@ -18127,7 +18253,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiJournalCloudDisabled.
   ///
   /// In en, this message translates to:
-  /// **'Cloud AI is switched off in this build, so nothing is sent anywhere. Use the quick-capture bar on Today — it parses your text on the device.'**
+  /// **'On-device AI isn\'t set up yet — download the model in Brain Setup and this works fully offline. Nothing is ever sent anywhere.'**
   String get aiJournalCloudDisabled;
 
   /// No description provided for @aiJournalStatusError.

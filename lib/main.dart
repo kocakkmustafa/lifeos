@@ -40,30 +40,40 @@ final kAppLaunchTime = DateTime.now();
 /// `--dart-define=HUGGINGFACE_TOKEN=hf_...` ile geçilir; boşsa cihaz-içi AI
 /// model indirmesi başarısız olur ve [LocalAiService] güvenli boş yola düşer.
 /// FlutterGemma.initialize boot'ta token boş olsa bile güvenle çağrılır.
-const String _kHuggingFaceToken =
-    String.fromEnvironment('HUGGINGFACE_TOKEN', defaultValue: '');
+const String _kHuggingFaceToken = String.fromEnvironment(
+  'HUGGINGFACE_TOKEN',
+  defaultValue: '',
+);
 
 /// Cihaz-içi AI model profili — `--dart-define=GEMMA_PROFILE=basic|standard|full`.
 /// Boş → varsayılan **standard** (Gemma 4 E2B). Flagship'te tam çok-modlu (E4B +
 /// native ses) testi için `full`; ≤4GB cihaz için `basic` (1B). (İleride cihaz-RAM
 /// otomatik tiering'i bunun yerini alabilir.)
-const String _kGemmaProfile =
-    String.fromEnvironment('GEMMA_PROFILE', defaultValue: '');
+const String _kGemmaProfile = String.fromEnvironment(
+  'GEMMA_PROFILE',
+  defaultValue: '',
+);
 
 /// Dış public-veri anahtarları: CoinGecko (kripto) + Finnhub (ABD hisse YEDEĞİ +
 /// 2. haber kaynağı). Hisse/haber Yahoo'dan KEYSİZ de gelir; hava (Open-Meteo) +
 /// kur (Frankfurter) zaten keysiz. Hepsi opsiyonel — anahtarsız da çalışır. PII
 /// taşımaz (yalnız public fiyat/haber); externalData yeteneği (Tam katman) altında.
-const String _kCoinGeckoKey =
-    String.fromEnvironment('COINGECKO_API_KEY', defaultValue: '');
-const String _kFinnhubKey =
-    String.fromEnvironment('FINNHUB_API_KEY', defaultValue: '');
+const String _kCoinGeckoKey = String.fromEnvironment(
+  'COINGECKO_API_KEY',
+  defaultValue: '',
+);
+const String _kFinnhubKey = String.fromEnvironment(
+  'FINNHUB_API_KEY',
+  defaultValue: '',
+);
 
 /// Sentry DSN injected at build time via `--dart-define=SENTRY_DSN=<dsn>`.
 /// Empty string disables Sentry — used in CI / local dev so we don't pollute
 /// the production project with synthetic errors.
-const String _kSentryDsn =
-    String.fromEnvironment('SENTRY_DSN', defaultValue: '');
+const String _kSentryDsn = String.fromEnvironment(
+  'SENTRY_DSN',
+  defaultValue: '',
+);
 
 /// Build-time channel marker — drives Sentry environment tagging and gating
 /// non-debug-only features (telemetry sample rates etc.).
@@ -79,7 +89,11 @@ Future<void> main() async {
   var isLogging = false;
 
   void safeLog(
-      String tag, String message, Object error, StackTrace? stackTrace) {
+    String tag,
+    String message,
+    Object error,
+    StackTrace? stackTrace,
+  ) {
     if (isLogging) return;
     isLogging = true;
     try {
@@ -100,7 +114,12 @@ Future<void> main() async {
       FlutterError.presentError(details);
     }
     ErrorHandler.handle(details.exception, details.stack);
-    safeLog('flutter', 'unhandled flutter error', details.exception, details.stack);
+    safeLog(
+      'flutter',
+      'unhandled flutter error',
+      details.exception,
+      details.stack,
+    );
   };
 
   PlatformDispatcher.instance.onError = (error, stack) {
@@ -113,105 +132,125 @@ Future<void> main() async {
     WidgetsFlutterBinding.ensureInitialized();
     StartupTracker.mark('T1: Binding initialized');
 
-    // ── Locale-aware date/number formatting (intl) ──
-    // Loads symbol data for all locales so DateFormat/NumberFormat render
-    // month names, separators, etc. in the active locale instead of failing
-    // back to en_US (or throwing LocaleDataException for non-en locales).
-    await initializeDateFormatting();
-
     // ── Init connectivity monitor (fast, non-blocking) ──
     unawaited(ConnectivityService.init());
 
     // ── Init local storage (Deferred to BootScreen) ──
     // ── Init Supabase (deferred to prevent blocking cold start) ──
-    unawaited(Future(() async {
-      if (!kE2E) {
-        try {
-          final initialized = await SupabaseService.initialize();
-          if (initialized) {
-            try {
-              await SyncService.startBackground();
-            } catch (_) {}
-          }
-        } catch (_) {}
-      }
-    }));
+    unawaited(
+      Future(() async {
+        if (!kE2E) {
+          try {
+            final initialized = await SupabaseService.initialize();
+            if (initialized) {
+              try {
+                await SyncService.startBackground();
+              } catch (_) {}
+            }
+          } catch (_) {}
+        }
+      }),
+    );
 
     // ── LifeOS v2 "beyin" entegrasyonu (additif + güvenli) ──
     // Şifreli kalıcı beyin DB'si + cihaz-içi AI (flutter_gemma) override'ları.
     // HER adım graceful: brain açılmazsa/AI init patlasa bile uygulama AÇILIR.
+    //
+    // v2 B4 (denetim 2026-07-29): eskiden üç ağır await SERİ koşuyordu —
+    // initializeDateFormatting (tüm locale sembolleri) → beyin DB açılışı
+    // (keychain round-trip + SQLCipher SELECT 1) → FlutterGemma.initialize.
+    // İlk frame üçünün TOPLAMINI bekliyordu. Üçü birbirinden bağımsız →
+    // paralel koşarlar; soğuk açılış en yavaş tekine iner. (Beynin runApp
+    // SONRASINA tam ertelenmesi ayrı bir iş: override'lar container kurulumunda
+    // gerektiği için async-provider refaktörü ister — DEFTER'e kayıtlı.)
     final brainOverrides = <Override>[];
-    try {
-      // 1) Şifreli BrainDatabase (sqlite3mc + AppDatabase ile aynı anahtar).
-      //    Açılış başarısızsa factory kendi içinde in-memory'ye düşer.
-      final BrainOpenResult brainOpen = await openEncryptedBrainDatabase();
-      brainOverrides
-          .addAll(persistentBrainOverrides(brainOpen.db, mode: brainOpen.mode));
+    Future<void> initLocaleData() async {
+      // DateFormat/NumberFormat'ın aktif locale'de ay adı/ayraç üretebilmesi
+      // için sembol verisi (yoksa non-en locale'lerde LocaleDataException).
+      await initializeDateFormatting();
+    }
 
-      // 2) Cihaz-içi AI motorunu (flutter_gemma) DI'a tak. Stub-güvenli:
-      //    model/token yokken tüm çağrılar güvenli boş döner → override her
-      //    zaman güvenli (model indirmesi ileride lazy ensureReady ile olur).
-      brainOverrides.add(
-        localAiServiceProvider.overrideWith(
-          (ref) => FlutterGemmaLocalAiService(
-            profile: gemmaProfileFromName(_kGemmaProfile),
-          ),
-        ),
-      );
+    Future<void> initBrainWiring() async {
+      try {
+        // 1) Şifreli BrainDatabase (sqlite3mc + AppDatabase ile aynı anahtar).
+        //    Açılış başarısızsa factory kendi içinde in-memory'ye düşer.
+        final BrainOpenResult brainOpen = await openEncryptedBrainDatabase();
+        brainOverrides.addAll(
+          persistentBrainOverrides(brainOpen.db, mode: brainOpen.mode),
+        );
 
-      // 2b) Gerçek cihaz YAKALAMA impl'lerini DI'a tak: sesli Z-rapor (kayıt +
-      //     STT) + yemek fotoğrafı. Stub-güvenli: izin reddi/iptal → null döner,
-      //     üst katman güvenle ele alır (uygulama ASLA patlamaz). Native izin
-      //     metinleri Info.plist'te hazır (mikrofon/foto/kamera). Konum/geofence
-      //     servisi UI'sı gelince ayrıca aktive edilecek.
-      brainOverrides.add(
-        audioCaptureServiceProvider.overrideWith(
-          (ref) => RecordAudioCaptureService(),
-        ),
-      );
-      brainOverrides.add(
-        photoCaptureServiceProvider.overrideWith(
-          (ref) => ImagePickerPhotoCaptureService(),
-        ),
-      );
-
-      // 2c) Dış public-veri ağ geçidini GERÇEK HTTP impl'iyle tak (stub yerine).
-      //     Anahtarlar dart-define'dan; anahtarsız sağlayıcı zarifçe null döner
-      //     (keysiz Open-Meteo/Frankfurter yine çalışır). PII'siz public veri
-      //     (fiyat/haber/hava/kur); externalData yeteneği (Tam katman) altında.
-      brainOverrides.add(
-        publicDataGatewayProvider.overrideWith(
-          (ref) => HttpPublicDataGateway.network(
-            config: PublicDataConfig(
-              coinGeckoKey: _kCoinGeckoKey.isEmpty ? null : _kCoinGeckoKey,
-              finnhubKey: _kFinnhubKey.isEmpty ? null : _kFinnhubKey,
+        // 2) Cihaz-içi AI motorunu (flutter_gemma) DI'a tak. Stub-güvenli:
+        //    model/token yokken tüm çağrılar güvenli boş döner → override her
+        //    zaman güvenli (model indirmesi ileride lazy ensureReady ile olur).
+        brainOverrides.add(
+          localAiServiceProvider.overrideWith(
+            (ref) => FlutterGemmaLocalAiService(
+              profile: gemmaProfileFromName(_kGemmaProfile),
             ),
           ),
-        ),
-      );
-    } catch (e, s) {
-      // Beyin yığını kurulamazsa override'sız devam et (in-memory varsayılanlar
-      // brain_providers.dart'tan gelir) — uygulama yine açılır.
-      ErrorHandler.handle(e, s);
-      if (kDebugMode) {
-        debugPrint('[Brain] Boot wiring skipped (graceful). Error: $e');
+        );
+
+        // 2b) Gerçek cihaz YAKALAMA impl'lerini DI'a tak: sesli Z-rapor (kayıt +
+        //     STT) + yemek fotoğrafı. Stub-güvenli: izin reddi/iptal → null döner,
+        //     üst katman güvenle ele alır (uygulama ASLA patlamaz). Native izin
+        //     metinleri Info.plist'te hazır (mikrofon/foto/kamera). Konum/geofence
+        //     servisi UI'sı gelince ayrıca aktive edilecek.
+        brainOverrides.add(
+          audioCaptureServiceProvider.overrideWith(
+            (ref) => RecordAudioCaptureService(),
+          ),
+        );
+        brainOverrides.add(
+          photoCaptureServiceProvider.overrideWith(
+            (ref) => ImagePickerPhotoCaptureService(),
+          ),
+        );
+
+        // 2c) Dış public-veri ağ geçidini GERÇEK HTTP impl'iyle tak (stub yerine).
+        //     Anahtarlar dart-define'dan; anahtarsız sağlayıcı zarifçe null döner
+        //     (keysiz Open-Meteo/Frankfurter yine çalışır). PII'siz public veri
+        //     (fiyat/haber/hava/kur); externalData yeteneği (Tam katman) altında.
+        brainOverrides.add(
+          publicDataGatewayProvider.overrideWith(
+            (ref) => HttpPublicDataGateway.network(
+              config: PublicDataConfig(
+                coinGeckoKey: _kCoinGeckoKey.isEmpty ? null : _kCoinGeckoKey,
+                finnhubKey: _kFinnhubKey.isEmpty ? null : _kFinnhubKey,
+              ),
+            ),
+          ),
+        );
+      } catch (e, s) {
+        // Beyin yığını kurulamazsa override'sız devam et (in-memory varsayılanlar
+        // brain_providers.dart'tan gelir) — uygulama yine açılır.
+        ErrorHandler.handle(e, s);
+        if (kDebugMode) {
+          debugPrint('[Brain] Boot wiring skipped (graceful). Error: $e');
+        }
       }
     }
 
-    // 3) flutter_gemma çalışma zamanını boot'ta BİR KEZ başlat. Token boş olsa
-    //    da güvenli (init yalnız servis kaydı yapar; model indirmez). try/catch
-    //    ile sarılı — başarısızlık uygulamayı engellemez.
-    try {
-      await FlutterGemma.initialize(
-        huggingFaceToken:
-            _kHuggingFaceToken.isEmpty ? null : _kHuggingFaceToken,
-      );
-    } catch (e, s) {
-      ErrorHandler.handle(e, s);
-      if (kDebugMode) {
-        debugPrint('[Brain] FlutterGemma.initialize failed (graceful): $e');
+    // flutter_gemma çalışma zamanını boot'ta BİR KEZ başlat. Token boş olsa
+    // da güvenli (init yalnız servis kaydı yapar; model indirmez). try/catch
+    // ile sarılı — başarısızlık uygulamayı engellemez.
+    Future<void> initGemma() async {
+      try {
+        await FlutterGemma.initialize(
+          huggingFaceToken: _kHuggingFaceToken.isEmpty
+              ? null
+              : _kHuggingFaceToken,
+        );
+      } catch (e, s) {
+        ErrorHandler.handle(e, s);
+        if (kDebugMode) {
+          debugPrint('[Brain] FlutterGemma.initialize failed (graceful): $e');
+        }
       }
     }
+
+    // v2 B4: üç bağımsız hazırlık PARALEL — her biri kendi içinde graceful,
+    // Future.wait bu yüzden asla fırlatmaz.
+    await Future.wait([initLocaleData(), initBrainWiring(), initGemma()]);
 
     // ── Build provider tree and run app ──
     final container = ProviderContainer(
@@ -236,64 +275,64 @@ Future<void> main() async {
 
     logger = container.read(appHealthLoggerProvider);
 
-    final initDuration =
-        DateTime.now().difference(kAppLaunchTime).inMilliseconds;
+    final initDuration = DateTime.now()
+        .difference(kAppLaunchTime)
+        .inMilliseconds;
     container
         .read(performanceLoggerProvider.notifier)
         .logDuration('Cold Start (runApp)', initDuration);
 
     StartupTracker.mark('T4: runApp called');
-    runApp(UncontrolledProviderScope(
-      container: container,
-      child: const LifeOSApp(),
-    ));
-  }
-
-  Future<void> runWithSentry() async {
-    await SentryFlutter.init(
-      (options) {
-        options.dsn = _kSentryDsn;
-        options.environment = _kBuildEnv;
-        // Conservative sampling to keep quota low while capturing meaningful
-        // signal; bump after we have baseline data.
-        options.tracesSampleRate = kReleaseMode ? 0.2 : 1.0;
-        options.attachStacktrace = true;
-        options.enableAutoNativeBreadcrumbs = true;
-        // Privacy-first: never ship user PII to Sentry.
-        options.sendDefaultPii = false;
-        options.beforeSend = (event, hint) {
-          // Honour the in-app crash-reporting opt-out (Settings › Privacy):
-          // when off, drop the event entirely. Defaults ON; reads safely even
-          // before the meta box is open (see HiveService).
-          if (!HiveService.readCrashReportingEnabled()) return null;
-          // Strip obvious PII envelopes before transmission. The wider
-          // PII filtering layer lives in core/error/error_handler.dart.
-          event.user = null;
-          return event;
-        };
-        // Same opt-out for performance transactions.
-        options.beforeSendTransaction = (transaction, hint) {
-          if (!HiveService.readCrashReportingEnabled()) return null;
-          return transaction;
-        };
-      },
-      appRunner: bootstrap,
+    runApp(
+      UncontrolledProviderScope(container: container, child: const LifeOSApp()),
     );
   }
 
-  await runZonedGuarded(() async {
-    if (_kSentryDsn.isNotEmpty) {
-      await runWithSentry();
-    } else {
-      await bootstrap();
-    }
-  }, (error, stackTrace) {
-    ErrorHandler.handle(error, stackTrace);
-    safeLog('zone', 'unhandled async error', error, stackTrace);
-    if (_kSentryDsn.isNotEmpty) {
-      Sentry.captureException(error, stackTrace: stackTrace);
-    }
-  });
+  Future<void> runWithSentry() async {
+    await SentryFlutter.init((options) {
+      options.dsn = _kSentryDsn;
+      options.environment = _kBuildEnv;
+      // Conservative sampling to keep quota low while capturing meaningful
+      // signal; bump after we have baseline data.
+      options.tracesSampleRate = kReleaseMode ? 0.2 : 1.0;
+      options.attachStacktrace = true;
+      options.enableAutoNativeBreadcrumbs = true;
+      // Privacy-first: never ship user PII to Sentry.
+      options.sendDefaultPii = false;
+      options.beforeSend = (event, hint) {
+        // Honour the in-app crash-reporting opt-out (Settings › Privacy):
+        // when off, drop the event entirely. Defaults ON; reads safely even
+        // before the meta box is open (see HiveService).
+        if (!HiveService.readCrashReportingEnabled()) return null;
+        // Strip obvious PII envelopes before transmission. The wider
+        // PII filtering layer lives in core/error/error_handler.dart.
+        event.user = null;
+        return event;
+      };
+      // Same opt-out for performance transactions.
+      options.beforeSendTransaction = (transaction, hint) {
+        if (!HiveService.readCrashReportingEnabled()) return null;
+        return transaction;
+      };
+    }, appRunner: bootstrap);
+  }
+
+  await runZonedGuarded(
+    () async {
+      if (_kSentryDsn.isNotEmpty) {
+        await runWithSentry();
+      } else {
+        await bootstrap();
+      }
+    },
+    (error, stackTrace) {
+      ErrorHandler.handle(error, stackTrace);
+      safeLog('zone', 'unhandled async error', error, stackTrace);
+      if (_kSentryDsn.isNotEmpty) {
+        Sentry.captureException(error, stackTrace: stackTrace);
+      }
+    },
+  );
 }
 
 /// Faz 1.7: re-arms every persisted routine's reminder notification on app
@@ -313,8 +352,7 @@ Future<void> main() async {
 /// [DatabaseBootManager] to report [DbBootStatus.success] before touching
 /// the routines table, bounded so a stuck/failed boot (RecoveryScreen)
 /// can't poll forever in the background.
-Future<void> _rehydrateRoutineNotifications(
-    ProviderContainer container) async {
+Future<void> _rehydrateRoutineNotifications(ProviderContainer container) async {
   try {
     // init() is otherwise only called from the onboarding "enable
     // reminders" step. On relaunch (no onboarding replay) the notification
@@ -336,7 +374,8 @@ Future<void> _rehydrateRoutineNotifications(
         unawaited(container.read(homeWidgetServiceProvider).updateToday());
         return;
       }
-      final stillBooting = status == DbBootStatus.idle ||
+      final stillBooting =
+          status == DbBootStatus.idle ||
           status == DbBootStatus.loading ||
           status == DbBootStatus.migrating;
       if (!stillBooting) {
@@ -344,7 +383,8 @@ Future<void> _rehydrateRoutineNotifications(
         // touch; skip rehydrate for this launch rather than wait forever.
         if (kDebugMode) {
           debugPrint(
-              '[Notifications] rehydrate skipped — DB boot failed ($status)');
+            '[Notifications] rehydrate skipped — DB boot failed ($status)',
+          );
         }
         return;
       }

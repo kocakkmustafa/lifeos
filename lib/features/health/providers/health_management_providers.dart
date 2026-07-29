@@ -184,8 +184,8 @@ class NutritionManagementNotifier
           )
         : item.copyWith(updatedAt: now);
     final list = [...state.plans, newItem];
+    await _repo.saveAll(list); // yazma önce (meds'teki not)
     state = state.copyWith(plans: list);
-    await _repo.saveAll(list);
   }
 
   Future<void> update(NutritionPlanModel item) async {
@@ -193,14 +193,14 @@ class NutritionManagementNotifier
         .map((e) =>
             e.id == item.id ? item.copyWith(updatedAt: DateTime.now()) : e)
         .toList();
+    await _repo.saveAll(list); // yazma önce (meds'teki not)
     state = state.copyWith(plans: list);
-    await _repo.saveAll(list);
   }
 
   Future<void> delete(String id) async {
     final list = state.plans.where((e) => e.id != id).toList();
+    await _repo.saveAll(list); // yazma önce (meds'teki not)
     state = state.copyWith(plans: list);
-    await _repo.saveAll(list);
   }
 }
 
@@ -240,8 +240,12 @@ class MedsManagementNotifier extends StateNotifier<MedsManagementState> {
           )
         : item.copyWith(updatedAt: now);
     final list = [...state.items, newItem];
-    state = state.copyWith(items: list);
+    // v2 B-P0 (denetim 2026-07-29): eskiden state ÖNCE güncellenip sonra
+    // yazılıyordu — diske yazma patlarsa bellek "kaydedildi" sanıyor, liste
+    // hiç kaydedilmemiş ögeyi gösteriyordu (bellek/disk split-brain).
+    // Yazma ÖNCE; istisna çağırana taşınır, state yalnız başarıda değişir.
     await _repo.saveAll(list);
+    state = state.copyWith(items: list);
   }
 
   Future<void> update(MedManagementModel item) async {
@@ -249,13 +253,13 @@ class MedsManagementNotifier extends StateNotifier<MedsManagementState> {
         .map((e) =>
             e.id == item.id ? item.copyWith(updatedAt: DateTime.now()) : e)
         .toList();
+    await _repo.saveAll(list); // yazma önce (yukarıdaki not)
     state = state.copyWith(items: list);
-    await _repo.saveAll(list);
   }
 
   Future<void> delete(String id) async {
     final list = state.items.where((e) => e.id != id).toList();
+    await _repo.saveAll(list); // yazma önce (yukarıdaki not)
     state = state.copyWith(items: list);
-    await _repo.saveAll(list);
   }
 }

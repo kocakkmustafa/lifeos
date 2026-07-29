@@ -179,8 +179,14 @@ class SummaryOrchestrator implements SummaryRecomputeRunner {
 
         if (existingWeek?.sourceVersionHash != newWeek.sourceVersionHash) {
           await _summaryRepo.upsertWeeklySummary(newWeek);
+          // v2 L-078: ay ataması artık GÜN-BAZLI. Bir hafta iki aya
+          // yayılabilir (31 Ağustos'ta başlayan hafta Eylül günleri taşır) →
+          // değişen hafta İKİ ayın da özetini etkileyebilir; ikisi de
+          // yeniden hesaplanır.
           affectedMonths
               .add(WeeklySummaryCalculator.getMonthString(weekStartDt));
+          affectedMonths
+              .add(WeeklySummaryCalculator.getMonthString(weekEndDt));
         } else if (kDebugMode) {
           print(
               '[SummaryOrchestrator] Week $weekStart hash match. Skipping DB write.');
@@ -188,25 +194,107 @@ class SummaryOrchestrator implements SummaryRecomputeRunner {
       }
 
       for (final monthStr in affectedMonths) {
-        final weeksInMonth =
-            await _summaryRepo.getWeeklySummariesForMonth(monthStr);
-        final newMonth = MonthlySummaryCalculator.compute(
-          month: monthStr,
-          weeks: weeksInMonth,
-          clock: _clock,
-        );
-        final existingMonth = await _summaryRepo.getMonthlySummary(monthStr);
-        if (existingMonth?.sourceWeekHash != newMonth.sourceWeekHash) {
-          await _summaryRepo.upsertMonthlySummary(newMonth);
-        } else if (kDebugMode) {
-          print(
-              '[SummaryOrchestrator] Month $monthStr hash match. Skipping DB write.');
-        }
+        await recomputeMonth(monthStr);
       }
     } finally {
       for (final week in targetWeeks) {
         _inFlight.remove(week);
       }
+    }
+  }
+
+  /// v2 L-078: aylık özet TAKVİM AYININ ham loglarından, gün-bazlı hesaplanır.
+  ///
+  /// Eski yol haftalık özetleri hafta BAŞLANGICINA göre topluyordu — ay
+  /// sınırındaki haftalar yanlış aya sayılıyordu. `monthlySummaryProvider`
+  /// bu metodu görüntüleme anında da çağırır (haftalıkla aynı kendini-onaran
+  /// desen); eski hafta-bazlı satırlar hash uyuşmadığı için ilk okumada
+  /// gün-bazlı içerikle üzerine yazılır — ayrı bir veri migrasyonu gerekmez.
+  @override
+  Future<void> recomputeMonth(String month) async {
+    final parts = month.split('-');
+    final year = int.tryParse(parts.first);
+    final m = parts.length > 1 ? int.tryParse(parts[1]) : null;
+    if (year == null || m == null) return;
+
+    final first = DateTime(year, m, 1);
+    // Takvim aritmetiği (L-062/L-085 dersi): bir sonraki ayın 0'ıncı günü =
+    // bu ayın son günü. Duration eklemek DST sınırında gün kaydırabiliyor.
+    final last = DateTime(year, m + 1, 0);
+    String fmt(DateTime d) =>
+        '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+    final startStr = fmt(first);
+    final endStr = fmt(last);
+
+    // Haftalık kolla AYNI filtre disiplini: soft-delete dışarıda (L-044).
+    final healthLogs = await (_db.select(_db.healthDailyLogs)
+          ..where((t) =>
+              t.date.isBetweenValues(startStr, endStr) & t.deletedAt.isNull()))
+        .get();
+    final studyLogs = await (_db.select(_db.studyDailyLogs)
+          ..where((t) =>
+              t.date.isBetweenValues(startStr, endStr) & t.deletedAt.isNull()))
+        .get();
+    final routineLogs = await (_db.select(_db.routineLogs)
+          ..where((t) =>
+              t.date.isBetweenValues(startStr, endStr) & t.deletedAt.isNull()))
+        .get();
+    final dailyEntries = await (_db.select(_db.dailyEntries)
+          ..where((t) =>
+              t.date.isBetweenValues(startStr, endStr) & t.deletedAt.isNull()))
+        .get();
+    final alignmentDays = await (_db.select(_db.alignmentDays)
+          ..where((t) =>
+              t.date.isBetweenValues(startStr, endStr) & t.deletedAt.isNull()))
+        .get();
+
+    final habitLogsOrNull = _habitLogReader == null
+        ? const <dynamic>[]
+        : await _habitLogReader(first, last);
+    final habitReadFailed = habitLogsOrNull == null;
+    final habitLogs = habitLogsOrNull ?? const <dynamic>[];
+
+    var newMonth = MonthlySummaryCalculator.computeFromRawLogs(
+      month: month,
+      healthLogs: healthLogs,
+      studyLogs: studyLogs,
+      routineLogs: routineLogs,
+      dailyEntries: dailyEntries,
+      alignmentDays: alignmentDays,
+      habitLogs: habitLogs,
+      clock: _clock,
+    );
+
+    final existingMonth = await _summaryRepo.getMonthlySummary(month);
+
+    // Haftalık kolla aynı L-083 kuralı: alışkanlık okuması BAŞARISIZSA o
+    // metriği önceki değerinden taşı, gerisini tazele.
+    if (habitReadFailed && existingMonth != null) {
+      final carried =
+          existingMonth.metrics[WeeklySummaryCalculator.kHabitsCompleted];
+      if (carried != null) {
+        newMonth = newMonth.copyWith(metrics: {
+          ...newMonth.metrics,
+          WeeklySummaryCalculator.kHabitsCompleted: carried,
+        });
+      }
+    }
+
+    // Hiç ham kaydı olmayan ay için satır AÇILMAZ (L-044 koruması) —
+    // satır zaten varsa yazılır ki silinen loglar özete yansısın.
+    final hasAnySource = healthLogs.isNotEmpty ||
+        studyLogs.isNotEmpty ||
+        routineLogs.isNotEmpty ||
+        dailyEntries.isNotEmpty ||
+        alignmentDays.isNotEmpty ||
+        habitLogs.isNotEmpty;
+    if (!hasAnySource && existingMonth == null) return;
+
+    if (existingMonth?.sourceWeekHash != newMonth.sourceWeekHash) {
+      await _summaryRepo.upsertMonthlySummary(newMonth);
+    } else if (kDebugMode) {
+      print(
+          '[SummaryOrchestrator] Month $month hash match. Skipping DB write.');
     }
   }
 }

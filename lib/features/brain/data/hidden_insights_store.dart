@@ -1,4 +1,5 @@
 import 'package:hive_ce/hive.dart';
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
 
 /// Hive box holding correlation-insight keys ("metricA__metricB") the user
 /// marked "wrong · hide". Persisted so a dismissed pattern STAYS dismissed
@@ -9,7 +10,7 @@ const String hiddenInsightsBoxName = 'brain_hidden_insights';
 
 Future<Box<dynamic>> _box() async => Hive.isBoxOpen(hiddenInsightsBoxName)
     ? Hive.box(hiddenInsightsBoxName)
-    : await Hive.openBox(hiddenInsightsBoxName);
+    : await EncryptedBoxOpener.open(hiddenInsightsBoxName);
 
 /// Loads all hidden insight keys. Best-effort: returns empty on failure.
 Future<Set<String>> loadHiddenInsightKeys() async {
