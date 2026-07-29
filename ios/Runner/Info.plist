@@ -78,6 +78,15 @@
 	<string>LifeOS uses speech recognition to transcribe your voice journal and Z-Report recordings on device. This permission is optional.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>LifeOS reads steps, heart rate and heart rate variability, sleep, workouts, weight, and blood oxygen data to build your health summaries. Your data stays encrypted on your device.</string>
+	<!-- 2026-07-29: ASC ingestion bu anahtar OLMADAN reddediyor (90683).
+	     LifeOS Apple Sağlık'a YAZMAZ (K18(a): read-only) — ama HealthKit
+	     yetkisi beyan edildiği için Apple'ın statik analizi yazma API'lerini
+	     görüyor ve purpose string ŞART koşuyor (hata mesajının kendi ifadesi:
+	     "your app might not use these APIs, a purpose string is still
+	     required"). Metin bu yüzden olmayan bir yetenek VAAT ETMEZ; gerçeği
+	     söyler. Yazma özelliği eklenirse bu metin de güncellenmelidir. -->
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>LifeOS only reads from Apple Health to build your summaries — it does not write any data back. This description is required because the health framework the app uses also contains writing APIs.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
