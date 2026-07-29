@@ -3073,6 +3073,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get lifeFreqCustom => 'Personnalisé';
 
   @override
+  String get lifeFreqFlexible => 'Flexible';
+
+  @override
+  String get lifeWeeklyTargetLabel => 'Days per week';
+
+  @override
+  String get lifeWeeklyTargetHint =>
+      'Missing a day won\'t break anything — only the week counts.';
+
+  @override
+  String lifeWeeklyProgress(Object done, Object target) {
+    return '$done/$target this week';
+  }
+
+  @override
   String get lifeAddHabitButton => 'Ajouter une habitude';
 
   @override
@@ -4700,6 +4715,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get routinesReminderNone => 'Aucun rappel (en ajouter un)';
+
+  @override
+  String routinesReminderSuggestion(Object time) {
+    return 'You usually log around $time';
+  }
+
+  @override
+  String get routinesReminderUseSuggestion => 'Use';
 
   @override
   String get routinesReminderComingSoon =>

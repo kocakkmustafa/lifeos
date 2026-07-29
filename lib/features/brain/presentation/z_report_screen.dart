@@ -421,14 +421,22 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
           if (_photoPaths.isNotEmpty) ...[
             const SizedBox(height: LifeTokens.space3),
             _PhotoStrip(paths: _photoPaths, onRemove: _removePhoto),
-            const SizedBox(height: LifeTokens.space2),
-            Text(
-              AppLocalizations.of(context)!.brainZReportAutoAnalyzed,
-              style: LifeType.caption(context).copyWith(
-                fontSize: 12,
-                color: LifeTokens.inkTertiary,
+            // v2 AI şeffaflığı (denetim 2026-07-29): bu satır KOŞULSUZ
+            // "AI hazır olunca otomatik analiz edilir" diyordu — analiz
+            // yapıldıktan (ya da başarısız olduktan) SONRA bile. Kullanıcı
+            // üstteki "zaten analiz edildi" kartıyla bu ileri-zaman cümlesini
+            // aynı anda görebiliyordu. Artık yalnız GERÇEKTEN bekleyen bir
+            // analiz varken görünür.
+            if (!_photosDescribed) ...[
+              const SizedBox(height: LifeTokens.space2),
+              Text(
+                AppLocalizations.of(context)!.brainZReportAutoAnalyzed,
+                style: LifeType.caption(context).copyWith(
+                  fontSize: 12,
+                  color: LifeTokens.inkTertiary,
+                ),
               ),
-            ),
+            ],
           ],
 
           const SizedBox(height: LifeTokens.space6),

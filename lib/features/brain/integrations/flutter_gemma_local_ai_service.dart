@@ -422,12 +422,22 @@ class FlutterGemmaLocalAiService implements LocalAiService {
   Future<AiModelInfo> activeModel() async {
     await ensureReady();
     if (!_loaded) return AiModelInfo.none;
+    // v2 AI şeffaflığı (denetim 2026-07-29): kapasiteler STATİK spec'ten
+    // geliyordu, çalışma zamanı gerçeğinden değil. `AiCapability.embed`
+    // hiçbir profilde tanımlı DEĞİL — ama `embed()` gerçekten çalışıyor ve
+    // beyin hücrelerinin indekslenmesi/soru-cevap dayanağı buna bağlı.
+    // Sonuç: kullanıcı "anlamsal arama çalışıyor mu?" sorusunun cevabını
+    // hiçbir yerde göremiyordu; grounded=false gördüğünde nedenini
+    // bilemiyordu. Kapasite listesi artık gerçeği söylüyor.
     return AiModelInfo(
       modelId: _spec.modelId,
       tier: _spec.tier,
       downloaded: _downloaded,
       loaded: _loaded,
-      capabilities: _spec.capabilities,
+      capabilities: {
+        ..._spec.capabilities,
+        if (_embeddingModel != null) AiCapability.embed,
+      },
     );
   }
 
