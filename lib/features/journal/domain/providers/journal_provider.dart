@@ -156,7 +156,14 @@ class JournalProvider extends StateNotifier<JournalState> {
   }
 
   /// Delete an entry by ID
+  ///
+  /// v2 P2 (adversarial tur 2026-07-29): silme köprüyü ÇAĞIRMIYORDU — bir
+  /// günün tek günlük girişi silinse bile `/weekly` "Günlük girişi" o günü
+  /// saymaya devam ediyordu (L-044'ün "silinen rutin hâlâ %100" vakasının
+  /// yeni hâli). Silinen girdinin günü köprüye bildirilir; köprü o günde
+  /// başka giriş kalmadıysa bayrağı düşürür.
   Future<void> deleteEntry(String id) async {
+    final removedDate = getEntryById(id)?.date;
     try {
       final rawData = HiveService.readBox(_journalBox) as List?;
       if (rawData != null) {
@@ -173,6 +180,14 @@ class JournalProvider extends StateNotifier<JournalState> {
         await HiveService.writeBox(_journalBox, data);
       }
       _loadEntries();
+      final hook = onEntryPersisted;
+      if (hook != null && removedDate != null) {
+        try {
+          await hook(removedDate);
+        } catch (e) {
+          debugPrint('Journal→dailyEntries köprüsü (silme) başarısız: $e');
+        }
+      }
     } catch (e) {
       state = state.copyWith(error: 'Failed to delete entry: $e');
     }

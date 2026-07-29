@@ -34,13 +34,27 @@ class _BootScreenState extends ConsumerState<BootScreen> {
 
   Future<void> _initializeApp() async {
     StartupTracker.mark('T1.5: BootScreen initialization started');
-    await SecureWipeService.checkAndResumeWipe();
-    
-    // Move Hive Init and Migration here to not block main()
-    await HiveService.init();
-    await MigrationRunner.run();
-    StartupTracker.mark('T2.5: Hive & Migration done');
-    
+    // v2 L-098 (denetim 2026-07-29): bu metot try/catch'SİZ çağrılıyordu.
+    // `HiveService.init()` fırlatınca (kilit dosyası dışındaki HER hata
+    // rethrow edilir) hata hiçbir yerde yakalanmıyor, `_status` `idle`da
+    // kalıyor ve ekran SONSUZA DEK yükleme spinner'ında donuyordu — Drift
+    // tarafında aynı senaryo için RecoveryScreen varken Hive tarafında yoktu.
+    try {
+      await SecureWipeService.checkAndResumeWipe();
+
+      // Move Hive Init and Migration here to not block main()
+      await HiveService.init();
+      await MigrationRunner.run();
+      StartupTracker.mark('T2.5: Hive & Migration done');
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _status = DbBootStatus.failedStorageInit;
+        _error = e;
+      });
+      return;
+    }
+
     await _tryBootstrap();
   }
 

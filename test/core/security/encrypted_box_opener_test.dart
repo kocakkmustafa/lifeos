@@ -90,6 +90,56 @@ void main() {
         reason: 'yeni kutunun diski düz metin içeriyorsa şifreleme sahte');
   });
 
+  // ── P0-1 (adversarial tur 2026-07-29) — bu testin YOKLUĞU bulguydu ──
+  //
+  // Eski `open()` sırası cipher'ı deftere BAKMADAN kontrol ediyordu:
+  //   if (cipher == null) return Hive.openBox(name);   // defter okunmadan
+  // Yani göç etmiş (ŞİFRELİ) bir kutu, keychain arızasında DÜZ açılmaya
+  // çalışılıyordu ve Hive onu "Recovering corrupted box" ile SESSİZCE
+  // siliyordu — tam da bu sınıfın önlemek için var olduğu senaryo.
+  // Mevcut test yalnız "hiç şifrelenmemiş kutu + cipher yok" halini
+  // sınıyordu; asıl tehlikeli kombinasyon (KAYITLI + cipher yok) testsizdi.
+  test(
+      'P0-1: kutu ŞİFRELİ (defterde kayıtlı) ama cipher YOKSA açılmaz — '
+      'veri silinmesindense hata', () async {
+    final box = await EncryptedBoxOpener.open<Map>('l088_p01');
+    await box.put('k', {'v': 'SilinmemesiGerekenVeri'});
+    await box.close();
+
+    // Keychain arızası: anahtar alınamıyor.
+    EncryptedBoxOpener.debugCipherProvider = () async => null;
+
+    await expectLater(
+      EncryptedBoxOpener.open<Map>('l088_p01'),
+      throwsA(isA<StateError>()),
+      reason: 'düz açma denenirse Hive kutuyu sessizce boşaltır',
+    );
+
+    // Anahtar geri gelince veri YERİNDE — dosyaya dokunulmamış olması şart.
+    EncryptedBoxOpener.debugCipherProvider =
+        () async => HiveAesCipher(testKey);
+    final recovered = await EncryptedBoxOpener.open<Map>('l088_p01');
+    expect(recovered.get('k')?['v'], 'SilinmemesiGerekenVeri');
+  });
+
+  test(
+      'P0-3: göç sırasında düz kopya silinmeden ÖNCE şifreli kopya yazılır '
+      '(çökme penceresi kapalı)', () async {
+    final plain = await Hive.openBox<Map>('l088_p03');
+    await plain.put('a', {'v': 1});
+    await plain.put('b', {'v': 2});
+    await plain.close();
+
+    final migrated = await EncryptedBoxOpener.open<Map>('l088_p03');
+    expect(migrated.length, 2);
+
+    // Ara (staging) kutu temizlenmiş olmalı — artık dosya bırakmaz.
+    expect(File('${tempDir.path}/l088_p03__enc.hive').existsSync(), isFalse,
+        reason: 'göç tamamlandıysa ara dosya kalmamalı');
+    // Ve kutu gerçekten şifreli.
+    expect(await rawFileContains('l088_p03', 'v'), isFalse);
+  });
+
   test('cipher üretilemiyorsa eski davranış korunur (düz metin, kilitlenme yok)',
       () async {
     EncryptedBoxOpener.debugCipherProvider = () async => null;

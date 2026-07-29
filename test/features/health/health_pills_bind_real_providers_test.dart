@@ -26,6 +26,10 @@ void main() {
     '_nutritionList': 'nutritionRecordsProvider',
     '_medicationList': 'medsManagementProvider',
     '_bloodworkList': 'bloodworkEntriesProvider',
+    // P1-2 (adversarial tur 2026-07-29): bu pill önce "yazarı yok" diye
+    // stub bırakılmıştı; iddia ÇÜRÜTÜLDÜ (üç canlı yazar + Home'da görünen
+    // veri). Kapıya alındı ki aynı yanlış öncül geri gelmesin.
+    '_sleepList': 'sleepEntriesProvider',
   };
 
   for (final entry in bindings.entries) {
@@ -44,6 +48,14 @@ void main() {
       );
     });
   }
+
+  test('uyku pill\'i "bu sürümde açık değil" DEMEZ (yanlış öncül regresyonu)',
+      () {
+    final tr = File('lib/l10n/app_tr.arb').readAsStringSync();
+    expect(tr.contains('Uyku takibi bu sürümde henüz açık değil'), isFalse,
+        reason: 'uyku YAZARLARI var (/today/health/sleep · hızlı yakalama · '
+            'AI günlük) ve veri Home ekranında görünüyor — bu metin yalandı');
+  });
 
   test('hub sheet LOG ekranlarına doğrudan giriş taşır', () {
     // Eskiden /health/workout ve /health/nutrition yalnız şablon-uygulama

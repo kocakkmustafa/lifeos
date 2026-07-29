@@ -13975,7 +13975,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthEmptySleep.
   ///
   /// In en, this message translates to:
-  /// **'Sleep tracking isn\'t open in this version yet.'**
+  /// **'No sleep logged yet.'**
   String get healthEmptySleep;
 
   /// No description provided for @healthEmptyMedication.
@@ -14001,6 +14001,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'P {p} · C {c} · F {f}'**
   String healthPillMacros(Object c, Object f, Object p);
+
+  /// No description provided for @healthPillSleepDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h {minutes}m sleep'**
+  String healthPillSleepDuration(Object hours, Object minutes);
 
   /// No description provided for @healthHubWorkoutLogTitle.
   ///
@@ -18231,6 +18237,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancelled.'**
   String get aiJournalStatusCancelled;
+
+  /// No description provided for @aiJournalNothingApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing could be saved — your text is still here. Try again or log it manually.'**
+  String get aiJournalNothingApplied;
 
   /// No description provided for @aiJournalStatusApplied.
   ///

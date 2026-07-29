@@ -176,13 +176,18 @@ class HiveService {
       // Hive.registerAdapter(LifeOSSourceAdapter());
 
       // Obtain the AES cipher for encrypting sensitive boxes.
-      try {
-        _cipher = await HiveEncryptionService.getEncryptionCipher();
-      } catch (e) {
-        debugPrint('HiveService: failed to obtain encryption cipher, '
-            'sensitive boxes will be opened unencrypted: $e');
-        _cipher = null;
-      }
+      //
+      // ⚠️ v2 P0-1 ikizi (adversarial tur 2026-07-29): eskiden hata yutulup
+      // `_cipher = null` yapılıyor ve 22 HASSAS kutu DÜZ açılıyordu. Mevcut
+      // kullanıcıda o kutular ŞİFRELİ olduğu için düz açmak = Hive'ın
+      // "Recovering corrupted box" yoluyla içeriği SESSİZCE SİLMESİ
+      // (L-091). Yani "şifresiz de olsa açalım" davranışı, korumaya
+      // çalıştığı veriyi yok ediyordu.
+      //
+      // Doğrusu: anahtar alınamıyorsa şifreli depoya HİÇ dokunma; hatayı
+      // yukarı taşı — BootScreen bunu yakalayıp kurtarma ekranı gösterir
+      // (kullanıcı verisi diskte, şifreli ve BOZULMAMIŞ hâlde kalır).
+      _cipher = await HiveEncryptionService.getEncryptionCipher();
 
       await _openV2Boxes();
       await _migrateUnencryptedBoxes(dir.path);
@@ -294,6 +299,11 @@ class HiveService {
         _dailySummariesBoxName,
         encryptionCipher:
             _sensitiveBoxNames.contains(_dailySummariesBoxName) ? _cipher : null,
+      // v2 F2 (adversarial tur 2026-07-29): crashRecovery KAPALI.
+      // Açık hâlde Hive, checksum uymayan (ör. yanlış/eksik cipher) kutuyu
+      // FIRLATMADAN truncate(0) ediyor — sessiz veri imhası. Kapalıyken
+      // HiveError fırlar; BootScreen bunu kurtarma ekranına çevirir.
+      crashRecovery: false,
       ),
       _openMapBox(_healthDailyEntriesBoxName, compactionStrategy: strategy),
       _openMapBox(_educationTasksBoxName, compactionStrategy: strategy),
@@ -341,6 +351,8 @@ class HiveService {
     return Hive.openBox<dynamic>(
       _secureSettingsBoxName,
       encryptionCipher: _cipher,
+      // v2 F2: sessiz truncate yerine gürültülü hata (yukarıdaki not).
+      crashRecovery: false,
     );
   }
 

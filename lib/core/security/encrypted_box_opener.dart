@@ -24,9 +24,13 @@ import 'package:lifeos/core/security/hive_encryption_service.dart';
 ///     [registerExternallyEncrypted] ile deftere işler — bir feature repo
 ///     yarış anında aynı kutuyu düz metin açıp Hive'ın "kurtarma" davranışına
 ///     kurban edemez.
-///   • Cipher üretilemiyorsa (keychain arızası) eski davranış korunur —
-///     düz metin açılır; merkezî cipher-arıza uyarısı ayrıca gösterilir.
-///     Defter kaydı DÜŞÜLMEZ ki cipher geri gelince göç yine çalışsın.
+///   • Cipher üretilemiyorsa (keychain arızası): kutu defterde KAYITLIYSA
+///     hiç açılmaz (FIRLATIR) — düz açmak içeriğini yok ederdi (P0-1).
+///     Kayıtsız (hiç şifrelenmemiş) kutu düz açılır ve defter kaydı
+///     DÜŞÜLMEZ ki anahtar dönünce göç yine çalışsın.
+///   • Şifreli her açılış `crashRecovery: false` ile yapılır (F2): checksum
+///     uymayan kutuyu Hive sessizce `truncate(0)` etmek yerine HiveError
+///     fırlatır — sessiz imha yerine kurtarılabilir hata.
 ///
 /// Defter kutusu kullanıcı verisi içermez (yalnız kutu adı → bool) ve bu
 /// yüzden düz metindir.
@@ -74,31 +78,94 @@ class EncryptedBoxOpener {
 
   static Future<Box<T>> open<T>(String name) async {
     if (Hive.isBoxOpen(name)) return Hive.box<T>(name);
-    final cipher = await _cipher();
-    if (cipher == null) return Hive.openBox<T>(name);
 
+    // ⚠️ P0-1 (adversarial tur 2026-07-29): defter cipher'DAN ÖNCE okunur.
+    // Eski sırada `cipher == null` dalı deftere HİÇ bakmadan düz açıyordu;
+    // yani göç etmiş (şifreli) bir kutu, keychain arızasında DÜZ açılmaya
+    // çalışılıyor ve Hive onu sessizce siliyordu — tam da bu sınıfın
+    // önlemek için var olduğu senaryo.
     final reg = await _registry();
-    if (reg.get(name) == true) {
+    final registered = reg.get(name) == true;
+    final cipher = await _cipher();
+
+    if (cipher == null) {
+      if (registered) {
+        // Kutu şifreli, anahtar yok. Düz açmak = içeriği yok etmek.
+        throw StateError(
+            'EncryptedBoxOpener: "$name" şifreli ama anahtar alınamadı — '
+            'kutu AÇILMIYOR (düz açmak içeriği silerdi).');
+      }
+      // Hiç şifrelenmemiş kutu + anahtar yok → eski davranış (düz metin).
+      // Defter kaydı DÜŞÜLMEZ ki anahtar dönünce göç yine çalışsın.
+      return Hive.openBox<T>(name);
+    }
+
+    if (registered) {
       // Kayıtlı kutu şifreli açılır. Gerçek bozulmada Hive'ın kendi
       // kurtarması devreye girer (eski davranışla aynı sınır).
-      return Hive.openBox<T>(name, encryptionCipher: cipher);
+      return Hive.openBox<T>(name,
+          encryptionCipher: cipher, crashRecovery: false);
     }
 
     // Kayıtsız kutu: ya hiç var olmadı ya eski sürümün DÜZ METNİ.
-    // Düz açılır (mevcut veri güvenle okunur), şifreliye göçürülür.
+    return _migrateToEncrypted<T>(name, cipher, reg);
+  }
+
+  /// P0-3: göç ÇÖKME-GÜVENLİ sırayla yapılır.
+  ///
+  /// Eski sıra `deleteFromDisk()` → `openBox(cipher)` → `putAll` → defter idi.
+  /// İki ölümcül pencere vardı: (a) silme ile yazma arasında çökme → kutu
+  /// kalıcı BOŞ; (b) yazma ile defter arasında çökme → dosya şifreli ama
+  /// defter kayıtsız → sonraki açılışta düz-metin denemesi → Hive siler.
+  ///
+  /// Yeni sıra: veriyi ÖNCE ayrı bir şifreli kutuya yaz (`<name>__enc`),
+  /// sonra düzü sil, sonra son ada taşı, en sonda defteri işaretle. Hangi
+  /// adımda çökülürse çökülsün ya düz kopya ya şifreli kopya diskte durur;
+  /// defter yalnız iş bittiğinde "şifreli" der, dolayısıyla yarım göçte
+  /// asla düz-metin denemesi yapılmaz.
+  static Future<Box<T>> _migrateToEncrypted<T>(
+      String name, HiveAesCipher cipher, Box<dynamic> reg) async {
+    final stagingName = '${name}__enc';
     final plain = await Hive.openBox<T>(name);
+    if (plain.isEmpty) {
+      // Taşınacak veri yok — yeni kutu. Düzü sil, şifreli aç, deftere yaz.
+      await plain.deleteFromDisk();
+      final fresh = await Hive.openBox<T>(name,
+          encryptionCipher: cipher, crashRecovery: false);
+      await reg.put(name, true);
+      return fresh;
+    }
+
     final copy = <dynamic, T>{
       for (final k in plain.keys)
         if (plain.get(k) != null) k: plain.get(k) as T,
     };
+
+    // 1) Şifreli kopyayı AYRI bir dosyaya tam olarak yaz.
+    final staging =
+        await Hive.openBox<T>(stagingName,
+            encryptionCipher: cipher, crashRecovery: false);
+    await staging.clear();
+    await staging.putAll(copy);
+    await staging.close();
+
+    // 2) Düz kopyayı sil (artık şifreli kopya diskte hazır).
     await plain.deleteFromDisk();
-    final enc = await Hive.openBox<T>(name, encryptionCipher: cipher);
-    if (copy.isNotEmpty) {
-      await enc.putAll(copy);
-      debugPrint('EncryptedBoxOpener: "$name" düz metinden şifreliye göçtü '
-          '(${copy.length} kayıt).');
-    }
+
+    // 3) Şifreli kopyayı son ada taşı.
+    final target = await Hive.openBox<T>(name,
+        encryptionCipher: cipher, crashRecovery: false);
+    await target.putAll(copy);
+    final stagingBox =
+        await Hive.openBox<T>(stagingName,
+            encryptionCipher: cipher, crashRecovery: false);
+    await stagingBox.deleteFromDisk();
+
+    // 4) EN SON deftere işle — buraya kadar gelinmediyse kutu hâlâ
+    //    "kayıtsız" görünür ve göç bir sonraki açılışta baştan koşar.
     await reg.put(name, true);
-    return enc;
+    debugPrint('EncryptedBoxOpener: "$name" düz metinden şifreliye göçtü '
+        '(${copy.length} kayıt).');
+    return target;
   }
 }

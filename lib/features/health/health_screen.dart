@@ -272,17 +272,29 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
     );
   }
 
-  /// 3 — Uyku: bu sürümde uyku YAZARI yok (`sleep_duration_hours`
-  /// biyometriğine yazan tek bir akış bile bulunmuyor — denetim 2026-07-29).
-  /// Var olmayan bir kayıt akışına CTA ile davet etmek sahte vaat olurdu;
-  /// dürüst, CTA'sız boş durum gösterilir. Yazar açıldığında
-  /// `sleepDurationsProvider` hazır bekliyor.
-  List<Widget> _sleepList() => [
-        EmptyState(
-          message: AppLocalizations.of(context)!.healthEmptySleep,
-          icon: Icons.bedtime_outlined,
+  /// 3 — Uyku: GERÇEK uyku kayıtları (son 14 gün).
+  ///
+  /// ⚠️ Bu pill 2026-07-29 turunda önce "yazarı yok" diye işaretlenmişti;
+  /// adversarial denetim iddiayı ÇÜRÜTTÜ — üç canlı yazar var ve veri Home
+  /// ekranında zaten görünüyordu (bkz. `sleepEntriesProvider` notu).
+  List<Widget> _sleepList() {
+    final l10n = AppLocalizations.of(context)!;
+    final entries = ref.watch(sleepEntriesProvider);
+    if (entries.isEmpty) {
+      return _emptyPill(l10n.healthEmptySleep, Icons.bedtime_outlined);
+    }
+    return [
+      for (var i = 0; i < entries.length; i++)
+        TimelineRow(
+          time: _pillDate(entries[i].date),
+          title: l10n.healthPillSleepDuration(
+            (entries[i].value / 60).floor(),
+            (entries[i].value % 60).round(),
+          ),
+          showBottomBorder: i == entries.length - 1,
         ),
-      ];
+    ];
+  }
 
   /// 4 — Stres: hızlı stres skoru girişi + son kayıtlar.
   List<Widget> _stressInput(BuildContext context) {

@@ -95,6 +95,20 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
         ref.invalidate(educationRangeStatsProvider);
       }
 
+      // v2 P1-3 (adversarial tur 2026-07-29): `count == 0` de YEŞİL ✅ ile
+      // "başarı" sayılıyor, kullanıcının metni SİLİNİYOR ve ekran 2 sn sonra
+      // kapanıyordu. `apply()` her aksiyon hatasını yutuyor (`catch (_)`) —
+      // yani onaylanmış aksiyonların HİÇBİRİ yazılamadığında bile kullanıcı
+      // yeşil tik görüp yazdığını kaybediyordu. Sıfır uygulama artık
+      // BAŞARISIZLIK: metin kutuda kalır, ekran kapanmaz.
+      if (count == 0) {
+        setState(() {
+          _isProcessing = false;
+          _statusMessage = '⚠️ ${l10n.aiJournalNothingApplied}';
+        });
+        return;
+      }
+
       setState(() {
         _isProcessing = false;
         _statusMessage = '✅ ${l10n.aiJournalStatusApplied(count)}';

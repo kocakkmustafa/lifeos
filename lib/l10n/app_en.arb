@@ -3295,11 +3295,12 @@
   "healthEmptyToday": "No entries today. Your day's logs will appear here as you add them.",
   "healthEmptyWorkout": "No workouts logged yet.",
   "healthEmptyNutrition": "No meals logged yet.",
-  "healthEmptySleep": "Sleep tracking isn't open in this version yet.",
+  "healthEmptySleep": "No sleep logged yet.",
   "healthEmptyMedication": "No medication or supplements logged yet.",
   "healthEmptyBloodwork": "No bloodwork logged yet.",
   "healthPillMinutesKcal": "{minutes} min · {kcal} kcal",
   "healthPillMacros": "P {p} · C {c} · F {f}",
+  "healthPillSleepDuration": "{hours}h {minutes}m sleep",
   "healthHubWorkoutLogTitle": "Log a workout",
   "healthHubWorkoutLogSub": "Strength or cardio session with duration and calories",
   "healthHubNutritionLogTitle": "Log a meal",
@@ -4557,6 +4558,7 @@
   "aiJournalStatusAnalyzing": "Analyzing…",
   "aiJournalStatusApplying": "Applying…",
   "aiJournalStatusCancelled": "Cancelled.",
+  "aiJournalNothingApplied": "Nothing could be saved — your text is still here. Try again or log it manually.",
   "aiJournalStatusApplied": "Applied {count} actions",
   "@aiJournalStatusApplied": {
     "placeholders": {

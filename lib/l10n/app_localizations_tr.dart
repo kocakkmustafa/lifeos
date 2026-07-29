@@ -7612,7 +7612,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthEmptyNutrition => 'Henüz öğün kaydı yok.';
 
   @override
-  String get healthEmptySleep => 'Uyku takibi bu sürümde henüz açık değil.';
+  String get healthEmptySleep => 'Henüz uyku kaydı yok.';
 
   @override
   String get healthEmptyMedication => 'Henüz ilaç veya supplement kaydı yok.';
@@ -7628,6 +7628,11 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String healthPillMacros(Object c, Object f, Object p) {
     return 'P $p · K $c · Y $f';
+  }
+
+  @override
+  String healthPillSleepDuration(Object hours, Object minutes) {
+    return '${hours}s ${minutes}dk uyku';
   }
 
   @override
@@ -9996,6 +10001,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get aiJournalStatusCancelled => 'İptal edildi.';
+
+  @override
+  String get aiJournalNothingApplied =>
+      'Hiçbir şey kaydedilemedi — metnin duruyor. Tekrar dene ya da elle gir.';
 
   @override
   String aiJournalStatusApplied(int count) {

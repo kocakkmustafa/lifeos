@@ -311,9 +311,21 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
       _ComparisonTable(
         l10n: l10n,
         plusPrice: plus?.price,
-        proPrice: proMonthly?.price ?? proYearly?.price,
+        // v2 P2 (adversarial tur): tablo SEÇİLİ periyodun fiyatını gösterir.
+        // Sabit "aylık" iken yıllık seçilince aynı ekranda Pro sütununda
+        // ₺149,99, CTA altında ₺1.199,99/yıl yazıyordu.
+        proPrice: (effectivePeriod == SubscriptionPeriod.yearly
+                ? proYearly?.price
+                : proMonthly?.price) ??
+            proMonthly?.price ??
+            proYearly?.price,
         selected: _selectedTier,
-        onSelect: (t) => setState(() => _selectedTier = t),
+        // v2 P2: tier değişince periyot AYLIĞA döner — "yapışkan yıllık"
+        // kullanıcının bu turda seçmediği bir plana geri götürüyordu.
+        onSelect: (t) => setState(() {
+          _selectedTier = t;
+          _selectedPeriod = SubscriptionPeriod.monthly;
+        }),
       ),
       const SizedBox(height: 20),
 

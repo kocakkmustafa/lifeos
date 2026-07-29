@@ -7596,8 +7596,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get healthEmptyNutrition => 'No meals logged yet.';
 
   @override
-  String get healthEmptySleep =>
-      'Sleep tracking isn\'t open in this version yet.';
+  String get healthEmptySleep => 'No sleep logged yet.';
 
   @override
   String get healthEmptyMedication =>
@@ -7614,6 +7613,11 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String healthPillMacros(Object c, Object f, Object p) {
     return 'P $p · C $c · F $f';
+  }
+
+  @override
+  String healthPillSleepDuration(Object hours, Object minutes) {
+    return '${hours}h ${minutes}m sleep';
   }
 
   @override
@@ -9973,6 +9977,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aiJournalStatusCancelled => 'Cancelled.';
+
+  @override
+  String get aiJournalNothingApplied =>
+      'Nothing could be saved — your text is still here. Try again or log it manually.';
 
   @override
   String aiJournalStatusApplied(int count) {

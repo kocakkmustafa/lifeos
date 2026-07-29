@@ -3289,11 +3289,12 @@
   "healthEmptyToday": "Bugün için kayıt yok. Gün içi loglarını ekledikçe burada görünür.",
   "healthEmptyWorkout": "Henüz antrenman kaydı yok.",
   "healthEmptyNutrition": "Henüz öğün kaydı yok.",
-  "healthEmptySleep": "Uyku takibi bu sürümde henüz açık değil.",
+  "healthEmptySleep": "Henüz uyku kaydı yok.",
   "healthEmptyMedication": "Henüz ilaç veya supplement kaydı yok.",
   "healthEmptyBloodwork": "Henüz tahlil kaydı yok.",
   "healthPillMinutesKcal": "{minutes} dk · {kcal} kcal",
   "healthPillMacros": "P {p} · K {c} · Y {f}",
+  "healthPillSleepDuration": "{hours}s {minutes}dk uyku",
   "healthHubWorkoutLogTitle": "Antrenman kaydet",
   "healthHubWorkoutLogSub": "Süre ve kaloriyle güç ya da kardiyo seansı",
   "healthHubNutritionLogTitle": "Öğün kaydet",
@@ -4498,6 +4499,7 @@
   "aiJournalStatusAnalyzing": "Analiz ediliyor…",
   "aiJournalStatusApplying": "Uygulanıyor…",
   "aiJournalStatusCancelled": "İptal edildi.",
+  "aiJournalNothingApplied": "Hiçbir şey kaydedilemedi — metnin duruyor. Tekrar dene ya da elle gir.",
   "aiJournalStatusApplied": "{count} işlem uygulandı",
   "@aiJournalStatusApplied": {
     "placeholders": {
