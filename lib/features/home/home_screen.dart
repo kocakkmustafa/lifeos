@@ -227,7 +227,7 @@ class HomeScreen extends ConsumerWidget {
 
     final metrics = <String>[
       AppLocalizations.of(context)!
-          .homeMetricAlignment((alignment.score / 10).toStringAsFixed(1)),
+          .homeMetricAlignment(alignment.scoreOutOfTenText),
     ];
     if (habitCount > 0) {
       metrics.add(AppLocalizations.of(context)!.homeMetricHabits(habitCount));

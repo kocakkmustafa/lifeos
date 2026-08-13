@@ -7214,7 +7214,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de mettre à jour le mot de passe. Veuillez réessayer.';
 
   @override
-  String get onb2HeroTitle => 'La seule IA qui voit toute votre vie.';
+  String get onb2HeroTitle => 'Une IA qui voit toute votre vie.';
 
   @override
   String get onb2HeroQuote =>
@@ -7563,11 +7563,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get pw2TrialN2T => 'Jour 12 · rappel';
+  String get pw2TrialN2T => 'Jour 12 · toujours gratuit';
 
   @override
   String pw2TrialN2D(Object date) {
-    return '$date · avis « facturation dans 2 jours »';
+    return '$date · encore 2 jours — annulable à tout moment dans le store';
   }
 
   @override
@@ -8081,6 +8081,39 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get alignSuggestSolidDiscipline => 'Solid discipline today.';
+
+  @override
+  String get alignSuggestStartLogging =>
+      'Log one thing today — your score starts from what you actually record.';
+
+  @override
+  String get alignNoDataYet => 'no data yet';
+
+  @override
+  String lifeAlignmentScaleCaption(String score) {
+    return '1 — off track · 10 — fully aligned · today $score';
+  }
+
+  @override
+  String get profileChronicDiabetes => 'Diabetes';
+
+  @override
+  String get profileChronicHypertension => 'Hypertension';
+
+  @override
+  String get profileChronicAsthma => 'Asthma';
+
+  @override
+  String get profileChronicHeart => 'Heart condition';
+
+  @override
+  String get profileChronicThyroid => 'Thyroid';
+
+  @override
+  String get profileChronicOther => 'Other';
+
+  @override
+  String get profileFieldSelectPlaceholder => 'Select...';
 
   @override
   String get backupTitle => 'Backup & Restore';

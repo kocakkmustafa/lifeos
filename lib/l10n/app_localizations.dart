@@ -13105,7 +13105,7 @@ abstract class AppLocalizations {
   /// No description provided for @onb2HeroTitle.
   ///
   /// In en, this message translates to:
-  /// **'The only AI that sees your whole life.'**
+  /// **'An AI that sees your whole life.'**
   String get onb2HeroTitle;
 
   /// No description provided for @onb2HeroQuote.
@@ -13753,13 +13753,13 @@ abstract class AppLocalizations {
   /// No description provided for @pw2TrialN2T.
   ///
   /// In en, this message translates to:
-  /// **'Day 12 · reminder'**
+  /// **'Day 12 · still free'**
   String get pw2TrialN2T;
 
   /// No description provided for @pw2TrialN2D.
   ///
   /// In en, this message translates to:
-  /// **'{date} · \'billing in 2 days\' notice'**
+  /// **'{date} · 2 days left — cancel any time in the store'**
   String pw2TrialN2D(Object date);
 
   /// No description provided for @pw2TrialN3T.
@@ -14619,6 +14619,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Solid discipline today.'**
   String get alignSuggestSolidDiscipline;
+
+  /// Shown when no domain has any user signal for the day, so no alignment score is computed.
+  ///
+  /// In en, this message translates to:
+  /// **'Log one thing today — your score starts from what you actually record.'**
+  String get alignSuggestStartLogging;
+
+  /// Replaces the '/ 100' caption on the alignment ring when the score cannot be computed.
+  ///
+  /// In en, this message translates to:
+  /// **'no data yet'**
+  String get alignNoDataYet;
+
+  /// Caption under the read-only alignment slider on the life dashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'1 — off track · 10 — fully aligned · today {score}'**
+  String lifeAlignmentScaleCaption(String score);
+
+  /// No description provided for @profileChronicDiabetes.
+  ///
+  /// In en, this message translates to:
+  /// **'Diabetes'**
+  String get profileChronicDiabetes;
+
+  /// No description provided for @profileChronicHypertension.
+  ///
+  /// In en, this message translates to:
+  /// **'Hypertension'**
+  String get profileChronicHypertension;
+
+  /// No description provided for @profileChronicAsthma.
+  ///
+  /// In en, this message translates to:
+  /// **'Asthma'**
+  String get profileChronicAsthma;
+
+  /// No description provided for @profileChronicHeart.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart condition'**
+  String get profileChronicHeart;
+
+  /// No description provided for @profileChronicThyroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Thyroid'**
+  String get profileChronicThyroid;
+
+  /// Chronic condition chips on the profile screen. Stored as stable keys; these are display labels only.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get profileChronicOther;
+
+  /// Placeholder for an unfilled tappable field (e.g. date of birth).
+  ///
+  /// In en, this message translates to:
+  /// **'Select...'**
+  String get profileFieldSelectPlaceholder;
 
   /// No description provided for @backupTitle.
   ///

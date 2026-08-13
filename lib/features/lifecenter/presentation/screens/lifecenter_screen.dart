@@ -341,13 +341,18 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
 // ─── Alignment Ring Widget ───────────────────────────────────────
 
 class _AlignmentRing extends StatelessWidget {
-  final int score;
+  /// `null` = o gün hiçbir alanda kullanıcı sinyali yok → halka boş, ortada
+  /// sayı yerine '—'. Kırmızı bir "0" göstermek, olmayan veriden hüküm
+  /// çıkarmak olurdu.
+  final int? score;
   const _AlignmentRing({required this.score});
 
   @override
   Widget build(BuildContext context) {
-    final fraction = (score / 100).clamp(0.0, 1.0);
-    final color = _scoreColor(score);
+    final score = this.score;
+    final fraction = score == null ? 0.0 : (score / 100).clamp(0.0, 1.0);
+    final color =
+        score == null ? LifeTokens.inkTertiary : _scoreColor(score);
 
     return SizedBox(
       width: 120,
@@ -370,7 +375,7 @@ class _AlignmentRing extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                '$score',
+                score == null ? '—' : '$score',
                 style: LifeType.numLarge(context).copyWith(
                   color: color,
                   fontSize: 36,
@@ -379,7 +384,9 @@ class _AlignmentRing extends StatelessWidget {
                 ),
               ),
               Text(
-                '/ 100',
+                score == null
+                    ? AppLocalizations.of(context)!.alignNoDataYet
+                    : '/ 100',
                 style: LifeType.numCaption(context).copyWith(
                     color: LifeTokens.inkTertiary, fontSize: 11),
               ),

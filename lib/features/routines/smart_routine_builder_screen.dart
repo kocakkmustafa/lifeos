@@ -231,11 +231,15 @@ class _SmartRoutineBuilderScreenState
     return const Iterable.empty();
   }
 
+  // Etiket `_moduleChipLabel()`ten gelir; tuple yalnız KARARLI anahtarı ve
+  // ikonu taşır. Buradaki eski Türkçe ikinci alan hiç okunmuyordu (`.$2`
+  // kullanımı yoktu) ama duran sabit Türkçe metin, ileride "hazır etiket"
+  // sanılıp kullanılmaya açık bir tuzaktı — kaldırıldı.
   static const _modules = [
-    ('life', 'Yaşam', Icons.spa_outlined),
-    ('health', 'Sağlık', Icons.favorite_outline),
-    ('education', 'Eğitim', Icons.menu_book_outlined),
-    ('finance', 'Finans', Icons.savings_outlined),
+    ('life', Icons.spa_outlined),
+    ('health', Icons.favorite_outline),
+    ('education', Icons.menu_book_outlined),
+    ('finance', Icons.savings_outlined),
   ];
 
   /// v2 L-031(d) — yalnız gün İNDEKSLERİ; etiket çeviriden gelir.
@@ -706,7 +710,7 @@ class _SmartRoutineBuilderScreenState
               final selected = m.$1 == _moduleType;
               return _Chip(
                 label: _moduleChipLabel(l10n, m.$1),
-                icon: m.$3,
+                icon: m.$2,
                 selected: selected,
                 onTap: () => setState(() => _moduleType = m.$1),
               );

@@ -63,7 +63,8 @@ class TodayRoutinesSection extends ConsumerWidget {
             const SizedBox(height: LifeTokens.space2),
             ...visible.map((r) => _RoutineRow(
                   name: r.name,
-                  meta: '${_moduleLabel(r.moduleType)} · ${r.frequency}',
+                  meta:
+                      '${_moduleLabel(AppLocalizations.of(context)!, r.moduleType)} · ${r.frequency}',
                   isKind: r.streakType == 'flexible',
                   // 2.6: HealthKit/Health Connect ile otomatik tamamlanan
                   // rutinler (metadata'da healthSource) görünür rozet alır.
@@ -164,17 +165,20 @@ class TodayRoutinesSection extends ConsumerWidget {
     );
   }
 
-  static String _moduleLabel(String m) {
+  /// Modül makine anahtarını GÖSTERİM etiketine çevirir.
+  /// Eskiden burada sabit Türkçe vardı ('Sağlık'/'Eğitim'/'Finans'/'Yaşam') ve
+  /// Today ana ekranında 10 dilin hepsinde Türkçe basılıyordu.
+  static String _moduleLabel(AppLocalizations l10n, String m) {
     switch (m) {
       case 'health':
-        return 'Sağlık';
+        return l10n.homeDomainHealth;
       case 'education':
-        return 'Eğitim';
+        return l10n.homeDomainEducation;
       case 'finance':
-        return 'Finans';
+        return l10n.homeDomainFinance;
       case 'life':
       default:
-        return 'Yaşam';
+        return l10n.homeDomainLife;
     }
   }
 }

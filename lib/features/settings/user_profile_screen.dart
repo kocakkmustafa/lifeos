@@ -1,20 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/features/health/providers/health_providers_v2.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/shared/widgets/glass_card.dart';
 import 'package:lifeos/features/today/presentation/widgets/marble_background.dart';
 
 /// Comprehensive user profile screen for personalization.
-class UserProfileScreen extends StatefulWidget {
+class UserProfileScreen extends ConsumerStatefulWidget {
   const UserProfileScreen({super.key});
 
   @override
-  State<UserProfileScreen> createState() => _UserProfileScreenState();
+  ConsumerState<UserProfileScreen> createState() => _UserProfileScreenState();
 }
 
-class _UserProfileScreenState extends State<UserProfileScreen> {
+class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
   // Personal info — MOCK YOK: alanlar boş başlar, kayıtlı profil varsa
   // initState'te doldurulur (DEFTER L-023: ekran "Kullanici /
   // user@lifeos.app / Erkek / 175 / 75 / A+" ile açılıyordu; kullanıcının
@@ -30,16 +32,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   final _allergiesController = TextEditingController();
 
   // Goals
-  final _calorieGoalController = TextEditingController(text: '2000');
-  final _waterGoalController = TextEditingController(text: '2500');
-  final _sleepGoalController = TextEditingController(text: '8');
-  final _exerciseGoalController = TextEditingController(text: '4');
-  final _savingsGoalController = TextEditingController(text: '5000');
-  final _readingGoalController = TextEditingController(text: '12');
-
-  // Preferences
-  String _language = 'TR';
-  String _theme = 'Dark';
+  // Kanonik depodan doldurulur (initState) — sabit varsayılan YAZILMAZ.
+  final _waterGoalController = TextEditingController();
 
   bool _saving = false;
 
@@ -47,19 +41,72 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'
   ];
 
+  /// KARARLI anahtarlar — depoya bunlar yazılır, ekranda `_chronicLabel()`
+  /// ile çevrilir. Eskiden burada sabit Türkçe metinler vardı ve Hive'a AYNEN
+  /// yazılıyordu: 10 dilde Türkçe görünüyor, üstelik diakritikleri de bozuktu
+  /// ('Astim'/'Diger'), yani Türkçede bile yanlıştı. L4'ün "DB'de lokalize
+  /// metin YOK" dersinin ihlaliydi.
   static const _chronicOptions = [
-    'Diyabet',
-    'Hipertansiyon',
-    'Astim',
-    'Kalp',
-    'Tiroid',
-    'Diger',
+    'diabetes',
+    'hypertension',
+    'asthma',
+    'heart',
+    'thyroid',
+    'other',
   ];
+
+  /// Eski (Türkçe metin) kayıtları kararlı anahtara çevirir.
+  /// TANIMAYAN değeri AYNEN korur — eşleşmeyeni atmak, kullanıcının girdiği
+  /// sağlık verisini sessizce silmek olurdu.
+  static String _normalizeChronicKey(String stored) {
+    switch (stored.trim().toLowerCase()) {
+      case 'diyabet':
+        return 'diabetes';
+      case 'hipertansiyon':
+        return 'hypertension';
+      case 'astim':
+      case 'astım':
+        return 'asthma';
+      case 'kalp':
+        return 'heart';
+      case 'tiroid':
+        return 'thyroid';
+      case 'diger':
+      case 'diğer':
+        return 'other';
+      default:
+        return stored;
+    }
+  }
+
+  String _chronicLabel(AppLocalizations l10n, String key) {
+    switch (key) {
+      case 'diabetes':
+        return l10n.profileChronicDiabetes;
+      case 'hypertension':
+        return l10n.profileChronicHypertension;
+      case 'asthma':
+        return l10n.profileChronicAsthma;
+      case 'heart':
+        return l10n.profileChronicHeart;
+      case 'thyroid':
+        return l10n.profileChronicThyroid;
+      case 'other':
+        return l10n.profileChronicOther;
+      default:
+        // Tanınmayan (ör. eski sürümden gelen serbest) değer: ham göster,
+        // uydurma bir etiket üretme.
+        return key;
+    }
+  }
 
   @override
   void initState() {
     super.initState();
     _loadSavedProfile();
+    // Su hedefi profil kaydında DEĞİL, kendi kanonik yerinde yaşıyor
+    // (Hive `app_meta.hydrationGoalMl`); Today hidrasyon kartı da oradan okur.
+    _waterGoalController.text = HiveService.readHydrationGoalMl().toString();
   }
 
   /// Kayıtlı profili forma doldurur. Kayıt yoksa alanlar BOŞ kalır —
@@ -77,9 +124,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     if (birth != null) _birthDate = DateTime.tryParse(birth);
     final chronic = p['chronicDiseases'];
     if (chronic is List) {
+      // Eski Türkçe-metin kayıtları kararlı anahtara göç ettirilir; aksi hâlde
+      // kayıtlı hastalıklar hiçbir çiple eşleşmez, ekran BOŞ görünür ve ilk
+      // kaydetmede kullanıcının sağlık verisi silinirdi.
       _chronicDiseases
         ..clear()
-        ..addAll(chronic.map((e) => e.toString()));
+        ..addAll(chronic.map((e) => _normalizeChronicKey(e.toString())));
     }
     _allergiesController.text = (p['allergies'] as String?) ?? '';
   }
@@ -91,12 +141,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     _heightController.dispose();
     _weightController.dispose();
     _allergiesController.dispose();
-    _calorieGoalController.dispose();
     _waterGoalController.dispose();
-    _sleepGoalController.dispose();
-    _exerciseGoalController.dispose();
-    _savingsGoalController.dispose();
-    _readingGoalController.dispose();
     super.dispose();
   }
 
@@ -138,21 +183,25 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         ),
                       ),
                       child: Center(
-                        child: Text(
-                          _nameController.text.isNotEmpty
-                              ? _nameController.text
-                                  .split(' ')
-                                  .map((w) => w.isNotEmpty ? w[0] : '')
-                                  .take(2)
-                                  .join()
-                                  .toUpperCase()
-                              : 'K',
-                          style: const TextStyle(
-                            fontSize: 32,
-                            fontWeight: FontWeight.w700,
-                            color: LifeTokens.onAccent,
-                          ),
-                        ),
+                        // Ad boşken sabit 'K' basılıyordu — kullanıcının baş
+                        // harfi sanılan, aslında uydurma bir harf. Ad yoksa
+                        // nötr bir simge gösterilir.
+                        child: _nameController.text.isEmpty
+                            ? const Icon(Icons.person_outline_rounded,
+                                size: 36, color: LifeTokens.onAccent)
+                            : Text(
+                                _nameController.text
+                                    .split(' ')
+                                    .map((w) => w.isNotEmpty ? w[0] : '')
+                                    .take(2)
+                                    .join()
+                                    .toUpperCase(),
+                                style: const TextStyle(
+                                  fontSize: 32,
+                                  fontWeight: FontWeight.w700,
+                                  color: LifeTokens.onAccent,
+                                ),
+                              ),
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -197,7 +246,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       l10n.settingsProfileFieldBirthDate,
                       _birthDate != null
                           ? '${_birthDate!.day.toString().padLeft(2, '0')}/${_birthDate!.month.toString().padLeft(2, '0')}/${_birthDate!.year}'
-                          : 'Sec...',
+                          : l10n.profileFieldSelectPlaceholder,
+                      isPlaceholder: _birthDate == null,
                       Icons.calendar_today_rounded,
                       () async {
                         final date = await showDatePicker(
@@ -259,7 +309,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
 
                     // Chronic diseases
                     _chipSelectField(
-                        l10n.settingsProfileFieldChronicDiseases, _chronicOptions, _chronicDiseases),
+                        l10n.settingsProfileFieldChronicDiseases,
+                        _chronicOptions,
+                        _chronicDiseases,
+                        (k) => _chronicLabel(l10n, k)),
                     const SizedBox(height: 12),
 
                     // Allergies
@@ -271,64 +324,43 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               const SizedBox(height: 24),
 
               // ── Goals ──
+              // Burada altı hedef alanı vardı ve HİÇBİRİ kaydedilmiyordu:
+              // `_handleSave` yalnız kişisel bilgileri yazıyor, ardından
+              // koşulsuz "Profil güncellendi" yeşil mesajı çıkıyordu. Kullanıcı
+              // kalori/su/uyku/egzersiz/tasarruf/okuma hedeflerini düzenliyor,
+              // onay alıyor, hepsi sessizce çöpe gidiyordu (denetim 2026-08-13).
+              //
+              // Yalnız SU hedefi bırakıldı: kanonik deposu ve tek-yazar API'si
+              // (`setHydrationGoalMl` → Hive `app_meta` + provider) GERÇEKTEN
+              // var ve Today hidrasyon kartı onu okuyor. Diğer beşinin lib
+              // içinde tek bir okuyucusu bile yok — kaydetseydik de hiçbir şeyi
+              // etkilemezdi, yani "çalışıyor" görüntüsü veren ölü alanlar
+              // olurlardı (DEFTER L-093 sınıfı). Gerçek okuyucuları olan bir
+              // "Hedeflerim" yüzeyi gelirse buraya KABLOLU olarak dönerler.
               _sectionTitle(l10n.settingsProfileSectionGoals),
               const SizedBox(height: 8),
               GlassCard(
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   children: [
-                    _goalRow(Icons.local_fire_department_rounded,
-                        l10n.settingsProfileGoalDailyCalories, _calorieGoalController, 'kcal',
-                        color: LifeTokens.domainHealth),
-                    const SizedBox(height: 12),
                     _goalRow(Icons.water_drop_rounded, l10n.settingsProfileGoalDailyWater,
                         _waterGoalController, 'ml',
                         color: const Color(0xFF4DABF7)),
-                    const SizedBox(height: 12),
-                    _goalRow(Icons.bedtime_rounded, l10n.settingsProfileGoalSleep,
-                        _sleepGoalController, l10n.settingsProfileUnitHours,
-                        color: const Color(0xFF748FFC)),
-                    const SizedBox(height: 12),
-                    _goalRow(Icons.fitness_center_rounded, l10n.settingsProfileGoalWeeklyExercise,
-                        _exerciseGoalController, l10n.settingsProfileUnitDays,
-                        color: const Color(0xFFF06595)),
-                    const SizedBox(height: 12),
-                    _goalRow(Icons.savings_rounded, l10n.settingsProfileGoalMonthlySavings,
-                        _savingsGoalController, 'TL',
-                        color: LifeTokens.domainFinance),
-                    const SizedBox(height: 12),
-                    _goalRow(Icons.auto_stories_rounded, l10n.settingsProfileGoalYearlyReading,
-                        _readingGoalController, l10n.settingsProfileUnitBooks,
-                        color: LifeTokens.domainEducation),
                   ],
                 ),
               ),
               const SizedBox(height: 24),
 
-              // ── Preferences ──
-              _sectionTitle(l10n.settingsProfileSectionPreferences),
-              const SizedBox(height: 8),
-              GlassCard(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    _segmentField(
-                      l10n.settingsProfileFieldLanguage,
-                      ['TR', 'EN'],
-                      _language,
-                      (v) => setState(() => _language = v),
-                    ),
-                    const SizedBox(height: 12),
-                    _segmentField(
-                      l10n.settingsProfileFieldTheme,
-                      ['Dark', 'Light', 'System'],
-                      _theme,
-                      (v) => setState(() => _theme = v),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 24),
+              // ── "Tercihler" (Dil + Tema) SÖKÜLDÜ (denetim 2026-08-13).
+              // İki segment kontrolü de tamamen ölüydü: yalnız widget state'ini
+              // değiştiriyorlardı, `_handleSave()` bunları KAYDETMİYORDU bile,
+              // ardından koşulsuz "Profil güncellendi" yeşil mesajı çıkıyordu.
+              // Uygulanabilir de değillerdi: tema `app.dart` içinde
+              // `ThemeMode.light` olarak SABİT (dark tema hiç kablolanmamış),
+              // dil ise bilinçli olarak sistem yerelini izliyor (l10n politikası).
+              // Üstelik varsayılanlar sabit 'TR'/'Dark' olduğu için İngilizce ve
+              // açık temalı bir cihazda kontrol baştan yanlış görünüyordu.
+              // Gerçek bir dil/tema seçici gelirse buraya KABLOLU olarak döner.
 
               // Save button
               GestureDetector(
@@ -442,8 +474,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     );
   }
 
-  Widget _tapField(
-      String label, String value, IconData icon, VoidCallback onTap) {
+  /// [isPlaceholder] = alan henüz doldurulmadı → soluk renk. Eskiden bu,
+  /// değerin sabit `'Sec...'` metnine EŞİT olmasıyla anlaşılıyordu; metin
+  /// çevrilince o karşılaştırma sessizce bozulurdu.
+  Widget _tapField(String label, String value, IconData icon, VoidCallback onTap,
+      {bool isPlaceholder = false}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -468,7 +503,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   child: Text(
                     value,
                     style: TextStyle(
-                      color: value == 'Sec...'
+                      color: isPlaceholder
                           ? LifeTokens.inkTertiary
                           : LifeTokens.inkPrimary,
                       fontSize: 15,
@@ -590,8 +625,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     );
   }
 
-  Widget _chipSelectField(
-      String label, List<String> options, Set<String> selected) {
+  Widget _chipSelectField(String label, List<String> options,
+      Set<String> selected, String Function(String) labelOf) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -630,7 +665,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         ),
                       ),
                       child: Text(
-                        opt,
+                        labelOf(opt),
                         style: TextStyle(
                           color: selected.contains(opt)
                               ? LifeTokens.success
@@ -732,6 +767,19 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       'chronicDiseases': _chronicDiseases.toList(),
       'allergies': _allergiesController.text.trim(),
     });
+
+    // Su hedefi profil kaydına DEĞİL, kendi kanonik yerine yazılır — ikinci bir
+    // yazar açmamak için mevcut tek-yazar yolu (`setHydrationGoalMl`)
+    // kullanılır; o hem diski hem provider state'ini günceller, böylece Today
+    // hidrasyon kartı anında doğru hedefi gösterir (bellek/disk ayrışması yok).
+    // Ayrıştırılamayan girdi SESSİZCE 0 yapılmaz: geçersizse hedef DEĞİŞMEZ.
+    final waterGoal = int.tryParse(_waterGoalController.text.trim());
+    if (waterGoal != null && waterGoal > 0) {
+      await setHydrationGoalMl(ref, waterGoal);
+    } else {
+      _waterGoalController.text = HiveService.readHydrationGoalMl().toString();
+    }
+
     if (mounted) {
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
