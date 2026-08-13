@@ -3136,7 +3136,7 @@
   "resetPasswordSubmit": "Update password",
   "resetPasswordSuccess": "Your password has been updated.",
   "resetPasswordFailed": "Could not update the password. Please try again.",
-  "onb2HeroTitle": "The only AI that sees your whole life.",
+  "onb2HeroTitle": "An AI that sees your whole life.",
   "onb2HeroQuote": "Nothing leaves your device unless you turn on sync.",
   "onb2Proof1T": "Encrypted",
   "onb2Proof1D": "Locked on device with SQLCipher. Cloud is optional.",
@@ -3244,8 +3244,8 @@
   "pw2TrialNoSurprise": "No surprises. Dates are clear.",
   "pw2TrialN1T": "Today · full access",
   "pw2TrialN1D": "{date} · all Pro features",
-  "pw2TrialN2T": "Day 12 · reminder",
-  "pw2TrialN2D": "{date} · 'billing in 2 days' notice",
+  "pw2TrialN2T": "Day 12 · still free",
+  "pw2TrialN2D": "{date} · 2 days left — cancel any time in the store",
   "pw2TrialN3T": "Day 14 · billing starts",
   "pw2TrialN3D": "{date} · the store charges unless you cancel",
   "pw2TrialCta": "Try 14 days free",
@@ -3487,6 +3487,34 @@
   "alignSuggestLogGoals": "Log something for your long-term goals.",
   "alignSuggestImproveSleep": "Improve your sleep quality.",
   "alignSuggestSolidDiscipline": "Solid discipline today.",
+  "alignSuggestStartLogging": "Log one thing today — your score starts from what you actually record.",
+  "@alignSuggestStartLogging": {
+    "description": "Shown when no domain has any user signal for the day, so no alignment score is computed."
+  },
+  "alignNoDataYet": "no data yet",
+  "@alignNoDataYet": {
+    "description": "Replaces the '/ 100' caption on the alignment ring when the score cannot be computed."
+  },
+  "lifeAlignmentScaleCaption": "1 — off track · 10 — fully aligned · today {score}",
+  "@lifeAlignmentScaleCaption": {
+    "description": "Caption under the read-only alignment slider on the life dashboard.",
+    "placeholders": {
+      "score": { "type": "String" }
+    }
+  },
+  "profileChronicDiabetes": "Diabetes",
+  "profileChronicHypertension": "Hypertension",
+  "profileChronicAsthma": "Asthma",
+  "profileChronicHeart": "Heart condition",
+  "profileChronicThyroid": "Thyroid",
+  "profileChronicOther": "Other",
+  "@profileChronicOther": {
+    "description": "Chronic condition chips on the profile screen. Stored as stable keys; these are display labels only."
+  },
+  "profileFieldSelectPlaceholder": "Select...",
+  "@profileFieldSelectPlaceholder": {
+    "description": "Placeholder for an unfilled tappable field (e.g. date of birth)."
+  },
   "backupTitle": "Backup & Restore",
   "backupLoadingTitle": "Loading",
   "backupLoadingMessage": "Preparing backup tools...",

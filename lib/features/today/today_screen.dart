@@ -88,7 +88,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                     health.dietKcal > 0,
                     finance.dailyNet != 0,
                     education.totalTasks > 0,
-                    alignment.score > 0,
+                    (alignment.score ?? 0) > 0,
                   ].where((x) => x).length,
                   semanticLabel: l10n.twinLabel,
                 ),
@@ -146,7 +146,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
               ),
               (
                 LifeDomain.life,
-                (alignment.score / 10).toStringAsFixed(1),
+                alignment.scoreOutOfTenText,
                 l10n.todayDomainLife,
                 () => context.push('/life-dashboard'),
               ),

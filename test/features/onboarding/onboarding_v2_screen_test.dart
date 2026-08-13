@@ -72,7 +72,14 @@ void main() {
     await tester.pumpWidget(_harness(_FakeSeeder()));
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(find.text('Hayatının tamamını gören tek AI.'), findsOneWidget);
+    // Denetim 2026-08-13: hero'daki "tek AI" MUTLAK tekellik iddiasıydı.
+    // Rakip taraması "derin birleştiren ürün BULUNAMADI" diyor — bu kanıt
+    // yokluğu, yokluk kanıtı değil; ekibin kendi notu da "boşluk ölçülmüş,
+    // İDDİA DEĞİL" (DEFTER L-118). Store metninde zaten yasak olan
+    // karşılaştırmalı üstünlük dili uygulama içinde duruyordu.
+    expect(find.text('Hayatının tamamını gören bir AI.'), findsOneWidget);
+    expect(find.textContaining('tek AI'), findsNothing,
+        reason: 'Kanıtlanamaz tekellik iddiası geri gelmemeli');
     // Honesty rev (FAZ1.6): hero now "Sen açmadıkça hiçbir şey cihazından
     // çıkmaz." — assert the stable substring so the qualified claim passes.
     expect(find.textContaining('cihazından çıkmaz'), findsOneWidget);

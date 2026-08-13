@@ -80,9 +80,13 @@ final alignmentScoreProvider =
     lifeCenterEntriesCount: lcEntries.length,
   );
 
-  // Save snapshot
-  final repo = ref.read(lifeCenterRepoProvider);
-  repo.saveSnapshot(DailyAlignmentSnapshot(date: date, score: result.score));
+  // Save snapshot — YALNIZ gerçek veriden hesaplanmışsa. Skor yokken snapshot
+  // yazmak, geçmişe "o gün 0 puandın" diye uydurma bir kayıt bırakırdı.
+  final score = result.score;
+  if (score != null) {
+    final repo = ref.read(lifeCenterRepoProvider);
+    repo.saveSnapshot(DailyAlignmentSnapshot(date: date, score: score));
+  }
 
   return result;
 });

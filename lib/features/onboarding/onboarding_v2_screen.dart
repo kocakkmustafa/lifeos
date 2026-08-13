@@ -72,6 +72,20 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
 
   bool get _sleepIntent => _intent == OnboardingIntent.sleep;
 
+  /// Geri giderken bir ÖNCEKİ GERÇEKTEN GÖSTERİLMİŞ adıma döner.
+  ///
+  /// Adım 2 (ekran "3/7", uyku mikro-bağlamı) yalnızca hedef "daha iyi uyku"
+  /// ise ileri yönde gösteriliyor (bkz. 2/7 footer'ı: `_sleepIntent ? _go(2)
+  /// : _seedAndShow()`). Geri butonu ise koşulsuz `_step - 1` yapıyordu:
+  /// "Genel denge" seçen kullanıcı 4/7'den geri basınca hiç görmediği
+  /// "3/7 · DAHA İYİ UYKU" ekranına düşüyor, oradaki yatış/uyanma/uyku-hedefi
+  /// sorularını cevaplarsa istemediği uyku tercihleri seed'leniyordu.
+  int get _previousStep {
+    final target = _step - 1;
+    if (target == 2 && !_sleepIntent) return 1;
+    return target;
+  }
+
   String _routineName(AppLocalizations l10n, OnboardingIntent i) =>
       switch (i) {
         OnboardingIntent.sleep => l10n.onb2RoutineSleep,
@@ -200,7 +214,7 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
                 children: [
                   if (_step > 0)
                     GestureDetector(
-                      onTap: () => _go(_step - 1),
+                      onTap: () => _go(_previousStep),
                       child: const Icon(Icons.arrow_back,
                           size: 20, color: LifeTokens.inkTertiary),
                     )

@@ -18,6 +18,8 @@ String alignmentSuggestionText(AppLocalizations l10n, String key) {
       return l10n.alignSuggestImproveSleep;
     case 'solidDiscipline':
       return l10n.alignSuggestSolidDiscipline;
+    case 'startLogging':
+      return l10n.alignSuggestStartLogging;
     default:
       return '';
   }

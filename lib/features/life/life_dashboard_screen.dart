@@ -117,7 +117,9 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
   /// 0 — Bugün: hizalama okuması (read-only) + alışkanlık + journal.
   List<Widget> _todayContent(BuildContext context) {
     final date = ref.watch(todayDateProvider);
-    final score = ref.watch(alignmentScoreProvider(date)).score;
+    final alignment = ref.watch(alignmentScoreProvider(date));
+    // Veri yoksa çubuk boş durur ve altındaki metin '—' der (skor uydurulmaz).
+    final score = alignment.score ?? 0;
     final habitState = ref.watch(habitProvider);
 
     return [
@@ -148,7 +150,8 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
       ),
       const SizedBox(height: 8),
       Text(
-        '1 — uzaktım · 10 — tam hizada · bugün ${(score / 10).toStringAsFixed(1)}',
+        AppLocalizations.of(context)!
+            .lifeAlignmentScaleCaption(alignment.scoreOutOfTenText),
         style: LifeType.caption(context).copyWith(
           fontSize: 12,
           color: LifeTokens.inkTertiary,
@@ -483,7 +486,8 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
 
   Widget _hero(BuildContext context) {
     final date = ref.watch(todayDateProvider);
-    final score = ref.watch(alignmentScoreProvider(date)).score;
+    final alignment = ref.watch(alignmentScoreProvider(date));
+    final score = alignment.score ?? 0;
     final habitCount = ref.watch(habitProvider).habits.length;
     // Recovery-aware overall streak across health/education/finance/journal.
     final streak = StreakService.computeOverallStreak().longestStreak;
@@ -509,7 +513,7 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
                 crossAxisAlignment: CrossAxisAlignment.baseline,
                 textBaseline: TextBaseline.alphabetic,
                 children: [
-                  Text((score / 10).toStringAsFixed(1),
+                  Text(alignment.scoreOutOfTenText,
                       style:
                           LifeType.numLarge(context).copyWith(fontSize: 32)),
                   const SizedBox(width: 6),

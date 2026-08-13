@@ -7134,7 +7134,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get resetPasswordFailed => 'Şifre güncellenemedi. Lütfen tekrar dene.';
 
   @override
-  String get onb2HeroTitle => 'Hayatının tamamını gören tek AI.';
+  String get onb2HeroTitle => 'Hayatının tamamını gören bir AI.';
 
   @override
   String get onb2HeroQuote => 'Sen açmadıkça hiçbir şey cihazından çıkmaz.';
@@ -7477,11 +7477,11 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get pw2TrialN2T => '12. gün · hatırlatma';
+  String get pw2TrialN2T => '12. gün · hâlâ ücretsiz';
 
   @override
   String pw2TrialN2D(Object date) {
-    return '$date · \"2 gün sonra ücretlendirme\" bildirimi';
+    return '$date · 2 gün kaldı — mağazadan dilediğin an iptal edebilirsin';
   }
 
   @override
@@ -7995,6 +7995,39 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get alignSuggestSolidDiscipline => 'Bugün disiplinin sağlam.';
+
+  @override
+  String get alignSuggestStartLogging =>
+      'Bugün bir şey kaydet — skor, gerçekten girdiğin veriden başlar.';
+
+  @override
+  String get alignNoDataYet => 'henüz veri yok';
+
+  @override
+  String lifeAlignmentScaleCaption(String score) {
+    return '1 — uzaktım · 10 — tam hizada · bugün $score';
+  }
+
+  @override
+  String get profileChronicDiabetes => 'Diyabet';
+
+  @override
+  String get profileChronicHypertension => 'Hipertansiyon';
+
+  @override
+  String get profileChronicAsthma => 'Astım';
+
+  @override
+  String get profileChronicHeart => 'Kalp rahatsızlığı';
+
+  @override
+  String get profileChronicThyroid => 'Tiroid';
+
+  @override
+  String get profileChronicOther => 'Diğer';
+
+  @override
+  String get profileFieldSelectPlaceholder => 'Seç...';
 
   @override
   String get backupTitle => 'Yedekle ve Geri Yükle';
