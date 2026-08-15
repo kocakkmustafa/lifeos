@@ -20,27 +20,27 @@ class CompletionEvaluators {
     try {
       switch (type) {
         case TodayCardType.healthWorkout:
-          return _evaluateLogExists('health', 'workout', dateKey);
+          return await _evaluateLogExists('health', 'workout', dateKey);
         case TodayCardType.healthDiet:
-          return _evaluateLogExists('health', 'diet', dateKey);
+          return await _evaluateLogExists('health', 'diet', dateKey);
         case TodayCardType.healthHydration:
-          return _evaluateHydration(dateKey, payload);
+          return await _evaluateHydration(dateKey, payload);
         case TodayCardType.healthSleep:
-          return _evaluateLogExists('health', 'sleep', dateKey);
+          return await _evaluateLogExists('health', 'sleep', dateKey);
         case TodayCardType.healthStress:
-          return _evaluateLogExists('health', 'stress', dateKey);
+          return await _evaluateLogExists('health', 'stress', dateKey);
         case TodayCardType.healthMeds:
-          return _evaluateLogExists('health', 'meds', dateKey);
+          return await _evaluateLogExists('health', 'meds', dateKey);
         case TodayCardType.educationStudy:
-          return _evaluateLogExists('education', 'study', dateKey);
+          return await _evaluateLogExists('education', 'study', dateKey);
         case TodayCardType.financeQuickEntry:
-          return _evaluateLogExists('finance', 'transaction', dateKey);
+          return await _evaluateLogExists('finance', 'transaction', dateKey);
         case TodayCardType.lifeAlignment:
-          return _evaluateAlignment(dateKey);
+          return await _evaluateAlignment(dateKey);
         case TodayCardType.routine:
-          return _evaluateRoutine(dateKey, payload);
+          return await _evaluateRoutine(dateKey, payload);
         case TodayCardType.aiJournal:
-          return _evaluateLogExists('life', 'journal', dateKey);
+          return await _evaluateLogExists('life', 'journal', dateKey);
       }
     } catch (e) {
       return const _CompletionResult(CardCompletionStatus.error, 0.0);

@@ -86,15 +86,18 @@ class ProgramDetailScreen extends ConsumerWidget {
           final isPaused = enr?.status == 'paused';
           final isFinished = completedDays.length >= p.durationDays;
 
-          ProgramDay? todayStep;
+          ProgramDay? todayStepLookup;
           if (currentDay != null) {
             for (final d in days) {
               if (d.dayNumber == currentDay) {
-                todayStep = d;
+                todayStepLookup = d;
                 break;
               }
             }
           }
+          // Effectively-final kopya: null-promotion closure içine taşınsın
+          // (analyzer sürümleri arasında tutarlı davranış için).
+          final todayStep = todayStepLookup;
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
@@ -178,7 +181,7 @@ class ProgramDetailScreen extends ConsumerWidget {
                     final routinesRepo =
                         ref.read(routineRepositoryProvider);
                     await programsRepo.markDayCompleted(
-                        enr.id, todayStep!.dayNumber);
+                        enr.id, todayStep.dayNumber);
                     // Faz 2.2 evolver — auto-create any routines the
                     // program day suggests. Best-effort: silent skip
                     // on missing templates / DB errors.

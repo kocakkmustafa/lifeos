@@ -52,7 +52,7 @@ class RoutineManagementNotifier extends StateNotifier<RoutineManagementState> {
     try {
       final list = _repo.load();
       state = state.copyWith(routines: list, isLoading: false);
-    } catch (e, _) {
+    } catch (e) {
       state = state.copyWith(error: e.toString(), isLoading: false);
     }
   }
@@ -111,7 +111,7 @@ class TrainingManagementNotifier
     try {
       final list = _repo.load();
       state = state.copyWith(programs: list, isLoading: false);
-    } catch (e, _) {
+    } catch (e) {
       state = state.copyWith(error: e.toString(), isLoading: false);
     }
   }
@@ -169,7 +169,7 @@ class NutritionManagementNotifier
     try {
       final list = _repo.load();
       state = state.copyWith(plans: list, isLoading: false);
-    } catch (e, _) {
+    } catch (e) {
       state = state.copyWith(error: e.toString(), isLoading: false);
     }
   }
@@ -225,7 +225,7 @@ class MedsManagementNotifier extends StateNotifier<MedsManagementState> {
     try {
       final list = _repo.load();
       state = state.copyWith(items: list, isLoading: false);
-    } catch (e, _) {
+    } catch (e) {
       state = state.copyWith(error: e.toString(), isLoading: false);
     }
   }
