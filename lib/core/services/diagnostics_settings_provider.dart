@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/core/health/logging_policy.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 
-/// Crash-reporting (Sentry) opt-out toggle — default ON. Persisted in app_meta
-/// so `SentryFlutter.beforeSend` can honour it at event time.
+/// Crash-reporting (Sentry) opt-in toggle — default OFF until the user
+/// explicitly enables it. Persisted in app_meta; enforced both at event time
+/// (`beforeSend`/`beforeSendTransaction`) and at init time via
+/// `enableAutoSessionTracking` (see `sentry_privacy_gate.dart`).
 final crashReportingEnabledProvider =
     NotifierProvider<CrashReportingEnabledNotifier, bool>(
   CrashReportingEnabledNotifier.new,

@@ -9,6 +9,9 @@ build/
 # build, iCloud-codesign sorunu nedeniyle ~/lifeos_buildout'a SYMLINK'tir;
 # `build/` dizin pattern'i symlink dosyasını yakalamaz — ikisini de ignore et.
 /build
+# .dart_tool aynı nedenle ~/lifeos_dart_tool'a SYMLINK'tir (§1.11 antidote,
+# 2026-08-19 — 1,4 GB iCloud'da git status'u donduruyordu); aynı çift-pattern.
+/.dart_tool
 
 # IDE / OS
 *.iml
