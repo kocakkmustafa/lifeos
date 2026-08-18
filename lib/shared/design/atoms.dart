@@ -1030,7 +1030,7 @@ class LifeTopBar extends StatelessWidget implements PreferredSizeWidget {
             SyncBadge(status: sync!),
             const SizedBox(width: 12),
           ],
-          if (trailing != null) ...trailing!,
+          ...?trailing,
         ],
       ),
     );
