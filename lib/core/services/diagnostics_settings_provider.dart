@@ -16,7 +16,7 @@ class CrashReportingEnabledNotifier extends Notifier<bool> {
     try {
       return HiveService.readCrashReportingEnabled();
     } catch (_) {
-      return true;
+      return false;
     }
   }
 

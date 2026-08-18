@@ -1139,16 +1139,17 @@ class HiveService {
     });
   }
 
-  /// Crash-reporting (Sentry) opt-out flag. Default TRUE (reporting ON): the
-  /// privacy toggle only ever turns it OFF, and any read failure (e.g. the meta
-  /// box not yet open during very early boot) also returns ON so crash
-  /// visibility is never silently lost for the opted-in majority.
+  /// Crash-reporting (Sentry) opt-in flag. Default FALSE (reporting OFF):
+  /// LIFEOS-P0-01 — no telemetry may leave the device before the user has
+  /// explicitly consented. Both the "never written yet" case and any read
+  /// failure (e.g. the meta box not yet open during very early boot) resolve
+  /// to OFF, so an uncertain state never accidentally starts transmitting.
   static bool readCrashReportingEnabled() {
     try {
       final v = readAppMeta()?['crashReportingEnabled'];
-      return v is bool ? v : true;
+      return v is bool ? v : false;
     } catch (_) {
-      return true;
+      return false;
     }
   }
 
