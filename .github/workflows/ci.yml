@@ -27,6 +27,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+      - name: Free disk space
+        # `flutter build apk --debug` started reaching :app:mergeDebugNativeLibs
+        # once the Gradle/AGP/Kotlin version-floor fixes let it past the earlier
+        # failure point (run 32190132270) and ran the ubuntu-latest runner's
+        # ~14GB disk out of space. Runs before flutter-action/setup-java so
+        # $AGENT_TOOLSDIRECTORY is still empty and safe to clear — these are
+        # unrelated preinstalled toolchains (.NET, Haskell, Boost), not
+        # anything Flutter/Android needs.
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost "$AGENT_TOOLSDIRECTORY"
+          sudo docker image prune --all --force 2>/dev/null || true
+          df -h /
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -57,6 +70,14 @@ jobs:
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
     steps:
       - uses: actions/checkout@v6
+      - name: Free disk space
+        # Same disk-pressure issue as analyze_test's debug build (bkz. o job'daki
+        # yorum) — release appbundle build daha ağır, aynı önlem burada da gerekli.
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost "$AGENT_TOOLSDIRECTORY"
+          sudo docker image prune --all --force 2>/dev/null || true
+          df -h /
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
