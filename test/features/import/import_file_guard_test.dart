@@ -67,8 +67,15 @@ void main() {
 
       expect(
         () => ImportFileGuard.readArchiveTextEntries(bomb),
-        throwsA(isA<ImportFileRejected>().having((e) => e.reason, 'reason',
-            ImportRejectReason.archiveTooLargeExpanded)),
+        throwsA(isA<ImportFileRejected>().having(
+            (e) => e.reason,
+            'reason',
+            // Asserting the DECLARED-size branch specifically. With the
+            // generic reason this test passed even with the pre-expansion
+            // check deleted, because the post-expansion fallback caught the
+            // bomb after decompressing all 80 MB into memory — which is the
+            // thing the guard exists to prevent. R2 finding F5.
+            ImportRejectReason.archiveTooLargeDeclared)),
       );
     });
 

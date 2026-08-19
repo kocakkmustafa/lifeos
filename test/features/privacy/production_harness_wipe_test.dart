@@ -39,7 +39,11 @@ void main() {
   setUp(() async {
     tempDir = await Directory.systemTemp.createTemp('lifeos_p0_03_prod_');
     EncryptedBoxOpener.debugCipherProvider = () async => HiveAesCipher(testKey);
-    await HiveService.initForTesting(tempDir.path);
+    // Passing the cipher is what makes this harness mirror production:
+    // init() only registers the sensitive set when a cipher exists, and
+    // without one the boxes are written in the clear.
+    await HiveService.initForTesting(tempDir.path,
+        cipher: HiveAesCipher(testKey));
     ScopeService.setCurrentUserId('user-a');
   });
 
@@ -55,9 +59,10 @@ void main() {
   const unregisterableBoxNames = <String>[
     'streak_day_statuses',
     'streak_user_status',
-    'lifeos_events',
-    'lifeos_snapshots',
   ];
+
+  // Opened by _openV2Boxes as Box<String>, so they need their own typing.
+  const v2BoxNames = <String>['lifeos_events', 'lifeos_snapshots'];
 
   // Boxes HiveService opens itself but that ARE in _sensitiveBoxNames, so
   // production's registerExternallyEncrypted covers them.
@@ -86,9 +91,12 @@ void main() {
     for (final name in unregisterableBoxNames) {
       await (await boxOf(name)).put('row-1', {'v': 'kullanıcı verisi'});
     }
+    for (final name in v2BoxNames) {
+      await Hive.box<String>(name).put('row-1', 'kullanıcı verisi');
+    }
 
     final registry = await EncryptedBoxOpener.registeredBoxNames();
-    for (final name in unregisterableBoxNames) {
+    for (final name in [...unregisterableBoxNames, ...v2BoxNames]) {
       expect(registry, isNot(contains(name)),
           reason: 'precondition: this box must be unreachable via the '
               'registry, otherwise the test is not exercising the disk scan');
@@ -98,6 +106,10 @@ void main() {
 
     for (final name in unregisterableBoxNames) {
       expect((await boxOf(name)).get('row-1'), isNull,
+          reason: '"delete my data" left user data in "$name"');
+    }
+    for (final name in v2BoxNames) {
+      expect(Hive.box<String>(name).get('row-1'), isNull,
           reason: '"delete my data" left user data in "$name"');
     }
   });
@@ -133,7 +145,7 @@ void main() {
           contains('t-after-wipe'));
     });
 
-    test('wipe does not destroy app_meta, which holds every scope', () async {
+    test('wipe keeps other scopes in app_meta but drops this one', () async {
     ScopeService.setCurrentUserId('user-b');
     await HiveService.writeScopedMeta({'keep': 'diğer kullanıcı'});
 
@@ -145,5 +157,136 @@ void main() {
     expect(HiveService.readScopedMeta()['keep'], 'diğer kullanıcı',
         reason: 'app_meta is shared across scopes; the wholesale disk pass '
             'must not delete the file');
+
+    ScopeService.setCurrentUserId('user-a');
+    expect(HiveService.readScopedMeta(), isEmpty,
+        reason: 'the wiped scope\'s own slice must be gone');
+  });
+
+  test('wipe leaves other scopes\' identity intact (F7)', () async {
+    // user_identity is keyed '<scope>::current', so deleting the whole file
+    // destroyed the guest scope's and every other user's identity too.
+    ScopeService.setCurrentUserId('user-b');
+    await HiveService.saveUserIdentity({'name': 'Diğer kullanıcı'});
+
+    ScopeService.setCurrentUserId('user-a');
+    await HiveService.saveUserIdentity({'name': 'Silinecek'});
+    await HiveService.clearAllUserData();
+
+    expect(HiveService.readUserIdentity(), isNull,
+        reason: 'the wiped scope\'s identity must be gone');
+    ScopeService.setCurrentUserId('user-b');
+    expect(HiveService.readUserIdentity()?['name'], 'Diğer kullanıcı',
+        reason: 'wiping one account destroyed another account\'s identity');
+  });
+
+  test('wipe reopens the V2 boxes too, not just _openAllBoxes (F9)', () async {
+    await Hive.box<String>('lifeos_events').put('row-1', 'x');
+
+    await HiveService.clearAllUserData();
+
+    for (final name in ['lifeos_events', 'lifeos_snapshots']) {
+      expect(Hive.isBoxOpen(name), isTrue,
+          reason: '"$name" is deleted by the disk scan and reopened only by '
+              '_openV2Boxes(); leaving it closed is the very bug the '
+              'post-wipe reopen was added to fix');
+    }
+  });
+
+  test('wipe preserves bookkeeping whose loss is destructive (F2/F8)',
+      () async {
+    // Neither is user data. Deleting the migration marker re-arms
+    // _migrateUnencryptedBoxes, which opens all 23 sensitive boxes on the
+    // next cold start; deleting the cipher registry makes the next plain open
+    // of a surviving encrypted box destroy it.
+    await (await boxOf('vehicles_data')).put('row-1', {'v': 'x'});
+    // initForTesting does not run the encryption migration, so create the
+    // marker the way production does before checking it survives.
+    await (await Hive.openBox<String>('hive_encryption_migration'))
+        .put('migrated', 'v1');
+    for (final name in ['hive_encryption_migration', 'box_cipher_registry']) {
+      expect(File('${tempDir.path}/$name.hive').existsSync(), isTrue,
+          reason: 'fixture precondition: "$name" must exist before the wipe');
+    }
+
+    await HiveService.clearAllUserData();
+
+    for (final name in ['hive_encryption_migration', 'box_cipher_registry']) {
+      expect(File('${tempDir.path}/$name.hive').existsSync(), isTrue,
+          reason: '"$name" is bookkeeping, not user data; deleting it arms a '
+              'later silent data loss');
+    }
+  });
+
+  group('app_meta holds UNSCOPED user data (R2 finding F1)', () {
+    // writeScopedMeta({}) only ever cleared meta['scopes'][scope]. Every
+    // top-level key survived: the user's medical profile among them, in a box
+    // that is not in _sensitiveBoxNames and therefore plaintext on disk.
+    const bloodProbe = 'KAN_GRUBU_PROBE_0RH';
+    const conditionProbe = 'KRONIK_PROBE_ASTIM';
+
+    Future<void> seedProfile() async {
+      await HiveService.writeUserProfile({
+        'bloodType': bloodProbe,
+        'chronicConditions': [conditionProbe],
+        'heightCm': 178,
+        'weightKg': 74,
+      });
+      await HiveService.writeHydrationGoalMl(3100);
+      await HiveService.writeOnboardingCompleted(true);
+    }
+
+    test('wipe clears the medical profile and personal settings', () async {
+      await seedProfile();
+      expect(HiveService.readUserProfile(), isNotNull,
+          reason: 'fixture precondition');
+
+      await HiveService.clearAllUserData();
+
+      expect(HiveService.readUserProfile(), isNull,
+          reason: 'the user asked to delete their data and their blood type '
+              'and chronic conditions are still on the device');
+      expect(HiveService.readHydrationGoalMl(), isNot(3100));
+      expect(HiveService.readOnboardingCompleted(), isFalse,
+          reason: 'the delete flow claims the user lands back on onboarding');
+    });
+
+    test('wiped profile is not recoverable from the raw box file', () async {
+      // Hive box files are append-only: deleting or overwriting a key writes a
+      // new record and leaves the old bytes in place until compaction. For a
+      // privacy wipe "the getter returns null" is not the bar — the bytes have
+      // to be gone.
+      await seedProfile();
+      await HiveService.clearAllUserData();
+
+      final file = File('${tempDir.path}/app_meta.hive');
+      expect(file.existsSync(), isTrue, reason: 'box file should still exist');
+      final bytes = await file.readAsBytes();
+      final asText = String.fromCharCodes(bytes.where((b) => b < 128));
+
+      expect(asText, isNot(contains(bloodProbe)),
+          reason: 'the blood type is still readable in app_meta.hive');
+      expect(asText, isNot(contains(conditionProbe)),
+          reason: 'the chronic condition is still readable in app_meta.hive');
+    });
+
+    test('scoped box files keep no residue of wiped rows', () async {
+      const noteProbe = 'GUNLUK_NOT_PROBE_XYZ';
+      await HiveService.writeTracker('t-1', {
+        'id': 't-1',
+        'title': noteProbe,
+      });
+
+      await HiveService.clearAllUserData();
+
+      final file = File('${tempDir.path}/lifeos_categories.hive');
+      if (file.existsSync()) {
+        final bytes = await file.readAsBytes();
+        final asText = String.fromCharCodes(bytes.where((b) => b < 128));
+        expect(asText, isNot(contains(noteProbe)),
+            reason: 'per-key deletion leaves the old value in the '
+                'append-only file until the box is compacted');
+      }
+    });
   });
 }

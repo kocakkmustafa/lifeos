@@ -36,20 +36,10 @@ void main() {
   late Directory tempDir;
   final testKey = List<int>.generate(32, (i) => (i * 11 + 3) % 256);
 
-  // Mirrors HiveService's private _scopedBoxNames — these nine boxes key
-  // their contents by ScopeService.currentScope() and can hold more than
-  // one scope's data at once.
-  const scopedBoxNames = [
-    'lifeos_categories',
-    'lifeos_category_entries',
-    'lifeos_category_plans',
-    'lifeos_tombstones',
-    'lifeos_lifestyle',
-    'ai_summary_cache',
-    'weekly_insights',
-    'daily_log_entries',
-    'health_inventory',
-  ];
+  // Derived, NOT duplicated. This list used to be hand-copied with a
+  // "mirrors HiveService's private _scopedBoxNames" comment, and adding
+  // user_identity to the real set silently broke this file.
+  final scopedBoxNames = HiveService.scopedBoxNamesForTesting.toList();
 
   const onboardingBoxName = 'onboarding_flags';
 

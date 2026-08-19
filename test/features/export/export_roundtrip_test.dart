@@ -170,6 +170,52 @@ void main() {
     });
   });
 
+  group('malformed backup sections clear nothing (R2 finding F4)', () {
+    // Presence is not validity. `data.containsKey('entries')` is satisfied by
+    // a map, a string or null, and _readList() turns all of those into an
+    // empty list — so the box was cleared and nothing was restored.
+    test('a section that is not a list leaves its box alone', () async {
+      await seedBackedUpData();
+
+      await HiveService.restoreBackupFromJson(
+        '{"meta":{},"data":{"entries":{"0":{"id":"e1"}}}}',
+        mode: RestoreMode.replace,
+      );
+
+      expect(HiveService.readTrackerEntries(), isNotEmpty,
+          reason: 'a malformed entries section restored nothing, so it must '
+              'not have deleted the entries that were there');
+    });
+
+    test('a garbage journal section leaves the journal alone', () async {
+      await seedBackedUpData();
+      await HiveService.writeBox('journal_entries', [
+        {'id': 'j-1', 'date': '2026-08-19T00:00:00.000', 'content': 'kalmalı'},
+      ]);
+
+      await HiveService.restoreBackupFromJson(
+        '{"meta":{},"data":{"journal":"bozuk"}}',
+        mode: RestoreMode.replace,
+      );
+
+      expect(HiveService.readJournalEntriesRaw(), hasLength(1),
+          reason: 'containsKey is type-blind; a string journal section wiped '
+              'the real journal');
+    });
+
+    test('an empty data object touches nothing', () async {
+      await seedBackedUpData();
+
+      await HiveService.restoreBackupFromJson(
+        '{"meta":{},"data":{}}',
+        mode: RestoreMode.replace,
+      );
+
+      expect(HiveService.readTrackers(), isNotEmpty);
+      expect(HiveService.readTrackerEntries(), isNotEmpty);
+    });
+  });
+
   group('round-trip fidelity (roadmap §9 item 4)', () {
     test('tombstones survive a backup round-trip', () async {
       // Without this the backup is a deletion-resurrection machine: restore
@@ -210,6 +256,30 @@ void main() {
           reason: 'the ORIGINAL deletion time must survive; re-stamping it '
               'with now() would make the tombstone lose its ordering against '
               'concurrent edits from other devices');
+    });
+
+    test('a crafted tombstone cannot smuggle fields through restore',
+        () async {
+      await seedBackedUpData();
+      await HiveService.clearAllUserData();
+
+      await HiveService.restoreBackupFromJson(
+        '{"meta":{},"data":{"tombstones":['
+        '{"id":"ok-1","entityType":"tracker_entry",'
+        '"deletedAtEpochMs":123,"deviceId":"d1","evil":"payload"},'
+        '{"id":"no-type","deletedAtEpochMs":1},'
+        '{"id":"bad-time","entityType":"x","deletedAtEpochMs":"yarın"}'
+        ']}}',
+        mode: RestoreMode.replace,
+      );
+
+      final rows = HiveService.readTombstones();
+      expect(rows.map((t) => t['id']), ['ok-1'],
+          reason: 'rows missing entityType or with a non-int timestamp are '
+              'not tombstones and must not be restored');
+      expect(rows.single.containsKey('evil'), isFalse,
+          reason: 'only the fields a tombstone is defined by cross the '
+              'boundary from an untrusted backup file');
     });
 
     test('unicode survives the round-trip through a real file', () async {

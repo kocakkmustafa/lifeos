@@ -236,22 +236,38 @@ class HiveService {
     }
   }
 
-  static Future<void> initForTesting(String path) async {
+  /// Test entry point mirroring [init].
+  ///
+  /// Pass [cipher] to exercise the encrypted path exactly as production does.
+  /// Registration is guarded on the cipher for the same reason production
+  /// guards it: without a cipher the boxes are written in the CLEAR, and
+  /// registering them would have the ledger claim 23 boxes are encrypted
+  /// while their bytes say otherwise — a later `EncryptedBoxOpener.open()`
+  /// then fails with a checksum error. R2 finding F10, 2026-08-19: the first
+  /// version of this method registered unconditionally and diverged from
+  /// production in the opposite direction to the bug it fixed.
+  static Future<void> initForTesting(String path,
+      {HiveAesCipher? cipher}) async {
     if (_initialized) {
       await Hive.close();
       _initialized = false;
     }
     Hive.init(path);
     _hiveDirPath = path;
+    _cipher = cipher;
+    // Same order as init(): the V2 string boxes open first. Omitting them
+    // here was another way this harness diverged from production — anything
+    // touching lifeos_events/lifeos_snapshots simply failed in tests.
+    await _openV2Boxes();
     await _openAllBoxes();
     // Mirrors init()'s registration step. Without it this harness diverged
     // from production in a way that made wipe coverage unmeasurable: tests
     // that opened a box through EncryptedBoxOpener saw it registered (because
     // it was not already open), while production — where _openAllBoxes() runs
     // first — hits open()'s `isBoxOpen` short-circuit and registers nothing.
-    // Found 2026-08-19 while testing restore; the registry was literally []
-    // under this harness.
-    await EncryptedBoxOpener.registerExternallyEncrypted(_sensitiveBoxNames);
+    if (_cipher != null) {
+      await EncryptedBoxOpener.registerExternallyEncrypted(_sensitiveBoxNames);
+    }
     await _migrateUnscopedToGuest();
     _initialized = true;
   }
@@ -267,7 +283,15 @@ class HiveService {
   /// the registry structurally cannot see boxes HiveService opened itself.
   static List<String> _boxNamesOnDisk() {
     final path = _hiveDirPath;
-    if (path == null) return const [];
+    // Failing open here would silently under-delete: the wipe would report
+    // success having skipped every box the registry cannot see. Both current
+    // Hive.init call sites set this, so a null means a third one was added
+    // without it — say so rather than quietly returning nothing.
+    if (path == null) {
+      debugPrint('HiveService: _hiveDirPath is null; the wipe cannot enumerate '
+          'boxes from disk and will only cover the registry.');
+      return const [];
+    }
     final dir = Directory(path);
     if (!dir.existsSync()) return const [];
     final names = <String>[];
@@ -476,16 +500,27 @@ class HiveService {
         // Attempt to open the box WITHOUT encryption (legacy format).
         // If the box was never created, this creates a new empty one that
         // we can safely delete.
+        // crashRecovery: false is load-bearing, not tidiness. Opening an
+        // ALREADY-ENCRYPTED box without a cipher does not throw by default —
+        // Hive decides the file is corrupt, prints "Recovering corrupted box"
+        // and TRUNCATES it to zero bytes, silently. The catch below was
+        // written expecting an exception that never arrived. With recovery
+        // off Hive throws instead, the catch fires, and the box is skipped
+        // with its data intact. (R2 finding F2, 2026-08-19: measured as
+        // 75 bytes -> 0, no exception.)
         Box<dynamic> unencrypted;
         try {
           if (boxName == _dailySummariesBoxName) {
-            unencrypted = await Hive.openBox<DailySummary>(boxName);
+            unencrypted = await Hive.openBox<DailySummary>(boxName,
+                crashRecovery: false);
           } else if (_sensitiveDynamicBoxNames.contains(boxName)) {
             // Non-Map value boxes (e.g. List<dynamic>) — open untyped so the
             // legacy read does not trip Hive's value-type guard.
-            unencrypted = await Hive.openBox<dynamic>(boxName);
+            unencrypted =
+                await Hive.openBox<dynamic>(boxName, crashRecovery: false);
           } else {
-            unencrypted = await Hive.openBox<Map>(boxName);
+            unencrypted =
+                await Hive.openBox<Map>(boxName, crashRecovery: false);
           }
         } catch (e) {
           // Box may already be encrypted from a partial migration — skip.
@@ -1502,10 +1537,10 @@ class HiveService {
   /// restore it, so clearing that box would delete data the file has no way
   /// to put back — the same mistake, one version later, that made restore
   /// call clearAllUserData().
-  static Future<void> _clearBackupOwnedData(Set<String> presentSections) async {
+  static Future<void> _clearBackupOwnedData(Set<String> restorableSections) async {
     final scope = _scope();
     for (final entry in _backupSectionBoxes.entries) {
-      if (!presentSections.contains(entry.key)) continue;
+      if (!restorableSections.contains(entry.key)) continue;
       final box = Hive.box<Map>(entry.value);
       for (final key in _scopedKeys(box, scope)) {
         await box.delete(key);
@@ -1517,9 +1552,24 @@ class HiveService {
   /// stamps deletedAtEpochMs with now() — that would reset every restored
   /// tombstone's ordering against concurrent edits from other devices.
   static Future<void> _writeTombstoneRaw(Map<String, dynamic> data) async {
+    // A backup file is untrusted input. Only the fields a tombstone is
+    // defined by are carried across, so a crafted file cannot smuggle extra
+    // keys or wrong-typed values into the box and out again through sync.
+    // The id is re-scoped by _scopedKey, so an id containing "::" cannot
+    // reach another scope. R2 finding F12, 2026-08-19.
     final id = data['id'];
-    if (id is! String) return;
-    await _tombstonesBox.put(_scopedKey(_scope(), id), data);
+    final entityType = data['entityType'];
+    final deletedAt = data['deletedAtEpochMs'];
+    final deviceId = data['deviceId'];
+    if (id is! String || id.isEmpty) return;
+    if (entityType is! String || entityType.isEmpty) return;
+    if (deletedAt is! int) return;
+    await _tombstonesBox.put(_scopedKey(_scope(), id), {
+      'id': id,
+      'entityType': entityType,
+      'deletedAtEpochMs': deletedAt,
+      'deviceId': deviceId is String ? deviceId : null,
+    });
   }
 
   static Future<void> restoreBackupFromJson(
@@ -1567,9 +1617,17 @@ class HiveService {
     // finance, education, habits, bloodwork, vehicles, brain memory and the
     // rest, then put back four sections. The pre-restore safety export above
     // is no safety net — it holds those same four sections.
-    await _clearBackupOwnedData(
-      data.keys.map((k) => k.toString()).toSet(),
-    );
+    // Keyed on RESTORABLE sections, not merely present ones. Presence is not
+    // validity: `{"entries": {...}}` or `{"journal": "bozuk"}` satisfies
+    // containsKey, so a malformed file used to clear the box and then restore
+    // nothing — the same shape as the restore bug this method exists to fix,
+    // one level down. _readList() yields const [] for a non-list, so a
+    // section that is not a List can restore nothing and must clear nothing.
+    // R2 finding F4, 2026-08-19.
+    await _clearBackupOwnedData({
+      for (final entry in data.entries)
+        if (entry.value is List) entry.key.toString(),
+    });
 
     int skipped = 0;
     int restoredCategories = 0;
@@ -1671,7 +1729,10 @@ class HiveService {
         skipped++;
       }
     }
-    if (data.containsKey('journal') || restoredJournal.isNotEmpty) {
+    // Same rule for the journal, which is replaced wholesale rather than
+    // cleared per-box: only a section that could actually be read replaces
+    // what is already there.
+    if (data['journal'] is List || restoredJournal.isNotEmpty) {
       await writeBox(_journalEntriesKey, restoredJournal);
     }
 
@@ -1712,6 +1773,10 @@ class HiveService {
     _weeklyInsightsBoxName,
     _dailyLogEntriesBoxName,
     _healthInventoryBoxName,
+    // Keyed '<scope>::current' (see readUserIdentity), so wholesale deletion
+    // destroyed the guest scope's and every other user's identity along with
+    // this one. R2 finding F7, 2026-08-19.
+    _userIdentityBoxName,
   };
 
   /// Deletes ALL of the current scope's data — every Hive box, not just a
@@ -1733,9 +1798,17 @@ class HiveService {
       for (final key in _scopedKeys(box, scope)) {
         await box.delete(key);
       }
+      // A Hive box file is an append-only log: delete() APPENDS a deletion
+      // record and leaves the original bytes in place. Without compaction the
+      // wiped rows are still readable with a hex editor — and two of these
+      // boxes (app_meta, lifeos_categories) are not in _sensitiveBoxNames, so
+      // that residue is plaintext. For a privacy wipe "the getter returns
+      // null" is not the bar.
+      await _compactSafely(box, boxName);
     }
 
     await _onboardingBox.clear();
+    await _compactSafely(_onboardingBox, _onboardingBoxName);
 
     // Union of two INDEPENDENT sources, because neither alone is complete:
     //  - the EncryptedBoxOpener registry sees boxes features opened through
@@ -1761,11 +1834,77 @@ class HiveService {
     // returns early when _initialized is true, so nothing reopens them: delete
     // the account, land back on onboarding, write anything, crash. Found
     // 2026-08-19 by restoring a backup onto a wiped device in a test.
-    await _openAllBoxes();
+    //
+    // Best-effort, matching _deleteBoxFromDiskSafely two lines above: that
+    // helper deliberately SWALLOWS a delete failure so one bad file cannot
+    // abort the wipe, and then hands the same locked/corrupt file to these
+    // opens. Letting them throw would abort account deletion partway —
+    // skipping the guest-scope pass, the key resets, the widget and
+    // notification clears and the receipt. R2 finding F3, 2026-08-19.
+    try {
+      await _openV2Boxes();
+      await _openAllBoxes();
+    } catch (e) {
+      debugPrint('HiveService.clearAllUserData: reopen failed: $e');
+    }
 
-    await writeScopedMeta({});
+    await _wipeAppMetaForCurrentScope();
     _notifyDataChanged();
   }
+
+  /// app_meta keys that survive a wipe. An ALLOWLIST on purpose: a key added
+  /// later is user data until someone argues otherwise, and the safe default
+  /// for a privacy wipe is deletion.
+  ///
+  /// Both entries describe the INSTALLATION, not the person. Dropping the
+  /// schema version would make the next launch believe it is at version 0 and
+  /// re-run migrations against already-migrated storage.
+  static const Set<String> _appMetaKeysSurvivingWipe = {
+    'schemaVersion',
+    'migrationVersion',
+  };
+
+  /// Clears this scope's app_meta slice AND every unscoped key that is not in
+  /// [_appMetaKeysSurvivingWipe].
+  ///
+  /// The previous `writeScopedMeta({})` only ever emptied
+  /// meta['scopes'][scope]. Everything at the top level survived — including
+  /// `userProfile`, which holds the user's blood type and chronic conditions
+  /// (see writeUserProfile), in a box that is not encrypted at rest. Found by
+  /// independent review 2026-08-19 (R2 finding F1).
+  static Future<void> _wipeAppMetaForCurrentScope() async {
+    final meta = readAppMeta() ?? {};
+    final scopes = Map<String, dynamic>.from((meta['scopes'] as Map?) ?? {});
+    scopes.remove(_scope());
+
+    final kept = <String, dynamic>{
+      for (final key in _appMetaKeysSurvivingWipe)
+        if (meta.containsKey(key)) key: meta[key],
+      if (scopes.isNotEmpty) 'scopes': scopes,
+    };
+    await writeAppMeta(kept);
+    await _compactSafely(_metaBox, _metaBoxName);
+  }
+
+  /// Compaction is best-effort for the same reason deletion is: one box's
+  /// failure must not abort the rest of the wipe.
+  static Future<void> _compactSafely(Box box, String name) async {
+    try {
+      await box.compact();
+    } catch (e) {
+      debugPrint('HiveService.clearAllUserData: compact failed for "$name": $e');
+    }
+  }
+
+  /// The scoped-box set, for tests that need to build a Hive world matching
+  /// what this class expects to be open.
+  ///
+  /// Exposed because two test harnesses had hand-copied this list with a
+  /// "mirrors HiveService's private _scopedBoxNames" comment, and adding a
+  /// box here silently broke both. A duplicated list is the same failure mode
+  /// this whole area keeps hitting; deriving it is the fix.
+  @visibleForTesting
+  static Set<String> get scopedBoxNamesForTesting => _scopedBoxNames;
 
   /// Boxes the wholesale disk pass must NOT delete, each for a stated reason.
   /// Anything not listed here is user data and gets deleted.
@@ -1776,6 +1915,15 @@ class HiveService {
     _metaBoxName,
     // Already emptied wholesale by _onboardingBox.clear() above.
     _onboardingBoxName,
+    // NOT user data — bookkeeping whose loss is destructive. Deleting the
+    // marker re-arms _migrateUnencryptedBoxes on the next cold start, and
+    // that pass opens all 23 sensitive boxes; anything written between the
+    // wipe and that restart would be destroyed by it.
+    'hive_encryption_migration',
+    // The ledger EncryptedBoxOpener exists to keep. Losing it means the next
+    // plain open of a SURVIVING encrypted box destroys that box — the exact
+    // scenario that class was written to prevent.
+    'box_cipher_registry',
   };
 
   /// Best-effort delete: one box's failure (e.g. an unreadable/corrupted

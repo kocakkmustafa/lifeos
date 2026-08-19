@@ -14,8 +14,6 @@ library;
 
 import 'dart:convert';
 
-import 'dart:typed_data';
-
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -204,13 +202,15 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     setState(() => _loading = true);
     try {
       if (file.name.toLowerCase().endsWith('.zip')) {
-        // Guarded: an import file is untrusted input, and this path used to
-        // expand every archive entry with no bound at all (see
-        // ImportFileGuard).
+        // Size is checked from the file's LENGTH, before a single byte is
+        // read. Doing it inside readArchiveTextEntries was too late: the file
+        // was already resident, so a 2 GB .zip still killed the app exactly as
+        // it did before the guard existed. R2 finding F6, 2026-08-19.
+        ImportFileGuard.checkFileSize(await file.length());
         final bytes = await file.readAsBytes();
-        await _onReport(parseLoop(ImportFileGuard.readArchiveTextEntries(
-          Uint8List.fromList(bytes),
-        )));
+        await _onReport(parseLoop(
+          ImportFileGuard.readArchiveTextEntries(bytes),
+        ));
       } else {
         final content = await _readTextFile(file);
         final format = detectFormat(content, fileName: file.name);

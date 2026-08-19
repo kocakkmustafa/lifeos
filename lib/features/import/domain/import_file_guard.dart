@@ -8,6 +8,10 @@ import 'package:archive/archive.dart';
 enum ImportRejectReason {
   fileTooLarge,
   tooManyArchiveEntries,
+  /// Refused from the central directory's DECLARED sizes, before any entry
+  /// was decompressed. This is the branch that keeps a zip bomb out of
+  /// memory; the one below only catches a file that lied about its sizes.
+  archiveTooLargeDeclared,
   archiveTooLargeExpanded,
   malformedArchive,
 }
@@ -106,7 +110,7 @@ class ImportFileGuard {
       declaredTotal += f.size;
       if (declaredTotal > maxTotalUncompressedBytes) {
         throw ImportFileRejected(
-          ImportRejectReason.archiveTooLargeExpanded,
+          ImportRejectReason.archiveTooLargeDeclared,
           'Import archive expands to at least '
           '${declaredTotal ~/ (1024 * 1024)} MB; the limit is '
           '${maxTotalUncompressedBytes ~/ (1024 * 1024)} MB.',

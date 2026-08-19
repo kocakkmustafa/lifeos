@@ -18,6 +18,7 @@ import 'package:lifeos/core/crypto/sync_key_service.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/database/encryption_key_manager.dart';
 import 'package:lifeos/core/services/account_deletion_service.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
@@ -134,17 +135,8 @@ void main() {
     // own scoped boxes (see complete_wipe_test.dart for the full list) plus
     // onboarding_flags/app_meta — all must be open or it throws HiveError,
     // not just the one box this test actually seeds data into.
-    const scopedBoxNames = [
-      'lifeos_categories',
-      'lifeos_category_entries',
-      'lifeos_category_plans',
-      'lifeos_tombstones',
-      'lifeos_lifestyle',
-      'ai_summary_cache',
-      'weekly_insights',
-      'daily_log_entries',
-      'health_inventory',
-    ];
+    // Derived, NOT duplicated — see HiveService.scopedBoxNamesForTesting.
+    final scopedBoxNames = HiveService.scopedBoxNamesForTesting.toList();
     for (final name in scopedBoxNames) {
       await Hive.openBox<Map>(name);
     }
