@@ -74,6 +74,13 @@ export interface SubscriptionRow {
   last_notification_type?: string | null;
   last_notification_subtype?: string | null;
   last_notification_at?: string | null;
+  /// Event time reported by the STORE (Apple signedDate / Google
+  /// eventTimeMillis) — NOT our receipt time. A retried notification reaches
+  /// us later than the original it replays, so last_notification_at orders
+  /// retries backwards. The trigger in
+  /// 20260820100000_subscriptions_reject_stale_notifications uses this to
+  /// discard a stale write.
+  store_event_at?: string | null;
   raw_payload?: unknown;
 }
 

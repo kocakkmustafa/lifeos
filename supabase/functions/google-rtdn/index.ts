@@ -196,12 +196,25 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return jsonResponse({ ok: true, kind: "test" }, 200);
   }
 
+  // The STORE's own event time, not our receipt time. A retried notification
+  // arrives later than the original it replays, so `new Date()` orders these
+  // exactly backwards — see 20260820100000_subscriptions_reject_stale_notifications.
+  const storeEventAt = notification.eventTimeMillis
+    ? new Date(Number(notification.eventTimeMillis)).toISOString()
+    : null;
+
   if (notification.subscriptionNotification) {
-    return await handleSubscription(notification.subscriptionNotification);
+    return await handleSubscription(
+      notification.subscriptionNotification,
+      storeEventAt,
+    );
   }
 
   if (notification.oneTimeProductNotification) {
-    return await handleOneTimeProduct(notification.oneTimeProductNotification);
+    return await handleOneTimeProduct(
+      notification.oneTimeProductNotification,
+      storeEventAt,
+    );
   }
 
   if (notification.voidedPurchaseNotification) {
@@ -219,6 +232,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
 async function handleSubscription(
   n: GoogleSubscriptionNotification,
+  storeEventAt: string | null,
 ): Promise<Response> {
   let purchase: GooglePlaySubscriptionPurchaseV2 | null = null;
   try {
@@ -245,7 +259,7 @@ async function handleSubscription(
     return jsonResponse({ error: "purchase_verification_failed" }, 500);
   }
 
-  const row = buildSubscriptionRow(n, purchase);
+  const row = buildSubscriptionRow(n, purchase, storeEventAt);
 
   const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
     auth: { persistSession: false },
@@ -270,6 +284,7 @@ async function handleSubscription(
 
 async function handleOneTimeProduct(
   n: GoogleOneTimeProductNotification,
+  storeEventAt: string | null,
 ): Promise<Response> {
   // The lifetime SKU (`com.mustafakaankocak.lifeos.pro.lifetime`) is registered
   // as a one-time product on Play Console. We record the purchase with no
@@ -299,6 +314,7 @@ async function handleOneTimeProduct(
     last_notification_type: `ONE_TIME_${n.notificationType}`,
     last_notification_subtype: null,
     last_notification_at: new Date().toISOString(),
+    store_event_at: storeEventAt,
     raw_payload: { notification: n },
   };
 
@@ -320,6 +336,7 @@ async function handleOneTimeProduct(
 function buildSubscriptionRow(
   n: GoogleSubscriptionNotification,
   purchase: GooglePlaySubscriptionPurchaseV2 | null,
+  storeEventAt: string | null,
 ): SubscriptionRow {
   const productId = purchase?.lineItems?.[0]?.productId ?? n.subscriptionId;
   const expiryTimeIso = purchase?.lineItems?.[0]?.expiryTime ?? null;
@@ -355,6 +372,7 @@ function buildSubscriptionRow(
     last_notification_type: notificationTypeLabel(n.notificationType),
     last_notification_subtype: null,
     last_notification_at: new Date().toISOString(),
+    store_event_at: storeEventAt,
     raw_payload: { notification: n, purchase },
   };
 }

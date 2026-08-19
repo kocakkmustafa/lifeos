@@ -184,6 +184,15 @@ interface BuildRowArgs {
   renewalInfo: AppleJWSRenewalInfoDecodedPayload | null;
 }
 
+/// Best available store-side event time for ordering retried notifications.
+function appleSignedDate(
+  payload: { signedDate?: number },
+  transactionInfo: { signedDate?: number },
+): string | null {
+  const ms = payload.signedDate ?? transactionInfo.signedDate;
+  return typeof ms === "number" ? new Date(ms).toISOString() : null;
+}
+
 function buildSubscriptionRow(args: BuildRowArgs): SubscriptionRow {
   const { payload, data, transactionInfo, renewalInfo } = args;
 
@@ -215,6 +224,13 @@ function buildSubscriptionRow(args: BuildRowArgs): SubscriptionRow {
     last_notification_type: payload.notificationType,
     last_notification_subtype: payload.subtype ?? null,
     last_notification_at: new Date().toISOString(),
+    // The STORE's own signing time, not our receipt time. Apple retries a
+    // notification until acknowledged, and the retry reaches us LATER than the
+    // original it replays — so `new Date()` orders retries exactly backwards.
+    // Falls back to the transaction's signedDate, then to null (a null never
+    // blocks an update; see the trigger in
+    // 20260820100000_subscriptions_reject_stale_notifications).
+    store_event_at: appleSignedDate(payload, transactionInfo),
     raw_payload: {
       notificationUUID: payload.notificationUUID,
       transactionInfo,

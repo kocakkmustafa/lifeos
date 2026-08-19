@@ -15,6 +15,9 @@ if ! psql "$DB_URL" -tAc 'select 1' >/dev/null 2>&1; then
   exit 2
 fi
 
-echo "🔒 Running RLS contract against $DB_URL ..."
-psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f "$HERE/supabase/tests/rls_contract.sql"
-echo "✅ RLS contract clean."
+echo "🔒 Running database contracts against $DB_URL ..."
+for f in "$HERE"/supabase/tests/*.sql; do
+  echo "   → $(basename "$f")"
+  psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f "$f"
+done
+echo "✅ Database contracts clean."
