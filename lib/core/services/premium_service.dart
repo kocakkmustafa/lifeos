@@ -176,20 +176,32 @@ class PremiumService {
   }) async {
     final meta = HiveService.readAppMeta() ?? {};
 
-    // Idempotent per transaction. Stores redeliver webhooks freely — Apple and
-    // Google both retry until acknowledged — so treating a replay as a fresh
-    // grant would extend the subscription every time one arrived.
+    // Replay guard for the CLIENT path only.
+    //
+    // That distinction is load-bearing and the first version got it wrong. The
+    // client computes its expiry as DateTime.now() + duration, so a re-emitted
+    // purchase event for the same transaction really would walk the expiry
+    // forward every time the stream fired. A SERVER expiry is not computed by
+    // us — it is reported — and a redelivered webhook reports the SAME value,
+    // so applying it is idempotent by construction.
+    //
+    // Applying the guard to verified grants too meant reconcileFromServer,
+    // which passes the transaction id already in app_meta, saw sameTransaction
+    // on EVERY reconcile and discarded the authoritative expires_at the
+    // webhook had just written. A subscriber whose renewal the server
+    // confirmed stayed locked out — worse than before the guard existed.
     final sameTransaction = meta['premiumTransactionId'] == transactionId &&
         transactionId.isNotEmpty;
+    final isClientReplay = sameTransaction && !verified;
     final wasVerified = meta['premiumVerified'] as bool? ?? false;
 
     await HiveService.writeAppMeta({
       ...meta,
       'isPremium': true,
       'premiumTransactionId': transactionId,
-      // A replay keeps the original expiry; a genuinely new transaction (a
-      // renewal) moves it.
-      'premiumExpiresAt': sameTransaction
+      // A client replay keeps the original expiry; anything the server tells
+      // us, and any genuinely new transaction, moves it.
+      'premiumExpiresAt': isClientReplay
           ? (meta['premiumExpiresAt'] as String? ??
               expiresAt.toIso8601String())
           : expiresAt.toIso8601String(),

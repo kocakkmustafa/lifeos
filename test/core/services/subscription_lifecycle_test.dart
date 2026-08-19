@@ -158,28 +158,68 @@ void main() {
   });
 
   group('idempotency', () {
-    test('replaying the same transaction does not extend the expiry',
+    test('a SERVER refresh always takes the server expiry, even for the same '
+        'transaction', () async {
+      // The regression this exists to prevent. reconcileFromServer passes the
+      // transaction id ALREADY in app_meta, so the replay guard saw
+      // sameTransaction on every single reconcile and kept the stored expiry —
+      // discarding the authoritative expires_at the webhook had just written.
+      // A subscriber whose renewal the server confirmed stayed locked out.
+      //
+      // The guard belongs to the CLIENT path, where the expiry is computed as
+      // DateTime.now() + duration and a replayed purchase event really would
+      // extend the subscription. A server expiry is not computed by us; it is
+      // reported, and a redelivered webhook reports the SAME value, so taking
+      // it is idempotent by construction.
+      final original = DateTime.now().add(const Duration(days: 31));
+      await premium.activatePremium(
+        transactionId: 'tx-renewing',
+        expiresAt: original,
+        verified: true,
+      );
+
+      // The subscription renews; the webhook writes a later expires_at and
+      // reconcileFromServer replays the SAME cached transaction id.
+      final renewed = original.add(const Duration(days: 31));
+      await premium.activatePremium(
+        transactionId: 'tx-renewing',
+        expiresAt: renewed,
+        verified: true,
+      );
+
+      final stored = DateTime.parse(
+          HiveService.readAppMeta()!['premiumExpiresAt'] as String);
+      expect(stored.difference(renewed).inSeconds.abs(), lessThan(2),
+          reason: 'the server said the subscription now runs to $renewed and '
+              'the stored expiry stayed at $original — a paying subscriber '
+              'whose renewal was confirmed is locked out');
+      expect(premium.isPremium, isTrue);
+    });
+
+    test('replaying the same CLIENT purchase does not extend the expiry',
         () async {
+      // The client path computes the expiry itself as DateTime.now() +
+      // duration, so a re-emitted purchase event for the same transaction
+      // would walk the expiry forward every time the stream fired.
       final expiry = DateTime.now().add(const Duration(days: 31));
       await premium.activatePremium(
         transactionId: 'tx-dup',
         expiresAt: expiry,
-        verified: true,
+        verified: false,
       );
       final first = HiveService.readAppMeta()?['premiumExpiresAt'] as String?;
 
-      // A duplicate webhook delivery, which stores retry freely.
       await premium.activatePremium(
         transactionId: 'tx-dup',
         expiresAt: expiry.add(const Duration(days: 31)),
-        verified: true,
+        verified: false,
       );
       final second = HiveService.readAppMeta()?['premiumExpiresAt'] as String?;
 
       expect(second, first,
-          reason: 'a redelivered webhook for the SAME transaction extended the '
-              'subscription — stores retry deliveries, so this is free '
-              'premium for anyone who triggers a retry');
+          reason: 'a re-emitted local purchase for the SAME transaction '
+              'extended the subscription — free premium for anyone who can '
+              'make the purchase stream fire twice');
     });
 
     test('a genuinely new transaction DOES move the expiry (positive control)',
@@ -188,14 +228,14 @@ void main() {
       await premium.activatePremium(
         transactionId: 'tx-a',
         expiresAt: expiry,
-        verified: true,
+        verified: false,
       );
       final first = HiveService.readAppMeta()?['premiumExpiresAt'] as String?;
 
       await premium.activatePremium(
         transactionId: 'tx-b-renewal',
         expiresAt: expiry.add(const Duration(days: 31)),
-        verified: true,
+        verified: false,
       );
       final second = HiveService.readAppMeta()?['premiumExpiresAt'] as String?;
 
