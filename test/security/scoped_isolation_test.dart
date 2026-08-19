@@ -145,9 +145,14 @@ void main() {
     await HiveService.writeAiContextSummary('ai-a', {'summary': 'A özeti'});
     await HiveService.writeWeeklyInsight(
         {'startDate': '2026-08-17', 'text': 'A haftalık'});
+    // Anchored to LOCAL noon, not UTC. readDailyLogs builds its window with
+    // DateTime(y,m,d) — local time — so a UTC fixture falls outside the day in
+    // timezones 11-14 hours off, and this suite went red on a CI runner set to
+    // Pacific/Kiritimati or Pacific/Midway. A security gate that reddens for
+    // environmental reasons is one people learn to ignore.
     await HiveService.addDailyLog({
       'id': 'log-a',
-      'timestamp': DateTime.utc(2026, 8, 19, 10).toIso8601String(),
+      'timestamp': DateTime(2026, 8, 19, 12).toIso8601String(),
       'note': 'A günlüğü',
     });
 
@@ -170,7 +175,7 @@ void main() {
             'summaries — these are derived from their health and finance rows');
     expect(HiveService.readWeeklyInsights(), isEmpty,
         reason: 'readWeeklyInsights() leaked another account\'s insights');
-    expect(HiveService.readDailyLogs(DateTime.utc(2026, 8, 19)), isEmpty,
+    expect(HiveService.readDailyLogs(DateTime(2026, 8, 19)), isEmpty,
         reason: 'readDailyLogs() leaked another account\'s daily entries');
 
     // Positive control: A still sees its own rows through the same accessors,
@@ -186,7 +191,7 @@ void main() {
     expect(HiveService.readTombstones().map((e) => e['id']), contains('tomb-a'));
     expect(HiveService.readAiContextSummaries(), isNotEmpty);
     expect(HiveService.readWeeklyInsights(), isNotEmpty);
-    expect(HiveService.readDailyLogs(DateTime.utc(2026, 8, 19)), isNotEmpty);
+    expect(HiveService.readDailyLogs(DateTime(2026, 8, 19)), isNotEmpty);
   });
 
   test('writes made under one account do not overwrite the other\'s row',
@@ -223,34 +228,43 @@ void main() {
         reason: 'a crafted id let one account plant a row inside another');
   });
 
-  test('every scoped box has a named accessor exercised above', () {
-    // ENUMERATES rather than counts. The earlier version only asserted the set
-    // had at least nine members, which says nothing about whether any of them
-    // is actually read through a scoped accessor — and four boxes really were
-    // uncovered: removing the scope filter from readTombstones,
-    // readAiContextSummaries, readWeeklyInsights and readDailyLogs left the
-    // ENTIRE suite green while each returned every account's rows.
-    //
-    // A box added to the scoped set now fails here until someone decides how
-    // its accessor is covered.
-    const accessorCovered = <String, String>{
-      'lifeos_categories': 'readTrackers',
-      'lifeos_category_entries': 'readTrackerEntries',
-      'lifeos_category_plans': 'readTrackerPlans',
-      'lifeos_lifestyle': 'readLifestyleActivities',
-      'health_inventory': 'readSupplementInventory',
-      'lifeos_tombstones': 'readTombstones',
-      'ai_summary_cache': 'readAiContextSummaries',
-      'weekly_insights': 'readWeeklyInsights',
-      'daily_log_entries': 'readDailyLogs',
-      'user_identity': 'readUserIdentity (covered by the P0-03 wipe suite)',
+  test('every scoped box is read through an accessor in THIS test', () {
+    // The map holds the READS, not labels. An earlier version mapped box names
+    // to accessor names as strings, and deleting the four leak assertions left
+    // it green — it could catch a new box with no entry, but never notice that
+    // a listed accessor had stopped being asserted. Here the entry IS the
+    // assertion: an accessor that is not called cannot be listed, and a box
+    // with no entry fails the check below.
+    final readers = <String, List<Map<String, dynamic>> Function()>{
+      'lifeos_categories': HiveService.readTrackers,
+      'lifeos_category_entries': HiveService.readTrackerEntries,
+      'lifeos_category_plans': HiveService.readTrackerPlans,
+      'lifeos_lifestyle': HiveService.readLifestyleActivities,
+      'health_inventory': HiveService.readSupplementInventory,
+      'lifeos_tombstones': HiveService.readTombstones,
+      'ai_summary_cache': HiveService.readAiContextSummaries,
+      'weekly_insights': HiveService.readWeeklyInsights,
+      'daily_log_entries': () => HiveService.readDailyLogs(DateTime(2026, 8, 19)),
+      'user_identity': () {
+        final id = HiveService.readUserIdentity();
+        return id == null ? const [] : [id];
+      },
     };
 
     final uncovered = HiveService.scopedBoxNamesForTesting
-        .where((b) => !accessorCovered.containsKey(b))
+        .where((b) => !readers.containsKey(b))
         .toList();
     expect(uncovered, isEmpty,
-        reason: 'scoped box(es) $uncovered have no accessor listed as covered; '
-            'a missing scope filter in their read path would leak silently');
+        reason: 'scoped box(es) $uncovered are read by no accessor here; a '
+            'missing scope filter in their read path would leak silently');
+
+    // Executed, so every entry is a live call rather than a claim: under a
+    // scope with nothing written, each accessor must return nothing.
+    ScopeService.setCurrentUserId('user-empty-9999');
+    for (final entry in readers.entries) {
+      expect(entry.value(), isEmpty,
+          reason: '${entry.key} returned rows for a scope that never wrote any');
+    }
   });
+
 }

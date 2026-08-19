@@ -150,6 +150,61 @@ void main() {
     });
   });
 
+    test('converges in ALL FOUR device-id arrangements, including both-null',
+        () async {
+      // The fix for the third-device case fell back to the RUNNING device when
+      // the local row had no device id — which quietly reintroduces the same
+      // asymmetry when NEITHER row has one: each side compares against its own
+      // machine, so each keeps its own row forever. Reachable through legacy
+      // rows: TrackerEntry.fromMap yields deviceId null when the key is
+      // absent, which is exactly what the older-schema test above builds.
+      //
+      // Note `local.deviceId ?? ''` does NOT fix it — with both ids empty the
+      // rows are genuinely indistinguishable by device, so the tiebreak has to
+      // fall through to something both sides compute identically AND that
+      // differs between the two rows.
+      final lastSync = ms(day.subtract(const Duration(days: 2)));
+
+      for (final arrangement in <List<String?>>[
+        [deviceA, deviceB], // both set
+        [null, deviceB], // local unknown
+        [deviceA, null], // remote unknown
+        [null, null], // both unknown  <- the one that diverged
+      ]) {
+        final localDev = arrangement[0];
+        final remoteDev = arrangement[1];
+
+        final onA = TrackerEntry(
+          id: 'entry-1', trackerId: 'tracker-1',
+          occurredAt: day, entryDate: day,
+          valueNum: 10, valueBool: null, valueText: null, note: null,
+          meta: null,
+          createdAtEpochMs: ms(day), updatedAtEpochMs: ms(day),
+          deviceId: localDev, isDeleted: false,
+        );
+        final onB = TrackerEntry(
+          id: 'entry-1', trackerId: 'tracker-1',
+          occurredAt: day, entryDate: day,
+          valueNum: 20, valueBool: null, valueText: null, note: null,
+          meta: null,
+          createdAtEpochMs: ms(day), updatedAtEpochMs: ms(day),
+          deviceId: remoteDev, isDeleted: false,
+        );
+
+        final fromA = resolve(
+            local: onA, remote: onB, lastSync: lastSync,
+            localDeviceId: deviceA);
+        final fromB = resolve(
+            local: onB, remote: onA, lastSync: lastSync,
+            localDeviceId: deviceB);
+
+        expect(fromA.merged.valueNum, fromB.merged.valueNum,
+            reason: 'arrangement local=$localDev remote=$remoteDev diverged: '
+                'A kept ${fromA.merged.valueNum}, B kept '
+                '${fromB.merged.valueNum}');
+      }
+    });
+
   group('clock skew', () {
     test('a device 24h AHEAD wins under last-write-wins — recorded, not hidden',
         () {
@@ -386,9 +441,36 @@ void _syncServiceTiebreak() {
               'they will never agree');
     });
 
-    test('a row with no device id still resolves deterministically', () {
-      expect(SyncService.isRemoteNewerForTesting(t, t, null, deviceA), isFalse,
-          reason: 'an unknown remote device must not win a tie by default');
+    test('a tie with NO device ids on either side still converges', () {
+      // Both rows missing a device id is reachable through legacy records
+      // (TrackerEntry.fromMap yields null when the key is absent). With no
+      // device to compare, the rule must fall through to something that
+      // differs BETWEEN THE ROWS and is computed identically on both — not to
+      // the running machine, which is different on each side by definition.
+      final localRow = {'id': 'e1', 'valueNum': 10};
+      final remoteRow = {'id': 'e1', 'valueNum': 20};
+
+      final aTakesRemote = SyncService.isRemoteNewerForTesting(
+          t, t, null, '',
+          localContent: localRow, remoteContent: remoteRow);
+      final bTakesRemote = SyncService.isRemoteNewerForTesting(
+          t, t, null, '',
+          localContent: remoteRow, remoteContent: localRow);
+
+      expect(aTakesRemote && bTakesRemote, isFalse,
+          reason: 'both sides took the other\'s row — they swapped');
+      expect(aTakesRemote || bTakesRemote, isTrue,
+          reason: 'neither side took the other\'s row — each kept its own and '
+              'they will never agree');
+    });
+
+    test('key order in the content map cannot change the winner', () {
+      // Two devices can serialise the same record with different key orders.
+      // A tiebreak that depends on that is not the same comparison on both
+      // sides.
+      final a = {'id': 'e1', 'valueNum': 10, 'note': 'x'};
+      final b = {'note': 'x', 'valueNum': 10, 'id': 'e1'};
+      expect(syncContentKeyFromMap(a), syncContentKeyFromMap(b));
     });
   });
 }

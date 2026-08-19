@@ -1,0 +1,31 @@
+-- LIFEOS-P0-04 — pin search_path on the schema's only SECURITY DEFINER function.
+--
+-- Found by the SECURITY DEFINER assertion added to supabase/tests/rls_contract.sql
+-- in the same pass, on its first run. The state it found is a neat inversion of
+-- what you would want:
+--
+--   set_updated_at                                secdef=false  search_path=""
+--   encrypted_sync_records_forbid_user_id_change  secdef=false  search_path=""
+--   consume_household_invitation                  secdef=TRUE   search_path=NONE
+--
+-- 20260520_advisor_fixes.sql established this convention ("search_path boş
+-- string = qualified isim zorunlu = injection saldırısı") and applied it to
+-- set_updated_at. The one function that actually runs as its owner — and is
+-- EXECUTE-able by every authenticated user — is the one that missed it.
+--
+-- Exploitability today: NONE, measured. Hijacking an unqualified reference
+-- requires planting a shadowing object, and `authenticated` holds CREATE on no
+-- schema at all (checked with has_schema_privilege across pg_namespace: zero
+-- rows). This is hardening against a future grant, not a live hole.
+--
+-- Safe to pin: the body is already fully qualified — public.household_invitations,
+-- public.household_members, auth.uid() — and now() resolves from pg_catalog,
+-- which stays implicitly in scope even with an empty search_path.
+--
+-- Deliberately NOT touched here: the 42P17 policy recursion that makes the
+-- household tables unreadable. That is an authorization-semantics change and
+-- belongs to the R2 privacy review gating household sharing (roadmap §5).
+-- Pinning search_path changes name resolution only — it alters nothing about
+-- who may do what.
+alter function public.consume_household_invitation(text)
+  set search_path = '';

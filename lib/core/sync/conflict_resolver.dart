@@ -15,6 +15,63 @@ class ResolutionResult {
   });
 }
 
+/// Deterministic winner for two versions of a record with the SAME timestamp.
+///
+/// Every input is a property of the two ROWS, never of the machine asking. That
+/// is the whole requirement: both devices hold both rows, so both must compute
+/// the same answer, or each keeps its own version and no later sync repairs it.
+///
+/// An earlier version compared the remote row against the RUNNING device's id
+/// whenever the local row had none. That looks like a harmless fallback and is
+/// not: each side substitutes a DIFFERENT value, so the comparison stops being
+/// the same comparison. Measured divergence in two arrangements — both rows
+/// missing a device id, and one row missing one. `?? ''` does not fix it
+/// either: with both ids empty the rows are genuinely indistinguishable by
+/// device, so the rule has to fall through to something that differs BETWEEN
+/// THE ROWS. Content is the only such thing left.
+///
+/// Rows carrying identical content resolve to 'local' — at that point the two
+/// sides hold the same data and the choice cannot be observed.
+String syncTiebreak(TrackerEntry local, TrackerEntry remote) {
+  final byDevice = (remote.deviceId ?? '').compareTo(local.deviceId ?? '');
+  if (byDevice != 0) return byDevice > 0 ? 'remote' : 'local';
+
+  final byContent = syncContentKey(remote).compareTo(syncContentKey(local));
+  if (byContent != 0) return byContent > 0 ? 'remote' : 'local';
+  return 'local';
+}
+
+/// Canonical, order-stable rendering of the fields that define a record.
+///
+/// Built from named scalars in a fixed order rather than from toMap(), because
+/// `meta` is a nested map whose key order can differ between devices — which
+/// would make the "same on both sides" property depend on insertion order.
+String syncContentKey(TrackerEntry e) => [
+      e.id,
+      e.trackerId,
+      e.occurredAt.millisecondsSinceEpoch,
+      e.entryDate.millisecondsSinceEpoch,
+      e.valueNum,
+      e.valueBool,
+      e.valueText,
+      e.note,
+      e.isDeleted,
+    ].join('|');
+
+/// Canonical rendering of an arbitrary record map, for the same tiebreak on
+/// code paths that do not build a [TrackerEntry].
+///
+/// Keys are SORTED, not taken in insertion order: two devices can serialise the
+/// same record with different key orders, and a tiebreak that depends on that
+/// is not the same comparison on both sides — which is the entire failure this
+/// exists to prevent. Volatile bookkeeping fields are excluded so the key
+/// describes the record rather than the sync attempt.
+String syncContentKeyFromMap(Map<String, dynamic> map) {
+  const ignored = {'updatedAtEpochMs', 'createdAtEpochMs', 'deviceId'};
+  final keys = map.keys.where((k) => !ignored.contains(k)).toList()..sort();
+  return keys.map((k) => '$k=${map[k]}').join('|');
+}
+
 class ConflictResolver {
   ResolutionResult resolveEntry({
     required TrackerEntry local,
@@ -238,9 +295,7 @@ class ConflictResolver {
   ) {
     if (remote.updatedAtEpochMs > local.updatedAtEpochMs) return 'remote';
     if (remote.updatedAtEpochMs < local.updatedAtEpochMs) return 'local';
-    final remoteId = remote.deviceId ?? '';
-    final localId = local.deviceId ?? localDeviceId;
-    return remoteId.compareTo(localId) > 0 ? 'remote' : 'local';
+    return syncTiebreak(local, remote);
   }
 
   String? _mergeField({

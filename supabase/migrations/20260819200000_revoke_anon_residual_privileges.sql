@@ -34,20 +34,33 @@
 -- Written as a loop rather than a list of names for the same reason the wipe
 -- and the RLS contract are derived rather than enumerated: the hand-kept list
 -- in 20260520 is precisely what drifted, and left ten tables behind.
+-- Driven from pg_class rather than pg_tables/pg_views: pg_tables excludes
+-- MATERIALIZED views, and `revoke ... on table` does not reach SEQUENCE
+-- privileges. Neither exists in this schema today, so the narrower version was
+-- correct — and would have silently missed the first matview or serial column
+-- anyone added. Same reason the loop exists at all.
 do $$
 declare
   t record;
 begin
   for t in
-    select tablename from pg_tables where schemaname = 'public'
+    select c.relname, c.relkind
+    from pg_class c
+    join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public'
+      and c.relkind in ('r', 'v', 'm', 'p', 'f')  -- table, view, matview,
+                                                  -- partitioned, foreign
   loop
-    execute format('revoke all on public.%I from anon', t.tablename);
+    execute format('revoke all on public.%I from anon', t.relname);
   end loop;
 
   for t in
-    select viewname as tablename from pg_views where schemaname = 'public'
+    select c.relname
+    from pg_class c
+    join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public' and c.relkind = 'S'
   loop
-    execute format('revoke all on public.%I from anon', t.tablename);
+    execute format('revoke all on sequence public.%I from anon', t.relname);
   end loop;
 end $$;
 

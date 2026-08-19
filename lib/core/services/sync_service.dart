@@ -295,7 +295,9 @@ class SyncService {
     if (local != null) {
       final localUpdated = local['updatedAtEpochMs'] as int? ?? 0;
       if (!_isRemoteNewer(remote.updatedAtEpochMs, localUpdated,
-          remoteDeviceId, local['deviceId'] as String? ?? localDeviceId)) {
+          remoteDeviceId, local['deviceId'] as String? ?? '',
+          localContent: Map<String, dynamic>.from(local),
+          remoteContent: remote.toMap())) {
         return;
       }
     }
@@ -329,7 +331,8 @@ class SyncService {
     final local = models.TrackerEntry.fromMap(localMap);
     if (!_shouldResolve(local, remote, lastSync)) {
       if (!_isRemoteNewer(remote.updatedAtEpochMs, local.updatedAtEpochMs,
-          remoteDeviceId, local.deviceId ?? localDeviceId)) {
+          remoteDeviceId, local.deviceId ?? '',
+          localContent: local.toMap(), remoteContent: remote.toMap())) {
         return;
       }
       HiveService.writeTrackerEntry(remote.id, remote.toMap());
@@ -546,7 +549,8 @@ class SyncService {
     if (local != null) {
       final localUpdated = local['updatedAtEpochMs'] as int? ?? 0;
       if (!_isRemoteNewer(updatedAt, localUpdated, dto.deviceId,
-          local['deviceId'] as String? ?? localDeviceId)) {
+          local['deviceId'] as String? ?? '',
+          localContent: Map<String, dynamic>.from(local))) {
         return;
       }
     }
@@ -582,7 +586,8 @@ class SyncService {
       final updatedAt = _parseUpdatedAt(dto.updatedAtIso);
       final localUpdated = local.updatedAtEpochMs;
       if (!_isRemoteNewer(updatedAt, localUpdated, dto.deviceId,
-          local.deviceId ?? localDeviceId)) {
+          local.deviceId ?? '',
+          localContent: local.toMap(), remoteContent: remote.toMap())) {
         return;
       }
       HiveService.writeTrackerEntry(dto.id, remote.toMap());
@@ -637,21 +642,38 @@ class SyncService {
     int remoteUpdated,
     int localUpdated,
     String? remoteDeviceId,
-    String localRowDeviceId,
-  ) =>
-      _isRemoteNewer(
-          remoteUpdated, localUpdated, remoteDeviceId, localRowDeviceId);
+    String localRowDeviceId, {
+    Map<String, dynamic>? localContent,
+    Map<String, dynamic>? remoteContent,
+  }) =>
+      _isRemoteNewer(remoteUpdated, localUpdated, remoteDeviceId,
+          localRowDeviceId,
+          localContent: localContent, remoteContent: remoteContent);
 
   static bool _isRemoteNewer(
     int remoteUpdated,
     int localUpdated,
     String? remoteDeviceId,
-    String localDeviceId,
-  ) {
+    String localDeviceId, {
+    Map<String, dynamic>? localContent,
+    Map<String, dynamic>? remoteContent,
+  }) {
     if (remoteUpdated > localUpdated) return true;
     if (remoteUpdated < localUpdated) return false;
-    if (remoteDeviceId == null) return false;
-    return remoteDeviceId.compareTo(localDeviceId) > 0;
+
+    // Everything below compares the two ROWS, never this machine. Falling back
+    // to the running device's id makes each side substitute a different value,
+    // so the two devices stop asking the same question and each keeps its own
+    // row forever. See syncTiebreak's doc for the measured cases.
+    final byDevice = (remoteDeviceId ?? '').compareTo(localDeviceId);
+    if (byDevice != 0) return byDevice > 0;
+
+    if (localContent != null && remoteContent != null) {
+      return syncContentKeyFromMap(remoteContent)
+              .compareTo(syncContentKeyFromMap(localContent)) >
+          0;
+    }
+    return false;
   }
 
   static bool _shouldResolve(

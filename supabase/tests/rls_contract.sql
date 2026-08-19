@@ -164,6 +164,51 @@ BEGIN
     RAISE EXCEPTION 'RLS is DISABLED on public table(s): %', missing;
   END IF;
 
+  -- 0d) NO SECURITY DEFINER FUNCTIONS IN public ---------------------------
+  -- security_invoker=true governs how a VIEW resolves permissions. It says
+  -- nothing about a FUNCTION the view calls, which still runs as its owner and
+  -- bypasses RLS for every caller. Measured: a view with security_invoker=true
+  -- over a SECURITY DEFINER function served one user's row to another and to
+  -- anon, while every table stayed correct and this file reported PASS.
+  -- Nothing in public is SECURITY DEFINER today; this keeps it that way, since
+  -- adding one is how the view assertion above would stop being enough.
+  -- Allowlisted, each with a reason:
+  --   consume_household_invitation — must write a household_members row for
+  --   the INVITEE while reading an invitation the invitee cannot see, so it
+  --   genuinely needs to cross the RLS boundary. Dormant (the household
+  --   surface is 42P17-broken, see _excluded) but EXECUTE-able by every
+  --   authenticated user, so it is held to the search_path rule below.
+  SELECT string_agg(p.proname, ', ' ORDER BY p.proname) INTO missing
+  FROM pg_proc p
+  JOIN pg_namespace ns ON ns.oid = p.pronamespace
+  WHERE ns.nspname = 'public' AND p.prosecdef
+    AND p.proname NOT IN ('consume_household_invitation');
+  IF missing IS NOT NULL THEN
+    RAISE EXCEPTION
+      'SECURITY DEFINER function(s) % in public run as their owner and bypass RLS for every caller. If one is genuinely needed, allowlist it above with a reason.',
+      missing;
+  END IF;
+
+  -- A SECURITY DEFINER function without a pinned search_path resolves
+  -- unqualified names using the CALLER's path, which is the classic way to
+  -- hijack one. 20260520_advisor_fixes.sql set this convention for
+  -- set_updated_at; the only function that actually runs as its owner was the
+  -- one that missed it, until 20260819210000. Asserted for every SECDEF
+  -- function including the allowlisted one — being allowed to cross the RLS
+  -- boundary is exactly why it must not be hijackable.
+  SELECT string_agg(p.proname, ', ' ORDER BY p.proname) INTO missing
+  FROM pg_proc p
+  JOIN pg_namespace ns ON ns.oid = p.pronamespace
+  WHERE ns.nspname = 'public' AND p.prosecdef
+    AND NOT EXISTS (
+      SELECT 1 FROM unnest(COALESCE(p.proconfig, ARRAY[]::text[])) cfg
+      WHERE cfg LIKE 'search\_path=%' ESCAPE '\');
+  IF missing IS NOT NULL THEN
+    RAISE EXCEPTION
+      'SECURITY DEFINER function(s) % have no pinned search_path and resolve unqualified names using the caller''s path',
+      missing;
+  END IF;
+
   -- 1) FIXTURES ------------------------------------------------------------
   -- Cleared by EMAIL first, not just ON CONFLICT (id). auth.users has a unique
   -- partial index on email, so a leftover account with one of these addresses
@@ -228,14 +273,22 @@ BEGIN
 
   -- 4) CROSS-USER WRITE / DELETE -------------------------------------------
   FOR i IN 1 .. array_length(tbls, 1) LOOP
-    EXECUTE format('WITH u AS (UPDATE public.%I SET user_id = user_id WHERE user_id = %L RETURNING 1) SELECT count(*) FROM u',
-                   tbls[i], victim) INTO n;
+    -- ROW_COUNT, not RETURNING. `RETURNING 1` happens to work because 1 is a
+    -- CONSTANT: the moment someone tidies it to `RETURNING id` or `RETURNING *`
+    -- the statement references a column, the SELECT policy applies again, and
+    -- the assertion silently goes back to re-testing SELECT. Measured: with a
+    -- permissive DELETE policy, `RETURNING 1` reports the row and `RETURNING id`
+    -- reports zero while the row is in fact deleted. ROW_COUNT has no such edge.
+    EXECUTE format('UPDATE public.%I SET user_id = user_id WHERE user_id = %L',
+                   tbls[i], victim);
+    GET DIAGNOSTICS n = ROW_COUNT;
     IF n <> 0 THEN
       RAISE EXCEPTION 'CROSS-USER UPDATE on %: attacker changed % row(s)', tbls[i], n;
     END IF;
 
-    EXECUTE format('WITH d AS (DELETE FROM public.%I WHERE user_id = %L RETURNING 1) SELECT count(*) FROM d',
-                   tbls[i], victim) INTO n;
+    EXECUTE format('DELETE FROM public.%I WHERE user_id = %L',
+                   tbls[i], victim);
+    GET DIAGNOSTICS n = ROW_COUNT;
     IF n <> 0 THEN
       RAISE EXCEPTION 'CROSS-USER DELETE on %: attacker deleted % row(s)', tbls[i], n;
     END IF;
@@ -250,8 +303,8 @@ BEGIN
     -- while a blind UPDATE rewrote the victim's row and a blind DELETE removed
     -- it. A statement with no WHERE references nothing, so only the DELETE
     -- policy can stop it.
-    EXECUTE format('WITH d AS (DELETE FROM public.%I RETURNING 1) SELECT count(*) FROM d',
-                   tbls[i]) INTO n;
+    EXECUTE format('DELETE FROM public.%I', tbls[i]);
+    GET DIAGNOSTICS n = ROW_COUNT;
     IF n <> 0 THEN
       RAISE EXCEPTION
         'UNQUALIFIED DELETE on %: attacker removed % row(s) with no WHERE clause — the DELETE policy is permissive and the SELECT policy was masking it',
@@ -262,8 +315,8 @@ BEGIN
   -- Unqualified UPDATE, same reasoning. Done on trackers specifically because
   -- it needs a column that can be set to a constant without tripping a NOT
   -- NULL or a check constraint; the blind DELETE above is the general case.
-  EXECUTE 'WITH u AS (UPDATE public.trackers SET title = ''PWNED'' RETURNING 1) SELECT count(*) FROM u'
-    INTO n;
+  EXECUTE 'UPDATE public.trackers SET title = ''PWNED''';
+  GET DIAGNOSTICS n = ROW_COUNT;
   IF n <> 0 THEN
     RAISE EXCEPTION
       'UNQUALIFIED UPDATE on trackers: attacker rewrote % row(s) with no WHERE clause', n;
