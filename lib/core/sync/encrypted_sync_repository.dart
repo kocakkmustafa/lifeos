@@ -1,6 +1,10 @@
 import 'package:cryptography/cryptography.dart';
+import 'package:flutter/foundation.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:lifeos/core/crypto/sync_envelope.dart';
+
+const String kEncryptedSyncTable = 'encrypted_sync_records';
 
 /// Thrown when a fetched `encrypted_sync_records` row cannot be turned back
 /// into a payload — missing/malformed columns, no key available for its
@@ -167,5 +171,86 @@ class EncryptedSyncRowCodec {
       ),
       payload: payload,
     );
+  }
+}
+
+/// Result of [EncryptedSyncRepository.pullSince] — successfully decrypted
+/// records plus a count of rows that failed and were skipped, so a caller
+/// can log/surface that without the failures aborting the whole pull.
+class EncryptedSyncPullResult {
+  const EncryptedSyncPullResult({
+    required this.records,
+    required this.failedRowIds,
+  });
+
+  final List<DecryptedSyncRecord> records;
+  final List<String> failedRowIds;
+
+  int get maxSeenUpdatedAtEpochMs => records.fold(
+        0,
+        (max, r) => r.meta.updatedAt.millisecondsSinceEpoch > max
+            ? r.meta.updatedAt.millisecondsSinceEpoch
+            : max,
+      );
+}
+
+/// Thin Supabase I/O around [EncryptedSyncRowCodec] — the only class in
+/// this file that talks to the network. Not unit-tested directly (see
+/// [EncryptedSyncRowCodec]'s doc comment for why); exercised by
+/// integration_test/cross_domain_test.dart per the roadmap's own kabul
+/// komutu, the same way sync_service.dart's plaintext path already is.
+class EncryptedSyncRepository {
+  const EncryptedSyncRepository(this._client);
+
+  final SupabaseClient _client;
+
+  Future<void> upsertRecord({
+    required Map<String, dynamic> payload,
+    required SecretKey key,
+    required SyncRecordContext context,
+    required String deviceId,
+  }) async {
+    final row = await EncryptedSyncRowCodec.toRow(
+      payload: payload,
+      key: key,
+      context: context,
+      deviceId: deviceId,
+    );
+    await _client.from(kEncryptedSyncTable).upsert(row, onConflict: 'id');
+  }
+
+  /// Pulls every row for [userId] updated after [since], decrypting each
+  /// via [keyResolver]. A row that fails to decrypt (wrong/missing key,
+  /// tampered or corrupted envelope, malformed columns) is skipped and
+  /// its id recorded in [EncryptedSyncPullResult.failedRowIds] — it does
+  /// NOT abort the pull of the other rows.
+  Future<EncryptedSyncPullResult> pullSince({
+    required String userId,
+    required DateTime since,
+    required SyncKeyResolver keyResolver,
+  }) async {
+    final rows = await _client
+        .from(kEncryptedSyncTable)
+        .select()
+        .eq('user_id', userId)
+        .gt('updated_at', since.toUtc().toIso8601String());
+
+    final records = <DecryptedSyncRecord>[];
+    final failedRowIds = <String>[];
+    for (final raw in rows) {
+      final row = Map<String, dynamic>.from(raw as Map);
+      try {
+        records.add(await EncryptedSyncRowCodec.fromRow(
+          row: row,
+          keyResolver: keyResolver,
+        ));
+      } on EncryptedSyncRowException catch (e) {
+        failedRowIds.add(row['id']?.toString() ?? '<unknown>');
+        if (kDebugMode) {
+          debugPrint('[EncryptedSync] skipped undecryptable row: $e');
+        }
+      }
+    }
+    return EncryptedSyncPullResult(records: records, failedRowIds: failedRowIds);
   }
 }

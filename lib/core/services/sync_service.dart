@@ -10,6 +10,10 @@ import 'package:lifeos/core/sync/conflict_resolver.dart';
 import 'package:lifeos/core/services/supabase_dtos.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/config/runtime_flags.dart';
+import 'package:lifeos/core/crypto/sync_envelope.dart';
+import 'package:lifeos/core/crypto/sync_key_service.dart';
+import 'package:lifeos/core/sync/encrypted_sync_flags.dart';
+import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 
 class SyncService {
   static bool _started = false;
@@ -133,7 +137,15 @@ class SyncService {
 
     final stats = SyncConflictStats();
     final pullMax = await _pullRemote(userId, deviceId, lastSync, stats);
-    final pushMax = await _pushLocal(userId, deviceId, lastSync, stats);
+    // LIFEOS-P0-02 (roadmap §6.2/§9): while EncryptedSyncFlags is enabled,
+    // writes go to encrypted_sync_records instead of plaintext trackers/
+    // tracker_entries — "plaintext write yalnız migration rollback
+    // penceresinde açık". Flag defaults OFF (see encrypted_sync_flags.dart);
+    // this branch is unreachable in current production until a session
+    // deliberately opts in.
+    final pushMax = EncryptedSyncFlags.isEnabled
+        ? await _pushLocalEncrypted(userId, deviceId, lastSync)
+        : await _pushLocal(userId, deviceId, lastSync, stats);
     await _pruneLocalEntries(days: 30);
     final maxSeen = pullMax > pushMax ? pullMax : pushMax;
     return _SyncResult(maxSeen, stats);
@@ -200,6 +212,203 @@ class SyncService {
       maxSeen = _maxIso(maxSeen, dto.updatedAtIso);
       await _applyRemoteEntry(dto, deviceId, lastSync, stats);
     }
+
+    // LIFEOS-P0-02: dual-read — pull encrypted_sync_records too, so a
+    // device that has already migrated still sees what other devices
+    // wrote there, on top of the plaintext pull above. Gated by the same
+    // flag as the push side (see _syncOnce); with the flag off (current
+    // production default) this table is unconditionally empty for every
+    // user anyway, since nothing has ever written to it.
+    if (EncryptedSyncFlags.isEnabled) {
+      final encryptedMax = await _pullRemoteEncrypted(userId, deviceId, lastSync, stats);
+      if (encryptedMax > maxSeen) maxSeen = encryptedMax;
+    }
+    return maxSeen;
+  }
+
+  /// LIFEOS-P0-02 dual-read: decrypts and applies encrypted_sync_records
+  /// rows via NEW, encrypted-path-specific apply methods (below) rather
+  /// than reusing _applyRemoteTracker/_applyRemoteEntry — those are the
+  /// existing, live, untested-but-proven-in-production plaintext path;
+  /// duplicating their (small) conflict-resolution logic here keeps this
+  /// new, unreviewed code from being able to affect it at all.
+  static Future<int> _pullRemoteEncrypted(
+    String userId,
+    String localDeviceId,
+    int lastSync,
+    SyncConflictStats stats,
+  ) async {
+    final repo = EncryptedSyncRepository(SupabaseService.client);
+    final result = await repo.pullSince(
+      userId: userId,
+      since: DateTime.fromMillisecondsSinceEpoch(lastSync),
+      keyResolver: SyncKeyService.getKeyForVersion,
+    );
+    if (result.failedRowIds.isNotEmpty) {
+      await HiveService.appendLog({
+        'level': 'warn',
+        'tag': 'encrypted_sync',
+        'message': 'undecryptable_rows_skipped',
+        'timestamp': DateTime.now().toIso8601String(),
+        'data': {
+          'count': result.failedRowIds.length,
+          'ids': result.failedRowIds,
+        },
+      });
+    }
+    var maxSeen = lastSync;
+    for (final record in result.records) {
+      final updatedMs = record.meta.updatedAt.millisecondsSinceEpoch;
+      if (updatedMs > maxSeen) maxSeen = updatedMs;
+      switch (record.meta.recordType) {
+        case 'tracker':
+          _applyRemoteEncryptedTracker(
+            models.Tracker.fromMap(record.payload),
+            record.meta.deviceId,
+            localDeviceId,
+          );
+        case 'entry':
+          await _applyRemoteEncryptedEntry(
+            models.TrackerEntry.fromMap(record.payload),
+            record.meta.deviceId,
+            localDeviceId,
+            lastSync,
+            stats,
+          );
+        default:
+          // 'plan'/'tombstone' not wired yet — the plaintext path doesn't
+          // sync these record kinds either today.
+          break;
+      }
+    }
+    return maxSeen;
+  }
+
+  static void _applyRemoteEncryptedTracker(
+    models.Tracker remote,
+    String remoteDeviceId,
+    String localDeviceId,
+  ) {
+    if (remote.id.isEmpty) return;
+    final local = HiveService.readTracker(remote.id);
+    final localModel = local == null ? null : models.Tracker.fromMap(local);
+    if (local != null) {
+      final localUpdated = local['updatedAtEpochMs'] as int? ?? 0;
+      if (!_isRemoteNewer(
+          remote.updatedAtEpochMs, localUpdated, remoteDeviceId, localDeviceId)) {
+        return;
+      }
+    }
+    final merged = remote.toMap();
+    if (localModel?.pinnedRank != null) {
+      merged['pinnedRank'] = localModel!.pinnedRank;
+    }
+    if (localModel?.targetValue != null) {
+      merged['targetValue'] = localModel!.targetValue;
+    }
+    if (localModel != null) {
+      merged['targetDirection'] = localModel.targetDirection;
+      merged['aggregation'] = localModel.aggregation;
+    }
+    HiveService.writeTracker(remote.id, merged);
+  }
+
+  static Future<void> _applyRemoteEncryptedEntry(
+    models.TrackerEntry remote,
+    String remoteDeviceId,
+    String localDeviceId,
+    int lastSync,
+    SyncConflictStats stats,
+  ) async {
+    if (remote.id.isEmpty) return;
+    final localMap = HiveService.readEntry(remote.id);
+    if (localMap == null) {
+      HiveService.writeTrackerEntry(remote.id, remote.toMap());
+      return;
+    }
+    final local = models.TrackerEntry.fromMap(localMap);
+    if (!_shouldResolve(local, remote, lastSync)) {
+      if (!_isRemoteNewer(remote.updatedAtEpochMs, local.updatedAtEpochMs,
+          remoteDeviceId, localDeviceId)) {
+        return;
+      }
+      HiveService.writeTrackerEntry(remote.id, remote.toMap());
+      return;
+    }
+    final result = ConflictResolver().resolveEntry(
+      local: local,
+      remote: remote,
+      lastSyncedAtEpochMs: lastSync,
+      localDeviceId: localDeviceId,
+      remoteDeleted: false,
+    );
+    await _applyResolution(result, stats);
+  }
+
+  /// LIFEOS-P0-02 encrypted push. KNOWN SIMPLIFICATION vs _pushLocal: this
+  /// does a direct upsert per changed record with no read-before-write
+  /// conflict check — two devices racing to write the SAME id both land,
+  /// last network arrival wins outright, no merge. _pushLocal's entry
+  /// path is careful about this (reads the remote row first, runs it
+  /// through ConflictResolver); replicating that exactly for the
+  /// encrypted table is deferred rather than rushed. Acceptable for now
+  /// because EncryptedSyncFlags defaults OFF — this path is not reachable
+  /// in production until a session deliberately enables it — but MUST be
+  /// closed before that happens for real. Flagged in EVIDENCE-LEDGER.md.
+  static Future<int> _pushLocalEncrypted(
+    String userId,
+    String deviceId,
+    int lastSync,
+  ) async {
+    final repo = EncryptedSyncRepository(SupabaseService.client);
+    final key = await SyncKeyService.getOrCreateActiveKey(userId);
+    var maxSeen = lastSync;
+
+    final trackers =
+        HiveService.readTrackers().map(models.Tracker.fromMap).toList();
+    for (final t in trackers.where((t) => t.updatedAtEpochMs > lastSync)) {
+      await repo.upsertRecord(
+        payload: t.toMap(),
+        key: key,
+        context: SyncRecordContext(
+          userId: userId,
+          recordType: 'tracker',
+          id: t.id,
+          schemaVersion: 1,
+          keyVersion: SyncKeyService.currentKeyVersion,
+          updatedAt: DateTime.fromMillisecondsSinceEpoch(t.updatedAtEpochMs),
+        ),
+        deviceId: deviceId,
+      );
+      if (t.updatedAtEpochMs > maxSeen) maxSeen = t.updatedAtEpochMs;
+    }
+
+    final entries =
+        HiveService.readTrackerEntries().map(models.TrackerEntry.fromMap).toList();
+    for (final e in entries.where((e) => e.updatedAtEpochMs > lastSync)) {
+      await repo.upsertRecord(
+        payload: e.toMap(),
+        key: key,
+        context: SyncRecordContext(
+          userId: userId,
+          recordType: 'entry',
+          id: e.id,
+          schemaVersion: 1,
+          keyVersion: SyncKeyService.currentKeyVersion,
+          updatedAt: DateTime.fromMillisecondsSinceEpoch(e.updatedAtEpochMs),
+        ),
+        deviceId: deviceId,
+      );
+      if (e.updatedAtEpochMs > maxSeen) maxSeen = e.updatedAtEpochMs;
+    }
+
+    await HiveService.appendLog({
+      'level': 'info',
+      'tag': 'encrypted_sync',
+      'message': 'push_completed',
+      'timestamp': DateTime.now().toIso8601String(),
+      'data': {'trackers': trackers.length, 'entries': entries.length},
+    });
     return maxSeen;
   }
 
