@@ -98,16 +98,43 @@ CREATE TABLE IF NOT EXISTS public.user_entries (
 -- Note: computes the day inline rather than referencing tracker_entries'
 -- entry_date column — this baseline runs BEFORE
 -- 20260131_mvp_trackers_rls.sql adds that generated column.
-CREATE OR REPLACE VIEW public.v_tracker_daily_agg AS
-SELECT
-  te.user_id,
-  te.tracker_id,
-  (te.occurred_at AT TIME ZONE 'UTC')::date AS entry_date,
-  count(*) AS entry_count,
-  sum(te.value_num) AS value_sum,
-  avg(te.value_num) AS value_avg
-FROM public.tracker_entries te
-GROUP BY te.user_id, te.tracker_id, (te.occurred_at AT TIME ZONE 'UTC')::date;
+--
+-- Guarded rather than CREATE OR REPLACE, and that difference is the whole
+-- point of this file. Every table above uses CREATE TABLE IF NOT EXISTS so it
+-- is a genuine no-op where the object already exists. CREATE OR REPLACE VIEW
+-- is the OPPOSITE of a no-op: against a database that already has this view
+-- with a different column list — which the real project does, since this
+-- shape is reconstructed from the view's NAME and is marked LOW confidence
+-- above — Postgres refuses outright (SQLSTATE 42P16, "cannot drop columns
+-- from view" / "cannot change name of view column"). It cannot be softened
+-- with IF NOT EXISTS because Postgres has no CREATE VIEW IF NOT EXISTS.
+--
+-- Measured 2026-08-19: this is why the `Supabase Preview` check had been red
+-- on EVERY commit since these baseline files were added — a failure that
+-- predates and is unrelated to the P0-03 work it was sitting behind
+-- (DEFTER L-159). 20260520 only needs SOME view here to ALTER, so where a
+-- real one already exists, leaving it untouched is both sufficient and the
+-- only safe option: replacing the live definition with a guess would be
+-- strictly worse than not running at all.
+DO $baseline$
+BEGIN
+  IF to_regclass('public.v_tracker_daily_agg') IS NULL THEN
+    EXECUTE $view$
+      CREATE VIEW public.v_tracker_daily_agg AS
+      SELECT
+        te.user_id,
+        te.tracker_id,
+        (te.occurred_at AT TIME ZONE 'UTC')::date AS entry_date,
+        count(*) AS entry_count,
+        sum(te.value_num) AS value_sum,
+        avg(te.value_num) AS value_avg
+      FROM public.tracker_entries te
+      GROUP BY te.user_id, te.tracker_id,
+               (te.occurred_at AT TIME ZONE 'UTC')::date;
+    $view$;
+  END IF;
+END
+$baseline$;
 
 -- why: local-only baseline so `supabase db reset` can replay the full
 -- migration chain from scratch; see header for per-object confidence.
