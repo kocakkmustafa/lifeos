@@ -5,14 +5,32 @@
 //
 // FLOW:
 //   1. İstemci JWT'sini doğrula (Supabase auth)
-//   2. Tüm user-data tablolarındaki kayıtları sil (RLS uygulanacak)
-//   3. auth.admin.deleteUser() ile auth kullanıcısını sil
-//   4. 200 dön — istemci local session'ı temizler ve onboarding'e döner
+//   2. (varsa) idempotencyKey ile önceki-tamamlanmış-mı kontrolü — LIFEOS-P0-03
+//   3. Tüm user-data tablolarındaki kayıtları sil (RLS uygulanacak)
+//   4. auth.admin.deleteUser() ile auth kullanıcısını sil
+//   5. 200 dön — istemci local session'ı temizler ve onboarding'e döner
+//
+// IDEMPOTENCY (LIFEOS-P0-03, roadmap §9): istemci opsiyonel bir
+// `{idempotencyKey}` body'si gönderebilir. Verilirse:
+//   * `account_deletion_receipts`'te aynı key TAMAMLANMIŞ olarak
+//     bulunursa, silme mantığı TEKRAR ÇALIŞTIRILMAZ — aynı receipt
+//     replay:true ile döner (ağ kesintisi sonrası güvenli retry).
+//   * Bulunmazsa, silmeden ÖNCE requested_at ile bir satır yazılır (yarım
+//     kalan denemenin izi kalsın), sonra silme çalışır, en sonda
+//     completed_at/tables_processed/warnings ile işaretlenir.
+// GERİYE UYUMLULUK: idempotencyKey verilmezse (body hiç yok veya alan
+// eksik/geçersiz) — eski istemci sürümleri için — davranış BİREBİR eski
+// (idempotency mantığı tamamen atlanır, doğrudan silme). Bu ZORUNLU
+// (5.1.1(v)) ve zaten yayında bir akış; sözleşmeyi kırıcı değiştirmek
+// güncellenmemiş kurulumlarda hesap silmeyi bozar.
 //
 // CASCADE NOTLARI:
 //   user_profiles, trackers, tracker_entries vb. tablolarda FK'lar
 //   `ON DELETE CASCADE` ile auth.users(id)'e bağlı. Bu nedenle
 //   deleteUser çağrısı zincirleme silme tetikler.
+//   account_deletion_receipts auth.users'a FK'LI DEĞİL (bilerek — bkz.
+//   20260819100000_account_deletion_receipts.sql): receipt, kullanıcı
+//   satırı silindikten SONRA da idempotency-key ile okunabilir kalmalı.
 //
 // DEPLOY:
 //   supabase functions deploy delete-account --no-verify-jwt=false
@@ -76,10 +94,78 @@ Deno.serve(async (req) => {
 
   const userId = user.id;
 
-  // 2. Service role ile veri silme + auth silme
+  // 2. İdempotency key — opsiyonel, geriye uyumlu (üstteki not).
+  let idempotencyKey: string | null = null;
+  try {
+    const body = await req.json();
+    const raw = body?.idempotencyKey;
+    if (
+      typeof raw === "string" && raw.length >= 8 && raw.length <= 128
+    ) {
+      idempotencyKey = raw;
+    }
+  } catch {
+    // Body yok / JSON değil — eski istemci sürümü. idempotencyKey null
+    // kalır, akış aşağıda hiç dokunulmamış eski davranışa düşer.
+  }
+
+  // 3. Service role ile veri silme + auth silme
   const adminClient = createClient(supabaseUrl, supabaseServiceKey);
 
-  // 2a. Veri tablolarını sil (CASCADE FK'lar varsa otomatik tetiklenir,
+  if (idempotencyKey) {
+    const { data: existing } = await adminClient
+      .from("account_deletion_receipts")
+      .select("user_id, completed_at, tables_processed, warnings")
+      .eq("idempotency_key", idempotencyKey)
+      .maybeSingle();
+
+    if (existing?.completed_at) {
+      // Already fully processed — return the SAME receipt, do nothing
+      // destructive again. Safe retry after a network blip.
+      return new Response(
+        JSON.stringify({
+          success: true,
+          userId: existing.user_id,
+          tablesProcessed: existing.tables_processed,
+          warnings: existing.warnings,
+          idempotencyKey,
+          replay: true,
+        }),
+        {
+          status: 200,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        },
+      );
+    }
+
+    if (!existing) {
+      // First time we've seen this key — record intent BEFORE anything
+      // destructive, so a crash mid-deletion still leaves a trace.
+      const { error: insertError } = await adminClient
+        .from("account_deletion_receipts")
+        .insert({ idempotency_key: idempotencyKey, user_id: userId });
+      if (insertError && insertError.code !== "23505") {
+        // 23505 = unique_violation: a concurrent request already inserted
+        // this exact key — safe to fall through and continue as normal.
+        return new Response(
+          JSON.stringify({
+            error: "Failed to record deletion intent",
+            details: insertError.message,
+          }),
+          {
+            status: 500,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          },
+        );
+      }
+    }
+    // else: a receipt exists but completed_at is null — a prior attempt
+    // started and never finished. Fall through and redo the deletion; the
+    // table-delete loop and the deleteUser tolerance below are both safe
+    // to repeat.
+  }
+
+  // 3a. Veri tablolarını sil (CASCADE FK'lar varsa otomatik tetiklenir,
   // yine de explicit cleanup ekleyelim).
   const tablesToClean = [
     "user_profiles",
@@ -113,23 +199,41 @@ Deno.serve(async (req) => {
     }
   }
 
-  // 2b. Auth kullanıcısını sil
+  // 3b. Auth kullanıcısını sil. "Not found" = başka bir istek (veya bu
+  // isteğin daha önceki bir denemesi) zaten sildi — idempotent retry'de
+  // bu bir hata DEĞİL, başarı olarak ele alınır.
   const { error: deleteError } = await adminClient.auth.admin.deleteUser(userId);
   if (deleteError) {
-    return new Response(
-      JSON.stringify({
-        error: "Failed to delete auth user",
-        details: deleteError.message,
-        partialDeletion: deletionErrors,
-      }),
-      {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      },
-    );
+    const alreadyGone = deleteError.message?.toLowerCase().includes("not found") ||
+      (deleteError as { status?: number }).status === 404;
+    if (!alreadyGone) {
+      return new Response(
+        JSON.stringify({
+          error: "Failed to delete auth user",
+          details: deleteError.message,
+          partialDeletion: deletionErrors,
+        }),
+        {
+          status: 500,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        },
+      );
+    }
   }
 
-  // 3. Başarılı — audit log için console (Supabase logs).
+  // 4. İdempotency kaydını tamamlandı işaretle (varsa).
+  if (idempotencyKey) {
+    await adminClient
+      .from("account_deletion_receipts")
+      .update({
+        completed_at: new Date().toISOString(),
+        tables_processed: tablesToClean.length,
+        warnings: deletionErrors,
+      })
+      .eq("idempotency_key", idempotencyKey);
+  }
+
+  // 5. Başarılı — audit log için console (Supabase logs).
   // PII minimizasyonu (KVKK/GDPR): yalnız userId loglanır, e-posta ASLA.
   console.log(
     `[delete-account] User deleted: ${userId} — ` +
@@ -142,6 +246,8 @@ Deno.serve(async (req) => {
       userId,
       tablesProcessed: tablesToClean.length,
       warnings: deletionErrors,
+      idempotencyKey,
+      replay: false,
     }),
     {
       status: 200,

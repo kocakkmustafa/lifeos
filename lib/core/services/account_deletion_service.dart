@@ -2,13 +2,16 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/core/crypto/sync_key_service.dart';
 import 'package:lifeos/core/database/database_file_wipe.dart';
 import 'package:lifeos/core/database/database_provider.dart';
+import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/home_widget_service.dart';
 import 'package:lifeos/core/database/encryption_key_manager.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 
 /// What LIFEOS-P0-03's local wipe actually did — returned so a caller
@@ -31,6 +34,33 @@ class LocalWipeReceipt {
   final bool secureKeysCleared;
 }
 
+/// The single receipt LIFEOS-P0-03's "delete my data" flow produces —
+/// roadmap §9's "tek orchestrated delete receipt". Combines what the
+/// remote `delete-account` call did with what [LocalWipeReceipt] proves
+/// happened on-device.
+class AccountDeletionReceipt {
+  const AccountDeletionReceipt({
+    required this.idempotencyKey,
+    required this.remoteSucceeded,
+    required this.localWipe,
+    this.remoteError,
+  });
+
+  /// Sent to the `delete-account` function's body — lets a retried call
+  /// after a dropped response replay the same server-side outcome instead
+  /// of re-running the deletion (see delete-account/index.ts).
+  final String idempotencyKey;
+
+  final bool remoteSucceeded;
+
+  /// Set only when [remoteSucceeded] is false — the exception's message,
+  /// for logging/support. The local wipe still runs either way (see
+  /// [AccountDeletionService.deleteAccountAndWipe]).
+  final String? remoteError;
+
+  final LocalWipeReceipt localWipe;
+}
+
 /// LIFEOS-P0-03: wipes every local trace of the current user — Drift DB,
 /// Brain DB, Hive, the DB/sync encryption keys, home-screen widget cache,
 /// and scheduled notifications.
@@ -51,6 +81,56 @@ class AccountDeletionService {
   AccountDeletionService(this._ref);
 
   final Ref _ref;
+  static const _uuid = Uuid();
+
+  /// The full "delete my data" flow: remote account deletion (with an
+  /// idempotency key so a dropped response is a safe retry, not a
+  /// duplicate) followed by [wipeLocalDevice] — which runs REGARDLESS of
+  /// whether the remote call succeeded. A user who asked to delete their
+  /// data deserves the local wipe even if the network failed; the remote
+  /// side can be reconciled separately (the server tolerates a retry with
+  /// the same key).
+  ///
+  /// [idempotencyKeyOverride]/[documentsDir] are test-only injection
+  /// points — production callers never pass them.
+  Future<AccountDeletionReceipt> deleteAccountAndWipe({
+    @visibleForTesting String? idempotencyKeyOverride,
+    @visibleForTesting Directory? documentsDir,
+  }) async {
+    final idempotencyKey = idempotencyKeyOverride ?? _uuid.v4();
+    final auth = _ref.read(authServiceProvider);
+    final userId = auth.currentUser?.id;
+
+    bool remoteSucceeded;
+    String? remoteError;
+    try {
+      await auth.deleteAccount(idempotencyKey: idempotencyKey);
+      remoteSucceeded = true;
+    } catch (e) {
+      remoteSucceeded = false;
+      remoteError = e.toString();
+    } finally {
+      // Always end signed out locally — even a failed remote delete
+      // shouldn't leave a live session token on a device the user just
+      // asked to forget them from. SupabaseAuthService.deleteAccount
+      // already signs out on its own success path; this is what covers
+      // the failure path (best-effort — the local wipe below clears
+      // Hive/DB/keys regardless of whether this succeeds).
+      try {
+        await auth.signOut();
+      } catch (_) {}
+    }
+
+    final localWipe =
+        await wipeLocalDevice(userId: userId, documentsDir: documentsDir);
+
+    return AccountDeletionReceipt(
+      idempotencyKey: idempotencyKey,
+      remoteSucceeded: remoteSucceeded,
+      remoteError: remoteError,
+      localWipe: localWipe,
+    );
+  }
 
   /// [documentsDir] is a test-only injection point (forwarded to
   /// [DatabaseFileWipe.deleteAll]) — production callers never pass it.
@@ -81,8 +161,19 @@ class AccountDeletionService {
     final filesDeleted =
         await DatabaseFileWipe.deleteAll(documentsDir: documentsDir);
 
-    // 3. Hive — every box the app has ever registered (L-145's fix),
-    // not a hand-maintained list.
+    // 3. Hive — every box the app has ever registered (L-145's fix), not
+    // a hand-maintained list. Two explicit passes: the owner's scope (if
+    // userId given) and the guest scope (pre-login local data) — mirrors
+    // the settings_screen.dart behavior this replaces, rather than
+    // trusting whatever ScopeService.currentScope() happens to already be
+    // at call time (an auth-state-change listener elsewhere in the app
+    // updates it in reaction to signOut(), asynchronously and on its own
+    // schedule — not something this call should depend on).
+    if (userId != null) {
+      ScopeService.setCurrentUserId(userId);
+      await HiveService.clearAllUserData();
+    }
+    ScopeService.setCurrentUserId(null);
     await HiveService.clearAllUserData();
 
     // 4. Targeted secure-storage key resets — NOT SecureWipeService's

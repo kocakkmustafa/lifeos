@@ -5,10 +5,10 @@ import 'package:go_router/go_router.dart';
 import 'package:printing/printing.dart';
 
 import 'package:lifeos/core/export/doctor_report_service.dart';
+import 'package:lifeos/core/services/account_deletion_service.dart';
 import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
-import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
@@ -467,21 +467,28 @@ class SettingsScreen extends ConsumerWidget {
     );
 
     if (confirmed != true) return;
-    final userId = ref.read(authServiceProvider).currentUser?.id;
     try {
-      await ref.read(authServiceProvider).deleteAccount();
-      // Yerel izleri de sil — hesap silme cihazda kişisel veri BIRAKMAMALI
-      // (Apple 5.1.1(v) hesap silme beklentisi). deleteAccount() sonunda
-      // signOut tetiklediği için scope 'guest'e dönmüş olabilir; sahibin
-      // scope'unu geri sabitleyip onun verisini, ardından guest scope'taki
-      // (giriş öncesi) veriyi temizliyoruz. Onboarding bayrağı da sıfırlanır
-      // → uygulama ilk-kurulum durumuna döner.
-      if (userId != null) {
-        ScopeService.setCurrentUserId(userId);
-        await HiveService.clearAllUserData();
+      // LIFEOS-P0-03: one orchestrated call — remote delete-account (with
+      // an idempotency key), then the full local wipe (Drift+Brain DB,
+      // every Hive box in both the owner's and the guest scope, DB/sync
+      // encryption keys, widget cache, scheduled notifications) — the
+      // local wipe runs even if the remote call failed, since the user's
+      // on-device privacy shouldn't depend on network success. See
+      // AccountDeletionService for the full breakdown and
+      // EVIDENCE-LEDGER.md for how each piece was verified.
+      final receipt =
+          await ref.read(accountDeletionServiceProvider).deleteAccountAndWipe();
+      if (!receipt.remoteSucceeded) {
+        // Local data is genuinely gone either way; the remote call itself
+        // failing is logged (not surfaced as a distinct failure state —
+        // no persistent retry queue exists yet for a dropped remote call,
+        // see EVIDENCE-LEDGER.md) so it's at least traceable for support.
+        await HiveService.appendLog({
+          'type': 'account_deletion_remote_failed',
+          'idempotencyKey': receipt.idempotencyKey,
+          'error': receipt.remoteError,
+        });
       }
-      ScopeService.setCurrentUserId(null);
-      await HiveService.clearAllUserData();
       await HiveService.writeOnboardingCompleted(false);
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -493,6 +500,8 @@ class SettingsScreen extends ConsumerWidget {
         context.go('/onboarding');
       }
     } catch (e) {
+      // Only a local-wipe failure reaches here — the remote call's own
+      // exception is already caught inside deleteAccountAndWipe().
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.settingsAccountDeleteFailedSnack(e))),

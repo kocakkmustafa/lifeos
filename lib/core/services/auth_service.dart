@@ -45,7 +45,13 @@ abstract class AuthService {
   /// Delete the current user's account permanently.
   /// Calls the `delete-account` Edge Function (server-side, uses service_role).
   /// On success, signs the user out locally.
-  Future<void> deleteAccount();
+  ///
+  /// [idempotencyKey] (LIFEOS-P0-03): when provided, the server records a
+  /// receipt keyed on it — a retry with the SAME key after a dropped
+  /// response replays the recorded outcome instead of re-running the
+  /// deletion. Optional so this stays backward compatible with the
+  /// pre-P0-03 contract (see delete-account/index.ts).
+  Future<void> deleteAccount({String? idempotencyKey});
 }
 
 final authServiceProvider = Provider<AuthService>((ref) {
@@ -141,13 +147,17 @@ class SupabaseAuthService implements AuthService {
   }
 
   @override
-  Future<void> deleteAccount() async {
+  Future<void> deleteAccount({String? idempotencyKey}) async {
     // Server-side delete via Edge Function (uses service_role).
     // The function should:
     //   1. Verify the caller's JWT
-    //   2. Delete all user_data rows (cascade via FK)
-    //   3. Call auth.admin.deleteUser()
-    await Supabase.instance.client.functions.invoke('delete-account');
+    //   2. (if idempotencyKey given) check/record the deletion receipt
+    //   3. Delete all user_data rows (cascade via FK)
+    //   4. Call auth.admin.deleteUser()
+    await Supabase.instance.client.functions.invoke(
+      'delete-account',
+      body: idempotencyKey == null ? null : {'idempotencyKey': idempotencyKey},
+    );
     // Client-side: clear session
     await Supabase.instance.client.auth.signOut();
   }
@@ -213,7 +223,7 @@ class FakeAuthService implements AuthService {
   }
 
   @override
-  Future<void> deleteAccount() async {
+  Future<void> deleteAccount({String? idempotencyKey}) async {
     _current = null;
     await _persist();
     _controller.add(null);

@@ -18,6 +18,7 @@ import 'package:lifeos/core/crypto/sync_key_service.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/database/encryption_key_manager.dart';
 import 'package:lifeos/core/services/account_deletion_service.dart';
+import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
 
@@ -48,6 +49,57 @@ class FakeSecureStorage extends Fake implements FlutterSecureStorage {
       return Future.value();
     }
     return super.noSuchMethod(invocation);
+  }
+}
+
+/// Full test-double control over deleteAccount()'s outcome — the real
+/// SupabaseAuthService needs a live Supabase client, and FakeAuthService
+/// (the E2E double) can't be told to throw, so this is purpose-built.
+class FakeDeletableAuthService implements AuthService {
+  FakeDeletableAuthService({this.currentUserId, this.throwOnDelete});
+
+  final String? currentUserId;
+  final Object? throwOnDelete;
+
+  String? capturedIdempotencyKey;
+  bool signOutCalled = false;
+
+  @override
+  AuthUser? get currentUser => currentUserId == null
+      ? null
+      : AuthUser(id: currentUserId!, email: 'fake@example.com');
+
+  @override
+  Stream<AuthUser?> get onAuthStateChange => const Stream.empty();
+
+  @override
+  Stream<void> get onPasswordRecovery => const Stream.empty();
+
+  @override
+  Future<AuthUser?> signInWithPassword(
+          {required String email, required String password}) async =>
+      null;
+
+  @override
+  Future<AuthUser?> signUp(
+          {required String email, required String password}) async =>
+      null;
+
+  @override
+  Future<void> sendPasswordReset({required String email}) async {}
+
+  @override
+  Future<void> updatePassword({required String newPassword}) async {}
+
+  @override
+  Future<void> signOut() async {
+    signOutCalled = true;
+  }
+
+  @override
+  Future<void> deleteAccount({String? idempotencyKey}) async {
+    capturedIdempotencyKey = idempotencyKey;
+    if (throwOnDelete != null) throw throwOnDelete!;
   }
 }
 
@@ -101,6 +153,10 @@ void main() {
 
     final categories = Hive.box<Map>('lifeos_categories');
     await categories.put('user-a::row-1', {'v': 'a1'});
+    // Pre-login/guest-scope leftovers — must ALSO be gone after a wipe for
+    // 'user-a', not just user-a's own rows (settings_screen.dart's
+    // replaced flow always cleared both; wipeLocalDevice must too).
+    await categories.put('guest::row-1', {'v': 'g1'});
     ScopeService.setCurrentUserId('user-a');
 
     AwesomeNotificationsPlatform.operatingSystem = 'ios';
@@ -186,9 +242,13 @@ void main() {
         .select(freshFromProvider.userProfiles)
         .get(); // must not throw "database closed"
 
-    // 3. Hive cleared.
+    // 3. Hive cleared — BOTH the owner's scope AND the guest (pre-login)
+    // scope, not just whichever scope happened to be active at call time.
     final categories = Hive.box<Map>('lifeos_categories');
     expect(categories.get('user-a::row-1'), isNull);
+    expect(categories.get('guest::row-1'), isNull,
+        reason: 'wipeLocalDevice must clear the guest scope too, not only '
+            'the userId it was given');
 
     // 4. Both secure-storage key services reset.
     expect(receipt.secureKeysCleared, isTrue);
@@ -233,5 +293,66 @@ void main() {
     expect(syncStorage.data, isNotEmpty,
         reason: 'no userId means SyncKeyService.deleteAllKeys must not run '
             'for an arbitrary/wrong user');
+  });
+
+  test(
+      'deleteAccountAndWipe — remote succeeds: passes an idempotency key '
+      'through, signs out, and still runs the full local wipe', () async {
+    final dbFile = File('${dbDir.path}/lifeos_encrypted.sqlite');
+    final fakeAuth = FakeDeletableAuthService(currentUserId: 'user-a');
+    final container = ProviderContainer(overrides: [
+      appDatabaseProvider.overrideWith((ref) {
+        final db = AppDatabase.forTesting(NativeDatabase(dbFile));
+        ref.onDispose(db.close);
+        return db;
+      }),
+      authServiceProvider.overrideWithValue(fakeAuth),
+    ]);
+    addTearDown(container.dispose);
+
+    final service = container.read(accountDeletionServiceProvider);
+    final receipt = await service.deleteAccountAndWipe(documentsDir: dbDir);
+
+    expect(receipt.remoteSucceeded, isTrue);
+    expect(receipt.remoteError, isNull);
+    expect(receipt.idempotencyKey, isNotEmpty);
+    expect(fakeAuth.capturedIdempotencyKey, receipt.idempotencyKey);
+    expect(fakeAuth.signOutCalled, isTrue);
+    expect(receipt.localWipe.secureKeysCleared, isTrue);
+    expect(dbStorage.data, isEmpty);
+    expect(syncStorage.data, isEmpty,
+        reason: 'currentUser.id was read before the remote call cleared '
+            'the session, so SyncKeyService.deleteAllKeys(user-a) ran');
+  });
+
+  test(
+      'deleteAccountAndWipe — remote call throws: still signs out locally '
+      'and still runs the full local wipe (local privacy must not depend '
+      'on the network call succeeding)', () async {
+    final dbFile = File('${dbDir.path}/lifeos_encrypted.sqlite');
+    final fakeAuth = FakeDeletableAuthService(
+      currentUserId: 'user-a',
+      throwOnDelete: Exception('network unreachable'),
+    );
+    final container = ProviderContainer(overrides: [
+      appDatabaseProvider.overrideWith((ref) {
+        final db = AppDatabase.forTesting(NativeDatabase(dbFile));
+        ref.onDispose(db.close);
+        return db;
+      }),
+      authServiceProvider.overrideWithValue(fakeAuth),
+    ]);
+    addTearDown(container.dispose);
+
+    final service = container.read(accountDeletionServiceProvider);
+    final receipt = await service.deleteAccountAndWipe(documentsDir: dbDir);
+
+    expect(receipt.remoteSucceeded, isFalse);
+    expect(receipt.remoteError, contains('network unreachable'));
+    expect(fakeAuth.signOutCalled, isTrue,
+        reason: 'must sign out locally even when the remote call failed');
+    expect(receipt.localWipe.secureKeysCleared, isTrue);
+    expect(dbStorage.data, isEmpty);
+    expect(await dbFile.exists(), isFalse);
   });
 }
