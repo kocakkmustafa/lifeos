@@ -67,6 +67,10 @@ DELETE FROM _spec WHERE tbl = 'user_profiles_placeholder_removed';
 CREATE TEMP TABLE _excluded (tbl text PRIMARY KEY, reason text NOT NULL)
   ON COMMIT DROP;
 INSERT INTO _excluded VALUES
+  ('households',
+   'MEASURED BROKEN, not merely dormant: reading it as the legitimate owner raises 42P17 "infinite recursion detected in policy for relation households". households_member_select does EXISTS(SELECT FROM household_members) and household_members_self_select does OR EXISTS(SELECT FROM households) — a mutual cycle. Fail-closed, so nothing leaks, but the whole sharing surface is dead at the database. Asserted inert below rather than silently skipped. Fixing the cycle belongs with the R2 privacy/authorization review that gates household sharing (roadmap §5), not here.'),
+  ('household_invitations',
+   'same dormant, cycle-affected surface; it has no ownership column at all, so an owner-based fixture is not even expressible until that design review lands.'),
   ('account_deletion_receipts',
    'server-side only: zero RLS policies, and 20260819100000 explicitly REVOKEs authenticated. Written solely by the delete-account Edge Function through a service-role client, which bypasses RLS. There is no owner to read it, so the owner-can-read control below would be wrong here rather than useful.'),
   ('household_members',
@@ -89,21 +93,65 @@ DECLARE
   vals      text[];
 BEGIN
   -- 0) COVERAGE GUARD ------------------------------------------------------
+  -- Keyed on HAVING POLICIES, not on owning a column literally named user_id.
+  -- The narrower predicate missed two tables that already exist: households
+  -- (ownership column is owner_id) and household_invitations (no ownership
+  -- column at all). A fully permissive new table using any other name would
+  -- have sailed past a guard whose stated purpose is that a table added later
+  -- fails this file rather than going quietly untested.
   SELECT string_agg(c.relname, ', ' ORDER BY c.relname) INTO missing
   FROM pg_class c
   JOIN pg_namespace ns ON ns.oid = c.relnamespace
   WHERE ns.nspname = 'public'
     AND c.relkind = 'r'
     AND c.relrowsecurity
-    AND EXISTS (SELECT 1 FROM information_schema.columns col
-                WHERE col.table_schema = 'public'
-                  AND col.table_name = c.relname
-                  AND col.column_name = 'user_id')
+    AND EXISTS (SELECT 1 FROM pg_policies p
+                WHERE p.schemaname = 'public' AND p.tablename = c.relname)
     AND c.relname NOT IN (SELECT tbl FROM _spec)
     AND c.relname NOT IN (SELECT tbl FROM _excluded);
   IF missing IS NOT NULL THEN
     RAISE EXCEPTION
-      'RLS contract coverage gap: % has RLS and a user_id column but is neither tested nor excluded. Add it to _spec, or to _excluded with a reason.',
+      'RLS contract coverage gap: % has RLS and policies but is neither tested nor excluded. Add it to _spec, or to _excluded with a reason.',
+      missing;
+  END IF;
+
+  -- 0b) ANON HOLDS NOTHING -------------------------------------------------
+  -- RLS does not restrain TRUNCATE: it is a table-level privilege, so no
+  -- policy is consulted and a role that cannot read one row can still destroy
+  -- every user's rows. Measured 2026-08-19: anon held REFERENCES/TRIGGER/
+  -- TRUNCATE on ten tables — the residue of the platform's GRANT ALL default —
+  -- and `TRUNCATE public.user_profiles` as anon SUCCEEDED. Checking only
+  -- SELECT, as this file first did, reports PASS while that is true.
+  SELECT string_agg(DISTINCT g.table_name || ':' || g.privilege_type, ', ')
+    INTO missing
+  FROM information_schema.role_table_grants g
+  WHERE g.table_schema = 'public' AND g.grantee = 'anon';
+  IF missing IS NOT NULL THEN
+    RAISE EXCEPTION
+      'anon holds table privileges it must not have: %. RLS cannot restrain TRUNCATE/REFERENCES/TRIGGER — they are table-level.',
+      missing;
+  END IF;
+
+  -- 0c) VIEWS RUN WITH THE CALLER'S RIGHTS ---------------------------------
+  -- A view runs with its DEFINER's rights unless security_invoker is set,
+  -- which bypasses RLS entirely for anyone allowed to select from it. That is
+  -- what 20260520_advisor_fixes.sql exists to fix, and it is the one object in
+  -- this schema that can leak while every table stays correct. Regressing it
+  -- was measured to serve a victim's row to both an attacker and to anon while
+  -- this file still reported PASS, because the coverage guard only looks at
+  -- relkind='r'.
+  SELECT string_agg(c.relname, ', ' ORDER BY c.relname) INTO missing
+  FROM pg_class c
+  JOIN pg_namespace ns ON ns.oid = c.relnamespace
+  WHERE ns.nspname = 'public'
+    AND c.relkind IN ('v', 'm')
+    AND NOT COALESCE(
+      (SELECT option_value = 'true'
+         FROM pg_options_to_table(c.reloptions)
+        WHERE option_name = 'security_invoker'), false);
+  IF missing IS NOT NULL THEN
+    RAISE EXCEPTION
+      'view(s) % run with definer rights (security_invoker is not true), which bypasses RLS for every caller allowed to select from them',
       missing;
   END IF;
 
@@ -191,7 +239,35 @@ BEGIN
     IF n <> 0 THEN
       RAISE EXCEPTION 'CROSS-USER DELETE on %: attacker deleted % row(s)', tbls[i], n;
     END IF;
+
+    -- UNQUALIFIED delete — the version that actually tests the DELETE policy.
+    -- Postgres applies a SELECT policy to an UPDATE/DELETE only when the
+    -- command references table columns. Both statements above filter on
+    -- user_id and use RETURNING, so a correct SELECT policy hides the row and
+    -- the DELETE policy is never consulted: they re-test SELECT. Measured
+    -- 2026-08-19 by making ONLY trackers_update_own and trackers_delete_own
+    -- permissive — this whole file, and the API contract, both reported clean
+    -- while a blind UPDATE rewrote the victim's row and a blind DELETE removed
+    -- it. A statement with no WHERE references nothing, so only the DELETE
+    -- policy can stop it.
+    EXECUTE format('WITH d AS (DELETE FROM public.%I RETURNING 1) SELECT count(*) FROM d',
+                   tbls[i]) INTO n;
+    IF n <> 0 THEN
+      RAISE EXCEPTION
+        'UNQUALIFIED DELETE on %: attacker removed % row(s) with no WHERE clause — the DELETE policy is permissive and the SELECT policy was masking it',
+        tbls[i], n;
+    END IF;
   END LOOP;
+
+  -- Unqualified UPDATE, same reasoning. Done on trackers specifically because
+  -- it needs a column that can be set to a constant without tripping a NOT
+  -- NULL or a check constraint; the blind DELETE above is the general case.
+  EXECUTE 'WITH u AS (UPDATE public.trackers SET title = ''PWNED'' RETURNING 1) SELECT count(*) FROM u'
+    INTO n;
+  IF n <> 0 THEN
+    RAISE EXCEPTION
+      'UNQUALIFIED UPDATE on trackers: attacker rewrote % row(s) with no WHERE clause', n;
+  END IF;
 
   -- 5) FORGED user_id ------------------------------------------------------
   -- The attacker writes a row claiming to be the victim's. WITH CHECK must
@@ -204,7 +280,15 @@ BEGIN
       RAISE EXCEPTION 'FORGED INSERT accepted on %: attacker wrote a row owned by the victim', tbls[i];
     EXCEPTION
       WHEN insufficient_privilege THEN NULL;  -- expected: RLS refused it
-      WHEN unique_violation THEN NULL;        -- refused for a different, also-safe reason
+      WHEN unique_violation THEN
+        -- NOT a pass. RLS evaluates WITH CHECK before the index insert, so
+        -- reaching a unique violation means the policy ALLOWED the forged row
+        -- and only a constraint stopped it. Swallowing this would hide exactly
+        -- the failure the test exists to catch. Measured: all 11 tables
+        -- currently raise 42501, so this branch is never taken today.
+        RAISE EXCEPTION
+          'FORGED INSERT reached the index on %: RLS accepted a row owned by another user and only a unique constraint refused it',
+          tbls[i];
     END;
   END LOOP;
   RESET ROLE;

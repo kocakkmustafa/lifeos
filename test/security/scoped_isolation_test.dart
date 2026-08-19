@@ -140,6 +140,16 @@ void main() {
         'l-a', {'id': 'l-a', 'name': 'A yürüyüşü'});
     await HiveService.addSupplement(
         {'name': 'A-vitamini', 'currentServings': 5});
+    await HiveService.writeTombstone(
+        id: 'tomb-a', entityType: 'tracker_entry', deviceId: 'dev-a');
+    await HiveService.writeAiContextSummary('ai-a', {'summary': 'A özeti'});
+    await HiveService.writeWeeklyInsight(
+        {'startDate': '2026-08-17', 'text': 'A haftalık'});
+    await HiveService.addDailyLog({
+      'id': 'log-a',
+      'timestamp': DateTime.utc(2026, 8, 19, 10).toIso8601String(),
+      'note': 'A günlüğü',
+    });
 
     ScopeService.setCurrentUserId(userB);
 
@@ -153,6 +163,15 @@ void main() {
         reason: 'readLifestyleActivities() leaked across accounts');
     expect(HiveService.readSupplementInventory(), isEmpty,
         reason: 'readSupplementInventory() leaked health data across accounts');
+    expect(HiveService.readTombstones(), isEmpty,
+        reason: 'readTombstones() leaked another account\'s deletion records');
+    expect(HiveService.readAiContextSummaries(), isEmpty,
+        reason: 'readAiContextSummaries() leaked another account\'s AI '
+            'summaries — these are derived from their health and finance rows');
+    expect(HiveService.readWeeklyInsights(), isEmpty,
+        reason: 'readWeeklyInsights() leaked another account\'s insights');
+    expect(HiveService.readDailyLogs(DateTime.utc(2026, 8, 19)), isEmpty,
+        reason: 'readDailyLogs() leaked another account\'s daily entries');
 
     // Positive control: A still sees its own rows through the same accessors,
     // so the emptiness above is scoping and not a failed write.
@@ -164,6 +183,10 @@ void main() {
         contains('l-a'));
     expect(HiveService.readSupplementInventory().map((e) => e['name']),
         contains('A-vitamini'));
+    expect(HiveService.readTombstones().map((e) => e['id']), contains('tomb-a'));
+    expect(HiveService.readAiContextSummaries(), isNotEmpty);
+    expect(HiveService.readWeeklyInsights(), isNotEmpty);
+    expect(HiveService.readDailyLogs(DateTime.utc(2026, 8, 19)), isNotEmpty);
   });
 
   test('writes made under one account do not overwrite the other\'s row',
@@ -200,11 +223,34 @@ void main() {
         reason: 'a crafted id let one account plant a row inside another');
   });
 
-  test('every scoped box is actually covered by this test', () {
-    // Guards against the list going empty or a box quietly dropping out —
-    // in which case every assertion above would iterate nothing and pass.
-    expect(HiveService.scopedBoxNamesForTesting, isNotEmpty);
-    expect(HiveService.scopedBoxNamesForTesting.length, greaterThanOrEqualTo(9),
-        reason: 'the scoped set shrank; isolation coverage shrank with it');
+  test('every scoped box has a named accessor exercised above', () {
+    // ENUMERATES rather than counts. The earlier version only asserted the set
+    // had at least nine members, which says nothing about whether any of them
+    // is actually read through a scoped accessor — and four boxes really were
+    // uncovered: removing the scope filter from readTombstones,
+    // readAiContextSummaries, readWeeklyInsights and readDailyLogs left the
+    // ENTIRE suite green while each returned every account's rows.
+    //
+    // A box added to the scoped set now fails here until someone decides how
+    // its accessor is covered.
+    const accessorCovered = <String, String>{
+      'lifeos_categories': 'readTrackers',
+      'lifeos_category_entries': 'readTrackerEntries',
+      'lifeos_category_plans': 'readTrackerPlans',
+      'lifeos_lifestyle': 'readLifestyleActivities',
+      'health_inventory': 'readSupplementInventory',
+      'lifeos_tombstones': 'readTombstones',
+      'ai_summary_cache': 'readAiContextSummaries',
+      'weekly_insights': 'readWeeklyInsights',
+      'daily_log_entries': 'readDailyLogs',
+      'user_identity': 'readUserIdentity (covered by the P0-03 wipe suite)',
+    };
+
+    final uncovered = HiveService.scopedBoxNamesForTesting
+        .where((b) => !accessorCovered.containsKey(b))
+        .toList();
+    expect(uncovered, isEmpty,
+        reason: 'scoped box(es) $uncovered have no accessor listed as covered; '
+            'a missing scope filter in their read path would leak silently');
   });
 }

@@ -294,8 +294,8 @@ class SyncService {
     final localModel = local == null ? null : models.Tracker.fromMap(local);
     if (local != null) {
       final localUpdated = local['updatedAtEpochMs'] as int? ?? 0;
-      if (!_isRemoteNewer(
-          remote.updatedAtEpochMs, localUpdated, remoteDeviceId, localDeviceId)) {
+      if (!_isRemoteNewer(remote.updatedAtEpochMs, localUpdated,
+          remoteDeviceId, local['deviceId'] as String? ?? localDeviceId)) {
         return;
       }
     }
@@ -329,7 +329,7 @@ class SyncService {
     final local = models.TrackerEntry.fromMap(localMap);
     if (!_shouldResolve(local, remote, lastSync)) {
       if (!_isRemoteNewer(remote.updatedAtEpochMs, local.updatedAtEpochMs,
-          remoteDeviceId, localDeviceId)) {
+          remoteDeviceId, local.deviceId ?? localDeviceId)) {
         return;
       }
       HiveService.writeTrackerEntry(remote.id, remote.toMap());
@@ -545,8 +545,8 @@ class SyncService {
     final localModel = local == null ? null : models.Tracker.fromMap(local);
     if (local != null) {
       final localUpdated = local['updatedAtEpochMs'] as int? ?? 0;
-      if (!_isRemoteNewer(
-          updatedAt, localUpdated, dto.deviceId, localDeviceId)) {
+      if (!_isRemoteNewer(updatedAt, localUpdated, dto.deviceId,
+          local['deviceId'] as String? ?? localDeviceId)) {
         return;
       }
     }
@@ -581,8 +581,8 @@ class SyncService {
     if (!_shouldResolve(local, remote, lastSync)) {
       final updatedAt = _parseUpdatedAt(dto.updatedAtIso);
       final localUpdated = local.updatedAtEpochMs;
-      if (!_isRemoteNewer(
-          updatedAt, localUpdated, dto.deviceId, localDeviceId)) {
+      if (!_isRemoteNewer(updatedAt, localUpdated, dto.deviceId,
+          local.deviceId ?? localDeviceId)) {
         return;
       }
       HiveService.writeTrackerEntry(dto.id, remote.toMap());
@@ -622,6 +622,25 @@ class SyncService {
       }
     }
   }
+
+  /// Last-write-wins with a tiebreak on the two ROWS' authoring devices.
+  ///
+  /// [localRowDeviceId] must be the device that last wrote the LOCAL ROW, not
+  /// the device running this code. Passing the running device made the rule
+  /// asymmetric as soon as a third device had touched the record — each side
+  /// kept its own value and no later sync repaired it. Same defect, and same
+  /// fix, as ConflictResolver._chooseSide (independent review, 2026-08-19).
+  /// Callers fall back to the running device only when the local row has never
+  /// carried one.
+  @foundation.visibleForTesting
+  static bool isRemoteNewerForTesting(
+    int remoteUpdated,
+    int localUpdated,
+    String? remoteDeviceId,
+    String localRowDeviceId,
+  ) =>
+      _isRemoteNewer(
+          remoteUpdated, localUpdated, remoteDeviceId, localRowDeviceId);
 
   static bool _isRemoteNewer(
     int remoteUpdated,

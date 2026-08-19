@@ -14,9 +14,11 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:lifeos/core/domain/category_models.dart';
+import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/sync/conflict_resolver.dart';
 
 void main() {
+  _syncServiceTiebreak();
   const deviceA = 'device-aaa';
   const deviceB = 'device-bbb'; // sorts AFTER deviceA
 
@@ -120,6 +122,32 @@ void main() {
           reason: 'the two devices resolved the same tie differently and will '
               'stay out of sync forever');
     });
+
+    test('converges even when the local row was written by a THIRD device',
+        () async {
+      // The arrangement the first convergence test missed. resolveEntry sets
+      // merged.deviceId = remote.deviceId whenever the remote side wins, so
+      // after any sync the local row carries ANOTHER device's id — local.
+      // deviceId == localDeviceId is a starting condition, not the steady
+      // state. A tiebreak that compares the remote row against the RUNNING
+      // MACHINE rather than against the local ROW therefore stops being
+      // symmetric the moment a third device has touched the record.
+      final lastSync = ms(day.subtract(const Duration(days: 2)));
+      const deviceC = 'device-ccc';
+
+      // Same record, same instant, last written by C — as each side holds it.
+      final onA = entry(updatedAt: ms(day), deviceId: deviceC, value: 10);
+      final onB = entry(updatedAt: ms(day), deviceId: deviceB, value: 20);
+
+      final fromA = resolve(
+          local: onA, remote: onB, lastSync: lastSync, localDeviceId: deviceA);
+      final fromB = resolve(
+          local: onB, remote: onA, lastSync: lastSync, localDeviceId: deviceB);
+
+      expect(fromA.merged.valueNum, fromB.merged.valueNum,
+          reason: 'device A kept one value and device B another; both believe '
+              'the conflict is resolved and no later sync repairs it');
+    });
   });
 
   group('clock skew', () {
@@ -221,10 +249,20 @@ void main() {
     });
   });
 
-  test('after a reinstall the pulled copy does not fight the server', () {
+  test('after a reinstall the server value wins — but every row is flagged',
+      () {
     // Fresh install: nothing has ever synced, so the watermark is 0 and the
-    // local row is whatever was just pulled. It must not be treated as a
-    // competing local edit.
+    // local row is whatever was just pulled.
+    //
+    // An earlier version of this test claimed the pulled copy "must not be
+    // treated as a competing local edit" and asserted only the value, so it
+    // passed while its own stated property was false. With lastSync = 0 every
+    // local row IS fresh by definition, so each differing field is recorded as
+    // a conflict and the result comes back needsReview. The value is right;
+    // the flag is noise. Asserted as it BEHAVES so the claim and the code
+    // agree, with the consequence named rather than hidden: after a reinstall
+    // the user is shown a review prompt for every row that differs, which is
+    // a P1 UX problem and not a correctness one.
     final result = resolve(
       local: entry(
           updatedAt: ms(day.subtract(const Duration(days: 10))),
@@ -234,6 +272,10 @@ void main() {
       lastSync: 0,
     );
     expect(result.merged.valueNum, 42);
+    expect(result.needsReview, isTrue,
+        reason: 'documents the current behaviour: a zero watermark makes every '
+            'pulled row look like a live local edit. If this ever becomes '
+            'false, the reinstall path changed and someone should say so.');
   });
 
   test('a week offline still resolves by recency, not by who syncs first', () {
@@ -284,9 +326,69 @@ void main() {
     expect(result.merged.valueNum, 20);
   });
 
+  // WEAK BY CONSTRUCTION, named rather than left for the next reader to
+  // discover: replacing resolveEntry with "always keep local" still passes
+  // `the older edit loses`, `a device 24h BEHIND loses` and `a DST boundary
+  // cannot shift the record's moment` — in all three, keeping local happens to
+  // be the right answer, so they cannot tell the resolver from a no-op. They
+  // are kept because each is the mirror of a test that DOES fail under that
+  // sabotage, and a rule is only pinned when both directions are asserted.
+  //
   // NOT COVERED HERE, deliberately, so the gap stays visible:
   //   * partial network failure mid-push and resume — needs a fault-injecting
   //     transport around the real Supabase client, not this pure resolver;
   //   * end-to-end two-device convergence through the actual server — belongs
   //     with the synthetic monitor, where a real round trip exists to observe.
+}
+
+// ── SyncService's own tiebreak ──────────────────────────────────────────────
+// ConflictResolver is not the only place that ranks two versions of a row.
+// SyncService._isRemoteNewer decides the same thing on the paths that do NOT
+// go through the resolver (the "no real conflict, just take the newer one"
+// shortcut), and it carried the same defect: four call sites passed the
+// RUNNING device's id where the local ROW's authoring device belongs.
+//
+// SCOPE, stated so it is not overread: these tests cover the FUNCTION's
+// symmetry, which is what makes convergence possible. They do NOT cover the
+// four call sites now passing `local.deviceId ?? localDeviceId` — those sit
+// inside private pull paths that need a mocked Supabase client to reach, and
+// the equivalent end-to-end behaviour is covered by the ConflictResolver
+// third-device test above. The call-site change itself is verified by
+// inspection only.
+void _syncServiceTiebreak() {
+  group('SyncService tiebreak', () {
+    const deviceA = 'device-aaa';
+    const deviceB = 'device-bbb';
+    const deviceC = 'device-ccc';
+    const t = 1000;
+
+    test('recency still decides when the timestamps differ', () {
+      expect(SyncService.isRemoteNewerForTesting(t + 1, t, deviceB, deviceA),
+          isTrue);
+      expect(SyncService.isRemoteNewerForTesting(t - 1, t, deviceB, deviceA),
+          isFalse);
+    });
+
+    test('a tie converges: both devices choose the same row', () {
+      // Row last written by C, held on A and on B. Each side asks the same
+      // question from its own perspective; the answers must agree, or the two
+      // devices keep different data forever.
+      final aTakesRemote =
+          SyncService.isRemoteNewerForTesting(t, t, deviceB, deviceC);
+      final bTakesRemote =
+          SyncService.isRemoteNewerForTesting(t, t, deviceC, deviceB);
+
+      expect(aTakesRemote && bTakesRemote, isFalse,
+          reason: 'both sides took the other\'s row — they swapped rather '
+              'than converged');
+      expect(aTakesRemote || bTakesRemote, isTrue,
+          reason: 'neither side took the other\'s row — each kept its own and '
+              'they will never agree');
+    });
+
+    test('a row with no device id still resolves deterministically', () {
+      expect(SyncService.isRemoteNewerForTesting(t, t, null, deviceA), isFalse,
+          reason: 'an unknown remote device must not win a tie by default');
+    });
+  });
 }

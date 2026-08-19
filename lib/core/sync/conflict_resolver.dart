@@ -215,6 +215,22 @@ class ConflictResolver {
     );
   }
 
+  /// Picks a winner for one field.
+  ///
+  /// The tiebreak compares the two ROWS' authoring devices, not the remote row
+  /// against the machine this code happens to be running on. That distinction
+  /// is the difference between converging and diverging forever:
+  /// [resolveEntry] sets `merged.deviceId = remote.deviceId` whenever the
+  /// remote side wins, so after any sync the local row carries another
+  /// device's id — `local.deviceId == localDeviceId` is a starting condition,
+  /// not the steady state. Comparing against [localDeviceId] made the rule
+  /// asymmetric as soon as a third device had touched the record: each side
+  /// kept its own value, both believed the conflict resolved, and no later
+  /// sync repaired it. Found by independent review, 2026-08-19, and
+  /// reproduced before this change.
+  ///
+  /// [localDeviceId] is still taken so a local row that has never been written
+  /// (null deviceId) has a stable identity to compare with.
   String _chooseSide(
     TrackerEntry local,
     TrackerEntry remote,
@@ -223,7 +239,8 @@ class ConflictResolver {
     if (remote.updatedAtEpochMs > local.updatedAtEpochMs) return 'remote';
     if (remote.updatedAtEpochMs < local.updatedAtEpochMs) return 'local';
     final remoteId = remote.deviceId ?? '';
-    return remoteId.compareTo(localDeviceId) > 0 ? 'remote' : 'local';
+    final localId = local.deviceId ?? localDeviceId;
+    return remoteId.compareTo(localId) > 0 ? 'remote' : 'local';
   }
 
   String? _mergeField({
