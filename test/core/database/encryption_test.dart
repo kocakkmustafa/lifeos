@@ -79,6 +79,41 @@ void main() {
         skip: Platform.isMacOS
             ? 'macOS dev build uses a fixed dev key; reset is a no-op by design (passes on CI/devices)'
             : false);
+
+    // These exercise getOrGenerateKeyFromStorage() directly rather than
+    // getOrGenerateKey() — the latter's macOS/iOS-simulator dev-fallback
+    // branches would short-circuit before ever reaching the storage-read
+    // path below, on exactly the platform these tests actually run on.
+    group('getOrGenerateKeyFromStorage (storage-read-failure handling)', () {
+      test('generates and persists a key if none exists', () async {
+        final key = await EncryptionKeyManager.getOrGenerateKeyFromStorage();
+        expect(key, isNotEmpty);
+
+        final second = await EncryptionKeyManager.getOrGenerateKeyFromStorage();
+        expect(second, equals(key), reason: 'should return the persisted key');
+      });
+
+      test(
+          'REGRESSION (DEFTER L-104 / L-143): an active key id whose key '
+          'material is missing throws — it must NOT silently mint and store '
+          'a replacement key, which would orphan every row already '
+          'encrypted under the lost one', () async {
+        // Simulates a real (if rare) partial keychain failure: the "which
+        // version is active" marker survived, but the actual key material
+        // read came back null. This is NOT "key was never created".
+        fakeStorage._data['lifeos_db_active_key_id'] = 'v1';
+        expect(fakeStorage._data.containsKey('lifeos_db_key_v1'), isFalse);
+
+        expect(
+          () => EncryptionKeyManager.getOrGenerateKeyFromStorage(),
+          throwsA(isA<EncryptionKeyUnavailableException>()),
+        );
+
+        // The regression this guards against: no key silently minted and
+        // written over the missing slot.
+        expect(fakeStorage._data.containsKey('lifeos_db_key_v1'), isFalse);
+      });
+    });
   });
 
   group('EncryptedDbMigrator', () {
