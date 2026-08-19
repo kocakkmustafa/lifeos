@@ -193,6 +193,74 @@ void main() {
     }
   });
 
+  test('a stale .hivec sidecar cannot resurrect wiped data (R2 finding R1)',
+      () async {
+    // Hive.deleteBoxFromDisk branches on whether the box is OPEN. During a
+    // wipe every box is open, so it takes the VM path that deletes only the
+    // .hive and orphans the .hivec compaction sidecar. On the next open
+    // BackendManager sees no .hive but a .hivec, logs "Restoring compacted
+    // file." and RENAMES the sidecar into place — and the post-wipe reopen
+    // fires that inside the same wipe. The deleted data comes back LIVE
+    // through the normal API, not merely as residue on disk.
+    //
+    // A .hivec exists whenever a compaction was interrupted — and this wipe
+    // now runs ~10 compactions, so it opens that window itself.
+    final box = await boxOf('vehicles_data');
+    await box.put('v1', {'plaka': 'RESURRECT_PROBE_34ABC'});
+    await box.flush();
+
+    // Simulate the interrupted compaction: a byte-exact sidecar alongside it.
+    final live = File('${tempDir.path}/vehicles_data.hive');
+    await live.copy('${tempDir.path}/vehicles_data.hivec');
+
+    await HiveService.clearAllUserData();
+
+    expect(File('${tempDir.path}/vehicles_data.hivec').existsSync(), isFalse,
+        reason: 'the orphaned sidecar is what Hive restores from');
+    expect((await boxOf('vehicles_data')).get('v1'), isNull,
+        reason: 'deleted vehicle record came back through the normal API '
+            'after "delete my data"');
+  });
+
+  test('a row with no scope prefix is not immortal (R2 finding R3)',
+      () async {
+    // Per-key deletion only reaches '<scope>::' keys. F7 moved user_identity
+    // from wholesale-file-delete to per-key delete, so anything written
+    // without a prefix would now survive every wipe forever.
+    final box = await boxOf('user_identity');
+    await box.put('current', {'name': 'kapsamsız satır'});
+
+    await HiveService.clearAllUserData();
+
+    expect(box.get('current'), isNull,
+        reason: 'an unprefixed row survives every wipe, and nothing enforces '
+            'that one cannot be written');
+  });
+
+  test('a corrupt app_meta does not abort the wipe (R2 finding R2)',
+      () async {
+    // Nothing writes a non-Map under 'scopes' today, which is exactly why an
+    // unguarded cast here would only ever fail in the field — and it would
+    // escape AFTER the boxes are deleted but BEFORE the caller's key resets,
+    // widget/notification clears and receipt.
+    await (await boxOf('vehicles_data')).put('row-1', {'v': 'x'});
+    await HiveService.writeAppMeta({
+      'scopes': 'bozuk',
+      'userProfile': {'bloodType': 'A_RH_PROBE'},
+    });
+
+    await expectLater(HiveService.clearAllUserData(), completes,
+        reason: 'a corrupt app_meta must not abort account deletion partway');
+    expect((await boxOf('vehicles_data')).get('row-1'), isNull,
+        reason: 'the rest of the wipe still has to happen');
+    // The outer try/catch alone is not enough: if the cast throws, the
+    // exception escapes BEFORE writeAppMeta and the profile is never wiped —
+    // the wipe merely LOOKS like it completed.
+    expect(HiveService.readUserProfile(), isNull,
+        reason: 'a corrupt scopes value must not leave the medical profile '
+            'on the device');
+  });
+
   test('wipe preserves bookkeeping whose loss is destructive (F2/F8)',
       () async {
     // Neither is user data. Deleting the migration marker re-arms
@@ -279,14 +347,17 @@ void main() {
 
       await HiveService.clearAllUserData();
 
+      // Asserted unconditionally: wrapping this in `if (file.existsSync())`
+      // made the test silently vacuous the day the file stopped existing.
       final file = File('${tempDir.path}/lifeos_categories.hive');
-      if (file.existsSync()) {
-        final bytes = await file.readAsBytes();
-        final asText = String.fromCharCodes(bytes.where((b) => b < 128));
-        expect(asText, isNot(contains(noteProbe)),
-            reason: 'per-key deletion leaves the old value in the '
-                'append-only file until the box is compacted');
-      }
+      expect(file.existsSync(), isTrue,
+          reason: 'scoped boxes are cleared per key, not deleted, so the '
+              'file must still be here for this assertion to mean anything');
+      final bytes = await file.readAsBytes();
+      final asText = String.fromCharCodes(bytes.where((b) => b < 128));
+      expect(asText, isNot(contains(noteProbe)),
+          reason: 'per-key deletion leaves the old value in the '
+              'append-only file until the box is compacted');
     });
   });
 }

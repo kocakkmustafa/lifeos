@@ -1551,7 +1551,7 @@ class HiveService {
   /// Restores a tombstone verbatim. Deliberately NOT [writeTombstone], which
   /// stamps deletedAtEpochMs with now() — that would reset every restored
   /// tombstone's ordering against concurrent edits from other devices.
-  static Future<void> _writeTombstoneRaw(Map<String, dynamic> data) async {
+  static Future<bool> _writeTombstoneRaw(Map<String, dynamic> data) async {
     // A backup file is untrusted input. Only the fields a tombstone is
     // defined by are carried across, so a crafted file cannot smuggle extra
     // keys or wrong-typed values into the box and out again through sync.
@@ -1561,15 +1561,16 @@ class HiveService {
     final entityType = data['entityType'];
     final deletedAt = data['deletedAtEpochMs'];
     final deviceId = data['deviceId'];
-    if (id is! String || id.isEmpty) return;
-    if (entityType is! String || entityType.isEmpty) return;
-    if (deletedAt is! int) return;
+    if (id is! String || id.isEmpty) return false;
+    if (entityType is! String || entityType.isEmpty) return false;
+    if (deletedAt is! int) return false;
     await _tombstonesBox.put(_scopedKey(_scope(), id), {
       'id': id,
       'entityType': entityType,
       'deletedAtEpochMs': deletedAt,
       'deviceId': deviceId is String ? deviceId : null,
     });
+    return true;
   }
 
   static Future<void> restoreBackupFromJson(
@@ -1677,8 +1678,11 @@ class HiveService {
 
     int restoredTombstones = 0;
     for (final item in tombstones) {
-      if (item is Map && item['id'] is String) {
-        await _writeTombstoneRaw(Map<String, dynamic>.from(item));
+      // Counted on what was actually written: _writeTombstoneRaw rejects a
+      // malformed record, and reporting it as restored made the success log
+      // over-report. R2 round-2 finding R6.
+      if (item is Map &&
+          await _writeTombstoneRaw(Map<String, dynamic>.from(item))) {
         restoredTombstones++;
       } else {
         skipped++;
@@ -1798,6 +1802,16 @@ class HiveService {
       for (final key in _scopedKeys(box, scope)) {
         await box.delete(key);
       }
+      // Per-key deletion only reaches '<scope>::' keys, so a row written
+      // without a scope prefix would survive every wipe forever. No code path
+      // writes one today and _migrateUnscopedToGuest() covers 5 of these 10
+      // boxes, so the invariant that makes this pass complete is unenforced —
+      // enforce it here instead of trusting it. R2 round-2 finding R3.
+      for (final key in box.keys.toList()) {
+        if (!key.toString().contains('::')) {
+          await box.delete(key);
+        }
+      }
       // A Hive box file is an append-only log: delete() APPENDS a deletion
       // record and leaves the original bytes in place. Without compaction the
       // wiped rows are still readable with a hex editor — and two of these
@@ -1848,7 +1862,15 @@ class HiveService {
       debugPrint('HiveService.clearAllUserData: reopen failed: $e');
     }
 
-    await _wipeAppMetaForCurrentScope();
+    // Inside best-effort handling for the same reason the reopen is: this is
+    // the tail of the wipe, and anything that escapes here skips the caller's
+    // remaining steps — key resets, widget and notification clears, the guest
+    // scope pass and the receipt. R2 round-2 finding R2, 2026-08-19.
+    try {
+      await _wipeAppMetaForCurrentScope();
+    } catch (e) {
+      debugPrint('HiveService.clearAllUserData: app_meta wipe failed: $e');
+    }
     _notifyDataChanged();
   }
 
@@ -1874,7 +1896,14 @@ class HiveService {
   /// independent review 2026-08-19 (R2 finding F1).
   static Future<void> _wipeAppMetaForCurrentScope() async {
     final meta = readAppMeta() ?? {};
-    final scopes = Map<String, dynamic>.from((meta['scopes'] as Map?) ?? {});
+    // Type-checked rather than cast: a corrupt or hand-edited app_meta with a
+    // non-Map under 'scopes' would otherwise throw a _TypeError out of the
+    // wipe. Nothing writes one today, which is exactly why an unguarded cast
+    // here is the kind of thing that only fails in the field.
+    final rawScopes = meta['scopes'];
+    final scopes = rawScopes is Map
+        ? Map<String, dynamic>.from(rawScopes)
+        : <String, dynamic>{};
     scopes.remove(_scope());
 
     final kept = <String, dynamic>{
@@ -1940,6 +1969,26 @@ class HiveService {
     } catch (e) {
       debugPrint(
           'HiveService.clearAllUserData: failed to delete box "$name": $e');
+    }
+    // deleteBoxFromDisk branches on whether the box is OPEN. During a wipe
+    // every box is open, so it takes the path that deletes ONLY the .hive and
+    // leaves the .hivec compaction sidecar behind. On the next open Hive sees
+    // no .hive but a .hivec, logs "Restoring compacted file." and RENAMES the
+    // sidecar into place — so the deleted rows come back LIVE through the
+    // normal API, not merely as bytes on disk. The post-wipe reopen triggers
+    // that inside this very wipe, and the compaction pass above opens the
+    // window for it. R2 round-2 finding R1, 2026-08-19.
+    //
+    // Stays filesystem-level, so this helper still never has to know a box's
+    // generic type — the reason it does not close the box itself.
+    for (final suffix in const ['.hivec', '.lock']) {
+      try {
+        final f = File('${_hiveDirPath ?? ''}/$name$suffix');
+        if (f.existsSync()) await f.delete();
+      } catch (e) {
+        debugPrint('HiveService.clearAllUserData: '
+            'failed to delete "$name$suffix": $e');
+      }
     }
   }
 
