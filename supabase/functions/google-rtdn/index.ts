@@ -265,14 +265,44 @@ async function handleSubscription(
     auth: { persistSession: false },
   });
 
+  // An unattributable purchase is logged loudly rather than accepted quietly.
+  // subscriptions.user_id is nullable and Play sends no
+  // obfuscatedExternalAccountId when the buyer was signed out, but
+  // reconcileFromServer matches on user_id — so a NULL row can never reach the
+  // person who paid. Surfaced in public.v_unattributed_purchases.
+  if (!row.user_id) {
+    console.warn(
+      `google-rtdn: UNATTRIBUTED purchase — no obfuscatedExternalAccountId on otid=${row.original_transaction_id}. The buyer cannot receive this entitlement until it is back-filled.`,
+    );
+  }
+
   const { error } = await supabase
     .from("subscriptions")
     .upsert(row, { onConflict: "store,original_transaction_id" });
 
   if (error) {
     console.error("google-rtdn: supabase upsert failed", error);
+    // Recorded so a store retrying into a permanent failure leaves a trace to
+    // act on rather than only a log line that scrolls away.
+    await recordWebhookEvent("google", `${n.purchaseToken}:error`, {
+      userId: row.user_id,
+      originalTransactionId: row.original_transaction_id,
+      notificationType: String(n.notificationType),
+      outcome: "error",
+      detail: { message: error.message },
+    });
     return jsonResponse({ error: "db_upsert_failed" }, 500);
   }
+
+  // Lineage for the successful path: which event produced which entitlement,
+  // and who it was attributed to.
+  await recordWebhookEvent("google", `${n.purchaseToken}:applied:${storeEventAt ?? "na"}`, {
+    userId: row.user_id,
+    originalTransactionId: row.original_transaction_id,
+    notificationType: String(n.notificationType),
+    outcome: row.user_id ? "applied" : "unattributed",
+    detail: { status: row.status, productId: row.product_id },
+  });
 
   return jsonResponse(
     { ok: true, notificationType: n.notificationType, productId: row.product_id },
@@ -583,14 +613,31 @@ interface PubSubEnvelope {
 async function recordWebhookEvent(
   store: string,
   eventId: string,
+  // Lineage, same shape as apple-asn-v2's. Optional here because the dedup
+  // gate runs BEFORE the purchase is fetched from Play, so the buyer is not
+  // known yet at that call site — the outcome is recorded on the second call,
+  // after the row is built.
+  fields?: {
+    userId?: string | null;
+    originalTransactionId?: string | null;
+    notificationType?: string | null;
+    outcome?: string | null;
+    detail?: Record<string, unknown> | null;
+  },
 ): Promise<"new" | "duplicate" | "unknown"> {
   try {
     const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
       auth: { persistSession: false },
     });
-    const { error } = await supabase
-      .from("webhook_events")
-      .insert({ store, event_id: eventId });
+    const { error } = await supabase.from("webhook_events").insert({
+      store,
+      event_id: eventId,
+      user_id: fields?.userId ?? null,
+      original_transaction_id: fields?.originalTransactionId ?? null,
+      notification_type: fields?.notificationType ?? null,
+      outcome: fields?.outcome ?? null,
+      detail: fields?.detail ?? null,
+    });
     if (!error) return "new";
     // 23505 = unique_violation → already seen.
     if ((error as { code?: string }).code === "23505") return "duplicate";

@@ -155,12 +155,52 @@ Deno.serve(async (req: Request): Promise<Response> => {
     auth: { persistSession: false },
   });
 
+  // Replay gate. A duplicate is acknowledged with 200 without reprocessing —
+  // Apple stops retrying, and the ledger already records what the first
+  // delivery did.
+  const seen = await recordWebhookEvent(payload.notificationUUID, {
+    userId: row.user_id,
+    originalTransactionId: row.original_transaction_id,
+    notificationType: payload.notificationType,
+    outcome: row.user_id ? "applied" : "unattributed",
+    detail: { subtype: payload.subtype ?? null, status: row.status },
+  });
+  if (seen === "duplicate") {
+    console.log(
+      `apple-asn-v2: duplicate notificationUUID=${payload.notificationUUID}, acknowledged without reprocessing`,
+    );
+    return jsonResponse(
+      { ok: true, duplicate: true, notificationType: payload.notificationType },
+      200,
+    );
+  }
+
+  // An unattributable purchase is logged loudly rather than accepted quietly.
+  // subscriptions.user_id is nullable and the store sends no account token
+  // when the buyer was signed out, but reconcileFromServer matches on user_id
+  // — so a NULL row can never reach the person who paid. Surfaced in
+  // public.v_unattributed_purchases.
+  if (!row.user_id) {
+    console.warn(
+      `apple-asn-v2: UNATTRIBUTED purchase — no appAccountToken on otid=${row.original_transaction_id}. The buyer cannot receive this entitlement until it is back-filled.`,
+    );
+  }
+
   const { error } = await supabase
     .from("subscriptions")
     .upsert(row, { onConflict: "store,original_transaction_id" });
 
   if (error) {
     console.error("apple-asn-v2: supabase upsert failed", error);
+    // Recorded so a store retrying into a permanent failure leaves a trace to
+    // act on rather than only a log line that scrolls away.
+    await recordWebhookEvent(`${payload.notificationUUID}:error`, {
+      userId: row.user_id,
+      originalTransactionId: row.original_transaction_id,
+      notificationType: payload.notificationType,
+      outcome: "error",
+      detail: { message: error.message },
+    });
     return jsonResponse({ error: "db_upsert_failed" }, 500);
   }
 
@@ -191,6 +231,58 @@ function appleSignedDate(
 ): string | null {
   const ms = payload.signedDate ?? transactionInfo.signedDate;
   return typeof ms === "number" ? new Date(ms).toISOString() : null;
+}
+
+/**
+ * Records this notification in the shared webhook_events ledger.
+ *
+ * Two jobs in one write, both required by roadmap §9 P0-05:
+ *   - DEDUP. Apple retries a notification until it is acknowledged, and this
+ *     function had no ledger at all — google-rtdn has recorded its Pub/Sub
+ *     messageId since be-10, apple-asn-v2 referenced the table zero times.
+ *     Every ASN carries a notificationUUID, which is exactly this key.
+ *   - LINEAGE. Records which event produced which entitlement, whether it
+ *     applied, and who it was attributed to — so an entitlement can be traced
+ *     back to the receipt that created it, and an unattributable purchase is
+ *     counted instead of silently accumulating.
+ *
+ * Best-effort by design: a ledger that is unavailable must not stop a
+ * legitimate entitlement being written, so a failure here returns "unknown"
+ * and the caller proceeds. The upsert is idempotent and now ordering-guarded,
+ * so reprocessing is safe.
+ */
+async function recordWebhookEvent(
+  eventId: string,
+  fields: {
+    userId?: string | null;
+    originalTransactionId?: string | null;
+    notificationType?: string | null;
+    outcome: string;
+    detail?: Record<string, unknown> | null;
+  },
+): Promise<"new" | "duplicate" | "unknown"> {
+  try {
+    const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+      auth: { persistSession: false },
+    });
+    const { error } = await supabase.from("webhook_events").insert({
+      store: "apple",
+      event_id: eventId,
+      user_id: fields.userId ?? null,
+      original_transaction_id: fields.originalTransactionId ?? null,
+      notification_type: fields.notificationType ?? null,
+      outcome: fields.outcome,
+      detail: fields.detail ?? null,
+    });
+    if (!error) return "new";
+    // 23505 = unique_violation → Apple is retrying one we already handled.
+    if ((error as { code?: string }).code === "23505") return "duplicate";
+    console.warn("apple-asn-v2: webhook_events insert warning", error.message);
+    return "unknown";
+  } catch (err) {
+    console.warn("apple-asn-v2: webhook_events store unavailable", err);
+    return "unknown";
+  }
 }
 
 function buildSubscriptionRow(args: BuildRowArgs): SubscriptionRow {
