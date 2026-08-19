@@ -1385,6 +1385,11 @@ class HiveService {
     // Eski 'notes' bölümü legacy kutuyla birlikte söküldü; eski yedeklerin
     // 'notes' bölümü restore sınırında journal girdisine çevrilir.
     final journal = readJournalEntriesRaw();
+    // Tombstones are deletion RECORDS, not deleted data. A backup without
+    // them is a resurrection machine: restore onto a new device, sync, and
+    // every entry the user deleted comes back, because the only evidence the
+    // deletion happened lived in a box the backup skipped.
+    final tombstones = readTombstones();
     final meta = <String, dynamic>{
       'schemaVersion': schemaVersion,
       'exportedAt': exportedAt,
@@ -1395,6 +1400,7 @@ class HiveService {
         'entries': entries.length,
         'plans': plans.length,
         'journal': journal.length,
+        'tombstones': tombstones.length,
       },
     };
     return {
@@ -1404,6 +1410,7 @@ class HiveService {
         'entries': entries,
         'plans': plans,
         'journal': journal,
+        'tombstones': tombstones,
       },
     };
   }
@@ -1473,28 +1480,46 @@ class HiveService {
     }
   }
 
-  /// The scoped boxes the backup format carries. Both [exportBackupMap] and
-  /// restore's pre-restore clear derive from this one declaration, so restore
-  /// can never clear more than it is able to put back. Adding a section to the
-  /// backup means adding its box here in the same change.
+  /// Backup section name -> the scoped box that section owns. Both
+  /// [exportBackupMap] and restore's pre-restore clear derive from this one
+  /// declaration, so restore can never clear more than it is able to put
+  /// back. Adding a section to the backup means adding it here in the same
+  /// change.
   ///
   /// The journal is deliberately absent: it lives under a single key in the
   /// main box and restore replaces it wholesale via writeBox().
-  static const Set<String> _backupOwnedScopedBoxNames = {
-    _categoriesBoxName,
-    _entriesBoxName,
-    _plansBoxName,
+  static const Map<String, String> _backupSectionBoxes = {
+    'categories': _categoriesBoxName,
+    'entries': _entriesBoxName,
+    'plans': _plansBoxName,
+    'tombstones': _tombstonesBoxName,
   };
 
-  /// Clears only the current scope's rows in the boxes the backup owns.
-  static Future<void> _clearBackupOwnedData() async {
+  /// Clears the current scope's rows in the boxes owned by the sections this
+  /// particular backup actually carries.
+  ///
+  /// Conditional on purpose. A backup written before a section existed cannot
+  /// restore it, so clearing that box would delete data the file has no way
+  /// to put back — the same mistake, one version later, that made restore
+  /// call clearAllUserData().
+  static Future<void> _clearBackupOwnedData(Set<String> presentSections) async {
     final scope = _scope();
-    for (final boxName in _backupOwnedScopedBoxNames) {
-      final box = Hive.box<Map>(boxName);
+    for (final entry in _backupSectionBoxes.entries) {
+      if (!presentSections.contains(entry.key)) continue;
+      final box = Hive.box<Map>(entry.value);
       for (final key in _scopedKeys(box, scope)) {
         await box.delete(key);
       }
     }
+  }
+
+  /// Restores a tombstone verbatim. Deliberately NOT [writeTombstone], which
+  /// stamps deletedAtEpochMs with now() — that would reset every restored
+  /// tombstone's ordering against concurrent edits from other devices.
+  static Future<void> _writeTombstoneRaw(Map<String, dynamic> data) async {
+    final id = data['id'];
+    if (id is! String) return;
+    await _tombstonesBox.put(_scopedKey(_scope(), id), data);
   }
 
   static Future<void> restoreBackupFromJson(
@@ -1523,6 +1548,7 @@ class HiveService {
     // v2 L-089: yeni yedeklerde 'journal', eski yedeklerde 'notes' bölümü.
     final journal = _readList(data['journal']);
     final legacyNotes = _readList(data['notes']);
+    final tombstones = _readList(data['tombstones']);
 
     try {
       await exportBackupToFile();
@@ -1541,7 +1567,9 @@ class HiveService {
     // finance, education, habits, bloodwork, vehicles, brain memory and the
     // rest, then put back four sections. The pre-restore safety export above
     // is no safety net — it holds those same four sections.
-    await _clearBackupOwnedData();
+    await _clearBackupOwnedData(
+      data.keys.map((k) => k.toString()).toSet(),
+    );
 
     int skipped = 0;
     int restoredCategories = 0;
@@ -1584,6 +1612,16 @@ class HiveService {
         } else {
           skipped++;
         }
+      } else {
+        skipped++;
+      }
+    }
+
+    int restoredTombstones = 0;
+    for (final item in tombstones) {
+      if (item is Map && item['id'] is String) {
+        await _writeTombstoneRaw(Map<String, dynamic>.from(item));
+        restoredTombstones++;
       } else {
         skipped++;
       }
@@ -1648,6 +1686,7 @@ class HiveService {
       'entries': restoredEntries,
       'plans': restoredPlans,
       'journal': restoredJournal.length,
+      'tombstones': restoredTombstones,
       'skipped': skipped,
     });
   }
@@ -1715,6 +1754,14 @@ class HiveService {
       if (_wipeExcludedBoxNames.contains(name)) continue;
       await _deleteBoxFromDiskSafely(name);
     }
+
+    // Deleting a box from disk CLOSES it. Without reopening, the app is left
+    // holding closed boxes and the next write anywhere throws
+    // "HiveError: Box not found" — reachable in production because init()
+    // returns early when _initialized is true, so nothing reopens them: delete
+    // the account, land back on onboarding, write anything, crash. Found
+    // 2026-08-19 by restoring a backup onto a wiped device in a test.
+    await _openAllBoxes();
 
     await writeScopedMeta({});
     _notifyDataChanged();

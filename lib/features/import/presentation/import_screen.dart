@@ -14,7 +14,8 @@ library;
 
 import 'dart:convert';
 
-import 'package:archive/archive.dart';
+import 'dart:typed_data';
+
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,6 +31,7 @@ import 'package:lifeos/features/brain/mood_brain_controller.dart';
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/features/import/domain/import_apply_service.dart';
+import 'package:lifeos/features/import/domain/import_file_guard.dart';
 import 'package:lifeos/features/import/domain/import_providers.dart';
 import 'package:lifeos/features/today/widgets/day_summary_card.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -202,14 +204,13 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     setState(() => _loading = true);
     try {
       if (file.name.toLowerCase().endsWith('.zip')) {
+        // Guarded: an import file is untrusted input, and this path used to
+        // expand every archive entry with no bound at all (see
+        // ImportFileGuard).
         final bytes = await file.readAsBytes();
-        final archive = ZipDecoder().decodeBytes(bytes);
-        final files = <String, String>{};
-        for (final f in archive) {
-          if (!f.isFile) continue;
-          files[f.name] = utf8.decode(f.content, allowMalformed: true);
-        }
-        await _onReport(parseLoop(files));
+        await _onReport(parseLoop(ImportFileGuard.readArchiveTextEntries(
+          Uint8List.fromList(bytes),
+        )));
       } else {
         final content = await _readTextFile(file);
         final format = detectFormat(content, fileName: file.name);
@@ -243,6 +244,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   /// fırlatır. SESSİZCE terk etmek yerine baytları `allowMalformed: true` ile
   /// yeniden okuyoruz — bozuk karakterler kaybolabilir ama dosya reddedilmez.
   Future<String> _readTextFile(XFile file) async {
+    ImportFileGuard.checkFileSize(await file.length());
     try {
       return await file.readAsString();
     } on FormatException {

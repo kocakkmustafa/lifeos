@@ -115,7 +115,25 @@ void main() {
     }
   });
 
-  test('wipe does not destroy app_meta, which holds every scope', () async {
+  test('app is still usable after a wipe', () async {
+      // Deleting a box from disk closes it, and init() returns early once
+      // _initialized is true, so nothing reopens them. Before the reopen pass
+      // this sequence threw "HiveError: Box not found" — the real-world path
+      // is: delete account, land on onboarding, write anything, crash.
+      await (await boxOf('vehicles_data')).put('row-1', {'v': 'x'});
+
+      await HiveService.clearAllUserData();
+
+      await HiveService.writeBox('journal_entries', <Map<String, dynamic>>[]);
+      await HiveService.writeTracker('t-after-wipe', {
+        'id': 't-after-wipe',
+        'title': 'Yeni başlangıç',
+      });
+      expect(HiveService.readTrackers().map((t) => t['id']),
+          contains('t-after-wipe'));
+    });
+
+    test('wipe does not destroy app_meta, which holds every scope', () async {
     ScopeService.setCurrentUserId('user-b');
     await HiveService.writeScopedMeta({'keep': 'diğer kullanıcı'});
 

@@ -170,6 +170,182 @@ void main() {
     });
   });
 
+  group('round-trip fidelity (roadmap §9 item 4)', () {
+    test('tombstones survive a backup round-trip', () async {
+      // Without this the backup is a deletion-resurrection machine: restore
+      // a snapshot, sync, and every entry the user deleted comes back,
+      // because the record of the deletion never left the device.
+      await seedBackedUpData();
+      await HiveService.writeTombstone(
+        id: 'entry-deleted-1',
+        entityType: 'tracker_entry',
+        deviceId: 'device-a',
+      );
+      final before = HiveService.readTombstones();
+      expect(before, hasLength(1), reason: 'fixture precondition');
+
+      final json = await HiveService.exportBackupJson();
+
+      // FRESH-DEVICE simulation. Without this the assertion is vacuous:
+      // restore leaves the tombstone box alone, so the tombstone would still
+      // be there having never left the device — proving nothing about what
+      // the backup FILE carries. Restoring a backup onto a new device (or
+      // after a wipe) is the scenario that matters.
+      await HiveService.clearAllUserData();
+      expect(HiveService.readTombstones(), isEmpty,
+          reason: 'fresh-device precondition');
+
+      await HiveService.restoreBackupFromJson(json,
+          mode: RestoreMode.replace);
+
+      final after = HiveService.readTombstones();
+      expect(after, hasLength(1),
+          reason: 'the backup did not carry the tombstone, so restoring onto '
+              'a new device resurrects every deleted record on the next sync');
+      expect(after.single['id'], 'entry-deleted-1');
+      expect(after.single['entityType'], 'tracker_entry');
+      expect(after.single['deviceId'], 'device-a',
+          reason: 'source metadata must survive the round-trip');
+      expect(after.single['deletedAtEpochMs'], before.single['deletedAtEpochMs'],
+          reason: 'the ORIGINAL deletion time must survive; re-stamping it '
+              'with now() would make the tombstone lose its ordering against '
+              'concurrent edits from other devices');
+    });
+
+    test('unicode survives the round-trip through a real file', () async {
+      // Goes through exportBackupToFile + readAsString so the file encoding
+      // is part of the assertion, not just in-memory jsonEncode.
+      const samples = <String, String>{
+        'tr': 'Şeker ölçümü — ığüşöç İĞÜŞÖÇ',
+        'de': 'Blutzuckermessung größer',
+        'fr': "Mesure d'énergie à jeun",
+        'es': 'Medición de energía',
+        'ru': 'Измерение уровня энергии',
+        'ar': 'قياس مستوى الطاقة',
+        'he': 'מדידת רמת אנרגיה',
+        'zh': '能量水平测量',
+        'ja': 'エネルギー測定',
+        'emoji': 'Uyku 😴🌙 7½ saat',
+      };
+
+      var i = 0;
+      for (final entry in samples.entries) {
+        await HiveService.writeTracker('t-${entry.key}', {
+          'id': 't-${entry.key}',
+          'title': entry.value,
+          'unit': 'saat',
+          'note': entry.value,
+        });
+        i++;
+      }
+      expect(i, samples.length);
+
+      final path = await HiveService.exportBackupToFile();
+      final restoredJson = await File(path).readAsString();
+      await HiveService.restoreBackupFromJson(restoredJson,
+          mode: RestoreMode.replace);
+
+      final byId = {
+        for (final t in HiveService.readTrackers()) t['id']: t,
+      };
+      for (final entry in samples.entries) {
+        expect(byId['t-${entry.key}']?['title'], entry.value,
+            reason: '${entry.key} title did not survive the file round-trip');
+      }
+    });
+
+    test('finance decimals and health units round-trip exactly', () async {
+      await HiveService.writeTracker('t-finance', {
+        'id': 't-finance',
+        'title': 'Harcama',
+        'unit': '₺',
+        'valueType': 'numeric',
+      });
+      const amounts = <double>[0.1, 1234.56, 0.07, 19.99, 1e-7, 123456789.12];
+      for (var i = 0; i < amounts.length; i++) {
+        await HiveService.writeTrackerEntry('e-$i', {
+          'id': 'e-$i',
+          'trackerId': 't-finance',
+          'valueNum': amounts[i],
+          'deviceId': 'device-a',
+          'meta': {'currency': 'TRY', 'nested': {'source': 'manual'}},
+        });
+      }
+
+      final json = await HiveService.exportBackupJson();
+      await HiveService.restoreBackupFromJson(json,
+          mode: RestoreMode.replace);
+
+      final byId = {
+        for (final e in HiveService.readTrackerEntries()) e['id']: e,
+      };
+      for (var i = 0; i < amounts.length; i++) {
+        expect(byId['e-$i']?['valueNum'], amounts[i],
+            reason: 'decimal ${amounts[i]} lost precision in the round-trip');
+        expect(byId['e-$i']?['deviceId'], 'device-a',
+            reason: 'source metadata must survive');
+        expect((byId['e-$i']?['meta'] as Map?)?['nested'],
+            {'source': 'manual'},
+            reason: 'nested meta must survive');
+      }
+      expect(
+        HiveService.readTrackers().single['unit'],
+        '₺',
+        reason: 'health/finance unit must survive',
+      );
+    });
+
+    test('timestamps are absolute, so DST and timezone cannot shift them',
+        () async {
+      // Türkiye is UTC+3 year-round now, but backups move between devices;
+      // a value stored as wall-clock text would shift across a DST boundary.
+      final dstBoundary = DateTime.utc(2026, 3, 29, 1, 0).millisecondsSinceEpoch;
+      await HiveService.writeTracker('t-tz', {'id': 't-tz', 'title': 'Uyku'});
+      await HiveService.writeTrackerEntry('e-tz', {
+        'id': 'e-tz',
+        'trackerId': 't-tz',
+        'occurredAtEpochMs': dstBoundary,
+        'entryDateEpochMs': dstBoundary,
+        'valueNum': 7.5,
+      });
+
+      final json = await HiveService.exportBackupJson();
+      await HiveService.restoreBackupFromJson(json,
+          mode: RestoreMode.replace);
+
+      final restored = HiveService.readTrackerEntries().single;
+      expect(restored['occurredAtEpochMs'], dstBoundary);
+      expect(restored['entryDateEpochMs'], dstBoundary);
+    });
+
+    test('soft-deleted entries keep their isDeleted flag', () async {
+      await HiveService.writeTracker('t-1', {'id': 't-1', 'title': 'Uyku'});
+      await HiveService.writeTrackerEntry('e-live', {
+        'id': 'e-live',
+        'trackerId': 't-1',
+        'valueNum': 1.0,
+      });
+      await HiveService.writeTrackerEntry('e-gone', {
+        'id': 'e-gone',
+        'trackerId': 't-1',
+        'valueNum': 2.0,
+        'isDeleted': true,
+      });
+
+      final json = await HiveService.exportBackupJson();
+      await HiveService.restoreBackupFromJson(json,
+          mode: RestoreMode.replace);
+
+      final byId = {
+        for (final e in HiveService.readTrackerEntries()) e['id']: e,
+      };
+      expect(byId['e-gone']?['isDeleted'], isTrue,
+          reason: 'a soft-deleted entry that comes back as live is a '
+              'resurrection bug');
+      expect(byId['e-live']?['isDeleted'], anyOf(isNull, isFalse));
+    });
+  });
+
   group('restore still replaces what the backup DOES carry', () {
     test('trackers/entries present before restore are replaced, not merged',
         () async {
