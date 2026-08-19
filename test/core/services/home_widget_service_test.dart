@@ -170,4 +170,39 @@ void main() {
             'CircularDependencyError geri mi geldi?');
     expect(summaryWrites.last.arguments['data'], contains('1/1'));
   });
+
+  test(
+      'clear (LIFEOS-P0-03) — nulls both widget keys and redraws, so a '
+      'deleted account leaves a blank widget instead of stale data',
+      () async {
+    final recorded = <MethodCall>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      recorded.add(call);
+      return true;
+    });
+
+    final service = HomeWidgetService(repo);
+    await service.clear();
+
+    final saveSummary = recorded.firstWhere(
+      (c) => c.method == 'saveWidgetData' && c.arguments['id'] == 'summary',
+    );
+    expect(saveSummary.arguments['data'], isNull);
+
+    final saveDate = recorded.firstWhere(
+      (c) => c.method == 'saveWidgetData' && c.arguments['id'] == 'date',
+    );
+    expect(saveDate.arguments['data'], isNull);
+
+    final update = recorded.firstWhere((c) => c.method == 'updateWidget');
+    expect(update.arguments['android'], 'TodayWidgetProvider');
+  });
+
+  test(
+      'clear — platform kanalı hiç bağlı değilken sessizce yutulur, hata '
+      'fırlatmaz (updateToday ile aynı tolerans sözleşmesi)', () async {
+    final service = HomeWidgetService(repo);
+    await expectLater(service.clear(), completes);
+  });
 }

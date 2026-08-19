@@ -50,6 +50,14 @@ abstract class RoutineNotificationService {
   /// [at] anına kurar (sabit id: her çağrı öncekini DEĞİŞTİRİR — aktivite
   /// sürdükçe an ileri kayar, aktif kullanıcı bunu hiç görmez).
   Future<void> scheduleReengagement(DateTime at);
+
+  /// LIFEOS-P0-03: cancels EVERY scheduled notification this service can
+  /// own — every per-routine reminder plus the fixed one-offs
+  /// (reengagement/early-window/finance-due/reflection/asset-due). Used by
+  /// the "delete my data" flow; unlike [cancel] this needs no routine id
+  /// enumeration first, so it still works after local routine rows are
+  /// already gone.
+  Future<void> cancelAll();
 }
 
 /// Test/E2E double — logs the intent but does nothing platform-side.
@@ -84,6 +92,11 @@ class NoOpRoutineNotificationService implements RoutineNotificationService {
   @override
   Future<void> scheduleReengagement(DateTime at) async {
     _log.fine('scheduleReengagement($at) — noop');
+  }
+
+  @override
+  Future<void> cancelAll() async {
+    _log.fine('cancelAll() — noop');
   }
 
   @override
@@ -441,6 +454,16 @@ class AwesomeRoutineNotificationService
         at: at,
         label: 'reengagement',
       );
+
+  @override
+  Future<void> cancelAll() async {
+    try {
+      await AwesomeNotifications().cancelAll();
+      _log.info('cancelAll — every scheduled notification cancelled');
+    } catch (e) {
+      _log.warning('cancelAll failed: $e');
+    }
+  }
 
   /// Nazik kanalda tek-seferlik bildirim kurar; aynı [id] ile tekrar çağrı
   /// öncekini değiştirir (idempotent re-arm).

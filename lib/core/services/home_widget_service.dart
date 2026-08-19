@@ -75,6 +75,27 @@ class HomeWidgetService {
       if (kDebugMode) debugPrint('[HomeWidget] updateToday FAILED: $e');
     }
   }
+
+  /// LIFEOS-P0-03 "delete my data" flow. Nulls out both widget keys and
+  /// tells the native side to redraw, so a deleted account's home-screen
+  /// widget goes blank instead of keeping stale data on display. Same
+  /// silent-no-op-on-failure contract as [updateToday] — a widget update
+  /// must never be the reason the wipe flow fails.
+  Future<void> clear() async {
+    try {
+      await HomeWidget.setAppGroupId(_appGroupId);
+      await HomeWidget.saveWidgetData<String>('summary', null);
+      await HomeWidget.saveWidgetData<String>('date', null);
+      await HomeWidget.updateWidget(
+        androidName: _androidWidgetName,
+        iOSName: _iosWidgetKind,
+      );
+      if (kDebugMode) debugPrint('[HomeWidget] cleared');
+    } catch (e) {
+      _log.fine('clear failed (ignoring): $e');
+      if (kDebugMode) debugPrint('[HomeWidget] clear FAILED: $e');
+    }
+  }
 }
 
 final homeWidgetServiceProvider = Provider<HomeWidgetService>((ref) {
