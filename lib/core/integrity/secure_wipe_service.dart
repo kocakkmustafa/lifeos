@@ -1,33 +1,26 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:path/path.dart' as p;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import 'package:lifeos/core/database/database_file_wipe.dart';
 import 'package:lifeos/core/integrity/failure_journal.dart';
 
 class SecureWipeService {
-  static Future<void> wipeAllData() async {
+  /// [documentsDir]/[tempDir] are test-only injection points — production
+  /// callers never pass them and get the real platform directories.
+  static Future<void> wipeAllData({
+    @visibleForTesting Directory? documentsDir,
+    @visibleForTesting Directory? tempDir,
+  }) async {
     debugPrint('[Wipe] Starting secure wipe protocol...');
     await FailureJournal.setWipeState('started');
 
     try {
-      // 1. Delete DB files
-      final dbFolder = await getApplicationDocumentsDirectory();
-      final dbFiles = [
-        'lifeos_drift.sqlite',
-        'lifeos_encrypted.sqlite',
-        'lifeos_encrypted.sqlite-shm',
-        'lifeos_encrypted.sqlite-wal',
-      ];
-
-      for (final fileName in dbFiles) {
-        final file = File(p.join(dbFolder.path, fileName));
-        if (await file.exists()) {
-          await file.delete();
-          debugPrint('[Wipe] Deleted: $fileName');
-        }
-      }
+      // 1. Delete DB files (main Drift + Brain — see DatabaseFileWipe for
+      // why this list lives in one shared place).
+      final deleted = await DatabaseFileWipe.deleteAll(documentsDir: documentsDir);
+      debugPrint('[Wipe] Deleted $deleted database file(s).');
 
       // 2. Clear Secure Storage (Keys)
       const storage = FlutterSecureStorage();
@@ -35,7 +28,7 @@ class SecureWipeService {
       debugPrint('[Wipe] Cleared all secure storage keys.');
 
       // 3. Clear Caches
-      final cacheDir = await getTemporaryDirectory();
+      final cacheDir = tempDir ?? await getTemporaryDirectory();
       if (await cacheDir.exists()) {
         await cacheDir.delete(recursive: true);
         debugPrint('[Wipe] Cleared temporary cache.');

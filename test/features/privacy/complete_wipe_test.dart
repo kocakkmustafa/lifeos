@@ -11,19 +11,26 @@
 // memory, bloodwork, nutrition, capture events, ...) was never touched
 // either. A user asking to delete their data would have kept most of it.
 //
-// This test does NOT attempt Drift DB / Brain DB / Secure Storage key /
-// widget cache / notification schedule yet — those are a separate,
-// larger follow-up (each needs its own encrypted-DB or platform-channel
-// test setup). Tracked honestly in EVIDENCE-LEDGER.md, not silently
+// Drift DB / Brain DB file deletion is covered below via DatabaseFileWipe —
+// the shared list SecureWipeService (corruption recovery) also uses.
+// Secure Storage key wipe (EncryptionKeyManager.resetAllKeys /
+// SyncKeyService.deleteAllKeys) already has direct unit coverage
+// (encryption_test.dart, sync_key_service_test.dart) — what's still missing
+// is wiring everything into ONE orchestrated flow with a delete receipt
+// (LIFEOS-P0-03's third checklist item), plus widget cache / notification
+// schedule wipe. Tracked honestly in EVIDENCE-LEDGER.md, not silently
 // dropped from the roadmap's full checklist.
 import 'dart:io';
 
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 
+import 'package:lifeos/core/database/database_file_wipe.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/data/database/app_database.dart';
 
 void main() {
   late Directory tempDir;
@@ -161,5 +168,87 @@ void main() {
       final after = await EncryptedBoxOpener.open<Map>(name);
       expect(after.length, 0);
     }
+  });
+
+  group('DatabaseFileWipe — Drift + Brain DB files', () {
+    late Directory dbDir;
+
+    setUp(() async {
+      dbDir = await Directory.systemTemp.createTemp('lifeos_p0_03_db_wipe_');
+    });
+
+    tearDown(() async {
+      await dbDir.delete(recursive: true);
+    });
+
+    test(
+        'deletes real seeded AppDatabase content — proves rows are gone, '
+        'not just that a filename happened to vanish', () async {
+      final dbFile = File('${dbDir.path}/lifeos_encrypted.sqlite');
+      final db = AppDatabase.forTesting(NativeDatabase(dbFile));
+      await db.into(db.userProfiles).insert(UserProfilesCompanion.insert(
+            id: 'user-a',
+            createdAt: DateTime(2026),
+            updatedAt: DateTime(2026),
+            name: 'Test',
+            age: 30,
+            gender: 'x',
+            heightCm: 170,
+            weightKg: 70,
+          ));
+      final before = await db.select(db.userProfiles).get();
+      expect(before, hasLength(1), reason: 'fixture setup sanity check');
+      await db.close();
+      expect(await dbFile.exists(), isTrue,
+          reason: 'fixture setup sanity check');
+
+      final deleted = await DatabaseFileWipe.deleteAll(documentsDir: dbDir);
+
+      expect(deleted, 1);
+      expect(await dbFile.exists(), isFalse);
+      // Reopening at the same path must come back to a fresh, empty schema
+      // — not throw, not silently see the old rows.
+      final reopened = AppDatabase.forTesting(NativeDatabase(dbFile));
+      final after = await reopened.select(reopened.userProfiles).get();
+      expect(after, isEmpty);
+      await reopened.close();
+    });
+
+    test(
+        'deletes every file a real install can leave behind — main-DB WAL '
+        'sidecars, the plaintext-migration .backup leftover, and the '
+        'separate brain.sqlite (+ its WAL sidecars) — REGRESSION: this list '
+        'is hardcoded here independently of DatabaseFileWipe.fileNames so a '
+        'future edit that silently drops a name (the exact way '
+        'HiveService.clearAllUserData drifted out of date, L-145) fails '
+        'this test instead of both sides shrinking in lockstep', () async {
+      const expectedFileNames = [
+        'lifeos_drift.sqlite',
+        'lifeos_drift.sqlite.backup',
+        'lifeos_encrypted.sqlite',
+        'lifeos_encrypted.sqlite-shm',
+        'lifeos_encrypted.sqlite-wal',
+        'brain.sqlite',
+        'brain.sqlite-shm',
+        'brain.sqlite-wal',
+      ];
+      for (final name in expectedFileNames) {
+        await File('${dbDir.path}/$name').writeAsString('placeholder');
+      }
+
+      final deleted = await DatabaseFileWipe.deleteAll(documentsDir: dbDir);
+
+      expect(deleted, expectedFileNames.length);
+      for (final name in expectedFileNames) {
+        expect(await File('${dbDir.path}/$name').exists(), isFalse,
+            reason: '$name should be gone');
+      }
+    });
+
+    test('is a no-op (not an error) when none of the files exist yet',
+        () async {
+      final deleted = await DatabaseFileWipe.deleteAll(documentsDir: dbDir);
+      expect(deleted, 0);
+    });
   });
 }
