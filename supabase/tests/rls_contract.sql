@@ -132,6 +132,22 @@ BEGIN
       missing;
   END IF;
 
+  -- Sequences are a separate privilege kind and information_schema's table
+  -- grants do not list them. The revoke migration cleans them; without this the
+  -- GATE did not guard them, so a sequence added by a future migration would
+  -- carry the platform default and nothing would notice — the same drift, one
+  -- object kind over.
+  SELECT string_agg(c.relname, ', ' ORDER BY c.relname) INTO missing
+  FROM pg_class c
+  JOIN pg_namespace ns ON ns.oid = c.relnamespace
+  WHERE ns.nspname = 'public' AND c.relkind = 'S'
+    AND (has_sequence_privilege('anon', c.oid, 'USAGE')
+      OR has_sequence_privilege('anon', c.oid, 'SELECT')
+      OR has_sequence_privilege('anon', c.oid, 'UPDATE'));
+  IF missing IS NOT NULL THEN
+    RAISE EXCEPTION 'anon holds privileges on sequence(s): %', missing;
+  END IF;
+
   -- 0c) VIEWS RUN WITH THE CALLER'S RIGHTS ---------------------------------
   -- A view runs with its DEFINER's rights unless security_invoker is set,
   -- which bypasses RLS entirely for anyone allowed to select from it. That is

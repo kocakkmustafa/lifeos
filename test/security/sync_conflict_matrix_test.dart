@@ -205,6 +205,42 @@ void main() {
       }
     });
 
+  test('conflicting meta keys merge to the same result on both devices', () {
+    // Independent of the tiebreak, same divergence class one layer up:
+    // `addAll(local)` then `addAll(remote)` looks neutral and is not, because
+    // "remote" is a different row on each device. Only `tags` was safe (a
+    // sorted union); every other meta key resolved differently on A and B.
+    final lastSync = ms(day.subtract(const Duration(days: 2)));
+
+    TrackerEntry withMeta(Map<String, dynamic> meta, double v, String dev) =>
+        TrackerEntry(
+          id: 'entry-1', trackerId: 'tracker-1',
+          occurredAt: day, entryDate: day,
+          valueNum: v, valueBool: null, valueText: null, note: null,
+          meta: meta,
+          createdAtEpochMs: ms(day), updatedAtEpochMs: ms(day),
+          deviceId: dev, isDeleted: false,
+        );
+
+    final onA = withMeta({'source': 'A', 'only_a': 1}, 10, deviceA);
+    final onB = withMeta({'source': 'B', 'only_b': 2}, 20, deviceB);
+
+    final fromA = resolve(
+        local: onA, remote: onB, lastSync: lastSync, localDeviceId: deviceA);
+    final fromB = resolve(
+        local: onB, remote: onA, lastSync: lastSync, localDeviceId: deviceB);
+
+    expect(fromA.merged.meta?['source'], fromB.merged.meta?['source'],
+        reason: 'the two devices merged the same pair of records into '
+            'different meta and stay that way');
+    // Keys only one side had must survive on both — a symmetric rule must not
+    // become a lossy one.
+    expect(fromA.merged.meta?['only_a'], 1);
+    expect(fromA.merged.meta?['only_b'], 2);
+    expect(fromB.merged.meta?['only_a'], 1);
+    expect(fromB.merged.meta?['only_b'], 2);
+  });
+
   group('clock skew', () {
     test('a device 24h AHEAD wins under last-write-wins — recorded, not hidden',
         () {
@@ -418,9 +454,15 @@ void _syncServiceTiebreak() {
     const t = 1000;
 
     test('recency still decides when the timestamps differ', () {
-      expect(SyncService.isRemoteNewerForTesting(t + 1, t, deviceB, deviceA),
+      const l = {'id': 'e1', 'valueNum': 10};
+      const r = {'id': 'e1', 'valueNum': 20};
+      expect(
+          SyncService.isRemoteNewerForTesting(t + 1, t, deviceB, deviceA,
+              localContent: l, remoteContent: r),
           isTrue);
-      expect(SyncService.isRemoteNewerForTesting(t - 1, t, deviceB, deviceA),
+      expect(
+          SyncService.isRemoteNewerForTesting(t - 1, t, deviceB, deviceA,
+              localContent: l, remoteContent: r),
           isFalse);
     });
 
@@ -428,10 +470,14 @@ void _syncServiceTiebreak() {
       // Row last written by C, held on A and on B. Each side asks the same
       // question from its own perspective; the answers must agree, or the two
       // devices keep different data forever.
-      final aTakesRemote =
-          SyncService.isRemoteNewerForTesting(t, t, deviceB, deviceC);
-      final bTakesRemote =
-          SyncService.isRemoteNewerForTesting(t, t, deviceC, deviceB);
+      const rowC = {'id': 'e1', 'valueNum': 10};
+      const rowB = {'id': 'e1', 'valueNum': 20};
+      final aTakesRemote = SyncService.isRemoteNewerForTesting(
+          t, t, deviceB, deviceC,
+          localContent: rowC, remoteContent: rowB);
+      final bTakesRemote = SyncService.isRemoteNewerForTesting(
+          t, t, deviceC, deviceB,
+          localContent: rowB, remoteContent: rowC);
 
       expect(aTakesRemote && bTakesRemote, isFalse,
           reason: 'both sides took the other\'s row — they swapped rather '
@@ -462,6 +508,37 @@ void _syncServiceTiebreak() {
       expect(aTakesRemote || bTakesRemote, isTrue,
           reason: 'neither side took the other\'s row — each kept its own and '
               'they will never agree');
+    });
+
+    test('nested map ordering cannot change the winner either', () {
+      // Sorting only TOP-LEVEL keys is not enough: Dart renders a Map in
+      // INSERTION order, so a nested `meta` serialised differently on two
+      // devices produced different keys for the same record — reintroducing
+      // the divergence one level down. The encoder sorts recursively.
+      final a = {
+        'id': 'e1',
+        'meta': {'a': 1, 'b': 2},
+      };
+      final b = {
+        'id': 'e1',
+        'meta': {'b': 2, 'a': 1},
+      };
+      expect(syncContentKeyFromMap(a), syncContentKeyFromMap(b));
+    });
+
+    test('a null field and the string "null" are not the same record', () {
+      final withNull = {'id': 'e1', 'note': null, 'valueText': null};
+      final withText = {'id': 'e1', 'note': 'null', 'valueText': 'null'};
+      expect(syncContentKeyFromMap(withNull),
+          isNot(syncContentKeyFromMap(withText)),
+          reason: 'a join-based key rendered both identically, so two '
+              'genuinely different records tied');
+    });
+
+    test('field values containing the old separator do not collide', () {
+      final one = {'id': 'e1', 'valueText': 'aa', 'note': 'bb|cc'};
+      final two = {'id': 'e1', 'valueText': 'aa|bb', 'note': 'cc'};
+      expect(syncContentKeyFromMap(one), isNot(syncContentKeyFromMap(two)));
     });
 
     test('key order in the content map cannot change the winner', () {

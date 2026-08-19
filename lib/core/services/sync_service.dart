@@ -550,7 +550,8 @@ class SyncService {
       final localUpdated = local['updatedAtEpochMs'] as int? ?? 0;
       if (!_isRemoteNewer(updatedAt, localUpdated, dto.deviceId,
           local['deviceId'] as String? ?? '',
-          localContent: Map<String, dynamic>.from(local))) {
+          localContent: Map<String, dynamic>.from(local),
+          remoteContent: dto.toLocal().toMap())) {
         return;
       }
     }
@@ -643,8 +644,8 @@ class SyncService {
     int localUpdated,
     String? remoteDeviceId,
     String localRowDeviceId, {
-    Map<String, dynamic>? localContent,
-    Map<String, dynamic>? remoteContent,
+    required Map<String, dynamic> localContent,
+    required Map<String, dynamic> remoteContent,
   }) =>
       _isRemoteNewer(remoteUpdated, localUpdated, remoteDeviceId,
           localRowDeviceId,
@@ -655,8 +656,8 @@ class SyncService {
     int localUpdated,
     String? remoteDeviceId,
     String localDeviceId, {
-    Map<String, dynamic>? localContent,
-    Map<String, dynamic>? remoteContent,
+    required Map<String, dynamic> localContent,
+    required Map<String, dynamic> remoteContent,
   }) {
     if (remoteUpdated > localUpdated) return true;
     if (remoteUpdated < localUpdated) return false;
@@ -668,12 +669,16 @@ class SyncService {
     final byDevice = (remoteDeviceId ?? '').compareTo(localDeviceId);
     if (byDevice != 0) return byDevice > 0;
 
-    if (localContent != null && remoteContent != null) {
-      return syncContentKeyFromMap(remoteContent)
-              .compareTo(syncContentKeyFromMap(localContent)) >
-          0;
-    }
-    return false;
+    // REQUIRED, not optional. The first version made these nullable and fell
+    // through to `return false` when either was missing — and one of the four
+    // call sites (_applyRemoteTracker, the plaintext tracker pull) passed only
+    // the local side. That call answered "keep mine" on BOTH devices: the exact
+    // permanent divergence this tiebreak exists to prevent, on a live path,
+    // reintroduced by the very fix for it. Making them required moves the
+    // mistake from runtime to the compiler.
+    return syncContentKeyFromMap(remoteContent)
+            .compareTo(syncContentKeyFromMap(localContent)) >
+        0;
   }
 
   static bool _shouldResolve(

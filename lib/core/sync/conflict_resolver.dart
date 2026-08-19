@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:lifeos/core/domain/category_models.dart';
 import 'package:lifeos/core/sync/models/conflict_audit.dart';
 
@@ -42,34 +44,51 @@ String syncTiebreak(TrackerEntry local, TrackerEntry remote) {
 }
 
 /// Canonical, order-stable rendering of the fields that define a record.
-///
-/// Built from named scalars in a fixed order rather than from toMap(), because
-/// `meta` is a nested map whose key order can differ between devices — which
-/// would make the "same on both sides" property depend on insertion order.
-String syncContentKey(TrackerEntry e) => [
-      e.id,
-      e.trackerId,
-      e.occurredAt.millisecondsSinceEpoch,
-      e.entryDate.millisecondsSinceEpoch,
-      e.valueNum,
-      e.valueBool,
-      e.valueText,
-      e.note,
-      e.isDeleted,
-    ].join('|');
+String syncContentKey(TrackerEntry e) => syncContentKeyFromMap(e.toMap());
 
-/// Canonical rendering of an arbitrary record map, for the same tiebreak on
-/// code paths that do not build a [TrackerEntry].
+/// Canonical rendering of a record, used as the last tiebreak when two versions
+/// carry the same timestamp and the same device.
 ///
-/// Keys are SORTED, not taken in insertion order: two devices can serialise the
-/// same record with different key orders, and a tiebreak that depends on that
-/// is not the same comparison on both sides — which is the entire failure this
-/// exists to prevent. Volatile bookkeeping fields are excluded so the key
-/// describes the record rather than the sync attempt.
+/// JSON over a RECURSIVELY key-sorted copy, which closes three separate ways an
+/// ad-hoc encoding gets this wrong — all three were found by review:
+///
+///   * nested ordering — an earlier version sorted only TOP-LEVEL keys and
+///     interpolated values with '$k=${map[k]}'. Dart renders a Map in
+///     INSERTION order, so `meta: {a:1, b:2}` and `meta: {b:2, a:1}` produced
+///     different keys for the same record. Sorting has to be recursive or it
+///     does not hold where records actually nest.
+///   * null vs "null" — `join` rendered a null field and the literal string
+///     "null" identically. JSON writes `null` and `"null"`.
+///   * separator collisions — with a '|' join, valueText 'aa' + note 'bb|cc'
+///     and valueText 'aa|bb' + note 'cc' produced the same key. JSON is
+///     unambiguous by construction.
+///
+/// Neither of the last two was reachable today (the per-field merge rules
+/// absorb them first), but a tiebreak whose correctness depends on other code
+/// getting there first is not a tiebreak worth keeping.
+///
+/// The excluded fields are bookkeeping about the sync attempt, not the record:
+/// `updatedAtEpochMs` is the value being tied on, `deviceId` was already
+/// compared, and `createdAtEpochMs` is not user-visible — so two rows differing
+/// only in creation time compare equal and each device keeps its own, which is
+/// the intended outcome.
 String syncContentKeyFromMap(Map<String, dynamic> map) {
   const ignored = {'updatedAtEpochMs', 'createdAtEpochMs', 'deviceId'};
-  final keys = map.keys.where((k) => !ignored.contains(k)).toList()..sort();
-  return keys.map((k) => '$k=${map[k]}').join('|');
+  final filtered = <String, dynamic>{
+    for (final e in map.entries)
+      if (!ignored.contains(e.key)) e.key: e.value,
+  };
+  return jsonEncode(_canonical(filtered));
+}
+
+Object? _canonical(Object? value) {
+  if (value is Map) {
+    final keys = value.keys.map((k) => k.toString()).toList()..sort();
+    return {for (final k in keys) k: _canonical(value[k])};
+  }
+  if (value is List) return value.map(_canonical).toList();
+  if (value is DateTime) return value.millisecondsSinceEpoch;
+  return value;
 }
 
 class ConflictResolver {
@@ -620,9 +639,29 @@ class ConflictResolver {
     Map<String, dynamic>? remoteMeta,
     List<String> mergedTags,
   ) {
+    // Conflicting keys are resolved by comparing the VALUES, not by letting
+    // whichever side happens to be "remote" win. `addAll(local)` then
+    // `addAll(remote)` looks neutral and is not: "remote" is a different row on
+    // each device, so two devices merged the same pair of records into
+    // different results and stayed that way. Only `tags` was safe, because it
+    // is a sorted union. Found by review, 2026-08-20 — same divergence class as
+    // the tiebreak, one layer up.
     final next = <String, dynamic>{};
-    if (localMeta != null) next.addAll(localMeta);
-    if (remoteMeta != null) next.addAll(remoteMeta);
+    final keys = <String>{...?localMeta?.keys, ...?remoteMeta?.keys}.toList()
+      ..sort();
+    for (final key in keys) {
+      final hasLocal = localMeta?.containsKey(key) ?? false;
+      final hasRemote = remoteMeta?.containsKey(key) ?? false;
+      if (hasLocal && !hasRemote) {
+        next[key] = localMeta![key];
+      } else if (hasRemote && !hasLocal) {
+        next[key] = remoteMeta![key];
+      } else {
+        final l = jsonEncode(_canonical(localMeta![key]));
+        final r = jsonEncode(_canonical(remoteMeta![key]));
+        next[key] = r.compareTo(l) > 0 ? remoteMeta[key] : localMeta[key];
+      }
+    }
     if (mergedTags.isNotEmpty) {
       next['tags'] = mergedTags;
     }
