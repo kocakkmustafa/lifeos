@@ -129,6 +129,9 @@ class PremiumService {
               (HiveService.readAppMeta()?['premiumTransactionId'] as String?) ??
                   '',
           expiresAt: expires ?? DateTime.now().add(fallback),
+          // The authoritative path: this row was written by the apple-asn-v2 /
+          // google-rtdn webhook after the store verified the receipt.
+          verified: true,
         );
         final meta = HiveService.readAppMeta() ?? {};
         await HiveService.writeAppMeta({
@@ -146,17 +149,55 @@ class PremiumService {
     }
   }
 
-  /// Activate premium (called after successful purchase verification).
+  /// Whether the active entitlement has been confirmed by a server-verified
+  /// event, as opposed to granted optimistically from the platform SDK's word.
+  ///
+  /// The roadmap's invariant for LIFEOS-P0-05 is that an entitlement changes
+  /// only on a server-verified event. The optimistic grant is kept anyway —
+  /// telling someone who has just paid that they are not premium, while a
+  /// webhook crosses the network, is worse than the risk it avoids — so what
+  /// matters is that the two are DISTINGUISHABLE rather than silently equal.
+  bool get isEntitlementVerified {
+    if (!isPremium) return false;
+    return HiveService.readAppMeta()?['premiumVerified'] as bool? ?? false;
+  }
+
+  /// Activate premium.
+  ///
+  /// [verified] is REQUIRED rather than defaulted on purpose. A default would
+  /// be answered by whichever value looked harmless at each call site, and the
+  /// one that matters — "did anything actually confirm this receipt?" — is
+  /// exactly the question a default hides. Making it required puts that
+  /// decision in front of whoever adds the next caller.
   Future<void> activatePremium({
     required String transactionId,
     required DateTime expiresAt,
+    required bool verified,
   }) async {
     final meta = HiveService.readAppMeta() ?? {};
+
+    // Idempotent per transaction. Stores redeliver webhooks freely — Apple and
+    // Google both retry until acknowledged — so treating a replay as a fresh
+    // grant would extend the subscription every time one arrived.
+    final sameTransaction = meta['premiumTransactionId'] == transactionId &&
+        transactionId.isNotEmpty;
+    final wasVerified = meta['premiumVerified'] as bool? ?? false;
+
     await HiveService.writeAppMeta({
       ...meta,
       'isPremium': true,
       'premiumTransactionId': transactionId,
-      'premiumExpiresAt': expiresAt.toIso8601String(),
+      // A replay keeps the original expiry; a genuinely new transaction (a
+      // renewal) moves it.
+      'premiumExpiresAt': sameTransaction
+          ? (meta['premiumExpiresAt'] as String? ??
+              expiresAt.toIso8601String())
+          : expiresAt.toIso8601String(),
+      // Verification only ever ratchets UP for a given entitlement. A device
+      // re-emitting a restored purchase after the webhook already confirmed it
+      // must not un-verify what the server established, or the state
+      // oscillates with whichever event happened to arrive last.
+      'premiumVerified': verified || (sameTransaction && wasVerified),
     });
   }
 
@@ -168,6 +209,10 @@ class PremiumService {
       'isPremium': false,
       'subscriptionTier': null,
       'subscriptionProductId': null,
+      // Cleared with the entitlement: a stale verified flag left on a free
+      // account would let the next optimistic grant inherit trust it never
+      // earned.
+      'premiumVerified': false,
     });
   }
 

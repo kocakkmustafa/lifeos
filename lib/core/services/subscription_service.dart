@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:logging/logging.dart';
@@ -132,7 +133,17 @@ class SubscriptionService {
   List<SubscriptionProduct> _cachedProducts = const [];
 
   /// True when the platform supports IAP (excludes desktop, web).
-  bool get isStoreSupported => Platform.isIOS || Platform.isAndroid;
+  /// Test seam for [isStoreSupported].
+  ///
+  /// Without it the purchase-stream path is UNREACHABLE from tests: the getter
+  /// below is false on macOS, so `initialize()` returns before subscribing and
+  /// a test that drives a fake store silently exercises nothing — the same
+  /// shape as awesome_notifications no-opping on macOS (DEFTER L-146 era).
+  @visibleForTesting
+  static bool? debugStoreSupportedOverride;
+
+  bool get isStoreSupported =>
+      debugStoreSupportedOverride ?? (Platform.isIOS || Platform.isAndroid);
 
   /// Initialize the IAP stream listener. Idempotent — safe to call multiple
   /// times during app lifecycle (e.g. after auth state changes).
@@ -320,6 +331,12 @@ class SubscriptionService {
     await const PremiumService().activatePremium(
       transactionId: purchase.purchaseID ?? '',
       expiresAt: expiresAt,
+      // NOT verified: everything known here came from the platform SDK on this
+      // device, and the expiry above is a client-side guess. The grant is kept
+      // for UX — a user who has just paid must not be told they are not
+      // premium while a webhook crosses the network — but it is recorded as
+      // unconfirmed until reconcileFromServer sees the row the webhook wrote.
+      verified: false,
     );
     await HiveService.writeAppMeta({
       ...?HiveService.readAppMeta(),
