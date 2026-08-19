@@ -115,6 +115,16 @@ END $$;
 --    also covers the service role, which RLS does not constrain)
 -- ============================================================
 
+-- SECURITY INVOKER + empty search_path (not DEFINER): reviewed 2026-08-19
+-- (independent R2 pass) — a BEFORE UPDATE trigger fires regardless of the
+-- invoking role's own privileges either way, so DEFINER bought nothing
+-- functionally here, while deviating from this project's own established
+-- hardening convention (20260520_advisor_fixes.sql: search_path='' on
+-- set_updated_at(), documented rationale "boş string = qualified isim
+-- zorunlu = injection riski yok"). The body has no unqualified schema
+-- references (NEW/OLD field access + RAISE EXCEPTION only), so the empty
+-- search_path changes nothing functionally — it only removes a needless
+-- privilege-escalation surface.
 CREATE OR REPLACE FUNCTION public.encrypted_sync_records_forbid_user_id_change()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -124,7 +134,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
+$$ LANGUAGE plpgsql SECURITY INVOKER SET search_path = '';
 
 DROP TRIGGER IF EXISTS trg_encrypted_sync_records_forbid_user_id_change
   ON public.encrypted_sync_records;
