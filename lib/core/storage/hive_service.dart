@@ -1799,7 +1799,11 @@ class HiveService {
     final scope = _scope();
     for (final boxName in _scopedBoxNames) {
       final box = Hive.box<Map>(boxName);
-      for (final key in _scopedKeys(box, scope)) {
+      // Snapshotted: box.keys is a LIVE view over the keystore, and delete()
+      // inside the loop mutates it. Safe with the current skip-list at the
+      // sizes measured (400 keys), but iterating a collection while mutating
+      // it is not a property worth depending on.
+      for (final key in _scopedKeys(box, scope).toList()) {
         await box.delete(key);
       }
       // Per-key deletion only reaches '<scope>::' keys, so a row written
@@ -1819,6 +1823,12 @@ class HiveService {
       // that residue is plaintext. For a privacy wipe "the getter returns
       // null" is not the bar.
       await _compactSafely(box, boxName);
+      // These boxes are cleared per key, never deleted, so they never reach
+      // _deleteBoxFromDiskSafely — their sidecars are only cleaned as a side
+      // effect of compact(), which returns early when nothing was deleted. A
+      // stale sidecar here is destroyed at the next open by Hive's own
+      // cleanup, so this is belt-and-braces rather than a live fix.
+      await _deleteCompactionSidecar(boxName);
     }
 
     await _onboardingBox.clear();
@@ -1981,14 +1991,23 @@ class HiveService {
     //
     // Stays filesystem-level, so this helper still never has to know a box's
     // generic type — the reason it does not close the box itself.
-    for (final suffix in const ['.hivec', '.lock']) {
-      try {
-        final f = File('${_hiveDirPath ?? ''}/$name$suffix');
-        if (f.existsSync()) await f.delete();
-      } catch (e) {
-        debugPrint('HiveService.clearAllUserData: '
-            'failed to delete "$name$suffix": $e');
-      }
+    await _deleteCompactionSidecar(name);
+  }
+
+  /// Removes an orphaned `<name>.hivec`.
+  ///
+  /// Deliberately NOT the `.lock`: Hive deletes that itself on both branches
+  /// of deleteBoxFromDisk, so removing it here is a no-op in the happy path,
+  /// and in the unhappy one (deleteBoxFromDisk threw and left the box open)
+  /// it makes that box's eventual close() throw PathNotFoundException.
+  static Future<void> _deleteCompactionSidecar(String name) async {
+    final dir = _hiveDirPath;
+    if (dir == null) return;
+    try {
+      final f = File('$dir/$name.hivec');
+      if (f.existsSync()) await f.delete();
+    } catch (e) {
+      debugPrint('HiveService: failed to delete sidecar "$name.hivec": $e');
     }
   }
 

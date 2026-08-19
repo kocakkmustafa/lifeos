@@ -21,6 +21,7 @@ class LocalWipeReceipt {
   const LocalWipeReceipt({
     required this.databaseFilesDeleted,
     required this.secureKeysCleared,
+    this.hiveWipeFailed = false,
   });
 
   /// How many of [DatabaseFileWipe.fileNames] actually existed and were
@@ -32,6 +33,12 @@ class LocalWipeReceipt {
   /// otherwise — kept as an explicit field so a serialized receipt still
   /// states it, not just "no error was thrown".
   final bool secureKeysCleared;
+
+  /// True when a Hive pass threw and the rest of the wipe continued anyway.
+  /// Recorded rather than swallowed: the user's local data may be partially
+  /// intact even though every other step succeeded, and a receipt that cannot
+  /// say so would be claiming more than it knows.
+  final bool hiveWipeFailed;
 }
 
 /// The single receipt LIFEOS-P0-03's "delete my data" flow produces —
@@ -169,12 +176,31 @@ class AccountDeletionService {
     // at call time (an auth-state-change listener elsewhere in the app
     // updates it in reaction to signOut(), asynchronously and on its own
     // schedule — not something this call should depend on).
-    if (userId != null) {
-      ScopeService.setCurrentUserId(userId);
-      await HiveService.clearAllUserData();
+    //
+    // Each pass is best-effort so a Hive failure cannot cost the user the
+    // steps that follow. clearAllUserData() guards its own tail, but its HEAD
+    // — opening the scoped boxes, clearing onboarding, reading the registry —
+    // can still throw, and anything escaping here would skip the key resets,
+    // the widget cache clear and the notification cancel below. Those are the
+    // parts that do not depend on Hive working, so they must not depend on
+    // Hive working. Independent review, 2026-08-19.
+    var hiveWipeFailed = false;
+    Future<void> wipeScope(String? scope) async {
+      ScopeService.setCurrentUserId(scope);
+      try {
+        await HiveService.clearAllUserData();
+      } catch (e, st) {
+        hiveWipeFailed = true;
+        debugPrint('AccountDeletionService: Hive wipe failed for '
+            'scope "${scope ?? 'guest'}": $e');
+        debugPrint(st.toString());
+      }
     }
-    ScopeService.setCurrentUserId(null);
-    await HiveService.clearAllUserData();
+
+    if (userId != null) {
+      await wipeScope(userId);
+    }
+    await wipeScope(null);
 
     // 4. Targeted secure-storage key resets — NOT SecureWipeService's
     // broad deleteAll (see class doc above).
@@ -190,6 +216,7 @@ class AccountDeletionService {
     return LocalWipeReceipt(
       databaseFilesDeleted: filesDeleted,
       secureKeysCleared: true,
+      hiveWipeFailed: hiveWipeFailed,
     );
   }
 }

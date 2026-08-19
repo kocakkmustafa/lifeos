@@ -170,6 +170,50 @@ void main() {
   });
 
   test(
+      'wipeLocalDevice — a Hive failure does not cost the user the secure-key '
+      'resets, widget clear or notification cancel (R2 review)', () async {
+    final dbFile = File('${dbDir.path}/lifeos_encrypted.sqlite');
+    final container = ProviderContainer(overrides: [
+      appDatabaseProvider.overrideWith((ref) {
+        final db = AppDatabase.forTesting(NativeDatabase(dbFile));
+        ref.onDispose(db.close);
+        return db;
+      }),
+    ]);
+    addTearDown(container.dispose);
+
+    final widgetCalls = <MethodCall>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(widgetChannel, (call) async {
+      widgetCalls.add(call);
+      return true;
+    });
+
+    final service = container.read(accountDeletionServiceProvider);
+
+    // Closing Hive makes clearAllUserData throw at its HEAD — Hive.box<Map>()
+    // on a closed box — which is the one part of it that is still unguarded
+    // and the realistic shape of a corrupt/locked store in the field.
+    await Hive.close();
+
+    final receipt = await service.wipeLocalDevice(
+      userId: 'user-a',
+      documentsDir: dbDir,
+    );
+
+    expect(receipt.hiveWipeFailed, isTrue,
+        reason: 'the receipt must say the local wipe was partial rather than '
+            'claiming more than it knows');
+    expect(receipt.secureKeysCleared, isTrue);
+    expect(dbStorage.data, isEmpty,
+        reason: 'encryption keys must be reset even when Hive fails — they '
+            'do not depend on Hive working');
+    expect(syncStorage.data, isEmpty);
+    expect(widgetCalls.map((c) => c.method), contains('updateWidget'),
+        reason: 'widget cache clear must still run');
+  });
+
+  test(
       'wipeLocalDevice — closes+recreates the Drift DB, deletes its file, '
       'clears Hive, resets both secure-storage key services, and clears '
       'the widget + notifications, all in one call', () async {
