@@ -64,7 +64,18 @@ BEGIN
 END $$;
 
 -- ============================================================
--- 4. households → owner_user_id CASCADE
+-- 4. households → owner_id CASCADE
+--
+-- Found 2026-08-19 (LIFEOS-P0-02, first-ever local `supabase db reset`):
+-- this block referenced a column `owner_user_id` that has never existed —
+-- 20260512_households.sql's actual column (with its own inline
+-- `REFERENCES auth.users(id) ON DELETE CASCADE`) is `owner_id`. Since this
+-- statement would fail identically wherever it actually ran, it's very
+-- unlikely to have ever successfully applied anywhere before now; fixed
+-- to the real column name. The FK it re-adds is already redundant with
+-- 20260512's inline REFERENCES (same ON DELETE CASCADE) — kept for
+-- parity with this file's pattern for every other table, now that it
+-- can actually run.
 -- ============================================================
 DO $$
 BEGIN
@@ -73,10 +84,10 @@ BEGIN
     WHERE table_schema = 'public' AND table_name = 'households'
   ) THEN
     ALTER TABLE public.households
-      DROP CONSTRAINT IF EXISTS households_owner_user_id_fkey;
+      DROP CONSTRAINT IF EXISTS households_owner_id_fkey;
     ALTER TABLE public.households
-      ADD CONSTRAINT households_owner_user_id_fkey
-      FOREIGN KEY (owner_user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+      ADD CONSTRAINT households_owner_id_fkey
+      FOREIGN KEY (owner_id) REFERENCES auth.users(id) ON DELETE CASCADE;
   END IF;
 END $$;
 

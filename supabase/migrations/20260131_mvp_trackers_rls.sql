@@ -17,6 +17,17 @@ ALTER TABLE public.tracker_entries
   ALTER COLUMN occurred_at SET NOT NULL;
 
 -- Add generated entry_date if missing
+--
+-- Found 2026-08-19 (LIFEOS-P0-02, first-ever local `supabase db reset` for
+-- this project): `occurred_at::date` is not accepted here — Postgres
+-- rejects a GENERATED column expression that isn't provably IMMUTABLE, and
+-- casting a timestamptz to date implicitly depends on the session TimeZone
+-- GUC. `AT TIME ZONE 'UTC'` pins that away. This branch is dead on the
+-- real remote project (entry_date already exists there, created before
+-- migrations were adopted — see 20260101_baseline_trackers_schema.sql's
+-- header for the same story) so this fix has zero remote effect; it only
+-- unblocks a from-scratch local install, which had apparently never been
+-- exercised before this session.
 DO $$
 BEGIN
   IF NOT EXISTS (
@@ -28,7 +39,7 @@ BEGIN
   ) THEN
     ALTER TABLE public.tracker_entries
       ADD COLUMN entry_date date
-      GENERATED ALWAYS AS (occurred_at::date) STORED;
+      GENERATED ALWAYS AS ((occurred_at AT TIME ZONE 'UTC')::date) STORED;
   END IF;
 END $$;
 
