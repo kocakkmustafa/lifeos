@@ -1,0 +1,237 @@
+// LIFEOS-P0-03 — AccountDeletionService.wipeLocalDevice() is the single
+// place that ties together every wipe primitive built across this task
+// (Hive boxes, Drift DB file, secure-storage keys, widget cache,
+// notifications). Each primitive already has its own isolated unit tests;
+// this file proves they actually get CALLED TOGETHER by one orchestrator,
+// against real files/boxes/fakes — not that each works in isolation.
+import 'dart:io';
+
+import 'package:awesome_notifications/awesome_notifications_platform_interface.dart';
+import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
+
+import 'package:lifeos/core/crypto/sync_key_service.dart';
+import 'package:lifeos/core/database/database_provider.dart';
+import 'package:lifeos/core/database/encryption_key_manager.dart';
+import 'package:lifeos/core/services/account_deletion_service.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/data/database/app_database.dart';
+
+/// Same fake-storage pattern as encryption_test.dart / sync_key_service_test
+/// — an in-memory stand-in for FlutterSecureStorage's platform channel.
+class FakeSecureStorage extends Fake implements FlutterSecureStorage {
+  final Map<String, String> data = {};
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) {
+    if (invocation.memberName == #read) {
+      return Future.value(data[invocation.namedArguments[#key]]);
+    }
+    if (invocation.memberName == #write) {
+      data[invocation.namedArguments[#key]] =
+          invocation.namedArguments[#value];
+      return Future.value();
+    }
+    if (invocation.memberName == #delete) {
+      data.remove(invocation.namedArguments[#key]);
+      return Future.value();
+    }
+    if (invocation.memberName == #readAll) {
+      return Future.value(Map<String, String>.from(data));
+    }
+    if (invocation.memberName == #deleteAll) {
+      data.clear();
+      return Future.value();
+    }
+    return super.noSuchMethod(invocation);
+  }
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  const widgetChannel = MethodChannel('home_widget');
+  const notifChannel = MethodChannel('awesome_notifications');
+  final realOperatingSystem = AwesomeNotificationsPlatform.operatingSystem;
+
+  late Directory tempDir;
+  late Directory dbDir;
+  late FakeSecureStorage dbStorage;
+  late FakeSecureStorage syncStorage;
+
+  setUp(() async {
+    tempDir = await Directory.systemTemp.createTemp('lifeos_p0_03_account_');
+    dbDir = await tempDir.createTemp('db_');
+    Hive.init(tempDir.path);
+
+    dbStorage = FakeSecureStorage();
+    EncryptionKeyManager.setStorage(dbStorage);
+    syncStorage = FakeSecureStorage();
+    SyncKeyService.setStorage(syncStorage);
+
+    // Seed both key services so the test can prove they're actually
+    // cleared, not just "already empty".
+    await EncryptionKeyManager.getOrGenerateKeyFromStorage();
+    await SyncKeyService.getOrCreateActiveKey('user-a');
+
+    // clearAllUserData() unconditionally touches every one of HiveService's
+    // own scoped boxes (see complete_wipe_test.dart for the full list) plus
+    // onboarding_flags/app_meta — all must be open or it throws HiveError,
+    // not just the one box this test actually seeds data into.
+    const scopedBoxNames = [
+      'lifeos_categories',
+      'lifeos_category_entries',
+      'lifeos_category_plans',
+      'lifeos_tombstones',
+      'lifeos_lifestyle',
+      'ai_summary_cache',
+      'weekly_insights',
+      'daily_log_entries',
+      'health_inventory',
+    ];
+    for (final name in scopedBoxNames) {
+      await Hive.openBox<Map>(name);
+    }
+    await Hive.openBox<Map>('onboarding_flags');
+    await Hive.openBox<Map>('app_meta');
+
+    final categories = Hive.box<Map>('lifeos_categories');
+    await categories.put('user-a::row-1', {'v': 'a1'});
+    ScopeService.setCurrentUserId('user-a');
+
+    AwesomeNotificationsPlatform.operatingSystem = 'ios';
+    AwesomeNotificationsPlatform.resetInstance();
+  });
+
+  tearDown(() async {
+    EncryptionKeyManager.setStorage(const FlutterSecureStorage());
+    SyncKeyService.setStorage(const FlutterSecureStorage());
+    ScopeService.setCurrentUserId(null);
+    await Hive.close();
+    await tempDir.delete(recursive: true);
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(widgetChannel, null);
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(notifChannel, null);
+    AwesomeNotificationsPlatform.operatingSystem = realOperatingSystem;
+    AwesomeNotificationsPlatform.resetInstance();
+  });
+
+  test(
+      'wipeLocalDevice — closes+recreates the Drift DB, deletes its file, '
+      'clears Hive, resets both secure-storage key services, and clears '
+      'the widget + notifications, all in one call', () async {
+    final dbFile = File('${dbDir.path}/lifeos_encrypted.sqlite');
+    final container = ProviderContainer(overrides: [
+      appDatabaseProvider.overrideWith((ref) {
+        final db = AppDatabase.forTesting(NativeDatabase(dbFile));
+        ref.onDispose(db.close);
+        return db;
+      }),
+    ]);
+    addTearDown(container.dispose);
+
+    // Seed a real row through the (overridden) live Drift connection.
+    await container.read(appDatabaseProvider).into(
+        container.read(appDatabaseProvider).userProfiles).insert(
+      UserProfilesCompanion.insert(
+        id: 'user-a',
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+        name: 'Test',
+        age: 30,
+        gender: 'x',
+        heightCm: 170,
+        weightKg: 70,
+      ),
+    );
+    expect(await dbFile.exists(), isTrue, reason: 'fixture sanity check');
+
+    final widgetCalls = <MethodCall>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(widgetChannel, (call) async {
+      widgetCalls.add(call);
+      return true;
+    });
+    final notifCalls = <MethodCall>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(notifChannel, (call) async {
+      notifCalls.add(call);
+      return true;
+    });
+
+    final service = container.read(accountDeletionServiceProvider);
+    final receipt = await service.wipeLocalDevice(
+      userId: 'user-a',
+      documentsDir: dbDir,
+    );
+
+    // 1. Drift DB file gone, and a FRESH connection at the same path sees
+    // an empty schema — not the old row, not a crash.
+    expect(receipt.databaseFilesDeleted, greaterThanOrEqualTo(1));
+    expect(await dbFile.exists(), isFalse);
+    final reopened = AppDatabase.forTesting(NativeDatabase(dbFile));
+    expect(await reopened.select(reopened.userProfiles).get(), isEmpty);
+    await reopened.close();
+
+    // 2. appDatabaseProvider was actually invalidated — the next read
+    // inside the SAME container gets a different instance, not the
+    // closed one (which would throw on any query).
+    final freshFromProvider = container.read(appDatabaseProvider);
+    await freshFromProvider
+        .select(freshFromProvider.userProfiles)
+        .get(); // must not throw "database closed"
+
+    // 3. Hive cleared.
+    final categories = Hive.box<Map>('lifeos_categories');
+    expect(categories.get('user-a::row-1'), isNull);
+
+    // 4. Both secure-storage key services reset.
+    expect(receipt.secureKeysCleared, isTrue);
+    expect(dbStorage.data, isEmpty,
+        reason: 'EncryptionKeyManager.resetAllKeys should have run');
+    expect(syncStorage.data, isEmpty,
+        reason: 'SyncKeyService.deleteAllKeys should have run for user-a');
+
+    // 5. Widget nulled + redrawn.
+    final saveSummary = widgetCalls.firstWhere(
+      (c) => c.method == 'saveWidgetData' && c.arguments['id'] == 'summary',
+    );
+    expect(saveSummary.arguments['data'], isNull);
+    expect(widgetCalls.map((c) => c.method), contains('updateWidget'));
+
+    // 6. Every scheduled notification cancelled.
+    expect(
+        notifCalls.map((c) => c.method), contains('cancelAllNotifications'));
+  });
+
+  test(
+      'wipeLocalDevice — userId omitted skips SyncKeyService (nothing to '
+      'scope the delete to) but still clears everything else', () async {
+    final dbFile = File('${dbDir.path}/lifeos_encrypted.sqlite');
+    final container = ProviderContainer(overrides: [
+      appDatabaseProvider.overrideWith((ref) {
+        final db = AppDatabase.forTesting(NativeDatabase(dbFile));
+        ref.onDispose(db.close);
+        return db;
+      }),
+    ]);
+    addTearDown(container.dispose);
+
+    final service = container.read(accountDeletionServiceProvider);
+    final receipt =
+        await service.wipeLocalDevice(documentsDir: dbDir);
+
+    expect(receipt.secureKeysCleared, isTrue);
+    expect(dbStorage.data, isEmpty);
+    // SyncKeyService was seeded for 'user-a' in setUp and NOT targeted —
+    // its data must survive since no userId was given to scope the delete.
+    expect(syncStorage.data, isNotEmpty,
+        reason: 'no userId means SyncKeyService.deleteAllKeys must not run '
+            'for an arbitrary/wrong user');
+  });
+}
