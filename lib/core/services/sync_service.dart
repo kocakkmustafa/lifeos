@@ -355,6 +355,25 @@ class SyncService {
   /// because EncryptedSyncFlags defaults OFF — this path is not reachable
   /// in production until a session deliberately enables it — but MUST be
   /// closed before that happens for real. Flagged in EVIDENCE-LEDGER.md.
+  /// Fixed 2026-08-19 (independent R2 review of ac98fb3, self-found gap):
+  /// `Tracker.toMap()` alone would leak `pinnedRank`/`targetValue`/
+  /// `targetDirection`/`aggregation` into the synced payload — the
+  /// plaintext path (`TrackerDto.toRow`) deliberately excludes exactly
+  /// these four, because `_applyRemoteTracker`/`_applyRemoteEncryptedTracker`
+  /// both treat them as LOCAL-ONLY (preserved from the existing local row
+  /// on every remote apply, never overwritten by what's pulled). Pushing
+  /// them here would let device A's pin/target silently override device
+  /// B's on B's next pull. Strips the same four fields TrackerDto.toRow
+  /// omits, keeping the encrypted and plaintext sync contracts aligned.
+  static Map<String, dynamic> _encryptedTrackerPayload(models.Tracker t) {
+    final map = t.toMap();
+    map.remove('pinnedRank');
+    map.remove('targetValue');
+    map.remove('targetDirection');
+    map.remove('aggregation');
+    return map;
+  }
+
   static Future<int> _pushLocalEncrypted(
     String userId,
     String deviceId,
@@ -368,7 +387,7 @@ class SyncService {
         HiveService.readTrackers().map(models.Tracker.fromMap).toList();
     for (final t in trackers.where((t) => t.updatedAtEpochMs > lastSync)) {
       await repo.upsertRecord(
-        payload: t.toMap(),
+        payload: _encryptedTrackerPayload(t),
         key: key,
         context: SyncRecordContext(
           userId: userId,
