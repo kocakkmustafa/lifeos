@@ -155,6 +155,7 @@ class HiveService {
       final dir = await getApplicationSupportDirectory();
       debugPrint("Hive DB Path: ${dir.path}");
       Hive.init(dir.path);
+      _hiveDirPath = dir.path;
 
       Hive.registerAdapter(DailyHealthDataAdapter());
       Hive.registerAdapter(DailyMealAdapter());
@@ -241,9 +242,42 @@ class HiveService {
       _initialized = false;
     }
     Hive.init(path);
+    _hiveDirPath = path;
     await _openAllBoxes();
+    // Mirrors init()'s registration step. Without it this harness diverged
+    // from production in a way that made wipe coverage unmeasurable: tests
+    // that opened a box through EncryptedBoxOpener saw it registered (because
+    // it was not already open), while production — where _openAllBoxes() runs
+    // first — hits open()'s `isBoxOpen` short-circuit and registers nothing.
+    // Found 2026-08-19 while testing restore; the registry was literally []
+    // under this harness.
+    await EncryptedBoxOpener.registerExternallyEncrypted(_sensitiveBoxNames);
     await _migrateUnscopedToGuest();
     _initialized = true;
+  }
+
+  /// Directory passed to `Hive.init`. Recorded so a full wipe can enumerate
+  /// box files from DISK rather than trusting any in-memory list — see
+  /// [clearAllUserData].
+  static String? _hiveDirPath;
+
+  /// Every box that exists on disk, derived from the `.hive` files Hive
+  /// writes. This is the wipe's authority instead of a hand-kept list or the
+  /// EncryptedBoxOpener registry: both have already drifted once (L-145), and
+  /// the registry structurally cannot see boxes HiveService opened itself.
+  static List<String> _boxNamesOnDisk() {
+    final path = _hiveDirPath;
+    if (path == null) return const [];
+    final dir = Directory(path);
+    if (!dir.existsSync()) return const [];
+    final names = <String>[];
+    for (final entity in dir.listSync(followLinks: false)) {
+      if (entity is! File) continue;
+      final base = entity.uri.pathSegments.last;
+      if (!base.endsWith('.hive')) continue;
+      names.add(base.substring(0, base.length - '.hive'.length));
+    }
+    return names;
   }
 
   /// Opens a [Box<Map>] with optional encryption if the box is in the
@@ -1439,6 +1473,30 @@ class HiveService {
     }
   }
 
+  /// The scoped boxes the backup format carries. Both [exportBackupMap] and
+  /// restore's pre-restore clear derive from this one declaration, so restore
+  /// can never clear more than it is able to put back. Adding a section to the
+  /// backup means adding its box here in the same change.
+  ///
+  /// The journal is deliberately absent: it lives under a single key in the
+  /// main box and restore replaces it wholesale via writeBox().
+  static const Set<String> _backupOwnedScopedBoxNames = {
+    _categoriesBoxName,
+    _entriesBoxName,
+    _plansBoxName,
+  };
+
+  /// Clears only the current scope's rows in the boxes the backup owns.
+  static Future<void> _clearBackupOwnedData() async {
+    final scope = _scope();
+    for (final boxName in _backupOwnedScopedBoxNames) {
+      final box = Hive.box<Map>(boxName);
+      for (final key in _scopedKeys(box, scope)) {
+        await box.delete(key);
+      }
+    }
+  }
+
   static Future<void> restoreBackupFromJson(
     String json, {
     required RestoreMode mode,
@@ -1472,7 +1530,18 @@ class HiveService {
       await _logHealth('warn', 'backup_restore_safety_export_failed');
     }
 
-    await clearAllUserData();
+    // NOT clearAllUserData(). That primitive means "erase this account",
+    // which is what its OTHER caller (AccountDeletionService) needs. Restore
+    // means "replace what this backup carries" — and the backup carries only
+    // the sections listed in _backupOwnedScopedBoxNames plus the journal.
+    //
+    // Restore used to call clearAllUserData() and got away with it while that
+    // method touched five boxes. When L-145 (commit 05e0de4) correctly widened
+    // it to every box for account deletion, restore silently became: delete
+    // finance, education, habits, bloodwork, vehicles, brain memory and the
+    // rest, then put back four sections. The pre-restore safety export above
+    // is no safety net — it holds those same four sections.
+    await _clearBackupOwnedData();
 
     int skipped = 0;
     int restoredCategories = 0;
@@ -1629,14 +1698,38 @@ class HiveService {
 
     await _onboardingBox.clear();
 
-    for (final name in await EncryptedBoxOpener.registeredBoxNames()) {
+    // Union of two INDEPENDENT sources, because neither alone is complete:
+    //  - the EncryptedBoxOpener registry sees boxes features opened through
+    //    it, but structurally CANNOT see boxes HiveService opened itself
+    //    (open() short-circuits on `isBoxOpen` before it registers);
+    //  - the disk scan sees every box that actually exists, including ones
+    //    written by a version of the app that no longer opens them.
+    // Measured 2026-08-19: registry-only missed streak_day_statuses,
+    // streak_user_status, lifeos_events and lifeos_snapshots in production.
+    final wipeTargets = <String>{
+      ...await EncryptedBoxOpener.registeredBoxNames(),
+      ..._boxNamesOnDisk(),
+    };
+    for (final name in wipeTargets) {
       if (_scopedBoxNames.contains(name)) continue;
+      if (_wipeExcludedBoxNames.contains(name)) continue;
       await _deleteBoxFromDiskSafely(name);
     }
 
     await writeScopedMeta({});
     _notifyDataChanged();
   }
+
+  /// Boxes the wholesale disk pass must NOT delete, each for a stated reason.
+  /// Anything not listed here is user data and gets deleted.
+  static const Set<String> _wipeExcludedBoxNames = {
+    // Holds EVERY scope's metadata under one 'scopes' map, so deleting the
+    // file would destroy other users' metadata. This scope's slice is cleared
+    // by the writeScopedMeta({}) call at the end of clearAllUserData.
+    _metaBoxName,
+    // Already emptied wholesale by _onboardingBox.clear() above.
+    _onboardingBoxName,
+  };
 
   /// Best-effort delete: one box's failure (e.g. an unreadable/corrupted
   /// file) must not abort clearing every OTHER box in the same wipe.
@@ -1731,7 +1824,18 @@ class HiveService {
     return invalid;
   }
 
+  /// Test seam: redirects backup file writes away from the developer's real
+  /// `~/Documents`. `restoreBackupFromJson` takes a pre-restore safety export
+  /// before it clears anything, so without this seam every restore test
+  /// writes fixture data into the home directory of whoever runs
+  /// `flutter test` — exactly the "user data must not reach test artifacts"
+  /// boundary roadmap §8 draws for this zone.
+  @visibleForTesting
+  static String? debugBackupExportDirectory;
+
   static String? _backupExportPath() {
+    final override = debugBackupExportDirectory;
+    if (override != null) return '$override/${_backupFileName()}';
     if (!Platform.isMacOS) return null;
     final home = Platform.environment['HOME'];
     if (home == null || home.isEmpty) return null;
@@ -1745,12 +1849,15 @@ class HiveService {
     } else {
       target = Directory(home);
     }
+    return '${target.path}/${_backupFileName()}';
+  }
+
+  static String _backupFileName() {
     final ts = DateTime.now();
     String two(int v) => v.toString().padLeft(2, '0');
-    final name = 'lifeos_backup_'
+    return 'lifeos_backup_'
         '${ts.year}${two(ts.month)}${two(ts.day)}_'
         '${two(ts.hour)}${two(ts.minute)}${two(ts.second)}.json';
-    return '${target.path}/$name';
   }
 
   static Future<void> _logHealth(
