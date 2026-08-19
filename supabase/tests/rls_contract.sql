@@ -117,6 +117,17 @@ BEGIN
   END IF;
 
   -- 1) FIXTURES ------------------------------------------------------------
+  -- Cleared by EMAIL first, not just ON CONFLICT (id). auth.users has a unique
+  -- partial index on email, so a leftover account with one of these addresses
+  -- and a DIFFERENT id makes the insert below fail on that constraint — and
+  -- the run then dies with "duplicate key value violates users_email_partial_key",
+  -- which looks like a defect and is not one. Measured 2026-08-19 after an
+  -- ad-hoc probe left such a user behind. A security gate that goes red for
+  -- environmental reasons teaches people to ignore it, so this file makes
+  -- itself hermetic instead of assuming a clean database. Safe: the whole
+  -- transaction ends in ROLLBACK.
+  DELETE FROM auth.users WHERE email IN ('victim@rls.test', 'attacker@rls.test');
+
   INSERT INTO auth.users (id, instance_id, aud, role, email,
                           encrypted_password, created_at, updated_at)
   VALUES
