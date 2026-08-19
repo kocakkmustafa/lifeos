@@ -76,6 +76,20 @@ class EncryptedBoxOpener {
     }
   }
 
+  /// Every box name this opener has ever registered — either pre-declared
+  /// via [registerExternallyEncrypted] or discovered by [open] itself
+  /// (including ones migrated from legacy plaintext). LIFEOS-P0-03: this
+  /// registry is the only authoritative, self-maintaining list of "every
+  /// box a feature has opened outside HiveService's own direct box
+  /// management" — used by a complete-wipe flow so new features are
+  /// covered automatically, without a parallel hand-maintained list that
+  /// silently drifts out of sync as the app grows (exactly what happened
+  /// to `HiveService.clearAllUserData` — see DEFTER L-14x).
+  static Future<List<String>> registeredBoxNames() async {
+    final reg = await _registry();
+    return reg.keys.cast<String>().toList(growable: false);
+  }
+
   static Future<Box<T>> open<T>(String name) async {
     if (Hive.isBoxOpen(name)) return Hive.box<T>(name);
 

@@ -1583,25 +1583,76 @@ class HiveService {
     });
   }
 
+  /// Boxes whose keys are prefixed by [ScopeService.currentScope()] — a
+  /// single box can hold MULTIPLE scopes' data (e.g. guest-mode entries
+  /// alongside a later-logged-in user's), so wiping "my data" means
+  /// deleting only my scope's keys, never the whole box. Found 2026-08-19
+  /// (LIFEOS-P0-03) by checking every box HiveService owns for
+  /// ScopeService usage — [clearAllUserData] previously only knew about
+  /// the first five; the other four (_aiContextBox/_weeklyInsightsBox/
+  /// _dailyLogEntriesBox/_healthInventoryBox) are ALSO scoped but were
+  /// never cleared, meaning a user's AI-summary cache, weekly insights,
+  /// daily log entries, and health inventory all survived "delete my
+  /// data" untouched.
+  static const Set<String> _scopedBoxNames = {
+    _categoriesBoxName,
+    _entriesBoxName,
+    _plansBoxName,
+    _tombstonesBoxName,
+    _lifestyleBoxName,
+    _aiContextBoxName,
+    _weeklyInsightsBoxName,
+    _dailyLogEntriesBoxName,
+    _healthInventoryBoxName,
+  };
+
+  /// Deletes ALL of the current scope's data — every Hive box, not just a
+  /// hand-picked subset. Two complementary passes:
+  ///  1. [_scopedBoxNames]: per-key deletion (only THIS scope's keys —
+  ///     these boxes can hold other scopes' data too).
+  ///  2. Every other box any feature has ever opened via
+  ///     [EncryptedBoxOpener] (registry-driven, so new features are
+  ///     covered automatically — see [EncryptedBoxOpener.registeredBoxNames]
+  ///     doc comment for why this replaces a hand-maintained list) plus
+  ///     [_onboardingBox], the one HiveService-owned box that's neither
+  ///     scoped nor EncryptedBoxOpener-registered. These are wholesale-
+  ///     deleted: single-scope-per-device today, so nothing else's data
+  ///     is ever at risk from clearing them entirely.
   static Future<void> clearAllUserData() async {
     final scope = _scope();
-    for (final key in _scopedKeys(_categoriesBox, scope)) {
-      await _categoriesBox.delete(key);
+    for (final boxName in _scopedBoxNames) {
+      final box = Hive.box<Map>(boxName);
+      for (final key in _scopedKeys(box, scope)) {
+        await box.delete(key);
+      }
     }
-    for (final key in _scopedKeys(_entriesBox, scope)) {
-      await _entriesBox.delete(key);
+
+    await _onboardingBox.clear();
+
+    for (final name in await EncryptedBoxOpener.registeredBoxNames()) {
+      if (_scopedBoxNames.contains(name)) continue;
+      await _deleteBoxFromDiskSafely(name);
     }
-    for (final key in _scopedKeys(_plansBox, scope)) {
-      await _plansBox.delete(key);
-    }
-    for (final key in _scopedKeys(_tombstonesBox, scope)) {
-      await _tombstonesBox.delete(key);
-    }
-    for (final key in _scopedKeys(_lifestyleBox, scope)) {
-      await _lifestyleBox.delete(key);
-    }
+
     await writeScopedMeta({});
     _notifyDataChanged();
+  }
+
+  /// Best-effort delete: one box's failure (e.g. an unreadable/corrupted
+  /// file) must not abort clearing every OTHER box in the same wipe.
+  /// Deliberately does NOT try to reference/close the box itself first —
+  /// boxes here were opened by many different callers with many different
+  /// generic types (`Box<Map>`, `Box<String>`, ...), and asking Hive for a
+  /// mismatched type on an already-open box throws. `deleteBoxFromDisk`
+  /// closes an open box internally regardless of its type, so this stays
+  /// type-agnostic by construction.
+  static Future<void> _deleteBoxFromDiskSafely(String name) async {
+    try {
+      await Hive.deleteBoxFromDisk(name);
+    } catch (e) {
+      debugPrint(
+          'HiveService.clearAllUserData: failed to delete box "$name": $e');
+    }
   }
 
   static Future<void> selfCheckAndLog() async {
