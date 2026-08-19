@@ -185,6 +185,58 @@ esac
 check "row stays deleted after replay" "0" \
   "$(rest GET "trackers?select=id" "$VICTIM_JWT" | count_rows)"
 
+# ── 9. SESSION REFRESH ──────────────────────────────────────────────────────
+# A refresh token must mint a working access token. If refresh is broken the
+# app silently logs people out roughly once an hour.
+REFRESH_JSON="$(curl -s -X POST "$API_URL/auth/v1/token?grant_type=password" \
+  -H "apikey: $ANON_KEY" -H "Content-Type: application/json" \
+  -d "{\"email\":\"$VICTIM_EMAIL\",\"password\":\"$PASSWORD\"}")"
+REFRESH_TOKEN="$(printf '%s' "$REFRESH_JSON" | python3 -c 'import json,sys;print(json.load(sys.stdin).get("refresh_token",""))')"
+REFRESHED_JWT="$(curl -s -X POST "$API_URL/auth/v1/token?grant_type=refresh_token" \
+  -H "apikey: $ANON_KEY" -H "Content-Type: application/json" \
+  -d "{\"refresh_token\":\"$REFRESH_TOKEN\"}" \
+  | python3 -c 'import json,sys;print(json.load(sys.stdin).get("access_token",""))')"
+if [ -n "$REFRESHED_JWT" ]; then
+  check "refreshed token works" "200" "$(rest_code GET "trackers?select=id" "$REFRESHED_JWT")"
+else
+  check "refreshed token works" "200" "no-token"
+fi
+
+# ── 10. PASSWORD RESET ──────────────────────────────────────────────────────
+# Changing the password must actually take effect on the auth server: the new
+# one works and — the half that is easy to get wrong — the OLD one stops.
+NEW_PASSWORD='Rotated!Passw0rd456'
+curl -s -o /dev/null -X PUT "$API_URL/auth/v1/admin/users/$VICTIM_ID" \
+  -H "apikey: $SRV_KEY" -H "Authorization: Bearer $SRV_KEY" \
+  -H "Content-Type: application/json" \
+  -d "{\"password\":\"$NEW_PASSWORD\"}"
+
+NEW_OK="$(curl -s -X POST "$API_URL/auth/v1/token?grant_type=password" \
+  -H "apikey: $ANON_KEY" -H "Content-Type: application/json" \
+  -d "{\"email\":\"$VICTIM_EMAIL\",\"password\":\"$NEW_PASSWORD\"}" \
+  | python3 -c 'import json,sys;print("yes" if json.load(sys.stdin).get("access_token") else "no")')"
+check "new password signs in" "yes" "$NEW_OK"
+
+OLD_CODE="$(curl -s -o /dev/null -w '%{http_code}' -X POST \
+  "$API_URL/auth/v1/token?grant_type=password" \
+  -H "apikey: $ANON_KEY" -H "Content-Type: application/json" \
+  -d "{\"email\":\"$VICTIM_EMAIL\",\"password\":\"$PASSWORD\"}")"
+case "$OLD_CODE" in
+  400|401) check "old password stops working" "ok" "ok" ;;
+  *)       check "old password stops working" "ok" "HTTP $OLD_CODE" ;;
+esac
+
+# ── 11. RECOVERY ENDPOINT ───────────────────────────────────────────────────
+# The app routes io.supabase.lifeos://reset-password off the PASSWORD_RECOVERY
+# event (app.dart), so the endpoint behind it must at least accept the request.
+RECOVER_CODE="$(curl -s -o /dev/null -w '%{http_code}' -X POST "$API_URL/auth/v1/recover" \
+  -H "apikey: $ANON_KEY" -H "Content-Type: application/json" \
+  -d "{\"email\":\"$VICTIM_EMAIL\"}")"
+case "$RECOVER_CODE" in
+  2*) check "password recovery is accepted (2xx)" "ok" "ok" ;;
+  *)  check "password recovery is accepted (2xx)" "ok" "HTTP $RECOVER_CODE" ;;
+esac
+
 echo
 if [ "$FAILURES" -ne 0 ]; then
   echo "❌ API contract FAILED — $FAILURES check(s)"
