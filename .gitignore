@@ -93,3 +93,4 @@ test_results*.txt
 # tutturamıyor). Kopyalar orijinalle bayt-bayt aynıydı — commit'e sızmasınlar.
 * 2.*
 * 3.*
+.synthetic-monitor.log.jsonl
