@@ -21,6 +21,12 @@
 --   added later fails this file instead of quietly going untested. That is
 --   the same drift that let clearAllUserData() cover 5 of 30 boxes for months.
 --
+-- NOT COVERED HERE, and covered by tool/api_contract_check.sh instead: expired
+-- tokens, forged signatures and the anon-key boundary. Those live at the
+-- gateway, not in Postgres — auth.uid() merely reads request.jwt.claims, which
+-- PostgREST sets only after validating the token, so asserting them here would
+-- prove the database trusts a claim it is handed. Which it must.
+--
 -- Roles are switched with SET LOCAL inside an explicit transaction. Outside
 -- one, SET LOCAL silently does nothing and every query keeps running as the
 -- superuser — which bypasses RLS and makes the whole file vacuous. Measured
