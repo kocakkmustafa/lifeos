@@ -32,14 +32,24 @@
 -- and a `GRANT ... TO anon` on user_profiles would have ADDED anon access in
 -- production, with no later migration revoking it.
 
+-- Only tables that HAVE at least one RLS policy are granted. A table with no
+-- policies is not user-facing — it is written server-side by a service-role
+-- client — and migrations revoke `authenticated` from those on purpose
+-- (20260819100000_account_deletion_receipts.sql does exactly that). Blanket-
+-- granting would quietly undo that intent and make local MORE permissive than
+-- production, which is the same class of mistake as the reverted migration
+-- edit described above, just pointing the other way. Derived from pg_policies
+-- rather than a hand-kept exclusion list, so it cannot drift.
 do $$
 declare
   t record;
 begin
   for t in
-    select schemaname, tablename
+    select tablename
     from pg_tables
     where schemaname = 'public'
+      and exists (select 1 from pg_policies p
+                  where p.schemaname = 'public' and p.tablename = pg_tables.tablename)
   loop
     execute format(
       'grant select, insert, update, delete on public.%I to authenticated, service_role',
