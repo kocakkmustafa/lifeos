@@ -1,0 +1,150 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:lifeos/core/crypto/sync_key_service.dart';
+
+// Same Fake+noSuchMethod interception pattern as
+// test/core/database/encryption_test.dart's FakeSecureStorage — kept local
+// (not shared) so each key-manager's tests stay independent of the other's
+// test fixture evolving.
+class FakeSecureStorage extends Fake implements FlutterSecureStorage {
+  final Map<String, String> data = {};
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) {
+    if (invocation.memberName == #read) {
+      return Future.value(data[invocation.namedArguments[#key]]);
+    }
+    if (invocation.memberName == #write) {
+      final value = invocation.namedArguments[#value];
+      if (value == null) {
+        data.remove(invocation.namedArguments[#key]);
+      } else {
+        data[invocation.namedArguments[#key] as String] = value as String;
+      }
+      return Future.value();
+    }
+    if (invocation.memberName == #delete) {
+      data.remove(invocation.namedArguments[#key]);
+      return Future.value();
+    }
+    if (invocation.memberName == #readAll) {
+      return Future.value(Map<String, String>.from(data));
+    }
+    return super.noSuchMethod(invocation);
+  }
+}
+
+void main() {
+  late FakeSecureStorage storage;
+
+  setUp(() {
+    storage = FakeSecureStorage();
+    SyncKeyService.setStorage(storage);
+  });
+
+  group('SyncKeyService.getOrCreateActiveKey', () {
+    test('generates and persists a key on first use', () async {
+      expect(await SyncKeyService.hasActiveKey('user-1'), isFalse);
+      final key = await SyncKeyService.getOrCreateActiveKey('user-1');
+      final bytes = await key.extractBytes();
+      expect(bytes, hasLength(32)); // 256-bit
+      expect(await SyncKeyService.hasActiveKey('user-1'), isTrue);
+    });
+
+    test('is idempotent — repeated calls return the same key, not a new one',
+        () async {
+      final first = await SyncKeyService.getOrCreateActiveKey('user-1');
+      final second = await SyncKeyService.getOrCreateActiveKey('user-1');
+      expect(await first.extractBytes(), equals(await second.extractBytes()));
+    });
+
+    test('different users get different, independent keys', () async {
+      final a = await SyncKeyService.getOrCreateActiveKey('user-a');
+      final b = await SyncKeyService.getOrCreateActiveKey('user-b');
+      expect(await a.extractBytes(), isNot(equals(await b.extractBytes())));
+    });
+
+    test(
+        'a corrupt active-version marker throws instead of silently recovering',
+        () async {
+      storage.data['lifeos_sync_key_active_version_user-1'] = 'not-a-number';
+      expect(
+        () => SyncKeyService.getOrCreateActiveKey('user-1'),
+        throwsA(isA<SyncKeyUnavailableException>()),
+      );
+    });
+
+    test(
+        'REGRESSION (DEFTER L-104 class): an active marker whose key row is '
+        'missing throws — it must NOT silently mint and store a replacement '
+        'key, which would orphan data already encrypted under the lost one',
+        () async {
+      // Simulates the exact failure mode that hit the sibling
+      // EncryptionKeyManager: the "which version is active" marker survived
+      // but the actual key material read came back null (partial keychain
+      // failure, not "never created").
+      storage.data['lifeos_sync_key_active_version_user-1'] = '1';
+      expect(storage.data.containsKey('lifeos_sync_key_v1_user-1'), isFalse);
+
+      expect(
+        () => SyncKeyService.getOrCreateActiveKey('user-1'),
+        throwsA(isA<SyncKeyUnavailableException>()),
+      );
+      // Crucially: no key was fabricated and written over the missing slot.
+      expect(storage.data.containsKey('lifeos_sync_key_v1_user-1'), isFalse);
+    });
+  });
+
+  group('SyncKeyService.getKeyForVersion', () {
+    test('throws for a version that was never created', () async {
+      expect(
+        () => SyncKeyService.getKeyForVersion('user-1', 1),
+        throwsA(isA<SyncKeyUnavailableException>()),
+      );
+    });
+
+    test('returns the same bytes getOrCreateActiveKey produced', () async {
+      final created = await SyncKeyService.getOrCreateActiveKey('user-1');
+      final fetched =
+          await SyncKeyService.getKeyForVersion('user-1', SyncKeyService.currentKeyVersion);
+      expect(await created.extractBytes(), equals(await fetched.extractBytes()));
+    });
+
+    test('throws on non-base64 stored key material instead of crashing',
+        () async {
+      storage.data['lifeos_sync_key_v1_user-1'] = 'not valid base64 !!!';
+      expect(
+        () => SyncKeyService.getKeyForVersion('user-1', 1),
+        throwsA(isA<SyncKeyUnavailableException>()),
+      );
+    });
+  });
+
+  group('SyncKeyService.deleteAllKeys', () {
+    test('removes the active marker and key so a later call mints a new key',
+        () async {
+      final original = await SyncKeyService.getOrCreateActiveKey('user-1');
+      await SyncKeyService.deleteAllKeys('user-1');
+      expect(await SyncKeyService.hasActiveKey('user-1'), isFalse);
+
+      final replacement = await SyncKeyService.getOrCreateActiveKey('user-1');
+      expect(
+        await original.extractBytes(),
+        isNot(equals(await replacement.extractBytes())),
+      );
+    });
+
+    test('does not touch other users\' keys', () async {
+      final other = await SyncKeyService.getOrCreateActiveKey('user-other');
+      await SyncKeyService.getOrCreateActiveKey('user-1');
+
+      await SyncKeyService.deleteAllKeys('user-1');
+
+      expect(await SyncKeyService.hasActiveKey('user-other'), isTrue);
+      final stillThere =
+          await SyncKeyService.getKeyForVersion('user-other', 1);
+      expect(await stillThere.extractBytes(), equals(await other.extractBytes()));
+    });
+  });
+}

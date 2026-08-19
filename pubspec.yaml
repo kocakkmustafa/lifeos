@@ -132,6 +132,7 @@ dependencies:
   # native köprüsü: SharedPreferences (Android) / UserDefaults+App Group
   # (iOS, L9.1 Xcode ortak oturumunda bağlanacak).
   home_widget: ^0.7.0
+  cryptography: ^2.9.0
 
 dev_dependencies:
   flutter_test:
