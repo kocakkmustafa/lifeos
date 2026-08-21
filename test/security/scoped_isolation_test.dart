@@ -25,6 +25,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/device_id_service.dart';
 import 'package:lifeos/core/services/premium_service.dart';
+import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 
@@ -391,41 +392,46 @@ void main() {
     });
 
     test('only initialSession counts as a restore', () {
-      // The claim's entire safety now rests on this classification, so it is
-      // enumerated rather than spot-checked. AuthChangeEvent.initialSession is
-      // the library's own name for "a session that already existed, finishing
-      // its restore"; every other event is somebody authenticating, and on a
-      // shared device that is usually a different person.
-      expect(ScopeService.isRestoreEvent(AuthChangeEvent.initialSession),
-          isTrue);
-      for (final e in const [
-        AuthChangeEvent.signedIn,
-        AuthChangeEvent.signedOut,
-        AuthChangeEvent.passwordRecovery,
-        AuthChangeEvent.tokenRefreshed,
-        AuthChangeEvent.userUpdated,
-        AuthChangeEvent.mfaChallengeVerified,
-      ]) {
-        expect(ScopeService.isRestoreEvent(e), isFalse,
-            reason: '$e is being treated as a session restore, so an account '
-                'arriving through it can claim the legacy entitlement');
+      // Derived from AuthChangeEvent.values, not a hand-copied list. The first
+      // version enumerated six members by hand out of eight, so `userDeleted`
+      // was in neither the test nor a case arm and a new library event would
+      // have been caught by neither guard — the same duplication drift
+      // scopedBoxNamesForTesting exists in this codebase to prevent.
+      for (final e in AuthChangeEvent.values) {
+        expect(ScopeService.isRestoreEvent(e),
+            e == AuthChangeEvent.initialSession,
+            reason: '$e is classified wrongly; if it counts as a restore, an '
+                'account arriving through it can claim the legacy entitlement');
       }
+      expect(AuthChangeEvent.values, isNotEmpty);
     });
 
-    test('the auth stream actually feeds that classification', () {
-      // L-183's lesson applied: a correct rule wired at the wrong place, or not
-      // wired at all, looks identical to the analyzer. The mapping lives inside
-      // SupabaseAuthService.onAuthStateChange, which needs a live Supabase
-      // client to exercise, so this anchors the wiring on the two identifiers
-      // the compiler enforces.
-      final src =
-          File('lib/core/services/auth_service.dart').readAsStringSync();
-      expect(src.contains('setSessionRestoredOnly'), isTrue,
-          reason: 'nothing tells ScopeService what kind of auth event this is, '
-              'so the flag keeps whatever the previous event left behind');
-      expect(src.contains('isRestoreEvent'), isTrue,
-          reason: 'the stream sets the flag without going through the '
-              'classification, so the enumerated table above governs nothing');
+    test('the real auth stream mapping drives that classification', () {
+      // The chain event → isRestoreEvent → flag, exercised through the actual
+      // production function with Supabase's own type, rather than asserted by
+      // grepping the source for an identifier that could be sitting in a
+      // comment. classifyAndMap is what the stream's .map() calls.
+      final svc = SupabaseAuthService();
+
+      svc.classifyAndMap(const AuthState(AuthChangeEvent.initialSession, null));
+      expect(ScopeService.isRestoredSession, isTrue,
+          reason: 'a restored session is not being recognised as one, so the '
+              'subscriber whose session restores late cannot recover');
+
+      svc.classifyAndMap(const AuthState(AuthChangeEvent.signedIn, null));
+      expect(ScopeService.isRestoredSession, isFalse,
+          reason: 'a sign-in is being treated as a restore — on a shared '
+              'device that hands the payer\'s tier to whoever signs in');
+
+      // Order matters: the flag must reflect THIS event, not stay latched from
+      // an earlier one.
+      svc.classifyAndMap(const AuthState(AuthChangeEvent.initialSession, null));
+      expect(ScopeService.isRestoredSession, isTrue);
+      svc.classifyAndMap(
+          const AuthState(AuthChangeEvent.passwordRecovery, null));
+      expect(ScopeService.isRestoredSession, isFalse,
+          reason: 'the flag latched — password recovery inherited the previous '
+              'event\'s answer');
     });
 
     test('a stranger signing in during the SAME session cannot claim either',

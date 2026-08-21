@@ -53,14 +53,13 @@ class ScopeService {
       case AuthChangeEvent.tokenRefreshed:
       case AuthChangeEvent.userUpdated:
       case AuthChangeEvent.mfaChallengeVerified:
-        return false;
-      // The default exists only because `userDeleted` is deprecated upstream
-      // and naming it would fail the analyzer. It is deliberately the REFUSING
-      // answer: an event this switch has not considered must never be treated
-      // as a restore, because the consequence of guessing wrong in that
-      // direction is handing one person's paid tier to another. The cost of
-      // guessing wrong the other way is a subscriber using Restore Purchases.
-      default:
+      // Deprecated upstream, so naming it needs the ignore — but naming it is
+      // the point. With every member listed there is no `default`, which makes
+      // the switch exhaustive, which makes a NEW library event a COMPILE ERROR
+      // here instead of silently inheriting an answer. A `default` would have
+      // absorbed it, and the test below would not have seen it either.
+      // ignore: deprecated_member_use
+      case AuthChangeEvent.userDeleted:
         return false;
     }
   }

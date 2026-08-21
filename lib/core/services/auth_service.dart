@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:lifeos/core/services/scope_service.dart';
@@ -90,22 +91,28 @@ class SupabaseAuthService implements AuthService {
   @override
   Stream<AuthUser?> get onAuthStateChange {
     if (!_isReady) return const Stream.empty();
-    return Supabase.instance.client.auth.onAuthStateChange.map((event) {
-      // LIFEOS-P0-05: only `initialSession` means "a session that was already
-      // established, finishing its restore" — the one case the legacy
-      // entitlement claim is allowed to treat as the same person. Everything
-      // else (signedIn, passwordRecovery, userUpdated, tokenRefreshed) is a
-      // different event with a different meaning, and on a shared device
-      // `signedIn` is usually a different PERSON.
-      //
-      // Read off the library's own event rather than inferred from which of
-      // our methods was called: enumerating our interactive entry points would
-      // silently miss the next one added, which is exactly the class of bug
-      // this task keeps producing.
-      ScopeService.setSessionRestoredOnly(
-          ScopeService.isRestoreEvent(event.event));
-      return _fromUser(event.session?.user);
-    });
+    return Supabase.instance.client.auth.onAuthStateChange.map(classifyAndMap);
+  }
+
+  /// Records what KIND of auth event this is, then maps it to our own type.
+  ///
+  /// LIFEOS-P0-05: only `initialSession` means "a session that was already
+  /// established, finishing its restore" — the one case the legacy entitlement
+  /// claim may treat as the same person. Everything else is somebody
+  /// authenticating, and on a shared device that is usually a different PERSON.
+  /// Read off the library's own event rather than inferred from which of our
+  /// methods was called; enumerating our own interactive entry points would
+  /// silently miss the next one added.
+  ///
+  /// Extracted from the stream so the chain event → classification → flag can
+  /// be exercised for real. Left as an inline closure it was reachable only by
+  /// a source-text grep, which passes just as happily on an identifier sitting
+  /// in a comment.
+  @visibleForTesting
+  AuthUser? classifyAndMap(AuthState event) {
+    ScopeService.setSessionRestoredOnly(
+        ScopeService.isRestoreEvent(event.event));
+    return _fromUser(event.session?.user);
   }
 
   @override

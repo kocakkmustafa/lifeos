@@ -115,6 +115,74 @@ BEGIN
     RAISE EXCEPTION 'ORDERING PERMANENTLY DISABLED: after one NULL store_event_at a stale 09:00 event applied (status=%) — a paying subscriber lost access to a retry from four hours earlier', got;
   END IF;
 
+  -- R2 round-3: the clock bound is BEFORE UPDATE only, and the live webhook's
+  -- FIRST write for a new original_transaction_id is an INSERT. So an
+  -- implausible clock can be planted where the trigger never runs, and from
+  -- then on the row is frozen against everything — including the operator's own
+  -- repair, because that repair is itself an UPDATE and now() < infinity.
+  -- Reachable from Google's eventTimeMillis, which is new Date(Number(...))
+  -- with no validation.
+  INSERT INTO public.subscriptions (
+    user_id, store, product_id, tier, period, status,
+    original_transaction_id, store_event_at)
+  VALUES (uid, 'apple', 'pro_monthly', 'pro', 'monthly', 'active',
+          'otid-born-frozen', 'infinity');
+
+  UPDATE public.subscriptions
+     SET status = 'expired', store_event_at = '2026-08-21T10:00:00Z'
+   WHERE original_transaction_id = 'otid-born-frozen';
+
+  SELECT status INTO got FROM public.subscriptions
+   WHERE original_transaction_id = 'otid-born-frozen';
+  IF got <> 'expired' THEN
+    RAISE EXCEPTION 'BORN FROZEN: a row INSERTed with an implausible clock discards every later notification (status=%) — it can never expire, never be refunded, and an operator cannot repair it either', got;
+  END IF;
+
+  -- Self-healing is the point: distrusting the STORED mark, not just the
+  -- incoming one, is what rescues rows already in the field. A CHECK
+  -- constraint or BEFORE INSERT would stop new ones and leave those stuck.
+  SELECT store_event_at INTO gotd FROM public.subscriptions
+   WHERE original_transaction_id = 'otid-born-frozen';
+  IF gotd IS DISTINCT FROM '2026-08-21T10:00:00Z'::timestamptz THEN
+    RAISE EXCEPTION 'the implausible mark survived the repair (store_event_at=%) — the row accepted one write but is still unordered', gotd;
+  END IF;
+
+  -- The two clamps are not redundant, and proving that needs its own case.
+  -- The stored-side clamp alone makes an implausible mark TRANSIENT: the next
+  -- write neutralises it, so the "born frozen" assertion above passes without
+  -- the incoming-side clamp at all. What it does not do is stop the mark being
+  -- set in the first place — and while it is set, the row is unordered, so the
+  -- very next notification can be a stale one and it will be accepted.
+  --
+  -- So: an implausible clock must not disturb a mark the row already has.
+  INSERT INTO public.subscriptions (
+    user_id, store, product_id, tier, period, status,
+    original_transaction_id, store_event_at)
+  VALUES (uid, 'apple', 'pro_monthly', 'pro', 'monthly', 'active',
+          'otid-transient', '2026-08-20T11:00:00Z');
+
+  UPDATE public.subscriptions
+     SET status = 'active', store_event_at = 'infinity'
+   WHERE original_transaction_id = 'otid-transient';
+
+  SELECT store_event_at INTO gotd FROM public.subscriptions
+   WHERE original_transaction_id = 'otid-transient';
+  IF gotd IS DISTINCT FROM '2026-08-20T11:00:00Z'::timestamptz THEN
+    RAISE EXCEPTION 'ORDERING DISARMED BY A BAD CLOCK: the mark moved to % — until the next write the row has no ordering at all', gotd;
+  END IF;
+
+  -- The consequence, asserted on behaviour: a stale event arriving right after
+  -- the bad clock must still be refused.
+  UPDATE public.subscriptions
+     SET status = 'expired', store_event_at = '2026-08-20T09:00:00Z'
+   WHERE original_transaction_id = 'otid-transient';
+
+  SELECT status INTO got FROM public.subscriptions
+   WHERE original_transaction_id = 'otid-transient';
+  IF got <> 'active' THEN
+    RAISE EXCEPTION 'STALE EVENT ACCEPTED AFTER A BAD CLOCK: status=% — one implausible notification was enough to let an older one through', got;
+  END IF;
+
   RAISE NOTICE 'WEBHOOK ORDERING CONTRACT PASSED';
 END
 $ordering$;
