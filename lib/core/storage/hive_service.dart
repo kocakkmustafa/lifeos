@@ -17,6 +17,14 @@ import 'package:lifeos/core/storage/backup_models.dart';
 class HiveService {
   static bool _initialized = false;
   static bool get isInitialized => _initialized;
+
+  /// Test seam: lets a suite reproduce "storage is not open yet", which is the
+  /// state LifeOSApp.initState actually runs in (BootScreen owns init() and is
+  /// built later). Nothing in production resets this.
+  @visibleForTesting
+  static void debugResetInitializedForTesting() {
+    _initialized = false;
+  }
   static void Function()? _onDataChanged;
   static const String _legacyBoxName = 'lifeos_daily';
   static const String _categoriesBoxName = 'lifeos_categories';
@@ -604,6 +612,15 @@ class HiveService {
     _onDataChanged ??= callback;
   }
 
+  /// Test seam. The callback is set-once and holds a Riverpod ref for the
+  /// app's lifetime, which is right in production and wrong across tests: a
+  /// suite that installed one leaks it into every later test, where the ref
+  /// belongs to an unmounted widget.
+  @visibleForTesting
+  static void debugClearOnDataChangedForTesting() {
+    _onDataChanged = null;
+  }
+
   static void _notifyDataChanged() {
     if (_onDataChanged == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1120,6 +1137,39 @@ class HiveService {
 
   static Future<void> writeEntitlement(Map<String, dynamic> record) async {
     await updateScopedMeta({_entitlementKey: record});
+    // writeAppMeta does NOT notify, so without this an entitlement confirmed
+    // by the app-resume reconcile changes nothing on screen: the repair banner
+    // keeps telling a user whose subscription the server has just confirmed
+    // that it could not be confirmed. Notifying here rather than in
+    // writeAppMeta keeps the churn to the one key that drives UI — deviceId
+    // and migration bookkeeping share that map and rebuild nothing.
+    _notifyDataChanged();
+  }
+
+  /// Reads another scope's entitlement. Used only by the guest-provisional
+  /// claim in `PremiumService.adoptLegacyEntitlementForCurrentScope`, which is
+  /// the one place a scope legitimately reaches across the boundary — it is
+  /// moving a record it is about to own.
+  static Map<String, dynamic>? readEntitlementForScope(String scope) {
+    if (!_initialized) return null;
+    final scopes = (readAppMeta()?['scopes'] as Map?) ?? {};
+    final slice = scopes[scope];
+    if (slice is! Map) return null;
+    final raw = slice[_entitlementKey];
+    return raw is Map ? Map<String, dynamic>.from(raw) : null;
+  }
+
+  static Future<void> clearEntitlementForScope(String scope) async {
+    final meta = readAppMeta() ?? {};
+    final rawScopes = meta['scopes'];
+    if (rawScopes is! Map) return;
+    final scopes = Map<String, dynamic>.from(rawScopes);
+    final slice = scopes[scope];
+    if (slice is! Map) return;
+    final updated = Map<String, dynamic>.from(slice)..remove(_entitlementKey);
+    scopes[scope] = updated;
+    await writeAppMeta({...meta, 'scopes': scopes});
+    _notifyDataChanged();
   }
 
   /// Kullanıcı profili (Ben → Kimliğin). `app_meta` içinde tek harita.
@@ -1929,6 +1979,14 @@ class HiveService {
   static const Set<String> _appMetaKeysSurvivingWipe = {
     'schemaVersion',
     'migrationVersion',
+    // LIFEOS-P0-05 (R2 review): the one-shot legacy-entitlement adoption
+    // marker. It describes the INSTALL — "the flat app_meta entitlement has
+    // already been moved into a scope" — and that stays true after a wipe.
+    // Dropping it re-arms the exact threat the one-shot exists to stop: a
+    // restore from an old backup re-introduces the legacy keys, and whichever
+    // account signs in next adopts them.
+    'entitlementScopeAdopted',
+    'entitlementAdoptedBy',
   };
 
   /// Clears this scope's app_meta slice AND every unscoped key that is not in

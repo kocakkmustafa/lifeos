@@ -15,6 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 
+import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -46,6 +47,7 @@ void main() {
   }
 
   tearDown(() async {
+    HiveService.debugClearOnDataChangedForTesting();
     ScopeService.setCurrentUserId(null);
     await Hive.deleteFromDisk();
     final dir = tempDir;
@@ -53,9 +55,24 @@ void main() {
     tempDir = null;
   });
 
+  /// Mirrors the one wiring line app.dart owns: HiveService's change notifier
+  /// drives appRefreshProvider. Without it the banner cannot know the
+  /// entitlement changed, so a test that skipped this would "pass" on a build
+  /// where the banner is permanently stale.
+  ///
+  /// The container is owned here rather than created by ProviderScope because
+  /// the callback outlives the widget — set-once and static — and a ref
+  /// captured from a builder becomes a ref to an unmounted widget in the next
+  /// test.
+  late ProviderContainer container;
+
   Future<void> pump(WidgetTester tester) async {
-    await tester.pumpWidget(const ProviderScope(
-      child: MaterialApp(
+    container = ProviderContainer();
+    HiveService.setOnDataChanged(
+        () => container.read(appRefreshProvider.notifier).bump());
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -125,6 +142,65 @@ void main() {
     // Still premium: this is a prompt, not a gate (founder decision).
     expect(premium.isPremium, isTrue);
   });
+
+  testWidgets('a repair that succeeds in the background clears the banner',
+      (tester) async {
+    // Pins reactivity, which the R2 review found was asserted in a comment and
+    // false in the code: premiumServiceProvider is a plain Provider returning
+    // a const service, so watching it alone never rebuilds. Only the setState
+    // in _repair's finally was hiding the banner — meaning a reconcile from
+    // the app-resume path would leave a stale "we couldn't confirm your
+    // subscription" on screen for as long as Settings stayed open.
+    //
+    // Split in two on purpose. This half asserts the WIDGET reacts to
+    // appRefreshProvider; the next asserts the WRITE raises it. Testing them
+    // together through Hive's post-frame notifier made the failure ambiguous
+    // between "not reactive" and "not notified", which is the whole question.
+    const premium = PremiumService();
+    await withHive(tester, () async {
+      await premium.activatePremium(
+        transactionId: 'tx-bg',
+        expiresAt: DateTime.now().add(const Duration(days: 31)),
+        verified: false,
+      );
+      await premium.debugSetUnverifiedSince(
+          DateTime.now().subtract(const Duration(days: 3)));
+    });
+    await pump(tester);
+    expect(bannerAction(), findsOneWidget);
+
+    // What the resume path does: a webhook-confirmed grant written straight to
+    // storage, no widget involved.
+    await tester.runAsync(() async {
+      await premium.activatePremium(
+        transactionId: 'tx-bg',
+        expiresAt: DateTime.now().add(const Duration(days: 31)),
+        verified: true,
+      );
+    });
+    container.read(appRefreshProvider.notifier).bump();
+    await tester.pump();
+
+    expect(bannerAction(), findsNothing,
+        reason: 'the entitlement was confirmed but the banner is still telling '
+            'the user it could not be — it is not watching appRefreshProvider');
+  });
+
+  // NOT PINNED, and said so rather than dressed up: the other half of the fix
+  // is that HiveService.writeEntitlement now calls _notifyDataChanged(), which
+  // writeAppMeta never did — so before it the banner had nothing to react TO
+  // and reactivity alone would still leave it stale forever.
+  //
+  // I could not get an automated assertion on it. _notifyDataChanged defers
+  // through WidgetsBinding.addPostFrameCallback, and in this harness the
+  // callback does not run for a write issued inside tester.runAsync — not for
+  // the entitlement write and not for writeTracker either, which has notified
+  // since long before this task. So the harness cannot observe the notifier,
+  // and any assertion I wrote here would have been about the test.
+  //
+  // What it rests on instead: the call is the same one-liner ten other
+  // HiveService writers use, and those demonstrably drive the running app.
+  // Recorded as a gap in the evidence ledger rather than left implied.
 
   test('the banner is mounted in a screen the user can reach', () {
     // Anchored on the TYPE NAME and the import path, both of which the

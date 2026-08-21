@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/services/subscription_service.dart';
@@ -93,7 +94,12 @@ class PremiumService {
           .from('subscriptions')
           .select('tier, status, expires_at')
           .eq('user_id', userId)
-          .order('last_notification_at', ascending: false)
+          // nullsFirst: false is load-bearing. DESC sorts NULLs FIRST in
+          // Postgres, and the re-drive can write rows with a null
+          // last_notification_at — so without this, a replayed old row for a
+          // superseded transaction outranks the user's current active one and
+          // reconcile would read the wrong row.
+          .order('last_notification_at', ascending: false, nullsFirst: false)
           .limit(1);
 
       if (rows.isEmpty) return; // no server record → trust local cache
@@ -104,16 +110,17 @@ class PremiumService {
       final expiresAt = row['expires_at'] as String?;
       if (status == null) return;
 
-      const activeStates = {'active', 'in_grace_period', 'on_hold', 'paused'};
-      const inactiveStates = {'expired', 'revoked', 'refunded', 'cancelled'};
+      final expiresParsed =
+          expiresAt != null ? DateTime.tryParse(expiresAt) : null;
+      final decision = decideFromServerRow(
+        status: status,
+        tier: tier,
+        expiresAt: expiresParsed,
+      );
 
-      if (activeStates.contains(status) &&
-          tier != null &&
-          tier != 'free') {
+      if (decision == ServerEntitlementDecision.activate) {
         // Reactivate / refresh the local cache from the authoritative row.
-        final expires = expiresAt != null
-            ? DateTime.tryParse(expiresAt)
-            : null;
+        final expires = expiresParsed;
         // v2 P2 (adversarial tur 2026-07-29): fallback 31 gün sabitti;
         // `expires_at` boş dönen bir satırda YILLIK abone 31 gün sonra
         // offline "süresi dolmuş" olurdu. Süre artık ürün kimliğinden.
@@ -138,11 +145,11 @@ class PremiumService {
           ...?HiveService.readEntitlement(),
           'subscriptionTier': tier,
         });
-      } else if (inactiveStates.contains(status)) {
+      } else if (decision == ServerEntitlementDecision.deactivate) {
         // Server says the entitlement ended → honor it locally.
         await deactivatePremium();
       }
-      // Unknown/transitional status → leave local cache untouched.
+      // ServerEntitlementDecision.leave → local cache untouched.
     } catch (_) {
       // Network error, missing table, RLS, etc. → fail-safe no-op.
       // We deliberately do NOT downgrade the user on an inconclusive read.
@@ -295,8 +302,52 @@ class PremiumService {
     });
   }
 
+  /// What a server `subscriptions` row means for the local entitlement.
+  ///
+  /// Extracted from [reconcileFromServer] so the rule is reachable from a
+  /// test. The method itself needs a live Supabase client, so its decision
+  /// table could not be exercised by anything — which is how 'cancelled' sat
+  /// in the terminal set unnoticed.
+  ///
+  /// R2 review 2026-08-21: 'cancelled' USED to be terminal. Google maps
+  /// SUBSCRIPTION_CANCELED to it and the webhook's own comment says "user
+  /// cancelled; entitled until expiry", so switching off auto-renew with three
+  /// weeks paid for was revoking those three weeks on the next app resume. A
+  /// cancellation stops the RENEWAL, not the current period.
+  static ServerEntitlementDecision decideFromServerRow({
+    required String status,
+    required String? tier,
+    required DateTime? expiresAt,
+  }) {
+    const activeStates = {'active', 'in_grace_period', 'on_hold', 'paused'};
+    // Terminal regardless of the date on the row: a refund with time left on
+    // the clock is still a refund.
+    const terminalStates = {'expired', 'revoked', 'refunded'};
+
+    if (terminalStates.contains(status)) {
+      return ServerEntitlementDecision.deactivate;
+    }
+    if (status == 'cancelled') {
+      // No expiry on the row is inconclusive, and the fail-safe rule the rest
+      // of reconcileFromServer follows is that an inconclusive read never
+      // costs anyone access.
+      if (expiresAt == null) return ServerEntitlementDecision.leave;
+      return DateTime.now().isAfter(expiresAt)
+          ? ServerEntitlementDecision.deactivate
+          : ServerEntitlementDecision.activate;
+    }
+    if (activeStates.contains(status) && tier != null && tier != 'free') {
+      return ServerEntitlementDecision.activate;
+    }
+    return ServerEntitlementDecision.leave;
+  }
+
   /// Legacy key that marks the one-time move of a pre-scoping entitlement.
   static const String _adoptionFlag = 'entitlementScopeAdopted';
+
+  /// Which scope adopted the legacy record. A 'guest' value is PROVISIONAL —
+  /// see [adoptLegacyEntitlementForCurrentScope].
+  static const String _adoptedByKey = 'entitlementAdoptedBy';
 
   /// Keys the entitlement used to occupy at the TOP level of `app_meta`.
   static const List<String> _legacyKeys = [
@@ -332,6 +383,18 @@ class PremiumService {
   ///
   /// Idempotent, and safe to call on every auth change.
   static Future<void> adoptLegacyEntitlementForCurrentScope() async {
+    // Storage may not be open yet, and the first version of this shipped
+    // called from LifeOSApp.initState — where it never is, because BootScreen
+    // owns HiveService.init() and is built afterwards. The write below threw
+    // into unawaited's error zone and every existing subscriber lost the
+    // premium they had paid for, silently. The call site is fixed; this guard
+    // is what makes the next miswiring survivable.
+    //
+    // Crucially it does NOT mark adoption done. Marking it here would turn a
+    // mistimed call into permanent loss — the correctly-timed call would find
+    // the flag set and skip the work.
+    if (!HiveService.isInitialized) return;
+
     // A null app_meta means the box has never been written, not that there is
     // nothing to do: returning early here would skip the flag write below, and
     // a one-shot guard that can be skipped is not one. A later write of the
@@ -339,7 +402,38 @@ class PremiumService {
     // would then be adopted by whichever account happened to be signed in.
     // Found by the test that pins the flag independently of key removal.
     final meta = HiveService.readAppMeta() ?? <String, dynamic>{};
-    if (meta[_adoptionFlag] == true) return;
+    final scope = ScopeService.currentScope();
+    final adoptedBy = meta[_adoptedByKey] as String?;
+
+    // Guest adoption is PROVISIONAL. Supabase initialisation is unawaited in
+    // main(), so the scope can still be 'guest' when adoption runs even for a
+    // signed-in subscriber; treating that as final would strand a paying user
+    // on a scope they never use again, with the one-shot flag blocking any
+    // recovery. The first real account to appear therefore claims a
+    // guest-held record. Once a real account holds it, it is final.
+    final isProvisional = adoptedBy == ScopeService.guestScope;
+    final canClaim = isProvisional && scope != ScopeService.guestScope;
+    if (meta[_adoptionFlag] == true && !canClaim) return;
+
+    if (canClaim) {
+      // Move the provisional record rather than re-reading the legacy keys,
+      // which adoption already removed.
+      final guestRecord = HiveService.readEntitlementForScope(
+          ScopeService.guestScope);
+      if (guestRecord != null && guestRecord['isPremium'] == true) {
+        await HiveService.writeEntitlement(guestRecord);
+        await HiveService.clearEntitlementForScope(ScopeService.guestScope);
+      }
+      // Re-read. `meta` was captured before the move, and spreading the stale
+      // copy here put the pre-move `scopes` map back — silently undoing both
+      // the write and the clear, so the marker said the account had claimed an
+      // entitlement that was still sitting on the guest scope.
+      await HiveService.writeAppMeta({
+        ...?HiveService.readAppMeta(),
+        _adoptedByKey: scope,
+      });
+      return;
+    }
 
     final legacy = <String, dynamic>{
       for (final k in _legacyKeys)
@@ -353,6 +447,7 @@ class PremiumService {
     final cleaned = Map<String, dynamic>.from(meta)
       ..removeWhere((k, _) => _legacyKeys.contains(k));
     cleaned[_adoptionFlag] = true;
+    cleaned[_adoptedByKey] = scope;
     await HiveService.writeAppMeta(cleaned);
 
     if (legacy['isPremium'] == true) {
@@ -370,6 +465,9 @@ class PremiumService {
     return DateTime.now().isAfter(expires);
   }
 }
+
+/// What a server `subscriptions` row means for the local entitlement.
+enum ServerEntitlementDecision { activate, deactivate, leave }
 
 /// Features that can be gated behind premium tiers.
 ///

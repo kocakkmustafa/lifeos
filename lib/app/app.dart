@@ -42,13 +42,13 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
     );
     final authService = ref.read(authServiceProvider);
     ScopeService.setCurrentUserId(authService.currentUser?.id);
-    // LIFEOS-P0-05: an install that predates per-account entitlements holds it
-    // in the flat app_meta map. Adopt it here — the first point at which the
-    // scope reflects the restored session, so the upgrading subscriber adopts
-    // their OWN entitlement — and again on each auth change, so an install
-    // whose first launch after the upgrade happened signed out still resolves.
-    // The call is idempotent; it runs at most once per install.
-    unawaited(PremiumService.adoptLegacyEntitlementForCurrentScope());
+    // LIFEOS-P0-05: the legacy-entitlement adoption is deliberately NOT called
+    // here. It was, and storage is not open yet at initState — BootScreen owns
+    // HiveService.init() and is built in this widget's build(), afterwards. The
+    // write threw into unawaited's error zone and every existing subscriber
+    // silently lost the premium they had paid for. It runs in BootScreen now,
+    // immediately after init(); this listener re-runs it on auth changes,
+    // by which point storage is open.
     _authSub = authService.onAuthStateChange.listen((user) {
       ScopeService.setCurrentUserId(user?.id);
       unawaited(PremiumService.adoptLegacyEntitlementForCurrentScope());

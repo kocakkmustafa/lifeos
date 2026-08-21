@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/integrity/db_open_guard.dart';
@@ -45,6 +46,14 @@ class _BootScreenState extends ConsumerState<BootScreen> {
       // Move Hive Init and Migration here to not block main()
       await HiveService.init();
       await MigrationRunner.run();
+      // LIFEOS-P0-05: move a pre-scoping entitlement into the account scope.
+      // HERE, not in LifeOSApp.initState, because this is the first point at
+      // which the Hive boxes it reads and writes are actually open. The scope
+      // was already set from the restored session in initState, so an
+      // upgrading subscriber adopts their own entitlement; if Supabase was not
+      // ready yet the record lands on 'guest' provisionally and the first real
+      // account to sign in claims it.
+      await PremiumService.adoptLegacyEntitlementForCurrentScope();
       StartupTracker.mark('T2.5: Hive & Migration done');
     } catch (e) {
       if (!mounted) return;

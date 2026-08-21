@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -53,9 +54,15 @@ class _EntitlementRepairBannerState
 
   @override
   Widget build(BuildContext context) {
-    // Watched, not read: reconcileFromServer writes through HiveService, whose
-    // change notifier bumps appRefreshProvider, so a successful repair makes
-    // this rebuild and disappear on its own.
+    // appRefreshProvider is what actually makes this reactive, and the R2
+    // review was right that the previous comment here was false:
+    // premiumServiceProvider is a plain Provider returning a const service, so
+    // it never invalidates and watching it alone rebuilds nothing. The
+    // entitlement lives in Hive, and HiveService's change notifier bumps
+    // appRefreshProvider — so that is the one to watch. Without it a
+    // background reconcile (which runs on every app resume) would leave a
+    // stale banner on screen for as long as Settings stays open.
+    ref.watch(appRefreshProvider);
     if (!ref.watch(premiumServiceProvider).needsEntitlementRepair) {
       return const SizedBox.shrink();
     }

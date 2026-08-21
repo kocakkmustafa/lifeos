@@ -408,4 +408,167 @@ void main() {
           reason: 'the new grant is carrying a 90-day-old timestamp');
     });
   });
+
+  // ── R2 review 2026-08-21 ──────────────────────────────────────────────────
+  group('legacy adoption survives the real boot order', () {
+    test('adoption before Hive is open changes nothing and does NOT consume '
+        'the one-shot flag', () async {
+      // The reproduced P0: adoption was called from LifeOSApp.initState, but
+      // HiveService.init() is owned by BootScreen, which is CONSTRUCTED in
+      // LifeOSApp.build — strictly after initState. So it ran against unopened
+      // boxes, threw into unawaited's error zone, and every existing
+      // subscriber lost the premium they had paid for. Silent: no crash, no
+      // log the user sees, no adoption.
+      //
+      // The call site is fixed, but the guard is what makes the next
+      // miswiring survivable — and it must not mark adoption DONE, or the
+      // correctly-placed call would find nothing left to do.
+      await HiveService.writeAppMeta({
+        ...?HiveService.readAppMeta(),
+        'isPremium': true,
+        'subscriptionTier': 'pro',
+        'premiumVerified': true,
+        'premiumExpiresAt':
+            DateTime.now().add(const Duration(days: 300)).toIso8601String(),
+      });
+
+      HiveService.debugResetInitializedForTesting();
+      await expectLater(
+          PremiumService.adoptLegacyEntitlementForCurrentScope(), completes,
+          reason: 'adoption threw when storage was not ready; in production '
+              'that exception goes to unawaited and is never seen');
+
+      // The load-bearing half: it must not have consumed the one-shot flag,
+      // or the correctly-timed call finds nothing left to adopt and the
+      // subscriber's 300 remaining days are gone for good.
+      await HiveService.initForTesting(tempDir.path,
+          cipher: HiveAesCipher(testKey));
+      ScopeService.setCurrentUserId('user-iap-1');
+      await PremiumService.adoptLegacyEntitlementForCurrentScope();
+
+      expect(premium.isPremium, isTrue,
+          reason: 'a paying subscriber lost 300 days of premium because the '
+              'first adoption attempt ran before storage was open');
+      expect(premium.currentTier, PremiumTier.pro);
+    });
+
+    test('the adoption call lives where storage is open, not in initState',
+        () {
+      // The behavioural test above pins the GUARD. This pins the CALL SITE,
+      // which is the thing that actually broke: correct code wired to run at a
+      // moment when it cannot work. Neither analyze nor the type checker can
+      // see the difference, and no runtime error surfaces because the throw
+      // goes to unawaited.
+      final app = File('lib/app/app.dart').readAsStringSync();
+      final boot =
+          File('lib/features/system/recovery/boot_screen.dart').readAsStringSync();
+
+      expect(boot.contains('adoptLegacyEntitlementForCurrentScope'), isTrue,
+          reason: 'nothing adopts the legacy entitlement after HiveService '
+              'init() — every existing subscriber loses their premium');
+      expect(
+          RegExp(r'HiveService\.init\(\)[\s\S]*adoptLegacyEntitlementForCurrentScope')
+              .hasMatch(boot),
+          isTrue,
+          reason: 'adoption is in boot_screen but BEFORE HiveService.init(), '
+              'which is the same failure with a different address');
+
+      final initState = app.substring(
+          app.indexOf('void initState()'), app.indexOf('_authSub ='));
+      expect(initState.contains('adoptLegacyEntitlementForCurrentScope'),
+          isFalse,
+          reason: 'adoption is back in initState, where the Hive boxes it '
+              'writes are not open yet (BootScreen is built afterwards)');
+    });
+  });
+
+  group('a cancelled subscription is entitled until it expires', () {
+    test('cancelled with time remaining keeps premium', () {
+      // Reproduced by the reviewer: inactiveStates contained 'cancelled', and
+      // Google maps SUBSCRIPTION_CANCELED to it — the webhook's own comment
+      // says "user cancelled; entitled until expiry". Turning off auto-renew
+      // with three weeks paid for was downgrading the user on next resume.
+      //
+      // Reachable from the new repair button, which makes it this task's
+      // problem: _repair() calls reconcileFromServer FIRST, so pressing
+      // "restore my purchase" could revoke premium — and then
+      // needsEntitlementRepair short-circuits on !isPremium, so the restore
+      // that would have fixed it is skipped in the same tap.
+      expect(
+        PremiumService.decideFromServerRow(
+          status: 'cancelled',
+          tier: 'pro',
+          expiresAt: DateTime.now().add(const Duration(days: 21)),
+        ),
+        ServerEntitlementDecision.activate,
+        reason: 'a subscriber who turned off auto-renew lost three weeks they '
+            'had already paid for',
+      );
+    });
+
+    test('cancelled and past its expiry does end', () {
+      expect(
+        PremiumService.decideFromServerRow(
+          status: 'cancelled',
+          tier: 'pro',
+          expiresAt: DateTime.now().subtract(const Duration(days: 1)),
+        ),
+        ServerEntitlementDecision.deactivate,
+        reason: 'positive control: an expired cancellation must still end the '
+            'entitlement, or nothing ever does',
+      );
+    });
+
+    test('cancelled with no expiry date is left alone, not revoked', () {
+      expect(
+        PremiumService.decideFromServerRow(
+          status: 'cancelled',
+          tier: 'pro',
+          expiresAt: null,
+        ),
+        ServerEntitlementDecision.leave,
+        reason: 'an inconclusive row must never cost someone access — the '
+            'fail-safe rule the rest of reconcileFromServer already follows',
+      );
+    });
+
+    test('terminal states still end the entitlement', () {
+      for (final status in ['expired', 'revoked', 'refunded']) {
+        expect(
+          PremiumService.decideFromServerRow(
+            status: status,
+            tier: 'pro',
+            expiresAt: DateTime.now().add(const Duration(days: 21)),
+          ),
+          ServerEntitlementDecision.deactivate,
+          reason: '"$status" is terminal regardless of the date on the row — '
+              'a refund with time left on the clock is still a refund',
+        );
+      }
+    });
+
+    test('active states activate', () {
+      for (final status in ['active', 'in_grace_period', 'on_hold', 'paused']) {
+        expect(
+          PremiumService.decideFromServerRow(
+            status: status,
+            tier: 'plus',
+            expiresAt: DateTime.now().add(const Duration(days: 5)),
+          ),
+          ServerEntitlementDecision.activate,
+          reason: '"$status" stopped granting access');
+      }
+    });
+
+    test('an unknown status is left alone', () {
+      expect(
+        PremiumService.decideFromServerRow(
+          status: 'some_state_the_store_added_last_week',
+          tier: 'pro',
+          expiresAt: DateTime.now().add(const Duration(days: 5)),
+        ),
+        ServerEntitlementDecision.leave,
+      );
+    });
+  });
 }

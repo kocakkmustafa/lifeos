@@ -309,6 +309,91 @@ void main() {
           reason: 'positive control: the adopter still holds the entitlement');
     });
 
+    test('a guest-scope adoption is provisional and the real account claims '
+        'it', () async {
+      // R2 review: SupabaseService.initialize() is unawaited in main(), so the
+      // scope can still be 'guest' when adoption runs even for a signed-in
+      // subscriber. Treating that as final would strand a paying user on a
+      // scope they never use again — and the one-shot flag would block any
+      // recovery, permanently.
+      await HiveService.writeAppMeta({
+        ...?HiveService.readAppMeta(),
+        'isPremium': true,
+        'subscriptionTier': 'pro',
+        'premiumVerified': true,
+        'premiumExpiresAt':
+            DateTime.now().add(const Duration(days: 300)).toIso8601String(),
+      });
+
+      ScopeService.setCurrentUserId(null); // session not restored yet
+      await PremiumService.adoptLegacyEntitlementForCurrentScope();
+      expect(const PremiumService().isPremium, isTrue,
+          reason: 'guest must still hold it — a purchase made signed out is '
+              'genuinely device-local');
+
+      ScopeService.setCurrentUserId(userA); // session arrives a moment later
+      await PremiumService.adoptLegacyEntitlementForCurrentScope();
+
+      expect(const PremiumService().isPremium, isTrue,
+          reason: 'the subscriber signed in and their 300 remaining days were '
+              'left behind on the guest scope, unreachable forever');
+      expect(const PremiumService().currentTier, PremiumTier.pro);
+
+      // Claimed, not copied: guest must not keep a second live entitlement.
+      ScopeService.setCurrentUserId(null);
+      expect(const PremiumService().isPremium, isFalse,
+          reason: 'the entitlement was duplicated onto two scopes instead of '
+              'moved');
+    });
+
+    test('a real account\'s adoption is final — a later account claims '
+        'nothing', () async {
+      await HiveService.writeAppMeta({
+        ...?HiveService.readAppMeta(),
+        'isPremium': true,
+        'subscriptionTier': 'pro',
+        'premiumVerified': true,
+        'premiumExpiresAt':
+            DateTime.now().add(const Duration(days: 300)).toIso8601String(),
+      });
+
+      ScopeService.setCurrentUserId(userA);
+      await PremiumService.adoptLegacyEntitlementForCurrentScope();
+      ScopeService.setCurrentUserId(userB);
+      await PremiumService.adoptLegacyEntitlementForCurrentScope();
+
+      expect(const PremiumService().isPremium, isFalse,
+          reason: 'provisional-claim logic let a second real account take the '
+              'first one\'s entitlement — the leak, reintroduced through the '
+              'migration path');
+    });
+
+    test('the adoption marker survives an account wipe', () async {
+      // R2 review: the marker is a top-level app_meta key and the wipe keeps an
+      // allowlist, so it was being dropped. That re-arms exactly the threat the
+      // one-shot exists to stop — a restore from an old backup re-introduces
+      // the legacy keys and the next account to sign in adopts them.
+      ScopeService.setCurrentUserId(userA);
+      await PremiumService.adoptLegacyEntitlementForCurrentScope();
+      await HiveService.clearAllUserData();
+
+      await HiveService.writeAppMeta({
+        ...?HiveService.readAppMeta(),
+        'isPremium': true,
+        'subscriptionTier': 'pro',
+        'premiumVerified': true,
+        'premiumExpiresAt':
+            DateTime.now().add(const Duration(days: 30)).toIso8601String(),
+      });
+
+      ScopeService.setCurrentUserId(userB);
+      await PremiumService.adoptLegacyEntitlementForCurrentScope();
+
+      expect(const PremiumService().isPremium, isFalse,
+          reason: 'the wipe reset the one-shot marker, so a restored legacy '
+              'record was adopted by the next account to sign in');
+    });
+
     test('legacy keys written again after adoption are never adopted a second '
         'time', () async {
       // Pins the one-shot flag on its own. Removal cannot cover this: the keys

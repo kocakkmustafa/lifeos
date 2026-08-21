@@ -207,6 +207,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return await handleSubscription(
       notification.subscriptionNotification,
       storeEventAt,
+      messageId ?? null,
     );
   }
 
@@ -233,6 +234,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
 async function handleSubscription(
   n: GoogleSubscriptionNotification,
   storeEventAt: string | null,
+  // The Pub/Sub messageId whose replay-gate row was inserted BEFORE this ran.
+  // Threaded in so the failure path can remove it and give Pub/Sub back the
+  // retry the 500 is asking for.
+  gateEventId: string | null,
 ): Promise<Response> {
   let purchase: GooglePlaySubscriptionPurchaseV2 | null = null;
   try {
@@ -282,6 +287,12 @@ async function handleSubscription(
 
   if (error) {
     console.error("google-rtdn: supabase upsert failed", error);
+    // Give Pub/Sub its retry back. The replay gate above recorded this
+    // messageId BEFORE the upsert, so the redelivery this 500 is asking for
+    // would hit the gate, be called a duplicate and get a 200 — the retry
+    // would silently do nothing. Removing the gate row restores it; the
+    // upsert is idempotent, so a concurrent redelivery is harmless.
+    if (gateEventId) await deleteWebhookEvent("google", gateEventId);
     // Recorded so a store retrying into a permanent failure leaves a trace to
     // act on rather than only a log line that scrolls away.
     await recordWebhookEvent("google", `${n.purchaseToken}:error`, {
@@ -657,6 +668,27 @@ async function recordWebhookEvent(
   } catch (err) {
     console.warn("google-rtdn: webhook_events store unavailable", err);
     return "unknown";
+  }
+}
+
+/**
+ * Removes a replay-gate row so the store's own retry can reprocess the
+ * notification. Called only when the write it was gating failed.
+ */
+async function deleteWebhookEvent(
+  store: string,
+  eventId: string,
+): Promise<void> {
+  try {
+    const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+      auth: { persistSession: false },
+    });
+    await supabase.from("webhook_events").delete()
+      .eq("store", store).eq("event_id", eventId);
+  } catch (err) {
+    // Best effort. Failing here costs the store's retry, not correctness: the
+    // re-drive still holds the payload.
+    console.warn("google-rtdn: could not clear replay gate", err);
   }
 }
 

@@ -162,7 +162,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
     userId: row.user_id,
     originalTransactionId: row.original_transaction_id,
     notificationType: payload.notificationType,
-    outcome: row.user_id ? "applied" : "unattributed",
+    // "received", not "applied". The upsert has not run yet, and recording
+    // success before doing the work made the ledger claim an entitlement had
+    // landed when it had not. Updated to the real outcome below.
+    outcome: "received",
     detail: { subtype: payload.subtype ?? null, status: row.status },
   });
   if (seen === "duplicate") {
@@ -192,6 +195,16 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
   if (error) {
     console.error("apple-asn-v2: supabase upsert failed", error);
+    // Give Apple its retry back.
+    //
+    // The replay gate above inserted this notificationUUID BEFORE the upsert,
+    // so Apple's next delivery of the same notification would hit the gate,
+    // be called a duplicate and get a 200 — the store would stop retrying an
+    // event that never applied. That inverted the premise this whole
+    // mechanism rests on ("the store's retry covers the next few minutes").
+    // Removing the gate row restores it; the upsert is idempotent, so a
+    // concurrent redelivery is harmless.
+    await deleteWebhookEvent(payload.notificationUUID);
     // Recorded so a store retrying into a permanent failure leaves a trace to
     // act on rather than only a log line that scrolls away.
     await recordWebhookEvent(`${payload.notificationUUID}:error`, {
@@ -207,6 +220,12 @@ Deno.serve(async (req: Request): Promise<Response> => {
     });
     return jsonResponse({ error: "db_upsert_failed" }, 500);
   }
+
+  // Now it really did apply.
+  await markWebhookOutcome(
+    payload.notificationUUID,
+    row.user_id ? "applied" : "unattributed",
+  );
 
   return jsonResponse(
     {
@@ -294,6 +313,40 @@ async function recordWebhookEvent(
   } catch (err) {
     console.warn("apple-asn-v2: webhook_events store unavailable", err);
     return "unknown";
+  }
+}
+
+/**
+ * Removes a replay-gate row so the store's own retry can reprocess the
+ * notification. Called only when the write it was gating failed.
+ */
+async function deleteWebhookEvent(eventId: string): Promise<void> {
+  try {
+    const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+      auth: { persistSession: false },
+    });
+    await supabase.from("webhook_events").delete()
+      .eq("store", "apple").eq("event_id", eventId);
+  } catch (err) {
+    // Best effort. Failing here costs Apple's retry, not correctness: the
+    // re-drive still holds the payload.
+    console.warn("apple-asn-v2: could not clear replay gate", err);
+  }
+}
+
+/** Settles a "received" gate row to its real outcome after the write. */
+async function markWebhookOutcome(
+  eventId: string,
+  outcome: string,
+): Promise<void> {
+  try {
+    const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+      auth: { persistSession: false },
+    });
+    await supabase.from("webhook_events").update({ outcome })
+      .eq("store", "apple").eq("event_id", eventId);
+  } catch (err) {
+    console.warn("apple-asn-v2: could not settle webhook outcome", err);
   }
 }
 

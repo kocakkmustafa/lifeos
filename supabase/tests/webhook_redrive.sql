@@ -19,6 +19,7 @@ BEGIN;
 DO $redrive$
 DECLARE
   uid   uuid := '88888888-8888-8888-8888-888888888888';
+  uid2  uuid := '99999999-9999-9999-9999-999999999999';
   otid  text := 'otid-redrive-test';
   got   text;
   n     int;
@@ -28,6 +29,15 @@ BEGIN
                           encrypted_password, created_at, updated_at)
   VALUES (uid, '00000000-0000-0000-0000-000000000000', 'authenticated',
           'authenticated', 'redrive@iap.test', 'x', now(), now())
+  ON CONFLICT (id) DO NOTHING;
+
+  -- A REAL second account. Using a non-existent uuid here would make the
+  -- re-attribution attempt fail on the foreign key instead of being rejected
+  -- on its merits, and the test would pass for the wrong reason.
+  INSERT INTO auth.users (id, instance_id, aud, role, email,
+                          encrypted_password, created_at, updated_at)
+  VALUES (uid2, '00000000-0000-0000-0000-000000000000', 'authenticated',
+          'authenticated', 'redrive2@iap.test', 'x', now(), now())
   ON CONFLICT (id) DO NOTHING;
 
   -- A webhook that could not write its row. This is what apple-asn-v2 /
@@ -181,6 +191,163 @@ BEGIN
     RAISE EXCEPTION 'an event with no replayable payload was consumed by the re-drive (outcome=%)', got;
   END IF;
 
+  -- ── R2 review 2026-08-21, reproduced P0/P1 findings ───────────────────────
+
+  -- P0: a payload with NO store clock BYPASSES the ordering trigger entirely.
+  -- 20260820120000 makes a clockless write INHERIT the mark, so it compares
+  -- EQUAL, and the trigger only rejects strictly-older — so it applies. The
+  -- re-drive's whole ordering guarantee is void for exactly the input class
+  -- that migration calls realistic ("malformed, truncated, or schema-changed").
+  -- Measured by the reviewer: an active Plus subscriber was overwritten with
+  -- tier=free status=expired AND moved to a different account.
+  INSERT INTO public.subscriptions (
+    user_id, store, product_id, tier, period, status,
+    original_transaction_id, store_event_at)
+  VALUES (uid, 'apple', 'plus_monthly', 'plus', 'monthly', 'active',
+          'otid-clockless', '2026-08-20T11:00:00Z');
+
+  INSERT INTO public.webhook_events (
+    store, event_id, user_id, original_transaction_id,
+    notification_type, outcome, redrive_payload)
+  VALUES ('apple', 'evt-clockless', uid, 'otid-clockless', 'EXPIRED', 'error',
+          jsonb_build_object(
+            'user_id', uid2,
+            'store', 'apple',
+            'product_id', 'plus_monthly',
+            'tier', 'free',
+            'period', 'monthly',
+            'status', 'expired',
+            'original_transaction_id', 'otid-clockless'));
+
+  PERFORM public.redrive_failed_subscription_writes();
+
+  SELECT status INTO got FROM public.subscriptions
+   WHERE original_transaction_id = 'otid-clockless';
+  IF got <> 'active' THEN
+    RAISE EXCEPTION 'CLOCKLESS REPLAY APPLIED: a re-driven payload with no store_event_at overwrote a live subscription (status=%) — it inherited the ordering mark, compared EQUAL, and sailed past the trigger', got;
+  END IF;
+
+  SELECT outcome INTO got FROM public.webhook_events
+   WHERE event_id = 'evt-clockless';
+  IF got <> 'dead_letter' THEN
+    RAISE EXCEPTION 'a payload with no store clock is still queued (outcome=%) — it can never be ordered, so retrying it can only ever be a coin flip', got;
+  END IF;
+
+  -- P0: a re-drive must never MOVE a subscription to another account.
+  SELECT user_id::text INTO got FROM public.subscriptions
+   WHERE original_transaction_id = 'otid-clockless';
+  IF got <> uid::text THEN
+    RAISE EXCEPTION 'RE-ATTRIBUTED: the re-drive moved a live subscription from % to % — user_id comes from a client-supplied account token', uid, got;
+  END IF;
+
+  -- ...but attributing a row that has NO owner yet is the point of the
+  -- backfill, so that direction must still work (positive control).
+  INSERT INTO public.subscriptions (
+    store, product_id, tier, period, status,
+    original_transaction_id, store_event_at)
+  VALUES ('apple', 'pro_monthly', 'pro', 'monthly', 'active',
+          'otid-orphan', '2026-08-20T10:00:00Z');
+  INSERT INTO public.webhook_events (
+    store, event_id, user_id, original_transaction_id,
+    notification_type, outcome, redrive_payload)
+  VALUES ('apple', 'evt-orphan', uid, 'otid-orphan', 'DID_RENEW', 'error',
+          jsonb_build_object(
+            'user_id', uid, 'store', 'apple', 'product_id', 'pro_monthly',
+            'tier', 'pro', 'period', 'monthly', 'status', 'active',
+            'original_transaction_id', 'otid-orphan',
+            'store_event_at', '2026-08-20T11:00:00Z'));
+  PERFORM public.redrive_failed_subscription_writes();
+  SELECT user_id::text INTO got FROM public.subscriptions
+   WHERE original_transaction_id = 'otid-orphan';
+  IF got IS DISTINCT FROM uid::text THEN
+    RAISE EXCEPTION 'an unattributed purchase was not claimed by its buyer on re-drive (user_id=%) — that is the backfill this exists for', got;
+  END IF;
+
+  -- P1: the replay was LOSSY. It wrote 9 of the 17 columns the webhook writes,
+  -- so a re-driven cancellation silently reported auto_renew=true (the column
+  -- default) — the OPPOSITE of what the store said — and dropped environment,
+  -- latest_transaction_id, grace_period_expires_at and raw_payload, while
+  -- still recording outcome='applied_on_redrive'.
+  INSERT INTO public.webhook_events (
+    store, event_id, user_id, original_transaction_id,
+    notification_type, outcome, redrive_payload)
+  VALUES ('apple', 'evt-fullrow', uid, 'otid-fullrow', 'DID_CHANGE_RENEWAL_STATUS',
+          'error',
+          jsonb_build_object(
+            'user_id', uid, 'store', 'apple', 'product_id', 'pro_monthly',
+            'tier', 'pro', 'period', 'monthly', 'status', 'active',
+            'original_transaction_id', 'otid-fullrow',
+            'store_event_at', '2026-08-20T10:00:00Z',
+            'auto_renew', false,
+            'environment', 'Production',
+            'latest_transaction_id', 'ltx-999',
+            'grace_period_expires_at', '2026-09-01T00:00:00Z',
+            'last_notification_type', 'DID_CHANGE_RENEWAL_STATUS',
+            'expires_at', '2026-09-20T00:00:00Z'));
+
+  PERFORM public.redrive_failed_subscription_writes();
+
+  DECLARE
+    r public.subscriptions%ROWTYPE;
+  BEGIN
+    SELECT * INTO r FROM public.subscriptions
+     WHERE original_transaction_id = 'otid-fullrow';
+    IF r.auto_renew IS DISTINCT FROM false THEN
+      RAISE EXCEPTION 'LOSSY REPLAY: auto_renew came back % but the store said false — the replay skipped the column and the NOT NULL DEFAULT true asserted the opposite of the truth', r.auto_renew;
+    END IF;
+    IF r.environment IS DISTINCT FROM 'Production'
+       OR r.latest_transaction_id IS DISTINCT FROM 'ltx-999'
+       OR r.grace_period_expires_at IS NULL
+       OR r.last_notification_type IS DISTINCT FROM 'DID_CHANGE_RENEWAL_STATUS'
+       OR r.expires_at IS NULL THEN
+      RAISE EXCEPTION 'LOSSY REPLAY: columns dropped (environment=% latest_txn=% grace=% notif_type=% expires=%) while the ledger still recorded applied_on_redrive',
+        r.environment, r.latest_transaction_id, r.grace_period_expires_at,
+        r.last_notification_type, r.expires_at;
+    END IF;
+  END;
+
+  -- P1: a TRANSIENT failure must not burn the dead-letter budget. Five
+  -- deadlocks at the */5 cadence is 25 minutes of a bad afternoon, and the
+  -- entitlement was destroyed permanently — while the commit's own motivating
+  -- scenario is "a renewal that fell into a five-minute database blip".
+  CREATE OR REPLACE FUNCTION pg_temp.force_transient()
+  RETURNS trigger LANGUAGE plpgsql AS $t$
+  BEGIN
+    RAISE EXCEPTION 'simulated' USING ERRCODE = '40P01';  -- deadlock_detected
+  END $t$;
+  CREATE TRIGGER zz_force_transient BEFORE INSERT ON public.subscriptions
+    FOR EACH ROW EXECUTE FUNCTION pg_temp.force_transient();
+
+  INSERT INTO public.webhook_events (
+    store, event_id, user_id, original_transaction_id,
+    notification_type, outcome, redrive_payload)
+  VALUES ('apple', 'evt-transient', uid, 'otid-transient', 'DID_RENEW', 'error',
+          jsonb_build_object(
+            'user_id', uid, 'store', 'apple', 'product_id', 'pro_monthly',
+            'tier', 'pro', 'period', 'monthly', 'status', 'active',
+            'original_transaction_id', 'otid-transient',
+            'store_event_at', '2026-08-20T10:00:00Z'));
+
+  FOR n IN 1..8 LOOP
+    PERFORM public.redrive_failed_subscription_writes();
+  END LOOP;
+
+  DROP TRIGGER zz_force_transient ON public.subscriptions;
+
+  SELECT outcome INTO got FROM public.webhook_events
+   WHERE event_id = 'evt-transient';
+  IF got = 'dead_letter' THEN
+    RAISE EXCEPTION 'TRANSIENT FAILURE DEAD-LETTERED: eight deadlocks permanently destroyed a recoverable entitlement — a deadlock is not a poisoned payload';
+  END IF;
+
+  -- ...and once the database is healthy it must actually recover.
+  PERFORM public.redrive_failed_subscription_writes();
+  SELECT status INTO got FROM public.subscriptions
+   WHERE original_transaction_id = 'otid-transient';
+  IF got IS DISTINCT FROM 'active' THEN
+    RAISE EXCEPTION 'the event survived the outage but was never replayed afterwards (status=%)', got;
+  END IF;
+
   -- A drain that nothing calls drains nothing. This is the same defect the
   -- P0-05 review found in isEntitlementVerified — correct code, zero
   -- consumers — so the schedule is asserted, not assumed.
@@ -199,6 +366,31 @@ BEGIN
   ELSE
     RAISE NOTICE 'pg_cron not installed here; re-drive SCHEDULE not asserted (the function itself was)';
   END IF;
+
+  -- The replay was lossy once already, and it will be again the day someone
+  -- adds a column to subscriptions and does not think about the re-drive.
+  -- Nothing else would notice: the insert still succeeds, the ledger still
+  -- says applied_on_redrive, and the new column silently carries its default.
+  --
+  -- So the invariant is a gate rather than a habit: every writable column of
+  -- subscriptions must be named in the function. id/created_at/updated_at are
+  -- excluded because they are the row's own bookkeeping, never the store's.
+  DECLARE
+    fndef  text := pg_get_functiondef(
+                     'public.redrive_failed_subscription_writes(int,int)'::regprocedure);
+    missing_cols text;
+  BEGIN
+    SELECT string_agg(c.column_name, ', ' ORDER BY c.column_name)
+      INTO missing_cols
+      FROM information_schema.columns c
+     WHERE c.table_schema = 'public'
+       AND c.table_name = 'subscriptions'
+       AND c.column_name NOT IN ('id', 'created_at', 'updated_at')
+       AND position(c.column_name IN fndef) = 0;
+    IF missing_cols IS NOT NULL THEN
+      RAISE EXCEPTION 'the re-drive does not replay these subscriptions columns: %. A replay that drops a column writes a row the store never sent, and still reports applied_on_redrive.', missing_cols;
+    END IF;
+  END;
 
   RAISE NOTICE 'WEBHOOK REDRIVE CONTRACT PASSED';
 END
