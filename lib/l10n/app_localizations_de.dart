@@ -12021,4 +12021,17 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get entitlementRepairTitle => 'Wir konnten dein Abo nicht bestätigen';
+
+  @override
+  String get entitlementRepairBody =>
+      'Dein Kauf ist auf diesem Gerät aktiv, aber unser Server konnte ihn deinem Konto nicht zuordnen. Bei einer Neuinstallation oder einem Gerätewechsel könntest du den Zugriff verlieren. Die Wiederherstellung dauert nur Sekunden.';
+
+  @override
+  String get entitlementRepairAction => 'Käufe wiederherstellen';
+
+  @override
+  String get entitlementRepairBusy => 'Wird wiederhergestellt…';
 }

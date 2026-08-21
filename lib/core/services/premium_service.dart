@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -161,6 +162,60 @@ class PremiumService {
     return HiveService.readEntitlement()?['premiumVerified'] as bool? ?? false;
   }
 
+  /// How long an entitlement may stay unconfirmed before the app offers to
+  /// repair it.
+  ///
+  /// A store webhook normally lands in seconds, so anything past a day is not
+  /// "in flight" — it is a purchase the server never attributed to this
+  /// account. The window is generous rather than tight because the cost of
+  /// being early is a scary message shown to someone who just paid and is
+  /// perfectly fine, while the cost of being late is only that a
+  /// self-repairing prompt appears a few hours later.
+  static const Duration entitlementRepairGrace = Duration(hours: 24);
+
+  /// When the current entitlement first became an unconfirmed grant, or null
+  /// if it was confirmed (or there is no entitlement).
+  DateTime? get unverifiedSince {
+    if (!isPremium) return null;
+    final raw = HiveService.readEntitlement()?['premiumUnverifiedSince'];
+    return raw is String ? DateTime.tryParse(raw) : null;
+  }
+
+  /// Whether the app should offer to repair this entitlement.
+  ///
+  /// This is the production consumer of [isEntitlementVerified], which had
+  /// none until the independent P0-05 review measured that verified and
+  /// unverified entitlements granted byte-identical access. A field that
+  /// asserts an invariant nothing enforces is worse than no field: it reads as
+  /// enforced.
+  ///
+  /// FOUNDER DECISION 2026-08-20 — this drives a PROMPT, never a revocation.
+  /// Revocation was measured and rejected: every gate in this app is
+  /// client-side ([kPremiumGatingEnabled] is a const bool), so anyone able to
+  /// patch a grant can patch the gate, and revoking buys almost nothing
+  /// against a real attacker while reliably taking access from people who
+  /// paid. The population this actually finds is the one
+  /// `v_unattributed_purchases` counts server-side: buyers whose purchase
+  /// carried no store account token, whose entitlement therefore cannot reach
+  /// them, and who lose everything on reinstall without ever being told.
+  bool get needsEntitlementRepair {
+    if (!isPremium) return false;
+    if (isEntitlementVerified) return false;
+    final since = unverifiedSince;
+    if (since == null) return false;
+    return DateTime.now().difference(since) > entitlementRepairGrace;
+  }
+
+  /// Test seam for the grace window. Production has no way to move this clock:
+  /// it is written only by [activatePremium].
+  @visibleForTesting
+  Future<void> debugSetUnverifiedSince(DateTime when) async {
+    await HiveService.writeEntitlement({
+      ...?HiveService.readEntitlement(),
+      'premiumUnverifiedSince': when.toIso8601String(),
+    });
+  }
+
   /// Activate premium.
   ///
   /// [verified] is REQUIRED rather than defaulted on purpose. A default would
@@ -209,6 +264,17 @@ class PremiumService {
       // must not un-verify what the server established, or the state
       // oscillates with whichever event happened to arrive last.
       'premiumVerified': verified || (sameTransaction && wasVerified),
+      // The repair clock. Set on the FIRST unconfirmed grant and left alone
+      // afterwards, so a purchase stream that re-emits does not keep pushing
+      // the deadline out and silence the prompt forever. Cleared the moment
+      // anything confirms the entitlement, including a ratcheted-up replay —
+      // otherwise a user whose subscription the server has since confirmed
+      // keeps being nagged.
+      'premiumUnverifiedSince':
+          (verified || (sameTransaction && wasVerified))
+              ? null
+              : (meta['premiumUnverifiedSince'] as String? ??
+                  DateTime.now().toIso8601String()),
     });
   }
 
@@ -222,8 +288,10 @@ class PremiumService {
       'subscriptionProductId': null,
       // Cleared with the entitlement: a stale verified flag left on a free
       // account would let the next optimistic grant inherit trust it never
-      // earned.
+      // earned, and a stale repair clock would hand the next grant an
+      // already-expired grace window and prompt on the spot.
       'premiumVerified': false,
+      'premiumUnverifiedSince': null,
     });
   }
 
@@ -238,6 +306,7 @@ class PremiumService {
     'premiumTransactionId',
     'premiumExpiresAt',
     'premiumVerified',
+    'premiumUnverifiedSince',
   ];
 
   /// Moves a pre-scoping entitlement into the account scope that is active

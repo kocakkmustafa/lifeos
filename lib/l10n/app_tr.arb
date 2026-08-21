@@ -4524,7 +4524,7 @@
       }
     }
   },
-  "aiJournalCloudDisabled": "Cihaz-içi AI henüz kurulu değil — Beyin Kurulumu\u0027ndan modeli indir, bu özellik tamamen çevrimdışı çalışır. Hiçbir şey hiçbir yere gönderilmez.",
+  "aiJournalCloudDisabled": "Cihaz-içi AI henüz kurulu değil — Beyin Kurulumu'ndan modeli indir, bu özellik tamamen çevrimdışı çalışır. Hiçbir şey hiçbir yere gönderilmez.",
   "aiJournalStatusError": "Hata: {error}",
   "@aiJournalStatusError": {
     "placeholders": {
@@ -5429,5 +5429,9 @@
         "type": "int"
       }
     }
-  }
+  },
+  "entitlementRepairTitle": "Aboneliğini doğrulayamadık",
+  "entitlementRepairBody": "Satın alman bu cihazda etkin, ancak sunucumuz onu hesabınla eşleştiremedi. Uygulamayı yeniden kurarsan veya telefon değiştirirsen erişimini kaybedebilirsin. Geri yükleme birkaç saniye sürer ve bunu düzeltir.",
+  "entitlementRepairAction": "Satın almaları geri yükle",
+  "entitlementRepairBusy": "Geri yükleniyor…"
 }

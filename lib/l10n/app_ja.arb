@@ -2109,5 +2109,9 @@
   "healthConnectDenied": "権限が必要 — 設定でヘルスアクセスを有効に。",
   "healthSourceApple": "Apple Health",
   "healthSourceAndroid": "Health Connect",
-  "routinesTodayHealthTrackedTooltip": "ヘルスデータから自動で完了"
+  "routinesTodayHealthTrackedTooltip": "ヘルスデータから自動で完了",
+  "entitlementRepairTitle": "サブスクリプションを確認できませんでした",
+  "entitlementRepairBody": "購入はこの端末で有効ですが、サーバーがアカウントと照合できませんでした。再インストールや機種変更でアクセスを失う可能性があります。復元は数秒で完了します。",
+  "entitlementRepairAction": "購入を復元",
+  "entitlementRepairBusy": "復元中…"
 }

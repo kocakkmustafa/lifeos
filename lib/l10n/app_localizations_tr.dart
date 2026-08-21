@@ -11959,4 +11959,17 @@ class AppLocalizationsTr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get entitlementRepairTitle => 'Aboneliğini doğrulayamadık';
+
+  @override
+  String get entitlementRepairBody =>
+      'Satın alman bu cihazda etkin, ancak sunucumuz onu hesabınla eşleştiremedi. Uygulamayı yeniden kurarsan veya telefon değiştirirsen erişimini kaybedebilirsin. Geri yükleme birkaç saniye sürer ve bunu düzeltir.';
+
+  @override
+  String get entitlementRepairAction => 'Satın almaları geri yükle';
+
+  @override
+  String get entitlementRepairBusy => 'Geri yükleniyor…';
 }

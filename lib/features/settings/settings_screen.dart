@@ -12,6 +12,7 @@ import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
+import 'package:lifeos/features/paywall/entitlement_repair_banner.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -47,6 +48,10 @@ class SettingsScreen extends ConsumerWidget {
           Text(l10n.settingsHeroTitle,
               style: LifeType.h1(context).copyWith(fontSize: 24)),
           const SizedBox(height: 10),
+          // LIFEOS-P0-05: the production consumer of isEntitlementVerified.
+          // Renders nothing unless a paid entitlement has gone unconfirmed
+          // past the grace window; it never gates anything.
+          const EntitlementRepairBanner(),
           // NOT: Tema seçici kaldırıldı — tasarım dili bilinçli light-only
           // (5 Claude Design brief'i de böyle). Gerçek dark mode, LifeTokens'ın
           // tüm sabit renklerini brightness-aware'e taşıyan ayrı bir ark olur.

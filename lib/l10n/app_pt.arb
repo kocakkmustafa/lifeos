@@ -2109,5 +2109,9 @@
   "healthConnectDenied": "Permissão necessária — ative o acesso à saúde nas Configurações.",
   "healthSourceApple": "Apple Health",
   "healthSourceAndroid": "Health Connect",
-  "routinesTodayHealthTrackedTooltip": "Concluído automaticamente pelos seus dados de saúde"
+  "routinesTodayHealthTrackedTooltip": "Concluído automaticamente pelos seus dados de saúde",
+  "entitlementRepairTitle": "Não conseguimos confirmar a tua subscrição",
+  "entitlementRepairBody": "A tua compra está ativa neste dispositivo, mas o nosso servidor não conseguiu associá-la à tua conta. Se reinstalares ou mudares de telemóvel podes perder o acesso. Restaurar demora alguns segundos e resolve isto.",
+  "entitlementRepairAction": "Restaurar compras",
+  "entitlementRepairBusy": "A restaurar…"
 }

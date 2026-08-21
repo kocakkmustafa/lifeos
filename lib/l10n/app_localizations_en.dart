@@ -11973,4 +11973,17 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get entitlementRepairTitle => 'We couldn\'t confirm your subscription';
+
+  @override
+  String get entitlementRepairBody =>
+      'Your purchase is active on this device, but our server could not match it to your account. If you reinstall or switch phones you may lose access. Restoring takes a few seconds and fixes it.';
+
+  @override
+  String get entitlementRepairAction => 'Restore purchases';
+
+  @override
+  String get entitlementRepairBusy => 'Restoring…';
 }

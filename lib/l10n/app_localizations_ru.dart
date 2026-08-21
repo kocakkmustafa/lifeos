@@ -12009,4 +12009,17 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get entitlementRepairTitle => 'Не удалось подтвердить вашу подписку';
+
+  @override
+  String get entitlementRepairBody =>
+      'Покупка активна на этом устройстве, но наш сервер не смог связать её с вашим аккаунтом. При переустановке или смене телефона доступ может быть потерян. Восстановление занимает несколько секунд.';
+
+  @override
+  String get entitlementRepairAction => 'Восстановить покупки';
+
+  @override
+  String get entitlementRepairBusy => 'Восстановление…';
 }

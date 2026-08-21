@@ -12014,4 +12014,18 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get entitlementRepairTitle =>
+      'Não conseguimos confirmar a tua subscrição';
+
+  @override
+  String get entitlementRepairBody =>
+      'A tua compra está ativa neste dispositivo, mas o nosso servidor não conseguiu associá-la à tua conta. Se reinstalares ou mudares de telemóvel podes perder o acesso. Restaurar demora alguns segundos e resolve isto.';
+
+  @override
+  String get entitlementRepairAction => 'Restaurar compras';
+
+  @override
+  String get entitlementRepairBusy => 'A restaurar…';
 }

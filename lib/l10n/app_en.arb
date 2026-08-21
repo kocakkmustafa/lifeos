@@ -3398,29 +3398,41 @@
   "healthTrainingSessionsCount": "{count} sessions · {minutes} min",
   "@healthTrainingSessionsCount": {
     "placeholders": {
-      "count": { "type": "int" },
-      "minutes": { "type": "int" }
+      "count": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
     }
   },
   "healthBodyCompAllMeasurements": "All measurements",
   "healthBodyCompLatest": "Latest: {date}",
   "@healthBodyCompLatest": {
     "placeholders": {
-      "date": { "type": "String" }
+      "date": {
+        "type": "String"
+      }
     }
   },
   "healthStatWaist": "Waist",
   "healthMealsCount": "{count} meals",
   "@healthMealsCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "weeklyRangeLabel": "{start} – {end}",
   "@weeklyRangeLabel": {
     "placeholders": {
-      "start": { "type": "String" },
-      "end": { "type": "String" }
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
     }
   },
   "weeklyPrevWeek": "Previous week",
@@ -3433,7 +3445,9 @@
   "weeklyValueCompletions": "{count} completions",
   "@weeklyValueCompletions": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "weeklyMetricRoutines": "Routine completion",
@@ -3442,32 +3456,44 @@
   "weeklyValueHours": "{hours} h",
   "@weeklyValueHours": {
     "placeholders": {
-      "hours": { "type": "String" }
+      "hours": {
+        "type": "String"
+      }
     }
   },
   "weeklyValueLiters": "{liters} L",
   "@weeklyValueLiters": {
     "placeholders": {
-      "liters": { "type": "String" }
+      "liters": {
+        "type": "String"
+      }
     }
   },
   "weeklyValuePercent": "{pct}%",
   "@weeklyValuePercent": {
     "placeholders": {
-      "pct": { "type": "int" }
+      "pct": {
+        "type": "int"
+      }
     }
   },
   "weeklyValueScore": "{score}/100",
   "@weeklyValueScore": {
     "placeholders": {
-      "score": { "type": "int" }
+      "score": {
+        "type": "int"
+      }
     }
   },
   "weeklyInsightRange": "From notes between {start} – {end}",
   "@weeklyInsightRange": {
     "placeholders": {
-      "start": { "type": "String" },
-      "end": { "type": "String" }
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
     }
   },
   "lifeFreedomEmptyMessage": "The freedom simulator runs on your real net-worth and savings data. Add your assets and monthly savings in Finance, and you'll see when you reach financial freedom here.",
@@ -3499,7 +3525,9 @@
   "@lifeAlignmentScaleCaption": {
     "description": "Caption under the read-only alignment slider on the life dashboard.",
     "placeholders": {
-      "score": { "type": "String" }
+      "score": {
+        "type": "String"
+      }
     }
   },
   "profileChronicDiabetes": "Diabetes",
@@ -4601,7 +4629,7 @@
       }
     }
   },
-  "aiJournalCloudDisabled": "On-device AI isn\u0027t set up yet — download the model in Brain Setup and this works fully offline. Nothing is ever sent anywhere.",
+  "aiJournalCloudDisabled": "On-device AI isn't set up yet — download the model in Brain Setup and this works fully offline. Nothing is ever sent anywhere.",
   "aiJournalStatusError": "Error: {error}",
   "@aiJournalStatusError": {
     "placeholders": {
@@ -4716,7 +4744,11 @@
   "educationPomodoroUnsavedBlocks": "{count} finished focus block(s) were NOT saved because no subject was selected.",
   "educationPomodoroSavedToday": "Saved today",
   "@educationPomodoroUnsavedBlocks": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "educationPomodoroStatusDone": "done",
   "educationPomodoroDurationMinutes": "{minutes} min",
@@ -5509,5 +5541,21 @@
         "type": "int"
       }
     }
+  },
+  "entitlementRepairTitle": "We couldn't confirm your subscription",
+  "entitlementRepairBody": "Your purchase is active on this device, but our server could not match it to your account. If you reinstall or switch phones you may lose access. Restoring takes a few seconds and fixes it.",
+  "entitlementRepairAction": "Restore purchases",
+  "entitlementRepairBusy": "Restoring…",
+  "@entitlementRepairTitle": {
+    "description": "Banner shown when a paid entitlement was never confirmed by the store webhook."
+  },
+  "@entitlementRepairBody": {
+    "description": "Explains that access is intact but the purchase is not attributed to the account."
+  },
+  "@entitlementRepairAction": {
+    "description": "Button that reconciles and then restores purchases."
+  },
+  "@entitlementRepairBusy": {
+    "description": "Button label while the repair is running."
   }
 }

@@ -2109,5 +2109,9 @@
   "healthConnectDenied": "Berechtigung nötig — Gesundheitszugriff in den Einstellungen aktivieren.",
   "healthSourceApple": "Apple Health",
   "healthSourceAndroid": "Health Connect",
-  "routinesTodayHealthTrackedTooltip": "Automatisch aus deinen Gesundheitsdaten erledigt"
+  "routinesTodayHealthTrackedTooltip": "Automatisch aus deinen Gesundheitsdaten erledigt",
+  "entitlementRepairTitle": "Wir konnten dein Abo nicht bestätigen",
+  "entitlementRepairBody": "Dein Kauf ist auf diesem Gerät aktiv, aber unser Server konnte ihn deinem Konto nicht zuordnen. Bei einer Neuinstallation oder einem Gerätewechsel könntest du den Zugriff verlieren. Die Wiederherstellung dauert nur Sekunden.",
+  "entitlementRepairAction": "Käufe wiederherstellen",
+  "entitlementRepairBusy": "Wird wiederhergestellt…"
 }

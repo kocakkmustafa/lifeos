@@ -11832,4 +11832,17 @@ class AppLocalizationsKo extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get entitlementRepairTitle => '구독을 확인하지 못했습니다';
+
+  @override
+  String get entitlementRepairBody =>
+      '구매는 이 기기에서 활성 상태이지만 서버가 계정과 연결하지 못했습니다. 재설치하거나 기기를 바꾸면 접근 권한을 잃을 수 있습니다. 복원은 몇 초면 완료됩니다.';
+
+  @override
+  String get entitlementRepairAction => '구매 복원';
+
+  @override
+  String get entitlementRepairBusy => '복원 중…';
 }

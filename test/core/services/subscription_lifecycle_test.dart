@@ -20,8 +20,19 @@
 // (2026-08-05 → 08-16), so revoking on "no server row yet" would take access
 // from people who paid. What it asserts instead is that the two states are
 // DISTINGUISHABLE: a local optimistic grant must not be indistinguishable from
-// one the server confirmed. Whether an unconfirmed grant should eventually
-// expire is a policy question with money attached, and belongs to the founder.
+// one the server confirmed.
+//
+// FOUNDER DECISION 2026-08-20, after the independent review found the flag had
+// zero production consumers: the flag drives a REPAIR PROMPT, never a
+// revocation. Downgrading was considered and rejected on measurement — every
+// premium gate in this app is client-side (kPremiumGatingEnabled is a const
+// bool), so anyone able to patch activatePremium can patch isPremium too and
+// revocation buys close to nothing against a real attacker. What it would
+// reliably do is take access from people who paid. The population the flag
+// actually identifies is the one v_unattributed_purchases counts server-side:
+// buyers whose purchase carried no store account token, who are silently
+// broken today and lose everything on reinstall. They get a prompt and a
+// self-heal attempt instead.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -242,6 +253,159 @@ void main() {
       expect(second, isNot(first),
           reason: 'without this, the idempotency test above would pass on a '
               'build that never updates the expiry at all');
+    });
+  });
+
+  // LIFEOS-P0-05, the review's finding (a): before this, isEntitlementVerified
+  // had ZERO production consumers. Verified and unverified entitlements were
+  // measured to grant byte-identical access (5/9 features each), so the field
+  // asserted an invariant the app did not keep — the worst of the three
+  // possible states, because it reads as kept.
+  group('an unconfirmed grant asks to be repaired, and never revokes access',
+      () {
+    test('an unverified grant starts a repair clock', () async {
+      await premium.activatePremium(
+        transactionId: 'tx-pending',
+        expiresAt: DateTime.now().add(const Duration(days: 31)),
+        verified: false,
+      );
+      expect(premium.unverifiedSince, isNotNull,
+          reason: 'nothing records WHEN the grant went unconfirmed, so no '
+              'consumer can ever tell a webhook in flight from one that is '
+              'never coming');
+    });
+
+    test('a grant the server confirmed has no repair clock', () async {
+      await premium.activatePremium(
+        transactionId: 'tx-ok',
+        expiresAt: DateTime.now().add(const Duration(days: 31)),
+        verified: true,
+      );
+      expect(premium.unverifiedSince, isNull);
+      expect(premium.needsEntitlementRepair, isFalse);
+    });
+
+    test('a webhook confirming the grant stops the clock', () async {
+      await premium.activatePremium(
+        transactionId: 'tx-heals',
+        expiresAt: DateTime.now().add(const Duration(days: 31)),
+        verified: false,
+      );
+      await premium.debugSetUnverifiedSince(
+          DateTime.now().subtract(const Duration(days: 3)));
+      expect(premium.needsEntitlementRepair, isTrue);
+
+      // What reconcileFromServer does on an authoritative row.
+      await premium.activatePremium(
+        transactionId: 'tx-heals',
+        expiresAt: DateTime.now().add(const Duration(days: 31)),
+        verified: true,
+      );
+
+      expect(premium.needsEntitlementRepair, isFalse,
+          reason: 'the prompt keeps nagging a user whose subscription the '
+              'server has since confirmed');
+      expect(premium.unverifiedSince, isNull);
+    });
+
+    test('the prompt waits out the grace window', () async {
+      // A webhook normally lands in seconds. Prompting immediately would show
+      // every honest buyer a scary message during the seconds after paying.
+      await premium.activatePremium(
+        transactionId: 'tx-fresh',
+        expiresAt: DateTime.now().add(const Duration(days: 31)),
+        verified: false,
+      );
+      expect(premium.needsEntitlementRepair, isFalse,
+          reason: 'a grant seconds old is being called broken');
+
+      await premium.debugSetUnverifiedSince(DateTime.now()
+          .subtract(PremiumService.entitlementRepairGrace)
+          .subtract(const Duration(minutes: 1)));
+      expect(premium.needsEntitlementRepair, isTrue,
+          reason: 'a grant older than the grace window is still silent — the '
+              'unattributed buyer is never told anything is wrong');
+    });
+
+    test('the repair prompt NEVER costs the user access', () async {
+      // The whole point of the founder decision. If this ever inverts, someone
+      // has turned a support signal into a revocation.
+      await premium.activatePremium(
+        transactionId: 'tx-never-confirmed',
+        expiresAt: DateTime.now().add(const Duration(days: 31)),
+        verified: false,
+      );
+      await premium.debugSetUnverifiedSince(
+          DateTime.now().subtract(const Duration(days: 3650)));
+
+      expect(premium.needsEntitlementRepair, isTrue);
+      expect(premium.isPremium, isTrue,
+          reason: 'an unconfirmed grant was revoked — the founder decision was '
+              'explicitly a prompt, not a downgrade');
+      expect(premium.currentTier, isNot(PremiumTier.free));
+      // Named gates, not a tautology: these are what the paying user came for.
+      expect(premium.hasAccess(PremiumFeature.crossDomainInsights), isTrue,
+          reason: 'a decade-unconfirmed grant lost a Plus feature — access '
+              'must be decided by tier alone, never by verification');
+      expect(premium.hasAccess(PremiumFeature.unlimitedTrackers), isTrue);
+    });
+
+    test('a free user is never asked to repair anything', () async {
+      expect(premium.isPremium, isFalse);
+      expect(premium.needsEntitlementRepair, isFalse,
+          reason: 'someone who never bought anything is being shown a '
+              '"we could not confirm your subscription" prompt');
+    });
+
+    test('the repair clock is per-account, like the entitlement', () async {
+      await premium.activatePremium(
+        transactionId: 'tx-a',
+        expiresAt: DateTime.now().add(const Duration(days: 31)),
+        verified: false,
+      );
+      await premium.debugSetUnverifiedSince(
+          DateTime.now().subtract(const Duration(days: 3)));
+      expect(premium.needsEntitlementRepair, isTrue);
+
+      ScopeService.setCurrentUserId('user-iap-2');
+      expect(premium.needsEntitlementRepair, isFalse,
+          reason: 'the second account inherits the first one\'s repair state');
+    });
+
+    test('a cancelled account does not bequeath its repair clock to the next '
+        'purchase', () async {
+      // Asserting unverifiedSince directly after deactivation would prove
+      // nothing: the getter short-circuits on !isPremium and returns null
+      // whether or not the stored timestamp was cleared, so the sabotage that
+      // removes the clearing line survives it. (Same masking as L-164.)
+      //
+      // The reachable consequence is INHERITANCE. activatePremium keeps any
+      // timestamp already stored, so a stale one from a months-old cancelled
+      // subscription hands the next optimistic grant an already-expired grace
+      // window — the buyer is told their brand-new purchase could not be
+      // confirmed, seconds after paying.
+      await premium.activatePremium(
+        transactionId: 'tx-old',
+        expiresAt: DateTime.now().add(const Duration(days: 31)),
+        verified: false,
+      );
+      await premium.debugSetUnverifiedSince(
+          DateTime.now().subtract(const Duration(days: 90)));
+      await premium.deactivatePremium();
+
+      await premium.activatePremium(
+        transactionId: 'tx-brand-new',
+        expiresAt: DateTime.now().add(const Duration(days: 31)),
+        verified: false,
+      );
+
+      expect(premium.needsEntitlementRepair, isFalse,
+          reason: 'a purchase made seconds ago is already being called '
+              'unconfirmed — it inherited the cancelled subscription\'s clock');
+      final since = premium.unverifiedSince;
+      expect(since, isNotNull);
+      expect(DateTime.now().difference(since!).inMinutes, lessThan(5),
+          reason: 'the new grant is carrying a 90-day-old timestamp');
     });
   });
 }

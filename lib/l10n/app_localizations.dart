@@ -21573,6 +21573,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 workout} other{{count} workouts}}'**
   String daySummaryWorkouts(int count);
+
+  /// Banner shown when a paid entitlement was never confirmed by the store webhook.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t confirm your subscription'**
+  String get entitlementRepairTitle;
+
+  /// Explains that access is intact but the purchase is not attributed to the account.
+  ///
+  /// In en, this message translates to:
+  /// **'Your purchase is active on this device, but our server could not match it to your account. If you reinstall or switch phones you may lose access. Restoring takes a few seconds and fixes it.'**
+  String get entitlementRepairBody;
+
+  /// Button that reconciles and then restores purchases.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore purchases'**
+  String get entitlementRepairAction;
+
+  /// Button label while the repair is running.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring…'**
+  String get entitlementRepairBusy;
 }
 
 class _AppLocalizationsDelegate

@@ -11947,4 +11947,17 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get entitlementRepairTitle => 'لم نتمكن من تأكيد اشتراكك';
+
+  @override
+  String get entitlementRepairBody =>
+      'عملية الشراء نشطة على هذا الجهاز، لكن خادمنا لم يتمكن من ربطها بحسابك. قد تفقد الوصول عند إعادة التثبيت أو تغيير الهاتف. الاستعادة تستغرق ثوانٍ وتصلح ذلك.';
+
+  @override
+  String get entitlementRepairAction => 'استعادة المشتريات';
+
+  @override
+  String get entitlementRepairBusy => 'جارٍ الاستعادة…';
 }

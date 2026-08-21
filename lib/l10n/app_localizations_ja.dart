@@ -11822,4 +11822,17 @@ class AppLocalizationsJa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get entitlementRepairTitle => 'サブスクリプションを確認できませんでした';
+
+  @override
+  String get entitlementRepairBody =>
+      '購入はこの端末で有効ですが、サーバーがアカウントと照合できませんでした。再インストールや機種変更でアクセスを失う可能性があります。復元は数秒で完了します。';
+
+  @override
+  String get entitlementRepairAction => '購入を復元';
+
+  @override
+  String get entitlementRepairBusy => '復元中…';
 }

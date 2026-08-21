@@ -12049,4 +12049,18 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get entitlementRepairTitle =>
+      'Nous n\'avons pas pu confirmer ton abonnement';
+
+  @override
+  String get entitlementRepairBody =>
+      'Ton achat est actif sur cet appareil, mais notre serveur n\'a pas pu l\'associer à ton compte. En cas de réinstallation ou de changement de téléphone, tu pourrais perdre l\'accès. La restauration prend quelques secondes.';
+
+  @override
+  String get entitlementRepairAction => 'Restaurer les achats';
+
+  @override
+  String get entitlementRepairBusy => 'Restauration…';
 }

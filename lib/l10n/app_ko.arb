@@ -2109,5 +2109,9 @@
   "healthConnectDenied": "권한 필요 — 설정에서 건강 접근을 켜세요.",
   "healthSourceApple": "Apple Health",
   "healthSourceAndroid": "Health Connect",
-  "routinesTodayHealthTrackedTooltip": "건강 데이터에서 자동 완료"
+  "routinesTodayHealthTrackedTooltip": "건강 데이터에서 자동 완료",
+  "entitlementRepairTitle": "구독을 확인하지 못했습니다",
+  "entitlementRepairBody": "구매는 이 기기에서 활성 상태이지만 서버가 계정과 연결하지 못했습니다. 재설치하거나 기기를 바꾸면 접근 권한을 잃을 수 있습니다. 복원은 몇 초면 완료됩니다.",
+  "entitlementRepairAction": "구매 복원",
+  "entitlementRepairBusy": "복원 중…"
 }

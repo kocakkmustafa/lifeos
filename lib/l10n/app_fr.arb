@@ -2109,5 +2109,9 @@
   "healthConnectDenied": "Autorisation requise — activez l'accès santé dans les Réglages.",
   "healthSourceApple": "Apple Health",
   "healthSourceAndroid": "Health Connect",
-  "routinesTodayHealthTrackedTooltip": "Complété automatiquement depuis vos données de santé"
+  "routinesTodayHealthTrackedTooltip": "Complété automatiquement depuis vos données de santé",
+  "entitlementRepairTitle": "Nous n'avons pas pu confirmer ton abonnement",
+  "entitlementRepairBody": "Ton achat est actif sur cet appareil, mais notre serveur n'a pas pu l'associer à ton compte. En cas de réinstallation ou de changement de téléphone, tu pourrais perdre l'accès. La restauration prend quelques secondes.",
+  "entitlementRepairAction": "Restaurer les achats",
+  "entitlementRepairBusy": "Restauration…"
 }
