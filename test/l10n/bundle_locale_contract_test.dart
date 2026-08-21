@@ -44,6 +44,11 @@ Map<String, dynamic> _storeClaims() =>
 Set<String> _completeClaimLocales() =>
     (_storeClaims()['completeLocales'] as List<dynamic>).cast<String>().toSet();
 
+Set<String> _storeLocalizations() =>
+    (_storeClaims()['storeLocalizations'] as List<dynamic>)
+        .cast<String>()
+        .toSet();
+
 void main() {
   const expected = {'en', 'tr'};
 
@@ -74,4 +79,22 @@ void main() {
       expect(entry.value, expected, reason: '${entry.key} locale drift');
     }
   });
+
+  test(
+    'checker fails closed until frozen ASC includes every complete locale',
+    () async {
+      final result = await Process.run('bash', [
+        'tool/store_metadata_check.sh',
+        '--local-files-only',
+      ]);
+      final output = '${result.stdout}\n${result.stderr}';
+
+      expect(_storeLocalizations(), {'tr'});
+      expect(result.exitCode, isNonZero);
+      expect(
+        output,
+        contains("missing from frozen ASC storeLocalizations: ['en']"),
+      );
+    },
+  );
 }

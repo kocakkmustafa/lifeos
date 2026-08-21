@@ -211,13 +211,25 @@ for label, locales in local_contracts.items():
             f'{label}={sorted(locales)} != '
             f'completeLocales={sorted(complete_claimed)}')
 
+store_localizations = set(claims.get('storeLocalizations', []))
+missing_from_store = complete_claimed - store_localizations
+unexpected_in_store = store_localizations - complete_claimed
+if missing_from_store:
+    failures.append(
+        'missing from frozen ASC storeLocalizations: ' +
+        str(sorted(missing_from_store)))
+if unexpected_in_store:
+    failures.append(
+        'frozen ASC storeLocalizations absent from completeLocales: ' +
+        str(sorted(unexpected_in_store)))
+
 print('   locale completeness: ' +
       ', '.join(f'{l} {p}%' for l, p in sorted(shipped.items())))
 print('   local locale contract: ' + '; '.join(
     f'{label}={sorted(locales)}'
     for label, locales in local_contracts.items()))
 print('   pinned ASC localization records (read-only external fact): ' +
-      str(sorted(set(claims.get('storeLocalizations', [])))))
+      str(sorted(store_localizations)))
 for f in failures:
     print(f'❌ {f}')
 sys.exit(1 if failures else 0)
