@@ -18,6 +18,16 @@
 # updates when the listing changes.
 set -euo pipefail
 
+LOCAL_FILES_ONLY=0
+case "${1:-}" in
+  "") ;;
+  --local-files-only) LOCAL_FILES_ONLY=1 ;;
+  *)
+    echo "Usage: $0 [--local-files-only]" >&2
+    exit 2
+    ;;
+esac
+
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$HERE"
 CLAIMS="tool/store_claims.json"
@@ -80,35 +90,40 @@ ok "iOS version fields are driven by the Flutter build"
 # certainly does not exist. If the origin 404s the control, its status codes
 # mean something and 200 is real. If it answers 200 with the SAME body, the
 # origin cannot distinguish — and this gate must say so rather than pass.
-while IFS= read -r url; do
-  [ -z "$url" ] && continue
-  origin="$(printf '%s' "$url" | sed -E 's#^(https?://[^/]+).*#\1#')"
-  control="$origin/__store-metadata-check-control-path__"
-  code="$(curl -s -o /dev/null -w '%{http_code}' -L --max-time 25 "$url" || echo 000)"
-  ccode="$(curl -s -o /dev/null -w '%{http_code}' -L --max-time 25 "$control" || echo 000)"
-  if [ "$code" != "200" ]; then
-    bad "listing URL returned $code: $url"
-    continue
-  fi
-  # A bare origin has no path to be wrong about — its root exists by
-  # definition, so the control comparison would flag every SPA homepage and say
-  # nothing true. The failure this catches is "a PATH that does not exist
-  # answers 200", so it only applies when there is a path.
-  path="$(printf '%s' "$url" | sed -E 's#^https?://[^/]+##; s#[?#].*##')"
-  if [ "$ccode" = "200" ] && [ -n "$path" ] && [ "$path" != "/" ]; then
-    uhash="$(curl -s -L --max-time 25 "$url" | shasum | cut -d' ' -f1)"
-    chash="$(curl -s -L --max-time 25 "$control" | shasum | cut -d' ' -f1)"
-    if [ "$uhash" = "$chash" ]; then
-      bad "$url answers 200 but so does a path that cannot exist, with an
-      identical body. This origin serves one shell for every route, so its
-      status code cannot tell you the page is real — render it and look.
-      (Exactly how a support URL that shows '404 Page not found' passed.)"
+if [ "$LOCAL_FILES_ONLY" -eq 1 ]; then
+  note "local-files-only mode: live listing URLs were NOT evaluated; this is
+   not a store-ready PASS. Run the default command for the mandatory live gate."
+else
+  while IFS= read -r url; do
+    [ -z "$url" ] && continue
+    origin="$(printf '%s' "$url" | sed -E 's#^(https?://[^/]+).*#\1#')"
+    control="$origin/__store-metadata-check-control-path__"
+    code="$(curl -s -o /dev/null -w '%{http_code}' -L --max-time 25 "$url" || echo 000)"
+    ccode="$(curl -s -o /dev/null -w '%{http_code}' -L --max-time 25 "$control" || echo 000)"
+    if [ "$code" != "200" ]; then
+      bad "listing URL returned $code: $url"
       continue
     fi
-  fi
-  note "200  $url  (control $ccode)"
-done < <(python3 -c "import json;[print(u) for u in json.load(open('$CLAIMS'))['urls']]")
-[ $FAIL -eq 0 ] && ok "every listing URL answers 200 and its origin distinguishes real paths"
+    # A bare origin has no path to be wrong about — its root exists by
+    # definition, so the control comparison would flag every SPA homepage and say
+    # nothing true. The failure this catches is "a PATH that does not exist
+    # answers 200", so it only applies when there is a path.
+    path="$(printf '%s' "$url" | sed -E 's#^https?://[^/]+##; s#[?#].*##')"
+    if [ "$ccode" = "200" ] && [ -n "$path" ] && [ "$path" != "/" ]; then
+      uhash="$(curl -s -L --max-time 25 "$url" | shasum | cut -d' ' -f1)"
+      chash="$(curl -s -L --max-time 25 "$control" | shasum | cut -d' ' -f1)"
+      if [ "$uhash" = "$chash" ]; then
+        bad "$url answers 200 but so does a path that cannot exist, with an
+        identical body. This origin serves one shell for every route, so its
+        status code cannot tell you the page is real — render it and look.
+        (Exactly how a support URL that shows '404 Page not found' passed.)"
+        continue
+      fi
+    fi
+    note "200  $url  (control $ccode)"
+  done < <(python3 -c "import json;[print(u) for u in json.load(open('$CLAIMS'))['urls']]")
+  [ $FAIL -eq 0 ] && ok "every listing URL answers 200 and its origin distinguishes real paths"
+fi
 
 # ── 5. Permission strings ───────────────────────────────────────────────────
 # Apple rejects an empty or placeholder purpose string, and a capability the
@@ -136,7 +151,7 @@ fi
 # user then sees a mixture of their language and English, which is not what a
 # listing saying "available in X" leads them to expect.
 python3 - "$CLAIMS" <<'PY' || FAIL=1
-import glob, io, json, os, sys
+import glob, io, json, os, plistlib, re, sys
 claims = json.load(open(sys.argv[1]))
 threshold = claims['localeCompleteThreshold']
 complete_claimed = set(claims['completeLocales'])
@@ -166,8 +181,43 @@ if partial and not claims.get('partialLocalesDisclosed'):
         'so: ' + ', '.join(f'{l} {p}%' for l, p in sorted(partial.items())) +
         '. The app advertises them to the OS, so users see a mixture of their '
         'language and English.')
+
+with open('ios/Runner/Info.plist', 'rb') as f:
+    bundle_locales = set(plistlib.load(f).get('CFBundleLocalizations', []))
+
+generated = io.open(
+    'lib/l10n/app_localizations.dart', encoding='utf-8').read()
+supported_match = re.search(
+    r'static const List<Locale> supportedLocales\s*=\s*<Locale>\[(.*?)\];',
+    generated,
+    re.S,
+)
+if not supported_match:
+    failures.append(
+        'could not parse AppLocalizations.supportedLocales from generated Dart')
+    runtime_locales = set()
+else:
+    runtime_locales = set(re.findall(
+        r"Locale\('([^']+)'\)", supported_match.group(1)))
+
+local_contracts = {
+    'ARB files': set(shipped),
+    'AppLocalizations.supportedLocales': runtime_locales,
+    'Info.plist CFBundleLocalizations': bundle_locales,
+}
+for label, locales in local_contracts.items():
+    if locales != complete_claimed:
+        failures.append(
+            f'{label}={sorted(locales)} != '
+            f'completeLocales={sorted(complete_claimed)}')
+
 print('   locale completeness: ' +
       ', '.join(f'{l} {p}%' for l, p in sorted(shipped.items())))
+print('   local locale contract: ' + '; '.join(
+    f'{label}={sorted(locales)}'
+    for label, locales in local_contracts.items()))
+print('   pinned ASC localization records (read-only external fact): ' +
+      str(sorted(set(claims.get('storeLocalizations', [])))))
 for f in failures:
     print(f'❌ {f}')
 sys.exit(1 if failures else 0)
@@ -179,4 +229,8 @@ if [ $FAIL -ne 0 ]; then
   echo "❌ Store metadata contract FAILED"
   exit 1
 fi
-echo "✅ Store metadata contract clean"
+if [ "$LOCAL_FILES_ONLY" -eq 1 ]; then
+  echo "✅ Store metadata local-file contract clean (live gate not evaluated)"
+else
+  echo "✅ Store metadata contract clean"
+fi

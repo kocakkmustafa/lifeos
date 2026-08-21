@@ -20,15 +20,7 @@
 	<!-- Store-visible language list — keep in sync with lib/l10n/app_*.arb. -->
 	<key>CFBundleLocalizations</key>
 	<array>
-		<string>ar</string>
-		<string>de</string>
 		<string>en</string>
-		<string>es</string>
-		<string>fr</string>
-		<string>ja</string>
-		<string>ko</string>
-		<string>pt</string>
-		<string>ru</string>
 		<string>tr</string>
 	</array>
 	<!-- Supabase auth deep links (password recovery e-postası buraya döner):
