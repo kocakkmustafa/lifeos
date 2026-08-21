@@ -447,8 +447,20 @@ class PremiumService {
     // payer's tier. Someone genuinely stranded on guest still has Restore
     // Purchases, which attributes through the store rather than through a
     // guess.
+    // ...and only when the account arrived by RESTORING a session that
+    // already existed. Limiting it to the session was not enough — the
+    // reviewer's own attack showed a stranger signing in during that same run
+    // still walked off with the tier, because "same run" is not "same person".
+    // AuthChangeEvent.initialSession is the library's own name for the race
+    // this exists for.
+    //
+    // A payer who really was signed out and signs in by hand is blocked too.
+    // That is deliberate: we cannot tell them from the stranger, and they have
+    // Restore Purchases, which attributes through the store instead of through
+    // a guess we would be making on their behalf.
     final isProvisional = adoptedBy == ScopeService.guestScope &&
-        _adoptedGuestThisSession;
+        _adoptedGuestThisSession &&
+        ScopeService.isRestoredSession;
     final canClaim = isProvisional && scope != ScopeService.guestScope;
     if (meta[_adoptionFlag] == true && !canClaim) return;
 

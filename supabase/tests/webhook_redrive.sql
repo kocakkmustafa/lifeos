@@ -463,6 +463,48 @@ BEGIN
     RAISE EXCEPTION 'ROW FROZEN: a far-future store_event_at became an unbeatable mark, so every later notification is discarded (status=%) — the subscription can never end and nothing reports it', got;
   END IF;
 
+  -- R2 round-3 sabotage survivor: the redrive's OWN clock guard was unpinned.
+  -- The "row frozen" assertion above is satisfied by the TRIGGER bound alone,
+  -- so deleting the redrive's dead-letter branch changed nothing observable —
+  -- proven by the reviewer, who reverted exactly that half and watched the
+  -- contract stay green.
+  --
+  -- The two halves do different jobs. The trigger stops an implausible clock
+  -- becoming an unbeatable mark; the redrive stops us REPLAYING such an event
+  -- at all. Without the second, the payload is still applied — writing its
+  -- content over a live row and recording applied_on_redrive — it merely fails
+  -- to freeze anything. An event whose clock we do not believe should reach a
+  -- human, not the table.
+  INSERT INTO public.subscriptions (
+    user_id, store, product_id, tier, period, status,
+    original_transaction_id, store_event_at)
+  VALUES (uid, 'apple', 'pro_monthly', 'pro', 'monthly', 'active',
+          'otid-future', '2026-08-20T10:00:00Z');
+
+  INSERT INTO public.webhook_events (
+    store, event_id, user_id, original_transaction_id,
+    notification_type, outcome, redrive_payload)
+  VALUES ('apple', 'evt-future', uid, 'otid-future', 'EXPIRED', 'error',
+          jsonb_build_object(
+            'user_id', uid, 'store', 'apple', 'product_id', 'pro_monthly',
+            'tier', 'free', 'period', 'monthly', 'status', 'expired',
+            'original_transaction_id', 'otid-future',
+            'store_event_at', 'infinity'));
+
+  PERFORM public.redrive_failed_subscription_writes();
+
+  SELECT outcome INTO got FROM public.webhook_events
+   WHERE event_id = 'evt-future';
+  IF got <> 'dead_letter' THEN
+    RAISE EXCEPTION 'IMPLAUSIBLE CLOCK REPLAYED: an event dated at infinity was left queued (outcome=%) instead of being handed to a human — we cannot order it, so replaying it is a guess', got;
+  END IF;
+
+  SELECT status INTO got FROM public.subscriptions
+   WHERE original_transaction_id = 'otid-future';
+  IF got <> 'active' THEN
+    RAISE EXCEPTION 'IMPLAUSIBLE CLOCK APPLIED: a payload we refuse to trust the timing of still overwrote a live subscription (status=%)', got;
+  END IF;
+
   -- A drain that nothing calls drains nothing. This is the same defect the
   -- P0-05 review found in isEntitlementVerified — correct code, zero
   -- consumers — so the schedule is asserted, not assumed.

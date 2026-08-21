@@ -20,6 +20,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 
+import 'package:supabase_flutter/supabase_flutter.dart';
+
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/device_id_service.dart';
 import 'package:lifeos/core/services/premium_service.dart';
@@ -41,6 +43,8 @@ void main() {
   });
 
   tearDown(() async {
+    ScopeService.debugResetInteractiveAuthForTesting();
+    PremiumService.debugEndAdoptionSessionForTesting();
     ScopeService.setCurrentUserId(null);
     EncryptedBoxOpener.debugCipherProvider = null;
     await Hive.deleteFromDisk();
@@ -370,6 +374,7 @@ void main() {
           reason: 'guest must still hold it — a purchase made signed out is '
               'genuinely device-local');
 
+      ScopeService.setSessionRestoredOnly(true);
       ScopeService.setCurrentUserId(userA); // session arrives a moment later
       await PremiumService.adoptLegacyEntitlementForCurrentScope();
 
@@ -383,6 +388,103 @@ void main() {
       expect(const PremiumService().isPremium, isFalse,
           reason: 'the entitlement was duplicated onto two scopes instead of '
               'moved');
+    });
+
+    test('only initialSession counts as a restore', () {
+      // The claim's entire safety now rests on this classification, so it is
+      // enumerated rather than spot-checked. AuthChangeEvent.initialSession is
+      // the library's own name for "a session that already existed, finishing
+      // its restore"; every other event is somebody authenticating, and on a
+      // shared device that is usually a different person.
+      expect(ScopeService.isRestoreEvent(AuthChangeEvent.initialSession),
+          isTrue);
+      for (final e in const [
+        AuthChangeEvent.signedIn,
+        AuthChangeEvent.signedOut,
+        AuthChangeEvent.passwordRecovery,
+        AuthChangeEvent.tokenRefreshed,
+        AuthChangeEvent.userUpdated,
+        AuthChangeEvent.mfaChallengeVerified,
+      ]) {
+        expect(ScopeService.isRestoreEvent(e), isFalse,
+            reason: '$e is being treated as a session restore, so an account '
+                'arriving through it can claim the legacy entitlement');
+      }
+    });
+
+    test('the auth stream actually feeds that classification', () {
+      // L-183's lesson applied: a correct rule wired at the wrong place, or not
+      // wired at all, looks identical to the analyzer. The mapping lives inside
+      // SupabaseAuthService.onAuthStateChange, which needs a live Supabase
+      // client to exercise, so this anchors the wiring on the two identifiers
+      // the compiler enforces.
+      final src =
+          File('lib/core/services/auth_service.dart').readAsStringSync();
+      expect(src.contains('setSessionRestoredOnly'), isTrue,
+          reason: 'nothing tells ScopeService what kind of auth event this is, '
+              'so the flag keeps whatever the previous event left behind');
+      expect(src.contains('isRestoreEvent'), isTrue,
+          reason: 'the stream sets the flag without going through the '
+              'classification, so the enumerated table above governs nothing');
+    });
+
+    test('a stranger signing in during the SAME session cannot claim either',
+        () async {
+      // The reviewer's R3-a attack, which failed against the session-only
+      // narrowing. "Same run" is not "same person": if the payer's session
+      // never restores and somebody else signs in, they were still handed the
+      // tier. The claim now additionally requires that no one AUTHENTICATED —
+      // a restored session never calls signInWithPassword/signUp.
+      await HiveService.writeAppMeta({
+        ...?HiveService.readAppMeta(),
+        'isPremium': true,
+        'subscriptionTier': 'pro',
+        'premiumVerified': true,
+        'premiumExpiresAt':
+            DateTime.now().add(const Duration(days: 300)).toIso8601String(),
+      });
+
+      ScopeService.setCurrentUserId(null);
+      await PremiumService.adoptLegacyEntitlementForCurrentScope();
+
+      // Same app run — but this account arrived by AUTHENTICATING, not by a
+      // session restore. Anything that is not AuthChangeEvent.initialSession
+      // leaves this false.
+      ScopeService.setSessionRestoredOnly(false);
+      ScopeService.setCurrentUserId(userB);
+      await PremiumService.adoptLegacyEntitlementForCurrentScope();
+
+      expect(const PremiumService().isPremium, isFalse,
+          reason: 'a non-paying account signed in and took the payer\'s tier '
+              'within the same session');
+    });
+
+    test('a session that merely RESTORES still claims (positive control)',
+        () async {
+      // The whole reason the claim exists. If this ever goes red the guard has
+      // stopped distinguishing and started just refusing.
+      await HiveService.writeAppMeta({
+        ...?HiveService.readAppMeta(),
+        'isPremium': true,
+        'subscriptionTier': 'pro',
+        'premiumVerified': true,
+        'premiumExpiresAt':
+            DateTime.now().add(const Duration(days: 300)).toIso8601String(),
+      });
+
+      ScopeService.setCurrentUserId(null);
+      await PremiumService.adoptLegacyEntitlementForCurrentScope();
+
+      // AuthChangeEvent.initialSession: Supabase finished restoring the
+      // session that was already there.
+      ScopeService.setSessionRestoredOnly(true);
+      ScopeService.setCurrentUserId(userA);
+      await PremiumService.adoptLegacyEntitlementForCurrentScope();
+
+      expect(const PremiumService().isPremium, isTrue,
+          reason: 'the subscriber whose session restored late lost their own '
+              'entitlement — this guard is now refusing rather than choosing');
+      expect(const PremiumService().currentTier, PremiumTier.pro);
     });
 
     test('a housemate signing in on a later launch cannot claim the payer\'s '
@@ -412,6 +514,10 @@ void main() {
       // The app restarts: whatever was provisional about this session is over.
       PremiumService.debugEndAdoptionSessionForTesting();
 
+      // Presented as a RESTORE on purpose, so the session boundary is the only
+      // thing refusing this claim — otherwise the test would pass for the
+      // wrong reason once the restore check exists.
+      ScopeService.setSessionRestoredOnly(true);
       ScopeService.setCurrentUserId(userB); // the housemate
       await PremiumService.adoptLegacyEntitlementForCurrentScope();
 
