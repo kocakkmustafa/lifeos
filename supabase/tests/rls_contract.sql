@@ -194,11 +194,38 @@ BEGIN
   --   genuinely needs to cross the RLS boundary. Dormant (the household
   --   surface is 42P17-broken, see _excluded) but EXECUTE-able by every
   --   authenticated user, so it is held to the search_path rule below.
+  --   redrive_failed_subscription_writes — replays store notifications whose
+  --   write failed. Its caller is pg_cron, which has no session user and
+  --   therefore no RLS identity to act under; the rows it repairs belong to
+  --   whichever subscriber the notification was about, so acting as any single
+  --   user would be wrong rather than merely inconvenient. Unlike the
+  --   invitation function it is NOT reachable by anyone: EXECUTE is revoked
+  --   from public/anon/authenticated, asserted below.
   SELECT string_agg(p.proname, ', ' ORDER BY p.proname) INTO missing
   FROM pg_proc p
   JOIN pg_namespace ns ON ns.oid = p.pronamespace
   WHERE ns.nspname = 'public' AND p.prosecdef
-    AND p.proname NOT IN ('consume_household_invitation');
+    AND p.proname NOT IN ('consume_household_invitation',
+                          'redrive_failed_subscription_writes');
+
+  -- The allowlist entry above claims the re-drive is unreachable. Claims about
+  -- privileges rot the moment someone re-creates the function without the
+  -- revoke, so it is measured rather than trusted: CREATE OR REPLACE keeps the
+  -- existing grants, but a DROP + CREATE silently restores the default EXECUTE
+  -- to public, which would hand every authenticated user a SECURITY DEFINER
+  -- function that writes subscriptions.
+  IF EXISTS (
+    SELECT 1
+      FROM pg_proc p
+      JOIN pg_namespace ns ON ns.oid = p.pronamespace
+     WHERE ns.nspname = 'public'
+       AND p.proname = 'redrive_failed_subscription_writes'
+       AND (has_function_privilege('anon', p.oid, 'EXECUTE')
+            OR has_function_privilege('authenticated', p.oid, 'EXECUTE'))
+  ) THEN
+    RAISE EXCEPTION
+      'redrive_failed_subscription_writes is EXECUTE-able by anon/authenticated — a SECURITY DEFINER function that writes subscriptions is reachable by every signed-in user';
+  END IF;
   IF missing IS NOT NULL THEN
     RAISE EXCEPTION
       'SECURITY DEFINER function(s) % in public run as their owner and bypass RLS for every caller. If one is genuinely needed, allowlist it above with a reason.',

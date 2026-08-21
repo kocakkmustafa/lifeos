@@ -200,6 +200,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
       notificationType: payload.notificationType,
       outcome: "error",
       detail: { message: error.message },
+      // Apple's own retry covers the next few minutes; this covers what
+      // happens after its window closes, which is when a paying subscriber
+      // would otherwise silently lose a renewal.
+      redrivePayload: row as unknown as Record<string, unknown>,
     });
     return jsonResponse({ error: "db_upsert_failed" }, 500);
   }
@@ -259,6 +263,13 @@ async function recordWebhookEvent(
     notificationType?: string | null;
     outcome: string;
     detail?: Record<string, unknown> | null;
+    /**
+     * The subscriptions row this event was trying to write. Saved ONLY on a
+     * failure, so redrive_failed_subscription_writes has something to replay.
+     * Recording that a write failed without recording what it was writing is
+     * visibility, not recovery — the state the P0-05 review found.
+     */
+    redrivePayload?: Record<string, unknown> | null;
   },
 ): Promise<"new" | "duplicate" | "unknown"> {
   try {
@@ -273,6 +284,7 @@ async function recordWebhookEvent(
       notification_type: fields.notificationType ?? null,
       outcome: fields.outcome,
       detail: fields.detail ?? null,
+      redrive_payload: fields.redrivePayload ?? null,
     });
     if (!error) return "new";
     // 23505 = unique_violation → Apple is retrying one we already handled.
