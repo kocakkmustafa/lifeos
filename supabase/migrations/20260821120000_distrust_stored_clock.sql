@@ -22,6 +22,15 @@
 -- would stop NEW bad rows and leave every already-frozen row stuck forever,
 -- needing a manual data fix that the trigger would then discard. This one
 -- self-heals rows already in the field on their next notification.
+--
+-- THE HEALING WRITE IS DELIBERATELY UNORDERED, and that is not the bug this
+-- fixes coming back. Once the stored mark is treated as absent there is nothing
+-- to compare against, so exactly ONE write gets in unchecked — including a
+-- stale one. Measured: a frozen row healed by a stale 2020 notification accepts
+-- it, and from the very next write ordering is fully restored (an older 2019
+-- event bounces, a newer 2026 event applies). The alternative to accepting one
+-- stale write is staying frozen forever, so the end state strictly dominates.
+-- The window is one write wide, by construction.
 create or replace function public.subscriptions_reject_stale_notification()
 returns trigger
 language plpgsql
