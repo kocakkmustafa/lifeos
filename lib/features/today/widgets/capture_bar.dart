@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/features/brain/mood_brain_controller.dart';
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
-import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/features/today/data/capture_event_store.dart';
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 import 'package:lifeos/features/today/presentation/widgets/capture_confirm_sheet.dart';
@@ -41,12 +40,7 @@ class _CaptureBarState extends ConsumerState<CaptureBar> {
     final parsed = parseQuickCapture(text);
     if (parsed.isEmpty) return;
 
-    // Onay sayfası tutarları kullanıcının GERÇEK para birimiyle göstersin.
-    // Parser dahili olarak `unit: 'tl'` üretiyor; sabit "tl" basmak İngilizce
-    // arayüzde Today ekranındaki "$" ile çelişiyordu.
-    final symbol = ref.read(currencySymbolProvider).value ?? r'$';
-    final selected =
-        await CaptureConfirmSheet.show(context, parsed, currencySymbol: symbol);
+    final selected = await CaptureConfirmSheet.show(context, parsed);
     if (!mounted || selected == null) return; // iptal — hiçbir şey yazılmadı
 
     setState(() => _busy = true);
