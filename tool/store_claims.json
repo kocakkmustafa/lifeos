@@ -1,0 +1,38 @@
+{
+  "_comment": [
+    "LIFEOS-P0-06 — what the LIVE App Store listing says, pinned so the build can",
+    "be checked against it. Measured from App Store Connect on 2026-08-21:",
+    "app 6771527233, version 1.6.0 READY_FOR_SALE, one localization ('tr').",
+    "",
+    "Update this file whenever the listing changes. It is the store side of the",
+    "comparison; tool/store_metadata_check.sh reads the binary side out of the",
+    "repo. Neither half can drift without the gate noticing."
+  ],
+  "version": "1.6.0",
+  "bundleId": "com.mustafakaankocak.lifeos",
+  "ascAppId": "6771527233",
+  "primaryLocale": "tr",
+  "storeLocalizations": ["tr"],
+  "urls": [
+    "https://lifeos.app",
+    "https://lifeos.app/destek",
+    "https://lifeos-legal.vercel.app/#privacy"
+  ],
+  "localeCompleteThreshold": 100,
+  "completeLocales": ["en", "tr"],
+  "partialLocalesDisclosed": false,
+  "_partialLocalesNote": [
+    "Set to false ON PURPOSE, so the gate fails and states the defect rather",
+    "than blessing it. Measured 2026-08-21: ar/de/es/fr/ja/ko/pt/ru are each 58%",
+    "translated (2100 of 3579 keys), and Flutter derives supportedLocales from",
+    "the ARB files that exist — so the app advertises all ten languages to the",
+    "OS. The live listing says 'Diğer dillerde uygulama İngilizce görünür'",
+    "(in other languages the app appears in English). It does not: those users",
+    "see a 58/42 mixture of their own language and English.",
+    "",
+    "Two honest ways out, and the choice is the founder's because it changes",
+    "what the product promises: finish the eight translations, or stop shipping",
+    "them so the listing's sentence becomes true. Flipping this flag to true",
+    "with a reworded listing is a third, and the weakest."
+  ]
+}
