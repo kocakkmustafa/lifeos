@@ -1087,6 +1087,41 @@ class HiveService {
     return value == null ? null : Map<String, dynamic>.from(value);
   }
 
+  /// Sub-key of the per-scope `app_meta` slice holding the paid entitlement.
+  ///
+  /// LIFEOS-P0-05: the entitlement used to live at the TOP level of `app_meta`,
+  /// next to `deviceId` and `schemaVersion`. That half of the map is
+  /// device-wide on purpose — most of what it holds identifies the INSTALL —
+  /// and the entitlement inherited that visibility, so the second account to
+  /// sign in on a shared or resold phone read the first account's paid tier.
+  ///
+  /// The other half, `meta['scopes'][scope]`, already existed and is already
+  /// handled correctly everywhere that matters: [_wipeAppMetaForCurrentScope]
+  /// removes only the current scope's slice and leaves other accounts' alone.
+  /// Putting the entitlement there rather than in a new parallel map means an
+  /// account deletion cannot take every other account's entitlement with it.
+  ///
+  /// Nested under one sub-key rather than spread across the slice so it cannot
+  /// collide with the other scoped-meta writers, and so a field added later
+  /// lands inside the account boundary by construction.
+  static const String _entitlementKey = 'entitlement';
+
+  /// The current account's entitlement record, or null if it has none.
+  ///
+  /// There is deliberately NO fallback to the legacy top-level keys: a
+  /// fallback read is exactly the leak this replaces, since every scope would
+  /// fall back to the same map. Legacy state is MOVED once, by
+  /// `PremiumService.adoptLegacyEntitlementForCurrentScope`.
+  static Map<String, dynamic>? readEntitlement() {
+    if (!_initialized) return null;
+    final raw = readScopedMeta()[_entitlementKey];
+    return raw is Map ? Map<String, dynamic>.from(raw) : null;
+  }
+
+  static Future<void> writeEntitlement(Map<String, dynamic> record) async {
+    await updateScopedMeta({_entitlementKey: record});
+  }
+
   /// Kullanıcı profili (Ben → Kimliğin). `app_meta` içinde tek harita.
   ///
   /// NEDEN BURADA (DEFTER L-023, 2026-07-25): profil ekranı mock değerlerle

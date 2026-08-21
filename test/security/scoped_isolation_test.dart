@@ -21,6 +21,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 
@@ -99,6 +100,240 @@ void main() {
           reason: '"$name" lost user A\'s own row across an account switch');
     }
     expect(boxesLeaking('B'), isEmpty);
+  });
+
+  // LIFEOS-P0-05 — the paid entitlement is not in a scoped BOX at all.
+  //
+  // It lives in `app_meta`, the one Hive box deliberately left unscoped
+  // because most of what it holds — deviceId, schemaVersion, crash-reporting
+  // consent — genuinely belongs to the device rather than to an account. The
+  // entitlement was written into that same flat map, so it inherited
+  // device-wide visibility: the second person to sign in on a shared or
+  // resold phone reads the first person's paid tier.
+  //
+  // Isolation here therefore has to be per-KEY, not per-box, which is why the
+  // box-derived sweep above cannot cover it.
+  group('paid entitlement is owned by an account, not by the device', () {
+    Future<void> grantTo(String scope) async {
+      ScopeService.setCurrentUserId(scope);
+      await const PremiumService().activatePremium(
+        transactionId: 'txn-$scope',
+        expiresAt: DateTime.now().add(const Duration(days: 30)),
+        verified: true,
+      );
+      await HiveService.writeEntitlement({
+        ...?HiveService.readEntitlement(),
+        'subscriptionTier': 'pro',
+      });
+    }
+
+    test('a second account on the same device does not inherit the first\'s '
+        'premium', () async {
+      await grantTo(userA);
+
+      ScopeService.setCurrentUserId(userB);
+
+      const premium = PremiumService();
+      expect(premium.isPremium, isFalse,
+          reason: 'user B reads user A\'s paid entitlement on this device');
+      expect(premium.currentTier, PremiumTier.free);
+      expect(premium.isEntitlementVerified, isFalse);
+    });
+
+    test('the first account keeps its own premium across the switch '
+        '(positive control)', () async {
+      await grantTo(userA);
+      ScopeService.setCurrentUserId(userB);
+      ScopeService.setCurrentUserId(userA);
+
+      const premium = PremiumService();
+      expect(premium.isPremium, isTrue,
+          reason: 'scoping the entitlement must not cost the owner their own '
+              'access — that would be worse than the leak it fixes');
+      expect(premium.currentTier, PremiumTier.pro);
+    });
+
+    test('signing out does not hand the account\'s premium to guest',
+        () async {
+      await grantTo(userA);
+
+      ScopeService.setCurrentUserId(null);
+
+      expect(const PremiumService().isPremium, isFalse,
+          reason: 'after sign-out the device still grants the paid tier');
+    });
+
+    test('deactivating one account does not revoke the other\'s premium',
+        () async {
+      await grantTo(userA);
+      await grantTo(userB);
+
+      ScopeService.setCurrentUserId(userA);
+      await const PremiumService().deactivatePremium();
+
+      ScopeService.setCurrentUserId(userB);
+      expect(const PremiumService().isPremium, isTrue,
+          reason: 'a cancellation on one account cleared the other\'s '
+              'entitlement — the same shared-blob bug, in the write direction');
+    });
+
+    test('device-wide app_meta keys stay device-wide', () async {
+      // The fix must not over-correct. deviceId and schemaVersion identify the
+      // INSTALL; scoping them would mint a new device identity per account and
+      // re-run migrations on every sign-in.
+      await HiveService.writeAppMeta({
+        ...?HiveService.readAppMeta(),
+        'deviceId': 'device-xyz',
+        'schemaVersion': 21,
+      });
+
+      ScopeService.setCurrentUserId(userA);
+      expect(HiveService.readAppMeta()?['deviceId'], 'device-xyz');
+      expect(HiveService.readSchemaVersion(), 21);
+
+      ScopeService.setCurrentUserId(userB);
+      expect(HiveService.readAppMeta()?['deviceId'], 'device-xyz');
+      expect(HiveService.readSchemaVersion(), 21);
+    });
+
+    test('wiping one account does not destroy the other account\'s '
+        'entitlement', () async {
+      // The obvious way to scope this — a new top-level `entitlements` map
+      // keyed by scope — passes every isolation test above and still loses
+      // every OTHER account's entitlement the first time anyone deletes their
+      // account, because the app_meta wipe keeps an allowlist of top-level
+      // keys and drops the rest. Storing the record inside the per-scope slice
+      // the wipe already understands is what makes this hold.
+      await grantTo(userA);
+      await grantTo(userB);
+
+      ScopeService.setCurrentUserId(userA);
+      await HiveService.clearAllUserData();
+
+      ScopeService.setCurrentUserId(userB);
+      expect(const PremiumService().isPremium, isTrue,
+          reason: 'deleting account A took account B\'s paid entitlement with '
+              'it');
+
+      ScopeService.setCurrentUserId(userA);
+      expect(const PremiumService().isPremium, isFalse,
+          reason: 'the wiped account kept its entitlement (positive control)');
+    });
+
+    test('a legacy top-level entitlement grants nothing until it is adopted',
+        () async {
+      // Pins the absence of a FALLBACK read, which is the tempting way to keep
+      // old installs working and is the device-wide leak restored verbatim:
+      // every scope would fall back to the same flat map. The adopt-once test
+      // below cannot pin this, because adoption REMOVES the legacy keys — it
+      // proves the removal, not that a scope ignores them while they exist.
+      await HiveService.writeAppMeta({
+        ...?HiveService.readAppMeta(),
+        'isPremium': true,
+        'subscriptionTier': 'pro',
+        'premiumVerified': true,
+        'premiumExpiresAt':
+            DateTime.now().add(const Duration(days: 30)).toIso8601String(),
+      });
+
+      ScopeService.setCurrentUserId(userA);
+      expect(const PremiumService().isPremium, isFalse,
+          reason: 'the entitlement is being read out of the flat app_meta map '
+              'again — every account on this device now shares it');
+      expect(const PremiumService().currentTier, PremiumTier.free);
+      expect(const PremiumService().isEntitlementVerified, isFalse);
+    });
+
+    test('an entitlement written before this change is adopted once, by the '
+        'scope that is active when the app upgrades', () async {
+      // Existing installs have the entitlement at the TOP level of app_meta.
+      // Dropping it would log every current subscriber out of what they paid
+      // for, so it is adopted — but exactly once, into one scope, rather than
+      // read as a fallback by everyone (the fallback IS the leak).
+      await HiveService.writeAppMeta({
+        ...?HiveService.readAppMeta(),
+        'isPremium': true,
+        'subscriptionTier': 'plus',
+        'premiumTransactionId': 'legacy-txn',
+        'premiumExpiresAt':
+            DateTime.now().add(const Duration(days: 30)).toIso8601String(),
+        'premiumVerified': true,
+      });
+
+      ScopeService.setCurrentUserId(userA);
+      await PremiumService.adoptLegacyEntitlementForCurrentScope();
+
+      expect(const PremiumService().isPremium, isTrue,
+          reason: 'the upgrading subscriber lost the premium they paid for');
+      expect(const PremiumService().currentTier, PremiumTier.plus);
+
+      ScopeService.setCurrentUserId(userB);
+      await PremiumService.adoptLegacyEntitlementForCurrentScope();
+      expect(const PremiumService().isPremium, isFalse,
+          reason: 'adoption ran a second time and handed the legacy '
+              'entitlement to another account as well');
+    });
+    test('adoption leaves no legacy entitlement behind in the flat map',
+        () async {
+      // Adoption has two independent guards — the one-shot flag and removing
+      // the legacy keys — and each alone is enough for the happy path, so
+      // neither was pinned until this test and the next one separated them.
+      // A stale `isPremium: true` sitting in the device-wide map is exactly
+      // the artefact the next reader reintroduces a fallback read for.
+      await HiveService.writeAppMeta({
+        ...?HiveService.readAppMeta(),
+        'isPremium': true,
+        'subscriptionTier': 'pro',
+        'premiumVerified': true,
+        'premiumExpiresAt':
+            DateTime.now().add(const Duration(days: 30)).toIso8601String(),
+      });
+
+      ScopeService.setCurrentUserId(userA);
+      await PremiumService.adoptLegacyEntitlementForCurrentScope();
+
+      final meta = HiveService.readAppMeta() ?? {};
+      for (final key in const [
+        'isPremium',
+        'subscriptionTier',
+        'subscriptionProductId',
+        'premiumTransactionId',
+        'premiumExpiresAt',
+        'premiumVerified',
+      ]) {
+        expect(meta.containsKey(key), isFalse,
+            reason: 'adoption copied "$key" instead of moving it — the '
+                'device-wide entitlement is still sitting in app_meta');
+      }
+      expect(const PremiumService().isPremium, isTrue,
+          reason: 'positive control: the adopter still holds the entitlement');
+    });
+
+    test('legacy keys written again after adoption are never adopted a second '
+        'time', () async {
+      // Pins the one-shot flag on its own. Removal cannot cover this: the keys
+      // are back. A restore-from-backup that re-injects an old flat app_meta,
+      // or a resurrected write path, is how they return — and the account that
+      // happens to sign in next must not inherit them.
+      ScopeService.setCurrentUserId(userA);
+      await PremiumService.adoptLegacyEntitlementForCurrentScope();
+
+      await HiveService.writeAppMeta({
+        ...?HiveService.readAppMeta(),
+        'isPremium': true,
+        'subscriptionTier': 'pro',
+        'premiumVerified': true,
+        'premiumExpiresAt':
+            DateTime.now().add(const Duration(days: 30)).toIso8601String(),
+      });
+
+      ScopeService.setCurrentUserId(userB);
+      await PremiumService.adoptLegacyEntitlementForCurrentScope();
+
+      expect(const PremiumService().isPremium, isFalse,
+          reason: 'adoption ran twice — a reappearing legacy record was handed '
+              'to the next account to sign in');
+    });
   });
 
   test('guest data written before sign-in stays out of the account scope',

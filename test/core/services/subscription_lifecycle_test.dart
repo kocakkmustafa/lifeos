@@ -188,7 +188,7 @@ void main() {
       );
 
       final stored = DateTime.parse(
-          HiveService.readAppMeta()!['premiumExpiresAt'] as String);
+          HiveService.readEntitlement()!['premiumExpiresAt'] as String);
       expect(stored.difference(renewed).inSeconds.abs(), lessThan(2),
           reason: 'the server said the subscription now runs to $renewed and '
               'the stored expiry stayed at $original — a paying subscriber '
@@ -207,14 +207,14 @@ void main() {
         expiresAt: expiry,
         verified: false,
       );
-      final first = HiveService.readAppMeta()?['premiumExpiresAt'] as String?;
+      final first = HiveService.readEntitlement()?['premiumExpiresAt'] as String?;
 
       await premium.activatePremium(
         transactionId: 'tx-dup',
         expiresAt: expiry.add(const Duration(days: 31)),
         verified: false,
       );
-      final second = HiveService.readAppMeta()?['premiumExpiresAt'] as String?;
+      final second = HiveService.readEntitlement()?['premiumExpiresAt'] as String?;
 
       expect(second, first,
           reason: 'a re-emitted local purchase for the SAME transaction '
@@ -230,14 +230,14 @@ void main() {
         expiresAt: expiry,
         verified: false,
       );
-      final first = HiveService.readAppMeta()?['premiumExpiresAt'] as String?;
+      final first = HiveService.readEntitlement()?['premiumExpiresAt'] as String?;
 
       await premium.activatePremium(
         transactionId: 'tx-b-renewal',
         expiresAt: expiry.add(const Duration(days: 31)),
         verified: false,
       );
-      final second = HiveService.readAppMeta()?['premiumExpiresAt'] as String?;
+      final second = HiveService.readEntitlement()?['premiumExpiresAt'] as String?;
 
       expect(second, isNot(first),
           reason: 'without this, the idempotency test above would pass on a '

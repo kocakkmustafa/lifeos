@@ -338,8 +338,11 @@ class SubscriptionService {
       // unconfirmed until reconcileFromServer sees the row the webhook wrote.
       verified: false,
     );
-    await HiveService.writeAppMeta({
-      ...?HiveService.readAppMeta(),
+    // Scoped, not top-level app_meta: these two fields ARE the entitlement's
+    // tier, and leaving them in the flat map would keep serving the previous
+    // account's plan to whoever signs in next (LIFEOS-P0-05).
+    await HiveService.writeEntitlement({
+      ...?HiveService.readEntitlement(),
       'subscriptionTier': tier.name,
       'subscriptionProductId': purchase.productID,
     });

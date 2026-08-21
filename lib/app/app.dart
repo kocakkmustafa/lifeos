@@ -42,8 +42,16 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
     );
     final authService = ref.read(authServiceProvider);
     ScopeService.setCurrentUserId(authService.currentUser?.id);
+    // LIFEOS-P0-05: an install that predates per-account entitlements holds it
+    // in the flat app_meta map. Adopt it here — the first point at which the
+    // scope reflects the restored session, so the upgrading subscriber adopts
+    // their OWN entitlement — and again on each auth change, so an install
+    // whose first launch after the upgrade happened signed out still resolves.
+    // The call is idempotent; it runs at most once per install.
+    unawaited(PremiumService.adoptLegacyEntitlementForCurrentScope());
     _authSub = authService.onAuthStateChange.listen((user) {
       ScopeService.setCurrentUserId(user?.id);
+      unawaited(PremiumService.adoptLegacyEntitlementForCurrentScope());
       WidgetsBinding.instance.addPostFrameCallback((_) {
         ref.read(appRefreshProvider.notifier).bump();
       });

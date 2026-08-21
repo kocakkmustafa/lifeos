@@ -28,8 +28,7 @@ class PremiumService {
     if (!kPremiumGatingEnabled) return true;
     if (kDevMode) return true;
     if (isExpired) return false;
-    final meta = HiveService.readAppMeta() ?? {};
-    return meta['isPremium'] as bool? ?? false;
+    return HiveService.readEntitlement()?['isPremium'] as bool? ?? false;
   }
 
   /// Resolve the user's current subscription tier — drives paywall UI,
@@ -39,8 +38,8 @@ class PremiumService {
     if (kDevMode) return PremiumTier.pro;
     if (!isPremium) return PremiumTier.free;
     if (isExpired) return PremiumTier.expired;
-    final meta = HiveService.readAppMeta() ?? {};
-    final tierName = meta['subscriptionTier'] as String?;
+    final tierName =
+        HiveService.readEntitlement()?['subscriptionTier'] as String?;
     switch (tierName) {
       case 'pro':
         return PremiumTier.pro;
@@ -118,7 +117,7 @@ class PremiumService {
         // `expires_at` boş dönen bir satırda YILLIK abone 31 gün sonra
         // offline "süresi dolmuş" olurdu. Süre artık ürün kimliğinden.
         final productId =
-            HiveService.readAppMeta()?['subscriptionProductId'] as String?;
+            HiveService.readEntitlement()?['subscriptionProductId'] as String?;
         final fallback = productId != null &&
                 SubscriptionService.periodFromProductId(productId) ==
                     SubscriptionPeriod.yearly
@@ -126,16 +125,16 @@ class PremiumService {
             : const Duration(days: 31);
         await activatePremium(
           transactionId:
-              (HiveService.readAppMeta()?['premiumTransactionId'] as String?) ??
+              (HiveService.readEntitlement()?['premiumTransactionId']
+                  as String?) ??
                   '',
           expiresAt: expires ?? DateTime.now().add(fallback),
           // The authoritative path: this row was written by the apple-asn-v2 /
           // google-rtdn webhook after the store verified the receipt.
           verified: true,
         );
-        final meta = HiveService.readAppMeta() ?? {};
-        await HiveService.writeAppMeta({
-          ...meta,
+        await HiveService.writeEntitlement({
+          ...?HiveService.readEntitlement(),
           'subscriptionTier': tier,
         });
       } else if (inactiveStates.contains(status)) {
@@ -159,7 +158,7 @@ class PremiumService {
   /// matters is that the two are DISTINGUISHABLE rather than silently equal.
   bool get isEntitlementVerified {
     if (!isPremium) return false;
-    return HiveService.readAppMeta()?['premiumVerified'] as bool? ?? false;
+    return HiveService.readEntitlement()?['premiumVerified'] as bool? ?? false;
   }
 
   /// Activate premium.
@@ -174,7 +173,7 @@ class PremiumService {
     required DateTime expiresAt,
     required bool verified,
   }) async {
-    final meta = HiveService.readAppMeta() ?? {};
+    final meta = HiveService.readEntitlement() ?? {};
 
     // Replay guard for the CLIENT path only.
     //
@@ -195,7 +194,7 @@ class PremiumService {
     final isClientReplay = sameTransaction && !verified;
     final wasVerified = meta['premiumVerified'] as bool? ?? false;
 
-    await HiveService.writeAppMeta({
+    await HiveService.writeEntitlement({
       ...meta,
       'isPremium': true,
       'premiumTransactionId': transactionId,
@@ -215,8 +214,8 @@ class PremiumService {
 
   /// Deactivate premium (expired or cancelled).
   Future<void> deactivatePremium() async {
-    final meta = HiveService.readAppMeta() ?? {};
-    await HiveService.writeAppMeta({
+    final meta = HiveService.readEntitlement() ?? {};
+    await HiveService.writeEntitlement({
       ...meta,
       'isPremium': false,
       'subscriptionTier': null,
@@ -228,10 +227,74 @@ class PremiumService {
     });
   }
 
+  /// Legacy key that marks the one-time move of a pre-scoping entitlement.
+  static const String _adoptionFlag = 'entitlementScopeAdopted';
+
+  /// Keys the entitlement used to occupy at the TOP level of `app_meta`.
+  static const List<String> _legacyKeys = [
+    'isPremium',
+    'subscriptionTier',
+    'subscriptionProductId',
+    'premiumTransactionId',
+    'premiumExpiresAt',
+    'premiumVerified',
+  ];
+
+  /// Moves a pre-scoping entitlement into the account scope that is active
+  /// right now, exactly once per install.
+  ///
+  /// Existing installs hold their entitlement in the flat `app_meta` map, so
+  /// scoped reads would find nothing and every current subscriber would be
+  /// logged out of what they paid for — a worse outcome than the leak being
+  /// fixed. The alternative, reading the legacy keys as a FALLBACK whenever a
+  /// scope has no record, is not a migration at all: it is the device-wide
+  /// entitlement with extra steps, since every scope would fall back to the
+  /// same map.
+  ///
+  /// So it is a move, and it happens once. The scope active at that moment is
+  /// the best available owner and is not a guess in the common case: app.dart
+  /// sets the scope from the restored session before the widget tree builds,
+  /// so an upgrading subscriber adopts their own entitlement. If nobody is
+  /// signed in the record lands on the guest scope, which is the honest owner
+  /// — a purchase made while signed out really is device-local and
+  /// unattributed (it is the same population `v_unattributed_purchases`
+  /// counts server-side). Signing in later goes through reconcileFromServer,
+  /// which grants from the authoritative row.
+  ///
+  /// Idempotent, and safe to call on every auth change.
+  static Future<void> adoptLegacyEntitlementForCurrentScope() async {
+    // A null app_meta means the box has never been written, not that there is
+    // nothing to do: returning early here would skip the flag write below, and
+    // a one-shot guard that can be skipped is not one. A later write of the
+    // legacy keys — a restore from an old backup, a resurrected code path —
+    // would then be adopted by whichever account happened to be signed in.
+    // Found by the test that pins the flag independently of key removal.
+    final meta = HiveService.readAppMeta() ?? <String, dynamic>{};
+    if (meta[_adoptionFlag] == true) return;
+
+    final legacy = <String, dynamic>{
+      for (final k in _legacyKeys)
+        if (meta.containsKey(k)) k: meta[k],
+    };
+
+    // The flag is written even when there is nothing to adopt. Otherwise a
+    // fresh install would keep re-checking forever, and — worse — a scope that
+    // happened to write the legacy keys later would be adopted by whoever
+    // signed in after it.
+    final cleaned = Map<String, dynamic>.from(meta)
+      ..removeWhere((k, _) => _legacyKeys.contains(k));
+    cleaned[_adoptionFlag] = true;
+    await HiveService.writeAppMeta(cleaned);
+
+    if (legacy['isPremium'] == true) {
+      await HiveService.writeEntitlement(legacy);
+    }
+  }
+
   /// Check premium expiry.
   bool get isExpired {
-    final meta = HiveService.readAppMeta() ?? {};
-    final expiresStr = meta['premiumExpiresAt'] as String?;
+    final expiresStr =
+        HiveService.readEntitlement()?['premiumExpiresAt'] as String?;
     if (expiresStr == null) return true;
     final expires = DateTime.tryParse(expiresStr);
     if (expires == null) return true;
