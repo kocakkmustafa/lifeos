@@ -84,6 +84,37 @@ BEGIN
     RAISE EXCEPTION 'a row with a NULL store_event_at could not be updated (status=%) — the trigger froze legacy rows', got;
   END IF;
 
+  -- ...but accepting that write must not COST us the ordering mark. The stored
+  -- store_event_at is a high-water mark of the newest store event applied to
+  -- this row, and a mark that any writer can reset to NULL is not a mark: once
+  -- one notification arrives without a store clock, every stale retry after it
+  -- would compare against NULL and be accepted forever.
+  --
+  -- Both webhooks read the store clock out of the payload, so a malformed,
+  -- truncated, or schema-changed notification is exactly how a NULL gets in —
+  -- and that is precisely the moment ordering must keep holding.
+  UPDATE public.subscriptions
+     SET status = 'active', store_event_at = NULL
+   WHERE original_transaction_id = otid;
+
+  SELECT store_event_at INTO gotd FROM public.subscriptions
+   WHERE original_transaction_id = otid;
+  IF gotd IS DISTINCT FROM '2026-08-20T13:00:00Z'::timestamptz THEN
+    RAISE EXCEPTION 'ORDERING MARK LOST: a notification carrying no store clock reset store_event_at to % — every later stale retry now compares against nothing', gotd;
+  END IF;
+
+  -- The consequence, asserted on behaviour rather than on the column: an event
+  -- OLDER than the mark must still be refused after the NULL write.
+  UPDATE public.subscriptions
+     SET status = 'expired', store_event_at = '2026-08-20T09:00:00Z'
+   WHERE original_transaction_id = otid;
+
+  SELECT status INTO got FROM public.subscriptions
+   WHERE original_transaction_id = otid;
+  IF got <> 'active' THEN
+    RAISE EXCEPTION 'ORDERING PERMANENTLY DISABLED: after one NULL store_event_at a stale 09:00 event applied (status=%) — a paying subscriber lost access to a retry from four hours earlier', got;
+  END IF;
+
   RAISE NOTICE 'WEBHOOK ORDERING CONTRACT PASSED';
 END
 $ordering$;
