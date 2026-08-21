@@ -21,6 +21,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/services/device_id_service.dart';
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -309,6 +310,44 @@ void main() {
           reason: 'positive control: the adopter still holds the entitlement');
     });
 
+    test('a concurrent deviceId write does not revert the entitlement',
+        () async {
+      // R2 round-2, the FOURTH stale-read of this task and the only one that
+      // is live-reachable: device_id_service reads app_meta, awaits a keychain
+      // round-trip, then writes back {...meta}. Anything stored during that
+      // suspension is reverted — and since bac80fe the entitlement lives in
+      // app_meta['scopes'], so "anything" now includes EVERY account's
+      // entitlement.
+      //
+      // Reached on first launch after install (empty keychain), which is the
+      // same launch BootScreen runs adoption on: SyncService.startBackground
+      // calls getOrCreateDeviceId inside the unawaited Supabase-init future in
+      // main(), concurrently with the bootstrap.
+      ScopeService.setCurrentUserId(userA);
+
+      // The entitlement is stored INSIDE the suspension, deterministically.
+      // Racing it by hand does not reproduce: the interleaving depends on how
+      // the secure-storage plugin fails in a test process.
+      DeviceIdService.debugResetCacheForTesting();
+      DeviceIdService.debugBeforeHivePersist = () async {
+        await const PremiumService().activatePremium(
+          transactionId: 'tx-race',
+          expiresAt: DateTime.now().add(const Duration(days: 300)),
+          verified: true,
+        );
+      };
+      addTearDown(() => DeviceIdService.debugBeforeHivePersist = null);
+
+      await DeviceIdService.getOrCreateDeviceId();
+
+      expect(const PremiumService().isPremium, isTrue,
+          reason: 'a deviceId write reverted the entitlement stored while it '
+              'was waiting on the keychain — on first launch that is every '
+              'account on the device losing what they paid for');
+      expect(HiveService.readAppMeta()?['deviceId'], isNotNull,
+          reason: 'positive control: the deviceId itself must still persist');
+    });
+
     test('a guest-scope adoption is provisional and the real account claims '
         'it', () async {
       // R2 review: SupabaseService.initialize() is unawaited in main(), so the
@@ -344,6 +383,79 @@ void main() {
       expect(const PremiumService().isPremium, isFalse,
           reason: 'the entitlement was duplicated onto two scopes instead of '
               'moved');
+    });
+
+    test('a housemate signing in on a later launch cannot claim the payer\'s '
+        'tier', () async {
+      // R2 round-2: provisional claiming narrowed original finding 2 to one
+      // shot rather than eliminating it. On a shared device the FIRST real
+      // account to sign in took the guest-held tier — so a non-paying
+      // housemate could end up with Pro while the payer got nothing.
+      //
+      // The race the provisional rule exists for is milliseconds wide:
+      // SupabaseService.initialize() is unawaited in main(), so a session can
+      // restore just after BootScreen runs adoption. That is the SAME app
+      // session. A claim on a later launch is not that race — it is a
+      // different person picking up a phone.
+      await HiveService.writeAppMeta({
+        ...?HiveService.readAppMeta(),
+        'isPremium': true,
+        'subscriptionTier': 'pro',
+        'premiumVerified': true,
+        'premiumExpiresAt':
+            DateTime.now().add(const Duration(days: 300)).toIso8601String(),
+      });
+
+      ScopeService.setCurrentUserId(null);
+      await PremiumService.adoptLegacyEntitlementForCurrentScope();
+
+      // The app restarts: whatever was provisional about this session is over.
+      PremiumService.debugEndAdoptionSessionForTesting();
+
+      ScopeService.setCurrentUserId(userB); // the housemate
+      await PremiumService.adoptLegacyEntitlementForCurrentScope();
+
+      expect(const PremiumService().isPremium, isFalse,
+          reason: 'a different account on a later launch walked off with the '
+              'entitlement someone else paid for');
+    });
+
+    test('the claim never overwrites an entitlement the account already holds',
+        () async {
+      // R2 round-2 flagged this as latent — the claim was an unconditional
+      // whole-map replace, so a current subscriber could be overwritten by a
+      // stale guest record. No reachable production sequence was found, which
+      // is exactly the moment to guard it rather than argue about it.
+      ScopeService.setCurrentUserId(null);
+      await HiveService.writeEntitlement({
+        'isPremium': true,
+        'subscriptionTier': 'plus',
+        'premiumExpiresAt':
+            DateTime.now().subtract(const Duration(days: 400)).toIso8601String(),
+      });
+      await HiveService.writeAppMeta({
+        ...?HiveService.readAppMeta(),
+        'entitlementScopeAdopted': true,
+        'entitlementAdoptedBy': 'guest',
+      });
+
+      ScopeService.setCurrentUserId(userA);
+      await const PremiumService().activatePremium(
+        transactionId: 'tx-live',
+        expiresAt: DateTime.now().add(const Duration(days: 340)),
+        verified: true,
+      );
+      await HiveService.writeEntitlement({
+        ...?HiveService.readEntitlement(),
+        'subscriptionTier': 'pro',
+      });
+
+      await PremiumService.adoptLegacyEntitlementForCurrentScope();
+
+      expect(const PremiumService().isPremium, isTrue,
+          reason: 'a live Pro subscriber was overwritten by an expired guest '
+              'record the claim replaced their entitlement with');
+      expect(const PremiumService().currentTier, PremiumTier.pro);
     });
 
     test('a real account\'s adoption is final — a later account claims '

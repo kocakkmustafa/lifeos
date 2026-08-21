@@ -319,10 +319,24 @@ class PremiumService {
     required String? tier,
     required DateTime? expiresAt,
   }) {
-    const activeStates = {'active', 'in_grace_period', 'on_hold', 'paused'};
+    const activeStates = {'active', 'in_grace_period'};
     // Terminal regardless of the date on the row: a refund with time left on
     // the clock is still a refund.
-    const terminalStates = {'expired', 'revoked', 'refunded'};
+    //
+    // R2 round-2: 'on_hold' and 'paused' used to sit in the ACTIVE set, and
+    // Play's contract is the opposite of what the names suggest. Account hold
+    // means the payment FAILED after the grace period ended; a paused
+    // subscription confers no access for the duration of the pause. Both
+    // resolve back to 'active' with their own notification, so treating them
+    // as ended costs a returning user nothing and stops giving away access
+    // nobody is paying for.
+    const terminalStates = {
+      'expired',
+      'revoked',
+      'refunded',
+      'on_hold',
+      'paused',
+    };
 
     if (terminalStates.contains(status)) {
       return ServerEntitlementDecision.deactivate;
@@ -348,6 +362,17 @@ class PremiumService {
   /// Which scope adopted the legacy record. A 'guest' value is PROVISIONAL —
   /// see [adoptLegacyEntitlementForCurrentScope].
   static const String _adoptedByKey = 'entitlementAdoptedBy';
+
+  /// Whether THIS process run performed the guest adoption. Deliberately not
+  /// persisted: it is what limits the provisional claim to the session whose
+  /// auth race caused it.
+  static bool _adoptedGuestThisSession = false;
+
+  /// Test seam for "the app restarted".
+  @visibleForTesting
+  static void debugEndAdoptionSessionForTesting() {
+    _adoptedGuestThisSession = false;
+  }
 
   /// Keys the entitlement used to occupy at the TOP level of `app_meta`.
   static const List<String> _legacyKeys = [
@@ -411,7 +436,19 @@ class PremiumService {
     // on a scope they never use again, with the one-shot flag blocking any
     // recovery. The first real account to appear therefore claims a
     // guest-held record. Once a real account holds it, it is final.
-    final isProvisional = adoptedBy == ScopeService.guestScope;
+    // A guest adoption is provisional only within the SESSION that made it.
+    //
+    // The race it exists for is milliseconds wide: SupabaseService.initialize()
+    // is unawaited in main(), so a session can restore just after BootScreen
+    // runs adoption — same app run. A claim on a LATER launch is not that
+    // race, it is a different person picking up the phone, and allowing it
+    // narrowed the original device-wide leak to one shot instead of closing
+    // it: on a shared device the first account to sign in walked off with the
+    // payer's tier. Someone genuinely stranded on guest still has Restore
+    // Purchases, which attributes through the store rather than through a
+    // guess.
+    final isProvisional = adoptedBy == ScopeService.guestScope &&
+        _adoptedGuestThisSession;
     final canClaim = isProvisional && scope != ScopeService.guestScope;
     if (meta[_adoptionFlag] == true && !canClaim) return;
 
@@ -420,7 +457,14 @@ class PremiumService {
       // which adoption already removed.
       final guestRecord = HiveService.readEntitlementForScope(
           ScopeService.guestScope);
-      if (guestRecord != null && guestRecord['isPremium'] == true) {
+      // Never overwrite an entitlement this account already holds. The claim
+      // is a whole-map replace, so without this a current subscriber could be
+      // replaced by a stale guest record — flagged as latent by review, and a
+      // two-line guard is cheaper than the argument about reachability.
+      final alreadyEntitled = const PremiumService().isPremium;
+      if (!alreadyEntitled &&
+          guestRecord != null &&
+          guestRecord['isPremium'] == true) {
         await HiveService.writeEntitlement(guestRecord);
         await HiveService.clearEntitlementForScope(ScopeService.guestScope);
       }
@@ -449,6 +493,7 @@ class PremiumService {
     cleaned[_adoptionFlag] = true;
     cleaned[_adoptedByKey] = scope;
     await HiveService.writeAppMeta(cleaned);
+    if (scope == ScopeService.guestScope) _adoptedGuestThisSession = true;
 
     if (legacy['isPremium'] == true) {
       await HiveService.writeEntitlement(legacy);

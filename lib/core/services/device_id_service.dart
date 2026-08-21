@@ -12,6 +12,16 @@ class DeviceIdService {
   static const _uuid = Uuid();
   static String? _cachedId;
 
+  /// Test seam: a hook awaited in place of the secure-storage write, so a
+  /// suite can land a concurrent write inside that suspension deterministically.
+  /// Without it the read-await-write hazard below is only reachable by luck,
+  /// which is how it survived four reviews.
+  @visibleForTesting
+  static Future<void> Function()? debugBeforeHivePersist;
+
+  @visibleForTesting
+  static void debugResetCacheForTesting() => _cachedId = null;
+
   static Future<String> getOrCreateDeviceId() async {
     // Return cached value if available
     if (_cachedId != null && _cachedId!.isNotEmpty) return _cachedId!;
@@ -46,9 +56,21 @@ class DeviceIdService {
       debugPrint('SecureStorage write failed, persisting to Hive: $e');
     }
 
-    // Always persist to Hive as backup
+    if (debugBeforeHivePersist != null) await debugBeforeHivePersist!();
+
+    // Always persist to Hive as backup.
+    //
+    // RE-READ, do not reuse `meta` from above. It was captured before the
+    // secure-storage round-trip, and spreading that snapshot back puts the
+    // pre-suspension map — including app_meta['scopes'], where every account's
+    // entitlement now lives — over whatever was written while we waited.
+    // Reached on first launch after install, the same launch BootScreen runs
+    // the legacy-entitlement adoption on, via SyncService.startBackground
+    // inside main()'s unawaited Supabase init. Fourth instance of this class in
+    // LIFEOS-P0-05 and the only live-reachable one; found by the R2 reviewer
+    // scanning lib/ for read→write pairs with an await between them.
     await HiveService.writeAppMeta({
-      ...meta,
+      ...?HiveService.readAppMeta(),
       'deviceId': id,
     });
 

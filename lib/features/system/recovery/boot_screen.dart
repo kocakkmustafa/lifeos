@@ -53,7 +53,19 @@ class _BootScreenState extends ConsumerState<BootScreen> {
       // upgrading subscriber adopts their own entitlement; if Supabase was not
       // ready yet the record lands on 'guest' provisionally and the first real
       // account to sign in claims it.
-      await PremiumService.adoptLegacyEntitlementForCurrentScope();
+      // Guarded on its own. This is the boot critical path: an exception here
+      // lands in the outer catch, flips the screen to failedStorageInit and
+      // the app never starts. _wipeAppMetaForCurrentScope type-guards this
+      // exact hazard with a comment saying why ("nothing writes one today,
+      // which is exactly why an unguarded cast here is the kind of thing that
+      // only fails in the field") — a corrupt app_meta scopes slice must cost
+      // an unadopted entitlement, recoverable on the next auth change, not a
+      // bricked launch.
+      try {
+        await PremiumService.adoptLegacyEntitlementForCurrentScope();
+      } catch (e) {
+        debugPrint('BootScreen: legacy entitlement adoption failed: $e');
+      }
       StartupTracker.mark('T2.5: Hive & Migration done');
     } catch (e) {
       if (!mounted) return;

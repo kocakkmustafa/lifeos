@@ -186,21 +186,65 @@ void main() {
             'the user it could not be — it is not watching appRefreshProvider');
   });
 
-  // NOT PINNED, and said so rather than dressed up: the other half of the fix
-  // is that HiveService.writeEntitlement now calls _notifyDataChanged(), which
-  // writeAppMeta never did — so before it the banner had nothing to react TO
-  // and reactivity alone would still leave it stale forever.
+  // Pinned after all, and not by me: the R2 reviewer disagreed with my "cannot
+  // be tested here" and supplied the technique. Skip the widget harness
+  // entirely — a plain test() with a manually driven frame flushes
+  // addPostFrameCallback with no fake clock and no runAsync in the way.
   //
-  // I could not get an automated assertion on it. _notifyDataChanged defers
-  // through WidgetsBinding.addPostFrameCallback, and in this harness the
-  // callback does not run for a write issued inside tester.runAsync — not for
-  // the entitlement write and not for writeTracker either, which has notified
-  // since long before this task. So the harness cannot observe the notifier,
-  // and any assertion I wrote here would have been about the test.
-  //
-  // What it rests on instead: the call is the same one-liner ten other
-  // HiveService writers use, and those demonstrably drive the running app.
-  // Recorded as a gap in the evidence ledger rather than left implied.
+  // Worth keeping the lesson attached: I concluded "the harness cannot observe
+  // this" from two failures inside testWidgets and stopped. The harness was
+  // the wrong tool, not an obstacle.
+  group('an entitlement change raises the app-wide refresh signal', () {
+    late Directory dir;
+    final key = List<int>.generate(32, (i) => (i * 31 + 11) % 256);
+
+    Future<void> flushFrame(TestWidgetsFlutterBinding b) async {
+      b.handleBeginFrame(Duration.zero);
+      b.handleDrawFrame();
+    }
+
+    setUp(() async {
+      dir = await Directory.systemTemp.createTemp('lifeos_notify_');
+      await HiveService.initForTesting(dir.path, cipher: HiveAesCipher(key));
+      ScopeService.setCurrentUserId('user-notify');
+      HiveService.debugClearOnDataChangedForTesting();
+    });
+
+    tearDown(() async {
+      HiveService.debugClearOnDataChangedForTesting();
+      ScopeService.setCurrentUserId(null);
+      await Hive.deleteFromDisk();
+      if (dir.existsSync()) await dir.delete(recursive: true);
+    });
+
+    test('writeEntitlement notifies', () async {
+      final b = TestWidgetsFlutterBinding.ensureInitialized();
+      var n = 0;
+      HiveService.setOnDataChanged(() => n++);
+
+      await HiveService.writeEntitlement({'isPremium': true});
+      await flushFrame(b);
+
+      expect(n, greaterThan(0),
+          reason: 'an entitlement change raised no signal, so nothing showing '
+              'entitlement state can update itself — the repair banner would '
+              'sit there stale after the server confirmed the subscription');
+    });
+
+    test('plain writeAppMeta does NOT notify (control)', () async {
+      // The reason writeEntitlement needs its own call: this is the write it
+      // is built on, and it is deliberately silent — deviceId and migration
+      // bookkeeping share that map and must not churn the UI.
+      final b = TestWidgetsFlutterBinding.ensureInitialized();
+      var n = 0;
+      HiveService.setOnDataChanged(() => n++);
+
+      await HiveService.writeAppMeta({'deviceId': 'x'});
+      await flushFrame(b);
+
+      expect(n, 0);
+    });
+  });
 
   test('the banner is mounted in a screen the user can reach', () {
     // Anchored on the TYPE NAME and the import path, both of which the

@@ -348,6 +348,121 @@ BEGIN
     RAISE EXCEPTION 'the event survived the outage but was never replayed afterwards (status=%)', got;
   END IF;
 
+  -- ── R2 round-2 findings ───────────────────────────────────────────────────
+
+  -- P2-D: one-way attribution was BEHAVIOURALLY correct and completely
+  -- unpinned. The re-attribution case above never reaches the upsert any more
+  -- — it is dead-lettered on the clock guard first — so replacing
+  -- coalesce(subscriptions.user_id, excluded.user_id) with excluded.user_id
+  -- left the contract green. It matters on its own: a CLOCKED, newer payload
+  -- naming another account is a live path, and only the coalesce stops it.
+  INSERT INTO public.subscriptions (
+    user_id, store, product_id, tier, period, status,
+    original_transaction_id, store_event_at)
+  VALUES (uid, 'apple', 'pro_monthly', 'pro', 'monthly', 'active',
+          'otid-owned', '2026-08-20T10:00:00Z');
+
+  INSERT INTO public.webhook_events (
+    store, event_id, user_id, original_transaction_id,
+    notification_type, outcome, redrive_payload)
+  VALUES ('apple', 'evt-steal', uid2, 'otid-owned', 'DID_RENEW', 'error',
+          jsonb_build_object(
+            'user_id', uid2, 'store', 'apple', 'product_id', 'pro_monthly',
+            'tier', 'pro', 'period', 'monthly', 'status', 'active',
+            'original_transaction_id', 'otid-owned',
+            -- NEWER than the stored mark, so the ordering trigger applies it.
+            'store_event_at', '2026-08-20T18:00:00Z'));
+
+  PERFORM public.redrive_failed_subscription_writes();
+
+  SELECT user_id::text INTO got FROM public.subscriptions
+   WHERE original_transaction_id = 'otid-owned';
+  IF got <> uid::text THEN
+    RAISE EXCEPTION 'RE-ATTRIBUTED BY A CLOCKED PAYLOAD: an owned subscription moved from % to % — user_id comes from a client-supplied account token', uid, got;
+  END IF;
+
+  -- P1-D: the column LIST was complete; the SEMANTICS were not. A newer
+  -- payload that OMITS the optional keys was overwriting stored values with
+  -- nulls, and coalesce(..., true) manufactured auto_renew=true over a stored
+  -- false — the exact thing the comment beside it says must never happen.
+  UPDATE public.subscriptions
+     SET auto_renew = false, environment = 'Production',
+         latest_transaction_id = 'TXN-KEEP',
+         grace_period_expires_at = '2026-09-01T00:00:00Z',
+         raw_payload = '{"kept": true}'::jsonb
+   WHERE original_transaction_id = 'otid-owned';
+
+  INSERT INTO public.webhook_events (
+    store, event_id, user_id, original_transaction_id,
+    notification_type, outcome, redrive_payload)
+  VALUES ('apple', 'evt-sparse', uid, 'otid-owned', 'DID_RENEW', 'error',
+          jsonb_build_object(
+            'user_id', uid, 'store', 'apple', 'product_id', 'pro_monthly',
+            'tier', 'pro', 'period', 'monthly', 'status', 'active',
+            'original_transaction_id', 'otid-owned',
+            'store_event_at', '2026-08-20T19:00:00Z'));
+
+  PERFORM public.redrive_failed_subscription_writes();
+
+  DECLARE
+    r public.subscriptions%ROWTYPE;
+  BEGIN
+    SELECT * INTO r FROM public.subscriptions
+     WHERE original_transaction_id = 'otid-owned';
+    IF r.auto_renew IS DISTINCT FROM false THEN
+      RAISE EXCEPTION 'OMITTED KEY DESTROYED STATE: auto_renew flipped to % — absence was manufactured into the column default and written over a stored false', r.auto_renew;
+    END IF;
+    IF r.environment IS DISTINCT FROM 'Production'
+       OR r.latest_transaction_id IS DISTINCT FROM 'TXN-KEEP'
+       OR r.grace_period_expires_at IS NULL
+       OR r.raw_payload IS NULL THEN
+      RAISE EXCEPTION 'OMITTED KEY DESTROYED STATE: env=% latest=% grace=% raw=% — a payload that said nothing about these columns nulled them', r.environment, r.latest_transaction_id, r.grace_period_expires_at, r.raw_payload;
+    END IF;
+  END;
+
+  -- ...but an EXPLICIT null must still be honoured: a grace period that has
+  -- ended is the store telling us to clear it, not omitting it.
+  INSERT INTO public.webhook_events (
+    store, event_id, user_id, original_transaction_id,
+    notification_type, outcome, redrive_payload)
+  VALUES ('apple', 'evt-explicit-null', uid, 'otid-owned', 'DID_RENEW', 'error',
+          jsonb_build_object(
+            'user_id', uid, 'store', 'apple', 'product_id', 'pro_monthly',
+            'tier', 'pro', 'period', 'monthly', 'status', 'active',
+            'original_transaction_id', 'otid-owned',
+            'store_event_at', '2026-08-20T20:00:00Z',
+            'grace_period_expires_at', null));
+
+  PERFORM public.redrive_failed_subscription_writes();
+  IF (SELECT grace_period_expires_at FROM public.subscriptions
+       WHERE original_transaction_id = 'otid-owned') IS NOT NULL THEN
+    RAISE EXCEPTION 'an EXPLICIT null was ignored — "keep what the payload omits" must not become "never clear anything"';
+  END IF;
+
+  -- P1-E: a far-future store_event_at becomes an unbeatable high-water mark
+  -- and silently freezes the row forever — including against the EXPIRED that
+  -- would end it. 'infinity' is a valid timestamptz, and the live path can
+  -- reach the same state with a merely large eventTimeMillis.
+  INSERT INTO public.subscriptions (
+    user_id, store, product_id, tier, period, status,
+    original_transaction_id, store_event_at)
+  VALUES (uid, 'apple', 'pro_monthly', 'pro', 'monthly', 'active',
+          'otid-frozen', '2026-08-20T10:00:00Z');
+
+  UPDATE public.subscriptions
+     SET status = 'active', store_event_at = 'infinity'
+   WHERE original_transaction_id = 'otid-frozen';
+
+  UPDATE public.subscriptions
+     SET status = 'expired', store_event_at = '2026-08-21T10:00:00Z'
+   WHERE original_transaction_id = 'otid-frozen';
+
+  SELECT status INTO got FROM public.subscriptions
+   WHERE original_transaction_id = 'otid-frozen';
+  IF got <> 'expired' THEN
+    RAISE EXCEPTION 'ROW FROZEN: a far-future store_event_at became an unbeatable mark, so every later notification is discarded (status=%) — the subscription can never end and nothing reports it', got;
+  END IF;
+
   -- A drain that nothing calls drains nothing. This is the same defect the
   -- P0-05 review found in isEntitlementVerified — correct code, zero
   -- consumers — so the schedule is asserted, not assumed.

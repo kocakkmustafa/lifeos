@@ -547,8 +547,8 @@ void main() {
       }
     });
 
-    test('active states activate', () {
-      for (final status in ['active', 'in_grace_period', 'on_hold', 'paused']) {
+    test('active and grace grant access', () {
+      for (final status in ['active', 'in_grace_period']) {
         expect(
           PremiumService.decideFromServerRow(
             status: status,
@@ -558,6 +558,44 @@ void main() {
           ServerEntitlementDecision.activate,
           reason: '"$status" stopped granting access');
       }
+    });
+
+    test('on_hold and paused do NOT grant access', () {
+      // R2 round-2: these were in the active set, and extracting the table into
+      // a tested function had locked in two wrong answers out of four. Play's
+      // contract is the opposite of what the names suggest — account hold means
+      // payment FAILED after the grace period ended, and a paused subscription
+      // confers no access for the duration of the pause. Both resolve back to
+      // 'active' with their own notification when they end, so treating them as
+      // terminal costs nothing and stops giving away paid access.
+      for (final status in ['on_hold', 'paused']) {
+        expect(
+          PremiumService.decideFromServerRow(
+            status: status,
+            tier: 'pro',
+            expiresAt: DateTime.now().add(const Duration(days: 5)),
+          ),
+          ServerEntitlementDecision.deactivate,
+          reason: '"$status" is still granting access — Play says the user '
+              'does not have it');
+      }
+    });
+
+    test('a refunded lifetime purchase ends the entitlement', () {
+      // The one-time handler mapped ONE_TIME_PRODUCT_CANCELED (its own comment:
+      // "refund issued") to 'cancelled', and a lifetime row has expires_at
+      // null by construction — so the cancelled branch read it as inconclusive
+      // and left the entitlement alone. A refunded lifetime buyer kept Pro
+      // forever. Fixed upstream by mapping the refund to 'refunded'; this pins
+      // the decision side of it.
+      expect(
+        PremiumService.decideFromServerRow(
+          status: 'refunded',
+          tier: 'pro',
+          expiresAt: null,
+        ),
+        ServerEntitlementDecision.deactivate,
+      );
     });
 
     test('an unknown status is left alone', () {

@@ -215,6 +215,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return await handleOneTimeProduct(
       notification.oneTimeProductNotification,
       storeEventAt,
+      messageId ?? null,
     );
   }
 
@@ -329,6 +330,10 @@ async function handleSubscription(
 async function handleOneTimeProduct(
   n: GoogleOneTimeProductNotification,
   storeEventAt: string | null,
+  // See handleSubscription: the replay gate for this messageId was inserted
+  // before dispatch, so the failure path has to remove it or Pub/Sub's retry
+  // is silently discarded.
+  gateEventId: string | null,
 ): Promise<Response> {
   // The lifetime SKU (`com.mustafakaankocak.lifeos.pro.lifetime`) is registered
   // as a one-time product on Play Console. We record the purchase with no
@@ -339,8 +344,14 @@ async function handleOneTimeProduct(
   // later needs richer state (e.g., refunds), wire in
   // `purchases.products.get` mirroring the subscription path.
 
+  // "refunded", not "cancelled". ONE_TIME_PRODUCT_CANCELED means a refund was
+  // issued, and a lifetime purchase has no expiry — so mapping it to
+  // "cancelled" put it through the entitled-until-expiry branch of
+  // decideFromServerRow, which reads a null expiry as inconclusive and leaves
+  // the entitlement alone. A refunded lifetime buyer kept Pro forever.
+  // "refunded" is already terminal.
   const status: SubscriptionStatus = n.notificationType === 2
-    ? "cancelled" // ONE_TIME_PRODUCT_CANCELED (refund issued)
+    ? "refunded" // ONE_TIME_PRODUCT_CANCELED (refund issued)
     : "active"; // ONE_TIME_PRODUCT_PURCHASED
 
   const row: SubscriptionRow = {
@@ -370,6 +381,20 @@ async function handleOneTimeProduct(
     .upsert(row, { onConflict: "store,original_transaction_id" });
   if (error) {
     console.error("google-rtdn: one-time upsert failed", error);
+    // Both recovery paths, which this handler had neither of — for the
+    // lifetime SKU, the highest-value item in the catalogue. Without the gate
+    // delete Pub/Sub's retry hits the replay gate and gets a 200; without the
+    // payload the re-drive has nothing to replay. The 500 below was asking for
+    // a retry that could never arrive.
+    if (gateEventId) await deleteWebhookEvent("google", gateEventId);
+    await recordWebhookEvent("google", `${n.purchaseToken}:error`, {
+      userId: row.user_id,
+      originalTransactionId: row.original_transaction_id,
+      notificationType: `ONE_TIME_${n.notificationType}`,
+      outcome: "error",
+      redrivePayload: row as unknown as Record<string, unknown>,
+      detail: { message: error.message },
+    });
     return jsonResponse({ error: "db_upsert_failed" }, 500);
   }
   return jsonResponse({ ok: true, kind: "one_time", sku: n.sku }, 200);
