@@ -90,7 +90,12 @@ while IFS= read -r url; do
     bad "listing URL returned $code: $url"
     continue
   fi
-  if [ "$ccode" = "200" ]; then
+  # A bare origin has no path to be wrong about — its root exists by
+  # definition, so the control comparison would flag every SPA homepage and say
+  # nothing true. The failure this catches is "a PATH that does not exist
+  # answers 200", so it only applies when there is a path.
+  path="$(printf '%s' "$url" | sed -E 's#^https?://[^/]+##; s#[?#].*##')"
+  if [ "$ccode" = "200" ] && [ -n "$path" ] && [ "$path" != "/" ]; then
     uhash="$(curl -s -L --max-time 25 "$url" | shasum | cut -d' ' -f1)"
     chash="$(curl -s -L --max-time 25 "$control" | shasum | cut -d' ' -f1)"
     if [ "$uhash" = "$chash" ]; then

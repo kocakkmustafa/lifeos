@@ -12,27 +12,61 @@
   "bundleId": "com.mustafakaankocak.lifeos",
   "ascAppId": "6771527233",
   "primaryLocale": "tr",
-  "storeLocalizations": ["tr"],
+  "storeLocalizations": [
+    "tr"
+  ],
   "urls": [
     "https://lifeos.app",
     "https://lifeos.app/destek",
     "https://lifeos-legal.vercel.app/#privacy"
   ],
   "localeCompleteThreshold": 100,
-  "completeLocales": ["en", "tr"],
-  "partialLocalesDisclosed": false,
+  "completeLocales": [
+    "en",
+    "tr"
+  ],
+  "partialLocalesDisclosed": true,
   "_partialLocalesNote": [
-    "Set to false ON PURPOSE, so the gate fails and states the defect rather",
-    "than blessing it. Measured 2026-08-21: ar/de/es/fr/ja/ko/pt/ru are each 58%",
-    "translated (2100 of 3579 keys), and Flutter derives supportedLocales from",
-    "the ARB files that exist — so the app advertises all ten languages to the",
-    "OS. The live listing says 'Diğer dillerde uygulama İngilizce görünür'",
-    "(in other languages the app appears in English). It does not: those users",
-    "see a 58/42 mixture of their own language and English.",
+    "Resolved 2026-08-21 (founder decision): the eight 58%-translated locales",
+    "(ar de es fr ja ko pt ru) were removed rather than disclosed or finished, so",
+    "supportedLocales is en+tr and the listing's sentence — 'in other languages",
+    "the app appears in English' — is now literally true. Nothing was lost: those",
+    "users were already seeing 42% English, and the translations remain in git",
+    "history if the eight are ever finished.",
     "",
-    "Two honest ways out, and the choice is the founder's because it changes",
-    "what the product promises: finish the eight translations, or stop shipping",
-    "them so the listing's sentence becomes true. Flipping this flag to true",
-    "with a reworded listing is a third, and the weakest."
+    "There are no partial locales left, so this flag is moot; it stays true so the",
+    "gate's meaning is unambiguous rather than accidentally satisfied by an empty",
+    "set. test/l10n/shipped_locales_test.dart is the other half of the guard."
+  ],
+  "_openFounderItems": [
+    "MARKETING URL SERVES THE WRONG PRODUCT (open, not gate-detectable).",
+    "https://lifeos.app resolves to Firebase Hosting (199.36.158.100; registrar",
+    "Spaceship, i.e. the founder's own domain) but serves an English template for",
+    "a different product — 'Operating System for Life', Lorem ipsum body text.",
+    "The Turkish marketing site that belongs there is ventures/lifeos/site and has",
+    "never been deployed: no .firebaserc, and its README still says to pick a",
+    "Firebase project on first init.",
+    "",
+    "This gate cannot catch it. The URL is live and returns a real page; what is",
+    "wrong is WHICH page, and no status code expresses that. Recorded here so it",
+    "stays visible rather than looking resolved because the check is green."
+  ],
+  "_pendingListingChanges": [
+    "SUPPORT URL — approved by the founder 2026-08-21, BLOCKED until the next",
+    "version submission. https://lifeos.app/destek renders '404 Page not found'",
+    "and must become https://yulalab.com/support (verified 200, and that origin",
+    "returns a real 404 for a control path, so its status codes mean something).",
+    "",
+    "Attempted via the API and refused:",
+    "  PATCH /appStoreVersionLocalizations/2e54eab0-… → 409 STATE_ERROR",
+    "  \"Attribute 'supportUrl' cannot be edited at this time\"",
+    "supportUrl lives on the VERSION localization, and 1.6.0 is READY_FOR_SALE, so",
+    "the field is frozen. Editing it needs a version in PREPARE_FOR_SUBMISSION —",
+    "which is a submission-class action the roadmap explicitly withholds from this",
+    "task (STORE_READY → MANUAL_GATE).",
+    "",
+    "So it rides with the next version. Until then this gate stays RED on that URL,",
+    "on purpose: users tapping Support today land on a 404, and that should not",
+    "look resolved because a decision was made about it."
   ]
 }
