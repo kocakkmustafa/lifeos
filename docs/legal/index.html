@@ -40,48 +40,49 @@
 <body>
   <div class="label">LifeOS · Yasal Bilgiler</div>
   <h1>Gizlilik Politikası</h1>
-  <p class="updated">Son güncelleme: 14 Mayıs 2026</p>
+  <p class="updated">Son güncelleme: 26 Ağustos 2026</p>
 
   <nav>
     <a href="#privacy">Gizlilik Politikası</a>
     <a href="terms.html">Kullanım Koşulları</a>
+    <a href="delete-account.html">Hesap ve Veri Silme</a>
     <a href="https://lifeos-legal.vercel.app">Ana sayfa</a>
   </nav>
 
   <section id="privacy">
     <h2>1. Toplanan veriler</h2>
-    <p>LifeOS, sağlık, finans, eğitim ve yaşam verilerini cihazda işler. Hesap oluşturursan e-posta ve şifrenin hash'i Supabase'de saklanır.</p>
+    <p>LifeOS, sağlık, finans, eğitim ve yaşam verilerini öncelikle cihazında işler. Hesap oluşturursan e-posta adresin ve kimlik doğrulama kaydın Supabase'de saklanır. Uygulama, kurulumunu ve senkronizasyon çakışmalarını ayırt etmek için rastgele üretilen bir cihaz kimliği kullanır.</p>
     <ul>
       <li><strong>Hesap:</strong> e-posta, hash'lenmiş şifre</li>
       <li><strong>Sağlık:</strong> uyku, antrenman, beslenme, ilaç, vital kayıtları (Apple Health/Google Fit'ten okuduğun veriler dahil)</li>
       <li><strong>Finans:</strong> işlem, bütçe, hedef, abonelik kayıtları</li>
       <li><strong>Yaşam:</strong> alışkanlık, journal, şükran, vizyon</li>
-      <li><strong>Kullanım:</strong> oturum süreleri, crash raporları (Sentry, opt-out mümkün)</li>
-      <li><strong>AI:</strong> tüm AI analizi cihaz üzerinde çalışır — bulut AI bu sürümde kapalıdır; soruların ve günlüklerin cihazdan çıkmaz</li>
+      <li><strong>Teknik tanımlayıcı:</strong> rastgele cihaz kimliği, uygulama sürümü ve senkronizasyon durum bilgileri</li>
+      <li><strong>Tanılama:</strong> Sentry hata raporları yalnızca uygulamadaki crash reporting seçeneğini açıkça etkinleştirirsen gönderilir; kullanıcı ve e-posta alanları gönderimden önce kaldırılır</li>
+      <li><strong>AI:</strong> AI özellikleri mümkün olduğunda cihaz üzerinde çalışır. Hangi verinin cihaz dışına aktarılabileceği, isteğe bağlı bulut senkronizasyonu ve tanılama seçimlerine göre aşağıda açıklanır</li>
     </ul>
 
     <h2>2. Veri depolama</h2>
-    <p>Tüm sağlık ve finans verilerin cihazda <strong>AES-256</strong> ile şifrelenmiş olarak tutulur (SQLCipher + Hive). Bulut senkronizasyonu opsiyoneldir.</p>
-    <p>Bulut sync'i açtığında veriler <strong>Supabase (EU sunucuları)</strong> üzerinde Row Level Security politikalarıyla korunur — başka bir kullanıcı verilerine erişemez.</p>
+    <p>Sağlık ve finans verilerin cihazda şifrelenmiş yerel depolarda tutulur (SQLCipher + Hive). İsteğe bağlı bulut senkronizasyonu varsayılan olarak kapalıdır.</p>
+    <p>Bulut senkronizasyonunu açıkça etkinleştirirsen seçtiğin hesap verileri, senkronizasyon için gereken cihaz kimliği ve zaman damgaları <strong>Supabase (AB bölgesi)</strong> altyapısına aktarılır. Erişim, hesap kimliği ve Row Level Security politikalarıyla sınırlandırılır; hiçbir çevrimiçi sistem için mutlak erişim veya kesintisizlik garantisi verilmez.</p>
 
     <h2>3. Üçüncü taraf servisler</h2>
     <ul>
-      <li><strong>Supabase</strong> (auth + sync): EU/Almanya bölgesi, GDPR uyumlu.</li>
-      <li><strong>Bulut AI</strong>: bu sürümde devre dışı — AI asistan ve mentor cihaz-içi modelle (Gemma) çalışır.</li>
-      <li><strong>Sentry</strong>: crash takibi (kişisel veri içermez, opt-out edilebilir).</li>
+      <li><strong>Supabase</strong> (hesap + isteğe bağlı senkronizasyon): AB bölgesi; e-posta, kimlik doğrulama kaydı ve senkronizasyon açıldığında seçili içerik ile teknik senkronizasyon alanlarını işler.</li>
+      <li><strong>Sentry</strong> (isteğe bağlı tanılama): yalnız crash reporting'i açıkça etkinleştirirsen hata ve performans olayları gönderebilir. Otomatik oturum takibi kapalıdır; kullanıcı ve e-posta alanları temizlenir. Teknik olaylarda cihaz, işletim sistemi ve hata bağlamı bulunabilir.</li>
       <li><strong>Apple App Store / Google Play Billing</strong>: abonelik yönetimi.</li>
       <li><strong>Apple Health / Google Fit</strong>: sadece sen izin verirsen okunur.</li>
     </ul>
 
     <h2>4. AI veri kullanımı</h2>
-    <p>AI analizi <strong>cihaz-içi modelle (Gemma)</strong> yapılır; günlüklerin ve soruların cihazdan çıkmaz. Bulut AI bu sürümde kapalıdır — ileride açılırsa, veri gönderilmeden önce ayrı ve açık onayın istenir. Verilerin AI eğitiminde KULLANILMAZ. AI özelliğini tamamen kapatmak için: Ben → Gizlilik → AI'yi devre dışı bırak.</p>
+    <p>AI özellikleri uygun cihazlarda yerel işlem kullanabilir. Bu politika, her AI veya destek özelliğinin her koşulda yalnız cihazda kalacağına dair mutlak bir söz vermez. İsteğe bağlı bulut senkronizasyonu veya tanılamayı etkinleştirdiğinde ilgili veri akışı yukarıdaki kapsamla sınırlıdır. AI özelliklerini kapatmak için uygulamadaki Ben → Gizlilik kontrollerini kullanabilirsin.</p>
 
     <h2>5. KVKK / GDPR hakların</h2>
     <p>KVKK ve GDPR çerçevesinde şu haklara sahipsin:</p>
     <ul>
       <li>Verilerine erişme ve kopyasını isteme (Ben → Dışa aktar)</li>
       <li>Verilerini düzeltme</li>
-      <li>Hesabını ve tüm verilerini silme (Ben → Hesabımı sil)</li>
+      <li>Hesabını ve verilerini silme talebi (Ben → Hesabımı sil veya <a href="delete-account.html" style="color: var(--accent);">web silme adımları</a>)</li>
       <li>İşlemeye itiraz etme</li>
       <li>Verilerini başka servise taşıma (JSON export)</li>
     </ul>
@@ -98,7 +99,7 @@
   </section>
 
   <footer>
-    LifeOS · v1.5.0 · © 2026 YULAlab. Offline-first kişisel yaşam işletim sistemi.
+    LifeOS · © 2026 YULAlab. Offline-first kişisel yaşam işletim sistemi.
   </footer>
 </body>
 </html>
