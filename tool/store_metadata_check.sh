@@ -112,7 +112,10 @@ PY
 else
   if ! CLAIMS_SEAL="$(python3 - "$CLAIMS" <<'PY'
 import datetime as dt
+import hashlib
+import hmac
 import json
+import os
 import re
 import sys
 
@@ -164,6 +167,44 @@ if not isinstance(receipt, str) or not re.fullmatch(r'[0-9a-f]{64}', receipt):
     print('readback receiptSha256 is invalid')
     raise SystemExit(1)
 
+receipt_reference = readback.get('receiptPath')
+if (not isinstance(receipt_reference, str) or not receipt_reference or
+        os.path.isabs(receipt_reference)):
+    print('readback receiptPath is invalid')
+    raise SystemExit(1)
+claims_directory = os.path.realpath(os.path.dirname(sys.argv[1]) or '.')
+receipt_path = os.path.realpath(
+    os.path.join(claims_directory, receipt_reference))
+try:
+    receipt_is_scoped = os.path.commonpath(
+        [claims_directory, receipt_path]) == claims_directory
+except ValueError:
+    receipt_is_scoped = False
+if not receipt_is_scoped:
+    print('readback receiptPath escapes the claims directory')
+    raise SystemExit(1)
+if not os.path.isfile(receipt_path):
+    print('readback receipt is missing')
+    raise SystemExit(1)
+try:
+    with open(receipt_path, 'rb') as handle:
+        receipt_bytes = handle.read()
+except OSError as error:
+    print(f'readback receipt is unreadable: {error}')
+    raise SystemExit(1)
+actual_receipt_sha256 = hashlib.sha256(receipt_bytes).hexdigest()
+if not hmac.compare_digest(receipt, actual_receipt_sha256):
+    print('readback receipt SHA-256 mismatch')
+    raise SystemExit(1)
+try:
+    receipt_fields = json.loads(receipt_bytes)
+except (UnicodeDecodeError, json.JSONDecodeError) as error:
+    print(f'readback receipt JSON is invalid: {error}')
+    raise SystemExit(1)
+if not isinstance(receipt_fields, dict):
+    print('readback receipt JSON must be an object')
+    raise SystemExit(1)
+
 raw_observed = readback.get('observedAtUtc')
 try:
     observed = dt.datetime.fromisoformat(raw_observed.replace('Z', '+00:00'))
@@ -193,6 +234,27 @@ if not isinstance(android_locales, list) or not all(
 ):
     print('androidStoreLocalizations is missing or invalid')
     raise SystemExit(1)
+
+expected_receipt_fields = {
+    'source': readback['source'],
+    'version': claims['version'],
+    'buildNumber': build,
+    'storeLocalizations': claims['storeLocalizations'],
+    'androidStoreLocalizations': android_locales,
+}
+for field, expected in expected_receipt_fields.items():
+    actual = receipt_fields.get(field)
+    if field.endswith('Localizations'):
+        if not isinstance(actual, list) or not all(
+            isinstance(locale, str) for locale in actual
+        ):
+            print(f'readback receipt {field} mismatch')
+            raise SystemExit(1)
+        actual = sorted(actual)
+        expected = sorted(expected)
+    if actual != expected:
+        print(f'readback receipt {field} mismatch')
+        raise SystemExit(1)
 
 print(observed.isoformat())
 PY

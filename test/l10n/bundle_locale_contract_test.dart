@@ -7,6 +7,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
@@ -64,8 +65,7 @@ Map<String, dynamic> _sealedClaims({
   List<String> androidStoreLocalizations = const ['en', 'tr'],
   String buildNumber = '19',
   int schemaVersion = 1,
-  String receiptSha256 =
-      'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+  String receiptPath = 'store-readback-receipt.json',
 }) {
   return <String, dynamic>{
     ..._storeClaims(),
@@ -76,12 +76,32 @@ Map<String, dynamic> _sealedClaims({
     'readback': <String, dynamic>{
       'source': 'app-store-connect-signed-in-readback',
       'observedAtUtc': (observedAt ?? DateTime.now().toUtc()).toIso8601String(),
-      'receiptSha256': receiptSha256,
+      'receiptPath': receiptPath,
     },
   };
 }
 
-Directory _checkerFixture(Map<String, dynamic> claims) {
+Map<String, dynamic> _receiptForClaims(
+  Map<String, dynamic> claims, {
+  Map<String, dynamic> overrides = const {},
+}) {
+  final readback = claims['readback'] as Map<String, dynamic>;
+  return <String, dynamic>{
+    'source': readback['source'],
+    'version': claims['version'],
+    'buildNumber': claims['buildNumber'],
+    'storeLocalizations': claims['storeLocalizations'],
+    'androidStoreLocalizations': claims['androidStoreLocalizations'],
+    ...overrides,
+  };
+}
+
+Directory _checkerFixture(
+  Map<String, dynamic> claims, {
+  bool createReceipt = true,
+  String? receiptSha256,
+  Map<String, dynamic> receiptOverrides = const {},
+}) {
   final root = Directory.systemTemp.createTempSync(
     'lifeos-store-metadata-check-',
   );
@@ -106,6 +126,22 @@ Directory _checkerFixture(Map<String, dynamic> claims) {
   Directory(
     '${root.path}/android/app/src/main/res/values',
   ).createSync(recursive: true);
+
+  final readback = claims['readback'] as Map<String, dynamic>;
+  final receipt = File('${root.path}/${readback['receiptPath']}');
+  if (createReceipt) {
+    receipt.parent.createSync(recursive: true);
+    receipt.writeAsStringSync(
+      jsonEncode(_receiptForClaims(claims, overrides: receiptOverrides)),
+    );
+    readback['receiptSha256'] =
+        receiptSha256 ?? sha256.convert(receipt.readAsBytesSync()).toString();
+  } else {
+    readback['receiptSha256'] =
+        receiptSha256 ??
+        'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+  }
+
   final claimsFile = File('${root.path}/claims.json');
   claimsFile.writeAsStringSync(jsonEncode(claims));
   return root;
@@ -190,14 +226,87 @@ void main() {
         'readback timestamp is in the future',
       ),
       (_sealedClaims(schemaVersion: 2), 'unsupported claims schemaVersion'),
-      (
-        _sealedClaims(receiptSha256: 'not-a-receipt-hash'),
-        'readback receiptSha256 is invalid',
-      ),
     ];
 
     for (final (claims, reason) in cases) {
       final fixture = _checkerFixture(claims);
+      final result = await _runChecker(fixture);
+      expect(result.exitCode, isNonZero, reason: reason);
+      expect(_output(result), contains(reason));
+    }
+
+    final invalidReceiptHash = _checkerFixture(
+      _sealedClaims(),
+      receiptSha256: 'not-a-receipt-hash',
+    );
+    final invalidReceiptHashResult = await _runChecker(invalidReceiptHash);
+    expect(invalidReceiptHashResult.exitCode, isNonZero);
+    expect(
+      _output(invalidReceiptHashResult),
+      contains('readback receiptSha256 is invalid'),
+    );
+  });
+
+  test('checker rejects a missing named readback receipt', () async {
+    final fixture = _checkerFixture(_sealedClaims(), createReceipt: false);
+    final result = await _runChecker(fixture);
+
+    expect(result.exitCode, isNonZero);
+    expect(_output(result), contains('readback receipt is missing'));
+  });
+
+  test(
+    'checker rejects an arbitrary hash not matching receipt bytes',
+    () async {
+      final fixture = _checkerFixture(
+        _sealedClaims(),
+        receiptSha256:
+            'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+      );
+      final result = await _runChecker(fixture);
+
+      expect(result.exitCode, isNonZero);
+      expect(_output(result), contains('readback receipt SHA-256 mismatch'));
+    },
+  );
+
+  test('checker rejects an unrelated receipt with a valid hash', () async {
+    final fixture = _checkerFixture(
+      _sealedClaims(),
+      receiptOverrides: const {'version': '9.9.9'},
+    );
+    final result = await _runChecker(fixture);
+
+    expect(result.exitCode, isNonZero);
+    expect(_output(result), contains('readback receipt version mismatch'));
+  });
+
+  test('checker rejects receipt field mismatches', () async {
+    final cases = <(Map<String, dynamic>, String)>[
+      (
+        const {'source': 'untrusted-export'},
+        'readback receipt source mismatch',
+      ),
+      (const {'buildNumber': '18'}, 'readback receipt buildNumber mismatch'),
+      (
+        const {
+          'storeLocalizations': ['tr'],
+        },
+        'readback receipt storeLocalizations mismatch',
+      ),
+      (
+        const {
+          'androidStoreLocalizations': ['tr'],
+        },
+        'readback receipt androidStoreLocalizations mismatch',
+      ),
+    ];
+
+    for (final (overrides, reason) in cases) {
+      final fixture = _checkerFixture(
+        _sealedClaims(),
+        receiptOverrides: overrides,
+      );
       final result = await _runChecker(fixture);
       expect(result.exitCode, isNonZero, reason: reason);
       expect(_output(result), contains(reason));
