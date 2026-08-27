@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:lifeos/core/crypto/sync_envelope.dart';
+import 'package:lifeos/core/sync/conflict_resolver.dart';
 
 const String kEncryptedSyncTable = 'encrypted_sync_records';
 
@@ -55,7 +56,8 @@ class DecryptedSyncRecord {
 /// backed by [SyncKeyService.getKeyForVersion], injected rather than
 /// called directly so this codec stays unit-testable without Secure
 /// Storage.
-typedef SyncKeyResolver = Future<SecretKey> Function(String userId, int keyVersion);
+typedef SyncKeyResolver =
+    Future<SecretKey> Function(String userId, int keyVersion);
 
 /// Pure encode/decode between [SyncEnvelope] and the exact column shape of
 /// `public.encrypted_sync_records` (roadmap §6.2). Deliberately has no
@@ -120,12 +122,16 @@ class EncryptedSyncRowCodec {
       deviceId = row['device_id'] as String;
       updatedAt = DateTime.parse(row['updated_at'] as String).toUtc();
       final deletedAtRaw = row['deleted_at'] as String?;
-      deletedAt = deletedAtRaw == null ? null : DateTime.parse(deletedAtRaw).toUtc();
+      deletedAt = deletedAtRaw == null
+          ? null
+          : DateTime.parse(deletedAtRaw).toUtc();
       nonceB64 = row['nonce_b64'] as String;
       ciphertextB64 = row['ciphertext_b64'] as String;
       contentHash = row['content_hash'] as String;
     } catch (e) {
-      throw EncryptedSyncRowException('malformed row: missing/wrong-typed column ($e)');
+      throw EncryptedSyncRowException(
+        'malformed row: missing/wrong-typed column ($e)',
+      );
     }
 
     final SecretKey key;
@@ -155,7 +161,9 @@ class EncryptedSyncRowCodec {
     try {
       payload = await envelope.decrypt(key: key, context: context);
     } on SyncEnvelopeException catch (e) {
-      throw EncryptedSyncRowException('row $id failed to decrypt: ${e.message}');
+      throw EncryptedSyncRowException(
+        'row $id failed to decrypt: ${e.message}',
+      );
     }
 
     return DecryptedSyncRecord(
@@ -194,6 +202,119 @@ class EncryptedSyncPullResult {
       );
 }
 
+/// The authenticated, plaintext ordering inputs for one encrypted row.
+///
+/// Ciphertext arrival order is deliberately absent. Every device compares
+/// the same three values in the same order, so swapping local and remote
+/// reverses the answer instead of making both devices keep their own row.
+class EncryptedSyncVersion {
+  const EncryptedSyncVersion({
+    required this.updatedAt,
+    required this.deviceId,
+    required this.payload,
+  });
+
+  final DateTime updatedAt;
+  final String deviceId;
+  final Map<String, dynamic> payload;
+}
+
+int _comparisonSign(int value) => value == 0 ? 0 : (value > 0 ? 1 : -1);
+
+/// Returns a positive value when [candidate] wins, a negative value when
+/// [current] wins, and zero when both versions are semantically identical.
+int compareEncryptedSyncVersions(
+  EncryptedSyncVersion candidate,
+  EncryptedSyncVersion current,
+) {
+  final byTime = candidate.updatedAt.toUtc().compareTo(
+    current.updatedAt.toUtc(),
+  );
+  if (byTime != 0) return _comparisonSign(byTime);
+
+  final byDevice = candidate.deviceId.compareTo(current.deviceId);
+  if (byDevice != 0) return _comparisonSign(byDevice);
+
+  return _comparisonSign(
+    syncContentKeyFromMap(
+      candidate.payload,
+    ).compareTo(syncContentKeyFromMap(current.payload)),
+  );
+}
+
+/// A row plus the already-authenticated version used to order it.
+class EncryptedSyncCandidate {
+  const EncryptedSyncCandidate({required this.row, required this.version});
+
+  final Map<String, dynamic> row;
+  final EncryptedSyncVersion version;
+}
+
+/// Minimal compare-and-swap boundary. The production implementation uses
+/// PostgREST; tests use an in-memory port to exercise real contention.
+abstract interface class EncryptedSyncCasPort {
+  Future<EncryptedSyncCandidate?> readCurrent(EncryptedSyncCandidate candidate);
+
+  Future<bool> insertIfAbsent(EncryptedSyncCandidate candidate);
+
+  Future<bool> replaceIfUnchanged({
+    required EncryptedSyncCandidate observed,
+    required EncryptedSyncCandidate replacement,
+  });
+}
+
+enum EncryptedSyncWriteOutcome { inserted, replaced, skipped }
+
+class EncryptedSyncContentionException implements Exception {
+  const EncryptedSyncContentionException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => 'EncryptedSyncContentionException: $message';
+}
+
+/// Bounded optimistic writer. A lost insert/update race is reread and
+/// re-compared; it is never reported as success without owning the CAS.
+class EncryptedSyncConvergentWriter {
+  const EncryptedSyncConvergentWriter(this._port, {this.maxAttempts = 4})
+    : assert(maxAttempts > 0);
+
+  final EncryptedSyncCasPort _port;
+  final int maxAttempts;
+
+  Future<EncryptedSyncWriteOutcome> write(
+    EncryptedSyncCandidate candidate,
+  ) async {
+    for (var attempt = 0; attempt < maxAttempts; attempt++) {
+      final current = await _port.readCurrent(candidate);
+      if (current == null) {
+        if (await _port.insertIfAbsent(candidate)) {
+          return EncryptedSyncWriteOutcome.inserted;
+        }
+        continue;
+      }
+
+      if (compareEncryptedSyncVersions(candidate.version, current.version) <=
+          0) {
+        return EncryptedSyncWriteOutcome.skipped;
+      }
+
+      if (await _port.replaceIfUnchanged(
+        observed: current,
+        replacement: candidate,
+      )) {
+        return EncryptedSyncWriteOutcome.replaced;
+      }
+    }
+
+    throw EncryptedSyncContentionException(
+      'could not converge encrypted row ${candidate.row['id']} after '
+      '$maxAttempts attempts',
+    );
+  }
+}
+
 /// Thin Supabase I/O around [EncryptedSyncRowCodec] — the only class in
 /// this file that talks to the network. Not unit-tested directly (see
 /// [EncryptedSyncRowCodec]'s doc comment for why); exercised by
@@ -204,11 +325,13 @@ class EncryptedSyncRepository {
 
   final SupabaseClient _client;
 
-  Future<void> upsertRecord({
+  Future<EncryptedSyncWriteOutcome> upsertRecord({
     required Map<String, dynamic> payload,
     required SecretKey key,
     required SyncRecordContext context,
     required String deviceId,
+    DateTime? deletedAt,
+    SyncKeyResolver? keyResolver,
   }) async {
     final row = await EncryptedSyncRowCodec.toRow(
       payload: payload,
@@ -216,7 +339,30 @@ class EncryptedSyncRepository {
       context: context,
       deviceId: deviceId,
     );
-    await _client.from(kEncryptedSyncTable).upsert(row, onConflict: 'id');
+    if (deletedAt != null) {
+      row['deleted_at'] = deletedAt.toUtc().toIso8601String();
+    }
+    final candidate = EncryptedSyncCandidate(
+      row: row,
+      version: EncryptedSyncVersion(
+        updatedAt: context.updatedAt,
+        deviceId: deviceId,
+        payload: payload,
+      ),
+    );
+    final resolver =
+        keyResolver ??
+        (String userId, int version) async {
+          if (version != context.keyVersion) {
+            throw EncryptedSyncRowException(
+              'no resolver for previous key version $version',
+            );
+          }
+          return key;
+        };
+    return EncryptedSyncConvergentWriter(
+      _SupabaseEncryptedSyncCasPort(_client, resolver),
+    ).write(candidate);
   }
 
   /// Pulls every row for [userId] updated after [since], decrypting each
@@ -251,6 +397,71 @@ class EncryptedSyncRepository {
         }
       }
     }
-    return EncryptedSyncPullResult(records: records, failedRowIds: failedRowIds);
+    return EncryptedSyncPullResult(
+      records: records,
+      failedRowIds: failedRowIds,
+    );
+  }
+}
+
+class _SupabaseEncryptedSyncCasPort implements EncryptedSyncCasPort {
+  const _SupabaseEncryptedSyncCasPort(this._client, this._keyResolver);
+
+  final SupabaseClient _client;
+  final SyncKeyResolver _keyResolver;
+
+  @override
+  Future<EncryptedSyncCandidate?> readCurrent(
+    EncryptedSyncCandidate candidate,
+  ) async {
+    final raw = await _client
+        .from(kEncryptedSyncTable)
+        .select()
+        .eq('user_id', candidate.row['user_id'] as String)
+        .eq('id', candidate.row['id'] as String)
+        .maybeSingle();
+    if (raw == null) return null;
+
+    final row = Map<String, dynamic>.from(raw);
+    final decrypted = await EncryptedSyncRowCodec.fromRow(
+      row: row,
+      keyResolver: _keyResolver,
+    );
+    return EncryptedSyncCandidate(
+      row: row,
+      version: EncryptedSyncVersion(
+        updatedAt: decrypted.meta.updatedAt,
+        deviceId: decrypted.meta.deviceId,
+        payload: decrypted.payload,
+      ),
+    );
+  }
+
+  @override
+  Future<bool> insertIfAbsent(EncryptedSyncCandidate candidate) async {
+    try {
+      await _client.from(kEncryptedSyncTable).insert(candidate.row);
+      return true;
+    } on PostgrestException catch (error) {
+      if (error.code == '23505') return false;
+      rethrow;
+    }
+  }
+
+  @override
+  Future<bool> replaceIfUnchanged({
+    required EncryptedSyncCandidate observed,
+    required EncryptedSyncCandidate replacement,
+  }) async {
+    final rows = await _client
+        .from(kEncryptedSyncTable)
+        .update(replacement.row)
+        .eq('user_id', observed.row['user_id'] as String)
+        .eq('id', observed.row['id'] as String)
+        .eq('updated_at', observed.row['updated_at'] as String)
+        .eq('device_id', observed.row['device_id'] as String)
+        .eq('content_hash', observed.row['content_hash'] as String)
+        .select('id');
+    return rows.isNotEmpty;
   }
 }
