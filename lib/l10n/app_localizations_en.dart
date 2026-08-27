@@ -11113,7 +11113,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get legalPrivacyTitle => 'Privacy Policy';
 
   @override
-  String get legalPrivacyUpdatedDate => '14 May 2026';
+  String get legalPrivacyUpdatedDate => '26 August 2026';
 
   @override
   String get legalPrivacyContact =>
@@ -11124,7 +11124,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P1 =>
-      'LifeOS processes your health, finance, education, and life data on your device. If you create an account, your email and a hash of your password are stored in Supabase.';
+      'LifeOS primarily processes your health, finance, education, and life data on your device. If you create an account, your email address and authentication record are stored in Supabase. The app uses a randomly generated device identifier to distinguish installations and sync conflicts.';
 
   @override
   String get legalPrivacyS1P2 => 'Data that may be collected:';
@@ -11145,37 +11145,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P7 =>
-      '• Usage: session durations, crash reports (Sentry, opt-out available)';
+      '• Diagnostics: Sentry error reports are sent only if you explicitly enable crash reporting. User and email fields are removed before transmission; technical device, operating-system, and error context may remain.';
 
   @override
   String get legalPrivacyS1P8 =>
-      '• AI: all AI analysis runs on-device — cloud AI is disabled in this version, and your questions and journals never leave the device';
+      '• AI: AI features may use on-device processing where supported. Data that may leave the device depends on the optional cloud sync and diagnostics choices described below.';
 
   @override
   String get legalPrivacyS2Heading => '2. Data storage';
 
   @override
   String get legalPrivacyS2P1 =>
-      'All your health and finance data is stored encrypted with AES-256 on the device (SQLCipher + Hive). Cloud synchronization is optional.';
+      'Health and finance data is stored in encrypted local stores on your device (SQLCipher + Hive). Optional cloud synchronization is off by default.';
 
   @override
   String get legalPrivacyS2P2 =>
-      'When you enable cloud sync, data is protected on Supabase (EU servers) with Row Level Security policies — no other user can access your data.';
+      'If you explicitly enable cloud sync, selected account data, the device identifier, and timestamps are sent to Supabase (EU region). Access is limited by account identity and Row Level Security; no absolute access or availability guarantee is made for an online system.';
 
   @override
   String get legalPrivacyS3Heading => '3. Third-party services';
 
   @override
   String get legalPrivacyS3P1 =>
-      '• Supabase (auth + sync): EU/Germany region, GDPR compliant.';
+      '• Supabase (account + optional sync): EU region; processes email and authentication records, plus selected content and technical sync fields when sync is enabled.';
 
   @override
   String get legalPrivacyS3P2 =>
-      '• Cloud AI: disabled at build level in this version — the AI assistant and mentor run on an on-device model (Gemma).';
+      '• AI processing: may use local processing where supported. This policy does not promise that every AI or support feature always remains on-device.';
 
   @override
   String get legalPrivacyS3P3 =>
-      '• Sentry: crash tracking (contains no personal data, can be opted out).';
+      '• Sentry (optional diagnostics): may send error and performance events only if you explicitly enable crash reporting. Automatic session tracking is off; user and email fields are removed, while technical context may remain.';
 
   @override
   String get legalPrivacyS3P4 =>
@@ -11190,7 +11190,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacyS4P1 =>
-      'AI analysis runs on an on-device model (Gemma); your journals and questions never leave the device. Cloud AI is disabled in this version — if enabled in the future, your separate and explicit consent will be requested before any data is sent. Your data is NEVER used for AI training. To turn AI off completely: Me → Privacy → Disable AI.';
+      'AI features may use local processing on supported devices. This policy does not promise that every AI or support feature always remains on-device. If you enable optional cloud sync or diagnostics, the related data flow is limited to the scope described above. You can turn AI features off from Me → Privacy.';
 
   @override
   String get legalPrivacyS5Heading => '5. Your GDPR / KVKK rights';
@@ -11208,7 +11208,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacyS5P4 =>
-      '• Delete your account and all your data (Me → Delete account)';
+      '• Request deletion of your account and data (Me → Delete account or the web deletion steps). A local result does not prove remote deletion; wait for a separate confirmation. Deletion receipts, service-error logs, security or audit records, and store billing history may be retained where operationally or legally required.';
 
   @override
   String get legalPrivacyS5P5 => '• Object to processing';
@@ -11235,7 +11235,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get legalTermsTitle => 'Terms of Service';
 
   @override
-  String get legalTermsUpdatedDate => '14 May 2026';
+  String get legalTermsUpdatedDate => '26 August 2026';
 
   @override
   String get legalTermsContact =>
@@ -11260,7 +11260,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalTermsS3P1 =>
-      'LifeOS core features are free. Plus / Pro subscriptions are charged monthly or annually.';
+      'LifeOS core features are free. Available plan names, billing periods, prices, and sale availability are exactly those shown by the signed App Store or Google Play purchase surface at purchase time. Legacy purchases may also be recognized for restore or migration; this document is not an offer of any specific plan.';
 
   @override
   String get legalTermsS3P2 =>
