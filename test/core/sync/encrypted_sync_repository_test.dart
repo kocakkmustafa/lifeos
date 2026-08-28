@@ -27,6 +27,46 @@ void main() {
 
   const payload = <String, dynamic>{'valueNum': 42.5, 'note': 'kahve'};
 
+  group('encrypted sync replacement update row', () {
+    EncryptedSyncCandidate candidate(Map<String, dynamic> row) {
+      return EncryptedSyncCandidate(
+        row: row,
+        version: EncryptedSyncVersion(
+          updatedAt: DateTime.utc(2026, 8, 28),
+          deviceId: 'device-a',
+          payload: const <String, dynamic>{'id': 'plan-1'},
+        ),
+      );
+    }
+
+    test('newer live replacement explicitly clears a prior deleted_at', () {
+      final update = encryptedSyncReplacementUpdateRow(
+        candidate(<String, dynamic>{
+          'id': 'plan-1',
+          'user_id': 'user-1',
+          'record_type': 'plan',
+        }),
+      );
+
+      expect(update.containsKey('deleted_at'), isTrue);
+      expect(update['deleted_at'], isNull);
+    });
+
+    test('tombstone replacement preserves its authored deletion instant', () {
+      const deletedAt = '2026-08-28T00:00:00.000Z';
+      final update = encryptedSyncReplacementUpdateRow(
+        candidate(<String, dynamic>{
+          'id': 'plan-1',
+          'user_id': 'user-1',
+          'record_type': 'tombstone',
+          'deleted_at': deletedAt,
+        }),
+      );
+
+      expect(update['deleted_at'], deletedAt);
+    });
+  });
+
   group('EncryptedSyncRowCodec.toRow', () {
     test('produces the exact encrypted_sync_records column shape', () async {
       final key = await newKey();

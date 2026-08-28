@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 
 void main() {
@@ -115,6 +116,20 @@ void main() {
       },
     );
 
+    test('an identical candidate is an accepted unchanged no-op', () async {
+      final current = candidate(
+        updatedAtMs: 10,
+        deviceId: 'device-a',
+        value: 1,
+      );
+      final port = _MemoryCasPort(initial: current);
+
+      final outcome = await EncryptedSyncConvergentWriter(port).write(current);
+
+      expect(outcome, EncryptedSyncWriteOutcome.unchanged);
+      expect(port.replaceCalls, 0);
+    });
+
     test(
       'CAS loss rereads and preserves a concurrently-written winner',
       () async {
@@ -191,6 +206,84 @@ void main() {
         );
       },
     );
+  });
+
+  group('encrypted push cursor safety', () {
+    for (final recordType in const ['tracker', 'entry', 'plan', 'tombstone']) {
+      test('$recordType skipped write does not advance the accepted cursor', () {
+        const initial = EncryptedPushCursorState(maxAcceptedAtEpochMs: 100);
+
+        final next = initial.record(
+          candidateUpdatedAtEpochMs: 200,
+          outcome: EncryptedSyncWriteOutcome.skipped,
+        );
+
+        expect(next.maxAcceptedAtEpochMs, 100);
+        expect(next.hadSkippedWrite, isTrue);
+      });
+    }
+
+    test('inserted, replaced, and unchanged writes advance normally', () {
+      var state = const EncryptedPushCursorState(maxAcceptedAtEpochMs: 100);
+
+      state = state.record(
+        candidateUpdatedAtEpochMs: 200,
+        outcome: EncryptedSyncWriteOutcome.inserted,
+      );
+      state = state.record(
+        candidateUpdatedAtEpochMs: 300,
+        outcome: EncryptedSyncWriteOutcome.replaced,
+      );
+      state = state.record(
+        candidateUpdatedAtEpochMs: 400,
+        outcome: EncryptedSyncWriteOutcome.unchanged,
+      );
+
+      expect(state.maxAcceptedAtEpochMs, 400);
+      expect(state.hadSkippedWrite, isFalse);
+    });
+
+    test('a skipped CAS keeps the strict-pull window open for its winner', () {
+      const previousCursor = 100;
+      const unseenWinnerUpdatedAt = 200;
+      final state = const EncryptedPushCursorState(
+        maxAcceptedAtEpochMs: previousCursor,
+      ).record(
+        candidateUpdatedAtEpochMs: unseenWinnerUpdatedAt,
+        outcome: EncryptedSyncWriteOutcome.skipped,
+      );
+
+      final nextCursor = encryptedSyncNextRunCursor(
+        previousCursor: previousCursor,
+        maxSeen: state.maxAcceptedAtEpochMs,
+        wallClockNow: 500,
+        hadSkippedWrite: state.hadSkippedWrite,
+      );
+
+      expect(nextCursor, previousCursor);
+      expect(unseenWinnerUpdatedAt, greaterThan(nextCursor));
+    });
+
+    test('a run without skips retains the existing max-seen/wall-clock policy', () {
+      expect(
+        encryptedSyncNextRunCursor(
+          previousCursor: 100,
+          maxSeen: 300,
+          wallClockNow: 250,
+          hadSkippedWrite: false,
+        ),
+        300,
+      );
+      expect(
+        encryptedSyncNextRunCursor(
+          previousCursor: 100,
+          maxSeen: 200,
+          wallClockNow: 250,
+          hadSkippedWrite: false,
+        ),
+        250,
+      );
+    });
   });
 }
 

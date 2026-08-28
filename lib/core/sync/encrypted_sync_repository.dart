@@ -250,6 +250,21 @@ class EncryptedSyncCandidate {
   final EncryptedSyncVersion version;
 }
 
+/// Produces the exact PostgREST UPDATE payload for a CAS replacement.
+///
+/// PostgreSQL leaves omitted columns unchanged. A live row replacing a
+/// tombstone must therefore send `deleted_at: null` explicitly; otherwise the
+/// old deletion marker survives and later pulls reject the live row. A
+/// tombstone candidate already carries its authored timestamp, which this
+/// copy preserves unchanged.
+@visibleForTesting
+Map<String, dynamic> encryptedSyncReplacementUpdateRow(
+  EncryptedSyncCandidate replacement,
+) => <String, dynamic>{
+      ...replacement.row,
+      'deleted_at': replacement.row['deleted_at'],
+    };
+
 /// Minimal compare-and-swap boundary. The production implementation uses
 /// PostgREST; tests use an in-memory port to exercise real contention.
 abstract interface class EncryptedSyncCasPort {
@@ -263,7 +278,7 @@ abstract interface class EncryptedSyncCasPort {
   });
 }
 
-enum EncryptedSyncWriteOutcome { inserted, replaced, skipped }
+enum EncryptedSyncWriteOutcome { inserted, replaced, unchanged, skipped }
 
 class EncryptedSyncContentionException implements Exception {
   const EncryptedSyncContentionException(this.message);
@@ -295,10 +310,14 @@ class EncryptedSyncConvergentWriter {
         continue;
       }
 
-      if (compareEncryptedSyncVersions(candidate.version, current.version) <=
-          0) {
+      final comparison = compareEncryptedSyncVersions(
+        candidate.version,
+        current.version,
+      );
+      if (comparison < 0) {
         return EncryptedSyncWriteOutcome.skipped;
       }
+      if (comparison == 0) return EncryptedSyncWriteOutcome.unchanged;
 
       if (await _port.replaceIfUnchanged(
         observed: current,
@@ -455,7 +474,7 @@ class _SupabaseEncryptedSyncCasPort implements EncryptedSyncCasPort {
   }) async {
     final rows = await _client
         .from(kEncryptedSyncTable)
-        .update(replacement.row)
+        .update(encryptedSyncReplacementUpdateRow(replacement))
         .eq('user_id', observed.row['user_id'] as String)
         .eq('id', observed.row['id'] as String)
         .eq('updated_at', observed.row['updated_at'] as String)

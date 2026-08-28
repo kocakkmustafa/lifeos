@@ -15,6 +15,47 @@ import 'package:lifeos/core/crypto/sync_key_service.dart';
 import 'package:lifeos/core/sync/encrypted_sync_flags.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 
+@foundation.immutable
+class EncryptedPushCursorState {
+  const EncryptedPushCursorState({
+    required this.maxAcceptedAtEpochMs,
+    this.hadSkippedWrite = false,
+  });
+
+  final int maxAcceptedAtEpochMs;
+  final bool hadSkippedWrite;
+
+  EncryptedPushCursorState record({
+    required int candidateUpdatedAtEpochMs,
+    required EncryptedSyncWriteOutcome outcome,
+  }) {
+    if (outcome == EncryptedSyncWriteOutcome.skipped) {
+      return EncryptedPushCursorState(
+        maxAcceptedAtEpochMs: maxAcceptedAtEpochMs,
+        hadSkippedWrite: true,
+      );
+    }
+    return EncryptedPushCursorState(
+      maxAcceptedAtEpochMs:
+          candidateUpdatedAtEpochMs > maxAcceptedAtEpochMs
+              ? candidateUpdatedAtEpochMs
+              : maxAcceptedAtEpochMs,
+      hadSkippedWrite: hadSkippedWrite,
+    );
+  }
+}
+
+@foundation.visibleForTesting
+int encryptedSyncNextRunCursor({
+  required int previousCursor,
+  required int maxSeen,
+  required int wallClockNow,
+  required bool hadSkippedWrite,
+}) {
+  if (hadSkippedWrite) return previousCursor;
+  return maxSeen > wallClockNow ? maxSeen : wallClockNow;
+}
+
 class SyncService {
   static bool _started = false;
   static bool _syncing = false;
@@ -96,7 +137,12 @@ class SyncService {
       final maxSeen = result.maxSeen;
       final nowMs = DateTime.now().millisecondsSinceEpoch;
       final userId = _userId!;
-      final nextSyncAt = maxSeen > nowMs ? maxSeen : nowMs;
+      final nextSyncAt = encryptedSyncNextRunCursor(
+        previousCursor: result.previousCursor,
+        maxSeen: maxSeen,
+        wallClockNow: nowMs,
+        hadSkippedWrite: result.hadSkippedEncryptedWrite,
+      );
       await _setLastSyncForUser(userId, nextSyncAt);
       await _setStatus('success', null);
       await HiveService.appendSyncLog({
@@ -142,12 +188,27 @@ class SyncService {
     // penceresinde açık". Flag defaults OFF (see encrypted_sync_flags.dart);
     // this branch is unreachable in current production until a session
     // deliberately opts in.
-    final pushMax = EncryptedSyncFlags.isEnabled
-        ? await _pushLocalEncrypted(userId, deviceId, lastSync)
-        : await _pushLocal(userId, deviceId, lastSync, stats);
+    final int pushMax;
+    var hadSkippedEncryptedWrite = false;
+    if (EncryptedSyncFlags.isEnabled) {
+      final encryptedPush = await _pushLocalEncrypted(
+        userId,
+        deviceId,
+        lastSync,
+      );
+      pushMax = encryptedPush.maxAcceptedAtEpochMs;
+      hadSkippedEncryptedWrite = encryptedPush.hadSkippedWrite;
+    } else {
+      pushMax = await _pushLocal(userId, deviceId, lastSync, stats);
+    }
     await _pruneLocalEntries(days: 30);
     final maxSeen = pullMax > pushMax ? pullMax : pushMax;
-    return _SyncResult(maxSeen, stats);
+    return _SyncResult(
+      maxSeen,
+      stats,
+      previousCursor: lastSync,
+      hadSkippedEncryptedWrite: hadSkippedEncryptedWrite,
+    );
   }
 
   static Future<bool> _retryOnce() async {
@@ -586,20 +647,20 @@ class SyncService {
     return map;
   }
 
-  static Future<int> _pushLocalEncrypted(
+  static Future<EncryptedPushCursorState> _pushLocalEncrypted(
     String userId,
     String deviceId,
     int lastSync,
   ) async {
     final repo = EncryptedSyncRepository(SupabaseService.client);
     final key = await SyncKeyService.getOrCreateActiveKey(userId);
-    var maxSeen = lastSync;
+    var cursor = EncryptedPushCursorState(maxAcceptedAtEpochMs: lastSync);
 
     final trackers = HiveService.readTrackers()
         .map(models.Tracker.fromMap)
         .toList();
     for (final t in trackers.where((t) => t.updatedAtEpochMs > lastSync)) {
-      await repo.upsertRecord(
+      final outcome = await repo.upsertRecord(
         payload: _encryptedTrackerPayload(t),
         key: key,
         context: SyncRecordContext(
@@ -613,14 +674,17 @@ class SyncService {
         deviceId: deviceId,
         keyResolver: SyncKeyService.getKeyForVersion,
       );
-      if (t.updatedAtEpochMs > maxSeen) maxSeen = t.updatedAtEpochMs;
+      cursor = cursor.record(
+        candidateUpdatedAtEpochMs: t.updatedAtEpochMs,
+        outcome: outcome,
+      );
     }
 
     final entries = HiveService.readTrackerEntries()
         .map(models.TrackerEntry.fromMap)
         .toList();
     for (final e in entries.where((e) => e.updatedAtEpochMs > lastSync)) {
-      await repo.upsertRecord(
+      final outcome = await repo.upsertRecord(
         payload: e.toMap(),
         key: key,
         context: SyncRecordContext(
@@ -634,14 +698,17 @@ class SyncService {
         deviceId: deviceId,
         keyResolver: SyncKeyService.getKeyForVersion,
       );
-      if (e.updatedAtEpochMs > maxSeen) maxSeen = e.updatedAtEpochMs;
+      cursor = cursor.record(
+        candidateUpdatedAtEpochMs: e.updatedAtEpochMs,
+        outcome: outcome,
+      );
     }
 
     final plans = HiveService.readTrackerPlans()
         .map(models.TrackerPlan.fromMap)
         .toList();
     for (final plan in plans.where((p) => p.updatedAtEpochMs > lastSync)) {
-      await repo.upsertRecord(
+      final outcome = await repo.upsertRecord(
         payload: plan.toMap(),
         key: key,
         context: SyncRecordContext(
@@ -655,7 +722,10 @@ class SyncService {
         deviceId: deviceId,
         keyResolver: SyncKeyService.getKeyForVersion,
       );
-      if (plan.updatedAtEpochMs > maxSeen) maxSeen = plan.updatedAtEpochMs;
+      cursor = cursor.record(
+        candidateUpdatedAtEpochMs: plan.updatedAtEpochMs,
+        outcome: outcome,
+      );
     }
 
     final tombstones = HiveService.readTombstones();
@@ -681,7 +751,7 @@ class SyncService {
         'deviceId': authorDeviceId,
       };
       final deletedAtInstant = DateTime.fromMillisecondsSinceEpoch(deletedAt);
-      await repo.upsertRecord(
+      final outcome = await repo.upsertRecord(
         payload: payload,
         key: key,
         context: SyncRecordContext(
@@ -696,7 +766,10 @@ class SyncService {
         deletedAt: deletedAtInstant,
         keyResolver: SyncKeyService.getKeyForVersion,
       );
-      if (deletedAt > maxSeen) maxSeen = deletedAt;
+      cursor = cursor.record(
+        candidateUpdatedAtEpochMs: deletedAt,
+        outcome: outcome,
+      );
     }
 
     await HiveService.appendLog({
@@ -711,7 +784,7 @@ class SyncService {
         'tombstones': tombstones.length,
       },
     });
-    return maxSeen;
+    return cursor;
   }
 
   static Future<int> _pushLocal(
@@ -1048,6 +1121,13 @@ class SyncConflictStats {
 class _SyncResult {
   final int maxSeen;
   final SyncConflictStats stats;
+  final int previousCursor;
+  final bool hadSkippedEncryptedWrite;
 
-  const _SyncResult(this.maxSeen, this.stats);
+  const _SyncResult(
+    this.maxSeen,
+    this.stats, {
+    required this.previousCursor,
+    required this.hadSkippedEncryptedWrite,
+  });
 }
