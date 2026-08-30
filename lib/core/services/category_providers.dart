@@ -479,6 +479,27 @@ class TrackerPlanWriter {
   }
 
   static Future<void> deletePlan(String id) async {
+    final deviceId = await HiveService.getOrCreateDeviceId();
+    final livePlan = HiveService.readTrackerPlan(id);
+    final liveUpdatedAt = livePlan?['updatedAtEpochMs'];
+    if (livePlan != null && liveUpdatedAt is! int) {
+      throw StateError('Plan timestamp is invalid for $id');
+    }
+    final nowEpochMs = DateTime.now().toUtc().millisecondsSinceEpoch;
+    final logicalSuccessor = liveUpdatedAt == null ? null : liveUpdatedAt + 1;
+    final deletedAtEpochMs =
+        logicalSuccessor != null && logicalSuccessor > nowEpochMs
+        ? logicalSuccessor
+        : nowEpochMs;
+    final tombstonePersisted = await HiveService.writeTombstoneRaw({
+      'id': id,
+      'entityType': 'tracker_plan',
+      'deletedAtEpochMs': deletedAtEpochMs,
+      'deviceId': deviceId,
+    });
+    if (!tombstonePersisted) {
+      throw StateError('Plan tombstone was rejected for $id');
+    }
     await HiveService.deleteTrackerPlan(id);
     SyncService.scheduleSync();
   }

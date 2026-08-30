@@ -15,6 +15,47 @@ import 'package:lifeos/core/crypto/sync_key_service.dart';
 import 'package:lifeos/core/sync/encrypted_sync_flags.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 
+@foundation.immutable
+class EncryptedPushCursorState {
+  const EncryptedPushCursorState({
+    required this.maxAcceptedAtEpochMs,
+    this.hadSkippedWrite = false,
+  });
+
+  final int maxAcceptedAtEpochMs;
+  final bool hadSkippedWrite;
+
+  EncryptedPushCursorState record({
+    required int candidateUpdatedAtEpochMs,
+    required EncryptedSyncWriteOutcome outcome,
+  }) {
+    if (outcome == EncryptedSyncWriteOutcome.skipped) {
+      return EncryptedPushCursorState(
+        maxAcceptedAtEpochMs: maxAcceptedAtEpochMs,
+        hadSkippedWrite: true,
+      );
+    }
+    return EncryptedPushCursorState(
+      maxAcceptedAtEpochMs:
+          candidateUpdatedAtEpochMs > maxAcceptedAtEpochMs
+              ? candidateUpdatedAtEpochMs
+              : maxAcceptedAtEpochMs,
+      hadSkippedWrite: hadSkippedWrite,
+    );
+  }
+}
+
+@foundation.visibleForTesting
+int encryptedSyncNextRunCursor({
+  required int previousCursor,
+  required int maxSeen,
+  required int wallClockNow,
+  required bool hadSkippedWrite,
+}) {
+  if (hadSkippedWrite) return previousCursor;
+  return maxSeen > wallClockNow ? maxSeen : wallClockNow;
+}
+
 class SyncService {
   static bool _started = false;
   static bool _syncing = false;
@@ -38,9 +79,7 @@ class SyncService {
   }
 
   static Future<void> setEnabled(bool enabled) async {
-    await HiveService.updateScopedMeta({
-      'syncEnabled': enabled,
-    });
+    await HiveService.updateScopedMeta({'syncEnabled': enabled});
   }
 
   static bool get isAuthenticated =>
@@ -81,8 +120,9 @@ class SyncService {
     }
   }
 
-  static Future<void> scheduleSync(
-      {Duration delay = const Duration(seconds: 4)}) async {
+  static Future<void> scheduleSync({
+    Duration delay = const Duration(seconds: 4),
+  }) async {
     if (!isEnabled) return;
     _debounce?.cancel();
     _debounce = Timer(delay, () => syncNow());
@@ -97,7 +137,12 @@ class SyncService {
       final maxSeen = result.maxSeen;
       final nowMs = DateTime.now().millisecondsSinceEpoch;
       final userId = _userId!;
-      final nextSyncAt = maxSeen > nowMs ? maxSeen : nowMs;
+      final nextSyncAt = encryptedSyncNextRunCursor(
+        previousCursor: result.previousCursor,
+        maxSeen: maxSeen,
+        wallClockNow: nowMs,
+        hadSkippedWrite: result.hadSkippedEncryptedWrite,
+      );
       await _setLastSyncForUser(userId, nextSyncAt);
       await _setStatus('success', null);
       await HiveService.appendSyncLog({
@@ -143,12 +188,27 @@ class SyncService {
     // penceresinde açık". Flag defaults OFF (see encrypted_sync_flags.dart);
     // this branch is unreachable in current production until a session
     // deliberately opts in.
-    final pushMax = EncryptedSyncFlags.isEnabled
-        ? await _pushLocalEncrypted(userId, deviceId, lastSync)
-        : await _pushLocal(userId, deviceId, lastSync, stats);
+    final int pushMax;
+    var hadSkippedEncryptedWrite = false;
+    if (EncryptedSyncFlags.isEnabled) {
+      final encryptedPush = await _pushLocalEncrypted(
+        userId,
+        deviceId,
+        lastSync,
+      );
+      pushMax = encryptedPush.maxAcceptedAtEpochMs;
+      hadSkippedEncryptedWrite = encryptedPush.hadSkippedWrite;
+    } else {
+      pushMax = await _pushLocal(userId, deviceId, lastSync, stats);
+    }
     await _pruneLocalEntries(days: 30);
     final maxSeen = pullMax > pushMax ? pullMax : pushMax;
-    return _SyncResult(maxSeen, stats);
+    return _SyncResult(
+      maxSeen,
+      stats,
+      previousCursor: lastSync,
+      hadSkippedEncryptedWrite: hadSkippedEncryptedWrite,
+    );
   }
 
   static Future<bool> _retryOnce() async {
@@ -169,9 +229,7 @@ class SyncService {
   }
 
   static Future<void> _setLastSyncForUser(String userId, int value) async {
-    await HiveService.updateScopedMeta({
-      'lastSyncAtEpochMs': value,
-    });
+    await HiveService.updateScopedMeta({'lastSyncAtEpochMs': value});
   }
 
   static Future<void> _setStatus(String status, String? error) async {
@@ -188,8 +246,9 @@ class SyncService {
     SyncConflictStats stats,
   ) async {
     final client = SupabaseService.client;
-    final lastSyncIso =
-        DateTime.fromMillisecondsSinceEpoch(lastSync).toIso8601String();
+    final lastSyncIso = DateTime.fromMillisecondsSinceEpoch(
+      lastSync,
+    ).toIso8601String();
     int maxSeen = lastSync;
     final trackers = await client
         .from('trackers')
@@ -220,7 +279,12 @@ class SyncService {
     // production default) this table is unconditionally empty for every
     // user anyway, since nothing has ever written to it.
     if (EncryptedSyncFlags.isEnabled) {
-      final encryptedMax = await _pullRemoteEncrypted(userId, deviceId, lastSync, stats);
+      final encryptedMax = await _pullRemoteEncrypted(
+        userId,
+        deviceId,
+        lastSync,
+        stats,
+      );
       if (encryptedMax > maxSeen) maxSeen = encryptedMax;
     }
     return maxSeen;
@@ -275,9 +339,13 @@ class SyncService {
             lastSync,
             stats,
           );
+        case 'plan':
+          await _applyRemoteEncryptedPlan(record);
+        case 'tombstone':
+          await _applyRemoteEncryptedTombstone(record);
         default:
-          // 'plan'/'tombstone' not wired yet — the plaintext path doesn't
-          // sync these record kinds either today.
+          // Unknown future record kinds stay fail-closed until their local
+          // apply semantics are explicitly implemented and tested.
           break;
       }
     }
@@ -330,9 +398,14 @@ class SyncService {
     }
     final local = models.TrackerEntry.fromMap(localMap);
     if (!_shouldResolve(local, remote, lastSync)) {
-      if (!_isRemoteNewer(remote.updatedAtEpochMs, local.updatedAtEpochMs,
-          remoteDeviceId, local.deviceId ?? '',
-          localContent: local.toMap(), remoteContent: remote.toMap())) {
+      if (!_isRemoteNewer(
+        remote.updatedAtEpochMs,
+        local.updatedAtEpochMs,
+        remoteDeviceId,
+        local.deviceId ?? '',
+        localContent: local.toMap(),
+        remoteContent: remote.toMap(),
+      )) {
         return;
       }
       HiveService.writeTrackerEntry(remote.id, remote.toMap());
@@ -346,6 +419,203 @@ class SyncService {
       remoteDeleted: false,
     );
     await _applyResolution(result, stats);
+  }
+
+  @foundation.visibleForTesting
+  static Future<void> applyRemoteEncryptedPlanForTesting(
+    DecryptedSyncRecord record,
+  ) => _applyRemoteEncryptedPlan(record);
+
+  static Future<void> _applyRemoteEncryptedPlan(
+    DecryptedSyncRecord record,
+  ) async {
+    if (record.meta.recordType != 'plan' ||
+        record.meta.deletedAt != null ||
+        record.meta.id.isEmpty) {
+      return;
+    }
+
+    final models.TrackerPlan remote;
+    try {
+      remote = models.TrackerPlan.fromMap(record.payload);
+    } catch (_) {
+      return;
+    }
+    final remoteUpdated = record.meta.updatedAt.millisecondsSinceEpoch;
+    if (remote.id != record.meta.id ||
+        remote.updatedAtEpochMs != remoteUpdated ||
+        (remote.deviceId ?? '') != record.meta.deviceId) {
+      return;
+    }
+
+    final remoteMap = remote.toMap();
+    final remoteVersion = EncryptedSyncVersion(
+      updatedAt: record.meta.updatedAt,
+      deviceId: record.meta.deviceId,
+      payload: remoteMap,
+    );
+    final localPlan = HiveService.readTrackerPlan(record.meta.id);
+    if (localPlan != null &&
+        compareEncryptedSyncVersions(
+              remoteVersion,
+              _localVersion(localPlan, 'updatedAtEpochMs'),
+            ) <=
+            0) {
+      return;
+    }
+    final localTombstone = HiveService.readTombstone(record.meta.id);
+    if (localTombstone != null &&
+        compareEncryptedSyncVersions(
+              remoteVersion,
+              _localVersion(localTombstone, 'deletedAtEpochMs'),
+            ) <=
+            0) {
+      return;
+    }
+
+    await HiveService.writeTrackerPlan(record.meta.id, remoteMap);
+    if (localTombstone != null) {
+      await HiveService.deleteTombstone(record.meta.id);
+    }
+  }
+
+  @foundation.visibleForTesting
+  static Future<void> applyRemoteEncryptedTombstoneForTesting(
+    DecryptedSyncRecord record,
+  ) => _applyRemoteEncryptedTombstone(record);
+
+  static Future<void> _applyRemoteEncryptedTombstone(
+    DecryptedSyncRecord record,
+  ) async {
+    final tombstone = _validatedRemoteTombstone(record);
+    if (tombstone == null) return;
+
+    final remoteVersion = EncryptedSyncVersion(
+      updatedAt: record.meta.updatedAt,
+      deviceId: record.meta.deviceId,
+      payload: tombstone,
+    );
+    final localTombstone = HiveService.readTombstone(record.meta.id);
+    if (localTombstone != null &&
+        compareEncryptedSyncVersions(
+              remoteVersion,
+              _localVersion(localTombstone, 'deletedAtEpochMs'),
+            ) <=
+            0) {
+      return;
+    }
+
+    final localLive = _readTombstonedEntity(
+      tombstone['entityType'] as String,
+      record.meta.id,
+    );
+    if (localLive != null &&
+        compareEncryptedSyncVersions(
+              remoteVersion,
+              _localVersion(localLive, 'updatedAtEpochMs'),
+            ) <=
+            0) {
+      return;
+    }
+
+    if (localLive != null) {
+      await _deleteTombstonedEntity(
+        tombstone['entityType'] as String,
+        record.meta.id,
+      );
+    }
+    await HiveService.writeTombstoneRaw(tombstone);
+  }
+
+  static EncryptedSyncVersion _localVersion(
+    Map<String, dynamic> payload,
+    String timestampKey,
+  ) {
+    final timestamp = payload[timestampKey] as int? ?? 0;
+    return EncryptedSyncVersion(
+      updatedAt: DateTime.fromMillisecondsSinceEpoch(timestamp, isUtc: true),
+      deviceId: payload['deviceId'] as String? ?? '',
+      payload: payload,
+    );
+  }
+
+  static Map<String, dynamic>? _validatedRemoteTombstone(
+    DecryptedSyncRecord record,
+  ) {
+    if (record.meta.recordType != 'tombstone' || record.meta.id.isEmpty) {
+      return null;
+    }
+    final id = record.payload['id'];
+    final entityType = record.payload['entityType'];
+    final deletedAt = record.payload['deletedAtEpochMs'];
+    final deviceId = record.payload['deviceId'];
+    final metaDeletedAt = record.meta.deletedAt?.millisecondsSinceEpoch;
+    final metaUpdatedAt = record.meta.updatedAt.millisecondsSinceEpoch;
+    if (id != record.meta.id ||
+        entityType is! String ||
+        !_supportedTombstoneEntityTypes.contains(entityType) ||
+        deletedAt is! int ||
+        deletedAt != metaUpdatedAt ||
+        deletedAt != metaDeletedAt ||
+        deviceId != record.meta.deviceId) {
+      return null;
+    }
+    return <String, dynamic>{
+      'id': id,
+      'entityType': entityType,
+      'deletedAtEpochMs': deletedAt,
+      'deviceId': deviceId,
+    };
+  }
+
+  static const Set<String> _supportedTombstoneEntityTypes = <String>{
+    'tracker',
+    'category',
+    'entry',
+    'tracker_entry',
+    'category_entry',
+    'plan',
+    'tracker_plan',
+    'category_plan',
+  };
+
+  static Map<String, dynamic>? _readTombstonedEntity(
+    String entityType,
+    String id,
+  ) {
+    switch (entityType) {
+      case 'tracker':
+      case 'category':
+        return HiveService.readTracker(id);
+      case 'entry':
+      case 'tracker_entry':
+      case 'category_entry':
+        return HiveService.readEntry(id);
+      case 'plan':
+      case 'tracker_plan':
+      case 'category_plan':
+        return HiveService.readTrackerPlan(id);
+    }
+    return null;
+  }
+
+  static Future<void> _deleteTombstonedEntity(
+    String entityType,
+    String id,
+  ) async {
+    switch (entityType) {
+      case 'tracker':
+      case 'category':
+        await HiveService.deleteTracker(id);
+      case 'entry':
+      case 'tracker_entry':
+      case 'category_entry':
+        await HiveService.deleteTrackerEntry(id);
+      case 'plan':
+      case 'tracker_plan':
+      case 'category_plan':
+        await HiveService.deleteTrackerPlan(id);
+    }
   }
 
   /// LIFEOS-P0-02 encrypted push. KNOWN SIMPLIFICATION vs _pushLocal: this
@@ -377,19 +647,20 @@ class SyncService {
     return map;
   }
 
-  static Future<int> _pushLocalEncrypted(
+  static Future<EncryptedPushCursorState> _pushLocalEncrypted(
     String userId,
     String deviceId,
     int lastSync,
   ) async {
     final repo = EncryptedSyncRepository(SupabaseService.client);
     final key = await SyncKeyService.getOrCreateActiveKey(userId);
-    var maxSeen = lastSync;
+    var cursor = EncryptedPushCursorState(maxAcceptedAtEpochMs: lastSync);
 
-    final trackers =
-        HiveService.readTrackers().map(models.Tracker.fromMap).toList();
+    final trackers = HiveService.readTrackers()
+        .map(models.Tracker.fromMap)
+        .toList();
     for (final t in trackers.where((t) => t.updatedAtEpochMs > lastSync)) {
-      await repo.upsertRecord(
+      final outcome = await repo.upsertRecord(
         payload: _encryptedTrackerPayload(t),
         key: key,
         context: SyncRecordContext(
@@ -401,14 +672,19 @@ class SyncService {
           updatedAt: DateTime.fromMillisecondsSinceEpoch(t.updatedAtEpochMs),
         ),
         deviceId: deviceId,
+        keyResolver: SyncKeyService.getKeyForVersion,
       );
-      if (t.updatedAtEpochMs > maxSeen) maxSeen = t.updatedAtEpochMs;
+      cursor = cursor.record(
+        candidateUpdatedAtEpochMs: t.updatedAtEpochMs,
+        outcome: outcome,
+      );
     }
 
-    final entries =
-        HiveService.readTrackerEntries().map(models.TrackerEntry.fromMap).toList();
+    final entries = HiveService.readTrackerEntries()
+        .map(models.TrackerEntry.fromMap)
+        .toList();
     for (final e in entries.where((e) => e.updatedAtEpochMs > lastSync)) {
-      await repo.upsertRecord(
+      final outcome = await repo.upsertRecord(
         payload: e.toMap(),
         key: key,
         context: SyncRecordContext(
@@ -420,8 +696,80 @@ class SyncService {
           updatedAt: DateTime.fromMillisecondsSinceEpoch(e.updatedAtEpochMs),
         ),
         deviceId: deviceId,
+        keyResolver: SyncKeyService.getKeyForVersion,
       );
-      if (e.updatedAtEpochMs > maxSeen) maxSeen = e.updatedAtEpochMs;
+      cursor = cursor.record(
+        candidateUpdatedAtEpochMs: e.updatedAtEpochMs,
+        outcome: outcome,
+      );
+    }
+
+    final plans = HiveService.readTrackerPlans()
+        .map(models.TrackerPlan.fromMap)
+        .toList();
+    for (final plan in plans.where((p) => p.updatedAtEpochMs > lastSync)) {
+      final outcome = await repo.upsertRecord(
+        payload: plan.toMap(),
+        key: key,
+        context: SyncRecordContext(
+          userId: userId,
+          recordType: 'plan',
+          id: plan.id,
+          schemaVersion: 1,
+          keyVersion: SyncKeyService.currentKeyVersion,
+          updatedAt: DateTime.fromMillisecondsSinceEpoch(plan.updatedAtEpochMs),
+        ),
+        deviceId: deviceId,
+        keyResolver: SyncKeyService.getKeyForVersion,
+      );
+      cursor = cursor.record(
+        candidateUpdatedAtEpochMs: plan.updatedAtEpochMs,
+        outcome: outcome,
+      );
+    }
+
+    final tombstones = HiveService.readTombstones();
+    for (final raw in tombstones) {
+      final id = raw['id'];
+      final entityType = raw['entityType'];
+      final deletedAt = raw['deletedAtEpochMs'];
+      final authorDeviceId = raw['deviceId'];
+      if (id is! String ||
+          id.isEmpty ||
+          entityType is! String ||
+          !_supportedTombstoneEntityTypes.contains(entityType) ||
+          deletedAt is! int ||
+          deletedAt <= lastSync ||
+          authorDeviceId is! String ||
+          authorDeviceId.isEmpty) {
+        continue;
+      }
+      final payload = <String, dynamic>{
+        'id': id,
+        'entityType': entityType,
+        'deletedAtEpochMs': deletedAt,
+        'deviceId': authorDeviceId,
+      };
+      final deletedAtInstant = DateTime.fromMillisecondsSinceEpoch(deletedAt);
+      final outcome = await repo.upsertRecord(
+        payload: payload,
+        key: key,
+        context: SyncRecordContext(
+          userId: userId,
+          recordType: 'tombstone',
+          id: id,
+          schemaVersion: 1,
+          keyVersion: SyncKeyService.currentKeyVersion,
+          updatedAt: deletedAtInstant,
+        ),
+        deviceId: authorDeviceId,
+        deletedAt: deletedAtInstant,
+        keyResolver: SyncKeyService.getKeyForVersion,
+      );
+      cursor = cursor.record(
+        candidateUpdatedAtEpochMs: deletedAt,
+        outcome: outcome,
+      );
     }
 
     await HiveService.appendLog({
@@ -429,9 +777,14 @@ class SyncService {
       'tag': 'encrypted_sync',
       'message': 'push_completed',
       'timestamp': DateTime.now().toIso8601String(),
-      'data': {'trackers': trackers.length, 'entries': entries.length},
+      'data': {
+        'trackers': trackers.length,
+        'entries': entries.length,
+        'plans': plans.length,
+        'tombstones': tombstones.length,
+      },
     });
-    return maxSeen;
+    return cursor;
   }
 
   static Future<int> _pushLocal(
@@ -441,15 +794,14 @@ class SyncService {
     SyncConflictStats stats,
   ) async {
     final client = SupabaseService.client;
-    final trackers =
-        HiveService.readTrackers().map(models.Tracker.fromMap).toList();
+    final trackers = HiveService.readTrackers()
+        .map(models.Tracker.fromMap)
+        .toList();
     final trackerRows = trackers
         .where((t) => t.updatedAtEpochMs > lastSync)
-        .map((t) => TrackerDto.toRow(
-              userId: userId,
-              deviceId: deviceId,
-              local: t,
-            ))
+        .map(
+          (t) => TrackerDto.toRow(userId: userId, deviceId: deviceId, local: t),
+        )
         .toList();
     if (trackerRows.isNotEmpty) {
       await client.from('trackers').upsert(trackerRows, onConflict: 'id');
@@ -676,8 +1028,9 @@ class SyncService {
     // permanent divergence this tiebreak exists to prevent, on a live path,
     // reintroduced by the very fix for it. Making them required moves the
     // mistake from runtime to the compiler.
-    return syncContentKeyFromMap(remoteContent)
-            .compareTo(syncContentKeyFromMap(localContent)) >
+    return syncContentKeyFromMap(
+          remoteContent,
+        ).compareTo(syncContentKeyFromMap(localContent)) >
         0;
   }
 
@@ -768,6 +1121,13 @@ class SyncConflictStats {
 class _SyncResult {
   final int maxSeen;
   final SyncConflictStats stats;
+  final int previousCursor;
+  final bool hadSkippedEncryptedWrite;
 
-  const _SyncResult(this.maxSeen, this.stats);
+  const _SyncResult(
+    this.maxSeen,
+    this.stats, {
+    required this.previousCursor,
+    required this.hadSkippedEncryptedWrite,
+  });
 }

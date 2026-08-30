@@ -888,6 +888,11 @@ class HiveService {
     return _scopedValues(_plansBox, _scope());
   }
 
+  static Map<String, dynamic>? readTrackerPlan(String id) {
+    final value = _plansBox.get(_scopedKey(_scope(), id));
+    return value == null ? null : Map<String, dynamic>.from(value);
+  }
+
   static Future<void> writeTrackerPlan(
       String id, Map<String, dynamic> data) async {
     await _plansBox.put(_scopedKey(_scope(), id), data);
@@ -1051,6 +1056,11 @@ class HiveService {
     return _scopedValues(_tombstonesBox, _scope());
   }
 
+  static Map<String, dynamic>? readTombstone(String id) {
+    final value = _tombstonesBox.get(_scopedKey(_scope(), id));
+    return value == null ? null : Map<String, dynamic>.from(value);
+  }
+
   static Future<void> writeTombstone({
     required String id,
     required String entityType,
@@ -1062,6 +1072,11 @@ class HiveService {
       'deletedAtEpochMs': DateTime.now().millisecondsSinceEpoch,
       'deviceId': deviceId,
     });
+  }
+
+  static Future<void> deleteTombstone(String id) async {
+    await _tombstonesBox.delete(_scopedKey(_scope(), id));
+    _notifyDataChanged();
   }
 
   /// Generic Hive box read method.
@@ -1636,7 +1651,7 @@ class HiveService {
   /// Restores a tombstone verbatim. Deliberately NOT [writeTombstone], which
   /// stamps deletedAtEpochMs with now() — that would reset every restored
   /// tombstone's ordering against concurrent edits from other devices.
-  static Future<bool> _writeTombstoneRaw(Map<String, dynamic> data) async {
+  static Future<bool> writeTombstoneRaw(Map<String, dynamic> data) async {
     // A backup file is untrusted input. Only the fields a tombstone is
     // defined by are carried across, so a crafted file cannot smuggle extra
     // keys or wrong-typed values into the box and out again through sync.
@@ -1655,6 +1670,7 @@ class HiveService {
       'deletedAtEpochMs': deletedAt,
       'deviceId': deviceId is String ? deviceId : null,
     });
+    _notifyDataChanged();
     return true;
   }
 
@@ -1763,11 +1779,11 @@ class HiveService {
 
     int restoredTombstones = 0;
     for (final item in tombstones) {
-      // Counted on what was actually written: _writeTombstoneRaw rejects a
+      // Counted on what was actually written: writeTombstoneRaw rejects a
       // malformed record, and reporting it as restored made the success log
       // over-report. R2 round-2 finding R6.
       if (item is Map &&
-          await _writeTombstoneRaw(Map<String, dynamic>.from(item))) {
+          await writeTombstoneRaw(Map<String, dynamic>.from(item))) {
         restoredTombstones++;
       } else {
         skipped++;
