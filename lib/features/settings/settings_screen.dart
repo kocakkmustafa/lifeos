@@ -374,6 +374,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           ElevatedButton(
+            key: const Key('settingsSignOutConfirm'),
             style: ElevatedButton.styleFrom(
               backgroundColor: LifeTokens.danger,
               foregroundColor: LifeTokens.bgPrimary,
@@ -390,7 +391,9 @@ class SettingsScreen extends ConsumerWidget {
     );
     if (confirmed != true) return;
     try {
-      await ref.read(authServiceProvider).signOut();
+      await ref
+          .read(providerSignOutServiceProvider)
+          .signOutPreservingLocalData();
       if (!context.mounted) return;
       ScaffoldMessenger.of(
         context,

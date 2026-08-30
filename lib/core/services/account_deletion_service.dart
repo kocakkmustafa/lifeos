@@ -13,6 +13,100 @@ import 'package:lifeos/core/database/encryption_key_manager.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/services/provider_credential_service.dart';
+import 'package:lifeos/core/services/provider_credential_store.dart';
+import 'package:lifeos/app/di/provider_credential_providers.dart';
+
+typedef DeleteProviderCredentials =
+    Future<List<ProviderDeletionReceipt>> Function();
+typedef DeleteProviderCredential =
+    Future<ProviderDeletionReceipt> Function(ProviderId provider);
+typedef CloseDatabase = Future<void> Function();
+typedef DeleteDatabaseFiles = Future<int> Function(Directory? documentsDir);
+typedef ResetEncryptionKeys = Future<void> Function();
+typedef DeleteSyncKeys = Future<void> Function(String userId);
+typedef ClearWidget = Future<void> Function();
+typedef CancelNotifications = Future<void> Function();
+typedef WipeHiveScope = Future<void> Function(String? userId);
+
+final class ProviderSignOutBlocked implements Exception {
+  const ProviderSignOutBlocked({
+    required this.blockedProvider,
+    required this.providerCredentials,
+  });
+
+  final ProviderId blockedProvider;
+  final List<ProviderDeletionReceipt> providerCredentials;
+
+  @override
+  String toString() => 'ProviderSignOutBlocked(${blockedProvider.name})';
+}
+
+final class ProviderSignOutReceipt {
+  const ProviderSignOutReceipt({
+    required this.providerCredentials,
+    required this.sessionSignedOut,
+  });
+
+  final List<ProviderDeletionReceipt> providerCredentials;
+  final bool sessionSignedOut;
+}
+
+final class ProviderSignOutService {
+  ProviderSignOutService(
+    this._ref, {
+    @visibleForTesting DeleteProviderCredential? deleteProviderCredential,
+  }) : _deleteProviderCredentialOverride = deleteProviderCredential;
+
+  final Ref _ref;
+  final DeleteProviderCredential? _deleteProviderCredentialOverride;
+
+  Future<ProviderDeletionReceipt> _deleteProviderCredential(
+    ProviderId provider,
+  ) {
+    final override = _deleteProviderCredentialOverride;
+    if (override != null) return override(provider);
+    return _ref.read(providerCredentialServiceProvider).delete(provider);
+  }
+
+  Future<ProviderSignOutReceipt> signOutPreservingLocalData() async {
+    final receipts = <ProviderDeletionReceipt>[];
+    for (final provider in ProviderId.values) {
+      ProviderDeletionReceipt receipt;
+      try {
+        receipt = await _deleteProviderCredential(provider);
+      } catch (_) {
+        throw ProviderSignOutBlocked(
+          blockedProvider: provider,
+          providerCredentials: List.unmodifiable(receipts),
+        );
+      }
+      receipts.add(receipt);
+      if (receipt.provider != provider || !receipt.complete) {
+        throw ProviderSignOutBlocked(
+          blockedProvider: provider,
+          providerCredentials: List.unmodifiable(receipts),
+        );
+      }
+    }
+
+    await _ref.read(authServiceProvider).signOut();
+    return ProviderSignOutReceipt(
+      providerCredentials: List.unmodifiable(receipts),
+      sessionSignedOut: true,
+    );
+  }
+}
+
+final providerSignOutServiceProvider = Provider<ProviderSignOutService>(
+  (ref) => ProviderSignOutService(ref),
+);
+
+final class AccountDeletionBlocked implements Exception {
+  const AccountDeletionBlocked(this.providerCredentials);
+
+  final List<ProviderDeletionReceipt> providerCredentials;
+}
 
 /// What LIFEOS-P0-03's local wipe actually did — returned so a caller
 /// (settings UI, tests) has something concrete to show or assert on
@@ -21,6 +115,7 @@ class LocalWipeReceipt {
   const LocalWipeReceipt({
     required this.databaseFilesDeleted,
     required this.secureKeysCleared,
+    required this.providerCredentials,
     this.hiveWipeFailed = false,
   });
 
@@ -39,6 +134,7 @@ class LocalWipeReceipt {
   /// intact even though every other step succeeded, and a receipt that cannot
   /// say so would be claiming more than it knows.
   final bool hiveWipeFailed;
+  final List<ProviderDeletionReceipt> providerCredentials;
 }
 
 /// The single receipt LIFEOS-P0-03's "delete my data" flow produces —
@@ -85,10 +181,80 @@ class AccountDeletionReceipt {
 /// already ran, since a user who cancels partway through a remote retry
 /// still deserves a fully wiped device.
 class AccountDeletionService {
-  AccountDeletionService(this._ref);
+  AccountDeletionService(
+    this._ref, {
+    @visibleForTesting DeleteProviderCredentials? deleteProviderCredentials,
+    @visibleForTesting CloseDatabase? closeDatabase,
+    @visibleForTesting DeleteDatabaseFiles? deleteDatabaseFiles,
+    @visibleForTesting ResetEncryptionKeys? resetEncryptionKeys,
+    @visibleForTesting DeleteSyncKeys? deleteSyncKeys,
+    @visibleForTesting ClearWidget? clearWidget,
+    @visibleForTesting CancelNotifications? cancelNotifications,
+    @visibleForTesting WipeHiveScope? wipeHiveScope,
+  }) : _deleteProviderCredentialsOverride = deleteProviderCredentials,
+       _closeDatabaseOverride = closeDatabase,
+       _deleteDatabaseFilesOverride = deleteDatabaseFiles,
+       _resetEncryptionKeysOverride = resetEncryptionKeys,
+       _deleteSyncKeysOverride = deleteSyncKeys,
+       _clearWidgetOverride = clearWidget,
+       _cancelNotificationsOverride = cancelNotifications,
+       _wipeHiveScopeOverride = wipeHiveScope;
 
   final Ref _ref;
   static const _uuid = Uuid();
+  final DeleteProviderCredentials? _deleteProviderCredentialsOverride;
+  final CloseDatabase? _closeDatabaseOverride;
+  final DeleteDatabaseFiles? _deleteDatabaseFilesOverride;
+  final ResetEncryptionKeys? _resetEncryptionKeysOverride;
+  final DeleteSyncKeys? _deleteSyncKeysOverride;
+  final ClearWidget? _clearWidgetOverride;
+  final CancelNotifications? _cancelNotificationsOverride;
+  final WipeHiveScope? _wipeHiveScopeOverride;
+
+  Future<List<ProviderDeletionReceipt>> _deleteProviderCredentials() async {
+    final override = _deleteProviderCredentialsOverride;
+    if (override != null) return override();
+    final service = _ref.read(providerCredentialServiceProvider);
+    final receipts = <ProviderDeletionReceipt>[];
+    for (final provider in ProviderId.values) {
+      receipts.add(await service.delete(provider));
+    }
+    return List.unmodifiable(receipts);
+  }
+
+  Future<void> _closeDatabase() async {
+    final override = _closeDatabaseOverride;
+    if (override != null) return override();
+    await _ref.read(appDatabaseProvider).close();
+    _ref.invalidate(appDatabaseProvider);
+  }
+
+  Future<int> _deleteDatabaseFiles(Directory? directory) =>
+      _deleteDatabaseFilesOverride?.call(directory) ??
+      DatabaseFileWipe.deleteAll(documentsDir: directory);
+
+  Future<void> _resetEncryptionKeys() =>
+      _resetEncryptionKeysOverride?.call() ??
+      EncryptionKeyManager.resetAllKeys();
+
+  Future<void> _deleteSyncKeys(String userId) =>
+      _deleteSyncKeysOverride?.call(userId) ??
+      SyncKeyService.deleteAllKeys(userId);
+
+  Future<void> _clearWidget() =>
+      _clearWidgetOverride?.call() ??
+      _ref.read(homeWidgetServiceProvider).clear();
+
+  Future<void> _cancelNotifications() =>
+      _cancelNotificationsOverride?.call() ??
+      _ref.read(routineNotificationServiceProvider).cancelAll();
+
+  Future<void> _wipeHiveScope(String? userId) async {
+    final override = _wipeHiveScopeOverride;
+    if (override != null) return override(userId);
+    ScopeService.setCurrentUserId(userId);
+    await HiveService.clearAllUserData();
+  }
 
   /// The full "delete my data" flow: remote account deletion (with an
   /// idempotency key so a dropped response is a safe retry, not a
@@ -108,7 +274,7 @@ class AccountDeletionService {
     final auth = _ref.read(authServiceProvider);
     final userId = auth.currentUser?.id;
 
-    bool remoteSucceeded;
+    var remoteSucceeded = false;
     String? remoteError;
     try {
       await auth.deleteAccount(idempotencyKey: idempotencyKey);
@@ -116,26 +282,33 @@ class AccountDeletionService {
     } catch (e) {
       remoteSucceeded = false;
       remoteError = e.toString();
+    }
+
+    LocalWipeReceipt? localWipe;
+    Object? localFailure;
+    StackTrace? localStack;
+    try {
+      localWipe = await wipeLocalDevice(
+        userId: userId,
+        documentsDir: documentsDir,
+      );
+    } catch (error, stack) {
+      localFailure = error;
+      localStack = stack;
     } finally {
-      // Always end signed out locally — even a failed remote delete
-      // shouldn't leave a live session token on a device the user just
-      // asked to forget them from. SupabaseAuthService.deleteAccount
-      // already signs out on its own success path; this is what covers
-      // the failure path (best-effort — the local wipe below clears
-      // Hive/DB/keys regardless of whether this succeeds).
       try {
         await auth.signOut();
       } catch (_) {}
     }
-
-    final localWipe =
-        await wipeLocalDevice(userId: userId, documentsDir: documentsDir);
+    if (localFailure != null) {
+      Error.throwWithStackTrace(localFailure, localStack!);
+    }
 
     return AccountDeletionReceipt(
       idempotencyKey: idempotencyKey,
       remoteSucceeded: remoteSucceeded,
       remoteError: remoteError,
-      localWipe: localWipe,
+      localWipe: localWipe!,
     );
   }
 
@@ -145,6 +318,12 @@ class AccountDeletionService {
     String? userId,
     @visibleForTesting Directory? documentsDir,
   }) async {
+    final providerCredentials = await _deleteProviderCredentials();
+    if (providerCredentials.length != ProviderId.values.length ||
+        providerCredentials.any((receipt) => !receipt.complete)) {
+      throw AccountDeletionBlocked(List.unmodifiable(providerCredentials));
+    }
+
     // 1. Close the live Drift connection BEFORE deleting its file — a
     // NativeDatabase left open past its file's deletion keeps writing to
     // an unlinked inode until closed, which would silently swallow writes
@@ -155,8 +334,7 @@ class AccountDeletionService {
     // instance when the invalidation is actually processed — Drift's
     // close() is safe to call twice (idempotent no-op on an already
     // torn-down executor).
-    await _ref.read(appDatabaseProvider).close();
-    _ref.invalidate(appDatabaseProvider);
+    await _closeDatabase();
 
     // 2. Delete DB files (main Drift + Brain — see DatabaseFileWipe for
     // why this list lives in one shared place). Brain DB has no dynamic
@@ -165,8 +343,7 @@ class AccountDeletionService {
     // fully rehydrating brain access needs an app restart. Tracked
     // honestly (DEFTER), not silently glossed over: the data is genuinely
     // gone from disk either way, which is the privacy bar this task sets.
-    final filesDeleted =
-        await DatabaseFileWipe.deleteAll(documentsDir: documentsDir);
+    final filesDeleted = await _deleteDatabaseFiles(documentsDir);
 
     // 3. Hive — every box the app has ever registered (L-145's fix), not
     // a hand-maintained list. Two explicit passes: the owner's scope (if
@@ -184,42 +361,41 @@ class AccountDeletionService {
     // the widget cache clear and the notification cancel below. Those are the
     // parts that do not depend on Hive working, so they must not depend on
     // Hive working. Independent review, 2026-08-19.
-    var hiveWipeFailed = false;
-    Future<void> wipeScope(String? scope) async {
-      ScopeService.setCurrentUserId(scope);
-      try {
-        await HiveService.clearAllUserData();
-      } catch (e, st) {
-        hiveWipeFailed = true;
-        debugPrint('AccountDeletionService: Hive wipe failed for '
-            'scope "${scope ?? 'guest'}": $e');
-        debugPrint(st.toString());
-      }
-    }
-
-    if (userId != null) {
-      await wipeScope(userId);
-    }
-    await wipeScope(null);
-
     // 4. Targeted secure-storage key resets — NOT SecureWipeService's
     // broad deleteAll (see class doc above).
-    await EncryptionKeyManager.resetAllKeys();
+    await _resetEncryptionKeys();
     if (userId != null) {
-      await SyncKeyService.deleteAllKeys(userId);
+      await _deleteSyncKeys(userId);
     }
 
     // 5. Widget cache + every scheduled notification.
-    await _ref.read(homeWidgetServiceProvider).clear();
-    await _ref.read(routineNotificationServiceProvider).cancelAll();
+    await _clearWidget();
+    await _cancelNotifications();
+
+    // Hive is last: deleting its durable deny ledger earlier is forbidden.
+    var hiveWipeFailed = false;
+    for (final scope in <String?>[?userId, null]) {
+      try {
+        await _wipeHiveScope(scope);
+      } catch (error, stack) {
+        hiveWipeFailed = true;
+        debugPrint(
+          'AccountDeletionService: Hive wipe failed for '
+          'scope "${scope ?? 'guest'}": $error',
+        );
+        debugPrint(stack.toString());
+      }
+    }
 
     return LocalWipeReceipt(
       databaseFilesDeleted: filesDeleted,
       secureKeysCleared: true,
       hiveWipeFailed: hiveWipeFailed,
+      providerCredentials: List.unmodifiable(providerCredentials),
     );
   }
 }
 
-final accountDeletionServiceProvider =
-    Provider<AccountDeletionService>((ref) => AccountDeletionService(ref));
+final accountDeletionServiceProvider = Provider<AccountDeletionService>(
+  (ref) => AccountDeletionService(ref),
+);
