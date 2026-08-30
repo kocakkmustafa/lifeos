@@ -33,7 +33,6 @@ import 'package:lifeos/features/brain/integrations/capture_services.dart';
 import 'package:lifeos/features/brain/integrations/record_audio_capture_service.dart';
 import 'package:lifeos/features/brain/integrations/image_picker_photo_capture_service.dart';
 import 'package:lifeos/features/brain/integrations/public_data_gateway.dart';
-import 'package:lifeos/features/brain/integrations/http_public_data_gateway.dart';
 
 final kAppLaunchTime = DateTime.now();
 
@@ -192,7 +191,7 @@ Future<void> main() async {
         //     (fiyat/haber/hava/kur); externalData yeteneği (Tam katman) altında.
         brainOverrides.add(
           publicDataGatewayProvider.overrideWith(
-            (ref) => HttpPublicDataGateway.network(),
+            (ref) => ref.watch(byokPublicDataGatewayProvider),
           ),
         );
       } catch (e, s) {

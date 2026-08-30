@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/core/services/provider_credential_store.dart';
 import 'package:lifeos/features/brain/integrations/http_public_data_gateway.dart';
 
 /// Ağsız test — gerçek HTTP yerine [HttpGet] inject edilir. Sahte fonksiyon
@@ -76,6 +77,9 @@ HttpGet _cannedGet({List<Uri>? captured}) {
 
 /// Her zaman null (ağ hatası simülasyonu).
 Future<String?> _nullGet(Uri uri, {Map<String, String>? headers}) async => null;
+
+Future<ProviderSecret> _coinGeckoCredential(ProviderId provider) async =>
+    ProviderSecret.parse(provider, 'cg_value_123456');
 
 /// Yahoo boş döner ama finnhub.io dolu — quote fallback testi.
 HttpGet _yahooNullFinnhubOk = (Uri uri, {Map<String, String>? headers}) async {
@@ -159,20 +163,13 @@ void main() {
       expect(q.price, 250.0);
       expect(q.currency, 'TRY'); // ABD-dışı borsa para birimi
       expect(q.changePct, closeTo((250.0 - 245.0) / 245.0 * 100, 1e-6));
-      expect(q.asOf,
-          DateTime.fromMillisecondsSinceEpoch(1780258939 * 1000));
+      expect(q.asOf, DateTime.fromMillisecondsSinceEpoch(1780258939 * 1000));
     });
 
-    test('Yahoo boş → Finnhub yedek (keyli, ABD/USD)', () async {
-      final gw = HttpPublicDataGateway(
-        get: _yahooNullFinnhubOk,
-        config: const PublicDataConfig(finnhubKey: 'demo'),
-      );
+    test('Yahoo boş → Finnhub doğrulanmış header yokken kapalı', () async {
+      final gw = HttpPublicDataGateway(get: _yahooNullFinnhubOk);
       final q = await gw.quote('AAPL');
-
-      expect(q, isNotNull);
-      expect(q!.price, 201.5); // _finnhubBody
-      expect(q.currency, 'USD');
+      expect(q, isNull);
     });
 
     test('Yahoo boş + Finnhub key YOK → null (zarif)', () async {
@@ -182,8 +179,11 @@ void main() {
   });
 
   group('HttpPublicDataGateway — quote (CoinGecko kripto)', () {
-    test('kripto sembol → CoinGecko, keysiz dahi parse', () async {
-      final gw = HttpPublicDataGateway(get: _cannedGet());
+    test('kripto sembol → CoinGecko BYOK ile parse', () async {
+      final gw = HttpPublicDataGateway(
+        get: _cannedGet(),
+        credentialResolver: _coinGeckoCredential,
+      );
       final q = await gw.quote('BTC');
 
       expect(q, isNotNull);
@@ -195,7 +195,10 @@ void main() {
 
     test('CoinGecko isteği coingecko host\'una gider', () async {
       final captured = <Uri>[];
-      final gw = HttpPublicDataGateway(get: _cannedGet(captured: captured));
+      final gw = HttpPublicDataGateway(
+        get: _cannedGet(captured: captured),
+        credentialResolver: _coinGeckoCredential,
+      );
       await gw.quote('bitcoin');
       expect(captured.single.host, 'api.coingecko.com');
     });
@@ -212,25 +215,18 @@ void main() {
       expect(news.first.sentiment, isNull);
     });
 
-    test('Yahoo + Finnhub BİRLEŞİR, url tekil, en yeni önce', () async {
-      final gw = HttpPublicDataGateway(
-        get: _cannedGet(),
-        config: const PublicDataConfig(finnhubKey: 'demo'),
-      );
+    test('Finnhub kapalıyken Yahoo tek başına kalır', () async {
+      final gw = HttpPublicDataGateway(get: _cannedGet());
       final news = await gw.newsFor(const ['AAPL']);
-
-      // Yahoo 3 (a1,a2,a3) + Finnhub 2 (f1 yeni, a1 tekrar) → a1 tekilleşir = 4.
-      expect(news, hasLength(4));
-      expect(news.first.title, 'Finnhub özel haberi'); // 1780050000 en yeni
-      expect(news.map((n) => n.url), contains('https://news.example/f1'));
-      expect(news.where((n) => n.url == 'https://news.example/a1'), hasLength(1));
+      expect(news, hasLength(3));
+      expect(
+        news.map((n) => n.url),
+        isNot(contains('https://news.example/f1')),
+      );
     });
 
     test('limit birleşik sonuca uygulanır', () async {
-      final gw = HttpPublicDataGateway(
-        get: _cannedGet(),
-        config: const PublicDataConfig(finnhubKey: 'demo'),
-      );
+      final gw = HttpPublicDataGateway(get: _cannedGet());
       final news = await gw.newsFor(const ['AAPL'], limit: 2);
       expect(news, hasLength(2)); // 4 tekil → ilk 2
     });
@@ -288,7 +284,8 @@ void main() {
 
     test('Yahoo boş result → quote null', () async {
       final gw = HttpPublicDataGateway(
-          get: badBody('{"chart":{"result":[],"error":null}}'));
+        get: badBody('{"chart":{"result":[],"error":null}}'),
+      );
       expect(await gw.quote('NOPE'), isNull);
     });
 
@@ -311,4 +308,40 @@ void main() {
       expect(wmoDescriptionTr(1234), 'Bilinmeyen');
     });
   });
+
+  test('BYOK-RED-14 CoinGecko BYOK is header-only', () async {
+    Uri? seenUri;
+    Map<String, String>? seenHeaders;
+    final gateway = HttpPublicDataGateway(
+      get: (uri, {headers}) async {
+        seenUri = uri;
+        seenHeaders = headers;
+        return '{"bitcoin":{"usd":1,"usd_24h_change":0,"last_updated_at":1}}';
+      },
+      credentialResolver: (provider) async {
+        expect(provider, ProviderId.coinGecko);
+        return ProviderSecret.parse(provider, 'cg_value_123456');
+      },
+    );
+    await gateway.quote('BTC');
+    expect(seenUri.toString(), isNot(contains('cg_value_123456')));
+    expect(seenHeaders?['x-cg-demo-api-key'], 'cg_value_123456');
+  });
+
+  test(
+    'Finnhub stays disabled without verified header authentication',
+    () async {
+      var resolverCalls = 0;
+      final gateway = HttpPublicDataGateway(
+        get: (_, {headers}) async => fail('Finnhub request must not run'),
+        credentialResolver: (_) async {
+          resolverCalls++;
+          return ProviderSecret.parse(ProviderId.finnhub, 'fh_value_123456');
+        },
+        finnhubHeaderAuthenticationVerified: false,
+      );
+      expect(await gateway.newsFor(['AAPL']), isEmpty);
+      expect(resolverCalls, 0);
+    },
+  );
 }
