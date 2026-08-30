@@ -391,9 +391,8 @@ class SettingsScreen extends ConsumerWidget {
     );
     if (confirmed != true) return;
     try {
-      await ref
-          .read(providerSignOutServiceProvider)
-          .signOutPreservingLocalData();
+      final signOutService = ref.read(providerSignOutServiceProvider);
+      await signOutService.signOutPreservingLocalData();
       if (!context.mounted) return;
       ScaffoldMessenger.of(
         context,

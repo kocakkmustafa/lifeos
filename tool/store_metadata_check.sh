@@ -56,7 +56,7 @@ ok()   { echo "✅ $*"; }
 
 echo "🏪 Store metadata contract"
 
-[ -x "$REPO_ROOT/tool/provider_binary_secret_check.sh" ] || {
+[ -x "$HERE/tool/provider_binary_secret_check.sh" ] || {
   bad "provider binary secret scanner is missing or not executable"
 }
 if ! grep -q 'PrivacyInfo.xcprivacy in Resources' \
