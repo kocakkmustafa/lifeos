@@ -11104,7 +11104,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get legalPrivacyTitle => 'Gizlilik Politikası';
 
   @override
-  String get legalPrivacyUpdatedDate => '14 Mayıs 2026';
+  String get legalPrivacyUpdatedDate => '26 Ağustos 2026';
 
   @override
   String get legalPrivacyContact =>
@@ -11115,7 +11115,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P1 =>
-      'LifeOS, sağlık, finans, eğitim ve yaşam verilerini cihazda işler. Hesap oluşturursan e-posta ve şifrenin hash\'i Supabase\'de saklanır.';
+      'LifeOS, sağlık, finans, eğitim ve yaşam verilerini öncelikle cihazında işler. Hesap oluşturursan e-posta adresin ve kimlik doğrulama kaydın Supabase\'de saklanır. Uygulama, kurulumunu ve senkronizasyon çakışmalarını ayırt etmek için rastgele üretilen bir cihaz kimliği kullanır.';
 
   @override
   String get legalPrivacyS1P2 => 'Toplanabilecek veriler:';
@@ -11136,37 +11136,37 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P7 =>
-      '• Kullanım: oturum süreleri, crash raporları (Sentry, opt-out mümkün)';
+      '• Tanılama: Sentry hata raporları yalnızca crash reporting seçeneğini açıkça etkinleştirirsen gönderilir. Kullanıcı ve e-posta alanları gönderimden önce kaldırılır; teknik cihaz, işletim sistemi ve hata bağlamı kalabilir.';
 
   @override
   String get legalPrivacyS1P8 =>
-      '• AI: tüm AI analizi cihaz üzerinde çalışır — bulut AI bu sürümde kapalıdır, soruların ve günlüklerin cihazdan çıkmaz';
+      '• AI: AI özellikleri desteklenen cihazlarda yerel işlem kullanabilir. Hangi verinin cihaz dışına aktarılabileceği, isteğe bağlı bulut senkronizasyonu ve tanılama seçimlerine göre aşağıda açıklanır.';
 
   @override
   String get legalPrivacyS2Heading => '2. Veri depolama';
 
   @override
   String get legalPrivacyS2P1 =>
-      'Tüm sağlık ve finans verilerin cihazda AES-256 ile şifrelenmiş olarak tutulur (SQLCipher + Hive). Bulut senkronizasyonu opsiyoneldir.';
+      'Sağlık ve finans verilerin cihazda şifrelenmiş yerel depolarda tutulur (SQLCipher + Hive). İsteğe bağlı bulut senkronizasyonu varsayılan olarak kapalıdır.';
 
   @override
   String get legalPrivacyS2P2 =>
-      'Bulut sync\'i açtığında veriler Supabase (EU sunucuları) üzerinde Row Level Security politikalarıyla korunur — başka bir kullanıcı verilerine erişemez.';
+      'Bulut senkronizasyonunu açıkça etkinleştirirsen seçtiğin hesap verileri, cihaz kimliği ve zaman damgaları Supabase (AB bölgesi) altyapısına aktarılır. Erişim, hesap kimliği ve Row Level Security politikalarıyla sınırlandırılır; hiçbir çevrimiçi sistem için mutlak erişim veya kesintisizlik garantisi verilmez.';
 
   @override
   String get legalPrivacyS3Heading => '3. Üçüncü taraf servisler';
 
   @override
   String get legalPrivacyS3P1 =>
-      '• Supabase (auth + sync): EU/Almanya bölgesi, GDPR uyumlu.';
+      '• Supabase (hesap + isteğe bağlı senkronizasyon): AB bölgesi; e-posta ve kimlik doğrulama kaydını, senkronizasyon açıldığında seçili içerik ile teknik senkronizasyon alanlarını işler.';
 
   @override
   String get legalPrivacyS3P2 =>
-      '• Bulut AI: bu sürümde derleme düzeyinde devre dışı — AI asistan ve mentor cihaz-içi modelle (Gemma) çalışır.';
+      '• AI işleme: desteklenen cihazlarda yerel işlem kullanabilir. Bu politika, her AI veya destek özelliğinin her koşulda yalnız cihazda kalacağına dair mutlak bir söz vermez.';
 
   @override
   String get legalPrivacyS3P3 =>
-      '• Sentry: crash takibi (kişisel veri içermez, opt-out edilebilir).';
+      '• Sentry (isteğe bağlı tanılama): yalnız crash reporting\'i açıkça etkinleştirirsen hata ve performans olayları gönderebilir. Otomatik oturum takibi kapalıdır; kullanıcı ve e-posta alanları temizlenir, teknik bağlam kalabilir.';
 
   @override
   String get legalPrivacyS3P4 =>
@@ -11181,7 +11181,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get legalPrivacyS4P1 =>
-      'AI analizi cihaz-içi modelle (Gemma) yapılır; günlüklerin ve soruların cihazdan çıkmaz. Bulut AI bu sürümde kapalıdır — ileride açılırsa, veri gönderilmeden önce ayrı ve açık onayın istenir. Verilerin AI eğitiminde KULLANILMAZ. AI özelliğini tamamen kapatmak için: Ben → Gizlilik → AI\'yi devre dışı bırak.';
+      'AI özellikleri desteklenen cihazlarda yerel işlem kullanabilir. Bu politika, her AI veya destek özelliğinin her koşulda yalnız cihazda kalacağına dair mutlak bir söz vermez. İsteğe bağlı bulut senkronizasyonu veya tanılamayı etkinleştirdiğinde ilgili veri akışı yukarıdaki kapsamla sınırlıdır. AI özelliklerini Ben → Gizlilik bölümünden kapatabilirsin.';
 
   @override
   String get legalPrivacyS5Heading => '5. KVKK / GDPR hakların';
@@ -11199,7 +11199,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get legalPrivacyS5P4 =>
-      '• Hesabını ve tüm verilerini silme (Ben → Hesabımı sil)';
+      '• Hesabının ve verilerinin silinmesini talep etme (Ben → Hesabımı sil veya web silme adımları). Yerel sonuç, uzak hesabın silindiğini kanıtlamaz; ayrı tamamlanma onayı beklenmelidir. Silme işlem kayıtları, hizmet hata günlükleri, güvenlik veya audit kayıtları ve mağaza faturalama geçmişi operasyonel ya da yasal gereklilik sürdüğü ölçüde saklanabilir.';
 
   @override
   String get legalPrivacyS5P5 => '• İşlemeye itiraz etme';
@@ -11226,7 +11226,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get legalTermsTitle => 'Kullanım Koşulları';
 
   @override
-  String get legalTermsUpdatedDate => '14 Mayıs 2026';
+  String get legalTermsUpdatedDate => '26 Ağustos 2026';
 
   @override
   String get legalTermsContact =>
@@ -11251,7 +11251,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get legalTermsS3P1 =>
-      'LifeOS temel özellikleri ücretsizdir. Plus / Pro abonelikler aylık veya yıllık ücretlidir.';
+      'LifeOS temel özellikleri ücretsizdir. Kullanılabilir plan adları, dönemler, fiyatlar ve satış uygunluğu yalnız satın alma anındaki imzalı App Store veya Google Play satın alma yüzeyinde gösterildiği kadardır. Eski satın alımlar geri yükleme veya geçiş için ayrıca tanınabilir; bu belge belirli bir plan teklifi değildir.';
 
   @override
   String get legalTermsS3P2 =>

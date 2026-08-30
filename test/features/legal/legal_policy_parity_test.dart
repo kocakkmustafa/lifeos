@@ -1,0 +1,118 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+Map<String, dynamic> _arb(String locale) =>
+    jsonDecode(File('lib/l10n/app_$locale.arb').readAsStringSync())
+        as Map<String, dynamic>;
+
+String _value(Map<String, dynamic> arb, String key) => arb[key] as String;
+
+void main() {
+  final en = _arb('en');
+  final tr = _arb('tr');
+  final generatedEn = File(
+    'lib/l10n/app_localizations_en.dart',
+  ).readAsStringSync();
+  final generatedTr = File(
+    'lib/l10n/app_localizations_tr.dart',
+  ).readAsStringSync();
+  final terms = File('docs/legal/terms.html').readAsStringSync();
+  final subscriptionSource = File(
+    'lib/core/services/subscription_service.dart',
+  ).readAsStringSync();
+
+  test('in-app legal policy uses the accepted August 2026 revision', () {
+    expect(_value(en, 'legalPrivacyUpdatedDate'), '26 August 2026');
+    expect(_value(tr, 'legalPrivacyUpdatedDate'), '26 Ağustos 2026');
+    expect(_value(en, 'legalTermsUpdatedDate'), '26 August 2026');
+    expect(_value(tr, 'legalTermsUpdatedDate'), '26 Ağustos 2026');
+    expect(generatedEn, isNot(contains('14 May 2026')));
+    expect(generatedTr, isNot(contains('14 Mayıs 2026')));
+  });
+
+  test('Sentry copy is opt-in and avoids personal-data absolutes', () {
+    final enCopy = [
+      _value(en, 'legalPrivacyS1P7'),
+      _value(en, 'legalPrivacyS3P3'),
+    ].join(' ');
+    final trCopy = [
+      _value(tr, 'legalPrivacyS1P7'),
+      _value(tr, 'legalPrivacyS3P3'),
+    ].join(' ');
+
+    expect(enCopy.toLowerCase(), contains('explicitly enable'));
+    expect(enCopy.toLowerCase(), contains('technical'));
+    expect(enCopy.toLowerCase(), isNot(contains('contains no personal data')));
+    expect(trCopy.toLowerCase(), contains('açıkça etkinleştir'));
+    expect(trCopy.toLowerCase(), contains('teknik'));
+    expect(trCopy.toLowerCase(), isNot(contains('kişisel veri içermez')));
+  });
+
+  test('AI privacy copy is conditional rather than an on-device absolute', () {
+    final enCopy = [
+      _value(en, 'legalPrivacyS1P8'),
+      _value(en, 'legalPrivacyS3P2'),
+      _value(en, 'legalPrivacyS4P1'),
+    ].join(' ');
+    final trCopy = [
+      _value(tr, 'legalPrivacyS1P8'),
+      _value(tr, 'legalPrivacyS3P2'),
+      _value(tr, 'legalPrivacyS4P1'),
+    ].join(' ');
+
+    expect(enCopy.toLowerCase(), contains('where supported'));
+    expect(enCopy.toLowerCase(), contains('does not promise'));
+    expect(enCopy.toLowerCase(), isNot(contains('all ai analysis')));
+    expect(enCopy.toLowerCase(), isNot(contains('never leave the device')));
+    expect(trCopy.toLowerCase(), contains('desteklenen cihazlarda'));
+    expect(trCopy.toLowerCase(), contains('mutlak'));
+    expect(trCopy.toLowerCase(), isNot(contains('tüm ai analizi')));
+    expect(trCopy.toLowerCase(), isNot(contains('cihazdan çıkmaz')));
+  });
+
+  test('deletion copy requires remote confirmation and permits retention', () {
+    final enCopy = _value(en, 'legalPrivacyS5P4');
+    final trCopy = _value(tr, 'legalPrivacyS5P4');
+
+    expect(enCopy.toLowerCase(), contains('separate confirmation'));
+    expect(enCopy.toLowerCase(), contains('retained'));
+    expect(enCopy.toLowerCase(), isNot(contains('all your data')));
+    expect(trCopy.toLowerCase(), contains('ayrı tamamlanma onayı'));
+    expect(trCopy.toLowerCase(), contains('saklanabilir'));
+    expect(trCopy.toLowerCase(), isNot(contains('tüm verilerini sil')));
+  });
+
+  test('subscription terms stay fail-closed against the runtime SKU registry', () {
+    final enCopy = _value(en, 'legalTermsS3P1');
+    final trCopy = _value(tr, 'legalTermsS3P1');
+    final combined = '$enCopy $trCopy $terms';
+
+    expect(subscriptionSource, contains('lifeos.plus.monthly'));
+    expect(subscriptionSource, contains('lifeos.pro.monthly'));
+    expect(subscriptionSource, contains('lifeos.pro.yearly'));
+    expect(subscriptionSource, contains('queryProductDetails(kProductIds)'));
+    expect(subscriptionSource, contains('purchase(SubscriptionProduct product)'));
+    expect(enCopy.toLowerCase(), contains('signed app store or google play'));
+    expect(enCopy.toLowerCase(), contains('not an offer of any specific plan'));
+    expect(enCopy.toLowerCase(), contains('restore or migration'));
+    expect(trCopy.toLowerCase(), contains('imzalı app store veya google play'));
+    expect(trCopy.toLowerCase(), contains('belirli bir plan teklifi değildir'));
+    expect(trCopy.toLowerCase(), contains('geri yükleme veya geçiş'));
+    expect(combined, isNot(contains('New subscriptions are sold as Premium')));
+    expect(combined, isNot(contains('not sold as new subscriptions')));
+    expect(combined, isNot(contains('Premium olarak satılır')));
+    expect(combined, isNot(contains('yeni abonelik olarak satılmaz')));
+    expect(
+      combined,
+      isNot(
+        contains('Plus / Pro subscriptions are charged monthly or annually'),
+      ),
+    );
+    expect(
+      combined,
+      isNot(contains('Plus / Pro abonelikler aylık veya yıllık ücretlidir')),
+    );
+  });
+}

@@ -40,7 +40,7 @@
 <body>
   <div class="label">LifeOS · Yasal Bilgiler</div>
   <h1>Hesap ve Veri Silme</h1>
-  <p class="updated">Son güncelleme: 11 Haziran 2026 · Geliştirici: YULA Lab (LifeOS)</p>
+  <p class="updated">Son güncelleme: 26 Ağustos 2026 · Geliştirici: YULA Lab (LifeOS)</p>
 
   <nav>
     <a href="index.html">Gizlilik Politikası</a>
@@ -49,16 +49,17 @@
 
   <section id="tr">
     <h2>1. Uygulama içinden silme (önerilen)</h2>
-    <p>Hesabını ve buluttaki tüm verilerini doğrudan uygulamadan, anında ve kalıcı olarak silebilirsin:</p>
+    <p>Hesabını ve bu cihazdaki verilerini doğrudan uygulamadan silme talebi başlatabilirsin:</p>
     <ul>
       <li><strong>Ayarlar → Hesap → Hesabımı sil</strong></li>
-      <li>Onay kelimesini yazdığında silme işlemi başlar; geri alınamaz.</li>
+      <li>Onay kelimesini yazdığında uygulama uzak hesap silme isteğini gönderir ve ağ sonucundan bağımsız olarak bu cihazdaki yerel verileri silmeye çalışır.</li>
     </ul>
+    <p>Uzak silme başarılıysa Supabase hesabın ve senkronize edilmiş kullanıcı verilerin silinir. Uzak silme başarısız olursa yerel silme yine devam eder; uygulama bir silme işlem kaydı ve hata bilgisi üretebilir, ancak otomatik yeniden deneme garantisi yoktur. Bu nedenle yalnızca cihazdaki silme onayını, bulut hesabının da silindiğine dair bağımsız kanıt sayma.</p>
 
     <h2>2. Uygulama olmadan silme talebi</h2>
     <p>Uygulamayı kaldırdıysan veya erişemiyorsan, kayıtlı e-posta adresinden
       <a href="mailto:privacy@yulalab.com?subject=Hesap%20Silme%20Talebi" style="color: var(--accent);">privacy@yulalab.com</a>
-      adresine "Hesap Silme Talebi" konulu bir e-posta gönder. Talebin KVKK/GDPR kapsamında en geç <strong>30 gün</strong> içinde tamamlanır ve sana onay e-postası gönderilir.</p>
+      adresine "Hesap Silme Talebi" konulu bir e-posta gönder. Uzak silme başarısız görünüyorsa veya bulut hesabının durumunu doğrulamak istiyorsan aynı manuel yolu kullan. Kimlik doğrulamasından sonra talebin KVKK/GDPR kapsamındaki yasal süre içinde işlenir; tamamlandığı ayrıca doğrulanmadan silinmiş kabul etme.</p>
 
     <h2>3. Neler silinir?</h2>
     <ul>
@@ -66,7 +67,7 @@
       <li><strong>Bulut verileri:</strong> senkronize edilmiş tracker ve günlük kayıtları, yedekler</li>
       <li><strong>Cihazdaki veriler:</strong> uygulama içi silmede yerel şifreli veritabanı da temizlenir; uygulamayı kaldırman cihazdaki tüm yerel veriyi siler</li>
     </ul>
-    <p>Yasal saklama yükümlülüğü olan kayıtlar (ör. satın alma/fatura kayıtları mağaza tarafında) bu kapsamın dışındadır ve ilgili mağaza (Apple/Google) tarafından yönetilir.</p>
+    <p>Silme isteğinin güvenli ve tekrarlanabilir işlenmesi için oluşturulan silme işlem kaydı, hizmet hata günlükleri ve güvenlik/audit kayıtları operasyonel veya yasal gereklilik sürdüğü ölçüde tutulabilir. Bu kayıtlara sabit bir silinme süresi taahhüt edilmez. Satın alma, fatura ve abonelik geçmişi Apple veya Google tarafından kendi saklama ve yasal yükümlülükleri kapsamında yönetilebilir.</p>
 
     <h2>4. Önemli: Abonelikler</h2>
     <p>Hesap silme, App Store / Google Play aboneliğini <strong>otomatik iptal etmez</strong>. Yenilenmeyi durdurmak için aboneliğini ayrıca iptal et:</p>
@@ -78,9 +79,9 @@
 
   <section id="en">
     <h2>Account &amp; Data Deletion (English)</h2>
-    <p><strong>In the app:</strong> Settings → Account → Delete account. Deletion is immediate and permanent: it removes your account (email + auth records) and all synced cloud data (trackers, journal entries, backups) from Supabase, and wipes the local encrypted database.</p>
-    <p><strong>Without the app:</strong> email <a href="mailto:privacy@yulalab.com?subject=Account%20Deletion%20Request" style="color: var(--accent);">privacy@yulalab.com</a> from your registered address with the subject "Account Deletion Request". Requests are completed within <strong>30 days</strong> (GDPR/KVKK) and confirmed by email.</p>
-    <p><strong>Note:</strong> deleting your account does not cancel an active App Store / Google Play subscription — cancel it separately in your store account to stop renewals. Purchase/billing records are retained by Apple/Google under their own policies.</p>
+    <p><strong>In the app:</strong> Settings → Account → Delete account. The app requests remote account deletion and attempts the local-device wipe even if the network request fails. A local confirmation alone does not independently prove that the remote account was deleted.</p>
+    <p><strong>Without the app or after a remote failure:</strong> email <a href="mailto:privacy@yulalab.com?subject=Account%20Deletion%20Request" style="color: var(--accent);">privacy@yulalab.com</a> from your registered address with the subject "Account Deletion Request". After identity verification, the request is handled within the applicable GDPR/KVKK period; wait for a separate completion confirmation.</p>
+    <p><strong>Retention and billing:</strong> deletion receipts, service-error logs, and security/audit records may be retained while operationally or legally required, without a promised fixed retention period. Deleting your account does not cancel an active App Store / Google Play subscription. Cancel renewals separately; Apple or Google may retain purchase and billing records under their policies.</p>
   </section>
 
   <div class="contact">
