@@ -22,6 +22,7 @@ import 'package:lifeos/core/error/error_handler.dart';
 import 'package:lifeos/core/utils/startup_tracker.dart';
 import 'package:lifeos/app/di/health_integration_providers.dart';
 import 'package:lifeos/app/di/home_widget_providers.dart';
+import 'package:lifeos/app/di/provider_credential_providers.dart';
 
 import 'package:flutter_gemma/flutter_gemma.dart' show FlutterGemma;
 import 'package:lifeos/features/brain/brain_persistence.dart';
@@ -163,6 +164,7 @@ Future<void> main() async {
         brainOverrides.add(
           localAiServiceProvider.overrideWith(
             (ref) => FlutterGemmaLocalAiService(
+              credentialResolver: ref.read(providerCredentialResolverProvider),
               profile: gemmaProfileFromName(_kGemmaProfile),
             ),
           ),

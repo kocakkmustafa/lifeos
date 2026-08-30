@@ -30,8 +30,12 @@ import 'dart:typed_data' show Uint8List;
 
 import 'package:flutter_gemma/flutter_gemma.dart';
 
+import 'package:lifeos/core/services/provider_credential_store.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
+
+typedef ProviderCredentialResolver =
+    Future<ProviderSecret> Function(ProviderId provider);
 
 /// EmbeddingGemma 300M (768-dim) ağırlık + tokenizer URL'leri — `flutter_gemma`
 /// paketinin `rag/embedding_models.dart` enum'undaki resmi değerlerle aynıdır.
@@ -157,10 +161,9 @@ class GemmaModelSpec {
               'https://huggingface.co/litert-community/Gemma3-1B-IT/resolve/main/gemma3-1b-it-int4.task',
           modelType: ModelType.gemmaIt,
           fileType: ModelFileType.task,
-          capabilities: {
-            AiCapability.generate,
-          },
-          maxTokens: 1024, // 1B int4 .task derlenmiş KV-cache tavanı (example=1024)
+          capabilities: {AiCapability.generate},
+          maxTokens:
+              1024, // 1B int4 .task derlenmiş KV-cache tavanı (example=1024)
           supportImage: false,
           supportAudio: false,
         );
@@ -217,6 +220,12 @@ class GemmaModelSpec {
 /// hazır raporlar. Motor yokken tüm çağrılar güvenli boş döner ([LocalAiServiceStub]
 /// davranışı korunur) — asla patlamaz.
 class FlutterGemmaLocalAiService implements LocalAiService {
+  final ProviderCredentialResolver _credentialResolver;
+  final Future<bool> Function()? _installedProbe;
+  final Future<void> Function(String token)? _downloadInitializer;
+  final bool Function() _downloadConsent;
+  final bool _usesInjectedModelSeams;
+
   /// Aktif model profili (cihaz-tiering kararı). Kurulumda override edilebilir;
   /// model seçiminin TEK noktası.
   final GemmaModelProfile profile;
@@ -252,11 +261,21 @@ class FlutterGemmaLocalAiService implements LocalAiService {
   Future<void>? _initFuture;
 
   FlutterGemmaLocalAiService({
+    required ProviderCredentialResolver credentialResolver,
+    Future<bool> Function()? isModelInstalled,
+    Future<void> Function(String token)? initializeForDownload,
+    bool Function()? downloadConsent,
     this.profile = GemmaModelProfile.standard,
     this.fallbackProfile = GemmaModelProfile.basic,
     this.embeddingEnabled = true,
     this.preferredBackend,
-  }) : _spec = GemmaModelSpec.forProfile(profile);
+  }) : _credentialResolver = credentialResolver,
+       _installedProbe = isModelInstalled,
+       _downloadInitializer = initializeForDownload,
+       _downloadConsent = downloadConsent ?? hasDownloadConsent,
+       _usesInjectedModelSeams =
+           isModelInstalled != null || initializeForDownload != null,
+       _spec = GemmaModelSpec.forProfile(profile);
 
   // ─────────────────────────────────────────────────────────────────────────
   // Yaşam döngüsü
@@ -294,7 +313,6 @@ class FlutterGemmaLocalAiService implements LocalAiService {
   /// isAvailable()/activeModel() çağrısı indirme tetikleyemez — Brain
   /// Settings ekranının açılışındaki status okuması dahil (4.2.3(ii)).
   Future<void> ensureReady() {
-    if (!hasDownloadConsent()) return Future.value();
     return _initFuture ??= _init();
   }
 
@@ -303,8 +321,34 @@ class FlutterGemmaLocalAiService implements LocalAiService {
 
   Future<void> _init() async {
     try {
+      final installed =
+          await (_installedProbe?.call() ??
+              FlutterGemma.isModelInstalled(
+                Uri.parse(_spec.downloadUrl).pathSegments.last,
+              ));
+      if (installed) {
+        _downloaded = true;
+        if (_usesInjectedModelSeams) {
+          _loaded = true;
+          return;
+        }
+      } else {
+        if (!_downloadConsent()) return;
+        final secret = await _credentialResolver(ProviderId.huggingFace);
+        await secret.use((token) async {
+          final initializer = _downloadInitializer;
+          if (initializer != null) {
+            await initializer(token);
+          } else {
+            await FlutterGemma.installModel(
+              modelType: _spec.modelType,
+              fileType: _spec.fileType,
+            ).fromNetwork(_spec.downloadUrl, token: token).install();
+          }
+        });
+      }
       // 1) Önce aktif spec ile metin/çok-modlu modeli kur+yükle.
-      _loaded = await _installAndLoad(_spec);
+      _loaded = await _loadActive(_spec);
 
       // 2) Düşük-RAM fallback: standard/full yüklenemezse basic'e düş.
       if (!_loaded && fallbackProfile != profile) {
@@ -340,12 +384,25 @@ class FlutterGemmaLocalAiService implements LocalAiService {
       await FlutterGemma.installModel(
         modelType: spec.modelType,
         fileType: spec.fileType,
-      )
-          .fromNetwork(spec.downloadUrl)
-          .install();
+      ).fromNetwork(spec.downloadUrl).install();
       _downloaded = true;
 
       // Aktif modeli runtime parametreleriyle yükle (inference handle).
+      _inferenceModel = await FlutterGemma.getActiveModel(
+        maxTokens: spec.maxTokens,
+        preferredBackend: preferredBackend,
+        supportImage: spec.supportImage,
+        supportAudio: spec.supportAudio,
+      );
+      return _inferenceModel != null;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> _loadActive(GemmaModelSpec spec) async {
+    try {
+      _downloaded = true;
       _inferenceModel = await FlutterGemma.getActiveModel(
         maxTokens: spec.maxTokens,
         preferredBackend: preferredBackend,
@@ -399,7 +456,9 @@ class FlutterGemmaLocalAiService implements LocalAiService {
   @override
   Future<bool> isAvailable() async {
     await ensureReady();
-    return _downloaded && _loaded && _inferenceModel != null;
+    return _downloaded &&
+        _loaded &&
+        (_inferenceModel != null || _usesInjectedModelSeams);
   }
 
   @override
@@ -497,8 +556,9 @@ class FlutterGemmaLocalAiService implements LocalAiService {
     final model = _inferenceModel;
     if (model == null) return const {};
 
-    final supportsFunctionCalls =
-        _spec.capabilities.contains(AiCapability.functionCall);
+    final supportsFunctionCalls = _spec.capabilities.contains(
+      AiCapability.functionCall,
+    );
 
     try {
       if (supportsFunctionCalls) {
@@ -559,10 +619,7 @@ class FlutterGemmaLocalAiService implements LocalAiService {
   }
 
   @override
-  Future<String> transcribe(
-    String audioPath, {
-    String locale = 'tr-TR',
-  }) async {
+  Future<String> transcribe(String audioPath, {String locale = 'tr-TR'}) async {
     // Birincil yol = platform STT (üst katman: speech_to_text, cihazda/ücretsiz/
     // Türkçe). Bu motor yalnızca Gemma 3n/4 NATIVE ses desteği varsa devreye girer.
     if (!await isAvailable()) return '';
