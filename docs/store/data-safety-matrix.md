@@ -13,6 +13,12 @@ Gerçek veri akışına göre (2026-06, cloud AI KAPALI build). Privacy policy �
 | App info & performance → Diagnostics | EVET (Sentry ile) | Hayır | Evet | Diagnostics | |
 | Device/other IDs | EVET (yalnız sync açıksa) | Hayır | Evet | App functionality | ⚠️ Rastgele **kurulum-başına UUID** (`uuid.v4`, secure storage — `DeviceIdService.getOrCreateDeviceId()`); Supabase `trackers`/`tracker_entries` satırlarına yazılır (`sync_service.dart`), çok-cihaz sync çakışma çözümü için. DONANIM/reklam/tracking ID DEĞİL. **Play Console formu bunu "Collected: Yes / App functionality / Not shared / Not for tracking" olarak GÜNCELLENMELİ** (eski "Hayır" beyanı gerçekle çelişiyordu). |
 | Financial info | HAYIR (cihaz-içi; sync'te tracker değerleri "Health info" değil "Other app activity" altında değerlendirilebilir — formda "Other user-generated content" işaretle) | Hayır | Evet | App functionality | Banka bağlantısı YOK |
+| Provider credentials (BYOK) | LifeOS tarafından TOPLANMAZ | Hayır | Evet | Kullanıcının seçtiği sağlayıcıya doğrudan kimlik doğrulama | Anahtar cihazın Keychain/Keystore alanında tutulur; LifeOS sunucusuna, sync'e, loglara veya telemetriye gönderilmez. İstek parametreleri seçilen sağlayıcı tarafından kendi politikasına göre işlenir. |
+
+**BYOK sınırı:** LifeOS sağlayıcı anahtarlarını derleme zamanında gömmez ve ortak
+reviewer anahtarı sunmaz. Kullanıcı bir sağlayıcıyı açıkça yapılandırmadığında
+ilgili özellik kapalı kalır; hesabın veya Option C kurtarma kitinin doğrulanması
+sağlayıcı anahtarını kurtarmaz ya da başka cihaza taşımaz.
 
 **Data deletion bölümü:** "Yes, users can request data deletion" → URL: `https://lifeos-legal.vercel.app/delete-account` + in-app path var.
 **Encryption in transit:** Yes (HTTPS/TLS). **All data encrypted at rest on device:** SQLCipher + Hive AES (formda sorulmaz ama policy'de yazsın).

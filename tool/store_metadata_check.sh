@@ -56,6 +56,16 @@ ok()   { echo "✅ $*"; }
 
 echo "🏪 Store metadata contract"
 
+[ -x "$REPO_ROOT/tool/provider_binary_secret_check.sh" ] || {
+  bad "provider binary secret scanner is missing or not executable"
+}
+if ! grep -q 'PrivacyInfo.xcprivacy in Resources' \
+    "$REPO_ROOT/ios/Runner.xcodeproj/project.pbxproj"; then
+  bad "PrivacyInfo.xcprivacy is not bound to Runner resources"
+else
+  ok "PrivacyInfo.xcprivacy Runner resource membership"
+fi
+
 # ── 1. The listing's facts have to exist before anything can be checked ──────
 if [ ! -f "$CLAIMS" ]; then
   bad "$CLAIMS is missing. It pins what the live listing says; without it this

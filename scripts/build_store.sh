@@ -17,6 +17,54 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+if [[ "${1:-}" == "sign" ]]; then
+  : "${PROVIDER_ROTATION_RECEIPT:?provider rotation receipt required before signing}"
+  : "${PROVIDER_ROTATION_RECEIPT_SHA256:?provider rotation receipt hash required}"
+  : "${PROVIDER_BINARY_SCAN_RECEIPT:?binary scan receipt required before signing}"
+  : "${PROVIDER_BINARY_SCAN_RECEIPT_SHA256:?binary scan receipt hash required}"
+  : "${PROVIDER_PRIVACY_PARITY_RECEIPT:?privacy parity receipt required before signing}"
+  : "${PROVIDER_PRIVACY_PARITY_RECEIPT_SHA256:?privacy parity receipt hash required}"
+  : "${PROVIDER_INDEPENDENT_R2_RECEIPT:?independent R2 receipt required before signing}"
+  : "${PROVIDER_INDEPENDENT_R2_RECEIPT_SHA256:?independent R2 receipt hash required}"
+  : "${EXPECTED_CANDIDATE_COMMIT:?candidate commit required before signing}"
+  : "${EXPECTED_CANDIDATE_TREE:?candidate tree required before signing}"
+  : "${UNSIGNED_ANDROID_ARTIFACT:?unsigned Android artifact required}"
+  : "${UNSIGNED_IOS_ARTIFACT:?unsigned iOS artifact required}"
+  for pair in \
+    "$PROVIDER_ROTATION_RECEIPT:$PROVIDER_ROTATION_RECEIPT_SHA256" \
+    "$PROVIDER_BINARY_SCAN_RECEIPT:$PROVIDER_BINARY_SCAN_RECEIPT_SHA256" \
+    "$PROVIDER_PRIVACY_PARITY_RECEIPT:$PROVIDER_PRIVACY_PARITY_RECEIPT_SHA256" \
+    "$PROVIDER_INDEPENDENT_R2_RECEIPT:$PROVIDER_INDEPENDENT_R2_RECEIPT_SHA256"; do
+    path="${pair%:*}"
+    expected="${pair##*:}"
+    test -f "$path" || { echo "provider release evidence rejected" >&2; exit 2; }
+    test "$(shasum -a 256 "$path" | awk '{print $1}')" = "$expected" || {
+      echo "provider release evidence rejected" >&2
+      exit 2
+    }
+  done
+  python3 tool/provider_release_receipt_check.py \
+    --rotation "$PROVIDER_ROTATION_RECEIPT" \
+    --scan "$PROVIDER_BINARY_SCAN_RECEIPT" \
+    --privacy "$PROVIDER_PRIVACY_PARITY_RECEIPT" \
+    --independent-r2 "$PROVIDER_INDEPENDENT_R2_RECEIPT" \
+    --commit "$EXPECTED_CANDIDATE_COMMIT" \
+    --tree "$EXPECTED_CANDIDATE_TREE" \
+    --artifact "$UNSIGNED_ANDROID_ARTIFACT" \
+    --artifact "$UNSIGNED_IOS_ARTIFACT"
+  if [[ "${BYOK_TEST_MODE:-0}" == 1 ]]; then
+    test -x "${BYOK_SIGNING_SPY:?test signing spy required}"
+    exec "$BYOK_SIGNING_SPY"
+  fi
+  echo "READY_FOR_SEPARATE_ACTION_TIME_SIGNING"
+  exit 3
+fi
+
+if [[ "${1:-}" == "prepare-unsigned" ]]; then
+  echo "Unsigned preparation requires a separate action-time build packet." >&2
+  exit 3
+fi
+
 # macOS 26 codesign-provenance wrapper — iOS cihaz/arşiv build'leri için (Android'de zararsız).
 export PATH="$HOME/.local/bin:$PATH"
 export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
