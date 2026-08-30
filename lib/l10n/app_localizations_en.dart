@@ -11986,4 +11986,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get entitlementRepairBusy => 'Restoring…';
+
+  @override
+  String get providerKeysTitle => 'Provider keys';
+
+  @override
+  String get providerKeysSubtitle => 'Manage device-secure provider access';
+
+  @override
+  String get providerStateNotConfigured => 'Not configured';
+
+  @override
+  String get providerStateStoredUnverified => 'Stored unverified';
+
+  @override
+  String get providerStateActiveVerified => 'Active verified';
+
+  @override
+  String get providerStateAccessDisabled => 'Access disabled';
+
+  @override
+  String get providerStateStorageUnavailable => 'Storage unavailable';
+
+  @override
+  String get providerKeyFieldLabel => 'Provider key';
+
+  @override
+  String get providerSaveUnverified => 'Save unverified';
+
+  @override
+  String get providerVerify => 'Verify';
+
+  @override
+  String get providerRemoveKey => 'Remove key';
+
+  @override
+  String get providerKeyRemoved => 'Key removed';
+
+  @override
+  String get providerKeyRemovalIncomplete =>
+      'Provider access disabled; secure removal incomplete';
 }

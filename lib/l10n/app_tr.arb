@@ -5433,5 +5433,18 @@
   "entitlementRepairTitle": "Aboneliğini doğrulayamadık",
   "entitlementRepairBody": "Satın alman bu cihazda etkin, ancak sunucumuz onu hesabınla eşleştiremedi. Uygulamayı yeniden kurarsan veya telefon değiştirirsen erişimini kaybedebilirsin. Geri yükleme birkaç saniye sürer ve bunu düzeltir.",
   "entitlementRepairAction": "Satın almaları geri yükle",
-  "entitlementRepairBusy": "Geri yükleniyor…"
+  "entitlementRepairBusy": "Geri yükleniyor…",
+  "providerKeysTitle": "Sağlayıcı anahtarları",
+  "providerKeysSubtitle": "Cihaz güvenli sağlayıcı erişimini yönet",
+  "providerStateNotConfigured": "Yapılandırılmadı",
+  "providerStateStoredUnverified": "Doğrulanmadan saklandı",
+  "providerStateActiveVerified": "Etkin ve doğrulandı",
+  "providerStateAccessDisabled": "Erişim devre dışı",
+  "providerStateStorageUnavailable": "Güvenli depo kullanılamıyor",
+  "providerKeyFieldLabel": "Sağlayıcı anahtarı",
+  "providerSaveUnverified": "Doğrulamadan kaydet",
+  "providerVerify": "Doğrula",
+  "providerRemoveKey": "Anahtarı kaldır",
+  "providerKeyRemoved": "Anahtar kaldırıldı",
+  "providerKeyRemovalIncomplete": "Sağlayıcı erişimi kapatıldı; güvenli kaldırma tamamlanmadı"
 }

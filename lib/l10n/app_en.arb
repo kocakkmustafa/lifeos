@@ -5557,5 +5557,18 @@
   },
   "@entitlementRepairBusy": {
     "description": "Button label while the repair is running."
-  }
+  },
+  "providerKeysTitle": "Provider keys",
+  "providerKeysSubtitle": "Manage device-secure provider access",
+  "providerStateNotConfigured": "Not configured",
+  "providerStateStoredUnverified": "Stored unverified",
+  "providerStateActiveVerified": "Active verified",
+  "providerStateAccessDisabled": "Access disabled",
+  "providerStateStorageUnavailable": "Storage unavailable",
+  "providerKeyFieldLabel": "Provider key",
+  "providerSaveUnverified": "Save unverified",
+  "providerVerify": "Verify",
+  "providerRemoveKey": "Remove key",
+  "providerKeyRemoved": "Key removed",
+  "providerKeyRemovalIncomplete": "Provider access disabled; secure removal incomplete"
 }
