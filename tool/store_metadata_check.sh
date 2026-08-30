@@ -552,6 +552,12 @@ if [ $FAIL -eq 0 ]; then
 fi
 
 echo
+for secret_name in HUGGINGFACE_TOKEN COINGECKO_API_KEY FINNHUB_API_KEY; do
+  if rg -n --glob '!docs/**' --glob '!test/**' "$secret_name" scripts lib ios android; then
+    bad "provider credential compile channel remains: $secret_name"
+  fi
+done
+
 if [ $FAIL -ne 0 ]; then
   echo "❌ Store metadata contract FAILED"
   exit 1

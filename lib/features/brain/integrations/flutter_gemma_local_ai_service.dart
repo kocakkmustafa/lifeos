@@ -1,7 +1,7 @@
 // flutter_gemma AKTİF (^0.16.3, pubspec.lock'ta çözülü). Bu sınıf artık GERÇEK
 // `flutter_gemma` 0.16.3 API'sini çağırır (doğrulanmış kaynaktan: .pub-cache
-// `flutter_gemma-0.16.3/lib`). Derlenir; RUNTIME yine de cihaz + HuggingFace
-// token + model indirme ister (init/ensureReady bunları lazy yapar).
+// `flutter_gemma-0.16.3/lib`). Derlenir; RUNTIME yine de cihaz + model indirme
+// ister (init/ensureReady bunları lazy yapar).
 //
 // TASARIM (değişmedi): Tüm flutter_gemma API yüzeyi BU dosyada toplanır
 // ([LocalAiService] soyutlamasının amacı — model dünyası aylar içinde eskiyor;
@@ -20,8 +20,7 @@
 //                          boş — üst katman platform STT kullanır.
 //
 // DI: app/di'da `localAiServiceProvider`'ı `FlutterGemmaLocalAiService(...)` ile
-// override et + uygulama boot'unda bir kez `FlutterGemma.initialize(
-// huggingFaceToken: const String.fromEnvironment('HUGGINGFACE_TOKEN'))` çağır ve
+// override et + uygulama boot'unda bir kez `FlutterGemma.initialize()` çağır ve
 // (opsiyonel) `ensureReady()` ile modeli arka planda indir/yükle. (Bu dosya o
 // override gelene kadar derlenen ölü kod olarak kalır — kimseyi bozmaz.)
 
@@ -33,12 +32,6 @@ import 'package:flutter_gemma/flutter_gemma.dart';
 
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
-
-/// HuggingFace erişim token'ı (gated Gemma + EmbeddingGemma indirme için).
-/// `--dart-define=HUGGINGFACE_TOKEN=hf_...` ile geçilir; boşsa indirme
-/// (gated model) başarısız olur ve servis güvenli boş yola düşer.
-const String _kHuggingFaceToken =
-    String.fromEnvironment('HUGGINGFACE_TOKEN', defaultValue: '');
 
 /// EmbeddingGemma 300M (768-dim) ağırlık + tokenizer URL'leri — `flutter_gemma`
 /// paketinin `rag/embedding_models.dart` enum'undaki resmi değerlerle aynıdır.
@@ -348,10 +341,7 @@ class FlutterGemmaLocalAiService implements LocalAiService {
         modelType: spec.modelType,
         fileType: spec.fileType,
       )
-          .fromNetwork(
-            spec.downloadUrl,
-            token: _kHuggingFaceToken.isEmpty ? null : _kHuggingFaceToken,
-          )
+          .fromNetwork(spec.downloadUrl)
           .install();
       _downloaded = true;
 
@@ -372,14 +362,8 @@ class FlutterGemmaLocalAiService implements LocalAiService {
   Future<void> _installAndLoadEmbedder() async {
     try {
       await FlutterGemma.installEmbedder()
-          .modelFromNetwork(
-            _kEmbeddingGemmaModelUrl,
-            token: _kHuggingFaceToken.isEmpty ? null : _kHuggingFaceToken,
-          )
-          .tokenizerFromNetwork(
-            _kEmbeddingGemmaTokenizerUrl,
-            token: _kHuggingFaceToken.isEmpty ? null : _kHuggingFaceToken,
-          )
+          .modelFromNetwork(_kEmbeddingGemmaModelUrl)
+          .tokenizerFromNetwork(_kEmbeddingGemmaTokenizerUrl)
           .install();
       _embeddingModel = await FlutterGemma.getActiveEmbedder(
         preferredBackend: preferredBackend,

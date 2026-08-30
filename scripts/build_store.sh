@@ -45,10 +45,7 @@ DEFINES=(
   --dart-define=SUPABASE_URL="${SUPABASE_URL}"
   --dart-define=SUPABASE_ANON_KEY="${SUPABASE_ANON_KEY}"
   --dart-define=SENTRY_DSN="${SENTRY_DSN:-}"
-  --dart-define=HUGGINGFACE_TOKEN="${HUGGINGFACE_TOKEN:-}"
   --dart-define=GEMMA_PROFILE="${PROFILE}"
-  --dart-define=COINGECKO_API_KEY="${COINGECKO_API_KEY:-}"
-  --dart-define=FINNHUB_API_KEY="${FINNHUB_API_KEY:-}"
   --dart-define=PAYWALL_TRIAL_DAYS="${TRIAL}"
 )
 
