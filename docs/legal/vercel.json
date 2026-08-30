@@ -3,6 +3,7 @@
   "cleanUrls": true,
   "rewrites": [
     { "source": "/privacy", "destination": "/index.html" },
+    { "source": "/delete-account", "destination": "/delete-account.html" },
     { "source": "/terms", "destination": "/terms.html" }
   ]
 }
