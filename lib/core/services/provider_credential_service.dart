@@ -179,6 +179,13 @@ final class ProviderCredentialService {
     String raw,
   ) => _serialized(() async {
     final binding = await _currentOrNewBinding();
+    final previous = await _store.readStagedForBinding(provider, binding);
+    if (previous != null) {
+      // Retire the previous staged value before writing its replacement. A
+      // deletion failure therefore leaves the prior durable value intact and
+      // prevents a second staged generation from being created.
+      await _store.deleteGeneration(provider, previous.$1);
+    }
     final generation = await _store.nextGeneration(provider);
     await _store.stage(
       provider,

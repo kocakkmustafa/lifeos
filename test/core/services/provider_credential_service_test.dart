@@ -163,4 +163,83 @@ void main() {
       }
     }
   });
+
+  test(
+    'same-binding unverified replacement keeps one durable staged generation',
+    () async {
+      final fixture = CredentialFixture.onlineAccepted();
+      await fixture.service.importUnverified(
+        ProviderId.huggingFace,
+        'hf_first_staged_value_123',
+      );
+      await fixture.service.importUnverified(
+        ProviderId.huggingFace,
+        'hf_second_staged_value_123',
+      );
+
+      final stagedKeys = fixture.driver.values.keys.where(
+        (key) => key.contains('huggingFace.staged_binding.'),
+      );
+      final generationKeys = fixture.driver.values.keys.where(
+        (key) => key.contains('huggingFace.generation.'),
+      );
+      expect(stagedKeys, hasLength(1));
+      expect(generationKeys, hasLength(1));
+
+      final restarted = ProviderCredentialService(
+        store: fixture.store,
+        ledger: fixture.ledger,
+        verifier: fixture.verifier,
+      );
+      await restarted.verifyStaged(ProviderId.huggingFace);
+      expect(
+        await fixture.resolveRaw(ProviderId.huggingFace),
+        'hf_second_staged_value_123',
+      );
+    },
+  );
+
+  test(
+    'staged replacement delete fault preserves the prior durable value',
+    () async {
+      final fixture = CredentialFixture.onlineAccepted();
+      await fixture.service.importUnverified(
+        ProviderId.huggingFace,
+        'hf_first_staged_value_123',
+      );
+      fixture.driver
+        ..failCallLabel =
+            'delete:lifeos.provider_credential.v1.huggingFace.generation.1'
+        ..failCallOccurrence = 1;
+
+      await expectLater(
+        fixture.service.importUnverified(
+          ProviderId.huggingFace,
+          'hf_second_staged_value_123',
+        ),
+        throwsA(isA<ProviderSecureStorageUnavailable>()),
+      );
+      expect(fixture.driver.faultTriggered, isTrue);
+      expect(
+        fixture.driver.values.values,
+        contains('hf_first_staged_value_123'),
+      );
+      expect(
+        fixture.driver.values.values,
+        isNot(contains('hf_second_staged_value_123')),
+      );
+
+      fixture.driver.failCallLabel = null;
+      final restarted = ProviderCredentialService(
+        store: fixture.store,
+        ledger: fixture.ledger,
+        verifier: fixture.verifier,
+      );
+      await restarted.verifyStaged(ProviderId.huggingFace);
+      expect(
+        await fixture.resolveRaw(ProviderId.huggingFace),
+        'hf_first_staged_value_123',
+      );
+    },
+  );
 }

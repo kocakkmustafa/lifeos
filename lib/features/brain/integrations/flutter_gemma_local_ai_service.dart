@@ -36,6 +36,10 @@ import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
 
 typedef ProviderCredentialResolver =
     Future<ProviderSecret> Function(ProviderId provider);
+typedef ActiveGemmaModelLoader = Future<bool> Function(GemmaModelSpec spec);
+typedef GatedGemmaModelInstaller =
+    Future<bool> Function(GemmaModelSpec spec, String token);
+typedef GatedGemmaEmbedderInstaller = Future<void> Function(String token);
 
 /// EmbeddingGemma 300M (768-dim) ağırlık + tokenizer URL'leri — `flutter_gemma`
 /// paketinin `rag/embedding_models.dart` enum'undaki resmi değerlerle aynıdır.
@@ -223,6 +227,9 @@ class FlutterGemmaLocalAiService implements LocalAiService {
   final ProviderCredentialResolver _credentialResolver;
   final Future<bool> Function()? _installedProbe;
   final Future<void> Function(String token)? _downloadInitializer;
+  final ActiveGemmaModelLoader? _activeModelLoader;
+  final GatedGemmaModelInstaller? _gatedModelInstaller;
+  final GatedGemmaEmbedderInstaller? _gatedEmbedderInstaller;
   final bool Function() _downloadConsent;
   final bool _usesInjectedModelSeams;
 
@@ -264,6 +271,9 @@ class FlutterGemmaLocalAiService implements LocalAiService {
     required ProviderCredentialResolver credentialResolver,
     Future<bool> Function()? isModelInstalled,
     Future<void> Function(String token)? initializeForDownload,
+    ActiveGemmaModelLoader? loadActiveModel,
+    GatedGemmaModelInstaller? installModelForDownload,
+    GatedGemmaEmbedderInstaller? installEmbedderForDownload,
     bool Function()? downloadConsent,
     this.profile = GemmaModelProfile.standard,
     this.fallbackProfile = GemmaModelProfile.basic,
@@ -272,6 +282,9 @@ class FlutterGemmaLocalAiService implements LocalAiService {
   }) : _credentialResolver = credentialResolver,
        _installedProbe = isModelInstalled,
        _downloadInitializer = initializeForDownload,
+       _activeModelLoader = loadActiveModel,
+       _gatedModelInstaller = installModelForDownload,
+       _gatedEmbedderInstaller = installEmbedderForDownload,
        _downloadConsent = downloadConsent ?? hasDownloadConsent,
        _usesInjectedModelSeams =
            isModelInstalled != null || initializeForDownload != null,
@@ -313,13 +326,29 @@ class FlutterGemmaLocalAiService implements LocalAiService {
   /// isAvailable()/activeModel() çağrısı indirme tetikleyemez — Brain
   /// Settings ekranının açılışındaki status okuması dahil (4.2.3(ii)).
   Future<void> ensureReady() {
-    return _initFuture ??= _init();
+    return _initFuture ??= _runInitAttempt();
+  }
+
+  Future<void> _runInitAttempt() async {
+    try {
+      await _init();
+    } finally {
+      if (!_loaded) _initFuture = null;
+    }
   }
 
   /// [ensureReady] için açık alias (üst-katman okunabilirliği).
   Future<void> init() => ensureReady();
 
   Future<void> _init() async {
+    ProviderSecret? downloadCredential;
+
+    Future<ProviderSecret> credentialForDownload() async {
+      return downloadCredential ??= await _credentialResolver(
+        ProviderId.huggingFace,
+      );
+    }
+
     try {
       final installed =
           await (_installedProbe?.call() ??
@@ -334,7 +363,7 @@ class FlutterGemmaLocalAiService implements LocalAiService {
         }
       } else {
         if (!_downloadConsent()) return;
-        final secret = await _credentialResolver(ProviderId.huggingFace);
+        final secret = await credentialForDownload();
         await secret.use((token) async {
           final initializer = _downloadInitializer;
           if (initializer != null) {
@@ -354,7 +383,13 @@ class FlutterGemmaLocalAiService implements LocalAiService {
       if (!_loaded && fallbackProfile != profile) {
         final fb = GemmaModelSpec.forProfile(fallbackProfile);
         if (fb.downloadUrl.isNotEmpty) {
-          final ok = await _installAndLoad(fb);
+          var ok = false;
+          try {
+            final secret = await credentialForDownload();
+            ok = await secret.use((token) => _installAndLoad(fb, token));
+          } catch (_) {
+            ok = false;
+          }
           if (ok) {
             _spec = fb; // aktif spec'i fallback'e sabitle
             _loaded = true;
@@ -365,7 +400,12 @@ class FlutterGemmaLocalAiService implements LocalAiService {
       // 3) EmbeddingGemma (RAG) — ana modelden BAĞIMSIZ; biri olmadan diğeri
       //    çalışabilir. Başarısızlık embed()'i sessizce devre dışı bırakır.
       if (embeddingEnabled) {
-        await _installAndLoadEmbedder();
+        try {
+          final secret = await credentialForDownload();
+          await secret.use(_installAndLoadEmbedder);
+        } catch (_) {
+          _embeddingModel = null;
+        }
       }
     } catch (_) {
       // Stage-1 gizlilik/sağlamlık: init asla patlamaz; boş yola düşülür.
@@ -376,15 +416,21 @@ class FlutterGemmaLocalAiService implements LocalAiService {
 
   /// Verilen spec'i (gerekirse) indirir, aktif yapar ve yükler.
   /// Başarıyı (`_inferenceModel != null`) döner; URL boşsa/hata olursa false.
-  Future<bool> _installAndLoad(GemmaModelSpec spec) async {
+  Future<bool> _installAndLoad(GemmaModelSpec spec, String token) async {
     if (spec.downloadUrl.isEmpty) return false;
     try {
+      final injected = _gatedModelInstaller;
+      if (injected != null) {
+        final installed = await injected(spec, token);
+        if (installed) _downloaded = true;
+        return installed;
+      }
       // İndir + aktif inference modeli olarak ayarla (idempotent: zaten
       // kuruluysa indirmeyi atlar, yine de aktif yapar).
       await FlutterGemma.installModel(
         modelType: spec.modelType,
         fileType: spec.fileType,
-      ).fromNetwork(spec.downloadUrl).install();
+      ).fromNetwork(spec.downloadUrl, token: token).install();
       _downloaded = true;
 
       // Aktif modeli runtime parametreleriyle yükle (inference handle).
@@ -403,6 +449,8 @@ class FlutterGemmaLocalAiService implements LocalAiService {
   Future<bool> _loadActive(GemmaModelSpec spec) async {
     try {
       _downloaded = true;
+      final injected = _activeModelLoader;
+      if (injected != null) return await injected(spec);
       _inferenceModel = await FlutterGemma.getActiveModel(
         maxTokens: spec.maxTokens,
         preferredBackend: preferredBackend,
@@ -416,11 +464,16 @@ class FlutterGemmaLocalAiService implements LocalAiService {
   }
 
   /// EmbeddingGemma 300M'i (gerekirse) indirir + aktif embedder yapar + yükler.
-  Future<void> _installAndLoadEmbedder() async {
+  Future<void> _installAndLoadEmbedder(String token) async {
     try {
+      final injected = _gatedEmbedderInstaller;
+      if (injected != null) {
+        await injected(token);
+        return;
+      }
       await FlutterGemma.installEmbedder()
-          .modelFromNetwork(_kEmbeddingGemmaModelUrl)
-          .tokenizerFromNetwork(_kEmbeddingGemmaTokenizerUrl)
+          .modelFromNetwork(_kEmbeddingGemmaModelUrl, token: token)
+          .tokenizerFromNetwork(_kEmbeddingGemmaTokenizerUrl, token: token)
           .install();
       _embeddingModel = await FlutterGemma.getActiveEmbedder(
         preferredBackend: preferredBackend,

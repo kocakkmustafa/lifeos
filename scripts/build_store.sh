@@ -17,7 +17,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-if [[ "${1:-}" == "sign" ]]; then
+verify_provider_release_evidence() {
   : "${PROVIDER_ROTATION_RECEIPT:?provider rotation receipt required before signing}"
   : "${PROVIDER_ROTATION_RECEIPT_SHA256:?provider rotation receipt hash required}"
   : "${PROVIDER_BINARY_SCAN_RECEIPT:?binary scan receipt required before signing}"
@@ -52,6 +52,18 @@ if [[ "${1:-}" == "sign" ]]; then
     --tree "$EXPECTED_CANDIDATE_TREE" \
     --artifact "$UNSIGNED_ANDROID_ARTIFACT" \
     --artifact "$UNSIGNED_IOS_ARTIFACT"
+}
+
+if [[ "${1:-}" == "prepare-unsigned" ]]; then
+  echo "Unsigned preparation requires a separate action-time build packet." >&2
+  exit 3
+fi
+
+# No store release build or signing path may run before the exact provider
+# rotation/privacy/R2/binary-scan evidence has been hash-bound and validated.
+verify_provider_release_evidence
+
+if [[ "${1:-}" == "sign" ]]; then
   if [[ "${BYOK_TEST_MODE:-0}" == 1 ]]; then
     test -x "${BYOK_SIGNING_SPY:?test signing spy required}"
     exec "$BYOK_SIGNING_SPY"
@@ -60,9 +72,9 @@ if [[ "${1:-}" == "sign" ]]; then
   exit 3
 fi
 
-if [[ "${1:-}" == "prepare-unsigned" ]]; then
-  echo "Unsigned preparation requires a separate action-time build packet." >&2
-  exit 3
+if [[ "${BYOK_TEST_MODE:-0}" == 1 && -n "${BYOK_BUILD_SPY:-}" ]]; then
+  test -x "$BYOK_BUILD_SPY"
+  exec "$BYOK_BUILD_SPY"
 fi
 
 # macOS 26 codesign-provenance wrapper — iOS cihaz/arşiv build'leri için (Android'de zararsız).

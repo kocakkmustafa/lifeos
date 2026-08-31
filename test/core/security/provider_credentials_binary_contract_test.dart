@@ -5,6 +5,36 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('scanner fails closed when its scan engine is unavailable', () async {
+    final dir = await Directory.systemTemp.createTemp(
+      'lifeos-byok-scan-engine-',
+    );
+    addTearDown(() => dir.delete(recursive: true));
+    const secret = 'hf_UnavailableEngineSecret123';
+    final dirty = File('${dir.path}/dirty.bin')..writeAsStringSync(secret);
+    final inventory = File('${dir.path}/inventory.sha256');
+    final result = await Process.run(
+      'bash',
+      [
+        'tool/provider_binary_secret_check.sh',
+        '--inventory',
+        inventory.path,
+        dirty.path,
+      ],
+      environment: {
+        'BYOK_SCAN_ROOT': '${dir.path}/scan-root',
+        'BYOK_SCAN_ENGINE': '${dir.path}/missing-python',
+      },
+    );
+
+    expect(result.exitCode, 2);
+    expect(
+      '${result.stdout}${result.stderr}',
+      contains('scan engine unavailable'),
+    );
+    expect('${result.stdout}${result.stderr}', isNot(contains(secret)));
+  });
+
   test('BYOK-RED-02 scanner is SIGPIPE-safe and redacts matches', () async {
     final dir = await Directory.systemTemp.createTemp('lifeos-byok-scan-');
     addTearDown(() => dir.delete(recursive: true));

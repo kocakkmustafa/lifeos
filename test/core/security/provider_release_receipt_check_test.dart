@@ -142,6 +142,36 @@ void main() {
         reason: '${accepted.stdout}${accepted.stderr}',
       );
       expect(marker.readAsStringSync(), 'signed');
+
+      for (final buildIos in [false, true]) {
+        if (marker.existsSync()) marker.deleteSync();
+        final invalidDefault = Map<String, String>.from(environment)
+          ..['PROVIDER_ROTATION_RECEIPT_SHA256'] = '0' * 64
+          ..['BYOK_BUILD_SPY'] = spy.path;
+        if (buildIos) invalidDefault['BUILD_IOS'] = '1';
+        final rejectedDefault = await Process.run('bash', [
+          'scripts/build_store.sh',
+        ], environment: invalidDefault);
+        expect(rejectedDefault.exitCode, isNot(0));
+        expect(
+          '${rejectedDefault.stdout}${rejectedDefault.stderr}',
+          contains('provider release evidence rejected'),
+        );
+        expect(marker.existsSync(), isFalse);
+
+        final validDefault = Map<String, String>.from(environment)
+          ..['BYOK_BUILD_SPY'] = spy.path;
+        if (buildIos) validDefault['BUILD_IOS'] = '1';
+        final acceptedDefault = await Process.run('bash', [
+          'scripts/build_store.sh',
+        ], environment: validDefault);
+        expect(
+          acceptedDefault.exitCode,
+          0,
+          reason: '${acceptedDefault.stdout}${acceptedDefault.stderr}',
+        );
+        expect(marker.readAsStringSync(), 'signed');
+      }
     },
   );
 }
