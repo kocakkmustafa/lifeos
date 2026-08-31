@@ -113,6 +113,9 @@ Directory _checkerFixture(
     'ios/Runner/Info.plist',
     'android/app/build.gradle.kts',
     'lib/l10n/app_localizations.dart',
+    'lib/core/services/subscription_service.dart',
+    'lib/features/paywall/paywall_screen.dart',
+    'docs/store/review-notes-template.md',
   ];
   final arbFiles = Directory(
     'lib/l10n',

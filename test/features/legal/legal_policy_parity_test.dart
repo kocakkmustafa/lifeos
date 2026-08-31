@@ -22,6 +22,12 @@ void main() {
   final subscriptionSource = File(
     'lib/core/services/subscription_service.dart',
   ).readAsStringSync();
+  final reviewNotes = File(
+    'docs/store/review-notes-template.md',
+  ).readAsStringSync();
+  final paywallSource = File(
+    'lib/features/paywall/paywall_screen.dart',
+  ).readAsStringSync();
 
   test('in-app legal policy uses the accepted August 2026 revision', () {
     expect(_value(en, 'legalPrivacyUpdatedDate'), '26 August 2026');
@@ -84,35 +90,70 @@ void main() {
     expect(trCopy.toLowerCase(), isNot(contains('tüm verilerini sil')));
   });
 
-  test('subscription terms stay fail-closed against the runtime SKU registry', () {
-    final enCopy = _value(en, 'legalTermsS3P1');
-    final trCopy = _value(tr, 'legalTermsS3P1');
-    final combined = '$enCopy $trCopy $terms';
+  test(
+    'IAP-TRUTH-10 runtime and review notes are Premium-only for new sales',
+    () {
+      final enCopy = _value(en, 'legalTermsS3P1');
+      final trCopy = _value(tr, 'legalTermsS3P1');
+      final combined = '$enCopy $trCopy $terms';
 
-    expect(subscriptionSource, contains('lifeos.plus.monthly'));
-    expect(subscriptionSource, contains('lifeos.pro.monthly'));
-    expect(subscriptionSource, contains('lifeos.pro.yearly'));
-    expect(subscriptionSource, contains('queryProductDetails(kProductIds)'));
-    expect(subscriptionSource, contains('purchase(SubscriptionProduct product)'));
-    expect(enCopy.toLowerCase(), contains('signed app store or google play'));
-    expect(enCopy.toLowerCase(), contains('not an offer of any specific plan'));
-    expect(enCopy.toLowerCase(), contains('restore or migration'));
-    expect(trCopy.toLowerCase(), contains('imzalı app store veya google play'));
-    expect(trCopy.toLowerCase(), contains('belirli bir plan teklifi değildir'));
-    expect(trCopy.toLowerCase(), contains('geri yükleme veya geçiş'));
-    expect(combined, isNot(contains('New subscriptions are sold as Premium')));
-    expect(combined, isNot(contains('not sold as new subscriptions')));
-    expect(combined, isNot(contains('Premium olarak satılır')));
-    expect(combined, isNot(contains('yeni abonelik olarak satılmaz')));
-    expect(
-      combined,
-      isNot(
-        contains('Plus / Pro subscriptions are charged monthly or annually'),
-      ),
-    );
-    expect(
-      combined,
-      isNot(contains('Plus / Pro abonelikler aylık veya yıllık ücretlidir')),
-    );
-  });
+      expect(subscriptionSource, contains('lifeos.premium.monthly'));
+      expect(subscriptionSource, contains('lifeos.premium.yearly'));
+      expect(subscriptionSource, contains('kNewSaleProductIds'));
+      expect(subscriptionSource, contains('kLegacyRestoreProductIds'));
+      expect(
+        subscriptionSource,
+        isNot(contains('queryProductDetails(kProductIds)')),
+      );
+      expect(
+        subscriptionSource,
+        contains('purchase(SubscriptionProduct product)'),
+      );
+      expect(
+        RegExp(
+          r"_planHeader\(\s*context,\s*'Premium'",
+          multiLine: true,
+        ).hasMatch(paywallSource),
+        isTrue,
+      );
+      expect(
+        RegExp(
+          r"_planHeader\(\s*context,\s*'(?:Plus|Pro)'",
+          multiLine: true,
+        ).hasMatch(paywallSource),
+        isFalse,
+      );
+      expect(reviewNotes, contains('Premium'));
+      expect(reviewNotes.toLowerCase(), contains('restore'));
+      expect(reviewNotes, contains('Plus'));
+      expect(reviewNotes, contains('Pro'));
+      expect(enCopy.toLowerCase(), contains('signed app store or google play'));
+      expect(
+        enCopy.toLowerCase(),
+        contains('not an offer of any specific plan'),
+      );
+      expect(enCopy.toLowerCase(), contains('restore or migration'));
+      expect(
+        trCopy.toLowerCase(),
+        contains('imzalı app store veya google play'),
+      );
+      expect(
+        trCopy.toLowerCase(),
+        contains('belirli bir plan teklifi değildir'),
+      );
+      expect(trCopy.toLowerCase(), contains('geri yükleme veya geçiş'));
+      // Public legal prose remains generic/fail-closed; the exact SKU truth is
+      // bound by review notes plus runtime allowlists above.
+      expect(
+        combined,
+        isNot(
+          contains('Plus / Pro subscriptions are charged monthly or annually'),
+        ),
+      );
+      expect(
+        combined,
+        isNot(contains('Plus / Pro abonelikler aylık veya yıllık ücretlidir')),
+      );
+    },
+  );
 }

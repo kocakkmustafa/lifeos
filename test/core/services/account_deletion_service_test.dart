@@ -18,6 +18,8 @@ import 'package:lifeos/core/crypto/sync_key_service.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/database/encryption_key_manager.dart';
 import 'package:lifeos/core/services/account_deletion_service.dart';
+import 'package:lifeos/core/services/provider_credential_service.dart';
+import 'package:lifeos/core/services/provider_credential_store.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
@@ -34,8 +36,7 @@ class FakeSecureStorage extends Fake implements FlutterSecureStorage {
       return Future.value(data[invocation.namedArguments[#key]]);
     }
     if (invocation.memberName == #write) {
-      data[invocation.namedArguments[#key]] =
-          invocation.namedArguments[#value];
+      data[invocation.namedArguments[#key]] = invocation.namedArguments[#value];
       return Future.value();
     }
     if (invocation.memberName == #delete) {
@@ -77,14 +78,16 @@ class FakeDeletableAuthService implements AuthService {
   Stream<void> get onPasswordRecovery => const Stream.empty();
 
   @override
-  Future<AuthUser?> signInWithPassword(
-          {required String email, required String password}) async =>
-      null;
+  Future<AuthUser?> signInWithPassword({
+    required String email,
+    required String password,
+  }) async => null;
 
   @override
-  Future<AuthUser?> signUp(
-          {required String email, required String password}) async =>
-      null;
+  Future<AuthUser?> signUp({
+    required String email,
+    required String password,
+  }) async => null;
 
   @override
   Future<void> sendPasswordReset({required String email}) async {}
@@ -104,6 +107,30 @@ class FakeDeletableAuthService implements AuthService {
   }
 }
 
+final class EventAuthService extends FakeDeletableAuthService {
+  EventAuthService(this.events) : super(currentUserId: 'user-a');
+
+  final List<String> events;
+
+  @override
+  Future<void> signOut() async {
+    events.add('auth-sign-out');
+    await super.signOut();
+  }
+}
+
+List<ProviderDeletionReceipt> completeProviderReceipts() => [
+  for (final provider in ProviderId.values)
+    ProviderDeletionReceipt(
+      provider: provider,
+      localDenyDurable: true,
+      runtimeDenied: true,
+      secureBytesRemoved: true,
+      bindingRemoved: true,
+      retryFrom: ProviderDeletionPhase.complete,
+    ),
+];
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -115,6 +142,109 @@ void main() {
   late Directory dbDir;
   late FakeSecureStorage dbStorage;
   late FakeSecureStorage syncStorage;
+
+  test(
+    'BYOK-RED-09 normal sign out removes every provider before auth',
+    () async {
+      final events = <String>[];
+      final auth = EventAuthService(events);
+      late ProviderSignOutService service;
+      final container = ProviderContainer(
+        overrides: [
+          authServiceProvider.overrideWithValue(auth),
+          providerSignOutServiceProvider.overrideWith((ref) {
+            service = ProviderSignOutService(
+              ref,
+              deleteProviderCredential: (provider) async {
+                events.add('provider-delete-${provider.name}');
+                return completeProviderReceipts().singleWhere(
+                  (receipt) => receipt.provider == provider,
+                );
+              },
+            );
+            return service;
+          }),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final receipt = await container
+          .read(providerSignOutServiceProvider)
+          .signOutPreservingLocalData();
+
+      expect(receipt.sessionSignedOut, isTrue);
+      expect(receipt.providerCredentials.length, ProviderId.values.length);
+      expect(events.last, 'auth-sign-out');
+      for (final provider in ProviderId.values) {
+        expect(
+          events.indexOf('provider-delete-${provider.name}'),
+          lessThan(events.indexOf('auth-sign-out')),
+        );
+      }
+    },
+  );
+
+  test(
+    'thrown mismatched and incomplete deletion block sign out redacted',
+    () async {
+      for (final mode in <String>['thrown', 'mismatched', 'incomplete']) {
+        final events = <String>[];
+        final auth = EventAuthService(events);
+        final container = ProviderContainer(
+          overrides: [
+            authServiceProvider.overrideWithValue(auth),
+            providerSignOutServiceProvider.overrideWith(
+              (ref) => ProviderSignOutService(
+                ref,
+                deleteProviderCredential: (provider) async {
+                  events.add('provider-delete-${provider.name}');
+                  if (provider != ProviderId.coinGecko) {
+                    return completeProviderReceipts().singleWhere(
+                      (receipt) => receipt.provider == provider,
+                    );
+                  }
+                  if (mode == 'thrown') {
+                    throw StateError('hf_SeededSecret123456789');
+                  }
+                  if (mode == 'mismatched') {
+                    return completeProviderReceipts().first;
+                  }
+                  return ProviderDeletionReceipt(
+                    provider: provider,
+                    localDenyDurable: true,
+                    runtimeDenied: true,
+                    secureBytesRemoved: false,
+                    bindingRemoved: false,
+                    retryFrom: ProviderDeletionPhase.secureRemoval,
+                  );
+                },
+              ),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        Object? failure;
+        try {
+          await container
+              .read(providerSignOutServiceProvider)
+              .signOutPreservingLocalData();
+        } catch (error) {
+          failure = error;
+        }
+
+        expect(failure, isA<ProviderSignOutBlocked>(), reason: mode);
+        expect(
+          (failure! as ProviderSignOutBlocked).blockedProvider,
+          ProviderId.coinGecko,
+          reason: mode,
+        );
+        expect(failure.toString(), 'ProviderSignOutBlocked(coinGecko)');
+        expect(failure.toString(), isNot(contains('SeededSecret')));
+        expect(events, isNot(contains('auth-sign-out')), reason: mode);
+      }
+    },
+  );
 
   setUp(() async {
     tempDir = await Directory.systemTemp.createTemp('lifeos_p0_03_account_');
@@ -169,25 +299,32 @@ void main() {
     AwesomeNotificationsPlatform.resetInstance();
   });
 
-  test(
-      'wipeLocalDevice — a Hive failure does not cost the user the secure-key '
+  test('wipeLocalDevice — a Hive failure does not cost the user the secure-key '
       'resets, widget clear or notification cancel (R2 review)', () async {
     final dbFile = File('${dbDir.path}/lifeos_encrypted.sqlite');
-    final container = ProviderContainer(overrides: [
-      appDatabaseProvider.overrideWith((ref) {
-        final db = AppDatabase.forTesting(NativeDatabase(dbFile));
-        ref.onDispose(db.close);
-        return db;
-      }),
-    ]);
+    final container = ProviderContainer(
+      overrides: [
+        accountDeletionServiceProvider.overrideWith(
+          (ref) => AccountDeletionService(
+            ref,
+            deleteProviderCredentials: () async => completeProviderReceipts(),
+          ),
+        ),
+        appDatabaseProvider.overrideWith((ref) {
+          final db = AppDatabase.forTesting(NativeDatabase(dbFile));
+          ref.onDispose(db.close);
+          return db;
+        }),
+      ],
+    );
     addTearDown(container.dispose);
 
     final widgetCalls = <MethodCall>[];
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(widgetChannel, (call) async {
-      widgetCalls.add(call);
-      return true;
-    });
+          widgetCalls.add(call);
+          return true;
+        });
 
     final service = container.read(accountDeletionServiceProvider);
 
@@ -201,149 +338,201 @@ void main() {
       documentsDir: dbDir,
     );
 
-    expect(receipt.hiveWipeFailed, isTrue,
-        reason: 'the receipt must say the local wipe was partial rather than '
-            'claiming more than it knows');
-    expect(receipt.secureKeysCleared, isTrue);
-    expect(dbStorage.data, isEmpty,
-        reason: 'encryption keys must be reset even when Hive fails — they '
-            'do not depend on Hive working');
-    expect(syncStorage.data, isEmpty);
-    expect(widgetCalls.map((c) => c.method), contains('updateWidget'),
-        reason: 'widget cache clear must still run');
-  });
-
-  test(
-      'wipeLocalDevice — closes+recreates the Drift DB, deletes its file, '
-      'clears Hive, resets both secure-storage key services, and clears '
-      'the widget + notifications, all in one call', () async {
-    final dbFile = File('${dbDir.path}/lifeos_encrypted.sqlite');
-    final container = ProviderContainer(overrides: [
-      appDatabaseProvider.overrideWith((ref) {
-        final db = AppDatabase.forTesting(NativeDatabase(dbFile));
-        ref.onDispose(db.close);
-        return db;
-      }),
-    ]);
-    addTearDown(container.dispose);
-
-    // Seed a real row through the (overridden) live Drift connection.
-    await container.read(appDatabaseProvider).into(
-        container.read(appDatabaseProvider).userProfiles).insert(
-      UserProfilesCompanion.insert(
-        id: 'user-a',
-        createdAt: DateTime(2026),
-        updatedAt: DateTime(2026),
-        name: 'Test',
-        age: 30,
-        gender: 'x',
-        heightCm: 170,
-        weightKg: 70,
-      ),
-    );
-    expect(await dbFile.exists(), isTrue, reason: 'fixture sanity check');
-
-    final widgetCalls = <MethodCall>[];
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(widgetChannel, (call) async {
-      widgetCalls.add(call);
-      return true;
-    });
-    final notifCalls = <MethodCall>[];
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(notifChannel, (call) async {
-      notifCalls.add(call);
-      return true;
-    });
-
-    final service = container.read(accountDeletionServiceProvider);
-    final receipt = await service.wipeLocalDevice(
-      userId: 'user-a',
-      documentsDir: dbDir,
-    );
-
-    // 1. Drift DB file gone, and a FRESH connection at the same path sees
-    // an empty schema — not the old row, not a crash.
-    expect(receipt.databaseFilesDeleted, greaterThanOrEqualTo(1));
-    expect(await dbFile.exists(), isFalse);
-    final reopened = AppDatabase.forTesting(NativeDatabase(dbFile));
-    expect(await reopened.select(reopened.userProfiles).get(), isEmpty);
-    await reopened.close();
-
-    // 2. appDatabaseProvider was actually invalidated — the next read
-    // inside the SAME container gets a different instance, not the
-    // closed one (which would throw on any query).
-    final freshFromProvider = container.read(appDatabaseProvider);
-    await freshFromProvider
-        .select(freshFromProvider.userProfiles)
-        .get(); // must not throw "database closed"
-
-    // 3. Hive cleared — BOTH the owner's scope AND the guest (pre-login)
-    // scope, not just whichever scope happened to be active at call time.
-    final categories = Hive.box<Map>('lifeos_categories');
-    expect(categories.get('user-a::row-1'), isNull);
-    expect(categories.get('guest::row-1'), isNull,
-        reason: 'wipeLocalDevice must clear the guest scope too, not only '
-            'the userId it was given');
-
-    // 4. Both secure-storage key services reset.
-    expect(receipt.secureKeysCleared, isTrue);
-    expect(dbStorage.data, isEmpty,
-        reason: 'EncryptionKeyManager.resetAllKeys should have run');
-    expect(syncStorage.data, isEmpty,
-        reason: 'SyncKeyService.deleteAllKeys should have run for user-a');
-
-    // 5. Widget nulled + redrawn.
-    final saveSummary = widgetCalls.firstWhere(
-      (c) => c.method == 'saveWidgetData' && c.arguments['id'] == 'summary',
-    );
-    expect(saveSummary.arguments['data'], isNull);
-    expect(widgetCalls.map((c) => c.method), contains('updateWidget'));
-
-    // 6. Every scheduled notification cancelled.
     expect(
-        notifCalls.map((c) => c.method), contains('cancelAllNotifications'));
+      receipt.hiveWipeFailed,
+      isTrue,
+      reason:
+          'the receipt must say the local wipe was partial rather than '
+          'claiming more than it knows',
+    );
+    expect(receipt.secureKeysCleared, isTrue);
+    expect(
+      dbStorage.data,
+      isEmpty,
+      reason:
+          'encryption keys must be reset even when Hive fails — they '
+          'do not depend on Hive working',
+    );
+    expect(syncStorage.data, isEmpty);
+    expect(
+      widgetCalls.map((c) => c.method),
+      contains('updateWidget'),
+      reason: 'widget cache clear must still run',
+    );
   });
 
   test(
-      'wipeLocalDevice — userId omitted skips SyncKeyService (nothing to '
+    'BYOK-RED-20 wipeLocalDevice — closes+recreates the Drift DB, deletes its file, '
+    'clears Hive, resets both secure-storage key services, and clears '
+    'the widget + notifications, all in one call',
+    () async {
+      final dbFile = File('${dbDir.path}/lifeos_encrypted.sqlite');
+      final container = ProviderContainer(
+        overrides: [
+          accountDeletionServiceProvider.overrideWith(
+            (ref) => AccountDeletionService(
+              ref,
+              deleteProviderCredentials: () async => completeProviderReceipts(),
+            ),
+          ),
+          appDatabaseProvider.overrideWith((ref) {
+            final db = AppDatabase.forTesting(NativeDatabase(dbFile));
+            ref.onDispose(db.close);
+            return db;
+          }),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      // Seed a real row through the (overridden) live Drift connection.
+      await container
+          .read(appDatabaseProvider)
+          .into(container.read(appDatabaseProvider).userProfiles)
+          .insert(
+            UserProfilesCompanion.insert(
+              id: 'user-a',
+              createdAt: DateTime(2026),
+              updatedAt: DateTime(2026),
+              name: 'Test',
+              age: 30,
+              gender: 'x',
+              heightCm: 170,
+              weightKg: 70,
+            ),
+          );
+      expect(await dbFile.exists(), isTrue, reason: 'fixture sanity check');
+
+      final widgetCalls = <MethodCall>[];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(widgetChannel, (call) async {
+            widgetCalls.add(call);
+            return true;
+          });
+      final notifCalls = <MethodCall>[];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(notifChannel, (call) async {
+            notifCalls.add(call);
+            return true;
+          });
+
+      final service = container.read(accountDeletionServiceProvider);
+      final receipt = await service.wipeLocalDevice(
+        userId: 'user-a',
+        documentsDir: dbDir,
+      );
+
+      // 1. Drift DB file gone, and a FRESH connection at the same path sees
+      // an empty schema — not the old row, not a crash.
+      expect(receipt.databaseFilesDeleted, greaterThanOrEqualTo(1));
+      expect(await dbFile.exists(), isFalse);
+      final reopened = AppDatabase.forTesting(NativeDatabase(dbFile));
+      expect(await reopened.select(reopened.userProfiles).get(), isEmpty);
+      await reopened.close();
+
+      // 2. appDatabaseProvider was actually invalidated — the next read
+      // inside the SAME container gets a different instance, not the
+      // closed one (which would throw on any query).
+      final freshFromProvider = container.read(appDatabaseProvider);
+      await freshFromProvider
+          .select(freshFromProvider.userProfiles)
+          .get(); // must not throw "database closed"
+
+      // 3. Hive cleared — BOTH the owner's scope AND the guest (pre-login)
+      // scope, not just whichever scope happened to be active at call time.
+      final categories = Hive.box<Map>('lifeos_categories');
+      expect(categories.get('user-a::row-1'), isNull);
+      expect(
+        categories.get('guest::row-1'),
+        isNull,
+        reason:
+            'wipeLocalDevice must clear the guest scope too, not only '
+            'the userId it was given',
+      );
+
+      // 4. Both secure-storage key services reset.
+      expect(receipt.secureKeysCleared, isTrue);
+      expect(
+        dbStorage.data,
+        isEmpty,
+        reason: 'EncryptionKeyManager.resetAllKeys should have run',
+      );
+      expect(
+        syncStorage.data,
+        isEmpty,
+        reason: 'SyncKeyService.deleteAllKeys should have run for user-a',
+      );
+
+      // 5. Widget nulled + redrawn.
+      final saveSummary = widgetCalls.firstWhere(
+        (c) => c.method == 'saveWidgetData' && c.arguments['id'] == 'summary',
+      );
+      expect(saveSummary.arguments['data'], isNull);
+      expect(widgetCalls.map((c) => c.method), contains('updateWidget'));
+
+      // 6. Every scheduled notification cancelled.
+      expect(
+        notifCalls.map((c) => c.method),
+        contains('cancelAllNotifications'),
+      );
+    },
+  );
+
+  test('wipeLocalDevice — userId omitted skips SyncKeyService (nothing to '
       'scope the delete to) but still clears everything else', () async {
     final dbFile = File('${dbDir.path}/lifeos_encrypted.sqlite');
-    final container = ProviderContainer(overrides: [
-      appDatabaseProvider.overrideWith((ref) {
-        final db = AppDatabase.forTesting(NativeDatabase(dbFile));
-        ref.onDispose(db.close);
-        return db;
-      }),
-    ]);
+    final container = ProviderContainer(
+      overrides: [
+        accountDeletionServiceProvider.overrideWith(
+          (ref) => AccountDeletionService(
+            ref,
+            deleteProviderCredentials: () async => completeProviderReceipts(),
+          ),
+        ),
+        appDatabaseProvider.overrideWith((ref) {
+          final db = AppDatabase.forTesting(NativeDatabase(dbFile));
+          ref.onDispose(db.close);
+          return db;
+        }),
+      ],
+    );
     addTearDown(container.dispose);
 
     final service = container.read(accountDeletionServiceProvider);
-    final receipt =
-        await service.wipeLocalDevice(documentsDir: dbDir);
+    final receipt = await service.wipeLocalDevice(documentsDir: dbDir);
 
     expect(receipt.secureKeysCleared, isTrue);
     expect(dbStorage.data, isEmpty);
     // SyncKeyService was seeded for 'user-a' in setUp and NOT targeted —
     // its data must survive since no userId was given to scope the delete.
-    expect(syncStorage.data, isNotEmpty,
-        reason: 'no userId means SyncKeyService.deleteAllKeys must not run '
-            'for an arbitrary/wrong user');
+    expect(
+      syncStorage.data,
+      isNotEmpty,
+      reason:
+          'no userId means SyncKeyService.deleteAllKeys must not run '
+          'for an arbitrary/wrong user',
+    );
   });
 
-  test(
-      'deleteAccountAndWipe — remote succeeds: passes an idempotency key '
+  test('deleteAccountAndWipe — remote succeeds: passes an idempotency key '
       'through, signs out, and still runs the full local wipe', () async {
     final dbFile = File('${dbDir.path}/lifeos_encrypted.sqlite');
     final fakeAuth = FakeDeletableAuthService(currentUserId: 'user-a');
-    final container = ProviderContainer(overrides: [
-      appDatabaseProvider.overrideWith((ref) {
-        final db = AppDatabase.forTesting(NativeDatabase(dbFile));
-        ref.onDispose(db.close);
-        return db;
-      }),
-      authServiceProvider.overrideWithValue(fakeAuth),
-    ]);
+    final container = ProviderContainer(
+      overrides: [
+        accountDeletionServiceProvider.overrideWith(
+          (ref) => AccountDeletionService(
+            ref,
+            deleteProviderCredentials: () async => completeProviderReceipts(),
+          ),
+        ),
+        appDatabaseProvider.overrideWith((ref) {
+          final db = AppDatabase.forTesting(NativeDatabase(dbFile));
+          ref.onDispose(db.close);
+          return db;
+        }),
+        authServiceProvider.overrideWithValue(fakeAuth),
+      ],
+    );
     addTearDown(container.dispose);
 
     final service = container.read(accountDeletionServiceProvider);
@@ -356,13 +545,16 @@ void main() {
     expect(fakeAuth.signOutCalled, isTrue);
     expect(receipt.localWipe.secureKeysCleared, isTrue);
     expect(dbStorage.data, isEmpty);
-    expect(syncStorage.data, isEmpty,
-        reason: 'currentUser.id was read before the remote call cleared '
-            'the session, so SyncKeyService.deleteAllKeys(user-a) ran');
+    expect(
+      syncStorage.data,
+      isEmpty,
+      reason:
+          'currentUser.id was read before the remote call cleared '
+          'the session, so SyncKeyService.deleteAllKeys(user-a) ran',
+    );
   });
 
-  test(
-      'deleteAccountAndWipe — remote call throws: still signs out locally '
+  test('deleteAccountAndWipe — remote call throws: still signs out locally '
       'and still runs the full local wipe (local privacy must not depend '
       'on the network call succeeding)', () async {
     final dbFile = File('${dbDir.path}/lifeos_encrypted.sqlite');
@@ -370,14 +562,22 @@ void main() {
       currentUserId: 'user-a',
       throwOnDelete: Exception('network unreachable'),
     );
-    final container = ProviderContainer(overrides: [
-      appDatabaseProvider.overrideWith((ref) {
-        final db = AppDatabase.forTesting(NativeDatabase(dbFile));
-        ref.onDispose(db.close);
-        return db;
-      }),
-      authServiceProvider.overrideWithValue(fakeAuth),
-    ]);
+    final container = ProviderContainer(
+      overrides: [
+        accountDeletionServiceProvider.overrideWith(
+          (ref) => AccountDeletionService(
+            ref,
+            deleteProviderCredentials: () async => completeProviderReceipts(),
+          ),
+        ),
+        appDatabaseProvider.overrideWith((ref) {
+          final db = AppDatabase.forTesting(NativeDatabase(dbFile));
+          ref.onDispose(db.close);
+          return db;
+        }),
+        authServiceProvider.overrideWithValue(fakeAuth),
+      ],
+    );
     addTearDown(container.dispose);
 
     final service = container.read(accountDeletionServiceProvider);
@@ -385,8 +585,11 @@ void main() {
 
     expect(receipt.remoteSucceeded, isFalse);
     expect(receipt.remoteError, contains('network unreachable'));
-    expect(fakeAuth.signOutCalled, isTrue,
-        reason: 'must sign out locally even when the remote call failed');
+    expect(
+      fakeAuth.signOutCalled,
+      isTrue,
+      reason: 'must sign out locally even when the remote call failed',
+    );
     expect(receipt.localWipe.secureKeysCleared, isTrue);
     expect(dbStorage.data, isEmpty);
     expect(await dbFile.exists(), isFalse);

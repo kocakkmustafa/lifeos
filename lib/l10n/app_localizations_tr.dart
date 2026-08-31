@@ -7496,7 +7496,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pw2TrialCta => '14 gün ücretsiz dene';
 
   @override
-  String get pw2GoPro => 'Pro\'ya geç';
+  String get pw2GoPro => 'Premium\'a geç';
 
   @override
   String get pw2GoPlus => 'Plus\'a geç';
@@ -11972,4 +11972,44 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get entitlementRepairBusy => 'Geri yükleniyor…';
+
+  @override
+  String get providerKeysTitle => 'Sağlayıcı anahtarları';
+
+  @override
+  String get providerKeysSubtitle => 'Cihaz güvenli sağlayıcı erişimini yönet';
+
+  @override
+  String get providerStateNotConfigured => 'Yapılandırılmadı';
+
+  @override
+  String get providerStateStoredUnverified => 'Doğrulanmadan saklandı';
+
+  @override
+  String get providerStateActiveVerified => 'Etkin ve doğrulandı';
+
+  @override
+  String get providerStateAccessDisabled => 'Erişim devre dışı';
+
+  @override
+  String get providerStateStorageUnavailable => 'Güvenli depo kullanılamıyor';
+
+  @override
+  String get providerKeyFieldLabel => 'Sağlayıcı anahtarı';
+
+  @override
+  String get providerSaveUnverified => 'Doğrulamadan kaydet';
+
+  @override
+  String get providerVerify => 'Doğrula';
+
+  @override
+  String get providerRemoveKey => 'Anahtarı kaldır';
+
+  @override
+  String get providerKeyRemoved => 'Anahtar kaldırıldı';
+
+  @override
+  String get providerKeyRemovalIncomplete =>
+      'Sağlayıcı erişimi kapatıldı; güvenli kaldırma tamamlanmadı';
 }

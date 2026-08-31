@@ -25,6 +25,7 @@ class HiveService {
   static void debugResetInitializedForTesting() {
     _initialized = false;
   }
+
   static void Function()? _onDataChanged;
   static const String _legacyBoxName = 'lifeos_daily';
   static const String _categoriesBoxName = 'lifeos_categories';
@@ -254,8 +255,10 @@ class HiveService {
   /// then fails with a checksum error. R2 finding F10, 2026-08-19: the first
   /// version of this method registered unconditionally and diverged from
   /// production in the opposite direction to the bug it fixed.
-  static Future<void> initForTesting(String path,
-      {HiveAesCipher? cipher}) async {
+  static Future<void> initForTesting(
+    String path, {
+    HiveAesCipher? cipher,
+  }) async {
     if (_initialized) {
       await Hive.close();
       _initialized = false;
@@ -296,8 +299,10 @@ class HiveService {
     // Hive.init call sites set this, so a null means a third one was added
     // without it — say so rather than quietly returning nothing.
     if (path == null) {
-      debugPrint('HiveService: _hiveDirPath is null; the wipe cannot enumerate '
-          'boxes from disk and will only cover the registry.');
+      debugPrint(
+        'HiveService: _hiveDirPath is null; the wipe cannot enumerate '
+        'boxes from disk and will only cover the registry.',
+      );
       return const [];
     }
     final dir = Directory(path);
@@ -363,30 +368,42 @@ class HiveService {
       _openMapBox(_healthV2CacheBoxName, compactionStrategy: strategy),
       Hive.openBox<DailySummary>(
         _dailySummariesBoxName,
-        encryptionCipher:
-            _sensitiveBoxNames.contains(_dailySummariesBoxName) ? _cipher : null,
-      // v2 F2 (adversarial tur 2026-07-29): crashRecovery KAPALI.
-      // Açık hâlde Hive, checksum uymayan (ör. yanlış/eksik cipher) kutuyu
-      // FIRLATMADAN truncate(0) ediyor — sessiz veri imhası. Kapalıyken
-      // HiveError fırlar; BootScreen bunu kurtarma ekranına çevirir.
-      crashRecovery: false,
+        encryptionCipher: _sensitiveBoxNames.contains(_dailySummariesBoxName)
+            ? _cipher
+            : null,
+        // v2 F2 (adversarial tur 2026-07-29): crashRecovery KAPALI.
+        // Açık hâlde Hive, checksum uymayan (ör. yanlış/eksik cipher) kutuyu
+        // FIRLATMADAN truncate(0) ediyor — sessiz veri imhası. Kapalıyken
+        // HiveError fırlar; BootScreen bunu kurtarma ekranına çevirir.
+        crashRecovery: false,
       ),
       _openMapBox(_healthDailyEntriesBoxName, compactionStrategy: strategy),
       _openMapBox(_educationTasksBoxName, compactionStrategy: strategy),
       _openMapBox(_educationDailyProgressBoxName, compactionStrategy: strategy),
-      _openMapBox(_educationDailyCompletionBoxName, compactionStrategy: strategy),
+      _openMapBox(
+        _educationDailyCompletionBoxName,
+        compactionStrategy: strategy,
+      ),
       _openMapBox(_financeDailyEntriesBoxName, compactionStrategy: strategy),
       _openMapBox(_financePortfolioAssetsBoxName, compactionStrategy: strategy),
-      _openMapBox(_financePortfolioSnapshotsBoxName, compactionStrategy: strategy),
+      _openMapBox(
+        _financePortfolioSnapshotsBoxName,
+        compactionStrategy: strategy,
+      ),
       _openMapBox(_lifeCenterEntriesBoxName, compactionStrategy: strategy),
-      _openMapBox(_lifeCenterAlignmentSnapshotsBoxName, compactionStrategy: strategy),
+      _openMapBox(
+        _lifeCenterAlignmentSnapshotsBoxName,
+        compactionStrategy: strategy,
+      ),
       _openMapBox(_streakDayStatusesBoxName, compactionStrategy: strategy),
       _openMapBox(_streakUserStatusBoxName, compactionStrategy: strategy),
       _openMapBox(_aiMemoryFactsBoxName, compactionStrategy: strategy),
       _openMapBox(_financeRulesBoxName, compactionStrategy: strategy),
       // health_baselines_rolling stores List<dynamic> values → untyped box.
-      _openDynamicBox(_healthBaselinesRollingBoxName,
-          compactionStrategy: strategy),
+      _openDynamicBox(
+        _healthBaselinesRollingBoxName,
+        compactionStrategy: strategy,
+      ),
       // v2 P0: ana 'lifeos' kutusu — `readBox`/`writeBox`'ın hedefi.
       // Değerler List/Map karışık olduğu için untyped.
       _openDynamicBox(_mainBoxName, compactionStrategy: strategy),
@@ -497,7 +514,9 @@ class HiveService {
       return;
     }
 
-    debugPrint('HiveService: starting encryption migration for sensitive boxes');
+    debugPrint(
+      'HiveService: starting encryption migration for sensitive boxes',
+    );
 
     for (final boxName in _sensitiveBoxNames) {
       try {
@@ -519,20 +538,28 @@ class HiveService {
         Box<dynamic> unencrypted;
         try {
           if (boxName == _dailySummariesBoxName) {
-            unencrypted = await Hive.openBox<DailySummary>(boxName,
-                crashRecovery: false);
+            unencrypted = await Hive.openBox<DailySummary>(
+              boxName,
+              crashRecovery: false,
+            );
           } else if (_sensitiveDynamicBoxNames.contains(boxName)) {
             // Non-Map value boxes (e.g. List<dynamic>) — open untyped so the
             // legacy read does not trip Hive's value-type guard.
-            unencrypted =
-                await Hive.openBox<dynamic>(boxName, crashRecovery: false);
+            unencrypted = await Hive.openBox<dynamic>(
+              boxName,
+              crashRecovery: false,
+            );
           } else {
-            unencrypted =
-                await Hive.openBox<Map>(boxName, crashRecovery: false);
+            unencrypted = await Hive.openBox<Map>(
+              boxName,
+              crashRecovery: false,
+            );
           }
         } catch (e) {
           // Box may already be encrypted from a partial migration — skip.
-          debugPrint('HiveService: skipping migration for $boxName (already encrypted or corrupt): $e');
+          debugPrint(
+            'HiveService: skipping migration for $boxName (already encrypted or corrupt): $e',
+          );
           continue;
         }
 
@@ -574,7 +601,9 @@ class HiveService {
         }
         await encrypted.close();
 
-        debugPrint('HiveService: migrated $boxName (${entries.length} entries)');
+        debugPrint(
+          'HiveService: migrated $boxName (${entries.length} entries)',
+        );
       } catch (e) {
         debugPrint('HiveService: failed to migrate $boxName: $e');
         // Non-fatal — the box will be opened unencrypted as fallback.
@@ -713,7 +742,8 @@ class HiveService {
   }
 
   static Future<void> addDailyLog(Map<String, dynamic> entry) async {
-    final id = entry['id'] as String? ??
+    final id =
+        entry['id'] as String? ??
         DateTime.now().millisecondsSinceEpoch.toString();
     // Ensure timestamp is string for storage
     if (entry['timestamp'] is DateTime) {
@@ -776,9 +806,10 @@ class HiveService {
 
   static List<String> trackerIds() {
     final scope = _scope();
-    return _scopedKeys(_categoriesBox, scope)
-        .map((e) => _stripScope(e.toString()))
-        .toList();
+    return _scopedKeys(
+      _categoriesBox,
+      scope,
+    ).map((e) => _stripScope(e.toString())).toList();
   }
 
   static Map<String, dynamic>? readTracker(String id) {
@@ -809,9 +840,10 @@ class HiveService {
 
   static List<String> entryIds() {
     final scope = _scope();
-    return _scopedKeys(_entriesBox, scope)
-        .map((e) => _stripScope(e.toString()))
-        .toList();
+    return _scopedKeys(
+      _entriesBox,
+      scope,
+    ).map((e) => _stripScope(e.toString())).toList();
   }
 
   static Map<String, dynamic>? readEntry(String id) {
@@ -824,7 +856,9 @@ class HiveService {
   }
 
   static Future<void> writeTrackerEntry(
-      String id, Map<String, dynamic> data) async {
+    String id,
+    Map<String, dynamic> data,
+  ) async {
     await _entriesBox.put(_scopedKey(_scope(), id), data);
     _notifyDataChanged();
   }
@@ -854,8 +888,9 @@ class HiveService {
   static List<Map<String, dynamic>> readCategoryEntries() =>
       readTrackerEntries();
   static Future<void> writeCategoryEntry(
-          String id, Map<String, dynamic> data) =>
-      writeTrackerEntry(id, data);
+    String id,
+    Map<String, dynamic> data,
+  ) => writeTrackerEntry(id, data);
   static Future<void> deleteCategoryEntry(String id) => deleteTrackerEntry(id);
   static Future<void> deleteEntriesByCategoryId(String categoryId) =>
       deleteEntriesByTrackerId(categoryId);
@@ -866,8 +901,11 @@ class HiveService {
   }) async {
     final scope = _scope();
     final keysToDelete = <dynamic>[];
-    final entryDateMs = DateTime(entryDate.year, entryDate.month, entryDate.day)
-        .millisecondsSinceEpoch;
+    final entryDateMs = DateTime(
+      entryDate.year,
+      entryDate.month,
+      entryDate.day,
+    ).millisecondsSinceEpoch;
     for (final key in _scopedKeys(_entriesBox, scope)) {
       final raw = _entriesBox.get(key);
       if (raw is Map &&
@@ -894,7 +932,9 @@ class HiveService {
   }
 
   static Future<void> writeTrackerPlan(
-      String id, Map<String, dynamic> data) async {
+    String id,
+    Map<String, dynamic> data,
+  ) async {
     await _plansBox.put(_scopedKey(_scope(), id), data);
     _notifyDataChanged();
   }
@@ -961,15 +1001,17 @@ class HiveService {
       if (content.isEmpty) continue;
       final parsed = DateTime.tryParse(map['date'] as String? ?? '');
       if (parsed == null) continue;
-      out.add('${parsed.year.toString().padLeft(4, '0')}-'
-          '${parsed.month.toString().padLeft(2, '0')}-'
-          '${parsed.day.toString().padLeft(2, '0')}');
+      out.add(
+        '${parsed.year.toString().padLeft(4, '0')}-'
+        '${parsed.month.toString().padLeft(2, '0')}-'
+        '${parsed.day.toString().padLeft(2, '0')}',
+      );
     }
     return out.toList();
   }
 
   static List<({String storageKey, Map<String, dynamic> value})>
-      readTrackerRecords() {
+  readTrackerRecords() {
     final scope = _scope();
     final out = <({String storageKey, Map<String, dynamic> value})>[];
     for (final key in _scopedKeys(_categoriesBox, scope)) {
@@ -977,7 +1019,7 @@ class HiveService {
       if (raw is Map) {
         out.add((
           storageKey: key.toString(),
-          value: Map<String, dynamic>.from(raw)
+          value: Map<String, dynamic>.from(raw),
         ));
       }
     }
@@ -985,7 +1027,7 @@ class HiveService {
   }
 
   static List<({String storageKey, Map<String, dynamic> value})>
-      readEntryRecords() {
+  readEntryRecords() {
     final scope = _scope();
     final out = <({String storageKey, Map<String, dynamic> value})>[];
     for (final key in _scopedKeys(_entriesBox, scope)) {
@@ -993,7 +1035,7 @@ class HiveService {
       if (raw is Map) {
         out.add((
           storageKey: key.toString(),
-          value: Map<String, dynamic>.from(raw)
+          value: Map<String, dynamic>.from(raw),
         ));
       }
     }
@@ -1001,7 +1043,7 @@ class HiveService {
   }
 
   static List<({String storageKey, Map<String, dynamic> value})>
-      readPlanRecords() {
+  readPlanRecords() {
     final scope = _scope();
     final out = <({String storageKey, Map<String, dynamic> value})>[];
     for (final key in _scopedKeys(_plansBox, scope)) {
@@ -1009,7 +1051,7 @@ class HiveService {
       if (raw is Map) {
         out.add((
           storageKey: key.toString(),
-          value: Map<String, dynamic>.from(raw)
+          value: Map<String, dynamic>.from(raw),
         ));
       }
     }
@@ -1038,7 +1080,9 @@ class HiveService {
   }
 
   static Future<void> writeLifestyleActivity(
-      String id, Map<String, dynamic> data) async {
+    String id,
+    Map<String, dynamic> data,
+  ) async {
     await _lifestyleBox.put(_scopedKey(_scope(), id), data);
     _notifyDataChanged();
   }
@@ -1106,7 +1150,8 @@ class HiveService {
   static Future<void> writeBox(String key, dynamic data) async {
     if (!_initialized) {
       throw StateError(
-          'HiveService.writeBox("$key") called before init — nothing written.');
+        'HiveService.writeBox("$key") called before init — nothing written.',
+      );
     }
     final box = Hive.box<dynamic>(_mainBoxName);
     await box.put(key, data);
@@ -1221,10 +1266,7 @@ class HiveService {
 
   static Future<void> writeHydrationGoalMl(int value) async {
     final meta = readAppMeta() ?? {};
-    await writeAppMeta({
-      ...meta,
-      'hydrationGoalMl': value,
-    });
+    await writeAppMeta({...meta, 'hydrationGoalMl': value});
   }
 
   static bool readReduceMotion() {
@@ -1234,10 +1276,7 @@ class HiveService {
 
   static Future<void> writeReduceMotion(bool value) async {
     final meta = readAppMeta() ?? {};
-    await writeAppMeta({
-      ...meta,
-      'reduceMotion': value,
-    });
+    await writeAppMeta({...meta, 'reduceMotion': value});
   }
 
   static bool readOnboardingCompleted() {
@@ -1247,10 +1286,7 @@ class HiveService {
 
   static Future<void> writeOnboardingCompleted(bool value) async {
     final meta = readAppMeta() ?? {};
-    await writeAppMeta({
-      ...meta,
-      'onboardingCompleted': value,
-    });
+    await writeAppMeta({...meta, 'onboardingCompleted': value});
   }
 
   /// Read the onboarding exit mode from the fast Hive cache.
@@ -1272,19 +1308,13 @@ class HiveService {
   /// Persist the medical-disclaimer acceptance flag. Idempotent.
   static Future<void> writeMedicalDisclaimerAccepted(bool value) async {
     final meta = readAppMeta() ?? {};
-    await writeAppMeta({
-      ...meta,
-      'medicalDisclaimerAccepted': value,
-    });
+    await writeAppMeta({...meta, 'medicalDisclaimerAccepted': value});
   }
 
   /// Write the onboarding exit mode to the Hive cache.
   static Future<void> writeOnboardingExitMode(String mode) async {
     final meta = readAppMeta() ?? {};
-    await writeAppMeta({
-      ...meta,
-      'onboardingExitMode': mode,
-    });
+    await writeAppMeta({...meta, 'onboardingExitMode': mode});
   }
 
   static LogVerbosity readDiagnosticsVerbosity() {
@@ -1302,10 +1332,7 @@ class HiveService {
 
   static Future<void> writeDiagnosticsVerbosity(LogVerbosity value) async {
     final meta = readAppMeta() ?? {};
-    await writeAppMeta({
-      ...meta,
-      'diagnosticsVerbosity': value.name,
-    });
+    await writeAppMeta({...meta, 'diagnosticsVerbosity': value.name});
   }
 
   /// Crash-reporting (Sentry) opt-in flag. Default FALSE (reporting OFF):
@@ -1324,14 +1351,52 @@ class HiveService {
 
   static Future<void> writeCrashReportingEnabled(bool value) async {
     final meta = readAppMeta() ?? {};
-    await writeAppMeta({
-      ...meta,
-      'crashReportingEnabled': value,
-    });
+    await writeAppMeta({...meta, 'crashReportingEnabled': value});
   }
 
   static Future<void> writeAppMeta(Map<String, dynamic> data) async {
     await _metaBox.put('meta', data);
+  }
+
+  static bool readProviderCredentialDenied(String provider) {
+    try {
+      final denied = readAppMeta()?['providerCredentialDenied'];
+      return denied is Map && denied[provider] == true;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  static Future<void> writeProviderCredentialDenied(
+    String provider,
+    bool denied,
+  ) async {
+    final meta = readAppMeta() ?? <String, dynamic>{};
+    final current = Map<String, dynamic>.from(
+      (meta['providerCredentialDenied'] as Map?) ?? const {},
+    );
+    current[provider] = denied;
+    await writeAppMeta({...meta, 'providerCredentialDenied': current});
+  }
+
+  static String? readProviderAccountBinding() {
+    try {
+      final value = readAppMeta()?['providerCredentialAccountBinding'];
+      return value is String && value.isNotEmpty ? value : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<void> writeProviderAccountBinding(String? binding) async {
+    final meta = readAppMeta() ?? <String, dynamic>{};
+    final next = Map<String, dynamic>.from(meta);
+    if (binding == null) {
+      next.remove('providerCredentialAccountBinding');
+    } else {
+      next['providerCredentialAccountBinding'] = binding;
+    }
+    await writeAppMeta(next);
   }
 
   static int readSchemaVersion() {
@@ -1344,10 +1409,7 @@ class HiveService {
 
   static Future<void> writeSchemaVersion(int v) async {
     final meta = readAppMeta() ?? {};
-    await writeAppMeta({
-      ...meta,
-      'schemaVersion': v,
-    });
+    await writeAppMeta({...meta, 'schemaVersion': v});
   }
 
   static bool readDebugPremiumOverride() {
@@ -1357,10 +1419,7 @@ class HiveService {
 
   static Future<void> writeDebugPremiumOverride(bool value) async {
     final meta = readAppMeta() ?? {};
-    await writeAppMeta({
-      ...meta,
-      'debugPremiumOverride': value,
-    });
+    await writeAppMeta({...meta, 'debugPremiumOverride': value});
   }
 
   // ── AI Context (Smart Memory) ─────────────────────────────────────
@@ -1370,7 +1429,9 @@ class HiveService {
   }
 
   static Future<void> writeAiContextSummary(
-      String id, Map<String, dynamic> data) async {
+    String id,
+    Map<String, dynamic> data,
+  ) async {
     await _aiContextBox.put(_scopedKey(_scope(), id), data);
     _notifyDataChanged();
   }
@@ -1398,10 +1459,7 @@ class HiveService {
     final meta = readAppMeta() ?? {};
     final scopes = Map<String, dynamic>.from((meta['scopes'] as Map?) ?? {});
     scopes[_scope()] = data;
-    await writeAppMeta({
-      ...meta,
-      'scopes': scopes,
-    });
+    await writeAppMeta({...meta, 'scopes': scopes});
   }
 
   static Future<void> updateScopedMeta(Map<String, dynamic> data) async {
@@ -1559,16 +1617,16 @@ class HiveService {
     final json = await exportBackupJson();
     final path = _backupExportPath();
     if (path == null) {
-      await _logHealth('error', 'backup_export_failed', data: {
-        'reason': 'no_export_path',
-      });
+      await _logHealth(
+        'error',
+        'backup_export_failed',
+        data: {'reason': 'no_export_path'},
+      );
       throw StateError('Export not supported');
     }
     final file = File(path);
     await file.writeAsString(json);
-    await _logHealth('info', 'backup_exported', data: {
-      'path': path,
-    });
+    await _logHealth('info', 'backup_exported', data: {'path': path});
     return path;
   }
 
@@ -1579,10 +1637,12 @@ class HiveService {
         throw const FormatException('Backup is not a JSON object');
       }
       final map = Map<String, dynamic>.from(decoded);
-      final meta =
-          map['meta'] is Map ? Map<String, dynamic>.from(map['meta']) : {};
-      final data =
-          map['data'] is Map ? Map<String, dynamic>.from(map['data']) : {};
+      final meta = map['meta'] is Map
+          ? Map<String, dynamic>.from(map['meta'])
+          : {};
+      final data = map['data'] is Map
+          ? Map<String, dynamic>.from(map['data'])
+          : {};
       final schemaVersion = _parseInt(meta['schemaVersion']) ?? 0;
       final exportedAt = meta['exportedAt']?.toString() ?? '-';
       final categories = _readList(data['categories']);
@@ -1594,7 +1654,12 @@ class HiveService {
       final journal = _readList(data['journal']);
       final legacyNotes = _readList(data['notes']);
       final invalidCount = _countInvalidRecords(
-          categories, entries, plans, journal, legacyNotes);
+        categories,
+        entries,
+        plans,
+        journal,
+        legacyNotes,
+      );
       return BackupPreview(
         schemaVersion: schemaVersion,
         exportedAt: exportedAt,
@@ -1608,9 +1673,11 @@ class HiveService {
         invalidCount: invalidCount,
       );
     } catch (error) {
-      await _logHealth('error', 'backup_preview_failed', data: {
-        'error': error.toString(),
-      });
+      await _logHealth(
+        'error',
+        'backup_preview_failed',
+        data: {'error': error.toString()},
+      );
       rethrow;
     }
   }
@@ -1637,7 +1704,9 @@ class HiveService {
   /// restore it, so clearing that box would delete data the file has no way
   /// to put back — the same mistake, one version later, that made restore
   /// call clearAllUserData().
-  static Future<void> _clearBackupOwnedData(Set<String> restorableSections) async {
+  static Future<void> _clearBackupOwnedData(
+    Set<String> restorableSections,
+  ) async {
     final scope = _scope();
     for (final entry in _backupSectionBoxes.entries) {
       if (!restorableSections.contains(entry.key)) continue;
@@ -1680,9 +1749,11 @@ class HiveService {
   }) async {
     final decoded = jsonDecode(json);
     if (decoded is! Map) {
-      await _logHealth('error', 'backup_restore_failed', data: {
-        'reason': 'invalid_json',
-      });
+      await _logHealth(
+        'error',
+        'backup_restore_failed',
+        data: {'reason': 'invalid_json'},
+      );
       throw const FormatException('Invalid backup JSON');
     }
     if (mode == RestoreMode.merge) {
@@ -1690,10 +1761,12 @@ class HiveService {
       throw UnsupportedError('Merge restore not supported');
     }
     final map = Map<String, dynamic>.from(decoded);
-    final meta =
-        map['meta'] is Map ? Map<String, dynamic>.from(map['meta']) : {};
-    final data =
-        map['data'] is Map ? Map<String, dynamic>.from(map['data']) : {};
+    final meta = map['meta'] is Map
+        ? Map<String, dynamic>.from(map['meta'])
+        : {};
+    final data = map['data'] is Map
+        ? Map<String, dynamic>.from(map['data'])
+        : {};
     final categories = _readList(data['categories']);
     final entries = _readList(data['entries']);
     final plans = _readList(data['plans']);
@@ -1740,7 +1813,9 @@ class HiveService {
     for (final item in categories) {
       if (item is Map && item['id'] is String) {
         await writeTracker(
-            item['id'] as String, Map<String, dynamic>.from(item));
+          item['id'] as String,
+          Map<String, dynamic>.from(item),
+        );
         restoredCategories++;
       } else {
         skipped++;
@@ -1752,7 +1827,9 @@ class HiveService {
         final trackerId = item['trackerId'] ?? item['categoryId'];
         if (trackerId is String) {
           await writeTrackerEntry(
-              item['id'] as String, Map<String, dynamic>.from(item));
+            item['id'] as String,
+            Map<String, dynamic>.from(item),
+          );
           restoredEntries++;
         } else {
           skipped++;
@@ -1767,7 +1844,9 @@ class HiveService {
         final trackerId = item['trackerId'] ?? item['categoryId'];
         if (trackerId is String) {
           await writeTrackerPlan(
-              item['id'] as String, Map<String, dynamic>.from(item));
+            item['id'] as String,
+            Map<String, dynamic>.from(item),
+          );
           restoredPlans++;
         } else {
           skipped++;
@@ -1813,10 +1892,11 @@ class HiveService {
         final date = dateKey == null ? null : DateTime.tryParse(dateKey);
         if (date != null && note != null && note.isNotEmpty) {
           final updatedAt = _parseInt(mapItem['updatedAtEpochMs']);
-          final updatedIso = (updatedAt == null
-                  ? DateTime.now()
-                  : DateTime.fromMillisecondsSinceEpoch(updatedAt))
-              .toIso8601String();
+          final updatedIso =
+              (updatedAt == null
+                      ? DateTime.now()
+                      : DateTime.fromMillisecondsSinceEpoch(updatedAt))
+                  .toIso8601String();
           restoredJournal.add({
             'id': 'legacy-note-$dateKey',
             'date': date.toIso8601String(),
@@ -1847,14 +1927,18 @@ class HiveService {
     }
 
     await selfCheckAndLog();
-    await _logHealth('info', 'backup_restore_success', data: {
-      'categories': restoredCategories,
-      'entries': restoredEntries,
-      'plans': restoredPlans,
-      'journal': restoredJournal.length,
-      'tombstones': restoredTombstones,
-      'skipped': skipped,
-    });
+    await _logHealth(
+      'info',
+      'backup_restore_success',
+      data: {
+        'categories': restoredCategories,
+        'entries': restoredEntries,
+        'plans': restoredPlans,
+        'journal': restoredJournal.length,
+        'tombstones': restoredTombstones,
+        'skipped': skipped,
+      },
+    );
   }
 
   /// Boxes whose keys are prefixed by [ScopeService.currentScope()] — a
@@ -2040,7 +2124,9 @@ class HiveService {
     try {
       await box.compact();
     } catch (e) {
-      debugPrint('HiveService.clearAllUserData: compact failed for "$name": $e');
+      debugPrint(
+        'HiveService.clearAllUserData: compact failed for "$name": $e',
+      );
     }
   }
 
@@ -2087,7 +2173,8 @@ class HiveService {
       await Hive.deleteBoxFromDisk(name);
     } catch (e) {
       debugPrint(
-          'HiveService.clearAllUserData: failed to delete box "$name": $e');
+        'HiveService.clearAllUserData: failed to delete box "$name": $e',
+      );
     }
     // deleteBoxFromDisk branches on whether the box is OPEN. During a wipe
     // every box is open, so it takes the path that deletes ONLY the .hive and
@@ -2125,8 +2212,10 @@ class HiveService {
     final entryCount = readTrackerEntries().length;
     final planCount = readTrackerPlans().length;
     final journalCount = readJournalEntriesRaw().length;
-    final trackerIds =
-        readTrackers().map((e) => e['id']).whereType<String>().toSet();
+    final trackerIds = readTrackers()
+        .map((e) => e['id'])
+        .whereType<String>()
+        .toSet();
     final entries = readTrackerEntries();
     int missingTracker = 0;
     for (final entry in entries) {
@@ -2135,13 +2224,17 @@ class HiveService {
         missingTracker++;
       }
     }
-    await _logHealth('info', 'backup_self_check', data: {
-      'categories': trackerCount,
-      'entries': entryCount,
-      'plans': planCount,
-      'journal': journalCount,
-      'missingTrackerRefs': missingTracker,
-    });
+    await _logHealth(
+      'info',
+      'backup_self_check',
+      data: {
+        'categories': trackerCount,
+        'entries': entryCount,
+        'plans': planCount,
+        'journal': journalCount,
+        'missingTrackerRefs': missingTracker,
+      },
+    );
   }
 
   static List<dynamic> _readList(Object? value) {
@@ -2308,10 +2401,7 @@ class HiveService {
     }
     logs.insert(0, log);
     if (logs.length > 50) logs.removeRange(50, logs.length);
-    await writeScopedMeta({
-      ...meta,
-      'syncLogs': logs,
-    });
+    await writeScopedMeta({...meta, 'syncLogs': logs});
   }
 
   // ── Module-specific entry accessors (for cross-domain analytics) ──
@@ -2323,8 +2413,9 @@ class HiveService {
       final cutoffStr = cutoff.toIso8601String().split('T')[0];
       return box.values
           .map((v) => Map<String, dynamic>.from(v))
-          .where((e) =>
-              (e['dateKey'] as String? ?? '').compareTo(cutoffStr) >= 0)
+          .where(
+            (e) => (e['dateKey'] as String? ?? '').compareTo(cutoffStr) >= 0,
+          )
           .toList();
     } catch (_) {
       return [];
@@ -2338,8 +2429,9 @@ class HiveService {
       final cutoffStr = cutoff.toIso8601String().split('T')[0];
       return box.values
           .map((v) => Map<String, dynamic>.from(v))
-          .where((e) =>
-              (e['dateKey'] as String? ?? '').compareTo(cutoffStr) >= 0)
+          .where(
+            (e) => (e['dateKey'] as String? ?? '').compareTo(cutoffStr) >= 0,
+          )
           .toList();
     } catch (_) {
       return [];
@@ -2353,8 +2445,9 @@ class HiveService {
       final cutoffStr = cutoff.toIso8601String().split('T')[0];
       return box.values
           .map((v) => Map<String, dynamic>.from(v))
-          .where((e) =>
-              (e['dateKey'] as String? ?? '').compareTo(cutoffStr) >= 0)
+          .where(
+            (e) => (e['dateKey'] as String? ?? '').compareTo(cutoffStr) >= 0,
+          )
           .toList();
     } catch (_) {
       return [];
@@ -2372,7 +2465,9 @@ class HiveService {
   }
 
   static Future<void> writeHealthEntry(
-      String dateKey, Map<String, dynamic> data) async {
+    String dateKey,
+    Map<String, dynamic> data,
+  ) async {
     try {
       final box = Hive.box<Map>(_healthDailyEntriesBoxName);
       await box.put(dateKey, data);
@@ -2402,7 +2497,9 @@ class HiveService {
 
   /// Write a streak day status for a specific date.
   static Future<void> writeStreakDayStatus(
-      String dateKey, dynamic status) async {
+    String dateKey,
+    dynamic status,
+  ) async {
     try {
       final box = Hive.box<Map>(_streakDayStatusesBoxName);
       await box.put(dateKey, {'status': status.toString().split('.').last});
@@ -2436,8 +2533,7 @@ class HiveService {
   static Future<void> writeCurrentUserStatus(dynamic status) async {
     try {
       final box = Hive.box<Map>(_streakUserStatusBoxName);
-      await box.put(
-          'current', {'status': status.toString().split('.').last});
+      await box.put('current', {'status': status.toString().split('.').last});
       _notifyDataChanged();
     } catch (_) {}
   }

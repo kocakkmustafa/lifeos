@@ -56,6 +56,16 @@ ok()   { echo "✅ $*"; }
 
 echo "🏪 Store metadata contract"
 
+[ -x "$HERE/tool/provider_binary_secret_check.sh" ] || {
+  bad "provider binary secret scanner is missing or not executable"
+}
+if ! grep -q 'PrivacyInfo.xcprivacy in Resources' \
+    "$REPO_ROOT/ios/Runner.xcodeproj/project.pbxproj"; then
+  bad "PrivacyInfo.xcprivacy is not bound to Runner resources"
+else
+  ok "PrivacyInfo.xcprivacy Runner resource membership"
+fi
+
 # ── 1. The listing's facts have to exist before anything can be checked ──────
 if [ ! -f "$CLAIMS" ]; then
   bad "$CLAIMS is missing. It pins what the live listing says; without it this
@@ -552,6 +562,93 @@ if [ $FAIL -eq 0 ]; then
 fi
 
 echo
+if python3 - "$REPO_ROOT" <<'PY'
+from pathlib import Path
+import re
+import sys
+
+root = Path(sys.argv[1]).resolve()
+service = (root / "lib/core/services/subscription_service.dart").read_text()
+paywall = (root / "lib/features/paywall/paywall_screen.dart").read_text()
+review = (root / "docs/store/review-notes-template.md").read_text()
+symbols = {
+    "kPremiumMonthlyId": "com.mustafakaankocak.lifeos.premium.monthly",
+    "kPremiumYearlyId": "com.mustafakaankocak.lifeos.premium.yearly",
+    "_kPlusMonthlyId": "com.mustafakaankocak.lifeos.plus.monthly",
+    "_kProMonthlyId": "com.mustafakaankocak.lifeos.pro.monthly",
+    "_kProYearlyId": "com.mustafakaankocak.lifeos.pro.yearly",
+}
+
+def ids(name):
+    match = re.search(
+        rf"static const Set<String> {name} = \{{(?P<body>.*?)\}};",
+        service,
+        re.DOTALL,
+    )
+    if match is None:
+        raise ValueError(f"missing set: {name}")
+    names = {token.strip() for token in match.group("body").split(",")
+             if token.strip()}
+    if names - symbols.keys():
+        raise ValueError(f"unknown identifier in {name}")
+    return {symbols[token] for token in names}
+
+failures = []
+try:
+    new_sale = ids("kNewSaleProductIds")
+    legacy = ids("kLegacyRestoreProductIds")
+except ValueError as error:
+    failures.append(str(error))
+else:
+    if new_sale != {
+        "com.mustafakaankocak.lifeos.premium.monthly",
+        "com.mustafakaankocak.lifeos.premium.yearly",
+    }:
+        failures.append("new-sale set is not exact Premium monthly/yearly")
+    if legacy != {
+        "com.mustafakaankocak.lifeos.plus.monthly",
+        "com.mustafakaankocak.lifeos.pro.monthly",
+        "com.mustafakaankocak.lifeos.pro.yearly",
+    }:
+        failures.append("legacy restore/migration set changed")
+    if new_sale & legacy:
+        failures.append("new-sale and legacy sets overlap")
+
+for marker in ("_storeQuery(kNewSaleProductIds)",
+               "if (!isNewSaleProductId(product.id))",
+               "Legacy product cannot be converted for new sale."):
+    if marker not in service:
+        failures.append("missing fail-closed service boundary")
+if not re.search(r"_planHeader\(\s*context,\s*'Premium'", paywall):
+    failures.append("Premium paywall header missing")
+if re.search(r"_planHeader\(\s*context,\s*'(?:Plus|Pro)'", paywall):
+    failures.append("legacy plan header remains on paywall")
+for statement in (
+    "New sales use one Premium subscription with monthly/yearly store products.",
+    "Legacy Plus/Pro products are restore/migration-only and are not offered for new sale.",
+):
+    if statement not in review:
+        failures.append("review-notes Premium/legacy statement drifted")
+
+if failures:
+    for failure in sorted(set(failures)):
+        print(f"FAIL: {failure}")
+    raise SystemExit(1)
+print("PASS: Premium-only new-sale and legacy restore/migration contract")
+PY
+then
+  ok "Premium-only new-sale IAP truth"
+else
+  bad "Premium-only new-sale IAP truth drift"
+fi
+
+echo
+for secret_name in HUGGINGFACE_TOKEN COINGECKO_API_KEY FINNHUB_API_KEY; do
+  if rg -n --glob '!docs/**' --glob '!test/**' "$secret_name" scripts lib ios android; then
+    bad "provider credential compile channel remains: $secret_name"
+  fi
+done
+
 if [ $FAIL -ne 0 ]; then
   echo "❌ Store metadata contract FAILED"
   exit 1

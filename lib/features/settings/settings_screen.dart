@@ -8,6 +8,9 @@ import 'package:lifeos/core/export/doctor_report_service.dart';
 import 'package:lifeos/core/services/account_deletion_service.dart';
 import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/premium_service.dart';
+import 'package:lifeos/core/services/provider_credential_service.dart';
+import 'package:lifeos/core/services/provider_credential_store.dart';
+import 'package:lifeos/app/di/provider_credential_providers.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -45,8 +48,10 @@ class SettingsScreen extends ConsumerWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text(l10n.settingsHeroTitle,
-              style: LifeType.h1(context).copyWith(fontSize: 24)),
+          Text(
+            l10n.settingsHeroTitle,
+            style: LifeType.h1(context).copyWith(fontSize: 24),
+          ),
           const SizedBox(height: 10),
           // LIFEOS-P0-05: the production consumer of isEntitlementVerified.
           // Renders nothing unless a paid entitlement has gone unconfirmed
@@ -59,8 +64,10 @@ class SettingsScreen extends ConsumerWidget {
 
           // ── Profil ───────────────────────────────────────
           const SizedBox(height: LifeTokens.space5),
-          Text(l10n.settingsSectionProfile,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            l10n.settingsSectionProfile,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: LifeTokens.space2),
           _Row(
             title: l10n.settingsRowIdentityTitle,
@@ -119,8 +126,10 @@ class SettingsScreen extends ConsumerWidget {
 
           // ── Finans ───────────────────────────────────────
           const SizedBox(height: LifeTokens.space5),
-          Text(l10n.settingsSectionFinance,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            l10n.settingsSectionFinance,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: LifeTokens.space2),
           _Row(
             title: l10n.settingsRowCategoryRulesTitle,
@@ -135,8 +144,10 @@ class SettingsScreen extends ConsumerWidget {
 
           // ── Hesap ────────────────────────────────────────
           const SizedBox(height: LifeTokens.space5),
-          Text(l10n.settingsSectionAccount,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            l10n.settingsSectionAccount,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: LifeTokens.space2),
           if (signedIn)
             _Row(
@@ -159,11 +170,15 @@ class SettingsScreen extends ConsumerWidget {
             sub: l10n.settingsRowPlansSub,
             onTap: () => context.push('/paywall'),
           ),
+          _Row(
+            title: l10n.providerKeysTitle,
+            sub: l10n.providerKeysSubtitle,
+            onTap: () => _showProviderList(context, ref),
+          ),
 
           // ── Veri ─────────────────────────────────────────
           const SizedBox(height: LifeTokens.space5),
-          Text(l10n.settingsSectionData,
-              style: LifeType.sectionLabel(context)),
+          Text(l10n.settingsSectionData, style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
           _Row(
             title: l10n.settingsRowCategoriesTitle,
@@ -196,8 +211,10 @@ class SettingsScreen extends ConsumerWidget {
               if (!ref
                   .read(premiumServiceProvider)
                   .hasAccess(PremiumFeature.cloudSync)) {
-                await showPaywall(context,
-                    contextLabel: l10n.settingsRowSyncNowTitle);
+                await showPaywall(
+                  context,
+                  contextLabel: l10n.settingsRowSyncNowTitle,
+                );
                 return;
               }
               // v2 B3 (denetim 2026-07-29): eskiden sonuç ne olursa olsun
@@ -212,11 +229,15 @@ class SettingsScreen extends ConsumerWidget {
               if (context.mounted) {
                 messenger.showSnackBar(
                   SnackBar(
-                    content: Text(failed
-                        ? l10n.settingsSyncFailedSnack(err.length > 80
-                            ? '${err.substring(0, 80)}…'
-                            : err)
-                        : l10n.settingsSyncDoneSnack),
+                    content: Text(
+                      failed
+                          ? l10n.settingsSyncFailedSnack(
+                              err.length > 80
+                                  ? '${err.substring(0, 80)}…'
+                                  : err,
+                            )
+                          : l10n.settingsSyncDoneSnack,
+                    ),
                     duration: const Duration(seconds: 4),
                   ),
                 );
@@ -231,8 +252,10 @@ class SettingsScreen extends ConsumerWidget {
               if (!ref
                   .read(premiumServiceProvider)
                   .hasAccess(PremiumFeature.exportPdf)) {
-                await showPaywall(context,
-                    contextLabel: l10n.settingsRowExportTitle);
+                await showPaywall(
+                  context,
+                  contextLabel: l10n.settingsRowExportTitle,
+                );
                 return;
               }
               if (context.mounted) context.push('/settings/export');
@@ -262,8 +285,10 @@ class SettingsScreen extends ConsumerWidget {
 
           // ── Geliştirici / Tanılama ───────────────────────
           const SizedBox(height: LifeTokens.space5),
-          Text(l10n.settingsSectionDiagnostics,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            l10n.settingsSectionDiagnostics,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: LifeTokens.space2),
           _Row(
             title: l10n.settingsRowDiagnosticsTitle,
@@ -298,8 +323,10 @@ class SettingsScreen extends ConsumerWidget {
 
           // ── Hesap işlemleri ──────────────────────────────
           const SizedBox(height: LifeTokens.space5),
-          Text(l10n.settingsSectionAccountActions,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            l10n.settingsSectionAccountActions,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: LifeTokens.space2),
           _Row(
             title: l10n.settingsRowDeleteAccountTitle,
@@ -332,9 +359,7 @@ class SettingsScreen extends ConsumerWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: LifeTokens.bgPrimary,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         title: Text(l10n.settingsSignOutDialogTitle, style: LifeType.h2(ctx)),
         content: Text(
           l10n.settingsSignOutDialogBody,
@@ -343,17 +368,20 @@ class SettingsScreen extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l10n.settingsCancelButton,
-                style: LifeType.body(ctx)
-                    .copyWith(color: LifeTokens.inkTertiary)),
+            child: Text(
+              l10n.settingsCancelButton,
+              style: LifeType.body(ctx).copyWith(color: LifeTokens.inkTertiary),
+            ),
           ),
           ElevatedButton(
+            key: const Key('settingsSignOutConfirm'),
             style: ElevatedButton.styleFrom(
               backgroundColor: LifeTokens.danger,
               foregroundColor: LifeTokens.bgPrimary,
               elevation: 0,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8)),
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(l10n.settingsRowSignOutTitle),
@@ -363,11 +391,12 @@ class SettingsScreen extends ConsumerWidget {
     );
     if (confirmed != true) return;
     try {
-      await ref.read(authServiceProvider).signOut();
+      final signOutService = ref.read(providerSignOutServiceProvider);
+      await signOutService.signOutPreservingLocalData();
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.settingsSignedOutSnack)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.settingsSignedOutSnack)));
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -376,8 +405,140 @@ class SettingsScreen extends ConsumerWidget {
     }
   }
 
+  Future<void> _showProviderList(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context)!;
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.providerKeysTitle),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final provider in ProviderId.values)
+              ListTile(
+                key: Key('provider-${provider.name}'),
+                title: Text(_providerName(provider)),
+                onTap: () {
+                  Navigator.pop(dialogContext);
+                  _showProviderEditor(context, ref, provider);
+                },
+              ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(l10n.settingsCancelButton),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _providerName(ProviderId provider) => switch (provider) {
+    ProviderId.huggingFace => 'Hugging Face',
+    ProviderId.coinGecko => 'CoinGecko',
+    ProviderId.finnhub => 'Finnhub',
+  };
+
+  String _providerState(
+    AppLocalizations l10n,
+    ProviderCredentialStateKind kind,
+  ) => switch (kind) {
+    ProviderCredentialStateKind.notConfigured =>
+      l10n.providerStateNotConfigured,
+    ProviderCredentialStateKind.storedUnverified =>
+      l10n.providerStateStoredUnverified,
+    ProviderCredentialStateKind.activeVerified =>
+      l10n.providerStateActiveVerified,
+    ProviderCredentialStateKind.revokedLocally =>
+      l10n.providerStateAccessDisabled,
+    ProviderCredentialStateKind.storageUnavailable =>
+      l10n.providerStateStorageUnavailable,
+  };
+
+  Future<void> _showProviderEditor(
+    BuildContext context,
+    WidgetRef ref,
+    ProviderId provider,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    final service = ref.read(providerCredentialServiceProvider);
+    final controller = TextEditingController();
+    final state = await service.readState(provider);
+    if (!context.mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(_providerName(provider)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(_providerState(l10n, state.kind)),
+            const SizedBox(height: 12),
+            TextField(
+              key: const Key('providerKeyInput'),
+              controller: controller,
+              obscureText: true,
+              enableSuggestions: false,
+              autocorrect: false,
+              decoration: InputDecoration(
+                labelText: l10n.providerKeyFieldLabel,
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          if (state.kind != ProviderCredentialStateKind.notConfigured)
+            TextButton(
+              key: const Key('providerKeyRemove'),
+              onPressed: () async {
+                final receipt = await service.delete(provider);
+                if (!dialogContext.mounted) return;
+                Navigator.pop(dialogContext);
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      receipt.complete
+                          ? l10n.providerKeyRemoved
+                          : l10n.providerKeyRemovalIncomplete,
+                    ),
+                  ),
+                );
+              },
+              child: Text(l10n.providerRemoveKey),
+            ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(l10n.settingsCancelButton),
+          ),
+          TextButton(
+            onPressed: () async {
+              await service.importUnverified(provider, controller.text);
+              if (dialogContext.mounted) Navigator.pop(dialogContext);
+            },
+            child: Text(l10n.providerSaveUnverified),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              await service.replaceAndVerify(provider, controller.text);
+              if (dialogContext.mounted) Navigator.pop(dialogContext);
+            },
+            child: Text(l10n.providerVerify),
+          ),
+        ],
+      ),
+    );
+    await Future<void>.delayed(kThemeAnimationDuration);
+    controller.dispose();
+  }
+
   Future<void> _showDeleteAccountDialog(
-      BuildContext context, WidgetRef ref) async {
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
     final l10n = AppLocalizations.of(context)!;
     final confirmWord = l10n.settingsDeleteConfirmWord;
     final confirmCtrl = TextEditingController();
@@ -385,13 +546,14 @@ class SettingsScreen extends ConsumerWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: LifeTokens.bgPrimary,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         title: Row(
           children: [
-            const Icon(Icons.warning_amber_rounded,
-                color: LifeTokens.danger, size: 22),
+            const Icon(
+              Icons.warning_amber_rounded,
+              color: LifeTokens.danger,
+              size: 22,
+            ),
             const SizedBox(width: 8),
             Text(l10n.settingsDeleteDialogTitle, style: LifeType.h2(ctx)),
           ],
@@ -400,7 +562,7 @@ class SettingsScreen extends ConsumerWidget {
           builder: (ctx, setState) {
             final canDelete =
                 confirmCtrl.text.trim().toUpperCase() ==
-                    confirmWord.toUpperCase();
+                confirmWord.toUpperCase();
             return Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -410,17 +572,25 @@ class SettingsScreen extends ConsumerWidget {
                   style: LifeType.body(ctx).copyWith(fontSize: 14),
                 ),
                 const SizedBox(height: 8),
-                Text(l10n.settingsDeleteDialogBulletData,
-                    style: LifeType.caption(ctx).copyWith(fontSize: 12)),
                 Text(
-                    l10n.settingsDeleteDialogBulletSubscription,
-                    style: LifeType.caption(ctx).copyWith(fontSize: 12)),
-                Text(l10n.settingsDeleteDialogBulletIrreversible,
-                    style: LifeType.caption(ctx).copyWith(
-                        fontSize: 12, color: LifeTokens.danger)),
+                  l10n.settingsDeleteDialogBulletData,
+                  style: LifeType.caption(ctx).copyWith(fontSize: 12),
+                ),
+                Text(
+                  l10n.settingsDeleteDialogBulletSubscription,
+                  style: LifeType.caption(ctx).copyWith(fontSize: 12),
+                ),
+                Text(
+                  l10n.settingsDeleteDialogBulletIrreversible,
+                  style: LifeType.caption(
+                    ctx,
+                  ).copyWith(fontSize: 12, color: LifeTokens.danger),
+                ),
                 const SizedBox(height: 14),
-                Text(l10n.settingsDeleteConfirmPrompt,
-                    style: LifeType.caption(ctx).copyWith(fontSize: 12)),
+                Text(
+                  l10n.settingsDeleteConfirmPrompt,
+                  style: LifeType.caption(ctx).copyWith(fontSize: 12),
+                ),
                 const SizedBox(height: 8),
                 TextField(
                   controller: confirmCtrl,
@@ -442,9 +612,12 @@ class SettingsScreen extends ConsumerWidget {
                   children: [
                     TextButton(
                       onPressed: () => Navigator.pop(ctx, false),
-                      child: Text(l10n.settingsCancelButton,
-                          style: LifeType.body(ctx).copyWith(
-                              color: LifeTokens.inkTertiary)),
+                      child: Text(
+                        l10n.settingsCancelButton,
+                        style: LifeType.body(
+                          ctx,
+                        ).copyWith(color: LifeTokens.inkTertiary),
+                      ),
                     ),
                     const SizedBox(width: 8),
                     ElevatedButton(
@@ -455,7 +628,8 @@ class SettingsScreen extends ConsumerWidget {
                         foregroundColor: LifeTokens.bgPrimary,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8)),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
                       onPressed: canDelete
                           ? () => Navigator.pop(ctx, true)
@@ -481,8 +655,9 @@ class SettingsScreen extends ConsumerWidget {
       // on-device privacy shouldn't depend on network success. See
       // AccountDeletionService for the full breakdown and
       // EVIDENCE-LEDGER.md for how each piece was verified.
-      final receipt =
-          await ref.read(accountDeletionServiceProvider).deleteAccountAndWipe();
+      final receipt = await ref
+          .read(accountDeletionServiceProvider)
+          .deleteAccountAndWipe();
       if (!receipt.remoteSucceeded) {
         // Local data is genuinely gone either way; the remote call itself
         // failing is logged (not surfaced as a distinct failure state —
@@ -496,10 +671,9 @@ class SettingsScreen extends ConsumerWidget {
       }
       await HiveService.writeOnboardingCompleted(false);
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-            content: Text(l10n.settingsAccountDeletedSnack)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.settingsAccountDeletedSnack)));
       await Future.delayed(const Duration(seconds: 1));
       if (context.mounted) {
         context.go('/onboarding');
@@ -547,16 +721,23 @@ class _Row extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title,
-                      style: LifeType.h2(context).copyWith(fontSize: 15)),
+                  Text(
+                    title,
+                    style: LifeType.h2(context).copyWith(fontSize: 15),
+                  ),
                   const SizedBox(height: 2),
-                  Text(sub,
-                      style: LifeType.caption(context).copyWith(fontSize: 12)),
+                  Text(
+                    sub,
+                    style: LifeType.caption(context).copyWith(fontSize: 12),
+                  ),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right,
-                size: 18, color: LifeTokens.inkTertiary),
+            const Icon(
+              Icons.chevron_right,
+              size: 18,
+              color: LifeTokens.inkTertiary,
+            ),
           ],
         ),
       ),
@@ -573,8 +754,7 @@ Future<void> _showDoctorReportSheet(BuildContext context, WidgetRef ref) async {
 
   final premium = ref.read(premiumServiceProvider);
   if (!premium.hasAccess(PremiumFeature.exportPdf)) {
-    await showPaywall(context,
-        contextLabel: l10n.settingsRowDoctorReportTitle);
+    await showPaywall(context, contextLabel: l10n.settingsRowDoctorReportTitle);
     return;
   }
   if (!context.mounted) return;
@@ -590,13 +770,19 @@ Future<void> _showDoctorReportSheet(BuildContext context, WidgetRef ref) async {
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setSheet) => Padding(
         padding: EdgeInsets.fromLTRB(
-            20, 20, 20, 20 + MediaQuery.of(ctx).viewPadding.bottom),
+          20,
+          20,
+          20,
+          20 + MediaQuery.of(ctx).viewPadding.bottom,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.doctorReportPeriodTitle,
-                style: LifeType.sectionLabel(ctx)),
+            Text(
+              l10n.doctorReportPeriodTitle,
+              style: LifeType.sectionLabel(ctx),
+            ),
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
@@ -617,8 +803,9 @@ Future<void> _showDoctorReportSheet(BuildContext context, WidgetRef ref) async {
             const SizedBox(height: 10),
             Text(
               l10n.doctorReportNote,
-              style: LifeType.caption(ctx)
-                  .copyWith(fontSize: 11.5, color: LifeTokens.inkTertiary),
+              style: LifeType.caption(
+                ctx,
+              ).copyWith(fontSize: 11.5, color: LifeTokens.inkTertiary),
             ),
             const SizedBox(height: 16),
             SizedBox(
@@ -645,9 +832,11 @@ Future<void> _showDoctorReportSheet(BuildContext context, WidgetRef ref) async {
                         } catch (e) {
                           if (!ctx.mounted) return;
                           setSheet(() => generating = false);
-                          ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(
-                            content: Text(l10n.doctorReportFailed('$e')),
-                          ));
+                          ScaffoldMessenger.of(ctx).showSnackBar(
+                            SnackBar(
+                              content: Text(l10n.doctorReportFailed('$e')),
+                            ),
+                          );
                         }
                       },
                 child: generating

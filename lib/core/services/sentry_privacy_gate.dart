@@ -27,6 +27,30 @@ void configureSentryPrivacyGates(SentryFlutterOptions options) {
     // Strip obvious PII envelopes before transmission. The wider
     // PII filtering layer lives in core/error/error_handler.dart.
     event.user = null;
+    final request = event.request;
+    if (request != null) {
+      final rawUrl = request.url;
+      final parsed = rawUrl == null ? null : Uri.tryParse(rawUrl);
+      event.request = SentryRequest(
+        url: parsed == null
+            ? null
+            : Uri(
+                scheme: parsed.scheme,
+                host: parsed.host,
+                port: parsed.hasPort ? parsed.port : null,
+                path: parsed.path,
+              ).toString(),
+        method: request.method,
+        headers: const {},
+      );
+    }
+    // Provider diagnostics are deliberately structural allowlists. Arbitrary
+    // extras/contexts can contain credentials under innocent-looking keys,
+    // so they are never forwarded from a provider failure event.
+    // ignore: deprecated_member_use
+    event.extra = null;
+    event.contexts = Contexts();
+    event.fingerprint = null;
     return event;
   };
   // Same opt-out for performance transactions.
