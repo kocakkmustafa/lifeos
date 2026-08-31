@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -17,6 +18,22 @@ class _MemoryDeviceKeyDriver implements SyncDeviceKeyStorageDriver {
   Future<void> write(String key, String value) async {
     writes++;
     values[key] = value;
+  }
+}
+
+final class _BlockingFirstReadDriver extends _MemoryDeviceKeyDriver {
+  final firstReadStarted = Completer<void>();
+  final releaseFirstRead = Completer<void>();
+  var _reads = 0;
+
+  @override
+  Future<String?> read(String key) async {
+    _reads++;
+    if (_reads == 1) {
+      firstReadStarted.complete();
+      await releaseFirstRead.future;
+    }
+    return super.read(key);
   }
 }
 
@@ -65,6 +82,50 @@ void main() {
         remotePublicKey: await aliceKey.extractPublicKey(),
       );
       expect(await aSecret.extractBytes(), await bSecret.extractBytes());
+    },
+  );
+
+  test(
+    'concurrent same-binding create returns one durable restart-safe identity',
+    () async {
+      final driver = _BlockingFirstReadDriver();
+      final firstService = SyncDeviceKeyService(driver: driver);
+      final secondService = SyncDeviceKeyService(driver: driver);
+
+      final firstCreate = firstService.create(
+        accountBinding: 'account-concurrent',
+        deviceId: 'device-concurrent',
+        generation: 7,
+      );
+      await driver.firstReadStarted.future;
+      final secondCreate = secondService.create(
+        accountBinding: 'account-concurrent',
+        deviceId: 'device-concurrent',
+        generation: 7,
+      );
+      driver.releaseFirstRead.complete();
+
+      final identities = await Future.wait([firstCreate, secondCreate]);
+      expect(driver.writes, 1);
+      expect(
+        await identities.first.extractPrivateKeyBytes(),
+        await identities.last.extractPrivateKeyBytes(),
+      );
+      expect(
+        (await identities.first.extractPublicKey()).bytes,
+        (await identities.last.extractPublicKey()).bytes,
+      );
+
+      final afterRestart = SyncDeviceKeyService(driver: driver);
+      final loaded = await afterRestart.load(
+        accountBinding: 'account-concurrent',
+        deviceId: 'device-concurrent',
+        generation: 7,
+      );
+      expect(
+        await loaded.extractPrivateKeyBytes(),
+        await identities.first.extractPrivateKeyBytes(),
+      );
     },
   );
 

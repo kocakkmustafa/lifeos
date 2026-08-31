@@ -33,6 +33,8 @@ final class SyncRecoveryStateMachine {
     required this.state,
     required this.reason,
     required this.highestSeenGeneration,
+    this.pendingActivationGeneration,
+    this.pendingActivationSessionId,
   });
 
   factory SyncRecoveryStateMachine.bootstrap({
@@ -41,9 +43,31 @@ final class SyncRecoveryStateMachine {
     required bool remoteEncryptedStatePresent,
     int highestSeenGeneration = 0,
     Set<String> consumedSessionIds = const {},
+    int? pendingActivationGeneration,
+    String? pendingActivationSessionId,
   }) {
     if (highestSeenGeneration < 0) {
       throw const SyncRecoveryTransitionRejected();
+    }
+    final hasPendingActivation =
+        pendingActivationGeneration != null ||
+        pendingActivationSessionId != null;
+    if (hasPendingActivation) {
+      if (pendingActivationGeneration == null ||
+          pendingActivationSessionId == null ||
+          pendingActivationGeneration < 1 ||
+          pendingActivationGeneration != highestSeenGeneration ||
+          !consumedSessionIds.contains(pendingActivationSessionId) ||
+          hasActiveMarker) {
+        throw const SyncRecoveryTransitionRejected();
+      }
+      return SyncRecoveryStateMachine._(
+        state: SyncRecoveryState.activationPending,
+        reason: SyncRecoveryReason.none,
+        highestSeenGeneration: highestSeenGeneration,
+        pendingActivationGeneration: pendingActivationGeneration,
+        pendingActivationSessionId: pendingActivationSessionId,
+      ).._consumedSessions.addAll(consumedSessionIds);
     }
     if (hasActiveMarker && activeKeyReadable) {
       return SyncRecoveryStateMachine._(
@@ -76,6 +100,8 @@ final class SyncRecoveryStateMachine {
   SyncRecoveryState state;
   SyncRecoveryReason reason;
   int highestSeenGeneration;
+  int? pendingActivationGeneration;
+  String? pendingActivationSessionId;
   final Set<String> _consumedSessions = <String>{};
 
   Set<String> get consumedSessionIds => Set.unmodifiable(_consumedSessions);
@@ -110,11 +136,36 @@ final class SyncRecoveryStateMachine {
     }
     _consumedSessions.add(sessionId);
     highestSeenGeneration = generation;
+    pendingActivationGeneration = generation;
+    pendingActivationSessionId = sessionId;
     state = SyncRecoveryState.activationPending;
     reason = SyncRecoveryReason.none;
   }
 
+  /// Marks a staged recovered key active only after its durable readback.
+  ///
+  /// Callers persist the pending generation, pending session, watermark, and
+  /// consumed-session set atomically. A restart can then bootstrap directly
+  /// into [SyncRecoveryState.activationPending] instead of weakening replay
+  /// protection by rolling those values back.
+  void completeActivation({required bool activeKeyDurable}) {
+    if (state != SyncRecoveryState.activationPending ||
+        !activeKeyDurable ||
+        pendingActivationGeneration != highestSeenGeneration ||
+        pendingActivationSessionId == null ||
+        !_consumedSessions.contains(pendingActivationSessionId)) {
+      reason = SyncRecoveryReason.activeKeyUnavailable;
+      throw const SyncRecoveryTransitionRejected();
+    }
+    pendingActivationGeneration = null;
+    pendingActivationSessionId = null;
+    state = SyncRecoveryState.active;
+    reason = SyncRecoveryReason.none;
+  }
+
   void beginDestructiveReset() {
+    pendingActivationGeneration = null;
+    pendingActivationSessionId = null;
     state = SyncRecoveryState.destructiveResetPending;
     reason = SyncRecoveryReason.none;
   }
@@ -138,6 +189,6 @@ final class SyncRecoveryStateMachine {
 
   bool canDecryptGeneration(int generation) =>
       generation >= 1 &&
-      state != SyncRecoveryState.freshRootRequired &&
+      state == SyncRecoveryState.active &&
       generation <= highestSeenGeneration;
 }

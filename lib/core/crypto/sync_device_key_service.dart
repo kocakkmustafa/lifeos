@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart' as hashes;
@@ -65,6 +66,7 @@ final class SyncDeviceKeyService {
   static const androidResetOnError = false;
   static const iosAccessibility = 'first_unlock_this_device';
   static const claimsHardwareBacked = false;
+  static final Map<String, Future<void>> _creationTails = {};
 
   final SyncDeviceKeyStorageDriver _driver;
   final X25519 _algorithm = X25519();
@@ -91,22 +93,54 @@ final class SyncDeviceKeyService {
       deviceId: deviceId,
       generation: generation,
     );
+    final previousTurn = _creationTails[key];
+    final turn = Completer<void>();
+    final turnFuture = turn.future;
+    _creationTails[key] = turnFuture;
     try {
-      if (await _driver.read(key) != null) {
+      if (previousTurn != null) {
+        await previousTurn;
+      }
+      return await _createUnderLock(
+        key,
+        joinedExistingTurn: previousTurn != null,
+      );
+    } on SyncDeviceKeyUnavailable {
+      rethrow;
+    } catch (_) {
+      throw const SyncDeviceKeyUnavailable();
+    } finally {
+      turn.complete();
+      if (identical(_creationTails[key], turnFuture)) {
+        _creationTails.remove(key);
+      }
+    }
+  }
+
+  Future<SimpleKeyPair> _createUnderLock(
+    String key, {
+    required bool joinedExistingTurn,
+  }) async {
+    final stored = await _driver.read(key);
+    if (stored != null) {
+      if (!joinedExistingTurn) {
         throw const SyncDeviceKeyUnavailable();
       }
+      return _decode(stored);
+    }
+    try {
       final pair = await _algorithm.newKeyPair();
       final privateBytes = await pair.extractPrivateKeyBytes();
       final publicKey = await pair.extractPublicKey();
-      await _driver.write(
-        key,
-        jsonEncode({
-          'private': base64Encode(privateBytes),
-          'public': base64Encode(publicKey.bytes),
-        }),
-      );
+      final encoded = jsonEncode({
+        'private': base64Encode(privateBytes),
+        'public': base64Encode(publicKey.bytes),
+      });
+      await _driver.write(key, encoded);
       final readBack = await _driver.read(key);
-      if (readBack == null) throw const SyncDeviceKeyUnavailable();
+      if (readBack == null || readBack != encoded) {
+        throw const SyncDeviceKeyUnavailable();
+      }
       return _decode(readBack);
     } on SyncDeviceKeyUnavailable {
       rethrow;

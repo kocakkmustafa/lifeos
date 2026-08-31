@@ -249,4 +249,187 @@ void main() {
       }
     },
   );
+
+  test(
+    'accepted recovery persists a resumable pending activation across restart',
+    () {
+      final accepted = SyncRecoveryStateMachine.bootstrap(
+        hasActiveMarker: false,
+        activeKeyReadable: false,
+        remoteEncryptedStatePresent: true,
+      )..beginRecovery(SyncRecoveryProofKind.offlineKit);
+
+      accepted.acceptRecoveredGeneration(
+        sessionId: 'durable-pending',
+        generation: 4,
+        expiresAt: now.add(const Duration(minutes: 1)),
+        now: now,
+      );
+      expect(accepted.state, SyncRecoveryState.activationPending);
+      expect(accepted.pendingActivationGeneration, 4);
+      expect(accepted.pendingActivationSessionId, 'durable-pending');
+      expect(accepted.canDecryptGeneration(4), isFalse);
+
+      final afterCrash = SyncRecoveryStateMachine.bootstrap(
+        hasActiveMarker: false,
+        activeKeyReadable: false,
+        remoteEncryptedStatePresent: true,
+        highestSeenGeneration: accepted.highestSeenGeneration,
+        consumedSessionIds: accepted.consumedSessionIds,
+        pendingActivationGeneration: accepted.pendingActivationGeneration,
+        pendingActivationSessionId: accepted.pendingActivationSessionId,
+      );
+      expect(afterCrash.state, SyncRecoveryState.activationPending);
+      expect(afterCrash.highestSeenGeneration, 4);
+      expect(afterCrash.consumedSessionIds, {'durable-pending'});
+      expect(afterCrash.canDecryptGeneration(4), isFalse);
+      expect(
+        () => afterCrash.acceptRecoveredGeneration(
+          sessionId: 'durable-pending',
+          generation: 4,
+          expiresAt: now.add(const Duration(minutes: 1)),
+          now: now,
+        ),
+        throwsA(isA<SyncRecoveryTransitionRejected>()),
+      );
+      expect(afterCrash.state, SyncRecoveryState.activationPending);
+      expect(afterCrash.highestSeenGeneration, 4);
+
+      expect(
+        () => afterCrash.completeActivation(activeKeyDurable: false),
+        throwsA(isA<SyncRecoveryTransitionRejected>()),
+      );
+      expect(afterCrash.state, SyncRecoveryState.activationPending);
+      expect(afterCrash.pendingActivationGeneration, 4);
+
+      afterCrash.completeActivation(activeKeyDurable: true);
+      expect(afterCrash.state, SyncRecoveryState.active);
+      expect(afterCrash.pendingActivationGeneration, isNull);
+      expect(afterCrash.pendingActivationSessionId, isNull);
+      expect(afterCrash.canDecryptGeneration(4), isTrue);
+    },
+  );
+
+  test('inconsistent pending activation snapshot fails closed generically', () {
+    for (final fixture
+        in <
+          ({
+            int? generation,
+            String? session,
+            int watermark,
+            Set<String> consumed,
+          })
+        >[
+          (
+            generation: 4,
+            session: null,
+            watermark: 4,
+            consumed: {'durable-pending'},
+          ),
+          (
+            generation: null,
+            session: 'durable-pending',
+            watermark: 4,
+            consumed: {'durable-pending'},
+          ),
+          (
+            generation: 4,
+            session: 'durable-pending',
+            watermark: 3,
+            consumed: {'durable-pending'},
+          ),
+          (
+            generation: 4,
+            session: 'durable-pending',
+            watermark: 4,
+            consumed: {},
+          ),
+        ]) {
+      expect(
+        () => SyncRecoveryStateMachine.bootstrap(
+          hasActiveMarker: false,
+          activeKeyReadable: false,
+          remoteEncryptedStatePresent: true,
+          highestSeenGeneration: fixture.watermark,
+          consumedSessionIds: fixture.consumed,
+          pendingActivationGeneration: fixture.generation,
+          pendingActivationSessionId: fixture.session,
+        ),
+        throwsA(
+          isA<SyncRecoveryTransitionRejected>().having(
+            (error) => error.toString(),
+            'generic fail-closed error',
+            'SyncRecoveryTransitionRejected',
+          ),
+        ),
+      );
+    }
+  });
+
+  test('only active is a key-bearing decryption state', () {
+    final fresh = SyncRecoveryStateMachine.bootstrap(
+      hasActiveMarker: false,
+      activeKeyReadable: false,
+      remoteEncryptedStatePresent: false,
+      highestSeenGeneration: 4,
+    );
+    final active = SyncRecoveryStateMachine.bootstrap(
+      hasActiveMarker: true,
+      activeKeyReadable: true,
+      remoteEncryptedStatePresent: true,
+      highestSeenGeneration: 4,
+    );
+    final required = SyncRecoveryStateMachine.bootstrap(
+      hasActiveMarker: true,
+      activeKeyReadable: false,
+      remoteEncryptedStatePresent: true,
+      highestSeenGeneration: 4,
+    );
+    final pending = SyncRecoveryStateMachine.bootstrap(
+      hasActiveMarker: false,
+      activeKeyReadable: false,
+      remoteEncryptedStatePresent: true,
+      highestSeenGeneration: 4,
+    )..beginRecovery(SyncRecoveryProofKind.offlineKit);
+    final activation = SyncRecoveryStateMachine.bootstrap(
+      hasActiveMarker: false,
+      activeKeyReadable: false,
+      remoteEncryptedStatePresent: true,
+      highestSeenGeneration: 4,
+      consumedSessionIds: {'pending'},
+      pendingActivationGeneration: 4,
+      pendingActivationSessionId: 'pending',
+    );
+    final reset = SyncRecoveryStateMachine.bootstrap(
+      hasActiveMarker: true,
+      activeKeyReadable: true,
+      remoteEncryptedStatePresent: true,
+      highestSeenGeneration: 4,
+    )..beginDestructiveReset();
+    final freshRoot =
+        SyncRecoveryStateMachine.bootstrap(
+            hasActiveMarker: true,
+            activeKeyReadable: true,
+            remoteEncryptedStatePresent: true,
+            highestSeenGeneration: 4,
+          )
+          ..beginDestructiveReset()
+          ..completeDestructiveReset(
+            oldCiphertextDeleted: true,
+            wrappersDeleted: true,
+            deviceRegistrationsDeleted: true,
+          );
+
+    expect(active.canDecryptGeneration(4), isTrue);
+    for (final machine in [
+      fresh,
+      required,
+      pending,
+      activation,
+      reset,
+      freshRoot,
+    ]) {
+      expect(machine.canDecryptGeneration(4), isFalse);
+    }
+  });
 }
