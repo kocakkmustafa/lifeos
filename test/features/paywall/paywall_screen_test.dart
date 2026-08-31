@@ -15,9 +15,7 @@ import 'package:lifeos/l10n/app_localizations.dart';
 Widget _harness({List<SubscriptionProduct> products = const []}) {
   return ProviderScope(
     overrides: [
-      subscriptionProductsProvider.overrideWith(
-        (ref) async => products,
-      ),
+      subscriptionProductsProvider.overrideWith((ref) async => products),
     ],
     child: const MaterialApp(
       locale: Locale('tr'),
@@ -29,16 +27,15 @@ Widget _harness({List<SubscriptionProduct> products = const []}) {
 }
 
 SubscriptionProduct _product(
-  SubscriptionTier tier,
   SubscriptionPeriod period,
   String price,
   double rawPrice,
 ) {
   return SubscriptionProduct(
-    id: 'com.mustafakaankocak.lifeos.${tier.name}.${period.name}',
-    tier: tier,
+    id: 'com.mustafakaankocak.lifeos.premium.${period.name}',
+    tier: SubscriptionTier.pro,
     period: period,
-    title: 'LifeOS ${tier.name}',
+    title: 'LifeOS Premium',
     description: '',
     price: price,
     currencyCode: 'USD',
@@ -47,8 +44,7 @@ SubscriptionProduct _product(
 }
 
 void main() {
-  testWidgets(
-      '10.3 gizlilik cümlesi + 10.7 fiyat ilkesi mağaza durumundan '
+  testWidgets('10.3 gizlilik cümlesi + 10.7 fiyat ilkesi mağaza durumundan '
       'bağımsız render edilir', (tester) async {
     tester.view.physicalSize = const Size(1000, 2400);
     tester.view.devicePixelRatio = 1.0;
@@ -61,17 +57,20 @@ void main() {
     // 10.3 gizlilik cümle #5 — yükseltmeyle değişmeyen tek şey.
     expect(
       find.text(
-          'Yükselttiğinizde de değişmeyen tek şey: verileriniz hâlâ '
-          'telefonunuzda — sen senkronu açmadıkça hiçbir şey cihazdan '
-          'çıkmaz.'),
+        'Yükselttiğinizde de değişmeyen tek şey: verileriniz hâlâ '
+        'telefonunuzda — sen senkronu açmadıkça hiçbir şey cihazdan '
+        'çıkmaz.',
+      ),
       findsOneWidget,
     );
     // 10.7 TR fiyat ilkesi — KURUCU-ONAYLI GENİŞ vaat (2026-07-24):
     // "bugün ücretsiz olan, ücretsiz kalır" — K17 fiyat çalışması serbest
     // katmanı DARALTAMAZ. Bu test o vaadin metnini kilitler.
     expect(
-      find.text('Ücretsiz katman asla kaldırılmaz — bugün '
-          'ücretsiz olan, ücretsiz kalır.'),
+      find.text(
+        'Ücretsiz katman asla kaldırılmaz — bugün '
+        'ücretsiz olan, ücretsiz kalır.',
+      ),
       findsOneWidget,
     );
   });
@@ -84,64 +83,115 @@ void main() {
   // yıllık öge görünmemeli — konsol SKU'su açılmadan yıllık UI sızarsa
   // olmayan ürünü tanıtmış oluruz.
 
-  testWidgets('yıllık ürün YOKKEN periyot seçici çizilmez, etiket /ay',
-      (tester) async {
+  testWidgets('yıllık ürün YOKKEN periyot seçici çizilmez, etiket /ay', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1000, 2400);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(_harness(products: [
-      _product(SubscriptionTier.plus, SubscriptionPeriod.monthly, r'$8.99',
-          8.99),
-      _product(SubscriptionTier.pro, SubscriptionPeriod.monthly, r'$15.99',
-          15.99),
-    ]));
+    await tester.pumpWidget(
+      _harness(
+        products: [_product(SubscriptionPeriod.monthly, r'$15.99', 15.99)],
+      ),
+    );
     await tester.pump(const Duration(milliseconds: 50));
 
     expect(find.text('Yıllık'), findsNothing);
     expect(find.text('Aylık'), findsNothing);
     expect(find.textContaining('/yıl'), findsNothing);
     expect(find.textContaining(r'$15.99/ay'), findsOneWidget);
+    expect(find.text('Premium'), findsOneWidget);
+    expect(find.text('Plus'), findsNothing);
+    expect(find.text('Pro'), findsNothing);
   });
 
   testWidgets(
-      'yıllık ürün VARKEN: seçici çizilir, yıllık seçilince /yıl etiketi + '
-      'tasarruf rozeti, deneme CTA\'sı kaybolur', (tester) async {
+    'yıllık ürün VARKEN: seçici çizilir, yıllık seçilince /yıl etiketi + '
+    'tasarruf rozeti, deneme CTA\'sı kaybolur',
+    (tester) async {
+      tester.view.physicalSize = const Size(1000, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        _harness(
+          products: [
+            _product(SubscriptionPeriod.monthly, r'$15.99', 15.99),
+            _product(SubscriptionPeriod.yearly, r'$129.99', 129.99),
+          ],
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+
+      // Varsayılan: aylık seçili — deneme CTA'sı ve "/ay" etiketi var.
+      expect(find.text('Yıllık'), findsOneWidget);
+      expect(find.text('14 gün ücretsiz dene'), findsOneWidget);
+      expect(find.textContaining(r'$15.99/ay'), findsOneWidget);
+      // 129.99 / (15.99×12) → %32 tasarruf; iki fiyat da mağazadan bilinirken
+      // hesaplanır, aksi hâlde rozet hiç çizilmez.
+      expect(find.text('%32 tasarruf'), findsOneWidget);
+
+      await tester.tap(find.text('Yıllık'));
+      await tester.pump();
+
+      expect(find.textContaining(r'$129.99/yıl'), findsOneWidget);
+      expect(find.textContaining('/ay ·'), findsNothing);
+      expect(find.text('14 gün ücretsiz dene'), findsNothing);
+      expect(find.text("Premium'a geç"), findsOneWidget);
+      // K17 dürüst notu: deneme aylık planlarda.
+      expect(
+        find.textContaining('Ücretsiz deneme aylık planlarda'),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets('IAP-TRUTH-09 legacy products are never rendered or selected', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1000, 2400);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(_harness(products: [
-      _product(SubscriptionTier.plus, SubscriptionPeriod.monthly, r'$8.99',
-          8.99),
-      _product(SubscriptionTier.pro, SubscriptionPeriod.monthly, r'$15.99',
-          15.99),
-      _product(SubscriptionTier.pro, SubscriptionPeriod.yearly, r'$129.99',
-          129.99),
-    ]));
+    await tester.pumpWidget(
+      _harness(
+        products: [
+          const SubscriptionProduct(
+            id: 'com.mustafakaankocak.lifeos.plus.monthly',
+            tier: SubscriptionTier.plus,
+            period: SubscriptionPeriod.monthly,
+            title: 'LifeOS Plus',
+            description: '',
+            price: r'$8.99',
+            currencyCode: 'USD',
+            rawPrice: 8.99,
+          ),
+          const SubscriptionProduct(
+            id: 'com.mustafakaankocak.lifeos.pro.monthly',
+            tier: SubscriptionTier.pro,
+            period: SubscriptionPeriod.monthly,
+            title: 'LifeOS Pro',
+            description: '',
+            price: r'$15.99',
+            currencyCode: 'USD',
+            rawPrice: 15.99,
+          ),
+        ],
+      ),
+    );
     await tester.pump(const Duration(milliseconds: 50));
 
-    // Varsayılan: aylık seçili — deneme CTA'sı ve "/ay" etiketi var.
-    expect(find.text('Yıllık'), findsOneWidget);
-    expect(find.text('14 gün ücretsiz dene'), findsOneWidget);
-    expect(find.textContaining(r'$15.99/ay'), findsOneWidget);
-    // 129.99 / (15.99×12) → %32 tasarruf; iki fiyat da mağazadan bilinirken
-    // hesaplanır, aksi hâlde rozet hiç çizilmez.
-    expect(find.text('%32 tasarruf'), findsOneWidget);
-
-    await tester.tap(find.text('Yıllık'));
-    await tester.pump();
-
-    expect(find.textContaining(r'$129.99/yıl'), findsOneWidget);
-    expect(find.textContaining('/ay ·'), findsNothing);
-    expect(find.text('14 gün ücretsiz dene'), findsNothing);
-    expect(find.text("Pro'ya geç"), findsOneWidget);
-    // K17 dürüst notu: deneme aylık planlarda.
-    expect(
-      find.textContaining('Ücretsiz deneme aylık planlarda'),
-      findsOneWidget,
+    expect(find.text('Plus'), findsNothing);
+    expect(find.text('Pro'), findsNothing);
+    expect(find.text(r'$8.99'), findsNothing);
+    expect(find.text(r'$15.99'), findsNothing);
+    final purchaseButton = tester.widget<FilledButton>(
+      find.byKey(const ValueKey('premium-purchase-button')),
     );
+    expect(purchaseButton.onPressed, isNull);
   });
 }

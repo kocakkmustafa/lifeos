@@ -7496,7 +7496,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pw2TrialCta => '14 gün ücretsiz dene';
 
   @override
-  String get pw2GoPro => 'Pro\'ya geç';
+  String get pw2GoPro => 'Premium\'a geç';
 
   @override
   String get pw2GoPlus => 'Plus\'a geç';

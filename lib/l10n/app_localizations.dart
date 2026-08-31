@@ -13767,7 +13767,7 @@ abstract class AppLocalizations {
   /// No description provided for @pw2GoPro.
   ///
   /// In en, this message translates to:
-  /// **'Go Pro'**
+  /// **'Go Premium'**
   String get pw2GoPro;
 
   /// No description provided for @pw2GoPlus.

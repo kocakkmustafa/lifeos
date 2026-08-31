@@ -7506,7 +7506,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pw2TrialCta => 'Try 14 days free';
 
   @override
-  String get pw2GoPro => 'Go Pro';
+  String get pw2GoPro => 'Go Premium';
 
   @override
   String get pw2GoPlus => 'Go Plus';

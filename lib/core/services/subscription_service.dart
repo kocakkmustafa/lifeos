@@ -13,18 +13,14 @@ import 'package:lifeos/core/storage/hive_service.dart';
 /// Internal subscription tier exposed to the UI (paywall, settings, gates).
 ///
 /// `free` is the default for unauthenticated/expired users; `plus` and `pro`
-/// map to the StoreKit / Play Billing product groups defined below.
-enum SubscriptionTier {
-  free,
-  plus,
-  pro,
-}
+/// remain internal entitlement levels. New sales expose only Premium; legacy
+/// Plus/Pro IDs are recognized solely for restore and migration continuity.
+enum SubscriptionTier { free, plus, pro }
 
 /// Billing period for a subscription product.
 ///
-/// K17 kararı (2026-07-24): tek yıllık SKU = Pro yıllık; Plus yıllık YOK,
-/// lifetime YOK (v1.5.0 kararı korunur), trial yalnız aylıklarda. Fiyatlar
-/// App Store Connect / Play Console'da yönetilir, kodda sabitlenmez.
+/// Premium has monthly/yearly periods; prices and trial eligibility come only
+/// from App Store Connect / Play Console and are never hard-coded here.
 enum SubscriptionPeriod { monthly, yearly }
 
 /// A purchasable product surfaced on the paywall — combines a tier with a
@@ -96,9 +92,35 @@ class PurchaseError extends PurchaseResult {
 /// `subscriptions` Supabase Edge Function and is the source of truth in v1.1+.
 class SubscriptionService {
   SubscriptionService({InAppPurchase? iap})
-      : _iap = iap ?? InAppPurchase.instance;
+    : _iap = iap ?? InAppPurchase.instance,
+      _testPurchaseStream = null,
+      _testIsAvailable = null,
+      _testQueryProductDetails = null,
+      _testBuyNonConsumable = null,
+      _testRestorePurchases = null;
 
-  final InAppPurchase _iap;
+  @visibleForTesting
+  SubscriptionService.testStore({
+    required Stream<List<PurchaseDetails>> purchaseStream,
+    required Future<bool> Function() isAvailable,
+    required Future<ProductDetailsResponse> Function(Set<String>)
+    queryProductDetails,
+    required Future<bool> Function(PurchaseParam) buyNonConsumable,
+    required Future<void> Function() restorePurchases,
+  }) : _iap = null,
+       _testPurchaseStream = purchaseStream,
+       _testIsAvailable = isAvailable,
+       _testQueryProductDetails = queryProductDetails,
+       _testBuyNonConsumable = buyNonConsumable,
+       _testRestorePurchases = restorePurchases;
+
+  final InAppPurchase? _iap;
+  final Stream<List<PurchaseDetails>>? _testPurchaseStream;
+  final Future<bool> Function()? _testIsAvailable;
+  final Future<ProductDetailsResponse> Function(Set<String>)?
+  _testQueryProductDetails;
+  final Future<bool> Function(PurchaseParam)? _testBuyNonConsumable;
+  final Future<void> Function()? _testRestorePurchases;
   final _log = Logger('SubscriptionService');
   StreamSubscription<List<PurchaseDetails>>? _purchaseSubscription;
 
@@ -112,22 +134,52 @@ class SubscriptionService {
   // Güncel fiyatlar App Store Connect / Play Console'da yönetilir (kodda
   // sabit fiyat yok; UI store'dan gelen fiyatı gösterir).
   //
-  // ── Pro YILLIK (L-077, 2026-07-29): kod desteği TAM ────────────────────
-  // L-081'in beş kırık halkasının hepsi kapandı: `SubscriptionPeriod.yearly`
-  // var · periyot ürün kimliği SONEKİNDEN türetilir · başlık periyoda göre ·
-  // paywall `(tier, period)` ikilisiyle arar ve aylık/yıllık seçici çizer ·
-  // `pw2PriceCaptionYearly` 10 dilde. Ürün konsolda TANIMLI DEĞİLKEN hiçbir
-  // yıllık UI ögesi görünmez (seçici yalnız yıllık ürün yüklenince çizilir) —
-  // konsol adımı kurucunundur (DEFTER L-076).
+  // Premium IDs are the sole new-sale catalog. Historical Plus/Pro IDs stay
+  // in a separate restore/migration registry and must never cross into query,
+  // render, selection or purchase-initiation paths.
+  static const kPremiumMonthlyId =
+      'com.mustafakaankocak.lifeos.premium.monthly';
+  static const kPremiumYearlyId = 'com.mustafakaankocak.lifeos.premium.yearly';
   static const _kPlusMonthlyId = 'com.mustafakaankocak.lifeos.plus.monthly';
   static const _kProMonthlyId = 'com.mustafakaankocak.lifeos.pro.monthly';
   static const _kProYearlyId = 'com.mustafakaankocak.lifeos.pro.yearly';
 
-  static const Set<String> kProductIds = {
+  /// The only products that may be queried, rendered, selected or purchased.
+  static const Set<String> kNewSaleProductIds = {
+    kPremiumMonthlyId,
+    kPremiumYearlyId,
+  };
+
+  /// Historical products recognized solely for restore and migration.
+  static const Set<String> kLegacyRestoreProductIds = {
     _kPlusMonthlyId,
     _kProMonthlyId,
     _kProYearlyId,
   };
+
+  @Deprecated('Use kNewSaleProductIds; legacy SKUs are not purchasable.')
+  static const Set<String> kProductIds = kNewSaleProductIds;
+
+  static bool isNewSaleProductId(String id) => kNewSaleProductIds.contains(id);
+
+  static bool isLegacyRestoreProductId(String id) =>
+      kLegacyRestoreProductIds.contains(id);
+
+  Stream<List<PurchaseDetails>> get _storePurchaseStream =>
+      _testPurchaseStream ?? _iap!.purchaseStream;
+
+  Future<bool> _storeIsAvailable() =>
+      _testIsAvailable?.call() ?? _iap!.isAvailable();
+
+  Future<ProductDetailsResponse> _storeQuery(Set<String> ids) =>
+      _testQueryProductDetails?.call(ids) ?? _iap!.queryProductDetails(ids);
+
+  Future<bool> _storeBuy(PurchaseParam param) =>
+      _testBuyNonConsumable?.call(param) ??
+      _iap!.buyNonConsumable(purchaseParam: param);
+
+  Future<void> _storeRestore() =>
+      _testRestorePurchases?.call() ?? _iap!.restorePurchases();
 
   bool _initialized = false;
   List<SubscriptionProduct> _cachedProducts = const [];
@@ -155,14 +207,14 @@ class SubscriptionService {
       return;
     }
 
-    final available = await _iap.isAvailable();
+    final available = await _storeIsAvailable();
     if (!available) {
       _log.warning('Subscription: store unavailable (sandbox/region issue?).');
       _initialized = true;
       return;
     }
 
-    _purchaseSubscription = _iap.purchaseStream.listen(
+    _purchaseSubscription = _storePurchaseStream.listen(
       _onPurchaseUpdate,
       onError: (Object e, StackTrace s) {
         _log.severe('Subscription stream error', e, s);
@@ -179,9 +231,9 @@ class SubscriptionService {
   /// rejects the request (e.g. unsigned debug builds).
   Future<List<SubscriptionProduct>> loadProducts() async {
     if (!isStoreSupported) return const [];
-    if (!await _iap.isAvailable()) return const [];
+    if (!await _storeIsAvailable()) return const [];
 
-    final response = await _iap.queryProductDetails(kProductIds);
+    final response = await _storeQuery(kNewSaleProductIds);
     if (response.error != null) {
       _log.warning('queryProductDetails error: ${response.error}');
     }
@@ -189,14 +241,23 @@ class SubscriptionService {
       _log.warning('Products not found: ${response.notFoundIDs}');
     }
 
-    final products = response.productDetails.map(_toSubscriptionProduct).toList()
-      ..sort((a, b) {
-        // Sort tier-first (free, plus, pro), then period (yearly first to
-        // surface the better value at the top).
-        final tierCmp = a.tier.index.compareTo(b.tier.index);
-        if (tierCmp != 0) return tierCmp;
-        return b.period.index.compareTo(a.period.index);
-      });
+    final unexpected = response.productDetails
+        .where((details) => !isNewSaleProductId(details.id))
+        .map((details) => details.id)
+        .toSet();
+    if (unexpected.isNotEmpty) {
+      throw StateError('Store returned non-new-sale product IDs.');
+    }
+
+    final products =
+        response.productDetails.map(_toSubscriptionProduct).toList()
+          ..sort((a, b) {
+            // Sort tier-first (free, plus, pro), then period (yearly first to
+            // surface the better value at the top).
+            final tierCmp = a.tier.index.compareTo(b.tier.index);
+            if (tierCmp != 0) return tierCmp;
+            return b.period.index.compareTo(a.period.index);
+          });
 
     _cachedProducts = products;
     return products;
@@ -209,14 +270,22 @@ class SubscriptionService {
   /// Launch the platform purchase sheet for the given product. Returns the
   /// [PurchaseResult] when the transaction is finalized (or cancelled).
   Future<PurchaseResult> purchase(SubscriptionProduct product) async {
+    if (!isNewSaleProductId(product.id)) {
+      return const PurchaseError('Bu ürün yeni satış için kullanılamaz.');
+    }
     if (!isStoreSupported) {
       return const PurchaseError('Bu platformda satın alma desteklenmiyor.');
     }
-    if (!await _iap.isAvailable()) {
+    if (!await _storeIsAvailable()) {
       return const PurchaseError('Mağaza şu anda erişilebilir değil.');
     }
 
-    final response = await _iap.queryProductDetails({product.id});
+    final response = await _storeQuery({product.id});
+    if (response.error != null ||
+        response.productDetails.any((p) => p.id != product.id) ||
+        response.productDetails.any((p) => !isNewSaleProductId(p.id))) {
+      return const PurchaseError('Mağaza ürün doğrulaması başarısız.');
+    }
     final details = response.productDetails.firstWhere(
       (p) => p.id == product.id,
       orElse: () => throw StateError('Product missing: ${product.id}'),
@@ -239,7 +308,7 @@ class SubscriptionService {
 
     final completer = Completer<PurchaseResult>();
     late StreamSubscription<List<PurchaseDetails>> sub;
-    sub = _iap.purchaseStream.listen((updates) {
+    sub = _storePurchaseStream.listen((updates) {
       for (final purchase in updates) {
         if (purchase.productID != product.id) continue;
         switch (purchase.status) {
@@ -247,13 +316,12 @@ class SubscriptionService {
           case PurchaseStatus.restored:
             _persistEntitlement(product.tier, purchase);
             if (purchase.pendingCompletePurchase) {
-              _iap.completePurchase(purchase);
+              _iap?.completePurchase(purchase);
             }
             if (!completer.isCompleted) {
-              completer.complete(PurchaseSuccess(
-                product.tier,
-                purchase.purchaseID ?? '',
-              ));
+              completer.complete(
+                PurchaseSuccess(product.tier, purchase.purchaseID ?? ''),
+              );
             }
             sub.cancel();
             break;
@@ -265,9 +333,11 @@ class SubscriptionService {
             break;
           case PurchaseStatus.error:
             if (!completer.isCompleted) {
-              completer.complete(PurchaseError(
-                purchase.error?.message ?? 'Bilinmeyen satın alma hatası.',
-              ));
+              completer.complete(
+                PurchaseError(
+                  purchase.error?.message ?? 'Bilinmeyen satın alma hatası.',
+                ),
+              );
             }
             sub.cancel();
             break;
@@ -280,7 +350,7 @@ class SubscriptionService {
       }
     });
 
-    final launched = await _iap.buyNonConsumable(purchaseParam: purchaseParam);
+    final launched = await _storeBuy(purchaseParam);
     if (!launched) {
       sub.cancel();
       return const PurchaseError('Mağaza penceresi açılamadı.');
@@ -299,8 +369,8 @@ class SubscriptionService {
   /// or device migration). Required by App Store Review Guideline 3.1.1.
   Future<void> restorePurchases() async {
     if (!isStoreSupported) return;
-    if (!await _iap.isAvailable()) return;
-    await _iap.restorePurchases();
+    if (!await _storeIsAvailable()) return;
+    await _storeRestore();
   }
 
   /// Internal purchase-stream handler — applies entitlements for
@@ -314,7 +384,7 @@ class SubscriptionService {
           await _persistEntitlement(tier, purchase);
         }
         if (purchase.pendingCompletePurchase) {
-          await _iap.completePurchase(purchase);
+          await _iap?.completePurchase(purchase);
         }
       }
     }
@@ -359,6 +429,9 @@ class SubscriptionService {
 
   /// Ürün kimliği → tier. Bilinmeyen kimlikte `null` — uydurma tier üretilmez.
   static SubscriptionTier? tierFromProductId(String id) {
+    if (id == kPremiumMonthlyId || id == kPremiumYearlyId) {
+      return SubscriptionTier.pro;
+    }
     if (id == _kPlusMonthlyId) return SubscriptionTier.plus;
     if (id == _kProMonthlyId || id == _kProYearlyId) {
       return SubscriptionTier.pro;
@@ -376,13 +449,18 @@ class SubscriptionService {
   }
 
   SubscriptionProduct _toSubscriptionProduct(ProductDetails details) {
-    final tier = tierFromProductId(details.id) ?? SubscriptionTier.free;
+    if (!isNewSaleProductId(details.id)) {
+      throw StateError('Legacy product cannot be converted for new sale.');
+    }
+    final tier = tierFromProductId(details.id)!;
     final period = periodFromProductId(details.id);
     return SubscriptionProduct(
       id: details.id,
       tier: tier,
       period: period,
-      title: details.title.isNotEmpty ? details.title : _defaultTitle(tier, period),
+      title: details.title.isNotEmpty
+          ? details.title
+          : _defaultTitle(tier, period),
       description: details.description,
       price: details.price,
       currencyCode: details.currencyCode,
@@ -391,10 +469,10 @@ class SubscriptionService {
   }
 
   String _defaultTitle(SubscriptionTier tier, SubscriptionPeriod period) {
-    final tierLabel = tier == SubscriptionTier.pro ? 'Pro' : 'Plus';
-    final periodLabel =
-        period == SubscriptionPeriod.yearly ? 'Yıllık' : 'Aylık';
-    return 'LifeOS $tierLabel — $periodLabel';
+    final periodLabel = period == SubscriptionPeriod.yearly
+        ? 'Yıllık'
+        : 'Aylık';
+    return 'LifeOS Premium — $periodLabel';
   }
 
   Future<void> dispose() async {
@@ -403,16 +481,16 @@ class SubscriptionService {
   }
 }
 
-final subscriptionServiceProvider =
-    Provider<SubscriptionService>((ref) {
+final subscriptionServiceProvider = Provider<SubscriptionService>((ref) {
   final service = SubscriptionService();
   ref.onDispose(() => service.dispose());
   return service;
 });
 
 /// Async provider for product list — consumed by the paywall UI.
-final subscriptionProductsProvider =
-    FutureProvider<List<SubscriptionProduct>>((ref) async {
+final subscriptionProductsProvider = FutureProvider<List<SubscriptionProduct>>((
+  ref,
+) async {
   final service = ref.watch(subscriptionServiceProvider);
   await service.initialize();
   return service.loadProducts();
