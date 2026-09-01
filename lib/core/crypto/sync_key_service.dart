@@ -14,12 +14,13 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 /// single transient keychain read failure, silently wiping health/finance
 /// data. [SyncKeyService] deliberately does not repeat that pattern.
 class SyncKeyUnavailableException implements Exception {
-  const SyncKeyUnavailableException(this.message);
+  const SyncKeyUnavailableException([String? _]);
 
-  final String message;
+  /// Stable, non-secret diagnostic suitable for UI and audit boundaries.
+  String get message => 'sync key unavailable';
 
   @override
-  String toString() => 'SyncKeyUnavailableException: $message';
+  String toString() => 'SyncKeyUnavailableException: sync key unavailable';
 }
 
 /// Manages the root [SyncEnvelope] key — roadmap §6.2: a 256-bit random key
@@ -54,16 +55,15 @@ class SyncKeyService {
   /// for this user, subsequent calls always return that same key — never a
   /// freshly generated one.
   static Future<SecretKey> getOrCreateActiveKey(String userId) async {
-    final activeVersionRaw =
-        await _storage.read(key: _activeVersionKey(userId));
+    final activeVersionRaw = await _storage.read(
+      key: _activeVersionKey(userId),
+    );
     if (activeVersionRaw == null) {
       return _createAndActivate(userId, currentKeyVersion);
     }
     final activeVersion = int.tryParse(activeVersionRaw);
     if (activeVersion == null) {
-      throw SyncKeyUnavailableException(
-        'corrupt active key version marker for user $userId: "$activeVersionRaw"',
-      );
+      throw const SyncKeyUnavailableException();
     }
     return getKeyForVersion(userId, activeVersion);
   }
@@ -74,17 +74,13 @@ class SyncKeyService {
   static Future<SecretKey> getKeyForVersion(String userId, int version) async {
     final stored = await _storage.read(key: _keyStorageKey(userId, version));
     if (stored == null) {
-      throw SyncKeyUnavailableException(
-        'no sync key stored for user $userId version $version',
-      );
+      throw const SyncKeyUnavailableException();
     }
     final List<int> bytes;
     try {
       bytes = base64Decode(stored);
     } on FormatException {
-      throw SyncKeyUnavailableException(
-        'stored sync key for user $userId version $version is not valid base64',
-      );
+      throw const SyncKeyUnavailableException();
     }
     return SecretKey(bytes);
   }
