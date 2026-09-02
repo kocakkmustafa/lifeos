@@ -53,7 +53,7 @@ dependencies:
   shared_preferences: ^2.5.4
   speech_to_text: ^7.3.0
   permission_handler: ^12.0.1
-  awesome_notifications: ^0.11.0
+  awesome_notifications: ^0.12.1
   path_provider: ^2.1.5
   image_picker: ^1.2.2
   # Brain v2 capture I/O (real impls behind capture_services.dart abstractions):
@@ -85,7 +85,7 @@ dependencies:
   # see the `hooks:` block at the bottom of this file). PRAGMA cipher='sqlcipher'
   # + PRAGMA legacy=4 in db_factory.dart open existing stock-v4 SQLCipher DBs
   # transparently (no custom kdf_iter/page_size in LifeOS).
-  drift: ^2.33.0
+  drift: ^2.34.3
   sqlite3: ^3.3.1
   path: ^1.9.1
   crypto: ^3.0.7
