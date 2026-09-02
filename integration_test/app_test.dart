@@ -1,5 +1,3 @@
-// ignore_for_file: unused_local_variable, unused_element
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -43,21 +41,19 @@ void main() {
       expect(find.byType(MaterialApp), findsOneWidget);
     });
 
-    testWidgets('Today screen loads with dashboard cards', (tester) async {
+    testWidgets('Today tab opens with scrollable content', (tester) async {
       await pumpApp(tester);
 
       await tapMainTab(tester, 'today');
 
-      // Verify Today screen is displayed (it should have some content)
+      // The current Today contract guarantees a rendered scaffold and at
+      // least one scrollable content list, regardless of populated state.
       expect(find.byType(Scaffold), findsWidgets);
-
-      // Look for common Today screen elements
-      // Dashboard cards should be present or empty state should be shown
       final scrollables = find.byType(ListView);
       expect(scrollables, findsWidgets);
     });
 
-    testWidgets('Navigation to settings works', (tester) async {
+    testWidgets('Me tab opens', (tester) async {
       await pumpApp(tester);
 
       await tapMainTab(tester, 'me');
@@ -121,18 +117,4 @@ void main() {
       expect(find.byType(Scaffold), findsWidgets);
     });
   });
-}
-
-/// Helper function to wait for specific text to appear
-Future<void> _waitForText(
-  WidgetTester tester,
-  String text, {
-  int maxAttempts = 20,
-}) async {
-  for (int i = 0; i < maxAttempts; i++) {
-    if (find.text(text).evaluate().isNotEmpty) {
-      return;
-    }
-    await tester.pump(const Duration(milliseconds: 200));
-  }
 }
