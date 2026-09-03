@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_gemma/flutter_gemma.dart' show PreferredBackend;
 import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
 import 'package:lifeos/features/brain/integrations/flutter_gemma_local_ai_service.dart';
 
@@ -7,13 +8,16 @@ import 'package:lifeos/features/brain/integrations/flutter_gemma_local_ai_servic
 /// kontrol edilir → testin flutter_gemma'yı doğrudan import etmesi gerekmez.
 void main() {
   group('gemmaProfileFromName', () {
-    test('tanınan değerler doğru profile çevrilir (case-insensitive + trim)', () {
-      expect(gemmaProfileFromName('basic'), GemmaModelProfile.basic);
-      expect(gemmaProfileFromName('standard'), GemmaModelProfile.standard);
-      expect(gemmaProfileFromName('full'), GemmaModelProfile.full);
-      expect(gemmaProfileFromName('  FULL '), GemmaModelProfile.full);
-      expect(gemmaProfileFromName('Basic'), GemmaModelProfile.basic);
-    });
+    test(
+      'tanınan değerler doğru profile çevrilir (case-insensitive + trim)',
+      () {
+        expect(gemmaProfileFromName('basic'), GemmaModelProfile.basic);
+        expect(gemmaProfileFromName('standard'), GemmaModelProfile.standard);
+        expect(gemmaProfileFromName('full'), GemmaModelProfile.full);
+        expect(gemmaProfileFromName('  FULL '), GemmaModelProfile.full);
+        expect(gemmaProfileFromName('Basic'), GemmaModelProfile.basic);
+      },
+    );
 
     test('boş/null/tanınmayan → fallback (varsayılan standard)', () {
       expect(gemmaProfileFromName(''), GemmaModelProfile.standard);
@@ -44,19 +48,21 @@ void main() {
       expect(full.downloadUrl, isNotEmpty);
     });
 
-    test('standard/full = Gemma 4 `.litertlm` (URL ↔ fileType ↔ modelType uyumlu)', () {
-      for (final spec in [std, full]) {
+    test('tüm profiller LiteRT-LM kullanır (tek modüler inference motoru)', () {
+      for (final spec in [basic, std, full]) {
         expect(spec.downloadUrl, endsWith('.litertlm'));
         expect(spec.fileType.name, 'litertlm');
+      }
+      for (final spec in [std, full]) {
         expect(spec.modelType.name, 'gemma4');
         expect(spec.supportImage, isTrue);
         expect(spec.capabilities.contains(AiCapability.vision), isTrue);
       }
     });
 
-    test('basic = Gemma 3 1B `.task` gemmaIt; native function-call YOK', () {
-      expect(basic.downloadUrl, endsWith('.task'));
-      expect(basic.fileType.name, 'task');
+    test('basic = Gemma 3 1B `.litertlm` gemmaIt; native function-call YOK', () {
+      expect(basic.downloadUrl, contains('Gemma3-1B-IT_multi-prefill'));
+      expect(basic.fileType.name, 'litertlm');
       expect(basic.modelType.name, 'gemmaIt');
       // gemmaIt 1B: native tool-token yok → JSON-fallback yolu (functionCall vermedik).
       expect(basic.capabilities.contains(AiCapability.functionCall), isFalse);
@@ -64,6 +70,20 @@ void main() {
       expect(basic.supportAudio, isFalse);
       // 1B int4 .task derlenmiş KV-cache tavanı.
       expect(basic.maxTokens, 1024);
+    });
+
+    test('CPU/GPU politikası NPU seçmez', () {
+      expect(preferredBackendForProfile(GemmaModelProfile.basic).name, 'cpu');
+      expect(
+        preferredBackendForProfile(GemmaModelProfile.standard).name,
+        'gpu',
+      );
+      expect(preferredBackendForProfile(GemmaModelProfile.full).name, 'gpu');
+
+      final standard = GemmaModelSpec.forProfile(GemmaModelProfile.standard);
+      expect(lifeOsBackendFor(standard, PreferredBackend.cpu).name, 'cpu');
+      expect(lifeOsBackendFor(standard, PreferredBackend.gpu).name, 'gpu');
+      expect(lifeOsBackendFor(standard, PreferredBackend.npu).name, 'gpu');
     });
 
     test('ses tiering: yalnız full native ses (transcribe)', () {

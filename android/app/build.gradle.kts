@@ -30,6 +30,21 @@ android {
     compileSdk = 36
     ndkVersion = "28.2.13676358"
 
+    // LifeOS 1.6 CPU/GPU release: flutter_gemma_litertlm's Native Assets hook
+    // also stages optional Qualcomm Hexagon DSP skels. They are not used by
+    // our runtime policy and the upstream QAIRT skels still have 4 KiB LOAD
+    // alignment, so exclude them from every Android package.
+    packaging {
+        jniLibs {
+            excludes += setOf(
+                "**/libQnnHtpV73Skel.so",
+                "**/libQnnHtpV75Skel.so",
+                "**/libQnnHtpV79Skel.so",
+                "**/libQnnHtpV81Skel.so",
+            )
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
