@@ -76,6 +76,9 @@ test_results*.txt
 
 # Python scripts (local tooling)
 *.py
+__pycache__/
+!tool/android_16kb_elf_check.py
+!tool/tests/test_android_16kb_elf_check.py
 
 # Cursor / AI tools
 .cursor/

@@ -1,7 +1,6 @@
-// flutter_gemma AKTİF (^0.16.3, pubspec.lock'ta çözülü). Bu sınıf artık GERÇEK
-// `flutter_gemma` 0.16.3 API'sini çağırır (doğrulanmış kaynaktan: .pub-cache
-// `flutter_gemma-0.16.3/lib`). Derlenir; RUNTIME yine de cihaz + model indirme
-// ister (init/ensureReady bunları lazy yapar).
+// flutter_gemma 1.x modüler mimarisi: core API + LiteRT-LM inference/embedding
+// backend'i. LifeOS kendi Drift/GraphRAG katmanını kullandığı için Qdrant RAG
+// modülü kasıtlı olarak bağlı değilir.
 //
 // TASARIM (değişmedi): Tüm flutter_gemma API yüzeyi BU dosyada toplanır
 // ([LocalAiService] soyutlamasının amacı — model dünyası aylar içinde eskiyor;
@@ -29,6 +28,7 @@ import 'dart:io' show File;
 import 'dart:typed_data' show Uint8List;
 
 import 'package:flutter_gemma/flutter_gemma.dart';
+import 'package:flutter_gemma_litertlm/flutter_gemma_litertlm.dart';
 
 import 'package:lifeos/core/services/provider_credential_store.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -40,6 +40,13 @@ typedef ActiveGemmaModelLoader = Future<bool> Function(GemmaModelSpec spec);
 typedef GatedGemmaModelInstaller =
     Future<bool> Function(GemmaModelSpec spec, String token);
 typedef GatedGemmaEmbedderInstaller = Future<void> Function(String token);
+
+/// LifeOS'un tek cihaz-içi motorunu ve embedding backend'ini kaydeder.
+/// Qualcomm NPU runtime'ı kaydedilmez; LiteRT-LM GPU'yu dener ve CPU'ya düşer.
+Future<void> initializeLifeOsGemmaRuntime() => FlutterGemma.initialize(
+  inferenceEngines: const [LiteRtLmEngine()],
+  embeddingBackends: const [LiteRtEmbeddingBackend()],
+);
 
 /// EmbeddingGemma 300M (768-dim) ağırlık + tokenizer URL'leri — `flutter_gemma`
 /// paketinin `rag/embedding_models.dart` enum'undaki resmi değerlerle aynıdır.
@@ -95,9 +102,8 @@ GemmaModelProfile gemmaProfileFromName(
 /// Bir [GemmaModelProfile] için somut model parametreleri (model dosyası,
 /// indirme URL'i, yetenekler). flutter_gemma'ya geçirilecek tek gerçek kaynak.
 ///
-/// URL/dosya adları HuggingFace'teki LiteRT-LM (`.litertlm`) / MediaPipe
-/// (`.task`) varyantlarına göre kuruluma geçirilir; burada SABİT tutulmaz ki
-/// model güncellemesi kod değişikliği gerektirmesin.
+/// URL/dosya adları HuggingFace'teki LiteRT-LM (`.litertlm`) varyantlarına
+/// göre kuruluma geçirilir.
 class GemmaModelSpec {
   /// Arayüze raporlanan model kimliği (örn. 'gemma-4-e2b').
   final String modelId;
@@ -129,6 +135,10 @@ class GemmaModelSpec {
   /// bekler; kapalıysa transkripsiyon üst-katman platform STT'sine bırakılır.
   final bool supportAudio;
 
+  /// LifeOS runtime ilkesi: düşük bellek profili CPU, diğerleri GPU.
+  /// LiteRT-LM GPU açılamazsa kendi içinde CPU'ya failover eder.
+  final PreferredBackend preferredBackend;
+
   const GemmaModelSpec({
     required this.modelId,
     required this.tier,
@@ -139,14 +149,15 @@ class GemmaModelSpec {
     this.maxTokens = 2048,
     this.supportImage = false,
     this.supportAudio = false,
+    required this.preferredBackend,
   });
 
   /// Profilden somut spec'e — model seçiminin TEK kaynağı.
   ///
-  /// URL'ler flutter_gemma 0.16.3'ün KENDİ test edilmiş model kataloğundan
+  /// URL'ler flutter_gemma 1.7.0'ın KENDİ test edilmiş model kataloğundan
   /// alınmıştır (example `Model` enum + `rag/embedding_models.dart` — yazarın
   /// doğruladığı çalışan değerler):
-  ///   * basic    → Gemma 3 1B IT int4 `.task`     (gemmaIt, ~0.5GB, GATED)
+  ///   * basic    → Gemma 3 1B IT `.litertlm`      (gemmaIt, ~0.5GB, GATED)
   ///   * standard → Gemma 4 E2B IT  `.litertlm`    (gemma4,  ~2.4GB, UNGATED)
   ///   * full     → Gemma 4 E4B IT  `.litertlm`    (gemma4,  ~4.3GB, UNGATED, +ses)
   /// **Ana üretim (standard/full) token'SIZ iner** (needsAuth:false). Yalnız
@@ -162,14 +173,14 @@ class GemmaModelSpec {
           // tool-token YOK; bu yüzden functionCall yeteneği VERİLMEDİ →
           // extractStructured JSON-only fallback'e gider (1B için doğru yol).
           downloadUrl:
-              'https://huggingface.co/litert-community/Gemma3-1B-IT/resolve/main/gemma3-1b-it-int4.task',
+              'https://huggingface.co/litert-community/Gemma3-1B-IT/resolve/main/Gemma3-1B-IT_multi-prefill-seq_q4_ekv4096.litertlm',
           modelType: ModelType.gemmaIt,
-          fileType: ModelFileType.task,
+          fileType: ModelFileType.litertlm,
           capabilities: {AiCapability.generate},
-          maxTokens:
-              1024, // 1B int4 .task derlenmiş KV-cache tavanı (example=1024)
+          maxTokens: 1024, // LiteRT-LM'nin bilinen en düşük KV-cache tavanı.
           supportImage: false,
           supportAudio: false,
+          preferredBackend: PreferredBackend.cpu,
         );
       case GemmaModelProfile.standard:
         return const GemmaModelSpec(
@@ -191,6 +202,7 @@ class GemmaModelSpec {
           maxTokens: 4096,
           supportImage: true,
           supportAudio: false,
+          preferredBackend: PreferredBackend.gpu,
         );
       case GemmaModelProfile.full:
         return const GemmaModelSpec(
@@ -212,10 +224,26 @@ class GemmaModelSpec {
           maxTokens: 4096,
           supportImage: true,
           supportAudio: true,
+          preferredBackend: PreferredBackend.gpu,
         );
     }
   }
 }
+
+PreferredBackend preferredBackendForProfile(GemmaModelProfile profile) =>
+    GemmaModelSpec.forProfile(profile).preferredBackend;
+
+/// LifeOS bu sürümde yalnız CPU/GPU'yu destekler. Dışarıdan gelen NPU
+/// isteği sessizce profil varsayılanına döner; böylece opsiyonel Qualcomm
+/// kitapları paketlenmeden runtime NPU yoluna giremez.
+PreferredBackend lifeOsBackendFor(
+  GemmaModelSpec spec,
+  PreferredBackend? requested,
+) => switch (requested) {
+  PreferredBackend.cpu => PreferredBackend.cpu,
+  PreferredBackend.gpu => PreferredBackend.gpu,
+  PreferredBackend.npu || null => spec.preferredBackend,
+};
 
 /// `flutter_gemma` (MediaPipe/LiteRT-LM) tabanlı GERÇEK cihaz-içi AI motoru.
 ///
@@ -244,8 +272,8 @@ class FlutterGemmaLocalAiService implements LocalAiService {
   /// indirilir; yoksa [embed] boş liste döner.
   final bool embeddingEnabled;
 
-  /// Model yüklemede tercih edilen backend (gpu/cpu). null → flutter_gemma
-  /// kendi varsayılanını seçer (genelde cihaza göre).
+  /// Model yüklemede tercih edilen backend (gpu/cpu). null → profil ilkesi.
+  /// NPU isteği [lifeOsBackendFor] tarafından profil ilkesine indirgenir.
   final PreferredBackend? preferredBackend;
 
   /// Çözümlenmiş aktif spec — [profile]'dan üretilir. Düşük-RAM fallback'te
@@ -436,7 +464,7 @@ class FlutterGemmaLocalAiService implements LocalAiService {
       // Aktif modeli runtime parametreleriyle yükle (inference handle).
       _inferenceModel = await FlutterGemma.getActiveModel(
         maxTokens: spec.maxTokens,
-        preferredBackend: preferredBackend,
+        preferredBackend: lifeOsBackendFor(spec, preferredBackend),
         supportImage: spec.supportImage,
         supportAudio: spec.supportAudio,
       );
@@ -453,7 +481,7 @@ class FlutterGemmaLocalAiService implements LocalAiService {
       if (injected != null) return await injected(spec);
       _inferenceModel = await FlutterGemma.getActiveModel(
         maxTokens: spec.maxTokens,
-        preferredBackend: preferredBackend,
+        preferredBackend: lifeOsBackendFor(spec, preferredBackend),
         supportImage: spec.supportImage,
         supportAudio: spec.supportAudio,
       );
@@ -476,7 +504,10 @@ class FlutterGemmaLocalAiService implements LocalAiService {
           .tokenizerFromNetwork(_kEmbeddingGemmaTokenizerUrl, token: token)
           .install();
       _embeddingModel = await FlutterGemma.getActiveEmbedder(
-        preferredBackend: preferredBackend,
+        preferredBackend: lifeOsBackendFor(
+          GemmaModelSpec.forProfile(profile),
+          preferredBackend,
+        ),
       );
     } catch (_) {
       _embeddingModel = null; // embed() güvenli boş döner

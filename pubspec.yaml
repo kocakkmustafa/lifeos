@@ -19,10 +19,8 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 1.6.0+19
 
 environment:
-  # Raised for the Brain v2 unblock stack: flutter_gemma 0.16.x wants >=3.6.0,
-  # json_serializable 6.13.x wants >=3.9.0, and drift 2.33 wants >=3.10.0 — so
-  # the binding floor is drift's 3.10.0. (Toolchain in use is Dart 3.11.)
-  sdk: '>=3.10.0 <4.0.0'
+  # flutter_gemma's modular 1.x packages require Dart >=3.12 / Flutter >=3.44.
+  sdk: '>=3.12.0 <4.0.0'
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -117,13 +115,15 @@ dependencies:
   # injected via --dart-define=SENTRY_DSN=...). Strict opt-out by default
   # via privacy settings.
   sentry_flutter: ^9.6.0
-  # Brain v2 / on-device AI: LIVE (drift 2.33 + sqlite3 3.3 above).
-  # flutter_gemma drives the on-device Gemma engine + EmbeddingGemma (RAG).
+  # Brain v2 / on-device AI: modular core + the single LiteRT-LM engine used
+  # by all LifeOS model profiles and EmbeddingGemma. LifeOS owns GraphRAG in
+  # Drift, so no flutter_gemma RAG/vector-store module is linked.
   # The engine wrapper at
   # lib/features/brain/integrations/flutter_gemma_local_ai_service.dart calls
   # the real flutter_gemma API (no longer a stub/skeleton — see that file's
-  # header for details). Pinned to avoid the package's fast-moving API surprises.
-  flutter_gemma: ^0.16.4
+  # header for details). Exact compatible minor lines keep native assets stable.
+  flutter_gemma: ^1.7.0
+  flutter_gemma_litertlm: ^1.6.1
   # v2 L6 WP3 — import akışı: dosya seçimi (Fuelio/Daylio/Loop/genel CSV) +
   # Loop'un ZIP export'unu saf-Dart açmak için.
   file_selector: ^1.0.3

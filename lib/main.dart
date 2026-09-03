@@ -24,7 +24,6 @@ import 'package:lifeos/app/di/health_integration_providers.dart';
 import 'package:lifeos/app/di/home_widget_providers.dart';
 import 'package:lifeos/app/di/provider_credential_providers.dart';
 
-import 'package:flutter_gemma/flutter_gemma.dart' show FlutterGemma;
 import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/data/brain_database_factory.dart';
 import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
@@ -209,7 +208,7 @@ Future<void> main() async {
     // ile sarılı — başarısızlık uygulamayı engellemez.
     Future<void> initGemma() async {
       try {
-        await FlutterGemma.initialize();
+        await initializeLifeOsGemmaRuntime();
       } catch (e, s) {
         ErrorHandler.handle(e, s);
         if (kDebugMode) {
