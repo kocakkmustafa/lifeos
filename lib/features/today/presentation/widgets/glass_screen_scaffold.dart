@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/design/aurora_glass.dart';
 
 /// `GlassScreenScaffold` — Claude Design V2 alias.
 ///
@@ -24,28 +25,27 @@ class GlassScreenScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: LifeTokens.bgPrimary,
+      backgroundColor: LifePalette.of(context).bgPrimary,
       appBar: AppBar(
-        backgroundColor: LifeTokens.bgPrimary,
+        backgroundColor: LifePalette.of(context).bgPrimary,
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
-          icon: const Icon(Icons.chevron_left,
-              color: LifeTokens.inkPrimary, size: 22),
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+          icon: Icon(
+            Icons.chevron_left,
+            color: LifePalette.of(context).inkPrimary,
+            size: 22,
+          ),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: Text(
-          title,
-          style: LifeType.h2(context).copyWith(fontSize: 17),
-        ),
+        title: Text(title, style: LifeType.h2(context).copyWith(fontSize: 17)),
         centerTitle: true,
         actions: actions,
-        shape: const Border(
-          bottom: BorderSide(color: LifeTokens.line),
-        ),
+        shape: Border(bottom: BorderSide(color: LifePalette.of(context).line)),
       ),
-      body: SafeArea(child: child),
+      body: AuroraBackdrop(child: SafeArea(child: child)),
     );
   }
 }
@@ -65,15 +65,7 @@ class GlassSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: padding,
-      decoration: BoxDecoration(
-        color: LifeTokens.bgElevated,
-        borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-        border: Border.all(color: LifeTokens.line),
-      ),
-      child: child,
-    );
+    return LifeGlass(padding: padding, child: child);
   }
 }
 
@@ -96,23 +88,29 @@ class _HowComputedSectionState extends State<HowComputedSection> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          GestureDetector(
-            onTap: () => setState(() => _expanded = !_expanded),
-            child: Row(
-              children: [
-                Text(
-                  AppLocalizations.of(context)!.todayHowComputedHeader,
-                  style: LifeType.sectionLabel(context).copyWith(
-                    color: LifeTokens.accent,
+          Semantics(
+            button: true,
+            expanded: _expanded,
+            child: GestureDetector(
+              onTap: () => setState(() => _expanded = !_expanded),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      AppLocalizations.of(context)!.todayHowComputedHeader,
+                      style: LifeType.sectionLabel(
+                        context,
+                      ).copyWith(color: LifePalette.of(context).accent),
+                    ),
                   ),
-                ),
-                const Spacer(),
-                Icon(
-                  _expanded ? Icons.expand_less : Icons.expand_more,
-                  color: LifeTokens.accent,
-                  size: 18,
-                ),
-              ],
+                  const SizedBox(width: 12),
+                  Icon(
+                    _expanded ? Icons.expand_less : Icons.expand_more,
+                    color: LifePalette.of(context).accent,
+                    size: 18,
+                  ),
+                ],
+              ),
             ),
           ),
           if (_expanded) ...[
@@ -120,16 +118,15 @@ class _HowComputedSectionState extends State<HowComputedSection> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: LifeTokens.bgInset,
+                color: LifePalette.of(context).bgInset,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
                 widget.explanation,
                 style: LifeType.body(context).copyWith(
                   fontSize: 12,
-                  color: LifeTokens.inkSecondary,
+                  color: LifePalette.of(context).inkSecondary,
                   height: 1.5,
-                  fontFamily: 'monospace',
                 ),
               ),
             ),

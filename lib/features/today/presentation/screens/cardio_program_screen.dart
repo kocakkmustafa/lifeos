@@ -38,22 +38,32 @@ class _CardioProgramScreenState extends ConsumerState<CardioProgramScreen> {
           GlassSection(
             child: Row(
               children: [
-                const Icon(Icons.directions_run,
-                    color: LifeTokens.accent, size: 24),
+                Icon(
+                  Icons.directions_run,
+                  color: LifePalette.of(context).accent,
+                  size: 24,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(vm.programName,
-                          style: LifeType.numInline(context).copyWith(
-                              fontSize: 18, fontWeight: FontWeight.w600)),
+                      Text(
+                        vm.programName,
+                        style: LifeType.numInline(
+                          context,
+                        ).copyWith(fontSize: 18, fontWeight: FontWeight.w600),
+                      ),
                       const SizedBox(height: 4),
                       Text(
                         AppLocalizations.of(context)!.unitMinutesRange(
-                            '${vm.loggedMinutes}', '${vm.targetMinutes}'),
+                          '${vm.loggedMinutes}',
+                          '${vm.targetMinutes}',
+                        ),
                         style: LifeType.caption(context).copyWith(
-                            color: LifeTokens.accent, fontSize: 13),
+                          color: LifePalette.of(context).accent,
+                          fontSize: 13,
+                        ),
                       ),
                     ],
                   ),
@@ -80,8 +90,8 @@ class _CardioProgramScreenState extends ConsumerState<CardioProgramScreen> {
                               ? Icons.check_circle
                               : Icons.radio_button_unchecked,
                           color: sessionDone
-                              ? LifeTokens.accent
-                              : LifeTokens.inkTertiary,
+                              ? LifePalette.of(context).accent
+                              : LifePalette.of(context).inkTertiary,
                           size: 20,
                         ),
                         const SizedBox(width: 12),
@@ -89,23 +99,31 @@ class _CardioProgramScreenState extends ConsumerState<CardioProgramScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(session.name,
-                                  style: LifeType.body(context).copyWith(
-                                      fontWeight: FontWeight.w600)),
+                              Text(
+                                session.name,
+                                style: LifeType.body(
+                                  context,
+                                ).copyWith(fontWeight: FontWeight.w600),
+                              ),
                               if (session.zone != null)
-                                Text(session.zone!,
-                                    style: LifeType.caption(context).copyWith(
-                                        fontSize: 11,
-                                        color: LifeTokens.inkTertiary)),
+                                Text(
+                                  session.zone!,
+                                  style: LifeType.caption(context).copyWith(
+                                    fontSize: 11,
+                                    color: LifePalette.of(context).inkTertiary,
+                                  ),
+                                ),
                             ],
                           ),
                         ),
                         Text(
                           AppLocalizations.of(context)!.unitMinutesRange(
-                              '${session.loggedMinutes}',
-                              '${session.targetMinutes}'),
-                          style: LifeType.numCaption(context)
-                              .copyWith(fontSize: 12),
+                            '${session.loggedMinutes}',
+                            '${session.targetMinutes}',
+                          ),
+                          style: LifeType.numCaption(
+                            context,
+                          ).copyWith(fontSize: 12),
                         ),
                       ],
                     ),
@@ -117,10 +135,14 @@ class _CardioProgramScreenState extends ConsumerState<CardioProgramScreen> {
                           padding: const EdgeInsets.only(right: 8),
                           child: _quickButton(
                             context,
-                            AppLocalizations.of(context)!
-                                .unitMinutesShort('+$min'),
+                            AppLocalizations.of(
+                              context,
+                            )!.unitMinutesShort('+$min'),
                             () => _logMinutes(
-                                session.id, session.name, min.toDouble()),
+                              session.id,
+                              session.name,
+                              min.toDouble(),
+                            ),
                           ),
                         );
                       }).toList(),
@@ -142,22 +164,28 @@ class _CardioProgramScreenState extends ConsumerState<CardioProgramScreen> {
                     keyboardType: TextInputType.number,
                     style: LifeType.numInline(context),
                     decoration: InputDecoration(
-                      hintText: AppLocalizations.of(context)!.todayCardioCustomMinutesHint,
-                      hintStyle: LifeType.body(context)
-                          .copyWith(color: LifeTokens.inkTertiary),
+                      hintText: AppLocalizations.of(
+                        context,
+                      )!.todayCardioCustomMinutesHint,
+                      hintStyle: LifeType.body(
+                        context,
+                      ).copyWith(color: LifePalette.of(context).inkTertiary),
                       border: InputBorder.none,
                     ),
                   ),
                 ),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: LifeTokens.accent,
-                    foregroundColor: LifeTokens.bgPrimary,
+                    backgroundColor: LifePalette.of(context).accent,
+                    foregroundColor: LifePalette.of(context).bgPrimary,
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(
-                        vertical: 14, horizontal: 16),
+                      vertical: 14,
+                      horizontal: 16,
+                    ),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10)),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
                   onPressed: () {
                     final min = double.tryParse(_durationController.text) ?? 0;
@@ -166,10 +194,13 @@ class _CardioProgramScreenState extends ConsumerState<CardioProgramScreen> {
                       _durationController.clear();
                     }
                   },
-                  child: Text(AppLocalizations.of(context)!.todaySaveButtonAlt,
-                      style: LifeType.body(context).copyWith(
-                          color: LifeTokens.bgPrimary,
-                          fontWeight: FontWeight.w600)),
+                  child: Text(
+                    AppLocalizations.of(context)!.todaySaveButtonAlt,
+                    style: LifeType.body(context).copyWith(
+                      color: LifePalette.of(context).bgPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -180,19 +211,21 @@ class _CardioProgramScreenState extends ConsumerState<CardioProgramScreen> {
   }
 
   Future<void> _logMinutes(
-      String sessionId, String sessionName, double minutes) async {
+    String sessionId,
+    String sessionName,
+    double minutes,
+  ) async {
     final date = ref.read(todayDateProvider);
-    await ref.read(healthEntriesProvider(date).notifier).addEntry(
+    await ref
+        .read(healthEntriesProvider(date).notifier)
+        .addEntry(
           DailyEntry(
             date: date,
             trackerType: TrackerTypes.cardioMinutes,
             value: minutes,
             unit: 'min',
             source: EntrySources.manual,
-            meta: {
-              'sessionId': sessionId,
-              'sessionName': sessionName,
-            },
+            meta: {'sessionId': sessionId, 'sessionName': sessionName},
           ),
         );
   }
@@ -206,13 +239,16 @@ class _CardioProgramScreenState extends ConsumerState<CardioProgramScreen> {
         children: [
           CircularProgressIndicator(
             value: progress,
-            backgroundColor: LifeTokens.line,
-            color: LifeTokens.accent,
+            backgroundColor: LifePalette.of(context).line,
+            color: LifePalette.of(context).accent,
             strokeWidth: 4,
           ),
-          Text('${(progress * 100).toInt()}%',
-              style: LifeType.numCaption(context).copyWith(
-                  fontSize: 11, fontWeight: FontWeight.w600)),
+          Text(
+            '${(progress * 100).toInt()}%',
+            style: LifeType.numCaption(
+              context,
+            ).copyWith(fontSize: 11, fontWeight: FontWeight.w600),
+          ),
         ],
       ),
     );
@@ -224,15 +260,18 @@ class _CardioProgramScreenState extends ConsumerState<CardioProgramScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: LifeTokens.bgInset,
+          color: LifePalette.of(context).bgInset,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: LifeTokens.line),
+          border: Border.all(color: LifePalette.of(context).line),
         ),
-        child: Text(label,
-            style: LifeType.numCaption(context).copyWith(
-                color: LifeTokens.accent,
-                fontSize: 12,
-                fontWeight: FontWeight.w600)),
+        child: Text(
+          label,
+          style: LifeType.numCaption(context).copyWith(
+            color: LifePalette.of(context).accent,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
       ),
     );
   }

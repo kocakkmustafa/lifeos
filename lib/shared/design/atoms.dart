@@ -5,9 +5,9 @@
 
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/design/aurora_glass.dart';
 
 // ── PillNav ────────────────────────────────────────────────────────
 //
@@ -63,7 +63,7 @@ class _PillButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: active ? LifeTokens.inkPrimary : Colors.transparent,
+      color: active ? LifePalette.of(context).inkPrimary : Colors.transparent,
       borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
       child: InkWell(
         borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
@@ -74,7 +74,9 @@ class _PillButton extends StatelessWidget {
             label,
             style: LifeType.body(context).copyWith(
               fontSize: 13,
-              color: active ? LifeTokens.bgPrimary : LifeTokens.inkSecondary,
+              color: active
+                  ? LifePalette.of(context).bgPrimary
+                  : LifePalette.of(context).inkSecondary,
               fontWeight: active ? FontWeight.w600 : FontWeight.w400,
             ),
           ),
@@ -95,11 +97,7 @@ class SyncBadge extends StatelessWidget {
   final SyncStatus status;
   final String? label;
 
-  const SyncBadge({
-    super.key,
-    this.status = SyncStatus.synced,
-    this.label,
-  });
+  const SyncBadge({super.key, this.status = SyncStatus.synced, this.label});
 
   @override
   Widget build(BuildContext context) {
@@ -113,7 +111,7 @@ class SyncBadge extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _pulse(),
+        _pulse(context),
         const SizedBox(width: 8),
         Text(
           label ?? _defaultLabel(status),
@@ -123,29 +121,29 @@ class SyncBadge extends StatelessWidget {
     );
   }
 
-  Widget _pulse() {
+  Widget _pulse(BuildContext context) {
     switch (status) {
       case SyncStatus.synced:
-        return const _Dot(color: LifeTokens.success);
+        return _Dot(color: LifePalette.of(context).success);
       case SyncStatus.syncing:
-        return const _Dot(color: LifeTokens.warning);
+        return _Dot(color: LifePalette.of(context).warning);
       case SyncStatus.offline:
         return Container(
           width: 8,
           height: 8,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            border: Border.all(color: LifeTokens.inkTertiary),
+            border: Border.all(color: LifePalette.of(context).inkTertiary),
           ),
         );
     }
   }
 
   static String _defaultLabel(SyncStatus s) => switch (s) {
-        SyncStatus.synced => 'Synced',
-        SyncStatus.syncing => 'Syncing…',
-        SyncStatus.offline => 'Offline',
-      };
+    SyncStatus.synced => 'Synced',
+    SyncStatus.syncing => 'Syncing…',
+    SyncStatus.offline => 'Offline',
+  };
 }
 
 class _Dot extends StatelessWidget {
@@ -172,7 +170,7 @@ class DomainDot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _Dot(color: LifeTokens.domain(domain), size: size);
+    return _Dot(color: LifePalette.of(context).domain(domain), size: size);
   }
 }
 
@@ -205,10 +203,10 @@ class MetricRow extends StatelessWidget {
       decoration: BoxDecoration(
         border: Border(
           top: showTopBorder
-              ? const BorderSide(color: LifeTokens.line)
+              ? BorderSide(color: LifePalette.of(context).line)
               : BorderSide.none,
           bottom: showBottomBorder
-              ? const BorderSide(color: LifeTokens.line)
+              ? BorderSide(color: LifePalette.of(context).line)
               : BorderSide.none,
         ),
       ),
@@ -221,7 +219,7 @@ class MetricRow extends StatelessWidget {
               label,
               style: LifeType.body(context).copyWith(
                 fontSize: 14,
-                color: LifeTokens.inkSecondary,
+                color: LifePalette.of(context).inkSecondary,
               ),
             ),
           ),
@@ -245,7 +243,7 @@ class ProgressLine extends StatelessWidget {
   final String label;
   final double progress; // 0..1
   final String? trailing; // e.g. "68%", "₺820/2.000"
-  final Color tone;
+  final Color? tone;
   final double width; // override the fixed label width
 
   const ProgressLine({
@@ -253,7 +251,7 @@ class ProgressLine extends StatelessWidget {
     required this.label,
     required this.progress,
     this.trailing,
-    this.tone = LifeTokens.accent,
+    this.tone,
     this.width = 90,
   });
 
@@ -275,7 +273,7 @@ class ProgressLine extends StatelessWidget {
           child: Container(
             height: 4,
             decoration: BoxDecoration(
-              color: LifeTokens.bgInset,
+              color: LifePalette.of(context).bgInset,
               borderRadius: BorderRadius.circular(2),
             ),
             child: FractionallySizedBox(
@@ -283,7 +281,7 @@ class ProgressLine extends StatelessWidget {
               widthFactor: clamped.toDouble(),
               child: Container(
                 decoration: BoxDecoration(
-                  color: tone,
+                  color: tone ?? LifePalette.of(context).accent,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -339,17 +337,19 @@ class TimelineRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final titleColor = dim
-        ? LifeTokens.inkTertiary
-        : (done ? LifeTokens.inkSecondary : LifeTokens.inkPrimary);
+        ? LifePalette.of(context).inkTertiary
+        : (done
+              ? LifePalette.of(context).inkSecondary
+              : LifePalette.of(context).inkPrimary);
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 14),
       decoration: BoxDecoration(
         border: Border(
           top: showTopBorder
-              ? const BorderSide(color: LifeTokens.line)
+              ? BorderSide(color: LifePalette.of(context).line)
               : BorderSide.none,
           bottom: showBottomBorder
-              ? const BorderSide(color: LifeTokens.line)
+              ? BorderSide(color: LifePalette.of(context).line)
               : BorderSide.none,
         ),
       ),
@@ -370,7 +370,7 @@ class TimelineRow extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: GoogleFonts.fraunces(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
                     color: titleColor,
@@ -383,8 +383,8 @@ class TimelineRow extends StatelessWidget {
                     detail!,
                     style: LifeType.caption(context).copyWith(
                       color: dim
-                          ? LifeTokens.inkTertiary
-                          : LifeTokens.inkSecondary,
+                          ? LifePalette.of(context).inkTertiary
+                          : LifePalette.of(context).inkSecondary,
                     ),
                   ),
                 ],
@@ -399,10 +399,11 @@ class TimelineRow extends StatelessWidget {
                 trailing!,
                 style: LifeType.numInline(context).copyWith(
                   fontSize: 13,
-                  color: trailingColor ??
+                  color:
+                      trailingColor ??
                       (dim
-                          ? LifeTokens.inkTertiary
-                          : LifeTokens.inkSecondary),
+                          ? LifePalette.of(context).inkTertiary
+                          : LifePalette.of(context).inkSecondary),
                 ),
               ),
             ),
@@ -427,14 +428,14 @@ class AiCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      decoration: const BoxDecoration(
-        color: LifeTokens.bgInset,
-        borderRadius: BorderRadius.only(
+      decoration: BoxDecoration(
+        color: LifePalette.of(context).bgInset,
+        borderRadius: const BorderRadius.only(
           topRight: Radius.circular(4),
           bottomRight: Radius.circular(4),
         ),
         border: Border(
-          left: BorderSide(color: LifeTokens.accent, width: 2),
+          left: BorderSide(color: LifePalette.of(context).accent, width: 2),
         ),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -450,21 +451,22 @@ class AiCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                 decoration: BoxDecoration(
-                  color: LifeTokens.accentSoft,
+                  color: LifePalette.of(context).accentSoft,
                   borderRadius: BorderRadius.circular(4),
                 ),
-                child: Text('AI',
-                    style: LifeType.caption(context).copyWith(
-                      color: LifeTokens.accent,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.5,
-                    )),
+                child: Text(
+                  'AI',
+                  style: LifeType.caption(context).copyWith(
+                    color: LifePalette.of(context).accent,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.5,
+                  ),
+                ),
               ),
               if (roleTag != null) ...[
                 const SizedBox(width: 8),
                 Expanded(
-                  child:
-                      Text(roleTag!, style: LifeType.sectionLabel(context)),
+                  child: Text(roleTag!, style: LifeType.sectionLabel(context)),
                 ),
               ],
             ],
@@ -506,10 +508,10 @@ class RitualCheckbox extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border(
             top: showTopBorder
-                ? const BorderSide(color: LifeTokens.line)
+                ? BorderSide(color: LifePalette.of(context).line)
                 : BorderSide.none,
             bottom: showBottomBorder
-                ? const BorderSide(color: LifeTokens.line)
+                ? BorderSide(color: LifePalette.of(context).line)
                 : BorderSide.none,
           ),
         ),
@@ -523,11 +525,12 @@ class RitualCheckbox extends StatelessWidget {
                 style: LifeType.body(context).copyWith(
                   fontSize: 14,
                   color: done
-                      ? LifeTokens.inkTertiary
-                      : LifeTokens.inkPrimary,
-                  decoration:
-                      done ? TextDecoration.lineThrough : TextDecoration.none,
-                  decorationColor: LifeTokens.inkTertiary,
+                      ? LifePalette.of(context).inkTertiary
+                      : LifePalette.of(context).inkPrimary,
+                  decoration: done
+                      ? TextDecoration.lineThrough
+                      : TextDecoration.none,
+                  decorationColor: LifePalette.of(context).inkTertiary,
                 ),
               ),
             ),
@@ -548,14 +551,20 @@ class _CheckBox extends StatelessWidget {
       width: 14,
       height: 14,
       decoration: BoxDecoration(
-        color: done ? LifeTokens.inkPrimary : Colors.transparent,
+        color: done ? LifePalette.of(context).inkPrimary : Colors.transparent,
         border: Border.all(
-          color: done ? LifeTokens.inkPrimary : LifeTokens.inkTertiary,
+          color: done
+              ? LifePalette.of(context).inkPrimary
+              : LifePalette.of(context).inkTertiary,
         ),
         borderRadius: BorderRadius.circular(3),
       ),
       child: done
-          ? const Icon(Icons.check, size: 10, color: LifeTokens.bgPrimary)
+          ? Icon(
+              Icons.check,
+              size: 10,
+              color: LifePalette.of(context).bgPrimary,
+            )
           : null,
     );
   }
@@ -583,7 +592,7 @@ class EmptyState extends StatelessWidget {
       child: Column(
         children: [
           if (icon != null) ...[
-            Icon(icon, color: LifeTokens.inkTertiary, size: 24),
+            Icon(icon, color: LifePalette.of(context).inkTertiary, size: 24),
             const SizedBox(height: 16),
           ],
           Text(
@@ -591,7 +600,7 @@ class EmptyState extends StatelessWidget {
             textAlign: TextAlign.center,
             style: LifeType.body(context).copyWith(
               fontSize: 14,
-              color: LifeTokens.inkSecondary,
+              color: LifePalette.of(context).inkSecondary,
             ),
           ),
           if (cta != null && onCta != null) ...[
@@ -614,7 +623,7 @@ class EmptyState extends StatelessWidget {
                       cta!,
                       style: LifeType.body(context).copyWith(
                         fontSize: 13,
-                        color: LifeTokens.accent,
+                        color: LifePalette.of(context).accent,
                       ),
                     ),
                   ),
@@ -646,7 +655,7 @@ class ChipAtom extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: LifeTokens.bgPrimary,
+      color: LifePalette.of(context).bgPrimary,
       borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
       child: InkWell(
         onTap: onTap,
@@ -655,7 +664,9 @@ class ChipAtom extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
             border: Border.all(
-              color: accent ? LifeTokens.accent : LifeTokens.line,
+              color: accent
+                  ? LifePalette.of(context).accent
+                  : LifePalette.of(context).line,
             ),
             borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
           ),
@@ -666,17 +677,22 @@ class ChipAtom extends StatelessWidget {
                 Icon(
                   leading,
                   size: 14,
-                  color:
-                      accent ? LifeTokens.accent : LifeTokens.inkSecondary,
+                  color: accent
+                      ? LifePalette.of(context).accent
+                      : LifePalette.of(context).inkSecondary,
                 ),
                 const SizedBox(width: 6),
               ],
-              Text(
-                label,
-                style: LifeType.body(context).copyWith(
-                  fontSize: 13,
-                  color:
-                      accent ? LifeTokens.accent : LifeTokens.inkSecondary,
+              Flexible(
+                fit: FlexFit.loose,
+                child: Text(
+                  label,
+                  style: LifeType.body(context).copyWith(
+                    fontSize: 13,
+                    color: accent
+                        ? LifePalette.of(context).accent
+                        : LifePalette.of(context).inkSecondary,
+                  ),
                 ),
               ),
             ],
@@ -757,25 +773,25 @@ class LifeButton extends StatelessWidget {
     final disabled = onPressed == null;
     final (bg, fg, border) = switch (style) {
       LifeButtonStyle.primary => (
-          LifeTokens.inkPrimary,
-          LifeTokens.bgPrimary,
-          LifeTokens.inkPrimary,
-        ),
+        LifePalette.of(context).inkPrimary,
+        LifePalette.of(context).bgPrimary,
+        LifePalette.of(context).inkPrimary,
+      ),
       LifeButtonStyle.accent => (
-          LifeTokens.accent,
-          LifeTokens.onAccent,
-          LifeTokens.accent,
-        ),
+        LifePalette.of(context).accent,
+        LifePalette.of(context).onAccent,
+        LifePalette.of(context).accent,
+      ),
       LifeButtonStyle.ghost => (
-          Colors.transparent,
-          LifeTokens.inkPrimary,
-          Colors.transparent,
-        ),
+        Colors.transparent,
+        LifePalette.of(context).inkPrimary,
+        Colors.transparent,
+      ),
       LifeButtonStyle.danger => (
-          LifeTokens.danger,
-          LifeTokens.onAccent,
-          LifeTokens.danger,
-        ),
+        LifePalette.of(context).danger,
+        LifePalette.of(context).onAccent,
+        LifePalette.of(context).danger,
+      ),
     };
 
     return Opacity(
@@ -799,12 +815,15 @@ class LifeButton extends StatelessWidget {
                   Icon(icon, size: 16, color: fg),
                   const SizedBox(width: 8),
                 ],
-                Text(
-                  label,
-                  style: LifeType.body(context).copyWith(
-                    fontSize: 13,
-                    color: fg,
-                    fontWeight: FontWeight.w500,
+                Flexible(
+                  fit: FlexFit.loose,
+                  child: Text(
+                    label,
+                    style: LifeType.body(context).copyWith(
+                      fontSize: 13,
+                      color: fg,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ],
@@ -823,13 +842,13 @@ class LifeButton extends StatelessWidget {
 
 class Sparkline extends StatelessWidget {
   final List<double> values;
-  final Color color;
+  final Color? color;
   final double strokeWidth;
   final double? height;
   const Sparkline({
     super.key,
     required this.values,
-    this.color = LifeTokens.inkPrimary,
+    this.color,
     this.strokeWidth = 1.2,
     this.height = 24,
   });
@@ -842,7 +861,7 @@ class Sparkline extends StatelessWidget {
         size: Size.infinite,
         painter: _SparklinePainter(
           values: values,
-          color: color,
+          color: color ?? LifePalette.of(context).inkPrimary,
           strokeWidth: strokeWidth,
         ),
       ),
@@ -923,52 +942,96 @@ class LifeBottomTabBar extends StatelessWidget {
   final List<BottomTabItem> items;
   final String selectedId;
   final ValueChanged<String> onChanged;
-
   const LifeBottomTabBar({
     super.key,
     required this.items,
     required this.selectedId,
     required this.onChanged,
-  });
+  }) : assert(items.length > 1);
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: LifeTokens.bgPrimary,
-        border: Border(top: BorderSide(color: LifeTokens.line)),
-      ),
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        children: items.map((it) {
-          final active = it.id == selectedId;
-          return Expanded(
-            child: Semantics(
-              button: true,
-              selected: active,
-              label: it.label,
-              child: InkWell(
-                onTap: () => onChanged(it.id),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  child: Center(
-                    child: Text(
-                      it.label,
-                      style: LifeType.body(context).copyWith(
-                        fontSize: 13,
-                        fontWeight:
-                            active ? FontWeight.w600 : FontWeight.w400,
-                        color: active
-                            ? LifeTokens.inkPrimary
-                            : LifeTokens.inkTertiary,
+    final index = items
+        .indexWhere((item) => item.id == selectedId)
+        .clamp(0, items.length - 1);
+    final scale = MediaQuery.textScalerOf(context).scale(13) / 13;
+    final height = math.max(54.0, 36 * scale + 12);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 8, 14, 10),
+      child: LifeGlass(
+        level: GlassLevel.navigation,
+        borderRadius: BorderRadius.circular(26),
+        padding: const EdgeInsets.all(5),
+        child: LayoutBuilder(
+          builder: (context, constraints) => SizedBox(
+            height: height,
+            child: Stack(
+              children: [
+                AnimatedAlign(
+                  duration: AuroraSettings.still(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 280),
+                  curve: Curves.easeOutCubic,
+                  alignment: Alignment(-1 + 2 * index / (items.length - 1), 0),
+                  child: SizedBox(
+                    width: constraints.maxWidth / items.length,
+                    height: height,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: LifePalette.of(context).accentSoft,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: LifePalette.of(context).glassHighlight,
+                        ),
                       ),
+                      child: const SizedBox.expand(),
                     ),
                   ),
                 ),
-              ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final item in items)
+                      Expanded(
+                        child: Semantics(
+                          button: true,
+                          selected: item.id == selectedId,
+                          label: item.label,
+                          excludeSemantics: true,
+                          onTap: () => onChanged(item.id),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(20),
+                            onTap: () => onChanged(item.id),
+                            child: Center(
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 3,
+                                ),
+                                child: Text(
+                                  item.label,
+                                  textAlign: TextAlign.center,
+                                  style: LifeType.body(context).copyWith(
+                                    fontSize: 13,
+                                    height: 1.2,
+                                    fontWeight: item.id == selectedId
+                                        ? FontWeight.w600
+                                        : FontWeight.w400,
+                                    color: item.id == selectedId
+                                        ? LifePalette.of(context).accent
+                                        : LifePalette.of(context).inkSecondary,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
             ),
-          );
-        }).toList(),
+          ),
+        ),
       ),
     );
   }
@@ -996,42 +1059,50 @@ class LifeTopBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final canPop = showBack || Navigator.of(context).canPop();
-    return Container(
-      height: 54,
+    return LifeGlass(
+      level: GlassLevel.control,
+      borderRadius: BorderRadius.zero,
       padding: const EdgeInsets.symmetric(horizontal: 20),
-      decoration: const BoxDecoration(
-        color: LifeTokens.bgPrimary,
-        border: Border(bottom: BorderSide(color: LifeTokens.line)),
-      ),
-      child: Row(
-        children: [
-          if (canPop) ...[
-            InkWell(
-              onTap: () => Navigator.of(context).maybePop(),
-              borderRadius: BorderRadius.circular(20),
-              child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-                child: Icon(Icons.arrow_back_ios_new,
-                    size: 16, color: LifeTokens.inkPrimary),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight: math.max(54, MediaQuery.textScalerOf(context).scale(24) + 24),
+        ),
+        child: Row(
+          children: [
+            if (canPop) ...[
+              InkWell(
+                onTap: () => Navigator.of(context).maybePop(),
+                borderRadius: BorderRadius.circular(20),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 6,
+                  ),
+                  child: Icon(
+                    Icons.arrow_back_ios_new,
+                    size: 16,
+                    color: LifePalette.of(context).inkPrimary,
+                  ),
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
+              const SizedBox(width: 8),
+            ],
+            if (leftLabel != null)
+              Expanded(
+                child: Text(
+                  leftLabel!,
+                  style: LifeType.caption(context).copyWith(fontSize: 12),
+                ),
+              )
+            else
+              const Spacer(),
+            if (sync != null) ...[
+              SyncBadge(status: sync!),
+              const SizedBox(width: 12),
+            ],
+            ...?trailing,
           ],
-          if (leftLabel != null)
-            Expanded(
-              child: Text(
-                leftLabel!,
-                style: LifeType.caption(context).copyWith(fontSize: 12),
-              ),
-            )
-          else
-            const Spacer(),
-          if (sync != null) ...[
-            SyncBadge(status: sync!),
-            const SizedBox(width: 12),
-          ],
-          ...?trailing,
-        ],
+        ),
       ),
     );
   }
@@ -1062,14 +1133,16 @@ class LifePageScaffold extends StatelessWidget {
     // sizing when nested inside a ShellRoute. Top + body + bottom render at
     // their intrinsic sizes inside a single SafeArea.
     return Scaffold(
-      backgroundColor: LifeTokens.bgPrimary,
-      body: SafeArea(
-        child: Column(
-          children: [
-            ?topBar,
-            Expanded(child: child),
-            ?bottomBar,
-          ],
+      backgroundColor: LifePalette.of(context).bgPrimary,
+      body: AuroraBackdrop(
+        child: SafeArea(
+          child: Column(
+            children: [
+              ?topBar,
+              Expanded(child: child),
+              ?bottomBar,
+            ],
+          ),
         ),
       ),
       floatingActionButton: floatingAction,

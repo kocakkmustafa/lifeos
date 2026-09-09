@@ -29,13 +29,18 @@ class HealthScoreDetailScreen extends ConsumerWidget {
     return LifePageScaffold(
       topBar: LifeTopBar(leftLabel: l10n.healthWellnessTopBarLabel),
       child: asyncUhi.when(
-        loading: () => const Center(
-            child: CircularProgressIndicator(color: LifeTokens.accent)),
+        loading: () => Center(
+          child: CircularProgressIndicator(
+            color: LifePalette.of(context).accent,
+          ),
+        ),
         error: (e, _) => Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Text(l10n.healthScoreLoadError,
-                style: LifeType.caption(context)),
+            child: Text(
+              l10n.healthScoreLoadError,
+              style: LifeType.caption(context),
+            ),
           ),
         ),
         data: (uhi) {
@@ -69,22 +74,29 @@ class _ScoreBody extends StatelessWidget {
 
     // Ağırlığı büyükten küçüğe: skoru en çok neyin belirlediği önce görünür.
     final dims = uhi.appliedWeights.keys.toList()
-      ..sort((a, b) =>
-          (uhi.appliedWeights[b] ?? 0).compareTo(uhi.appliedWeights[a] ?? 0));
+      ..sort(
+        (a, b) =>
+            (uhi.appliedWeights[b] ?? 0).compareTo(uhi.appliedWeights[a] ?? 0),
+      );
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.healthWellnessScoreTitle,
-              style: LifeType.h1(context).copyWith(fontSize: 24)),
+          Text(
+            l10n.healthWellnessScoreTitle,
+            style: LifeType.h1(context).copyWith(fontSize: 24),
+          ),
           const SizedBox(height: 4),
           // Trend-önce sunum: skor bir GÜN değil, bir PENCERE anlatır.
           Text(
-              l10n.healthScoreWindow(
-                  fmt.format(uhi.rangeStart), fmt.format(uhi.rangeEnd)),
-              style: LifeType.caption(context)),
+            l10n.healthScoreWindow(
+              fmt.format(uhi.rangeStart),
+              fmt.format(uhi.rangeEnd),
+            ),
+            style: LifeType.caption(context),
+          ),
           const SizedBox(height: LifeTokens.space5),
 
           // Üst skor + güven
@@ -96,18 +108,21 @@ class _ScoreBody extends StatelessWidget {
                   style: LifeType.numLarge(context).copyWith(
                     fontSize: 64,
                     fontWeight: FontWeight.w600,
-                    color: _scoreColor(uhi.totalScore),
+                    color: _scoreColor(context, uhi.totalScore),
                   ),
                 ),
-                Text(l10n.healthTotalWellness,
-                    textAlign: TextAlign.center,
-                    style: LifeType.caption(context)),
+                Text(
+                  l10n.healthTotalWellness,
+                  textAlign: TextAlign.center,
+                  style: LifeType.caption(context),
+                ),
                 const SizedBox(height: 4),
                 Text(
-                    l10n.healthScoreConfidencePct(
-                        (uhi.totalConfidence * 100).toInt()),
-                    style: LifeType.sectionLabel(context)
-                        .copyWith(fontSize: 10)),
+                  l10n.healthScoreConfidencePct(
+                    (uhi.totalConfidence * 100).toInt(),
+                  ),
+                  style: LifeType.sectionLabel(context).copyWith(fontSize: 10),
+                ),
               ],
             ),
           ),
@@ -118,20 +133,24 @@ class _ScoreBody extends StatelessWidget {
               padding: const EdgeInsets.all(12),
               margin: const EdgeInsets.only(bottom: 20),
               decoration: BoxDecoration(
-                color: LifeTokens.warning.withValues(alpha: 0.12),
+                color: LifePalette.of(context).warning.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
                 border: Border.all(
-                    color: LifeTokens.warning.withValues(alpha: 0.3)),
+                  color: LifePalette.of(context).warning.withValues(alpha: 0.3),
+                ),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.warning_amber_rounded,
-                      color: LifeTokens.warning),
+                  Icon(
+                    Icons.warning_amber_rounded,
+                    color: LifePalette.of(context).warning,
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
                       l10n.healthLowConfidenceWarning(
-                          (uhi.totalConfidence * 100).toInt()),
+                        (uhi.totalConfidence * 100).toInt(),
+                      ),
                       style: LifeType.body(context).copyWith(fontSize: 13),
                     ),
                   ),
@@ -139,8 +158,10 @@ class _ScoreBody extends StatelessWidget {
               ),
             ),
 
-          Text(l10n.healthDomainDistribution,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            l10n.healthDomainDistribution,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: 12),
           for (final dim in dims) _dimCard(context, dim),
 
@@ -151,23 +172,27 @@ class _ScoreBody extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: LifeTokens.bgInset,
+              color: LifePalette.of(context).bgInset,
               borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-              border: Border.all(color: LifeTokens.line),
+              border: Border.all(color: LifePalette.of(context).line),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(l10n.healthHowShrinkage,
-                    style: LifeType.body(context)
-                        .copyWith(fontSize: 13, height: 1.5)),
+                Text(
+                  l10n.healthHowShrinkage,
+                  style: LifeType.body(
+                    context,
+                  ).copyWith(fontSize: 13, height: 1.5),
+                ),
                 const SizedBox(height: 10),
                 Text(
                   l10n.healthHowDataQuality(
-                      uhi.explanation.dataQuality.activeDimensions,
-                      uhi.explanation.dataQuality.totalDimensions,
-                      (uhi.explanation.dataQuality.averageConfidence * 100)
-                          .toInt()),
+                    uhi.explanation.dataQuality.activeDimensions,
+                    uhi.explanation.dataQuality.totalDimensions,
+                    (uhi.explanation.dataQuality.averageConfidence * 100)
+                        .toInt(),
+                  ),
                   style: LifeType.body(context).copyWith(fontSize: 13),
                 ),
                 for (final entry
@@ -175,25 +200,25 @@ class _ScoreBody extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
                     child: Text(
-                      l10n.healthHowExcludedNoData(
-                          _dimLabel(l10n, entry.key)),
-                      style: LifeType.caption(context)
-                          .copyWith(fontSize: 12.5),
+                      l10n.healthHowExcludedNoData(_dimLabel(l10n, entry.key)),
+                      style: LifeType.caption(context).copyWith(fontSize: 12.5),
                     ),
                   ),
                 if (uhi.strainModifier != 0) ...[
                   const SizedBox(height: 10),
                   Text(
-                      l10n.healthHowStrain(
-                          uhi.strainModifier.toStringAsFixed(1)),
-                      style: LifeType.body(context).copyWith(fontSize: 13)),
+                    l10n.healthHowStrain(uhi.strainModifier.toStringAsFixed(1)),
+                    style: LifeType.body(context).copyWith(fontSize: 13),
+                  ),
                 ],
                 if (uhi.autonomicModifier != 0) ...[
                   const SizedBox(height: 6),
                   Text(
-                      l10n.healthHowAutonomic(
-                          uhi.autonomicModifier.toStringAsFixed(1)),
-                      style: LifeType.body(context).copyWith(fontSize: 13)),
+                    l10n.healthHowAutonomic(
+                      uhi.autonomicModifier.toStringAsFixed(1),
+                    ),
+                    style: LifeType.body(context).copyWith(fontSize: 13),
+                  ),
                 ],
               ],
             ),
@@ -224,9 +249,9 @@ class _ScoreBody extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: LifeTokens.bgInset,
+        color: LifePalette.of(context).bgInset,
         borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-        border: Border.all(color: LifeTokens.line),
+        border: Border.all(color: LifePalette.of(context).line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -234,13 +259,17 @@ class _ScoreBody extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(_dimLabel(l10n, dim),
-                  style: LifeType.h2(context).copyWith(fontSize: 17)),
+              Text(
+                _dimLabel(l10n, dim),
+                style: LifeType.h2(context).copyWith(fontSize: 17),
+              ),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
-                  color: _scoreColor(adjusted).withValues(alpha: 0.12),
+                  color: _scoreColor(context, adjusted).withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
@@ -248,7 +277,7 @@ class _ScoreBody extends StatelessWidget {
                   style: LifeType.numInline(context).copyWith(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: _scoreColor(adjusted),
+                    color: _scoreColor(context, adjusted),
                   ),
                 ),
               ),
@@ -256,16 +285,21 @@ class _ScoreBody extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            l10n.healthHowWeightConf((weight * 100).toInt(),
-                ((sub?.confidence ?? 0) * 100).toInt()),
+            l10n.healthHowWeightConf(
+              (weight * 100).toInt(),
+              ((sub?.confidence ?? 0) * 100).toInt(),
+            ),
             style: LifeType.caption(context).copyWith(fontSize: 12.5),
           ),
           if ((sub?.guidelineRef ?? '').isNotEmpty) ...[
             const SizedBox(height: 4),
             // Bilimsel referans (ör. "AASM 2015") — evrensel atıf, çevrilmez.
-            Text(sub!.guidelineRef,
-                style: LifeType.caption(context).copyWith(
-                    fontSize: 11.5, fontStyle: FontStyle.italic)),
+            Text(
+              sub!.guidelineRef,
+              style: LifeType.caption(
+                context,
+              ).copyWith(fontSize: 11.5, fontStyle: FontStyle.italic),
+            ),
           ],
         ],
       ),
@@ -289,9 +323,9 @@ class _ScoreBody extends StatelessWidget {
     }
   }
 
-  static Color _scoreColor(double score) {
-    if (score >= 80) return LifeTokens.success;
-    if (score >= 50) return LifeTokens.accent;
-    return LifeTokens.danger;
+  static Color _scoreColor(BuildContext context, double score) {
+    if (score >= 80) return LifePalette.of(context).success;
+    if (score >= 50) return LifePalette.of(context).accent;
+    return LifePalette.of(context).danger;
   }
 }

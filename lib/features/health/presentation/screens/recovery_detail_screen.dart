@@ -76,18 +76,28 @@ class RecoveryDetailScreen extends ConsumerWidget {
     final rhrVmAsync = ref.watch(rhrTrendVMProvider);
 
     return Scaffold(
-      backgroundColor: LifeTokens.bgPrimary,
+      backgroundColor: LifePalette.of(context).bgPrimary,
       appBar: AppBar(
-        title: Text(l10n.healthRecoveryScreenTitle,
-            style: const TextStyle(
-                color: LifeTokens.inkPrimary, fontWeight: FontWeight.w600)),
-        backgroundColor: LifeTokens.bgPrimary, scrolledUnderElevation: 0,
+        title: Text(
+          l10n.healthRecoveryScreenTitle,
+          style: TextStyle(
+            color: LifePalette.of(context).inkPrimary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        backgroundColor: LifePalette.of(context).bgPrimary,
+        scrolledUnderElevation: 0,
         elevation: 0,
-        iconTheme: const IconThemeData(color: LifeTokens.inkPrimary, size: 18),
+        iconTheme: IconThemeData(
+          color: LifePalette.of(context).inkPrimary,
+          size: 18,
+        ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.add_circle_outline,
-                color: LifeTokens.accent),
+            icon: Icon(
+              Icons.add_circle_outline,
+              color: LifePalette.of(context).accent,
+            ),
             onPressed: () => context.push('/today/health/sleep'),
             tooltip: l10n.healthRecoveryLogTooltip,
           ),
@@ -101,20 +111,25 @@ class RecoveryDetailScreen extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: LifeTokens.bgInset,
+                color: LifePalette.of(context).bgInset,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: LifeTokens.line),
+                border: Border.all(color: LifePalette.of(context).line),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.info_outline,
-                      color: LifeTokens.accent, size: 18),
+                  Icon(
+                    Icons.info_outline,
+                    color: LifePalette.of(context).accent,
+                    size: 18,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       l10n.healthRecoveryAasmDisclaimer,
-                      style: const TextStyle(
-                          color: LifeTokens.inkSecondary, fontSize: 10),
+                      style: TextStyle(
+                        color: LifePalette.of(context).inkSecondary,
+                        fontSize: 10,
+                      ),
                     ),
                   ),
                 ],
@@ -141,14 +156,17 @@ class RecoveryDetailScreen extends ConsumerWidget {
                       data: (vm) => _SleepDurationCard(vm: vm),
                       loading: () =>
                           const Center(child: CircularProgressIndicator()),
-                      error: (_, _) => Text(l10n.healthRecoverySleepError,
-                          style: const TextStyle(color: LifeTokens.danger)),
+                      error: (_, _) => Text(
+                        l10n.healthRecoverySleepError,
+                        style: TextStyle(color: LifePalette.of(context).danger),
+                      ),
                     ),
                     const SizedBox(height: 12),
 
                     // Sleep Debt
                     sleepVmAsync.when(
-                      data: (vm) => _SleepDebtCard(debtHours: vm.sleepDebtHours),
+                      data: (vm) =>
+                          _SleepDebtCard(debtHours: vm.sleepDebtHours),
                       loading: () => const SizedBox(),
                       error: (_, _) => const SizedBox(),
                     ),
@@ -160,7 +178,7 @@ class RecoveryDetailScreen extends ConsumerWidget {
                         title: l10n.healthRecoveryHrvTitle,
                         vm: vm,
                         unit: l10n.healthRecoveryUnitMs,
-                        color: LifeTokens.success,
+                        color: LifePalette.of(context).success,
                         note: l10n.healthRecoveryHrvNote,
                       ),
                       loading: () => const SizedBox(),
@@ -174,7 +192,7 @@ class RecoveryDetailScreen extends ConsumerWidget {
                         title: l10n.healthRecoveryRhrTitle,
                         vm: vm,
                         unit: l10n.healthRecoveryUnitBpm,
-                        color: LifeTokens.accent,
+                        color: LifePalette.of(context).accent,
                         note: l10n.healthRecoveryRhrNote,
                       ),
                       loading: () => const SizedBox(),
@@ -193,7 +211,7 @@ class RecoveryDetailScreen extends ConsumerWidget {
                               GlassCardHeader(
                                 title: l10n.healthRecoveryReadinessTitle,
                                 icon: Icons.flash_on,
-                                accentColor: LifeTokens.warning,
+                                accentColor: LifePalette.of(context).warning,
                               ),
                               const SizedBox(height: 12),
                               Center(
@@ -201,8 +219,8 @@ class RecoveryDetailScreen extends ConsumerWidget {
                                   result.readinessScore.toStringAsFixed(0),
                                   style: TextStyle(
                                     color: result.readinessScore >= 70
-                                        ? LifeTokens.success
-                                        : LifeTokens.warning,
+                                        ? LifePalette.of(context).success
+                                        : LifePalette.of(context).warning,
                                     fontSize: 48,
                                     fontWeight: FontWeight.w800,
                                   ),
@@ -210,30 +228,44 @@ class RecoveryDetailScreen extends ConsumerWidget {
                               ),
                               Center(
                                 child: Text(
-                                  _recoveryLevelLabel(l10n, result.readinessLevel),
-                                  style: const TextStyle(
-                                      color: LifeTokens.inkSecondary,
-                                      fontSize: 14),
+                                  _recoveryLevelLabel(
+                                    l10n,
+                                    result.readinessLevel,
+                                  ),
+                                  style: TextStyle(
+                                    color: LifePalette.of(context).inkSecondary,
+                                    fontSize: 14,
+                                  ),
                                 ),
                               ),
                               const SizedBox(height: 8),
-                              ...result.recommendations.map((r) => Padding(
-                                    padding: const EdgeInsets.only(top: 4),
-                                    child: Row(
-                                      children: [
-                                        const Icon(Icons.arrow_right,
-                                            color: LifeTokens.inkTertiary,
-                                            size: 16),
-                                        Expanded(
-                                          child: Text(_recoveryRecLabel(l10n, r),
-                                              style: const TextStyle(
-                                                  color:
-                                                      LifeTokens.inkSecondary,
-                                                  fontSize: 11)),
+                              ...result.recommendations.map(
+                                (r) => Padding(
+                                  padding: const EdgeInsets.only(top: 4),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.arrow_right,
+                                        color: LifePalette.of(
+                                          context,
+                                        ).inkTertiary,
+                                        size: 16,
+                                      ),
+                                      Expanded(
+                                        child: Text(
+                                          _recoveryRecLabel(l10n, r),
+                                          style: TextStyle(
+                                            color: LifePalette.of(
+                                              context,
+                                            ).inkSecondary,
+                                            fontSize: 11,
+                                          ),
                                         ),
-                                      ],
-                                    ),
-                                  )),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
                             ],
                           ),
                         );
@@ -246,8 +278,10 @@ class RecoveryDetailScreen extends ConsumerWidget {
                 );
               },
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (_, _) => Text(l10n.healthRecoverySleepError,
-                  style: const TextStyle(color: LifeTokens.danger)),
+              error: (_, _) => Text(
+                l10n.healthRecoverySleepError,
+                style: TextStyle(color: LifePalette.of(context).danger),
+              ),
             ),
           ],
         ),
@@ -270,23 +304,30 @@ class _SleepDurationCard extends StatelessWidget {
           GlassCardHeader(
             title: l10n.healthRecoverySleepDurationTitle,
             icon: Icons.bedtime,
-            accentColor: LifeTokens.accent,
+            accentColor: LifePalette.of(context).accent,
           ),
           const SizedBox(height: 12),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(l10n.healthRecoverySevenDayAvg(vm.averageHours.toStringAsFixed(1)),
-                  style: const TextStyle(
-                      color: LifeTokens.inkPrimary,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold)),
+              Text(
+                l10n.healthRecoverySevenDayAvg(
+                  vm.averageHours.toStringAsFixed(1),
+                ),
+                style: TextStyle(
+                  color: LifePalette.of(context).inkPrimary,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
               Text(
                 vm.meetsAASM
                     ? l10n.healthRecoveryMeetsAasm
                     : l10n.healthRecoveryBelowAasm,
                 style: TextStyle(
-                  color: vm.meetsAASM ? LifeTokens.success : LifeTokens.warning,
+                  color: vm.meetsAASM
+                      ? LifePalette.of(context).success
+                      : LifePalette.of(context).warning,
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                 ),
@@ -306,16 +347,20 @@ class _SleepDurationCard extends StatelessWidget {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
-                        Text(h.toStringAsFixed(1),
-                            style: const TextStyle(
-                                color: LifeTokens.inkTertiary, fontSize: 8)),
+                        Text(
+                          h.toStringAsFixed(1),
+                          style: TextStyle(
+                            color: LifePalette.of(context).inkTertiary,
+                            fontSize: 8,
+                          ),
+                        ),
                         const SizedBox(height: 2),
                         Container(
                           height: 40 * ratio,
                           decoration: BoxDecoration(
                             color: h >= 7
-                                ? LifeTokens.accent
-                                : LifeTokens.warning,
+                                ? LifePalette.of(context).accent
+                                : LifePalette.of(context).warning,
                             borderRadius: BorderRadius.circular(4),
                           ),
                         ),
@@ -340,10 +385,10 @@ class _SleepDebtCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final color = debtHours > 5
-        ? LifeTokens.danger
+        ? LifePalette.of(context).danger
         : debtHours > 2
-            ? LifeTokens.warning
-            : LifeTokens.success;
+        ? LifePalette.of(context).warning
+        : LifePalette.of(context).success;
 
     return GlassHealthCard(
       child: Row(
@@ -360,14 +405,21 @@ class _SleepDebtCard extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(l10n.healthRecoverySleepDebtTitle,
-                  style: const TextStyle(
-                      color: LifeTokens.inkPrimary,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600)),
-              Text(l10n.healthRecoverySleepDebtValue(debtHours.toStringAsFixed(1)),
-                  style: const TextStyle(
-                      color: LifeTokens.inkSecondary, fontSize: 11)),
+              Text(
+                l10n.healthRecoverySleepDebtTitle,
+                style: TextStyle(
+                  color: LifePalette.of(context).inkPrimary,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              Text(
+                l10n.healthRecoverySleepDebtValue(debtHours.toStringAsFixed(1)),
+                style: TextStyle(
+                  color: LifePalette.of(context).inkSecondary,
+                  fontSize: 11,
+                ),
+              ),
             ],
           ),
         ],
@@ -399,29 +451,46 @@ class _BaselineTrendCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           GlassCardHeader(
-              title: title, icon: Icons.timeline, accentColor: color),
+            title: title,
+            icon: Icons.timeline,
+            accentColor: color,
+          ),
           const SizedBox(height: 10),
           Row(
             children: [
               Text(
-                  l10n.healthRecoveryCurrentValue(
-                      vm.currentValue.toStringAsFixed(1), unit),
-                  style: TextStyle(
-                      color: color, fontSize: 14, fontWeight: FontWeight.bold)),
+                l10n.healthRecoveryCurrentValue(
+                  vm.currentValue.toStringAsFixed(1),
+                  unit,
+                ),
+                style: TextStyle(
+                  color: color,
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
               const SizedBox(width: 12),
               Text(
-                  l10n.healthRecoveryBaselineValue(
-                      vm.medianBaseline.toStringAsFixed(1), unit),
-                  style: const TextStyle(
-                      color: LifeTokens.inkSecondary, fontSize: 12)),
+                l10n.healthRecoveryBaselineValue(
+                  vm.medianBaseline.toStringAsFixed(1),
+                  unit,
+                ),
+                style: TextStyle(
+                  color: LifePalette.of(context).inkSecondary,
+                  fontSize: 12,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 8),
-          Text(note,
-              style: const TextStyle(
-                  color: LifeTokens.inkTertiary,
-                  fontSize: 9,
-                  fontStyle: FontStyle.italic)),
+          Text(
+            note,
+            style: TextStyle(
+              color: LifePalette.of(context).inkTertiary,
+              fontSize: 9,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
         ],
       ),
     );

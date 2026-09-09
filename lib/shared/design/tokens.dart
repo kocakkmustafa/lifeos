@@ -1,7 +1,8 @@
+import 'package:lifeos/shared/design/semantic_colors.dart';
+export 'package:lifeos/shared/design/semantic_colors.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
-/// Canonical Claude Design V2 tokens.
+/// Canonical Aurora Glass tokens, approved V6 design.
 ///
 /// Source: `lifeos2/project/Design System.html` (Delivery 1) and
 /// `lifeos2/project/Flutter Handoff.html`. Treat this file as the single
@@ -10,7 +11,7 @@ import 'package:google_fonts/google_fonts.dart';
 /// `const` widget constructors without losing equality.
 ///
 /// Philosophy snapshot (also pinned at the top of the design package):
-///   * Calm over density; paper over glass; typography over icons.
+///   * Readable data over decoration; translucent chrome, denser data cards.
 ///   * Three accents, no more. Status colors are restrained — sage, amber,
 ///     muted red.
 ///   * Every choice maps to a Flutter widget, or it isn't made.
@@ -18,34 +19,39 @@ class LifeTokens {
   LifeTokens._();
 
   // ── Surfaces ───────────────────────────────────────────────────────
-  static const Color bgPrimary = Color(0xFFFAF9F6); // paper
-  static const Color bgElevated = Color(0xFFF3F1EC); // hint of rise
-  static const Color bgInset = Color(0xFFECE9E2); // input / quoted blocks
-  static const Color line = Color(0xFFE2DFD7); // 1px hairline
+  static const Color bgPrimary = Color(0xFFF4F2F7); // cool Aurora base
+  static const Color bgElevated = Color(0xFFFAF8FD); // hint of rise
+  static const Color bgInset = Color(0xFFEEE8F4); // input / quoted blocks
+  static const Color line = Color(0xFFE0D9E7); // 1px hairline
+
+  static const Color glassHighlight = Color(0xFFFFFFFF);
+  static const Color glassShadow = Color(0xFF655276);
+  static const Color auroraBlue = Color(0x80C8D6F5);
+  static const Color auroraLilac = Color(0x70D7BDEA);
 
   // ── Ink ────────────────────────────────────────────────────────────
-  static const Color inkPrimary = Color(0xFF1F1E1B);
-  static const Color inkSecondary = Color(0xFF5C5A53);
+  static const Color inkPrimary = Color(0xFF302C3C);
+  static const Color inkSecondary = Color(0xFF62596F);
   // Darkened from #8A887F (≈3.4:1, below WCAG AA) to ≈5.0:1 on paper so the
   // 11-13px caption/label/section roles meet AA 4.5:1 for normal text.
-  static const Color inkTertiary = Color(0xFF6E6C62);
+  static const Color inkTertiary = Color(0xFF70677D);
 
   // ── Accent + status ────────────────────────────────────────────────
-  static const Color accent = Color(0xFFC86B3C); // terracotta
-  static const Color accentSoft = Color(0xFFEADFCF);
+  static const Color accent = Color(0xFF76558F); // muted violet
+  static const Color accentSoft = Color(0xFFE9DDF2);
   // Text/icon color that sits ON an accent fill (buttons, chips). Canonical
   // replacement for the scattered `Colors.white`-on-accent literals.
   static const Color onAccent = Color(0xFFFFFFFF);
-  static const Color success = Color(0xFF6B8E5A); // sage
-  static const Color warning = Color(0xFFB88A3E); // amber
-  static const Color danger = Color(0xFFA84A3A); // restrained red
+  static const Color success = Color(0xFF49745F); // sage
+  static const Color warning = Color(0xFF8A642C); // amber
+  static const Color danger = Color(0xFFA54555); // restrained red
 
   // ── Domain dots (used as 8px markers, never as fills) ──────────────
-  static const Color domainHealth = Color(0xFF6B8E5A); // sage
-  static const Color domainFinance = Color(0xFFB88A3E); // amber
-  static const Color domainEducation = Color(0xFF4A6FA5); // slate blue
-  static const Color domainLife = Color(0xFF8E6BA0); // dusty plum
-  static const Color domainVehicle = Color(0xFF5C7A8E); // ocean grey
+  static const Color domainHealth = Color(0xFF49745F); // sage
+  static const Color domainFinance = Color(0xFF8A642C); // amber
+  static const Color domainEducation = Color(0xFF586DA0); // slate blue
+  static const Color domainLife = Color(0xFF876399); // dusty plum
+  static const Color domainVehicle = Color(0xFF547B88); // ocean grey
 
   // ── Categorical chart/series palette ───────────────────────────────
   // Use instead of inventing a per-screen palette (portfolio et al.). Reuses
@@ -62,7 +68,7 @@ class LifeTokens {
   // ── Dark accent (NowCard inverted variant only) ────────────────────
   // The app is light-only; the only surviving dark token is the accent
   // used by the inverted NowCard surface (`now_card.dart`).
-  static const Color accentDark = Color(0xFFD88255);
+  static const Color accentDark = Color(0xFFC2A6D7);
 
   // ── Gradients ────────────────────────────────────────────────────
   // Two-stop accent gradient shared by ≥2 call sites (avatar rings, CTA
@@ -80,10 +86,10 @@ class LifeTokens {
   static const double space8 = 64;
 
   // ── Radii ──────────────────────────────────────────────────────────
-  static const double radiusSm = 6; // chip border
-  static const double radiusInput = 8;
-  static const double radiusCard = 12;
-  static const double radiusSheet = 16;
+  static const double radiusSm = 12; // chip border
+  static const double radiusInput = 14;
+  static const double radiusCard = 20;
+  static const double radiusSheet = 24;
   static const double radiusPill = 999;
 
   // ── Animation ──────────────────────────────────────────────────────
@@ -93,102 +99,115 @@ class LifeTokens {
 
   // ── Domain palette helper ──────────────────────────────────────────
   static Color domain(LifeDomain d) => switch (d) {
-        LifeDomain.health => domainHealth,
-        LifeDomain.finance => domainFinance,
-        LifeDomain.education => domainEducation,
-        LifeDomain.life => domainLife,
-        LifeDomain.vehicle => domainVehicle,
-      };
+    LifeDomain.health => domainHealth,
+    LifeDomain.finance => domainFinance,
+    LifeDomain.education => domainEducation,
+    LifeDomain.life => domainLife,
+    LifeDomain.vehicle => domainVehicle,
+  };
 }
 
 enum LifeDomain { health, finance, education, life, vehicle }
 
-/// Typography helpers — call functions, not constants, so Google Fonts
-/// emits the correct localized weights at runtime. Each role pairs with the
-/// exact spec from `Design System.html` (Three families, six roles).
+/// System typography helpers derived from the current platform text theme.
+/// Display, body and numeric roles keep their platform family and optical role.
+/// Geometry stays stable; numeric roles retain tabular figures.
 class LifeType {
   LifeType._();
 
-  /// Serif headers, optical-sized Fraunces.
-  static TextStyle h1(BuildContext _) => GoogleFonts.fraunces(
+  /// Platform display style for primary headings.
+  static TextStyle h1(BuildContext context) =>
+      Theme.of(context).textTheme.displayMedium!.copyWith(
         fontSize: 28,
         height: 1.15,
         fontWeight: FontWeight.w500,
         letterSpacing: -0.56, // -0.02em at 28px
-        color: LifeTokens.inkPrimary,
+        color: LifePalette.of(context).inkPrimary,
       );
 
-  static TextStyle h2(BuildContext _) => GoogleFonts.fraunces(
+  static TextStyle h2(BuildContext context) =>
+      Theme.of(context).textTheme.headlineMedium!.copyWith(
         fontSize: 20,
         height: 1.2,
         fontWeight: FontWeight.w500,
         letterSpacing: -0.2,
-        color: LifeTokens.inkPrimary,
+        color: LifePalette.of(context).inkPrimary,
       );
 
-  /// Hero serif used for big page titles (e.g. /today greeting). Two lines.
-  static TextStyle hero(BuildContext _) => GoogleFonts.fraunces(
+  /// Platform display style for large page titles.
+  static TextStyle hero(BuildContext context) =>
+      Theme.of(context).textTheme.displayLarge!.copyWith(
         fontSize: 36,
         height: 1.08,
         fontWeight: FontWeight.w500,
         letterSpacing: -0.72,
-        color: LifeTokens.inkPrimary,
+        color: LifePalette.of(context).inkPrimary,
       );
 
   /// 11px uppercase tertiary label — section markers.
-  static TextStyle sectionLabel(BuildContext _) => GoogleFonts.inter(
+  static TextStyle sectionLabel(BuildContext context) =>
+      Theme.of(context).textTheme.labelSmall!.copyWith(
         fontSize: 11,
         height: 1.0,
         fontWeight: FontWeight.w600,
         letterSpacing: 0.88, // ~0.08em at 11px
-        color: LifeTokens.inkTertiary,
+        color: LifePalette.of(context).inkTertiary,
       );
 
-  /// 15px body — Inter regular.
-  static TextStyle body(BuildContext _) => GoogleFonts.inter(
+  /// 15px body using the platform text family.
+  static TextStyle body(BuildContext context) =>
+      Theme.of(context).textTheme.bodyMedium!.copyWith(
         fontSize: 15,
         height: 1.55,
-        color: LifeTokens.inkPrimary,
+        color: LifePalette.of(context).inkPrimary,
       );
 
   /// 13px secondary caption.
-  static TextStyle caption(BuildContext _) => GoogleFonts.inter(
+  static TextStyle caption(BuildContext context) =>
+      Theme.of(context).textTheme.bodySmall!.copyWith(
         fontSize: 13,
         height: 1.45,
-        color: LifeTokens.inkSecondary,
+        color: LifePalette.of(context).inkSecondary,
       );
 
-  /// Italic serif — the AI's "voice".
-  static TextStyle aiVoice(BuildContext _) => GoogleFonts.fraunces(
+  /// Italic platform text for explanatory content.
+  static TextStyle aiVoice(BuildContext context) =>
+      Theme.of(context).textTheme.bodyMedium!.copyWith(
         fontSize: 17,
         height: 1.5,
         fontStyle: FontStyle.italic,
         fontWeight: FontWeight.w400,
-        color: LifeTokens.inkPrimary,
+        color: LifePalette.of(context).inkPrimary,
       );
 
-  /// 36 px JetBrains Mono with tabular-nums for big numbers.
-  static TextStyle numLarge(BuildContext _) => GoogleFonts.jetBrainsMono(
+  /// 36px platform display style with tabular figures.
+  static TextStyle numLarge(BuildContext context) =>
+      Theme.of(context).textTheme.displayLarge!.copyWith(
         fontSize: 36,
         height: 1.0,
+        letterSpacing: 0,
         fontWeight: FontWeight.w500,
-        color: LifeTokens.inkPrimary,
+        color: LifePalette.of(context).inkPrimary,
         fontFeatures: const [FontFeature.tabularFigures()],
       );
 
-  /// 15 px JetBrains Mono — inline metrics.
-  static TextStyle numInline(BuildContext _) => GoogleFonts.jetBrainsMono(
+  /// 15px platform text style for aligned inline metrics.
+  static TextStyle numInline(BuildContext context) =>
+      Theme.of(context).textTheme.bodyMedium!.copyWith(
         fontSize: 15,
         height: 1.4,
-        color: LifeTokens.inkPrimary,
+        letterSpacing: 0,
+        color: LifePalette.of(context).inkPrimary,
         fontFeatures: const [FontFeature.tabularFigures()],
       );
 
-  /// 12 px JetBrains Mono — tertiary metric subtext (times, deltas).
-  static TextStyle numCaption(BuildContext _) => GoogleFonts.jetBrainsMono(
+  /// 12px platform text style for times and metric subtext.
+  static TextStyle numCaption(BuildContext context) =>
+      Theme.of(context).textTheme.bodySmall!.copyWith(
         fontSize: 12,
         height: 1.4,
-        color: LifeTokens.inkTertiary,
+        letterSpacing: 0,
+        color: LifePalette.of(context).inkTertiary,
         fontFeatures: const [FontFeature.tabularFigures()],
       );
 }

@@ -12,6 +12,8 @@ import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/system/recovery/boot_screen.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
+import 'package:lifeos/shared/design/aurora_glass.dart';
+import 'package:lifeos/features/settings/appearance_preferences.dart';
 import 'package:lifeos/app/router.dart';
 
 import 'package:lifeos/core/error/global_error_notifier.dart';
@@ -99,34 +101,47 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<bool>(
-      valueListenable: GlobalErrorNotifier.isFatalError,
-      builder: (context, isFatal, child) {
-        if (isFatal) {
-          return const SafeRecoveryScreen();
-        }
+    final appearance = ref.watch(appearancePreferencesProvider);
+    return AppearanceScope(
+      child: Builder(
+        builder: (context) {
+          return ValueListenableBuilder<bool>(
+            valueListenable: GlobalErrorNotifier.isFatalError,
+            builder: (context, isFatal, child) {
+              if (isFatal) {
+                return SafeRecoveryScreen(themeMode: appearance.themeMode);
+              }
 
-        // Claude Design V2 is light-only (warm paper). User-selected
-        // theme mode is ignored at the MaterialApp level so the entire
-        // app always renders the warm-paper Claude surface.
-        return MaterialApp.router(
-          title: 'LifeOS',
-          debugShowCheckedModeBanner: false,
-          routerConfig: router,
-          themeMode: ThemeMode.light,
-          theme: buildAppTheme(),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          builder: (context, child) {
-            // Keep intl's default locale in sync with the active app locale so
-            // context-free NumberFormat/DateFormat calls (e.g. in providers)
-            // render separators/symbols for the user's locale, not en_US.
-            Intl.defaultLocale =
-                Localizations.localeOf(context).toLanguageTag();
-            return BootScreen(child: child ?? const SizedBox.shrink());
-          },
-        );
-      },
+              // Keep OS accessibility above MaterialApp's theme selection.
+              // Theme changes preserve the existing router and provider container.
+              return MaterialApp.router(
+                title: 'LifeOS',
+                debugShowCheckedModeBanner: false,
+                routerConfig: router,
+                themeMode: appearance.themeMode,
+                theme: buildAppTheme(),
+                darkTheme: buildAppTheme(brightness: Brightness.dark),
+                highContrastTheme: buildAppTheme(highContrast: true),
+                highContrastDarkTheme: buildAppTheme(
+                  brightness: Brightness.dark,
+                  highContrast: true,
+                ),
+                themeAnimationDuration: AuroraSettings.still(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 180),
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                builder: (context, child) {
+                  Intl.defaultLocale = Localizations.localeOf(
+                    context,
+                  ).toLanguageTag();
+                  return BootScreen(child: child ?? const SizedBox.shrink());
+                },
+              );
+            },
+          );
+        },
+      ),
     );
   }
 }

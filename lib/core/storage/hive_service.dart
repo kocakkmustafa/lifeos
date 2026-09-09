@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
+import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import 'package:lifeos/core/health/logging_policy.dart';
@@ -13,6 +14,7 @@ import 'package:lifeos/core/services/device_id_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/today/domain/models/daily_models.dart';
 import 'package:lifeos/core/storage/backup_models.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 
 class HiveService {
   static bool _initialized = false;
@@ -1567,8 +1569,11 @@ class HiveService {
     return jsonEncode(logs);
   }
 
-  static Future<Map<String, dynamic>> exportBackupMap() async {
+  static Future<Map<String, dynamic>> exportBackupMap({
+    BackupOperation? operation,
+  }) => BackupLifecycle.run((lease) async {
     final deviceId = await getOrCreateDeviceId();
+    lease.checkCurrent();
     final schemaVersion = readSchemaVersion();
     final exportedAt = DateTime.now().toIso8601String();
     final categories = readTrackers();
@@ -1606,29 +1611,57 @@ class HiveService {
         'tombstones': tombstones,
       },
     };
-  }
+  }, operation: operation);
 
-  static Future<String> exportBackupJson() async {
-    final map = await exportBackupMap();
-    return jsonEncode(map);
-  }
+  static Future<String> exportBackupJson({BackupOperation? operation}) =>
+      BackupLifecycle.run((lease) async {
+        final map = await exportBackupMap(operation: lease);
+        lease.checkCurrent();
+        return jsonEncode(map);
+      }, operation: operation);
 
-  static Future<String> exportBackupToFile() async {
-    final json = await exportBackupJson();
-    final path = _backupExportPath();
-    if (path == null) {
-      await _logHealth(
-        'error',
-        'backup_export_failed',
-        data: {'reason': 'no_export_path'},
-      );
-      throw StateError('Export not supported');
+  static Future<String> exportBackupToFile({
+    BackupOperation? operation,
+  }) => BackupLifecycle.run((lease) async {
+    final json = await exportBackupJson(operation: lease);
+    lease.checkCurrent();
+    final mobile = _usesMobileBackupPath;
+    final path = await _backupExportPath(lease);
+    try {
+      lease.checkCurrent();
+      if (path == null) {
+        await _logHealth(
+          'error',
+          'backup_export_failed',
+          data: {'reason': 'no_export_path'},
+        );
+        throw StateError('Export not supported');
+      }
+      final file = File(path);
+      if (mobile) {
+        final partial = File('$path.partial');
+        await partial.writeAsString(json, flush: true);
+        lease.checkCurrent();
+        await partial.rename(path);
+      } else {
+        await file.writeAsString(json);
+      }
+      lease.checkCurrent();
+      await _logHealth('info', 'backup_exported', data: {'path': path});
+      lease.checkCurrent();
+      return path;
+    } catch (_) {
+      // Only this operation's unique app-owned child. Never delete macOS or
+      // test-directory exports, which may be an existing user-selected file.
+      if (mobile && path != null) {
+        final destination = File(path).parent;
+        if (await destination.exists()) {
+          await destination.delete(recursive: true);
+        }
+      }
+      rethrow;
     }
-    final file = File(path);
-    await file.writeAsString(json);
-    await _logHealth('info', 'backup_exported', data: {'path': path});
-    return path;
-  }
+  }, operation: operation);
 
   static Future<BackupPreview> previewBackupFromJson(String json) async {
     try {
@@ -1706,12 +1739,15 @@ class HiveService {
   /// call clearAllUserData().
   static Future<void> _clearBackupOwnedData(
     Set<String> restorableSections,
+    BackupOperation operation,
   ) async {
+    operation.checkCurrent();
     final scope = _scope();
     for (final entry in _backupSectionBoxes.entries) {
       if (!restorableSections.contains(entry.key)) continue;
       final box = Hive.box<Map>(entry.value);
       for (final key in _scopedKeys(box, scope)) {
+        operation.checkCurrent();
         await box.delete(key);
       }
     }
@@ -1746,7 +1782,8 @@ class HiveService {
   static Future<void> restoreBackupFromJson(
     String json, {
     required RestoreMode mode,
-  }) async {
+    BackupOperation? operation,
+  }) => BackupLifecycle.run((lease) async {
     final decoded = jsonDecode(json);
     if (decoded is! Map) {
       await _logHealth(
@@ -1776,10 +1813,14 @@ class HiveService {
     final tombstones = _readList(data['tombstones']);
 
     try {
-      await exportBackupToFile();
+      await exportBackupToFile(operation: lease);
+    } on BackupOperationCancelled {
+      rethrow;
     } catch (_) {
+      lease.checkCurrent();
       await _logHealth('warn', 'backup_restore_safety_export_failed');
     }
+    lease.checkCurrent();
 
     // NOT clearAllUserData(). That primitive means "erase this account",
     // which is what its OTHER caller (AccountDeletionService) needs. Restore
@@ -1802,7 +1843,7 @@ class HiveService {
     await _clearBackupOwnedData({
       for (final entry in data.entries)
         if (entry.value is List) entry.key.toString(),
-    });
+    }, lease);
 
     int skipped = 0;
     int restoredCategories = 0;
@@ -1811,6 +1852,7 @@ class HiveService {
     final restoredJournal = <Map<String, dynamic>>[];
 
     for (final item in categories) {
+      lease.checkCurrent();
       if (item is Map && item['id'] is String) {
         await writeTracker(
           item['id'] as String,
@@ -1823,6 +1865,7 @@ class HiveService {
     }
 
     for (final item in entries) {
+      lease.checkCurrent();
       if (item is Map && item['id'] is String) {
         final trackerId = item['trackerId'] ?? item['categoryId'];
         if (trackerId is String) {
@@ -1840,6 +1883,7 @@ class HiveService {
     }
 
     for (final item in plans) {
+      lease.checkCurrent();
       if (item is Map && item['id'] is String) {
         final trackerId = item['trackerId'] ?? item['categoryId'];
         if (trackerId is String) {
@@ -1858,6 +1902,7 @@ class HiveService {
 
     int restoredTombstones = 0;
     for (final item in tombstones) {
+      lease.checkCurrent();
       // Counted on what was actually written: writeTombstoneRaw rejects a
       // malformed record, and reporting it as restored made the success log
       // over-report. R2 round-2 finding R6.
@@ -1918,15 +1963,19 @@ class HiveService {
     // cleared per-box: only a section that could actually be read replaces
     // what is already there.
     if (data['journal'] is List || restoredJournal.isNotEmpty) {
+      lease.checkCurrent();
       await writeBox(_journalEntriesKey, restoredJournal);
     }
 
     final schemaVersion = _parseInt(meta['schemaVersion']);
     if (schemaVersion != null) {
+      lease.checkCurrent();
       await writeSchemaVersion(schemaVersion);
     }
 
+    lease.checkCurrent();
     await selfCheckAndLog();
+    lease.checkCurrent();
     await _logHealth(
       'info',
       'backup_restore_success',
@@ -1939,7 +1988,7 @@ class HiveService {
         'skipped': skipped,
       },
     );
-  }
+  }, operation: operation);
 
   /// Boxes whose keys are prefixed by [ScopeService.currentScope()] — a
   /// single box can hold MULTIPLE scopes' data (e.g. guest-mode entries
@@ -2298,11 +2347,112 @@ class HiveService {
   @visibleForTesting
   static String? debugBackupExportDirectory;
 
-  static String? _backupExportPath() {
+  /// Exercises the real platform branch without overriding its destination.
+  @visibleForTesting
+  static String? debugBackupOperatingSystem;
+
+  /// Keeps macOS fallback tests inside their own fixture directory.
+  @visibleForTesting
+  static String? debugBackupHomeDirectory;
+
+  static bool get _usesMobileBackupPath {
+    if (debugBackupExportDirectory != null) return false;
+    final os = debugBackupOperatingSystem ?? Platform.operatingSystem;
+    return os == 'ios' || os == 'android';
+  }
+
+  static String? _managedBackupRelativePath(String path) {
+    if (!p.posix.isAbsolute(path) || p.posix.normalize(path) != path) {
+      return null;
+    }
+    final parts = p.posix.split(path);
+    if (parts.length < 4 ||
+        parts.where((part) => part == 'lifeos_backups').length != 1 ||
+        parts[parts.length - 3] != 'lifeos_backups' ||
+        !RegExp(r'^export_[A-Za-z0-9_-]+$').hasMatch(parts[parts.length - 2]) ||
+        !RegExp(
+          r'^lifeos_backup_[0-9]{8}_[0-9]{6}\.json$',
+        ).hasMatch(parts.last)) {
+      return null;
+    }
+    return p.posix.joinAll(parts.sublist(parts.length - 3));
+  }
+
+  /// Only the app's exact mobile export layout can survive a container move.
+  /// Explicit external imports and macOS user-owned exports are not relocated.
+  static bool canResolveBackupHistoryPath(String path) =>
+      _usesMobileBackupPath && _managedBackupRelativePath(path) != null;
+
+  static Future<String> resolveBackupHistoryPath(
+    String path, {
+    required BackupOperation operation,
+  }) async {
+    operation.checkCurrent();
+    if (!_usesMobileBackupPath) return path;
+    final relative = _managedBackupRelativePath(path);
+    if (relative == null) return path;
+    final documents = await getApplicationDocumentsDirectory();
+    operation.checkCurrent();
+    final candidate = p.join(documents.path, relative);
+    // No basename search, metadata rewrite, or following links out of the
+    // managed root. A missing exact file leaves the historical path intact.
+    final components = [
+      BackupLifecycle.managedDirectory(documents).path,
+      p.dirname(candidate),
+      candidate,
+    ];
+    for (var index = 0; index < components.length; index++) {
+      final type = await FileSystemEntity.type(
+        components[index],
+        followLinks: false,
+      );
+      operation.checkCurrent();
+      if (type == FileSystemEntityType.link) {
+        throw FileSystemException(
+          'Managed backup path is a link',
+          components[index],
+        );
+      }
+      final expected = index == components.length - 1
+          ? FileSystemEntityType.file
+          : FileSystemEntityType.directory;
+      if (type != expected) return path;
+    }
+    return candidate;
+  }
+
+  static Future<String?> _backupExportPath(BackupOperation operation) async {
+    operation.checkCurrent();
     final override = debugBackupExportDirectory;
     if (override != null) return '$override/${_backupFileName()}';
-    if (!Platform.isMacOS) return null;
-    final home = Platform.environment['HOME'];
+    if (_usesMobileBackupPath) {
+      final documents = await getApplicationDocumentsDirectory();
+      operation.checkCurrent();
+      final backups = BackupLifecycle.managedDirectory(documents);
+      if (await FileSystemEntity.type(backups.path, followLinks: false) ==
+          FileSystemEntityType.link) {
+        throw FileSystemException(
+          'Managed backup directory is a link',
+          backups.path,
+        );
+      }
+      operation.checkCurrent();
+      await backups.create(recursive: true);
+      operation.checkCurrent();
+      // A unique child of persistent Documents, not the system cache/temp.
+      final destination = await backups.createTemp('export_');
+      try {
+        operation.checkCurrent();
+        return '${destination.path}/${_backupFileName()}';
+      } catch (_) {
+        await destination.delete(recursive: true);
+        rethrow;
+      }
+    }
+    final operatingSystem =
+        debugBackupOperatingSystem ?? Platform.operatingSystem;
+    if (operatingSystem != 'macos') return null;
+    final home = debugBackupHomeDirectory ?? Platform.environment['HOME'];
     if (home == null || home.isEmpty) return null;
     final docs = Directory('$home/Documents');
     final downloads = Directory('$home/Downloads');

@@ -38,6 +38,9 @@ macos/Flutter/ephemeral/
 *.pem
 secrets.json
 
+# Android local compiler sessions (not source; never commit live state)
+android/.kotlin/
+
 # Android signing
 android/key.properties
 android/*.jks

@@ -5,8 +5,8 @@ import 'package:lifeos/core/services/subscription_service.dart';
 void main() {
   test('IAP-TRUTH-01 new-sale registry contains Premium only', () {
     expect(SubscriptionService.kNewSaleProductIds, {
-      'com.mustafakaankocak.lifeos.premium.monthly',
-      'com.mustafakaankocak.lifeos.premium.yearly',
+      'lifeos.premium.monthly',
+      'lifeos.premium.yearly',
     });
     expect(
       SubscriptionService.kNewSaleProductIds,
@@ -30,15 +30,11 @@ void main() {
 
   test('IAP-TRUTH-03 periods and entitlement migration stay deterministic', () {
     expect(
-      SubscriptionService.periodFromProductId(
-        'com.mustafakaankocak.lifeos.premium.yearly',
-      ),
+      SubscriptionService.periodFromProductId('lifeos.premium.yearly'),
       SubscriptionPeriod.yearly,
     );
     expect(
-      SubscriptionService.tierFromProductId(
-        'com.mustafakaankocak.lifeos.premium.monthly',
-      ),
+      SubscriptionService.tierFromProductId('lifeos.premium.monthly'),
       SubscriptionTier.pro,
     );
     expect(

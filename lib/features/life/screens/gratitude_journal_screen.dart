@@ -83,8 +83,8 @@ class _GratitudeJournalScreenState
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content:
-                Text(AppLocalizations.of(context)!.lifeGratitudeSaved)),
+          content: Text(AppLocalizations.of(context)!.lifeGratitudeSaved),
+        ),
       );
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -109,14 +109,19 @@ class _GratitudeJournalScreenState
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text(AppLocalizations.of(context)!.lifeGratitudeTitle,
-              style: LifeType.h1(context).copyWith(fontSize: 24)),
+          Text(
+            AppLocalizations.of(context)!.lifeGratitudeTitle,
+            style: LifeType.h1(context).copyWith(fontSize: 24),
+          ),
           const SizedBox(height: 12),
           Container(
             padding: const EdgeInsets.only(left: 14),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               border: Border(
-                left: BorderSide(color: LifeTokens.accent, width: 2),
+                left: BorderSide(
+                  color: LifePalette.of(context).accent,
+                  width: 2,
+                ),
               ),
             ),
             child: Text(
@@ -130,38 +135,54 @@ class _GratitudeJournalScreenState
             style: LifeType.aiVoice(context).copyWith(fontSize: 16),
           ),
           const SizedBox(height: 24),
-          _row(context, '01', _c1,
-              hint: AppLocalizations.of(context)!.lifeGratitudeHint1),
-          _row(context, '02', _c2,
-              hint: AppLocalizations.of(context)!.lifeGratitudeHint2),
-          _row(context, '03', _c3,
-              hint: AppLocalizations.of(context)!.lifeGratitudeHint3,
-              isLast: true),
+          _row(
+            context,
+            '01',
+            _c1,
+            hint: AppLocalizations.of(context)!.lifeGratitudeHint1,
+          ),
+          _row(
+            context,
+            '02',
+            _c2,
+            hint: AppLocalizations.of(context)!.lifeGratitudeHint2,
+          ),
+          _row(
+            context,
+            '03',
+            _c3,
+            hint: AppLocalizations.of(context)!.lifeGratitudeHint3,
+            isLast: true,
+          ),
           const SizedBox(height: 22),
           Row(
             children: [
               FilledButton(
                 onPressed: _saving ? null : _save,
                 style: FilledButton.styleFrom(
-                  backgroundColor: LifeTokens.accent,
-                  foregroundColor: LifeTokens.bgPrimary,
+                  backgroundColor: LifePalette.of(context).accent,
+                  foregroundColor: LifePalette.of(context).bgPrimary,
                   shape: const StadiumBorder(),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 22,
+                    vertical: 12,
+                  ),
                 ),
-                child: Text(_saving
-                    ? '…'
-                    : AppLocalizations.of(context)!.lifeSave),
+                child: Text(
+                  _saving ? '…' : AppLocalizations.of(context)!.lifeSave,
+                ),
               ),
               const SizedBox(width: 10),
               OutlinedButton(
                 onPressed: () => Navigator.of(context).maybePop(),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: LifeTokens.inkSecondary,
-                  side: const BorderSide(color: LifeTokens.line),
+                  foregroundColor: LifePalette.of(context).inkSecondary,
+                  side: BorderSide(color: LifePalette.of(context).line),
                   shape: const StadiumBorder(),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 22,
+                    vertical: 12,
+                  ),
                 ),
                 child: Text(AppLocalizations.of(context)!.lifeGratitudeSkip),
               ),
@@ -170,28 +191,34 @@ class _GratitudeJournalScreenState
           const SizedBox(height: 24),
           Container(
             padding: const EdgeInsets.only(top: 18),
-            decoration: const BoxDecoration(
-              border: Border(top: BorderSide(color: LifeTokens.line)),
+            decoration: BoxDecoration(
+              border: Border(
+                top: BorderSide(color: LifePalette.of(context).line),
+              ),
             ),
             child: Text.rich(
               TextSpan(
                 style: LifeType.caption(context).copyWith(fontSize: 12),
-                children: const [
+                children: [
                   TextSpan(
                     text: 'Bu hafta: ',
                     style: TextStyle(
-                      color: LifeTokens.inkSecondary,
+                      color: LifePalette.of(context).inkSecondary,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  TextSpan(text: '5/7 gün şükran yazdın. Pazartesi + Cuma atladın.'),
+                  const TextSpan(
+                    text: '5/7 gün şükran yazdın. Pazartesi + Cuma atladın.',
+                  ),
                 ],
               ),
             ),
           ),
           const SizedBox(height: LifeTokens.space5),
-          Text(AppLocalizations.of(context)!.lifeGratitudeLast7DaysPattern,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            AppLocalizations.of(context)!.lifeGratitudeLast7DaysPattern,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: 10),
           Text(
             '"Çoğunluk \'eş\', \'sabah\', \'kitap\', \'yürüyüş\' geçiyor. Tekrar eden insanlar ve anlar — fark ettin mi?"',
@@ -213,9 +240,10 @@ class _GratitudeJournalScreenState
       padding: const EdgeInsets.symmetric(vertical: 14),
       decoration: BoxDecoration(
         border: Border(
-          top: const BorderSide(color: LifeTokens.line),
-          bottom:
-              isLast ? const BorderSide(color: LifeTokens.line) : BorderSide.none,
+          top: BorderSide(color: LifePalette.of(context).line),
+          bottom: isLast
+              ? BorderSide(color: LifePalette.of(context).line)
+              : BorderSide.none,
         ),
       ),
       child: Row(
@@ -229,7 +257,7 @@ class _GratitudeJournalScreenState
                 num,
                 style: LifeType.numCaption(context).copyWith(
                   fontSize: 14,
-                  color: LifeTokens.inkTertiary,
+                  color: LifePalette.of(context).inkTertiary,
                 ),
               ),
             ),
@@ -243,13 +271,13 @@ class _GratitudeJournalScreenState
               style: LifeType.aiVoice(context).copyWith(
                 fontSize: 15,
                 fontStyle: c.text.isEmpty ? FontStyle.italic : FontStyle.normal,
-                color: LifeTokens.inkPrimary,
+                color: LifePalette.of(context).inkPrimary,
               ),
               decoration: InputDecoration(
                 hintText: hint,
                 hintStyle: LifeType.aiVoice(context).copyWith(
                   fontSize: 15,
-                  color: LifeTokens.inkTertiary,
+                  color: LifePalette.of(context).inkTertiary,
                 ),
                 border: InputBorder.none,
                 isDense: true,

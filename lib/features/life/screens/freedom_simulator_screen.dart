@@ -36,8 +36,10 @@ class _FreedomSimulatorScreenState extends State<FreedomSimulatorScreen> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text(AppLocalizations.of(context)!.lifeFreedomTitle,
-              style: LifeType.h1(context).copyWith(fontSize: 24)),
+          Text(
+            AppLocalizations.of(context)!.lifeFreedomTitle,
+            style: LifeType.h1(context).copyWith(fontSize: 24),
+          ),
           const SizedBox(height: 24),
           EmptyState(
             icon: Icons.savings_outlined,
@@ -46,8 +48,10 @@ class _FreedomSimulatorScreenState extends State<FreedomSimulatorScreen> {
           const SizedBox(height: 22),
           Container(
             padding: const EdgeInsets.only(top: 18),
-            decoration: const BoxDecoration(
-              border: Border(top: BorderSide(color: LifeTokens.line)),
+            decoration: BoxDecoration(
+              border: Border(
+                top: BorderSide(color: LifePalette.of(context).line),
+              ),
             ),
             child: Text(
               AppLocalizations.of(context)!.lifeFreedomDisclaimer,

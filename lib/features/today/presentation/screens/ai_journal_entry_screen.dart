@@ -7,6 +7,8 @@ import 'package:lifeos/features/today/domain/ai_providers.dart';
 import 'package:lifeos/app/di/today_providers.dart';
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/features/education/domain/services/study_log_service.dart';
+import 'package:lifeos/features/education/domain/services/study_plan_service.dart';
+import 'package:lifeos/features/education/providers/courses_providers.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/features/today/presentation/widgets/ai_confirmation_sheet.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -45,7 +47,10 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
     if (!ref
         .read(premiumServiceProvider)
         .hasAccess(PremiumFeature.aiJournalAnalysis)) {
-      await showPaywall(context, contextLabel: AppLocalizations.of(context)!.paywallLabelAiJournal);
+      await showPaywall(
+        context,
+        contextLabel: AppLocalizations.of(context)!.paywallLabelAiJournal,
+      );
       return;
     }
 
@@ -74,7 +79,8 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
         approved = await AiConfirmationSheet.show(context, result);
       }
 
-      if (!approved || !mounted) {
+      if (!mounted) return;
+      if (!approved) {
         setState(() {
           _isProcessing = false;
           _statusMessage = l10n.aiJournalStatusCancelled;
@@ -84,16 +90,20 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
 
       // 3. Apply
       setState(() => _statusMessage = l10n.aiJournalStatusApplying);
+      final container = ProviderScope.containerOf(context, listen: false);
       final applyService = ref.read(aiEntryApplyServiceProvider);
       final count = await applyService.apply(result);
-
-      if (!mounted) return;
 
       if (count > 0) {
         // v2 kapı-3: AiEntryApplyService çalışma logu da yazabildiği için
         // eğitim analitiği (30 günlük istatistik) tazelenir (denetim 2026-07-29).
-        ref.invalidate(educationRangeStatsProvider);
+        container.invalidate(educationRangeStatsProvider);
+        container.invalidate(todayStudyLogsProvider);
+        container.invalidate(studyHeatmapProvider);
+        container.invalidate(coursesListProvider);
+        container.invalidate(weeklyReviewStatsProvider);
       }
+      if (!mounted) return;
 
       // v2 P1-3 (adversarial tur 2026-07-29): `count == 0` de YEŞİL ✅ ile
       // "başarı" sayılıyor, kullanıcının metni SİLİNİYOR ve ekran 2 sn sonra
@@ -144,14 +154,18 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      backgroundColor: LifeTokens.bgPrimary,
+      backgroundColor: LifePalette.of(context).bgPrimary,
       appBar: AppBar(
-        title: Text(l10n.aiJournalTitle,
-            style: const TextStyle(
-                color: LifeTokens.inkPrimary, fontWeight: FontWeight.bold)),
+        title: Text(
+          l10n.aiJournalTitle,
+          style: TextStyle(
+            color: LifePalette.of(context).inkPrimary,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         backgroundColor: Colors.transparent,
         elevation: 0,
-        iconTheme: const IconThemeData(color: LifeTokens.inkPrimary),
+        iconTheme: IconThemeData(color: LifePalette.of(context).inkPrimary),
       ),
       body: SafeArea(
         child: Padding(
@@ -162,8 +176,8 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
               // Instruction
               Text(
                 l10n.aiJournalInstruction,
-                style: const TextStyle(
-                  color: LifeTokens.inkSecondary,
+                style: TextStyle(
+                  color: LifePalette.of(context).inkSecondary,
                   fontSize: 14,
                 ),
               ),
@@ -173,21 +187,24 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
               Expanded(
                 child: Container(
                   decoration: BoxDecoration(
-                    color: LifeTokens.bgInset,
+                    color: LifePalette.of(context).bgInset,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: LifeTokens.line),
+                    border: Border.all(color: LifePalette.of(context).line),
                   ),
                   child: TextField(
                     controller: _controller,
                     maxLines: null,
                     expands: true,
                     textAlignVertical: TextAlignVertical.top,
-                    style: const TextStyle(
-                        color: LifeTokens.inkPrimary, fontSize: 16),
+                    style: TextStyle(
+                      color: LifePalette.of(context).inkPrimary,
+                      fontSize: 16,
+                    ),
                     decoration: InputDecoration(
                       hintText: l10n.aiJournalHint,
-                      hintStyle:
-                          const TextStyle(color: LifeTokens.inkTertiary),
+                      hintStyle: TextStyle(
+                        color: LifePalette.of(context).inkTertiary,
+                      ),
                       border: InputBorder.none,
                       contentPadding: const EdgeInsets.all(16),
                     ),
@@ -205,11 +222,11 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
                     _statusMessage!,
                     style: TextStyle(
                       color: _statusMessage!.startsWith('✅')
-                          ? LifeTokens.success
+                          ? LifePalette.of(context).success
                           : _statusMessage!.startsWith('⚠️') ||
-                                  _statusMessage!.startsWith('❌')
-                              ? LifeTokens.danger
-                              : LifeTokens.inkTertiary,
+                                _statusMessage!.startsWith('❌')
+                          ? LifePalette.of(context).danger
+                          : LifePalette.of(context).inkTertiary,
                       fontSize: 13,
                     ),
                     textAlign: TextAlign.center,
@@ -220,24 +237,32 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
               ElevatedButton(
                 onPressed: _isProcessing ? null : _submit,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: LifeTokens.accent,
-                  foregroundColor: LifeTokens.onAccent,
+                  backgroundColor: LifePalette.of(context).accent,
+                  foregroundColor: LifePalette.of(context).onAccent,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14)),
-                  disabledBackgroundColor:
-                      LifeTokens.accent.withValues(alpha: 0.3),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  disabledBackgroundColor: LifePalette.of(
+                    context,
+                  ).accent.withValues(alpha: 0.3),
                 ),
                 child: _isProcessing
-                    ? const SizedBox(
+                    ? SizedBox(
                         height: 20,
                         width: 20,
                         child: CircularProgressIndicator(
-                            strokeWidth: 2, color: LifeTokens.inkTertiary),
+                          strokeWidth: 2,
+                          color: LifePalette.of(context).inkTertiary,
+                        ),
                       )
-                    : Text(l10n.aiJournalSubmitButton,
+                    : Text(
+                        l10n.aiJournalSubmitButton,
                         style: const TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.w600)),
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
               ),
             ],
           ),

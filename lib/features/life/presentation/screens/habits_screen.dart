@@ -21,71 +21,78 @@ class HabitsScreen extends ConsumerWidget {
           InkWell(
             onTap: () => ref.read(habitProvider.notifier).refresh(),
             borderRadius: BorderRadius.circular(20),
-            child: const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-              child: Icon(Icons.refresh,
-                  color: LifeTokens.inkTertiary, size: 18),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+              child: Icon(
+                Icons.refresh,
+                color: LifePalette.of(context).inkTertiary,
+                size: 18,
+              ),
             ),
           ),
         ],
       ),
       floatingAction: FloatingActionButton(
-        backgroundColor: LifeTokens.accent,
-        foregroundColor: LifeTokens.bgPrimary,
+        backgroundColor: LifePalette.of(context).accent,
+        foregroundColor: LifePalette.of(context).bgPrimary,
         elevation: 0,
         onPressed: () => _showAddHabitSheet(context, ref),
         child: const Icon(Icons.add),
       ),
       child: state.isLoading
-          ? const Center(
-              child: CircularProgressIndicator(color: LifeTokens.accent),
+          ? Center(
+              child: CircularProgressIndicator(
+                color: LifePalette.of(context).accent,
+              ),
             )
           : state.habits.isEmpty
-              ? Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.track_changes,
-                          size: 56, color: LifeTokens.inkTertiary),
-                      const SizedBox(height: 16),
-                      Text(
-                        AppLocalizations.of(context)!.lifeHabitsEmptyTitle,
-                        style: LifeType.body(context),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        AppLocalizations.of(context)!.lifeHabitsEmptyHint,
-                        style: LifeType.caption(context),
-                      ),
-                    ],
+          ? Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.track_changes,
+                    size: 56,
+                    color: LifePalette.of(context).inkTertiary,
                   ),
-                )
-              : ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
-                  children: [
-                    Text(AppLocalizations.of(context)!.lifeHabitsTitle,
-                        style:
-                            LifeType.h1(context).copyWith(fontSize: 24)),
-                    const SizedBox(height: LifeTokens.space4),
-                    _TodayProgress(state: state),
-                    const SizedBox(height: LifeTokens.space4),
-                    ...state.habits.map((habit) {
-                      final isDone = state.todayStatus[habit.id] ?? false;
-                      final stats = state.stats[habit.id];
-                      return _HabitTile(
-                        habit: habit,
-                        isDone: isDone,
-                        stats: stats,
-                        onToggle: () => ref
-                            .read(habitProvider.notifier)
-                            .toggleHabit(habit.id),
-                        onDelete: () => ref
-                            .read(habitProvider.notifier)
-                            .deleteHabit(habit.id),
-                      );
-                    }),
-                  ],
+                  const SizedBox(height: 16),
+                  Text(
+                    AppLocalizations.of(context)!.lifeHabitsEmptyTitle,
+                    style: LifeType.body(context),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    AppLocalizations.of(context)!.lifeHabitsEmptyHint,
+                    style: LifeType.caption(context),
+                  ),
+                ],
+              ),
+            )
+          : ListView(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
+              children: [
+                Text(
+                  AppLocalizations.of(context)!.lifeHabitsTitle,
+                  style: LifeType.h1(context).copyWith(fontSize: 24),
                 ),
+                const SizedBox(height: LifeTokens.space4),
+                _TodayProgress(state: state),
+                const SizedBox(height: LifeTokens.space4),
+                ...state.habits.map((habit) {
+                  final isDone = state.todayStatus[habit.id] ?? false;
+                  final stats = state.stats[habit.id];
+                  return _HabitTile(
+                    habit: habit,
+                    isDone: isDone,
+                    stats: stats,
+                    onToggle: () =>
+                        ref.read(habitProvider.notifier).toggleHabit(habit.id),
+                    onDelete: () =>
+                        ref.read(habitProvider.notifier).deleteHabit(habit.id),
+                  );
+                }),
+              ],
+            ),
     );
   }
 
@@ -106,8 +113,10 @@ class HabitsScreen extends ConsumerWidget {
             if (!ctx.mounted) return;
             messenger.showSnackBar(
               SnackBar(
-                  content:
-                      Text(AppLocalizations.of(context)!.commonNotSavedSnack)),
+                content: Text(
+                  AppLocalizations.of(context)!.commonNotSavedSnack,
+                ),
+              ),
             );
             return;
           }
@@ -135,9 +144,9 @@ class _TodayProgress extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: LifeTokens.bgInset,
+        color: LifePalette.of(context).bgInset,
         borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-        border: Border.all(color: LifeTokens.line),
+        border: Border.all(color: LifePalette.of(context).line),
       ),
       child: Row(
         children: [
@@ -150,11 +159,11 @@ class _TodayProgress extends StatelessWidget {
                 CircularProgressIndicator(
                   value: progress,
                   strokeWidth: 4,
-                  backgroundColor: LifeTokens.bgPrimary,
+                  backgroundColor: LifePalette.of(context).bgPrimary,
                   valueColor: AlwaysStoppedAnimation<Color>(
                     progress >= 1.0
-                        ? LifeTokens.success
-                        : LifeTokens.accent,
+                        ? LifePalette.of(context).success
+                        : LifePalette.of(context).accent,
                   ),
                 ),
                 Text(
@@ -162,7 +171,7 @@ class _TodayProgress extends StatelessWidget {
                   style: LifeType.numCaption(context).copyWith(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: LifeTokens.inkPrimary,
+                    color: LifePalette.of(context).inkPrimary,
                   ),
                 ),
               ],
@@ -174,10 +183,11 @@ class _TodayProgress extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  AppLocalizations.of(context)!
-                      .lifeHabitsTodayCompleted(completed, total),
+                  AppLocalizations.of(
+                    context,
+                  )!.lifeHabitsTodayCompleted(completed, total),
                   style: LifeType.body(context).copyWith(
-                    color: LifeTokens.inkPrimary,
+                    color: LifePalette.of(context).inkPrimary,
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                   ),
@@ -220,13 +230,16 @@ class _HabitTile extends StatelessWidget {
     final isFlexible = habit.frequency == HabitFrequency.flexible;
     // v2 esnek hedef: esnek alışkanlıkta gösterilen sayı GÜN serisi değil,
     // hedefi tutturulan HAFTA serisidir — tek gün kaçırmak sıfırlamaz.
-    final streak =
-        isFlexible ? (stats?.weeklyStreak ?? 0) : (stats?.currentStreak ?? 0);
+    final streak = isFlexible
+        ? (stats?.weeklyStreak ?? 0)
+        : (stats?.currentStreak ?? 0);
     final completionRate = stats?.completionRate ?? 0.0;
     final parsedColor = habit.color != null
         ? int.tryParse(habit.color!.replaceFirst('#', '0xFF'))
         : null;
-    final habitColor = parsedColor != null ? Color(parsedColor) : LifeTokens.accent;
+    final habitColor = parsedColor != null
+        ? Color(parsedColor)
+        : LifePalette.of(context).accent;
 
     return Dismissible(
       key: ValueKey(habit.id),
@@ -236,10 +249,13 @@ class _HabitTile extends StatelessWidget {
         padding: const EdgeInsets.only(right: 24),
         margin: const EdgeInsets.only(bottom: 10),
         decoration: BoxDecoration(
-          color: LifeTokens.danger.withValues(alpha: 0.15),
+          color: LifePalette.of(context).danger.withValues(alpha: 0.15),
           borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
         ),
-        child: const Icon(Icons.delete_outline, color: LifeTokens.danger),
+        child: Icon(
+          Icons.delete_outline,
+          color: LifePalette.of(context).danger,
+        ),
       ),
       onDismissed: (_) => onDelete(),
       child: GestureDetector(
@@ -248,9 +264,9 @@ class _HabitTile extends StatelessWidget {
           margin: const EdgeInsets.only(bottom: 10),
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: LifeTokens.bgInset,
+            color: LifePalette.of(context).bgInset,
             borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-            border: Border.all(color: LifeTokens.line),
+            border: Border.all(color: LifePalette.of(context).line),
           ),
           child: Row(
             children: [
@@ -263,9 +279,9 @@ class _HabitTile extends StatelessWidget {
                   shape: BoxShape.circle,
                   color: isDone
                       ? habitColor.withValues(alpha: 0.2)
-                      : LifeTokens.bgPrimary,
+                      : LifePalette.of(context).bgPrimary,
                   border: Border.all(
-                    color: isDone ? habitColor : LifeTokens.line,
+                    color: isDone ? habitColor : LifePalette.of(context).line,
                     width: 1.5,
                   ),
                 ),
@@ -290,12 +306,11 @@ class _HabitTile extends StatelessWidget {
                       habit.name,
                       style: LifeType.body(context).copyWith(
                         color: isDone
-                            ? LifeTokens.inkTertiary
-                            : LifeTokens.inkPrimary,
+                            ? LifePalette.of(context).inkTertiary
+                            : LifePalette.of(context).inkPrimary,
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        decoration:
-                            isDone ? TextDecoration.lineThrough : null,
+                        decoration: isDone ? TextDecoration.lineThrough : null,
                       ),
                     ),
                     if (isFlexible)
@@ -308,10 +323,11 @@ class _HabitTile extends StatelessWidget {
                           ),
                           style: LifeType.caption(context).copyWith(
                             fontSize: 11,
-                            color: (stats?.weekCompletions ?? 0) >=
+                            color:
+                                (stats?.weekCompletions ?? 0) >=
                                     habit.weeklyTarget
-                                ? LifeTokens.success
-                                : LifeTokens.inkTertiary,
+                                ? LifePalette.of(context).success
+                                : LifePalette.of(context).inkTertiary,
                           ),
                         ),
                       ),
@@ -320,12 +336,18 @@ class _HabitTile extends StatelessWidget {
                         padding: const EdgeInsets.only(top: 2),
                         child: Row(
                           children: [
-                            const Icon(Icons.link,
-                                size: 11, color: LifeTokens.inkTertiary),
+                            Icon(
+                              Icons.link,
+                              size: 11,
+                              color: LifePalette.of(context).inkTertiary,
+                            ),
                             const SizedBox(width: 4),
-                            Text(AppLocalizations.of(context)!.lifeHabitChained,
-                                style: LifeType.caption(context)
-                                    .copyWith(fontSize: 11)),
+                            Text(
+                              AppLocalizations.of(context)!.lifeHabitChained,
+                              style: LifeType.caption(
+                                context,
+                              ).copyWith(fontSize: 11),
+                            ),
                           ],
                         ),
                       ),
@@ -337,21 +359,24 @@ class _HabitTile extends StatelessWidget {
               if (streak > 0) ...[
                 Container(
                   padding: const EdgeInsets.symmetric(
-                      horizontal: 8, vertical: 4),
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
-                    color: LifeTokens.accent.withValues(alpha: 0.12),
+                    color: LifePalette.of(
+                      context,
+                    ).accent.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Text('\u{1F525}',
-                          style: TextStyle(fontSize: 12)),
+                      const Text('\u{1F525}', style: TextStyle(fontSize: 12)),
                       const SizedBox(width: 3),
                       Text(
                         '$streak',
                         style: LifeType.numCaption(context).copyWith(
-                          color: LifeTokens.accent,
+                          color: LifePalette.of(context).accent,
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                         ),
@@ -369,7 +394,7 @@ class _HabitTile extends StatelessWidget {
                 child: CircularProgressIndicator(
                   value: completionRate,
                   strokeWidth: 2.5,
-                  backgroundColor: LifeTokens.bgPrimary,
+                  backgroundColor: LifePalette.of(context).bgPrimary,
                   valueColor: AlwaysStoppedAnimation<Color>(
                     habitColor.withValues(alpha: 0.7),
                   ),
@@ -430,10 +455,10 @@ class _AddHabitSheetState extends State<_AddHabitSheet> {
 
     return Container(
       padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + bottomPadding),
-      decoration: const BoxDecoration(
-        color: LifeTokens.bgPrimary,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-        border: Border(top: BorderSide(color: LifeTokens.line)),
+      decoration: BoxDecoration(
+        color: LifePalette.of(context).bgPrimary,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+        border: Border(top: BorderSide(color: LifePalette.of(context).line)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -444,7 +469,9 @@ class _AddHabitSheetState extends State<_AddHabitSheet> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: LifeTokens.inkTertiary.withValues(alpha: 0.3),
+                color: LifePalette.of(
+                  context,
+                ).inkTertiary.withValues(alpha: 0.3),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -461,28 +488,33 @@ class _AddHabitSheetState extends State<_AddHabitSheet> {
             style: LifeType.body(context),
             decoration: InputDecoration(
               hintText: AppLocalizations.of(context)!.lifeHabitNameHint,
-              hintStyle: LifeType.body(context)
-                  .copyWith(color: LifeTokens.inkTertiary),
+              hintStyle: LifeType.body(
+                context,
+              ).copyWith(color: LifePalette.of(context).inkTertiary),
               filled: true,
-              fillColor: LifeTokens.bgInset,
+              fillColor: LifePalette.of(context).bgInset,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(color: LifeTokens.line),
+                borderSide: BorderSide(color: LifePalette.of(context).line),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(color: LifeTokens.line),
+                borderSide: BorderSide(color: LifePalette.of(context).line),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
-                borderSide:
-                    const BorderSide(color: LifeTokens.accent, width: 1.5),
+                borderSide: BorderSide(
+                  color: LifePalette.of(context).accent,
+                  width: 1.5,
+                ),
               ),
             ),
           ),
           const SizedBox(height: 20),
-          Text(AppLocalizations.of(context)!.lifeChooseIcon,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            AppLocalizations.of(context)!.lifeChooseIcon,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -497,12 +529,13 @@ class _AddHabitSheetState extends State<_AddHabitSheet> {
                   height: 40,
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? LifeTokens.accent.withValues(alpha: 0.12)
-                        : LifeTokens.bgInset,
+                        ? LifePalette.of(context).accent.withValues(alpha: 0.12)
+                        : LifePalette.of(context).bgInset,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color:
-                          isSelected ? LifeTokens.accent : LifeTokens.line,
+                      color: isSelected
+                          ? LifePalette.of(context).accent
+                          : LifePalette.of(context).line,
                       width: 1.5,
                     ),
                   ),
@@ -513,8 +546,10 @@ class _AddHabitSheetState extends State<_AddHabitSheet> {
             }).toList(),
           ),
           const SizedBox(height: 20),
-          Text(AppLocalizations.of(context)!.lifeFrequency,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            AppLocalizations.of(context)!.lifeFrequency,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: 8),
           // v2: beşinci seçenek (Esnek) eklenince Row dar ekranda 54px
           // taşıyordu — testin yakaladığı gerçek layout hatası. Wrap ile
@@ -523,16 +558,21 @@ class _AddHabitSheetState extends State<_AddHabitSheet> {
             children: HabitFrequency.values.map((freq) {
               final isSelected = _frequency == freq;
               final label = switch (freq) {
-                HabitFrequency.daily =>
-                  AppLocalizations.of(context)!.lifeFreqDaily,
-                HabitFrequency.weekdays =>
-                  AppLocalizations.of(context)!.lifeFreqWeekdays,
-                HabitFrequency.weekends =>
-                  AppLocalizations.of(context)!.lifeFreqWeekends,
-                HabitFrequency.custom =>
-                  AppLocalizations.of(context)!.lifeFreqCustom,
-                HabitFrequency.flexible =>
-                  AppLocalizations.of(context)!.lifeFreqFlexible,
+                HabitFrequency.daily => AppLocalizations.of(
+                  context,
+                )!.lifeFreqDaily,
+                HabitFrequency.weekdays => AppLocalizations.of(
+                  context,
+                )!.lifeFreqWeekdays,
+                HabitFrequency.weekends => AppLocalizations.of(
+                  context,
+                )!.lifeFreqWeekends,
+                HabitFrequency.custom => AppLocalizations.of(
+                  context,
+                )!.lifeFreqCustom,
+                HabitFrequency.flexible => AppLocalizations.of(
+                  context,
+                )!.lifeFreqFlexible,
               };
               return Padding(
                 padding: const EdgeInsets.only(right: 8, bottom: 8),
@@ -541,27 +581,32 @@ class _AddHabitSheetState extends State<_AddHabitSheet> {
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 8),
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? LifeTokens.accent.withValues(alpha: 0.12)
-                          : LifeTokens.bgInset,
+                          ? LifePalette.of(
+                              context,
+                            ).accent.withValues(alpha: 0.12)
+                          : LifePalette.of(context).bgInset,
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
                         color: isSelected
-                            ? LifeTokens.accent
-                            : LifeTokens.line,
+                            ? LifePalette.of(context).accent
+                            : LifePalette.of(context).line,
                       ),
                     ),
                     child: Text(
                       label,
                       style: LifeType.body(context).copyWith(
                         color: isSelected
-                            ? LifeTokens.accent
-                            : LifeTokens.inkSecondary,
+                            ? LifePalette.of(context).accent
+                            : LifePalette.of(context).inkSecondary,
                         fontSize: 13,
-                        fontWeight:
-                            isSelected ? FontWeight.w600 : FontWeight.w400,
+                        fontWeight: isSelected
+                            ? FontWeight.w600
+                            : FontWeight.w400,
                       ),
                     ),
                   ),
@@ -575,8 +620,10 @@ class _AddHabitSheetState extends State<_AddHabitSheet> {
           // bu seçenek hedefi güne değil HAFTAYA bağlar.
           if (_frequency == HabitFrequency.flexible) ...[
             const SizedBox(height: 16),
-            Text(AppLocalizations.of(context)!.lifeWeeklyTargetLabel,
-                style: LifeType.sectionLabel(context)),
+            Text(
+              AppLocalizations.of(context)!.lifeWeeklyTargetLabel,
+              style: LifeType.sectionLabel(context),
+            ),
             const SizedBox(height: 8),
             Row(
               children: [
@@ -592,38 +639,44 @@ class _AddHabitSheetState extends State<_AddHabitSheet> {
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: _weeklyTarget == d
-                              ? LifeTokens.accent.withValues(alpha: 0.12)
-                              : LifeTokens.bgInset,
+                              ? LifePalette.of(
+                                  context,
+                                ).accent.withValues(alpha: 0.12)
+                              : LifePalette.of(context).bgInset,
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
                             color: _weeklyTarget == d
-                                ? LifeTokens.accent
-                                : LifeTokens.line,
+                                ? LifePalette.of(context).accent
+                                : LifePalette.of(context).line,
                           ),
                         ),
-                        child: Text('$d',
-                            style: LifeType.body(context).copyWith(
-                              fontSize: 13,
-                              fontWeight: _weeklyTarget == d
-                                  ? FontWeight.w600
-                                  : FontWeight.w400,
-                            )),
+                        child: Text(
+                          '$d',
+                          style: LifeType.body(context).copyWith(
+                            fontSize: 13,
+                            fontWeight: _weeklyTarget == d
+                                ? FontWeight.w600
+                                : FontWeight.w400,
+                          ),
+                        ),
                       ),
                     ),
                   ),
               ],
             ),
             const SizedBox(height: 6),
-            Text(AppLocalizations.of(context)!.lifeWeeklyTargetHint,
-                style: LifeType.caption(context).copyWith(fontSize: 11.5)),
+            Text(
+              AppLocalizations.of(context)!.lifeWeeklyTargetHint,
+              style: LifeType.caption(context).copyWith(fontSize: 11.5),
+            ),
           ],
           const SizedBox(height: 24),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: LifeTokens.accent,
-                foregroundColor: LifeTokens.bgPrimary,
+                backgroundColor: LifePalette.of(context).accent,
+                foregroundColor: LifePalette.of(context).bgPrimary,
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
@@ -645,7 +698,7 @@ class _AddHabitSheetState extends State<_AddHabitSheet> {
               child: Text(
                 AppLocalizations.of(context)!.lifeAddHabitButton,
                 style: LifeType.body(context).copyWith(
-                  color: LifeTokens.bgPrimary,
+                  color: LifePalette.of(context).bgPrimary,
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
                 ),

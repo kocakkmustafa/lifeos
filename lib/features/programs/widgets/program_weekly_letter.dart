@@ -29,10 +29,7 @@ class ProgramWeeklyLetter extends StatefulWidget {
   /// True when the current day is a 7-day milestone within the program
   /// (day 7, 14, 21, ...). The first day (0) and post-end days don't
   /// trigger a letter.
-  static bool shouldShow({
-    required int currentDay,
-    required int durationDays,
-  }) {
+  static bool shouldShow({required int currentDay, required int durationDays}) {
     if (currentDay < 7) return false;
     if (currentDay > durationDays) return false;
     return currentDay % 7 == 0;
@@ -61,7 +58,10 @@ class _ProgramWeeklyLetterState extends State<ProgramWeeklyLetter> {
         .length;
 
     return _templateLetter(
-        l10n: l10n, weekNumber: weekNumber, daysThisWeek: daysThisWeek);
+      l10n: l10n,
+      weekNumber: weekNumber,
+      daysThisWeek: daysThisWeek,
+    );
   }
 
   /// Behaviourally-grounded template body — varies tone based on this
@@ -91,24 +91,36 @@ class _ProgramWeeklyLetterState extends State<ProgramWeeklyLetter> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: LifeTokens.accent.withValues(alpha: 0.08),
+        color: LifePalette.of(context).accent.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-            color: LifeTokens.accent.withValues(alpha: 0.3), width: 1),
+          color: LifePalette.of(context).accent.withValues(alpha: 0.3),
+          width: 1,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: [
-            Icon(Icons.mail_outline,
-                color: LifeTokens.accent.withValues(alpha: 0.9), size: 18),
-            const SizedBox(width: 8),
-            Text(AppLocalizations.of(context)!.miscProgramWeeklyLetterBadge(weekNumber),
+          Row(
+            children: [
+              Icon(
+                Icons.mail_outline,
+                color: LifePalette.of(context).accent.withValues(alpha: 0.9),
+                size: 18,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                AppLocalizations.of(
+                  context,
+                )!.miscProgramWeeklyLetterBadge(weekNumber),
                 style: LifeType.caption(context).copyWith(
-                    color: LifeTokens.accent,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 11)),
-          ]),
+                  color: LifePalette.of(context).accent,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 11,
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 10),
           FutureBuilder<String>(
             future: _bodyFuture,
@@ -116,24 +128,31 @@ class _ProgramWeeklyLetterState extends State<ProgramWeeklyLetter> {
               if (snap.connectionState != ConnectionState.done) {
                 return Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Row(children: [
-                    const SizedBox(
-                      width: 14,
-                      height: 14,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor:
-                            AlwaysStoppedAnimation(LifeTokens.accent),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          valueColor: AlwaysStoppedAnimation(
+                            LifePalette.of(context).accent,
+                          ),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Text(AppLocalizations.of(ctx)!.miscProgramLetterPreparing,
-                        style: LifeType.caption(ctx)),
-                  ]),
+                      const SizedBox(width: 10),
+                      Text(
+                        AppLocalizations.of(ctx)!.miscProgramLetterPreparing,
+                        style: LifeType.caption(ctx),
+                      ),
+                    ],
+                  ),
                 );
               }
-              return Text(snap.data ?? '',
-                  style: LifeType.body(ctx).copyWith(height: 1.5));
+              return Text(
+                snap.data ?? '',
+                style: LifeType.body(ctx).copyWith(height: 1.5),
+              );
             },
           ),
         ],

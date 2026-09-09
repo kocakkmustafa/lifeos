@@ -34,22 +34,30 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
   final List<_Milestone> _milestones = [];
   bool _saving = false;
 
-  static const _categories = [
-    ('health', Icons.favorite_rounded, LifeTokens.domainHealth),
-    ('finance', Icons.account_balance_wallet_rounded, LifeTokens.domainFinance),
-    ('education', Icons.school_rounded, LifeTokens.domainEducation),
-    ('career', Icons.work_rounded, LifeTokens.warning),
-    ('relationships', Icons.people_rounded, LifeTokens.domainLife),
-    ('growth', Icons.auto_awesome_rounded, LifeTokens.accent),
+  List<(String, IconData, Color)> get _categories => [
+    ('health', Icons.favorite_rounded, LifePalette.of(context).domainHealth),
+    (
+      'finance',
+      Icons.account_balance_wallet_rounded,
+      LifePalette.of(context).domainFinance,
+    ),
+    (
+      'education',
+      Icons.school_rounded,
+      LifePalette.of(context).domainEducation,
+    ),
+    ('career', Icons.work_rounded, LifePalette.of(context).warning),
+    ('relationships', Icons.people_rounded, LifePalette.of(context).domainLife),
+    ('growth', Icons.auto_awesome_rounded, LifePalette.of(context).accent),
   ];
 
   static const _types = ['short', 'medium', 'long'];
 
-  static const _priorities = [
-    ('low', LifeTokens.inkTertiary),
-    ('medium', LifeTokens.accent),
-    ('high', LifeTokens.warning),
-    ('critical', LifeTokens.danger),
+  List<(String, Color)> get _priorities => [
+    ('low', LifePalette.of(context).inkTertiary),
+    ('medium', LifePalette.of(context).accent),
+    ('high', LifePalette.of(context).warning),
+    ('critical', LifePalette.of(context).danger),
   ];
 
   // Gerçek kullanıcı hedefleri — uydurma demo verisi yok. Boş başlar;
@@ -119,43 +127,54 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
   Widget build(BuildContext context) {
     return LifePageScaffold(
       topBar: LifeTopBar(
-          leftLabel: AppLocalizations.of(context)!.lifeTopBarGoals),
+        leftLabel: AppLocalizations.of(context)!.lifeTopBarGoals,
+      ),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text(AppLocalizations.of(context)!.lifeGoalCreateTitle,
-              style: LifeType.h1(context).copyWith(fontSize: 24)),
+          Text(
+            AppLocalizations.of(context)!.lifeGoalCreateTitle,
+            style: LifeType.h1(context).copyWith(fontSize: 24),
+          ),
           const SizedBox(height: 4),
-          Text(AppLocalizations.of(context)!.lifeGoalCreateSubtitle,
-              style: LifeType.caption(context)),
+          Text(
+            AppLocalizations.of(context)!.lifeGoalCreateSubtitle,
+            style: LifeType.caption(context),
+          ),
           const SizedBox(height: LifeTokens.space5),
 
           // ── Hedef Bilgileri ──
           _sectionTitle(
-              context, AppLocalizations.of(context)!.lifeGoalInfoSection),
+            context,
+            AppLocalizations.of(context)!.lifeGoalInfoSection,
+          ),
           const SizedBox(height: 8),
           _flatCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _textField(
-                    AppLocalizations.of(context)!.lifeGoalFieldTitle,
-                    _titleController,
-                    hint: AppLocalizations.of(context)!.lifeGoalTitleHint),
+                  AppLocalizations.of(context)!.lifeGoalFieldTitle,
+                  _titleController,
+                  hint: AppLocalizations.of(context)!.lifeGoalTitleHint,
+                ),
                 const SizedBox(height: 12),
                 _textField(
-                    AppLocalizations.of(context)!.lifeGoalFieldDescription,
-                    _descController,
-                    hint:
-                        AppLocalizations.of(context)!.lifeGoalDescriptionHint,
-                    maxLines: 3),
+                  AppLocalizations.of(context)!.lifeGoalFieldDescription,
+                  _descController,
+                  hint: AppLocalizations.of(context)!.lifeGoalDescriptionHint,
+                  maxLines: 3,
+                ),
               ],
             ),
           ),
           const SizedBox(height: 24),
 
           // ── Kategori ──
-          _sectionTitle(context, AppLocalizations.of(context)!.lifeGoalCategory),
+          _sectionTitle(
+            context,
+            AppLocalizations.of(context)!.lifeGoalCategory,
+          ),
           const SizedBox(height: 8),
           _flatCard(
             child: Wrap(
@@ -167,29 +186,36 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
                   onTap: () => setState(() => _category = c.$1),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 10),
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
                     decoration: BoxDecoration(
                       color: selected
                           ? c.$3.withValues(alpha: 0.12)
-                          : LifeTokens.bgPrimary,
+                          : LifePalette.of(context).bgPrimary,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: selected ? c.$3 : LifeTokens.line,
+                        color: selected ? c.$3 : LifePalette.of(context).line,
                         width: selected ? 1.5 : 1,
                       ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(c.$2,
-                            color: selected ? c.$3 : LifeTokens.inkTertiary,
-                            size: 16),
+                        Icon(
+                          c.$2,
+                          color: selected
+                              ? c.$3
+                              : LifePalette.of(context).inkTertiary,
+                          size: 16,
+                        ),
                         const SizedBox(width: 6),
                         Text(
                           _categoryLabel(context, c.$1),
                           style: LifeType.body(context).copyWith(
-                            color:
-                                selected ? c.$3 : LifeTokens.inkSecondary,
+                            color: selected
+                                ? c.$3
+                                : LifePalette.of(context).inkSecondary,
                             fontWeight: selected
                                 ? FontWeight.w600
                                 : FontWeight.w500,
@@ -206,7 +232,10 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
           const SizedBox(height: 24),
 
           // ── Vade ──
-          _sectionTitle(context, AppLocalizations.of(context)!.lifeGoalTermType),
+          _sectionTitle(
+            context,
+            AppLocalizations.of(context)!.lifeGoalTermType,
+          ),
           const SizedBox(height: 8),
           _flatCard(
             child: Row(
@@ -216,18 +245,19 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
                   child: GestureDetector(
                     onTap: () => setState(() => _type = t),
                     child: Container(
-                      margin: EdgeInsets.only(
-                          right: t != _types.last ? 8 : 0),
+                      margin: EdgeInsets.only(right: t != _types.last ? 8 : 0),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       decoration: BoxDecoration(
                         color: selected
-                            ? LifeTokens.accent.withValues(alpha: 0.12)
-                            : LifeTokens.bgPrimary,
+                            ? LifePalette.of(
+                                context,
+                              ).accent.withValues(alpha: 0.12)
+                            : LifePalette.of(context).bgPrimary,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
                           color: selected
-                              ? LifeTokens.accent
-                              : LifeTokens.line,
+                              ? LifePalette.of(context).accent
+                              : LifePalette.of(context).line,
                           width: selected ? 1.5 : 1,
                         ),
                       ),
@@ -238,8 +268,8 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
                             textAlign: TextAlign.center,
                             style: LifeType.body(context).copyWith(
                               color: selected
-                                  ? LifeTokens.accent
-                                  : LifeTokens.inkSecondary,
+                                  ? LifePalette.of(context).accent
+                                  : LifePalette.of(context).inkSecondary,
                               fontWeight: selected
                                   ? FontWeight.w600
                                   : FontWeight.w500,
@@ -251,8 +281,10 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
                             _termRange(context, t),
                             style: LifeType.caption(context).copyWith(
                               color: selected
-                                  ? LifeTokens.accent.withValues(alpha: 0.7)
-                                  : LifeTokens.inkTertiary,
+                                  ? LifePalette.of(
+                                      context,
+                                    ).accent.withValues(alpha: 0.7)
+                                  : LifePalette.of(context).inkTertiary,
                               fontSize: 10,
                             ),
                           ),
@@ -268,7 +300,9 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
 
           // ── Ölçülebilir Hedef ──
           _sectionTitle(
-              context, AppLocalizations.of(context)!.lifeGoalMeasurable),
+            context,
+            AppLocalizations.of(context)!.lifeGoalMeasurable,
+          ),
           const SizedBox(height: 8),
           _flatCard(
             child: Row(
@@ -276,17 +310,19 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
                 Expanded(
                   flex: 2,
                   child: _textField(
-                      AppLocalizations.of(context)!.lifeGoalTargetValue,
-                      _targetController,
-                      keyboardType: TextInputType.number,
-                      hint: '10'),
+                    AppLocalizations.of(context)!.lifeGoalTargetValue,
+                    _targetController,
+                    keyboardType: TextInputType.number,
+                    hint: '10',
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: _textField(
-                      AppLocalizations.of(context)!.lifeGoalUnit,
-                      _unitController,
-                      hint: AppLocalizations.of(context)!.lifeGoalUnitHint),
+                    AppLocalizations.of(context)!.lifeGoalUnit,
+                    _unitController,
+                    hint: AppLocalizations.of(context)!.lifeGoalUnitHint,
+                  ),
                 ),
               ],
             ),
@@ -294,33 +330,40 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
           const SizedBox(height: 24),
 
           // ── Son Tarih ──
-          _sectionTitle(context, AppLocalizations.of(context)!.lifeGoalDeadline),
+          _sectionTitle(
+            context,
+            AppLocalizations.of(context)!.lifeGoalDeadline,
+          ),
           const SizedBox(height: 8),
           _flatCard(
             child: GestureDetector(
               onTap: () async {
                 final date = await showDatePicker(
                   context: context,
-                  initialDate: _deadline ??
-                      DateTime.now().add(const Duration(days: 90)),
+                  initialDate:
+                      _deadline ?? DateTime.now().add(const Duration(days: 90)),
                   firstDate: DateTime.now(),
-                  lastDate:
-                      DateTime.now().add(const Duration(days: 365 * 5)),
+                  lastDate: DateTime.now().add(const Duration(days: 365 * 5)),
                 );
                 if (date != null) setState(() => _deadline = date);
               },
               child: Container(
                 padding: const EdgeInsets.symmetric(
-                    horizontal: 14, vertical: 14),
+                  horizontal: 14,
+                  vertical: 14,
+                ),
                 decoration: BoxDecoration(
-                  color: LifeTokens.bgPrimary,
+                  color: LifePalette.of(context).bgPrimary,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: LifeTokens.line),
+                  border: Border.all(color: LifePalette.of(context).line),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.event_rounded,
-                        color: LifeTokens.inkTertiary, size: 20),
+                    Icon(
+                      Icons.event_rounded,
+                      color: LifePalette.of(context).inkTertiary,
+                      size: 20,
+                    ),
                     const SizedBox(width: 10),
                     Text(
                       _deadline != null
@@ -328,8 +371,8 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
                           : AppLocalizations.of(context)!.lifeGoalPickDate,
                       style: LifeType.body(context).copyWith(
                         color: _deadline != null
-                            ? LifeTokens.inkPrimary
-                            : LifeTokens.inkTertiary,
+                            ? LifePalette.of(context).inkPrimary
+                            : LifePalette.of(context).inkTertiary,
                         fontSize: 15,
                       ),
                     ),
@@ -342,7 +385,9 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
 
           // ── Kilometre Taşları ──
           _sectionTitle(
-              context, AppLocalizations.of(context)!.lifeGoalMilestones),
+            context,
+            AppLocalizations.of(context)!.lifeGoalMilestones,
+          ),
           const SizedBox(height: 8),
           _flatCard(
             child: Column(
@@ -354,11 +399,13 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
                     padding: const EdgeInsets.only(bottom: 8),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 10),
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
                       decoration: BoxDecoration(
-                        color: LifeTokens.bgPrimary,
+                        color: LifePalette.of(context).bgPrimary,
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: LifeTokens.line),
+                        border: Border.all(color: LifePalette.of(context).line),
                       ),
                       child: Row(
                         children: [
@@ -366,15 +413,16 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
                             width: 24,
                             height: 24,
                             decoration: BoxDecoration(
-                              color: LifeTokens.accent
-                                  .withValues(alpha: 0.15),
+                              color: LifePalette.of(
+                                context,
+                              ).accent.withValues(alpha: 0.15),
                               shape: BoxShape.circle,
                             ),
                             child: Center(
                               child: Text(
                                 '${i + 1}',
                                 style: LifeType.numCaption(context).copyWith(
-                                  color: LifeTokens.accent,
+                                  color: LifePalette.of(context).accent,
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -384,22 +432,23 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
                           const SizedBox(width: 10),
                           Expanded(
                             child: Column(
-                              crossAxisAlignment:
-                                  CrossAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(m.title,
-                                    style:
-                                        LifeType.body(context).copyWith(
-                                      color: LifeTokens.inkPrimary,
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
-                                    )),
+                                Text(
+                                  m.title,
+                                  style: LifeType.body(context).copyWith(
+                                    color: LifePalette.of(context).inkPrimary,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
                                 if (m.date != null)
                                   Text(
                                     '${m.date!.day.toString().padLeft(2, '0')}/${m.date!.month.toString().padLeft(2, '0')}/${m.date!.year}',
-                                    style: LifeType.caption(context)
-                                        .copyWith(
-                                      color: LifeTokens.inkTertiary,
+                                    style: LifeType.caption(context).copyWith(
+                                      color: LifePalette.of(
+                                        context,
+                                      ).inkTertiary,
                                       fontSize: 11,
                                     ),
                                   ),
@@ -410,8 +459,11 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
                             onTap: () {
                               setState(() => _milestones.removeAt(i));
                             },
-                            child: const Icon(Icons.close_rounded,
-                                color: LifeTokens.inkTertiary, size: 18),
+                            child: Icon(
+                              Icons.close_rounded,
+                              color: LifePalette.of(context).inkTertiary,
+                              size: 18,
+                            ),
                           ),
                         ],
                       ),
@@ -423,24 +475,33 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     decoration: BoxDecoration(
-                      color: LifeTokens.accent.withValues(alpha: 0.08),
+                      color: LifePalette.of(
+                        context,
+                      ).accent.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
-                          color:
-                              LifeTokens.accent.withValues(alpha: 0.25)),
+                        color: LifePalette.of(
+                          context,
+                        ).accent.withValues(alpha: 0.25),
+                      ),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.add_rounded,
-                            color: LifeTokens.accent, size: 18),
+                        Icon(
+                          Icons.add_rounded,
+                          color: LifePalette.of(context).accent,
+                          size: 18,
+                        ),
                         const SizedBox(width: 6),
-                        Text(AppLocalizations.of(context)!.lifeGoalAddMilestone,
-                            style: LifeType.body(context).copyWith(
-                              color: LifeTokens.accent,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 13,
-                            )),
+                        Text(
+                          AppLocalizations.of(context)!.lifeGoalAddMilestone,
+                          style: LifeType.body(context).copyWith(
+                            color: LifePalette.of(context).accent,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -451,7 +512,10 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
           const SizedBox(height: 24),
 
           // ── Öncelik ──
-          _sectionTitle(context, AppLocalizations.of(context)!.lifeGoalPriority),
+          _sectionTitle(
+            context,
+            AppLocalizations.of(context)!.lifeGoalPriority,
+          ),
           const SizedBox(height: 8),
           _flatCard(
             child: Row(
@@ -462,15 +526,16 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
                     onTap: () => setState(() => _priority = p.$1),
                     child: Container(
                       margin: EdgeInsets.only(
-                          right: p != _priorities.last ? 6 : 0),
+                        right: p != _priorities.last ? 6 : 0,
+                      ),
                       padding: const EdgeInsets.symmetric(vertical: 10),
                       decoration: BoxDecoration(
                         color: selected
                             ? p.$2.withValues(alpha: 0.12)
-                            : LifeTokens.bgPrimary,
+                            : LifePalette.of(context).bgPrimary,
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                          color: selected ? p.$2 : LifeTokens.line,
+                          color: selected ? p.$2 : LifePalette.of(context).line,
                           width: selected ? 1.5 : 1,
                         ),
                       ),
@@ -478,7 +543,9 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
                         _priorityLabel(context, p.$1),
                         textAlign: TextAlign.center,
                         style: LifeType.body(context).copyWith(
-                          color: selected ? p.$2 : LifeTokens.inkSecondary,
+                          color: selected
+                              ? p.$2
+                              : LifePalette.of(context).inkSecondary,
                           fontWeight: selected
                               ? FontWeight.w600
                               : FontWeight.w500,
@@ -499,11 +566,12 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
             child: ElevatedButton(
               onPressed: _saving ? null : _handleCreate,
               style: ElevatedButton.styleFrom(
-                backgroundColor: LifeTokens.accent,
-                foregroundColor: LifeTokens.bgPrimary,
-                disabledBackgroundColor:
-                    LifeTokens.accent.withValues(alpha: 0.5),
-                disabledForegroundColor: LifeTokens.bgPrimary,
+                backgroundColor: LifePalette.of(context).accent,
+                foregroundColor: LifePalette.of(context).bgPrimary,
+                disabledBackgroundColor: LifePalette.of(
+                  context,
+                ).accent.withValues(alpha: 0.5),
+                disabledForegroundColor: LifePalette.of(context).bgPrimary,
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
@@ -511,18 +579,18 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
                 ),
               ),
               child: _saving
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: LifeTokens.bgPrimary,
+                        color: LifePalette.of(context).bgPrimary,
                       ),
                     )
                   : Text(
                       AppLocalizations.of(context)!.lifeGoalCreateButton,
                       style: LifeType.body(context).copyWith(
-                        color: LifeTokens.bgPrimary,
+                        color: LifePalette.of(context).bgPrimary,
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                       ),
@@ -533,7 +601,9 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
 
           // ── Aktif Hedefler ──
           _sectionTitle(
-              context, AppLocalizations.of(context)!.lifeGoalActiveGoals),
+            context,
+            AppLocalizations.of(context)!.lifeGoalActiveGoals,
+          ),
           const SizedBox(height: 8),
           if (_activeGoals.isEmpty)
             EmptyState(
@@ -541,70 +611,73 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
               message: AppLocalizations.of(context)!.lifeGoalActiveGoalsEmpty,
             )
           else
-            ..._activeGoals.map((goal) => Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: LifeTokens.bgInset,
-                      borderRadius:
-                          BorderRadius.circular(LifeTokens.radiusCard),
-                      border: Border.all(color: LifeTokens.line),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              width: 8,
-                              height: 8,
-                              decoration: BoxDecoration(
-                                color: goal.color,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(goal.title,
-                                  style: LifeType.body(context).copyWith(
-                                    color: LifeTokens.inkPrimary,
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 14,
-                                  )),
-                            ),
-                            Text(
-                              '${(goal.progress * 100).toInt()}%',
-                              style: LifeType.numInline(context).copyWith(
-                                color: goal.color,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 4),
-                        Text(_categoryLabel(context, goal.category),
-                            style: LifeType.caption(context).copyWith(
-                              color: LifeTokens.inkTertiary,
-                              fontSize: 11,
-                            )),
-                        const SizedBox(height: 8),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(2),
-                          child: LinearProgressIndicator(
-                            value: goal.progress,
-                            backgroundColor:
-                                goal.color.withValues(alpha: 0.12),
-                            valueColor:
-                                AlwaysStoppedAnimation(goal.color),
-                            minHeight: 4,
-                          ),
-                        ),
-                      ],
-                    ),
+            ..._activeGoals.map(
+              (goal) => Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: LifePalette.of(context).bgInset,
+                    borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+                    border: Border.all(color: LifePalette.of(context).line),
                   ),
-                )),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              color: goal.color,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              goal.title,
+                              style: LifeType.body(context).copyWith(
+                                color: LifePalette.of(context).inkPrimary,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            '${(goal.progress * 100).toInt()}%',
+                            style: LifeType.numInline(context).copyWith(
+                              color: goal.color,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        _categoryLabel(context, goal.category),
+                        style: LifeType.caption(context).copyWith(
+                          color: LifePalette.of(context).inkTertiary,
+                          fontSize: 11,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(2),
+                        child: LinearProgressIndicator(
+                          value: goal.progress,
+                          backgroundColor: goal.color.withValues(alpha: 0.12),
+                          valueColor: AlwaysStoppedAnimation(goal.color),
+                          minHeight: 4,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           const SizedBox(height: 48),
         ],
       ),
@@ -616,10 +689,7 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
   Widget _sectionTitle(BuildContext context, String text) {
     return Padding(
       padding: const EdgeInsets.only(left: 4.0),
-      child: Text(
-        text.toUpperCase(),
-        style: LifeType.sectionLabel(context),
-      ),
+      child: Text(text.toUpperCase(), style: LifeType.sectionLabel(context)),
     );
   }
 
@@ -627,9 +697,9 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: LifeTokens.bgInset,
+        color: LifePalette.of(context).bgInset,
         borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-        border: Border.all(color: LifeTokens.line),
+        border: Border.all(color: LifePalette.of(context).line),
       ),
       child: child,
     );
@@ -642,49 +712,61 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
     String? hint,
     int maxLines = 1,
   }) {
-    return Builder(builder: (context) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label,
+    return Builder(
+      builder: (context) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
               style: LifeType.caption(context).copyWith(
-                color: LifeTokens.inkSecondary,
+                color: LifePalette.of(context).inkSecondary,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-              )),
-          const SizedBox(height: 6),
-          TextField(
-            controller: controller,
-            keyboardType: keyboardType,
-            maxLines: maxLines,
-            style: LifeType.body(context).copyWith(
-                color: LifeTokens.inkPrimary, fontSize: 15),
-            decoration: InputDecoration(
-              hintText: hint,
-              hintStyle: LifeType.body(context).copyWith(
-                  color: LifeTokens.inkTertiary, fontSize: 14),
-              filled: true,
-              fillColor: LifeTokens.bgPrimary,
-              contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 14, vertical: 12),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(color: LifeTokens.line),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(color: LifeTokens.line),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide:
-                    const BorderSide(color: LifeTokens.accent, width: 1.5),
               ),
             ),
-          ),
-        ],
-      );
-    });
+            const SizedBox(height: 6),
+            TextField(
+              controller: controller,
+              keyboardType: keyboardType,
+              maxLines: maxLines,
+              style: LifeType.body(context).copyWith(
+                color: LifePalette.of(context).inkPrimary,
+                fontSize: 15,
+              ),
+              decoration: InputDecoration(
+                hintText: hint,
+                hintStyle: LifeType.body(context).copyWith(
+                  color: LifePalette.of(context).inkTertiary,
+                  fontSize: 14,
+                ),
+                filled: true,
+                fillColor: LifePalette.of(context).bgPrimary,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide(color: LifePalette.of(context).line),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide(color: LifePalette.of(context).line),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide(
+                    color: LifePalette.of(context).accent,
+                    width: 1.5,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   void _addMilestone() async {
@@ -695,13 +777,15 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
-          backgroundColor: LifeTokens.bgPrimary,
+          backgroundColor: LifePalette.of(context).bgPrimary,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(LifeTokens.radiusSheet),
-            side: const BorderSide(color: LifeTokens.line),
+            side: BorderSide(color: LifePalette.of(context).line),
           ),
-          title: Text(AppLocalizations.of(context)!.lifeMilestoneDialogTitle,
-              style: LifeType.h2(context).copyWith(fontSize: 16)),
+          title: Text(
+            AppLocalizations.of(context)!.lifeMilestoneDialogTitle,
+            style: LifeType.h2(context).copyWith(fontSize: 16),
+          ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -711,18 +795,18 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
                 decoration: InputDecoration(
                   hintText: AppLocalizations.of(context)!.lifeMilestoneNameHint,
                   hintStyle: LifeType.body(context).copyWith(
-                      color: LifeTokens.inkTertiary, fontSize: 14),
+                    color: LifePalette.of(context).inkTertiary,
+                    fontSize: 14,
+                  ),
                   filled: true,
-                  fillColor: LifeTokens.bgInset,
+                  fillColor: LifePalette.of(context).bgInset,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
-                    borderSide:
-                        const BorderSide(color: LifeTokens.line),
+                    borderSide: BorderSide(color: LifePalette.of(context).line),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
-                    borderSide:
-                        const BorderSide(color: LifeTokens.line),
+                    borderSide: BorderSide(color: LifePalette.of(context).line),
                   ),
                 ),
               ),
@@ -731,11 +815,9 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
                 onTap: () async {
                   final d = await showDatePicker(
                     context: ctx,
-                    initialDate:
-                        DateTime.now().add(const Duration(days: 30)),
+                    initialDate: DateTime.now().add(const Duration(days: 30)),
                     firstDate: DateTime.now(),
-                    lastDate:
-                        DateTime.now().add(const Duration(days: 365 * 5)),
+                    lastDate: DateTime.now().add(const Duration(days: 365 * 5)),
                   );
                   if (d != null) {
                     setDialogState(() => milestoneDate = d);
@@ -744,24 +826,28 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
                 child: Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: LifeTokens.bgInset,
+                    color: LifePalette.of(context).bgInset,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: LifeTokens.line),
+                    border: Border.all(color: LifePalette.of(context).line),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.event_rounded,
-                          color: LifeTokens.inkTertiary, size: 18),
+                      Icon(
+                        Icons.event_rounded,
+                        color: LifePalette.of(context).inkTertiary,
+                        size: 18,
+                      ),
                       const SizedBox(width: 8),
                       Text(
                         milestoneDate != null
                             ? '${milestoneDate!.day.toString().padLeft(2, '0')}/${milestoneDate!.month.toString().padLeft(2, '0')}/${milestoneDate!.year}'
-                            : AppLocalizations.of(context)!
-                                .lifeMilestoneDateOptional,
+                            : AppLocalizations.of(
+                                context,
+                              )!.lifeMilestoneDateOptional,
                         style: LifeType.body(context).copyWith(
                           color: milestoneDate != null
-                              ? LifeTokens.inkPrimary
-                              : LifeTokens.inkTertiary,
+                              ? LifePalette.of(context).inkPrimary
+                              : LifePalette.of(context).inkTertiary,
                           fontSize: 14,
                         ),
                       ),
@@ -774,9 +860,12 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text(AppLocalizations.of(context)!.lifeMilestoneCancelButton,
-                  style: LifeType.body(context).copyWith(
-                      color: LifeTokens.inkSecondary)),
+              child: Text(
+                AppLocalizations.of(context)!.lifeMilestoneCancelButton,
+                style: LifeType.body(
+                  context,
+                ).copyWith(color: LifePalette.of(context).inkSecondary),
+              ),
             ),
             TextButton(
               onPressed: () {
@@ -790,11 +879,13 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
                   );
                 }
               },
-              child: Text(AppLocalizations.of(context)!.lifeMilestoneAddButton,
-                  style: LifeType.body(context).copyWith(
-                    color: LifeTokens.accent,
-                    fontWeight: FontWeight.w700,
-                  )),
+              child: Text(
+                AppLocalizations.of(context)!.lifeMilestoneAddButton,
+                style: LifeType.body(context).copyWith(
+                  color: LifePalette.of(context).accent,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
           ],
         ),
@@ -808,10 +899,10 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
 
   /// Ekran tipi (short/medium/long) → tablo ufku (1Y/3Y/10Y).
   static String _horizonFor(String type) => switch (type) {
-        'short' => '1Y',
-        'medium' => '3Y',
-        _ => '10Y',
-      };
+    'short' => '1Y',
+    'medium' => '3Y',
+    _ => '10Y',
+  };
 
   /// "10 kg" gibi ölçülebilir hedef; ikisi de boşsa null (uydurma yok).
   String? _measurableTarget() {
@@ -825,20 +916,28 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
   /// depodan gelir (DEFTER L-024).
   Future<void> _loadGoals() async {
     try {
-      final goals = await ref.read(lifeReadRepositoryProvider).getLongTermGoals();
+      final goals = await ref
+          .read(lifeReadRepositoryProvider)
+          .getLongTermGoals();
       if (!mounted) return;
       setState(() {
         _activeGoals
           ..clear()
-          ..addAll(goals.map((g) => _ActiveGoal(
+          ..addAll(
+            goals.map(
+              (g) => _ActiveGoal(
                 title: g.title,
                 category: g.linkedModule ?? 'growth',
                 progress: 0.0, // ilerleme GoalProgressLogs işi — uydurulmaz
                 color: _categories
-                    .firstWhere((c) => c.$1 == (g.linkedModule ?? 'growth'),
-                        orElse: () => _categories.last)
+                    .firstWhere(
+                      (c) => c.$1 == (g.linkedModule ?? 'growth'),
+                      orElse: () => _categories.last,
+                    )
                     .$3,
-              )));
+              ),
+            ),
+          );
       });
     } catch (_) {
       // okuma başarısızsa liste boş kalır — sahte hedef gösterilmez
@@ -849,12 +948,14 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
     if (_titleController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content:
-              Text(AppLocalizations.of(context)!.lifeGoalEmptyTitleWarning),
-          backgroundColor: LifeTokens.danger,
+          content: Text(
+            AppLocalizations.of(context)!.lifeGoalEmptyTitleWarning,
+          ),
+          backgroundColor: LifePalette.of(context).danger,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10)),
+            borderRadius: BorderRadius.circular(10),
+          ),
         ),
       );
       return;
@@ -867,9 +968,11 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
     // ardından "Hedef oluşturuldu" BAŞARI mesajı gösteriliyordu — ekran
     // kapanınca hedef yok oluyordu.
     final deadline = _deadline;
-    await ref.read(lifeWriteRepositoryProvider).insertLongTermGoal(
+    await ref
+        .read(lifeWriteRepositoryProvider)
+        .insertLongTermGoal(
           LongTermGoal(
-            id: '',           // repo boşsa uuid üretir
+            id: '', // repo boşsa uuid üretir
             horizon: _horizonFor(_type),
             title: _titleController.text.trim(),
             description: _descController.text.trim(),
@@ -902,10 +1005,11 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(AppLocalizations.of(context)!.lifeGoalCreated),
-          backgroundColor: LifeTokens.success,
+          backgroundColor: LifePalette.of(context).success,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10)),
+            borderRadius: BorderRadius.circular(10),
+          ),
         ),
       );
     }

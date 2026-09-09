@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lifeos/core/services/review_prompt_service.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/features/health/integrations/routine_health_sync.dart';
+import 'package:lifeos/features/routines/domain/routine_frequency_label.dart';
 import 'package:lifeos/features/routines/routines_list_screen.dart';
 import 'package:lifeos/features/brain/routine_brain_sync.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
@@ -30,6 +31,7 @@ class TodayRoutinesSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final async = ref.watch(activeRoutinesProvider);
 
     return async.when(
@@ -43,84 +45,104 @@ class TodayRoutinesSection extends ConsumerWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(children: [
-              Text(AppLocalizations.of(context)!.routinesTodaySectionLabel,
-                  style: LifeType.sectionLabel(context)),
-              const Spacer(),
-              GestureDetector(
-                onTap: () => context.push('/routines'),
-                child: Text(
-                  remaining > 0
-                      ? '${AppLocalizations.of(context)!.routinesTodaySeeAll} (+$remaining)'
-                      : AppLocalizations.of(context)!.routinesTodaySeeAll,
-                  style: LifeType.caption(context).copyWith(
-                    color: LifeTokens.accent,
-                    fontWeight: FontWeight.w600,
+            Row(
+              children: [
+                Text(
+                  AppLocalizations.of(context)!.routinesTodaySectionLabel,
+                  style: LifeType.sectionLabel(context),
+                ),
+                const Spacer(),
+                GestureDetector(
+                  onTap: () => context.push('/routines'),
+                  child: Text(
+                    remaining > 0
+                        ? '${AppLocalizations.of(context)!.routinesTodaySeeAll} (+$remaining)'
+                        : AppLocalizations.of(context)!.routinesTodaySeeAll,
+                    style: LifeType.caption(context).copyWith(
+                      color: LifePalette.of(context).accent,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-              ),
-            ]),
+              ],
+            ),
             const SizedBox(height: LifeTokens.space2),
-            ...visible.map((r) => _RoutineRow(
-                  name: r.name,
-                  meta:
-                      '${_moduleLabel(AppLocalizations.of(context)!, r.moduleType)} · ${r.frequency}',
-                  isKind: r.streakType == 'flexible',
-                  // 2.6: HealthKit/Health Connect ile otomatik tamamlanan
-                  // rutinler (metadata'da healthSource) görünür rozet alır.
-                  isHealthTracked:
-                      healthHintForMetadata(r.id, r.metadataJson) != null,
-                  onComplete: () async {
-                    final completedAt = DateTime.now();
-                    await ref
-                        .read(routineRepositoryProvider)
-                        .markCompleted(r.id, completedAt);
-                    // v2 L8.3 — çapraz-özet kartı donmasın: rutin sayısı
-                    // yazımdan hemen sonra tazelenir.
-                    ref.invalidate(
-                        daySummaryRoutinesProvider(ref.read(todayDateProvider)));
-                    // Beyin köprüsü: tamamlama beyni besler (içgörü için).
-                    await ref
-                        .read(routineBrainSyncProvider)
-                        .ingestCompletion(routineId: r.id, date: completedAt);
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            ...visible.map(
+              (r) => _RoutineRow(
+                name: r.name,
+                meta:
+                    '${_moduleLabel(l10n, r.moduleType)} · ${RoutineFrequency.label(l10n, r.frequency)}',
+                isKind: r.streakType == 'flexible',
+                // 2.6: HealthKit/Health Connect ile otomatik tamamlanan
+                // rutinler (metadata'da healthSource) görünür rozet alır.
+                isHealthTracked:
+                    healthHintForMetadata(r.id, r.metadataJson) != null,
+                onComplete: () async {
+                  final completedAt = DateTime.now();
+                  await ref
+                      .read(routineRepositoryProvider)
+                      .markCompleted(r.id, completedAt);
+                  // v2 L8.3 — çapraz-özet kartı donmasın: rutin sayısı
+                  // yazımdan hemen sonra tazelenir.
+                  ref.invalidate(
+                    daySummaryRoutinesProvider(ref.read(todayDateProvider)),
+                  );
+                  // Beyin köprüsü: tamamlama beyni besler (içgörü için).
+                  await ref
+                      .read(routineBrainSyncProvider)
+                      .ingestCompletion(routineId: r.id, date: completedAt);
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
                       behavior: SnackBarBehavior.floating,
-                      content: Text(AppLocalizations.of(context)!
-                          .routinesTodayCompletedSnack(r.name)),
+                      content: Text(
+                        AppLocalizations.of(
+                          context,
+                        )!.routinesTodayCompletedSnack(r.name),
+                      ),
                       duration: const Duration(milliseconds: 1400),
-                    ));
-                    // Faz 1.7: pozitif an — review istemi guard'ları
-                    // serviste (≥7 aktif gün, 90g cooldown, ömür boyu ≤3).
-                    unawaited(ref
+                    ),
+                  );
+                  // Faz 1.7: pozitif an — review istemi guard'ları
+                  // serviste (≥7 aktif gün, 90g cooldown, ömür boyu ≤3).
+                  unawaited(
+                    ref
                         .read(reviewPromptServiceProvider)
-                        .recordPositiveMoment());
-                    // v2 L9.2 — widget güncellemesi ARTIK burada değil:
-                    // RoutineRepository.markCompleted'in merkezî
-                    // onMutated kancası tetikler (mühür fix P1, bkz.
-                    // lib/app/di/home_widget_providers.dart).
-                  },
-                  // L2.2: bilinçli atlama — kutlama yok, beyin-ingest yok;
-                  // yalnız kayıt + yargısız onay snack'i.
-                  onSkip: () async {
-                    await ref
-                        .read(routineRepositoryProvider)
-                        .markSkipped(r.id, DateTime.now());
-                    // v2 L8.3 — atlama da RoutineLogs'a yazar; kart tazelenir.
-                    ref.invalidate(
-                        daySummaryRoutinesProvider(ref.read(todayDateProvider)));
-                    // v2 L9.2 — ana-ekran widget'ı için ek çağrı GEREKMEZ:
-                    // güncelleme markSkipped'in merkezî onMutated kancasından
-                    // gelir (mühür fix P1).
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                        .recordPositiveMoment(),
+                  );
+                  // v2 L9.2 — widget güncellemesi ARTIK burada değil:
+                  // RoutineRepository.markCompleted'in merkezî
+                  // onMutated kancası tetikler (mühür fix P1, bkz.
+                  // lib/app/di/home_widget_providers.dart).
+                },
+                // L2.2: bilinçli atlama — kutlama yok, beyin-ingest yok;
+                // yalnız kayıt + yargısız onay snack'i.
+                onSkip: () async {
+                  await ref
+                      .read(routineRepositoryProvider)
+                      .markSkipped(r.id, DateTime.now());
+                  // v2 L8.3 — atlama da RoutineLogs'a yazar; kart tazelenir.
+                  ref.invalidate(
+                    daySummaryRoutinesProvider(ref.read(todayDateProvider)),
+                  );
+                  // v2 L9.2 — ana-ekran widget'ı için ek çağrı GEREKMEZ:
+                  // güncelleme markSkipped'in merkezî onMutated kancasından
+                  // gelir (mühür fix P1).
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
                       behavior: SnackBarBehavior.floating,
-                      content: Text(AppLocalizations.of(context)!
-                          .routinesTodaySkippedSnack(r.name)),
+                      content: Text(
+                        AppLocalizations.of(
+                          context,
+                        )!.routinesTodaySkippedSnack(r.name),
+                      ),
                       duration: const Duration(milliseconds: 1400),
-                    ));
-                  },
-                )),
+                    ),
+                  );
+                },
+              ),
+            ),
           ],
         );
       },
@@ -134,33 +156,43 @@ class TodayRoutinesSection extends ConsumerWidget {
         margin: const EdgeInsets.symmetric(vertical: 6),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: LifeTokens.accentSoft.withValues(alpha: 0.35),
+          color: LifePalette.of(context).accentSoft.withValues(alpha: 0.35),
           borderRadius: BorderRadius.circular(10),
         ),
-        child: Row(children: [
-          Icon(Icons.add_task,
-              color: LifeTokens.accent.withValues(alpha: 0.85), size: 20),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  AppLocalizations.of(context)!.routinesTodayEmptyTitle,
-                  style: LifeType.body(context)
-                      .copyWith(fontWeight: FontWeight.w600),
-                ),
-                Text(
-                  AppLocalizations.of(context)!.routinesTodayEmptySubtitle,
-                  style: LifeType.caption(context),
-                ),
-              ],
+        child: Row(
+          children: [
+            Icon(
+              Icons.add_task,
+              color: LifePalette.of(context).accent.withValues(alpha: 0.85),
+              size: 20,
             ),
-          ),
-          Icon(Icons.chevron_right,
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    AppLocalizations.of(context)!.routinesTodayEmptyTitle,
+                    style: LifeType.body(
+                      context,
+                    ).copyWith(fontWeight: FontWeight.w600),
+                  ),
+                  Text(
+                    AppLocalizations.of(context)!.routinesTodayEmptySubtitle,
+                    style: LifeType.caption(context),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              Icons.chevron_right,
               size: 18,
-              color: LifeTokens.inkSecondary.withValues(alpha: 0.6)),
-        ]),
+              color: LifePalette.of(
+                context,
+              ).inkSecondary.withValues(alpha: 0.6),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -230,46 +262,66 @@ class _RoutineRowState extends State<_RoutineRow> {
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-            child: Row(children: [
-              Icon(icon, size: 20, color: LifeTokens.inkSecondary),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title,
-                        style: LifeType.h2(context).copyWith(fontSize: 15)),
-                    Text(sub,
-                        style: LifeType.caption(context)
-                            .copyWith(fontSize: 12)),
-                  ],
+            child: Row(
+              children: [
+                Icon(
+                  icon,
+                  size: 20,
+                  color: LifePalette.of(context).inkSecondary,
                 ),
-              ),
-            ]),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: LifeType.h2(context).copyWith(fontSize: 15),
+                      ),
+                      Text(
+                        sub,
+                        style: LifeType.caption(context).copyWith(fontSize: 12),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         );
 
     await showModalBottomSheet<void>(
       context: context,
-      backgroundColor: LifeTokens.bgPrimary,
+      backgroundColor: LifePalette.of(context).bgPrimary,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (ctx) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 10),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            row(Icons.check_circle_outline, l10n.routinesTodayCompleteAction,
-                widget.name, () {
-              Navigator.of(ctx).pop();
-              _handleComplete();
-            }),
-            row(Icons.redo, l10n.routinesSkipToday, l10n.routinesSkipTodaySub,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              row(
+                Icons.check_circle_outline,
+                l10n.routinesTodayCompleteAction,
+                widget.name,
                 () {
-              Navigator.of(ctx).pop();
-              widget.onSkip();
-            }),
-          ]),
+                  Navigator.of(ctx).pop();
+                  _handleComplete();
+                },
+              ),
+              row(
+                Icons.redo,
+                l10n.routinesSkipToday,
+                l10n.routinesSkipTodaySub,
+                () {
+                  Navigator.of(ctx).pop();
+                  widget.onSkip();
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -281,73 +333,94 @@ class _RoutineRowState extends State<_RoutineRow> {
       behavior: HitTestBehavior.opaque,
       onLongPress: _showActions,
       child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(children: [
-                Expanded(
-                  child: Text(
-                    widget.name,
-                    style: LifeType.body(context).copyWith(fontSize: 15),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          widget.name,
+                          style: LifeType.body(context).copyWith(fontSize: 15),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (widget.isHealthTracked)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 4),
+                          child: Tooltip(
+                            message: AppLocalizations.of(
+                              context,
+                            )!.routinesTodayHealthTrackedTooltip,
+                            child: Icon(
+                              Icons.favorite,
+                              size: 11,
+                              color: LifePalette.of(context).domainHealth,
+                            ),
+                          ),
+                        ),
+                      if (widget.isKind)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 4),
+                          child: Tooltip(
+                            message: AppLocalizations.of(
+                              context,
+                            )!.routinesTodayGentleStreakTooltip,
+                            child: Icon(
+                              Icons.spa,
+                              size: 12,
+                              color: LifePalette.of(
+                                context,
+                              ).inkSecondary.withValues(alpha: 0.7),
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
-                ),
-                if (widget.isHealthTracked)
-                  Padding(
-                    padding: const EdgeInsets.only(left: 4),
-                    child: Tooltip(
-                      message: AppLocalizations.of(context)!
-                          .routinesTodayHealthTrackedTooltip,
-                      child: const Icon(Icons.favorite,
-                          size: 11, color: LifeTokens.domainHealth),
+                  const SizedBox(height: 1),
+                  Text(
+                    widget.meta,
+                    style: LifeType.caption(context).copyWith(
+                      color: LifePalette.of(context).inkSecondary,
+                      fontSize: 11,
                     ),
                   ),
-                if (widget.isKind)
-                  Padding(
-                    padding: const EdgeInsets.only(left: 4),
-                    child: Tooltip(
-                      message: AppLocalizations.of(context)!.routinesTodayGentleStreakTooltip,
-                      child: Icon(Icons.spa,
-                          size: 12,
-                          color: LifeTokens.inkSecondary
-                              .withValues(alpha: 0.7)),
-                    ),
-                  ),
-              ]),
-              const SizedBox(height: 1),
-              Text(widget.meta,
-                  style: LifeType.caption(context).copyWith(
-                      color: LifeTokens.inkSecondary, fontSize: 11)),
-            ],
-          ),
-        ),
-        IconButton(
-          onPressed: _handleComplete,
-          icon: AnimatedScale(
-            scale: _celebrating ? 1.35 : 1.0,
-            duration: const Duration(milliseconds: 240),
-            curve: Curves.easeOutBack,
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 160),
-              child: Icon(
-                _celebrating
-                    ? Icons.check_circle
-                    : Icons.check_circle_outline,
-                key: ValueKey(_celebrating),
-                color: _celebrating ? LifeTokens.success : LifeTokens.accent,
-                size: 22,
+                ],
               ),
             ),
-          ),
-          padding: EdgeInsets.zero,
-          constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-          tooltip: AppLocalizations.of(context)!.routinesTodayCompleteTooltip,
+            IconButton(
+              onPressed: _handleComplete,
+              icon: AnimatedScale(
+                scale: _celebrating ? 1.35 : 1.0,
+                duration: const Duration(milliseconds: 240),
+                curve: Curves.easeOutBack,
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 160),
+                  child: Icon(
+                    _celebrating
+                        ? Icons.check_circle
+                        : Icons.check_circle_outline,
+                    key: ValueKey(_celebrating),
+                    color: _celebrating
+                        ? LifePalette.of(context).success
+                        : LifePalette.of(context).accent,
+                    size: 22,
+                  ),
+                ),
+              ),
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+              tooltip: AppLocalizations.of(
+                context,
+              )!.routinesTodayCompleteTooltip,
+            ),
+          ],
         ),
-      ]),
       ),
     );
   }

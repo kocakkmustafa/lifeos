@@ -38,6 +38,8 @@ void main() {
         isModelInstalled: () async => true,
         initializeForDownload: (_) async => downloadCalls++,
         downloadConsent: () => true,
+        loadActiveModel: (_) async => true,
+        embeddingEnabled: false,
       );
       await service.ensureReady();
       expect(await service.isAvailable(), isTrue);

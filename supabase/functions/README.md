@@ -15,9 +15,23 @@ supabase/functions/
 └── README.md                 this file
 ```
 
-## Subscription tiers
+## Subscription catalogue
 
-LifeOS ships **3 tiers** (free / plus / pro) backed by **5 product SKUs**:
+New sales use **Premium** with two store products. Both map to the existing
+internal `pro` entitlement tier; `free` and legacy `plus` remain unchanged.
+
+| New-sale product ID | Internal tier | Period |
+|---------------------|---------------|--------|
+| `lifeos.premium.monthly` | pro | monthly |
+| `lifeos.premium.yearly` | pro | yearly |
+
+Prices are managed by the stores and displayed from their product metadata.
+The approved USD prices are 9.99 monthly and 79.99 yearly, with no new trial
+or offer. A source catalogue change does not create or activate store products,
+deploy these functions, or prove purchase/restore readiness.
+
+The server also preserves these five **historical recognition mappings** for
+subscription continuity. They are not offered for new sale by this catalogue:
 
 | Product ID                                          | Tier | Period   |
 |-----------------------------------------------------|------|----------|
@@ -27,8 +41,9 @@ LifeOS ships **3 tiers** (free / plus / pro) backed by **5 product SKUs**:
 | `com.mustafakaankocak.lifeos.pro.yearly`            | pro  | yearly   |
 | `com.mustafakaankocak.lifeos.pro.lifetime`          | pro  | lifetime |
 
-The lifetime SKU is registered as a *non-consumable* on App Store Connect and
-as a *one-time product* on Play Console — both functions handle it.
+Historical recognition is not evidence that these products exist or are live
+in either store. In particular, no lifetime sale is enabled. Existing legacy
+subscriber prices and entitlements are not migrated by this catalogue change.
 
 ## Environment variables
 

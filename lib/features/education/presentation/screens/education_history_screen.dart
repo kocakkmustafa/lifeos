@@ -29,20 +29,27 @@ class EducationHistoryScreen extends ConsumerWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text(l10n.educationHistoryStudyHistory,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            l10n.educationHistoryStudyHistory,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: 6),
-          Text(l10n.educationHistorySubtitle,
-              style: LifeType.h1(context).copyWith(fontSize: 24)),
+          Text(
+            l10n.educationHistorySubtitle,
+            style: LifeType.h1(context).copyWith(fontSize: 24),
+          ),
           const SizedBox(height: 16),
           heatmapAsync.when(
+            skipLoadingOnRefresh: false,
             loading: () => const SizedBox(
               height: 120,
               child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
             ),
             error: (_, _) => EmptyState(
-              icon: Icons.school_outlined,
-              message: l10n.educationHistoryEmpty,
+              icon: Icons.error_outline,
+              message: l10n.genericError,
+              cta: l10n.retry,
+              onCta: () => ref.invalidate(studyHeatmapProvider),
             ),
             data: (byDay) {
               if (byDay.values.every((m) => m <= 0)) {
@@ -56,8 +63,10 @@ class EducationHistoryScreen extends ConsumerWidget {
                 children: [
                   _heatmap(context, byDay),
                   const SizedBox(height: LifeTokens.space5),
-                  Text(l10n.educationHistoryRecentWeeks,
-                      style: LifeType.sectionLabel(context)),
+                  Text(
+                    l10n.educationHistoryRecentWeeks,
+                    style: LifeType.sectionLabel(context),
+                  ),
                   const SizedBox(height: 10),
                   ..._weeklyRows(context, byDay),
                 ],
@@ -80,15 +89,16 @@ class EducationHistoryScreen extends ConsumerWidget {
       for (var i = 89; i >= 0; i--)
         DateTime(today.year, today.month, today.day - i),
     ];
-    final maxMinutes =
-        byDay.values.fold<int>(0, (m, v) => v > m ? v : m).clamp(1, 1 << 30);
+    final maxMinutes = byDay.values
+        .fold<int>(0, (m, v) => v > m ? v : m)
+        .clamp(1, 1 << 30);
 
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: LifeTokens.bgInset,
+        color: LifePalette.of(context).bgInset,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: LifeTokens.line),
+        border: Border.all(color: LifePalette.of(context).line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -97,12 +107,17 @@ class EducationHistoryScreen extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                child: Text(l10n.educationHistoryConsistencyHeatmap,
-                    style: LifeType.body(context)
-                        .copyWith(fontWeight: FontWeight.w600)),
+                child: Text(
+                  l10n.educationHistoryConsistencyHeatmap,
+                  style: LifeType.body(
+                    context,
+                  ).copyWith(fontWeight: FontWeight.w600),
+                ),
               ),
-              Text(l10n.educationHistoryLast90Days,
-                  style: LifeType.numCaption(context)),
+              Text(
+                l10n.educationHistoryLast90Days,
+                style: LifeType.numCaption(context),
+              ),
             ],
           ),
           const SizedBox(height: 16),
@@ -115,8 +130,9 @@ class EducationHistoryScreen extends ConsumerWidget {
                   width: 12,
                   height: 12,
                   decoration: BoxDecoration(
-                    color: LifeTokens.success.withValues(
-                      alpha: 0.08 +
+                    color: LifePalette.of(context).success.withValues(
+                      alpha:
+                          0.08 +
                           ((byDay[StudyLogService.dayKey(day)] ?? 0) /
                                   maxMinutes) *
                               0.92,
@@ -143,14 +159,20 @@ class EducationHistoryScreen extends ConsumerWidget {
       l10n.educationHistoryThreeWeeksAgo,
     ];
     final now = DateTime.now();
-    final startOfThisWeek =
-        DateTime(now.year, now.month, now.day - (now.weekday - 1));
+    final startOfThisWeek = DateTime(
+      now.year,
+      now.month,
+      now.day - (now.weekday - 1),
+    );
 
     return [
       for (var w = 0; w < labels.length; w++)
         () {
-          final start = DateTime(startOfThisWeek.year, startOfThisWeek.month,
-              startOfThisWeek.day - 7 * w);
+          final start = DateTime(
+            startOfThisWeek.year,
+            startOfThisWeek.month,
+            startOfThisWeek.day - 7 * w,
+          );
           var total = 0;
           for (var d = 0; d < 7; d++) {
             final day = DateTime(start.year, start.month, start.day + d);
@@ -174,7 +196,7 @@ class EducationHistoryScreen extends ConsumerWidget {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: LifeTokens.bgInset,
+          color: LifePalette.of(context).bgInset,
           borderRadius: BorderRadius.circular(8),
         ),
         child: Row(
@@ -183,9 +205,12 @@ class EducationHistoryScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label,
-                      style: LifeType.body(context)
-                          .copyWith(fontWeight: FontWeight.w600)),
+                  Text(
+                    label,
+                    style: LifeType.body(
+                      context,
+                    ).copyWith(fontWeight: FontWeight.w600),
+                  ),
                   const SizedBox(height: 2),
                   Text(duration, style: LifeType.caption(context)),
                 ],

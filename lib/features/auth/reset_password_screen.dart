@@ -44,13 +44,11 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
       _error = null;
     });
     try {
-      await ref
-          .read(authServiceProvider)
-          .updatePassword(newPassword: password);
+      await ref.read(authServiceProvider).updatePassword(newPassword: password);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(loc.resetPasswordSuccess)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(loc.resetPasswordSuccess)));
       context.go('/home');
     } catch (_) {
       if (!mounted) return;
@@ -64,7 +62,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
     return Scaffold(
-      backgroundColor: LifeTokens.bgPrimary,
+      backgroundColor: LifePalette.of(context).bgPrimary,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(32, 14, 32, 36),
@@ -76,30 +74,31 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                 child: IconButton(
                   key: const Key('reset_password_close'),
                   onPressed: () => context.go('/home'),
-                  icon: const Icon(Icons.close,
-                      size: 20, color: LifeTokens.inkSecondary),
+                  icon: Icon(
+                    Icons.close,
+                    size: 20,
+                    color: LifePalette.of(context).inkSecondary,
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
               Text(
                 loc.resetPasswordTitle,
-                style: LifeType.h1(context).copyWith(
-                  fontSize: 30,
-                  height: 1.1,
-                ),
+                style: LifeType.h1(context).copyWith(fontSize: 30, height: 1.1),
               ),
               const SizedBox(height: 12),
               Text(
                 loc.resetPasswordBody,
                 style: LifeType.aiVoice(context).copyWith(
                   fontSize: 15,
-                  color: LifeTokens.inkSecondary,
+                  color: LifePalette.of(context).inkSecondary,
                 ),
               ),
               const SizedBox(height: 32),
-              Text(loc.authPasswordLabel,
-                  style:
-                      LifeType.sectionLabel(context).copyWith(fontSize: 11)),
+              Text(
+                loc.authPasswordLabel,
+                style: LifeType.sectionLabel(context).copyWith(fontSize: 11),
+              ),
               const SizedBox(height: 8),
               TextField(
                 key: const Key('reset_password_field'),
@@ -109,34 +108,37 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                 style: LifeType.body(context).copyWith(fontSize: 15),
                 decoration: InputDecoration(
                   hintText: loc.authPasswordMinHint,
-                  hintStyle:
-                      const TextStyle(color: LifeTokens.inkTertiary),
+                  hintStyle: TextStyle(
+                    color: LifePalette.of(context).inkTertiary,
+                  ),
                   filled: true,
-                  fillColor: LifeTokens.bgInset,
+                  fillColor: LifePalette.of(context).bgInset,
                   contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16, vertical: 14),
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
                     borderSide: BorderSide(
                       color: _error != null
-                          ? LifeTokens.danger
-                          : LifeTokens.line,
+                          ? LifePalette.of(context).danger
+                          : LifePalette.of(context).line,
                     ),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
                     borderSide: BorderSide(
                       color: _error != null
-                          ? LifeTokens.danger
-                          : LifeTokens.line,
+                          ? LifePalette.of(context).danger
+                          : LifePalette.of(context).line,
                     ),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
                     borderSide: BorderSide(
                       color: _error != null
-                          ? LifeTokens.danger
-                          : LifeTokens.inkPrimary,
+                          ? LifePalette.of(context).danger
+                          : LifePalette.of(context).inkPrimary,
                     ),
                   ),
                 ),
@@ -145,16 +147,19 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                 const SizedBox(height: 14),
                 Container(
                   padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     border: Border(
-                      left: BorderSide(color: LifeTokens.danger, width: 2),
+                      left: BorderSide(
+                        color: LifePalette.of(context).danger,
+                        width: 2,
+                      ),
                     ),
                   ),
                   child: Text(
                     _error!,
                     style: LifeType.aiVoice(context).copyWith(
                       fontSize: 14,
-                      color: LifeTokens.inkSecondary,
+                      color: LifePalette.of(context).inkSecondary,
                     ),
                   ),
                 ),
@@ -167,15 +172,16 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                   key: const Key('reset_password_submit'),
                   onPressed: _loading ? null : _submit,
                   style: FilledButton.styleFrom(
-                    backgroundColor: LifeTokens.accent,
-                    disabledBackgroundColor: LifeTokens.bgInset,
-                    foregroundColor: LifeTokens.bgPrimary,
-                    disabledForegroundColor: LifeTokens.inkTertiary,
+                    backgroundColor: LifePalette.of(context).accent,
+                    disabledBackgroundColor: LifePalette.of(context).bgInset,
+                    foregroundColor: LifePalette.of(context).bgPrimary,
+                    disabledForegroundColor: LifePalette.of(
+                      context,
+                    ).inkTertiary,
                     shape: const StadiumBorder(),
-                    textStyle: LifeType.body(context).copyWith(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                    ),
+                    textStyle: LifeType.body(
+                      context,
+                    ).copyWith(fontSize: 15, fontWeight: FontWeight.w500),
                   ),
                   child: Text(_loading ? '…' : loc.resetPasswordSubmit),
                 ),

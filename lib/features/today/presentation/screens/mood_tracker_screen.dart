@@ -60,12 +60,12 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
   ];
 
   static const _moodEmojis = ['😞', '😔', '😐', '😊', '😄'];
-  static const _moodColors = [
-    LifeTokens.danger,
-    LifeTokens.warning,
-    LifeTokens.inkTertiary,
-    LifeTokens.success,
-    LifeTokens.accent,
+  List<Color> get _moodColors => [
+    LifePalette.of(context).danger,
+    LifePalette.of(context).warning,
+    LifePalette.of(context).inkTertiary,
+    LifePalette.of(context).success,
+    LifePalette.of(context).accent,
   ];
 
   @override
@@ -121,7 +121,7 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
               min: 1,
               max: 10,
               divisions: 9,
-              activeColor: LifeTokens.accent,
+              activeColor: LifePalette.of(context).accent,
               onChanged: (v) => setState(() => _energyLevel = v),
             ),
           ),
@@ -137,10 +137,10 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
               max: 10,
               divisions: 9,
               activeColor: _anxietyLevel > 7
-                  ? LifeTokens.danger
+                  ? LifePalette.of(context).danger
                   : _anxietyLevel > 4
-                      ? LifeTokens.warning
-                      : LifeTokens.success,
+                  ? LifePalette.of(context).warning
+                  : LifePalette.of(context).success,
               onChanged: (v) => setState(() => _anxietyLevel = v),
             ),
           ),
@@ -151,26 +151,30 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(AppLocalizations.of(context)!.todayMoodEmotionsHeader,
-                    style: LifeType.sectionLabel(context)),
+                Text(
+                  AppLocalizations.of(context)!.todayMoodEmotionsHeader,
+                  style: LifeType.sectionLabel(context),
+                ),
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
                   children: _emotions
-                      .map((e) => _buildChip(
-                            context: context,
-                            label: _emotionLabel(context, e),
-                            selected: _selectedEmotions.contains(e),
-                            onTap: () => setState(() {
-                              if (_selectedEmotions.contains(e)) {
-                                _selectedEmotions.remove(e);
-                              } else {
-                                _selectedEmotions.add(e);
-                              }
-                            }),
-                            color: _emotionColor(e),
-                          ))
+                      .map(
+                        (e) => _buildChip(
+                          context: context,
+                          label: _emotionLabel(context, e),
+                          selected: _selectedEmotions.contains(e),
+                          onTap: () => setState(() {
+                            if (_selectedEmotions.contains(e)) {
+                              _selectedEmotions.remove(e);
+                            } else {
+                              _selectedEmotions.add(e);
+                            }
+                          }),
+                          color: _emotionColor(e),
+                        ),
+                      )
                       .toList(),
                 ),
               ],
@@ -183,26 +187,30 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(AppLocalizations.of(context)!.todayMoodStressTriggersHeader,
-                    style: LifeType.sectionLabel(context)),
+                Text(
+                  AppLocalizations.of(context)!.todayMoodStressTriggersHeader,
+                  style: LifeType.sectionLabel(context),
+                ),
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
                   children: _triggers
-                      .map((t) => _buildChip(
-                            context: context,
-                            label: _triggerLabel(context, t),
-                            selected: _selectedTriggers.contains(t),
-                            onTap: () => setState(() {
-                              if (_selectedTriggers.contains(t)) {
-                                _selectedTriggers.remove(t);
-                              } else {
-                                _selectedTriggers.add(t);
-                              }
-                            }),
-                            color: LifeTokens.accent,
-                          ))
+                      .map(
+                        (t) => _buildChip(
+                          context: context,
+                          label: _triggerLabel(context, t),
+                          selected: _selectedTriggers.contains(t),
+                          onTap: () => setState(() {
+                            if (_selectedTriggers.contains(t)) {
+                              _selectedTriggers.remove(t);
+                            } else {
+                              _selectedTriggers.add(t);
+                            }
+                          }),
+                          color: LifePalette.of(context).accent,
+                        ),
+                      )
                       .toList(),
                 ),
               ],
@@ -215,17 +223,22 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(AppLocalizations.of(context)!.todayMoodGratitudeHeader,
-                    style: LifeType.sectionLabel(context)),
+                Text(
+                  AppLocalizations.of(context)!.todayMoodGratitudeHeader,
+                  style: LifeType.sectionLabel(context),
+                ),
                 const SizedBox(height: 8),
                 TextField(
                   controller: _gratitudeController,
                   maxLines: 2,
                   style: LifeType.body(context),
                   decoration: InputDecoration(
-                    hintText: AppLocalizations.of(context)!.todayMoodGratitudeHint,
-                    hintStyle: LifeType.body(context)
-                        .copyWith(color: LifeTokens.inkTertiary),
+                    hintText: AppLocalizations.of(
+                      context,
+                    )!.todayMoodGratitudeHint,
+                    hintStyle: LifeType.body(
+                      context,
+                    ).copyWith(color: LifePalette.of(context).inkTertiary),
                     border: InputBorder.none,
                     isDense: true,
                   ),
@@ -240,17 +253,22 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(AppLocalizations.of(context)!.todayMoodJournalNoteHeader,
-                    style: LifeType.sectionLabel(context)),
+                Text(
+                  AppLocalizations.of(context)!.todayMoodJournalNoteHeader,
+                  style: LifeType.sectionLabel(context),
+                ),
                 const SizedBox(height: 8),
                 TextField(
                   controller: _journalController,
                   maxLines: 4,
                   style: LifeType.body(context),
                   decoration: InputDecoration(
-                    hintText: AppLocalizations.of(context)!.todayMoodJournalNoteHint,
-                    hintStyle: LifeType.body(context)
-                        .copyWith(color: LifeTokens.inkTertiary),
+                    hintText: AppLocalizations.of(
+                      context,
+                    )!.todayMoodJournalNoteHint,
+                    hintStyle: LifeType.body(
+                      context,
+                    ).copyWith(color: LifePalette.of(context).inkTertiary),
                     border: InputBorder.none,
                     isDense: true,
                   ),
@@ -267,14 +285,17 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
               width: double.infinity,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor:
-                      _saved ? LifeTokens.bgInset : LifeTokens.accent,
-                  foregroundColor:
-                      _saved ? LifeTokens.inkSecondary : LifeTokens.bgPrimary,
+                  backgroundColor: _saved
+                      ? LifePalette.of(context).bgInset
+                      : LifePalette.of(context).accent,
+                  foregroundColor: _saved
+                      ? LifePalette.of(context).inkSecondary
+                      : LifePalette.of(context).bgPrimary,
                   elevation: 0,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
                 onPressed: _saved ? null : _save,
                 child: Row(
@@ -289,8 +310,9 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
                       _saved
                           ? AppLocalizations.of(context)!.todaySaved
                           : AppLocalizations.of(context)!.todaySaveButton,
-                      style: LifeType.body(context)
-                          .copyWith(fontWeight: FontWeight.w600),
+                      style: LifeType.body(
+                        context,
+                      ).copyWith(fontWeight: FontWeight.w600),
                     ),
                   ],
                 ),
@@ -322,8 +344,10 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.todaySectionLast7Days,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            l10n.todaySectionLast7Days,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: 16),
           historyAsync.when(
             loading: () => const SizedBox(
@@ -359,8 +383,11 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
               final windowDays = <String>[];
               final windowData = <int>[];
               for (var i = 6; i >= 0; i--) {
-                final d = DateTime(now.year, now.month, now.day)
-                    .subtract(Duration(days: i));
+                final d = DateTime(
+                  now.year,
+                  now.month,
+                  now.day,
+                ).subtract(Duration(days: i));
                 windowDays.add(days[d.weekday - 1]);
                 windowData.add(byDay[_dayKey(d)] ?? 0);
               }
@@ -373,16 +400,20 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
                   children: List.generate(7, (i) {
                     final val = windowData[i];
                     final isToday = i == 6;
-                    final barHeight =
-                        val > 0 ? (val / 5 * 56).clamp(8.0, 56.0) : 8.0;
-                    final color =
-                        val > 0 ? _moodColors[val - 1] : LifeTokens.line;
+                    final barHeight = val > 0
+                        ? (val / 5 * 56).clamp(8.0, 56.0)
+                        : 8.0;
+                    final color = val > 0
+                        ? _moodColors[val - 1]
+                        : LifePalette.of(context).line;
                     return Column(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
                         if (val > 0)
-                          Text(_moodEmojis[val - 1],
-                              style: const TextStyle(fontSize: 14)),
+                          Text(
+                            _moodEmojis[val - 1],
+                            style: const TextStyle(fontSize: 14),
+                          ),
                         const SizedBox(height: 4),
                         Container(
                           width: 22,
@@ -390,8 +421,7 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
                           decoration: BoxDecoration(
                             color: isToday
                                 ? color
-                                : color.withValues(
-                                    alpha: val > 0 ? 0.5 : 1.0),
+                                : color.withValues(alpha: val > 0 ? 0.5 : 1.0),
                             borderRadius: BorderRadius.circular(4),
                           ),
                         ),
@@ -400,11 +430,12 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
                           windowDays[i],
                           style: LifeType.caption(context).copyWith(
                             color: isToday
-                                ? LifeTokens.inkPrimary
-                                : LifeTokens.inkTertiary,
+                                ? LifePalette.of(context).inkPrimary
+                                : LifePalette.of(context).inkTertiary,
                             fontSize: 10,
-                            fontWeight:
-                                isToday ? FontWeight.w600 : FontWeight.w400,
+                            fontWeight: isToday
+                                ? FontWeight.w600
+                                : FontWeight.w400,
                           ),
                         ),
                       ],
@@ -432,10 +463,13 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
     final l10n = AppLocalizations.of(context)!;
     final historyAsync = ref.watch(moodHistoryProvider);
 
-    final entries = historyAsync.value
-            ?.where((e) =>
-                (e.note?.isNotEmpty ?? false) ||
-                (e.gratitude?.isNotEmpty ?? false))
+    final entries =
+        historyAsync.value
+            ?.where(
+              (e) =>
+                  (e.note?.isNotEmpty ?? false) ||
+                  (e.gratitude?.isNotEmpty ?? false),
+            )
             .take(10)
             .toList() ??
         const <MoodEntry>[];
@@ -447,8 +481,10 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.brainMoodHistoryRecentEntries,
-                style: LifeType.sectionLabel(context)),
+            Text(
+              l10n.brainMoodHistoryRecentEntries,
+              style: LifeType.sectionLabel(context),
+            ),
             const SizedBox(height: 12),
             for (final e in entries)
               Padding(
@@ -456,8 +492,10 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(_moodEmojis[(e.mood - 1).clamp(0, 4)],
-                        style: const TextStyle(fontSize: 18)),
+                    Text(
+                      _moodEmojis[(e.mood - 1).clamp(0, 4)],
+                      style: const TextStyle(fontSize: 18),
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
@@ -476,7 +514,8 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
                             Text(
                               '${l10n.todayMoodGratitudeHeader}: ${e.gratitude}',
                               style: LifeType.caption(context).copyWith(
-                                  color: LifeTokens.inkSecondary),
+                                color: LifePalette.of(context).inkSecondary,
+                              ),
                             ),
                           ],
                         ],
@@ -504,8 +543,10 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.todayMoodSelectorHeader,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            l10n.todayMoodSelectorHeader,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -530,9 +571,7 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
                     children: [
                       Text(
                         _moodEmojis[i],
-                        style: TextStyle(
-                          fontSize: isSelected ? 36 : 28,
-                        ),
+                        style: TextStyle(fontSize: isSelected ? 36 : 28),
                       ),
                       const SizedBox(height: 4),
                       Text(
@@ -540,7 +579,7 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
                         style: LifeType.caption(context).copyWith(
                           color: isSelected
                               ? _moodColors[i]
-                              : LifeTokens.inkTertiary,
+                              : LifePalette.of(context).inkTertiary,
                           fontSize: 10,
                           fontWeight: isSelected
                               ? FontWeight.w600
@@ -574,12 +613,14 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(label,
-                style: LifeType.body(context).copyWith(
-                    fontSize: 15, fontWeight: FontWeight.w600)),
+            Text(
+              label,
+              style: LifeType.body(
+                context,
+              ).copyWith(fontSize: 15, fontWeight: FontWeight.w600),
+            ),
             Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
                 color: activeColor.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(8),
@@ -587,9 +628,10 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
               child: Text(
                 '${value.toInt()}/10',
                 style: LifeType.numCaption(context).copyWith(
-                    color: activeColor,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 13),
+                  color: activeColor,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                ),
               ),
             ),
           ],
@@ -598,7 +640,7 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
         SliderTheme(
           data: SliderThemeData(
             activeTrackColor: activeColor,
-            inactiveTrackColor: LifeTokens.line,
+            inactiveTrackColor: LifePalette.of(context).line,
             thumbColor: activeColor,
             overlayColor: activeColor.withValues(alpha: 0.15),
             trackHeight: 4,
@@ -630,17 +672,17 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
         decoration: BoxDecoration(
           color: selected
               ? color.withValues(alpha: 0.15)
-              : LifeTokens.bgInset,
+              : LifePalette.of(context).bgInset,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: selected ? color : LifeTokens.line,
+            color: selected ? color : LifePalette.of(context).line,
             width: 1,
           ),
         ),
         child: Text(
           label,
           style: LifeType.caption(context).copyWith(
-            color: selected ? color : LifeTokens.inkSecondary,
+            color: selected ? color : LifePalette.of(context).inkSecondary,
             fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
             fontSize: 13,
           ),
@@ -653,24 +695,24 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
     switch (emotion) {
       case 'happy':
       case 'joyful':
-        return LifeTokens.success;
+        return LifePalette.of(context).success;
       case 'peaceful':
       case 'grateful':
-        return LifeTokens.accent;
+        return LifePalette.of(context).accent;
       case 'motivated':
       case 'focused':
-        return LifeTokens.accent;
+        return LifePalette.of(context).accent;
       case 'worried':
       case 'anxious':
-        return LifeTokens.warning;
+        return LifePalette.of(context).warning;
       case 'stressed':
       case 'angry':
-        return LifeTokens.danger;
+        return LifePalette.of(context).danger;
       case 'tired':
       case 'sad':
-        return LifeTokens.domainLife;
+        return LifePalette.of(context).domainLife;
       default:
-        return LifeTokens.inkSecondary;
+        return LifePalette.of(context).inkSecondary;
     }
   }
 
@@ -736,7 +778,9 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
     final factors = <String>[..._selectedEmotions, ..._selectedTriggers];
 
     try {
-      await ref.read(moodBrainControllerProvider).submit(
+      await ref
+          .read(moodBrainControllerProvider)
+          .submit(
             MoodEntry(
               mood: _selectedMood.clamp(1, 5),
               energy: energy1to5,
@@ -763,26 +807,34 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
       setState(() => _saved = true);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(AppLocalizations.of(context)!.todayMoodSavedSnack,
-              style: LifeType.body(context)
-                  .copyWith(color: LifeTokens.bgPrimary)),
-          backgroundColor: LifeTokens.success,
+          content: Text(
+            AppLocalizations.of(context)!.todayMoodSavedSnack,
+            style: LifeType.body(
+              context,
+            ).copyWith(color: LifePalette.of(context).bgPrimary),
+          ),
+          backgroundColor: LifePalette.of(context).success,
           behavior: SnackBarBehavior.floating,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
         ),
       );
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(AppLocalizations.of(context)!.todayMoodSaveError,
-              style: LifeType.body(context)
-                  .copyWith(color: LifeTokens.bgPrimary)),
-          backgroundColor: LifeTokens.danger,
+          content: Text(
+            AppLocalizations.of(context)!.todayMoodSaveError,
+            style: LifeType.body(
+              context,
+            ).copyWith(color: LifePalette.of(context).bgPrimary),
+          ),
+          backgroundColor: LifePalette.of(context).danger,
           behavior: SnackBarBehavior.floating,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
         ),
       );
     }

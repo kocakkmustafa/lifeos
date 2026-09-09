@@ -48,7 +48,9 @@ class ArchivedCategoriesScreen extends ConsumerWidget {
                     backgroundColor: _parseColor(category.colorHex),
                     child: Icon(
                       iconFromCodePoint(category.iconCodePoint),
-                      color: LifeTokens.onAccent,
+                      color: LifePalette.contrastingInk(
+                        _parseColor(category.colorHex),
+                      ),
                     ),
                   ),
                   title: Text(category.title),
@@ -62,21 +64,23 @@ class ArchivedCategoriesScreen extends ConsumerWidget {
                     onPressed: () async {
                       try {
                         await CategoryWriter.setCategoryActive(
-                            category.id, true);
+                          category.id,
+                          true,
+                        );
                         ref.read(appRefreshProvider.notifier).bump();
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                                content:
-                                    Text(l10n.archivedCatsUnarchivedSnack)),
+                              content: Text(l10n.archivedCatsUnarchivedSnack),
+                            ),
                           );
                         }
                       } catch (_) {
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                                content:
-                                    Text(l10n.archivedCatsActionFailedSnack)),
+                              content: Text(l10n.archivedCatsActionFailedSnack),
+                            ),
                           );
                         }
                       }

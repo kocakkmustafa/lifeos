@@ -49,27 +49,33 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final category = ref.watch(categoryByIdProvider(widget.categoryId));
-    final entries = ref
-        .watch(categoryEntriesProvider)
-        .where((e) => e.categoryId == widget.categoryId)
-        .toList()
-      ..sort((a, b) => b.occurredAt.millisecondsSinceEpoch
-          .compareTo(a.occurredAt.millisecondsSinceEpoch));
-    final plans = ref
-        .watch(categoryPlansProvider)
-        .where((p) => p.categoryId == widget.categoryId)
-        .toList()
-      ..sort((a, b) => b.updatedAtEpochMs.compareTo(a.updatedAtEpochMs));
+    final entries =
+        ref
+            .watch(categoryEntriesProvider)
+            .where((e) => e.categoryId == widget.categoryId)
+            .toList()
+          ..sort(
+            (a, b) => b.occurredAt.millisecondsSinceEpoch.compareTo(
+              a.occurredAt.millisecondsSinceEpoch,
+            ),
+          );
+    final plans =
+        ref
+            .watch(categoryPlansProvider)
+            .where((p) => p.categoryId == widget.categoryId)
+            .toList()
+          ..sort((a, b) => b.updatedAtEpochMs.compareTo(a.updatedAtEpochMs));
     final builtInMap = ref.watch(builtInCategoryMapProvider);
     final isBuiltIn = builtInMap.values.contains(widget.categoryId);
 
     if (category == null) {
       return LifePageScaffold(
         topBar: LifeTopBar(
-            leftLabel: AppLocalizations.of(context)!.categoriesDetailFallback),
+          leftLabel: AppLocalizations.of(context)!.categoriesDetailFallback,
+        ),
         child: Center(
-            child:
-                Text(AppLocalizations.of(context)!.categoriesNotFound)),
+          child: Text(AppLocalizations.of(context)!.categoriesNotFound),
+        ),
       );
     }
 
@@ -94,8 +100,11 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
         : entries.where((e) {
             final cutoff = DateTime.now().subtract(Duration(days: _filterDays));
             return e.dateEpochMs >=
-                DateTime(cutoff.year, cutoff.month, cutoff.day)
-                    .millisecondsSinceEpoch;
+                DateTime(
+                  cutoff.year,
+                  cutoff.month,
+                  cutoff.day,
+                ).millisecondsSinceEpoch;
           }).toList();
 
     double totalValue = 0.0;
@@ -115,31 +124,37 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
         (sum, e) => sum + (e.valueNum ?? e.value),
       );
     }
-    final avgValue =
-        filteredEntries.isEmpty ? 0.0 : totalValue / filteredEntries.length;
+    final avgValue = filteredEntries.isEmpty
+        ? 0.0
+        : totalValue / filteredEntries.length;
 
     return LifePageScaffold(
       topBar: LifeTopBar(
-        leftLabel:
-            AppLocalizations.of(context)!.categoriesDetailHeader(category.title),
+        leftLabel: AppLocalizations.of(context)!.categoriesDetailFallback,
         trailing: [
           InkWell(
             onTap: () => _openEntryDialog(context, category),
             borderRadius: BorderRadius.circular(20),
-            child: const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-              child: Icon(Icons.add,
-                  color: LifeTokens.inkSecondary, size: 18),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+              child: Icon(
+                Icons.add,
+                color: LifePalette.of(context).inkSecondary,
+                size: 18,
+              ),
             ),
           ),
           if (!isBuiltIn)
             InkWell(
               onTap: () => _confirmDelete(context, category),
               borderRadius: BorderRadius.circular(20),
-              child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-                child: Icon(Icons.delete_outline,
-                    color: LifeTokens.inkTertiary, size: 18),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                child: Icon(
+                  Icons.delete_outline,
+                  color: LifePalette.of(context).inkTertiary,
+                  size: 18,
+                ),
               ),
             ),
         ],
@@ -152,151 +167,215 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: LifeTokens.bgInset,
+              color: LifePalette.of(context).bgInset,
               borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-              border: Border.all(color: LifeTokens.line),
+              border: Border.all(color: LifePalette.of(context).line),
             ),
             child: Column(
-                children: [
-                  TextField(
-                    controller: _titleController,
-                    decoration: InputDecoration(
-                        labelText:
-                            AppLocalizations.of(context)!.categoriesFieldTitle),
+              children: [
+                TextField(
+                  controller: _titleController,
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(
+                      context,
+                    )!.categoriesFieldTitle,
                   ),
-                  const SizedBox(height: 10),
-                  TextField(
-                    controller: _unitController,
-                    decoration: InputDecoration(
-                        labelText:
-                            AppLocalizations.of(context)!.categoriesFieldUnit),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _unitController,
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(
+                      context,
+                    )!.categoriesFieldUnit,
                   ),
-                  const SizedBox(height: 10),
-                  DropdownButtonFormField<CategoryValueType>(
-                    initialValue: _selectedType,
-                    decoration: InputDecoration(
-                        labelText:
-                            AppLocalizations.of(context)!.categoriesFieldType),
-                    items: [
-                      DropdownMenuItem(
-                        value: CategoryValueType.boolean,
-                        child: Text(AppLocalizations.of(context)!
-                            .categoriesTypeBoolean),
+                ),
+                const SizedBox(height: 10),
+                DropdownButtonFormField<CategoryValueType>(
+                  initialValue: _selectedType,
+                  isExpanded: true,
+                  isDense: false,
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(
+                      context,
+                    )!.categoriesFieldType,
+                  ),
+                  items: [
+                    DropdownMenuItem(
+                      value: CategoryValueType.boolean,
+                      child: Text(
+                        AppLocalizations.of(context)!.categoriesTypeBoolean,
                       ),
-                      DropdownMenuItem(
-                        value: CategoryValueType.numeric,
-                        child: Text(AppLocalizations.of(context)!
-                            .categoriesTypeNumeric),
+                    ),
+                    DropdownMenuItem(
+                      value: CategoryValueType.numeric,
+                      child: Text(
+                        AppLocalizations.of(context)!.categoriesTypeNumeric,
                       ),
-                    ],
-                    onChanged: (value) {
-                      if (value == null) return;
-                      setState(() => _selectedType = value);
-                    },
-                  ),
-                  const SizedBox(height: 10),
-                  SwitchListTile(
+                    ),
+                    DropdownMenuItem(
+                      value: CategoryValueType.text,
+                      child: Text(
+                        AppLocalizations.of(context)!.categoriesTypeText,
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: CategoryValueType.scale,
+                      child: Text(
+                        AppLocalizations.of(context)!.categoriesTypeScale,
+                      ),
+                    ),
+                  ],
+                  onChanged: (value) {
+                    if (value == null) return;
+                    setState(() => _selectedType = value);
+                  },
+                ),
+                const SizedBox(height: 10),
+                Material(
+                  type: MaterialType.transparency,
+                  child: SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(AppLocalizations.of(context)!.categoriesActive),
-                    activeThumbColor: LifeTokens.accent,
+                    activeThumbColor: LifePalette.of(context).accent,
                     value: _isActive,
                     onChanged: (v) => setState(() => _isActive = v),
                   ),
-                  const SizedBox(height: 14),
-                  DropdownButtonFormField<String>(
-                    initialValue: _selectedColorHex,
-                    decoration: InputDecoration(
-                        labelText:
-                            AppLocalizations.of(context)!.categoriesFieldColor),
-                    items: _colorOptions
-                        .map((c) => DropdownMenuItem(
-                              value: c.hex,
-                              child: Row(
-                                children: [
-                                  CircleAvatar(
-                                    radius: 8,
-                                    backgroundColor: _parseColor(c.hex),
+                ),
+                const SizedBox(height: 14),
+                DropdownButtonFormField<String>(
+                  initialValue: _selectedColorHex,
+                  isExpanded: true,
+                  isDense: false,
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(
+                      context,
+                    )!.categoriesFieldColor,
+                  ),
+                  items: _colorOptions
+                      .map(
+                        (c) => DropdownMenuItem(
+                          value: c.hex,
+                          child: Row(
+                            children: [
+                              CircleAvatar(
+                                radius: 8,
+                                backgroundColor: _parseColor(c.hex),
+                              ),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Builder(
+                                  builder: (context) => Text(
+                                    _categoryOptionLabel(
+                                      AppLocalizations.of(context)!,
+                                      c.name,
+                                    ),
                                   ),
-                                  const SizedBox(width: 8),
-                                  Text(c.name),
-                                ],
+                                ),
                               ),
-                            ))
-                        .toList(),
-                    onChanged: (value) {
-                      if (value == null) return;
-                      setState(() => _selectedColorHex = value);
-                    },
+                            ],
+                          ),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (value) {
+                    if (value == null) return;
+                    setState(() => _selectedColorHex = value);
+                  },
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<_IconOption>(
+                  initialValue: _selectedIcon,
+                  isExpanded: true,
+                  isDense: false,
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(
+                      context,
+                    )!.categoriesFieldIcon,
                   ),
-                  const SizedBox(height: 12),
-                  DropdownButtonFormField<_IconOption>(
-                    initialValue: _selectedIcon,
-                    decoration: InputDecoration(
-                        labelText:
-                            AppLocalizations.of(context)!.categoriesFieldIcon),
-                    items: _iconOptions
-                        .map((i) => DropdownMenuItem(
-                              value: i,
-                              child: Row(
-                                children: [
-                                  Icon(i.icon),
-                                  const SizedBox(width: 8),
-                                  Text(i.label),
-                                ],
+                  items: _iconOptions
+                      .map(
+                        (i) => DropdownMenuItem(
+                          value: i,
+                          child: Row(
+                            children: [
+                              Icon(i.icon),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Builder(
+                                  builder: (context) => Text(
+                                    _categoryOptionLabel(
+                                      AppLocalizations.of(context)!,
+                                      i.label,
+                                    ),
+                                  ),
+                                ),
                               ),
-                            ))
-                        .toList(),
-                    onChanged: (value) {
-                      if (value == null) return;
-                      setState(() => _selectedIcon = value);
-                    },
-                  ),
-                  const SizedBox(height: 14),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: LifeTokens.accent,
-                        foregroundColor: LifeTokens.bgPrimary,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10)),
+                            ],
+                          ),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (value) {
+                    if (value == null) return;
+                    setState(() => _selectedIcon = value);
+                  },
+                ),
+                const SizedBox(height: 14),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: LifePalette.of(context).accent,
+                      foregroundColor: LifePalette.of(context).bgPrimary,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
                       ),
-                      onPressed: () async {
-                        await CategoryWriter.updateCategory(
-                          id: category.id,
-                          title: _titleController.text,
-                          unit: _selectedType == CategoryValueType.boolean
-                              ? 'count'
-                              : _unitController.text,
-                          colorHex: _selectedColorHex,
-                          iconCodePoint: _selectedIcon.icon.codePoint,
-                          iconFontFamily: 'MaterialIcons',
-                          valueType: _selectedType,
-                          isActive: _isActive,
-                        );
-                        ref.read(appRefreshProvider.notifier).bump();
-                      },
-                      child: Text(AppLocalizations.of(context)!.categoriesSave),
                     ),
+                    onPressed: () async {
+                      await CategoryWriter.updateCategory(
+                        id: category.id,
+                        title: _titleController.text,
+                        unit: _selectedType == CategoryValueType.boolean
+                            ? 'count'
+                            : _unitController.text,
+                        colorHex: _selectedColorHex,
+                        iconCodePoint: _selectedIcon.icon.codePoint,
+                        iconFontFamily: 'MaterialIcons',
+                        valueType: _selectedType,
+                        isActive: _isActive,
+                      );
+                      ref.read(appRefreshProvider.notifier).bump();
+                    },
+                    child: Text(AppLocalizations.of(context)!.categoriesSave),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
+          ),
           const SizedBox(height: 16),
           _sectionTitle(AppLocalizations.of(context)!.categoriesSectionLogs),
           const SizedBox(height: 8),
           _filterChips(context),
           const SizedBox(height: 8),
           _summaryRow(
-              context, totalValue, avgValue, filteredEntries.length, category),
+            context,
+            totalValue,
+            avgValue,
+            filteredEntries.length,
+            category,
+          ),
           const SizedBox(height: 8),
           if (filteredEntries.isEmpty)
-            Text(AppLocalizations.of(context)!.categoriesNoEntries,
-                style: LifeType.caption(context))
+            Text(
+              AppLocalizations.of(context)!.categoriesNoEntries,
+              style: LifeType.caption(context),
+            )
           else
-            ...filteredEntries
-                .map((entry) => _entryTile(context, category, entry)),
+            ...filteredEntries.map(
+              (entry) => _entryTile(context, category, entry),
+            ),
           const SizedBox(height: 20),
           _sectionTitle(AppLocalizations.of(context)!.categoriesSectionPlans),
           const SizedBox(height: 8),
@@ -304,11 +383,12 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
             alignment: Alignment.centerLeft,
             child: ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: LifeTokens.accent,
-                foregroundColor: LifeTokens.bgPrimary,
+                backgroundColor: LifePalette.of(context).accent,
+                foregroundColor: LifePalette.of(context).bgPrimary,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10)),
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
               onPressed: () => _openPlanDialog(context, category),
               icon: const Icon(Icons.add, size: 16),
@@ -319,24 +399,32 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
           _planFilterChips(context),
           const SizedBox(height: 8),
           if (_filteredPlans(plans).isEmpty)
-            Text(AppLocalizations.of(context)!.categoriesNoPlans,
-                style: LifeType.caption(context))
+            Text(
+              AppLocalizations.of(context)!.categoriesNoPlans,
+              style: LifeType.caption(context),
+            )
           else
-            ..._filteredPlans(plans)
-                .map((plan) => _planTile(context, category, plan)),
+            ..._filteredPlans(
+              plans,
+            ).map((plan) => _planTile(context, category, plan)),
         ],
       ),
     );
   }
 
   Widget _sectionTitle(String text) {
-    return Builder(builder: (context) {
-      return Text(text.toUpperCase(), style: LifeType.sectionLabel(context));
-    });
+    return Builder(
+      builder: (context) {
+        return Text(text.toUpperCase(), style: LifeType.sectionLabel(context));
+      },
+    );
   }
 
   Widget _entryTile(
-      BuildContext context, Category category, CategoryEntry entry) {
+    BuildContext context,
+    Category category,
+    CategoryEntry entry,
+  ) {
     String valueLabel;
     switch (category.valueType) {
       case CategoryValueType.boolean:
@@ -357,26 +445,37 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
       if (entry.note != null && entry.note!.trim().isNotEmpty)
         entry.note!.trim(),
       if (entry.source != null && entry.source!.trim().isNotEmpty)
-        AppLocalizations.of(context)!.categoriesSourceLabel(entry.source!.trim()),
+        AppLocalizations.of(
+          context,
+        )!.categoriesSourceLabel(entry.source!.trim()),
     ].join(' • ');
 
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
-        color: LifeTokens.bgInset,
+        color: LifePalette.of(context).bgInset,
         borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-        border: Border.all(color: LifeTokens.line),
+        border: Border.all(color: LifePalette.of(context).line),
       ),
-      child: ListTile(
-        title: Text('${entry.dateKey} • $valueLabel',
-            style: LifeType.body(context).copyWith(
-                fontWeight: FontWeight.w600, fontSize: 14)),
-        subtitle: subtitle.isEmpty
-            ? null
-            : Text(subtitle, style: LifeType.caption(context)),
-        trailing: const Icon(Icons.edit,
-            color: LifeTokens.inkTertiary, size: 18),
-        onTap: () => _openEntryDialog(context, category, entry: entry),
+      child: Material(
+        type: MaterialType.transparency,
+        child: ListTile(
+          title: Text(
+            '${entry.dateKey} • $valueLabel',
+            style: LifeType.body(
+              context,
+            ).copyWith(fontWeight: FontWeight.w600, fontSize: 14),
+          ),
+          subtitle: subtitle.isEmpty
+              ? null
+              : Text(subtitle, style: LifeType.caption(context)),
+          trailing: Icon(
+            Icons.edit,
+            color: LifePalette.of(context).inkTertiary,
+            size: 18,
+          ),
+          onTap: () => _openEntryDialog(context, category, entry: entry),
+        ),
       ),
     );
   }
@@ -385,21 +484,31 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
-        color: LifeTokens.bgInset,
+        color: LifePalette.of(context).bgInset,
         borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-        border: Border.all(color: LifeTokens.line),
+        border: Border.all(color: LifePalette.of(context).line),
       ),
-      child: ListTile(
-        title: Text(plan.title,
-            style: LifeType.body(context).copyWith(
-                fontWeight: FontWeight.w600, fontSize: 14)),
-        subtitle: Text(
+      child: Material(
+        type: MaterialType.transparency,
+        child: ListTile(
+          title: Text(
+            plan.title,
+            style: LifeType.body(
+              context,
+            ).copyWith(fontWeight: FontWeight.w600, fontSize: 14),
+          ),
+          subtitle: Text(
             '${_cadenceLabel(context, plan.cadence)} • ${plan.body ?? '—'}',
-            style: LifeType.caption(context)),
-        trailing: const Icon(Icons.edit,
-            color: LifeTokens.inkTertiary, size: 18),
-        onTap: () => _openPlanDialog(context, category, plan: plan),
-        onLongPress: () => _confirmDeletePlan(context, plan),
+            style: LifeType.caption(context),
+          ),
+          trailing: Icon(
+            Icons.edit,
+            color: LifePalette.of(context).inkTertiary,
+            size: 18,
+          ),
+          onTap: () => _openPlanDialog(context, category, plan: plan),
+          onLongPress: () => _confirmDeletePlan(context, plan),
+        ),
       ),
     );
   }
@@ -409,20 +518,41 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
     return Wrap(
       spacing: 8,
       children: [
-        _chip(l10n.categoriesFilterAll, _planFilter == null,
-            () => setState(() => _planFilter = null)),
-        _chip(l10n.categoriesCadenceDaily, _planFilter == PlanCadence.daily,
-            () => setState(() => _planFilter = PlanCadence.daily)),
-        _chip(l10n.categoriesCadenceWeekly, _planFilter == PlanCadence.weekly,
-            () => setState(() => _planFilter = PlanCadence.weekly)),
-        _chip(l10n.categoriesCadenceMonthly, _planFilter == PlanCadence.monthly,
-            () => setState(() => _planFilter = PlanCadence.monthly)),
-        _chip(l10n.categoriesCadenceYearly, _planFilter == PlanCadence.yearly,
-            () => setState(() => _planFilter = PlanCadence.yearly)),
-        _chip(l10n.categoriesFilterWithNotes, _filterHasNotes,
-            () => setState(() => _filterHasNotes = !_filterHasNotes)),
-        _chip(l10n.categoriesFilterRecent, _filterRecent,
-            () => setState(() => _filterRecent = !_filterRecent)),
+        _chip(
+          l10n.categoriesFilterAll,
+          _planFilter == null,
+          () => setState(() => _planFilter = null),
+        ),
+        _chip(
+          l10n.categoriesCadenceDaily,
+          _planFilter == PlanCadence.daily,
+          () => setState(() => _planFilter = PlanCadence.daily),
+        ),
+        _chip(
+          l10n.categoriesCadenceWeekly,
+          _planFilter == PlanCadence.weekly,
+          () => setState(() => _planFilter = PlanCadence.weekly),
+        ),
+        _chip(
+          l10n.categoriesCadenceMonthly,
+          _planFilter == PlanCadence.monthly,
+          () => setState(() => _planFilter = PlanCadence.monthly),
+        ),
+        _chip(
+          l10n.categoriesCadenceYearly,
+          _planFilter == PlanCadence.yearly,
+          () => setState(() => _planFilter = PlanCadence.yearly),
+        ),
+        _chip(
+          l10n.categoriesFilterWithNotes,
+          _filterHasNotes,
+          () => setState(() => _filterHasNotes = !_filterHasNotes),
+        ),
+        _chip(
+          l10n.categoriesFilterRecent,
+          _filterRecent,
+          () => setState(() => _filterRecent = !_filterRecent),
+        ),
       ],
     );
   }
@@ -433,13 +563,17 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
       filtered = filtered.where((p) => p.cadence == _planFilter).toList();
     }
     if (_filterHasNotes) {
-      filtered =
-          filtered.where((p) => (p.body ?? '').trim().isNotEmpty).toList();
+      filtered = filtered
+          .where((p) => (p.body ?? '').trim().isNotEmpty)
+          .toList();
     }
     if (_filterRecent) {
       final cutoff = DateTime.now().subtract(const Duration(days: 7));
-      final cutoffMs = DateTime(cutoff.year, cutoff.month, cutoff.day)
-          .millisecondsSinceEpoch;
+      final cutoffMs = DateTime(
+        cutoff.year,
+        cutoff.month,
+        cutoff.day,
+      ).millisecondsSinceEpoch;
       filtered = filtered.where((p) => p.updatedAtEpochMs >= cutoffMs).toList();
     }
     return filtered;
@@ -450,14 +584,26 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
     return Wrap(
       spacing: 8,
       children: [
-        _chip(l10n.categoriesFilterAll, _filterDays <= 0,
-            () => setState(() => _filterDays = 0)),
-        _chip(l10n.categoriesFilter7d, _filterDays == 7,
-            () => setState(() => _filterDays = 7)),
-        _chip(l10n.categoriesFilter30d, _filterDays == 30,
-            () => setState(() => _filterDays = 30)),
-        _chip(l10n.categoriesFilter90d, _filterDays == 90,
-            () => setState(() => _filterDays = 90)),
+        _chip(
+          l10n.categoriesFilterAll,
+          _filterDays <= 0,
+          () => setState(() => _filterDays = 0),
+        ),
+        _chip(
+          l10n.categoriesFilter7d,
+          _filterDays == 7,
+          () => setState(() => _filterDays = 7),
+        ),
+        _chip(
+          l10n.categoriesFilter30d,
+          _filterDays == 30,
+          () => setState(() => _filterDays = 30),
+        ),
+        _chip(
+          l10n.categoriesFilter90d,
+          _filterDays == 90,
+          () => setState(() => _filterDays = 90),
+        ),
       ],
     );
   }
@@ -466,59 +612,73 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
     return ChoiceChip(
       label: Text(label),
       selected: selected,
-      selectedColor: LifeTokens.accent.withValues(alpha: 0.18),
-      backgroundColor: LifeTokens.bgInset,
+      selectedColor: LifePalette.of(context).accent.withValues(alpha: 0.18),
+      backgroundColor: LifePalette.of(context).bgInset,
       side: BorderSide(
-          color: selected ? LifeTokens.accent : LifeTokens.line),
-      shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8)),
+        color: selected
+            ? LifePalette.of(context).accent
+            : LifePalette.of(context).line,
+      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       onSelected: (_) => onTap(),
     );
   }
 
-  Widget _summaryRow(BuildContext context, double total, double avg, int count,
-      Category category) {
+  Widget _summaryRow(
+    BuildContext context,
+    double total,
+    double avg,
+    int count,
+    Category category,
+  ) {
     final l10n = AppLocalizations.of(context)!;
     return Row(
       children: [
+        Expanded(child: _summaryCard(l10n.categoriesSummaryCount, '$count')),
+        const SizedBox(width: 8),
         Expanded(
-          child: _summaryCard(l10n.categoriesSummaryCount, '$count'),
+          child: _summaryCard(
+            l10n.categoriesSummaryTotal,
+            '${_formatValue(total)} ${category.unit}',
+          ),
         ),
         const SizedBox(width: 8),
         Expanded(
-          child: _summaryCard(l10n.categoriesSummaryTotal,
-              '${_formatValue(total)} ${category.unit}'),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _summaryCard(l10n.categoriesSummaryAvg,
-              '${_formatValue(avg)} ${category.unit}'),
+          child: _summaryCard(
+            l10n.categoriesSummaryAvg,
+            '${_formatValue(avg)} ${category.unit}',
+          ),
         ),
       ],
     );
   }
 
   Widget _summaryCard(String title, String value) {
-    return Builder(builder: (context) {
-      return Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: LifeTokens.bgInset,
-          borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-          border: Border.all(color: LifeTokens.line),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title, style: LifeType.sectionLabel(context)),
-            const SizedBox(height: 6),
-            Text(value,
-                style: LifeType.numInline(context).copyWith(
-                    fontSize: 15, fontWeight: FontWeight.w600)),
-          ],
-        ),
-      );
-    });
+    return Builder(
+      builder: (context) {
+        return Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: LifePalette.of(context).bgInset,
+            borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+            border: Border.all(color: LifePalette.of(context).line),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: LifeType.sectionLabel(context)),
+              const SizedBox(height: 6),
+              Text(
+                value,
+                style: LifeType.numInline(
+                  context,
+                ).copyWith(fontSize: 15, fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   Future<void> _openEntryDialog(
@@ -533,8 +693,8 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
       text: entry == null
           ? ''
           : (isText
-              ? (entry.valueText ?? '')
-              : (entry.valueNum ?? entry.value).toString()),
+                ? (entry.valueText ?? '')
+                : (entry.valueNum ?? entry.value).toString()),
     );
     final noteController = TextEditingController(text: entry?.note ?? '');
     final sourceController = TextEditingController(text: entry?.source ?? '');
@@ -548,39 +708,52 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
         return StatefulBuilder(
           builder: (context, setState) {
             return AlertDialog(
-              title: Text(entry == null
-                  ? AppLocalizations.of(context)!.categoriesNewEntry
-                  : AppLocalizations.of(context)!.categoriesEditEntry),
+              scrollable: true,
+              title: Text(
+                entry == null
+                    ? AppLocalizations.of(context)!.categoriesNewEntry
+                    : AppLocalizations.of(context)!.categoriesEditEntry,
+              ),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Row(
-                    children: [
-                      Expanded(child: Text(_formatDate(selectedDate))),
-                      TextButton(
-                        onPressed: () async {
-                          final picked = await showDatePicker(
-                            context: context,
-                            initialDate: selectedDate,
-                            firstDate: DateTime(2000),
-                            lastDate:
-                                DateTime.now().add(const Duration(days: 1)),
-                          );
-                          if (picked != null) {
-                            setState(() => selectedDate = picked);
-                          }
-                        },
-                        child: Text(
-                            AppLocalizations.of(context)!.categoriesPickDate),
-                      ),
-                    ],
+                  SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 12,
+                      runSpacing: 8,
+                      children: [
+                        Text(_formatDate(selectedDate)),
+                        TextButton(
+                          onPressed: () async {
+                            final picked = await showDatePicker(
+                              context: context,
+                              initialDate: selectedDate,
+                              firstDate: DateTime(2000),
+                              lastDate: DateTime.now().add(
+                                const Duration(days: 1),
+                              ),
+                            );
+                            if (picked != null) {
+                              setState(() => selectedDate = picked);
+                            }
+                          },
+                          child: Text(
+                            AppLocalizations.of(context)!.categoriesPickDate,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                   if (isBoolean)
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      title:
-                          Text(AppLocalizations.of(context)!.categoriesCompleted),
-                      activeThumbColor: LifeTokens.accent,
+                      title: Text(
+                        AppLocalizations.of(context)!.categoriesCompleted,
+                      ),
+                      activeThumbColor: LifePalette.of(context).accent,
                       value: boolValue,
                       onChanged: (v) => setState(() => boolValue = v),
                     )
@@ -588,15 +761,18 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(AppLocalizations.of(context)!
-                            .categoriesValueWithUnit(category.unit)),
+                        Text(
+                          AppLocalizations.of(
+                            context,
+                          )!.categoriesValueWithUnit(category.unit),
+                        ),
                         Slider(
                           value: scaleValue,
                           min: category.scaleMin ?? 0,
                           max: category.scaleMax ?? 10,
                           divisions: 20,
                           label: scaleValue.toStringAsFixed(1),
-                          activeColor: LifeTokens.accent,
+                          activeColor: LifePalette.of(context).accent,
                           onChanged: (v) => setState(() => scaleValue = v),
                         ),
                       ],
@@ -613,21 +789,26 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
                       decoration: InputDecoration(
                         labelText: isText
                             ? AppLocalizations.of(context)!.categoriesTypeText
-                            : AppLocalizations.of(context)!
-                                .categoriesValueWithUnit(category.unit),
+                            : AppLocalizations.of(
+                                context,
+                              )!.categoriesValueWithUnit(category.unit),
                       ),
                     ),
                   TextField(
                     controller: noteController,
                     decoration: InputDecoration(
-                        labelText:
-                            AppLocalizations.of(context)!.categoriesFieldNote),
+                      labelText: AppLocalizations.of(
+                        context,
+                      )!.categoriesFieldNote,
+                    ),
                   ),
                   TextField(
                     controller: sourceController,
                     decoration: InputDecoration(
-                        labelText:
-                            AppLocalizations.of(context)!.categoriesFieldSource),
+                      labelText: AppLocalizations.of(
+                        context,
+                      )!.categoriesFieldSource,
+                    ),
                   ),
                 ],
               ),
@@ -638,8 +819,8 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
                 ),
                 FilledButton(
                   style: FilledButton.styleFrom(
-                    backgroundColor: LifeTokens.accent,
-                    foregroundColor: LifeTokens.bgPrimary,
+                    backgroundColor: LifePalette.of(context).accent,
+                    foregroundColor: LifePalette.of(context).bgPrimary,
                   ),
                   onPressed: () => Navigator.pop(context, true),
                   child: Text(AppLocalizations.of(context)!.categoriesSave),
@@ -657,8 +838,9 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
         : (isScale ? scaleValue : _parseNumber(valueController.text));
     final valueBool = isBoolean ? boolValue : null;
     final valueText = isText ? valueController.text.trim() : null;
-    final note =
-        noteController.text.trim().isEmpty ? null : noteController.text.trim();
+    final note = noteController.text.trim().isEmpty
+        ? null
+        : noteController.text.trim();
     final source = sourceController.text.trim().isEmpty
         ? null
         : sourceController.text.trim();
@@ -698,19 +880,22 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(AppLocalizations.of(context)!.categoriesDeleteConfirmTitle),
-        content:
-            Text(AppLocalizations.of(context)!.categoriesDeleteConfirmBody),
+        content: Text(
+          AppLocalizations.of(context)!.categoriesDeleteConfirmBody,
+        ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(AppLocalizations.of(context)!.categoriesCancel)),
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(AppLocalizations.of(context)!.categoriesCancel),
+          ),
           FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: LifeTokens.danger,
-                foregroundColor: LifeTokens.bgPrimary,
-              ),
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(AppLocalizations.of(context)!.categoriesDelete)),
+            style: FilledButton.styleFrom(
+              backgroundColor: LifePalette.of(context).danger,
+              foregroundColor: LifePalette.of(context).bgPrimary,
+            ),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(AppLocalizations.of(context)!.categoriesDelete),
+          ),
         ],
       ),
     );
@@ -734,22 +919,28 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
       builder: (context) {
         return StatefulBuilder(
           builder: (context, setState) => AlertDialog(
-            title: Text(plan == null
-                ? AppLocalizations.of(context)!.categoriesNewPlan
-                : AppLocalizations.of(context)!.categoriesEditPlan),
+            title: Text(
+              plan == null
+                  ? AppLocalizations.of(context)!.categoriesNewPlan
+                  : AppLocalizations.of(context)!.categoriesEditPlan,
+            ),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 DropdownButtonFormField<PlanCadence>(
                   initialValue: cadence,
                   decoration: InputDecoration(
-                      labelText:
-                          AppLocalizations.of(context)!.categoriesFieldCadence),
+                    labelText: AppLocalizations.of(
+                      context,
+                    )!.categoriesFieldCadence,
+                  ),
                   items: PlanCadence.values
-                      .map((c) => DropdownMenuItem(
-                            value: c,
-                            child: Text(_cadenceLabel(context, c)),
-                          ))
+                      .map(
+                        (c) => DropdownMenuItem(
+                          value: c,
+                          child: Text(_cadenceLabel(context, c)),
+                        ),
+                      )
                       .toList(),
                   onChanged: (value) {
                     if (value == null) return;
@@ -759,15 +950,19 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
                 TextField(
                   controller: titleController,
                   decoration: InputDecoration(
-                      labelText:
-                          AppLocalizations.of(context)!.categoriesFieldTitle),
+                    labelText: AppLocalizations.of(
+                      context,
+                    )!.categoriesFieldTitle,
+                  ),
                 ),
                 TextField(
                   controller: bodyController,
                   maxLines: 3,
                   decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context)!
-                          .categoriesFieldDetailOptional),
+                    labelText: AppLocalizations.of(
+                      context,
+                    )!.categoriesFieldDetailOptional,
+                  ),
                 ),
               ],
             ),
@@ -778,8 +973,8 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
               ),
               FilledButton(
                 style: FilledButton.styleFrom(
-                  backgroundColor: LifeTokens.accent,
-                  foregroundColor: LifeTokens.bgPrimary,
+                  backgroundColor: LifePalette.of(context).accent,
+                  foregroundColor: LifePalette.of(context).bgPrimary,
                 ),
                 onPressed: () => Navigator.pop(context, true),
                 child: Text(AppLocalizations.of(context)!.categoriesSave),
@@ -803,7 +998,9 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
   }
 
   Future<void> _confirmDeletePlan(
-      BuildContext context, CategoryPlan plan) async {
+    BuildContext context,
+    CategoryPlan plan,
+  ) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -811,15 +1008,17 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
         content: Text(AppLocalizations.of(context)!.categoriesDeletePlanBody),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(AppLocalizations.of(context)!.categoriesCancel)),
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(AppLocalizations.of(context)!.categoriesCancel),
+          ),
           FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: LifeTokens.danger,
-                foregroundColor: LifeTokens.bgPrimary,
-              ),
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(AppLocalizations.of(context)!.categoriesDelete)),
+            style: FilledButton.styleFrom(
+              backgroundColor: LifePalette.of(context).danger,
+              foregroundColor: LifePalette.of(context).bgPrimary,
+            ),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(AppLocalizations.of(context)!.categoriesDelete),
+          ),
         ],
       ),
     );
@@ -840,18 +1039,36 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
     return value.toStringAsFixed(2);
   }
 
-  String _cadenceLabel(BuildContext context, PlanCadence cadence) =>
-      switch (cadence) {
-        PlanCadence.daily =>
-          AppLocalizations.of(context)!.categoriesCadenceDaily,
-        PlanCadence.weekly =>
-          AppLocalizations.of(context)!.categoriesCadenceWeekly,
-        PlanCadence.monthly =>
-          AppLocalizations.of(context)!.categoriesCadenceMonthly,
-        PlanCadence.yearly =>
-          AppLocalizations.of(context)!.categoriesCadenceYearly,
-      };
+  String _cadenceLabel(
+    BuildContext context,
+    PlanCadence cadence,
+  ) => switch (cadence) {
+    PlanCadence.daily => AppLocalizations.of(context)!.categoriesCadenceDaily,
+    PlanCadence.weekly => AppLocalizations.of(context)!.categoriesCadenceWeekly,
+    PlanCadence.monthly => AppLocalizations.of(
+      context,
+    )!.categoriesCadenceMonthly,
+    PlanCadence.yearly => AppLocalizations.of(context)!.categoriesCadenceYearly,
+  };
 }
+
+String _categoryOptionLabel(AppLocalizations l10n, String label) =>
+    switch (label) {
+      'Default' => l10n.trackersColorDefault,
+      'Blue' => l10n.trackersColorBlue,
+      'Green' => l10n.trackersColorGreen,
+      'Orange' => l10n.trackersColorOrange,
+      'Purple' => l10n.trackersColorPurple,
+      'Red' => l10n.trackersColorRed,
+      'Teal' => l10n.trackersColorTeal,
+      'Category' => l10n.categoriesDetailFallback,
+      'Fitness' => l10n.trackersIconFitness,
+      'Food' => l10n.trackersIconFood,
+      'Finance' => l10n.finance,
+      'Health' => l10n.health,
+      'Star' => l10n.trackersIconStar,
+      _ => label,
+    };
 
 class _ColorOption {
   final String name;

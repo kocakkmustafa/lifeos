@@ -19,6 +19,8 @@ import 'package:lifeos/features/paywall/entitlement_repair_banner.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/design/aurora_glass.dart';
+import 'package:lifeos/features/settings/appearance_preferences.dart';
 
 /// `/settings` — Claude Design V2.
 ///
@@ -53,6 +55,10 @@ class SettingsScreen extends ConsumerWidget {
             style: LifeType.h1(context).copyWith(fontSize: 24),
           ),
           const SizedBox(height: 10),
+          Text(l10n.v6AppearanceTitle, style: LifeType.sectionLabel(context)),
+          const SizedBox(height: 10),
+          const AppearanceControls(),
+          const SizedBox(height: 16),
           // LIFEOS-P0-05: the production consumer of isEntitlementVerified.
           // Renders nothing unless a paid entitlement has gone unconfirmed
           // past the grace window; it never gates anything.
@@ -338,8 +344,10 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: LifeTokens.space5),
           Container(
             padding: const EdgeInsets.only(top: 18),
-            decoration: const BoxDecoration(
-              border: Border(top: BorderSide(color: LifeTokens.line)),
+            decoration: BoxDecoration(
+              border: Border(
+                top: BorderSide(color: LifePalette.of(context).line),
+              ),
             ),
             child: Text(
               l10n.settingsAppFooter,
@@ -358,7 +366,7 @@ class SettingsScreen extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: LifeTokens.bgPrimary,
+        backgroundColor: LifePalette.of(context).bgPrimary,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         title: Text(l10n.settingsSignOutDialogTitle, style: LifeType.h2(ctx)),
         content: Text(
@@ -370,14 +378,16 @@ class SettingsScreen extends ConsumerWidget {
             onPressed: () => Navigator.pop(ctx, false),
             child: Text(
               l10n.settingsCancelButton,
-              style: LifeType.body(ctx).copyWith(color: LifeTokens.inkTertiary),
+              style: LifeType.body(
+                ctx,
+              ).copyWith(color: LifePalette.of(context).inkTertiary),
             ),
           ),
           ElevatedButton(
             key: const Key('settingsSignOutConfirm'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: LifeTokens.danger,
-              foregroundColor: LifeTokens.bgPrimary,
+              backgroundColor: LifePalette.of(context).danger,
+              foregroundColor: LifePalette.of(context).bgPrimary,
               elevation: 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
@@ -545,13 +555,13 @@ class SettingsScreen extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: LifeTokens.bgPrimary,
+        backgroundColor: LifePalette.of(context).bgPrimary,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         title: Row(
           children: [
-            const Icon(
+            Icon(
               Icons.warning_amber_rounded,
-              color: LifeTokens.danger,
+              color: LifePalette.of(context).danger,
               size: 22,
             ),
             const SizedBox(width: 8),
@@ -582,9 +592,10 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 Text(
                   l10n.settingsDeleteDialogBulletIrreversible,
-                  style: LifeType.caption(
-                    ctx,
-                  ).copyWith(fontSize: 12, color: LifeTokens.danger),
+                  style: LifeType.caption(ctx).copyWith(
+                    fontSize: 12,
+                    color: LifePalette.of(context).danger,
+                  ),
                 ),
                 const SizedBox(height: 14),
                 Text(
@@ -598,7 +609,7 @@ class SettingsScreen extends ConsumerWidget {
                   decoration: InputDecoration(
                     hintText: confirmWord,
                     filled: true,
-                    fillColor: LifeTokens.bgInset,
+                    fillColor: LifePalette.of(context).bgInset,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                       borderSide: BorderSide.none,
@@ -616,16 +627,16 @@ class SettingsScreen extends ConsumerWidget {
                         l10n.settingsCancelButton,
                         style: LifeType.body(
                           ctx,
-                        ).copyWith(color: LifeTokens.inkTertiary),
+                        ).copyWith(color: LifePalette.of(context).inkTertiary),
                       ),
                     ),
                     const SizedBox(width: 8),
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: canDelete
-                            ? LifeTokens.danger
-                            : LifeTokens.line,
-                        foregroundColor: LifeTokens.bgPrimary,
+                            ? LifePalette.of(context).danger
+                            : LifePalette.of(context).line,
+                        foregroundColor: LifePalette.of(context).bgPrimary,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
@@ -703,18 +714,11 @@ class _Row extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: BoxDecoration(
-          border: Border(
-            top: const BorderSide(color: LifeTokens.line),
-            bottom: isLast
-                ? const BorderSide(color: LifeTokens.line)
-                : BorderSide.none,
-          ),
-        ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: LifeGlass(
+        onTap: onTap,
+        padding: const EdgeInsets.all(16),
         child: Row(
           children: [
             Expanded(
@@ -733,10 +737,10 @@ class _Row extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(
+            Icon(
               Icons.chevron_right,
               size: 18,
-              color: LifeTokens.inkTertiary,
+              color: LifePalette.of(context).inkTertiary,
             ),
           ],
         ),
@@ -763,7 +767,7 @@ Future<void> _showDoctorReportSheet(BuildContext context, WidgetRef ref) async {
   var generating = false;
   await showModalBottomSheet<void>(
     context: context,
-    backgroundColor: LifeTokens.bgPrimary,
+    backgroundColor: LifePalette.of(context).bgPrimary,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
     ),
@@ -795,7 +799,7 @@ Future<void> _showDoctorReportSheet(BuildContext context, WidgetRef ref) async {
                   ChoiceChip(
                     label: Text(label),
                     selected: days == d,
-                    selectedColor: LifeTokens.accentSoft,
+                    selectedColor: LifePalette.of(context).accentSoft,
                     onSelected: (_) => setSheet(() => days = d),
                   ),
               ],
@@ -803,9 +807,10 @@ Future<void> _showDoctorReportSheet(BuildContext context, WidgetRef ref) async {
             const SizedBox(height: 10),
             Text(
               l10n.doctorReportNote,
-              style: LifeType.caption(
-                ctx,
-              ).copyWith(fontSize: 11.5, color: LifeTokens.inkTertiary),
+              style: LifeType.caption(ctx).copyWith(
+                fontSize: 11.5,
+                color: LifePalette.of(context).inkTertiary,
+              ),
             ),
             const SizedBox(height: 16),
             SizedBox(
@@ -813,8 +818,8 @@ Future<void> _showDoctorReportSheet(BuildContext context, WidgetRef ref) async {
               height: 44,
               child: FilledButton(
                 style: FilledButton.styleFrom(
-                  backgroundColor: LifeTokens.accent,
-                  foregroundColor: LifeTokens.bgPrimary,
+                  backgroundColor: LifePalette.of(context).accent,
+                  foregroundColor: LifePalette.of(context).bgPrimary,
                   shape: const StadiumBorder(),
                 ),
                 onPressed: generating

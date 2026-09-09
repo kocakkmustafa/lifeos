@@ -28,8 +28,10 @@ class BodyMeasurementsScreen extends ConsumerWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text(l10n.healthBodyTrackingTitle,
-              style: LifeType.h1(context).copyWith(fontSize: 24)),
+          Text(
+            l10n.healthBodyTrackingTitle,
+            style: LifeType.h1(context).copyWith(fontSize: 24),
+          ),
           const SizedBox(height: LifeTokens.space5),
           async.when(
             loading: () => const Padding(
@@ -51,9 +53,7 @@ class BodyMeasurementsScreen extends ConsumerWidget {
                 ..sort((a, b) => b.date.compareTo(a.date));
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final r in sorted) _MeasurementRow(record: r),
-                ],
+                children: [for (final r in sorted) _MeasurementRow(record: r)],
               );
             },
           ),
@@ -85,16 +85,17 @@ class _MeasurementRow extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: LifeTokens.line)),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: LifePalette.of(context).line)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             DateFormat.yMMMd().format(record.date),
-            style: LifeType.caption(context)
-                .copyWith(color: LifeTokens.inkTertiary),
+            style: LifeType.caption(
+              context,
+            ).copyWith(color: LifePalette.of(context).inkTertiary),
           ),
           const SizedBox(height: 4),
           Wrap(
@@ -102,8 +103,10 @@ class _MeasurementRow extends StatelessWidget {
             runSpacing: 4,
             children: [
               for (final p in parts)
-                Text('${p.$1} · ${p.$2.toStringAsFixed(1)}',
-                    style: LifeType.body(context)),
+                Text(
+                  '${p.$1} · ${p.$2.toStringAsFixed(1)}',
+                  style: LifeType.body(context),
+                ),
             ],
           ),
         ],

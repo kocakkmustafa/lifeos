@@ -38,9 +38,13 @@ class DietDetailScreen extends ConsumerWidget {
             child: InkWell(
               onTap: () => showMealLogSheet(context, ref),
               borderRadius: BorderRadius.circular(20),
-              child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-                child: Icon(Icons.add, size: 20, color: LifeTokens.inkSecondary),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                child: Icon(
+                  Icons.add,
+                  size: 20,
+                  color: LifePalette.of(context).inkSecondary,
+                ),
               ),
             ),
           ),
@@ -50,11 +54,15 @@ class DietDetailScreen extends ConsumerWidget {
         data: (aggregate) => ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
           children: [
-            Text(l10n.healthDailyNutritionHeader,
-                style: LifeType.sectionLabel(context)),
+            Text(
+              l10n.healthDailyNutritionHeader,
+              style: LifeType.sectionLabel(context),
+            ),
             const SizedBox(height: 6),
-            Text(l10n.healthTodaysBalanceTitle,
-                style: LifeType.h1(context).copyWith(fontSize: 24)),
+            Text(
+              l10n.healthTodaysBalanceTitle,
+              style: LifeType.h1(context).copyWith(fontSize: 24),
+            ),
             const SizedBox(height: 16),
             if (aggregate.mealCount == 0)
               EmptyState(
@@ -66,31 +74,43 @@ class DietDetailScreen extends ConsumerWidget {
             else ...[
               _MacroSummary(aggregate: aggregate),
               const SizedBox(height: LifeTokens.space5),
-              Text(l10n.healthMealTimelineHeader,
-                  style: LifeType.sectionLabel(context)),
+              Text(
+                l10n.healthMealTimelineHeader,
+                style: LifeType.sectionLabel(context),
+              ),
               const SizedBox(height: 10),
               recordsAsync.when(
                 data: (records) => records.isEmpty
                     ? EmptyState(message: l10n.healthNoMealsLogged)
                     : _MealTimeline(records: records),
-                loading: () => const LinearProgressIndicator(
-                    color: LifeTokens.accent, minHeight: 2),
-                error: (e, _) => Text(l10n.genericError,
-                    style: LifeType.body(context)
-                        .copyWith(color: LifeTokens.danger)),
+                loading: () => LinearProgressIndicator(
+                  color: LifePalette.of(context).accent,
+                  minHeight: 2,
+                ),
+                error: (e, _) => Text(
+                  l10n.genericError,
+                  style: LifeType.body(
+                    context,
+                  ).copyWith(color: LifePalette.of(context).danger),
+                ),
               ),
             ],
           ],
         ),
-        loading: () => const Center(
-          child: CircularProgressIndicator(color: LifeTokens.accent),
+        loading: () => Center(
+          child: CircularProgressIndicator(
+            color: LifePalette.of(context).accent,
+          ),
         ),
         error: (e, _) {
           debugPrint('diet nutrition load failed: $e');
           return Center(
-            child: Text(l10n.genericError,
-                style:
-                    LifeType.body(context).copyWith(color: LifeTokens.danger)),
+            child: Text(
+              l10n.genericError,
+              style: LifeType.body(
+                context,
+              ).copyWith(color: LifePalette.of(context).danger),
+            ),
           );
         },
       ),
@@ -117,7 +137,7 @@ class _MacroSummary extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: LifeTokens.bgInset,
+        color: LifePalette.of(context).bgInset,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Column(
@@ -127,9 +147,12 @@ class _MacroSummary extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(l10n.healthMacroCalories, style: LifeType.body(context)),
-              Text('${aggregate.totalCalories} / ${calorieTarget.round()}',
-                  style: LifeType.numCaption(context)
-                      .copyWith(fontWeight: FontWeight.w600)),
+              Text(
+                '${aggregate.totalCalories} / ${calorieTarget.round()}',
+                style: LifeType.numCaption(
+                  context,
+                ).copyWith(fontWeight: FontWeight.w600),
+              ),
             ],
           ),
           if (progress != null) ...[
@@ -139,8 +162,8 @@ class _MacroSummary extends ConsumerWidget {
               child: LinearProgressIndicator(
                 value: progress,
                 minHeight: 4,
-                color: LifeTokens.success,
-                backgroundColor: LifeTokens.line,
+                color: LifePalette.of(context).success,
+                backgroundColor: LifePalette.of(context).line,
               ),
             ),
           ],
@@ -148,30 +171,52 @@ class _MacroSummary extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _macroItem(context, l10n.healthMacroProtein,
-                  aggregate.totalProteinG, proteinTarget),
-              _macroItem(context, l10n.healthMacroCarbs,
-                  aggregate.totalCarbsG, carbsTarget),
-              _macroItem(context, l10n.healthMacroFat, aggregate.totalFatG,
-                  fatsTarget),
+              _macroItem(
+                context,
+                l10n.healthMacroProtein,
+                aggregate.totalProteinG,
+                proteinTarget,
+              ),
+              _macroItem(
+                context,
+                l10n.healthMacroCarbs,
+                aggregate.totalCarbsG,
+                carbsTarget,
+              ),
+              _macroItem(
+                context,
+                l10n.healthMacroFat,
+                aggregate.totalFatG,
+                fatsTarget,
+              ),
             ],
           ),
           const SizedBox(height: 10),
-          Text(l10n.healthMealsCount(aggregate.mealCount),
-              style: LifeType.caption(context)
-                  .copyWith(color: LifeTokens.inkTertiary)),
+          Text(
+            l10n.healthMealsCount(aggregate.mealCount),
+            style: LifeType.caption(
+              context,
+            ).copyWith(color: LifePalette.of(context).inkTertiary),
+          ),
         ],
       ),
     );
   }
 
   Widget _macroItem(
-      BuildContext context, String label, double current, double target) {
+    BuildContext context,
+    String label,
+    double current,
+    double target,
+  ) {
     return Column(
       children: [
-        Text('${current.round()}/${target.round()} g',
-            style: LifeType.numCaption(context)
-                .copyWith(fontWeight: FontWeight.w600)),
+        Text(
+          '${current.round()}/${target.round()} g',
+          style: LifeType.numCaption(
+            context,
+          ).copyWith(fontWeight: FontWeight.w600),
+        ),
         const SizedBox(height: 2),
         Text(label, style: LifeType.caption(context)),
       ],
@@ -186,16 +231,17 @@ class _MealTimeline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final locale = Localizations.localeOf(context).toString();
-    final sorted = [...records]..sort((a, b) =>
-        (a.mealTime ?? a.date).compareTo(b.mealTime ?? b.date));
+    final sorted = [...records]
+      ..sort((a, b) => (a.mealTime ?? a.date).compareTo(b.mealTime ?? b.date));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (var i = 0; i < sorted.length; i++)
           TimelineRow(
-            time: DateFormat.Hm(locale)
-                .format(sorted[i].mealTime ?? sorted[i].date),
+            time: DateFormat.Hm(
+              locale,
+            ).format(sorted[i].mealTime ?? sorted[i].date),
             title: sorted[i].mealName?.trim().isNotEmpty == true
                 ? sorted[i].mealName!
                 : _mealTypeLabel(context, sorted[i].mealType),

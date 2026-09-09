@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/storage/backup_models.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/common/state_view.dart';
 import 'package:lifeos/features/backup_restore/presentation/backup_restore_provider.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -19,7 +20,16 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
   final _pathController = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    BackupLifecycle.changes.addListener(_clearBackupPath);
+  }
+
+  void _clearBackupPath() => _pathController.clear();
+
+  @override
   void dispose() {
+    BackupLifecycle.changes.removeListener(_clearBackupPath);
     _pathController.dispose();
     super.dispose();
   }
@@ -64,7 +74,8 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
               error.toString(),
               textAlign: TextAlign.center,
               style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ],
         ),
@@ -84,24 +95,38 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Text(AppLocalizations.of(context)!.backupPartialScopeNotice),
+                const SizedBox(height: 8),
+                Text(
+                  AppLocalizations.of(context)!.backupLocalFileNotice,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 12),
                 FilledButton.icon(
                   onPressed: state.isBusy
                       ? null
                       : () async {
+                          final revision = BackupLifecycle.revision;
                           await ref
                               .read(backupRestoreControllerProvider.notifier)
                               .exportBackup();
-                          if (!mounted) return;
+                          if (!mounted || revision != BackupLifecycle.revision) {
+                            return;
+                          }
                           final updated = ref
                               .read(backupRestoreControllerProvider)
                               .maybeWhen(data: (v) => v, orElse: () => null);
-                          if (updated?.lastExportPath != null) {
+                          if (updated?.error == null &&
+                              updated?.lastExportPath != null) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text(
-                                    AppLocalizations.of(context)!
-                                        .backupExportedTo(
-                                            updated!.lastExportPath!)),
+                                  AppLocalizations.of(
+                                    context,
+                                  )!.backupExportedTo(updated!.lastExportPath!),
+                                ),
                               ),
                             );
                           }
@@ -112,23 +137,26 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
                           }
                         },
                   icon: const Icon(Icons.file_download_outlined),
-                  label:
-                      Text(AppLocalizations.of(context)!.backupExportToFile),
+                  label: Text(AppLocalizations.of(context)!.backupExportToFile),
                 ),
                 const SizedBox(height: 8),
                 if (state.lastExportPath != null)
                   Text(
-                    AppLocalizations.of(context)!
-                        .backupLastExport(state.lastExportPath!),
+                    AppLocalizations.of(
+                      context,
+                    )!.backupLastExport(state.lastExportPath!),
                     style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant),
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 if (state.lastExportAtEpochMs != null)
                   Text(
                     AppLocalizations.of(context)!.backupExportedAt(
-                        _formatDateTime(state.lastExportAtEpochMs!)),
+                      _formatDateTime(state.lastExportAtEpochMs!),
+                    ),
                     style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant),
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
               ],
             ),
@@ -148,9 +176,11 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
                 SegmentedButton<RestoreMode>(
                   segments: [
                     ButtonSegment(
-                        value: RestoreMode.replace,
-                        label: Text(
-                            AppLocalizations.of(context)!.backupModeReplace)),
+                      value: RestoreMode.replace,
+                      label: Text(
+                        AppLocalizations.of(context)!.backupModeReplace,
+                      ),
+                    ),
                   ],
                   selected: const {RestoreMode.replace},
                   onSelectionChanged: (values) => ref
@@ -161,10 +191,10 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
                 TextField(
                   controller: _pathController,
                   decoration: InputDecoration(
-                    labelText:
-                        AppLocalizations.of(context)!.backupPasteFilePath,
-                    prefixIcon:
-                        const Icon(Icons.insert_drive_file_outlined),
+                    labelText: AppLocalizations.of(
+                      context,
+                    )!.backupPasteFilePath,
+                    prefixIcon: const Icon(Icons.insert_drive_file_outlined),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -172,10 +202,13 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
                   onPressed: state.isBusy
                       ? null
                       : () async {
+                          final revision = BackupLifecycle.revision;
                           await ref
                               .read(backupRestoreControllerProvider.notifier)
                               .loadPreviewFromPath(_pathController.text.trim());
-                          if (!mounted) return;
+                          if (!mounted || revision != BackupLifecycle.revision) {
+                            return;
+                          }
                           final updated = ref
                               .read(backupRestoreControllerProvider)
                               .maybeWhen(data: (v) => v, orElse: () => null);
@@ -194,16 +227,18 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
                   const SizedBox(height: 8),
                   Text(
                     AppLocalizations.of(context)!.backupReplaceWarning,
-                    style:
-                        TextStyle(color: Theme.of(context).colorScheme.error),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   FilledButton(
                     onPressed: state.isBusy
                         ? null
                         : () => _confirmRestore(context),
-                    child:
-                        Text(AppLocalizations.of(context)!.backupRestoreButton),
+                    child: Text(
+                      AppLocalizations.of(context)!.backupRestoreButton,
+                    ),
                   ),
                 ],
               ],
@@ -231,8 +266,10 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.backupPreviewTitle,
-                style: const TextStyle(fontWeight: FontWeight.w700)),
+            Text(
+              l10n.backupPreviewTitle,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
             const SizedBox(height: 6),
             Text(l10n.backupPreviewSchema('${preview.schemaVersion}')),
             Text(l10n.backupPreviewExportedAt(preview.exportedAt)),
@@ -266,12 +303,12 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
   }
 
   Future<void> _confirmRestore(BuildContext context) async {
+    final revision = BackupLifecycle.revision;
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(AppLocalizations.of(context)!.backupRestoreDialogTitle),
-        content:
-            Text(AppLocalizations.of(context)!.backupRestoreDialogBody),
+        content: Text(AppLocalizations.of(context)!.backupRestoreDialogBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -284,22 +321,22 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
         ],
       ),
     );
-    if (ok != true) return;
+    if (ok != true || !mounted || revision != BackupLifecycle.revision) return;
     await ref.read(backupRestoreControllerProvider.notifier).restore();
-    if (!mounted) return;
+    if (!mounted || revision != BackupLifecycle.revision) return;
     final updated = ref
         .read(backupRestoreControllerProvider)
         .maybeWhen(data: (v) => v, orElse: () => null);
     if (updated?.error == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content:
-                Text(AppLocalizations.of(context)!.backupRestoreCompleted)),
+          content: Text(AppLocalizations.of(context)!.backupRestoreCompleted),
+        ),
       );
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(updated!.error!)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(updated!.error!)));
     }
   }
 

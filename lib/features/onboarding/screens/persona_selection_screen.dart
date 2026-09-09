@@ -27,10 +27,14 @@ Future<void> _migratePersonaFromSharedPrefs() async {
 
   await HiveService.writeSecureSetting(_kPersonaKey, legacyId);
   await HiveService.writeSecureSetting(
-      _kPersonaDashboardsKey, legacyDashboards);
+    _kPersonaDashboardsKey,
+    legacyDashboards,
+  );
   if (legacySelectedAt != null) {
     await HiveService.writeSecureSetting(
-        _kPersonaSelectedAtKey, legacySelectedAt);
+      _kPersonaSelectedAtKey,
+      legacySelectedAt,
+    );
   }
 
   // Wipe the plaintext copy so it can't be harvested by a root reader.
@@ -174,11 +178,11 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Claude Design V2 is light-only — no dark branch.
-    const bg = LifeTokens.bgPrimary;
-    const fg = LifeTokens.inkPrimary;
-    const muted = LifeTokens.inkSecondary;
-    const accent = LifeTokens.accent;
+    // Resolve the active palette without changing the onboarding layout.
+    final bg = LifePalette.of(context).bgPrimary;
+    final fg = LifePalette.of(context).inkPrimary;
+    final muted = LifePalette.of(context).inkSecondary;
+    final accent = LifePalette.of(context).accent;
 
     return Scaffold(
       backgroundColor: bg,
@@ -191,7 +195,7 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
               child: Row(
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.arrow_back, color: fg),
+                    icon: Icon(Icons.arrow_back, color: fg),
                     onPressed: () => context.canPop()
                         ? context.pop()
                         : context.go('/onboarding'),
@@ -199,8 +203,10 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
-                      AppLocalizations.of(context)!.onboardingPersonaHeaderLabel,
-                      style: const TextStyle(
+                      AppLocalizations.of(
+                        context,
+                      )!.onboardingPersonaHeaderLabel,
+                      style: TextStyle(
                         color: muted,
                         fontSize: 12,
                         letterSpacing: 2.5,
@@ -218,7 +224,7 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
                 children: [
                   Text(
                     AppLocalizations.of(context)!.onboardingPersonaTitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: fg,
                       fontSize: 32,
                       fontWeight: FontWeight.w800,
@@ -228,11 +234,7 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
                   const SizedBox(height: 8),
                   Text(
                     AppLocalizations.of(context)!.onboardingPersonaSubtitle,
-                    style: const TextStyle(
-                      color: muted,
-                      fontSize: 14,
-                      height: 1.4,
-                    ),
+                    style: TextStyle(color: muted, fontSize: 14, height: 1.4),
                   ),
                 ],
               ),
@@ -247,10 +249,11 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
                   for (final p in _personas)
                     _PersonaCard(
                       persona: p,
-                      title: _personaTitle(
-                          AppLocalizations.of(context)!, p.id),
+                      title: _personaTitle(AppLocalizations.of(context)!, p.id),
                       tagline: _personaTagline(
-                          AppLocalizations.of(context)!, p.id),
+                        AppLocalizations.of(context)!,
+                        p.id,
+                      ),
                       selected: _selected == p.id,
                       fg: fg,
                       muted: muted,
@@ -271,9 +274,8 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
                   onPressed: _selected == null || _saving ? null : _confirm,
                   style: FilledButton.styleFrom(
                     backgroundColor: accent,
-                    foregroundColor: LifeTokens.onAccent,
-                    disabledBackgroundColor:
-                        muted.withValues(alpha: 0.2),
+                    foregroundColor: LifePalette.of(context).onAccent,
+                    disabledBackgroundColor: muted.withValues(alpha: 0.2),
                     disabledForegroundColor: muted,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
@@ -288,15 +290,17 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
                       ? const SizedBox(
                           width: 22,
                           height: 22,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.5,
-                          ),
+                          child: CircularProgressIndicator(strokeWidth: 2.5),
                         )
-                      : Text(_selected == null
-                          ? AppLocalizations.of(context)!
-                              .onboardingPersonaConfirmEmpty
-                          : AppLocalizations.of(context)!
-                              .onboardingPersonaConfirmSelected),
+                      : Text(
+                          _selected == null
+                              ? AppLocalizations.of(
+                                  context,
+                                )!.onboardingPersonaConfirmEmpty
+                              : AppLocalizations.of(
+                                  context,
+                                )!.onboardingPersonaConfirmSelected,
+                        ),
                 ),
               ),
             ),
@@ -351,10 +355,10 @@ class _PersonaCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected
               ? persona.color.withValues(alpha: 0.12)
-              : Colors.white,
+              : LifePalette.of(context).bgElevated,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: selected ? persona.color : LifeTokens.line,
+            color: selected ? persona.color : LifePalette.of(context).line,
             width: selected ? 2 : 1,
           ),
           boxShadow: selected
@@ -363,7 +367,7 @@ class _PersonaCard extends StatelessWidget {
                     color: persona.color.withValues(alpha: 0.35),
                     blurRadius: 24,
                     spreadRadius: 1,
-                  )
+                  ),
                 ]
               : null,
         ),
@@ -375,9 +379,7 @@ class _PersonaCard extends StatelessWidget {
               decoration: BoxDecoration(
                 color: persona.color.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: persona.color.withValues(alpha: 0.4),
-                ),
+                border: Border.all(color: persona.color.withValues(alpha: 0.4)),
               ),
               child: Icon(persona.icon, color: persona.color, size: 28),
             ),
@@ -395,38 +397,33 @@ class _PersonaCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
-                    tagline,
-                    style: TextStyle(
-                      color: muted,
-                      fontSize: 13,
-                    ),
-                  ),
+                  Text(tagline, style: TextStyle(color: muted, fontSize: 13)),
                   if (persona.defaultDashboards.isNotEmpty) ...[
                     const SizedBox(height: 6),
                     Wrap(
                       spacing: 6,
                       runSpacing: 4,
                       children: persona.defaultDashboards
-                          .map((d) => Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 2,
+                          .map(
+                            (d) => Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: persona.color.withValues(alpha: 0.15),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                d,
+                                style: TextStyle(
+                                  color: persona.color,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w600,
                                 ),
-                                decoration: BoxDecoration(
-                                  color: persona.color
-                                      .withValues(alpha: 0.15),
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                                child: Text(
-                                  d,
-                                  style: TextStyle(
-                                    color: persona.color,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ))
+                              ),
+                            ),
+                          )
                           .toList(),
                     ),
                   ],
@@ -436,11 +433,7 @@ class _PersonaCard extends StatelessWidget {
             AnimatedScale(
               scale: selected ? 1 : 0,
               duration: const Duration(milliseconds: 200),
-              child: Icon(
-                Icons.check_circle,
-                color: persona.color,
-                size: 28,
-              ),
+              child: Icon(Icons.check_circle, color: persona.color, size: 28),
             ),
           ],
         ),

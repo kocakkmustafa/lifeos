@@ -45,8 +45,10 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
           children: [
             Text(
               l10n.sysRecoveryResetWarning,
-              style: const TextStyle(
-                  color: Color(0xFFA84A3A), fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: LifePalette.of(context).danger,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 12),
             Text(l10n.sysRecoveryResetIrreversible),
@@ -60,8 +62,9 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
           ElevatedButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFA84A3A),
-                foregroundColor: LifeTokens.onAccent),
+              backgroundColor: LifePalette.of(context).danger,
+              foregroundColor: LifePalette.of(context).onAccent,
+            ),
             child: Text(l10n.sysRecoveryResetEverything),
           ),
         ],
@@ -84,8 +87,9 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
             ),
             actions: [
               TextButton(
-                  onPressed: () => Navigator.of(ctx).pop(),
-                  child: Text(l10n.sysRecoveryCancel)),
+                onPressed: () => Navigator.of(ctx).pop(),
+                child: Text(l10n.sysRecoveryCancel),
+              ),
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop(controller.text),
                 child: Text(l10n.sysRecoveryConfirm),
@@ -105,7 +109,9 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
         } catch (e) {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(l10n.sysRecoveryResetFailed(e.toString()))),
+              SnackBar(
+                content: Text(l10n.sysRecoveryResetFailed(e.toString())),
+              ),
             );
           }
         } finally {
@@ -119,7 +125,9 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF9F6), // bgPrimary warm paper
+      backgroundColor: LifePalette.of(
+        context,
+      ).bgPrimary, // bgPrimary warm paper
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(32),
@@ -129,22 +137,20 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
               const SizedBox(height: 48),
               Text(
                 l10n.sysRecoverySecurityWarning,
-                style: const TextStyle(
-                  fontFamily: 'Inter',
+                style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w500,
                   letterSpacing: 0.08 * 11,
-                  color: Color(0xFFA84A3A), // danger
+                  color: LifePalette.of(context).danger, // danger
                 ),
               ),
               const SizedBox(height: 8),
               Text(
                 l10n.sysRecoveryDbFailed,
-                style: const TextStyle(
-                  fontFamily: 'Fraunces',
+                style: TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.w500,
-                  color: Color(0xFF1F1E1B), // inkPrimary
+                  color: LifePalette.of(context).inkPrimary, // inkPrimary
                   height: 1.1,
                   letterSpacing: -0.5,
                 ),
@@ -152,29 +158,32 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
               const SizedBox(height: 14),
               Container(
                 padding: const EdgeInsets.only(left: 14),
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   border: Border(
-                    left: BorderSide(color: Color(0xFFA84A3A), width: 2),
+                    left: BorderSide(
+                      color: LifePalette.of(context).danger,
+                      width: 2,
+                    ),
                   ),
                 ),
                 child: Text(
                   _errorMessage,
-                  style: const TextStyle(
-                    fontFamily: 'Fraunces',
+                  style: TextStyle(
                     fontStyle: FontStyle.italic,
                     fontSize: 14,
-                    color: Color(0xFF5C5A53), // inkSecondary
+                    color: LifePalette.of(context).inkSecondary, // inkSecondary
                     height: 1.5,
                   ),
                 ),
               ),
               const SizedBox(height: 32),
               if (_isWiping)
-                const Center(
+                Center(
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    valueColor:
-                        AlwaysStoppedAnimation<Color>(Color(0xFFC86B3C)),
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      LifePalette.of(context).accent,
+                    ),
                   ),
                 )
               else ...[
@@ -183,8 +192,8 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
                   child: FilledButton(
                     onPressed: widget.onRetry,
                     style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFFC86B3C), // accent
-                      foregroundColor: const Color(0xFFFAF9F6),
+                      backgroundColor: LifePalette.of(context).accent, // accent
+                      foregroundColor: LifePalette.of(context).onAccent,
                       minimumSize: const Size.fromHeight(48),
                       shape: const StadiumBorder(),
                     ),
@@ -197,8 +206,8 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
                   child: OutlinedButton(
                     onPressed: _handleReset,
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFFA84A3A),
-                      side: const BorderSide(color: Color(0xFFE2DFD7)),
+                      foregroundColor: LifePalette.of(context).danger,
+                      side: BorderSide(color: LifePalette.of(context).line),
                       minimumSize: const Size.fromHeight(48),
                       shape: const StadiumBorder(),
                     ),

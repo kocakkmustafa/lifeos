@@ -28,18 +28,28 @@ class StressMindScreen extends ConsumerWidget {
     final moodAsync = ref.watch(moodRecordsProvider);
 
     return Scaffold(
-      backgroundColor: LifeTokens.bgPrimary,
+      backgroundColor: LifePalette.of(context).bgPrimary,
       appBar: AppBar(
-        title: Text(l10n.healthStressScreenTitle,
-            style: const TextStyle(
-                color: LifeTokens.inkPrimary, fontWeight: FontWeight.w600)),
-        backgroundColor: LifeTokens.bgPrimary, scrolledUnderElevation: 0,
+        title: Text(
+          l10n.healthStressScreenTitle,
+          style: TextStyle(
+            color: LifePalette.of(context).inkPrimary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        backgroundColor: LifePalette.of(context).bgPrimary,
+        scrolledUnderElevation: 0,
         elevation: 0,
-        iconTheme: const IconThemeData(color: LifeTokens.inkPrimary, size: 18),
+        iconTheme: IconThemeData(
+          color: LifePalette.of(context).inkPrimary,
+          size: 18,
+        ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.add_circle_outline,
-                color: LifeTokens.accent),
+            icon: Icon(
+              Icons.add_circle_outline,
+              color: LifePalette.of(context).accent,
+            ),
             onPressed: () => context.push('/today/health/stress'),
             tooltip: l10n.healthStressLogTooltip,
           ),
@@ -58,26 +68,27 @@ class StressMindScreen extends ConsumerWidget {
                   GlassCardHeader(
                     title: l10n.healthStressPss10Title,
                     icon: Icons.psychology,
-                    accentColor: LifeTokens.accent,
+                    accentColor: LifePalette.of(context).accent,
                   ),
                   const SizedBox(height: 12),
                   if (vm.pss10 != null) ...[
                     Text(
                       l10n.healthStressPss10LatestScore(vm.pss10!.totalScore),
-                      style: const TextStyle(
-                          color: LifeTokens.inkPrimary,
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        color: LifePalette.of(context).inkPrimary,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       _pss10Interpretation(l10n, vm.pss10!.totalScore),
                       style: TextStyle(
                         color: vm.pss10!.totalScore <= 13
-                            ? LifeTokens.success
+                            ? LifePalette.of(context).success
                             : vm.pss10!.totalScore <= 26
-                                ? LifeTokens.warning
-                                : LifeTokens.danger,
+                            ? LifePalette.of(context).warning
+                            : LifePalette.of(context).danger,
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),
@@ -85,15 +96,20 @@ class StressMindScreen extends ConsumerWidget {
                     const SizedBox(height: 4),
                     Text(
                       l10n.healthStressPss10Completed(
-                          '${vm.pss10!.date.day}/${vm.pss10!.date.month}/${vm.pss10!.date.year}'),
-                      style: const TextStyle(
-                          color: LifeTokens.inkTertiary, fontSize: 10),
+                        '${vm.pss10!.date.day}/${vm.pss10!.date.month}/${vm.pss10!.date.year}',
+                      ),
+                      style: TextStyle(
+                        color: LifePalette.of(context).inkTertiary,
+                        fontSize: 10,
+                      ),
                     ),
                   ] else
                     Text(
                       l10n.healthStressPss10NotTaken,
-                      style: const TextStyle(
-                          color: LifeTokens.inkSecondary, fontSize: 12),
+                      style: TextStyle(
+                        color: LifePalette.of(context).inkSecondary,
+                        fontSize: 12,
+                      ),
                     ),
                   const SizedBox(height: 12),
                   SizedBox(
@@ -101,24 +117,28 @@ class StressMindScreen extends ConsumerWidget {
                     child: ElevatedButton.icon(
                       onPressed: () => _navigateToPSS10(context),
                       icon: const Icon(Icons.edit_note, size: 18),
-                      label: Text(vm.pss10 != null
-                          ? l10n.healthStressPss10Retake
-                          : l10n.healthStressPss10Take),
+                      label: Text(
+                        vm.pss10 != null
+                            ? l10n.healthStressPss10Retake
+                            : l10n.healthStressPss10Take,
+                      ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: LifeTokens.accentSoft,
-                        foregroundColor: LifeTokens.accent,
+                        backgroundColor: LifePalette.of(context).accentSoft,
+                        foregroundColor: LifePalette.of(context).accent,
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12)),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
                     ),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     l10n.healthStressPss10Citation,
-                    style: const TextStyle(
-                        color: LifeTokens.inkTertiary,
-                        fontSize: 9,
-                        fontStyle: FontStyle.italic),
+                    style: TextStyle(
+                      color: LifePalette.of(context).inkTertiary,
+                      fontSize: 9,
+                      fontStyle: FontStyle.italic,
+                    ),
                   ),
                 ],
               ),
@@ -133,7 +153,7 @@ class StressMindScreen extends ConsumerWidget {
                   GlassCardHeader(
                     title: l10n.healthStressDailyLogTitle,
                     icon: Icons.speed,
-                    accentColor: LifeTokens.accent,
+                    accentColor: LifePalette.of(context).accent,
                   ),
                   const SizedBox(height: 12),
                   _DailyStressSlider(
@@ -149,18 +169,23 @@ class StressMindScreen extends ConsumerWidget {
                     const SizedBox(height: 8),
                     Text(
                       l10n.healthStressDailySummary(
-                          vm.dailyStressHistory.length, vm.averageStressText),
-                      style: const TextStyle(
-                          color: LifeTokens.inkSecondary, fontSize: 11),
+                        vm.dailyStressHistory.length,
+                        vm.averageStressText,
+                      ),
+                      style: TextStyle(
+                        color: LifePalette.of(context).inkSecondary,
+                        fontSize: 11,
+                      ),
                     ),
                   ],
                   const SizedBox(height: 4),
                   Text(
                     l10n.healthStressDailyHint,
-                    style: const TextStyle(
-                        color: LifeTokens.inkTertiary,
-                        fontSize: 9,
-                        fontStyle: FontStyle.italic),
+                    style: TextStyle(
+                      color: LifePalette.of(context).inkTertiary,
+                      fontSize: 9,
+                      fontStyle: FontStyle.italic,
+                    ),
                   ),
                 ],
               ),
@@ -175,7 +200,7 @@ class StressMindScreen extends ConsumerWidget {
                   GlassCardHeader(
                     title: l10n.healthStressBreathworkTitle,
                     icon: Icons.air,
-                    accentColor: LifeTokens.success,
+                    accentColor: LifePalette.of(context).success,
                   ),
                   const SizedBox(height: 12),
                   Row(
@@ -183,30 +208,47 @@ class StressMindScreen extends ConsumerWidget {
                     children: [
                       Text(
                         l10n.healthStressBreathworkSessions(
-                            vm.breathworkSessions),
-                        style: const TextStyle(
-                            color: LifeTokens.inkPrimary,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600),
+                          vm.breathworkSessions,
+                        ),
+                        style: TextStyle(
+                          color: LifePalette.of(context).inkPrimary,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                       Row(
                         children: [
                           IconButton(
-                            icon: const Icon(Icons.remove_circle_outline,
-                                color: LifeTokens.inkTertiary, size: 20),
+                            icon: Icon(
+                              Icons.remove_circle_outline,
+                              color: LifePalette.of(context).inkTertiary,
+                              size: 20,
+                            ),
                             onPressed: vm.breathworkSessions > 0
-                                ? () => ref
-                                    .read(
-                                        breathworkSessionsWeekProvider.notifier)
-                                    .state = vm.breathworkSessions - 1
+                                ? () =>
+                                      ref
+                                              .read(
+                                                breathworkSessionsWeekProvider
+                                                    .notifier,
+                                              )
+                                              .state =
+                                          vm.breathworkSessions - 1
                                 : null,
                           ),
                           IconButton(
-                            icon: const Icon(Icons.add_circle_outline,
-                                color: LifeTokens.success, size: 20),
-                            onPressed: () => ref
-                                .read(breathworkSessionsWeekProvider.notifier)
-                                .state = vm.breathworkSessions + 1,
+                            icon: Icon(
+                              Icons.add_circle_outline,
+                              color: LifePalette.of(context).success,
+                              size: 20,
+                            ),
+                            onPressed: () =>
+                                ref
+                                        .read(
+                                          breathworkSessionsWeekProvider
+                                              .notifier,
+                                        )
+                                        .state =
+                                    vm.breathworkSessions + 1,
                           ),
                         ],
                       ),
@@ -214,10 +256,11 @@ class StressMindScreen extends ConsumerWidget {
                   ),
                   Text(
                     l10n.healthStressBreathworkNote,
-                    style: const TextStyle(
-                        color: LifeTokens.inkTertiary,
-                        fontSize: 9,
-                        fontStyle: FontStyle.italic),
+                    style: TextStyle(
+                      color: LifePalette.of(context).inkTertiary,
+                      fontSize: 9,
+                      fontStyle: FontStyle.italic,
+                    ),
                   ),
                 ],
               ),
@@ -235,13 +278,15 @@ class StressMindScreen extends ConsumerWidget {
                         GlassCardHeader(
                           title: l10n.healthStressMoodTitle,
                           icon: Icons.emoji_emotions,
-                          accentColor: LifeTokens.warning,
+                          accentColor: LifePalette.of(context).warning,
                         ),
                         const SizedBox(height: 12),
                         Text(
                           l10n.healthStressMoodEmpty,
-                          style: const TextStyle(
-                              color: LifeTokens.inkSecondary, fontSize: 12),
+                          style: TextStyle(
+                            color: LifePalette.of(context).inkSecondary,
+                            fontSize: 12,
+                          ),
                         ),
                       ],
                     ),
@@ -262,21 +307,24 @@ class StressMindScreen extends ConsumerWidget {
                   GlassCardHeader(
                     title: l10n.healthStressCorrelationTitle,
                     icon: Icons.insights,
-                    accentColor: LifeTokens.accent,
+                    accentColor: LifePalette.of(context).accent,
                   ),
                   const SizedBox(height: 12),
                   Text(
                     l10n.healthStressCorrelationEmpty,
-                    style: const TextStyle(
-                        color: LifeTokens.inkSecondary, fontSize: 12),
+                    style: TextStyle(
+                      color: LifePalette.of(context).inkSecondary,
+                      fontSize: 12,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     l10n.healthStressCorrelationNote,
-                    style: const TextStyle(
-                        color: LifeTokens.inkTertiary,
-                        fontSize: 9,
-                        fontStyle: FontStyle.italic),
+                    style: TextStyle(
+                      color: LifePalette.of(context).inkTertiary,
+                      fontSize: 9,
+                      fontStyle: FontStyle.italic,
+                    ),
                   ),
                 ],
               ),
@@ -296,10 +344,7 @@ class _DailyStressSlider extends StatefulWidget {
   final List<double> currentValues;
   final ValueChanged<double> onAdd;
 
-  const _DailyStressSlider({
-    required this.currentValues,
-    required this.onAdd,
-  });
+  const _DailyStressSlider({required this.currentValues, required this.onAdd});
 
   @override
   State<_DailyStressSlider> createState() => _DailyStressSliderState();
@@ -315,33 +360,42 @@ class _DailyStressSliderState extends State<_DailyStressSlider> {
       children: [
         Row(
           children: [
-            const Text('0',
-                style: TextStyle(
-                    color: LifeTokens.inkTertiary, fontSize: 11)),
+            Text(
+              '0',
+              style: TextStyle(
+                color: LifePalette.of(context).inkTertiary,
+                fontSize: 11,
+              ),
+            ),
             Expanded(
               child: Slider(
                 value: _value,
                 min: 0,
                 max: 10,
                 divisions: 10,
-                activeColor: LifeTokens.accent,
-                inactiveColor: LifeTokens.line,
+                activeColor: LifePalette.of(context).accent,
+                inactiveColor: LifePalette.of(context).line,
                 label: _value.round().toString(),
                 onChanged: (v) => setState(() => _value = v),
               ),
             ),
-            const Text('10',
-                style: TextStyle(
-                    color: LifeTokens.inkTertiary, fontSize: 11)),
+            Text(
+              '10',
+              style: TextStyle(
+                color: LifePalette.of(context).inkTertiary,
+                fontSize: 11,
+              ),
+            ),
           ],
         ),
         ElevatedButton(
           onPressed: () => widget.onAdd(_value),
           style: ElevatedButton.styleFrom(
-            backgroundColor: LifeTokens.accentSoft,
-            foregroundColor: LifeTokens.accent,
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            backgroundColor: LifePalette.of(context).accentSoft,
+            foregroundColor: LifePalette.of(context).accent,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
           ),
           child: Text(l10n.healthStressLogToday),
         ),
@@ -364,15 +418,16 @@ class _MoodSummaryCard extends StatelessWidget {
           GlassCardHeader(
             title: l10n.healthStressMoodSummaryTitle,
             icon: Icons.emoji_emotions,
-            accentColor: LifeTokens.warning,
+            accentColor: LifePalette.of(context).warning,
           ),
           const SizedBox(height: 12),
           Text(
             l10n.healthStressMoodCount(moods.length),
-            style: const TextStyle(
-                color: LifeTokens.inkPrimary,
-                fontSize: 14,
-                fontWeight: FontWeight.w600),
+            style: TextStyle(
+              color: LifePalette.of(context).inkPrimary,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ],
       ),

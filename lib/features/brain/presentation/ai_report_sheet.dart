@@ -47,7 +47,7 @@ Future<void> showAiReportSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: LifeTokens.bgPrimary,
+    backgroundColor: LifePalette.of(context).bgPrimary,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
@@ -97,14 +97,16 @@ class _AiReportSheetState extends State<_AiReportSheet> {
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: LifeTokens.line,
+                color: LifePalette.of(context).line,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
           ),
           const SizedBox(height: 16),
-          Text(l10n.aiReportTitle,
-              style: LifeType.h2(context).copyWith(fontSize: 18)),
+          Text(
+            l10n.aiReportTitle,
+            style: LifeType.h2(context).copyWith(fontSize: 18),
+          ),
           const SizedBox(height: 4),
           Text(l10n.aiReportSubtitle, style: LifeType.caption(context)),
           const SizedBox(height: LifeTokens.space4),
@@ -127,15 +129,17 @@ class _AiReportSheetState extends State<_AiReportSheet> {
             minLines: 2,
             decoration: InputDecoration(
               hintText: l10n.aiReportNoteHint,
-              hintStyle: LifeType.body(context)
-                  .copyWith(fontSize: 14, color: LifeTokens.inkTertiary),
+              hintStyle: LifeType.body(context).copyWith(
+                fontSize: 14,
+                color: LifePalette.of(context).inkTertiary,
+              ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(LifeTokens.radiusSheet),
-                borderSide: const BorderSide(color: LifeTokens.line),
+                borderSide: BorderSide(color: LifePalette.of(context).line),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(LifeTokens.radiusSheet),
-                borderSide: const BorderSide(color: LifeTokens.line),
+                borderSide: BorderSide(color: LifePalette.of(context).line),
               ),
             ),
             style: LifeType.body(context).copyWith(fontSize: 14),
@@ -154,7 +158,9 @@ class _AiReportSheetState extends State<_AiReportSheet> {
                       final messenger = ScaffoldMessenger.of(context);
                       final navigator = Navigator.of(context);
                       await saveAiFeedback(
-                          reason: _reasonKey!, note: _noteCtrl.text);
+                        reason: _reasonKey!,
+                        note: _noteCtrl.text,
+                      );
                       navigator.pop();
                       messenger.showSnackBar(
                         SnackBar(content: Text(l10n.aiReportSaved)),
@@ -172,8 +178,11 @@ class _ReasonChip extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback onTap;
-  const _ReasonChip(
-      {required this.label, required this.selected, required this.onTap});
+  const _ReasonChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -183,16 +192,21 @@ class _ReasonChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: selected ? LifeTokens.accent : Colors.transparent,
+          color: selected ? LifePalette.of(context).accent : Colors.transparent,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
-              color: selected ? LifeTokens.accent : LifeTokens.line),
+            color: selected
+                ? LifePalette.of(context).accent
+                : LifePalette.of(context).line,
+          ),
         ),
         child: Text(
           label,
           style: LifeType.body(context).copyWith(
             fontSize: 13,
-            color: selected ? LifeTokens.onAccent : LifeTokens.inkSecondary,
+            color: selected
+                ? LifePalette.of(context).onAccent
+                : LifePalette.of(context).inkSecondary,
             fontWeight: FontWeight.w600,
           ),
         ),

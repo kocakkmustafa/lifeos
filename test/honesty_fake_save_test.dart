@@ -17,13 +17,16 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Gerçek kalıcılık işaretleri (yerel liste `.insert` gibi işlemler HARİÇ).
 final _persist = RegExp(
-  r'ref\.read\([^)]*[Pp]rovider|ref\.read\([^)]*Service|Repository\b|'
+  r'ref\s*\.\s*read\s*\([^)]*[Pp]rovider|ref\s*\.\s*read\s*\([^)]*Service|Repository\b|'
   r'\.into\(\s*_?\w*db|HiveService\.|\bawait\s+_?db\.|\.notifier\)\.|'
   r'Service\)\.\w+\(',
 );
 final _saveMethod = RegExp(
   r'(?:Future<[^>]*>|void)\s+(_?\w*(?:[Ss]ave|[Ss]ubmit|[Cc]reate|[Aa]dd|'
   r'[Aa]pply|[Cc]onfirm)\w*)\s*\([^)]*\)\s*(?:async\s*)?\{',
+);
+final _healthWriteCall = RegExp(
+  r'healthRepoV2Provider\s*\)\s*\.\s*(save\w+)\s*\(',
 );
 
 /// Doğrulanarak elenmiş meşru desenler: başarı/uyarı mesajı gösterir ama
@@ -41,19 +44,51 @@ const _allowlist = <String>{
   'lib/features/health/widgets/health_log_sheets.dart',
 };
 
-String _stripComments(String src) => src
-    .split('\n')
-    .where((l) => !l.trimLeft().startsWith('//'))
-    .join('\n');
+String _stripComments(String src) =>
+    src.split('\n').where((l) => !l.trimLeft().startsWith('//')).join('\n');
 
 void main() {
+  test(
+    'health write guard accepts formatting but still requires a save call',
+    () {
+      for (final source in [
+        'ref.read(healthRepoV2Provider).saveWorkout(record);',
+        'ref\n .read(healthRepoV2Provider)\n .saveCardioSession(\n record,\n );',
+        'ref.read(healthRepoV2Provider ). saveNutritionRecord (record);',
+      ]) {
+        expect(_healthWriteCall.hasMatch(source), isTrue);
+      }
+      for (final source in [
+        'ref.read(healthRepoV2Provider);',
+        'ref.read(healthRepoV2Provider).readWorkouts();',
+        'ref.read(otherProvider).saveWorkout(record);',
+        'showSnackBar(savedMessage);',
+      ]) {
+        expect(_healthWriteCall.hasMatch(source), isFalse);
+      }
+    },
+  );
+  test('kalıcılık taraması formatlı provider çağrılarını da tanır', () {
+    for (final source in [
+      'await ref.read(journalProvider.notifier).addEntry(entry);',
+      'await ref\n  .read(journalProvider.notifier)\n  .addEntry(entry);',
+      'await ref\n  .read(appearancePreferencesProvider.notifier)\n  .update(reduceGlass: true);',
+    ]) {
+      expect(_persist.hasMatch(source), isTrue);
+    }
+    expect(_persist.hasMatch('setState(() => items.add(entry));'), isFalse);
+    expect(_persist.hasMatch('showSnackBar(savedMessage);'), isFalse);
+  });
   test('başarı mesajı gösteren save/create metodu gerçekten yazmalı', () {
     final offenders = <String>[];
 
-    for (final f in Directory('lib/features')
-        .listSync(recursive: true)
-        .whereType<File>()
-        .where((f) => f.path.endsWith('.dart') && !f.path.endsWith('.g.dart'))) {
+    for (final f
+        in Directory('lib/features')
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where(
+              (f) => f.path.endsWith('.dart') && !f.path.endsWith('.g.dart'),
+            )) {
       final rel = f.path;
       if (_allowlist.any(rel.endsWith)) continue;
 
@@ -73,10 +108,14 @@ void main() {
       }
     }
 
-    expect(offenders, isEmpty,
-        reason: 'Bu metotlar kullanıcıya sonuç bildiriyor ama kalıcı yazım '
-            'içermiyor. Gerçekten yazın ya da mesajı kaldırın:\n'
-            '${offenders.join('\n')}');
+    expect(
+      offenders,
+      isEmpty,
+      reason:
+          'Bu metotlar kullanıcıya sonuç bildiriyor ama kalıcı yazım '
+          'içermiyor. Gerçekten yazın ya da mesajı kaldırın:\n'
+          '${offenders.join('\n')}',
+    );
   });
 
   // ── Dar kapı: her kayıt sheet'i GERÇEKTEN yazmalı ──────────────────────
@@ -94,20 +133,23 @@ void main() {
     final matches = opener.allMatches(src).toList();
     expect(matches, isNotEmpty, reason: 'sheet açıcısı bulunamadı: $path');
 
-    final writeCall = RegExp(r'healthRepoV2Provider\)\.(save\w+)\(');
     final offenders = <String>[];
 
     for (var i = 0; i < matches.length; i++) {
       final start = matches[i].end;
       final end = i + 1 < matches.length ? matches[i + 1].start : src.length;
       final body = src.substring(start, end);
-      if (!writeCall.hasMatch(body)) {
+      if (!_healthWriteCall.hasMatch(body)) {
         offenders.add(matches[i].group(1)!);
       }
     }
 
-    expect(offenders, isEmpty,
-        reason: 'Bu sheet\'ler kayıt vaat ediyor ama hiçbir şey yazmıyor: '
-            '${offenders.join(', ')}');
+    expect(
+      offenders,
+      isEmpty,
+      reason:
+          'Bu sheet\'ler kayıt vaat ediyor ama hiçbir şey yazmıyor: '
+          '${offenders.join(', ')}',
+    );
   });
 }

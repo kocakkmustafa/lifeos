@@ -142,7 +142,7 @@ final weeklyReviewStatsProvider =
   final end = DateTime(start.year, start.month, start.day + 6);
 
   final actualByName = await logSvc.minutesByCourse(start, end);
-  final courses = await ref.watch(coursesRepositoryProvider).getCourses();
+  final courses = await ref.watch(coursesListProvider.future);
   final nameById = {for (final c in courses) c.id: c.name};
 
   final names = <String>{

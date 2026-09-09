@@ -103,22 +103,13 @@ final router = GoRouter(
     return null;
   },
   routes: [
-    GoRoute(
-      path: '/',
-      redirect: (_, _) => '/home',
-    ),
-    GoRoute(
-      path: '/auth',
-      builder: (_, _) => const AuthScreen(),
-    ),
+    GoRoute(path: '/', redirect: (_, _) => '/home'),
+    GoRoute(path: '/auth', builder: (_, _) => const AuthScreen()),
     GoRoute(
       path: '/reset-password',
       builder: (_, _) => const ResetPasswordScreen(),
     ),
-    GoRoute(
-      path: '/onboarding',
-      builder: (_, _) => const OnboardingV2Screen(),
-    ),
+    GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingV2Screen()),
 
     // ── Shell Route: persistent bottom bar on all screens ──────
     ShellRoute(
@@ -138,65 +129,78 @@ final router = GoRouter(
 
         // ── Today > Life Center ────────────────────────────────
         GoRoute(
-            path: '/today/lifecenter',
-            builder: (_, _) => const LifeCenterScreen()),
+          path: '/today/lifecenter',
+          builder: (_, _) => const LifeCenterScreen(),
+        ),
 
         // ── Archive ────────────────────────────────────────────
         // v2 L-021 triyajı — SİLİNDİ. `/archive` → `CalendarPage`, hiçbir
         // provider okumayan 137 satırlık iskelet ve öksüz rota.
         GoRoute(path: '/weekly', builder: (_, _) => const WeeklyScreen()),
         GoRoute(
-            path: '/monthly',
-            builder: (context, _) => PremiumFeatureGate(
-                feature: PremiumFeature.monthlyDigest,
-                label: AppLocalizations.of(context)!.paywallLabelMonthlySummary,
-                child: const MonthlyScreen())),
+          path: '/monthly',
+          builder: (context, _) => PremiumFeatureGate(
+            feature: PremiumFeature.monthlyDigest,
+            label: AppLocalizations.of(context)!.paywallLabelMonthlySummary,
+            child: const MonthlyScreen(),
+          ),
+        ),
 
         // ── Quick add & Search ─────────────────────────────────
         GoRoute(path: '/quick-add', builder: (_, _) => const QuickAddScreen()),
         GoRoute(path: '/search', builder: (_, _) => const SearchScreen()),
         GoRoute(
-            path: '/recommend',
-            builder: (_, _) => const RecommendationScreen()),
+          path: '/recommend',
+          builder: (_, _) => const RecommendationScreen(),
+        ),
         GoRoute(
-            path: '/routines/insights',
-            builder: (_, _) => const RoutineInsightsScreen()),
+          path: '/routines/insights',
+          builder: (_, _) => const RoutineInsightsScreen(),
+        ),
 
         // ── Brain (v2) — kişiye özel içgörü + "beyne sor" ──────────
         GoRoute(
-            path: '/brain/insights',
-            builder: (_, _) => const BrainInsightsScreen()),
+          path: '/brain/insights',
+          builder: (_, _) => const BrainInsightsScreen(),
+        ),
 
         // ── Brain (v2) — Z-Rapor (akşam günlük yakalama) ───────────
         GoRoute(
-            path: '/brain/z-report',
-            builder: (_, _) => const ZReportScreen()),
+          path: '/brain/z-report',
+          builder: (_, _) => const ZReportScreen(),
+        ),
 
         // ── Brain (v2) — Beyin Kurulumu (ilk açılış anketi) ────────
         GoRoute(
-            path: '/brain/setup',
-            builder: (_, _) => const BrainSetupScreen()),
+          path: '/brain/setup',
+          builder: (_, _) => const BrainSetupScreen(),
+        ),
 
         // ── Brain (v2) — Beyin Ayarları (model durumu + gizlilik + sıfırla) ──
         GoRoute(
-            path: '/brain/settings',
-            builder: (_, _) => const BrainSettingsScreen()),
+          path: '/brain/settings',
+          builder: (_, _) => const BrainSettingsScreen(),
+        ),
         // NOT: '/paywall' YALNIZCA settingsRoutes'taki GERÇEK IAP paywall'ında
         // kayıtlı. Buradaki brain stub-paywall route'u kaldırıldı (çift kayıttı;
         // ileride sıralama değişirse satın-almasız paywall'ı sessizce devreye
         // sokabilirdi). Brain PaywallScreen widget'ı duruyor (ileride kullanılır).
         GoRoute(
-            path: '/templates/play/:id',
-            builder: (_, state) => TemplatePlayerScreen(
-                templateId: state.pathParameters['id'] ?? '')),
+          path: '/templates/play/:id',
+          builder: (_, state) => TemplatePlayerScreen(
+            templateId: state.pathParameters['id'] ?? '',
+          ),
+        ),
 
         // ── Categories ─────────────────────────────────────────
         GoRoute(
-            path: '/categories',
-            builder: (_, _) => const CategoriesScreen()),
+          path: '/categories',
+          builder: (_, _) => const CategoriesScreen(),
+        ),
         GoRoute(
-            path: '/categories/archived',
-            builder: (_, _) => const ArchivedCategoriesScreen()),
+          path: '/categories/archived',
+          builder: (_, _) => const ArchivedCategoriesScreen(),
+        ),
         GoRoute(
           path: '/categories/:id',
           builder: (ctx, state) => CategoryDetailScreen(
@@ -209,9 +213,12 @@ final router = GoRouter(
             final date = state.uri.queryParameters['date'];
             if (date == null || date.isEmpty) {
               return Scaffold(
-                  body: Center(
-                      child: Text(AppLocalizations.of(context)!
-                          .routerMissingDateParam)));
+                body: Center(
+                  child: Text(
+                    AppLocalizations.of(context)!.routerMissingDateParam,
+                  ),
+                ),
+              );
             }
             return LogEditScreen(dateKey: date);
           },
@@ -225,9 +232,12 @@ final router = GoRouter(
             final id = state.pathParameters['id'];
             if (id == null || id.isEmpty) {
               return Scaffold(
-                  body: Center(
-                      child: Text(AppLocalizations.of(context)!
-                          .routerMissingTrackerId)));
+                body: Center(
+                  child: Text(
+                    AppLocalizations.of(context)!.routerMissingTrackerId,
+                  ),
+                ),
+              );
             }
             return TrackerDetailScreen(trackerId: id);
           },
@@ -235,52 +245,59 @@ final router = GoRouter(
 
         // ── AI Journal entry ──────────────────────────────────
         GoRoute(
-            path: '/ai-journal',
-            builder: (_, _) => const AiJournalEntryScreen()),
+          path: '/ai-journal',
+          builder: (_, _) => const AiJournalEntryScreen(),
+        ),
 
         // ── Mood tracker ────────────────────────────────────
         GoRoute(
-            path: '/today/mood',
-            builder: (_, _) => const MoodTrackerScreen()),
+          path: '/today/mood',
+          builder: (_, _) => const MoodTrackerScreen(),
+        ),
 
         // ── Legacy redirect: /routines/templates → unified library ──
         GoRoute(
-            path: '/routines/templates',
-            redirect: (_, _) => '/templates/library'),
+          path: '/routines/templates',
+          redirect: (_, _) => '/templates/library',
+        ),
 
         // ── Smart Routine Builder (custom routine create) ─────────
         GoRoute(
-            path: '/routines/new',
-            builder: (_, _) => const SmartRoutineBuilderScreen()),
+          path: '/routines/new',
+          builder: (_, _) => const SmartRoutineBuilderScreen(),
+        ),
 
         // ── Smart Routine Builder (edit) ──────────────────────────
         GoRoute(
-            path: '/routines/:id/edit',
-            builder: (ctx, state) => SmartRoutineBuilderScreen(
-                  editingRoutineId: state.pathParameters['id'],
-                )),
+          path: '/routines/:id/edit',
+          builder: (ctx, state) => SmartRoutineBuilderScreen(
+            editingRoutineId: state.pathParameters['id'],
+          ),
+        ),
 
         // ── Active routines list ──────────────────────────────────
         GoRoute(
-            path: '/routines',
-            builder: (_, _) => const RoutinesListScreen()),
+          path: '/routines',
+          builder: (_, _) => const RoutinesListScreen(),
+        ),
 
         // ── Routine detail (heatmap + stats) ──────────────────────
         GoRoute(
-            path: '/routines/:id',
-            builder: (ctx, state) => RoutineDetailScreen(
-                  routineId: state.pathParameters['id'] ?? '',
-                )),
+          path: '/routines/:id',
+          builder: (ctx, state) =>
+              RoutineDetailScreen(routineId: state.pathParameters['id'] ?? ''),
+        ),
 
         // ── Programs (Faz 2 — Fabulous Journeys) ──────────────────
         GoRoute(
-            path: '/programs',
-            builder: (_, _) => const ProgramsListScreen()),
+          path: '/programs',
+          builder: (_, _) => const ProgramsListScreen(),
+        ),
         GoRoute(
-            path: '/programs/:id',
-            builder: (ctx, state) => ProgramDetailScreen(
-                  programId: state.pathParameters['id'] ?? '',
-                )),
+          path: '/programs/:id',
+          builder: (ctx, state) =>
+              ProgramDetailScreen(programId: state.pathParameters['id'] ?? ''),
+        ),
 
         // ── Preset Şablon Kütüphanesi ──────────────────────
         GoRoute(
@@ -293,8 +310,9 @@ final router = GoRouter(
             final domainName = state.pathParameters['domain'] ?? '';
             TemplateDomain? domain;
             try {
-              domain = TemplateDomain.values
-                  .firstWhere((d) => d.name == domainName);
+              domain = TemplateDomain.values.firstWhere(
+                (d) => d.name == domainName,
+              );
             } catch (_) {
               domain = null;
             }
@@ -311,8 +329,7 @@ final router = GoRouter(
         // ── Legal: Gizlilik politikası + Kullanım koşulları ──
         GoRoute(
           path: '/legal/privacy',
-          builder: (_, _) =>
-              const LegalScreen(docType: LegalDocType.privacy),
+          builder: (_, _) => const LegalScreen(docType: LegalDocType.privacy),
         ),
         GoRoute(
           path: '/legal/terms',
@@ -324,8 +341,9 @@ final router = GoRouter(
 
         // ── Persona Selection (7-archetype onboarding extension) ──
         GoRoute(
-            path: '/persona',
-            builder: (_, _) => const PersonaSelectionScreen()),
+          path: '/persona',
+          builder: (_, _) => const PersonaSelectionScreen(),
+        ),
       ],
     ),
   ],
@@ -348,10 +366,10 @@ class _RouteNotFoundScreen extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
+              Icon(
                 Icons.explore_off_outlined,
                 size: 56,
-                color: LifeTokens.inkTertiary,
+                color: LifePalette.of(context).inkTertiary,
               ),
               const SizedBox(height: LifeTokens.space4),
               Text(
@@ -361,16 +379,15 @@ class _RouteNotFoundScreen extends StatelessWidget {
               ),
               const SizedBox(height: LifeTokens.space2),
               Text(
-                AppLocalizations.of(context)!
-                    .routerNotFoundMessage(location),
-                style: LifeType.body(context)
-                    .copyWith(color: LifeTokens.inkSecondary),
+                AppLocalizations.of(context)!.routerNotFoundMessage(location),
+                style: LifeType.body(
+                  context,
+                ).copyWith(color: LifePalette.of(context).inkSecondary),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: LifeTokens.space6),
               LifeButton(
-                label: AppLocalizations.of(context)!
-                    .routerNotFoundGoHomeButton,
+                label: AppLocalizations.of(context)!.routerNotFoundGoHomeButton,
                 icon: Icons.home_outlined,
                 onPressed: () => context.go('/'),
               ),

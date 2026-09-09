@@ -5,6 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'package:lifeos/core/database/database_file_wipe.dart';
 import 'package:lifeos/core/integrity/failure_journal.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 
 class SecureWipeService {
   /// [documentsDir]/[tempDir] are test-only injection points — production
@@ -12,14 +13,17 @@ class SecureWipeService {
   static Future<void> wipeAllData({
     @visibleForTesting Directory? documentsDir,
     @visibleForTesting Directory? tempDir,
-  }) async {
+  }) => BackupLifecycle.wipe(() async {
     debugPrint('[Wipe] Starting secure wipe protocol...');
     await FailureJournal.setWipeState('started');
 
     try {
+      await BackupLifecycle.deleteManagedFiles(documentsDir: documentsDir);
       // 1. Delete DB files (main Drift + Brain — see DatabaseFileWipe for
       // why this list lives in one shared place).
-      final deleted = await DatabaseFileWipe.deleteAll(documentsDir: documentsDir);
+      final deleted = await DatabaseFileWipe.deleteAll(
+        documentsDir: documentsDir,
+      );
       debugPrint('[Wipe] Deleted $deleted database file(s).');
 
       // 2. Clear Secure Storage (Keys)
@@ -43,7 +47,7 @@ class SecureWipeService {
       // If failed, we don't mark as completed so it resumes on next boot
       rethrow;
     }
-  }
+  });
 
   static Future<void> checkAndResumeWipe() async {
     final state = await FailureJournal.getWipeState();

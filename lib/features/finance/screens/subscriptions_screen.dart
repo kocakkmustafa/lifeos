@@ -28,7 +28,7 @@ class SubscriptionsScreen extends ConsumerWidget {
     final subsAsync = ref.watch(subscriptionsProvider);
 
     return Scaffold(
-      backgroundColor: LifeTokens.bgPrimary,
+      backgroundColor: LifePalette.of(context).bgPrimary,
       body: SafeArea(
         child: Column(
           children: [
@@ -38,13 +38,18 @@ class SubscriptionsScreen extends ConsumerWidget {
                 children: [
                   TextButton.icon(
                     onPressed: () => context.go('/finance'),
-                    icon: const Icon(Icons.chevron_left,
-                        size: 18, color: LifeTokens.inkSecondary),
-                    label: Text(l10n.financeSubsBackLabel,
-                        style: LifeType.body(context).copyWith(
-                          fontSize: 14,
-                          color: LifeTokens.inkSecondary,
-                        )),
+                    icon: Icon(
+                      Icons.chevron_left,
+                      size: 18,
+                      color: LifePalette.of(context).inkSecondary,
+                    ),
+                    label: Text(
+                      l10n.financeSubsBackLabel,
+                      style: LifeType.body(context).copyWith(
+                        fontSize: 14,
+                        color: LifePalette.of(context).inkSecondary,
+                      ),
+                    ),
                     style: TextButton.styleFrom(
                       padding: EdgeInsets.zero,
                       minimumSize: Size.zero,
@@ -54,25 +59,32 @@ class SubscriptionsScreen extends ConsumerWidget {
                   const Spacer(),
                   InkWell(
                     onTap: () => _showForm(context, ref),
-                    child: Text(l10n.financeSubsAddButton,
-                        style: LifeType.body(context).copyWith(
-                          fontSize: 13,
-                          color: LifeTokens.accent,
-                          fontWeight: FontWeight.w500,
-                        )),
+                    child: Text(
+                      l10n.financeSubsAddButton,
+                      style: LifeType.body(context).copyWith(
+                        fontSize: 13,
+                        color: LifePalette.of(context).accent,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
                   ),
                 ],
               ),
             ),
             Expanded(
               child: subsAsync.when(
-                loading: () => const Center(
-                    child:
-                        CircularProgressIndicator(color: LifeTokens.accent)),
+                loading: () => Center(
+                  child: CircularProgressIndicator(
+                    color: LifePalette.of(context).accent,
+                  ),
+                ),
                 error: (e, _) => Center(
-                  child: Text('—',
-                      style: LifeType.body(context)
-                          .copyWith(color: LifeTokens.inkTertiary)),
+                  child: Text(
+                    '—',
+                    style: LifeType.body(
+                      context,
+                    ).copyWith(color: LifePalette.of(context).inkTertiary),
+                  ),
                 ),
                 data: (subs) => subs.isEmpty
                     ? _emptyState(context, ref)
@@ -93,17 +105,26 @@ class SubscriptionsScreen extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.subscriptions_outlined,
-                size: 32, color: LifeTokens.inkTertiary),
+            Icon(
+              Icons.subscriptions_outlined,
+              size: 32,
+              color: LifePalette.of(context).inkTertiary,
+            ),
             const SizedBox(height: 12),
-            Text(l10n.financeSubsEmptyTitle,
-                style: LifeType.body(context)
-                    .copyWith(color: LifeTokens.inkSecondary)),
+            Text(
+              l10n.financeSubsEmptyTitle,
+              style: LifeType.body(
+                context,
+              ).copyWith(color: LifePalette.of(context).inkSecondary),
+            ),
             const SizedBox(height: 4),
-            Text(l10n.financeSubsEmptyBody,
-                textAlign: TextAlign.center,
-                style: LifeType.caption(context)
-                    .copyWith(color: LifeTokens.inkTertiary)),
+            Text(
+              l10n.financeSubsEmptyBody,
+              textAlign: TextAlign.center,
+              style: LifeType.caption(
+                context,
+              ).copyWith(color: LifePalette.of(context).inkTertiary),
+            ),
             const SizedBox(height: 16),
             LifeButton(
               label: l10n.financeSubsAddSubscriptionButton,
@@ -117,11 +138,13 @@ class SubscriptionsScreen extends ConsumerWidget {
   }
 
   Widget _content(
-      BuildContext context, WidgetRef ref, List<SubscriptionView> subs) {
+    BuildContext context,
+    WidgetRef ref,
+    List<SubscriptionView> subs,
+  ) {
     final l10n = AppLocalizations.of(context)!;
     final symbol = CurrencyService.symbol(subs.first.currency);
-    final monthlyTotal =
-        subs.fold<double>(0, (s, sub) => s + sub.monthly);
+    final monthlyTotal = subs.fold<double>(0, (s, sub) => s + sub.monthly);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 12, 24, 28),
@@ -130,30 +153,48 @@ class SubscriptionsScreen extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
           children: [
-            Text(symbol,
-                style: LifeType.numCaption(context)
-                    .copyWith(fontSize: 18, color: LifeTokens.inkTertiary)),
+            Text(
+              symbol,
+              style: LifeType.numCaption(context).copyWith(
+                fontSize: 18,
+                color: LifePalette.of(context).inkTertiary,
+              ),
+            ),
             const SizedBox(width: 2),
-            Text(_fmt(monthlyTotal),
-                style: LifeType.numLarge(context).copyWith(fontSize: 36)),
+            Text(
+              _fmt(monthlyTotal),
+              style: LifeType.numLarge(context).copyWith(fontSize: 36),
+            ),
             const SizedBox(width: 6),
-            Text(l10n.financeSubsPerMonth,
-                style: LifeType.numCaption(context)
-                    .copyWith(fontSize: 14, color: LifeTokens.inkTertiary)),
+            Text(
+              l10n.financeSubsPerMonth,
+              style: LifeType.numCaption(context).copyWith(
+                fontSize: 14,
+                color: LifePalette.of(context).inkTertiary,
+              ),
+            ),
           ],
         ),
         const SizedBox(height: 6),
-        Text(l10n.financeSubsActiveCount(subs.length),
-            style: LifeType.caption(context)
-                .copyWith(color: LifeTokens.inkTertiary)),
+        Text(
+          l10n.financeSubsActiveCount(subs.length),
+          style: LifeType.caption(
+            context,
+          ).copyWith(color: LifePalette.of(context).inkTertiary),
+        ),
         const SizedBox(height: 2),
         // v2 L4.1 — yıllık toplam (araştırma 09/11: yıllık maliyet farkındalığı).
-        Text(l10n.financeSubsYearlyTotal('$symbol${_fmt(monthlyTotal * 12)}'),
-            style: LifeType.caption(context)
-                .copyWith(color: LifeTokens.inkTertiary)),
+        Text(
+          l10n.financeSubsYearlyTotal('$symbol${_fmt(monthlyTotal * 12)}'),
+          style: LifeType.caption(
+            context,
+          ).copyWith(color: LifePalette.of(context).inkTertiary),
+        ),
         const SizedBox(height: LifeTokens.space5),
-        Text(l10n.financeSubsSectionActive,
-            style: LifeType.sectionLabel(context)),
+        Text(
+          l10n.financeSubsSectionActive,
+          style: LifeType.sectionLabel(context),
+        ),
         const SizedBox(height: LifeTokens.space2),
         for (var i = 0; i < subs.length; i++)
           _subRow(context, ref, subs[i], _palette[i % _palette.length], symbol),
@@ -161,17 +202,23 @@ class SubscriptionsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _subRow(BuildContext context, WidgetRef ref, SubscriptionView sub,
-      Color color, String symbol) {
+  Widget _subRow(
+    BuildContext context,
+    WidgetRef ref,
+    SubscriptionView sub,
+    Color color,
+    String symbol,
+  ) {
     final l10n = AppLocalizations.of(context)!;
-    final perLabel =
-        sub.period == 'yearly' ? l10n.financeSubsPerYear : l10n.financeSubsPerMonth;
+    final perLabel = sub.period == 'yearly'
+        ? l10n.financeSubsPerYear
+        : l10n.financeSubsPerMonth;
     return InkWell(
       onTap: () => _showForm(context, ref, sub: sub),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: LifeTokens.line)),
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: LifePalette.of(context).line)),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -181,8 +228,7 @@ class SubscriptionsScreen extends ConsumerWidget {
               child: Container(
                 width: 8,
                 height: 8,
-                decoration:
-                    BoxDecoration(color: color, shape: BoxShape.circle),
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
               ),
             ),
             const SizedBox(width: 12),
@@ -190,19 +236,25 @@ class SubscriptionsScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(sub.title,
-                      style: LifeType.h2(context).copyWith(fontSize: 16)),
+                  Text(
+                    sub.title,
+                    style: LifeType.h2(context).copyWith(fontSize: 16),
+                  ),
                   const SizedBox(height: 2),
-                  Text('${_kindLabel(l10n, sub.kind)} · ${sub.category}',
-                      style:
-                          LifeType.caption(context).copyWith(fontSize: 12)),
+                  Text(
+                    '${_kindLabel(l10n, sub.kind)} · ${sub.category}',
+                    style: LifeType.caption(context).copyWith(fontSize: 12),
+                  ),
                   if (_isDue(sub)) ...[
                     const SizedBox(height: 4),
-                    Text(l10n.financeSubsDueBadge,
-                        style: LifeType.caption(context).copyWith(
-                            fontSize: 11,
-                            color: LifeTokens.warning,
-                            fontWeight: FontWeight.w600)),
+                    Text(
+                      l10n.financeSubsDueBadge,
+                      style: LifeType.caption(context).copyWith(
+                        fontSize: 11,
+                        color: LifePalette.of(context).warning,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ],
                 ],
               ),
@@ -210,11 +262,15 @@ class SubscriptionsScreen extends ConsumerWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text('$symbol${_fmt(sub.amount)}',
-                    style: LifeType.numInline(context).copyWith(fontSize: 15)),
+                Text(
+                  '$symbol${_fmt(sub.amount)}',
+                  style: LifeType.numInline(context).copyWith(fontSize: 15),
+                ),
                 const SizedBox(height: 2),
-                Text(perLabel,
-                    style: LifeType.numCaption(context).copyWith(fontSize: 11)),
+                Text(
+                  perLabel,
+                  style: LifeType.numCaption(context).copyWith(fontSize: 11),
+                ),
               ],
             ),
           ],
@@ -262,12 +318,16 @@ class SubscriptionsScreen extends ConsumerWidget {
     return ok ?? false;
   }
 
-  Future<void> _showForm(BuildContext context, WidgetRef ref,
-      {SubscriptionView? sub}) async {
+  Future<void> _showForm(
+    BuildContext context,
+    WidgetRef ref, {
+    SubscriptionView? sub,
+  }) async {
     final l10n = AppLocalizations.of(context)!;
     final titleCtrl = TextEditingController(text: sub?.title ?? '');
-    final amountCtrl =
-        TextEditingController(text: sub == null ? '' : _fmt(sub.amount));
+    final amountCtrl = TextEditingController(
+      text: sub == null ? '' : _fmt(sub.amount),
+    );
     final categoryCtrl = TextEditingController(text: sub?.category ?? '');
     var period = sub?.period ?? 'monthly';
     var kind = sub?.kind ?? 'subscription';
@@ -276,7 +336,7 @@ class SubscriptionsScreen extends ConsumerWidget {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: LifeTokens.bgPrimary,
+      backgroundColor: LifePalette.of(context).bgPrimary,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheet) => Padding(
           padding: EdgeInsets.only(
@@ -289,29 +349,35 @@ class SubscriptionsScreen extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(sub == null
-                      ? l10n.financeSubsFormAddTitle
-                      : l10n.financeSubsFormEditTitle,
-                  style: LifeType.h2(context)),
+              Text(
+                sub == null
+                    ? l10n.financeSubsFormAddTitle
+                    : l10n.financeSubsFormEditTitle,
+                style: LifeType.h2(context),
+              ),
               const SizedBox(height: 16),
               TextField(
                 controller: titleCtrl,
-                decoration:
-                    InputDecoration(labelText: l10n.financeSubsFieldName),
+                decoration: InputDecoration(
+                  labelText: l10n.financeSubsFieldName,
+                ),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: amountCtrl,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                decoration:
-                    InputDecoration(labelText: l10n.financeSubsFieldAmount),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: InputDecoration(
+                  labelText: l10n.financeSubsFieldAmount,
+                ),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: categoryCtrl,
                 decoration: InputDecoration(
-                    labelText: l10n.financeSubsFieldCategory),
+                  labelText: l10n.financeSubsFieldCategory,
+                ),
               ),
               const SizedBox(height: 12),
               // v2 L4.1 — tür: abonelik/fatura/kira TEK kavramın görünümleri;
@@ -324,7 +390,7 @@ class SubscriptionsScreen extends ConsumerWidget {
                     'subscription',
                     'bill',
                     'rent',
-                    'salary'
+                    'salary',
                   ])
                     ChoiceChip(
                       label: Text(_kindLabel(l10n, k)),
@@ -364,15 +430,20 @@ class SubscriptionsScreen extends ConsumerWidget {
                     lastDate: DateTime(now.year + 5),
                   );
                   if (picked != null) {
-                    setSheet(() => nextCharge =
-                        '${picked.year.toString().padLeft(4, '0')}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}');
+                    setSheet(
+                      () => nextCharge =
+                          '${picked.year.toString().padLeft(4, '0')}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}',
+                    );
                   }
                 },
                 child: InputDecorator(
                   decoration: InputDecoration(
-                      labelText: l10n.financeSubsFieldNextCharge),
-                  child: Text(nextCharge ?? '—',
-                      style: LifeType.body(context).copyWith(fontSize: 14)),
+                    labelText: l10n.financeSubsFieldNextCharge,
+                  ),
+                  child: Text(
+                    nextCharge ?? '—',
+                    style: LifeType.body(context).copyWith(fontSize: 14),
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
@@ -380,12 +451,17 @@ class SubscriptionsScreen extends ConsumerWidget {
                 label: l10n.financeFormSaveButton,
                 onPressed: () async {
                   final title = titleCtrl.text.trim();
-                  final amount = double.tryParse(amountCtrl.text
-                          .replaceAll('.', '')
-                          .replaceAll(',', '.')) ??
+                  final amount =
+                      double.tryParse(
+                        amountCtrl.text
+                            .replaceAll('.', '')
+                            .replaceAll(',', '.'),
+                      ) ??
                       0;
                   if (title.isEmpty || amount <= 0) return;
-                  await ref.read(financePlanningRepoProvider).upsertSubscription(
+                  await ref
+                      .read(financePlanningRepoProvider)
+                      .upsertSubscription(
                         id: sub?.id,
                         title: title,
                         amount: amount,

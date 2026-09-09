@@ -4,11 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/features/brain/mood_brain_controller.dart';
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
+import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/features/today/data/capture_event_store.dart';
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 import 'package:lifeos/features/today/presentation/widgets/capture_confirm_sheet.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/design/aurora_glass.dart';
 
 /// v2 L3 — Today "hızlı giriş" doğal-dil çubuğu.
 ///
@@ -22,9 +24,13 @@ class CaptureBar extends ConsumerStatefulWidget {
   ConsumerState<CaptureBar> createState() => _CaptureBarState();
 }
 
-class _CaptureBarState extends ConsumerState<CaptureBar> {
+class _CaptureBarState extends ConsumerState<CaptureBar>
+    with AutomaticKeepAliveClientMixin<CaptureBar> {
   final _ctrl = TextEditingController();
   bool _busy = false;
+
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   void dispose() {
@@ -71,21 +77,20 @@ class _CaptureBarState extends ConsumerState<CaptureBar> {
       // import akışıyla AYNI boşluktu (paylaşılan sink mimarisi).
       ref.invalidate(moodTodayProvider);
       ref.invalidate(moodHistoryProvider);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.todayCaptureSaved(written))),
-      );
+      ref.invalidate(todayTransactionsProvider);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.todayCaptureSaved(written))));
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final l10n = AppLocalizations.of(context)!;
-    return Container(
-      decoration: BoxDecoration(
-        color: LifeTokens.bgInset,
-        borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
-        border: Border.all(color: LifeTokens.line),
-      ),
+    return LifeGlass(
+      level: GlassLevel.control,
+      borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
       padding: const EdgeInsets.only(left: 14),
       child: Row(
         children: [
@@ -107,8 +112,11 @@ class _CaptureBarState extends ConsumerState<CaptureBar> {
           ),
           IconButton(
             onPressed: _busy ? null : _submit,
-            icon: const Icon(Icons.arrow_upward_rounded,
-                size: 20, color: LifeTokens.accent),
+            icon: Icon(
+              Icons.arrow_upward_rounded,
+              size: 20,
+              color: LifePalette.of(context).accent,
+            ),
             tooltip: l10n.todayCaptureHint,
           ),
         ],

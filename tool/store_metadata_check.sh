@@ -110,6 +110,18 @@ for field, validator in validators.items():
         print(f'local claims schema invalid: {field}')
         raise SystemExit(1)
 
+target = claims.get('localReleaseTarget')
+if not isinstance(target, dict) or set(target) != {'version', 'buildNumber'}:
+    print('local claims schema invalid: localReleaseTarget')
+    raise SystemExit(1)
+if not validators['version'](target['version']):
+    print('local claims schema invalid: localReleaseTarget.version')
+    raise SystemExit(1)
+if (not isinstance(target['buildNumber'], str) or
+        not re.fullmatch(r'[0-9]+', target['buildNumber'])):
+    print('local claims schema invalid: localReleaseTarget.buildNumber')
+    raise SystemExit(1)
+
 print('completeLocales=' + str(sorted(set(claims['completeLocales']))))
 PY
 )"; then
@@ -279,16 +291,21 @@ fi
 VERSION_FULL="$(grep -E '^version:' pubspec.yaml | sed -E 's/version:[[:space:]]*//' | tr -d '[:space:]')"
 VERSION_PUBSPEC="${VERSION_FULL%%+*}"
 BUILD_PUBSPEC="${VERSION_FULL##*+}"
-VERSION_CLAIMED="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["version"])' "$CLAIMS")"
 if [ "$SEALED_READBACK" -eq 1 ]; then
+  VERSION_CLAIMED="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["version"])' "$CLAIMS")"
   BUILD_CLAIMED="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["buildNumber"])' "$CLAIMS")"
 else
-  BUILD_CLAIMED="19"
+  VERSION_CLAIMED="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["localReleaseTarget"]["version"])' "$CLAIMS")"
+  BUILD_CLAIMED="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["localReleaseTarget"]["buildNumber"])' "$CLAIMS")"
 fi
 if [ "$VERSION_PUBSPEC" != "$VERSION_CLAIMED" ]; then
-  bad "pubspec version $VERSION_PUBSPEC != store listing version $VERSION_CLAIMED.
+  if [ "$SEALED_READBACK" -eq 1 ]; then
+    bad "pubspec version $VERSION_PUBSPEC != store listing version $VERSION_CLAIMED.
       Either the build was bumped without the listing, or $CLAIMS is stale —
       both mean the metadata below is describing a different binary."
+  else
+    bad "pubspec version $VERSION_PUBSPEC != local release target version $VERSION_CLAIMED"
+  fi
 else
   if [ "$SEALED_READBACK" -eq 1 ]; then
     ok "version $VERSION_PUBSPEC matches the sealed listing"
@@ -299,7 +316,11 @@ fi
 if [ "$VERSION_FULL" = "$VERSION_PUBSPEC" ]; then
   bad "pubspec version has no +build number"
 elif [ "$BUILD_PUBSPEC" != "$BUILD_CLAIMED" ]; then
-  bad "build number $BUILD_PUBSPEC != sealed store build $BUILD_CLAIMED"
+  if [ "$SEALED_READBACK" -eq 1 ]; then
+    bad "build number $BUILD_PUBSPEC != sealed store build $BUILD_CLAIMED"
+  else
+    bad "build number $BUILD_PUBSPEC != local release target build $BUILD_CLAIMED"
+  fi
 else
   if [ "$SEALED_READBACK" -eq 1 ]; then
     ok "build $BUILD_PUBSPEC matches the sealed listing"
@@ -572,8 +593,8 @@ service = (root / "lib/core/services/subscription_service.dart").read_text()
 paywall = (root / "lib/features/paywall/paywall_screen.dart").read_text()
 review = (root / "docs/store/review-notes-template.md").read_text()
 symbols = {
-    "kPremiumMonthlyId": "com.mustafakaankocak.lifeos.premium.monthly",
-    "kPremiumYearlyId": "com.mustafakaankocak.lifeos.premium.yearly",
+    "kPremiumMonthlyId": "lifeos.premium.monthly",
+    "kPremiumYearlyId": "lifeos.premium.yearly",
     "_kPlusMonthlyId": "com.mustafakaankocak.lifeos.plus.monthly",
     "_kProMonthlyId": "com.mustafakaankocak.lifeos.pro.monthly",
     "_kProYearlyId": "com.mustafakaankocak.lifeos.pro.yearly",
@@ -594,6 +615,10 @@ def ids(name):
     return {symbols[token] for token in names}
 
 failures = []
+for name in ("kPremiumMonthlyId", "kPremiumYearlyId"):
+    match = re.search(rf"static const {name}\s*=\s*'([^']+)';", service)
+    if match is None or match.group(1) != symbols[name]:
+        failures.append(f"actual product constant mismatch: {name}")
 try:
     new_sale = ids("kNewSaleProductIds")
     legacy = ids("kLegacyRestoreProductIds")
@@ -601,8 +626,8 @@ except ValueError as error:
     failures.append(str(error))
 else:
     if new_sale != {
-        "com.mustafakaankocak.lifeos.premium.monthly",
-        "com.mustafakaankocak.lifeos.premium.yearly",
+        "lifeos.premium.monthly",
+        "lifeos.premium.yearly",
     }:
         failures.append("new-sale set is not exact Premium monthly/yearly")
     if legacy != {

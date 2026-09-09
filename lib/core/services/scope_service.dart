@@ -6,9 +6,16 @@ class ScopeService {
 
   static const String guestScope = 'guest';
   static String? _userId;
+  static final _changes = ValueNotifier<int>(0);
+
+  /// Synchronous account transitions, including A -> B -> A between frames.
+  /// Consumers keep their own monotonic lifetime when they also handle wipes.
+  static Listenable get changes => _changes;
 
   static void setCurrentUserId(String? userId) {
+    if (_userId == userId) return;
     _userId = userId;
+    _changes.value++;
   }
 
   static String? currentUserId() => _userId;

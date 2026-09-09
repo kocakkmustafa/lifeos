@@ -24,22 +24,32 @@ class StretchProgramScreen extends ConsumerWidget {
           GlassSection(
             child: Row(
               children: [
-                const Icon(Icons.self_improvement,
-                    color: LifeTokens.success, size: 24),
+                Icon(
+                  Icons.self_improvement,
+                  color: LifePalette.of(context).success,
+                  size: 24,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(vm.programName,
-                          style: LifeType.numInline(context).copyWith(
-                              fontSize: 18, fontWeight: FontWeight.w600)),
+                      Text(
+                        vm.programName,
+                        style: LifeType.numInline(
+                          context,
+                        ).copyWith(fontSize: 18, fontWeight: FontWeight.w600),
+                      ),
                       const SizedBox(height: 4),
                       Text(
                         AppLocalizations.of(context)!.unitMinutesRange(
-                            '${vm.loggedMinutes}', '${vm.targetMinutes}'),
+                          '${vm.loggedMinutes}',
+                          '${vm.targetMinutes}',
+                        ),
                         style: LifeType.caption(context).copyWith(
-                            color: LifeTokens.success, fontSize: 13),
+                          color: LifePalette.of(context).success,
+                          fontSize: 13,
+                        ),
                       ),
                     ],
                   ),
@@ -61,28 +71,35 @@ class StretchProgramScreen extends ConsumerWidget {
                     GestureDetector(
                       onTap: moveDone
                           ? null
-                          : () => _logMove(ref, date, move.id, move.name,
-                              move.targetMinutes.toDouble()),
+                          : () => _logMove(
+                              ref,
+                              date,
+                              move.id,
+                              move.name,
+                              move.targetMinutes.toDouble(),
+                            ),
                       child: Container(
                         width: 40,
                         height: 40,
                         decoration: BoxDecoration(
                           color: moveDone
-                              ? LifeTokens.success.withValues(alpha: 0.15)
-                              : LifeTokens.bgInset,
+                              ? LifePalette.of(
+                                  context,
+                                ).success.withValues(alpha: 0.15)
+                              : LifePalette.of(context).bgInset,
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: moveDone
-                                ? LifeTokens.success
-                                : LifeTokens.line,
+                                ? LifePalette.of(context).success
+                                : LifePalette.of(context).line,
                             width: 1.5,
                           ),
                         ),
                         child: Icon(
                           moveDone ? Icons.check : Icons.play_arrow,
                           color: moveDone
-                              ? LifeTokens.success
-                              : LifeTokens.inkTertiary,
+                              ? LifePalette.of(context).success
+                              : LifePalette.of(context).inkTertiary,
                           size: 20,
                         ),
                       ),
@@ -92,37 +109,48 @@ class StretchProgramScreen extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(move.name,
-                              style: LifeType.body(context).copyWith(
-                                color: moveDone
-                                    ? LifeTokens.inkTertiary
-                                    : LifeTokens.inkPrimary,
-                                fontWeight: FontWeight.w600,
-                                decoration: moveDone
-                                    ? TextDecoration.lineThrough
-                                    : null,
-                              )),
+                          Text(
+                            move.name,
+                            style: LifeType.body(context).copyWith(
+                              color: moveDone
+                                  ? LifePalette.of(context).inkTertiary
+                                  : LifePalette.of(context).inkPrimary,
+                              fontWeight: FontWeight.w600,
+                              decoration: moveDone
+                                  ? TextDecoration.lineThrough
+                                  : null,
+                            ),
+                          ),
                           Row(
                             children: [
                               Text(
-                                  AppLocalizations.of(context)!
-                                      .unitMinutesShort('${move.targetMinutes}'),
-                                  style: LifeType.numCaption(context)
-                                      .copyWith(fontSize: 11)),
+                                AppLocalizations.of(
+                                  context,
+                                )!.unitMinutesShort('${move.targetMinutes}'),
+                                style: LifeType.numCaption(
+                                  context,
+                                ).copyWith(fontSize: 11),
+                              ),
                               if (move.bodyArea != null) ...[
                                 const SizedBox(width: 8),
                                 Container(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 6, vertical: 2),
+                                    horizontal: 6,
+                                    vertical: 2,
+                                  ),
                                   decoration: BoxDecoration(
-                                    color: LifeTokens.success
-                                        .withValues(alpha: 0.10),
+                                    color: LifePalette.of(
+                                      context,
+                                    ).success.withValues(alpha: 0.10),
                                     borderRadius: BorderRadius.circular(6),
                                   ),
-                                  child: Text(move.bodyArea!,
-                                      style: LifeType.caption(context).copyWith(
-                                          color: LifeTokens.success,
-                                          fontSize: 9)),
+                                  child: Text(
+                                    move.bodyArea!,
+                                    style: LifeType.caption(context).copyWith(
+                                      color: LifePalette.of(context).success,
+                                      fontSize: 9,
+                                    ),
+                                  ),
                                 ),
                               ],
                             ],
@@ -131,9 +159,12 @@ class StretchProgramScreen extends ConsumerWidget {
                       ),
                     ),
                     Text(
-                      AppLocalizations.of(context)!
-                          .unitMinutesShort('${move.loggedMinutes}'),
-                      style: LifeType.numCaption(context).copyWith(fontSize: 12),
+                      AppLocalizations.of(
+                        context,
+                      )!.unitMinutesShort('${move.loggedMinutes}'),
+                      style: LifeType.numCaption(
+                        context,
+                      ).copyWith(fontSize: 12),
                     ),
                   ],
                 ),
@@ -145,9 +176,16 @@ class StretchProgramScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _logMove(WidgetRef ref, DateTime date, String moveId,
-      String moveName, double minutes) async {
-    await ref.read(healthEntriesProvider(date).notifier).addEntry(
+  Future<void> _logMove(
+    WidgetRef ref,
+    DateTime date,
+    String moveId,
+    String moveName,
+    double minutes,
+  ) async {
+    await ref
+        .read(healthEntriesProvider(date).notifier)
+        .addEntry(
           DailyEntry(
             date: date,
             trackerType: TrackerTypes.stretchMinutes,
@@ -168,13 +206,16 @@ class StretchProgramScreen extends ConsumerWidget {
         children: [
           CircularProgressIndicator(
             value: progress,
-            backgroundColor: LifeTokens.line,
-            color: LifeTokens.success,
+            backgroundColor: LifePalette.of(context).line,
+            color: LifePalette.of(context).success,
             strokeWidth: 4,
           ),
-          Text('${(progress * 100).toInt()}%',
-              style: LifeType.numCaption(context).copyWith(
-                  fontSize: 11, fontWeight: FontWeight.w600)),
+          Text(
+            '${(progress * 100).toInt()}%',
+            style: LifeType.numCaption(
+              context,
+            ).copyWith(fontSize: 11, fontWeight: FontWeight.w600),
+          ),
         ],
       ),
     );

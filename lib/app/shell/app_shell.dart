@@ -73,20 +73,25 @@ class _AppShellState extends ConsumerState<AppShell> {
             child: SafeArea(
               bottom: false,
               child: Material(
-                color: LifeTokens.warning.withValues(alpha: 0.95),
+                color: LifePalette.of(context).warning.withValues(alpha: 0.95),
                 child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 6,
+                  ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.cloud_off,
-                          size: 14, color: Color(0xFFFAF9F6)),
+                      Icon(
+                        Icons.cloud_off,
+                        size: 14,
+                        color: LifePalette.of(context).onAccent,
+                      ),
                       const SizedBox(width: 6),
                       Text(
                         AppLocalizations.of(context)!.appShellOfflineBanner,
-                        style: const TextStyle(
-                          color: Color(0xFFFAF9F6),
+                        style: TextStyle(
+                          color: LifePalette.of(context).onAccent,
                           fontSize: 11,
                           fontWeight: FontWeight.w500,
                         ),

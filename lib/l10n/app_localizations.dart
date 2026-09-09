@@ -98,6 +98,172 @@ abstract class AppLocalizations {
     Locale('tr'),
   ];
 
+  /// Sleep-screen calculation explanation; retain existing equations and citation, localize presentation only.
+  ///
+  /// In en, this message translates to:
+  /// **'SLEEP METRICS — HOW COMPUTED\n\n1) Time In Bed (TIB)\n   = Wake Time − Bed Time\n   = {wakeTime} − {bedTime}\n   = {tibMinutes} min  ({tibHours}h)\n\n2) Total Sleep Time (TST)\n   = TIB − SOL − WASO\n   = {tibMinutes} − {solMinutes} − {wasoMinutes}\n   = {tstMinutes} min  ({tstHours}h)\n\n3) Sleep Efficiency (SE%)\n   = (TST / TIB) × 100\n   = ({tstMinutes} / {tibMinutes}) × 100\n   = {efficiencyPercent}%\n\nDefinitions\n  SOL  = Sleep Onset Latency (time to fall asleep)\n  WASO = Wake After Sleep Onset (awake time during night)\n\nRef: Buysse et al. PSQI 1989; AASM Standards\n'**
+  String todaySleepComputationExplanation(
+    String wakeTime,
+    String bedTime,
+    String tibMinutes,
+    String tibHours,
+    String solMinutes,
+    String wasoMinutes,
+    String tstMinutes,
+    String tstHours,
+    String efficiencyPercent,
+  );
+
+  /// No description provided for @routinesSuggestMindHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'07:00 — try the start of the day'**
+  String get routinesSuggestMindHeadline;
+
+  /// No description provided for @routinesSuggestMindRationale.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a quiet time that fits your morning.'**
+  String get routinesSuggestMindRationale;
+
+  /// No description provided for @routinesSuggestSleepHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'22:00 — one hour before bedtime'**
+  String get routinesSuggestSleepHeadline;
+
+  /// No description provided for @routinesSuggestSleepRationale.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a consistent time before bed that suits you.'**
+  String get routinesSuggestSleepRationale;
+
+  /// No description provided for @routinesSuggestMovementHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'17:30 — late afternoon'**
+  String get routinesSuggestMovementHeadline;
+
+  /// No description provided for @routinesSuggestMovementRationale.
+  ///
+  /// In en, this message translates to:
+  /// **'Try this time and adjust it to your schedule.'**
+  String get routinesSuggestMovementRationale;
+
+  /// No description provided for @routinesSuggestNutritionHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'08:00 — pair it with breakfast'**
+  String get routinesSuggestNutritionHeadline;
+
+  /// No description provided for @routinesSuggestNutritionRationale.
+  ///
+  /// In en, this message translates to:
+  /// **'Use breakfast as a reminder for your routine.'**
+  String get routinesSuggestNutritionRationale;
+
+  /// No description provided for @routinesSuggestFocusHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'09:30 — a morning focus block'**
+  String get routinesSuggestFocusHeadline;
+
+  /// No description provided for @routinesSuggestFocusRationale.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserve a focus block that works for your day.'**
+  String get routinesSuggestFocusRationale;
+
+  /// No description provided for @routinesSuggestFinanceWeeklyHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunday 20:00 — weekly review'**
+  String get routinesSuggestFinanceWeeklyHeadline;
+
+  /// No description provided for @routinesSuggestFinanceWeeklyRationale.
+  ///
+  /// In en, this message translates to:
+  /// **'Set aside a weekly time to review your finances.'**
+  String get routinesSuggestFinanceWeeklyRationale;
+
+  /// No description provided for @routinesSuggestHealthFallbackHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Try 07:30'**
+  String get routinesSuggestHealthFallbackHeadline;
+
+  /// No description provided for @routinesSuggestHealthFallbackRationale.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a regular time that fits your day.'**
+  String get routinesSuggestHealthFallbackRationale;
+
+  /// No description provided for @routinesSuggestFinanceFallbackHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Consider a weekly review'**
+  String get routinesSuggestFinanceFallbackHeadline;
+
+  /// No description provided for @routinesSuggestFinanceFallbackRationale.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a weekly schedule and adjust it as needed.'**
+  String get routinesSuggestFinanceFallbackRationale;
+
+  /// No description provided for @routinesSuggestEducationFallbackHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'09:00 — a morning focus window'**
+  String get routinesSuggestEducationFallbackHeadline;
+
+  /// No description provided for @routinesSuggestEducationFallbackRationale.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a study time that suits your schedule.'**
+  String get routinesSuggestEducationFallbackRationale;
+
+  /// No description provided for @financeMerchantLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Merchant'**
+  String get financeMerchantLabel;
+
+  /// No description provided for @lifeJournalTemplatesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Gratitude, Stoic, Morning Pages'**
+  String get lifeJournalTemplatesSub;
+
+  /// No description provided for @brainInsightsRecordedData.
+  ///
+  /// In en, this message translates to:
+  /// **'RECORDED DATA'**
+  String get brainInsightsRecordedData;
+
+  /// No description provided for @nightThemeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get nightThemeSystem;
+
+  /// No description provided for @nightThemeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get nightThemeLight;
+
+  /// No description provided for @nightThemeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get nightThemeDark;
+
+  /// No description provided for @nightThemeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'System follows your device appearance.'**
+  String get nightThemeHelp;
+
   /// No description provided for @health.
   ///
   /// In en, this message translates to:
@@ -407,7 +573,7 @@ abstract class AppLocalizations {
   /// No description provided for @brainInsightsEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No patterns yet — the brain needs at least 5 days of overlapping data.\nLog the same two things (e.g. mood + sleep) for 5 days, and your first cross-domain link will appear here.'**
+  /// **'No patterns yet. Analysis needs at least 5 days of overlapping data, for example mood and sleep on the same days. A pattern is not guaranteed, even when there is enough data.'**
   String get brainInsightsEmpty;
 
   /// No description provided for @brainInsightsEmptyCta.
@@ -439,12 +605,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Strong · {count}'**
   String brainFilterStrong(Object count);
-
-  /// No description provided for @brainInsightsLast90Days.
-  ///
-  /// In en, this message translates to:
-  /// **'LAST 90 DAYS'**
-  String get brainInsightsLast90Days;
 
   /// No description provided for @brainNoStrongInFilter.
   ///
@@ -629,7 +789,7 @@ abstract class AppLocalizations {
   /// No description provided for @yourDataHero.
   ///
   /// In en, this message translates to:
-  /// **'Nothing leaves your device unless you turn on sync.'**
+  /// **'Local logging. Optional cloud sync.'**
   String get yourDataHero;
 
   /// No description provided for @yourDataWhereTitle.
@@ -641,7 +801,7 @@ abstract class AppLocalizations {
   /// No description provided for @yourDataWhereBody.
   ///
   /// In en, this message translates to:
-  /// **'Everything you log is stored on this device, in an encrypted database (SQLCipher). There is no LifeOS server keeping a copy of your life.'**
+  /// **'LifeOS keeps records on this device. If you enable cloud sync, supported tracker records are also sent to your account. Storage protection depends on the platform and storage type.'**
   String get yourDataWhereBody;
 
   /// No description provided for @yourDataAiTitle.
@@ -653,7 +813,7 @@ abstract class AppLocalizations {
   /// No description provided for @yourDataAiBody.
   ///
   /// In en, this message translates to:
-  /// **'The AI runs entirely on your phone as a local model. Your questions and your data are processed on-device and are never sent to a cloud AI — the cloud path is switched off at build time.'**
+  /// **'Local AI runs on your device when a compatible model is prepared. Model downloads and optional external data sources use network connections. Availability depends on your device and settings.'**
   String get yourDataAiBody;
 
   /// No description provided for @yourDataSyncTitle.
@@ -665,7 +825,7 @@ abstract class AppLocalizations {
   /// No description provided for @yourDataSyncBody.
   ///
   /// In en, this message translates to:
-  /// **'If you create an account and enable sync, only your trackers and their entries travel between your devices. Health, finance, journal and AI data never leave this device. Anonymous crash reports help us fix bugs — you can turn them off in Settings → Privacy.'**
+  /// **'Cloud sync is off until you enable it for a signed-in account. It covers supported trackers and entries; it is not a complete backup of every area. Review the privacy details before enabling sync or external data sources.'**
   String get yourDataSyncBody;
 
   /// No description provided for @yourDataProofTitle.
@@ -677,7 +837,7 @@ abstract class AppLocalizations {
   /// No description provided for @yourDataProofBody.
   ///
   /// In en, this message translates to:
-  /// **'Turn on airplane mode and keep using LifeOS — logging, insights and the on-device AI keep working. An app that needed your data somewhere else couldn\'t do that.'**
+  /// **'Logging and available local insights work offline. On-device AI also works offline on supported devices after you download and prepare a compatible model. Cloud sync and model downloads require a connection.'**
   String get yourDataProofBody;
 
   /// No description provided for @yourDataYoursTitle.
@@ -1217,13 +1377,13 @@ abstract class AppLocalizations {
   /// No description provided for @brainSettingsDisclaimer.
   ///
   /// In en, this message translates to:
-  /// **'Your brain stays on your device, encrypted. Suggestions are for information only; not diagnostic or investment advice.'**
+  /// **'Brain suggestions use the information available in the app. They are for information only, not diagnostic or investment advice.'**
   String get brainSettingsDisclaimer;
 
   /// No description provided for @brainSettingsPrivacyCard.
   ///
   /// In en, this message translates to:
-  /// **'Your brain is 100% on your device, encrypted (sqlite3mc). No personal data leaves it. Only anonymous queries go out for prices/news/weather.'**
+  /// **'Brain records are stored on this device. Storage status is shown here, including a warning if records are temporary. Model downloads and optional data sources use network connections.'**
   String get brainSettingsPrivacyCard;
 
   /// Shown instead of the encrypted-storage privacy claim when the brain DB fell back to in-memory (DEFTER L-027).
@@ -1361,7 +1521,7 @@ abstract class AppLocalizations {
   /// No description provided for @brainSettingsDownloadFailed.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t load the model. Required: network + enough device memory (a HuggingFace token for embedder/1B). You can try again.'**
+  /// **'Couldn\'t load the model. Check available device memory. New downloads need a network connection, download consent, and a verified Hugging Face credential. You can try again.'**
   String get brainSettingsDownloadFailed;
 
   /// No description provided for @brainSettingsResetDone.
@@ -1409,7 +1569,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyHook3.
   ///
   /// In en, this message translates to:
-  /// **'You\'re not asking a server — you\'re asking your own phone. LifeOS\'s AI thinks entirely on-device, without ever touching the internet.'**
+  /// **'On-device AI uses a compatible model prepared on your supported device. Model downloads and optional external data sources need a connection.'**
   String get privacyHook3;
 
   /// No description provided for @brainSetupHealthSection.
@@ -2387,7 +2547,7 @@ abstract class AppLocalizations {
   /// No description provided for @educationHubWeeklyPlanningSub.
   ///
   /// In en, this message translates to:
-  /// **'12-hour distribution'**
+  /// **'Weekly study targets by course'**
   String get educationHubWeeklyPlanningSub;
 
   /// No description provided for @educationHubWeeklyReviewTitle.
@@ -2399,7 +2559,7 @@ abstract class AppLocalizations {
   /// No description provided for @educationHubWeeklyReviewSub.
   ///
   /// In en, this message translates to:
-  /// **'Hours, sessions, ROI summaries'**
+  /// **'Compare recorded study time with your weekly plan'**
   String get educationHubWeeklyReviewSub;
 
   /// No description provided for @educationHubRoutineTemplatesTitle.
@@ -2423,7 +2583,7 @@ abstract class AppLocalizations {
   /// No description provided for @educationHubHistorySub.
   ///
   /// In en, this message translates to:
-  /// **'All completed tasks'**
+  /// **'Recorded study history'**
   String get educationHubHistorySub;
 
   /// No description provided for @educationHeroThisWeek.
@@ -2495,13 +2655,13 @@ abstract class AppLocalizations {
   /// No description provided for @educationPomodoroTodaySessions.
   ///
   /// In en, this message translates to:
-  /// **'TODAY\'S SESSIONS'**
+  /// **'Today’s study records'**
   String get educationPomodoroTodaySessions;
 
   /// No description provided for @educationPomodoroTodayTotalFocus.
   ///
   /// In en, this message translates to:
-  /// **'Today\'s total focus'**
+  /// **'Study time today'**
   String get educationPomodoroTodayTotalFocus;
 
   /// No description provided for @educationHistoryAppBar.
@@ -5057,8 +5217,8 @@ abstract class AppLocalizations {
   /// No description provided for @homeMetricHabits.
   ///
   /// In en, this message translates to:
-  /// **'{count} habits'**
-  String homeMetricHabits(Object count);
+  /// **'{count, plural, one{1 habit} other{{count} habits}}'**
+  String homeMetricHabits(num count);
 
   /// No description provided for @lifeTopBarHome.
   ///
@@ -5239,6 +5399,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'TOTAL'**
   String get lifeGoalTotal;
+
+  /// No description provided for @lifeGoalsSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{goalCount, plural, one{1 goal · average {average} · week {week}/12} other{{goalCount} goals · average {average} · week {week}/12}}'**
+  String lifeGoalsSummary(int goalCount, String average, int week);
 
   /// No description provided for @lifeThisQuarter.
   ///
@@ -9255,7 +9421,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsRowPlansSub.
   ///
   /// In en, this message translates to:
-  /// **'Free / Mid / Full — 1-month free trial'**
+  /// **'Free / Premium — store options'**
   String get settingsRowPlansSub;
 
   /// No description provided for @settingsSectionData.
@@ -9405,7 +9571,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsRowBackupSub.
   ///
   /// In en, this message translates to:
-  /// **'iCloud / Google Drive'**
+  /// **'Local partial backup'**
   String get settingsRowBackupSub;
 
   /// No description provided for @settingsRowArchiveTitle.
@@ -9833,6 +9999,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add a new fact...'**
   String get settingsMemoryComposerHint;
+
+  /// No description provided for @settingsMemorySaveUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn’t confirm the save. We haven’t cleared your input.'**
+  String get settingsMemorySaveUnconfirmed;
+
+  /// No description provided for @settingsMemoryDeleteUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn’t confirm the deletion.'**
+  String get settingsMemoryDeleteUnconfirmed;
 
   /// No description provided for @settingsMemoryAddPreviewAi.
   ///
@@ -10587,8 +10765,8 @@ abstract class AppLocalizations {
   /// No description provided for @todayHydrationRecordCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} records'**
-  String todayHydrationRecordCount(Object count);
+  /// **'{count, plural, one{1 record} other{{count} records}}'**
+  String todayHydrationRecordCount(num count);
 
   /// No description provided for @todayHydrationEmpty.
   ///
@@ -10929,8 +11107,8 @@ abstract class AppLocalizations {
   /// No description provided for @lifeDashboardGoalsStreak.
   ///
   /// In en, this message translates to:
-  /// **'{habitCount} goals active · {streak}-day streak'**
-  String lifeDashboardGoalsStreak(Object habitCount, Object streak);
+  /// **'{habitCount, plural, one{1 habit active · {streak}-day streak} other{{habitCount} habits active · {streak}-day streak}}'**
+  String lifeDashboardGoalsStreak(num habitCount, Object streak);
 
   /// No description provided for @lifeHabitsTodayCompleted.
   ///
@@ -13095,19 +13273,19 @@ abstract class AppLocalizations {
   /// No description provided for @onb2HeroQuote.
   ///
   /// In en, this message translates to:
-  /// **'Nothing leaves your device unless you turn on sync.'**
+  /// **'Local logging. Optional cloud sync.'**
   String get onb2HeroQuote;
 
   /// No description provided for @onb2Proof1T.
   ///
   /// In en, this message translates to:
-  /// **'Encrypted'**
+  /// **'Local records'**
   String get onb2Proof1T;
 
   /// No description provided for @onb2Proof1D.
   ///
   /// In en, this message translates to:
-  /// **'Locked on device with SQLCipher. Cloud is optional.'**
+  /// **'Keep daily records on your device. Cloud sync is optional.'**
   String get onb2Proof1D;
 
   /// No description provided for @onb2Proof2T.
@@ -13131,7 +13309,7 @@ abstract class AppLocalizations {
   /// No description provided for @onb2Proof3D.
   ///
   /// In en, this message translates to:
-  /// **'Gemma runs on your phone — no server.'**
+  /// **'Prepare a compatible model on a supported device.'**
   String get onb2Proof3D;
 
   /// No description provided for @onb2Disclaimer.
@@ -13173,7 +13351,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingAhaExampleSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'After 2 weeks of data, LifeOS calculates this from YOUR own data — it doesn\'t make it up, it shows you the evidence.'**
+  /// **'LifeOS looks for relationships in the data you choose to log. This is an illustrative example, not a prediction; finding a pattern depends on sufficient overlapping data and is not guaranteed.'**
   String get onboardingAhaExampleSubtitle;
 
   /// No description provided for @onb2IntentTitle.
@@ -13437,7 +13615,7 @@ abstract class AppLocalizations {
   /// No description provided for @onb2FirstLogCelebrate.
   ///
   /// In en, this message translates to:
-  /// **'Your first log landed. Your twin started learning — it\'ll show your first pattern with 5 days of data.'**
+  /// **'Your selected amount is saved when you tap Continue.'**
   String get onb2FirstLogCelebrate;
 
   /// No description provided for @onb2DoLater.
@@ -13503,7 +13681,7 @@ abstract class AppLocalizations {
   /// No description provided for @onb2PaywallSub.
   ///
   /// In en, this message translates to:
-  /// **'Health, money and learning in one place. Free stays unlimited; Pro connects them to each other.'**
+  /// **'Health, money and learning in one place. Start with Free and explore Premium options.'**
   String get onb2PaywallSub;
 
   /// No description provided for @onb2FreeFeatures.
@@ -13515,7 +13693,7 @@ abstract class AppLocalizations {
   /// No description provided for @onb2ProFeatures.
   ///
   /// In en, this message translates to:
-  /// **'Unlimited routines · on-device AI · cross-domain correlations · HealthKit · monthly digest · encrypted sync'**
+  /// **'More routines · on-device AI on supported devices · cross-domain patterns · monthly summaries'**
   String get onb2ProFeatures;
 
   /// No description provided for @onb2ContinueFree.
@@ -13527,7 +13705,7 @@ abstract class AppLocalizations {
   /// No description provided for @onb2TryPro.
   ///
   /// In en, this message translates to:
-  /// **'Try Pro'**
+  /// **'Explore Premium'**
   String get onb2TryPro;
 
   /// No description provided for @todayNowKickerRoutine.
@@ -13623,7 +13801,7 @@ abstract class AppLocalizations {
   /// No description provided for @pw2HeroSub.
   ///
   /// In en, this message translates to:
-  /// **'Free stays unlimited. Pro connects the three across each other — analysed on your device, never uploaded.'**
+  /// **'The free tier remains available. Premium adds analysis and connection features.'**
   String get pw2HeroSub;
 
   /// No description provided for @pw2TableTitle.
@@ -13764,6 +13942,12 @@ abstract class AppLocalizations {
   /// **'Try 14 days free'**
   String get pw2TrialCta;
 
+  /// No description provided for @pw2OfferConfirmationNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Before you confirm, the store shows the price, billing terms and any offer available to you.'**
+  String get pw2OfferConfirmationNote;
+
   /// No description provided for @pw2GoPro.
   ///
   /// In en, this message translates to:
@@ -13845,7 +14029,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyHook5.
   ///
   /// In en, this message translates to:
-  /// **'The one thing that doesn\'t change when you upgrade: your data still stays on your phone — nothing leaves unless you turn on sync.'**
+  /// **'Your plan does not turn on cloud sync. Optional connections are managed separately in your settings.'**
   String get privacyHook5;
 
   /// No description provided for @paywallFreeTierPromise.
@@ -13893,7 +14077,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthConnectBody.
   ///
   /// In en, this message translates to:
-  /// **'Pull steps, sleep, heart rate and workouts from {source} automatically. Your data stays encrypted on your device.'**
+  /// **'Read the steps, sleep, heart rate and workouts you allow from {source}. You control access in your device\'s health settings.'**
   String healthConnectBody(String source);
 
   /// No description provided for @healthConnectCta.
@@ -13941,7 +14125,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyHook2.
   ///
   /// In en, this message translates to:
-  /// **'LifeOS isn\'t a cloud service — it\'s a private mind in your pocket. Your health, habits, and routines live encrypted, only on your device.'**
+  /// **'Track health, habits and routines in one place. Health access and cloud sync are optional; available features depend on your device and permissions.'**
   String get privacyHook2;
 
   /// No description provided for @healthSourceApple.
@@ -14693,6 +14877,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Backup'**
   String get backupSectionBackup;
+
+  /// Exact limited coverage of the existing Hive JSON backup; it does not include module databases or all app data.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes tracker categories, tracker entries, tracker plans, journal entries and deletion records only. Module databases and other app data are not included. This is not a complete LifeOS backup.'**
+  String get backupPartialScopeNotice;
+
+  /// Discloses plaintext app-container storage, no file sharing/cloud transfer here, and loss on uninstall/device loss.
+  ///
+  /// In en, this message translates to:
+  /// **'The exported JSON file is not encrypted. It is saved inside LifeOS on this device; this screen does not share files or transfer them to iCloud or Google Drive. Uninstalling the app or losing the device can remove this copy.'**
+  String get backupLocalFileNotice;
 
   /// No description provided for @backupExportToFile.
   ///
@@ -16614,6 +16810,12 @@ abstract class AppLocalizations {
   /// **'Check'**
   String get trackersIconCheck;
 
+  /// No description provided for @trackersIconStar.
+  ///
+  /// In en, this message translates to:
+  /// **'Star'**
+  String get trackersIconStar;
+
   /// No description provided for @trackersColorDefault.
   ///
   /// In en, this message translates to:
@@ -16649,6 +16851,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pink'**
   String get trackersColorPink;
+
+  /// No description provided for @trackersColorRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get trackersColorRed;
+
+  /// No description provided for @trackersColorTeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Teal'**
+  String get trackersColorTeal;
 
   /// No description provided for @trackerDetailTitle.
   ///
@@ -18681,7 +18895,7 @@ abstract class AppLocalizations {
   /// No description provided for @educationPomodoroSessionsEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No completed sessions yet today. Your first finished focus session will appear here.'**
+  /// **'No study records today.'**
   String get educationPomodoroSessionsEmpty;
 
   /// No description provided for @educationPomodoroCourseLabel.
@@ -18711,7 +18925,7 @@ abstract class AppLocalizations {
   /// No description provided for @educationPomodoroUnsavedBlocks.
   ///
   /// In en, this message translates to:
-  /// **'{count} finished focus block(s) were NOT saved because no subject was selected.'**
+  /// **'{count, plural, one{1 completed focus block could not be saved.} other{{count} completed focus blocks could not be saved.}}'**
   String educationPomodoroUnsavedBlocks(int count);
 
   /// No description provided for @educationPomodoroSavedToday.
@@ -20127,7 +20341,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalPrivacyS1P4.
   ///
   /// In en, this message translates to:
-  /// **'• Health: sleep, workout, nutrition, medication, and vital records (including data read from Apple Health / Google Fit)'**
+  /// **'• Health: sleep, workout, nutrition, medication, and vital records (including data read from Apple Health / Health Connect)'**
   String get legalPrivacyS1P4;
 
   /// No description provided for @legalPrivacyS1P5.
@@ -20153,6 +20367,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'• AI: AI features may use on-device processing where supported. Data that may leave the device depends on the optional cloud sync and diagnostics choices described below.'**
   String get legalPrivacyS1P8;
+
+  /// No description provided for @legalPrivacyS1P9.
+  ///
+  /// In en, this message translates to:
+  /// **'• Technical identifier: randomly generated device identifier, app version, and synchronization status information'**
+  String get legalPrivacyS1P9;
 
   /// No description provided for @legalPrivacyS2Heading.
   ///
@@ -20205,7 +20425,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalPrivacyS3P5.
   ///
   /// In en, this message translates to:
-  /// **'• Apple Health / Google Fit: read only with your permission.'**
+  /// **'• Apple Health / Health Connect: read only with your permission.'**
   String get legalPrivacyS3P5;
 
   /// No description provided for @legalPrivacyS4Heading.
@@ -20217,7 +20437,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalPrivacyS4P1.
   ///
   /// In en, this message translates to:
-  /// **'AI features may use local processing on supported devices. This policy does not promise that every AI or support feature always remains on-device. If you enable optional cloud sync or diagnostics, the related data flow is limited to the scope described above. You can turn AI features off from Me → Privacy.'**
+  /// **'AI features may use local processing on supported devices. This policy does not promise that every AI or support feature always remains on-device. If you enable optional cloud sync or diagnostics, the related data flow is limited to the scope described above.'**
   String get legalPrivacyS4P1;
 
   /// No description provided for @legalPrivacyS5Heading.
@@ -20247,7 +20467,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalPrivacyS5P4.
   ///
   /// In en, this message translates to:
-  /// **'• Request deletion of your account and data (Me → Delete account or the web deletion steps). A local result does not prove remote deletion; wait for a separate confirmation. Deletion receipts, service-error logs, security or audit records, and store billing history may be retained where operationally or legally required.'**
+  /// **'• Request deletion of your account and data (Settings → ACCOUNT ACTIONS → Permanently delete my account or the web deletion steps). A local result does not prove remote deletion; wait for a separate confirmation. Deletion receipts, service-error logs, security or audit records, and store billing history may be retained where operationally or legally required.'**
   String get legalPrivacyS5P4;
 
   /// No description provided for @legalPrivacyS5P5.
@@ -20421,7 +20641,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalTermsS7P1.
   ///
   /// In en, this message translates to:
-  /// **'If you violate these terms, we reserve the right to suspend or close your account. You may also delete your account anytime (Me → Delete account).'**
+  /// **'If you violate these terms, we reserve the right to suspend or close your account. You may also delete your account anytime (Settings → ACCOUNT ACTIONS → Permanently delete my account).'**
   String get legalTermsS7P1;
 
   /// No description provided for @legalTermsS8Heading.
@@ -21402,6 +21622,12 @@ abstract class AppLocalizations {
   /// **'Add book'**
   String get booksAddCta;
 
+  /// No description provided for @booksEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit book'**
+  String get booksEditTitle;
+
   /// No description provided for @courseFormAddTitle.
   ///
   /// In en, this message translates to:
@@ -21659,6 +21885,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Provider access disabled; secure removal incomplete'**
   String get providerKeyRemovalIncomplete;
+
+  /// No description provided for @v6AppearanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get v6AppearanceTitle;
+
+  /// No description provided for @v6ReduceGlass.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduce glass'**
+  String get v6ReduceGlass;
+
+  /// No description provided for @v6ReduceGlassHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Use opaque surfaces for easier reading.'**
+  String get v6ReduceGlassHelp;
+
+  /// No description provided for @v6ReduceMotion.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduce motion'**
+  String get v6ReduceMotion;
+
+  /// No description provided for @v6AppearanceSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The preference could not be saved. Try again.'**
+  String get v6AppearanceSaveFailed;
+
+  /// No description provided for @v6DailyFlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily flow'**
+  String get v6DailyFlow;
+
+  /// No description provided for @v6Mood.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood'**
+  String get v6Mood;
+
+  /// No description provided for @v6OpenArea.
+  ///
+  /// In en, this message translates to:
+  /// **'{area} tools'**
+  String v6OpenArea(String area);
+
+  /// No description provided for @v6AddRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a record in {area}'**
+  String v6AddRecord(String area);
+
+  /// No description provided for @v6RecordsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Records could not be loaded'**
+  String get v6RecordsUnavailable;
+
+  /// No description provided for @v6TodayRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s records'**
+  String get v6TodayRecords;
+
+  /// No description provided for @v6Pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Due reminders'**
+  String get v6Pending;
+
+  /// No description provided for @v6JournalFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a note'**
+  String get v6JournalFocus;
+
+  /// No description provided for @v6Tasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get v6Tasks;
+
+  /// No description provided for @v6Inventory.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory'**
+  String get v6Inventory;
+
+  /// No description provided for @v6Study.
+  ///
+  /// In en, this message translates to:
+  /// **'Study'**
+  String get v6Study;
+
+  /// No description provided for @v6NoRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'No records yet'**
+  String get v6NoRecords;
+
+  /// No description provided for @nightBootPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing your workspace…'**
+  String get nightBootPreparing;
+
+  /// No description provided for @nightBootMigrating.
+  ///
+  /// In en, this message translates to:
+  /// **'Updating local data…'**
+  String get nightBootMigrating;
+
+  /// No description provided for @nightBootMigrationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This may take a few seconds.'**
+  String get nightBootMigrationHint;
+
+  /// No description provided for @nightBootSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing secure storage…'**
+  String get nightBootSecurity;
+
+  /// No description provided for @nightBootKeepOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Please keep LifeOS open.'**
+  String get nightBootKeepOpen;
 }
 
 class _AppLocalizationsDelegate

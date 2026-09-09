@@ -83,7 +83,7 @@ void main() {
   test('IAP-TRUTH-05 catalog fails closed on a legacy SKU', () async {
     final sut = service(
       productsFor: (_) => [
-        _details('com.mustafakaankocak.lifeos.premium.monthly'),
+        _details('lifeos.premium.monthly'),
         _details('com.mustafakaankocak.lifeos.plus.monthly'),
       ],
     );
@@ -117,7 +117,7 @@ void main() {
   test('IAP-TRUTH-07 Premium purchase launches exact selected SKU', () async {
     final sut = service(productsFor: (ids) => ids.map(_details).toList());
     const premium = SubscriptionProduct(
-      id: 'com.mustafakaankocak.lifeos.premium.monthly',
+      id: 'lifeos.premium.monthly',
       tier: SubscriptionTier.pro,
       period: SubscriptionPeriod.monthly,
       title: 'Premium',
@@ -131,9 +131,9 @@ void main() {
 
     expect(result, isA<PurchaseCancelled>());
     expect(queries, [
-      {'com.mustafakaankocak.lifeos.premium.monthly'},
+      {'lifeos.premium.monthly'},
     ]);
-    expect(purchases, ['com.mustafakaankocak.lifeos.premium.monthly']);
+    expect(purchases, ['lifeos.premium.monthly']);
     await sut.dispose();
   });
 

@@ -89,6 +89,8 @@ export interface SubscriptionRow {
 // also referenced from `lib/core/services/subscription_service.dart`.
 
 export const PRODUCT_IDS = {
+  premiumMonthly: "lifeos.premium.monthly",
+  premiumYearly: "lifeos.premium.yearly",
   plusMonthly: "com.mustafakaankocak.lifeos.plus.monthly",
   plusYearly: "com.mustafakaankocak.lifeos.plus.yearly",
   proMonthly: "com.mustafakaankocak.lifeos.pro.monthly",
@@ -99,6 +101,8 @@ export const PRODUCT_IDS = {
 /** Resolve the LifeOS tier from a store product identifier. */
 export function tierFromProductId(productId: string): Tier {
   if (
+    productId === PRODUCT_IDS.premiumMonthly ||
+    productId === PRODUCT_IDS.premiumYearly ||
     productId === PRODUCT_IDS.proMonthly ||
     productId === PRODUCT_IDS.proYearly ||
     productId === PRODUCT_IDS.proLifetime

@@ -24,12 +24,12 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
   int _pill = 3;
 
   static List<String> _financePills(AppLocalizations l10n) => [
-        l10n.financePillToday,
-        l10n.financePillPortfolio,
-        l10n.financePillBudget,
-        l10n.financePillGoals,
-        l10n.financePillSubscriptions,
-      ];
+    l10n.financePillToday,
+    l10n.financePillPortfolio,
+    l10n.financePillBudget,
+    l10n.financePillGoals,
+    l10n.financePillSubscriptions,
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -43,9 +43,13 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
         trailing: [
           InkWell(
             onTap: () => _showGoalForm(context),
-            child: const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-              child: Icon(Icons.add, size: 20, color: LifeTokens.inkSecondary),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+              child: Icon(
+                Icons.add,
+                size: 20,
+                color: LifePalette.of(context).inkSecondary,
+              ),
             ),
           ),
         ],
@@ -75,17 +79,23 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
           ),
           const SizedBox(height: LifeTokens.space5),
           goalsAsync.when(
-            loading: () => const Padding(
-              padding: EdgeInsets.symmetric(vertical: 40),
+            loading: () => Padding(
+              padding: const EdgeInsets.symmetric(vertical: 40),
               child: Center(
-                  child: CircularProgressIndicator(color: LifeTokens.accent)),
+                child: CircularProgressIndicator(
+                  color: LifePalette.of(context).accent,
+                ),
+              ),
             ),
             error: (e, _) => Padding(
               padding: const EdgeInsets.symmetric(vertical: 40),
               child: Center(
-                child: Text('—',
-                    style: LifeType.body(context)
-                        .copyWith(color: LifeTokens.inkTertiary)),
+                child: Text(
+                  '—',
+                  style: LifeType.body(
+                    context,
+                  ).copyWith(color: LifePalette.of(context).inkTertiary),
+                ),
               ),
             ),
             data: (goals) =>
@@ -101,23 +111,32 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: LifeTokens.bgInset,
+        color: LifePalette.of(context).bgInset,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: LifeTokens.line),
+        border: Border.all(color: LifePalette.of(context).line),
       ),
       child: Column(
         children: [
-          const Icon(Icons.flag_outlined,
-              size: 32, color: LifeTokens.inkTertiary),
+          Icon(
+            Icons.flag_outlined,
+            size: 32,
+            color: LifePalette.of(context).inkTertiary,
+          ),
           const SizedBox(height: 12),
-          Text(l10n.financeGoalsEmptyTitle,
-              style: LifeType.body(context)
-                  .copyWith(color: LifeTokens.inkSecondary)),
+          Text(
+            l10n.financeGoalsEmptyTitle,
+            style: LifeType.body(
+              context,
+            ).copyWith(color: LifePalette.of(context).inkSecondary),
+          ),
           const SizedBox(height: 4),
-          Text(l10n.financeGoalsEmptyBody,
-              textAlign: TextAlign.center,
-              style: LifeType.caption(context)
-                  .copyWith(color: LifeTokens.inkTertiary)),
+          Text(
+            l10n.financeGoalsEmptyBody,
+            textAlign: TextAlign.center,
+            style: LifeType.caption(
+              context,
+            ).copyWith(color: LifePalette.of(context).inkTertiary),
+          ),
           const SizedBox(height: 16),
           LifeButton(
             label: l10n.financeGoalsAddButton,
@@ -131,17 +150,21 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
 
   Widget _content(BuildContext context, List<GoalView> goals) {
     final l10n = AppLocalizations.of(context)!;
-    final avg = goals.fold<double>(
-            0,
-            (s, g) =>
-                s + (g.targetAmount <= 0 ? 0 : g.currentAmount / g.targetAmount)) /
+    final avg =
+        goals.fold<double>(
+          0,
+          (s, g) =>
+              s + (g.targetAmount <= 0 ? 0 : g.currentAmount / g.targetAmount),
+        ) /
         goals.length;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l10n.financeGoalsHeaderLabel,
-            style: LifeType.sectionLabel(context)),
+        Text(
+          l10n.financeGoalsHeaderLabel,
+          style: LifeType.sectionLabel(context),
+        ),
         const SizedBox(height: 6),
         Row(
           crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -149,13 +172,17 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
           children: [
             Text('%${(avg * 100).round()}', style: LifeType.numLarge(context)),
             const SizedBox(width: 10),
-            Text(l10n.financeGoalsActiveAverage(goals.length),
-                style: LifeType.numCaption(context).copyWith(fontSize: 13)),
+            Text(
+              l10n.financeGoalsActiveAverage(goals.length),
+              style: LifeType.numCaption(context).copyWith(fontSize: 13),
+            ),
           ],
         ),
         const SizedBox(height: LifeTokens.space5),
-        Text(l10n.financeGoalsSectionActive,
-            style: LifeType.sectionLabel(context)),
+        Text(
+          l10n.financeGoalsSectionActive,
+          style: LifeType.sectionLabel(context),
+        ),
         const SizedBox(height: LifeTokens.space2),
         for (final g in goals) ...[
           _goalBlock(context, g),
@@ -176,7 +203,9 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
     } else if (g.monthlyContribution > 0) {
       final months = (remaining / g.monthlyContribution).ceil();
       eta = l10n.financeGoalsEtaMonths(
-          months, '$symbol${_fmt(g.monthlyContribution)}');
+        months,
+        '$symbol${_fmt(g.monthlyContribution)}',
+      );
     } else {
       eta = l10n.financeGoalsEtaNoContribution;
     }
@@ -189,11 +218,15 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
           Row(
             children: [
               Expanded(
-                child: Text(g.name,
-                    style: LifeType.h2(context).copyWith(fontSize: 15)),
+                child: Text(
+                  g.name,
+                  style: LifeType.h2(context).copyWith(fontSize: 15),
+                ),
               ),
-              Text('%${(ratio * 100).round()}',
-                  style: LifeType.numInline(context).copyWith(fontSize: 14)),
+              Text(
+                '%${(ratio * 100).round()}',
+                style: LifeType.numInline(context).copyWith(fontSize: 14),
+              ),
             ],
           ),
           const SizedBox(height: 8),
@@ -203,10 +236,10 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
               height: 4,
               child: Stack(
                 children: [
-                  Container(color: LifeTokens.bgInset),
+                  Container(color: LifePalette.of(context).bgInset),
                   FractionallySizedBox(
                     widthFactor: ratio.clamp(0.0, 1.0).toDouble(),
-                    child: Container(color: LifeTokens.accent),
+                    child: Container(color: LifePalette.of(context).accent),
                   ),
                 ],
               ),
@@ -215,19 +248,25 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
           const SizedBox(height: 8),
           Row(
             children: [
-              Text('$symbol${_fmt(g.currentAmount)}',
-                  style: LifeType.numInline(context).copyWith(fontSize: 13)),
+              Text(
+                '$symbol${_fmt(g.currentAmount)}',
+                style: LifeType.numInline(context).copyWith(fontSize: 13),
+              ),
               const SizedBox(width: 6),
-              Text('/ $symbol${_fmt(g.targetAmount)}',
-                  style: LifeType.numCaption(context).copyWith(fontSize: 12)),
+              Text(
+                '/ $symbol${_fmt(g.targetAmount)}',
+                style: LifeType.numCaption(context).copyWith(fontSize: 12),
+              ),
             ],
           ),
           const SizedBox(height: 4),
-          Text(eta,
-              style: LifeType.caption(context).copyWith(
-                fontSize: 12,
-                color: LifeTokens.inkTertiary,
-              )),
+          Text(
+            eta,
+            style: LifeType.caption(context).copyWith(
+              fontSize: 12,
+              color: LifePalette.of(context).inkTertiary,
+            ),
+          ),
         ],
       ),
     );
@@ -258,12 +297,15 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
   Future<void> _showGoalForm(BuildContext context, {GoalView? goal}) async {
     final l10n = AppLocalizations.of(context)!;
     final nameCtrl = TextEditingController(text: goal?.name ?? '');
-    final targetCtrl =
-        TextEditingController(text: goal == null ? '' : _fmt(goal.targetAmount));
+    final targetCtrl = TextEditingController(
+      text: goal == null ? '' : _fmt(goal.targetAmount),
+    );
     final currentCtrl = TextEditingController(
-        text: goal == null ? '' : _fmt(goal.currentAmount));
+      text: goal == null ? '' : _fmt(goal.currentAmount),
+    );
     final monthlyCtrl = TextEditingController(
-        text: goal == null ? '' : _fmt(goal.monthlyContribution));
+      text: goal == null ? '' : _fmt(goal.monthlyContribution),
+    );
 
     double parse(String s) =>
         double.tryParse(s.replaceAll('.', '').replaceAll(',', '.')) ?? 0;
@@ -271,7 +313,7 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: LifeTokens.bgPrimary,
+      backgroundColor: LifePalette.of(context).bgPrimary,
       builder: (ctx) => Padding(
         padding: EdgeInsets.only(
           left: 20,
@@ -283,39 +325,48 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(goal == null
-                    ? l10n.financeGoalsFormAddTitle
-                    : l10n.financeGoalsFormEditTitle,
-                style: LifeType.h2(context)),
+            Text(
+              goal == null
+                  ? l10n.financeGoalsFormAddTitle
+                  : l10n.financeGoalsFormEditTitle,
+              style: LifeType.h2(context),
+            ),
             const SizedBox(height: 16),
             TextField(
               controller: nameCtrl,
-              decoration:
-                  InputDecoration(labelText: l10n.financeGoalsFieldName),
+              decoration: InputDecoration(
+                labelText: l10n.financeGoalsFieldName,
+              ),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: targetCtrl,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              decoration:
-                  InputDecoration(labelText: l10n.financeGoalsFieldTarget),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: InputDecoration(
+                labelText: l10n.financeGoalsFieldTarget,
+              ),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: currentCtrl,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              decoration:
-                  InputDecoration(labelText: l10n.financeGoalsFieldCurrent),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: InputDecoration(
+                labelText: l10n.financeGoalsFieldCurrent,
+              ),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: monthlyCtrl,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              decoration:
-                  InputDecoration(labelText: l10n.financeGoalsFieldMonthly),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: InputDecoration(
+                labelText: l10n.financeGoalsFieldMonthly,
+              ),
             ),
             const SizedBox(height: 20),
             LifeButton(
@@ -324,7 +375,9 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
                 final name = nameCtrl.text.trim();
                 final target = parse(targetCtrl.text);
                 if (name.isEmpty || target <= 0) return;
-                await ref.read(financePlanningRepoProvider).upsertGoal(
+                await ref
+                    .read(financePlanningRepoProvider)
+                    .upsertGoal(
                       id: goal?.id,
                       name: name,
                       targetAmount: target,

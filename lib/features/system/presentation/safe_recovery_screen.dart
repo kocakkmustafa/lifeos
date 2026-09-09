@@ -4,12 +4,15 @@ import 'package:flutter/material.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/design/app_theme.dart';
+import 'package:lifeos/shared/design/aurora_glass.dart';
 
 /// Last-resort error screen shown when `GlobalErrorNotifier.isFatalError`
 /// is flipped. Claude Design V2: warm paper, italic Fraunces error
 /// quote, terracotta restart CTA.
 class SafeRecoveryScreen extends StatelessWidget {
-  const SafeRecoveryScreen({super.key});
+  final ThemeMode themeMode;
+  const SafeRecoveryScreen({super.key, this.themeMode = ThemeMode.system});
 
   @override
   Widget build(BuildContext context) {
@@ -20,12 +23,19 @@ class SafeRecoveryScreen extends StatelessWidget {
       // localization delegates for `AppLocalizations.of` to resolve.
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      theme: ThemeData(
-        brightness: Brightness.light,
-        scaffoldBackgroundColor: LifeTokens.bgPrimary,
+      themeMode: themeMode,
+      theme: buildAppTheme(),
+      darkTheme: buildAppTheme(brightness: Brightness.dark),
+      highContrastTheme: buildAppTheme(highContrast: true),
+      highContrastDarkTheme: buildAppTheme(
+        brightness: Brightness.dark,
+        highContrast: true,
       ),
+      themeAnimationDuration:
+          MediaQuery.maybeOf(context) == null || AuroraSettings.still(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 180),
       home: Scaffold(
-        backgroundColor: LifeTokens.bgPrimary,
         body: SafeArea(
           child: Builder(
             builder: (context) {
@@ -38,22 +48,20 @@ class SafeRecoveryScreen extends StatelessWidget {
                     const SizedBox(height: 48),
                     Text(
                       l10n.safeRecoveryCriticalError,
-                      style: const TextStyle(
-                        fontFamily: 'Inter',
+                      style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w500,
                         letterSpacing: 0.08 * 11,
-                        color: LifeTokens.danger,
+                        color: LifePalette.of(context).danger,
                       ),
                     ),
                     const SizedBox(height: 8),
                     Text(
                       l10n.safeRecoveryHeadline,
-                      style: const TextStyle(
-                        fontFamily: 'Fraunces',
+                      style: TextStyle(
                         fontSize: 28,
                         fontWeight: FontWeight.w500,
-                        color: LifeTokens.inkPrimary,
+                        color: LifePalette.of(context).inkPrimary,
                         height: 1.1,
                         letterSpacing: -0.5,
                       ),
@@ -61,19 +69,20 @@ class SafeRecoveryScreen extends StatelessWidget {
                     const SizedBox(height: 14),
                     Container(
                       padding: const EdgeInsets.only(left: 14),
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         border: Border(
                           left: BorderSide(
-                              color: LifeTokens.danger, width: 2),
+                            color: LifePalette.of(context).danger,
+                            width: 2,
+                          ),
                         ),
                       ),
                       child: Text(
                         l10n.safeRecoveryQuote,
-                        style: const TextStyle(
-                          fontFamily: 'Fraunces',
+                        style: TextStyle(
                           fontStyle: FontStyle.italic,
                           fontSize: 16,
-                          color: LifeTokens.inkSecondary,
+                          color: LifePalette.of(context).inkSecondary,
                           height: 1.5,
                         ),
                       ),
@@ -84,8 +93,8 @@ class SafeRecoveryScreen extends StatelessWidget {
                       child: FilledButton(
                         onPressed: () => exit(0),
                         style: FilledButton.styleFrom(
-                          backgroundColor: LifeTokens.accent,
-                          foregroundColor: LifeTokens.bgPrimary,
+                          backgroundColor: LifePalette.of(context).accent,
+                          foregroundColor: LifePalette.of(context).onAccent,
                           minimumSize: const Size.fromHeight(48),
                           shape: const StadiumBorder(),
                         ),
@@ -98,8 +107,8 @@ class SafeRecoveryScreen extends StatelessWidget {
                       child: OutlinedButton(
                         onPressed: () => _confirmReset(context),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: LifeTokens.danger,
-                          side: const BorderSide(color: LifeTokens.line),
+                          foregroundColor: LifePalette.of(context).danger,
+                          side: BorderSide(color: LifePalette.of(context).line),
                           minimumSize: const Size.fromHeight(48),
                           shape: const StadiumBorder(),
                         ),
@@ -121,33 +130,33 @@ class SafeRecoveryScreen extends StatelessWidget {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: LifeTokens.bgPrimary,
+        backgroundColor: LifePalette.of(context).bgPrimary,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         title: Text(
           l10n.safeRecoveryResetDialogTitle,
-          style: const TextStyle(
-            fontFamily: 'Fraunces',
-            color: LifeTokens.inkPrimary,
-          ),
+          style: TextStyle(color: LifePalette.of(context).inkPrimary),
         ),
         content: Text(
           l10n.safeRecoveryResetDialogBody,
-          style: const TextStyle(
-            fontFamily: 'Fraunces',
+          style: TextStyle(
             fontStyle: FontStyle.italic,
-            color: LifeTokens.inkSecondary,
+            color: LifePalette.of(context).inkSecondary,
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(l10n.safeRecoveryResetDialogCancel,
-                style: const TextStyle(color: LifeTokens.inkSecondary)),
+            child: Text(
+              l10n.safeRecoveryResetDialogCancel,
+              style: TextStyle(color: LifePalette.of(context).inkSecondary),
+            ),
           ),
           TextButton(
             onPressed: _performReset,
-            child: Text(l10n.safeRecoveryResetDialogConfirm,
-                style: const TextStyle(color: LifeTokens.danger)),
+            child: Text(
+              l10n.safeRecoveryResetDialogConfirm,
+              style: TextStyle(color: LifePalette.of(context).danger),
+            ),
           ),
         ],
       ),

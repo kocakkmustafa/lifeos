@@ -172,9 +172,9 @@ class _CycleShell extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(LifeTokens.space5),
       decoration: BoxDecoration(
-        color: LifeTokens.bgInset,
+        color: LifePalette.of(context).bgInset,
         borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-        border: Border.all(color: LifeTokens.line),
+        border: Border.all(color: LifePalette.of(context).line),
       ),
       child: child,
     );
@@ -210,21 +210,20 @@ class CycleOptInCard extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(AppLocalizations.of(context)!.brainCycleOptInQuestion,
-            style: LifeType.h2(context)),
+        Text(
+          AppLocalizations.of(context)!.brainCycleOptInQuestion,
+          style: LifeType.h2(context),
+        ),
         const SizedBox(height: LifeTokens.space3),
 
         // Gizlilik cümlesi — AiCard ile yumuşak, vurgulu.
-        AiCard(
-          body: AppLocalizations.of(context)!.brainCycleOptInPrivacy,
-        ),
+        AiCard(body: AppLocalizations.of(context)!.brainCycleOptInPrivacy),
         const SizedBox(height: LifeTokens.space4),
 
         // Evet / Hayır / Atla
         LifeButton.accent(
           label: AppLocalizations.of(context)!.brainCycleOptInYes,
-          onPressed: () =>
-              ref.read(_formOpenProvider.notifier).state = true,
+          onPressed: () => ref.read(_formOpenProvider.notifier).state = true,
         ),
         const SizedBox(height: LifeTokens.space2),
         Row(
@@ -281,7 +280,8 @@ class _CycleSetupFormState extends ConsumerState<CycleSetupForm> {
     super.initState();
     final CycleProfile? init = widget.initial;
     _cycleLength = init?.cycleLength ?? _kDefaultCycle;
-    _lastStart = init?.lastPeriodStart ??
+    _lastStart =
+        init?.lastPeriodStart ??
         DateTime.now().subtract(const Duration(days: 1));
     _regularity = init?.regularity ?? _kRegularity.first;
     _status = init?.status;
@@ -292,13 +292,17 @@ class _CycleSetupFormState extends ConsumerState<CycleSetupForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(AppLocalizations.of(context)!.brainCycleSetupTitle,
-            style: LifeType.sectionLabel(context)),
+        Text(
+          AppLocalizations.of(context)!.brainCycleSetupTitle,
+          style: LifeType.sectionLabel(context),
+        ),
         const SizedBox(height: LifeTokens.space4),
 
         // Ortalama döngü uzunluğu
-        Text(AppLocalizations.of(context)!.brainCycleAvgLength,
-            style: LifeType.caption(context)),
+        Text(
+          AppLocalizations.of(context)!.brainCycleAvgLength,
+          style: LifeType.caption(context),
+        ),
         const SizedBox(height: LifeTokens.space2),
         _CycleStepper(
           value: _cycleLength,
@@ -310,13 +314,12 @@ class _CycleSetupFormState extends ConsumerState<CycleSetupForm> {
         const SizedBox(height: LifeTokens.space4),
 
         // Son adet başlangıcı
-        Text(AppLocalizations.of(context)!.brainCycleLastPeriodStart,
-            style: LifeType.caption(context)),
-        const SizedBox(height: LifeTokens.space2),
-        _DateField(
-          value: _lastStart,
-          onTap: _pickDate,
+        Text(
+          AppLocalizations.of(context)!.brainCycleLastPeriodStart,
+          style: LifeType.caption(context),
         ),
+        const SizedBox(height: LifeTokens.space2),
+        _DateField(value: _lastStart, onTap: _pickDate),
 
         // Sağlık verisinden senkron — yalnız DÜZENLEME modunda (zaten
         // kurulu bir profil varken). Yeni kurulumda henüz güncellenecek
@@ -332,8 +335,10 @@ class _CycleSetupFormState extends ConsumerState<CycleSetupForm> {
         const SizedBox(height: LifeTokens.space4),
 
         // Düzenlilik (tek-seçim)
-        Text(AppLocalizations.of(context)!.brainCycleRegularityLabel,
-            style: LifeType.caption(context)),
+        Text(
+          AppLocalizations.of(context)!.brainCycleRegularityLabel,
+          style: LifeType.caption(context),
+        ),
         const SizedBox(height: LifeTokens.space2),
         Wrap(
           spacing: LifeTokens.space2,
@@ -353,16 +358,19 @@ class _CycleSetupFormState extends ConsumerState<CycleSetupForm> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
-            Text(AppLocalizations.of(context)!.brainCycleStatusOptional,
-                style: LifeType.caption(context)),
+            Text(
+              AppLocalizations.of(context)!.brainCycleStatusOptional,
+              style: LifeType.caption(context),
+            ),
             if (_status != null)
               GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () => setState(() => _status = null),
                 child: Text(
                   AppLocalizations.of(context)!.brainCycleClear,
-                  style:
-                      LifeType.caption(context).copyWith(color: LifeTokens.accent),
+                  style: LifeType.caption(
+                    context,
+                  ).copyWith(color: LifePalette.of(context).accent),
                 ),
               ),
           ],
@@ -376,9 +384,8 @@ class _CycleSetupFormState extends ConsumerState<CycleSetupForm> {
               ChipAtom(
                 label: _statusLabel(context, s),
                 accent: _status == s,
-                onTap: () => setState(
-                  () => _status = (_status == s) ? null : s,
-                ),
+                onTap: () =>
+                    setState(() => _status = (_status == s) ? null : s),
               ),
           ],
         ),
@@ -409,7 +416,9 @@ class _CycleSetupFormState extends ConsumerState<CycleSetupForm> {
   Future<void> _submit() async {
     setState(() => _submitting = true);
     try {
-      await ref.read(cycleBrainControllerProvider).submit(
+      await ref
+          .read(cycleBrainControllerProvider)
+          .submit(
             CycleProfile(
               cycleLength: _cycleLength,
               lastPeriodStart: _lastStart,
@@ -424,8 +433,8 @@ class _CycleSetupFormState extends ConsumerState<CycleSetupForm> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content:
-                  Text(AppLocalizations.of(context)!.brainCycleSaveFailed)),
+            content: Text(AppLocalizations.of(context)!.brainCycleSaveFailed),
+          ),
         );
       }
     } finally {
@@ -457,9 +466,9 @@ class _CycleStepper extends StatelessWidget {
         vertical: LifeTokens.space2,
       ),
       decoration: BoxDecoration(
-        color: LifeTokens.bgPrimary,
+        color: LifePalette.of(context).bgPrimary,
         borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
-        border: Border.all(color: LifeTokens.line),
+        border: Border.all(color: LifePalette.of(context).line),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -468,8 +477,10 @@ class _CycleStepper extends StatelessWidget {
             label: '−',
             onTap: value > min ? () => onChanged(value - 1) : null,
           ),
-          Text(AppLocalizations.of(context)!.brainCycleStepperDays(value),
-              style: LifeType.h2(context)),
+          Text(
+            AppLocalizations.of(context)!.brainCycleStepperDays(value),
+            style: LifeType.h2(context),
+          ),
           _StepperButton(
             label: '+',
             onTap: value < max ? () => onChanged(value + 1) : null,
@@ -498,7 +509,9 @@ class _StepperButton extends StatelessWidget {
           child: Text(
             label,
             style: LifeType.h2(context).copyWith(
-              color: enabled ? LifeTokens.inkPrimary : LifeTokens.inkTertiary,
+              color: enabled
+                  ? LifePalette.of(context).inkPrimary
+                  : LifePalette.of(context).inkTertiary,
             ),
           ),
         ),
@@ -525,16 +538,20 @@ class _DateField extends StatelessWidget {
           vertical: LifeTokens.space3,
         ),
         decoration: BoxDecoration(
-          color: LifeTokens.bgPrimary,
+          color: LifePalette.of(context).bgPrimary,
           borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
-          border: Border.all(color: LifeTokens.line),
+          border: Border.all(color: LifePalette.of(context).line),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
             Text(_format(value), style: LifeType.body(context)),
-            Text(AppLocalizations.of(context)!.brainCycleChange,
-                style: LifeType.caption(context).copyWith(color: LifeTokens.accent)),
+            Text(
+              AppLocalizations.of(context)!.brainCycleChange,
+              style: LifeType.caption(
+                context,
+              ).copyWith(color: LifePalette.of(context).accent),
+            ),
           ],
         ),
       ),
@@ -555,8 +572,10 @@ class CycleStatusCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final CyclePhase phase =
-        CycleBrainController.phaseOn(profile, DateTime.now());
+    final CyclePhase phase = CycleBrainController.phaseOn(
+      profile,
+      DateTime.now(),
+    );
     final String label = _phaseLabel(context, phase);
     final String blurb = _phaseBlurb(context, phase);
 
@@ -566,14 +585,18 @@ class CycleStatusCard extends ConsumerWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
-            Text(AppLocalizations.of(context)!.brainCycleTodaysPhase,
-                style: LifeType.sectionLabel(context)),
+            Text(
+              AppLocalizations.of(context)!.brainCycleTodaysPhase,
+              style: LifeType.sectionLabel(context),
+            ),
             GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () => _edit(context),
               child: Text(
                 AppLocalizations.of(context)!.brainCycleEdit,
-                style: LifeType.caption(context).copyWith(color: LifeTokens.accent),
+                style: LifeType.caption(
+                  context,
+                ).copyWith(color: LifePalette.of(context).accent),
               ),
             ),
           ],
@@ -601,18 +624,22 @@ class CycleStatusCard extends ConsumerWidget {
         const SizedBox(height: LifeTokens.space4),
 
         MetricRow(
-            label: AppLocalizations.of(context)!.brainCycleLengthRow,
-            value: AppLocalizations.of(context)!
-                .brainCycleLengthDaysValue(profile.cycleLength)),
+          label: AppLocalizations.of(context)!.brainCycleLengthRow,
+          value: AppLocalizations.of(
+            context,
+          )!.brainCycleLengthDaysValue(profile.cycleLength),
+        ),
         const SizedBox(height: LifeTokens.space2),
         MetricRow(
-            label: AppLocalizations.of(context)!.brainCycleRegularityLabel,
-            value: _regularityLabel(context, profile.regularity)),
+          label: AppLocalizations.of(context)!.brainCycleRegularityLabel,
+          value: _regularityLabel(context, profile.regularity),
+        ),
         if (profile.status != null) ...<Widget>[
           const SizedBox(height: LifeTokens.space2),
           MetricRow(
-              label: AppLocalizations.of(context)!.brainCycleStatusRow,
-              value: _statusLabel(context, profile.status!)),
+            label: AppLocalizations.of(context)!.brainCycleStatusRow,
+            value: _statusLabel(context, profile.status!),
+          ),
         ],
 
         const SizedBox(height: LifeTokens.space4),
@@ -625,7 +652,7 @@ class CycleStatusCard extends ConsumerWidget {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: LifeTokens.bgPrimary,
+      backgroundColor: LifePalette.of(context).bgPrimary,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(LifeTokens.radiusCard),
@@ -638,9 +665,7 @@ class CycleStatusCard extends ConsumerWidget {
           top: LifeTokens.space5,
           bottom: MediaQuery.of(context).viewInsets.bottom + LifeTokens.space5,
         ),
-        child: SingleChildScrollView(
-          child: CycleSetupForm(initial: profile),
-        ),
+        child: SingleChildScrollView(child: CycleSetupForm(initial: profile)),
       ),
     );
   }
@@ -683,8 +708,9 @@ class _HealthSyncRowState extends ConsumerState<_HealthSyncRow> {
 
   void _showSnack(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _sync() async {
@@ -742,7 +768,9 @@ class _HealthSyncRowState extends ConsumerState<_HealthSyncRow> {
       } else {
         // StatusCard (form dışı) yolu: gösterilen profil zaten güncel
         // kayıtlı profildir → doğrudan yeniden tohumlamak doğrudur.
-        await ref.read(cycleBrainControllerProvider).submit(
+        await ref
+            .read(cycleBrainControllerProvider)
+            .submit(
               CycleProfile(
                 cycleLength: widget.profile.cycleLength,
                 lastPeriodStart: found,
@@ -776,12 +804,17 @@ class _HealthSyncRowState extends ConsumerState<_HealthSyncRow> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               else
-                const Icon(Icons.sync, size: 16, color: LifeTokens.accent),
+                Icon(
+                  Icons.sync,
+                  size: 16,
+                  color: LifePalette.of(context).accent,
+                ),
               const SizedBox(width: LifeTokens.space2),
               Text(
                 l10n.brainCycleSyncAction,
-                style: LifeType.caption(context)
-                    .copyWith(color: LifeTokens.accent),
+                style: LifeType.caption(
+                  context,
+                ).copyWith(color: LifePalette.of(context).accent),
               ),
             ],
           ),
@@ -789,8 +822,9 @@ class _HealthSyncRowState extends ConsumerState<_HealthSyncRow> {
         const SizedBox(height: LifeTokens.space1),
         Text(
           l10n.brainCycleSyncPrivacyNote,
-          style: LifeType.numCaption(context)
-              .copyWith(color: LifeTokens.inkTertiary),
+          style: LifeType.numCaption(
+            context,
+          ).copyWith(color: LifePalette.of(context).inkTertiary),
         ),
       ],
     );
@@ -807,7 +841,7 @@ class _PhaseDot extends StatelessWidget {
       width: 12,
       height: 12,
       decoration: BoxDecoration(
-        color: _phaseColor(phase),
+        color: _phaseColor(context, phase),
         shape: BoxShape.circle,
       ),
     );
@@ -842,10 +876,9 @@ class _PhaseStrip extends StatelessWidget {
                   height: 4,
                   decoration: BoxDecoration(
                     color: _order[i] == active
-                        ? _phaseColor(_order[i])
-                        : LifeTokens.bgInset,
-                    borderRadius:
-                        BorderRadius.circular(LifeTokens.radiusPill),
+                        ? _phaseColor(context, _order[i])
+                        : LifePalette.of(context).bgInset,
+                    borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
                   ),
                 ),
                 const SizedBox(height: LifeTokens.space1),
@@ -853,8 +886,8 @@ class _PhaseStrip extends StatelessWidget {
                   _phaseLabel(context, _order[i]),
                   style: LifeType.numCaption(context).copyWith(
                     color: _order[i] == active
-                        ? LifeTokens.inkPrimary
-                        : LifeTokens.inkTertiary,
+                        ? LifePalette.of(context).inkPrimary
+                        : LifePalette.of(context).inkTertiary,
                   ),
                 ),
               ],
@@ -869,15 +902,15 @@ class _PhaseStrip extends StatelessWidget {
 
 /// Faz tonları — paletten türetilir, yeni renk icat edilmez. Kimlik enum
 /// üzerinden (string değil) — lokalize etiketle asla eşleştirilmez.
-Color _phaseColor(CyclePhase phase) {
+Color _phaseColor(BuildContext context, CyclePhase phase) {
   switch (phase) {
     case CyclePhase.menstrual:
-      return LifeTokens.danger; // restrained red
+      return LifePalette.of(context).danger; // restrained red
     case CyclePhase.follicular:
-      return LifeTokens.success; // sage
+      return LifePalette.of(context).success; // sage
     case CyclePhase.ovulation:
-      return LifeTokens.accent; // terracotta
+      return LifePalette.of(context).accent; // terracotta
     case CyclePhase.luteal:
-      return LifeTokens.warning; // amber
+      return LifePalette.of(context).warning; // amber
   }
 }

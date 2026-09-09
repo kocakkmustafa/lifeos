@@ -1,4 +1,62 @@
 {
+  "todaySleepComputationExplanation": "SLEEP METRICS — HOW COMPUTED\n\n1) Time In Bed (TIB)\n   = Wake Time − Bed Time\n   = {wakeTime} − {bedTime}\n   = {tibMinutes} min  ({tibHours}h)\n\n2) Total Sleep Time (TST)\n   = TIB − SOL − WASO\n   = {tibMinutes} − {solMinutes} − {wasoMinutes}\n   = {tstMinutes} min  ({tstHours}h)\n\n3) Sleep Efficiency (SE%)\n   = (TST / TIB) × 100\n   = ({tstMinutes} / {tibMinutes}) × 100\n   = {efficiencyPercent}%\n\nDefinitions\n  SOL  = Sleep Onset Latency (time to fall asleep)\n  WASO = Wake After Sleep Onset (awake time during night)\n\nRef: Buysse et al. PSQI 1989; AASM Standards\n",
+  "@todaySleepComputationExplanation": {
+    "description": "Sleep-screen calculation explanation; retain existing equations and citation, localize presentation only.",
+    "placeholders": {
+      "wakeTime": {
+        "type": "String"
+      },
+      "bedTime": {
+        "type": "String"
+      },
+      "tibMinutes": {
+        "type": "String"
+      },
+      "tibHours": {
+        "type": "String"
+      },
+      "solMinutes": {
+        "type": "String"
+      },
+      "wasoMinutes": {
+        "type": "String"
+      },
+      "tstMinutes": {
+        "type": "String"
+      },
+      "tstHours": {
+        "type": "String"
+      },
+      "efficiencyPercent": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesSuggestMindHeadline": "07:00 — try the start of the day",
+  "routinesSuggestMindRationale": "Try a quiet time that fits your morning.",
+  "routinesSuggestSleepHeadline": "22:00 — one hour before bedtime",
+  "routinesSuggestSleepRationale": "Choose a consistent time before bed that suits you.",
+  "routinesSuggestMovementHeadline": "17:30 — late afternoon",
+  "routinesSuggestMovementRationale": "Try this time and adjust it to your schedule.",
+  "routinesSuggestNutritionHeadline": "08:00 — pair it with breakfast",
+  "routinesSuggestNutritionRationale": "Use breakfast as a reminder for your routine.",
+  "routinesSuggestFocusHeadline": "09:30 — a morning focus block",
+  "routinesSuggestFocusRationale": "Reserve a focus block that works for your day.",
+  "routinesSuggestFinanceWeeklyHeadline": "Sunday 20:00 — weekly review",
+  "routinesSuggestFinanceWeeklyRationale": "Set aside a weekly time to review your finances.",
+  "routinesSuggestHealthFallbackHeadline": "Try 07:30",
+  "routinesSuggestHealthFallbackRationale": "Pick a regular time that fits your day.",
+  "routinesSuggestFinanceFallbackHeadline": "Consider a weekly review",
+  "routinesSuggestFinanceFallbackRationale": "Try a weekly schedule and adjust it as needed.",
+  "routinesSuggestEducationFallbackHeadline": "09:00 — a morning focus window",
+  "routinesSuggestEducationFallbackRationale": "Choose a study time that suits your schedule.",
+  "financeMerchantLabel": "Merchant",
+  "lifeJournalTemplatesSub": "Gratitude, Stoic, Morning Pages",
+  "brainInsightsRecordedData": "RECORDED DATA",
+  "nightThemeSystem": "System",
+  "nightThemeLight": "Light",
+  "nightThemeDark": "Dark",
+  "nightThemeHelp": "System follows your device appearance.",
   "@@locale": "en",
   "health": "Health",
   "finance": "Finance",
@@ -56,7 +114,7 @@
   "brainAskThinking": "Brain is thinking…",
   "brainAskButton": "Ask the brain",
   "brainDisclaimerShort": "Suggestions are for information only; not diagnostic or investment advice.",
-  "brainInsightsEmpty": "No patterns yet — the brain needs at least 5 days of overlapping data.\nLog the same two things (e.g. mood + sleep) for 5 days, and your first cross-domain link will appear here.",
+  "brainInsightsEmpty": "No patterns yet. Analysis needs at least 5 days of overlapping data, for example mood and sleep on the same days. A pattern is not guaranteed, even when there is enough data.",
   "brainInsightsEmptyCta": "Start with a template",
   "brainInsightActionCta": "Turn this into a routine",
   "brainInsightsSummary": "I caught {total} relationships — {strong} strong signals. Which one do you want to look at?",
@@ -78,7 +136,6 @@
       "count": {}
     }
   },
-  "brainInsightsLast90Days": "LAST 90 DAYS",
   "brainNoStrongInFilter": "No strong patterns in this filter.",
   "brainCorrelationFootnote": "Patterns are correlations. Strength ≥ 0.85 strong · 0.60–0.85 possible · at least 5 shared days. They don't imply causation — they're signals that move together.",
   "brainInsightSentencePositive": "As \"{a}\" rises, \"{b}\" tends to rise too.",
@@ -140,15 +197,15 @@
   "settingsRowYourDataTitle": "About your data",
   "settingsRowYourDataSub": "Where it lives, what the AI sees, what syncs",
   "yourDataTitle": "Your Data",
-  "yourDataHero": "Nothing leaves your device unless you turn on sync.",
+  "yourDataHero": "Local logging. Optional cloud sync.",
   "yourDataWhereTitle": "WHERE IT LIVES",
-  "yourDataWhereBody": "Everything you log is stored on this device, in an encrypted database (SQLCipher). There is no LifeOS server keeping a copy of your life.",
+  "yourDataWhereBody": "LifeOS keeps records on this device. If you enable cloud sync, supported tracker records are also sent to your account. Storage protection depends on the platform and storage type.",
   "yourDataAiTitle": "WHAT THE AI SEES",
-  "yourDataAiBody": "The AI runs entirely on your phone as a local model. Your questions and your data are processed on-device and are never sent to a cloud AI — the cloud path is switched off at build time.",
+  "yourDataAiBody": "Local AI runs on your device when a compatible model is prepared. Model downloads and optional external data sources use network connections. Availability depends on your device and settings.",
   "yourDataSyncTitle": "WHAT SYNCS — ONLY IF YOU TURN IT ON",
-  "yourDataSyncBody": "If you create an account and enable sync, only your trackers and their entries travel between your devices. Health, finance, journal and AI data never leave this device. Anonymous crash reports help us fix bugs — you can turn them off in Settings → Privacy.",
+  "yourDataSyncBody": "Cloud sync is off until you enable it for a signed-in account. It covers supported trackers and entries; it is not a complete backup of every area. Review the privacy details before enabling sync or external data sources.",
   "yourDataProofTitle": "SEE IT FOR YOURSELF",
-  "yourDataProofBody": "Turn on airplane mode and keep using LifeOS — logging, insights and the on-device AI keep working. An app that needed your data somewhere else couldn't do that.",
+  "yourDataProofBody": "Logging and available local insights work offline. On-device AI also works offline on supported devices after you download and prepare a compatible model. Cloud sync and model downloads require a connection.",
   "yourDataYoursTitle": "IT'S YOURS TO TAKE",
   "yourDataBackupCta": "Back up your data",
   "yourDataPolicyCta": "Privacy policy",
@@ -289,8 +346,8 @@
   "brainSettingsResetting": "Resetting…",
   "brainSettingsResetButton": "Reset brain",
   "brainSettingsDisclaimerPlain": "Your brain stays on this device. Suggestions are informational; they are not medical or investment advice.",
-  "brainSettingsDisclaimer": "Your brain stays on your device, encrypted. Suggestions are for information only; not diagnostic or investment advice.",
-  "brainSettingsPrivacyCard": "Your brain is 100% on your device, encrypted (sqlite3mc). No personal data leaves it. Only anonymous queries go out for prices/news/weather.",
+  "brainSettingsDisclaimer": "Brain suggestions use the information available in the app. They are for information only, not diagnostic or investment advice.",
+  "brainSettingsPrivacyCard": "Brain records are stored on this device. Storage status is shown here, including a warning if records are temporary. Model downloads and optional data sources use network connections.",
   "brainStorageFallbackWarning": "The encrypted brain database could not be opened on this device, so the brain is running in temporary memory: anything written this session is NOT saved and will be lost when you close the app. Restarting the app usually fixes it.",
   "@brainStorageFallbackWarning": {
     "description": "Shown instead of the encrypted-storage privacy claim when the brain DB fell back to in-memory (DEFTER L-027)."
@@ -321,7 +378,7 @@
   },
   "brainSettingsDownloadSnack": "Downloading/loading the AI model… The first model is large (~2.4GB) — Wi-Fi recommended. The status updates when it's done.",
   "brainSettingsDownloadSuccess": "AI brain ready ✅ — suggestions will now be generated on-device.",
-  "brainSettingsDownloadFailed": "Couldn't load the model. Required: network + enough device memory (a HuggingFace token for embedder/1B). You can try again.",
+  "brainSettingsDownloadFailed": "Couldn't load the model. Check available device memory. New downloads need a network connection, download consent, and a verified Hugging Face credential. You can try again.",
   "brainSettingsResetDone": "Your brain has been reset.",
   "brainSettingsResetDialogBody": "ALL knowledge cells in your brain (health profile, goals, processed days, extracted patterns) will be permanently deleted.",
   "brainSettingsResetIrreversible": "This action can't be undone.",
@@ -329,7 +386,7 @@
   "brainSetupTopBar": "Brain Setup",
   "brainSetupTitle": "Seed your brain",
   "brainSetupSubtitle": "The information you provide stays ON YOUR DEVICE and builds your personal brain. None of it is sent to the cloud — share as much as you like, it's all optional.",
-  "privacyHook3": "You're not asking a server — you're asking your own phone. LifeOS's AI thinks entirely on-device, without ever touching the internet.",
+  "privacyHook3": "On-device AI uses a compatible model prepared on your supported device. Model downloads and optional external data sources need a connection.",
   "brainSetupHealthSection": "🩺 HEALTH PROFILE",
   "brainSetupHealthDesc": "So the brain keeps its suggestions safe — what you add isn't a diagnosis, just context.",
   "brainSetupDiseasesLabel": "Conditions",
@@ -545,13 +602,13 @@
   "educationHubStudyTechniquesSub": "Spaced rep, Active recall, Feynman",
   "educationSectionAdvancedTools": "ADVANCED TOOLS",
   "educationHubWeeklyPlanningTitle": "Weekly planning",
-  "educationHubWeeklyPlanningSub": "12-hour distribution",
+  "educationHubWeeklyPlanningSub": "Weekly study targets by course",
   "educationHubWeeklyReviewTitle": "Weekly review",
-  "educationHubWeeklyReviewSub": "Hours, sessions, ROI summaries",
+  "educationHubWeeklyReviewSub": "Compare recorded study time with your weekly plan",
   "educationHubRoutineTemplatesTitle": "Routine templates",
   "educationHubRoutineTemplatesSub": "Morning study blocks",
   "educationHubHistoryTitle": "History",
-  "educationHubHistorySub": "All completed tasks",
+  "educationHubHistorySub": "Recorded study history",
   "educationHeroThisWeek": "THIS WEEK",
   "educationHeroStudyLabel": "studied",
   "educationPomodoroAppBar": "Education · Pomodoro",
@@ -569,8 +626,8 @@
   "educationPomodoroResume": "Resume",
   "educationPomodoroBreak": "Break",
   "educationPomodoroReset": "Reset",
-  "educationPomodoroTodaySessions": "TODAY'S SESSIONS",
-  "educationPomodoroTodayTotalFocus": "Today's total focus",
+  "educationPomodoroTodaySessions": "Today’s study records",
+  "educationPomodoroTodayTotalFocus": "Study time today",
   "educationHistoryAppBar": "Education · History",
   "educationHistoryStudyHistory": "STUDY HISTORY",
   "educationHistorySubtitle": "Consistency and recent weeks.",
@@ -1205,7 +1262,7 @@
       "score": {}
     }
   },
-  "homeMetricHabits": "{count} habits",
+  "homeMetricHabits": "{count, plural, one{1 habit} other{{count} habits}}",
   "@homeMetricHabits": {
     "placeholders": {
       "count": {}
@@ -1241,6 +1298,20 @@
   "lifeNoActiveQuarterlyPlan": "No active quarterly plan.",
   "lifeCreateQuarterlyPlanCta": "Create quarterly plan",
   "lifeGoalTotal": "TOTAL",
+  "lifeGoalsSummary": "{goalCount, plural, one{1 goal · average {average} · week {week}/12} other{{goalCount} goals · average {average} · week {week}/12}}",
+  "@lifeGoalsSummary": {
+    "placeholders": {
+      "goalCount": {
+        "type": "int"
+      },
+      "average": {
+        "type": "String"
+      },
+      "week": {
+        "type": "int"
+      }
+    }
+  },
   "lifeThisQuarter": "This quarter",
   "lifeMonthlyAlignmentTrend": "MONTHLY ALIGNMENT TREND",
   "lifeTrendThisWeek": "This week",
@@ -2033,7 +2104,7 @@
     }
   },
   "settingsRowPlansTitle": "Plans / Upgrade",
-  "settingsRowPlansSub": "Free / Mid / Full — 1-month free trial",
+  "settingsRowPlansSub": "Free / Premium — store options",
   "settingsSectionData": "DATA",
   "settingsRowCategoriesTitle": "Categories",
   "settingsRowCategoriesSub": "Active + archived tracking categories",
@@ -2058,7 +2129,7 @@
   "doctorReportGenerate": "Generate & share",
   "doctorReportFailed": "Couldn't generate the report: {error}",
   "settingsRowBackupTitle": "Backup",
-  "settingsRowBackupSub": "iCloud / Google Drive",
+  "settingsRowBackupSub": "Local partial backup",
   "settingsRowArchiveTitle": "Archive",
   "settingsRowArchiveSub": "All monthly reports",
   "settingsSectionDiagnostics": "DIAGNOSTICS",
@@ -2160,6 +2231,8 @@
     }
   },
   "settingsMemoryComposerHint": "Add a new fact...",
+  "settingsMemorySaveUnconfirmed": "We couldn’t confirm the save. We haven’t cleared your input.",
+  "settingsMemoryDeleteUnconfirmed": "We couldn’t confirm the deletion.",
   "settingsMemoryAddPreviewAi": "\"I'll categorise this on your device and save it with the confidence I actually compute. I'll take it into account in the next chat.\"",
   "settingsMemoryAddPreviewNoAi": "\"The on-device AI isn't ready, so I'll save this exactly as you wrote it — without a category. I'll still take it into account.\"",
   "settingsMemoryFilterAll": "All · {count}",
@@ -2330,7 +2403,7 @@
   "todaySectionQuickAddShort": "QUICK ADD",
   "todayHydrationCustomMlHint": "Custom ml",
   "todayHydrationTodaysLogHeader": "TODAY'S LOG",
-  "todayHydrationRecordCount": "{count} records",
+  "todayHydrationRecordCount": "{count, plural, one{1 record} other{{count} records}}",
   "@todayHydrationRecordCount": {
     "placeholders": {
       "count": {}
@@ -2449,7 +2522,7 @@
       "percent": {}
     }
   },
-  "lifeDashboardGoalsStreak": "{habitCount} goals active · {streak}-day streak",
+  "lifeDashboardGoalsStreak": "{habitCount, plural, one{1 habit active · {streak}-day streak} other{{habitCount} habits active · {streak}-day streak}}",
   "@lifeDashboardGoalsStreak": {
     "placeholders": {
       "habitCount": {},
@@ -3137,20 +3210,20 @@
   "resetPasswordSuccess": "Your password has been updated.",
   "resetPasswordFailed": "Could not update the password. Please try again.",
   "onb2HeroTitle": "An AI that sees your whole life.",
-  "onb2HeroQuote": "Nothing leaves your device unless you turn on sync.",
-  "onb2Proof1T": "Encrypted",
-  "onb2Proof1D": "Locked on device with SQLCipher. Cloud is optional.",
+  "onb2HeroQuote": "Local logging. Optional cloud sync.",
+  "onb2Proof1T": "Local records",
+  "onb2Proof1D": "Keep daily records on your device. Cloud sync is optional.",
   "onb2Proof2T": "No account",
   "onb2Proof2D": "No email. Full use from the first second.",
   "onb2Proof3T": "On-device AI",
-  "onb2Proof3D": "Gemma runs on your phone — no server.",
+  "onb2Proof3D": "Prepare a compatible model on a supported device.",
   "onb2Disclaimer": "LifeOS is not a medical app; it does not diagnose or treat. Patterns shown are correlations, not causation.",
   "onb2DisclaimerAck": "Got it",
   "onb2Start": "Get started",
   "onboardingPhoneEnough": "A smartwatch isn't required — LifeOS works fully with your phone's data and what you log by hand.",
   "onboardingAhaExampleTag": "EXAMPLE INSIGHT",
   "onboardingAhaExampleInsight": "In weeks your sleep drops below 6 hours, your spending rises by 23%.",
-  "onboardingAhaExampleSubtitle": "After 2 weeks of data, LifeOS calculates this from YOUR own data — it doesn't make it up, it shows you the evidence.",
+  "onboardingAhaExampleSubtitle": "LifeOS looks for relationships in the data you choose to log. This is an illustrative example, not a prediction; finding a pattern depends on sufficient overlapping data and is not guaranteed.",
   "onb2IntentTitle": "What do you most want to improve right now?",
   "onb2IntentSub": "Pick one — your twin starts here. You can always change it later.",
   "onb2IntentSleep": "Better sleep",
@@ -3194,7 +3267,7 @@
   "onb2FirstTouchSub": "Log your water — this is where your twin starts learning.",
   "onb2WaterCup": "A glass of water",
   "onb2WaterHint": "Fill as you drink · goal 2.5 L",
-  "onb2FirstLogCelebrate": "Your first log landed. Your twin started learning — it'll show your first pattern with 5 days of data.",
+  "onb2FirstLogCelebrate": "Your selected amount is saved when you tap Continue.",
   "onb2DoLater": "I'll do it later",
   "onb2NotifTitle": "Want a reminder for your evening routine?",
   "onb2NotifSub": "In your mentor's voice, at most 1 a day. Turn it off any time.",
@@ -3205,11 +3278,11 @@
   "onb2NotifDecline": "Not now",
   "onb2NotifAccept": "Remind me",
   "onb2PaywallTitle": "One app for all three?",
-  "onb2PaywallSub": "Health, money and learning in one place. Free stays unlimited; Pro connects them to each other.",
+  "onb2PaywallSub": "Health, money and learning in one place. Start with Free and explore Premium options.",
   "onb2FreeFeatures": "5 domains · quick add · weekly digest · 5 active routines",
-  "onb2ProFeatures": "Unlimited routines · on-device AI · cross-domain correlations · HealthKit · monthly digest · encrypted sync",
+  "onb2ProFeatures": "More routines · on-device AI on supported devices · cross-domain patterns · monthly summaries",
   "onb2ContinueFree": "Continue with Free",
-  "onb2TryPro": "Try Pro",
+  "onb2TryPro": "Explore Premium",
   "todayNowKickerRoutine": "NOW · ROUTINE",
   "todayNowKickerBreak": "NOW · TAKE A BREATH",
   "todayNowKickerEvening": "NOW · END OF DAY",
@@ -3225,7 +3298,7 @@
   "todaySectionPulse": "Domain pulse",
   "todayArchiveRow": "Archive — past days",
   "pw2Hero": "Health, money and learning — one twin.",
-  "pw2HeroSub": "Free stays unlimited. Pro connects the three across each other — analysed on your device, never uploaded.",
+  "pw2HeroSub": "The free tier remains available. Premium adds analysis and connection features.",
   "pw2TableTitle": "Honest comparison",
   "pw2RowDomains": "5-domain basic tracking",
   "pw2RowQuickAdd": "Quick add",
@@ -3249,6 +3322,7 @@
   "pw2TrialN3T": "Day 14 · billing starts",
   "pw2TrialN3D": "{date} · the store charges unless you cancel",
   "pw2TrialCta": "Try 14 days free",
+  "pw2OfferConfirmationNote": "Before you confirm, the store shows the price, billing terms and any offer available to you.",
   "pw2GoPro": "Go Premium",
   "pw2GoPlus": "Go Plus",
   "pw2PriceCaption": "{price}/mo · renews automatically · cancel anytime",
@@ -3262,7 +3336,7 @@
   "pw2CtaWaitsPrice": "activates once the price loads",
   "pw2FreeWorks": "Free always works in full, forever — even if prices fail to load.",
   "pw2FreePrice": "₺0",
-  "privacyHook5": "The one thing that doesn't change when you upgrade: your data still stays on your phone — nothing leaves unless you turn on sync.",
+  "privacyHook5": "Your plan does not turn on cloud sync. Optional connections are managed separately in your settings.",
   "paywallFreeTierPromise": "The free tier will never be pulled out from under you — what's free today stays free.",
   "twinStateEmpty": "We're just meeting. I'll sharpen as you feed me.",
   "twinStateSparse": "I'm taking shape — a few more days.",
@@ -3270,7 +3344,7 @@
   "twinStateDormant": "I'm here, I'll wait. Come back when you're ready.",
   "twinLabel": "YOUR TWIN",
   "healthConnectTitle": "Connect your health data",
-  "healthConnectBody": "Pull steps, sleep, heart rate and workouts from {source} automatically. Your data stays encrypted on your device.",
+  "healthConnectBody": "Read the steps, sleep, heart rate and workouts you allow from {source}. You control access in your device's health settings.",
   "@healthConnectBody": {
     "placeholders": {
       "source": {
@@ -3292,7 +3366,7 @@
   },
   "healthConnectDenied": "Permission needed — enable health access in Settings.",
   "healthPhoneEnough": "No wearable? LifeOS works fully with just your phone.",
-  "privacyHook2": "LifeOS isn't a cloud service — it's a private mind in your pocket. Your health, habits, and routines live encrypted, only on your device.",
+  "privacyHook2": "Track health, habits and routines in one place. Health access and cloud sync are optional; available features depend on your device and permissions.",
   "healthSourceApple": "Apple Health",
   "healthSourceAndroid": "Health Connect",
   "routinesTodayHealthTrackedTooltip": "Auto-completed from your health data",
@@ -3548,6 +3622,14 @@
   "backupLoadingMessage": "Preparing backup tools...",
   "backupToolsUnavailable": "Backup tools unavailable",
   "backupSectionBackup": "Backup",
+  "backupPartialScopeNotice": "Includes tracker categories, tracker entries, tracker plans, journal entries and deletion records only. Module databases and other app data are not included. This is not a complete LifeOS backup.",
+  "@backupPartialScopeNotice": {
+    "description": "Exact limited coverage of the existing Hive JSON backup; it does not include module databases or all app data."
+  },
+  "backupLocalFileNotice": "The exported JSON file is not encrypted. It is saved inside LifeOS on this device; this screen does not share files or transfer them to iCloud or Google Drive. Uninstalling the app or losing the device can remove this copy.",
+  "@backupLocalFileNotice": {
+    "description": "Discloses plaintext app-container storage, no file sharing/cloud transfer here, and loss on uninstall/device loss."
+  },
   "backupExportToFile": "Export backup to file",
   "backupExportedTo": "Exported to {path}",
   "@backupExportedTo": {
@@ -4066,12 +4148,15 @@
   "trackersIconWater": "Water",
   "trackersIconSleep": "Sleep",
   "trackersIconCheck": "Check",
+  "trackersIconStar": "Star",
   "trackersColorDefault": "Default",
   "trackersColorBlue": "Blue",
   "trackersColorGreen": "Green",
   "trackersColorOrange": "Orange",
   "trackersColorPurple": "Purple",
   "trackersColorPink": "Pink",
+  "trackersColorRed": "Red",
+  "trackersColorTeal": "Teal",
   "trackerDetailTitle": "Tracker",
   "trackerDetailNotFound": "Tracker not found",
   "trackerDetailAddEntryTooltip": "Add entry",
@@ -4736,12 +4821,12 @@
   "educationPomodoroFocusTip": "Protect your focus window — take on your hardest task this session and save distractions for later.",
   "educationPomodoroFocusLabel": "Focus session",
   "educationPomodoroBreakLabel": "Break",
-  "educationPomodoroSessionsEmpty": "No completed sessions yet today. Your first finished focus session will appear here.",
+  "educationPomodoroSessionsEmpty": "No study records today.",
   "educationPomodoroCourseLabel": "SUBJECT",
   "educationPomodoroCoursePick": "Pick a subject",
   "educationPomodoroNoCourses": "Add a subject first so your focus time is saved and shows up in your analytics.",
   "educationPomodoroAddCourse": "Add subject",
-  "educationPomodoroUnsavedBlocks": "{count} finished focus block(s) were NOT saved because no subject was selected.",
+  "educationPomodoroUnsavedBlocks": "{count, plural, one{1 completed focus block could not be saved.} other{{count} completed focus blocks could not be saved.}}",
   "educationPomodoroSavedToday": "Saved today",
   "@educationPomodoroUnsavedBlocks": {
     "placeholders": {
@@ -5166,11 +5251,12 @@
   "legalPrivacyS1P1": "LifeOS primarily processes your health, finance, education, and life data on your device. If you create an account, your email address and authentication record are stored in Supabase. The app uses a randomly generated device identifier to distinguish installations and sync conflicts.",
   "legalPrivacyS1P2": "Data that may be collected:",
   "legalPrivacyS1P3": "• Account: email, hashed password",
-  "legalPrivacyS1P4": "• Health: sleep, workout, nutrition, medication, and vital records (including data read from Apple Health / Google Fit)",
+  "legalPrivacyS1P4": "• Health: sleep, workout, nutrition, medication, and vital records (including data read from Apple Health / Health Connect)",
   "legalPrivacyS1P5": "• Finance: transaction, budget, goal, and subscription records",
   "legalPrivacyS1P6": "• Life: habits, journal, gratitude, vision",
   "legalPrivacyS1P7": "• Diagnostics: Sentry error reports are sent only if you explicitly enable crash reporting. User and email fields are removed before transmission; technical device, operating-system, and error context may remain.",
   "legalPrivacyS1P8": "• AI: AI features may use on-device processing where supported. Data that may leave the device depends on the optional cloud sync and diagnostics choices described below.",
+  "legalPrivacyS1P9": "• Technical identifier: randomly generated device identifier, app version, and synchronization status information",
   "legalPrivacyS2Heading": "2. Data storage",
   "legalPrivacyS2P1": "Health and finance data is stored in encrypted local stores on your device (SQLCipher + Hive). Optional cloud synchronization is off by default.",
   "legalPrivacyS2P2": "If you explicitly enable cloud sync, selected account data, the device identifier, and timestamps are sent to Supabase (EU region). Access is limited by account identity and Row Level Security; no absolute access or availability guarantee is made for an online system.",
@@ -5179,14 +5265,14 @@
   "legalPrivacyS3P2": "• AI processing: may use local processing where supported. This policy does not promise that every AI or support feature always remains on-device.",
   "legalPrivacyS3P3": "• Sentry (optional diagnostics): may send error and performance events only if you explicitly enable crash reporting. Automatic session tracking is off; user and email fields are removed, while technical context may remain.",
   "legalPrivacyS3P4": "• Apple App Store / Google Play Billing: subscription management.",
-  "legalPrivacyS3P5": "• Apple Health / Google Fit: read only with your permission.",
+  "legalPrivacyS3P5": "• Apple Health / Health Connect: read only with your permission.",
   "legalPrivacyS4Heading": "4. AI data usage",
-  "legalPrivacyS4P1": "AI features may use local processing on supported devices. This policy does not promise that every AI or support feature always remains on-device. If you enable optional cloud sync or diagnostics, the related data flow is limited to the scope described above. You can turn AI features off from Me → Privacy.",
+  "legalPrivacyS4P1": "AI features may use local processing on supported devices. This policy does not promise that every AI or support feature always remains on-device. If you enable optional cloud sync or diagnostics, the related data flow is limited to the scope described above.",
   "legalPrivacyS5Heading": "5. Your GDPR / KVKK rights",
   "legalPrivacyS5P1": "Under GDPR and KVKK you have the following rights:",
   "legalPrivacyS5P2": "• Access your data and request a copy (Me → Export)",
   "legalPrivacyS5P3": "• Correct your data",
-  "legalPrivacyS5P4": "• Request deletion of your account and data (Me → Delete account or the web deletion steps). A local result does not prove remote deletion; wait for a separate confirmation. Deletion receipts, service-error logs, security or audit records, and store billing history may be retained where operationally or legally required.",
+  "legalPrivacyS5P4": "• Request deletion of your account and data (Settings → ACCOUNT ACTIONS → Permanently delete my account or the web deletion steps). A local result does not prove remote deletion; wait for a separate confirmation. Deletion receipts, service-error logs, security or audit records, and store billing history may be retained where operationally or legally required.",
   "legalPrivacyS5P5": "• Object to processing",
   "legalPrivacyS5P6": "• Port your data to another service (JSON export)",
   "legalPrivacyS6Heading": "6. Children's privacy",
@@ -5215,7 +5301,7 @@
   "legalTermsS6Heading": "6. Limitation of liability",
   "legalTermsS6P1": "LifeOS is provided \"as is\". It is not guaranteed to operate uninterrupted or error-free. We accept no liability for data loss or direct or indirect damages — regular backups are recommended.",
   "legalTermsS7Heading": "7. Termination",
-  "legalTermsS7P1": "If you violate these terms, we reserve the right to suspend or close your account. You may also delete your account anytime (Me → Delete account).",
+  "legalTermsS7P1": "If you violate these terms, we reserve the right to suspend or close your account. You may also delete your account anytime (Settings → ACCOUNT ACTIONS → Permanently delete my account).",
   "legalTermsS8Heading": "8. Governing law",
   "legalTermsS8P1": "These terms are governed by the laws of the Republic of Türkiye. Disputes are subject to the jurisdiction of the Istanbul courts.",
   "routerMissingDateParam": "Missing date parameter",
@@ -5488,6 +5574,7 @@
   "coursesEmpty": "No courses yet. Add your first one — school, an online course, or a book you're studying.",
   "coursesEmptyCta": "Add course",
   "booksAddCta": "Add book",
+  "booksEditTitle": "Edit book",
   "courseFormAddTitle": "Add course",
   "courseFormEditTitle": "Edit course",
   "courseFormFieldName": "Name",
@@ -5570,5 +5657,29 @@
   "providerVerify": "Verify",
   "providerRemoveKey": "Remove key",
   "providerKeyRemoved": "Key removed",
-  "providerKeyRemovalIncomplete": "Provider access disabled; secure removal incomplete"
+  "providerKeyRemovalIncomplete": "Provider access disabled; secure removal incomplete",
+  "v6AppearanceTitle": "Appearance",
+  "v6ReduceGlass": "Reduce glass",
+  "v6ReduceGlassHelp": "Use opaque surfaces for easier reading.",
+  "v6ReduceMotion": "Reduce motion",
+  "v6AppearanceSaveFailed": "The preference could not be saved. Try again.",
+  "v6DailyFlow": "Daily flow",
+  "v6Mood": "Mood",
+  "v6OpenArea": "{area} tools",
+  "@v6OpenArea": {"placeholders": {"area": {"type": "String"}}},
+  "v6AddRecord": "Add a record in {area}",
+  "@v6AddRecord": {"placeholders": {"area": {"type": "String"}}},
+  "v6RecordsUnavailable": "Records could not be loaded",
+  "v6TodayRecords": "Today's records",
+  "v6Pending": "Due reminders",
+  "v6JournalFocus": "Add a note",
+  "v6Tasks": "Tasks",
+  "v6Inventory": "Inventory",
+  "v6Study": "Study",
+  "v6NoRecords": "No records yet",
+  "nightBootPreparing": "Preparing your workspace…",
+  "nightBootMigrating": "Updating local data…",
+  "nightBootMigrationHint": "This may take a few seconds.",
+  "nightBootSecurity": "Preparing secure storage…",
+  "nightBootKeepOpen": "Please keep LifeOS open."
 }

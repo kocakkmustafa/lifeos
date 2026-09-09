@@ -22,7 +22,7 @@ class FinanceRulesScreen extends ConsumerWidget {
     final active = rules.where((r) => r.enabled).length;
 
     return Scaffold(
-      backgroundColor: LifeTokens.bgPrimary,
+      backgroundColor: LifePalette.of(context).bgPrimary,
       body: SafeArea(
         child: Column(
           children: [
@@ -33,13 +33,18 @@ class FinanceRulesScreen extends ConsumerWidget {
                 children: [
                   TextButton.icon(
                     onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(Icons.chevron_left,
-                        size: 18, color: LifeTokens.inkSecondary),
-                    label: Text(l10n.financeRulesBackLabel,
-                        style: LifeType.body(context).copyWith(
-                          fontSize: 14,
-                          color: LifeTokens.inkSecondary,
-                        )),
+                    icon: Icon(
+                      Icons.chevron_left,
+                      size: 18,
+                      color: LifePalette.of(context).inkSecondary,
+                    ),
+                    label: Text(
+                      l10n.financeRulesBackLabel,
+                      style: LifeType.body(context).copyWith(
+                        fontSize: 14,
+                        color: LifePalette.of(context).inkSecondary,
+                      ),
+                    ),
                     style: TextButton.styleFrom(
                       padding: EdgeInsets.zero,
                       minimumSize: Size.zero,
@@ -49,12 +54,14 @@ class FinanceRulesScreen extends ConsumerWidget {
                   const Spacer(),
                   GestureDetector(
                     onTap: () => _openEditor(context, ref),
-                    child: Text(l10n.financeRulesNewRuleLink,
-                        style: LifeType.body(context).copyWith(
-                          fontSize: 13,
-                          color: LifeTokens.accent,
-                          fontWeight: FontWeight.w500,
-                        )),
+                    child: Text(
+                      l10n.financeRulesNewRuleLink,
+                      style: LifeType.body(context).copyWith(
+                        fontSize: 13,
+                        color: LifePalette.of(context).accent,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -63,9 +70,12 @@ class FinanceRulesScreen extends ConsumerWidget {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(24, 12, 24, 28),
                 children: [
-                  Text(l10n.financeRulesHeroTitle,
-                      style:
-                          LifeType.h1(context).copyWith(fontSize: 24, height: 1.15)),
+                  Text(
+                    l10n.financeRulesHeroTitle,
+                    style: LifeType.h1(
+                      context,
+                    ).copyWith(fontSize: 24, height: 1.15),
+                  ),
                   const SizedBox(height: 8),
                   Text(
                     l10n.financeRulesActiveCountLabel(active),
@@ -82,15 +92,23 @@ class FinanceRulesScreen extends ConsumerWidget {
                   Row(
                     children: [
                       Expanded(
-                          child: _StatTile(
-                              v: '$active', l: l10n.financeRulesStatActive)),
+                        child: _StatTile(
+                          v: '$active',
+                          l: l10n.financeRulesStatActive,
+                        ),
+                      ),
                       Expanded(
-                          child: _StatTile(
-                              v: '${rules.length}',
-                              l: l10n.financeRulesStatTotal)),
+                        child: _StatTile(
+                          v: '${rules.length}',
+                          l: l10n.financeRulesStatTotal,
+                        ),
+                      ),
                       Expanded(
-                          child: _StatTile(
-                              v: '%94', l: l10n.financeRulesStatAccuracy)),
+                        child: _StatTile(
+                          v: '%94',
+                          l: l10n.financeRulesStatAccuracy,
+                        ),
+                      ),
                     ],
                   ),
 
@@ -110,9 +128,7 @@ class FinanceRulesScreen extends ConsumerWidget {
                               .toggleEnabled(rules[i].id, v);
                           if (!ok && context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                  content:
-                                      Text(l10n.commonNotSavedSnack)),
+                              SnackBar(content: Text(l10n.commonNotSavedSnack)),
                             );
                           }
                         },
@@ -125,20 +141,26 @@ class FinanceRulesScreen extends ConsumerWidget {
                               .read(financeRulesProvider.notifier)
                               .delete(id);
                           if (!context.mounted) return;
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                            content: Text(ok
-                                ? l10n.financeRulesDeletedSnack(name)
-                                : l10n.commonNotSavedSnack),
-                            duration: const Duration(seconds: 4),
-                          ));
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                ok
+                                    ? l10n.financeRulesDeletedSnack(name)
+                                    : l10n.commonNotSavedSnack,
+                              ),
+                              duration: const Duration(seconds: 4),
+                            ),
+                          );
                         },
                       ),
 
                   const SizedBox(height: 28),
                   Container(
                     padding: const EdgeInsets.only(top: 18),
-                    decoration: const BoxDecoration(
-                      border: Border(top: BorderSide(color: LifeTokens.line)),
+                    decoration: BoxDecoration(
+                      border: Border(
+                        top: BorderSide(color: LifePalette.of(context).line),
+                      ),
                     ),
                     child: Text(
                       l10n.financeRulesFooterNote,
@@ -158,7 +180,7 @@ class FinanceRulesScreen extends ConsumerWidget {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: LifeTokens.bgPrimary,
+      backgroundColor: LifePalette.of(context).bgPrimary,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
@@ -212,16 +234,16 @@ class _RuleRow extends StatelessWidget {
     }
   }
 
-  String get _fieldLabel {
+  String _fieldLabel(AppLocalizations l10n) {
     switch (rule.field) {
       case FinanceRuleField.merchant:
-        return 'merchant';
+        return l10n.financeMerchantLabel;
       case FinanceRuleField.description:
-        return 'description';
+        return l10n.financeRulesFieldDescription;
       case FinanceRuleField.amount:
-        return 'amount';
+        return l10n.financeRulesFieldAmount;
       case FinanceRuleField.account:
-        return 'account';
+        return l10n.financeRulesFieldAccount;
     }
   }
 
@@ -234,20 +256,24 @@ class _RuleRow extends StatelessWidget {
       background: Container(
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.symmetric(horizontal: 24),
-        color: LifeTokens.danger,
-        child: Text(l10n.financeRulesDismissDelete,
-            style: LifeType.body(context).copyWith(
-              color: LifeTokens.bgPrimary,
-              fontWeight: FontWeight.w500,
-            )),
+        color: LifePalette.of(context).danger,
+        child: Text(
+          l10n.financeRulesDismissDelete,
+          style: LifeType.body(context).copyWith(
+            color: LifePalette.of(context).bgPrimary,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
       ),
       onDismissed: (_) => onDelete(),
       child: Opacity(
         opacity: rule.enabled ? 1.0 : 0.55,
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 14),
-          decoration: const BoxDecoration(
-            border: Border(top: BorderSide(color: LifeTokens.line)),
+          decoration: BoxDecoration(
+            border: Border(
+              top: BorderSide(color: LifePalette.of(context).line),
+            ),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -260,7 +286,7 @@ class _RuleRow extends StatelessWidget {
                     (index + 1).toString().padLeft(2, '0'),
                     style: LifeType.numCaption(context).copyWith(
                       fontSize: 12,
-                      color: LifeTokens.inkTertiary,
+                      color: LifePalette.of(context).inkTertiary,
                     ),
                   ),
                 ),
@@ -274,22 +300,24 @@ class _RuleRow extends StatelessWidget {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
-                          '$_fieldLabel $_opLabel "${rule.value}"',
+                          '${_fieldLabel(l10n)} $_opLabel "${rule.value}"',
                           style: LifeType.numCaption(context).copyWith(
                             fontSize: 13,
-                            color: LifeTokens.inkSecondary,
+                            color: LifePalette.of(context).inkSecondary,
                           ),
                         ),
-                        Text('  →  ',
-                            style: LifeType.body(context).copyWith(
-                              color: LifeTokens.inkTertiary,
-                              fontSize: 13,
-                            )),
+                        Text(
+                          '  →  ',
+                          style: LifeType.body(context).copyWith(
+                            color: LifePalette.of(context).inkTertiary,
+                            fontSize: 13,
+                          ),
+                        ),
                         Text(
                           rule.targetCategory ?? '(clear)',
                           style: LifeType.aiVoice(context).copyWith(
                             fontSize: 14,
-                            color: LifeTokens.inkPrimary,
+                            color: LifePalette.of(context).inkPrimary,
                           ),
                         ),
                       ],
@@ -303,10 +331,7 @@ class _RuleRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
-              _CompactSwitch(
-                on: rule.enabled,
-                onChanged: onToggle,
-              ),
+              _CompactSwitch(on: rule.enabled, onChanged: onToggle),
             ],
           ),
         ),
@@ -329,7 +354,9 @@ class _CompactSwitch extends StatelessWidget {
         width: 36,
         height: 20,
         decoration: BoxDecoration(
-          color: on ? LifeTokens.inkPrimary : LifeTokens.bgInset,
+          color: on
+              ? LifePalette.of(context).inkPrimary
+              : LifePalette.of(context).bgInset,
           borderRadius: BorderRadius.circular(999),
         ),
         alignment: on ? Alignment.centerRight : Alignment.centerLeft,
@@ -337,8 +364,8 @@ class _CompactSwitch extends StatelessWidget {
         child: Container(
           width: 16,
           height: 16,
-          decoration: const BoxDecoration(
-            color: LifeTokens.bgPrimary,
+          decoration: BoxDecoration(
+            color: LifePalette.of(context).bgPrimary,
             shape: BoxShape.circle,
           ),
         ),
@@ -361,9 +388,9 @@ class _EmptyState extends StatelessWidget {
         children: [
           Container(
             padding: const EdgeInsets.only(left: 14),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               border: Border(
-                left: BorderSide(color: LifeTokens.line, width: 2),
+                left: BorderSide(color: LifePalette.of(context).line, width: 2),
               ),
             ),
             child: Text(
@@ -375,8 +402,8 @@ class _EmptyState extends StatelessWidget {
           OutlinedButton(
             onPressed: onAdd,
             style: OutlinedButton.styleFrom(
-              foregroundColor: LifeTokens.accent,
-              side: const BorderSide(color: LifeTokens.accent),
+              foregroundColor: LifePalette.of(context).accent,
+              side: BorderSide(color: LifePalette.of(context).accent),
               shape: const StadiumBorder(),
               minimumSize: const Size.fromHeight(44),
             ),
@@ -418,7 +445,9 @@ class _RuleEditorSheetState extends ConsumerState<_RuleEditorSheet> {
       final name = _nameController.text.trim().isEmpty
           ? '${_field.name} → ${_categoryController.text.trim()}'
           : _nameController.text.trim();
-      await ref.read(financeRulesProvider.notifier).add(
+      await ref
+          .read(financeRulesProvider.notifier)
+          .add(
             name: name,
             field: _field,
             op: _op,
@@ -457,16 +486,20 @@ class _RuleEditorSheetState extends ConsumerState<_RuleEditorSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.financeRulesEditorTitle,
-              style: LifeType.h1(context).copyWith(fontSize: 24)),
+          Text(
+            l10n.financeRulesEditorTitle,
+            style: LifeType.h1(context).copyWith(fontSize: 24),
+          ),
           const SizedBox(height: 8),
           Text(
             l10n.financeRulesEditorSubtitle,
             style: LifeType.aiVoice(context),
           ),
           const SizedBox(height: 22),
-          Text(l10n.financeRulesEditorIfLabel,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            l10n.financeRulesEditorIfLabel,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: 8),
           Wrap(
             spacing: 6,
@@ -475,7 +508,9 @@ class _RuleEditorSheetState extends ConsumerState<_RuleEditorSheet> {
               for (final f in FinanceRuleField.values)
                 _Pill(
                   label: switch (f) {
-                    FinanceRuleField.merchant => 'merchant',
+                    FinanceRuleField.merchant => AppLocalizations.of(
+                      context,
+                    )!.financeMerchantLabel,
                     FinanceRuleField.description =>
                       l10n.financeRulesFieldDescription,
                     FinanceRuleField.amount => l10n.financeRulesFieldAmount,
@@ -487,17 +522,19 @@ class _RuleEditorSheetState extends ConsumerState<_RuleEditorSheet> {
             ],
           ),
           const SizedBox(height: 16),
-          Text(l10n.financeRulesContainsLabel,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            l10n.financeRulesContainsLabel,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: 8),
           TextField(
             controller: _valueController,
             style: LifeType.body(context).copyWith(fontSize: 15),
             decoration: InputDecoration(
               hintText: l10n.financeRulesValueHint,
-              hintStyle: const TextStyle(color: LifeTokens.inkTertiary),
+              hintStyle: TextStyle(color: LifePalette.of(context).inkTertiary),
               filled: true,
-              fillColor: LifeTokens.bgInset,
+              fillColor: LifePalette.of(context).bgInset,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
                 borderSide: BorderSide.none,
@@ -505,20 +542,21 @@ class _RuleEditorSheetState extends ConsumerState<_RuleEditorSheet> {
             ),
           ),
           const SizedBox(height: 16),
-          Text(l10n.financeRulesAssignCategoryLabel,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            l10n.financeRulesAssignCategoryLabel,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: 8),
           TextField(
             controller: _categoryController,
-            style: LifeType.body(context).copyWith(
-              fontSize: 15,
-              fontStyle: FontStyle.italic,
-            ),
+            style: LifeType.body(
+              context,
+            ).copyWith(fontSize: 15, fontStyle: FontStyle.italic),
             decoration: InputDecoration(
               hintText: l10n.financeRulesCategoryHint,
-              hintStyle: const TextStyle(color: LifeTokens.inkTertiary),
+              hintStyle: TextStyle(color: LifePalette.of(context).inkTertiary),
               filled: true,
-              fillColor: LifeTokens.bgInset,
+              fillColor: LifePalette.of(context).bgInset,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
                 borderSide: BorderSide.none,
@@ -527,17 +565,16 @@ class _RuleEditorSheetState extends ConsumerState<_RuleEditorSheet> {
           ),
           const SizedBox(height: 18),
           Container(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color: LifeTokens.accentSoft,
+              color: LifePalette.of(context).accentSoft,
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
               l10n.financeRulesApplyNote,
               style: LifeType.aiVoice(context).copyWith(
                 fontSize: 13,
-                color: LifeTokens.inkPrimary,
+                color: LifePalette.of(context).inkPrimary,
               ),
             ),
           ),
@@ -546,11 +583,12 @@ class _RuleEditorSheetState extends ConsumerState<_RuleEditorSheet> {
             children: [
               Expanded(
                 child: OutlinedButton(
-                  onPressed:
-                      _saving ? null : () => Navigator.of(context).maybePop(),
+                  onPressed: _saving
+                      ? null
+                      : () => Navigator.of(context).maybePop(),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: LifeTokens.inkSecondary,
-                    side: const BorderSide(color: LifeTokens.line),
+                    foregroundColor: LifePalette.of(context).inkSecondary,
+                    side: BorderSide(color: LifePalette.of(context).line),
                     shape: const StadiumBorder(),
                     minimumSize: const Size.fromHeight(44),
                   ),
@@ -562,8 +600,8 @@ class _RuleEditorSheetState extends ConsumerState<_RuleEditorSheet> {
                 child: FilledButton(
                   onPressed: _saving ? null : _save,
                   style: FilledButton.styleFrom(
-                    backgroundColor: LifeTokens.accent,
-                    foregroundColor: LifeTokens.bgPrimary,
+                    backgroundColor: LifePalette.of(context).accent,
+                    foregroundColor: LifePalette.of(context).bgPrimary,
                     shape: const StadiumBorder(),
                     minimumSize: const Size.fromHeight(44),
                   ),
@@ -591,14 +629,18 @@ class _Pill extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: on ? LifeTokens.inkPrimary : LifeTokens.bgElevated,
+          color: on
+              ? LifePalette.of(context).inkPrimary
+              : LifePalette.of(context).bgElevated,
           borderRadius: BorderRadius.circular(999),
         ),
         child: Text(
           label,
           style: LifeType.numCaption(context).copyWith(
             fontSize: 12,
-            color: on ? LifeTokens.bgPrimary : LifeTokens.inkSecondary,
+            color: on
+                ? LifePalette.of(context).bgPrimary
+                : LifePalette.of(context).inkSecondary,
           ),
         ),
       ),

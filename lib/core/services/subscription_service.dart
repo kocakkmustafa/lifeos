@@ -137,9 +137,8 @@ class SubscriptionService {
   // Premium IDs are the sole new-sale catalog. Historical Plus/Pro IDs stay
   // in a separate restore/migration registry and must never cross into query,
   // render, selection or purchase-initiation paths.
-  static const kPremiumMonthlyId =
-      'com.mustafakaankocak.lifeos.premium.monthly';
-  static const kPremiumYearlyId = 'com.mustafakaankocak.lifeos.premium.yearly';
+  static const kPremiumMonthlyId = 'lifeos.premium.monthly';
+  static const kPremiumYearlyId = 'lifeos.premium.yearly';
   static const _kPlusMonthlyId = 'com.mustafakaankocak.lifeos.plus.monthly';
   static const _kProMonthlyId = 'com.mustafakaankocak.lifeos.pro.monthly';
   static const _kProYearlyId = 'com.mustafakaankocak.lifeos.pro.yearly';

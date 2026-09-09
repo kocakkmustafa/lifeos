@@ -19,15 +19,20 @@ class LifestyleActivitiesScreen extends ConsumerWidget {
       length: 3,
       child: LifePageScaffold(
         topBar: LifeTopBar(
-            leftLabel: AppLocalizations.of(context)!.lifeTopBarLifestyle),
+          leftLabel: AppLocalizations.of(context)!.lifeTopBarLifestyle,
+        ),
         floatingAction: FloatingActionButton(
-          backgroundColor: LifeTokens.accent,
-          foregroundColor: LifeTokens.bgPrimary,
+          backgroundColor: LifePalette.of(context).accent,
+          foregroundColor: LifePalette.of(context).bgPrimary,
           elevation: 0,
           onPressed: () {
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
                 content: Text(
-                    AppLocalizations.of(context)!.lifeLifestyleAddComingSoon)));
+                  AppLocalizations.of(context)!.lifeLifestyleAddComingSoon,
+                ),
+              ),
+            );
           },
           child: const Icon(Icons.add),
         ),
@@ -37,26 +42,30 @@ class LifestyleActivitiesScreen extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: Text(AppLocalizations.of(context)!.lifeLifestyleHubTitle,
-                    style: LifeType.h1(context).copyWith(fontSize: 24)),
+                child: Text(
+                  AppLocalizations.of(context)!.lifeLifestyleHubTitle,
+                  style: LifeType.h1(context).copyWith(fontSize: 24),
+                ),
               ),
             ),
             TabBar(
-              labelColor: LifeTokens.inkPrimary,
-              unselectedLabelColor: LifeTokens.inkTertiary,
-              indicatorColor: LifeTokens.accent,
-              dividerColor: LifeTokens.line,
+              labelColor: LifePalette.of(context).inkPrimary,
+              unselectedLabelColor: LifePalette.of(context).inkTertiary,
+              indicatorColor: LifePalette.of(context).accent,
+              dividerColor: LifePalette.of(context).line,
               tabs: [
                 Tab(
-                    icon: const Icon(Icons.movie_outlined),
-                    text: AppLocalizations.of(context)!.lifeLifestyleTabWatch),
+                  icon: const Icon(Icons.movie_outlined),
+                  text: AppLocalizations.of(context)!.lifeLifestyleTabWatch,
+                ),
                 Tab(
-                    icon: const Icon(Icons.menu_book_outlined),
-                    text:
-                        AppLocalizations.of(context)!.lifeLifestyleTabLibrary),
+                  icon: const Icon(Icons.menu_book_outlined),
+                  text: AppLocalizations.of(context)!.lifeLifestyleTabLibrary,
+                ),
                 Tab(
-                    icon: const Icon(Icons.sports_esports_outlined),
-                    text: AppLocalizations.of(context)!.lifeLifestyleTabPlay),
+                  icon: const Icon(Icons.sports_esports_outlined),
+                  text: AppLocalizations.of(context)!.lifeLifestyleTabPlay,
+                ),
               ],
             ),
             Expanded(
@@ -67,8 +76,9 @@ class LifestyleActivitiesScreen extends ConsumerWidget {
                         .where((a) => a.category == ActivityCategory.watch)
                         .toList(),
                     emptyIcon: Icons.movie_outlined,
-                    emptyLabel:
-                        AppLocalizations.of(context)!.lifeLifestyleEmptyWatch,
+                    emptyLabel: AppLocalizations.of(
+                      context,
+                    )!.lifeLifestyleEmptyWatch,
                     onDelete: (id) => LifestyleWriter.deleteActivity(id),
                   ),
                   _ActivityList(
@@ -76,19 +86,23 @@ class LifestyleActivitiesScreen extends ConsumerWidget {
                         .where((a) => a.category == ActivityCategory.read)
                         .toList(),
                     emptyIcon: Icons.menu_book_outlined,
-                    emptyLabel:
-                        AppLocalizations.of(context)!.lifeLifestyleEmptyRead,
+                    emptyLabel: AppLocalizations.of(
+                      context,
+                    )!.lifeLifestyleEmptyRead,
                     onDelete: (id) => LifestyleWriter.deleteActivity(id),
                   ),
                   _ActivityList(
                     activities: activities
-                        .where((a) =>
-                            a.category == ActivityCategory.play ||
-                            a.category == ActivityCategory.hobby)
+                        .where(
+                          (a) =>
+                              a.category == ActivityCategory.play ||
+                              a.category == ActivityCategory.hobby,
+                        )
                         .toList(),
                     emptyIcon: Icons.sports_esports_outlined,
-                    emptyLabel:
-                        AppLocalizations.of(context)!.lifeLifestyleEmptyPlay,
+                    emptyLabel: AppLocalizations.of(
+                      context,
+                    )!.lifeLifestyleEmptyPlay,
                     onDelete: (id) => LifestyleWriter.deleteActivity(id),
                   ),
                 ],
@@ -120,7 +134,11 @@ class _ActivityList extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(emptyIcon, size: 48, color: LifeTokens.inkTertiary),
+            Icon(
+              emptyIcon,
+              size: 48,
+              color: LifePalette.of(context).inkTertiary,
+            ),
             const SizedBox(height: 12),
             Text(emptyLabel, style: LifeType.caption(context)),
           ],
@@ -136,9 +154,9 @@ class _ActivityList extends StatelessWidget {
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
-            color: LifeTokens.bgInset,
+            color: LifePalette.of(context).bgInset,
             borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-            border: Border.all(color: LifeTokens.line),
+            border: Border.all(color: LifePalette.of(context).line),
           ),
           child: Row(
             children: [
@@ -146,21 +164,28 @@ class _ActivityList extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(item.title,
-                        style: LifeType.body(context).copyWith(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 14,
-                        )),
+                    Text(
+                      item.title,
+                      style: LifeType.body(
+                        context,
+                      ).copyWith(fontWeight: FontWeight.w600, fontSize: 14),
+                    ),
                     const SizedBox(height: 2),
-                    Text(item.status.name.toUpperCase(),
-                        style: LifeType.sectionLabel(context)
-                            .copyWith(fontSize: 10)),
+                    Text(
+                      item.status.name.toUpperCase(),
+                      style: LifeType.sectionLabel(
+                        context,
+                      ).copyWith(fontSize: 10),
+                    ),
                   ],
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.delete_outline,
-                    color: LifeTokens.inkTertiary, size: 18),
+                icon: Icon(
+                  Icons.delete_outline,
+                  color: LifePalette.of(context).inkTertiary,
+                  size: 18,
+                ),
                 onPressed: () => onDelete(item.id),
               ),
             ],

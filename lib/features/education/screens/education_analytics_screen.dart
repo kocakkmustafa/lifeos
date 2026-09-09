@@ -43,8 +43,10 @@ class EducationAnalyticsScreen extends ConsumerWidget {
             return ListView(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
               children: [
-                Text(l.educationAnalyticsSubtitle,
-                    style: LifeType.h1(context).copyWith(fontSize: 24)),
+                Text(
+                  l.educationAnalyticsSubtitle,
+                  style: LifeType.h1(context).copyWith(fontSize: 24),
+                ),
                 const SizedBox(height: 24),
                 EmptyState(
                   message: l.educationAnalyticsEmpty,
@@ -54,15 +56,19 @@ class EducationAnalyticsScreen extends ConsumerWidget {
             );
           }
 
-          final subjectTotal =
-              stats.byCourse.fold<int>(0, (sum, e) => sum + e.minutes);
+          final subjectTotal = stats.byCourse.fold<int>(
+            0,
+            (sum, e) => sum + e.minutes,
+          );
           final totalHours = (stats.totalMinutes / 60).floor();
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
             children: [
-              Text(l.educationAnalyticsSubtitle,
-                  style: LifeType.h1(context).copyWith(fontSize: 24)),
+              Text(
+                l.educationAnalyticsSubtitle,
+                style: LifeType.h1(context).copyWith(fontSize: 24),
+              ),
               const SizedBox(height: 22),
               Row(
                 children: [
@@ -90,8 +96,10 @@ class EducationAnalyticsScreen extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: LifeTokens.space5),
-              Text(l.educationAnalyticsSubjectDistribution,
-                  style: LifeType.sectionLabel(context)),
+              Text(
+                l.educationAnalyticsSubjectDistribution,
+                style: LifeType.sectionLabel(context),
+              ),
               const SizedBox(height: LifeTokens.space2),
               if (stats.byCourse.isEmpty)
                 EmptyState(
@@ -114,13 +122,17 @@ class EducationAnalyticsScreen extends ConsumerWidget {
   }
 
   Widget _subjectRow(
-      BuildContext context, String name, int minutes, double pct) {
+    BuildContext context,
+    String name,
+    int minutes,
+    double pct,
+  ) {
     final l = AppLocalizations.of(context)!;
     final hours = (minutes / 60).floor();
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12),
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: LifeTokens.line)),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: LifePalette.of(context).line)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -131,16 +143,18 @@ class EducationAnalyticsScreen extends ConsumerWidget {
             textBaseline: TextBaseline.alphabetic,
             children: [
               Expanded(
-                child: Text(name,
-                    style: LifeType.h2(context).copyWith(fontSize: 14),
-                    overflow: TextOverflow.ellipsis),
+                child: Text(
+                  name,
+                  style: LifeType.h2(context).copyWith(fontSize: 14),
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
               const SizedBox(width: 8),
               Text(
                 '$hours${l.educationAnalyticsUnitHours} · %${(pct * 100).round()}',
                 style: LifeType.numCaption(context).copyWith(
                   fontSize: 12,
-                  color: LifeTokens.inkSecondary,
+                  color: LifePalette.of(context).inkSecondary,
                 ),
               ),
             ],
@@ -152,10 +166,12 @@ class EducationAnalyticsScreen extends ConsumerWidget {
               height: 3,
               child: Stack(
                 children: [
-                  Container(color: LifeTokens.bgInset),
+                  Container(color: LifePalette.of(context).bgInset),
                   FractionallySizedBox(
                     widthFactor: pct.clamp(0.0, 1.0),
-                    child: Container(color: LifeTokens.domainEducation),
+                    child: Container(
+                      color: LifePalette.of(context).domainEducation,
+                    ),
                   ),
                 ],
               ),
@@ -178,24 +194,29 @@ class _Kpi extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l.toUpperCase(),
-            style: LifeType.sectionLabel(context).copyWith(fontSize: 10)),
+        Text(
+          l.toUpperCase(),
+          style: LifeType.sectionLabel(context).copyWith(fontSize: 10),
+        ),
         const SizedBox(height: 6),
         Row(
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
           children: [
-            Text(v,
-                style: LifeType.numLarge(context).copyWith(
-                  fontSize: 28,
-                  height: 1,
-                )),
+            Text(
+              v,
+              style: LifeType.numLarge(
+                context,
+              ).copyWith(fontSize: 28, height: 1),
+            ),
             const SizedBox(width: 3),
-            Text(u,
-                style: LifeType.numCaption(context).copyWith(
-                  fontSize: 13,
-                  color: LifeTokens.inkTertiary,
-                )),
+            Text(
+              u,
+              style: LifeType.numCaption(context).copyWith(
+                fontSize: 13,
+                color: LifePalette.of(context).inkTertiary,
+              ),
+            ),
           ],
         ),
       ],

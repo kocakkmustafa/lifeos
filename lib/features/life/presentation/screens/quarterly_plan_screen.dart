@@ -19,11 +19,11 @@ class QuarterlyPlanScreen extends ConsumerStatefulWidget {
 }
 
 class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
-  static const _moduleColors = {
-    'health': LifeTokens.domainHealth,
-    'education': LifeTokens.domainEducation,
-    'finance': LifeTokens.domainFinance,
-    'life': LifeTokens.domainLife,
+  Map<String, Color> get _moduleColors => {
+    'health': LifePalette.of(context).domainHealth,
+    'education': LifePalette.of(context).domainEducation,
+    'finance': LifePalette.of(context).domainFinance,
+    'life': LifePalette.of(context).domainLife,
   };
 
   static const _moduleIcons = {
@@ -46,11 +46,16 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                 InkWell(
                   onTap: () => _confirmDeletePlan(plan.id),
                   borderRadius: BorderRadius.circular(20),
-                  child: const Padding(
-                    padding:
-                        EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-                    child: Icon(Icons.delete_outline,
-                        color: LifeTokens.inkTertiary, size: 18),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 6,
+                    ),
+                    child: Icon(
+                      Icons.delete_outline,
+                      color: LifePalette.of(context).inkTertiary,
+                      size: 18,
+                    ),
                   ),
                 ),
               ]
@@ -58,19 +63,22 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
       ),
       floatingAction: plan != null && plan.goals.length < 4
           ? FloatingActionButton(
-              backgroundColor: LifeTokens.accent,
-              foregroundColor: LifeTokens.bgPrimary,
+              backgroundColor: LifePalette.of(context).accent,
+              foregroundColor: LifePalette.of(context).bgPrimary,
               elevation: 0,
               onPressed: () => _showAddGoalSheet(plan.id),
               child: const Icon(Icons.add),
             )
           : null,
       child: planState.isLoading
-          ? const Center(
-              child: CircularProgressIndicator(color: LifeTokens.accent))
+          ? Center(
+              child: CircularProgressIndicator(
+                color: LifePalette.of(context).accent,
+              ),
+            )
           : plan == null
-              ? _buildEmptyState()
-              : _buildPlanContent(plan),
+          ? _buildEmptyState()
+          : _buildPlanContent(plan),
     );
   }
 
@@ -83,8 +91,11 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.calendar_month,
-                size: 56, color: LifeTokens.inkTertiary),
+            Icon(
+              Icons.calendar_month,
+              size: 56,
+              color: LifePalette.of(context).inkTertiary,
+            ),
             const SizedBox(height: 16),
             Text(
               AppLocalizations.of(context)!.lifeQpEmptyTitle,
@@ -99,13 +110,16 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
             const SizedBox(height: 24),
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: LifeTokens.accent,
-                foregroundColor: LifeTokens.bgPrimary,
+                backgroundColor: LifePalette.of(context).accent,
+                foregroundColor: LifePalette.of(context).bgPrimary,
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(
-                    horizontal: 20, vertical: 12),
+                  horizontal: 20,
+                  vertical: 12,
+                ),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10)),
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
               onPressed: _createDefaultPlan,
               icon: const Icon(Icons.add, size: 18),
@@ -142,10 +156,12 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
             ),
           )
         else
-          ...plan.goals.map((goal) => Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: _buildGoalCard(plan.id, goal, plan.currentWeek),
-              )),
+          ...plan.goals.map(
+            (goal) => Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: _buildGoalCard(plan.id, goal, plan.currentWeek),
+            ),
+          ),
         const SizedBox(height: 20),
 
         _buildTimeline(plan),
@@ -178,9 +194,10 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                     week == 0
                         ? AppLocalizations.of(context)!.lifeQpNotStarted
                         : week > 12
-                            ? AppLocalizations.of(context)!.lifeQpCompleted
-                            : AppLocalizations.of(context)!
-                                .lifeQpWeeksLeft(12 - week),
+                        ? AppLocalizations.of(context)!.lifeQpCompleted
+                        : AppLocalizations.of(
+                            context,
+                          )!.lifeQpWeeksLeft(12 - week),
                     style: LifeType.caption(context),
                   ),
                 ],
@@ -193,17 +210,16 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                   children: [
                     CircularProgressIndicator(
                       value: progress.clamp(0.0, 1.0),
-                      backgroundColor: LifeTokens.bgPrimary,
-                      color: LifeTokens.accent,
+                      backgroundColor: LifePalette.of(context).bgPrimary,
+                      color: LifePalette.of(context).accent,
                       strokeWidth: 4,
                     ),
                     Center(
                       child: Text(
                         '${(progress * 100).toInt()}%',
-                        style: LifeType.numInline(context).copyWith(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: LifeType.numInline(
+                          context,
+                        ).copyWith(fontSize: 13, fontWeight: FontWeight.w600),
                       ),
                     ),
                   ],
@@ -224,10 +240,10 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                   height: 6,
                   decoration: BoxDecoration(
                     color: isCurrent
-                        ? LifeTokens.accent
+                        ? LifePalette.of(context).accent
                         : isPast
-                            ? LifeTokens.accent.withValues(alpha: 0.4)
-                            : LifeTokens.bgPrimary,
+                        ? LifePalette.of(context).accent.withValues(alpha: 0.4)
+                        : LifePalette.of(context).bgPrimary,
                     borderRadius: BorderRadius.circular(3),
                   ),
                 ),
@@ -250,14 +266,22 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
           children: [
             Row(
               children: [
-                const Icon(Icons.lightbulb_outline,
-                    color: LifeTokens.accent, size: 18),
+                Icon(
+                  Icons.lightbulb_outline,
+                  color: LifePalette.of(context).accent,
+                  size: 18,
+                ),
                 const SizedBox(width: 8),
-                Text(AppLocalizations.of(context)!.lifeQpVision,
-                    style: LifeType.h2(context).copyWith(fontSize: 16)),
+                Text(
+                  AppLocalizations.of(context)!.lifeQpVision,
+                  style: LifeType.h2(context).copyWith(fontSize: 16),
+                ),
                 const Spacer(),
-                const Icon(Icons.edit_outlined,
-                    color: LifeTokens.inkTertiary, size: 16),
+                Icon(
+                  Icons.edit_outlined,
+                  color: LifePalette.of(context).inkTertiary,
+                  size: 16,
+                ),
               ],
             ),
             const SizedBox(height: 10),
@@ -268,7 +292,7 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
               style: plan.vision?.isNotEmpty == true
                   ? LifeType.body(context).copyWith(fontSize: 14)
                   : LifeType.body(context).copyWith(
-                      color: LifeTokens.inkTertiary,
+                      color: LifePalette.of(context).inkTertiary,
                       fontSize: 14,
                       fontStyle: FontStyle.italic,
                     ),
@@ -282,7 +306,7 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
   // ── Hedef Kartı ──────────────────────────────────────────────────────
 
   Widget _buildGoalCard(String planId, QuarterlyGoal goal, int currentWeek) {
-    final color = _moduleColors[goal.module] ?? LifeTokens.accent;
+    final color = _moduleColors[goal.module] ?? LifePalette.of(context).accent;
     final icon = _moduleIcons[goal.module] ?? Icons.flag;
     final progress = goal.progressFraction;
 
@@ -308,19 +332,24 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(goal.title,
-                          style: LifeType.body(context).copyWith(
-                            color: LifeTokens.inkPrimary,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                          )),
+                      Text(
+                        goal.title,
+                        style: LifeType.body(context).copyWith(
+                          color: LifePalette.of(context).inkPrimary,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                       if (goal.description != null &&
                           goal.description!.isNotEmpty)
-                        Text(goal.description!,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: LifeType.caption(context)
-                                .copyWith(fontSize: 12)),
+                        Text(
+                          goal.description!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: LifeType.caption(
+                            context,
+                          ).copyWith(fontSize: 12),
+                        ),
                     ],
                   ),
                 ),
@@ -333,9 +362,10 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                   ),
                 ),
                 if (goal.unit.isNotEmpty)
-                  Text(' ${goal.unit}',
-                      style: LifeType.numCaption(context)
-                          .copyWith(fontSize: 11)),
+                  Text(
+                    ' ${goal.unit}',
+                    style: LifeType.numCaption(context).copyWith(fontSize: 11),
+                  ),
               ],
             ),
             const SizedBox(height: 12),
@@ -343,7 +373,7 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
               borderRadius: BorderRadius.circular(2),
               child: LinearProgressIndicator(
                 value: progress,
-                backgroundColor: LifeTokens.bgPrimary,
+                backgroundColor: LifePalette.of(context).bgPrimary,
                 color: color,
                 minHeight: 4,
               ),
@@ -352,14 +382,17 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('${(progress * 100).toInt()}%',
-                    style:
-                        LifeType.caption(context).copyWith(fontSize: 11)),
-                Text(AppLocalizations.of(context)!.lifeQpPriority(goal.priority),
-                    style: LifeType.caption(context).copyWith(
-                      color: LifeTokens.inkTertiary,
-                      fontSize: 11,
-                    )),
+                Text(
+                  '${(progress * 100).toInt()}%',
+                  style: LifeType.caption(context).copyWith(fontSize: 11),
+                ),
+                Text(
+                  AppLocalizations.of(context)!.lifeQpPriority(goal.priority),
+                  style: LifeType.caption(context).copyWith(
+                    color: LifePalette.of(context).inkTertiary,
+                    fontSize: 11,
+                  ),
+                ),
               ],
             ),
             // Bu hedef için kilometre taşları
@@ -370,10 +403,18 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                 runSpacing: 4,
                 children: goal.weeklyMilestones
                     .where(
-                        (m) => m.weekNumber >= currentWeek - 1 &&
-                            m.weekNumber <= currentWeek + 2)
-                    .map((m) => _buildMilestoneChip(
-                        planId, goal.id, m, m.weekNumber == currentWeek))
+                      (m) =>
+                          m.weekNumber >= currentWeek - 1 &&
+                          m.weekNumber <= currentWeek + 2,
+                    )
+                    .map(
+                      (m) => _buildMilestoneChip(
+                        planId,
+                        goal.id,
+                        m,
+                        m.weekNumber == currentWeek,
+                      ),
+                    )
                     .toList(),
               ),
             ],
@@ -384,7 +425,11 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
   }
 
   Widget _buildMilestoneChip(
-      String planId, String goalId, WeeklyMilestone m, bool isCurrent) {
+    String planId,
+    String goalId,
+    WeeklyMilestone m,
+    bool isCurrent,
+  ) {
     return GestureDetector(
       onTap: () {
         ref
@@ -395,39 +440,36 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
           color: m.isCompleted
-              ? LifeTokens.success.withValues(alpha: 0.15)
+              ? LifePalette.of(context).success.withValues(alpha: 0.15)
               : isCurrent
-                  ? LifeTokens.accent.withValues(alpha: 0.15)
-                  : LifeTokens.bgPrimary,
+              ? LifePalette.of(context).accent.withValues(alpha: 0.15)
+              : LifePalette.of(context).bgPrimary,
           borderRadius: BorderRadius.circular(6),
           border: Border.all(
             color: isCurrent && !m.isCompleted
-                ? LifeTokens.accent.withValues(alpha: 0.4)
-                : LifeTokens.line,
+                ? LifePalette.of(context).accent.withValues(alpha: 0.4)
+                : LifePalette.of(context).line,
           ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              m.isCompleted
-                  ? Icons.check_circle
-                  : Icons.radio_button_unchecked,
+              m.isCompleted ? Icons.check_circle : Icons.radio_button_unchecked,
               size: 12,
               color: m.isCompleted
-                  ? LifeTokens.success
-                  : LifeTokens.inkTertiary,
+                  ? LifePalette.of(context).success
+                  : LifePalette.of(context).inkTertiary,
             ),
             const SizedBox(width: 4),
             Text(
               'H${m.weekNumber}: ${m.task}',
               style: LifeType.caption(context).copyWith(
                 color: m.isCompleted
-                    ? LifeTokens.success
-                    : LifeTokens.inkSecondary,
+                    ? LifePalette.of(context).success
+                    : LifePalette.of(context).inkSecondary,
                 fontSize: 11,
-                decoration:
-                    m.isCompleted ? TextDecoration.lineThrough : null,
+                decoration: m.isCompleted ? TextDecoration.lineThrough : null,
               ),
             ),
           ],
@@ -443,8 +485,10 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(AppLocalizations.of(context)!.lifeQpTimelineTitle,
-              style: LifeType.h2(context).copyWith(fontSize: 16)),
+          Text(
+            AppLocalizations.of(context)!.lifeQpTimelineTitle,
+            style: LifeType.h2(context).copyWith(fontSize: 16),
+          ),
           const SizedBox(height: 16),
           ...List.generate(12, (i) {
             final weekNum = i + 1;
@@ -456,12 +500,14 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
             for (final goal in plan.goals) {
               for (final m in goal.weeklyMilestones) {
                 if (m.weekNumber == weekNum) {
-                  weekMilestones.add(_TimelineMilestone(
-                    goalTitle: goal.title,
-                    module: goal.module,
-                    task: m.task,
-                    isCompleted: m.isCompleted,
-                  ));
+                  weekMilestones.add(
+                    _TimelineMilestone(
+                      goalTitle: goal.title,
+                      module: goal.module,
+                      task: m.task,
+                      isCompleted: m.isCompleted,
+                    ),
+                  );
                 }
               }
             }
@@ -482,15 +528,16 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: isCurrent
-                                ? LifeTokens.accent
+                                ? LifePalette.of(context).accent
                                 : isPast
-                                    ? LifeTokens.accent
-                                        .withValues(alpha: 0.3)
-                                    : LifeTokens.bgPrimary,
+                                ? LifePalette.of(
+                                    context,
+                                  ).accent.withValues(alpha: 0.3)
+                                : LifePalette.of(context).bgPrimary,
                             border: Border.all(
                               color: isCurrent
-                                  ? LifeTokens.accent
-                                  : LifeTokens.line,
+                                  ? LifePalette.of(context).accent
+                                  : LifePalette.of(context).line,
                               width: 1,
                             ),
                           ),
@@ -499,8 +546,8 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                               '$weekNum',
                               style: LifeType.numCaption(context).copyWith(
                                 color: isCurrent || isPast
-                                    ? LifeTokens.bgPrimary
-                                    : LifeTokens.inkTertiary,
+                                    ? LifePalette.of(context).bgPrimary
+                                    : LifePalette.of(context).inkTertiary,
                                 fontSize: 10,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -512,8 +559,10 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                             width: 2,
                             height: weekMilestones.isEmpty ? 12 : 24,
                             color: isPast
-                                ? LifeTokens.accent.withValues(alpha: 0.2)
-                                : LifeTokens.line,
+                                ? LifePalette.of(
+                                    context,
+                                  ).accent.withValues(alpha: 0.2)
+                                : LifePalette.of(context).line,
                           ),
                       ],
                     ),
@@ -528,8 +577,8 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                               'Hafta $weekNum',
                               style: LifeType.caption(context).copyWith(
                                 color: isCurrent
-                                    ? LifeTokens.inkPrimary
-                                    : LifeTokens.inkTertiary,
+                                    ? LifePalette.of(context).inkPrimary
+                                    : LifePalette.of(context).inkTertiary,
                                 fontSize: 12,
                               ),
                             ),
@@ -538,7 +587,8 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: weekMilestones.map((tm) {
                               final color =
-                                  _moduleColors[tm.module] ?? LifeTokens.accent;
+                                  _moduleColors[tm.module] ??
+                                  LifePalette.of(context).accent;
                               return Padding(
                                 padding: const EdgeInsets.only(bottom: 4),
                                 child: Row(
@@ -549,18 +599,21 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                                           : Icons.circle_outlined,
                                       size: 14,
                                       color: tm.isCompleted
-                                          ? LifeTokens.success
+                                          ? LifePalette.of(context).success
                                           : color.withValues(alpha: 0.6),
                                     ),
                                     const SizedBox(width: 6),
                                     Expanded(
                                       child: Text(
                                         tm.task,
-                                        style:
-                                            LifeType.body(context).copyWith(
+                                        style: LifeType.body(context).copyWith(
                                           color: tm.isCompleted
-                                              ? LifeTokens.inkTertiary
-                                              : LifeTokens.inkSecondary,
+                                              ? LifePalette.of(
+                                                  context,
+                                                ).inkTertiary
+                                              : LifePalette.of(
+                                                  context,
+                                                ).inkSecondary,
                                           fontSize: 12,
                                           decoration: tm.isCompleted
                                               ? TextDecoration.lineThrough
@@ -591,7 +644,9 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
     final qStart = DateTime(now.year, (quarter - 1) * 3 + 1, 1);
     final qEnd = DateTime(now.year, quarter * 3 + 1, 0);
 
-    ref.read(quarterlyPlanProvider.notifier).createPlan(
+    ref
+        .read(quarterlyPlanProvider.notifier)
+        .createPlan(
           title: '${now.year} Q$quarter',
           startDate: qStart,
           endDate: qEnd,
@@ -602,7 +657,7 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
     final controller = TextEditingController(text: plan.vision ?? '');
     showModalBottomSheet(
       context: context,
-      backgroundColor: LifeTokens.bgPrimary,
+      backgroundColor: LifePalette.of(context).bgPrimary,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
@@ -618,8 +673,10 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(AppLocalizations.of(context)!.lifeQpVisionStatementTitle,
-                style: LifeType.h2(context).copyWith(fontSize: 18)),
+            Text(
+              AppLocalizations.of(context)!.lifeQpVisionStatementTitle,
+              style: LifeType.h2(context).copyWith(fontSize: 18),
+            ),
             const SizedBox(height: 12),
             TextField(
               controller: controller,
@@ -628,20 +685,26 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
               style: LifeType.body(context),
               decoration: InputDecoration(
                 hintText: AppLocalizations.of(context)!.lifeQpVisionHint,
-                hintStyle: LifeType.body(context)
-                    .copyWith(color: LifeTokens.inkTertiary),
+                hintStyle: LifeType.body(
+                  context,
+                ).copyWith(color: LifePalette.of(context).inkTertiary),
                 filled: true,
-                fillColor: LifeTokens.bgInset,
+                fillColor: LifePalette.of(context).bgInset,
                 border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: LifeTokens.line)),
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide(color: LifePalette.of(context).line),
+                ),
                 enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: LifeTokens.line)),
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide(color: LifePalette.of(context).line),
+                ),
                 focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide:
-                        const BorderSide(color: LifeTokens.accent, width: 1.5)),
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide(
+                    color: LifePalette.of(context).accent,
+                    width: 1.5,
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 16),
@@ -649,12 +712,13 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
               width: double.infinity,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: LifeTokens.accent,
-                  foregroundColor: LifeTokens.bgPrimary,
+                  backgroundColor: LifePalette.of(context).accent,
+                  foregroundColor: LifePalette.of(context).bgPrimary,
                   elevation: 0,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
                 onPressed: () {
                   ref
@@ -680,22 +744,23 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
   }
 
   void _showGoalSheet({required String planId, QuarterlyGoal? existingGoal}) {
-    final titleCtrl =
-        TextEditingController(text: existingGoal?.title ?? '');
-    final descCtrl =
-        TextEditingController(text: existingGoal?.description ?? '');
+    final titleCtrl = TextEditingController(text: existingGoal?.title ?? '');
+    final descCtrl = TextEditingController(
+      text: existingGoal?.description ?? '',
+    );
     final targetCtrl = TextEditingController(
-        text: existingGoal?.targetValue.toStringAsFixed(0) ?? '');
-    final unitCtrl =
-        TextEditingController(text: existingGoal?.unit ?? '');
+      text: existingGoal?.targetValue.toStringAsFixed(0) ?? '',
+    );
+    final unitCtrl = TextEditingController(text: existingGoal?.unit ?? '');
     final currentCtrl = TextEditingController(
-        text: existingGoal?.currentValue.toStringAsFixed(0) ?? '0');
+      text: existingGoal?.currentValue.toStringAsFixed(0) ?? '0',
+    );
     String selectedModule = existingGoal?.module ?? 'life';
     int selectedPriority = existingGoal?.priority ?? 1;
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: LifeTokens.bgPrimary,
+      backgroundColor: LifePalette.of(context).bgPrimary,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
@@ -721,35 +786,47 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                 ),
                 const SizedBox(height: 16),
                 _sheetTextField(
-                    titleCtrl, AppLocalizations.of(context)!.lifeGoalName),
+                  titleCtrl,
+                  AppLocalizations.of(context)!.lifeGoalName,
+                ),
                 const SizedBox(height: 10),
-                _sheetTextField(descCtrl,
-                    AppLocalizations.of(context)!.lifeDescriptionOptional),
+                _sheetTextField(
+                  descCtrl,
+                  AppLocalizations.of(context)!.lifeDescriptionOptional,
+                ),
                 const SizedBox(height: 10),
-                Text(AppLocalizations.of(context)!.lifeModule,
-                    style: LifeType.caption(context).copyWith(fontSize: 12)),
+                Text(
+                  AppLocalizations.of(context)!.lifeModule,
+                  style: LifeType.caption(context).copyWith(fontSize: 12),
+                ),
                 const SizedBox(height: 6),
                 Wrap(
                   spacing: 8,
-                  children:
-                      ['health', 'education', 'finance', 'life'].map((m) {
+                  children: ['health', 'education', 'finance', 'life'].map((m) {
                     final isSelected = m == selectedModule;
-                    final color = _moduleColors[m] ?? LifeTokens.accent;
+                    final color =
+                        _moduleColors[m] ?? LifePalette.of(context).accent;
                     return ChoiceChip(
-                      label: Text(_moduleLabel(m),
-                          style: LifeType.body(context).copyWith(
-                            color: isSelected
-                                ? LifeTokens.inkPrimary
-                                : LifeTokens.inkSecondary,
-                            fontSize: 12,
-                          )),
+                      label: Text(
+                        _moduleLabel(m),
+                        style: LifeType.body(context).copyWith(
+                          color: isSelected
+                              ? LifePalette.of(context).inkPrimary
+                              : LifePalette.of(context).inkSecondary,
+                          fontSize: 12,
+                        ),
+                      ),
                       selected: isSelected,
                       selectedColor: color.withValues(alpha: 0.18),
-                      backgroundColor: LifeTokens.bgInset,
+                      backgroundColor: LifePalette.of(context).bgInset,
                       side: BorderSide(
-                          color: isSelected ? color : LifeTokens.line),
+                        color: isSelected
+                            ? color
+                            : LifePalette.of(context).line,
+                      ),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8)),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                       onSelected: (_) =>
                           setSheetState(() => selectedModule = m),
                     );
@@ -759,43 +836,59 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                 Row(
                   children: [
                     Expanded(
-                        child: _sheetTextField(targetCtrl,
-                            AppLocalizations.of(context)!.lifeTargetValue,
-                            isNumber: true)),
+                      child: _sheetTextField(
+                        targetCtrl,
+                        AppLocalizations.of(context)!.lifeTargetValue,
+                        isNumber: true,
+                      ),
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
-                        child: _sheetTextField(
-                            unitCtrl, AppLocalizations.of(context)!.lifeUnit)),
+                      child: _sheetTextField(
+                        unitCtrl,
+                        AppLocalizations.of(context)!.lifeUnit,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 10),
-                _sheetTextField(currentCtrl,
-                    AppLocalizations.of(context)!.lifeCurrentValue,
-                    isNumber: true),
+                _sheetTextField(
+                  currentCtrl,
+                  AppLocalizations.of(context)!.lifeCurrentValue,
+                  isNumber: true,
+                ),
                 const SizedBox(height: 10),
-                Text(AppLocalizations.of(context)!.lifePriorityRange,
-                    style: LifeType.caption(context).copyWith(fontSize: 12)),
+                Text(
+                  AppLocalizations.of(context)!.lifePriorityRange,
+                  style: LifeType.caption(context).copyWith(fontSize: 12),
+                ),
                 const SizedBox(height: 6),
                 Wrap(
                   spacing: 8,
                   children: [1, 2, 3, 4].map((p) {
                     final isSelected = p == selectedPriority;
                     return ChoiceChip(
-                      label: Text('$p',
-                          style: LifeType.body(context).copyWith(
-                            color: isSelected
-                                ? LifeTokens.inkPrimary
-                                : LifeTokens.inkSecondary,
-                          )),
-                      selected: isSelected,
-                      selectedColor: LifeTokens.accent.withValues(alpha: 0.18),
-                      backgroundColor: LifeTokens.bgInset,
-                      side: BorderSide(
+                      label: Text(
+                        '$p',
+                        style: LifeType.body(context).copyWith(
                           color: isSelected
-                              ? LifeTokens.accent
-                              : LifeTokens.line),
+                              ? LifePalette.of(context).inkPrimary
+                              : LifePalette.of(context).inkSecondary,
+                        ),
+                      ),
+                      selected: isSelected,
+                      selectedColor: LifePalette.of(
+                        context,
+                      ).accent.withValues(alpha: 0.18),
+                      backgroundColor: LifePalette.of(context).bgInset,
+                      side: BorderSide(
+                        color: isSelected
+                            ? LifePalette.of(context).accent
+                            : LifePalette.of(context).line,
+                      ),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8)),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                       onSelected: (_) =>
                           setSheetState(() => selectedPriority = p),
                     );
@@ -806,12 +899,13 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                   width: double.infinity,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: LifeTokens.accent,
-                      foregroundColor: LifeTokens.bgPrimary,
+                      backgroundColor: LifePalette.of(context).accent,
+                      foregroundColor: LifePalette.of(context).bgPrimary,
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10)),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                     ),
                     onPressed: () {
                       final title = titleCtrl.text.trim();
@@ -832,8 +926,7 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                         unit: unitCtrl.text.trim(),
                         currentValue: current,
                         priority: selectedPriority,
-                        weeklyMilestones:
-                            existingGoal?.weeklyMilestones ?? [],
+                        weeklyMilestones: existingGoal?.weeklyMilestones ?? [],
                       );
 
                       if (existingGoal == null) {
@@ -847,9 +940,11 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                       }
                       Navigator.pop(ctx);
                     },
-                    child: Text(existingGoal == null
-                        ? AppLocalizations.of(context)!.lifeAdd
-                        : AppLocalizations.of(context)!.lifeUpdate),
+                    child: Text(
+                      existingGoal == null
+                          ? AppLocalizations.of(context)!.lifeAdd
+                          : AppLocalizations.of(context)!.lifeUpdate,
+                    ),
                   ),
                 ),
               ],
@@ -860,71 +955,96 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
     );
   }
 
-  Widget _sheetTextField(TextEditingController controller, String hint,
-      {bool isNumber = false}) {
+  Widget _sheetTextField(
+    TextEditingController controller,
+    String hint, {
+    bool isNumber = false,
+  }) {
     return TextField(
       controller: controller,
       keyboardType: isNumber ? TextInputType.number : TextInputType.text,
-      style: LifeType.body(context).copyWith(color: LifeTokens.inkPrimary),
+      style: LifeType.body(
+        context,
+      ).copyWith(color: LifePalette.of(context).inkPrimary),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: LifeType.body(context)
-            .copyWith(color: LifeTokens.inkTertiary),
+        hintStyle: LifeType.body(
+          context,
+        ).copyWith(color: LifePalette.of(context).inkTertiary),
         filled: true,
-        fillColor: LifeTokens.bgInset,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        fillColor: LifePalette.of(context).bgInset,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 12,
+        ),
         border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: const BorderSide(color: LifeTokens.line)),
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: LifePalette.of(context).line),
+        ),
         enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: const BorderSide(color: LifeTokens.line)),
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: LifePalette.of(context).line),
+        ),
         focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide:
-                const BorderSide(color: LifeTokens.accent, width: 1.5)),
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(
+            color: LifePalette.of(context).accent,
+            width: 1.5,
+          ),
+        ),
       ),
     );
   }
 
   String _moduleLabel(String m) => switch (m) {
-        'health' => AppLocalizations.of(context)!.lifeModuleHealth,
-        'education' => AppLocalizations.of(context)!.lifeModuleEducation,
-        'finance' => AppLocalizations.of(context)!.lifeModuleFinance,
-        'life' => AppLocalizations.of(context)!.lifeModuleLife,
-        _ => m,
-      };
+    'health' => AppLocalizations.of(context)!.lifeModuleHealth,
+    'education' => AppLocalizations.of(context)!.lifeModuleEducation,
+    'finance' => AppLocalizations.of(context)!.lifeModuleFinance,
+    'life' => AppLocalizations.of(context)!.lifeModuleLife,
+    _ => m,
+  };
 
   void _confirmDeleteGoal(String planId, String goalId, String title) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: LifeTokens.bgPrimary,
+        backgroundColor: LifePalette.of(context).bgPrimary,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: LifeTokens.line),
+          side: BorderSide(color: LifePalette.of(context).line),
         ),
-        title: Text(AppLocalizations.of(context)!.lifeDeleteGoalTitle,
-            style: LifeType.h2(context).copyWith(fontSize: 16)),
-        content: Text(AppLocalizations.of(context)!.lifeQpDeleteGoalConfirm(title),
-            style: LifeType.body(context).copyWith(fontSize: 14)),
+        title: Text(
+          AppLocalizations.of(context)!.lifeDeleteGoalTitle,
+          style: LifeType.h2(context).copyWith(fontSize: 16),
+        ),
+        content: Text(
+          AppLocalizations.of(context)!.lifeQpDeleteGoalConfirm(title),
+          style: LifeType.body(context).copyWith(fontSize: 14),
+        ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: Text(AppLocalizations.of(context)!.lifeCancel,
-                  style: LifeType.body(context)
-                      .copyWith(color: LifeTokens.inkSecondary))),
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(
+              AppLocalizations.of(context)!.lifeCancel,
+              style: LifeType.body(
+                context,
+              ).copyWith(color: LifePalette.of(context).inkSecondary),
+            ),
+          ),
           TextButton(
-              onPressed: () {
-                ref
-                    .read(quarterlyPlanProvider.notifier)
-                    .removeGoal(planId, goalId);
-                Navigator.pop(ctx);
-              },
-              child: Text(AppLocalizations.of(context)!.lifeDelete,
-                  style: LifeType.body(context)
-                      .copyWith(color: LifeTokens.danger))),
+            onPressed: () {
+              ref
+                  .read(quarterlyPlanProvider.notifier)
+                  .removeGoal(planId, goalId);
+              Navigator.pop(ctx);
+            },
+            child: Text(
+              AppLocalizations.of(context)!.lifeDelete,
+              style: LifeType.body(
+                context,
+              ).copyWith(color: LifePalette.of(context).danger),
+            ),
+          ),
         ],
       ),
     );
@@ -934,31 +1054,41 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: LifeTokens.bgPrimary,
+        backgroundColor: LifePalette.of(context).bgPrimary,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: LifeTokens.line),
+          side: BorderSide(color: LifePalette.of(context).line),
         ),
-        title: Text(AppLocalizations.of(context)!.lifeDeletePlanTitle,
-            style: LifeType.h2(context).copyWith(fontSize: 16)),
-        content: Text(AppLocalizations.of(context)!.lifeDeletePlanConfirm,
-            style: LifeType.body(context).copyWith(fontSize: 14)),
+        title: Text(
+          AppLocalizations.of(context)!.lifeDeletePlanTitle,
+          style: LifeType.h2(context).copyWith(fontSize: 16),
+        ),
+        content: Text(
+          AppLocalizations.of(context)!.lifeDeletePlanConfirm,
+          style: LifeType.body(context).copyWith(fontSize: 14),
+        ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: Text(AppLocalizations.of(context)!.lifeCancel,
-                  style: LifeType.body(context)
-                      .copyWith(color: LifeTokens.inkSecondary))),
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(
+              AppLocalizations.of(context)!.lifeCancel,
+              style: LifeType.body(
+                context,
+              ).copyWith(color: LifePalette.of(context).inkSecondary),
+            ),
+          ),
           TextButton(
-              onPressed: () {
-                ref
-                    .read(quarterlyPlanProvider.notifier)
-                    .deletePlan(planId);
-                Navigator.pop(ctx);
-              },
-              child: Text(AppLocalizations.of(context)!.lifeDelete,
-                  style: LifeType.body(context)
-                      .copyWith(color: LifeTokens.danger))),
+            onPressed: () {
+              ref.read(quarterlyPlanProvider.notifier).deletePlan(planId);
+              Navigator.pop(ctx);
+            },
+            child: Text(
+              AppLocalizations.of(context)!.lifeDelete,
+              style: LifeType.body(
+                context,
+              ).copyWith(color: LifePalette.of(context).danger),
+            ),
+          ),
         ],
       ),
     );
@@ -968,9 +1098,9 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: LifeTokens.bgInset,
+        color: LifePalette.of(context).bgInset,
         borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-        border: Border.all(color: LifeTokens.line),
+        border: Border.all(color: LifePalette.of(context).line),
       ),
       child: child,
     );

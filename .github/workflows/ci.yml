@@ -87,30 +87,16 @@ jobs:
           java-version: '17'
       - name: Flutter pub get
         run: flutter pub get
-      - name: Stub key.properties (CI release smoke only)
-        # Real release builds use the keystore checked in to repo + secrets;
-        # CI just verifies the bundle compiles.
-        run: |
-          cat <<EOF > android/app/key.properties
-          storePassword=ci-stub
-          keyPassword=ci-stub
-          keyAlias=ci-stub
-          storeFile=../../scripts/ci-stub.jks
-          EOF
-          # Generate a one-shot keystore so signingConfigs.release validates.
-          keytool -genkey -v \
-            -keystore scripts/ci-stub.jks -alias ci-stub \
-            -storepass ci-stub -keypass ci-stub \
-            -keyalg RSA -keysize 2048 -validity 1 \
-            -dname "CN=ci, OU=ci, O=ci, L=ci, ST=ci, C=TR"
-      - name: Build app bundle (release)
+      - name: Build unsigned release smoke bundle (not for submission)
+        env:
+          LIFEOS_UNSIGNED_PREPARATION: '1'
         run: flutter build appbundle --release
       - name: Verify Android 16 KiB ELF alignment
         run: python3 tool/android_16kb_elf_check.py build/app/outputs/bundle/release/app-release.aab
       - name: Upload AAB artifact
         uses: actions/upload-artifact@v7
         with:
-          name: lifeos-release-aab
+          name: lifeos-unsigned-release-smoke-aab
           path: build/app/outputs/bundle/release/app-release.aab
           retention-days: 7
 

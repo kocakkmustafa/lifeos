@@ -172,6 +172,31 @@ void main() {
         );
         expect(marker.readAsStringSync(), 'signed');
       }
+
+      // Valid evidence does not authorize resolving packages or rebuilding a
+      // different binary. Exercise the real default branch, not the test spy.
+      for (final buildIos in [false, true]) {
+        marker.deleteSync();
+        final realDefault = Map<String, String>.from(environment)
+          ..['BYOK_TEST_MODE'] = '0'
+          ..['BUILD_IOS'] = buildIos ? '1' : '0'
+          ..['SENTRY_DSN'] = 'SENSITIVE_TEST_VALUE_NOT_FOR_OUTPUT';
+        final stopped = await Process.run('bash', [
+          'scripts/build_store.sh',
+        ], environment: realDefault);
+        expect(stopped.exitCode, 3);
+        expect(
+          '${stopped.stdout}${stopped.stderr}',
+          contains('IMMUTABLE_ARTIFACT_SIGNING_REQUIRED'),
+        );
+        expect(
+          '${stopped.stdout}${stopped.stderr}',
+          isNot(contains('SENSITIVE_TEST_VALUE_NOT_FOR_OUTPUT')),
+        );
+        expect(marker.existsSync(), isFalse);
+        // The next iteration starts from the same spy-marker precondition.
+        marker.writeAsStringSync('not a signing receipt');
+      }
     },
   );
 }

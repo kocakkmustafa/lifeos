@@ -1,3 +1,4 @@
+import 'package:lifeos/shared/design/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -39,9 +40,11 @@ class _ArchiveCenterScreenState extends ConsumerState<ArchiveCenterScreen> {
         actions: [
           TextButton(
             onPressed: () => controller.toggleSelectionMode(),
-            child: Text(selectionState.selecting
-                ? l10n.archiveActionCancel
-                : l10n.archiveActionSelect),
+            child: Text(
+              selectionState.selecting
+                  ? l10n.archiveActionCancel
+                  : l10n.archiveActionSelect,
+            ),
           ),
         ],
       ),
@@ -70,8 +73,9 @@ class _ArchiveCenterScreenState extends ConsumerState<ArchiveCenterScreen> {
               itemCount: archived.length,
               itemBuilder: (context, index) {
                 final category = archived[index];
-                final selected =
-                    selectionState.selectedIds.contains(category.id);
+                final selected = selectionState.selectedIds.contains(
+                  category.id,
+                );
                 final archiveDate = DateTime.fromMillisecondsSinceEpoch(
                   category.updatedAtEpochMs,
                 );
@@ -113,12 +117,18 @@ class _ArchiveCenterScreenState extends ConsumerState<ArchiveCenterScreen> {
                                 value: _ArchiveAction.delete,
                                 child: Row(
                                   children: [
-                                    const Icon(Icons.delete_forever,
-                                        size: 20, color: Color(0xFFA84A3A)),
+                                    Icon(
+                                      Icons.delete_forever,
+                                      size: 20,
+                                      color: LifePalette.of(context).danger,
+                                    ),
                                     const SizedBox(width: 8),
-                                    Text(l10n.archiveMenuDeletePermanently,
-                                        style: const TextStyle(
-                                            color: Color(0xFFA84A3A))),
+                                    Text(
+                                      l10n.archiveMenuDeletePermanently,
+                                      style: TextStyle(
+                                        color: LifePalette.of(context).danger,
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -156,12 +166,13 @@ class _ArchiveCenterScreenState extends ConsumerState<ArchiveCenterScreen> {
             Text(l10n.archiveSelectedCount(selected.length)),
             const Spacer(),
             OutlinedButton.icon(
-              onPressed:
-                  selected.isEmpty ? null : () => _confirmDeleteMany(selected),
+              onPressed: selected.isEmpty
+                  ? null
+                  : () => _confirmDeleteMany(selected),
               icon: const Icon(Icons.delete_forever, size: 18),
               label: Text(l10n.archiveBulkDelete),
               style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFFA84A3A),
+                foregroundColor: LifePalette.of(context).danger,
               ),
             ),
             const SizedBox(width: 8),
@@ -211,9 +222,9 @@ class _ArchiveCenterScreenState extends ConsumerState<ArchiveCenterScreen> {
         .read(archiveCenterControllerProvider.notifier)
         .unarchiveOne(trackerItem);
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.archiveSnackRestored)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(l10n.archiveSnackRestored)));
   }
 
   Future<void> _confirmUnarchiveMany(List<Tracker> trackers) async {
@@ -239,9 +250,9 @@ class _ArchiveCenterScreenState extends ConsumerState<ArchiveCenterScreen> {
         .read(archiveCenterControllerProvider.notifier)
         .unarchiveMany(trackers);
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.archiveSnackRestored)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(l10n.archiveSnackRestored)));
   }
 
   Future<void> _confirmDelete(Tracker tracker) async {
@@ -259,7 +270,7 @@ class _ArchiveCenterScreenState extends ConsumerState<ArchiveCenterScreen> {
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFFA84A3A),
+              backgroundColor: LifePalette.of(context).danger,
             ),
             child: Text(l10n.archiveDialogDeletePermanently),
           ),
@@ -269,9 +280,9 @@ class _ArchiveCenterScreenState extends ConsumerState<ArchiveCenterScreen> {
     if (ok != true) return;
     await ref.read(archiveCenterControllerProvider.notifier).deleteOne(tracker);
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.archiveSnackDeleted)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(l10n.archiveSnackDeleted)));
   }
 
   Future<void> _confirmDeleteMany(List<Tracker> trackers) async {
@@ -289,7 +300,7 @@ class _ArchiveCenterScreenState extends ConsumerState<ArchiveCenterScreen> {
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFFA84A3A),
+              backgroundColor: LifePalette.of(context).danger,
             ),
             child: Text(l10n.archiveDialogDeletePermanently),
           ),

@@ -39,8 +39,8 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
       final filtered = query.isEmpty
           ? categories
           : categories
-              .where((c) => c.title.trim().toLowerCase().contains(query))
-              .toList();
+                .where((c) => c.title.trim().toLowerCase().contains(query))
+                .toList();
 
       final topBar = LifeTopBar(
         leftLabel: AppLocalizations.of(context)!.categoriesTitle,
@@ -49,20 +49,25 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
             onTap: () => context.push('/settings/archive-center'),
             borderRadius: BorderRadius.circular(20),
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 8, vertical: 6),
-              child: Text(AppLocalizations.of(context)!.categoriesArchive,
-                  style: LifeType.caption(context)
-                      .copyWith(color: LifeTokens.inkSecondary)),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              child: Text(
+                AppLocalizations.of(context)!.categoriesArchive,
+                style: LifeType.caption(
+                  context,
+                ).copyWith(color: LifePalette.of(context).inkSecondary),
+              ),
             ),
           ),
           InkWell(
             onTap: () => _openCreate(context, ref),
             borderRadius: BorderRadius.circular(20),
-            child: const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-              child: Icon(Icons.add,
-                  color: LifeTokens.inkSecondary, size: 18),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+              child: Icon(
+                Icons.add,
+                color: LifePalette.of(context).inkSecondary,
+                size: 18,
+              ),
             ),
           ),
         ],
@@ -85,30 +90,41 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
           children: [
-            Text(AppLocalizations.of(context)!.categoriesHeading,
-                style: LifeType.h1(context).copyWith(fontSize: 24)),
+            Text(
+              AppLocalizations.of(context)!.categoriesHeading,
+              style: LifeType.h1(context).copyWith(fontSize: 24),
+            ),
             const SizedBox(height: LifeTokens.space4),
             TextField(
               controller: _searchController,
               style: LifeType.body(context),
               decoration: InputDecoration(
                 hintText: AppLocalizations.of(context)!.categoriesSearchHint,
-                hintStyle: LifeType.body(context)
-                    .copyWith(color: LifeTokens.inkTertiary),
-                prefixIcon: const Icon(Icons.search,
-                    color: LifeTokens.inkTertiary, size: 18),
+                hintStyle: LifeType.body(
+                  context,
+                ).copyWith(color: LifePalette.of(context).inkTertiary),
+                prefixIcon: Icon(
+                  Icons.search,
+                  color: LifePalette.of(context).inkTertiary,
+                  size: 18,
+                ),
                 filled: true,
-                fillColor: LifeTokens.bgInset,
+                fillColor: LifePalette.of(context).bgInset,
                 border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: LifeTokens.line)),
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide(color: LifePalette.of(context).line),
+                ),
                 enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: LifeTokens.line)),
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide(color: LifePalette.of(context).line),
+                ),
                 focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(
-                        color: LifeTokens.accent, width: 1.5)),
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide(
+                    color: LifePalette.of(context).accent,
+                    width: 1.5,
+                  ),
+                ),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -123,23 +139,27 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
               return Container(
                 margin: const EdgeInsets.only(bottom: 8),
                 decoration: BoxDecoration(
-                  color: LifeTokens.bgInset,
-                  borderRadius:
-                      BorderRadius.circular(LifeTokens.radiusCard),
-                  border: Border.all(color: LifeTokens.line),
+                  color: LifePalette.of(context).bgInset,
+                  borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+                  border: Border.all(color: LifePalette.of(context).line),
                 ),
                 child: ListTile(
                   leading: CircleAvatar(
                     backgroundColor: _parseColor(category.colorHex),
                     child: Icon(
                       iconFromCodePoint(category.iconCodePoint),
-                      color: LifeTokens.bgPrimary,
+                      color: LifePalette.contrastingInk(
+                        _parseColor(category.colorHex),
+                      ),
                       size: 18,
                     ),
                   ),
-                  title: Text(category.title,
-                      style: LifeType.body(context).copyWith(
-                          fontWeight: FontWeight.w600, fontSize: 14)),
+                  title: Text(
+                    category.title,
+                    style: LifeType.body(
+                      context,
+                    ).copyWith(fontWeight: FontWeight.w600, fontSize: 14),
+                  ),
                   subtitle: Text(
                     '${_typeLabel(context, category.valueType)}'
                     '${category.unit.isNotEmpty ? ' • ${category.unit}' : ''}'
@@ -149,32 +169,38 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                   trailing: isBuiltIn
                       ? Chip(
                           label: Text(
-                              AppLocalizations.of(context)!.categoriesBuiltIn,
-                              style:
-                                  LifeType.caption(context).copyWith(
-                                      color: LifeTokens.inkSecondary)),
-                          backgroundColor: LifeTokens.bgPrimary,
-                          side: const BorderSide(color: LifeTokens.line),
+                            AppLocalizations.of(context)!.categoriesBuiltIn,
+                            style: LifeType.caption(context).copyWith(
+                              color: LifePalette.of(context).inkSecondary,
+                            ),
+                          ),
+                          backgroundColor: LifePalette.of(context).bgPrimary,
+                          side: BorderSide(color: LifePalette.of(context).line),
                           shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8)),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
                         )
                       : Switch(
                           value: category.isActive,
-                          activeThumbColor: LifeTokens.accent,
+                          activeThumbColor: LifePalette.of(context).accent,
                           onChanged: (v) async {
                             try {
                               await CategoryWriter.setCategoryActive(
-                                  category.id, v);
+                                category.id,
+                                v,
+                              );
                               ref.read(appRefreshProvider.notifier).bump();
                               if (context.mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
                                     content: Text(
                                       v
-                                          ? AppLocalizations.of(context)!
-                                              .categoriesUnarchived
-                                          : AppLocalizations.of(context)!
-                                              .categoriesArchived,
+                                          ? AppLocalizations.of(
+                                              context,
+                                            )!.categoriesUnarchived
+                                          : AppLocalizations.of(
+                                              context,
+                                            )!.categoriesArchived,
                                     ),
                                   ),
                                 );
@@ -183,8 +209,11 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                               if (context.mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
-                                    content: Text(AppLocalizations.of(context)!
-                                        .categoriesActionFailed),
+                                    content: Text(
+                                      AppLocalizations.of(
+                                        context,
+                                      )!.categoriesActionFailed,
+                                    ),
                                   ),
                                 );
                               }
@@ -200,8 +229,9 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
       );
     } catch (_) {
       return LifePageScaffold(
-        topBar:
-            LifeTopBar(leftLabel: AppLocalizations.of(context)!.categoriesTitle),
+        topBar: LifeTopBar(
+          leftLabel: AppLocalizations.of(context)!.categoriesTitle,
+        ),
         bottomBar: const LifeMainTabs(activeId: 'me'),
         child: StateView.error(
           title: AppLocalizations.of(context)!.categoriesLoadFailedTitle,
@@ -232,31 +262,42 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                 TextField(
                   controller: titleController,
                   decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context)!.categoriesFieldTitle),
+                    labelText: AppLocalizations.of(
+                      context,
+                    )!.categoriesFieldTitle,
+                  ),
                 ),
                 DropdownButtonFormField<CategoryValueType>(
                   initialValue: selectedType,
                   decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context)!.categoriesFieldType),
+                    labelText: AppLocalizations.of(
+                      context,
+                    )!.categoriesFieldType,
+                  ),
                   items: [
                     DropdownMenuItem(
                       value: CategoryValueType.boolean,
                       child: Text(
-                          AppLocalizations.of(context)!.categoriesTypeBoolean),
+                        AppLocalizations.of(context)!.categoriesTypeBoolean,
+                      ),
                     ),
                     DropdownMenuItem(
                       value: CategoryValueType.numeric,
                       child: Text(
-                          AppLocalizations.of(context)!.categoriesTypeNumeric),
+                        AppLocalizations.of(context)!.categoriesTypeNumeric,
+                      ),
                     ),
                     DropdownMenuItem(
                       value: CategoryValueType.text,
-                      child: Text(AppLocalizations.of(context)!.categoriesTypeText),
+                      child: Text(
+                        AppLocalizations.of(context)!.categoriesTypeText,
+                      ),
                     ),
                     DropdownMenuItem(
                       value: CategoryValueType.scale,
-                      child:
-                          Text(AppLocalizations.of(context)!.categoriesTypeScale),
+                      child: Text(
+                        AppLocalizations.of(context)!.categoriesTypeScale,
+                      ),
                     ),
                   ],
                   onChanged: (value) {
@@ -267,41 +308,55 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                 TextField(
                   controller: unitController,
                   decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context)!.categoriesFieldUnit),
+                    labelText: AppLocalizations.of(
+                      context,
+                    )!.categoriesFieldUnit,
+                  ),
                 ),
                 if (selectedType == CategoryValueType.scale) ...[
                   TextField(
                     controller: scaleMinController,
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context)!.categoriesFieldMin),
+                      labelText: AppLocalizations.of(
+                        context,
+                      )!.categoriesFieldMin,
+                    ),
                   ),
                   TextField(
                     controller: scaleMaxController,
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context)!.categoriesFieldMax),
+                      labelText: AppLocalizations.of(
+                        context,
+                      )!.categoriesFieldMax,
+                    ),
                   ),
                 ],
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   initialValue: selectedColor,
                   decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context)!.categoriesFieldColor),
+                    labelText: AppLocalizations.of(
+                      context,
+                    )!.categoriesFieldColor,
+                  ),
                   items: _colorOptions
-                      .map((c) => DropdownMenuItem(
-                            value: c.hex,
-                            child: Row(
-                              children: [
-                                CircleAvatar(
-                                  radius: 8,
-                                  backgroundColor: _parseColor(c.hex),
-                                ),
-                                const SizedBox(width: 8),
-                                Text(c.name),
-                              ],
-                            ),
-                          ))
+                      .map(
+                        (c) => DropdownMenuItem(
+                          value: c.hex,
+                          child: Row(
+                            children: [
+                              CircleAvatar(
+                                radius: 8,
+                                backgroundColor: _parseColor(c.hex),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(c.name),
+                            ],
+                          ),
+                        ),
+                      )
                       .toList(),
                   onChanged: (value) {
                     if (value == null) return;
@@ -312,18 +367,23 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                 DropdownButtonFormField<_IconOption>(
                   initialValue: selectedIcon,
                   decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context)!.categoriesFieldIcon),
+                    labelText: AppLocalizations.of(
+                      context,
+                    )!.categoriesFieldIcon,
+                  ),
                   items: _iconOptions
-                      .map((i) => DropdownMenuItem(
-                            value: i,
-                            child: Row(
-                              children: [
-                                Icon(i.icon),
-                                const SizedBox(width: 8),
-                                Text(i.label),
-                              ],
-                            ),
-                          ))
+                      .map(
+                        (i) => DropdownMenuItem(
+                          value: i,
+                          child: Row(
+                            children: [
+                              Icon(i.icon),
+                              const SizedBox(width: 8),
+                              Text(i.label),
+                            ],
+                          ),
+                        ),
+                      )
                       .toList(),
                   onChanged: (value) {
                     if (value == null) return;
@@ -339,8 +399,8 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
               ),
               FilledButton(
                 style: FilledButton.styleFrom(
-                  backgroundColor: LifeTokens.accent,
-                  foregroundColor: LifeTokens.bgPrimary,
+                  backgroundColor: LifePalette.of(context).accent,
+                  foregroundColor: LifePalette.of(context).bgPrimary,
                 ),
                 onPressed: () => Navigator.pop(context, true),
                 child: Text(AppLocalizations.of(context)!.categoriesCreate),
@@ -356,9 +416,9 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
     final unitText = unitController.text.trim();
     void showError(String message) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
     }
 
     if (title.isEmpty) {
@@ -399,16 +459,16 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
       );
       ref.read(appRefreshProvider.notifier).bump();
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.categoriesCreated)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.categoriesCreated)));
         context.push('/categories/$id');
       }
     } catch (_) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.categoriesCreateFailed)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.categoriesCreateFailed)));
       }
     }
   }

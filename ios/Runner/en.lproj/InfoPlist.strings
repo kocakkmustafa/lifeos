@@ -1,0 +1,7 @@
+"NSLocalNetworkUsageDescription" = "LifeOS uses local network access to connect to optional AI inference services configured on your device or local network. This permission is optional.";
+"NSCameraUsageDescription" = "LifeOS uses the camera to analyze meal photos and attach images to your journal entries. This permission is optional.";
+"NSMicrophoneUsageDescription" = "LifeOS uses the microphone for voice journaling and the evening Z-Report. Speech recognition may use services provided by your device and operating system. This permission is optional.";
+"NSPhotoLibraryUsageDescription" = "LifeOS lets you pick meal photos for your journal entries and health tracking. This permission is optional.";
+"NSSpeechRecognitionUsageDescription" = "LifeOS uses system speech recognition to transcribe your voice journal and Z-Report recordings. Availability and processing depend on your device and operating-system settings. This permission is optional.";
+"NSHealthShareUsageDescription" = "LifeOS reads steps, heart rate and heart rate variability, sleep, workouts, weight, and blood oxygen data to build your health summaries. Your data stays encrypted on your device.";
+"NSHealthUpdateUsageDescription" = "LifeOS only reads from Apple Health to build your summaries — it does not write any data back. This description is required because the health framework the app uses also contains writing APIs.";

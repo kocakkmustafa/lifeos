@@ -101,10 +101,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     try {
       final authService = ref.read(authServiceProvider);
       if (_mode == AuthMode.signUp) {
-        await authService.signUp(
-          email: email,
-          password: password,
-        );
+        await authService.signUp(email: email, password: password);
         if (!mounted) return;
         // Supabase e-posta onayı AÇIK: signUp user döndürür ama session
         // null kalır → kullanıcı maili onaylayana dek oturum açılmaz. Bu
@@ -118,10 +115,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           return;
         }
       } else {
-        await authService.signInWithPassword(
-          email: email,
-          password: password,
-        );
+        await authService.signInWithPassword(email: email, password: password);
       }
       if (mounted) {
         setState(() => _error = null);
@@ -150,7 +144,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     } catch (e, stackTrace) {
       if (!mounted) return;
       try {
-        ref.read(appHealthLoggerProvider).logError(
+        ref
+            .read(appHealthLoggerProvider)
+            .logError(
               'auth',
               'sign_in_or_sign_up_failed',
               e,
@@ -160,8 +156,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       } catch (_) {
         debugPrint('Auth failure: $e');
       }
-      _showError(
-          AppLocalizations.of(context)!.authErrorCredentialsMismatch);
+      _showError(AppLocalizations.of(context)!.authErrorCredentialsMismatch);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -176,12 +171,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     final result = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: LifeTokens.bgPrimary,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+        backgroundColor: LifePalette.of(context).bgPrimary,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        title: Text(
+          AppLocalizations.of(ctx)!.authForgotPasswordTitle,
+          style: LifeType.h2(ctx),
         ),
-        title: Text(AppLocalizations.of(ctx)!.authForgotPasswordTitle,
-            style: LifeType.h2(ctx)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -197,10 +192,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               autofocus: true,
               decoration: InputDecoration(
                 hintText: AppLocalizations.of(ctx)!.authEmailHint,
-                hintStyle: LifeType.body(ctx)
-                    .copyWith(color: LifeTokens.inkTertiary),
+                hintStyle: LifeType.body(
+                  ctx,
+                ).copyWith(color: LifePalette.of(context).inkTertiary),
                 filled: true,
-                fillColor: LifeTokens.bgInset,
+                fillColor: LifePalette.of(context).bgInset,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
                   borderSide: BorderSide.none,
@@ -212,17 +208,21 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text(AppLocalizations.of(ctx)!.authCancel,
-                style: LifeType.body(ctx)
-                    .copyWith(color: LifeTokens.inkTertiary)),
+            child: Text(
+              AppLocalizations.of(ctx)!.authCancel,
+              style: LifeType.body(
+                ctx,
+              ).copyWith(color: LifePalette.of(context).inkTertiary),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: LifeTokens.accent,
-              foregroundColor: LifeTokens.bgPrimary,
+              backgroundColor: LifePalette.of(context).accent,
+              foregroundColor: LifePalette.of(context).bgPrimary,
               elevation: 0,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8)),
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(AppLocalizations.of(ctx)!.authSend),
@@ -244,8 +244,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(
-                AppLocalizations.of(context)!.authResetLinkSent(email))),
+          content: Text(AppLocalizations.of(context)!.authResetLinkSent(email)),
+        ),
       );
     } catch (e) {
       if (!context.mounted) return;
@@ -258,11 +258,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     final showValidation =
         _mode == AuthMode.signUp && _passwordController.text.isNotEmpty;
 
-    final signUpBlocked = _mode == AuthMode.signUp &&
+    final signUpBlocked =
+        _mode == AuthMode.signUp &&
         !PasswordPolicy.isValid(_passwordController.text);
 
     return Scaffold(
-      backgroundColor: LifeTokens.bgPrimary,
+      backgroundColor: LifePalette.of(context).bgPrimary,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(32, 14, 32, 36),
@@ -278,11 +279,16 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     InkWell(
                       onTap: () => Navigator.of(context).maybePop(),
                       borderRadius: BorderRadius.circular(20),
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(
-                            horizontal: 4, vertical: 6),
-                        child: Icon(Icons.arrow_back_ios_new,
-                            size: 16, color: LifeTokens.inkPrimary),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 4,
+                          vertical: 6,
+                        ),
+                        child: Icon(
+                          Icons.arrow_back_ios_new,
+                          size: 16,
+                          color: LifePalette.of(context).inkPrimary,
+                        ),
                       ),
                     ),
                   const SizedBox(height: 28),
@@ -300,7 +306,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     AppLocalizations.of(context)!.authWelcomeSubtitle,
                     style: LifeType.aiVoice(context).copyWith(
                       fontSize: 16,
-                      color: LifeTokens.inkSecondary,
+                      color: LifePalette.of(context).inkSecondary,
                     ),
                   ),
                   const SizedBox(height: 36),
@@ -325,7 +331,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       keyboardType: TextInputType.emailAddress,
                       style: LifeType.body(context).copyWith(fontSize: 15),
                       decoration: _inputDecoration(
-                          AppLocalizations.of(context)!.authEmailSampleHint),
+                        AppLocalizations.of(context)!.authEmailSampleHint,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 18),
@@ -337,11 +344,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         ? GestureDetector(
                             onTap: () => _showForgotPasswordDialog(context),
                             child: Text(
-                              AppLocalizations.of(context)!
-                                  .authForgotPasswordLink,
+                              AppLocalizations.of(
+                                context,
+                              )!.authForgotPasswordLink,
                               style: LifeType.caption(context).copyWith(
                                 fontSize: 13,
-                                color: LifeTokens.inkSecondary,
+                                color: LifePalette.of(context).inkSecondary,
                               ),
                             ),
                           )
@@ -365,8 +373,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     _PasswordStrengthBar(strength: _passwordStrength),
                     const SizedBox(height: 10),
                     ...PasswordPolicy.rules.map((rule) {
-                      final passed =
-                          !_passwordFailures.any((f) => f.id == rule.id);
+                      final passed = !_passwordFailures.any(
+                        (f) => f.id == rule.id,
+                      );
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 4),
                         child: Row(
@@ -377,8 +386,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 color: passed
-                                    ? LifeTokens.success
-                                    : LifeTokens.inkTertiary,
+                                    ? LifePalette.of(context).success
+                                    : LifePalette.of(context).inkTertiary,
                               ),
                             ),
                             const SizedBox(width: 8),
@@ -387,8 +396,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                               style: LifeType.caption(context).copyWith(
                                 fontSize: 11.5,
                                 color: passed
-                                    ? LifeTokens.inkSecondary
-                                    : LifeTokens.inkTertiary,
+                                    ? LifePalette.of(context).inkSecondary
+                                    : LifePalette.of(context).inkTertiary,
                               ),
                             ),
                           ],
@@ -400,21 +409,25 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   if (_notice != null) ...[
                     const SizedBox(height: 14),
                     Container(
-                      padding:
-                          const EdgeInsets.fromLTRB(14, 10, 14, 10),
-                      decoration: const BoxDecoration(
+                      padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+                      decoration: BoxDecoration(
                         border: Border(
                           left: BorderSide(
-                              color: LifeTokens.accent, width: 2),
+                            color: LifePalette.of(context).accent,
+                            width: 2,
+                          ),
                         ),
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Padding(
-                            padding: EdgeInsets.only(top: 2),
-                            child: Icon(Icons.mark_email_unread_outlined,
-                                size: 16, color: LifeTokens.accent),
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2),
+                            child: Icon(
+                              Icons.mark_email_unread_outlined,
+                              size: 16,
+                              color: LifePalette.of(context).accent,
+                            ),
                           ),
                           const SizedBox(width: 8),
                           Expanded(
@@ -422,7 +435,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                               _notice!,
                               style: LifeType.aiVoice(context).copyWith(
                                 fontSize: 14,
-                                color: LifeTokens.inkSecondary,
+                                color: LifePalette.of(context).inkSecondary,
                               ),
                             ),
                           ),
@@ -434,12 +447,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   if (_error != null) ...[
                     const SizedBox(height: 14),
                     Container(
-                      padding:
-                          const EdgeInsets.fromLTRB(14, 10, 14, 10),
-                      decoration: const BoxDecoration(
+                      padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+                      decoration: BoxDecoration(
                         border: Border(
                           left: BorderSide(
-                              color: LifeTokens.danger, width: 2),
+                            color: LifePalette.of(context).danger,
+                            width: 2,
+                          ),
                         ),
                       ),
                       child: Column(
@@ -449,7 +463,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             AppLocalizations.of(context)!.authErrorLabel,
                             style: LifeType.sectionLabel(context).copyWith(
                               fontSize: 10,
-                              color: LifeTokens.danger,
+                              color: LifePalette.of(context).danger,
                             ),
                           ),
                           const SizedBox(height: 4),
@@ -457,7 +471,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             _error!,
                             style: LifeType.aiVoice(context).copyWith(
                               fontSize: 14,
-                              color: LifeTokens.inkSecondary,
+                              color: LifePalette.of(context).inkSecondary,
                             ),
                           ),
                         ],
@@ -473,25 +487,29 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     height: 50,
                     child: FilledButton(
                       key: const Key('auth_submit'),
-                      onPressed:
-                          _loading || signUpBlocked ? null : _handleAuth,
+                      onPressed: _loading || signUpBlocked ? null : _handleAuth,
                       style: FilledButton.styleFrom(
-                        backgroundColor: LifeTokens.accent,
-                        disabledBackgroundColor: LifeTokens.bgInset,
-                        foregroundColor: LifeTokens.bgPrimary,
-                        disabledForegroundColor: LifeTokens.inkTertiary,
+                        backgroundColor: LifePalette.of(context).accent,
+                        disabledBackgroundColor: LifePalette.of(
+                          context,
+                        ).bgInset,
+                        foregroundColor: LifePalette.of(context).bgPrimary,
+                        disabledForegroundColor: LifePalette.of(
+                          context,
+                        ).inkTertiary,
                         shape: const StadiumBorder(),
-                        textStyle: LifeType.body(context).copyWith(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500,
-                        ),
+                        textStyle: LifeType.body(
+                          context,
+                        ).copyWith(fontSize: 15, fontWeight: FontWeight.w500),
                       ),
                       child: Text(
                         _loading
                             ? '…'
                             : (_mode == AuthMode.signUp
-                                ? AppLocalizations.of(context)!.authCreateAccount
-                                : AppLocalizations.of(context)!.authSignIn),
+                                  ? AppLocalizations.of(
+                                      context,
+                                    )!.authCreateAccount
+                                  : AppLocalizations.of(context)!.authSignIn),
                       ),
                     ),
                   ),
@@ -507,37 +525,43 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         TextSpan(
                           style: LifeType.caption(context).copyWith(
                             fontSize: 11,
-                            color: LifeTokens.inkTertiary,
+                            color: LifePalette.of(context).inkTertiary,
                             height: 1.55,
                           ),
                           children: [
                             TextSpan(
-                                text: AppLocalizations.of(context)!
-                                    .authLegalPrefix),
+                              text: AppLocalizations.of(
+                                context,
+                              )!.authLegalPrefix,
+                            ),
                             TextSpan(
-                              text:
-                                  AppLocalizations.of(context)!.authTermsOfUse,
+                              text: AppLocalizations.of(
+                                context,
+                              )!.authTermsOfUse,
                               recognizer: _termsTap,
-                              style: const TextStyle(
-                                color: LifeTokens.inkSecondary,
+                              style: TextStyle(
+                                color: LifePalette.of(context).inkSecondary,
                                 decoration: TextDecoration.underline,
                               ),
                             ),
                             TextSpan(
-                                text:
-                                    AppLocalizations.of(context)!.authLegalAnd),
+                              text: AppLocalizations.of(context)!.authLegalAnd,
+                            ),
                             TextSpan(
-                              text: AppLocalizations.of(context)!
-                                  .authPrivacyPolicy,
+                              text: AppLocalizations.of(
+                                context,
+                              )!.authPrivacyPolicy,
                               recognizer: _privacyTap,
-                              style: const TextStyle(
-                                color: LifeTokens.inkSecondary,
+                              style: TextStyle(
+                                color: LifePalette.of(context).inkSecondary,
                                 decoration: TextDecoration.underline,
                               ),
                             ),
                             TextSpan(
-                                text: AppLocalizations.of(context)!
-                                    .authLegalSuffix),
+                              text: AppLocalizations.of(
+                                context,
+                              )!.authLegalSuffix,
+                            ),
                           ],
                         ),
                         textAlign: TextAlign.center,
@@ -556,27 +580,32 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   InputDecoration _inputDecoration(String hint, {bool error = false}) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(color: LifeTokens.inkTertiary),
+      hintStyle: TextStyle(color: LifePalette.of(context).inkTertiary),
       filled: true,
-      fillColor: LifeTokens.bgInset,
-      contentPadding:
-          const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      fillColor: LifePalette.of(context).bgInset,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
         borderSide: BorderSide(
-          color: error ? LifeTokens.danger : LifeTokens.line,
+          color: error
+              ? LifePalette.of(context).danger
+              : LifePalette.of(context).line,
         ),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
         borderSide: BorderSide(
-          color: error ? LifeTokens.danger : LifeTokens.line,
+          color: error
+              ? LifePalette.of(context).danger
+              : LifePalette.of(context).line,
         ),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
         borderSide: BorderSide(
-          color: error ? LifeTokens.danger : LifeTokens.inkPrimary,
+          color: error
+              ? LifePalette.of(context).danger
+              : LifePalette.of(context).inkPrimary,
         ),
       ),
     );
@@ -595,8 +624,10 @@ class _Field extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label,
-            style: LifeType.sectionLabel(context).copyWith(fontSize: 11)),
+        Text(
+          label,
+          style: LifeType.sectionLabel(context).copyWith(fontSize: 11),
+        ),
         const SizedBox(height: 8),
         child,
         if (trailing != null) ...[
@@ -624,7 +655,7 @@ class _SegmentControl extends StatelessWidget {
           height: 40,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: on ? LifeTokens.bgPrimary : Colors.transparent,
+            color: on ? LifePalette.of(c).bgPrimary : Colors.transparent,
             borderRadius: BorderRadius.circular(7),
             boxShadow: on
                 ? [
@@ -632,7 +663,7 @@ class _SegmentControl extends StatelessWidget {
                       color: Colors.black.withValues(alpha: 0.04),
                       blurRadius: 2,
                       offset: const Offset(0, 1),
-                    )
+                    ),
                   ]
                 : null,
           ),
@@ -640,7 +671,9 @@ class _SegmentControl extends StatelessWidget {
             label,
             style: LifeType.body(c).copyWith(
               fontSize: 14,
-              color: on ? LifeTokens.inkPrimary : LifeTokens.inkSecondary,
+              color: on
+                  ? LifePalette.of(c).inkPrimary
+                  : LifePalette.of(c).inkSecondary,
             ),
           ),
         ),
@@ -653,16 +686,22 @@ class _SegmentControl extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: LifeTokens.bgElevated,
-        border: Border.all(color: LifeTokens.line),
+        color: LifePalette.of(context).bgElevated,
+        border: Border.all(color: LifePalette.of(context).line),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
         children: [
-          _btn(context, AuthMode.signIn,
-              AppLocalizations.of(context)!.authSignInTab),
-          _btn(context, AuthMode.signUp,
-              AppLocalizations.of(context)!.authSignUpTab),
+          _btn(
+            context,
+            AuthMode.signIn,
+            AppLocalizations.of(context)!.authSignInTab,
+          ),
+          _btn(
+            context,
+            AuthMode.signUp,
+            AppLocalizations.of(context)!.authSignUpTab,
+          ),
         ],
       ),
     );
@@ -683,10 +722,10 @@ class _PasswordStrengthBar extends StatelessWidget {
       PasswordStrength.strong => 1.0,
     };
     final color = switch (strength) {
-      PasswordStrength.none => LifeTokens.line,
-      PasswordStrength.weak => LifeTokens.danger,
-      PasswordStrength.medium => LifeTokens.warning,
-      PasswordStrength.strong => LifeTokens.success,
+      PasswordStrength.none => LifePalette.of(context).line,
+      PasswordStrength.weak => LifePalette.of(context).danger,
+      PasswordStrength.medium => LifePalette.of(context).warning,
+      PasswordStrength.strong => LifePalette.of(context).success,
     };
 
     return Column(
@@ -698,7 +737,7 @@ class _PasswordStrengthBar extends StatelessWidget {
             height: 3,
             child: Stack(
               children: [
-                Container(color: LifeTokens.bgInset),
+                Container(color: LifePalette.of(context).bgInset),
                 FractionallySizedBox(
                   widthFactor: fraction,
                   child: Container(color: color),
@@ -711,10 +750,9 @@ class _PasswordStrengthBar extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             strength.label,
-            style: LifeType.sectionLabel(context).copyWith(
-              fontSize: 10,
-              color: color,
-            ),
+            style: LifeType.sectionLabel(
+              context,
+            ).copyWith(fontSize: 10, color: color),
           ),
         ],
       ],

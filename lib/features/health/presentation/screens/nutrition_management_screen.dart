@@ -20,17 +20,22 @@ class NutritionManagementScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      backgroundColor: LifeTokens.bgPrimary,
+      backgroundColor: LifePalette.of(context).bgPrimary,
       appBar: AppBar(
         title: Text(
           l10n.healthNutritionLabTitle,
-          style: const TextStyle(
-              color: LifeTokens.inkPrimary, fontWeight: FontWeight.w600),
+          style: TextStyle(
+            color: LifePalette.of(context).inkPrimary,
+            fontWeight: FontWeight.w600,
+          ),
         ),
-        backgroundColor: LifeTokens.bgPrimary,
+        backgroundColor: LifePalette.of(context).bgPrimary,
         scrolledUnderElevation: 0,
         elevation: 0,
-        iconTheme: const IconThemeData(color: LifeTokens.inkPrimary, size: 18),
+        iconTheme: IconThemeData(
+          color: LifePalette.of(context).inkPrimary,
+          size: 18,
+        ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.go('/health'),
@@ -53,39 +58,46 @@ class NutritionManagementScreen extends ConsumerWidget {
                       padding: const EdgeInsets.only(bottom: 12),
                       child: Text(
                         state.error!,
-                        style: const TextStyle(color: LifeTokens.danger),
+                        style: TextStyle(color: LifePalette.of(context).danger),
                       ),
                     ),
                   if (state.isLoading)
-                    const Center(
-                        child: Padding(
-                      padding: EdgeInsets.all(24),
-                      child:
-                          CircularProgressIndicator(color: LifeTokens.success),
-                    ))
+                    Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: CircularProgressIndicator(
+                          color: LifePalette.of(context).success,
+                        ),
+                      ),
+                    )
                   else if (state.plans.isEmpty)
                     EmptyState(
                       message: l10n.healthNutritionEmpty,
                       icon: Icons.restaurant_menu,
                     )
                   else
-                    ...state.plans.map((p) => _PlanTile(
-                          plan: p,
-                          onEdit: () => _showPlanForm(context, ref, p),
-                          onDelete: () => ref
-                              .read(nutritionManagementProvider.notifier)
-                              .delete(p.id),
-                        )),
+                    ...state.plans.map(
+                      (p) => _PlanTile(
+                        plan: p,
+                        onEdit: () => _showPlanForm(context, ref, p),
+                        onDelete: () => ref
+                            .read(nutritionManagementProvider.notifier)
+                            .delete(p.id),
+                      ),
+                    ),
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
                     onPressed: () => _showPlanForm(context, ref, null),
-                    icon: const Icon(Icons.add, color: LifeTokens.success),
+                    icon: Icon(
+                      Icons.add,
+                      color: LifePalette.of(context).success,
+                    ),
                     label: Text(
                       l10n.healthNutritionAddPlan,
-                      style: const TextStyle(color: LifeTokens.success),
+                      style: TextStyle(color: LifePalette.of(context).success),
                     ),
                     style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: LifeTokens.success),
+                      side: BorderSide(color: LifePalette.of(context).success),
                     ),
                   ),
                 ],
@@ -98,25 +110,32 @@ class NutritionManagementScreen extends ConsumerWidget {
   }
 
   void _showPlanForm(
-      BuildContext context, WidgetRef ref, NutritionPlanModel? existing) {
+    BuildContext context,
+    WidgetRef ref,
+    NutritionPlanModel? existing,
+  ) {
     final l10n = AppLocalizations.of(context)!;
     final nameC = TextEditingController(text: existing?.name ?? '');
     final notesC = TextEditingController(text: existing?.notes ?? '');
     final caloriesC = TextEditingController(
-        text: (existing?.targetCalories ?? 2000).toInt().toString());
+      text: (existing?.targetCalories ?? 2000).toInt().toString(),
+    );
     final proteinC = TextEditingController(
-        text: (existing?.proteinG ?? 150).toInt().toString());
+      text: (existing?.proteinG ?? 150).toInt().toString(),
+    );
     final carbsC = TextEditingController(
-        text: (existing?.carbsG ?? 250).toInt().toString());
-    final fatsC =
-        TextEditingController(text: (existing?.fatsG ?? 65).toInt().toString());
+      text: (existing?.carbsG ?? 250).toInt().toString(),
+    );
+    final fatsC = TextEditingController(
+      text: (existing?.fatsG ?? 65).toInt().toString(),
+    );
     var type = existing?.type ?? 'daily';
     var meals = existing?.mealCount ?? 4;
     var active = existing?.isActive ?? true;
 
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: LifeTokens.bgElevated,
+      backgroundColor: LifePalette.of(context).bgElevated,
       isScrollControlled: true,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setState) => Padding(
@@ -133,8 +152,8 @@ class NutritionManagementScreen extends ConsumerWidget {
                   existing == null
                       ? l10n.healthNutritionNewPlan
                       : l10n.healthNutritionEditPlan,
-                  style: const TextStyle(
-                    color: LifeTokens.inkPrimary,
+                  style: TextStyle(
+                    color: LifePalette.of(context).inkPrimary,
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
@@ -144,22 +163,26 @@ class NutritionManagementScreen extends ConsumerWidget {
                   controller: nameC,
                   decoration: InputDecoration(
                     labelText: l10n.healthNutritionPlanName,
-                    labelStyle: const TextStyle(color: LifeTokens.inkTertiary),
+                    labelStyle: TextStyle(
+                      color: LifePalette.of(context).inkTertiary,
+                    ),
                   ),
-                  style: const TextStyle(color: LifeTokens.inkPrimary),
+                  style: TextStyle(color: LifePalette.of(context).inkPrimary),
                 ),
                 const SizedBox(height: 12),
                 DropdownButton<String>(
                   value: type,
-                  dropdownColor: LifeTokens.bgElevated,
-                  style: const TextStyle(color: LifeTokens.inkPrimary),
+                  dropdownColor: LifePalette.of(context).bgElevated,
+                  style: TextStyle(color: LifePalette.of(context).inkPrimary),
                   items: [
                     DropdownMenuItem(
-                        value: 'daily',
-                        child: Text(l10n.healthNutritionTypeDaily)),
+                      value: 'daily',
+                      child: Text(l10n.healthNutritionTypeDaily),
+                    ),
                     DropdownMenuItem(
-                        value: 'weekly',
-                        child: Text(l10n.healthNutritionTypeWeekly)),
+                      value: 'weekly',
+                      child: Text(l10n.healthNutritionTypeWeekly),
+                    ),
                   ],
                   onChanged: (v) => setState(() => type = v ?? type),
                 ),
@@ -168,47 +191,58 @@ class NutritionManagementScreen extends ConsumerWidget {
                   controller: caloriesC,
                   decoration: InputDecoration(
                     labelText: l10n.healthNutritionTargetCalories,
-                    labelStyle: const TextStyle(color: LifeTokens.inkTertiary),
+                    labelStyle: TextStyle(
+                      color: LifePalette.of(context).inkTertiary,
+                    ),
                   ),
-                  style: const TextStyle(color: LifeTokens.inkPrimary),
+                  style: TextStyle(color: LifePalette.of(context).inkPrimary),
                   keyboardType: TextInputType.number,
                 ),
                 TextField(
                   controller: proteinC,
                   decoration: InputDecoration(
                     labelText: l10n.healthNutritionProteinG,
-                    labelStyle: const TextStyle(color: LifeTokens.inkTertiary),
+                    labelStyle: TextStyle(
+                      color: LifePalette.of(context).inkTertiary,
+                    ),
                   ),
-                  style: const TextStyle(color: LifeTokens.inkPrimary),
+                  style: TextStyle(color: LifePalette.of(context).inkPrimary),
                   keyboardType: TextInputType.number,
                 ),
                 TextField(
                   controller: carbsC,
                   decoration: InputDecoration(
                     labelText: l10n.healthNutritionCarbsG,
-                    labelStyle: const TextStyle(color: LifeTokens.inkTertiary),
+                    labelStyle: TextStyle(
+                      color: LifePalette.of(context).inkTertiary,
+                    ),
                   ),
-                  style: const TextStyle(color: LifeTokens.inkPrimary),
+                  style: TextStyle(color: LifePalette.of(context).inkPrimary),
                   keyboardType: TextInputType.number,
                 ),
                 TextField(
                   controller: fatsC,
                   decoration: InputDecoration(
                     labelText: l10n.healthNutritionFatsG,
-                    labelStyle: const TextStyle(color: LifeTokens.inkTertiary),
+                    labelStyle: TextStyle(
+                      color: LifePalette.of(context).inkTertiary,
+                    ),
                   ),
-                  style: const TextStyle(color: LifeTokens.inkPrimary),
+                  style: TextStyle(color: LifePalette.of(context).inkPrimary),
                   keyboardType: TextInputType.number,
                 ),
                 DropdownButton<int>(
                   value: meals.clamp(1, 6),
-                  dropdownColor: LifeTokens.bgElevated,
-                  style: const TextStyle(color: LifeTokens.inkPrimary),
+                  dropdownColor: LifePalette.of(context).bgElevated,
+                  style: TextStyle(color: LifePalette.of(context).inkPrimary),
                   hint: Text(l10n.healthNutritionMealsPerDay),
                   items: List.generate(6, (i) => i + 1)
-                      .map((i) => DropdownMenuItem(
+                      .map(
+                        (i) => DropdownMenuItem(
                           value: i,
-                          child: Text(l10n.healthNutritionMealsCount(i))))
+                          child: Text(l10n.healthNutritionMealsCount(i)),
+                        ),
+                      )
                       .toList(),
                   onChanged: (v) => setState(() => meals = v ?? meals),
                 ),
@@ -216,9 +250,11 @@ class NutritionManagementScreen extends ConsumerWidget {
                   controller: notesC,
                   decoration: InputDecoration(
                     labelText: l10n.healthNutritionNotes,
-                    labelStyle: const TextStyle(color: LifeTokens.inkTertiary),
+                    labelStyle: TextStyle(
+                      color: LifePalette.of(context).inkTertiary,
+                    ),
                   ),
-                  style: const TextStyle(color: LifeTokens.inkPrimary),
+                  style: TextStyle(color: LifePalette.of(context).inkPrimary),
                   maxLines: 2,
                 ),
                 Row(
@@ -226,10 +262,14 @@ class NutritionManagementScreen extends ConsumerWidget {
                     Checkbox(
                       value: active,
                       onChanged: (v) => setState(() => active = v ?? true),
-                      activeColor: LifeTokens.success,
+                      activeColor: LifePalette.of(context).success,
                     ),
-                    Text(l10n.healthNutritionActive,
-                        style: const TextStyle(color: LifeTokens.inkSecondary)),
+                    Text(
+                      l10n.healthNutritionActive,
+                      style: TextStyle(
+                        color: LifePalette.of(context).inkSecondary,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -237,8 +277,9 @@ class NutritionManagementScreen extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     TextButton(
-                        onPressed: () => Navigator.pop(ctx),
-                        child: Text(l10n.healthNutritionCancel)),
+                      onPressed: () => Navigator.pop(ctx),
+                      child: Text(l10n.healthNutritionCancel),
+                    ),
                     const SizedBox(width: 8),
                     FilledButton(
                       onPressed: () {
@@ -315,8 +356,8 @@ class _PlanTile extends StatelessWidget {
               Expanded(
                 child: Text(
                   plan.name,
-                  style: const TextStyle(
-                    color: LifeTokens.inkPrimary,
+                  style: TextStyle(
+                    color: LifePalette.of(context).inkPrimary,
                     fontWeight: FontWeight.w600,
                     fontSize: 14,
                   ),
@@ -324,8 +365,11 @@ class _PlanTile extends StatelessWidget {
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.delete_outline,
-                    color: LifeTokens.danger, size: 20),
+                icon: Icon(
+                  Icons.delete_outline,
+                  color: LifePalette.of(context).danger,
+                  size: 20,
+                ),
                 onPressed: onDelete,
               ),
             ],
@@ -333,8 +377,10 @@ class _PlanTile extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             '${plan.targetCalories.toInt()} ${l10n.healthNutritionKcalShort} · P ${plan.proteinG.toInt()}g C ${plan.carbsG.toInt()}g F ${plan.fatsG.toInt()}g',
-            style: const TextStyle(
-                color: LifeTokens.inkSecondary, fontSize: 12),
+            style: TextStyle(
+              color: LifePalette.of(context).inkSecondary,
+              fontSize: 12,
+            ),
           ),
         ],
       ),

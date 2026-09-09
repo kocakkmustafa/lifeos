@@ -32,7 +32,7 @@ Future<void> _showLogSheet({
   required BuildContext context,
   required String title,
   required List<Widget> Function(BuildContext, void Function(void Function()))
-      fields,
+  fields,
   required Future<void> Function() onSave,
   required bool Function() validate,
   // Adversarial tur (2026-07-28, R4): sheet'ler her açılışta 1-5
@@ -43,7 +43,7 @@ Future<void> _showLogSheet({
   await showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: LifeTokens.bgPrimary,
+    backgroundColor: LifePalette.of(context).bgPrimary,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
@@ -71,7 +71,7 @@ class _LogSheetBody extends StatefulWidget {
 
   final String title;
   final List<Widget> Function(BuildContext, void Function(void Function()))
-      fields;
+  fields;
   final Future<void> Function() onSave;
   final bool Function() validate;
 
@@ -102,24 +102,31 @@ class _LogSheetBodyState extends State<_LogSheetBody> {
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: LifeTokens.line,
+                    color: LifePalette.of(context).line,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
               ),
               const SizedBox(height: 16),
-              Text(widget.title,
-                  style: LifeType.h2(context).copyWith(fontSize: 18)),
+              Text(
+                widget.title,
+                style: LifeType.h2(context).copyWith(fontSize: 18),
+              ),
               const SizedBox(height: 4),
-              Text(l10n.healthLogSheetSubtitle,
-                  style: LifeType.caption(context)),
+              Text(
+                l10n.healthLogSheetSubtitle,
+                style: LifeType.caption(context),
+              ),
               const SizedBox(height: LifeTokens.space4),
               ...widget.fields(context, setState),
               if (_showValidation && !widget.validate()) ...[
                 const SizedBox(height: 8),
-                Text(l10n.healthLogPositiveNumber,
-                    style: LifeType.caption(context)
-                        .copyWith(color: LifeTokens.danger)),
+                Text(
+                  l10n.healthLogPositiveNumber,
+                  style: LifeType.caption(
+                    context,
+                  ).copyWith(color: LifePalette.of(context).danger),
+                ),
               ],
               const SizedBox(height: LifeTokens.space5),
               LifeButton.accent(
@@ -145,6 +152,7 @@ class _LogSheetBodyState extends State<_LogSheetBody> {
     final navigator = Navigator.of(context);
     final savedText = l10n.healthLogSavedSnack;
     final failedText = l10n.healthLogFailedSnack;
+    final failureColor = LifePalette.of(context).danger;
 
     try {
       await widget.onSave();
@@ -153,10 +161,9 @@ class _LogSheetBodyState extends State<_LogSheetBody> {
       // KAPANMAZ — kullanıcının girdisi tek nüshadır.
       if (!mounted) return;
       setState(() => _saving = false);
-      messenger.showSnackBar(SnackBar(
-        content: Text(failedText),
-        backgroundColor: LifeTokens.danger,
-      ));
+      messenger.showSnackBar(
+        SnackBar(content: Text(failedText), backgroundColor: failureColor),
+      );
       return;
     }
 
@@ -176,11 +183,14 @@ Widget _numField(
     padding: const EdgeInsets.only(bottom: 12),
     child: TextField(
       controller: controller,
-      keyboardType:
-          TextInputType.numberWithOptions(decimal: decimal, signed: false),
+      keyboardType: TextInputType.numberWithOptions(
+        decimal: decimal,
+        signed: false,
+      ),
       inputFormatters: [
         FilteringTextInputFormatter.allow(
-            decimal ? RegExp(r'[0-9.,]') : RegExp(r'[0-9]')),
+          decimal ? RegExp(r'[0-9.,]') : RegExp(r'[0-9]'),
+        ),
       ],
       decoration: InputDecoration(labelText: label),
     ),
@@ -263,8 +273,7 @@ Future<void> showWorkoutLogSheet(BuildContext context, WidgetRef ref) {
     context: context,
     title: AppLocalizations.of(context)!.healthLogWorkoutTitle,
     controllers: [nameCtrl, durationCtrl, caloriesCtrl],
-    validate: () =>
-        _int(durationCtrl) > 0 && !_isUnparseable(caloriesCtrl),
+    validate: () => _int(durationCtrl) > 0 && !_isUnparseable(caloriesCtrl),
     fields: (ctx, setSheetState) {
       final l10n = AppLocalizations.of(ctx)!;
       return [
@@ -288,14 +297,18 @@ Future<void> showWorkoutLogSheet(BuildContext context, WidgetRef ref) {
     },
     onSave: () async {
       final name = nameCtrl.text.trim();
-      await ref.read(healthRepoV2Provider).saveWorkout(WorkoutRecord(
-            date: DateTime.now(),
-            type: type,
-            sessionName: name.isEmpty ? null : name,
-            durationMinutes: _int(durationCtrl),
-            // Boş bırakıldıysa 0 — süreden kalori TAHMİN EDİLMEZ.
-            caloriesBurned: _int(caloriesCtrl),
-          ));
+      await ref
+          .read(healthRepoV2Provider)
+          .saveWorkout(
+            WorkoutRecord(
+              date: DateTime.now(),
+              type: type,
+              sessionName: name.isEmpty ? null : name,
+              durationMinutes: _int(durationCtrl),
+              // Boş bırakıldıysa 0 — süreden kalori TAHMİN EDİLMEZ.
+              caloriesBurned: _int(caloriesCtrl),
+            ),
+          );
       ref.invalidate(workoutsProvider);
       ref.invalidate(trainingEntriesProvider);
     },
@@ -331,13 +344,17 @@ Future<void> showCardioLogSheet(BuildContext context, WidgetRef ref) {
       ];
     },
     onSave: () async {
-      await ref.read(healthRepoV2Provider).saveCardioSession(CardioRecord(
-            date: DateTime.now(),
-            activityName: activityCtrl.text.trim(),
-            durationMinutes: _int(durationCtrl),
-            distanceKm: _doubleOrNull(distanceCtrl),
-            caloriesBurned: _int(caloriesCtrl),
-          ));
+      await ref
+          .read(healthRepoV2Provider)
+          .saveCardioSession(
+            CardioRecord(
+              date: DateTime.now(),
+              activityName: activityCtrl.text.trim(),
+              durationMinutes: _int(durationCtrl),
+              distanceKm: _doubleOrNull(distanceCtrl),
+              caloriesBurned: _int(caloriesCtrl),
+            ),
+          );
       ref.invalidate(cardioSessionsProvider);
       ref.invalidate(trainingEntriesProvider);
     },
@@ -356,13 +373,13 @@ const _mealTypes = <MealType>[
 ];
 
 String mealTypeLabel(AppLocalizations l10n, MealType type) => switch (type) {
-      MealType.breakfast => l10n.mealBreakfast,
-      MealType.lunch => l10n.mealLunch,
-      MealType.dinner => l10n.mealDinner,
-      MealType.snack => l10n.mealSnack,
-      MealType.preworkout => l10n.mealPreWorkout,
-      MealType.postworkout => l10n.mealPostWorkout,
-    };
+  MealType.breakfast => l10n.mealBreakfast,
+  MealType.lunch => l10n.mealLunch,
+  MealType.dinner => l10n.mealDinner,
+  MealType.snack => l10n.mealSnack,
+  MealType.preworkout => l10n.mealPreWorkout,
+  MealType.postworkout => l10n.mealPostWorkout,
+};
 
 Future<void> showMealLogSheet(BuildContext context, WidgetRef ref) {
   final nameCtrl = TextEditingController();
@@ -410,16 +427,20 @@ Future<void> showMealLogSheet(BuildContext context, WidgetRef ref) {
       // Yalnız ÖĞÜN kaydı yazılır. `HealthDailyLogs` gün toplamı AI
       // günlüğünün yazdığı AYRI bir yüzey; buradan ezmek, kullanıcının AI
       // ile girdiği günlük toplamı yok ederdi (farklı granülerlik).
-      await ref.read(healthRepoV2Provider).saveNutritionRecord(NutritionRecord(
-            date: now,
-            mealTime: now,
-            mealType: type,
-            mealName: name.isEmpty ? null : name,
-            calories: _int(caloriesCtrl),
-            proteinG: _double(proteinCtrl),
-            carbsG: _double(carbsCtrl),
-            fatG: _double(fatCtrl),
-          ));
+      await ref
+          .read(healthRepoV2Provider)
+          .saveNutritionRecord(
+            NutritionRecord(
+              date: now,
+              mealTime: now,
+              mealType: type,
+              mealName: name.isEmpty ? null : name,
+              calories: _int(caloriesCtrl),
+              proteinG: _double(proteinCtrl),
+              carbsG: _double(carbsCtrl),
+              fatG: _double(fatCtrl),
+            ),
+          );
       ref.invalidate(nutritionRecordsProvider);
     },
   );
@@ -487,12 +508,16 @@ Future<void> showVitalLogSheet(BuildContext context, WidgetRef ref) {
       ];
     },
     onSave: () async {
-      await ref.read(healthRepoV2Provider).saveBiometric(BiometricReading(
-            timestamp: DateTime.now(),
-            metricKey: metricKey,
-            value: _double(valueCtrl),
-            unit: vitalUnits[metricKey] ?? '',
-          ));
+      await ref
+          .read(healthRepoV2Provider)
+          .saveBiometric(
+            BiometricReading(
+              timestamp: DateTime.now(),
+              metricKey: metricKey,
+              value: _double(valueCtrl),
+              unit: vitalUnits[metricKey] ?? '',
+            ),
+          );
       ref.invalidate(latestVitalsProvider);
     },
   );

@@ -23,17 +23,18 @@ import 'package:lifeos/shared/design/tokens.dart';
 
 /// Loads a single routine + its log history for the detail screen.
 final _routineDetailProvider = FutureProvider.autoDispose
-    .family<({Routine routine, List<RoutineLog> logs}), String>(
-  (ref, id) async {
-    final repo = ref.watch(routineRepositoryProvider);
-    final routine = await repo.byId(id);
-    if (routine == null) {
-      throw StateError('Routine not found: $id');
-    }
-    final logs = await repo.logsForRoutine(id, days: 365);
-    return (routine: routine, logs: logs);
-  },
-);
+    .family<({Routine routine, List<RoutineLog> logs}), String>((
+      ref,
+      id,
+    ) async {
+      final repo = ref.watch(routineRepositoryProvider);
+      final routine = await repo.byId(id);
+      if (routine == null) {
+        throw StateError('Routine not found: $id');
+      }
+      final logs = await repo.logsForRoutine(id, days: 365);
+      return (routine: routine, logs: logs);
+    });
 
 /// `/routines/:id` — detail screen for a single routine.
 ///
@@ -56,10 +57,13 @@ class RoutineDetailScreen extends ConsumerWidget {
         error: (e, _) => Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
-            child: Text(l10n.miscLoadFailed(e),
-                style: LifeType.body(context)
-                    .copyWith(color: LifeTokens.danger),
-                textAlign: TextAlign.center),
+            child: Text(
+              l10n.miscLoadFailed(e),
+              style: LifeType.body(
+                context,
+              ).copyWith(color: LifePalette.of(context).danger),
+              textAlign: TextAlign.center,
+            ),
           ),
         ),
         data: (bundle) {
@@ -70,57 +74,70 @@ class RoutineDetailScreen extends ConsumerWidget {
               .map((l) => l.date)
               .toSet();
           // Bilinçli atlanan günler (L2.2) — completion kazanır.
-          final skippedDates = logs
-              .where((l) => l.skipped && !l.completed)
-              .map((l) => l.date)
-              .toSet()
-            ..removeAll(completedDates);
-          final stats = _computeStats(completedDates,
-              skippedDates: skippedDates, routine: r);
+          final skippedDates =
+              logs
+                  .where((l) => l.skipped && !l.completed)
+                  .map((l) => l.date)
+                  .toSet()
+                ..removeAll(completedDates);
+          final stats = _computeStats(
+            completedDates,
+            skippedDates: skippedDates,
+            routine: r,
+          );
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
             children: [
               // Title block
-              Text(r.name,
-                  style: LifeType.h1(context).copyWith(fontSize: 26)),
+              Text(r.name, style: LifeType.h1(context).copyWith(fontSize: 26)),
               const SizedBox(height: 6),
               Wrap(
                 spacing: 6,
                 runSpacing: 6,
                 children: [
                   _Pill(
-                      label: _moduleLabel(context, r.moduleType),
-                      icon: _moduleIcon(r.moduleType),
-                      color: _moduleColor(r.moduleType)),
+                    label: _moduleLabel(context, r.moduleType),
+                    icon: _moduleIcon(r.moduleType),
+                    color: _moduleColor(context, r.moduleType),
+                  ),
                   _Pill(
-                      label: RoutineFrequency.label(
-                          AppLocalizations.of(context)!, r.frequency),
-                      icon: Icons.repeat,
-                      color: LifeTokens.inkSecondary),
+                    label: RoutineFrequency.label(
+                      AppLocalizations.of(context)!,
+                      r.frequency,
+                    ),
+                    icon: Icons.repeat,
+                    color: LifePalette.of(context).inkSecondary,
+                  ),
                   if (r.critical)
                     _Pill(
-                        label: l10n.routinesPillCritical,
-                        icon: Icons.priority_high,
-                        color: LifeTokens.accent),
+                      label: l10n.routinesPillCritical,
+                      icon: Icons.priority_high,
+                      color: LifePalette.of(context).accent,
+                    ),
                   _Pill(
-                      label: r.streakType == 'flexible'
-                          ? l10n.routinesPillGentleStreak
-                          : l10n.routinesPillStrictStreak,
-                      icon: r.streakType == 'flexible'
-                          ? Icons.spa
-                          : Icons.local_fire_department,
-                      color: LifeTokens.inkSecondary),
+                    label: r.streakType == 'flexible'
+                        ? l10n.routinesPillGentleStreak
+                        : l10n.routinesPillStrictStreak,
+                    icon: r.streakType == 'flexible'
+                        ? Icons.spa
+                        : Icons.local_fire_department,
+                    color: LifePalette.of(context).inkSecondary,
+                  ),
                   if (_reminderTimeOf(r) != null)
                     _Pill(
-                        label: l10n.routinesEveryDayAt(_reminderTimeOf(r)!),
-                        icon: Icons.alarm,
-                        color: LifeTokens.accent),
+                      label: l10n.routinesEveryDayAt(_reminderTimeOf(r)!),
+                      icon: Icons.alarm,
+                      color: LifePalette.of(context).accent,
+                    ),
                   if (_typeLabelOf(r, l10n) != null)
                     _Pill(
-                        label: _typeLabelOf(r, l10n)!,
-                        icon: _typeIconOf(r),
-                        color: LifeTokens.accent.withValues(alpha: 0.85)),
+                      label: _typeLabelOf(r, l10n)!,
+                      icon: _typeIconOf(r),
+                      color: LifePalette.of(
+                        context,
+                      ).accent.withValues(alpha: 0.85),
+                    ),
                 ],
               ),
 
@@ -153,19 +170,24 @@ class RoutineDetailScreen extends ConsumerWidget {
               const SizedBox(height: LifeTokens.space6),
 
               // Heatmap
-              Text(l10n.routinesHeatmapSectionLabel,
-                  style: LifeType.sectionLabel(context)),
+              Text(
+                l10n.routinesHeatmapSectionLabel,
+                style: LifeType.sectionLabel(context),
+              ),
               const SizedBox(height: LifeTokens.space2),
               RoutineHeatmap(
-                  completedDates: completedDates,
-                  skippedDates: skippedDates),
+                completedDates: completedDates,
+                skippedDates: skippedDates,
+              ),
 
               const SizedBox(height: LifeTokens.space6),
 
               // Consistency trend — 7-day rolling completion rate (smooths the
               // fragile binary streak so one missed day doesn't erase progress)
-              Text(l10n.routinesConsistencySectionLabel,
-                  style: LifeType.sectionLabel(context)),
+              Text(
+                l10n.routinesConsistencySectionLabel,
+                style: LifeType.sectionLabel(context),
+              ),
               const SizedBox(height: LifeTokens.space2),
               _ConsistencyChart(completedDates: completedDates),
 
@@ -182,15 +204,24 @@ class RoutineDetailScreen extends ConsumerWidget {
                   // ignore: unused_result
                   ref.refresh(_routineDetailProvider(routineId));
                 },
-                icon: const Icon(Icons.edit_outlined,
-                    size: 18, color: LifeTokens.accent),
-                label: Text(l10n.routinesEditButton,
-                    style: LifeType.body(context).copyWith(
-                        color: LifeTokens.accent,
-                        fontWeight: FontWeight.w600)),
+                icon: Icon(
+                  Icons.edit_outlined,
+                  size: 18,
+                  color: LifePalette.of(context).accent,
+                ),
+                label: Text(
+                  l10n.routinesEditButton,
+                  style: LifeType.body(context).copyWith(
+                    color: LifePalette.of(context).accent,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
                 style: OutlinedButton.styleFrom(
                   side: BorderSide(
-                      color: LifeTokens.accent.withValues(alpha: 0.6)),
+                    color: LifePalette.of(
+                      context,
+                    ).accent.withValues(alpha: 0.6),
+                  ),
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
@@ -218,10 +249,16 @@ class RoutineDetailScreen extends ConsumerWidget {
                   final completedAt = DateTime.now();
                   await ref
                       .read(routineRepositoryProvider)
-                      .markCompleted(r.id, completedAt,
-                          value: value, note: note);
+                      .markCompleted(
+                        r.id,
+                        completedAt,
+                        value: value,
+                        note: note,
+                      );
                   // Beyin köprüsü: elle giriş beyni de besler → içgörü/öneri.
-                  await ref.read(routineBrainSyncProvider).ingestCompletion(
+                  await ref
+                      .read(routineBrainSyncProvider)
+                      .ingestCompletion(
                         routineId: r.id,
                         date: completedAt,
                         value: value,
@@ -232,21 +269,25 @@ class RoutineDetailScreen extends ConsumerWidget {
                   // ignore: unused_result
                   ref.refresh(activeRoutinesProvider);
                   if (!context.mounted) return;
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                    behavior: SnackBarBehavior.floating,
-                    content: Text(l10n.routinesCompletedSnack(r.name)),
-                    duration: const Duration(milliseconds: 1400),
-                  ));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      behavior: SnackBarBehavior.floating,
+                      content: Text(l10n.routinesCompletedSnack(r.name)),
+                      duration: const Duration(milliseconds: 1400),
+                    ),
+                  );
                 },
                 icon: const Icon(Icons.check_circle, size: 20),
-                label: Text(l10n.routinesCompleteTodayButton,
-                    style: LifeType.body(context).copyWith(
-                      color: LifeTokens.bgPrimary,
-                      fontWeight: FontWeight.w600,
-                    )),
+                label: Text(
+                  l10n.routinesCompleteTodayButton,
+                  style: LifeType.body(context).copyWith(
+                    color: LifePalette.of(context).bgPrimary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: LifeTokens.accent,
-                  foregroundColor: LifeTokens.bgPrimary,
+                  backgroundColor: LifePalette.of(context).accent,
+                  foregroundColor: LifePalette.of(context).bgPrimary,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
@@ -265,21 +306,21 @@ class RoutineDetailScreen extends ConsumerWidget {
                       content: Text(l10n.routinesDeleteConfirm(r.name)),
                       actions: [
                         TextButton(
-                            onPressed: () => Navigator.pop(ctx, false),
-                            child: Text(l10n.routinesDeleteCancel)),
+                          onPressed: () => Navigator.pop(ctx, false),
+                          child: Text(l10n.routinesDeleteCancel),
+                        ),
                         FilledButton(
                           onPressed: () => Navigator.pop(ctx, true),
                           style: FilledButton.styleFrom(
-                              backgroundColor: LifeTokens.danger),
+                            backgroundColor: LifePalette.of(context).danger,
+                          ),
                           child: Text(l10n.routinesDeleteConfirmButton),
                         ),
                       ],
                     ),
                   );
                   if (confirmed != true) return;
-                  await ref
-                      .read(routineRepositoryProvider)
-                      .softDelete(r.id);
+                  await ref.read(routineRepositoryProvider).softDelete(r.id);
                   await ref
                       .read(routineNotificationServiceProvider)
                       .cancel(r.id);
@@ -287,17 +328,26 @@ class RoutineDetailScreen extends ConsumerWidget {
                   ref.refresh(activeRoutinesProvider);
                   if (!context.mounted) return;
                   context.pop();
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                    behavior: SnackBarBehavior.floating,
-                    content: Text(l10n.routinesDeletedSnack(r.name)),
-                  ));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      behavior: SnackBarBehavior.floating,
+                      content: Text(l10n.routinesDeletedSnack(r.name)),
+                    ),
+                  );
                 },
-                icon: Icon(Icons.delete_outline,
-                    size: 18,
-                    color: LifeTokens.danger.withValues(alpha: 0.85)),
-                label: Text(l10n.routinesDeleteRoutineButton,
-                    style: LifeType.body(context).copyWith(
-                        color: LifeTokens.danger.withValues(alpha: 0.85))),
+                icon: Icon(
+                  Icons.delete_outline,
+                  size: 18,
+                  color: LifePalette.of(context).danger.withValues(alpha: 0.85),
+                ),
+                label: Text(
+                  l10n.routinesDeleteRoutineButton,
+                  style: LifeType.body(context).copyWith(
+                    color: LifePalette.of(
+                      context,
+                    ).danger.withValues(alpha: 0.85),
+                  ),
+                ),
               ),
             ],
           );
@@ -309,11 +359,18 @@ class RoutineDetailScreen extends ConsumerWidget {
   /// v2 L2.1: yerel walk-back hesabı (3. paralel streak motoru) söküldü —
   /// TEK doğruluk kaynağı `RoutineComputeService.computeRoutineStreak`
   /// (programlı-gün ekseni + grace motoru; Today kartıyla artık aynı sayı).
-  _Stats _computeStats(Set<String> completedDates,
-      {Set<String> skippedDates = const {}, required Routine routine}) {
+  _Stats _computeStats(
+    Set<String> completedDates, {
+    Set<String> skippedDates = const {},
+    required Routine routine,
+  }) {
     if (completedDates.isEmpty) {
       return const _Stats(
-          currentStreak: 0, longestStreak: 0, last30Count: 0, strength: 0);
+        currentStreak: 0,
+        longestStreak: 0,
+        last30Count: 0,
+        strength: 0,
+      );
     }
     final today = DateTime.now();
     const svc = RoutineComputeService();
@@ -329,8 +386,10 @@ class RoutineDetailScreen extends ConsumerWidget {
     );
 
     final thirty = today.subtract(const Duration(days: 30));
-    final last30 =
-        completedDates.map(DateTime.parse).where((d) => d.isAfter(thirty)).length;
+    final last30 = completedDates
+        .map(DateTime.parse)
+        .where((d) => d.isAfter(thirty))
+        .length;
 
     return _Stats(
       currentStreak: streak.current,
@@ -431,45 +490,47 @@ class RoutineDetailScreen extends ConsumerWidget {
       return const [];
     }
 
-    final tagParts = <String>[
-      ?framework,
-      ?author,
-    ];
+    final tagParts = <String>[?framework, ?author];
 
     return [
       const SizedBox(height: LifeTokens.space4),
       Container(
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
         decoration: BoxDecoration(
-          color: LifeTokens.accentSoft.withValues(alpha: 0.30),
+          color: LifePalette.of(context).accentSoft.withValues(alpha: 0.30),
           borderRadius: BorderRadius.circular(10),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(children: [
-              Icon(Icons.menu_book_outlined,
+            Row(
+              children: [
+                Icon(
+                  Icons.menu_book_outlined,
                   size: 14,
-                  color: LifeTokens.inkSecondary.withValues(alpha: 0.9)),
-              const SizedBox(width: 6),
-              Text(
-                AppLocalizations.of(context)!.routinesTemplateSourceLabel,
-                style: LifeType.caption(context).copyWith(
-                  fontSize: 10,
-                  letterSpacing: 0.8,
-                  fontWeight: FontWeight.w700,
-                  color: LifeTokens.inkSecondary,
+                  color: LifePalette.of(
+                    context,
+                  ).inkSecondary.withValues(alpha: 0.9),
                 ),
-              ),
-            ]),
+                const SizedBox(width: 6),
+                Text(
+                  AppLocalizations.of(context)!.routinesTemplateSourceLabel,
+                  style: LifeType.caption(context).copyWith(
+                    fontSize: 10,
+                    letterSpacing: 0.8,
+                    fontWeight: FontWeight.w700,
+                    color: LifePalette.of(context).inkSecondary,
+                  ),
+                ),
+              ],
+            ),
             if (tagParts.isNotEmpty) ...[
               const SizedBox(height: 6),
               Text(
                 tagParts.join(' · '),
-                style: LifeType.body(context).copyWith(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: LifeType.body(
+                  context,
+                ).copyWith(fontSize: 14, fontWeight: FontWeight.w600),
               ),
             ],
             if (rationale != null && rationale.isNotEmpty) ...[
@@ -478,7 +539,7 @@ class RoutineDetailScreen extends ConsumerWidget {
                 rationale,
                 style: LifeType.caption(context).copyWith(
                   fontStyle: FontStyle.italic,
-                  color: LifeTokens.inkSecondary,
+                  color: LifePalette.of(context).inkSecondary,
                 ),
               ),
             ],
@@ -506,28 +567,34 @@ class RoutineDetailScreen extends ConsumerWidget {
       Container(
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
         decoration: BoxDecoration(
-          color: LifeTokens.accent.withValues(alpha: 0.10),
+          color: LifePalette.of(context).accent.withValues(alpha: 0.10),
           borderRadius: BorderRadius.circular(10),
-          border:
-              Border.all(color: LifeTokens.accent.withValues(alpha: 0.25)),
+          border: Border.all(
+            color: LifePalette.of(context).accent.withValues(alpha: 0.25),
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(children: [
-              const Icon(Icons.self_improvement_outlined,
-                  size: 14, color: LifeTokens.accent),
-              const SizedBox(width: 6),
-              Text(
-                AppLocalizations.of(context)!.routinesIdentityLabel,
-                style: LifeType.caption(context).copyWith(
-                  fontSize: 10,
-                  letterSpacing: 0.8,
-                  fontWeight: FontWeight.w700,
-                  color: LifeTokens.accent,
+            Row(
+              children: [
+                Icon(
+                  Icons.self_improvement_outlined,
+                  size: 14,
+                  color: LifePalette.of(context).accent,
                 ),
-              ),
-            ]),
+                const SizedBox(width: 6),
+                Text(
+                  AppLocalizations.of(context)!.routinesIdentityLabel,
+                  style: LifeType.caption(context).copyWith(
+                    fontSize: 10,
+                    letterSpacing: 0.8,
+                    fontWeight: FontWeight.w700,
+                    color: LifePalette.of(context).accent,
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: 6),
             Text(
               identity,
@@ -546,38 +613,42 @@ class RoutineDetailScreen extends ConsumerWidget {
   /// Recent per-day notes (the optional free-text recorded with a completion
   /// via the value check-in sheet). Surfaces the latest 5; empty list if none.
   List<Widget> _recentNotesBlock(BuildContext context, List<RoutineLog> logs) {
-    final withNotes = logs
-        .where((l) => (l.note ?? '').trim().isNotEmpty)
-        .toList()
-      ..sort((a, b) => b.date.compareTo(a.date));
+    final withNotes =
+        logs.where((l) => (l.note ?? '').trim().isNotEmpty).toList()
+          ..sort((a, b) => b.date.compareTo(a.date));
     if (withNotes.isEmpty) return const [];
     final recent = withNotes.take(5);
     return [
-      Text(AppLocalizations.of(context)!.routinesNotesLabel,
-          style: LifeType.sectionLabel(context)),
+      Text(
+        AppLocalizations.of(context)!.routinesNotesLabel,
+        style: LifeType.sectionLabel(context),
+      ),
       const SizedBox(height: LifeTokens.space2),
       for (final l in recent)
         Container(
           margin: const EdgeInsets.only(bottom: 8),
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
           decoration: BoxDecoration(
-            color: LifeTokens.bgInset,
+            color: LifePalette.of(context).bgInset,
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: LifeTokens.line),
+            border: Border.all(color: LifePalette.of(context).line),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  const Icon(Icons.event_note_outlined,
-                      size: 12, color: LifeTokens.inkTertiary),
+                  Icon(
+                    Icons.event_note_outlined,
+                    size: 12,
+                    color: LifePalette.of(context).inkTertiary,
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     _formatNoteDate(l.date),
                     style: LifeType.caption(context).copyWith(
                       fontSize: 11,
-                      color: LifeTokens.inkTertiary,
+                      color: LifePalette.of(context).inkTertiary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -585,8 +656,9 @@ class RoutineDetailScreen extends ConsumerWidget {
                     const Spacer(),
                     Text(
                       _trimNum(l.value!),
-                      style: LifeType.numCaption(context)
-                          .copyWith(color: LifeTokens.accent),
+                      style: LifeType.numCaption(
+                        context,
+                      ).copyWith(color: LifePalette.of(context).accent),
                     ),
                   ],
                 ],
@@ -594,7 +666,9 @@ class RoutineDetailScreen extends ConsumerWidget {
               const SizedBox(height: 4),
               Text(
                 l.note!.trim(),
-                style: LifeType.body(context).copyWith(fontSize: 13, height: 1.4),
+                style: LifeType.body(
+                  context,
+                ).copyWith(fontSize: 13, height: 1.4),
               ),
             ],
           ),
@@ -613,17 +687,23 @@ class RoutineDetailScreen extends ConsumerWidget {
   static String _trimNum(double v) =>
       v == v.roundToDouble() ? v.toInt().toString() : v.toString();
 
-  static Color _moduleColor(String m) {
+  static Color _moduleColor(BuildContext context, String m) {
     switch (m) {
       case 'health':
-        return const Color(0xFFB85C5C);
+        return LifePalette.of(context).isDark
+            ? LifePalette.of(context).domainHealth
+            : const Color(0xFFB85C5C);
       case 'education':
-        return const Color(0xFF5C7AB8);
+        return LifePalette.of(context).isDark
+            ? LifePalette.of(context).domainEducation
+            : const Color(0xFF5C7AB8);
       case 'finance':
-        return const Color(0xFF6B8E5A);
+        return LifePalette.of(context).isDark
+            ? LifePalette.of(context).domainFinance
+            : const Color(0xFF6B8E5A);
       case 'life':
       default:
-        return LifeTokens.accent;
+        return LifePalette.of(context).accent;
     }
   }
 
@@ -644,12 +724,12 @@ class RoutineDetailScreen extends ConsumerWidget {
   /// v2 L-031(c) — sabit Türkçe etiketler yerine çeviri (aynı dosyada
   /// zaten doğru l10n örneği vardı).
   static String _moduleLabel(BuildContext context, String m) => switch (m) {
-        'health' => AppLocalizations.of(context)!.lifeModuleHealth,
-        'education' => AppLocalizations.of(context)!.lifeModuleEducation,
-        'finance' => AppLocalizations.of(context)!.lifeModuleFinance,
-        'life' => AppLocalizations.of(context)!.lifeModuleLife,
-        _ => m,
-      };
+    'health' => AppLocalizations.of(context)!.lifeModuleHealth,
+    'education' => AppLocalizations.of(context)!.lifeModuleEducation,
+    'finance' => AppLocalizations.of(context)!.lifeModuleFinance,
+    'life' => AppLocalizations.of(context)!.lifeModuleLife,
+    _ => m,
+  };
 }
 
 /// Dereceli alışkanlık gücü çubuğu (v2 L2.1) — Loop habit-strength deseni.
@@ -668,9 +748,17 @@ class _StrengthBar extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(l10n.routinesStrengthLabel,
-                style: LifeType.sectionLabel(context)),
-            Text('%$pct', style: LifeType.numCaption(context)),
+            Expanded(
+              child: Text(
+                l10n.routinesStrengthLabel,
+                style: LifeType.sectionLabel(context),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              l10n.weeklyValuePercent(pct),
+              style: LifeType.numCaption(context),
+            ),
           ],
         ),
         const SizedBox(height: 6),
@@ -678,18 +766,21 @@ class _StrengthBar extends StatelessWidget {
           borderRadius: BorderRadius.circular(3),
           child: Container(
             height: 6,
-            color: LifeTokens.bgInset,
+            color: LifePalette.of(context).bgInset,
             alignment: Alignment.centerLeft,
             child: FractionallySizedBox(
               widthFactor: (strength / 100).clamp(0.0, 1.0),
-              child: Container(color: LifeTokens.accent),
+              child: Container(color: LifePalette.of(context).accent),
             ),
           ),
         ),
         const SizedBox(height: 6),
-        Text(l10n.routinesStrengthHint,
-            style: LifeType.caption(context)
-                .copyWith(fontSize: 11, color: LifeTokens.inkTertiary)),
+        Text(
+          l10n.routinesStrengthHint,
+          style: LifeType.caption(
+            context,
+          ).copyWith(fontSize: 11, color: LifePalette.of(context).inkTertiary),
+        ),
       ],
     );
   }
@@ -756,21 +847,71 @@ class _ConsistencyChart extends StatelessWidget {
         style: LifeType.caption(context),
       );
     }
+    // Keep the inherited text size while reserving enough space for every tick.
+    final titleStyle = DefaultTextStyle.of(context).style;
+    final textScaler = MediaQuery.textScalerOf(context);
+    final textDirection = Directionality.of(context);
+    final locale = Localizations.localeOf(context);
+    const titleSpace = 8.0;
+    var titleWidth = 28.0 - titleSpace;
+    var titleHeight = 0.0;
+    for (final label in const ['0', '50', '100']) {
+      final painter = TextPainter(
+        text: TextSpan(text: label, style: titleStyle),
+        textScaler: textScaler,
+        textDirection: textDirection,
+        locale: locale,
+        maxLines: 1,
+      )..layout();
+      if (painter.width > titleWidth) titleWidth = painter.width;
+      if (painter.height > titleHeight) titleHeight = painter.height;
+      painter.dispose();
+    }
     return SizedBox(
       height: 140,
       child: LineChart(
         LineChartData(
           gridData: const FlGridData(
-              show: true, drawVerticalLine: false, horizontalInterval: 25),
-          titlesData: const FlTitlesData(
-            topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-            rightTitles:
-                AxisTitles(sideTitles: SideTitles(showTitles: false)),
-            bottomTitles:
-                AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            show: true,
+            drawVerticalLine: false,
+            horizontalInterval: 25,
+          ),
+          titlesData: FlTitlesData(
+            topTitles: const AxisTitles(
+              sideTitles: SideTitles(showTitles: false),
+            ),
+            rightTitles: const AxisTitles(
+              sideTitles: SideTitles(showTitles: false),
+            ),
+            bottomTitles: const AxisTitles(
+              sideTitles: SideTitles(showTitles: false),
+            ),
             leftTitles: AxisTitles(
-                sideTitles: SideTitles(
-                    showTitles: true, reservedSize: 28, interval: 50)),
+              sideTitles: SideTitles(
+                showTitles: true,
+                reservedSize: titleWidth.ceilToDouble() + titleSpace,
+                interval: 50,
+                getTitlesWidget: (_, meta) => SideTitleWidget(
+                  // fl_chart caches title size; refresh it when text resizes.
+                  key: ValueKey((meta.formattedValue, titleHeight)),
+                  meta: meta,
+                  space: titleSpace,
+                  fitInside: SideTitleFitInsideData.fromTitleMeta(
+                    meta,
+                    distanceFromEdge: 0,
+                  ),
+                  child: Text(
+                    meta.formattedValue,
+                    style: titleStyle,
+                    textScaler: textScaler,
+                    textDirection: textDirection,
+                    locale: locale,
+                    maxLines: 1,
+                    softWrap: false,
+                  ),
+                ),
+              ),
+            ),
           ),
           borderData: FlBorderData(show: false),
           minX: 0,
@@ -781,13 +922,13 @@ class _ConsistencyChart extends StatelessWidget {
             LineChartBarData(
               spots: spots,
               isCurved: true,
-              color: LifeTokens.accent,
+              color: LifePalette.of(context).accent,
               barWidth: 2.5,
               isStrokeCapRound: true,
               dotData: const FlDotData(show: false),
               belowBarData: BarAreaData(
                 show: true,
-                color: LifeTokens.accent.withValues(alpha: 0.12),
+                color: LifePalette.of(context).accent.withValues(alpha: 0.12),
               ),
             ),
           ],
@@ -816,15 +957,19 @@ class _Pill extends StatelessWidget {
         children: [
           Icon(icon, size: 12, color: color),
           const SizedBox(width: 4),
-          Text(label,
+          Flexible(
+            fit: FlexFit.loose,
+            child: Text(
+              label,
               style: LifeType.caption(context).copyWith(
                 color: color,
                 fontWeight: FontWeight.w600,
                 fontSize: 11,
-              )),
+              ),
+            ),
+          ),
         ],
       ),
     );
   }
 }
-

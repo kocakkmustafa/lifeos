@@ -416,6 +416,10 @@ class TrackerWriter {
       colorHex: existing.colorHex,
       sortOrder: existing.sortOrder,
       isArchived: archived,
+      pinnedRank: existing.pinnedRank,
+      targetValue: existing.targetValue,
+      targetDirection: existing.targetDirection,
+      aggregation: existing.aggregation,
       valueType: existing.valueType,
       unit: existing.unit,
       scaleMin: existing.scaleMin,
@@ -622,7 +626,7 @@ class CategoryWriter {
       icon: iconCodePoint?.toString(),
       colorHex: colorHex,
       valueType: valueType,
-      isArchived: isDeleted == true ? true : (isActive == false ? true : null),
+      isArchived: isDeleted == true ? true : (isActive == null ? null : !isActive),
       sortOrder: orderIndex,
     );
   }

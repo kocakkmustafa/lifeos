@@ -13,6 +13,7 @@ import 'package:lifeos/shared/design/tokens.dart';
 /// Class & enum names preserved for binary compatibility with ~50
 /// callers.
 enum GlassButtonVariant { primary, secondary, ghost }
+
 enum GlassButtonSize { small, medium, large }
 
 class GlassButton extends StatelessWidget {
@@ -38,27 +39,27 @@ class GlassButton extends StatelessWidget {
   });
 
   double _vPad() => switch (size) {
-        GlassButtonSize.small => 10,
-        GlassButtonSize.medium => 13,
-        GlassButtonSize.large => 16,
-      };
+    GlassButtonSize.small => 10,
+    GlassButtonSize.medium => 13,
+    GlassButtonSize.large => 16,
+  };
 
   double _font() => switch (size) {
-        GlassButtonSize.small => 13,
-        GlassButtonSize.medium => 14,
-        GlassButtonSize.large => 16,
-      };
+    GlassButtonSize.small => 13,
+    GlassButtonSize.medium => 14,
+    GlassButtonSize.large => 16,
+  };
 
   double _iconSize() => switch (size) {
-        GlassButtonSize.small => 14,
-        GlassButtonSize.medium => 16,
-        GlassButtonSize.large => 18,
-      };
+    GlassButtonSize.small => 14,
+    GlassButtonSize.medium => 16,
+    GlassButtonSize.large => 18,
+  };
 
   @override
   Widget build(BuildContext context) {
     final disabled = onPressed == null || loading;
-    final accent = accentColor ?? LifeTokens.accent;
+    final accent = accentColor ?? LifePalette.of(context).accent;
 
     final isPrimary = variant == GlassButtonVariant.primary;
     final isGhost = variant == GlassButtonVariant.ghost;
@@ -67,17 +68,23 @@ class GlassButton extends StatelessWidget {
     Color fgColor;
     Color? borderColor;
     if (isPrimary) {
-      bgColor = disabled ? LifeTokens.bgInset : accent;
-      fgColor = disabled ? LifeTokens.inkTertiary : LifeTokens.bgPrimary;
+      bgColor = disabled ? LifePalette.of(context).bgInset : accent;
+      fgColor = disabled
+          ? LifePalette.of(context).inkTertiary
+          : LifePalette.of(context).bgPrimary;
       borderColor = null;
     } else if (isGhost) {
       bgColor = Colors.transparent;
-      fgColor = disabled ? LifeTokens.inkTertiary : LifeTokens.inkSecondary;
+      fgColor = disabled
+          ? LifePalette.of(context).inkTertiary
+          : LifePalette.of(context).inkSecondary;
       borderColor = null;
     } else {
-      bgColor = LifeTokens.bgPrimary;
-      fgColor = disabled ? LifeTokens.inkTertiary : LifeTokens.inkPrimary;
-      borderColor = LifeTokens.line;
+      bgColor = LifePalette.of(context).bgPrimary;
+      fgColor = disabled
+          ? LifePalette.of(context).inkTertiary
+          : LifePalette.of(context).inkPrimary;
+      borderColor = LifePalette.of(context).line;
     }
 
     final content = Container(
@@ -89,9 +96,7 @@ class GlassButton extends StatelessWidget {
       decoration: BoxDecoration(
         color: bgColor,
         borderRadius: BorderRadius.circular(999),
-        border: borderColor != null
-            ? Border.all(color: borderColor)
-            : null,
+        border: borderColor != null ? Border.all(color: borderColor) : null,
       ),
       child: Row(
         mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,

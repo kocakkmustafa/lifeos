@@ -24,8 +24,16 @@ import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 /// Beynin alanlar-arası içgörü taramasında izlediği temel ölçüm metrikleri.
 /// Beyinde gerçekten bulunan tüm `measurement` kind'leriyle birleşir (dinamik).
 const List<String> kTrackedMetricKinds = <String>[
-  'sleep', 'mood', 'energy', 'water', 'steps', 'weight',
-  'screen_time', 'caffeine', 'workout', 'cycle_phase',
+  'sleep',
+  'mood',
+  'energy',
+  'water',
+  'steps',
+  'weight',
+  'screen_time',
+  'caffeine',
+  'workout',
+  'cycle_phase',
 ];
 
 /// Beyin içgörü görünümü — Cross-Domain Insights ekranının tüm verisi.
@@ -63,8 +71,9 @@ String _dayKey(DateTime d) =>
 /// beyinde GERÇEKTEN bulunan tüm `measurement` kind'leri DİNAMİK keşfedilir →
 /// elle girilen rutin/mood/cycle verisi de korele edilir. Saf
 /// [BrainInsightService]; Gemma'ya HİÇ dokunmaz → model olmadan da çalışır.
-final brainCrossMetricInsightsProvider =
-    FutureProvider<BrainInsightsView>((ref) async {
+final brainCrossMetricInsightsProvider = FutureProvider<BrainInsightsView>((
+  ref,
+) async {
   final repo = ref.watch(brainRepositoryProvider);
   final cells = await repo.queryCells(family: CellFamily.measurement);
 
@@ -79,8 +88,8 @@ final brainCrossMetricInsightsProvider =
     domains[c.kind] = c.domain;
     final v = c.data['value'];
     if (v is num) {
-      (byKindDay[c.kind] ??= <String, double>{})[_dayKey(c.occurredAt)] =
-          v.toDouble(); // gün-içi son kazanır
+      (byKindDay[c.kind] ??= <String, double>{})[_dayKey(c.occurredAt)] = v
+          .toDouble(); // gün-içi son kazanır
     }
   }
 
@@ -140,7 +149,10 @@ String? _canonicalLabel(BuildContext context, String kind) {
 }
 
 String _metricLabel(
-    BuildContext context, Map<String, String> labels, String kind) {
+  BuildContext context,
+  Map<String, String> labels,
+  String kind,
+) {
   // ÖNCELİK: lokalize kanonik etiket > hücrede saklanan etiket.
   // Eskiden tersiydi ve hücre etiketleri yazım anında HARDCODED TÜRKÇE
   // konuyor ('Ruh hali', 'Enerji', 'Döngü fazı', 'Boy', 'Kilo' —
@@ -156,26 +168,30 @@ String _metricLabel(
   return s.isEmpty ? kind : '${s[0].toUpperCase()}${s.substring(1)}';
 }
 
-Color _domainColor(LifeDomain? d) {
+Color _domainColor(BuildContext context, LifeDomain? d) {
   switch (d) {
     case LifeDomain.health:
-      return LifeTokens.domainHealth;
+      return LifePalette.of(context).domainHealth;
     case LifeDomain.finance:
-      return LifeTokens.domainFinance;
+      return LifePalette.of(context).domainFinance;
     case LifeDomain.education:
-      return LifeTokens.domainEducation;
+      return LifePalette.of(context).domainEducation;
     case LifeDomain.life:
-      return LifeTokens.domainLife;
+      return LifePalette.of(context).domainLife;
     case LifeDomain.vehicle:
-      return LifeTokens.domainVehicle;
+      return LifePalette.of(context).domainVehicle;
     case null:
-      return LifeTokens.inkTertiary;
+      return LifePalette.of(context).inkTertiary;
   }
 }
 
 /// Yön-farkında, dürüst içgörü cümlesi (nedensellik İMA ETMEZ).
 String _insightSentence(
-    BuildContext context, CrossMetricInsight ins, String a, String b) {
+  BuildContext context,
+  CrossMetricInsight ins,
+  String a,
+  String b,
+) {
   return ins.r >= 0
       ? AppLocalizations.of(context)!.brainInsightSentencePositive(a, b)
       : AppLocalizations.of(context)!.brainInsightSentenceNegative(a, b);
@@ -248,7 +264,10 @@ class _BrainInsightsScreenState extends ConsumerState<BrainInsightsScreen> {
     if (!ref
         .read(premiumServiceProvider)
         .hasAccess(PremiumFeature.crossDomainInsights)) {
-      await showPaywall(context, contextLabel: AppLocalizations.of(context)!.paywallLabelCrossDomain);
+      await showPaywall(
+        context,
+        contextLabel: AppLocalizations.of(context)!.paywallLabelCrossDomain,
+      );
       return;
     }
     FocusScope.of(context).unfocus();
@@ -274,49 +293,55 @@ class _BrainInsightsScreenState extends ConsumerState<BrainInsightsScreen> {
     final insightsAsync = ref.watch(brainCrossMetricInsightsProvider);
     // Motorun kendi "strong" hükmü (|r|≥0.85) varsa twin "yeni içgörü" nabzı
     // atar (D.3) — UI ayrı bir eşik uydurmaz, tek doğruluk kaynağı motor.
-    final hasStrongInsight = insightsAsync.value?.insights
-            .any((i) => i.verdict == CorrelationVerdict.strong) ??
+    final hasStrongInsight =
+        insightsAsync.value?.insights.any(
+          (i) => i.verdict == CorrelationVerdict.strong,
+        ) ??
         false;
 
     return LifePageScaffold(
-      topBar:
-          LifeTopBar(leftLabel: AppLocalizations.of(context)!.brainTopBarLabel),
-      bottomBar:
-          widget.asTab ? const LifeMainTabs(activeId: 'insights') : null,
+      topBar: LifeTopBar(
+        leftLabel: AppLocalizations.of(context)!.brainTopBarLabel,
+      ),
+      bottomBar: widget.asTab ? const LifeMainTabs(activeId: 'insights') : null,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
         children: [
-          // ── Tam-twin (Brief D yüzey 2): durum + mikrocopy ─────────
-          Center(
-            child: Column(
-              children: [
-                Twin(
-                  state: ref.watch(twinStateProvider),
-                  size: 104,
-                  threads: switch (ref.watch(twinStateProvider)) {
-                    TwinState.empty => 0,
-                    TwinState.sparse => 2,
-                    TwinState.dormant => 1,
-                    TwinState.rich => 4,
-                  },
-                  insightPulse: hasStrongInsight,
-                  semanticLabel:
-                      AppLocalizations.of(context)!.twinLabel,
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  '"${twinMicrocopy(AppLocalizations.of(context)!, ref.watch(twinStateProvider))}"',
-                  textAlign: TextAlign.center,
-                  style: LifeType.aiVoice(context)
-                      .copyWith(fontSize: 13, color: LifeTokens.inkSecondary),
-                ),
-              ],
+          // Keep the dedicated Brain identity; the main Insights tab is data-first.
+          if (!widget.asTab)
+            Center(
+              child: Column(
+                children: [
+                  Twin(
+                    state: ref.watch(twinStateProvider),
+                    size: 104,
+                    threads: switch (ref.watch(twinStateProvider)) {
+                      TwinState.empty => 0,
+                      TwinState.sparse => 2,
+                      TwinState.dormant => 1,
+                      TwinState.rich => 4,
+                    },
+                    insightPulse: hasStrongInsight,
+                    semanticLabel: AppLocalizations.of(context)!.twinLabel,
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    '"${twinMicrocopy(AppLocalizations.of(context)!, ref.watch(twinStateProvider))}"',
+                    textAlign: TextAlign.center,
+                    style: LifeType.aiVoice(context).copyWith(
+                      fontSize: 13,
+                      color: LifePalette.of(context).inkSecondary,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
           const SizedBox(height: LifeTokens.space5),
           // ── Hero ──────────────────────────────────────────────────
-          Text(AppLocalizations.of(context)!.brainCrossPatternsHero,
-              style: LifeType.h1(context).copyWith(fontSize: 28)),
+          Text(
+            AppLocalizations.of(context)!.brainCrossPatternsHero,
+            style: LifeType.h1(context).copyWith(fontSize: 28),
+          ),
           const SizedBox(height: LifeTokens.space2),
 
           insightsAsync.when(
@@ -327,15 +352,15 @@ class _BrainInsightsScreenState extends ConsumerState<BrainInsightsScreen> {
             error: (e, _) => Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Text(
-                  AppLocalizations.of(context)!.brainInsightsLoadError('$e'),
-                  style: LifeType.caption(context)),
+                AppLocalizations.of(context)!.brainInsightsLoadError('$e'),
+                style: LifeType.caption(context),
+              ),
             ),
             data: (view) => _InsightsSection(
               view: view,
               strongOnly: _strongOnly,
               hidden: _hidden,
-              onToggleStrong: () =>
-                  setState(() => _strongOnly = !_strongOnly),
+              onToggleStrong: () => setState(() => _strongOnly = !_strongOnly),
               onHide: _hideInsight,
             ),
           ),
@@ -343,8 +368,10 @@ class _BrainInsightsScreenState extends ConsumerState<BrainInsightsScreen> {
           const SizedBox(height: LifeTokens.space6),
 
           // ── Beyne sor ─────────────────────────────────────────────
-          Text(AppLocalizations.of(context)!.brainAskSectionLabel,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            AppLocalizations.of(context)!.brainAskSectionLabel,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: LifeTokens.space3),
           Text(
             AppLocalizations.of(context)!.brainAskHelper,
@@ -375,8 +402,10 @@ class _BrainInsightsScreenState extends ConsumerState<BrainInsightsScreen> {
           const SizedBox(height: LifeTokens.space7),
           Container(
             padding: const EdgeInsets.only(top: 16),
-            decoration: const BoxDecoration(
-              border: Border(top: BorderSide(color: LifeTokens.line)),
+            decoration: BoxDecoration(
+              border: Border(
+                top: BorderSide(color: LifePalette.of(context).line),
+              ),
             ),
             child: Text(
               AppLocalizations.of(context)!.brainDisclaimerShort,
@@ -434,17 +463,20 @@ class _InsightsSection extends StatelessWidget {
         // AI özet satırı (italic, accent kenar).
         Container(
           padding: const EdgeInsets.only(left: 12),
-          decoration: const BoxDecoration(
-            border: Border(left: BorderSide(color: LifeTokens.accent, width: 2)),
+          decoration: BoxDecoration(
+            border: Border(
+              left: BorderSide(color: LifePalette.of(context).accent, width: 2),
+            ),
           ),
           child: Text(
-            AppLocalizations.of(context)!
-                .brainInsightsSummary(all.length, strongN),
+            AppLocalizations.of(
+              context,
+            )!.brainInsightsSummary(all.length, strongN),
             style: LifeType.h2(context).copyWith(
               fontSize: 15,
               fontStyle: FontStyle.italic,
               fontWeight: FontWeight.w400,
-              color: LifeTokens.inkSecondary,
+              color: LifePalette.of(context).inkSecondary,
               height: 1.5,
             ),
           ),
@@ -470,15 +502,19 @@ class _InsightsSection extends StatelessWidget {
         ),
         const SizedBox(height: LifeTokens.space4),
 
-        Text(AppLocalizations.of(context)!.brainInsightsLast90Days,
-            style: LifeType.sectionLabel(context)),
+        Text(
+          AppLocalizations.of(context)!.brainInsightsRecordedData,
+          style: LifeType.sectionLabel(context),
+        ),
         const SizedBox(height: LifeTokens.space2),
 
         if (shown.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),
-            child: Text(AppLocalizations.of(context)!.brainNoStrongInFilter,
-                style: LifeType.caption(context)),
+            child: Text(
+              AppLocalizations.of(context)!.brainNoStrongInFilter,
+              style: LifeType.caption(context),
+            ),
           )
         else
           for (final ins in shown)
@@ -486,8 +522,8 @@ class _InsightsSection extends StatelessWidget {
               insight: ins,
               labelA: _metricLabel(context, view.labels, ins.metricA),
               labelB: _metricLabel(context, view.labels, ins.metricB),
-              colorA: _domainColor(view.domains[ins.metricA]),
-              colorB: _domainColor(view.domains[ins.metricB]),
+              colorA: _domainColor(context, view.domains[ins.metricA]),
+              colorB: _domainColor(context, view.domains[ins.metricB]),
               seriesA: view.series[ins.metricA] ?? const [],
               seriesB: view.series[ins.metricB] ?? const [],
               onHide: () => onHide(ins),
@@ -496,14 +532,16 @@ class _InsightsSection extends StatelessWidget {
         const SizedBox(height: LifeTokens.space4),
         Container(
           padding: const EdgeInsets.only(top: 16),
-          decoration: const BoxDecoration(
-            border: Border(top: BorderSide(color: LifeTokens.line)),
+          decoration: BoxDecoration(
+            border: Border(
+              top: BorderSide(color: LifePalette.of(context).line),
+            ),
           ),
           child: Text(
             AppLocalizations.of(context)!.brainCorrelationFootnote,
             style: LifeType.caption(context).copyWith(
               fontSize: 11,
-              color: LifeTokens.inkTertiary,
+              color: LifePalette.of(context).inkTertiary,
             ),
           ),
         ),
@@ -555,12 +593,12 @@ class _InsightRowState extends State<_InsightRow> {
         margin: EdgeInsets.symmetric(vertical: _expanded ? 8 : 0),
         padding: EdgeInsets.all(_expanded ? 14 : 0),
         decoration: BoxDecoration(
-          color: _expanded ? LifeTokens.bgElevated : null,
+          color: _expanded ? LifePalette.of(context).bgElevated : null,
           borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
           border: Border(
             top: _expanded
                 ? BorderSide.none
-                : const BorderSide(color: LifeTokens.line),
+                : BorderSide(color: LifePalette.of(context).line),
           ),
         ),
         child: Column(
@@ -579,13 +617,18 @@ class _InsightRowState extends State<_InsightRow> {
                       children: [
                         Text(
                           '${widget.labelA} × ${widget.labelB}'.toUpperCase(),
-                          style: LifeType.sectionLabel(context)
-                              .copyWith(fontSize: 10),
+                          style: LifeType.sectionLabel(
+                            context,
+                          ).copyWith(fontSize: 10),
                         ),
                         const SizedBox(height: 6),
                         Text(
                           _insightSentence(
-                              context, ins, widget.labelA, widget.labelB),
+                            context,
+                            ins,
+                            widget.labelA,
+                            widget.labelB,
+                          ),
                           style: LifeType.h2(context).copyWith(
                             fontSize: 15,
                             fontStyle: FontStyle.italic,
@@ -604,12 +647,15 @@ class _InsightRowState extends State<_InsightRow> {
                       // Güven etiketi = motorun hükmü (strong/candidate) —
                       // UI kendi eşiğini uydurmaz, hüküm sözcüğünü lokalize eder.
                       Text(
-                          ins.verdict == CorrelationVerdict.strong
-                              ? AppLocalizations.of(context)!.brainVerdictStrong
-                              : AppLocalizations.of(context)!
-                                  .brainVerdictCandidate,
-                          style: LifeType.sectionLabel(context)
-                              .copyWith(fontSize: 9)),
+                        ins.verdict == CorrelationVerdict.strong
+                            ? AppLocalizations.of(context)!.brainVerdictStrong
+                            : AppLocalizations.of(
+                                context,
+                              )!.brainVerdictCandidate,
+                        style: LifeType.sectionLabel(
+                          context,
+                        ).copyWith(fontSize: 9),
+                      ),
                     ],
                   ),
                 ],
@@ -624,14 +670,16 @@ class _InsightRowState extends State<_InsightRow> {
                 child: TextButton.icon(
                   onPressed: () => context.push('/routines/new'),
                   style: TextButton.styleFrom(
-                    foregroundColor: LifeTokens.accent,
+                    foregroundColor: LifePalette.of(context).accent,
                     padding: EdgeInsets.zero,
-                    textStyle: LifeType.body(context).copyWith(
-                        fontSize: 13, fontWeight: FontWeight.w600),
+                    textStyle: LifeType.body(
+                      context,
+                    ).copyWith(fontSize: 13, fontWeight: FontWeight.w600),
                   ),
                   icon: const Icon(Icons.add_task, size: 16),
                   label: Text(
-                      AppLocalizations.of(context)!.brainInsightActionCta),
+                    AppLocalizations.of(context)!.brainInsightActionCta,
+                  ),
                 ),
               ),
           ],
@@ -659,7 +707,7 @@ class _InsightRowState extends State<_InsightRow> {
             '$range\n${l10n.brainInsightNotCausation}',
             style: LifeType.caption(context).copyWith(
               fontSize: 12.5,
-              color: LifeTokens.inkSecondary,
+              color: LifePalette.of(context).inkSecondary,
               height: 1.55,
             ),
           ),
@@ -686,9 +734,12 @@ class _InsightRowState extends State<_InsightRow> {
           const SizedBox(height: LifeTokens.space3),
           GestureDetector(
             onTap: widget.onHide,
-            child: Text(AppLocalizations.of(context)!.brainInsightHideWrong,
-                style: LifeType.caption(context)
-                    .copyWith(color: LifeTokens.inkTertiary)),
+            child: Text(
+              AppLocalizations.of(context)!.brainInsightHideWrong,
+              style: LifeType.caption(
+                context,
+              ).copyWith(color: LifePalette.of(context).inkTertiary),
+            ),
           ),
         ],
       ),
@@ -705,16 +756,20 @@ class _DomainDots extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget dot(Color c) => Container(
-          width: 9,
-          height: 9,
-          decoration: BoxDecoration(color: c, shape: BoxShape.circle),
-        );
+      width: 9,
+      height: 9,
+      decoration: BoxDecoration(color: c, shape: BoxShape.circle),
+    );
     return Padding(
       padding: const EdgeInsets.only(top: 4),
       child: Column(
         children: [
           dot(a),
-          Container(width: 1, height: 8, color: LifeTokens.inkTertiary),
+          Container(
+            width: 1,
+            height: 8,
+            color: LifePalette.of(context).inkTertiary,
+          ),
           dot(b),
         ],
       ),
@@ -724,7 +779,11 @@ class _DomainDots extends StatelessWidget {
 
 /// Etiketli mini sparkline kartı.
 class _MiniChart extends StatelessWidget {
-  const _MiniChart({required this.label, required this.data, required this.color});
+  const _MiniChart({
+    required this.label,
+    required this.data,
+    required this.color,
+  });
   final String label;
   final List<double> data;
   final Color color;
@@ -735,16 +794,19 @@ class _MiniChart extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),
       decoration: BoxDecoration(
-        color: LifeTokens.bgPrimary,
+        color: LifePalette.of(context).bgPrimary,
         borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
-        border: Border.all(color: LifeTokens.line),
+        border: Border.all(color: LifePalette.of(context).line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label.toUpperCase(),
-              style: LifeType.sectionLabel(context).copyWith(fontSize: 9),
-              maxLines: 1, overflow: TextOverflow.ellipsis),
+          Text(
+            label.toUpperCase(),
+            style: LifeType.sectionLabel(context).copyWith(fontSize: 9),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
           const SizedBox(height: 6),
           SizedBox(
             height: 28,
@@ -753,9 +815,12 @@ class _MiniChart extends StatelessWidget {
                 ? Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
-                        AppLocalizations.of(context)!.brainMiniChartInsufficient,
-                        style: LifeType.caption(context)
-                            .copyWith(fontSize: 10, color: LifeTokens.inkTertiary)),
+                      AppLocalizations.of(context)!.brainMiniChartInsufficient,
+                      style: LifeType.caption(context).copyWith(
+                        fontSize: 10,
+                        color: LifePalette.of(context).inkTertiary,
+                      ),
+                    ),
                   )
                 : CustomPaint(painter: _SparkPainter(last, color)),
           ),
@@ -803,7 +868,11 @@ class _SparkPainter extends CustomPainter {
 
 /// Yatay scroll edilebilir filtre çipi (pill).
 class _FilterChip extends StatelessWidget {
-  const _FilterChip({required this.label, required this.on, required this.onTap});
+  const _FilterChip({
+    required this.label,
+    required this.on,
+    required this.onTap,
+  });
   final String label;
   final bool on;
   final VoidCallback onTap;
@@ -815,16 +884,21 @@ class _FilterChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: on ? LifeTokens.inkPrimary : Colors.transparent,
+          color: on ? LifePalette.of(context).inkPrimary : Colors.transparent,
           borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
           border: Border.all(
-              color: on ? LifeTokens.inkPrimary : LifeTokens.line),
+            color: on
+                ? LifePalette.of(context).inkPrimary
+                : LifePalette.of(context).line,
+          ),
         ),
         child: Text(
           label,
           style: LifeType.body(context).copyWith(
             fontSize: 12,
-            color: on ? LifeTokens.bgPrimary : LifeTokens.inkSecondary,
+            color: on
+                ? LifePalette.of(context).bgPrimary
+                : LifePalette.of(context).inkSecondary,
           ),
         ),
       ),
@@ -856,23 +930,26 @@ class _AskField extends StatelessWidget {
       style: LifeType.body(context).copyWith(fontSize: 15),
       decoration: InputDecoration(
         hintText: AppLocalizations.of(context)!.brainAskFieldHint,
-        hintStyle: LifeType.body(context)
-            .copyWith(fontSize: 15, color: LifeTokens.inkTertiary),
+        hintStyle: LifeType.body(
+          context,
+        ).copyWith(fontSize: 15, color: LifePalette.of(context).inkTertiary),
         filled: true,
-        fillColor: LifeTokens.bgInset,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        fillColor: LifePalette.of(context).bgInset,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 12,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
-          borderSide: const BorderSide(color: LifeTokens.line),
+          borderSide: BorderSide(color: LifePalette.of(context).line),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
-          borderSide: const BorderSide(color: LifeTokens.line),
+          borderSide: BorderSide(color: LifePalette.of(context).line),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
-          borderSide: const BorderSide(color: LifeTokens.accent),
+          borderSide: BorderSide(color: LifePalette.of(context).accent),
         ),
       ),
     );
@@ -891,21 +968,26 @@ class _AnswerView extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: LifeTokens.bgInset,
+          color: LifePalette.of(context).bgInset,
           borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-          border: Border.all(color: LifeTokens.line),
+          border: Border.all(color: LifePalette.of(context).line),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(Icons.cloud_download_outlined,
-                size: 18, color: LifeTokens.inkTertiary),
+            Icon(
+              Icons.cloud_download_outlined,
+              size: 18,
+              color: LifePalette.of(context).inkTertiary,
+            ),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 AppLocalizations.of(context)!.brainAnswerNeedsModel,
-                style: LifeType.body(context)
-                    .copyWith(fontSize: 14, color: LifeTokens.inkSecondary),
+                style: LifeType.body(context).copyWith(
+                  fontSize: 14,
+                  color: LifePalette.of(context).inkSecondary,
+                ),
               ),
             ),
           ],
@@ -916,12 +998,14 @@ class _AnswerView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         AiCard(
-            body: answer.text,
-            roleTag: AppLocalizations.of(context)!.brainAnswerRoleTag),
+          body: answer.text,
+          roleTag: AppLocalizations.of(context)!.brainAnswerRoleTag,
+        ),
         const SizedBox(height: 6),
         Text(
-          AppLocalizations.of(context)!
-              .brainAnswerGroundedCells(answer.usedCells.length),
+          AppLocalizations.of(
+            context,
+          )!.brainAnswerGroundedCells(answer.usedCells.length),
           style: LifeType.numCaption(context),
         ),
       ],

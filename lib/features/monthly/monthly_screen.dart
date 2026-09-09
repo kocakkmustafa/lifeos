@@ -25,8 +25,7 @@ class MonthlyScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          l10n.monthlyTitle(
-              state.year, state.month.toString().padLeft(2, '0')),
+          l10n.monthlyTitle(state.year, state.month.toString().padLeft(2, '0')),
         ),
         leading: Navigator.of(context).canPop()
             ? BackButton(onPressed: () => Navigator.of(context).maybePop())
@@ -99,16 +98,22 @@ class MonthlyScreen extends ConsumerWidget {
                       child: Icon(
                         iconFromCodePoint(c.category.iconCodePoint),
                         size: 14,
-                        color: LifeTokens.onAccent,
+                        color: LifePalette.contrastingInk(
+                          _parseColor(c.category.colorHex),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text('${c.category.title}: ${c.count}',
-                          style: const TextStyle(fontWeight: FontWeight.w600)),
+                      child: Text(
+                        '${c.category.title}: ${c.count}',
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
                     ),
-                    Text(l10n.monthlyBestStreak(c.bestStreak),
-                        style: const TextStyle(fontWeight: FontWeight.w600)),
+                    Text(
+                      l10n.monthlyBestStreak(c.bestStreak),
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
                   ],
                 ),
               ),
@@ -131,14 +136,16 @@ class MonthlyScreen extends ConsumerWidget {
     ];
     return Row(
       children: labels
-          .map((l) => Expanded(
-                child: Center(
-                  child: Text(
-                    l,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
+          .map(
+            (l) => Expanded(
+              child: Center(
+                child: Text(
+                  l,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
-              ))
+              ),
+            ),
+          )
           .toList(),
     );
   }
@@ -159,8 +166,9 @@ class MonthlyScreen extends ConsumerWidget {
   Widget _dayCell(BuildContext context, MonthDay day, MonthState state) {
     final l10n = AppLocalizations.of(context)!;
     final dayNum = day.date.day;
-    final completedCount =
-        day.completedByCategoryId.values.where((v) => v).length;
+    final completedCount = day.completedByCategoryId.values
+        .where((v) => v)
+        .length;
     final total = day.completedByCategoryId.length;
     final completedColors = day.completedByCategoryId.entries
         .where((e) => e.value)
@@ -179,11 +187,15 @@ class MonthlyScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('$dayNum',
-                  style: const TextStyle(fontWeight: FontWeight.w700)),
+              Text(
+                '$dayNum',
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
               const Spacer(),
-              Text(l10n.monthlyDayDone(completedCount, total),
-                  style: const TextStyle(fontSize: 10)),
+              Text(
+                l10n.monthlyDayDone(completedCount, total),
+                style: const TextStyle(fontSize: 10),
+              ),
               const SizedBox(height: 4),
               Wrap(
                 spacing: 2,
@@ -246,24 +258,37 @@ class _MonthlyEngineSummary extends ConsumerWidget {
 
         final rows = <(String, String)>[
           if (n('health_sleep_avg') > 0)
-            (l10n.weeklyMetricSleep,
-                l10n.weeklyValueHours(n('health_sleep_avg').toStringAsFixed(1))),
+            (
+              l10n.weeklyMetricSleep,
+              l10n.weeklyValueHours(n('health_sleep_avg').toStringAsFixed(1)),
+            ),
           if (n('health_water_sum') > 0)
-            (l10n.weeklyMetricWater,
-                l10n.weeklyValueLiters(
-                    (n('health_water_sum') / 1000).toStringAsFixed(1))),
+            (
+              l10n.weeklyMetricWater,
+              l10n.weeklyValueLiters(
+                (n('health_water_sum') / 1000).toStringAsFixed(1),
+              ),
+            ),
           if (n('study_minutes_sum') > 0)
-            (l10n.weeklyMetricFocus,
-                l10n.unitHoursMinutesShort(
-                    '${n('study_minutes_sum') ~/ 60}',
-                    '${n('study_minutes_sum').toInt() % 60}')),
+            (
+              l10n.weeklyMetricFocus,
+              l10n.unitHoursMinutesShort(
+                '${n('study_minutes_sum') ~/ 60}',
+                '${n('study_minutes_sum').toInt() % 60}',
+              ),
+            ),
           if (n('routines_completed') > 0)
-            (l10n.weeklyMetricRoutines,
-                l10n.weeklyValuePercent(
-                    (n('routines_completion_rate') * 100).round())),
+            (
+              l10n.weeklyMetricRoutines,
+              l10n.weeklyValuePercent(
+                (n('routines_completion_rate') * 100).round(),
+              ),
+            ),
           if (n('habits_completed') > 0)
-            (l10n.weeklyMetricHabits,
-                l10n.weeklyValueCompletions(n('habits_completed').toInt())),
+            (
+              l10n.weeklyMetricHabits,
+              l10n.weeklyValueCompletions(n('habits_completed').toInt()),
+            ),
         ];
         if (rows.isEmpty) return const SizedBox.shrink();
 
@@ -272,8 +297,10 @@ class _MonthlyEngineSummary extends ConsumerWidget {
           children: [
             Align(
               alignment: AlignmentDirectional.centerStart,
-              child: Text(l10n.monthlySummarySection,
-                  style: LifeType.sectionLabel(context)),
+              child: Text(
+                l10n.monthlySummarySection,
+                style: LifeType.sectionLabel(context),
+              ),
             ),
             const SizedBox(height: 6),
             for (final r in rows)
@@ -283,9 +310,12 @@ class _MonthlyEngineSummary extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(r.$1, style: LifeType.body(context)),
-                    Text(r.$2,
-                        style: LifeType.numCaption(context)
-                            .copyWith(color: LifeTokens.inkPrimary)),
+                    Text(
+                      r.$2,
+                      style: LifeType.numCaption(
+                        context,
+                      ).copyWith(color: LifePalette.of(context).inkPrimary),
+                    ),
                   ],
                 ),
               ),
@@ -296,4 +326,3 @@ class _MonthlyEngineSummary extends ConsumerWidget {
     );
   }
 }
-

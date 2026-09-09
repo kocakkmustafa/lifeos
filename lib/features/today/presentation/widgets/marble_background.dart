@@ -14,9 +14,6 @@ class MarbleBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: LifeTokens.bgPrimary,
-      child: child,
-    );
+    return Container(color: LifePalette.of(context).bgPrimary, child: child);
   }
 }

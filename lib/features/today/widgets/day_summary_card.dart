@@ -34,7 +34,8 @@ class DaySummaryCard extends ConsumerWidget {
     final lessonsCount = education.completedTasks;
     final routinesCount =
         ref.watch(daySummaryRoutinesProvider(date)).value ?? 0;
-    final workoutsCount = ref.watch(daySummaryWorkoutsProvider(date)).value ?? 0;
+    final workoutsCount =
+        ref.watch(daySummaryWorkoutsProvider(date)).value ?? 0;
 
     final parts = <String>[
       if (lessonsCount > 0) l10n.daySummaryLessons(lessonsCount),
@@ -48,7 +49,7 @@ class DaySummaryCard extends ConsumerWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        border: Border.all(color: LifeTokens.line),
+        border: Border.all(color: LifePalette.of(context).line),
         borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
       ),
       child: Text(
@@ -62,15 +63,19 @@ class DaySummaryCard extends ConsumerWidget {
 /// Bugün tamamlanan (distinct) rutin sayısı (Drift `RoutineLogs`). PUBLIC —
 /// yazma yolları (rutin tamamlama/atlama ekranları) bu provider'ı
 /// `ref.invalidate` ile tazeler; aksi halde kart yazımdan sonra donar.
-final daySummaryRoutinesProvider =
-    FutureProvider.family<int, DateTime>((ref, date) {
+final daySummaryRoutinesProvider = FutureProvider.family<int, DateTime>((
+  ref,
+  date,
+) {
   return ref.watch(routineRepositoryProvider).countCompletedOn(date);
 });
 
 /// Bugüne düşen antrenman kaydı sayısı (Health modülü). PUBLIC — antrenman
 /// kaydı yazan ekranlar bu provider'ı invalidate eder.
-final daySummaryWorkoutsProvider =
-    FutureProvider.family<int, DateTime>((ref, date) async {
+final daySummaryWorkoutsProvider = FutureProvider.family<int, DateTime>((
+  ref,
+  date,
+) async {
   final repo = ref.watch(healthRepoV2Provider);
   final day = DateTime(date.year, date.month, date.day);
   final workouts = await repo.getWorkouts(day, day);

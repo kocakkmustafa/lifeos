@@ -34,18 +34,23 @@ class _FakeAi implements LocalAiService {
   @override
   Future<AiModelInfo> activeModel() async => AiModelInfo.none;
   @override
-  Future<String> generate(String prompt,
-          {int maxTokens = 1024, double temperature = 0.7}) async =>
-      gen;
+  Future<String> generate(
+    String prompt, {
+    int maxTokens = 1024,
+    double temperature = 0.7,
+  }) async => gen;
   @override
   Future<List<double>> embed(String text) async => const [1.0, 0.0];
   @override
   Future<Map<String, Object?>> extractStructured(
-          String prompt, Map<String, Object?> jsonSchema) async =>
-      const {};
+    String prompt,
+    Map<String, Object?> jsonSchema,
+  ) async => const {};
   @override
-  Future<String> transcribe(String audioPath, {String locale = 'tr-TR'}) async =>
-      '';
+  Future<String> transcribe(
+    String audioPath, {
+    String locale = 'tr-TR',
+  }) async => '';
   @override
   Future<String> describeImage(String imagePath, String prompt) async => '';
 }
@@ -118,20 +123,20 @@ void _useTallView(WidgetTester tester) {
 }
 
 void main() {
-  testWidgets('ekran exception\'sız render olur ve içgörü kartı görünür',
-      (tester) async {
+  testWidgets('ekran exception\'sız render olur ve içgörü kartı görünür', (
+    tester,
+  ) async {
     _useTallView(tester);
     final (repo, index) = await _populated();
-    await tester.pumpWidget(
-      _harness(repo: repo, index: index, ai: _FakeAi()),
-    );
+    await tester.pumpWidget(_harness(repo: repo, index: index, ai: _FakeAi()));
     // FutureProvider taraması çözülür.
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
     // Hero + bölüm etiketleri render oldu (Cross-Domain Insights v2 tasarımı).
     expect(find.text('Çapraz örüntüler.'), findsOneWidget);
-    expect(find.text('SON 90 GÜN'), findsOneWidget);
+    expect(find.text('KAYDEDİLEN VERİLER'), findsOneWidget);
+    expect(find.text('SON 90 GÜN'), findsNothing);
     expect(find.text('BEYNE SOR'), findsOneWidget);
 
     // sleep × mood güçlü örüntü satırı: tag (okunur kanonik etiket) + yön-cümle +
@@ -141,57 +146,66 @@ void main() {
     expect(find.textContaining('Güçlü · 1'), findsOneWidget);
 
     // Disclaimer dipnotu daima var.
-    expect(
-      find.textContaining('teşhis/yatırım tavsiyesi'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('teşhis/yatırım tavsiyesi'), findsOneWidget);
   });
 
-  testWidgets('beyne-sor akışı (grounded): cevap + dayanak hücre notu gösterir',
-      (tester) async {
-    _useTallView(tester);
-    final (repo, index) = await _populated();
-    await tester.pumpWidget(
-      _harness(repo: repo, index: index, ai: _FakeAi(gen: 'test cevabı')),
-    );
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
+  testWidgets(
+    'beyne-sor akışı (grounded): cevap + dayanak hücre notu gösterir',
+    (tester) async {
+      _useTallView(tester);
+      final (repo, index) = await _populated();
+      await tester.pumpWidget(
+        _harness(
+          repo: repo,
+          index: index,
+          ai: _FakeAi(gen: 'test cevabı'),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
 
-    await tester.enterText(find.byType(TextField), 'nasıl uyuyorum?');
-    await tester.tap(find.widgetWithText(LifeButton, 'Beyne sor'));
-    await tester.pump(); // setState: _asking = true
-    await tester.pump(const Duration(milliseconds: 50)); // answer future çözülür
+      await tester.enterText(find.byType(TextField), 'nasıl uyuyorum?');
+      await tester.tap(find.widgetWithText(LifeButton, 'Beyne sor'));
+      await tester.pump(); // setState: _asking = true
+      await tester.pump(
+        const Duration(milliseconds: 50),
+      ); // answer future çözülür
 
-    // Sahte Gemma metni + "dayandığı N hücre" şeffaflık notu.
-    expect(find.text('test cevabı'), findsOneWidget);
-    expect(find.textContaining('Dayandığı'), findsOneWidget);
-    expect(find.textContaining('hücre'), findsWidgets);
-  });
+      // Sahte Gemma metni + "dayandığı N hücre" şeffaflık notu.
+      expect(find.text('test cevabı'), findsOneWidget);
+      expect(find.textContaining('Dayandığı'), findsOneWidget);
+      expect(find.textContaining('hücre'), findsWidgets);
+    },
+  );
 
-  testWidgets('boş repo → nazik boş-durum görünür, ekran patlamaz',
-      (tester) async {
+  testWidgets('boş repo → nazik boş-durum görünür, ekran patlamaz', (
+    tester,
+  ) async {
     _useTallView(tester);
     final repo = InMemoryBrainRepository();
     final index = InMemorySemanticIndex();
-    await tester.pumpWidget(
-      _harness(repo: repo, index: index, ai: _FakeAi()),
-    );
+    await tester.pumpWidget(_harness(repo: repo, index: index, ai: _FakeAi()));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
     // Faz 1.4: boş durum eşiği görünür kılar (engine gerçeği: minN=5
     // ortak gün) ve şablon kütüphanesine CTA verir.
     expect(
-      find.textContaining('en az 5 günlük kesişen veriye'),
+      find.textContaining('en az 5 günlük ortak veri gerekir'),
       findsOneWidget,
     );
     expect(find.text('Şablonla başla'), findsOneWidget);
+    expect(
+      find.textContaining('örüntü bulunması garanti edilmez'),
+      findsOneWidget,
+    );
     // İçgörü kartı YOK.
     expect(find.text('sleep ↔ mood'), findsNothing);
   });
 
-  testWidgets('model yok (stub): beyne-sor deterministik fallback gösterir',
-      (tester) async {
+  testWidgets('model yok (stub): beyne-sor deterministik fallback gösterir', (
+    tester,
+  ) async {
     _useTallView(tester);
     final (repo, index) = await _populated();
     await tester.pumpWidget(
@@ -207,10 +221,7 @@ void main() {
 
     // Stub embed boş → grounded=false → dürüst fallback: sohbet için model
     // gerekir + deterministik örüntülere yönlendirir (dead-end değil).
-    expect(
-      find.textContaining('cihaz-içi AI modeli gerekir'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('cihaz-içi AI modeli gerekir'), findsOneWidget);
     expect(find.textContaining('örüntüler'), findsWidgets);
   });
 }

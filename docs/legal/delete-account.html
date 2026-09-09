@@ -6,17 +6,17 @@
   <title>LifeOS — Hesap ve Veri Silme / Account &amp; Data Deletion</title>
   <style>
     :root {
-      --bg: #FAF9F6;
-      --bg-inset: #ECE9E2;
-      --ink: #1F1E1B;
-      --ink-2: #5C5A53;
-      --ink-3: #8A887F;
-      --accent: #C86B3C;
-      --line: #E2DFD7;
+      --bg: #F4F2F7;
+      --bg-inset: #EEE8F4;
+      --ink: #302C3C;
+      --ink-2: #62596F;
+      --ink-3: #70677D;
+      --accent: #76558F;
+      --line: #E0D9E7;
     }
     * { box-sizing: border-box; }
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
       background: var(--bg);
       color: var(--ink);
       max-width: 720px;
@@ -24,64 +24,96 @@
       padding: 60px 24px 80px;
       line-height: 1.6;
     }
-    .label { font-size: 11px; letter-spacing: 2px; color: var(--ink-3); text-transform: uppercase; margin-bottom: 8px; }
-    h1 { font-family: 'Fraunces', Georgia, serif; font-size: 36px; margin: 0 0 8px; }
+    .label { font-size: 11px; letter-spacing: 2px; color: var(--ink-3); margin-bottom: 8px; }
+    h1 { font-family: inherit; font-size: 36px; margin: 0 0 8px; }
     .updated { font-size: 13px; color: var(--ink-3); margin-bottom: 40px; }
     nav { background: var(--bg-inset); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; margin-bottom: 40px; }
     nav a { color: var(--accent); text-decoration: none; font-size: 14px; margin-right: 16px; }
     nav a:hover { text-decoration: underline; }
-    h2 { font-family: 'Fraunces', Georgia, serif; font-size: 22px; margin-top: 36px; margin-bottom: 12px; }
+    h2 { font-family: inherit; font-size: 22px; margin-top: 36px; margin-bottom: 12px; }
     p, li { font-size: 15px; color: var(--ink-2); }
     li { margin-bottom: 6px; }
     .contact { background: var(--bg-inset); border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; margin-top: 24px; font-size: 13px; }
     footer { margin-top: 60px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-3); }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    nav a { display: inline-block; padding: 8px 0; text-decoration: underline; }
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    article + article { margin-top: 60px; padding-top: 24px; border-top: 1px solid var(--line); }
+    article, section { scroll-margin-top: 24px; }
+    p, li { overflow-wrap: anywhere; }
   </style>
 </head>
 <body>
-  <div class="label">LifeOS · Yasal Bilgiler</div>
-  <h1>Hesap ve Veri Silme</h1>
+  <div class="label"><span lang="en">LifeOS</span> · <span lang="tr">Yasal Bilgiler</span> / <span lang="en">Legal Information</span></div>
+  <h1>Hesap ve Veri Silme / Account &amp; Data Deletion</h1>
   <p class="updated">Son güncelleme: 26 Ağustos 2026 · Geliştirici: YULA Lab (LifeOS)</p>
 
-  <nav>
+  <nav aria-label="Dil / Language">
+    <a lang="tr" hreflang="tr" href="#tr">Türkçe</a>
+    <a lang="en" hreflang="en" href="#en">English</a>
+  </nav>
+  <nav aria-label="Yasal belgeler">
     <a href="index.html">Gizlilik Politikası</a>
     <a href="terms.html">Kullanım Koşulları</a>
   </nav>
 
-  <section id="tr">
-    <h2>1. Uygulama içinden silme (önerilen)</h2>
-    <p>Hesabını ve bu cihazdaki verilerini doğrudan uygulamadan silme talebi başlatabilirsin:</p>
+  <section id="tr" lang="tr">
+    <h2 data-deletion-id="inapp-title">1. Uygulama içinden silme (önerilen)</h2>
+    <p data-deletion-id="inapp-intro">Hesabını ve bu cihazdaki verilerini doğrudan uygulamadan silme talebi başlatabilirsin:</p>
     <ul>
-      <li><strong>Ayarlar → Hesap → Hesabımı sil</strong></li>
-      <li>Onay kelimesini yazdığında uygulama uzak hesap silme isteğini gönderir ve ağ sonucundan bağımsız olarak bu cihazdaki yerel verileri silmeye çalışır.</li>
+      <li data-deletion-id="inapp-path"><strong>Ayarlar → HESAP İŞLEMLERİ → Hesabımı kalıcı olarak sil</strong></li>
+      <li data-deletion-id="confirmation">Onay kelimesini yazdığında uygulama uzak hesap silme isteğini gönderir ve ağ sonucundan bağımsız olarak bu cihazdaki yerel verileri silmeye çalışır.</li>
     </ul>
-    <p>Uzak silme başarılıysa Supabase hesabın ve senkronize edilmiş kullanıcı verilerin silinir. Uzak silme başarısız olursa yerel silme yine devam eder; uygulama bir silme işlem kaydı ve hata bilgisi üretebilir, ancak otomatik yeniden deneme garantisi yoktur. Bu nedenle yalnızca cihazdaki silme onayını, bulut hesabının da silindiğine dair bağımsız kanıt sayma.</p>
+    <p data-deletion-id="remote-result">Uzak silme başarılıysa Supabase hesabın ve senkronize edilmiş kullanıcı verilerin silinir. Uzak silme başarısız olursa yerel silme yine devam eder; uygulama bir silme işlem kaydı ve hata bilgisi üretebilir, ancak otomatik yeniden deneme garantisi yoktur. Bu nedenle yalnızca cihazdaki silme onayını, bulut hesabının da silindiğine dair bağımsız kanıt sayma.</p>
 
-    <h2>2. Uygulama olmadan silme talebi</h2>
-    <p>Uygulamayı kaldırdıysan veya erişemiyorsan, kayıtlı e-posta adresinden
+    <h2 data-deletion-id="without-title">2. Uygulama olmadan silme talebi</h2>
+    <p data-deletion-id="email-request">Uygulamayı kaldırdıysan veya erişemiyorsan, kayıtlı e-posta adresinden
       <a href="mailto:privacy@yulalab.com?subject=Hesap%20Silme%20Talebi" style="color: var(--accent);">privacy@yulalab.com</a>
       adresine "Hesap Silme Talebi" konulu bir e-posta gönder. Uzak silme başarısız görünüyorsa veya bulut hesabının durumunu doğrulamak istiyorsan aynı manuel yolu kullan. Kimlik doğrulamasından sonra talebin KVKK/GDPR kapsamındaki yasal süre içinde işlenir; tamamlandığı ayrıca doğrulanmadan silinmiş kabul etme.</p>
 
-    <h2>3. Neler silinir?</h2>
+    <h2 data-deletion-id="scope-title">3. Neler silinir?</h2>
     <ul>
-      <li><strong>Hesap:</strong> e-posta ve kimlik doğrulama kayıtları (Supabase)</li>
-      <li><strong>Bulut verileri:</strong> senkronize edilmiş tracker ve günlük kayıtları, yedekler</li>
-      <li><strong>Cihazdaki veriler:</strong> uygulama içi silmede yerel şifreli veritabanı da temizlenir; uygulamayı kaldırman cihazdaki tüm yerel veriyi siler</li>
+      <li data-deletion-id="account-data"><strong>Hesap:</strong> e-posta ve kimlik doğrulama kayıtları (Supabase)</li>
+      <li data-deletion-id="cloud-data"><strong>Bulut verileri:</strong> senkronize edilmiş tracker ve günlük kayıtları, yedekler</li>
+      <li data-deletion-id="device-data"><strong>Cihazdaki veriler:</strong> uygulama içi silmede yerel şifreli veritabanı da temizlenir.</li>
     </ul>
-    <p>Silme isteğinin güvenli ve tekrarlanabilir işlenmesi için oluşturulan silme işlem kaydı, hizmet hata günlükleri ve güvenlik/audit kayıtları operasyonel veya yasal gereklilik sürdüğü ölçüde tutulabilir. Bu kayıtlara sabit bir silinme süresi taahhüt edilmez. Satın alma, fatura ve abonelik geçmişi Apple veya Google tarafından kendi saklama ve yasal yükümlülükleri kapsamında yönetilebilir.</p>
+    <p data-deletion-id="retention">Silme isteğinin güvenli ve tekrarlanabilir işlenmesi için oluşturulan silme işlem kaydı, hizmet hata günlükleri ve güvenlik/audit kayıtları operasyonel veya yasal gereklilik sürdüğü ölçüde tutulabilir. Bu kayıtlara sabit bir silinme süresi taahhüt edilmez. Satın alma, fatura ve abonelik geçmişi Apple veya Google tarafından kendi saklama ve yasal yükümlülükleri kapsamında yönetilebilir.</p>
 
-    <h2>4. Önemli: Abonelikler</h2>
-    <p>Hesap silme, App Store / Google Play aboneliğini <strong>otomatik iptal etmez</strong>. Yenilenmeyi durdurmak için aboneliğini ayrıca iptal et:</p>
+    <h2 data-deletion-id="billing-title">4. Önemli: Abonelikler</h2>
+    <p data-deletion-id="billing-notice">Hesap silme, App Store / Google Play aboneliğini <strong>otomatik iptal etmez</strong>. Yenilenmeyi durdurmak için aboneliğini ayrıca iptal et:</p>
     <ul>
-      <li><strong>iOS:</strong> Ayarlar → Apple Kimliğin → Abonelikler</li>
-      <li><strong>Android:</strong> <a href="https://play.google.com/store/account/subscriptions" style="color: var(--accent);">play.google.com/store/account/subscriptions</a></li>
+      <li data-deletion-id="ios-cancel"><strong>iOS:</strong> Ayarlar → Apple Kimliğin → Abonelikler</li>
+      <li data-deletion-id="android-cancel"><strong>Android:</strong> <a href="https://play.google.com/store/account/subscriptions" style="color: var(--accent);">play.google.com/store/account/subscriptions</a></li>
     </ul>
   </section>
 
-  <section id="en">
-    <h2>Account &amp; Data Deletion (English)</h2>
-    <p><strong>In the app:</strong> Settings → Account → Delete account. The app requests remote account deletion and attempts the local-device wipe even if the network request fails. A local confirmation alone does not independently prove that the remote account was deleted.</p>
-    <p><strong>Without the app or after a remote failure:</strong> email <a href="mailto:privacy@yulalab.com?subject=Account%20Deletion%20Request" style="color: var(--accent);">privacy@yulalab.com</a> from your registered address with the subject "Account Deletion Request". After identity verification, the request is handled within the applicable GDPR/KVKK period; wait for a separate completion confirmation.</p>
-    <p><strong>Retention and billing:</strong> deletion receipts, service-error logs, and security/audit records may be retained while operationally or legally required, without a promised fixed retention period. Deleting your account does not cancel an active App Store / Google Play subscription. Cancel renewals separately; Apple or Google may retain purchase and billing records under their policies.</p>
+  <section id="en" lang="en">
+    <h2 data-deletion-id="inapp-title">1. In-app deletion (recommended)</h2>
+    <p data-deletion-id="inapp-intro">You can start a request to delete your account and the data on this device directly in the app:</p>
+    <ul>
+      <li data-deletion-id="inapp-path"><strong>Settings → ACCOUNT ACTIONS → Permanently delete my account</strong></li>
+      <li data-deletion-id="confirmation">When you enter the confirmation word, the app sends the remote account deletion request and attempts to erase local data on this device regardless of the network result.</li>
+    </ul>
+    <p data-deletion-id="remote-result">If remote deletion succeeds, your Supabase account and synchronized user data are deleted. If remote deletion fails, the local wipe still continues; the app may create a deletion receipt and error information, but automatic retries are not guaranteed. Do not treat confirmation of deletion on this device alone as independent proof that your cloud account was also deleted.</p>
+    <h2 data-deletion-id="without-title">2. Request deletion without the app</h2>
+    <p data-deletion-id="email-request">If you have uninstalled the app or cannot access it, email <a href="mailto:privacy@yulalab.com?subject=Account%20Deletion%20Request">privacy@yulalab.com</a> from your registered email address with the subject "Account Deletion Request". Use the same manual route if remote deletion appears to have failed or you want to verify your cloud account's status. After identity verification, your request is processed within the applicable legal period under KVKK/GDPR; do not consider deletion complete until completion is separately confirmed.</p>
+    <h2 data-deletion-id="scope-title">3. What is deleted?</h2>
+    <ul>
+      <li data-deletion-id="account-data"><strong>Account:</strong> email and authentication records (Supabase)</li>
+      <li data-deletion-id="cloud-data"><strong>Cloud data:</strong> synchronized tracker and daily records, backups</li>
+      <li data-deletion-id="device-data"><strong>Device data:</strong> the local encrypted database is also cleared during in-app deletion.</li>
+    </ul>
+    <p data-deletion-id="retention">The deletion receipt created to process the deletion request safely and repeatably, service-error logs, and security/audit records may be retained while operational or legal requirements continue. A fixed deletion period is not promised for these records. Purchase, invoice, and subscription history may be managed by Apple or Google under their own retention policies and legal obligations.</p>
+    <h2 data-deletion-id="billing-title">4. Important: Subscriptions</h2>
+    <p data-deletion-id="billing-notice">Account deletion <strong>does not automatically cancel</strong> an App Store / Google Play subscription. Cancel your subscription separately to stop renewals:</p>
+    <ul>
+      <li data-deletion-id="ios-cancel"><strong>iOS:</strong> Settings → Your Apple ID → Subscriptions</li>
+      <li data-deletion-id="android-cancel"><strong>Android:</strong> <a href="https://play.google.com/store/account/subscriptions">play.google.com/store/account/subscriptions</a></li>
+    </ul>
+    <nav aria-label="Legal documents">
+      <a href="index.html#privacy-en">Privacy Policy</a>
+      <a href="terms.html#terms-en">Terms of Service</a>
+    </nav>
   </section>
 
   <div class="contact">

@@ -41,12 +41,14 @@ class SelfCheckReport {
   }
 }
 
-Future<SelfCheckReport> runSelfCheck() async {
+Future<SelfCheckReport> runSelfCheck({void Function()? checkCurrent}) async {
+  checkCurrent?.call();
   final issues = <String>[];
   final fixes = <String>[];
   int invalid = 0;
   final now = DateTime.now().millisecondsSinceEpoch;
   final deviceId = await HiveService.getOrCreateDeviceId();
+  checkCurrent?.call();
 
   final trackerRecords = HiveService.readTrackerRecords();
   final trackerIds = <String>{};
@@ -58,6 +60,7 @@ Future<SelfCheckReport> runSelfCheck() async {
     if (id == null || id.isEmpty) {
       invalid++;
       issues.add('category missing id');
+      checkCurrent?.call();
       await HiveService.deleteTrackerByStorageKey(record.storageKey);
       continue;
     }
@@ -109,8 +112,9 @@ Future<SelfCheckReport> runSelfCheck() async {
       changed = true;
     }
     if (map['targetValue'] is String) {
-      final parsed =
-          double.tryParse((map['targetValue'] as String).replaceAll(',', '.'));
+      final parsed = double.tryParse(
+        (map['targetValue'] as String).replaceAll(',', '.'),
+      );
       map['targetValue'] = parsed;
       changed = true;
     } else if (map['targetValue'] is num) {
@@ -142,6 +146,7 @@ Future<SelfCheckReport> runSelfCheck() async {
       changed = true;
     }
     if (changed) {
+      checkCurrent?.call();
       await HiveService.writeTracker(id, map);
     }
     if (title.toLowerCase() == 'uncategorized') {
@@ -150,19 +155,24 @@ Future<SelfCheckReport> runSelfCheck() async {
   }
 
   if (uncategorizedId == null) {
+    checkCurrent?.call();
     final scopedMeta = HiveService.readScopedMeta();
     final savedId = scopedMeta['uncategorizedCategoryId']?.toString();
     if (savedId != null && savedId.isNotEmpty) {
       uncategorizedId = savedId;
       if (!trackerIds.contains(savedId)) {
+        checkCurrent?.call();
         await HiveService.writeTracker(
-            savedId, _defaultCategoryMap(savedId, deviceId, now));
+          savedId,
+          _defaultCategoryMap(savedId, deviceId, now),
+        );
         trackerIds.add(savedId);
         fixes.add('uncategorized created');
       }
     }
   }
 
+  checkCurrent?.call();
   final entryRecords = HiveService.readEntryRecords();
   for (final record in entryRecords) {
     final map = Map<String, dynamic>.from(record.value);
@@ -170,16 +180,25 @@ Future<SelfCheckReport> runSelfCheck() async {
     if (id == null || id.isEmpty) {
       invalid++;
       issues.add('entry missing id');
+      checkCurrent?.call();
       await HiveService.deleteEntryByStorageKey(record.storageKey);
       continue;
     }
     bool changed = false;
-    String? trackerId = map['trackerId']?.toString().trim() ??
+    String? trackerId =
+        map['trackerId']?.toString().trim() ??
         map['categoryId']?.toString().trim();
     if (trackerId == null ||
         trackerId.isEmpty ||
         !trackerIds.contains(trackerId)) {
-      uncategorizedId ??= await _ensureUncategorized(trackerIds, deviceId, now);
+      checkCurrent?.call();
+      uncategorizedId ??= await _ensureUncategorized(
+        trackerIds,
+        deviceId,
+        now,
+        checkCurrent: checkCurrent,
+      );
+      checkCurrent?.call();
       trackerId = uncategorizedId;
       if (trackerId != null) {
         map['trackerId'] = trackerId;
@@ -188,7 +207,8 @@ Future<SelfCheckReport> runSelfCheck() async {
         issues.add('entry:$id orphaned tracker fixed');
       }
     }
-    final occurredAt = _parseInt(map['occurredAtEpochMs']) ??
+    final occurredAt =
+        _parseInt(map['occurredAtEpochMs']) ??
         _parseInt(map['dateEpochMs']) ??
         _parseInt(map['entryDateEpochMs']);
     final occurredAtMs = occurredAt ?? now;
@@ -197,8 +217,11 @@ Future<SelfCheckReport> runSelfCheck() async {
       changed = true;
     }
     final entryDate = DateTime.fromMillisecondsSinceEpoch(occurredAtMs);
-    final entryDateMs = DateTime(entryDate.year, entryDate.month, entryDate.day)
-        .millisecondsSinceEpoch;
+    final entryDateMs = DateTime(
+      entryDate.year,
+      entryDate.month,
+      entryDate.day,
+    ).millisecondsSinceEpoch;
     if (map['entryDateEpochMs'] == null) {
       map['entryDateEpochMs'] = entryDateMs;
       changed = true;
@@ -248,10 +271,12 @@ Future<SelfCheckReport> runSelfCheck() async {
       changed = true;
     }
     if (changed) {
+      checkCurrent?.call();
       await HiveService.writeTrackerEntry(id, map);
     }
   }
 
+  checkCurrent?.call();
   final planRecords = HiveService.readPlanRecords();
   for (final record in planRecords) {
     final map = Map<String, dynamic>.from(record.value);
@@ -259,11 +284,13 @@ Future<SelfCheckReport> runSelfCheck() async {
     if (id == null || id.isEmpty) {
       invalid++;
       issues.add('plan missing id');
+      checkCurrent?.call();
       await HiveService.deletePlanByStorageKey(record.storageKey);
       continue;
     }
     bool changed = false;
-    String? trackerId = map['trackerId']?.toString().trim() ??
+    String? trackerId =
+        map['trackerId']?.toString().trim() ??
         map['categoryId']?.toString().trim();
     if (trackerId == null ||
         trackerId.isEmpty ||
@@ -299,6 +326,7 @@ Future<SelfCheckReport> runSelfCheck() async {
       changed = true;
     }
     if (changed) {
+      checkCurrent?.call();
       await HiveService.writeTrackerPlan(id, map);
     }
   }
@@ -307,6 +335,7 @@ Future<SelfCheckReport> runSelfCheck() async {
   // listesinde yaşıyor ve JournalProvider tarafından yönetiliyor. Burada
   // yalnız bütünlük SAYILIR (tarih ayrıştırılamayan girdi = invalid);
   // silme/onarma yapılmaz — kullanıcı verisine kendi kendine dokunulmaz.
+  checkCurrent?.call();
   final journalRecords = HiveService.readJournalEntriesRaw();
   for (final map in journalRecords) {
     final date = DateTime.tryParse(map['date']?.toString() ?? '');
@@ -331,8 +360,10 @@ Future<SelfCheckReport> runSelfCheck() async {
 Future<String?> _ensureUncategorized(
   Set<String> trackerIds,
   String deviceId,
-  int now,
-) async {
+  int now, {
+  void Function()? checkCurrent,
+}) async {
+  checkCurrent?.call();
   if (trackerIds.isNotEmpty) {
     final existing = trackerIds.firstWhere(
       (id) => id.toLowerCase().contains('uncategorized'),
@@ -344,14 +375,19 @@ Future<String?> _ensureUncategorized(
   final savedId = scopedMeta['uncategorizedCategoryId']?.toString();
   if (savedId != null && savedId.isNotEmpty) {
     if (!trackerIds.contains(savedId)) {
+      checkCurrent?.call();
       await HiveService.writeTracker(
-          savedId, _defaultCategoryMap(savedId, deviceId, now));
+        savedId,
+        _defaultCategoryMap(savedId, deviceId, now),
+      );
       trackerIds.add(savedId);
     }
     return savedId;
   }
   final id = const Uuid().v4();
+  checkCurrent?.call();
   await HiveService.writeTracker(id, _defaultCategoryMap(id, deviceId, now));
+  checkCurrent?.call();
   await HiveService.updateScopedMeta({'uncategorizedCategoryId': id});
   trackerIds.add(id);
   return id;
