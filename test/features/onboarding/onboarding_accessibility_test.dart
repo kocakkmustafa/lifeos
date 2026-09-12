@@ -264,6 +264,17 @@ void main() {
         expect(seeder.routineCalls, 1);
         expect(seeder.seededIntent, OnboardingIntent.balance);
         expect(seeder.seededName, labels.onb2RoutineBalance);
+        expect(
+          find
+              .text(
+                language == 'en'
+                    ? 'Quick add and manual entries'
+                    : 'Hızlı ekleme ve manuel kayıtlar',
+              )
+              .hitTestable(),
+          findsOneWidget,
+        );
+        expect(find.textContaining('HealthKit').hitTestable(), findsNothing);
 
         final back = _nodeWithLabel(tester, labels.onboardingBack);
         _expectButton(back);

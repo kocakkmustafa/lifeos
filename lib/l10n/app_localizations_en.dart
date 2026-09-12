@@ -5232,7 +5232,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAppFooter =>
-      'LifeOS v1.5.0 · Offline-first personal life operating system.';
+      'LifeOS · Offline-first personal life operating system.';
 
   @override
   String get settingsDeleteDialogTitle => 'Delete account';
@@ -7419,7 +7419,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onb2SeedTrackingT => 'Tracking is ready';
 
   @override
-  String get onb2SeedTrackingD => 'Quick add + manual or HealthKit';
+  String get onb2SeedTrackingD => 'Quick add and manual entries';
 
   @override
   String get onb2SeedInsightT => 'First insight goal';

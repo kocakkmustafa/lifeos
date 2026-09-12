@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:background_downloader/background_downloader.dart';
 import 'package:flutter_gemma/core/di/service_registry.dart';
 import 'package:flutter_gemma/core/infrastructure/in_memory_model_repository.dart';
 import 'package:flutter_gemma/core/infrastructure/platform_file_system_service.dart';
@@ -10,6 +11,7 @@ import 'package:flutter_gemma/core/services/model_repository.dart'
 import 'package:flutter_gemma/core/utils/file_name_utils.dart';
 import 'package:flutter_gemma/flutter_gemma.dart';
 import 'package:flutter_gemma/mobile/flutter_gemma_mobile.dart';
+import 'package:flutter_gemma/mobile/smart_downloader.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/core/services/provider_credential_store.dart';
 import 'package:lifeos/features/brain/integrations/flutter_gemma_local_ai_service.dart';
@@ -42,6 +44,24 @@ EmbeddingModelSpec _embeddingSpec() => EmbeddingModelSpec(
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  // ServiceRegistry.reset() registers downloader group callbacks. Seed its
+  // storage before the first reset so consent fixtures never spawn the real
+  // LocalStore isolate or touch application-support storage.
+  final storage = _NoIoStorage();
+  late FileDownloader downloader;
+  setUpAll(() async {
+    downloader = FileDownloader(persistentStorage: storage);
+    await downloader.ready;
+    expect(storage.initializations, 1);
+  });
+  tearDownAll(() {
+    // destroy() enters Localstore and clears resume/paused data; unregister
+    // only the callback group this fixture created instead.
+    downloader.unregisterCallbacks(group: SmartDownloader.downloadGroup);
+    expect(storage.initializations, 1);
+    expect(storage.unexpectedCalls, isEmpty);
+  });
 
   late _Fixture fixture;
   late FlutterGemmaPlugin originalPlugin;
@@ -554,4 +574,22 @@ class _NoNetwork extends HttpOverrides {
   @override
   HttpClient createHttpClient(SecurityContext? context) =>
       throw StateError('Real network is forbidden in R38 tests');
+}
+
+class _NoIoStorage implements PersistentStorage {
+  int initializations = 0;
+  final List<Symbol> unexpectedCalls = [];
+
+  @override
+  Future<void> initialize() async {
+    initializations++;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) {
+    unexpectedCalls.add(invocation.memberName);
+    throw StateError(
+      'Unexpected downloader storage I/O: ${invocation.memberName}',
+    );
+  }
 }

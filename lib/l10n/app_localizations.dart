@@ -9673,7 +9673,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAppFooter.
   ///
   /// In en, this message translates to:
-  /// **'LifeOS v1.5.0 · Offline-first personal life operating system.'**
+  /// **'LifeOS · Offline-first personal life operating system.'**
   String get settingsAppFooter;
 
   /// No description provided for @settingsDeleteDialogTitle.
@@ -13531,7 +13531,7 @@ abstract class AppLocalizations {
   /// No description provided for @onb2SeedTrackingD.
   ///
   /// In en, this message translates to:
-  /// **'Quick add + manual or HealthKit'**
+  /// **'Quick add and manual entries'**
   String get onb2SeedTrackingD;
 
   /// No description provided for @onb2SeedInsightT.

@@ -5032,7 +5032,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsRowProgramsSub =>
-      'Çok günlük programlar — 21 gün sabah reset, vb.';
+      'Çok günlük programlar — 21 günlük sabah yenilenmesi, vb.';
 
   @override
   String get settingsRowHouseholdTitle => 'Hane';
@@ -5119,7 +5119,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsRowSyncNowTitle => 'Şimdi senkronize et';
 
   @override
-  String get settingsRowSyncNowSub => 'Bulutla manuel sync';
+  String get settingsRowSyncNowSub => 'Bulutla elle senkronizasyon';
 
   @override
   String get settingsSyncStartedSnack => 'Senkronizasyon başlatıldı.';
@@ -5188,19 +5188,19 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsRowDiagnosticsTitle => 'Tanılama';
 
   @override
-  String get settingsRowDiagnosticsSub => 'App health logs, crash reports';
+  String get settingsRowDiagnosticsSub => 'Uygulama durumu ve çökme raporları';
 
   @override
-  String get settingsRowHealthLogsTitle => 'Sağlık logları';
+  String get settingsRowHealthLogsTitle => 'Uygulama günlükleri';
 
   @override
-  String get settingsRowHealthLogsSub => 'Detaylı app health journal';
+  String get settingsRowHealthLogsSub => 'Uygulamanın ayrıntılı olay kayıtları';
 
   @override
   String get settingsRowPrivacyTitle => 'Gizlilik';
 
   @override
-  String get settingsRowPrivacySub => 'KVKK & Sentry opt-out';
+  String get settingsRowPrivacySub => 'KVKK ve Sentry raporlamasını kapatma';
 
   @override
   String get settingsRowPrivacyPolicyTitle => 'Gizlilik politikası';
@@ -5226,7 +5226,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsAppFooter =>
-      'LifeOS v1.5.0 · Offline-first kişisel yaşam işletim sistemi.';
+      'LifeOS · Çevrimdışı öncelikli kişisel yaşam işletim sistemi.';
 
   @override
   String get settingsDeleteDialogTitle => 'Hesabı sil';
@@ -7397,7 +7397,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get onb2SeedTrackingT => 'Takip hazır';
 
   @override
-  String get onb2SeedTrackingD => 'Hızlı ekleme + manuel ya da HealthKit';
+  String get onb2SeedTrackingD => 'Hızlı ekleme ve manuel kayıtlar';
 
   @override
   String get onb2SeedInsightT => 'İlk içgörü hedefi';

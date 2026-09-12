@@ -5,6 +5,45 @@ import 'package:lifeos/l10n/app_localizations_tr.dart';
 void main() {
   final en = AppLocalizationsEn();
   final tr = AppLocalizationsTr();
+  test(
+    'shared onboarding copy promises only platform-neutral manual tracking',
+    () {
+      expect(en.onb2SeedTrackingD, 'Quick add and manual entries');
+      expect(tr.onb2SeedTrackingD, 'Hızlı ekleme ve manuel kayıtlar');
+    },
+  );
+  test('settings footer never advertises a hardcoded app version', () {
+    for (final footer in [en.settingsAppFooter, tr.settingsAppFooter]) {
+      expect(footer, startsWith('LifeOS · '));
+      expect(footer, isNot(matches(RegExp(r'\bv?\d+\.\d+\.\d+\b'))));
+    }
+  });
+  test(
+    'Turkish diagnostics labels describe application events, not health data',
+    () {
+      expect(
+        tr.settingsRowDiagnosticsSub,
+        'Uygulama durumu ve çökme raporları',
+      );
+      expect(tr.settingsRowHealthLogsTitle, 'Uygulama günlükleri');
+      expect(
+        tr.settingsRowHealthLogsSub,
+        'Uygulamanın ayrıntılı olay kayıtları',
+      );
+    },
+  );
+  test('Turkish settings explanations do not fall back to English phrases', () {
+    expect(tr.settingsRowSyncNowSub, 'Bulutla elle senkronizasyon');
+    expect(tr.settingsRowPrivacySub, 'KVKK ve Sentry raporlamasını kapatma');
+    expect(
+      tr.settingsRowProgramsSub,
+      'Çok günlük programlar — 21 günlük sabah yenilenmesi, vb.',
+    );
+    expect(
+      tr.settingsAppFooter,
+      'LifeOS · Çevrimdışı öncelikli kişisel yaşam işletim sistemi.',
+    );
+  });
   test('insight copy describes evidence, not a result or 90-day guarantee', () {
     expect(en.brainInsightsEmpty, contains('not guaranteed'));
     expect(tr.brainInsightsEmpty, contains('garanti edilmez'));

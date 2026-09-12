@@ -135,6 +135,8 @@ dependencies:
   cryptography: ^2.9.0
 
 dev_dependencies:
+  # Test-only storage seam; pin the already resolved transitive version.
+  background_downloader: 9.5.9
   flutter_test:
     sdk: flutter
   integration_test:
