@@ -34,9 +34,13 @@ class BiologyDetailScreen extends ConsumerWidget {
             child: InkWell(
               onTap: () => showVitalLogSheet(context, ref),
               borderRadius: BorderRadius.circular(20),
-              child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-                child: Icon(Icons.add, size: 20, color: LifeTokens.inkSecondary),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                child: Icon(
+                  Icons.add,
+                  size: 20,
+                  color: LifePalette.of(context).inkSecondary,
+                ),
               ),
             ),
           ),
@@ -45,14 +49,20 @@ class BiologyDetailScreen extends ConsumerWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text(AppLocalizations.of(context)!.healthBiologyVitalsHeader,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            AppLocalizations.of(context)!.healthBiologyVitalsHeader,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: 6),
-          Text(AppLocalizations.of(context)!.healthVitalTrendsTitle,
-              style: LifeType.h1(context).copyWith(fontSize: 24)),
+          Text(
+            AppLocalizations.of(context)!.healthVitalTrendsTitle,
+            style: LifeType.h1(context).copyWith(fontSize: 24),
+          ),
           const SizedBox(height: 16),
-          Text(AppLocalizations.of(context)!.healthVitalTrendsHeader,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            AppLocalizations.of(context)!.healthVitalTrendsHeader,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: 10),
           vitalsAsync.when(
             data: (vitals) {
@@ -79,56 +89,76 @@ class BiologyDetailScreen extends ConsumerWidget {
                 ],
               );
             },
-            loading: () => const Center(
-                child: CircularProgressIndicator(color: LifeTokens.accent)),
+            loading: () => Center(
+              child: CircularProgressIndicator(
+                color: LifePalette.of(context).accent,
+              ),
+            ),
             error: (e, _) {
               debugPrint('biology vitals load failed: $e');
-              return Text(AppLocalizations.of(context)!.genericError,
-                  style: LifeType.body(context)
-                      .copyWith(color: LifeTokens.danger));
+              return Text(
+                AppLocalizations.of(context)!.genericError,
+                style: LifeType.body(
+                  context,
+                ).copyWith(color: LifePalette.of(context).danger),
+              );
             },
           ),
           const SizedBox(height: LifeTokens.space5),
-          Text(AppLocalizations.of(context)!.healthBloodPanelHeader,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            AppLocalizations.of(context)!.healthBloodPanelHeader,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: 10),
           EmptyState(
             icon: Icons.bloodtype_outlined,
             message: AppLocalizations.of(context)!.healthNoBloodPanelYet,
           ),
           const SizedBox(height: LifeTokens.space5),
-          Text(AppLocalizations.of(context)!.healthNutrientPanelHeader,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            AppLocalizations.of(context)!.healthNutrientPanelHeader,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: 10),
           EmptyState(
             icon: Icons.science_outlined,
             message: AppLocalizations.of(context)!.healthNoNutrientPanelYet,
           ),
           const SizedBox(height: LifeTokens.space5),
-          Text(AppLocalizations.of(context)!.healthRecordsHeader,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            AppLocalizations.of(context)!.healthRecordsHeader,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: 10),
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: LifeTokens.bgInset,
+              color: LifePalette.of(context).bgInset,
               borderRadius: BorderRadius.circular(8),
             ),
             child: Row(
               children: [
-                const Icon(Icons.description_outlined,
-                    color: LifeTokens.inkTertiary, size: 18),
+                Icon(
+                  Icons.description_outlined,
+                  color: LifePalette.of(context).inkTertiary,
+                  size: 18,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(AppLocalizations.of(context)!.healthAllergies,
-                          style: LifeType.body(context)
-                              .copyWith(fontWeight: FontWeight.w600)),
+                      Text(
+                        AppLocalizations.of(context)!.healthAllergies,
+                        style: LifeType.body(
+                          context,
+                        ).copyWith(fontWeight: FontWeight.w600),
+                      ),
                       const SizedBox(height: 2),
-                      Text(AppLocalizations.of(context)!.healthNotRecorded,
-                          style: LifeType.caption(context)),
+                      Text(
+                        AppLocalizations.of(context)!.healthNotRecorded,
+                        style: LifeType.caption(context),
+                      ),
                     ],
                   ),
                 ),
@@ -147,7 +177,7 @@ class BiologyDetailScreen extends ConsumerWidget {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: LifeTokens.bgInset,
+          color: LifePalette.of(context).bgInset,
           borderRadius: BorderRadius.circular(8),
         ),
         child: Row(
@@ -156,9 +186,12 @@ class BiologyDetailScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label,
-                      style: LifeType.body(context)
-                          .copyWith(fontWeight: FontWeight.w600)),
+                  Text(
+                    label,
+                    style: LifeType.body(
+                      context,
+                    ).copyWith(fontWeight: FontWeight.w600),
+                  ),
                   const SizedBox(height: 2),
                   // ÖLÇÜM TARİHİ zorunlu: bu ekran "en son" kaydı gösteriyor
                   // ve pencere 2020'ye kadar açık. Tarihsiz gösterilen 18 ay
@@ -166,16 +199,21 @@ class BiologyDetailScreen extends ConsumerWidget {
                   // uygulamasında yanıltıcı veri.
                   Text(
                     AppLocalizations.of(context)!.healthBodyCompLatest(
-                        DateFormat.yMMMd(locale).format(v.timestamp)),
-                    style: LifeType.caption(context)
-                        .copyWith(color: LifeTokens.inkTertiary),
+                      DateFormat.yMMMd(locale).format(v.timestamp),
+                    ),
+                    style: LifeType.caption(
+                      context,
+                    ).copyWith(color: LifePalette.of(context).inkTertiary),
                   ),
                 ],
               ),
             ),
-            Text('${v.value}',
-                style: LifeType.numCaption(context)
-                    .copyWith(fontSize: 16, fontWeight: FontWeight.w600)),
+            Text(
+              '${v.value}',
+              style: LifeType.numCaption(
+                context,
+              ).copyWith(fontSize: 16, fontWeight: FontWeight.w600),
+            ),
             const SizedBox(width: 4),
             Text(v.unit, style: LifeType.caption(context)),
           ],

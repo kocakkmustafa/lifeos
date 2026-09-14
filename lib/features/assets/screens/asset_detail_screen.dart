@@ -24,7 +24,7 @@ class AssetDetailScreen extends ConsumerWidget {
 
     return LifePageScaffold(
       topBar: LifeTopBar(
-        leftLabel: detail?.asset.name ?? l10n.assetsTitle,
+        leftLabel: l10n.assetsTitle,
         trailing: detail == null
             ? null
             : [
@@ -33,11 +33,16 @@ class AssetDetailScreen extends ConsumerWidget {
                   child: InkWell(
                     onTap: () => context.push('/assets/$id/edit'),
                     borderRadius: BorderRadius.circular(20),
-                    child: const Padding(
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-                      child: Icon(Icons.edit_outlined,
-                          size: 20, color: LifeTokens.inkSecondary),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 6,
+                      ),
+                      child: Icon(
+                        Icons.edit_outlined,
+                        size: 20,
+                        color: LifePalette.of(context).inkSecondary,
+                      ),
                     ),
                   ),
                 ),
@@ -46,30 +51,44 @@ class AssetDetailScreen extends ConsumerWidget {
                   child: InkWell(
                     onTap: () => _confirmDeleteAsset(context, ref, l10n),
                     borderRadius: BorderRadius.circular(20),
-                    child: const Padding(
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-                      child: Icon(Icons.delete_outline,
-                          size: 20, color: LifeTokens.inkSecondary),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 6,
+                      ),
+                      child: Icon(
+                        Icons.delete_outline,
+                        size: 20,
+                        color: LifePalette.of(context).inkSecondary,
+                      ),
                     ),
                   ),
                 ),
               ],
       ),
       child: detailAsync.when(
-        loading: () => const Center(
-            child: CircularProgressIndicator(color: LifeTokens.accent)),
+        loading: () => Center(
+          child: CircularProgressIndicator(
+            color: LifePalette.of(context).accent,
+          ),
+        ),
         error: (e, _) => Center(
-          child: Text('—',
-              style: LifeType.body(context)
-                  .copyWith(color: LifeTokens.inkTertiary)),
+          child: Text(
+            '—',
+            style: LifeType.body(
+              context,
+            ).copyWith(color: LifePalette.of(context).inkTertiary),
+          ),
         ),
         data: (d) {
           if (d == null) {
             return Center(
-              child: Text(l10n.assetsEmpty,
-                  style: LifeType.body(context)
-                      .copyWith(color: LifeTokens.inkSecondary)),
+              child: Text(
+                l10n.assetsEmpty,
+                style: LifeType.body(
+                  context,
+                ).copyWith(color: LifePalette.of(context).inkSecondary),
+              ),
             );
           }
           return _content(context, ref, l10n, d);
@@ -78,8 +97,12 @@ class AssetDetailScreen extends ConsumerWidget {
     );
   }
 
-  Widget _content(BuildContext context, WidgetRef ref, AppLocalizations l10n,
-      AssetDetailView detail) {
+  Widget _content(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+    AssetDetailView detail,
+  ) {
     final asset = detail.asset;
     final dueItems = (ref.watch(assetDueItemsProvider).value ?? const [])
         .where((d) => d.assetId == asset.id)
@@ -90,7 +113,10 @@ class AssetDetailScreen extends ConsumerWidget {
       children: [
         _headerCard(context, ref, l10n, asset),
         const SizedBox(height: LifeTokens.space5),
-        Text(l10n.assetsSectionReminders, style: LifeType.sectionLabel(context)),
+        Text(
+          l10n.assetsSectionReminders,
+          style: LifeType.sectionLabel(context),
+        ),
         const SizedBox(height: LifeTokens.space2),
         ..._remindersSection(context, ref, l10n, asset, dueItems),
         const SizedBox(height: LifeTokens.space5),
@@ -103,8 +129,12 @@ class AssetDetailScreen extends ConsumerWidget {
 
   // ── Header ─────────────────────────────────────────────────────────
 
-  Widget _headerCard(BuildContext context, WidgetRef ref, AppLocalizations l10n,
-      PhysicalAssetData asset) {
+  Widget _headerCard(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+    PhysicalAssetData asset,
+  ) {
     final subtitleParts = <String>[
       if (asset.make != null && asset.make!.isNotEmpty) asset.make!,
       if (asset.model != null && asset.model!.isNotEmpty) asset.model!,
@@ -114,9 +144,9 @@ class AssetDetailScreen extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: LifeTokens.bgInset,
+        color: LifePalette.of(context).bgInset,
         borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-        border: Border.all(color: LifeTokens.line),
+        border: Border.all(color: LifePalette.of(context).line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -127,30 +157,39 @@ class AssetDetailScreen extends ConsumerWidget {
           if (asset.kind == 'vehicle') ...[
             if (subtitleParts.isNotEmpty) ...[
               const SizedBox(height: 8),
-              Text(subtitleParts.join(' · '),
-                  style: LifeType.body(context).copyWith(fontSize: 14)),
+              Text(
+                subtitleParts.join(' · '),
+                style: LifeType.body(context).copyWith(fontSize: 14),
+              ),
             ],
             const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 12,
+                runSpacing: 8,
+                children: [
+                  Text(
                     asset.mileageKm != null
                         ? '${asset.mileageKm!.round()} km'
                         : '—',
                     style: LifeType.numInline(context),
                   ),
-                ),
-                InkWell(
-                  onTap: () => _showMileageDialog(context, ref, l10n, asset),
-                  child: Text(l10n.assetsMileageUpdate,
+                  InkWell(
+                    onTap: () => _showMileageDialog(context, ref, l10n, asset),
+                    child: Text(
+                      l10n.assetsMileageUpdate,
                       style: LifeType.body(context).copyWith(
                         fontSize: 13,
-                        color: LifeTokens.accent,
+                        color: LifePalette.of(context).accent,
                         fontWeight: FontWeight.w500,
-                      )),
-                ),
-              ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ],
@@ -158,14 +197,19 @@ class AssetDetailScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _showMileageDialog(BuildContext context, WidgetRef ref,
-      AppLocalizations l10n, PhysicalAssetData asset) async {
+  Future<void> _showMileageDialog(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+    PhysicalAssetData asset,
+  ) async {
     final ctrl = TextEditingController(
-        text: asset.mileageKm != null ? asset.mileageKm!.round().toString() : '');
+      text: asset.mileageKm != null ? asset.mileageKm!.round().toString() : '',
+    );
     final result = await showDialog<double>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: LifeTokens.bgPrimary,
+        backgroundColor: LifePalette.of(context).bgPrimary,
         title: Text(l10n.assetsMileageUpdate),
         content: TextField(
           controller: ctrl,
@@ -179,8 +223,10 @@ class AssetDetailScreen extends ConsumerWidget {
             child: Text(l10n.assetsDeleteConfirmCancel),
           ),
           FilledButton(
-            onPressed: () =>
-                Navigator.pop(ctx, double.tryParse(ctrl.text.replaceAll(',', '.'))),
+            onPressed: () => Navigator.pop(
+              ctx,
+              double.tryParse(ctrl.text.replaceAll(',', '.')),
+            ),
             child: Text(l10n.assetsSave),
           ),
         ],
@@ -195,11 +241,14 @@ class AssetDetailScreen extends ConsumerWidget {
   }
 
   Future<void> _confirmDeleteAsset(
-      BuildContext context, WidgetRef ref, AppLocalizations l10n) async {
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+  ) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: LifeTokens.bgPrimary,
+        backgroundColor: LifePalette.of(context).bgPrimary,
         title: Text(l10n.assetsDeleteConfirmTitle),
         content: Text(l10n.assetsDeleteConfirmBody),
         actions: [
@@ -224,14 +273,23 @@ class AssetDetailScreen extends ConsumerWidget {
 
   // ── Reminders ──────────────────────────────────────────────────────
 
-  List<Widget> _remindersSection(BuildContext context, WidgetRef ref,
-      AppLocalizations l10n, PhysicalAssetData asset, List<AssetDueItem> dueItems) {
+  List<Widget> _remindersSection(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+    PhysicalAssetData asset,
+    List<AssetDueItem> dueItems,
+  ) {
     if (dueItems.isEmpty) {
       if (asset.kind == 'vehicle') {
         return [
-          Text(l10n.assetsRemindersEmpty,
-              style: LifeType.body(context)
-                  .copyWith(color: LifeTokens.inkSecondary, fontSize: 14)),
+          Text(
+            l10n.assetsRemindersEmpty,
+            style: LifeType.body(context).copyWith(
+              color: LifePalette.of(context).inkSecondary,
+              fontSize: 14,
+            ),
+          ),
           const SizedBox(height: 12),
           LifeButton(
             label: l10n.assetsApplyTemplates,
@@ -247,27 +305,36 @@ class AssetDetailScreen extends ConsumerWidget {
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text(l10n.assetsApplyTemplatesDone,
-                        style: LifeType.body(context)
-                            .copyWith(color: LifeTokens.bgPrimary)),
-                    backgroundColor: LifeTokens.inkPrimary,
+                    content: Text(
+                      l10n.assetsApplyTemplatesDone,
+                      style: LifeType.body(
+                        context,
+                      ).copyWith(color: LifePalette.of(context).bgPrimary),
+                    ),
+                    backgroundColor: LifePalette.of(context).inkPrimary,
                     behavior: SnackBarBehavior.floating,
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10)),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
                 );
               }
             },
           ),
           const SizedBox(height: 4),
-          Text(l10n.assetsApplyTemplatesSub,
-              style: LifeType.caption(context).copyWith(fontSize: 12)),
+          Text(
+            l10n.assetsApplyTemplatesSub,
+            style: LifeType.caption(context).copyWith(fontSize: 12),
+          ),
         ];
       }
       return [
-        Text(l10n.assetsRemindersEmpty,
-            style: LifeType.body(context)
-                .copyWith(color: LifeTokens.inkSecondary, fontSize: 14)),
+        Text(
+          l10n.assetsRemindersEmpty,
+          style: LifeType.body(
+            context,
+          ).copyWith(color: LifePalette.of(context).inkSecondary, fontSize: 14),
+        ),
       ];
     }
 
@@ -277,8 +344,12 @@ class AssetDetailScreen extends ConsumerWidget {
     ];
   }
 
-  Widget _reminderRow(BuildContext context, AppLocalizations l10n,
-      AssetDueItem item, {required bool showTopBorder}) {
+  Widget _reminderRow(
+    BuildContext context,
+    AppLocalizations l10n,
+    AssetDueItem item, {
+    required bool showTopBorder,
+  }) {
     final label = switch (item.reminderKind) {
       'warranty' => l10n.assetsReminderWarranty,
       'insurance' => l10n.assetsReminderInsurance,
@@ -288,16 +359,17 @@ class AssetDetailScreen extends ConsumerWidget {
       'battery_12v' => l10n.assetsReminderKindBattery12v,
       'brake_fluid' => l10n.assetsReminderKindBrakeFluid,
       'service' => l10n.assetsReminderKindService,
-      _ => item.customTitle.isNotEmpty
-          ? item.customTitle
-          : l10n.assetsReminderKindCustom,
+      _ =>
+        item.customTitle.isNotEmpty
+            ? item.customTitle
+            : l10n.assetsReminderKindCustom,
     };
 
     String? metric;
-    var metricColor = LifeTokens.inkTertiary;
+    var metricColor = LifePalette.of(context).inkTertiary;
     if (item.status == AssetDueStatus.due) {
       metric = l10n.assetsDueBadge;
-      metricColor = LifeTokens.danger;
+      metricColor = LifePalette.of(context).danger;
     } else if (item.dueInDays != null) {
       metric = l10n.assetsDueInDays(item.dueInDays!);
     } else if (item.kmRemaining != null) {
@@ -308,22 +380,28 @@ class AssetDetailScreen extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(vertical: 12),
       decoration: BoxDecoration(
         border: Border(
-            top: showTopBorder
-                ? const BorderSide(color: LifeTokens.line)
-                : BorderSide.none),
+          top: showTopBorder
+              ? BorderSide(color: LifePalette.of(context).line)
+              : BorderSide.none,
+        ),
       ),
       child: Row(
         children: [
           Expanded(
-              child:
-                  Text(label, style: LifeType.body(context).copyWith(fontSize: 14))),
+            child: Text(
+              label,
+              style: LifeType.body(context).copyWith(fontSize: 14),
+            ),
+          ),
           if (metric != null)
-            Text(metric,
-                style: LifeType.caption(context).copyWith(
-                  fontSize: 12,
-                  color: metricColor,
-                  fontWeight: FontWeight.w600,
-                )),
+            Text(
+              metric,
+              style: LifeType.caption(context).copyWith(
+                fontSize: 12,
+                color: metricColor,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
         ],
       ),
     );
@@ -331,18 +409,31 @@ class AssetDetailScreen extends ConsumerWidget {
 
   // ── Records ────────────────────────────────────────────────────────
 
-  List<Widget> _recordsSection(BuildContext context, WidgetRef ref,
-      AppLocalizations l10n, AssetDetailView detail) {
+  List<Widget> _recordsSection(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+    AssetDetailView detail,
+  ) {
     final records = detail.records;
     return [
       if (records.isEmpty)
-        Text(l10n.assetsRecordsEmpty,
-            style: LifeType.body(context)
-                .copyWith(color: LifeTokens.inkSecondary, fontSize: 14))
+        Text(
+          l10n.assetsRecordsEmpty,
+          style: LifeType.body(
+            context,
+          ).copyWith(color: LifePalette.of(context).inkSecondary, fontSize: 14),
+        )
       else
         for (var i = 0; i < records.length; i++)
-          _recordRow(context, ref, l10n, records[i], detail.asset,
-              showTopBorder: i > 0),
+          _recordRow(
+            context,
+            ref,
+            l10n,
+            records[i],
+            detail.asset,
+            showTopBorder: i > 0,
+          ),
       const SizedBox(height: 12),
       LifeButton.ghost(
         label: l10n.assetsRecordAdd,
@@ -352,29 +443,39 @@ class AssetDetailScreen extends ConsumerWidget {
     ];
   }
 
-  Widget _recordRow(BuildContext context, WidgetRef ref, AppLocalizations l10n,
-      AssetMaintenanceRecordData record, PhysicalAssetData asset,
-      {required bool showTopBorder}) {
+  Widget _recordRow(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+    AssetMaintenanceRecordData record,
+    PhysicalAssetData asset, {
+    required bool showTopBorder,
+  }) {
     return Dismissible(
       key: ValueKey(record.id),
       direction: DismissDirection.endToStart,
       background: Container(
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.symmetric(horizontal: 24),
-        color: LifeTokens.danger,
-        child: Text(l10n.assetsDeleteConfirmConfirm,
-            style: LifeType.body(context).copyWith(
-              color: LifeTokens.bgPrimary,
-              fontWeight: FontWeight.w500,
-            )),
+        color: LifePalette.of(context).danger,
+        child: Text(
+          l10n.assetsDeleteConfirmConfirm,
+          style: LifeType.body(context).copyWith(
+            color: LifePalette.of(context).bgPrimary,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
       ),
       confirmDismiss: (_) => _confirmDeleteRecord(context, l10n),
       onDismissed: (_) async {
         // T15 — kayıt silinirken köprülüyse finans tarafı (Hive+Drift) da
         // senkron silinir; köprüsüz kayıtta bridge no-op'tur.
-        final txId =
-            await ref.read(assetsRepositoryProvider).softDeleteRecord(record.id);
-        await ref.read(assetFinanceBridgeProvider).onRecordDeleted(
+        final txId = await ref
+            .read(assetsRepositoryProvider)
+            .softDeleteRecord(record.id);
+        await ref
+            .read(assetFinanceBridgeProvider)
+            .onRecordDeleted(
               financeTxId: txId,
               date: DateTime.tryParse(record.date) ?? DateTime.now(),
             );
@@ -384,9 +485,10 @@ class AssetDetailScreen extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
           border: Border(
-              top: showTopBorder
-                  ? const BorderSide(color: LifeTokens.line)
-                  : BorderSide.none),
+            top: showTopBorder
+                ? BorderSide(color: LifePalette.of(context).line)
+                : BorderSide.none,
+          ),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -395,20 +497,27 @@ class AssetDetailScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(_recordTypeLabel(l10n, record.type),
-                      style: LifeType.body(context)
-                          .copyWith(fontSize: 14, fontWeight: FontWeight.w600)),
+                  Text(
+                    _recordTypeLabel(l10n, record.type),
+                    style: LifeType.body(
+                      context,
+                    ).copyWith(fontSize: 14, fontWeight: FontWeight.w600),
+                  ),
                   const SizedBox(height: 2),
-                  Text(record.date,
-                      style: LifeType.caption(context).copyWith(fontSize: 12)),
+                  Text(
+                    record.date,
+                    style: LifeType.caption(context).copyWith(fontSize: 12),
+                  ),
                   if (record.financeTxId != null) ...[
                     const SizedBox(height: 2),
-                    Text(l10n.assetsRecordBridgedTag,
-                        style: LifeType.caption(context).copyWith(
-                          fontSize: 11,
-                          color: LifeTokens.accent,
-                          fontWeight: FontWeight.w600,
-                        )),
+                    Text(
+                      l10n.assetsRecordBridgedTag,
+                      style: LifeType.caption(context).copyWith(
+                        fontSize: 11,
+                        color: LifePalette.of(context).accent,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ],
                 ],
               ),
@@ -417,11 +526,15 @@ class AssetDetailScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 if (record.amount != null)
-                  Text(_fmtNum(record.amount!),
-                      style: LifeType.numInline(context).copyWith(fontSize: 14)),
+                  Text(
+                    _fmtNum(record.amount!),
+                    style: LifeType.numInline(context).copyWith(fontSize: 14),
+                  ),
                 if (record.odometerKm != null)
-                  Text('${record.odometerKm!.round()} km',
-                      style: LifeType.numCaption(context)),
+                  Text(
+                    '${record.odometerKm!.round()} km',
+                    style: LifeType.numCaption(context),
+                  ),
               ],
             ),
           ],
@@ -431,11 +544,13 @@ class AssetDetailScreen extends ConsumerWidget {
   }
 
   Future<bool> _confirmDeleteRecord(
-      BuildContext context, AppLocalizations l10n) async {
+    BuildContext context,
+    AppLocalizations l10n,
+  ) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: LifeTokens.bgPrimary,
+        backgroundColor: LifePalette.of(context).bgPrimary,
         title: Text(l10n.assetsRecordDeleteConfirmTitle),
         content: Text(l10n.assetsRecordDeleteConfirmBody),
         actions: [
@@ -453,8 +568,12 @@ class AssetDetailScreen extends ConsumerWidget {
     return ok ?? false;
   }
 
-  Future<void> _showRecordSheet(BuildContext context, WidgetRef ref,
-      AppLocalizations l10n, PhysicalAssetData asset) async {
+  Future<void> _showRecordSheet(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+    PhysicalAssetData asset,
+  ) async {
     var type = 'service';
     var date = DateTime.now();
     // v2 L5.4 — köprü toggle'ı: kullanıcı sheet'te görür, varsayılan AÇIK
@@ -473,7 +592,8 @@ class AssetDetailScreen extends ConsumerWidget {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: LifeTokens.bgPrimary,
+      useSafeArea: true,
+      backgroundColor: LifePalette.of(context).bgPrimary,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheet) => Padding(
           padding: EdgeInsets.only(
@@ -482,178 +602,212 @@ class AssetDetailScreen extends ConsumerWidget {
             top: 20,
             bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(l10n.assetsRecordAdd, style: LifeType.h2(context)),
-              const SizedBox(height: 16),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final t in const [
-                    'service',
-                    'fuel',
-                    'charge',
-                    'insurance',
-                    'tax',
-                    'repair',
-                    'inspection',
-                    'other'
-                  ])
-                    ChoiceChip(
-                      label: Text(_recordTypeLabel(l10n, t)),
-                      selected: type == t,
-                      onSelected: (_) => setSheet(() => type = t),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              InkWell(
-                onTap: () async {
-                  final picked = await showDatePicker(
-                    context: ctx,
-                    initialDate: date,
-                    firstDate: DateTime(date.year - 5),
-                    lastDate: DateTime(date.year + 1),
-                  );
-                  if (picked != null) setSheet(() => date = picked);
-                },
-                child: InputDecorator(
-                  decoration: InputDecoration(labelText: l10n.assetsRecordFieldDate),
-                  child: Text(_fmtDate(date),
-                      style: LifeType.body(context).copyWith(fontSize: 14)),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(l10n.assetsRecordAdd, style: LifeType.h2(context)),
+                const SizedBox(height: 16),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final t in const [
+                      'service',
+                      'fuel',
+                      'charge',
+                      'insurance',
+                      'tax',
+                      'repair',
+                      'inspection',
+                      'other',
+                    ])
+                      ChoiceChip(
+                        label: Text(_recordTypeLabel(l10n, t)),
+                        selected: type == t,
+                        onSelected: (_) => setSheet(() => type = t),
+                      ),
+                  ],
                 ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: amountCtrl,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration:
-                    InputDecoration(labelText: l10n.assetsRecordFieldAmount),
-                onChanged: (_) => setSheet(() {}),
-              ),
-              Builder(builder: (_) {
-                final amt =
-                    double.tryParse(amountCtrl.text.replaceAll(',', '.'));
-                final amountValid = amt != null && amt > 0;
-                return SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l10n.assetsRecordFinanceToggle,
-                      style: LifeType.body(context).copyWith(fontSize: 13)),
-                  value: amountValid && financeToggle,
-                  activeThumbColor: LifeTokens.accent,
-                  onChanged: amountValid
-                      ? (v) => setSheet(() => financeToggle = v)
-                      : null,
-                );
-              }),
-              const SizedBox(height: 12),
-              TextField(
-                controller: odometerCtrl,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration:
-                    InputDecoration(labelText: l10n.assetsRecordFieldOdometer),
-              ),
-              if (type == 'charge') ...[
+                const SizedBox(height: 12),
+                InkWell(
+                  onTap: () async {
+                    final picked = await showDatePicker(
+                      context: ctx,
+                      initialDate: date,
+                      firstDate: DateTime(date.year - 5),
+                      lastDate: DateTime(date.year + 1),
+                    );
+                    if (picked != null) setSheet(() => date = picked);
+                  },
+                  child: InputDecorator(
+                    decoration: InputDecoration(
+                      labelText: l10n.assetsRecordFieldDate,
+                    ),
+                    child: Text(
+                      _fmtDate(date),
+                      style: LifeType.body(context).copyWith(fontSize: 14),
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 12),
                 TextField(
-                  controller: energyCtrl,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  decoration:
-                      InputDecoration(labelText: l10n.assetsRecordFieldEnergy),
+                  controller: amountCtrl,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: l10n.assetsRecordFieldAmount,
+                  ),
+                  onChanged: (_) => setSheet(() {}),
+                ),
+                Builder(
+                  builder: (_) {
+                    final amt = double.tryParse(
+                      amountCtrl.text.replaceAll(',', '.'),
+                    );
+                    final amountValid = amt != null && amt > 0;
+                    return SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        l10n.assetsRecordFinanceToggle,
+                        style: LifeType.body(context).copyWith(fontSize: 13),
+                      ),
+                      value: amountValid && financeToggle,
+                      activeThumbColor: LifePalette.of(context).accent,
+                      onChanged: amountValid
+                          ? (v) => setSheet(() => financeToggle = v)
+                          : null,
+                    );
+                  },
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: odometerCtrl,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: InputDecoration(
+                    label: Text(l10n.assetsRecordFieldOdometer),
+                  ),
+                ),
+                if (type == 'charge') ...[
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: energyCtrl,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    decoration: InputDecoration(
+                      label: Text(l10n.assetsRecordFieldEnergy),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 12),
+                TextField(
+                  controller: noteCtrl,
+                  decoration: InputDecoration(
+                    labelText: l10n.assetsRecordFieldNote,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                LifeButton(
+                  label: l10n.assetsSave,
+                  onPressed: saving
+                      ? null
+                      : () async {
+                          if (saving) return;
+                          setSheet(() => saving = true);
+                          try {
+                            final amount = double.tryParse(
+                              amountCtrl.text.replaceAll(',', '.'),
+                            );
+                            final odometer = double.tryParse(
+                              odometerCtrl.text.replaceAll(',', '.'),
+                            );
+                            final energy = type == 'charge'
+                                ? double.tryParse(
+                                    energyCtrl.text.replaceAll(',', '.'),
+                                  )
+                                : null;
+
+                            final repo = ref.read(assetsRepositoryProvider);
+                            final recordId = await repo.insertRecord(
+                              assetId: asset.id,
+                              type: type,
+                              amount: amount,
+                              date: date,
+                              odometerKm: odometer,
+                              energyKwh: energy,
+                              note: noteCtrl.text.trim(),
+                            );
+                            // v2 L5 WP2 — girilen km mevcuttan büyükse güncel km'yi de
+                            // ilerlet (yalnız araç için; küçükse/eşitse dokunma).
+                            if (odometer != null &&
+                                asset.kind == 'vehicle' &&
+                                (asset.mileageKm == null ||
+                                    odometer > asset.mileageKm!)) {
+                              await repo.updateMileage(asset.id, odometer);
+                            }
+                            // v2 L5.4 — kullanıcı toggle'ı açık bıraktıysa (varsayılan
+                            // AÇIK) ve tutar geçerliyse Finans'a da harcama olarak
+                            // köprüle. Sessiz yazım yok — onay görünür toggle'dır.
+                            String? bridgedTxId;
+                            if (financeToggle && amount != null && amount > 0) {
+                              bridgedTxId = await ref
+                                  .read(assetFinanceBridgeProvider)
+                                  .bridgeRecord(
+                                    recordId: recordId,
+                                    existingFinanceTxId: null,
+                                    amount: amount,
+                                    date: date,
+                                    assetName: asset.name,
+                                    recordTypeKey: type,
+                                    // P1-A: lokalize kategori etiketi — ham anahtar değil.
+                                    categoryLabel: _kindLabel(l10n, asset.kind),
+                                  );
+                            }
+                            if (ctx.mounted) Navigator.pop(ctx);
+                            ref.invalidate(assetDetailProvider(asset.id));
+                            ref.invalidate(assetsListProvider);
+                            ref.invalidate(assetDueItemsProvider);
+                            if (bridgedTxId != null && context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    l10n.assetsRecordFinanceSnack,
+                                    style: LifeType.body(context).copyWith(
+                                      color: LifePalette.of(context).bgPrimary,
+                                    ),
+                                  ),
+                                  backgroundColor: LifePalette.of(
+                                    context,
+                                  ).inkPrimary,
+                                  behavior: SnackBarBehavior.floating,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                ),
+                              );
+                            }
+                          } finally {
+                            // Hata yolunda butonu yeniden etkinleştir; başarı yolunda
+                            // sheet zaten kapandı (ctx unmounted → no-op).
+                            if (ctx.mounted) setSheet(() => saving = false);
+                          }
+                        },
                 ),
               ],
-              const SizedBox(height: 12),
-              TextField(
-                controller: noteCtrl,
-                decoration: InputDecoration(labelText: l10n.assetsRecordFieldNote),
-              ),
-              const SizedBox(height: 16),
-              LifeButton(
-                label: l10n.assetsSave,
-                onPressed: saving
-                    ? null
-                    : () async {
-                  setSheet(() => saving = true);
-                  try {
-                  final amount =
-                      double.tryParse(amountCtrl.text.replaceAll(',', '.'));
-                  final odometer =
-                      double.tryParse(odometerCtrl.text.replaceAll(',', '.'));
-                  final energy = type == 'charge'
-                      ? double.tryParse(energyCtrl.text.replaceAll(',', '.'))
-                      : null;
-
-                  final repo = ref.read(assetsRepositoryProvider);
-                  final recordId = await repo.insertRecord(
-                    assetId: asset.id,
-                    type: type,
-                    amount: amount,
-                    date: date,
-                    odometerKm: odometer,
-                    energyKwh: energy,
-                    note: noteCtrl.text.trim(),
-                  );
-                  // v2 L5 WP2 — girilen km mevcuttan büyükse güncel km'yi de
-                  // ilerlet (yalnız araç için; küçükse/eşitse dokunma).
-                  if (odometer != null &&
-                      asset.kind == 'vehicle' &&
-                      (asset.mileageKm == null || odometer > asset.mileageKm!)) {
-                    await repo.updateMileage(asset.id, odometer);
-                  }
-                  // v2 L5.4 — kullanıcı toggle'ı açık bıraktıysa (varsayılan
-                  // AÇIK) ve tutar geçerliyse Finans'a da harcama olarak
-                  // köprüle. Sessiz yazım yok — onay görünür toggle'dır.
-                  String? bridgedTxId;
-                  if (financeToggle && amount != null && amount > 0) {
-                    bridgedTxId = await ref
-                        .read(assetFinanceBridgeProvider)
-                        .bridgeRecord(
-                          recordId: recordId,
-                          existingFinanceTxId: null,
-                          amount: amount,
-                          date: date,
-                          assetName: asset.name,
-                          recordTypeKey: type,
-                          // P1-A: lokalize kategori etiketi — ham anahtar değil.
-                          categoryLabel: _kindLabel(l10n, asset.kind),
-                        );
-                  }
-                  if (ctx.mounted) Navigator.pop(ctx);
-                  ref.invalidate(assetDetailProvider(asset.id));
-                  ref.invalidate(assetsListProvider);
-                  ref.invalidate(assetDueItemsProvider);
-                  if (bridgedTxId != null && context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(l10n.assetsRecordFinanceSnack,
-                            style: LifeType.body(context)
-                                .copyWith(color: LifeTokens.bgPrimary)),
-                        backgroundColor: LifeTokens.inkPrimary,
-                        behavior: SnackBarBehavior.floating,
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10)),
-                      ),
-                    );
-                  }
-                  } finally {
-                    // Hata yolunda butonu yeniden etkinleştir; başarı yolunda
-                    // sheet zaten kapandı (ctx unmounted → no-op).
-                    if (ctx.mounted) setSheet(() => saving = false);
-                  }
-                },
-              ),
-            ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  static String _kindLabel(AppLocalizations l10n, String kind) => switch (kind) {
+  static String _kindLabel(AppLocalizations l10n, String kind) =>
+      switch (kind) {
         'vehicle' => l10n.assetsKindVehicle,
         'appliance' => l10n.assetsKindAppliance,
         'electronics' => l10n.assetsKindElectronics,

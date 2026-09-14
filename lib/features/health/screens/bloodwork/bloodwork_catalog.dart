@@ -95,6 +95,16 @@ extension BloodMarkerStatusX on BloodMarkerStatus {
     }
   }
 
+  /// Status identity and medical thresholds do not change with appearance.
+  Color colorOf(LifePalette palette) => !palette.isDark
+      ? color
+      : switch (this) {
+          BloodMarkerStatus.low => palette.domainEducation,
+          BloodMarkerStatus.optimal => palette.accent,
+          BloodMarkerStatus.borderline => palette.warning,
+          BloodMarkerStatus.high => palette.danger,
+        };
+
   Color get color {
     switch (this) {
       case BloodMarkerStatus.low:
@@ -192,8 +202,7 @@ const List<BloodMarker> kBloodMarkers = [
     optimalHigh: 16.0,
     category: BloodMarkerCategory.hematology,
     description: 'Kırmızı kan hücrelerinde oksijen taşıyan protein.',
-    lowImpact:
-        'Anemi işareti. Yorgunluk, nefes darlığı, soğuk eller/ayaklar.',
+    lowImpact: 'Anemi işareti. Yorgunluk, nefes darlığı, soğuk eller/ayaklar.',
     highImpact:
         'Dehidrasyon veya polisitemi; yüksek irtifada yaşayanlarda normal.',
   ),
@@ -638,8 +647,7 @@ const List<BloodMarker> kBloodMarkers = [
     optimalHigh: 80,
     category: BloodMarkerCategory.vitamin,
     description: 'Güneş vitamini; kemik, bağışıklık, hormon.',
-    lowImpact:
-        '<30 eksiklik; kemik sağlığı, bağışıklık, ruh hali etkilenir.',
+    lowImpact: '<30 eksiklik; kemik sağlığı, bağışıklık, ruh hali etkilenir.',
     highImpact: '>100 toksisite.',
   ),
   BloodMarker(
@@ -873,8 +881,7 @@ const List<BloodPanel> kBloodPanels = [
     id: 'metabolic',
     name: 'Metabolik Panel',
     tagline: '4 marker · şeker & insülin',
-    description:
-        'Kan şekeri, insülin direnci ve uzun vadeli glikoz kontrolü.',
+    description: 'Kan şekeri, insülin direnci ve uzun vadeli glikoz kontrolü.',
     markerIds: ['glucose', 'hba1c', 'insulin', 'homa_ir'],
     icon: Icons.local_fire_department_rounded,
     accent: LifeTokens.accent,

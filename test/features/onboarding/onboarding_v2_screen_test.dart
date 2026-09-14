@@ -46,7 +46,6 @@ Widget _harness(_FakeSeeder seeder) {
   );
 }
 
-
 /// PageView geçişlerinde komşu sayfalar mount kaldığından hit-test
 /// kaprisli; görünür akışı başlıklarla doğrulayıp butonu doğrudan invoke
 /// ediyoruz (en son mount edilen = ileri gidilen sayfanın butonu).
@@ -62,8 +61,9 @@ Future<void> _tapNext(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('ekran 1: vaat + disclaimer onayı olmadan Başla kilitli',
-      (tester) async {
+  testWidgets('ekran 1: vaat + disclaimer onayı olmadan Başla kilitli', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(900, 1900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -78,13 +78,19 @@ void main() {
     // İDDİA DEĞİL" (DEFTER L-118). Store metninde zaten yasak olan
     // karşılaştırmalı üstünlük dili uygulama içinde duruyordu.
     expect(find.text('Hayatının tamamını gören bir AI.'), findsOneWidget);
-    expect(find.textContaining('tek AI'), findsNothing,
-        reason: 'Kanıtlanamaz tekellik iddiası geri gelmemeli');
-    // Honesty rev (FAZ1.6): hero now "Sen açmadıkça hiçbir şey cihazından
-    // çıkmaz." — assert the stable substring so the qualified claim passes.
-    expect(find.textContaining('cihazından çıkmaz'), findsOneWidget);
+    expect(
+      find.textContaining('tek AI'),
+      findsNothing,
+      reason: 'Kanıtlanamaz tekellik iddiası geri gelmemeli',
+    );
+    // Local logging and optional sync are distinct; no universal no-network
+    // or all-stores cipher promise appears in the onboarding proof rows.
+    expect(
+      find.text('"Yerel kayıt. İsteğe bağlı bulut senkronu."'),
+      findsOneWidget,
+    );
     // 3 gizlilik kanıtı
-    expect(find.text('Şifreli'), findsOneWidget);
+    expect(find.text('Yerel kayıtlar'), findsOneWidget);
     expect(find.text('Hesapsız'), findsOneWidget);
     expect(find.text('Cihaz-içi AI'), findsOneWidget);
 
@@ -93,85 +99,106 @@ void main() {
     // ikisini aynı AiCard çağrısında verir — etiketsiz render kod yolu yok).
     expect(find.text('ÖRNEK İÇGÖRÜ'), findsOneWidget);
     expect(
-        find.text('Uykun 6 saatin altına düştüğü haftalarda '
-            'harcamaların %23 artıyor.'),
-        findsOneWidget);
+      find.text(
+        'Uykun 6 saatin altına düştüğü haftalarda '
+        'harcamaların %23 artıyor.',
+      ),
+      findsOneWidget,
+    );
     expect(
-        find.textContaining('LifeOS bunu SENİN verinle hesaplar'),
-        findsOneWidget);
+      find.textContaining('LifeOS senin kaydettiğin verilerde ilişkiler arar'),
+      findsOneWidget,
+    );
 
     // Onay yokken Başla disabled
-    final startBtn = tester
-        .widget<FilledButton>(find.widgetWithText(FilledButton, 'Başla'));
+    final startBtn = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Başla'),
+    );
     expect(startBtn.onPressed, isNull);
 
     // Disclaimer satırına dokun → onay → buton aktif
     await tester.tap(find.textContaining('teşhis ya da tedavi sunmaz'));
     await tester.pump();
-    final startBtn2 = tester
-        .widget<FilledButton>(find.widgetWithText(FilledButton, 'Başla'));
+    final startBtn2 = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Başla'),
+    );
     expect(startBtn2.onPressed, isNotNull);
   });
 
   testWidgets(
-      'niyet seç → uyku bağlamı → SAHİCİ seed (fake seeder çağrılır) → su logu',
-      (tester) async {
-    tester.view.physicalSize = const Size(900, 1900);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+    'niyet seç → uyku bağlamı → SAHİCİ seed (fake seeder çağrılır) → su logu',
+    (tester) async {
+      tester.view.physicalSize = const Size(900, 1900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-    final seeder = _FakeSeeder();
-    await tester.pumpWidget(_harness(seeder));
-    await tester.pump(const Duration(milliseconds: 50));
+      final seeder = _FakeSeeder();
+      await tester.pumpWidget(_harness(seeder));
+      await tester.pump(const Duration(milliseconds: 50));
 
-    // 1 → 2
-    await tester.tap(find.textContaining('teşhis ya da tedavi sunmaz'));
-    await tester.pump();
-    await tester.tap(find.widgetWithText(FilledButton, 'Başla'));
-    await tester.pump(const Duration(milliseconds: 250));
-    await tester.pump(const Duration(milliseconds: 120));
+      // 1 → 2
+      await tester.tap(find.textContaining('teşhis ya da tedavi sunmaz'));
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, 'Başla'));
+      await tester.pump(const Duration(milliseconds: 250));
+      await tester.pump(const Duration(milliseconds: 120));
 
-    // 2: niyet — uyku
-    expect(find.text('Şu an en çok neyi düzeltmek istiyorsun?'),
-        findsOneWidget);
-    await tester.ensureVisible(find.byKey(const ValueKey('onb2-intent-sleep')));
-    await tester.tap(find.byKey(const ValueKey('onb2-intent-sleep')));
-    await tester.pump();
-    // Seçim gerçekten oturdu mu — Devam aktifleşmiş olmalı.
-    await _tapNext(tester);
+      // 2: niyet — uyku
+      expect(
+        find.text('Şu an en çok neyi düzeltmek istiyorsun?'),
+        findsOneWidget,
+      );
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('onb2-intent-sleep')),
+      );
+      await tester.tap(find.byKey(const ValueKey('onb2-intent-sleep')));
+      await tester.pump();
+      // Seçim gerçekten oturdu mu — Devam aktifleşmiş olmalı.
+      await _tapNext(tester);
 
-    // 3: uyku bağlamı görünür → Devam → seed
-    expect(find.text('Birkaç hafif soru.'), findsOneWidget);
-    await _tapNext(tester);
+      // 3: uyku bağlamı görünür → Devam → seed
+      expect(find.text('Birkaç hafif soru.'), findsOneWidget);
+      await _tapNext(tester);
 
-    // 4: twin kuruluyor — fake seeder GERÇEKTEN çağrıldı
-    expect(seeder.seededIntent, OnboardingIntent.sleep);
-    expect(find.text('Twin\'in kuruluyor.'), findsOneWidget);
-    expect(find.text('Akşam sarma rutini'), findsOneWidget);
-    tester
-        .widgetList<FilledButton>(find.widgetWithText(FilledButton, 'Hazır'))
-        .lastWhere((b) => b.onPressed != null)
-        .onPressed!();
-    await tester.pump(const Duration(milliseconds: 250));
-    await tester.pump(const Duration(milliseconds: 120));
+      // 4: twin kuruluyor — fake seeder GERÇEKTEN çağrıldı
+      expect(seeder.seededIntent, OnboardingIntent.sleep);
+      expect(find.text('Twin\'in kuruluyor.'), findsOneWidget);
+      expect(find.text('Akşam sarma rutini'), findsOneWidget);
+      tester
+          .widgetList<FilledButton>(find.widgetWithText(FilledButton, 'Hazır'))
+          .lastWhere((b) => b.onPressed != null)
+          .onPressed!();
+      await tester.pump(const Duration(milliseconds: 250));
+      await tester.pump(const Duration(milliseconds: 120));
 
-    // 5: ilk log — 2 bardak doldur → Devam → logFirstWater(2)
-    expect(find.text('Bugün için tek dokunuş.'), findsOneWidget);
-    final cups = find.byIcon(Icons.local_drink_outlined);
-    // 2. bardak — GestureDetector'ı doğrudan invoke (hit-test kaprissiz).
-    tester
-        .widget<GestureDetector>(find
-            .ancestor(of: cups.at(1), matching: find.byType(GestureDetector))
-            .first)
-        .onTap!();
-    await tester.pump();
-    await _tapNext(tester);
-    expect(seeder.waterCups, 2);
+      // 5: ilk log — 2 bardak doldur → Devam → logFirstWater(2)
+      expect(find.text('Bugün için tek dokunuş.'), findsOneWidget);
+      final cups = find.byIcon(Icons.local_drink_outlined);
+      // 2. bardak — GestureDetector'ı doğrudan invoke (hit-test kaprissiz).
+      tester
+          .widget<GestureDetector>(
+            find
+                .ancestor(
+                  of: cups.at(1),
+                  matching: find.byType(GestureDetector),
+                )
+                .first,
+          )
+          .onTap!();
+      await tester.pump();
+      await _tapNext(tester);
+      expect(seeder.waterCups, 2);
 
-    // 6: bildirim pre-prompt göründü
-    expect(find.text('Akşam rutinini hatırlatalım mı?'), findsOneWidget);
-    // 10.3 izin mikro-kopyası — bildirim izni ekranında kısa dürüst teyit.
-    expect(find.text('Hatırlatmalar cihazında planlanır — onlara dair hiçbir şey cihazdan çıkmaz.'), findsOneWidget);
-  });
+      // 6: bildirim pre-prompt göründü
+      expect(find.text('Akşam rutinini hatırlatalım mı?'), findsOneWidget);
+      // 10.3 izin mikro-kopyası — bildirim izni ekranında kısa dürüst teyit.
+      expect(
+        find.text(
+          'Hatırlatmalar cihazında planlanır — onlara dair hiçbir şey cihazdan çıkmaz.',
+        ),
+        findsOneWidget,
+      );
+    },
+  );
 }

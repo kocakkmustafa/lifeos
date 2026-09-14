@@ -5,6 +5,7 @@ import 'package:hive_ce/hive.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/domain/finance/finance_rule.dart';
 
 /// Pure outcome of applying the rules to a transaction.
@@ -27,9 +28,11 @@ class RuleApplyResult {
 /// order (low → high) and the first match wins, which keeps the engine
 /// O(n) per transaction with predictable precedence.
 class FinanceRulesService {
+  final _lifetime = PrivateDataLifetime();
   static const _uuid = Uuid();
 
-  Box<Map>? _box() => HiveService.financeRulesBox();
+  Box<Map>? _box() =>
+      _lifetime.isCurrent ? HiveService.financeRulesBox() : null;
 
   /// All rules sorted by priority asc, then `createdAt` asc.
   List<FinanceRule> all({bool includeDisabled = true}) {
@@ -55,7 +58,7 @@ class FinanceRulesService {
     String? targetCategory,
     int priority = 100,
     bool enabled = true,
-  }) async {
+  }) => _lifetime.run(() async {
     if (name.trim().isEmpty) {
       throw ArgumentError('Rule name cannot be empty.');
     }
@@ -87,21 +90,21 @@ class FinanceRulesService {
     );
     await box.put(rule.id, rule.toMap());
     return rule;
-  }
+  });
 
   /// v2 L-087: dönüş yazmanın sonucudur — yok sayılamaz (analizci kapısı).
   @useResult
-  Future<bool> update(FinanceRule rule) async {
+  Future<bool> update(FinanceRule rule) => _lifetime.run(() async {
     final box = _box();
     if (box == null) return false;
     if (!box.containsKey(rule.id)) return false;
     await box.put(rule.id, rule.toMap());
     return true;
-  }
+  });
 
   /// v2 L-087: dönüş yazmanın sonucudur — yok sayılamaz (analizci kapısı).
   @useResult
-  Future<bool> setEnabled(String id, bool enabled) async {
+  Future<bool> setEnabled(String id, bool enabled) => _lifetime.run(() async {
     final box = _box();
     if (box == null) return false;
     final raw = box.get(id);
@@ -109,17 +112,17 @@ class FinanceRulesService {
     final existing = FinanceRule.fromMap(raw);
     await box.put(id, existing.copyWith(enabled: enabled).toMap());
     return true;
-  }
+  });
 
   /// v2 L-087: dönüş yazmanın sonucudur — yok sayılamaz (analizci kapısı).
   @useResult
-  Future<bool> delete(String id) async {
+  Future<bool> delete(String id) => _lifetime.run(() async {
     final box = _box();
     if (box == null) return false;
     if (!box.containsKey(id)) return false;
     await box.delete(id);
     return true;
-  }
+  });
 
   /// Evaluates [transaction] against the active rules; returns the first
   /// match (in priority order) or a no-match result.
@@ -145,10 +148,7 @@ class FinanceRulesService {
         .toList(growable: false);
   }
 
-  RuleApplyResult _evaluate(
-    FinanceTransaction tx,
-    List<FinanceRule> rules,
-  ) {
+  RuleApplyResult _evaluate(FinanceTransaction tx, List<FinanceRule> rules) {
     for (final rule in rules) {
       if (_matches(rule, tx)) {
         return RuleApplyResult(
@@ -195,8 +195,8 @@ final financeRulesServiceProvider = Provider<FinanceRulesService>((_) {
 
 final financeRulesProvider =
     StateNotifierProvider<FinanceRulesNotifier, List<FinanceRule>>((ref) {
-  return FinanceRulesNotifier(ref.read(financeRulesServiceProvider));
-});
+      return FinanceRulesNotifier(ref.read(financeRulesServiceProvider));
+    });
 
 class FinanceRulesNotifier extends StateNotifier<List<FinanceRule>> {
   FinanceRulesNotifier(this._service) : super(_service.all());

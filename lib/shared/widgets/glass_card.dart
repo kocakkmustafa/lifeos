@@ -15,8 +15,8 @@ class GlassCard extends StatelessWidget {
   final EdgeInsetsGeometry margin;
   final double borderRadius;
   final double blur; // ignored — kept for source compat
-  final Color baseColor;
-  final Color borderColor;
+  final Color? baseColor;
+  final Color? borderColor;
   final VoidCallback? onTap;
   final String? semanticLabel;
   final ElevationLevel elevation;
@@ -28,8 +28,8 @@ class GlassCard extends StatelessWidget {
     this.margin = EdgeInsets.zero,
     this.borderRadius = LifeTokens.radiusCard,
     this.blur = 0,
-    this.baseColor = LifeTokens.bgElevated,
-    this.borderColor = LifeTokens.line,
+    this.baseColor,
+    this.borderColor,
     this.onTap,
     this.semanticLabel,
     this.elevation = ElevationLevel.medium,
@@ -41,9 +41,11 @@ class GlassCard extends StatelessWidget {
       margin: margin,
       padding: padding,
       decoration: BoxDecoration(
-        color: baseColor,
+        color: baseColor ?? LifePalette.of(context).bgElevated,
         borderRadius: BorderRadius.circular(borderRadius),
-        border: Border.all(color: borderColor),
+        border: Border.all(
+          color: borderColor ?? LifePalette.of(context).separator,
+        ),
       ),
       child: child,
     );

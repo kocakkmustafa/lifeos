@@ -35,7 +35,7 @@ void main() {
         reason: 'görünür yüzeye yazılmazsa kullanıcının ilk verisi kaybolur');
   });
 
-  test('görünür yüzey hata verse bile doktor-raporu kaydı yazılır', () async {
+  test('görünür yüzey hata verse bile SQL günlük kaydı yazılır', () async {
     final seeder = OnboardingV2Seeder(
       RoutineRepository(db),
       db,

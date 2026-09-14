@@ -9,8 +9,35 @@ plugins {
 
 val keystorePropertiesFile = rootProject.file("key.properties")
 val keystoreProperties = Properties()
-if (keystorePropertiesFile.exists()) {
-    keystoreProperties.load(keystorePropertiesFile.inputStream())
+// An unsigned compilation is an explicit smoke artifact, never a store build.
+// This flag takes precedence even when a developer has local signing keys.
+val unsignedPreparation = providers.environmentVariable("LIFEOS_UNSIGNED_PREPARATION").orNull == "1"
+var signingPropertiesLoadFailed = false
+if (!unsignedPreparation && keystorePropertiesFile.exists()) {
+    try {
+        keystorePropertiesFile.inputStream().use { keystoreProperties.load(it) }
+    } catch (_: Exception) {
+        // Keep debug usable; the release task rejects this state below.
+        signingPropertiesLoadFailed = true
+    }
+}
+val verifyReleaseSigningIntent = tasks.register("verifyReleaseSigningIntent") {
+    doLast {
+        if (!unsignedPreparation) {
+            val required = listOf("keyAlias", "keyPassword", "storeFile", "storePassword")
+            if (signingPropertiesLoadFailed || !keystorePropertiesFile.isFile || required.any { keystoreProperties.getProperty(it).isNullOrBlank() }) {
+                throw GradleException("Release signing is unavailable. Supply android/key.properties or explicitly set LIFEOS_UNSIGNED_PREPARATION=1 for a non-submittable smoke artifact.")
+            }
+            if (!file(keystoreProperties.getProperty("storeFile")).isFile) {
+                throw GradleException("Release keystore file is unavailable; refusing to fall back to debug signing.")
+            }
+        }
+    }
+}
+// Defer validation until a release build is requested, so normal debug builds
+// still configure and run on fresh clones without access to signing material.
+tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+    dependsOn(verifyReleaseSigningIntent)
 }
 
 configurations.all {
@@ -58,7 +85,7 @@ android {
         create("release") {
             keyAlias = keystoreProperties["keyAlias"] as String?
             keyPassword = keystoreProperties["keyPassword"] as String?
-            storeFile = (keystoreProperties["storeFile"] as String?)?.let { file(it) }
+            storeFile = (keystoreProperties["storeFile"] as String?)?.takeIf { it.isNotBlank() }?.let { file(it) }
             storePassword = keystoreProperties["storePassword"] as String?
         }
     }
@@ -85,15 +112,10 @@ android {
                 "proguard-rules.pro"
             )
 
-            signingConfig = if (keystorePropertiesFile.exists()) {
-                signingConfigs.getByName("release")
-            } else {
-                // key.properties absent (CI debug/smoke builds, fresh clones): fall back to
-                // debug signing so non-release builds configure cleanly instead of throwing at
-                // configuration time (which broke even `flutter build apk --debug`). Real store
-                // releases supply key.properties and use the release config above; a debug-signed
-                // release would be rejected by the stores anyway, so this fallback is safe.
-                signingConfigs.getByName("debug")
+            signingConfig = when {
+                unsignedPreparation -> null
+                keystorePropertiesFile.exists() -> signingConfigs.getByName("release")
+                else -> null
             }
         }
     }

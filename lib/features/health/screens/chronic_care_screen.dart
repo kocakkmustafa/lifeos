@@ -39,15 +39,14 @@ class ChronicCareScreen extends ConsumerWidget {
     final bloodworkAsync = ref.watch(bloodworkEntriesProvider);
 
     return LifePageScaffold(
-      topBar: LifeTopBar(
-        leftLabel: l10n.chronicTitle,
-        sync: SyncStatus.synced,
-      ),
+      topBar: LifeTopBar(leftLabel: l10n.chronicTitle, sync: SyncStatus.synced),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
-          Text(l10n.chronicTitle,
-              style: LifeType.h1(context).copyWith(fontSize: 24)),
+          Text(
+            l10n.chronicTitle,
+            style: LifeType.h1(context).copyWith(fontSize: 24),
+          ),
           const SizedBox(height: 8),
           Text(l10n.chronicIntro, style: LifeType.caption(context)),
           const SizedBox(height: LifeTokens.space5),
@@ -79,23 +78,32 @@ class ChronicCareScreen extends ConsumerWidget {
         width: double.infinity,
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: LifeTokens.bgElevated,
+          color: LifePalette.of(context).bgElevated,
           borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-          border: Border.all(color: LifeTokens.line),
+          border: Border.all(color: LifePalette.of(context).line),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Icon(icon, size: 18, color: LifeTokens.domainHealth),
+                Icon(
+                  icon,
+                  size: 18,
+                  color: LifePalette.of(context).domainHealth,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(title,
-                      style: LifeType.h2(context).copyWith(fontSize: 16)),
+                  child: Text(
+                    title,
+                    style: LifeType.h2(context).copyWith(fontSize: 16),
+                  ),
                 ),
-                const Icon(Icons.chevron_right,
-                    color: LifeTokens.inkTertiary, size: 18),
+                Icon(
+                  Icons.chevron_right,
+                  color: LifePalette.of(context).inkTertiary,
+                  size: 18,
+                ),
               ],
             ),
             const SizedBox(height: 8),
@@ -106,29 +114,32 @@ class ChronicCareScreen extends ConsumerWidget {
     );
   }
 
-  Widget _staticSub(BuildContext context, String text) => Text(
-        text,
-        style: LifeType.caption(context).copyWith(fontSize: 12.5),
-      );
+  Widget _staticSub(BuildContext context, String text) =>
+      Text(text, style: LifeType.caption(context).copyWith(fontSize: 12.5));
 
   Widget _dataLine(BuildContext context, String text) => Padding(
-        padding: const EdgeInsets.only(top: 4),
-        child: Text(
-          text,
-          style: LifeType.body(context)
-              .copyWith(fontSize: 13.5, color: LifeTokens.inkSecondary),
-        ),
-      );
+    padding: const EdgeInsets.only(top: 4),
+    child: Text(
+      text,
+      style: LifeType.body(
+        context,
+      ).copyWith(fontSize: 13.5, color: LifePalette.of(context).inkSecondary),
+    ),
+  );
 
   // ── 1. İlaçlar — medsManagementProvider'dan GERÇEK aktif ilaç sayısı. ───
   // Veri varsa günlük şemaya (/health/medications), boşsa doğrudan ekleme
   // yönetimine (/health/meds/manage) yönlendirir — tek tıklanabilir kart.
 
   Widget _medsCard(
-      BuildContext context, AppLocalizations l10n, MedsManagementState state) {
+    BuildContext context,
+    AppLocalizations l10n,
+    MedsManagementState state,
+  ) {
     final activeCount = state.items.where((m) => m.isActive).length;
-    final route =
-        activeCount > 0 ? '/health/medications' : '/health/meds/manage';
+    final route = activeCount > 0
+        ? '/health/medications'
+        : '/health/meds/manage';
 
     final String line;
     if (state.isLoading && state.items.isEmpty) {
@@ -158,8 +169,11 @@ class ChronicCareScreen extends ConsumerWidget {
 
   // ── 2. Ölçümler — bodyMeasurementsProvider'dan GERÇEK son ölçüm tarihi. ──
 
-  Widget _measurementsCard(BuildContext context, AppLocalizations l10n,
-      AsyncValue<List<BodyMeasurementRecord>> measurementsAsync) {
+  Widget _measurementsCard(
+    BuildContext context,
+    AppLocalizations l10n,
+    AsyncValue<List<BodyMeasurementRecord>> measurementsAsync,
+  ) {
     return _cardShell(
       context,
       icon: Icons.straighten,
@@ -174,12 +188,14 @@ class ChronicCareScreen extends ConsumerWidget {
               if (records.isEmpty) {
                 return _dataLine(context, l10n.chronicEmptyMeasurements);
               }
-              final latest =
-                  records.reduce((a, b) => a.date.isAfter(b.date) ? a : b);
+              final latest = records.reduce(
+                (a, b) => a.date.isAfter(b.date) ? a : b,
+              );
               return _dataLine(
                 context,
                 l10n.chronicMeasurementsLast(
-                    DateFormat.yMMMd().format(latest.date)),
+                  DateFormat.yMMMd().format(latest.date),
+                ),
               );
             },
             loading: () => _dataLine(context, l10n.loading),
@@ -194,8 +210,11 @@ class ChronicCareScreen extends ConsumerWidget {
   // GERÇEK deposu; ham {markerId, value, date} map'leri) kayıt sayısı + son
   // tarih. bloodTestsProvider hiç yazılmayan boş depoyu okur — kullanılmaz.
 
-  Widget _bloodworkCard(BuildContext context, AppLocalizations l10n,
-      AsyncValue<List<Map<String, dynamic>>> bloodworkAsync) {
+  Widget _bloodworkCard(
+    BuildContext context,
+    AppLocalizations l10n,
+    AsyncValue<List<Map<String, dynamic>>> bloodworkAsync,
+  ) {
     return _cardShell(
       context,
       icon: Icons.science_outlined,
@@ -221,8 +240,7 @@ class ChronicCareScreen extends ConsumerWidget {
               final panelDays = <DateTime>{
                 for (final d in dates) DateTime(d.year, d.month, d.day),
               };
-              final latest =
-                  panelDays.reduce((a, b) => a.isAfter(b) ? a : b);
+              final latest = panelDays.reduce((a, b) => a.isAfter(b) ? a : b);
               return _dataLine(
                 context,
                 l10n.chronicBloodworkSummary(

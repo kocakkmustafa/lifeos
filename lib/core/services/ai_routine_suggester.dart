@@ -15,13 +15,27 @@ import 'package:lifeos/core/config/ai_config.dart';
 /// behaviour shape is locked in. Faz 1.4.1 will swap [AiRoutineSuggester]
 /// for a real `GeminiService.suggestRoutineTiming(name, moduleType, ctx)`
 /// call without changing this public surface.
+enum RoutineSuggestionKind {
+  mind,
+  sleep,
+  movement,
+  nutrition,
+  focus,
+  financeWeekly,
+  healthFallback,
+  financeFallback,
+  educationFallback,
+}
+
 class RoutineSuggestion {
+  final RoutineSuggestionKind? kind;
   final String headline; // "Saat 07:00'ı dene"
   final String? rationale; // "Çoğu insan sabah meditasyona daha açık"
   final String? suggestedTime; // "07:00"
 
   const RoutineSuggestion({
     required this.headline,
+    this.kind,
     this.rationale,
     this.suggestedTime,
   });
@@ -64,6 +78,7 @@ class RuleBasedRoutineSuggester implements AiRoutineSuggester {
       'breath',
     ])) {
       return const RoutineSuggestion(
+        kind: RoutineSuggestionKind.mind,
         headline: 'Saat 07:00 — günün başında dene',
         rationale:
             'Zihinsel rutinler sabah yüksek-kortizol penceresinde daha az dağıtıcıdır.',
@@ -82,6 +97,7 @@ class RuleBasedRoutineSuggester implements AiRoutineSuggester {
       'gece',
     ])) {
       return const RoutineSuggestion(
+        kind: RoutineSuggestionKind.sleep,
         headline: 'Saat 22:00 — yatış öncesi 1 saat',
         rationale: 'Uyku rutinleri yatış öncesi sabit pencerede en etkili.',
         suggestedTime: '22:00',
@@ -102,6 +118,7 @@ class RuleBasedRoutineSuggester implements AiRoutineSuggester {
       'esneme',
     ])) {
       return const RoutineSuggestion(
+        kind: RoutineSuggestionKind.movement,
         headline: 'Saat 17:30 — geç öğleden sonra',
         rationale:
             'Çekirdek ısı tepe noktasında — performans + sakatlanma riski en iyi dengelenir.',
@@ -121,6 +138,7 @@ class RuleBasedRoutineSuggester implements AiRoutineSuggester {
       'breakfast',
     ])) {
       return const RoutineSuggestion(
+        kind: RoutineSuggestionKind.nutrition,
         headline: 'Saat 08:00 — kahvaltıya bağla',
         rationale:
             'Habit stacking: zaten yaptığın bir eyleme yapışmak başarı oranını ~2x artırır.',
@@ -142,6 +160,7 @@ class RuleBasedRoutineSuggester implements AiRoutineSuggester {
       'yaz',
     ])) {
       return const RoutineSuggestion(
+        kind: RoutineSuggestionKind.focus,
         headline: 'Saat 09:30 — sabahın derin iş bloğu',
         rationale:
             'Çoğu yetişkin için bilişsel pik 9:30–11:30 arası, dikkat geri kazanması zor.',
@@ -161,6 +180,7 @@ class RuleBasedRoutineSuggester implements AiRoutineSuggester {
       'yatırım',
     ])) {
       return const RoutineSuggestion(
+        kind: RoutineSuggestionKind.financeWeekly,
         headline: 'Pazar 20:00 — haftalık review',
         rationale:
             'Finans rutinleri haftalık ritimde daha sürdürülebilir — günlük kontrol stresi artırır.',
@@ -171,6 +191,7 @@ class RuleBasedRoutineSuggester implements AiRoutineSuggester {
     switch (moduleType) {
       case 'health':
         return const RoutineSuggestion(
+          kind: RoutineSuggestionKind.healthFallback,
           headline: 'Saat 07:30 önerisi',
           rationale:
               'Sağlık rutinleri sabit pencerede en yüksek tutarlılık gösterir.',
@@ -178,14 +199,16 @@ class RuleBasedRoutineSuggester implements AiRoutineSuggester {
         );
       case 'finance':
         return const RoutineSuggestion(
+          kind: RoutineSuggestionKind.financeFallback,
           headline: 'Haftalık review düşün',
-          rationale: 'Finans için günlük yerine haftalık ritim daha az yıpratıcı.',
+          rationale:
+              'Finans için günlük yerine haftalık ritim daha az yıpratıcı.',
         );
       case 'education':
         return const RoutineSuggestion(
+          kind: RoutineSuggestionKind.educationFallback,
           headline: 'Saat 09:00 — sabah odak penceresi',
-          rationale:
-              'Bilişsel rutinler sabah erkende daha iyi tutuyor.',
+          rationale: 'Bilişsel rutinler sabah erkende daha iyi tutuyor.',
           suggestedTime: '09:00',
         );
       case 'life':
@@ -217,11 +240,9 @@ class RuleBasedRoutineSuggester implements AiRoutineSuggester {
 /// a 24h disk cache + debounce wrapper around the Builder onChanged
 /// would be the next step.
 class GeminiRoutineSuggester implements AiRoutineSuggester {
-  GeminiRoutineSuggester({
-    AiRoutineSuggester? fallback,
-    http.Client? client,
-  })  : _fallback = fallback ?? const RuleBasedRoutineSuggester(),
-        _client = client ?? http.Client();
+  GeminiRoutineSuggester({AiRoutineSuggester? fallback, http.Client? client})
+    : _fallback = fallback ?? const RuleBasedRoutineSuggester(),
+      _client = client ?? http.Client();
 
   final AiRoutineSuggester _fallback;
   final http.Client _client;
@@ -249,13 +270,17 @@ class GeminiRoutineSuggester implements AiRoutineSuggester {
     // Cache miss — kick off background fetch (don't await).
     if (!_inFlight.contains(key)) {
       _inFlight.add(key);
-      unawaited(_fetchFromGemini(name, moduleType).then((result) {
-        _inFlight.remove(key);
-        if (result != null) _cache[key] = result;
-      }).catchError((Object e) {
-        _inFlight.remove(key);
-        _log.warning('gemini fetch failed for "$key": $e');
-      }));
+      unawaited(
+        _fetchFromGemini(name, moduleType)
+            .then((result) {
+              _inFlight.remove(key);
+              if (result != null) _cache[key] = result;
+            })
+            .catchError((Object e) {
+              _inFlight.remove(key);
+              _log.warning('gemini fetch failed for "$key": $e');
+            }),
+      );
     }
 
     // Synchronous fallback so the UI never blocks waiting on the network.
@@ -267,9 +292,11 @@ class GeminiRoutineSuggester implements AiRoutineSuggester {
   }
 
   Future<RoutineSuggestion?> _fetchFromGemini(
-      String name, String moduleType) async {
+    String name,
+    String moduleType,
+  ) async {
+    if (!AiConfig.isConfigured) return null;
     final apiKey = AiConfig.apiKey;
-    if (apiKey.isEmpty) return null;
 
     final prompt =
         'Habit name: "$name"\nDomain: $moduleType (health/life/education/finance)\n\n'
@@ -279,36 +306,36 @@ class GeminiRoutineSuggester implements AiRoutineSuggester {
         '"rationale": "<one Turkish sentence>", "suggestedTime": "<HH:mm or null>"}.';
 
     final uri = Uri.parse(
-        'https://generativelanguage.googleapis.com/v1beta/models/${AiConfig.modelName}:generateContent');
+      'https://generativelanguage.googleapis.com/v1beta/models/${AiConfig.modelName}:generateContent',
+    );
     final body = jsonEncode({
       'contents': [
         {
           'parts': [
-            {'text': prompt}
-          ]
-        }
+            {'text': prompt},
+          ],
+        },
       ],
-      'generationConfig': {
-        'temperature': 0.4,
-        'maxOutputTokens': 200,
-      }
+      'generationConfig': {'temperature': 0.4, 'maxOutputTokens': 200},
     });
 
     final resp = await _client
-        .post(uri,
-            headers: {
-              'Content-Type': 'application/json',
-              'x-goog-api-key': apiKey,
-            },
-            body: body)
+        .post(
+          uri,
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey,
+          },
+          body: body,
+        )
         .timeout(const Duration(seconds: 8));
     if (resp.statusCode != 200) {
       _log.fine('gemini ${resp.statusCode}: ${resp.body}');
       return null;
     }
     final data = jsonDecode(resp.body);
-    final text = data['candidates']?[0]?['content']?['parts']?[0]?['text']
-        as String?;
+    final text =
+        data['candidates']?[0]?['content']?['parts']?[0]?['text'] as String?;
     if (text == null) return null;
     final cleaned = text.replaceAll('```json', '').replaceAll('```', '').trim();
     try {
@@ -326,11 +353,9 @@ class GeminiRoutineSuggester implements AiRoutineSuggester {
 }
 
 final aiRoutineSuggesterProvider = Provider<AiRoutineSuggester>((ref) {
-  // When GEMINI_API_KEY is empty (default), stick with the rule-based
-  // stub — no network calls, instant suggestions. When the key is set
-  // via dart-define, swap to the composite Gemini suggester that
-  // gradually upgrades suggestions as it caches up.
-  if (AiConfig.apiKey.isNotEmpty) {
+  // Cloud suggestions require BOTH explicit enablement and a key. Default
+  // store builds keep local, instant suggestions without cloud traffic.
+  if (AiConfig.isConfigured) {
     return GeminiRoutineSuggester();
   }
   return const RuleBasedRoutineSuggester();

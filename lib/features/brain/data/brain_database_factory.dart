@@ -61,15 +61,6 @@ Future<BrainOpenResult> openEncryptedBrainDatabase() async {
   }
 }
 
-/// [openEncryptedBrainDatabase] sonucu: açılan DB + gerçekte hangi depolama
-/// kipinde açıldığı.
-class BrainOpenResult {
-  const BrainOpenResult(this.db, this.mode);
-
-  final BrainDatabase db;
-  final BrainStorageMode mode;
-}
-
 /// Şifreli `brain.sqlite` için [QueryExecutor]. Ana [createAppDatabase] ile
 /// aynı sqlite3mc kurulum bloğunu kullanır; sadece dosya adı ve göç-yokluğu
 /// farklıdır.

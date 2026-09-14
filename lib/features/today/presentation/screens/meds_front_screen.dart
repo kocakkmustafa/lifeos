@@ -54,22 +54,35 @@ class MedsFrontScreen extends ConsumerWidget {
           GlassSection(
             child: Row(
               children: [
-                const Icon(Icons.medication,
-                    color: LifeTokens.accent, size: 24),
+                Icon(
+                  Icons.medication,
+                  color: LifePalette.of(context).accent,
+                  size: 24,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(AppLocalizations.of(context)!.todayMedsTakenCount(totalTaken, plan.totalScheduledDoses),
-                          style: LifeType.numInline(context).copyWith(
-                              fontSize: 18, fontWeight: FontWeight.w600)),
+                      Text(
+                        AppLocalizations.of(context)!.todayMedsTakenCount(
+                          totalTaken,
+                          plan.totalScheduledDoses,
+                        ),
+                        style: LifeType.numInline(
+                          context,
+                        ).copyWith(fontSize: 18, fontWeight: FontWeight.w600),
+                      ),
                       const SizedBox(height: 4),
                       if (missing.isNotEmpty)
                         Text(
-                          AppLocalizations.of(context)!.todayMedsRemainingCount(missing.length),
+                          AppLocalizations.of(
+                            context,
+                          )!.todayMedsRemainingCount(missing.length),
                           style: LifeType.caption(context).copyWith(
-                              color: LifeTokens.warning, fontSize: 12),
+                            color: LifePalette.of(context).warning,
+                            fontSize: 12,
+                          ),
                         ),
                     ],
                   ),
@@ -82,23 +95,35 @@ class MedsFrontScreen extends ConsumerWidget {
 
           // Medications section
           if (plan.medications.isNotEmpty) ...[
-            _groupHeader(context, AppLocalizations.of(context)!.todayMedsGroupMeds, Icons.local_pharmacy),
-            ...plan.medications.map((med) => _MedItemCard(
-                  item: med,
-                  takenTimes: takenMap[med.id] ?? [],
-                  date: date,
-                )),
+            _groupHeader(
+              context,
+              AppLocalizations.of(context)!.todayMedsGroupMeds,
+              Icons.local_pharmacy,
+            ),
+            ...plan.medications.map(
+              (med) => _MedItemCard(
+                item: med,
+                takenTimes: takenMap[med.id] ?? [],
+                date: date,
+              ),
+            ),
             const SizedBox(height: 16),
           ],
 
           // Supplements section
           if (plan.supplements.isNotEmpty) ...[
-            _groupHeader(context, AppLocalizations.of(context)!.todayMedsGroupSupplements, Icons.eco),
-            ...plan.supplements.map((supp) => _MedItemCard(
-                  item: supp,
-                  takenTimes: takenMap[supp.id] ?? [],
-                  date: date,
-                )),
+            _groupHeader(
+              context,
+              AppLocalizations.of(context)!.todayMedsGroupSupplements,
+              Icons.eco,
+            ),
+            ...plan.supplements.map(
+              (supp) => _MedItemCard(
+                item: supp,
+                takenTimes: takenMap[supp.id] ?? [],
+                date: date,
+              ),
+            ),
             const SizedBox(height: 16),
           ],
 
@@ -110,42 +135,56 @@ class MedsFrontScreen extends ConsumerWidget {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.warning_amber,
-                          color: LifeTokens.warning, size: 20),
+                      Icon(
+                        Icons.warning_amber,
+                        color: LifePalette.of(context).warning,
+                        size: 20,
+                      ),
                       const SizedBox(width: 8),
-                      Text(AppLocalizations.of(context)!.todayMedsMissingHeader(missing.length),
-                          style: LifeType.sectionLabel(context).copyWith(
-                              color: LifeTokens.warning)),
+                      Text(
+                        AppLocalizations.of(
+                          context,
+                        )!.todayMedsMissingHeader(missing.length),
+                        style: LifeType.sectionLabel(
+                          context,
+                        ).copyWith(color: LifePalette.of(context).warning),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 12),
-                  ...missing.map((m) => Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 8,
-                              height: 8,
-                              decoration: const BoxDecoration(
-                                color: LifeTokens.warning,
-                                shape: BoxShape.circle,
-                              ),
+                  ...missing.map(
+                    (m) => Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              color: LifePalette.of(context).warning,
+                              shape: BoxShape.circle,
                             ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                '${m.item.name}  @${m.scheduleTime}',
-                                style: LifeType.body(context).copyWith(
-                                    fontSize: 13),
-                              ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              '${m.item.name}  @${m.scheduleTime}',
+                              style: LifeType.body(
+                                context,
+                              ).copyWith(fontSize: 13),
                             ),
-                            if (m.item.dosage != null)
-                              Text(m.item.dosage!,
-                                  style: LifeType.numCaption(context)
-                                      .copyWith(fontSize: 11)),
-                          ],
-                        ),
-                      )),
+                          ),
+                          if (m.item.dosage != null)
+                            Text(
+                              m.item.dosage!,
+                              style: LifeType.numCaption(
+                                context,
+                              ).copyWith(fontSize: 11),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -160,7 +199,7 @@ class MedsFrontScreen extends ConsumerWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
         children: [
-          Icon(icon, color: LifeTokens.inkTertiary, size: 16),
+          Icon(icon, color: LifePalette.of(context).inkTertiary, size: 16),
           const SizedBox(width: 8),
           Text(title, style: LifeType.sectionLabel(context)),
         ],
@@ -178,13 +217,16 @@ class MedsFrontScreen extends ConsumerWidget {
         children: [
           CircularProgressIndicator(
             value: progress,
-            backgroundColor: LifeTokens.line,
-            color: LifeTokens.success,
+            backgroundColor: LifePalette.of(context).line,
+            color: LifePalette.of(context).success,
             strokeWidth: 4,
           ),
-          Text('${(progress * 100).toInt()}%',
-              style: LifeType.numCaption(context).copyWith(
-                  fontSize: 11, fontWeight: FontWeight.w600)),
+          Text(
+            '${(progress * 100).toInt()}%',
+            style: LifeType.numCaption(
+              context,
+            ).copyWith(fontSize: 11, fontWeight: FontWeight.w600),
+          ),
         ],
       ),
     );
@@ -217,15 +259,17 @@ class _MedItemCard extends ConsumerWidget {
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
                     color: item.category == 'med'
-                        ? LifeTokens.danger.withValues(alpha: 0.10)
-                        : LifeTokens.success.withValues(alpha: 0.10),
+                        ? LifePalette.of(context).danger.withValues(alpha: 0.10)
+                        : LifePalette.of(
+                            context,
+                          ).success.withValues(alpha: 0.10),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     item.category == 'med' ? Icons.local_pharmacy : Icons.eco,
                     color: item.category == 'med'
-                        ? LifeTokens.danger
-                        : LifeTokens.success,
+                        ? LifePalette.of(context).danger
+                        : LifePalette.of(context).success,
                     size: 18,
                   ),
                 ),
@@ -234,13 +278,19 @@ class _MedItemCard extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(item.name,
-                          style: LifeType.body(context).copyWith(
-                              fontWeight: FontWeight.w600)),
+                      Text(
+                        item.name,
+                        style: LifeType.body(
+                          context,
+                        ).copyWith(fontWeight: FontWeight.w600),
+                      ),
                       if (item.dosage != null)
-                        Text(item.dosage!,
-                            style: LifeType.numCaption(context)
-                                .copyWith(fontSize: 11)),
+                        Text(
+                          item.dosage!,
+                          style: LifeType.numCaption(
+                            context,
+                          ).copyWith(fontSize: 11),
+                        ),
                     ],
                   ),
                 ),
@@ -256,16 +306,22 @@ class _MedItemCard extends ConsumerWidget {
                   onTap: isTaken ? null : () => _markTaken(ref, schedTime),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 10),
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
                     decoration: BoxDecoration(
                       color: isTaken
-                          ? LifeTokens.success.withValues(alpha: 0.10)
-                          : LifeTokens.bgInset,
+                          ? LifePalette.of(
+                              context,
+                            ).success.withValues(alpha: 0.10)
+                          : LifePalette.of(context).bgInset,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
                         color: isTaken
-                            ? LifeTokens.success.withValues(alpha: 0.30)
-                            : LifeTokens.line,
+                            ? LifePalette.of(
+                                context,
+                              ).success.withValues(alpha: 0.30)
+                            : LifePalette.of(context).line,
                       ),
                     ),
                     child: Row(
@@ -273,27 +329,33 @@ class _MedItemCard extends ConsumerWidget {
                         Icon(
                           isTaken ? Icons.check_circle : Icons.access_time,
                           color: isTaken
-                              ? LifeTokens.success
-                              : LifeTokens.inkTertiary,
+                              ? LifePalette.of(context).success
+                              : LifePalette.of(context).inkTertiary,
                           size: 18,
                         ),
                         const SizedBox(width: 10),
-                        Text(schedTime,
-                            style: LifeType.numInline(context).copyWith(
-                                fontSize: 13,
-                                color: LifeTokens.inkSecondary)),
+                        Text(
+                          schedTime,
+                          style: LifeType.numInline(context).copyWith(
+                            fontSize: 13,
+                            color: LifePalette.of(context).inkSecondary,
+                          ),
+                        ),
                         const Spacer(),
                         Text(
                           isTaken
                               ? AppLocalizations.of(context)!.todayMedsTaken
-                              : AppLocalizations.of(context)!.todayMedsTapToTake,
+                              : AppLocalizations.of(
+                                  context,
+                                )!.todayMedsTapToTake,
                           style: LifeType.caption(context).copyWith(
                             color: isTaken
-                                ? LifeTokens.success
-                                : LifeTokens.inkTertiary,
+                                ? LifePalette.of(context).success
+                                : LifePalette.of(context).inkTertiary,
                             fontSize: 12,
-                            fontWeight:
-                                isTaken ? FontWeight.w600 : FontWeight.w400,
+                            fontWeight: isTaken
+                                ? FontWeight.w600
+                                : FontWeight.w400,
                           ),
                         ),
                       ],
@@ -309,9 +371,12 @@ class _MedItemCard extends ConsumerWidget {
   }
 
   Future<void> _markTaken(WidgetRef ref, String scheduleTime) async {
-    final trackerType =
-        item.category == 'med' ? TrackerTypes.medTaken : TrackerTypes.suppTaken;
-    await ref.read(healthEntriesProvider(date).notifier).addEntry(
+    final trackerType = item.category == 'med'
+        ? TrackerTypes.medTaken
+        : TrackerTypes.suppTaken;
+    await ref
+        .read(healthEntriesProvider(date).notifier)
+        .addEntry(
           DailyEntry(
             date: date,
             trackerType: trackerType,

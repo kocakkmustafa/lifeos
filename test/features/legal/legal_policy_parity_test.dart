@@ -29,6 +29,57 @@ void main() {
     'lib/features/paywall/paywall_screen.dart',
   ).readAsStringSync();
 
+  test('legal health source matches the shipped Android source label', () {
+    for (final arb in [en, tr]) {
+      for (final key in ['legalPrivacyS1P4', 'legalPrivacyS3P5']) {
+        expect(_value(arb, key), contains(_value(arb, 'healthSourceAndroid')));
+        expect(_value(arb, key), isNot(contains('Google Fit')));
+      }
+    }
+  });
+
+  test(
+    'legal AI disclosure does not direct users to an absent off control',
+    () {
+      expect(_value(en, 'legalPrivacyS4P1'), isNot(contains('Me → Privacy')));
+      expect(_value(tr, 'legalPrivacyS4P1'), isNot(contains('Ben → Gizlilik')));
+      expect(_value(en, 'legalPrivacyS4P1'), contains('does not promise'));
+      expect(_value(tr, 'legalPrivacyS4P1'), contains('mutlak bir söz vermez'));
+      expect(
+        _value(en, 'legalPrivacyS4P1'),
+        contains('optional cloud sync or diagnostics'),
+      );
+      expect(
+        _value(tr, 'legalPrivacyS4P1'),
+        contains('bulut senkronizasyonu veya tanılamayı'),
+      );
+    },
+  );
+
+  test('deletion directions use the visible settings action labels', () {
+    for (final arb in [en, tr]) {
+      final path = [
+        _value(arb, 'settingsTopBarTitle'),
+        _value(arb, 'settingsSectionAccountActions'),
+        _value(arb, 'settingsRowDeleteAccountTitle'),
+      ].join(' → ');
+      expect(_value(arb, 'legalPrivacyS5P4'), contains(path));
+      expect(_value(arb, 'legalTermsS7P1'), contains(path));
+    }
+  });
+
+  test(
+    'existing public technical identifier disclosure is rendered in app',
+    () {
+      expect(_value(en, 'legalPrivacyS1P9'), contains('app version'));
+      expect(_value(tr, 'legalPrivacyS1P9'), contains('uygulama sürümü'));
+      final screen = File(
+        'lib/features/legal/legal_screen.dart',
+      ).readAsStringSync();
+      expect(screen, contains('l10n.legalPrivacyS1P9'));
+    },
+  );
+
   test('in-app legal policy uses the accepted August 2026 revision', () {
     expect(_value(en, 'legalPrivacyUpdatedDate'), '26 August 2026');
     expect(_value(tr, 'legalPrivacyUpdatedDate'), '26 Ağustos 2026');

@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import 'package:lifeos/app/di/repository_providers.dart';
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog.dart';
+import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog_copy.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -12,8 +13,9 @@ import 'package:lifeos/shared/design/tokens.dart';
 /// FutureProvider reading the persisted bloodwork entries (raw `{markerId,
 /// value, date}` maps) from the write repo's Hive box. Co-located with its
 /// only consumer.
-final bloodworkEntriesProvider =
-    FutureProvider<List<Map<String, dynamic>>>((ref) async {
+final bloodworkEntriesProvider = FutureProvider<List<Map<String, dynamic>>>((
+  ref,
+) async {
   final repo = ref.watch(healthWriteRepositoryProvider);
   return repo.getBloodworkEntries();
 });
@@ -35,8 +37,8 @@ class BloodworkScreen extends ConsumerWidget {
         sync: SyncStatus.synced,
       ),
       floatingAction: FloatingActionButton(
-        backgroundColor: LifeTokens.accent,
-        foregroundColor: LifeTokens.bgPrimary,
+        backgroundColor: LifePalette.of(context).accent,
+        foregroundColor: LifePalette.of(context).bgPrimary,
         elevation: 0,
         tooltip: l10n.healthBloodworkEntryTitle,
         onPressed: () async {
@@ -49,8 +51,10 @@ class BloodworkScreen extends ConsumerWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text(l10n.healthAllMarkersTitle,
-              style: LifeType.h1(context).copyWith(fontSize: 24)),
+          Text(
+            l10n.healthAllMarkersTitle,
+            style: LifeType.h1(context).copyWith(fontSize: 24),
+          ),
           const SizedBox(height: LifeTokens.space5),
           async.when(
             loading: () => const Padding(
@@ -79,8 +83,13 @@ class BloodworkScreen extends ConsumerWidget {
                 }
                 final date = DateTime.tryParse(dateStr);
                 if (marker == null || date == null) continue;
-                entries.add(_BloodworkEntryView(
-                    marker: marker, value: rawValue.toDouble(), date: date));
+                entries.add(
+                  _BloodworkEntryView(
+                    marker: marker,
+                    value: rawValue.toDouble(),
+                    date: date,
+                  ),
+                );
               }
               if (entries.isEmpty) {
                 return EmptyState(
@@ -97,8 +106,9 @@ class BloodworkScreen extends ConsumerWidget {
                 children: [
                   for (final e in entries)
                     InkWell(
-                      onTap: () => context
-                          .push('/health/bloodwork/marker/${e.marker.id}'),
+                      onTap: () => context.push(
+                        '/health/bloodwork/marker/${e.marker.id}',
+                      ),
                       child: _BloodworkRow(entry: e),
                     ),
                 ],
@@ -115,8 +125,11 @@ class _BloodworkEntryView {
   final BloodMarker marker;
   final double value;
   final DateTime date;
-  const _BloodworkEntryView(
-      {required this.marker, required this.value, required this.date});
+  const _BloodworkEntryView({
+    required this.marker,
+    required this.value,
+    required this.date,
+  });
 }
 
 class _BloodworkRow extends StatelessWidget {
@@ -131,8 +144,8 @@ class _BloodworkRow extends StatelessWidget {
     final status = m.statusFor(entry.value);
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: LifeTokens.line)),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: LifePalette.of(context).line)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -141,31 +154,41 @@ class _BloodworkRow extends StatelessWidget {
             width: 8,
             height: 8,
             margin: const EdgeInsets.only(top: 6),
-            decoration:
-                BoxDecoration(color: status.color, shape: BoxShape.circle),
+            decoration: BoxDecoration(
+              color: status.colorOf(LifePalette.of(context)),
+              shape: BoxShape.circle,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(m.name,
-                    style: LifeType.body(context)
-                        .copyWith(fontWeight: FontWeight.w600)),
+                Text(
+                  m.nameOf(AppLocalizations.of(context)!),
+                  style: LifeType.body(
+                    context,
+                  ).copyWith(fontWeight: FontWeight.w600),
+                ),
                 const SizedBox(height: 2),
                 Text(
                   '${_fmt(m.refLow)}–${_fmt(m.refHigh)} ${m.unit}'
-                  ' · ${DateFormat.yMMMd().format(entry.date)}',
-                  style: LifeType.caption(context)
-                      .copyWith(color: LifeTokens.inkTertiary),
+                  ' · ${DateFormat.yMMMd(AppLocalizations.of(context)!.localeName).format(entry.date)}',
+                  style: LifeType.caption(
+                    context,
+                  ).copyWith(color: LifePalette.of(context).inkTertiary),
                 ),
               ],
             ),
           ),
           const SizedBox(width: 12),
-          Text('${_fmt(entry.value)} ${m.unit}',
-              style: LifeType.body(context)
-                  .copyWith(fontWeight: FontWeight.w600, color: status.color)),
+          Text(
+            '${_fmt(entry.value)} ${m.unit}',
+            style: LifeType.body(context).copyWith(
+              fontWeight: FontWeight.w600,
+              color: status.colorOf(LifePalette.of(context)),
+            ),
+          ),
         ],
       ),
     );

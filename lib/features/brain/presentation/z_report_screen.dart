@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/features/brain/presentation/brain_privacy_boundary.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/core/services/premium_service.dart';
@@ -35,14 +36,23 @@ import 'package:lifeos/shared/design/tokens.dart';
 /// async durumlar `setState` ile; renk/tipo yalnız tokens'tan. Beyin
 /// domain/data mantığına DOKUNMAZ — yalnız facade'i (brainServiceProvider)
 /// ve yakalama soyutlamalarını kullanır.
-class ZReportScreen extends ConsumerStatefulWidget {
+class ZReportScreen extends StatelessWidget {
   const ZReportScreen({super.key});
 
   @override
-  ConsumerState<ZReportScreen> createState() => _ZReportScreenState();
+  Widget build(BuildContext context) =>
+      const BrainPrivacyBoundary(child: _ZReportBody());
 }
 
-class _ZReportScreenState extends ConsumerState<ZReportScreen> {
+class _ZReportBody extends ConsumerStatefulWidget {
+  const _ZReportBody();
+
+  @override
+  ConsumerState<_ZReportBody> createState() => _ZReportScreenState();
+}
+
+class _ZReportScreenState extends ConsumerState<_ZReportBody>
+    with BrainPrivateState {
   final TextEditingController _transcriptCtrl = TextEditingController();
 
   /// Seçilen/çekilen yemek fotoğrafı dosya yolları (birden çok eklenebilir).
@@ -99,6 +109,7 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
 
   // ── Sesli rapor ────────────────────────────────────────────────────
   Future<void> _toggleRecording() async {
+    if (!brainIsCurrent) return;
     final sttLocale = _sttLocaleFor(context);
     final audio = ref.read(audioCaptureServiceProvider);
     if (_recording) {
@@ -113,6 +124,7 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
       } catch (_) {
         path = null;
       }
+      if (!brainIsCurrent) return;
       // Paralel dinleyen STT yedeğini de durdur (başlatılabildiyse).
       String fallbackText = '';
       try {
@@ -120,6 +132,7 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
       } catch (_) {
         fallbackText = '';
       }
+      if (!brainIsCurrent) return;
       String text = '';
       if (path != null && path.isNotEmpty) {
         try {
@@ -138,15 +151,14 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
       if (text.trim().isEmpty && fallbackText.trim().isNotEmpty) {
         text = fallbackText;
       }
-      if (!mounted) return;
+      if (!brainIsCurrent) return;
       setState(() {
         _transcribing = false;
         // İkisi de boş döndüyse mevcut metni koru, üzerine yazma — asla
         // metin uydurma (dürüst boş durum).
         if (text.trim().isNotEmpty) {
           final existing = _transcriptCtrl.text.trim();
-          _transcriptCtrl.text =
-              existing.isEmpty ? text : '$existing\n$text';
+          _transcriptCtrl.text = existing.isEmpty ? text : '$existing\n$text';
         }
       });
     } else {
@@ -162,7 +174,7 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
       } catch (_) {
         micStarted = false;
       }
-      if (!mounted) return;
+      if (!brainIsCurrent) return;
       if (!micStarted) {
         setState(() => _micFailed = true);
         return;
@@ -175,10 +187,13 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
       // ARKA PLANDA başlat. `full`/E4B'de native ses zaten çalışır; aynı
       // mikrofonu iki motorla paylaşıp o (çalışan) yolu bozmayalım.
       try {
-        final activeModel =
-            await ref.read(localAiServiceProvider).activeModel();
+        final activeModel = await ref
+            .read(localAiServiceProvider)
+            .activeModel();
+        if (!brainIsCurrent) return;
         if (!activeModel.capabilities.contains(AiCapability.transcribe)) {
           if (await _sttFallback.initialize()) {
+            if (!brainIsCurrent) return;
             _sttFallback.startListening(localeId: sttLocale);
           }
         }
@@ -199,7 +214,7 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
     } catch (_) {
       path = null;
     }
-    if (!mounted) return;
+    if (!brainIsCurrent) return;
     if (path != null && path.isNotEmpty) {
       setState(() => _photoPaths.add(path!));
     }
@@ -211,7 +226,7 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
 
   // ── Günü işle ──────────────────────────────────────────────────────
   Future<void> _ingest() async {
-    if (_ingesting) return;
+    if (_ingesting || !brainIsCurrent) return;
     final transcript = _transcriptCtrl.text.trim();
     final photoPrompt = AppLocalizations.of(context)!.brainZReportPhotoPrompt;
     FocusScope.of(context).unfocus();
@@ -229,7 +244,10 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
     if (!ref
         .read(premiumServiceProvider)
         .hasAccess(PremiumFeature.aiCompanion)) {
-      await showPaywall(context, contextLabel: AppLocalizations.of(context)!.paywallLabelZReport);
+      await showPaywall(
+        context,
+        contextLabel: AppLocalizations.of(context)!.paywallLabelZReport,
+      );
       return;
     }
 
@@ -263,6 +281,7 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
         for (final path in _photoPaths) {
           try {
             final desc = await ai.describeImage(path, photoPrompt);
+            if (!brainIsCurrent) return;
             if (desc.trim().isNotEmpty) {
               descriptions.add(desc.trim());
             } else {
@@ -273,11 +292,13 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
           }
         }
         describedPhotos = descriptions.length;
-        if (!mounted) return;
+        if (!brainIsCurrent) return;
         if (descriptions.isNotEmpty) {
           final existing = _transcriptCtrl.text.trim();
-          _transcriptCtrl.text =
-              [existing, ...descriptions].where((s) => s.isNotEmpty).join('\n');
+          _transcriptCtrl.text = [
+            existing,
+            ...descriptions,
+          ].where((s) => s.isNotEmpty).join('\n');
         }
         setState(() {
           _ingesting = false;
@@ -301,7 +322,7 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
       // Beyin patlamaz: hata = boş sonuç (model yok / çıkarım başarısız).
       result = const ZReportResult(cells: [], needsConfirmation: []);
     }
-    if (!mounted) return;
+    if (!brainIsCurrent) return;
     setState(() {
       _ingesting = false;
       _result = result;
@@ -314,12 +335,15 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
   Widget build(BuildContext context) {
     return LifePageScaffold(
       topBar: LifeTopBar(
-          leftLabel: AppLocalizations.of(context)!.brainZReportTopBar),
+        leftLabel: AppLocalizations.of(context)!.brainZReportTopBar,
+      ),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
         children: [
-          Text(AppLocalizations.of(context)!.brainZReportTitle,
-              style: LifeType.h1(context).copyWith(fontSize: 24)),
+          Text(
+            AppLocalizations.of(context)!.brainZReportTitle,
+            style: LifeType.h1(context).copyWith(fontSize: 24),
+          ),
           const SizedBox(height: 6),
           Text(
             AppLocalizations.of(context)!.brainZReportSubtitle,
@@ -328,8 +352,10 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
           const SizedBox(height: LifeTokens.space6),
 
           // ── 1. Sesli rapor ─────────────────────────────────────────
-          Text(AppLocalizations.of(context)!.brainZReportVoiceSection,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            AppLocalizations.of(context)!.brainZReportVoiceSection,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: LifeTokens.space3),
           Text(
             AppLocalizations.of(context)!.brainZReportVoiceDesc,
@@ -350,8 +376,10 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
           const SizedBox(height: LifeTokens.space6),
 
           // ── 2. Yemek fotoğrafı ─────────────────────────────────────
-          Text(AppLocalizations.of(context)!.brainZReportFoodSection,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            AppLocalizations.of(context)!.brainZReportFoodSection,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: LifeTokens.space3),
           Text(
             AppLocalizations.of(context)!.brainZReportFoodDesc,
@@ -386,9 +414,9 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: LifeTokens.bgInset,
+                color: LifePalette.of(context).bgInset,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: LifeTokens.warning),
+                border: Border.all(color: LifePalette.of(context).warning),
               ),
               child: Text(
                 AppLocalizations.of(context)!.brainZReportMicFailed,
@@ -408,9 +436,9 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: LifeTokens.bgInset,
+                color: LifePalette.of(context).bgInset,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: LifeTokens.warning),
+                border: Border.all(color: LifePalette.of(context).warning),
               ),
               child: Text(
                 AppLocalizations.of(context)!.brainZReportPhotosNotAnalyzed,
@@ -433,7 +461,7 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
                 AppLocalizations.of(context)!.brainZReportAutoAnalyzed,
                 style: LifeType.caption(context).copyWith(
                   fontSize: 12,
-                  color: LifeTokens.inkTertiary,
+                  color: LifePalette.of(context).inkTertiary,
                 ),
               ),
             ],
@@ -442,8 +470,10 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
           const SizedBox(height: LifeTokens.space6),
 
           // ── 3. Günü işle ───────────────────────────────────────────
-          Text(AppLocalizations.of(context)!.brainZReportProcessSection,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            AppLocalizations.of(context)!.brainZReportProcessSection,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: LifeTokens.space3),
           SizedBox(
             width: double.infinity,
@@ -475,8 +505,10 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
           const SizedBox(height: LifeTokens.space7),
           Container(
             padding: const EdgeInsets.only(top: 16),
-            decoration: const BoxDecoration(
-              border: Border(top: BorderSide(color: LifeTokens.line)),
+            decoration: BoxDecoration(
+              border: Border(
+                top: BorderSide(color: LifePalette.of(context).line),
+              ),
             ),
             child: Text(
               AppLocalizations.of(context)!.brainZReportDisclaimer,
@@ -518,8 +550,7 @@ class _RecordControl extends StatelessWidget {
           child: LifeButton(
             label: label,
             icon: recording ? Icons.stop_rounded : Icons.mic_none_rounded,
-            style:
-                recording ? LifeButtonStyle.accent : LifeButtonStyle.primary,
+            style: recording ? LifeButtonStyle.accent : LifeButtonStyle.primary,
             onPressed: transcribing ? null : onTap,
           ),
         ),
@@ -570,8 +601,8 @@ class _RecordingPulseState extends State<_RecordingPulse>
           child: Container(
             width: 10,
             height: 10,
-            decoration: const BoxDecoration(
-              color: LifeTokens.danger,
+            decoration: BoxDecoration(
+              color: LifePalette.of(context).danger,
               shape: BoxShape.circle,
             ),
           ),
@@ -579,10 +610,9 @@ class _RecordingPulseState extends State<_RecordingPulse>
         const SizedBox(width: 8),
         Text(
           AppLocalizations.of(context)!.brainZReportRecordingPulse,
-          style: LifeType.caption(context).copyWith(
-            fontSize: 12,
-            color: LifeTokens.danger,
-          ),
+          style: LifeType.caption(
+            context,
+          ).copyWith(fontSize: 12, color: LifePalette.of(context).danger),
         ),
       ],
     );
@@ -607,31 +637,30 @@ class _TranscriptField extends StatelessWidget {
       style: LifeType.body(context).copyWith(fontSize: 15),
       decoration: InputDecoration(
         hintText: AppLocalizations.of(context)!.brainZReportTranscriptHint,
-        hintStyle: LifeType.body(context).copyWith(
-          fontSize: 15,
-          color: LifeTokens.inkTertiary,
-        ),
+        hintStyle: LifeType.body(
+          context,
+        ).copyWith(fontSize: 15, color: LifePalette.of(context).inkTertiary),
         filled: true,
-        fillColor: LifeTokens.bgInset,
+        fillColor: LifePalette.of(context).bgInset,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 14,
           vertical: 12,
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
-          borderSide: const BorderSide(color: LifeTokens.line),
+          borderSide: BorderSide(color: LifePalette.of(context).line),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
-          borderSide: const BorderSide(color: LifeTokens.line),
+          borderSide: BorderSide(color: LifePalette.of(context).line),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
-          borderSide: const BorderSide(color: LifeTokens.accent),
+          borderSide: BorderSide(color: LifePalette.of(context).accent),
         ),
         disabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
-          borderSide: const BorderSide(color: LifeTokens.line),
+          borderSide: BorderSide(color: LifePalette.of(context).line),
         ),
       ),
     );
@@ -653,10 +682,8 @@ class _PhotoStrip extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         itemCount: paths.length,
         separatorBuilder: (_, _) => const SizedBox(width: LifeTokens.space2),
-        itemBuilder: (context, i) => _PhotoThumb(
-          path: paths[i],
-          onRemove: () => onRemove(i),
-        ),
+        itemBuilder: (context, i) =>
+            _PhotoThumb(path: paths[i], onRemove: () => onRemove(i)),
       ),
     );
   }
@@ -677,19 +704,19 @@ class _PhotoThumb extends StatelessWidget {
           height: 84,
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            color: LifeTokens.bgInset,
+            color: LifePalette.of(context).bgInset,
             borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
-            border: Border.all(color: LifeTokens.line),
+            border: Border.all(color: LifePalette.of(context).line),
           ),
           child: Image.file(
             File(path),
             fit: BoxFit.cover,
             // Dosya yoksa/okunamazsa (test/fake path) zarif düş — patlamaz.
-            errorBuilder: (context, error, stack) => const Center(
+            errorBuilder: (context, error, stack) => Center(
               child: Icon(
                 Icons.restaurant_outlined,
                 size: 22,
-                color: LifeTokens.inkTertiary,
+                color: LifePalette.of(context).inkTertiary,
               ),
             ),
           ),
@@ -702,14 +729,14 @@ class _PhotoThumb extends StatelessWidget {
             borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
             child: Container(
               padding: const EdgeInsets.all(2),
-              decoration: const BoxDecoration(
-                color: LifeTokens.inkPrimary,
+              decoration: BoxDecoration(
+                color: LifePalette.of(context).inkPrimary,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.close,
                 size: 12,
-                color: LifeTokens.bgPrimary,
+                color: LifePalette.of(context).bgPrimary,
               ),
             ),
           ),
@@ -741,39 +768,41 @@ class _ResultView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         AiCard(
-          body: AppLocalizations.of(context)!
-              .brainZReportResultProcessed(cells.length),
+          body: AppLocalizations.of(
+            context,
+          )!.brainZReportResultProcessed(cells.length),
           roleTag: AppLocalizations.of(context)!.brainZReportResultRoleTag,
         ),
         const SizedBox(height: LifeTokens.space3),
         for (final cell in cells)
-          MetricRow(
-            label: _labelFor(cell),
-            value: _valueFor(cell),
-          ),
+          MetricRow(label: _labelFor(cell), value: _valueFor(cell)),
         if (confirm.isNotEmpty) ...[
           const SizedBox(height: LifeTokens.space4),
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: LifeTokens.bgInset,
+              color: LifePalette.of(context).bgInset,
               borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-              border: Border.all(color: LifeTokens.warning),
+              border: Border.all(color: LifePalette.of(context).warning),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.help_outline,
-                    size: 18, color: LifeTokens.warning),
+                Icon(
+                  Icons.help_outline,
+                  size: 18,
+                  color: LifePalette.of(context).warning,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    AppLocalizations.of(context)!
-                        .brainZReportNeedsConfirmation(confirm.join(", ")),
+                    AppLocalizations.of(
+                      context,
+                    )!.brainZReportNeedsConfirmation(confirm.join(", ")),
                     style: LifeType.body(context).copyWith(
                       fontSize: 14,
-                      color: LifeTokens.inkSecondary,
+                      color: LifePalette.of(context).inkSecondary,
                     ),
                   ),
                 ),
@@ -817,21 +846,21 @@ class _InfoCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: LifeTokens.bgInset,
+        color: LifePalette.of(context).bgInset,
         borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-        border: Border.all(color: LifeTokens.line),
+        border: Border.all(color: LifePalette.of(context).line),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 18, color: LifeTokens.inkTertiary),
+          Icon(icon, size: 18, color: LifePalette.of(context).inkTertiary),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               message,
               style: LifeType.body(context).copyWith(
                 fontSize: 14,
-                color: LifeTokens.inkSecondary,
+                color: LifePalette.of(context).inkSecondary,
               ),
             ),
           ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/features/brain/presentation/brain_privacy_boundary.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -24,14 +25,23 @@ import 'package:lifeos/shared/design/tokens.dart';
 /// kaydırılabilir form, async durum `setState` ile; renk/tipo yalnız tokens'tan.
 /// Beyin domain/data/integration mantığına DOKUNMAZ — yalnız seeder'ı + facade'i
 /// (brainServiceProvider) + repo'yu kullanır.
-class BrainSetupScreen extends ConsumerStatefulWidget {
+class BrainSetupScreen extends StatelessWidget {
   const BrainSetupScreen({super.key});
 
   @override
-  ConsumerState<BrainSetupScreen> createState() => _BrainSetupScreenState();
+  Widget build(BuildContext context) =>
+      const BrainPrivacyBoundary(child: _BrainSetupBody());
 }
 
-class _BrainSetupScreenState extends ConsumerState<BrainSetupScreen> {
+class _BrainSetupBody extends ConsumerStatefulWidget {
+  const _BrainSetupBody();
+
+  @override
+  ConsumerState<_BrainSetupBody> createState() => _BrainSetupScreenState();
+}
+
+class _BrainSetupScreenState extends ConsumerState<_BrainSetupBody>
+    with BrainPrivateState {
   // Sağlık profili — 4 ayrı büyüyen etiket listesi.
   final List<String> _diseases = <String>[];
   final List<String> _allergies = <String>[];
@@ -59,7 +69,7 @@ class _BrainSetupScreenState extends ConsumerState<BrainSetupScreen> {
 
   // ── Beynimi oluştur ────────────────────────────────────────────────
   Future<void> _seed() async {
-    if (_seeding) return;
+    if (_seeding || !brainIsCurrent) return;
     FocusScope.of(context).unfocus();
 
     // await öncesi messenger + router'ı yakala (context.mounted güvenliği).
@@ -84,9 +94,7 @@ class _BrainSetupScreenState extends ConsumerState<BrainSetupScreen> {
     // Hiç bilgi yoksa → nazikçe uyar, beyne dokunma.
     if (answers.isEmpty) {
       messenger.showSnackBar(
-        SnackBar(
-          content: Text(l10n.brainSetupNeedAtLeastOne),
-        ),
+        SnackBar(content: Text(l10n.brainSetupNeedAtLeastOne)),
       );
       return;
     }
@@ -118,7 +126,7 @@ class _BrainSetupScreenState extends ConsumerState<BrainSetupScreen> {
       // Beyin patlamaz: hata olsa da o ana dek yazılan hücreler kalır.
     }
 
-    if (!mounted) return;
+    if (!brainIsCurrent) return;
     setState(() {
       _seeding = false;
       _seededCount = count;
@@ -127,22 +135,23 @@ class _BrainSetupScreenState extends ConsumerState<BrainSetupScreen> {
     // v2 L-027 — başarı mesajı KOŞULSUZ verilemez: şifreli beyin DB'si
     // açılamamışsa hücreler yalnız bellekte durur ve uygulama kapanınca
     // kaybolur. Kullanıcı bunu ekranda öğrenmeli.
-    final degraded = ref.read(brainStorageModeProvider) ==
-        BrainStorageMode.inMemoryFallback;
+    final degraded =
+        ref.read(brainStorageModeProvider) == BrainStorageMode.inMemoryFallback;
     messenger.showSnackBar(
       SnackBar(
-        content: Text(degraded
-            ? l10n.brainStorageFallbackWarning
-            : l10n.brainSetupBuiltSnack(count)),
+        content: Text(
+          degraded
+              ? l10n.brainStorageFallbackWarning
+              : l10n.brainSetupBuiltSnack(count),
+        ),
         duration: Duration(seconds: degraded ? 8 : 4),
       ),
     );
 
     // Kısa bir başarı anı sonrası ana sayfaya geç (uyarı okunabilsin diye
     // düşüş kipinde daha uzun beklenir).
-    await Future<void>.delayed(
-        Duration(milliseconds: degraded ? 2500 : 700));
-    if (!mounted) return;
+    await Future<void>.delayed(Duration(milliseconds: degraded ? 2500 : 700));
+    if (!brainIsCurrent) return;
     router.go('/today');
   }
 
@@ -160,13 +169,12 @@ class _BrainSetupScreenState extends ConsumerState<BrainSetupScreen> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
         children: [
-          Text(l10n.brainSetupTitle,
-              style: LifeType.h1(context).copyWith(fontSize: 24)),
-          const SizedBox(height: 6),
           Text(
-            l10n.brainSetupSubtitle,
-            style: LifeType.caption(context),
+            l10n.brainSetupTitle,
+            style: LifeType.h1(context).copyWith(fontSize: 24),
           ),
+          const SizedBox(height: 6),
+          Text(l10n.brainSetupSubtitle, style: LifeType.caption(context)),
           const SizedBox(height: 4),
           // 10.3 gizlilik cümle #3 — AI tanıtımı: brainSetupSubtitle "veri
           // cihazda kalır" der, bu satır AI'nın KENDİSİNİN internete hiç
@@ -178,8 +186,10 @@ class _BrainSetupScreenState extends ConsumerState<BrainSetupScreen> {
           const SizedBox(height: LifeTokens.space6),
 
           // ── Sağlık profili ─────────────────────────────────────────
-          Text(l10n.brainSetupHealthSection,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            l10n.brainSetupHealthSection,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: LifeTokens.space2),
           Text(
             l10n.brainSetupHealthDesc,
@@ -222,8 +232,10 @@ class _BrainSetupScreenState extends ConsumerState<BrainSetupScreen> {
           const SizedBox(height: LifeTokens.space6),
 
           // ── Şu anki ben ────────────────────────────────────────────
-          Text(l10n.brainSetupCurrentSelfSection,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            l10n.brainSetupCurrentSelfSection,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: LifeTokens.space3),
           _MultilineField(
             controller: _currentSelfCtrl,
@@ -234,8 +246,10 @@ class _BrainSetupScreenState extends ConsumerState<BrainSetupScreen> {
           const SizedBox(height: LifeTokens.space6),
 
           // ── Hayalimdeki ben ────────────────────────────────────────
-          Text(l10n.brainSetupDreamSelfSection,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            l10n.brainSetupDreamSelfSection,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: LifeTokens.space3),
           _MultilineField(
             controller: _dreamSelfCtrl,
@@ -246,8 +260,10 @@ class _BrainSetupScreenState extends ConsumerState<BrainSetupScreen> {
           const SizedBox(height: LifeTokens.space6),
 
           // ── Hedefler ───────────────────────────────────────────────
-          Text(l10n.brainSetupGoalsSection,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            l10n.brainSetupGoalsSection,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: LifeTokens.space2),
           Text(
             l10n.brainSetupGoalsDesc,
@@ -302,8 +318,10 @@ class _BrainSetupScreenState extends ConsumerState<BrainSetupScreen> {
           const SizedBox(height: LifeTokens.space7),
           Container(
             padding: const EdgeInsets.only(top: 16),
-            decoration: const BoxDecoration(
-              border: Border(top: BorderSide(color: LifeTokens.line)),
+            decoration: BoxDecoration(
+              border: Border(
+                top: BorderSide(color: LifePalette.of(context).line),
+              ),
             ),
             child: Text(
               l10n.brainSetupDisclaimer,
@@ -364,7 +382,7 @@ class _TagSectionState extends State<_TagSection> {
           style: LifeType.body(context).copyWith(
             fontSize: 14,
             fontWeight: FontWeight.w600,
-            color: LifeTokens.inkSecondary,
+            color: LifePalette.of(context).inkSecondary,
           ),
         ),
         const SizedBox(height: LifeTokens.space2),
@@ -381,29 +399,28 @@ class _TagSectionState extends State<_TagSection> {
                   hintText: widget.hint,
                   hintStyle: LifeType.body(context).copyWith(
                     fontSize: 15,
-                    color: LifeTokens.inkTertiary,
+                    color: LifePalette.of(context).inkTertiary,
                   ),
                   filled: true,
-                  fillColor: LifeTokens.bgInset,
+                  fillColor: LifePalette.of(context).bgInset,
                   isDense: true,
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 14,
                     vertical: 12,
                   ),
                   border: OutlineInputBorder(
-                    borderRadius:
-                        BorderRadius.circular(LifeTokens.radiusInput),
-                    borderSide: const BorderSide(color: LifeTokens.line),
+                    borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
+                    borderSide: BorderSide(color: LifePalette.of(context).line),
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius:
-                        BorderRadius.circular(LifeTokens.radiusInput),
-                    borderSide: const BorderSide(color: LifeTokens.line),
+                    borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
+                    borderSide: BorderSide(color: LifePalette.of(context).line),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius:
-                        BorderRadius.circular(LifeTokens.radiusInput),
-                    borderSide: const BorderSide(color: LifeTokens.accent),
+                    borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
+                    borderSide: BorderSide(
+                      color: LifePalette.of(context).accent,
+                    ),
                   ),
                 ),
               ),
@@ -445,7 +462,7 @@ class _RemovableChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: LifeTokens.bgPrimary,
+      color: LifePalette.of(context).bgPrimary,
       borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
       child: InkWell(
         onTap: onRemove,
@@ -453,7 +470,7 @@ class _RemovableChip extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.fromLTRB(14, 8, 10, 8),
           decoration: BoxDecoration(
-            border: Border.all(color: LifeTokens.line),
+            border: Border.all(color: LifePalette.of(context).line),
             borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
           ),
           child: Row(
@@ -464,13 +481,16 @@ class _RemovableChip extends StatelessWidget {
                   label,
                   style: LifeType.body(context).copyWith(
                     fontSize: 13,
-                    color: LifeTokens.inkSecondary,
+                    color: LifePalette.of(context).inkSecondary,
                   ),
                 ),
               ),
               const SizedBox(width: 6),
-              const Icon(Icons.close,
-                  size: 14, color: LifeTokens.inkTertiary),
+              Icon(
+                Icons.close,
+                size: 14,
+                color: LifePalette.of(context).inkTertiary,
+              ),
             ],
           ),
         ),
@@ -502,31 +522,30 @@ class _MultilineField extends StatelessWidget {
       style: LifeType.body(context).copyWith(fontSize: 15),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: LifeType.body(context).copyWith(
-          fontSize: 15,
-          color: LifeTokens.inkTertiary,
-        ),
+        hintStyle: LifeType.body(
+          context,
+        ).copyWith(fontSize: 15, color: LifePalette.of(context).inkTertiary),
         filled: true,
-        fillColor: LifeTokens.bgInset,
+        fillColor: LifePalette.of(context).bgInset,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 14,
           vertical: 12,
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
-          borderSide: const BorderSide(color: LifeTokens.line),
+          borderSide: BorderSide(color: LifePalette.of(context).line),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
-          borderSide: const BorderSide(color: LifeTokens.line),
+          borderSide: BorderSide(color: LifePalette.of(context).line),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
-          borderSide: const BorderSide(color: LifeTokens.accent),
+          borderSide: BorderSide(color: LifePalette.of(context).accent),
         ),
         disabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
-          borderSide: const BorderSide(color: LifeTokens.line),
+          borderSide: BorderSide(color: LifePalette.of(context).line),
         ),
       ),
     );

@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.6.0+19
+version: 1.6.1+20
 
 environment:
   # flutter_gemma's modular 1.x packages require Dart >=3.12 / Flutter >=3.44.
@@ -135,6 +135,8 @@ dependencies:
   cryptography: ^2.9.0
 
 dev_dependencies:
+  # Test-only storage seam; pin the already resolved transitive version.
+  background_downloader: 9.5.9
   flutter_test:
     sdk: flutter
   integration_test:
@@ -187,13 +189,18 @@ flutter:
     - assets/fonts/NotoSans-Regular.ttf
     - assets/fonts/NotoSans-Medium.ttf
 
-flutter_icons:
+flutter_launcher_icons:
   android: true
   ios: true
-  macos: true
-  image_path: "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png"
-  adaptive_icon_background: "#FFFFFF"
-  adaptive_icon_foreground: "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png"
+  image_path: "assets/brand/aurora-dark-l-master.png"
+  remove_alpha_ios: true
+  adaptive_icon_background: "#101322"
+  adaptive_icon_foreground: "assets/brand/aurora-dark-l-master.png"
+  adaptive_icon_foreground_inset: 16
+  min_sdk_android: 26
+  macos:
+    generate: true
+    image_path: "assets/brand/aurora-dark-l-master.png"
 
   # To add assets to your application, add an assets section, like this:
   # assets:

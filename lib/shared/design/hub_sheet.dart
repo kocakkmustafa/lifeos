@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/design/aurora_glass.dart';
 
 // ── showHubSheet ───────────────────────────────────────────────────
 //
@@ -27,35 +28,38 @@ Future<void> showHubSheet(
 }) {
   return showModalBottomSheet<void>(
     context: context,
-    backgroundColor: LifeTokens.bgPrimary,
+    backgroundColor: Colors.transparent,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
     builder: (ctx) {
-      return SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Center(
-                child: Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: LifeTokens.line,
-                    borderRadius: BorderRadius.circular(2),
+      return LifeGlass(
+        padding: EdgeInsets.zero,
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Center(
+                  child: Container(
+                    width: 36,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: LifePalette.of(context).line,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              Text(title, style: LifeType.h2(ctx).copyWith(fontSize: 18)),
-              const SizedBox(height: 4),
-              Text(subtitle, style: LifeType.caption(ctx)),
-              const SizedBox(height: LifeTokens.space4),
-              ...children,
-            ],
+                const SizedBox(height: 16),
+                Text(title, style: LifeType.h2(ctx).copyWith(fontSize: 18)),
+                const SizedBox(height: 4),
+                Text(subtitle, style: LifeType.caption(ctx)),
+                const SizedBox(height: LifeTokens.space4),
+                ...children,
+              ],
+            ),
           ),
         ),
       );
@@ -98,28 +102,34 @@ class HubSheetRow extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
-              color: isLast ? Colors.transparent : LifeTokens.line,
+              color: isLast ? Colors.transparent : LifePalette.of(context).line,
             ),
           ),
         ),
         child: Row(
           children: [
-            Icon(icon, size: 18, color: LifeTokens.accent),
+            Icon(icon, size: 18, color: LifePalette.of(context).accent),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title,
-                      style: LifeType.body(context)
-                          .copyWith(fontWeight: FontWeight.w600)),
+                  Text(
+                    title,
+                    style: LifeType.body(
+                      context,
+                    ).copyWith(fontWeight: FontWeight.w600),
+                  ),
                   const SizedBox(height: 2),
                   Text(subtitle, style: LifeType.caption(context)),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right,
-                color: LifeTokens.inkTertiary, size: 18),
+            Icon(
+              Icons.chevron_right,
+              color: LifePalette.of(context).inkTertiary,
+              size: 18,
+            ),
           ],
         ),
       ),

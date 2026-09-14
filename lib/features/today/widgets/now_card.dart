@@ -53,12 +53,13 @@ class _NowCardState extends ConsumerState<NowCard> {
     final moodToday = ref.watch(moodTodayProvider);
 
     final routines = routinesAsync.value ?? const <Routine>[];
-    final pending =
-        routines.where((r) => !_snoozedRoutineIds.contains(r.id)).toList();
+    final pending = routines
+        .where((r) => !_snoozedRoutineIds.contains(r.id))
+        .toList();
 
     final now = DateTime.now();
     final timed = _dueWithin2h(pending, now);
-    final moodLogged = moodToday.value != null;
+    final moodLogged = !moodToday.isLoading && moodToday.value != null;
 
     // ── Kural sırası ──
     if (timed != null) {
@@ -69,15 +70,20 @@ class _NowCardState extends ConsumerState<NowCard> {
     }
     // Fresh-start daveti: yalnız hafta/ay başı SABAHI, acil iş yokken;
     // tek dokunuşla reddedilebilir (nazik öneri, dayatma değil).
-    if (NowCard.isFreshStartDay(now) && now.hour < 12 && !_freshStartDismissed) {
+    if (NowCard.isFreshStartDay(now) &&
+        now.hour < 12 &&
+        !_freshStartDismissed) {
       return _freshStartCard(l10n, monthStart: now.day == 1);
     }
     if (!moodLogged && now.hour >= 11) {
       return _moodCard(l10n);
     }
     if (pending.isNotEmpty) {
-      return _routineCard(l10n, pending.first,
-          timeLabel: l10n.todayNowTodayTag);
+      return _routineCard(
+        l10n,
+        pending.first,
+        timeLabel: l10n.todayNowTodayTag,
+      );
     }
     return _allDoneCard(l10n);
   }
@@ -100,8 +106,13 @@ class _NowCardState extends ConsumerState<NowCard> {
       final t = _reminderOf(r);
       if (t == null) continue;
       final parts = t.split(':');
-      final due = DateTime(now.year, now.month, now.day,
-          int.parse(parts[0]), int.parse(parts[1]));
+      final due = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        int.parse(parts[0]),
+        int.parse(parts[1]),
+      );
       final delta = due.difference(now);
       // Pencere: 30 dk geçmiş — 2 sa gelecek.
       if (delta.inMinutes < -30 || delta.inMinutes > 120) continue;
@@ -118,11 +129,12 @@ class _NowCardState extends ConsumerState<NowCard> {
     setState(() => _completing = true);
     HapticFeedback.mediumImpact();
     try {
+      final brainSync = ref.read(routineBrainSyncProvider);
       final completedAt = DateTime.now();
-      await ref.read(routineRepositoryProvider).markCompleted(r.id, completedAt);
       await ref
-          .read(routineBrainSyncProvider)
-          .ingestCompletion(routineId: r.id, date: completedAt);
+          .read(routineRepositoryProvider)
+          .markCompleted(r.id, completedAt);
+      await brainSync.ingestCompletion(routineId: r.id, date: completedAt);
       ref.invalidate(activeRoutinesProvider);
     } catch (_) {
       // Rutin listesi bölümünden tekrar denenebilir.
@@ -138,14 +150,19 @@ class _NowCardState extends ConsumerState<NowCard> {
     required Widget body,
     bool dark = false,
   }) {
-    final ink = dark ? LifeTokens.bgPrimary : LifeTokens.inkPrimary;
+    final palette = LifePalette.of(context);
+    final ink = dark && !palette.isDark
+        ? palette.bgPrimary
+        : palette.inkPrimary;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: dark ? LifeTokens.inkPrimary : LifeTokens.bgElevated,
+        color: dark
+            ? (palette.isDark ? palette.accentSoft : palette.inkPrimary)
+            : palette.bgElevated,
         borderRadius: BorderRadius.circular(14),
-        border: dark ? null : Border.all(color: LifeTokens.line),
+        border: dark ? null : Border.all(color: LifePalette.of(context).line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -154,8 +171,8 @@ class _NowCardState extends ConsumerState<NowCard> {
             kicker,
             style: LifeType.sectionLabel(context).copyWith(
               color: dark
-                  ? LifeTokens.bgPrimary.withValues(alpha: 0.7)
-                  : LifeTokens.accent,
+                  ? LifePalette.of(context).bgPrimary.withValues(alpha: 0.7)
+                  : LifePalette.of(context).accent,
             ),
           ),
           const SizedBox(height: 10),
@@ -170,7 +187,9 @@ class _NowCardState extends ConsumerState<NowCard> {
               decoration: BoxDecoration(
                 border: Border(
                   left: BorderSide(
-                    color: dark ? LifeTokens.accentDark : LifeTokens.accent,
+                    color: dark
+                        ? LifePalette.of(context).accentDark
+                        : LifePalette.of(context).accent,
                     width: 2,
                   ),
                 ),
@@ -181,8 +200,10 @@ class _NowCardState extends ConsumerState<NowCard> {
                 style: LifeType.aiVoice(context).copyWith(
                   fontSize: 13,
                   color: dark
-                      ? LifeTokens.bgPrimary.withValues(alpha: 0.85)
-                      : LifeTokens.inkSecondary,
+                      ? LifePalette.of(
+                          context,
+                        ).bgPrimary.withValues(alpha: 0.85)
+                      : LifePalette.of(context).inkSecondary,
                 ),
               ),
             ),
@@ -212,14 +233,17 @@ class _NowCardState extends ConsumerState<NowCard> {
             child: FilledButton(
               onPressed: onPrimary,
               style: FilledButton.styleFrom(
-                backgroundColor:
-                    dark ? LifeTokens.accentDark : LifeTokens.accent,
-                foregroundColor:
-                    dark ? LifeTokens.inkPrimary : LifeTokens.bgPrimary,
+                backgroundColor: dark
+                    ? LifePalette.of(context).accentDark
+                    : LifePalette.of(context).accent,
+                foregroundColor: dark
+                    ? LifePalette.of(context).inkPrimary
+                    : LifePalette.of(context).bgPrimary,
                 shape: const StadiumBorder(),
                 padding: const EdgeInsets.symmetric(horizontal: 22),
-                textStyle: LifeType.body(context)
-                    .copyWith(fontSize: 14, fontWeight: FontWeight.w600),
+                textStyle: LifeType.body(
+                  context,
+                ).copyWith(fontSize: 14, fontWeight: FontWeight.w600),
               ),
               child: Text(primary),
             ),
@@ -231,8 +255,8 @@ class _NowCardState extends ConsumerState<NowCard> {
               style: LifeType.body(context).copyWith(
                 fontSize: 13,
                 color: dark
-                    ? LifeTokens.bgPrimary.withValues(alpha: 0.7)
-                    : LifeTokens.inkTertiary,
+                    ? LifePalette.of(context).bgPrimary.withValues(alpha: 0.7)
+                    : LifePalette.of(context).inkTertiary,
               ),
             ),
           ),
@@ -247,20 +271,24 @@ class _NowCardState extends ConsumerState<NowCard> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(r.name,
-              style: LifeType.h2(context).copyWith(fontSize: 19, height: 1.25)),
+          Text(
+            r.name,
+            style: LifeType.h2(context).copyWith(fontSize: 19, height: 1.25),
+          ),
           if (timeLabel != null) ...[
             const SizedBox(height: 3),
-            Text(timeLabel,
-                style: LifeType.caption(context)
-                    .copyWith(color: LifeTokens.inkTertiary)),
+            Text(
+              timeLabel,
+              style: LifeType.caption(
+                context,
+              ).copyWith(color: LifePalette.of(context).inkTertiary),
+            ),
           ],
           _ctaRow(
             primary: l10n.todayNowComplete,
             onPrimary: _completing ? null : () => _complete(r),
             secondary: l10n.todayNowSnooze,
-            onSecondary: () =>
-                setState(() => _snoozedRoutineIds.add(r.id)),
+            onSecondary: () => setState(() => _snoozedRoutineIds.add(r.id)),
           ),
         ],
       ),
@@ -274,13 +302,21 @@ class _NowCardState extends ConsumerState<NowCard> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.todayNowEveningTitle,
-              style: LifeType.h2(context).copyWith(
-                  fontSize: 19, height: 1.25, color: LifeTokens.bgPrimary)),
+          Text(
+            l10n.todayNowEveningTitle,
+            style: LifeType.h2(context).copyWith(
+              fontSize: 19,
+              height: 1.25,
+              color: LifePalette.of(context).bgPrimary,
+            ),
+          ),
           const SizedBox(height: 3),
-          Text(l10n.todayNowEveningSub,
-              style: LifeType.caption(context)
-                  .copyWith(color: LifeTokens.bgPrimary.withValues(alpha: 0.6))),
+          Text(
+            l10n.todayNowEveningSub,
+            style: LifeType.caption(context).copyWith(
+              color: LifePalette.of(context).bgPrimary.withValues(alpha: 0.6),
+            ),
+          ),
           _ctaRow(
             dark: true,
             primary: l10n.todayNowStartZ,
@@ -301,9 +337,12 @@ class _NowCardState extends ConsumerState<NowCard> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.todayNowMoodSub,
-              style: LifeType.caption(context)
-                  .copyWith(color: LifeTokens.inkTertiary)),
+          Text(
+            l10n.todayNowMoodSub,
+            style: LifeType.caption(
+              context,
+            ).copyWith(color: LifePalette.of(context).inkTertiary),
+          ),
           const SizedBox(height: 8),
           const MoodCheckInCard(),
         ],
@@ -330,9 +369,7 @@ class _NowCardState extends ConsumerState<NowCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            monthStart
-                ? l10n.todayFreshStartMonth
-                : l10n.todayFreshStartWeek,
+            monthStart ? l10n.todayFreshStartMonth : l10n.todayFreshStartWeek,
             style: LifeType.h2(context).copyWith(fontSize: 16, height: 1.4),
           ),
           _ctaRow(

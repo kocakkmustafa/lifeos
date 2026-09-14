@@ -59,17 +59,27 @@ String _plistString(String key) {
   return value!.group(1)!.trim();
 }
 
+// Synthetic test identities, never store readback or real release values.
+const _fixtureVersion = '9.8.7';
+const _fixtureBuildNumber = '123';
+const _fixtureLocalTarget = <String, String>{
+  'version': _fixtureVersion,
+  'buildNumber': _fixtureBuildNumber,
+};
+
 Map<String, dynamic> _sealedClaims({
   DateTime? observedAt,
   List<String> storeLocalizations = const ['en', 'tr'],
   List<String> androidStoreLocalizations = const ['en', 'tr'],
-  String buildNumber = '19',
+  String version = _fixtureVersion,
+  String buildNumber = _fixtureBuildNumber,
   int schemaVersion = 1,
   String receiptPath = 'store-readback-receipt.json',
 }) {
   return <String, dynamic>{
     ..._storeClaims(),
     'schemaVersion': schemaVersion,
+    'version': version,
     'buildNumber': buildNumber,
     'storeLocalizations': storeLocalizations,
     'androidStoreLocalizations': androidStoreLocalizations,
@@ -126,6 +136,22 @@ Directory _checkerFixture(
     destination.parent.createSync(recursive: true);
     source.copySync(destination.path);
   }
+  final fixturePubspec = File('${root.path}/pubspec.yaml');
+  final pubspecSource = fixturePubspec.readAsStringSync();
+  final versionLine = RegExp(r'^version:[^\r\n]*', multiLine: true);
+  expect(versionLine.allMatches(pubspecSource), hasLength(1));
+  fixturePubspec.writeAsStringSync(
+    pubspecSource.replaceFirst(
+      versionLine,
+      'version: $_fixtureVersion+$_fixtureBuildNumber',
+    ),
+  );
+
+  // These version/locale fixtures intentionally contain no provider scripts.
+  Directory('${root.path}/scripts').createSync(recursive: true);
+  File('${root.path}/test-shell-guards.sh').writeAsStringSync(
+    'curl() { printf "%s\\n" "UNEXPECTED_TEST_NETWORK_ACCESS" >&2; return 97; }\n',
+  );
   Directory(
     '${root.path}/android/app/src/main/res/values',
   ).createSync(recursive: true);
@@ -150,16 +176,51 @@ Directory _checkerFixture(
   return root;
 }
 
-Future<ProcessResult> _runChecker(Directory fixture) => Process.run('bash', [
-  'tool/store_metadata_check.sh',
-  '--local-files-only',
-  '--repo-root',
-  fixture.path,
-  '--claims-file',
-  '${fixture.path}/claims.json',
-]);
+Directory _localCheckerFixture({
+  bool includeTarget = true,
+  Object? target = _fixtureLocalTarget,
+}) {
+  final root = _checkerFixture(_sealedClaims());
+  final claims = _storeClaims()..remove('localReleaseTarget');
+  if (includeTarget) claims['localReleaseTarget'] = target;
+  File('${root.path}/tool/store_claims.json')
+    ..parent.createSync(recursive: true)
+    ..writeAsStringSync(jsonEncode(claims));
+  return root;
+}
+
+Future<ProcessResult> _runChecker(
+  Directory fixture, {
+  bool localFilesOnly = true,
+  bool explicitClaims = true,
+  String? claimsPath,
+}) => Process.run(
+  'bash',
+  [
+    'tool/store_metadata_check.sh',
+    if (localFilesOnly) '--local-files-only',
+    '--repo-root',
+    fixture.path,
+    if (explicitClaims) ...[
+      '--claims-file',
+      claimsPath ?? '${fixture.path}/claims.json',
+    ],
+  ],
+  environment: {'BASH_ENV': '${fixture.path}/test-shell-guards.sh'},
+);
 
 String _output(ProcessResult result) => '${result.stdout}\n${result.stderr}';
+
+Object? _canonicalJson(Object? value) {
+  if (value is Map<String, dynamic>) {
+    final keys = value.keys.toList()..sort();
+    return <String, dynamic>{
+      for (final key in keys) key: _canonicalJson(value[key]),
+    };
+  }
+  if (value is List) return value.map(_canonicalJson).toList();
+  return value;
+}
 
 void main() {
   const expected = {'en', 'tr'};
@@ -192,13 +253,13 @@ void main() {
     }
   });
 
-  test('checker accepts a current sealed en,tr readback fixture', () async {
+  test('checker accepts a synthetic sealed en,tr readback fixture', () async {
     final fixture = _checkerFixture(_sealedClaims());
     final result = await _runChecker(fixture);
 
     expect(result.exitCode, 0, reason: _output(result));
     expect(_output(result), contains("storeLocalizations=['en', 'tr']"));
-    expect(_output(result), contains('build 19'));
+    expect(_output(result), contains('build $_fixtureBuildNumber'));
   });
 
   test('checker rejects locale drift using a negative fixture', () async {
@@ -316,25 +377,31 @@ void main() {
     }
   });
 
-  test('checker rejects store build and Android locale drift', () async {
-    final cases = <(Map<String, dynamic>, String)>[
-      (
-        _sealedClaims(buildNumber: '18'),
-        'build number 19 != sealed store build 18',
-      ),
-      (
-        _sealedClaims(androidStoreLocalizations: const ['tr']),
-        "missing from Android storeLocalizations: ['en']",
-      ),
-    ];
-
-    for (final (claims, reason) in cases) {
-      final fixture = _checkerFixture(claims);
-      final result = await _runChecker(fixture);
-      expect(result.exitCode, isNonZero, reason: reason);
-      expect(_output(result), contains(reason));
-    }
-  });
+  test(
+    'checker rejects store version/build and Android locale drift',
+    () async {
+      final cases = <(Map<String, dynamic>, String)>[
+        (
+          _sealedClaims(version: '9.8.6'),
+          'pubspec version $_fixtureVersion != store listing version 9.8.6',
+        ),
+        (
+          _sealedClaims(buildNumber: '122'),
+          'build number $_fixtureBuildNumber != sealed store build 122',
+        ),
+        (
+          _sealedClaims(androidStoreLocalizations: const ['tr']),
+          "missing from Android storeLocalizations: ['en']",
+        ),
+      ];
+      for (final (claims, reason) in cases) {
+        final fixture = _checkerFixture(claims);
+        final result = await _runChecker(fixture);
+        expect(result.exitCode, isNonZero, reason: reason);
+        expect(_output(result), contains(reason));
+      }
+    },
+  );
 
   test(
     'checker scopes version checks to Runner and rejects target drift',
@@ -380,9 +447,169 @@ void main() {
   });
 
   test('frozen historical claims are not mistaken for current readback', () {
+    final claims = _storeClaims();
+    expect(claims['version'], '1.6.0');
     expect(_storeLocalizations(), {'tr'});
-    expect(_storeClaims().containsKey('readback'), isFalse);
+    expect(claims.containsKey('readback'), isFalse);
+    final historical = <String, dynamic>{...claims}
+      ..remove('localReleaseTarget');
+    final historicalHash = sha256
+        .convert(utf8.encode(jsonEncode(_canonicalJson(historical))))
+        .toString();
+    expect(
+      historicalHash,
+      '7ef403a10837d51c026a2ba88b43403d7163495f04b1ce5fe2ea0a18f17f8c33',
+    );
   });
+
+  test(
+    'local target matches a synthetic binary without claiming store proof',
+    () async {
+      final fixture = _localCheckerFixture();
+      final result = await _runChecker(fixture, explicitClaims: false);
+      expect(result.exitCode, 0, reason: _output(result));
+      expect(
+        _output(result),
+        contains(
+          'version $_fixtureVersion matches the canonical local release claim',
+        ),
+      );
+      expect(
+        _output(result),
+        contains(
+          'build $_fixtureBuildNumber matches the canonical local release claim',
+        ),
+      );
+      expect(
+        _output(result),
+        contains('historical ASC snapshot is not current store proof'),
+      );
+      expect(_output(result), isNot(contains('matches the sealed listing')));
+      expect(
+        _output(result),
+        isNot(contains('UNEXPECTED_TEST_NETWORK_ACCESS')),
+      );
+    },
+  );
+
+  test(
+    'local target is required and strictly typed with no fallback',
+    () async {
+      const shapeError = 'local claims schema invalid: localReleaseTarget';
+      const versionError =
+          'local claims schema invalid: localReleaseTarget.version';
+      const buildError =
+          'local claims schema invalid: localReleaseTarget.buildNumber';
+      final cases = <(bool, Object?, String)>[
+        (false, null, shapeError),
+        (true, null, shapeError),
+        (true, <Object?>[], shapeError),
+        (true, <String, Object?>{}, shapeError),
+        (true, {'version': _fixtureVersion}, shapeError),
+        (
+          true,
+          {..._fixtureLocalTarget, 'readback': <String, Object?>{}},
+          shapeError,
+        ),
+        (true, {'version': 987, 'buildNumber': '123'}, versionError),
+        (true, {'version': '9.8', 'buildNumber': '123'}, versionError),
+        (true, {'version': '', 'buildNumber': '123'}, versionError),
+        (true, {'version': _fixtureVersion, 'buildNumber': 123}, buildError),
+        (true, {'version': _fixtureVersion, 'buildNumber': ''}, buildError),
+        (true, {'version': _fixtureVersion, 'buildNumber': '12x'}, buildError),
+      ];
+      for (final (includeTarget, target, reason) in cases) {
+        final fixture = _localCheckerFixture(
+          includeTarget: includeTarget,
+          target: target,
+        );
+        final result = await _runChecker(fixture, explicitClaims: false);
+        expect(result.exitCode, isNonZero, reason: reason);
+        expect(_output(result), contains(reason));
+        expect(
+          _output(result),
+          isNot(contains('UNEXPECTED_TEST_NETWORK_ACCESS')),
+        );
+      }
+    },
+  );
+
+  test(
+    'local target version and build drift are rejected independently',
+    () async {
+      final cases = <(Map<String, String>, String)>[
+        (
+          {'version': '9.8.6', 'buildNumber': _fixtureBuildNumber},
+          'pubspec version $_fixtureVersion != local release target version 9.8.6',
+        ),
+        (
+          {'version': _fixtureVersion, 'buildNumber': '122'},
+          'build number $_fixtureBuildNumber != local release target build 122',
+        ),
+      ];
+      for (final (target, reason) in cases) {
+        final fixture = _localCheckerFixture(target: target);
+        final result = await _runChecker(fixture, explicitClaims: false);
+        expect(result.exitCode, isNonZero, reason: reason);
+        expect(_output(result), contains(reason));
+        expect(
+          _output(result),
+          isNot(contains('UNEXPECTED_TEST_NETWORK_ACCESS')),
+        );
+      }
+    },
+  );
+
+  test(
+    'a local target cannot bypass explicit or default sealed readback',
+    () async {
+      for (final explicit in [true, false]) {
+        final fixture = _localCheckerFixture();
+        final historicalFile = File('${fixture.path}/tool/store_claims.json');
+        final historical =
+            jsonDecode(historicalFile.readAsStringSync())
+                as Map<String, dynamic>;
+        // Test-only: pass the schema header so missing authenticity is the cause.
+        // The fixture has a matching local target but no sealed readback.
+        historical['schemaVersion'] = 1;
+        historicalFile.writeAsStringSync(jsonEncode(historical));
+        final result = await _runChecker(
+          fixture,
+          localFilesOnly: explicit,
+          explicitClaims: explicit,
+          claimsPath: historicalFile.path,
+        );
+        expect(result.exitCode, isNonZero);
+        expect(
+          _output(result),
+          contains('readback authenticity metadata is missing'),
+        );
+        expect(
+          _output(result),
+          isNot(contains('UNEXPECTED_TEST_NETWORK_ACCESS')),
+        );
+        expect(
+          _output(result),
+          isNot(contains('matches the canonical local release claim')),
+        );
+      }
+    },
+  );
+
+  test(
+    'sealed fixture validation ignores unrelated local target metadata',
+    () async {
+      final claims = _sealedClaims()..['localReleaseTarget'] = null;
+      final fixture = _checkerFixture(claims);
+      final result = await _runChecker(fixture);
+      expect(result.exitCode, 0, reason: _output(result));
+      expect(_output(result), contains('matches the sealed listing'));
+      expect(
+        _output(result),
+        isNot(contains('UNEXPECTED_TEST_NETWORK_ACCESS')),
+      );
+    },
+  );
 
   test(
     'local-files-only validates local truth without blessing frozen ASC data',

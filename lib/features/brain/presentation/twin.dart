@@ -43,11 +43,11 @@ final twinStateProvider = Provider<TwinState>((ref) {
 
 /// Durum mikrocopy'si (D.6) — korelasyon ≠ nedensellik dili korunur.
 String twinMicrocopy(AppLocalizations l10n, TwinState s) => switch (s) {
-      TwinState.empty => l10n.twinStateEmpty,
-      TwinState.sparse => l10n.twinStateSparse,
-      TwinState.rich => l10n.twinStateRich,
-      TwinState.dormant => l10n.twinStateDormant,
-    };
+  TwinState.empty => l10n.twinStateEmpty,
+  TwinState.sparse => l10n.twinStateSparse,
+  TwinState.rich => l10n.twinStateRich,
+  TwinState.dormant => l10n.twinStateDormant,
+};
 
 /// Tek varlık, 4 ölçek: Today mini (56) · Brain tam (96+) · widget
 /// snapshot · onboarding doğum. Durum makinesi paylaşılır.
@@ -103,8 +103,9 @@ class _TwinState extends State<Twin> with TickerProviderStateMixin {
   void didUpdateWidget(covariant Twin old) {
     super.didUpdateWidget(old);
     if (old.state != widget.state) {
-      _breath.duration =
-          Duration(seconds: widget.state == TwinState.dormant ? 6 : 4);
+      _breath.duration = Duration(
+        seconds: widget.state == TwinState.dormant ? 6 : 4,
+      );
       _breath.repeat(reverse: true);
     }
     // Yeni içgörü tetiği (false→true) → halkayı bir kez oynat.
@@ -126,6 +127,7 @@ class _TwinState extends State<Twin> with TickerProviderStateMixin {
         ? CustomPaint(
             size: Size.square(widget.size),
             painter: TwinPainter(
+              palette: LifePalette.of(context),
               state: widget.state,
               threads: widget.threads,
               breath: 0.5,
@@ -139,8 +141,7 @@ class _TwinState extends State<Twin> with TickerProviderStateMixin {
               final t = Curves.easeInOut.transform(_breath.value);
               final dormant = widget.state == TwinState.dormant;
               // Dormant: 0.98↔1.01 + opacity 0.7↔0.85 · diğerleri 1.00↔1.04.
-              final scale =
-                  dormant ? 0.98 + 0.03 * t : 1.0 + 0.04 * t;
+              final scale = dormant ? 0.98 + 0.03 * t : 1.0 + 0.04 * t;
               return Opacity(
                 opacity: dormant ? 0.7 + 0.15 * t : 1.0,
                 child: Transform.scale(
@@ -148,6 +149,7 @@ class _TwinState extends State<Twin> with TickerProviderStateMixin {
                   child: CustomPaint(
                     size: Size.square(widget.size),
                     painter: TwinPainter(
+                      palette: LifePalette.of(context),
                       state: widget.state,
                       threads: widget.threads,
                       breath: t,
@@ -169,12 +171,14 @@ class _TwinState extends State<Twin> with TickerProviderStateMixin {
 /// durumla artan doygunluk + domain renkli iplik yayları.
 class TwinPainter extends CustomPainter {
   TwinPainter({
+    this.palette = LifePalette.light,
     required this.state,
     required this.threads,
     required this.breath,
     this.pulse = 0,
   });
 
+  final LifePalette palette;
   final TwinState state;
   final int threads;
   final double breath;
@@ -182,20 +186,20 @@ class TwinPainter extends CustomPainter {
   /// 0 → halka yok; 0..1 arası içgörü nabzı ilerlemesi (genişler + söner).
   final double pulse;
 
-  static const _threadColors = [
-    LifeTokens.domainHealth,
-    LifeTokens.domainFinance,
-    LifeTokens.domainEducation,
-    LifeTokens.domainLife,
-    LifeTokens.domainVehicle,
+  List<Color> get _threadColors => [
+    palette.domainHealth,
+    palette.domainFinance,
+    palette.domainEducation,
+    palette.domainLife,
+    palette.domainVehicle,
   ];
 
   double get _saturation => switch (state) {
-        TwinState.empty => 0.30,
-        TwinState.sparse => 0.60,
-        TwinState.rich => 1.0,
-        TwinState.dormant => 0.45,
-      };
+    TwinState.empty => 0.30,
+    TwinState.sparse => 0.60,
+    TwinState.rich => 1.0,
+    TwinState.dormant => 0.45,
+  };
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -231,15 +235,15 @@ class TwinPainter extends CustomPainter {
     // Katmanlar: dış hale → orta → çekirdek (mürekkep doygunluğu durumla).
     canvas.drawPath(
       blob(r * 0.98, 0.05),
-      Paint()..color = LifeTokens.accentSoft.withValues(alpha: 0.55 * sat + 0.2),
+      Paint()..color = palette.accentSoft.withValues(alpha: 0.55 * sat + 0.2),
     );
     canvas.drawPath(
       blob(r * 0.72, 0.07),
-      Paint()..color = LifeTokens.accent.withValues(alpha: 0.30 * sat + 0.06),
+      Paint()..color = palette.accent.withValues(alpha: 0.30 * sat + 0.06),
     );
     canvas.drawPath(
       blob(r * 0.46, 0.09),
-      Paint()..color = LifeTokens.accent.withValues(alpha: 0.55 * sat + 0.15),
+      Paint()..color = palette.accent.withValues(alpha: 0.55 * sat + 0.15),
     );
 
     // Domain iplikleri: blob üstünde ince yaylar — veri gelen domain başına 1.
@@ -249,13 +253,13 @@ class TwinPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = state == TwinState.dormant ? 1.0 : 1.6
         ..strokeCap = StrokeCap.round
-        ..color = _threadColors[i]
-            .withValues(alpha: (state == TwinState.dormant ? 0.35 : 0.7) * sat + 0.15);
+        ..color = _threadColors[i].withValues(
+          alpha: (state == TwinState.dormant ? 0.35 : 0.7) * sat + 0.15,
+        );
       final start = (i * 1.25) + 0.4;
       final sweep = 1.1 + 0.25 * math.sin(i * 1.7);
       final rect = Rect.fromCircle(
-        center: c.translate(
-            3 * math.cos(i * 2.1), 3 * math.sin(i * 1.3)),
+        center: c.translate(3 * math.cos(i * 2.1), 3 * math.sin(i * 1.3)),
         radius: r * (0.58 + 0.09 * i / 5),
       );
       canvas.drawArc(rect, start, sweep, false, paint);
@@ -272,7 +276,7 @@ class TwinPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2
-          ..color = LifeTokens.accent.withValues(alpha: 0.4 * (1 - p)),
+          ..color = palette.accent.withValues(alpha: 0.4 * (1 - p)),
       );
     }
   }
@@ -282,5 +286,6 @@ class TwinPainter extends CustomPainter {
       old.state != state ||
       old.threads != threads ||
       old.breath != breath ||
-      old.pulse != pulse;
+      old.pulse != pulse ||
+      old.palette != palette;
 }

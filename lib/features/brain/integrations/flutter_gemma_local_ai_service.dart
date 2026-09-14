@@ -27,6 +27,7 @@ import 'dart:convert';
 import 'dart:io' show File;
 import 'dart:typed_data' show Uint8List;
 
+import 'package:flutter_gemma/core/utils/file_name_utils.dart';
 import 'package:flutter_gemma/flutter_gemma.dart';
 import 'package:flutter_gemma_litertlm/flutter_gemma_litertlm.dart';
 
@@ -160,8 +161,9 @@ class GemmaModelSpec {
   ///   * basic    → Gemma 3 1B IT `.litertlm`      (gemmaIt, ~0.5GB, GATED)
   ///   * standard → Gemma 4 E2B IT  `.litertlm`    (gemma4,  ~2.4GB, UNGATED)
   ///   * full     → Gemma 4 E4B IT  `.litertlm`    (gemma4,  ~4.3GB, UNGATED, +ses)
-  /// **Ana üretim (standard/full) token'SIZ iner** (needsAuth:false). Yalnız
-  /// embedder (EmbeddingGemma 300M) + 1B fallback GATED → HF token onları ister.
+  /// Katalogdaki uzak erişim kısıtları uygulamanın indirme ilkesinden ayrıdır.
+  /// LifeOS, tüm yeni model indirmelerinde indirme onayı ve doğrulanmış
+  /// Hugging Face kimlik bilgisi ister.
   factory GemmaModelSpec.forProfile(GemmaModelProfile profile) {
     switch (profile) {
       case GemmaModelProfile.basic:
@@ -187,8 +189,9 @@ class GemmaModelSpec {
           modelId: 'gemma-4-e2b',
           tier: AiTier.standard,
           // Gemma 4 E2B IT (~2.4GB) — metin + görsel + native function-calling
-          // token'ları (ModelType.gemma4). UNGATED (needsAuth:false → token'sız
-          // iner). .litertlm build ses encoder de içerir ama ses yeteneği
+          // token'ları (ModelType.gemma4). Katalogda UNGATED (needsAuth:false);
+          // LifeOS yeni indirmede yine doğrulanmış kimlik bilgisi ister.
+          // .litertlm build ses encoder de içerir ama ses yeteneği
           // tiering gereği `full`'a saklandı (bu tier yalnız görsel).
           downloadUrl:
               'https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/gemma-4-E2B-it.litertlm',
@@ -294,6 +297,8 @@ class FlutterGemmaLocalAiService implements LocalAiService {
 
   /// Aynı anda iki kez init'i önleyen tek-uçuş guard'ı.
   Future<void>? _initFuture;
+  bool _initializing = false;
+  bool _consentDeferred = false;
 
   FlutterGemmaLocalAiService({
     required ProviderCredentialResolver credentialResolver,
@@ -354,13 +359,23 @@ class FlutterGemmaLocalAiService implements LocalAiService {
   /// isAvailable()/activeModel() çağrısı indirme tetikleyemez — Brain
   /// Settings ekranının açılışındaki status okuması dahil (4.2.3(ii)).
   Future<void> ensureReady() {
+    if (!_initializing && _consentDeferred) {
+      try {
+        if (_downloadConsent()) _initFuture = null;
+      } catch (_) {
+        // Onay okunamazsa hazır modeli koru; yeni indirme başlatma.
+      }
+    }
     return _initFuture ??= _runInitAttempt();
   }
 
   Future<void> _runInitAttempt() async {
+    _initializing = true;
+    _consentDeferred = false;
     try {
       await _init();
     } finally {
+      _initializing = false;
       if (!_loaded) _initFuture = null;
     }
   }
@@ -371,74 +386,163 @@ class FlutterGemmaLocalAiService implements LocalAiService {
   Future<void> _init() async {
     ProviderSecret? downloadCredential;
 
-    Future<ProviderSecret> credentialForDownload() async {
-      return downloadCredential ??= await _credentialResolver(
+    Future<T> withDownloadCredential<T>(
+      Future<T> Function(String token) install,
+    ) async {
+      void requireConsent() {
+        if (!_downloadConsent()) {
+          _consentDeferred = true;
+          throw StateError('modelDownloadConsentRequired');
+        }
+      }
+
+      requireConsent();
+      final secret = downloadCredential ??= await _credentialResolver(
         ProviderId.huggingFace,
       );
+      requireConsent();
+      return secret.use((token) {
+        requireConsent();
+        return install(token);
+      });
     }
 
     try {
-      final installed =
-          await (_installedProbe?.call() ??
-              FlutterGemma.isModelInstalled(
-                Uri.parse(_spec.downloadUrl).pathSegments.last,
-              ));
-      if (installed) {
-        _downloaded = true;
-        if (_usesInjectedModelSeams) {
-          _loaded = true;
-          return;
-        }
-      } else {
-        if (!_downloadConsent()) return;
-        final secret = await credentialForDownload();
-        await secret.use((token) async {
-          final initializer = _downloadInitializer;
-          if (initializer != null) {
-            await initializer(token);
-          } else {
-            await FlutterGemma.installModel(
-              modelType: _spec.modelType,
-              fileType: _spec.fileType,
-            ).fromNetwork(_spec.downloadUrl, token: token).install();
-          }
-        });
-      }
-      // 1) Önce aktif spec ile metin/çok-modlu modeli kur+yükle.
-      _loaded = await _loadActive(_spec);
-
-      // 2) Düşük-RAM fallback: standard/full yüklenemezse basic'e düş.
-      if (!_loaded && fallbackProfile != profile) {
-        final fb = GemmaModelSpec.forProfile(fallbackProfile);
-        if (fb.downloadUrl.isNotEmpty) {
-          var ok = false;
+      var allowFurtherDownloads = true;
+      if (!_loaded) {
+        final installed = await _isInstalled(_spec, primary: true);
+        if (installed) {
+          _downloaded = true;
+          _loaded = await _loadInstalled(_spec);
+        } else {
           try {
-            final secret = await credentialForDownload();
-            ok = await secret.use((token) => _installAndLoad(fb, token));
+            await withDownloadCredential<void>((token) async {
+              final initializer = _downloadInitializer;
+              if (initializer != null) {
+                await initializer(token);
+              } else {
+                await FlutterGemma.installModel(
+                  modelType: _spec.modelType,
+                  fileType: _spec.fileType,
+                ).fromNetwork(_spec.downloadUrl, token: token).install();
+              }
+            });
+            _downloaded = true;
+            _loaded = await _loadActive(_spec);
           } catch (_) {
-            ok = false;
+            allowFurtherDownloads = false;
+            _loaded = false;
           }
-          if (ok) {
-            _spec = fb; // aktif spec'i fallback'e sabitle
+        }
+
+        // Düşük-RAM fallback: kurulu modeli kimlik bilgisi olmadan aç.
+        if (!_loaded && fallbackProfile != profile) {
+          final fallback = GemmaModelSpec.forProfile(fallbackProfile);
+          var loadedFallback = false;
+          if (fallback.downloadUrl.isNotEmpty) {
+            if (await _isInstalled(fallback)) {
+              loadedFallback = await _loadInstalled(fallback);
+            } else if (allowFurtherDownloads) {
+              try {
+                loadedFallback = await withDownloadCredential<bool>(
+                  (token) => _installAndLoad(fallback, token),
+                );
+              } catch (_) {
+                loadedFallback = false;
+              }
+            }
+          }
+          if (loadedFallback) {
+            _spec = fallback;
             _loaded = true;
           }
         }
       }
 
-      // 3) EmbeddingGemma (RAG) — ana modelden BAĞIMSIZ; biri olmadan diğeri
+      // EmbeddingGemma (RAG) — ana modelden BAĞIMSIZ; biri olmadan diğeri
       //    çalışabilir. Başarısızlık embed()'i sessizce devre dışı bırakır.
-      if (embeddingEnabled) {
-        try {
-          final secret = await credentialForDownload();
-          await secret.use(_installAndLoadEmbedder);
-        } catch (_) {
-          _embeddingModel = null;
+      if (embeddingEnabled && _embeddingModel == null) {
+        if (!await _loadInstalledEmbedder() && allowFurtherDownloads) {
+          try {
+            await withDownloadCredential<void>(_installAndLoadEmbedder);
+          } catch (_) {
+            _embeddingModel = null;
+          }
         }
       }
     } catch (_) {
-      // Stage-1 gizlilik/sağlamlık: init asla patlamaz; boş yola düşülür.
-      _downloaded = false;
-      _loaded = false;
+      // İsteğe bağlı hazırlık hatası, çalışan inference modelini kapatmaz.
+      if (_inferenceModel == null && !_usesInjectedModelSeams) {
+        _loaded = false;
+      }
+    }
+  }
+
+  InferenceModelSpec _runtimeSpec(GemmaModelSpec spec) => InferenceModelSpec(
+    name: FileNameUtils.getBaseName(
+      Uri.parse(spec.downloadUrl).pathSegments.last,
+    ),
+    modelSource: ModelSource.network(spec.downloadUrl),
+    modelType: spec.modelType,
+    fileType: spec.fileType,
+    replacePolicy: ModelReplacePolicy.keep,
+  );
+
+  EmbeddingModelSpec _runtimeEmbeddingSpec() => EmbeddingModelSpec(
+    name: 'model',
+    modelSource: ModelSource.network(_kEmbeddingGemmaModelUrl),
+    tokenizerSource: ModelSource.network(_kEmbeddingGemmaTokenizerUrl),
+    replacePolicy: ModelReplacePolicy.keep,
+  );
+
+  Future<bool> _isInstalled(GemmaModelSpec spec, {bool primary = false}) async {
+    try {
+      final probe = _installedProbe;
+      if (probe != null) {
+        // Enjekte edilen eski probe yalnız ana modelin durumunu tanımlar.
+        return primary ? await probe() : false;
+      }
+      final manager = FlutterGemmaPlugin.instance.modelManager;
+      await manager.ensureInitialized();
+      return await manager.isModelInstalled(_runtimeSpec(spec));
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> _loadInstalled(GemmaModelSpec spec) async {
+    try {
+      if (_activeModelLoader == null) {
+        final manager = FlutterGemmaPlugin.instance.modelManager;
+        await manager.ensureInitialized();
+        final runtime = _runtimeSpec(spec);
+        if (!await manager.isModelInstalled(runtime)) return false;
+        // Yalnız yerel aktivasyon: bir dosya kaybolursa yükleyici hata verir.
+        manager.setActiveModel(runtime);
+      }
+      return await _loadActive(spec);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> _loadInstalledEmbedder() async {
+    try {
+      final manager = FlutterGemmaPlugin.instance.modelManager;
+      await manager.ensureInitialized();
+      final runtime = _runtimeEmbeddingSpec();
+      if (!await manager.isModelInstalled(runtime)) return false;
+      manager.setActiveModel(runtime);
+      _embeddingModel = await FlutterGemma.getActiveEmbedder(
+        preferredBackend: lifeOsBackendFor(
+          GemmaModelSpec.forProfile(profile),
+          preferredBackend,
+        ),
+      );
+      return _embeddingModel != null;
+    } catch (_) {
+      _embeddingModel = null;
+      return false;
     }
   }
 
@@ -530,6 +634,7 @@ class FlutterGemmaLocalAiService implements LocalAiService {
       _embeddingModel = null;
       _loaded = false;
       _initFuture = null;
+      _consentDeferred = false;
     }
   }
 

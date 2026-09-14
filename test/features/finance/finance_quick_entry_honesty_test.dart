@@ -14,20 +14,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:lifeos/features/finance/screens/finance_quick_entry_screen.dart';
+import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
-Widget _harness() => const ProviderScope(
-      child: MaterialApp(
-        locale: Locale('tr'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: FinanceQuickEntryScreen(),
-      ),
-    );
+Widget _harness() => ProviderScope(
+  overrides: [currencySymbolProvider.overrideWith((_) async => r'$')],
+  child: const MaterialApp(
+    locale: Locale('tr'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: FinanceQuickEntryScreen(),
+  ),
+);
 
 void main() {
-  testWidgets('REGRESYON: uydurma marka/hesap/konum metni RENDER EDİLMEZ',
-      (tester) async {
+  testWidgets('REGRESYON: uydurma marka/hesap/konum metni RENDER EDİLMEZ', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(900, 2200);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -37,16 +40,20 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
 
     for (final fake in ['Migros', 'Akmerkez', 'Garanti', 'Bonus', '18:42']) {
-      expect(find.textContaining(fake), findsNothing,
-          reason: '"$fake" tasarım mock kalıntısı — canlı ekranda olamaz');
+      expect(
+        find.textContaining(fake),
+        findsNothing,
+        reason: '"$fake" tasarım mock kalıntısı — canlı ekranda olamaz',
+      );
     }
 
     // Konum-tabanlı kategorilendirme iddiası: yetenek de izin de yok.
     expect(find.textContaining('Konum'), findsNothing);
   });
 
-  testWidgets('REGRESYON: tutar SIFIRDAN başlar (ön-dolu ₺342,50 yok)',
-      (tester) async {
+  testWidgets('REGRESYON: tutar SIFIRDAN başlar (ön-dolu ₺342,50 yok)', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(900, 2200);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -55,8 +62,11 @@ void main() {
     await tester.pumpWidget(_harness());
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(find.textContaining('342'), findsNothing,
-        reason: 'dokunmadan kaydedince yapılmamış harcama yazılıyordu');
+    expect(
+      find.textContaining('342'),
+      findsNothing,
+      reason: 'dokunmadan kaydedince yapılmamış harcama yazılıyordu',
+    );
     expect(find.text('0'), findsWidgets);
   });
 }

@@ -34,12 +34,12 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
   ];
 
   static List<String> _financePills(AppLocalizations l10n) => [
-        l10n.financePillToday,
-        l10n.financePillPortfolio,
-        l10n.financePillBudget,
-        l10n.financePillGoals,
-        l10n.financePillSubscriptions,
-      ];
+    l10n.financePillToday,
+    l10n.financePillPortfolio,
+    l10n.financePillBudget,
+    l10n.financePillGoals,
+    l10n.financePillSubscriptions,
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -53,9 +53,13 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
         trailing: [
           InkWell(
             onTap: () => _showAssetForm(context),
-            child: const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-              child: Icon(Icons.add, size: 20, color: LifeTokens.inkSecondary),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+              child: Icon(
+                Icons.add,
+                size: 20,
+                color: LifePalette.of(context).inkSecondary,
+              ),
             ),
           ),
         ],
@@ -85,17 +89,23 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
           ),
           const SizedBox(height: LifeTokens.space5),
           assetsAsync.when(
-            loading: () => const Padding(
-              padding: EdgeInsets.symmetric(vertical: 40),
+            loading: () => Padding(
+              padding: const EdgeInsets.symmetric(vertical: 40),
               child: Center(
-                  child: CircularProgressIndicator(color: LifeTokens.accent)),
+                child: CircularProgressIndicator(
+                  color: LifePalette.of(context).accent,
+                ),
+              ),
             ),
             error: (e, _) => Padding(
               padding: const EdgeInsets.symmetric(vertical: 40),
               child: Center(
-                child: Text('—',
-                    style: LifeType.body(context)
-                        .copyWith(color: LifeTokens.inkTertiary)),
+                child: Text(
+                  '—',
+                  style: LifeType.body(
+                    context,
+                  ).copyWith(color: LifePalette.of(context).inkTertiary),
+                ),
               ),
             ),
             data: (assets) => assets.isEmpty
@@ -112,23 +122,32 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: LifeTokens.bgInset,
+        color: LifePalette.of(context).bgInset,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: LifeTokens.line),
+        border: Border.all(color: LifePalette.of(context).line),
       ),
       child: Column(
         children: [
-          const Icon(Icons.account_balance_wallet_outlined,
-              size: 32, color: LifeTokens.inkTertiary),
+          Icon(
+            Icons.account_balance_wallet_outlined,
+            size: 32,
+            color: LifePalette.of(context).inkTertiary,
+          ),
           const SizedBox(height: 12),
-          Text(l10n.financePortfolioEmptyTitle,
-              style: LifeType.body(context)
-                  .copyWith(color: LifeTokens.inkSecondary)),
+          Text(
+            l10n.financePortfolioEmptyTitle,
+            style: LifeType.body(
+              context,
+            ).copyWith(color: LifePalette.of(context).inkSecondary),
+          ),
           const SizedBox(height: 4),
-          Text(l10n.financePortfolioEmptyBody,
-              textAlign: TextAlign.center,
-              style: LifeType.caption(context)
-                  .copyWith(color: LifeTokens.inkTertiary)),
+          Text(
+            l10n.financePortfolioEmptyBody,
+            textAlign: TextAlign.center,
+            style: LifeType.caption(
+              context,
+            ).copyWith(color: LifePalette.of(context).inkTertiary),
+          ),
           const SizedBox(height: 16),
           LifeButton(
             label: l10n.financePortfolioAddAssetButton,
@@ -156,22 +175,28 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l10n.financePortfolioNetWorthLabel,
-            style: LifeType.sectionLabel(context)),
+        Text(
+          l10n.financePortfolioNetWorthLabel,
+          style: LifeType.sectionLabel(context),
+        ),
         const SizedBox(height: 6),
         Text('$symbol${_fmt(netWorth)}', style: LifeType.numLarge(context)),
         const SizedBox(height: LifeTokens.space5),
         if (typeEntries.isNotEmpty) ...[
-          Text(l10n.financePortfolioSectionAllocation,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            l10n.financePortfolioSectionAllocation,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: LifeTokens.space2),
           _allocationBar(typeEntries, netWorth),
           const SizedBox(height: LifeTokens.space3),
           _legend(context, typeEntries, netWorth),
           const SizedBox(height: LifeTokens.space5),
         ],
-        Text(l10n.financePortfolioSectionHoldings,
-            style: LifeType.sectionLabel(context)),
+        Text(
+          l10n.financePortfolioSectionHoldings,
+          style: LifeType.sectionLabel(context),
+        ),
         const SizedBox(height: LifeTokens.space2),
         for (final a in assets) _holdingRow(context, a, symbol),
       ],
@@ -200,8 +225,11 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
     );
   }
 
-  Widget _legend(BuildContext context, List<MapEntry<String, double>> entries,
-      double total) {
+  Widget _legend(
+    BuildContext context,
+    List<MapEntry<String, double>> entries,
+    double total,
+  ) {
     return Wrap(
       spacing: 14,
       runSpacing: 6,
@@ -234,8 +262,8 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
       onTap: () => _showAssetForm(context, asset: a),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: LifeTokens.line)),
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: LifePalette.of(context).line)),
         ),
         child: Row(
           children: [
@@ -243,16 +271,22 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(a.assetName,
-                      style: LifeType.body(context).copyWith(fontSize: 14)),
+                  Text(
+                    a.assetName,
+                    style: LifeType.body(context).copyWith(fontSize: 14),
+                  ),
                   const SizedBox(height: 2),
-                  Text(a.assetType,
-                      style: LifeType.caption(context).copyWith(fontSize: 12)),
+                  Text(
+                    a.assetType,
+                    style: LifeType.caption(context).copyWith(fontSize: 12),
+                  ),
                 ],
               ),
             ),
-            Text('$symbol${_fmt(a.value)}',
-                style: LifeType.numInline(context).copyWith(fontSize: 14)),
+            Text(
+              '$symbol${_fmt(a.value)}',
+              style: LifeType.numInline(context).copyWith(fontSize: 14),
+            ),
           ],
         ),
       ),
@@ -286,12 +320,13 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
     final nameCtrl = TextEditingController(text: asset?.assetName ?? '');
     final typeCtrl = TextEditingController(text: asset?.assetType ?? '');
     final valueCtrl = TextEditingController(
-        text: asset == null ? '' : _fmt(asset.value));
+      text: asset == null ? '' : _fmt(asset.value),
+    );
 
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: LifeTokens.bgPrimary,
+      backgroundColor: LifePalette.of(context).bgPrimary,
       builder: (ctx) => Padding(
         padding: EdgeInsets.only(
           left: 20,
@@ -303,29 +338,35 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(asset == null
-                    ? l10n.financePortfolioFormAddTitle
-                    : l10n.financePortfolioFormEditTitle,
-                style: LifeType.h2(context)),
+            Text(
+              asset == null
+                  ? l10n.financePortfolioFormAddTitle
+                  : l10n.financePortfolioFormEditTitle,
+              style: LifeType.h2(context),
+            ),
             const SizedBox(height: 16),
             TextField(
               controller: nameCtrl,
-              decoration:
-                  InputDecoration(labelText: l10n.financePortfolioFieldName),
+              decoration: InputDecoration(
+                labelText: l10n.financePortfolioFieldName,
+              ),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: typeCtrl,
               decoration: InputDecoration(
-                  labelText: l10n.financePortfolioFieldType),
+                labelText: l10n.financePortfolioFieldType,
+              ),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: valueCtrl,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              decoration:
-                  InputDecoration(labelText: l10n.financePortfolioFieldValue),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: InputDecoration(
+                labelText: l10n.financePortfolioFieldValue,
+              ),
             ),
             const SizedBox(height: 20),
             LifeButton(
@@ -335,12 +376,15 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
                 final type = typeCtrl.text.trim().isEmpty
                     ? l10n.financeAssetTypeOther
                     : typeCtrl.text.trim();
-                final value = double.tryParse(valueCtrl.text
-                        .replaceAll('.', '')
-                        .replaceAll(',', '.')) ??
+                final value =
+                    double.tryParse(
+                      valueCtrl.text.replaceAll('.', '').replaceAll(',', '.'),
+                    ) ??
                     0;
                 if (name.isEmpty || value <= 0) return;
-                await ref.read(financePlanningRepoProvider).upsertAsset(
+                await ref
+                    .read(financePlanningRepoProvider)
+                    .upsertAsset(
                       id: asset?.id,
                       assetName: name,
                       assetType: type,

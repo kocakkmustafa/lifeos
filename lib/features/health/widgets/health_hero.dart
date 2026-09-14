@@ -27,9 +27,13 @@ class HealthHero extends ConsumerWidget {
     // Ağırlığı en yüksek 3 alan (skoru gerçekten belirleyenler).
     final topDims = <HealthDimension>[];
     if (active) {
-      topDims.addAll(uhi.appliedWeights.keys.toList()
-        ..sort((a, b) => (uhi.appliedWeights[b] ?? 0)
-            .compareTo(uhi.appliedWeights[a] ?? 0)));
+      topDims.addAll(
+        uhi.appliedWeights.keys.toList()..sort(
+          (a, b) => (uhi.appliedWeights[b] ?? 0).compareTo(
+            uhi.appliedWeights[a] ?? 0,
+          ),
+        ),
+      );
     }
 
     return GestureDetector(
@@ -48,20 +52,23 @@ class HealthHero extends ConsumerWidget {
                   size: const Size(124, 124),
                   painter: _RingPainter(
                     progress: active ? (uhi.totalScore / 100).clamp(0, 1) : 0.0,
-                    trackColor: LifeTokens.bgInset,
-                    fillColor: LifeTokens.accent,
+                    trackColor: LifePalette.of(context).bgInset,
+                    fillColor: LifePalette.of(context).accent,
                     strokeWidth: 6,
                   ),
                 ),
                 Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(active ? uhi.totalScore.toInt().toString() : '—',
-                        style:
-                            LifeType.numLarge(context).copyWith(fontSize: 32)),
+                    Text(
+                      active ? uhi.totalScore.toInt().toString() : '—',
+                      style: LifeType.numLarge(context).copyWith(fontSize: 32),
+                    ),
                     const SizedBox(height: 4),
-                    Text(l10n.healthReadinessLabel,
-                        style: LifeType.sectionLabel(context)),
+                    Text(
+                      l10n.healthReadinessLabel,
+                      style: LifeType.sectionLabel(context),
+                    ),
                   ],
                 ),
               ],
@@ -78,8 +85,8 @@ class HealthHero extends ConsumerWidget {
                         : _placeholderLabel(l10n, i),
                     value: i < topDims.length
                         ? (uhi!.adjustedSubScores[topDims[i]] ?? 0)
-                            .toInt()
-                            .toString()
+                              .toInt()
+                              .toString()
                         : '—',
                     showTopBorder: i != 0,
                   ),

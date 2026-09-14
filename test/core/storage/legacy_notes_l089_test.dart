@@ -30,9 +30,11 @@ void main() {
   setUp(() async {
     tempDir = await Directory.systemTemp.createTemp('lifeos_l089_');
     await HiveService.initForTesting(tempDir.path);
+    HiveService.debugBackupExportDirectory = tempDir.path;
   });
 
   tearDown(() async {
+    HiveService.debugBackupExportDirectory = null;
     await Hive.deleteFromDisk();
     await tempDir.delete(recursive: true);
   });

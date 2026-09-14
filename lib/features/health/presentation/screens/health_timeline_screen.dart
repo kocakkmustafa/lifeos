@@ -28,14 +28,22 @@ class HealthTimelineScreen extends ConsumerWidget {
 
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      backgroundColor: LifeTokens.bgPrimary,
+      backgroundColor: LifePalette.of(context).bgPrimary,
       appBar: AppBar(
-        title: Text(l10n.healthTimelineScreenTitle,
-            style: const TextStyle(
-                color: LifeTokens.inkPrimary, fontWeight: FontWeight.w600)),
-        backgroundColor: LifeTokens.bgPrimary, scrolledUnderElevation: 0,
+        title: Text(
+          l10n.healthTimelineScreenTitle,
+          style: TextStyle(
+            color: LifePalette.of(context).inkPrimary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        backgroundColor: LifePalette.of(context).bgPrimary,
+        scrolledUnderElevation: 0,
         elevation: 0,
-        iconTheme: const IconThemeData(color: LifeTokens.inkPrimary, size: 18),
+        iconTheme: IconThemeData(
+          color: LifePalette.of(context).inkPrimary,
+          size: 18,
+        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -49,10 +57,11 @@ class HealthTimelineScreen extends ConsumerWidget {
             // Timeline
             Text(
               l10n.healthTimelineMilestonesHeading,
-              style: const TextStyle(
-                  color: LifeTokens.inkPrimary,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600),
+              style: TextStyle(
+                color: LifePalette.of(context).inkPrimary,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
             ),
             const SizedBox(height: 12),
             milestonesAsync.when(
@@ -64,13 +73,16 @@ class HealthTimelineScreen extends ConsumerWidget {
                   );
                 }
                 return Column(
-                  children:
-                      milestones.map((m) => _TimelineEntry(event: m)).toList(),
+                  children: milestones
+                      .map((m) => _TimelineEntry(event: m))
+                      .toList(),
                 );
               },
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (_, _) => Text(l10n.healthTimelineLoadError,
-                  style: const TextStyle(color: LifeTokens.danger)),
+              error: (_, _) => Text(
+                l10n.healthTimelineLoadError,
+                style: TextStyle(color: LifePalette.of(context).danger),
+              ),
             ),
           ],
         ),
@@ -96,16 +108,17 @@ class _ScreeningRemindersCard extends StatelessWidget {
           GlassCardHeader(
             title: l10n.healthTimelinePreventiveTitle,
             icon: Icons.event_note,
-            accentColor: LifeTokens.success,
+            accentColor: LifePalette.of(context).success,
           ),
           const SizedBox(height: 12),
           if (overdue.isNotEmpty) ...[
             Text(
               l10n.healthTimelineDueOverdue,
-              style: const TextStyle(
-                  color: LifeTokens.danger,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600),
+              style: TextStyle(
+                color: LifePalette.of(context).danger,
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+              ),
             ),
             const SizedBox(height: 6),
             ...overdue.map((r) => _ReminderTile(reminder: r, isOverdue: true)),
@@ -114,10 +127,11 @@ class _ScreeningRemindersCard extends StatelessWidget {
           if (upcoming.isNotEmpty) ...[
             Text(
               l10n.healthTimelineUpcoming,
-              style: const TextStyle(
-                  color: LifeTokens.success,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600),
+              style: TextStyle(
+                color: LifePalette.of(context).success,
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+              ),
             ),
             const SizedBox(height: 6),
             ...upcoming
@@ -127,10 +141,11 @@ class _ScreeningRemindersCard extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             l10n.healthTimelinePreventiveDisclaimer,
-            style: const TextStyle(
-                color: LifeTokens.inkTertiary,
-                fontSize: 8,
-                fontStyle: FontStyle.italic),
+            style: TextStyle(
+              color: LifePalette.of(context).inkTertiary,
+              fontSize: 8,
+              fontStyle: FontStyle.italic,
+            ),
           ),
         ],
       ),
@@ -145,7 +160,9 @@ class _ReminderTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isOverdue ? LifeTokens.danger : LifeTokens.success;
+    final color = isOverdue
+        ? LifePalette.of(context).danger
+        : LifePalette.of(context).success;
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Container(
@@ -167,15 +184,20 @@ class _ReminderTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(reminder.title,
-                      style: const TextStyle(
-                          color: LifeTokens.inkPrimary,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600)),
+                  Text(
+                    reminder.title,
+                    style: TextStyle(
+                      color: LifePalette.of(context).inkPrimary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   Text(
                     reminder.ageRationale,
-                    style: const TextStyle(
-                        color: LifeTokens.inkSecondary, fontSize: 9),
+                    style: TextStyle(
+                      color: LifePalette.of(context).inkSecondary,
+                      fontSize: 9,
+                    ),
                   ),
                 ],
               ),
@@ -184,7 +206,10 @@ class _ReminderTile extends StatelessWidget {
               Text(
                 _formatDate(reminder.nextDue!),
                 style: TextStyle(
-                    color: color, fontSize: 10, fontWeight: FontWeight.w600),
+                  color: color,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
           ],
         ),
@@ -201,7 +226,7 @@ class _TimelineEntry extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = _typeColor(event.type);
+    final color = _typeColor(context, event.type);
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: IntrinsicHeight(
@@ -225,7 +250,7 @@ class _TimelineEntry extends StatelessWidget {
                   Expanded(
                     child: Container(
                       width: 2,
-                      color: LifeTokens.line,
+                      color: LifePalette.of(context).line,
                     ),
                   ),
                 ],
@@ -252,10 +277,11 @@ class _TimelineEntry extends StatelessWidget {
                         Expanded(
                           child: Text(
                             event.description,
-                            style: const TextStyle(
-                                color: LifeTokens.inkPrimary,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600),
+                            style: TextStyle(
+                              color: LifePalette.of(context).inkPrimary,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ],
@@ -263,15 +289,19 @@ class _TimelineEntry extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       '${event.date.day}/${event.date.month}/${event.date.year}',
-                      style: const TextStyle(
-                          color: LifeTokens.inkTertiary, fontSize: 9),
+                      style: TextStyle(
+                        color: LifePalette.of(context).inkTertiary,
+                        fontSize: 9,
+                      ),
                     ),
                     if (event.details != null) ...[
                       const SizedBox(height: 4),
                       Text(
                         event.details!,
-                        style: const TextStyle(
-                            color: LifeTokens.inkSecondary, fontSize: 10),
+                        style: TextStyle(
+                          color: LifePalette.of(context).inkSecondary,
+                          fontSize: 10,
+                        ),
                       ),
                     ],
                   ],
@@ -284,20 +314,20 @@ class _TimelineEntry extends StatelessWidget {
     );
   }
 
-  Color _typeColor(HealthMilestoneType type) {
+  Color _typeColor(BuildContext context, HealthMilestoneType type) {
     switch (type) {
       case HealthMilestoneType.labChange:
-        return LifeTokens.accent;
+        return LifePalette.of(context).accent;
       case HealthMilestoneType.fitnessMilestone:
-        return LifeTokens.success;
+        return LifePalette.of(context).success;
       case HealthMilestoneType.injury:
-        return LifeTokens.danger;
+        return LifePalette.of(context).danger;
       case HealthMilestoneType.weightMilestone:
-        return LifeTokens.warning;
+        return LifePalette.of(context).warning;
       case HealthMilestoneType.riskShift:
-        return LifeTokens.accent;
+        return LifePalette.of(context).accent;
       case HealthMilestoneType.screeningCompleted:
-        return LifeTokens.success;
+        return LifePalette.of(context).success;
     }
   }
 

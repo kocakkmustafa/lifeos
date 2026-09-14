@@ -16,33 +16,36 @@ class MentorPersonaScreen extends ConsumerWidget {
 
   // `id` (MentorPersona enum) is the stored/compared identity; only the
   // displayed `name` is localized — resolved by id in [_personaName].
-  // `samples` stay as-is (no localization keys defined for them).
-  static const _personas = <_PersonaInfo>[
-    _PersonaInfo(
-      id: MentorPersona.calm,
-      color: LifeTokens.success,
-      samples: [
-        '"Dün az uyumuşsun. Bugün kendine biraz alan ver, sert antrenmanı yarına bırakalım."',
-        '"Bunu yaparsan dünden iyi olursun. Acelen yok."',
-      ],
-    ),
-    _PersonaInfo(
-      id: MentorPersona.tough,
-      color: LifeTokens.warning,
-      samples: [
-        '"3 gündür antrenman atlıyorsun. Bahane değil, ayakkabıyı giy."',
-        '"Hedefin 80 kg\'a inmek mi, yoksa söylemek mi? Karar ver."',
-      ],
-    ),
-    _PersonaInfo(
-      id: MentorPersona.stoic,
-      color: LifeTokens.domainLife,
-      samples: [
-        '"Uyku elinde olan bir şey değildi. Bugün elinde olan şeye bak."',
-        '"Disiplin, kendine verdiğin sözleri tutmaktır. Bir sözüne dön."',
-      ],
-    ),
-  ];
+  // Samples demonstrate a tone, never an observation about this user.
+  static List<_PersonaInfo> _personas(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return <_PersonaInfo>[
+      _PersonaInfo(
+        id: MentorPersona.calm,
+        color: LifePalette.of(context).success,
+        samples: [
+          l10n.settingsMentorCalmSample1,
+          l10n.settingsMentorCalmSample2,
+        ],
+      ),
+      _PersonaInfo(
+        id: MentorPersona.tough,
+        color: LifePalette.of(context).warning,
+        samples: [
+          l10n.settingsMentorToughSample1,
+          l10n.settingsMentorToughSample2,
+        ],
+      ),
+      _PersonaInfo(
+        id: MentorPersona.stoic,
+        color: LifePalette.of(context).domainLife,
+        samples: [
+          l10n.settingsMentorStoicSample1,
+          l10n.settingsMentorStoicSample2,
+        ],
+      ),
+    ];
+  }
 
   /// Localized display name for a persona (storage/compare use the enum id).
   static String _personaName(AppLocalizations l10n, MentorPersona id) {
@@ -62,7 +65,7 @@ class MentorPersonaScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      backgroundColor: LifeTokens.bgPrimary,
+      backgroundColor: LifePalette.of(context).bgPrimary,
       body: SafeArea(
         child: Column(
           children: [
@@ -73,14 +76,17 @@ class MentorPersonaScreen extends ConsumerWidget {
                 children: [
                   TextButton.icon(
                     onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(Icons.chevron_left,
-                        size: 18, color: LifeTokens.inkSecondary),
+                    icon: Icon(
+                      Icons.chevron_left,
+                      size: 18,
+                      color: LifePalette.of(context).inkSecondary,
+                    ),
                     label: Text(
                       // v2 L-031(f) — geri butonu sabit Türkçeydi.
                       AppLocalizations.of(context)!.settingsTopBarTitle,
                       style: LifeType.body(context).copyWith(
                         fontSize: 14,
-                        color: LifeTokens.inkSecondary,
+                        color: LifePalette.of(context).inkSecondary,
                       ),
                     ),
                     style: TextButton.styleFrom(
@@ -94,7 +100,7 @@ class MentorPersonaScreen extends ConsumerWidget {
                     l10n.settingsMentorSaveButton,
                     style: LifeType.body(context).copyWith(
                       fontSize: 13,
-                      color: LifeTokens.accent,
+                      color: LifePalette.of(context).accent,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -105,30 +111,33 @@ class MentorPersonaScreen extends ConsumerWidget {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(28, 12, 28, 28),
                 children: [
-                  Text(l10n.settingsMentorSectionLabel,
-                      style: LifeType.sectionLabel(context)),
+                  Text(
+                    l10n.settingsMentorSectionLabel,
+                    style: LifeType.sectionLabel(context),
+                  ),
                   const SizedBox(height: 14),
                   Text(
                     l10n.settingsMentorIntroQuote,
                     style: LifeType.aiVoice(context).copyWith(fontSize: 16),
                   ),
                   const SizedBox(height: 28),
-                  for (final p in _personas) ...[
+                  for (final p in _personas(context)) ...[
                     _PersonaCard(
                       info: p,
                       name: _personaName(l10n, p.id),
                       selected: current == p.id,
-                      onTap: () => ref
-                          .read(mentorPersonaProvider.notifier)
-                          .select(p.id),
+                      onTap: () =>
+                          ref.read(mentorPersonaProvider.notifier).select(p.id),
                     ),
                     const SizedBox(height: 14),
                   ],
                   const SizedBox(height: 10),
                   Container(
                     padding: const EdgeInsets.only(top: 18),
-                    decoration: const BoxDecoration(
-                      border: Border(top: BorderSide(color: LifeTokens.line)),
+                    decoration: BoxDecoration(
+                      border: Border(
+                        top: BorderSide(color: LifePalette.of(context).line),
+                      ),
                     ),
                     child: Text(
                       l10n.settingsMentorFooter,
@@ -177,11 +186,17 @@ class _PersonaCard extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         padding: EdgeInsets.symmetric(
-            horizontal: selected ? 19.5 : 20, vertical: selected ? 21.5 : 22),
+          horizontal: selected ? 19.5 : 20,
+          vertical: selected ? 21.5 : 22,
+        ),
         decoration: BoxDecoration(
-          color: selected ? LifeTokens.accentSoft : LifeTokens.bgPrimary,
+          color: selected
+              ? LifePalette.of(context).accentSoft
+              : LifePalette.of(context).bgPrimary,
           border: Border.all(
-            color: selected ? LifeTokens.accent : LifeTokens.line,
+            color: selected
+                ? LifePalette.of(context).accent
+                : LifePalette.of(context).line,
             width: selected ? 1.5 : 1,
           ),
           borderRadius: BorderRadius.circular(14),
@@ -194,13 +209,17 @@ class _PersonaCard extends StatelessWidget {
                 Container(
                   width: 10,
                   height: 10,
-                  decoration:
-                      BoxDecoration(color: info.color, shape: BoxShape.circle),
+                  decoration: BoxDecoration(
+                    color: info.color,
+                    shape: BoxShape.circle,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text(name,
-                      style: LifeType.h2(context).copyWith(fontSize: 18)),
+                  child: Text(
+                    name,
+                    style: LifeType.h2(context).copyWith(fontSize: 18),
+                  ),
                 ),
                 Container(
                   width: 20,
@@ -209,19 +228,21 @@ class _PersonaCard extends StatelessWidget {
                     shape: BoxShape.circle,
                     border: Border.all(
                       color: selected
-                          ? LifeTokens.accent
-                          : LifeTokens.inkTertiary,
+                          ? LifePalette.of(context).accent
+                          : LifePalette.of(context).inkTertiary,
                       width: 1.5,
                     ),
-                    color: selected ? LifeTokens.bgPrimary : Colors.transparent,
+                    color: selected
+                        ? LifePalette.of(context).bgPrimary
+                        : Colors.transparent,
                   ),
                   alignment: Alignment.center,
                   child: selected
                       ? Container(
                           width: 10,
                           height: 10,
-                          decoration: const BoxDecoration(
-                            color: LifeTokens.accent,
+                          decoration: BoxDecoration(
+                            color: LifePalette.of(context).accent,
                             shape: BoxShape.circle,
                           ),
                         )
@@ -230,6 +251,11 @@ class _PersonaCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 10),
+            Text(
+              AppLocalizations.of(context)!.settingsMentorSampleLabel,
+              style: LifeType.sectionLabel(context),
+            ),
+            const SizedBox(height: 8),
             for (var i = 0; i < info.samples.length; i++) ...[
               if (i > 0) const SizedBox(height: 8),
               Padding(
@@ -239,7 +265,9 @@ class _PersonaCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     border: Border(
                       left: BorderSide(
-                        color: selected ? LifeTokens.accent : LifeTokens.line,
+                        color: selected
+                            ? LifePalette.of(context).accent
+                            : LifePalette.of(context).line,
                         width: 2,
                       ),
                     ),
@@ -249,8 +277,8 @@ class _PersonaCard extends StatelessWidget {
                     style: LifeType.aiVoice(context).copyWith(
                       fontSize: 14,
                       color: selected
-                          ? LifeTokens.inkPrimary
-                          : LifeTokens.inkSecondary,
+                          ? LifePalette.of(context).inkPrimary
+                          : LifePalette.of(context).inkSecondary,
                     ),
                   ),
                 ),

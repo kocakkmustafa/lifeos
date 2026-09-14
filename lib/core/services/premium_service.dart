@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/services/subscription_service.dart';
 
@@ -12,7 +14,11 @@ import 'package:lifeos/core/services/subscription_service.dart';
 /// cache the tier and expiration in the Hive `app_meta` box for offline
 /// access — this state is rebuilt on every successful purchase or restore.
 class PremiumService {
-  const PremiumService();
+  static const _unchangedTier = Object();
+
+  const PremiumService({SupabaseClient? client}) : _clientOverride = client;
+
+  final SupabaseClient? _clientOverride;
 
   /// Master flag: when false, premium gating is disabled and all features are
   /// unlocked for all users. v1.0 launched with this disabled to gather usage
@@ -85,9 +91,17 @@ class PremiumService {
   ///
   /// Safe to call opportunistically (e.g. on app resume / after auth changes).
   Future<void> reconcileFromServer() async {
-    final client = SupabaseService.clientOrNull;
-    final userId = client?.auth.currentUser?.id;
-    if (client == null || userId == null) return; // signed out → no-op
+    final client = _clientOverride ?? SupabaseService.clientOrNull;
+    final session = client?.auth.currentSession;
+    final userId = session?.user.id;
+    if (client == null || session == null || userId == null ||
+        userId != ScopeService.currentUserId()) {
+      return;
+    }
+    // The existing lifetime clock also changes for A -> B -> A and local wipes.
+    // Do not hold a backup lease across HTTP: a wipe must not wait for network.
+    final revision = BackupLifecycle.revision;
+    if (BackupLifecycle.isWiping) return;
 
     try {
       final rows = await client
@@ -101,6 +115,13 @@ class PremiumService {
           // reconcile would read the wrong row.
           .order('last_notification_at', ascending: false, nullsFirst: false)
           .limit(1);
+
+      if (BackupLifecycle.isWiping ||
+          BackupLifecycle.revision != revision ||
+          ScopeService.currentUserId() != userId ||
+          !identical(client.auth.currentSession, session)) {
+        return;
+      }
 
       if (rows.isEmpty) return; // no server record → trust local cache
 
@@ -140,11 +161,8 @@ class PremiumService {
           // The authoritative path: this row was written by the apple-asn-v2 /
           // google-rtdn webhook after the store verified the receipt.
           verified: true,
+          subscriptionTier: tier,
         );
-        await HiveService.writeEntitlement({
-          ...?HiveService.readEntitlement(),
-          'subscriptionTier': tier,
-        });
       } else if (decision == ServerEntitlementDecision.deactivate) {
         // Server says the entitlement ended → honor it locally.
         await deactivatePremium();
@@ -234,6 +252,8 @@ class PremiumService {
     required String transactionId,
     required DateTime expiresAt,
     required bool verified,
+    Object? subscriptionTier = _unchangedTier,
+    String? subscriptionProductId,
   }) async {
     final meta = HiveService.readEntitlement() ?? {};
 
@@ -258,6 +278,10 @@ class PremiumService {
 
     await HiveService.writeEntitlement({
       ...meta,
+      // Omitted means preserve; an explicit nullable server tier replaces it.
+      if (!identical(subscriptionTier, _unchangedTier))
+        'subscriptionTier': subscriptionTier as String?,
+      'subscriptionProductId': ?subscriptionProductId,
       'isPremium': true,
       'premiumTransactionId': transactionId,
       // A client replay keeps the original expiry; anything the server tells

@@ -9,6 +9,179 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get bloodCatalogRangeTitle => 'About these ranges';
+
+  @override
+  String get bloodCatalogRangeBody =>
+      'These are catalog ranges, not ranges from your laboratory report. Check the units and reference interval on your own report.';
+
+  @override
+  String get bloodCatalogReviewTitle => 'Review your results';
+
+  @override
+  String get bloodCatalogReviewBody =>
+      'A value inside or outside these ranges cannot, by itself, diagnose or rule out a condition. Discuss your results with a qualified clinician.';
+
+  @override
+  String get bloodCatalogUrgentNotice =>
+      'This screen does not assess emergencies. For urgent symptoms, seek urgent medical care.';
+
+  @override
+  String get lifeGratitudeGuidance =>
+      'You can leave lines empty. Save when you are ready.';
+
+  @override
+  String get lifeBreathingGuidance =>
+      'Choose a rhythm and follow the timer. You can pause at any time.';
+
+  @override
+  String get settingsMentorSampleLabel => 'EXAMPLE STYLE';
+
+  @override
+  String get settingsMentorCalmSample1 =>
+      'Choose one small step that feels manageable today.';
+
+  @override
+  String get settingsMentorCalmSample2 =>
+      'You can adjust your plan without abandoning it.';
+
+  @override
+  String get settingsMentorToughSample1 =>
+      'Choose your next action and decide when you will do it.';
+
+  @override
+  String get settingsMentorToughSample2 =>
+      'Make the plan specific: what, when and where?';
+
+  @override
+  String get settingsMentorStoicSample1 =>
+      'Focus on what you can influence today.';
+
+  @override
+  String get settingsMentorStoicSample2 =>
+      'Return to the next step within your control.';
+
+  @override
+  String get settingsMemoryCategoryEmpty =>
+      'No notes saved in this category yet.';
+
+  @override
+  String get settingsMemoryEmpty =>
+      'No saved notes yet. Add a note above to remember a preference or detail.';
+
+  @override
+  String get settingsMemoryExamples =>
+      'Example: “I prefer morning workouts” or “I study best in a quiet room”.';
+
+  @override
+  String settingsMemoryAddedOn(String date) {
+    return 'Added $date';
+  }
+
+  @override
+  String todaySleepComputationExplanation(
+    String wakeTime,
+    String bedTime,
+    String tibMinutes,
+    String tibHours,
+    String solMinutes,
+    String wasoMinutes,
+    String tstMinutes,
+    String tstHours,
+    String efficiencyPercent,
+  ) {
+    return 'SLEEP METRICS — HOW COMPUTED\n\n1) Time In Bed (TIB)\n   = Wake Time − Bed Time\n   = $wakeTime − $bedTime\n   = $tibMinutes min  (${tibHours}h)\n\n2) Total Sleep Time (TST)\n   = TIB − SOL − WASO\n   = $tibMinutes − $solMinutes − $wasoMinutes\n   = $tstMinutes min  (${tstHours}h)\n\n3) Sleep Efficiency (SE%)\n   = (TST / TIB) × 100\n   = ($tstMinutes / $tibMinutes) × 100\n   = $efficiencyPercent%\n\nDefinitions\n  SOL  = Sleep Onset Latency (time to fall asleep)\n  WASO = Wake After Sleep Onset (awake time during night)\n\nRef: Buysse et al. PSQI 1989; AASM Standards\n';
+  }
+
+  @override
+  String get routinesSuggestMindHeadline => '07:00 — try the start of the day';
+
+  @override
+  String get routinesSuggestMindRationale =>
+      'Try a quiet time that fits your morning.';
+
+  @override
+  String get routinesSuggestSleepHeadline => '22:00 — one hour before bedtime';
+
+  @override
+  String get routinesSuggestSleepRationale =>
+      'Choose a consistent time before bed that suits you.';
+
+  @override
+  String get routinesSuggestMovementHeadline => '17:30 — late afternoon';
+
+  @override
+  String get routinesSuggestMovementRationale =>
+      'Try this time and adjust it to your schedule.';
+
+  @override
+  String get routinesSuggestNutritionHeadline =>
+      '08:00 — pair it with breakfast';
+
+  @override
+  String get routinesSuggestNutritionRationale =>
+      'Use breakfast as a reminder for your routine.';
+
+  @override
+  String get routinesSuggestFocusHeadline => '09:30 — a morning focus block';
+
+  @override
+  String get routinesSuggestFocusRationale =>
+      'Reserve a focus block that works for your day.';
+
+  @override
+  String get routinesSuggestFinanceWeeklyHeadline =>
+      'Sunday 20:00 — weekly review';
+
+  @override
+  String get routinesSuggestFinanceWeeklyRationale =>
+      'Set aside a weekly time to review your finances.';
+
+  @override
+  String get routinesSuggestHealthFallbackHeadline => 'Try 07:30';
+
+  @override
+  String get routinesSuggestHealthFallbackRationale =>
+      'Pick a regular time that fits your day.';
+
+  @override
+  String get routinesSuggestFinanceFallbackHeadline =>
+      'Consider a weekly review';
+
+  @override
+  String get routinesSuggestFinanceFallbackRationale =>
+      'Try a weekly schedule and adjust it as needed.';
+
+  @override
+  String get routinesSuggestEducationFallbackHeadline =>
+      '09:00 — a morning focus window';
+
+  @override
+  String get routinesSuggestEducationFallbackRationale =>
+      'Choose a study time that suits your schedule.';
+
+  @override
+  String get financeMerchantLabel => 'Merchant';
+
+  @override
+  String get lifeJournalTemplatesSub => 'Gratitude, Stoic, Morning Pages';
+
+  @override
+  String get brainInsightsRecordedData => 'RECORDED DATA';
+
+  @override
+  String get nightThemeSystem => 'System';
+
+  @override
+  String get nightThemeLight => 'Light';
+
+  @override
+  String get nightThemeDark => 'Dark';
+
+  @override
+  String get nightThemeHelp => 'System follows your device appearance.';
+
+  @override
   String get health => 'Health';
 
   @override
@@ -169,7 +342,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      'No patterns yet — the brain needs at least 5 days of overlapping data.\nLog the same two things (e.g. mood + sleep) for 5 days, and your first cross-domain link will appear here.';
+      'No patterns yet. Analysis needs at least 5 days of overlapping data, for example mood and sleep on the same days. A pattern is not guaranteed, even when there is enough data.';
 
   @override
   String get brainInsightsEmptyCta => 'Start with a template';
@@ -191,9 +364,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String brainFilterStrong(Object count) {
     return 'Strong · $count';
   }
-
-  @override
-  String get brainInsightsLast90Days => 'LAST 90 DAYS';
 
   @override
   String get brainNoStrongInFilter => 'No strong patterns in this filter.';
@@ -307,36 +477,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get yourDataTitle => 'Your Data';
 
   @override
-  String get yourDataHero =>
-      'Nothing leaves your device unless you turn on sync.';
+  String get yourDataHero => 'Local logging. Optional cloud sync.';
 
   @override
   String get yourDataWhereTitle => 'WHERE IT LIVES';
 
   @override
   String get yourDataWhereBody =>
-      'Everything you log is stored on this device, in an encrypted database (SQLCipher). There is no LifeOS server keeping a copy of your life.';
+      'LifeOS keeps records on this device. If you enable cloud sync, supported tracker records are also sent to your account. Storage protection depends on the platform and storage type.';
 
   @override
   String get yourDataAiTitle => 'WHAT THE AI SEES';
 
   @override
   String get yourDataAiBody =>
-      'The AI runs entirely on your phone as a local model. Your questions and your data are processed on-device and are never sent to a cloud AI — the cloud path is switched off at build time.';
+      'Local AI runs on your device when a compatible model is prepared. Model downloads and optional external data sources use network connections. Availability depends on your device and settings.';
 
   @override
   String get yourDataSyncTitle => 'WHAT SYNCS — ONLY IF YOU TURN IT ON';
 
   @override
   String get yourDataSyncBody =>
-      'If you create an account and enable sync, only your trackers and their entries travel between your devices. Health, finance, journal and AI data never leave this device. Anonymous crash reports help us fix bugs — you can turn them off in Settings → Privacy.';
+      'Cloud sync is off until you enable it for a signed-in account. It covers supported trackers and entries; it is not a complete backup of every area. Review the privacy details before enabling sync or external data sources.';
 
   @override
   String get yourDataProofTitle => 'SEE IT FOR YOURSELF';
 
   @override
   String get yourDataProofBody =>
-      'Turn on airplane mode and keep using LifeOS — logging, insights and the on-device AI keep working. An app that needed your data somewhere else couldn\'t do that.';
+      'Logging and available local insights work offline. On-device AI also works offline on supported devices after you download and prepare a compatible model. Cloud sync and model downloads require a connection.';
 
   @override
   String get yourDataYoursTitle => 'IT\'S YOURS TO TAKE';
@@ -642,11 +811,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get brainSettingsDisclaimer =>
-      'Your brain stays on your device, encrypted. Suggestions are for information only; not diagnostic or investment advice.';
+      'Brain suggestions use the information available in the app. They are for information only, not diagnostic or investment advice.';
 
   @override
   String get brainSettingsPrivacyCard =>
-      'Your brain is 100% on your device, encrypted (sqlite3mc). No personal data leaves it. Only anonymous queries go out for prices/news/weather.';
+      'Brain records are stored on this device. Storage status is shown here, including a warning if records are temporary. Model downloads and optional data sources use network connections.';
 
   @override
   String get brainStorageFallbackWarning =>
@@ -723,7 +892,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get brainSettingsDownloadFailed =>
-      'Couldn\'t load the model. Required: network + enough device memory (a HuggingFace token for embedder/1B). You can try again.';
+      'Couldn\'t load the model. Check available device memory. New downloads need a network connection, download consent, and a verified Hugging Face credential. You can try again.';
 
   @override
   String get brainSettingsResetDone => 'Your brain has been reset.';
@@ -750,7 +919,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyHook3 =>
-      'You\'re not asking a server — you\'re asking your own phone. LifeOS\'s AI thinks entirely on-device, without ever touching the internet.';
+      'On-device AI uses a compatible model prepared on your supported device. Model downloads and optional external data sources need a connection.';
 
   @override
   String get brainSetupHealthSection => '🩺 HEALTH PROFILE';
@@ -1241,7 +1410,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get educationPillReview => 'Review';
 
   @override
-  String get educationAddTaskTemplateChip => '+ Add task / template';
+  String get educationAddTaskTemplateChip => 'Add task / template';
 
   @override
   String get educationHubSheetTitle => 'Education · Add task / template';
@@ -1289,13 +1458,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get educationHubWeeklyPlanningTitle => 'Weekly planning';
 
   @override
-  String get educationHubWeeklyPlanningSub => '12-hour distribution';
+  String get educationHubWeeklyPlanningSub => 'Weekly study targets by course';
 
   @override
   String get educationHubWeeklyReviewTitle => 'Weekly review';
 
   @override
-  String get educationHubWeeklyReviewSub => 'Hours, sessions, ROI summaries';
+  String get educationHubWeeklyReviewSub =>
+      'Compare recorded study time with your weekly plan';
 
   @override
   String get educationHubRoutineTemplatesTitle => 'Routine templates';
@@ -1307,7 +1477,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get educationHubHistoryTitle => 'History';
 
   @override
-  String get educationHubHistorySub => 'All completed tasks';
+  String get educationHubHistorySub => 'Recorded study history';
 
   @override
   String get educationHeroThisWeek => 'THIS WEEK';
@@ -1345,10 +1515,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get educationPomodoroReset => 'Reset';
 
   @override
-  String get educationPomodoroTodaySessions => 'TODAY\'S SESSIONS';
+  String get educationPomodoroTodaySessions => 'Today’s study records';
 
   @override
-  String get educationPomodoroTodayTotalFocus => 'Today\'s total focus';
+  String get educationPomodoroTodayTotalFocus => 'Study time today';
 
   @override
   String get educationHistoryAppBar => 'Education · History';
@@ -1699,8 +1869,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get financeRoleTagCommentator => 'ANALYST';
 
   @override
-  String get financeAddTransactionTemplateChip =>
-      '+ Add transaction / template';
+  String get financeAddTransactionTemplateChip => 'Add transaction / template';
 
   @override
   String get financeHubSheetTitle => 'Finance · Add transaction / template';
@@ -2075,7 +2244,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get healthPillBloodwork => 'Bloodwork';
 
   @override
-  String get healthAddRoutineLog => '+ Add routine / log';
+  String get healthAddRoutineLog => 'Add routine / log';
 
   @override
   String get healthStressNowLevel => 'CURRENT STRESS LEVEL';
@@ -2742,8 +2911,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String homeMetricHabits(Object count) {
-    return '$count habits';
+  String homeMetricHabits(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count habits',
+      one: '1 habit',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2801,7 +2976,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lifeRoleTagPsychologist => 'PSYCHOLOGIST';
 
   @override
-  String get lifeAddLife => '+ Add life';
+  String get lifeAddLife => 'Add life';
 
   @override
   String get lifeHeroAlignmentThisMonth => 'ALIGNMENT THIS MONTH';
@@ -2836,6 +3011,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lifeGoalTotal => 'TOTAL';
+
+  @override
+  String lifeGoalsSummary(int goalCount, String average, int week) {
+    String _temp0 = intl.Intl.pluralLogic(
+      goalCount,
+      locale: localeName,
+      other: '$goalCount goals · average $average · week $week/12',
+      one: '1 goal · average $average · week $week/12',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get lifeThisQuarter => 'This quarter';
@@ -3369,7 +3555,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lifeMeditationStart => 'START PROGRAM';
 
   @override
-  String get lifeBreathingTitle => '4 minutes of breathing.';
+  String get lifeBreathingTitle => 'Breathing timer.';
 
   @override
   String get lifeBreathingPhaseInhale => 'inhale';
@@ -4977,7 +5163,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsRowPlansTitle => 'Plans / Upgrade';
 
   @override
-  String get settingsRowPlansSub => 'Free / Mid / Full — 1-month free trial';
+  String get settingsRowPlansSub => 'Free / Premium — store options';
 
   @override
   String get settingsSectionData => 'DATA';
@@ -5062,7 +5248,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsRowBackupTitle => 'Backup';
 
   @override
-  String get settingsRowBackupSub => 'iCloud / Google Drive';
+  String get settingsRowBackupSub => 'Local partial backup';
 
   @override
   String get settingsRowArchiveTitle => 'Archive';
@@ -5115,7 +5301,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAppFooter =>
-      'LifeOS v1.5.0 · Offline-first personal life operating system.';
+      'LifeOS · Offline-first personal life operating system.';
 
   @override
   String get settingsDeleteDialogTitle => 'Delete account';
@@ -5306,12 +5492,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsMemoryComposerHint => 'Add a new fact...';
 
   @override
+  String get settingsMemorySaveUnconfirmed =>
+      'We couldn’t confirm the save. We haven’t cleared your input.';
+
+  @override
+  String get settingsMemoryDeleteUnconfirmed =>
+      'We couldn’t confirm the deletion.';
+
+  @override
   String get settingsMemoryAddPreviewAi =>
-      '\"I\'ll categorise this on your device and save it with the confidence I actually compute. I\'ll take it into account in the next chat.\"';
+      'I will categorise this on your device and save the note with the resulting confidence score.';
 
   @override
   String get settingsMemoryAddPreviewNoAi =>
-      '\"The on-device AI isn\'t ready, so I\'ll save this exactly as you wrote it — without a category. I\'ll still take it into account.\"';
+      'The on-device AI is not ready. I will save this as you wrote it, without a category.';
 
   @override
   String settingsMemoryFilterAll(Object count) {
@@ -5345,17 +5539,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsMemoryFooter =>
-      'The AI reads these facts before every response and personalizes it for you.';
+      'These are your saved notes. You can add or remove them here.';
 
   @override
-  String get settingsMentorSaveButton => 'Save';
+  String get settingsMentorSaveButton => 'Select a style';
 
   @override
   String get settingsMentorSectionLabel => 'MENTOR PERSONA';
 
   @override
   String get settingsMentorIntroQuote =>
-      '\"Choose a tone. The AI will give all its answers in this voice.\"';
+      'Choose a tone. The examples below show each style.';
 
   @override
   String get settingsMentorPersonaCalmName => 'Calm Coach';
@@ -5368,7 +5562,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsMentorFooter =>
-      'The persona shapes the AI\'s daily phrasing, reflection questions and Z-report summaries. You can change it any time during a chat.';
+      'Tap a style to select it. You can change your selection here.';
 
   @override
   String get settingsProfileAppBarTitle => 'Profile';
@@ -5704,8 +5898,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get todayHydrationTodaysLogHeader => 'TODAY\'S LOG';
 
   @override
-  String todayHydrationRecordCount(Object count) {
-    return '$count records';
+  String todayHydrationRecordCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count records',
+      one: '1 record',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -5899,8 +6099,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String lifeDashboardGoalsStreak(Object habitCount, Object streak) {
-    return '$habitCount goals active · $streak-day streak';
+  String lifeDashboardGoalsStreak(num habitCount, Object streak) {
+    String _temp0 = intl.Intl.pluralLogic(
+      habitCount,
+      locale: localeName,
+      other: '$habitCount habits active · $streak-day streak',
+      one: '1 habit active · $streak-day streak',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -5930,7 +6136,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String lifeBreathingCyclesHeartbeat(Object cycle, Object total) {
-    return '$cycle/$total cycles · heartbeat 64 → 58 bpm';
+    return 'Cycle $cycle/$total';
   }
 
   @override
@@ -7146,15 +7352,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onb2HeroTitle => 'An AI that sees your whole life.';
 
   @override
-  String get onb2HeroQuote =>
-      'Nothing leaves your device unless you turn on sync.';
+  String get onb2HeroQuote => 'Local logging. Optional cloud sync.';
 
   @override
-  String get onb2Proof1T => 'Encrypted';
+  String get onb2Proof1T => 'Local records';
 
   @override
   String get onb2Proof1D =>
-      'Locked on device with SQLCipher. Cloud is optional.';
+      'Keep daily records on your device. Cloud sync is optional.';
 
   @override
   String get onb2Proof2T => 'No account';
@@ -7166,7 +7371,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onb2Proof3T => 'On-device AI';
 
   @override
-  String get onb2Proof3D => 'Gemma runs on your phone — no server.';
+  String get onb2Proof3D => 'Prepare a compatible model on a supported device.';
 
   @override
   String get onb2Disclaimer =>
@@ -7191,7 +7396,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingAhaExampleSubtitle =>
-      'After 2 weeks of data, LifeOS calculates this from YOUR own data — it doesn\'t make it up, it shows you the evidence.';
+      'LifeOS looks for relationships in the data you choose to log. This is an illustrative example, not a prediction; finding a pattern depends on sufficient overlapping data and is not guaranteed.';
 
   @override
   String get onb2IntentTitle => 'What do you most want to improve right now?';
@@ -7283,7 +7488,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onb2SeedTrackingT => 'Tracking is ready';
 
   @override
-  String get onb2SeedTrackingD => 'Quick add + manual or HealthKit';
+  String get onb2SeedTrackingD => 'Quick add and manual entries';
 
   @override
   String get onb2SeedInsightT => 'First insight goal';
@@ -7327,7 +7532,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onb2FirstLogCelebrate =>
-      'Your first log landed. Your twin started learning — it\'ll show your first pattern with 5 days of data.';
+      'Your selected amount is saved when you tap Continue.';
+
+  @override
+  String get onb2WaterRecorded =>
+      'This amount has been recorded. Continuing won\'t add it again.';
 
   @override
   String get onb2DoLater => 'I\'ll do it later';
@@ -7365,7 +7574,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onb2PaywallSub =>
-      'Health, money and learning in one place. Free stays unlimited; Pro connects them to each other.';
+      'Health, money and learning in one place. Start with Free and explore Premium options.';
 
   @override
   String get onb2FreeFeatures =>
@@ -7373,13 +7582,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onb2ProFeatures =>
-      'Unlimited routines · on-device AI · cross-domain correlations · HealthKit · monthly digest · encrypted sync';
+      'More routines · on-device AI on supported devices · cross-domain patterns · monthly summaries';
 
   @override
   String get onb2ContinueFree => 'Continue with Free';
 
   @override
-  String get onb2TryPro => 'Try Pro';
+  String get onb2TryPro => 'Explore Premium';
 
   @override
   String get todayNowKickerRoutine => 'NOW · ROUTINE';
@@ -7428,7 +7637,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pw2HeroSub =>
-      'Free stays unlimited. Pro connects the three across each other — analysed on your device, never uploaded.';
+      'The free tier remains available. Premium adds analysis and connection features.';
 
   @override
   String get pw2TableTitle => 'Honest comparison';
@@ -7506,6 +7715,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pw2TrialCta => 'Try 14 days free';
 
   @override
+  String get pw2OfferConfirmationNote =>
+      'Before you confirm, the store shows the price, billing terms and any offer available to you.';
+
+  @override
   String get pw2GoPro => 'Go Premium';
 
   @override
@@ -7556,7 +7769,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyHook5 =>
-      'The one thing that doesn\'t change when you upgrade: your data still stays on your phone — nothing leaves unless you turn on sync.';
+      'Your plan does not turn on cloud sync. Optional connections are managed separately in your settings.';
 
   @override
   String get paywallFreeTierPromise =>
@@ -7584,7 +7797,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return 'Pull steps, sleep, heart rate and workouts from $source automatically. Your data stays encrypted on your device.';
+    return 'Read the steps, sleep, heart rate and workouts you allow from $source. You control access in your device\'s health settings.';
   }
 
   @override
@@ -7592,6 +7805,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get healthConnectConnected => 'Connected';
+
+  @override
+  String get healthConnectAppleRequestCompleted => 'Access request completed';
+
+  @override
+  String get healthConnectAppleReadAccessHint =>
+      'Manage read access in Apple Health. LifeOS cannot check which data types you allowed.';
 
   @override
   String get healthConnectSyncNow => 'Sync now';
@@ -7614,7 +7834,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyHook2 =>
-      'LifeOS isn\'t a cloud service — it\'s a private mind in your pocket. Your health, habits, and routines live encrypted, only on your device.';
+      'Track health, habits and routines in one place. Health access and cloud sync are optional; available features depend on your device and permissions.';
 
   @override
   String get healthSourceApple => 'Apple Health';
@@ -8053,6 +8273,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupSectionBackup => 'Backup';
+
+  @override
+  String get backupPartialScopeNotice =>
+      'Includes tracker categories, tracker entries, tracker plans, journal entries and deletion records only. Module databases and other app data are not included. This is not a complete LifeOS backup.';
+
+  @override
+  String get backupLocalFileNotice =>
+      'The exported JSON file is not encrypted. It is saved inside LifeOS on this device; this screen does not share files or transfer them to iCloud or Google Drive. Uninstalling the app or losing the device can remove this copy.';
 
   @override
   String get backupExportToFile => 'Export backup to file';
@@ -9123,6 +9351,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trackersIconCheck => 'Check';
 
   @override
+  String get trackersIconStar => 'Star';
+
+  @override
   String get trackersColorDefault => 'Default';
 
   @override
@@ -9139,6 +9370,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trackersColorPink => 'Pink';
+
+  @override
+  String get trackersColorRed => 'Red';
+
+  @override
+  String get trackersColorTeal => 'Teal';
 
   @override
   String get trackerDetailTitle => 'Tracker';
@@ -9300,7 +9537,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get archiveDeleteOneBody =>
-      'This action cannot be undone. All entries for this tracker will be permanently deleted.';
+      'This action cannot be undone. This tracker, its entries and plans will be deleted. Cloud deletion requires a connection and will remain pending until confirmed.';
 
   @override
   String archiveDeleteManyTitle(int count) {
@@ -9309,7 +9546,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get archiveDeleteManyBody =>
-      'This action cannot be undone. All entries for these trackers will be permanently deleted.';
+      'This action cannot be undone. These trackers, their entries and plans will be deleted. Cloud deletion requires a connection and will remain pending until confirmed.';
+
+  @override
+  String get archiveRemotePending =>
+      'Cloud deletion is not yet confirmed. Connect to the internet and retry.';
+
+  @override
+  String get archiveDeletedLocally =>
+      'Deleted from this device. Cloud deletion is pending.';
+
+  @override
+  String get archiveRemoteConfirmed => 'Cloud deletion confirmed.';
+
+  @override
+  String get archiveSelectionChanged =>
+      'The archive has changed. Review your selection and try again.';
 
   @override
   String get archiveSnackRestored => 'Restored';
@@ -10275,8 +10527,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get educationPomodoroBreakLabel => 'Break';
 
   @override
-  String get educationPomodoroSessionsEmpty =>
-      'No completed sessions yet today. Your first finished focus session will appear here.';
+  String get educationPomodoroSessionsEmpty => 'No study records today.';
 
   @override
   String get educationPomodoroCourseLabel => 'SUBJECT';
@@ -10293,7 +10544,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String educationPomodoroUnsavedBlocks(int count) {
-    return '$count finished focus block(s) were NOT saved because no subject was selected.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count completed focus blocks could not be saved.',
+      one: '1 completed focus block could not be saved.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -11134,7 +11391,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• Health: sleep, workout, nutrition, medication, and vital records (including data read from Apple Health / Google Fit)';
+      '• Health: sleep, workout, nutrition, medication, and vital records (including data read from Apple Health / Health Connect)';
 
   @override
   String get legalPrivacyS1P5 =>
@@ -11150,6 +11407,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get legalPrivacyS1P8 =>
       '• AI: AI features may use on-device processing where supported. Data that may leave the device depends on the optional cloud sync and diagnostics choices described below.';
+
+  @override
+  String get legalPrivacyS1P9 =>
+      '• Technical identifier: randomly generated device identifier, app version, and synchronization status information';
 
   @override
   String get legalPrivacyS2Heading => '2. Data storage';
@@ -11183,14 +11444,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacyS3P5 =>
-      '• Apple Health / Google Fit: read only with your permission.';
+      '• Apple Health / Health Connect: read only with your permission.';
 
   @override
   String get legalPrivacyS4Heading => '4. AI data usage';
 
   @override
   String get legalPrivacyS4P1 =>
-      'AI features may use local processing on supported devices. This policy does not promise that every AI or support feature always remains on-device. If you enable optional cloud sync or diagnostics, the related data flow is limited to the scope described above. You can turn AI features off from Me → Privacy.';
+      'AI features may use local processing on supported devices. This policy does not promise that every AI or support feature always remains on-device. If you enable optional cloud sync or diagnostics, the related data flow is limited to the scope described above.';
 
   @override
   String get legalPrivacyS5Heading => '5. Your GDPR / KVKK rights';
@@ -11208,7 +11469,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacyS5P4 =>
-      '• Request deletion of your account and data (Me → Delete account or the web deletion steps). A local result does not prove remote deletion; wait for a separate confirmation. Deletion receipts, service-error logs, security or audit records, and store billing history may be retained where operationally or legally required.';
+      '• Request deletion of your account and data (Settings → ACCOUNT ACTIONS → Permanently delete my account or the web deletion steps). A local result does not prove remote deletion; wait for a separate confirmation. Deletion receipts, service-error logs, security or audit records, and store billing history may be retained where operationally or legally required.';
 
   @override
   String get legalPrivacyS5P5 => '• Object to processing';
@@ -11308,7 +11569,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalTermsS7P1 =>
-      'If you violate these terms, we reserve the right to suspend or close your account. You may also delete your account anytime (Me → Delete account).';
+      'If you violate these terms, we reserve the right to suspend or close your account. You may also delete your account anytime (Settings → ACCOUNT ACTIONS → Permanently delete my account).';
 
   @override
   String get legalTermsS8Heading => '8. Governing law';
@@ -11869,6 +12130,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get booksAddCta => 'Add book';
 
   @override
+  String get booksEditTitle => 'Edit book';
+
+  @override
   String get courseFormAddTitle => 'Add course';
 
   @override
@@ -12026,4 +12290,75 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get providerKeyRemovalIncomplete =>
       'Provider access disabled; secure removal incomplete';
+
+  @override
+  String get v6AppearanceTitle => 'Appearance';
+
+  @override
+  String get v6ReduceGlass => 'Reduce glass';
+
+  @override
+  String get v6ReduceGlassHelp => 'Use opaque surfaces for easier reading.';
+
+  @override
+  String get v6ReduceMotion => 'Reduce motion';
+
+  @override
+  String get v6AppearanceSaveFailed =>
+      'The preference could not be saved. Try again.';
+
+  @override
+  String get v6DailyFlow => 'Daily flow';
+
+  @override
+  String get v6Mood => 'Mood';
+
+  @override
+  String v6OpenArea(String area) {
+    return '$area tools';
+  }
+
+  @override
+  String v6AddRecord(String area) {
+    return 'Add a record in $area';
+  }
+
+  @override
+  String get v6RecordsUnavailable => 'Records could not be loaded';
+
+  @override
+  String get v6TodayRecords => 'Today\'s records';
+
+  @override
+  String get v6Pending => 'Due reminders';
+
+  @override
+  String get v6JournalFocus => 'Add a note';
+
+  @override
+  String get v6Tasks => 'Tasks';
+
+  @override
+  String get v6Inventory => 'Inventory';
+
+  @override
+  String get v6Study => 'Study';
+
+  @override
+  String get v6NoRecords => 'No records yet';
+
+  @override
+  String get nightBootPreparing => 'Preparing your workspace…';
+
+  @override
+  String get nightBootMigrating => 'Updating local data…';
+
+  @override
+  String get nightBootMigrationHint => 'This may take a few seconds.';
+
+  @override
+  String get nightBootSecurity => 'Preparing secure storage…';
+
+  @override
+  String get nightBootKeepOpen => 'Please keep LifeOS open.';
 }

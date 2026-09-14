@@ -8,6 +8,7 @@ import 'package:lifeos/features/today/domain/providers/health_entry_providers.da
 import 'package:lifeos/features/today/domain/providers/today_viewmodels_provider.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/design/aurora_glass.dart';
 
 /// Today · su kartı — günün hidrasyon toplamı + tek dokunuş ekleme.
 ///
@@ -39,17 +40,33 @@ class HydrationCard extends ConsumerWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
         onTap: () => context.push('/today/health/hydration'),
-        child: Container(
+        child: LifeGlass(
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: LifeTokens.bgInset,
-            borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.water,
+                      style: LifeType.body(context).copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: LifePalette.of(context).accent,
+                      ),
+                    ),
+                  ),
+                  Icon(
+                    Icons.chevron_right,
+                    size: 18,
+                    color: LifePalette.of(context).inkTertiary,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.end,
                 children: [
                   Text(
                     '${vm.totalMl}',
@@ -63,9 +80,6 @@ class HydrationCard extends ConsumerWidget {
                       style: LifeType.caption(context).copyWith(fontSize: 13),
                     ),
                   ),
-                  const Spacer(),
-                  const Icon(Icons.chevron_right,
-                      size: 18, color: LifeTokens.inkTertiary),
                 ],
               ),
               const SizedBox(height: 10),
@@ -75,21 +89,19 @@ class HydrationCard extends ConsumerWidget {
                 child: LinearProgressIndicator(
                   value: vm.progress.clamp(0.0, 1.0),
                   minHeight: 6,
-                  backgroundColor: LifeTokens.line,
-                  valueColor:
-                      const AlwaysStoppedAnimation<Color>(LifeTokens.accent),
+                  backgroundColor: LifePalette.of(context).line,
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    LifePalette.of(context).accent,
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
-              Row(
+              Wrap(
+                spacing: 4,
+                runSpacing: 6,
                 children: [
-                  for (final ml in _quickAddMl) ...[
-                    _AddChip(
-                      ml: ml,
-                      onTap: () => _addWater(ref, date, ml),
-                    ),
-                    const SizedBox(width: 8),
-                  ],
+                  for (final ml in _quickAddMl)
+                    _AddChip(ml: ml, onTap: () => _addWater(ref, date, ml)),
                 ],
               ),
             ],
@@ -102,7 +114,9 @@ class HydrationCard extends ConsumerWidget {
   /// Hidrasyon ekranıyla AYNI yazım yolu — ikinci bir kaynak açılmaz.
   Future<void> _addWater(WidgetRef ref, DateTime date, int ml) async {
     HapticFeedback.selectionClick();
-    await ref.read(healthEntriesProvider(date).notifier).addEntry(
+    await ref
+        .read(healthEntriesProvider(date).notifier)
+        .addEntry(
           DailyEntry(
             date: date,
             trackerType: TrackerTypes.hydrationMl,
@@ -122,21 +136,28 @@ class _AddChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(
+      button: true,
+      label: '+$ml ml',
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: LifeTokens.bgPrimary,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: LifeTokens.line),
-        ),
-        child: Text(
-          '+$ml ml',
-          style: LifeType.numCaption(context).copyWith(
-            fontSize: 13,
-            color: LifeTokens.accent,
-            fontWeight: FontWeight.w600,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+          decoration: BoxDecoration(
+            color: LifePalette.of(context).bgPrimary,
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: LifePalette.of(context).line),
+          ),
+          child: Text(
+            '+$ml ml',
+            style: LifeType.numCaption(context).copyWith(
+              fontSize: 13,
+              color: LifePalette.of(context).accent,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ),

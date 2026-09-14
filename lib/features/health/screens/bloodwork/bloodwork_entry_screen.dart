@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'package:lifeos/app/di/repository_providers.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -10,52 +9,53 @@ import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/shared/widgets/glass_card.dart';
 import 'package:lifeos/shared/widgets/glass_button.dart';
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog.dart';
+import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog_copy.dart';
 
-// Formerly `_bodySmall/.bodyMedium/.bodyLarge/.label/.manrope(...)`
+// Formerly `_bodySmall(context)/.bodyMedium/.bodyLarge/.label/.manrope(...)`
 // — inlined here since the bridge is gone; values unchanged.
-const _bodyLarge = TextStyle(
+TextStyle _bodyLarge(BuildContext context) => TextStyle(
   fontSize: 16,
   fontWeight: FontWeight.w400,
-  color: LifeTokens.inkPrimary,
+  color: LifePalette.of(context).inkPrimary,
   height: 1.5,
 );
 
-const _bodyMedium = TextStyle(
+TextStyle _bodyMedium(BuildContext context) => TextStyle(
   fontSize: 14,
   fontWeight: FontWeight.w400,
-  color: LifeTokens.inkSecondary,
+  color: LifePalette.of(context).inkSecondary,
   height: 1.5,
 );
 
-const _bodySmall = TextStyle(
+TextStyle _bodySmall(BuildContext context) => TextStyle(
   fontSize: 12,
   fontWeight: FontWeight.w400,
-  color: LifeTokens.inkTertiary,
+  color: LifePalette.of(context).inkTertiary,
   height: 1.4,
 );
 
-const _label = TextStyle(
+TextStyle _label(BuildContext context) => TextStyle(
   fontSize: 11,
   fontWeight: FontWeight.w600,
-  color: LifeTokens.inkTertiary,
+  color: LifePalette.of(context).inkTertiary,
   letterSpacing: 0.5,
   height: 1.3,
 );
 
-TextStyle _manrope({
+TextStyle _systemHeading(
+  BuildContext context, {
   double? fontSize,
   FontWeight? fontWeight,
   Color? color,
   double? letterSpacing,
   double? height,
-}) =>
-    GoogleFonts.fraunces(
-      fontSize: fontSize,
-      fontWeight: fontWeight ?? FontWeight.w500,
-      color: color ?? LifeTokens.inkPrimary,
-      letterSpacing: letterSpacing,
-      height: height,
-    );
+}) => TextStyle(
+  fontSize: fontSize,
+  fontWeight: fontWeight ?? FontWeight.w500,
+  color: color ?? LifePalette.of(context).inkPrimary,
+  letterSpacing: letterSpacing,
+  height: height,
+);
 
 /// Value entry form — pick marker, type value, see instant status feedback.
 ///
@@ -102,11 +102,10 @@ class _BloodworkEntryScreenState extends ConsumerState<BloodworkEntryScreen> {
     HapticFeedback.selectionClick();
     final picked = await showModalBottomSheet<BloodMarker>(
       context: context,
-      backgroundColor: LifeTokens.bgPrimary,
+      backgroundColor: LifePalette.of(context).bgPrimary,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
-        borderRadius:
-            BorderRadius.vertical(top: Radius.circular(32.0)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(32.0)),
       ),
       builder: (ctx) => _MarkerPickerSheet(current: _marker),
     );
@@ -126,14 +125,14 @@ class _BloodworkEntryScreenState extends ConsumerState<BloodworkEntryScreen> {
       lastDate: DateTime.now(),
       builder: (ctx, child) => Theme(
         data: Theme.of(ctx).copyWith(
-          colorScheme: const ColorScheme.light(
-            primary: LifeTokens.accent,
-            onPrimary: LifeTokens.bgPrimary,
-            surface: LifeTokens.bgPrimary,
-            onSurface: LifeTokens.inkPrimary,
+          colorScheme: Theme.of(ctx).colorScheme.copyWith(
+            primary: LifePalette.of(context).accent,
+            onPrimary: LifePalette.of(context).onAccent,
+            surface: LifePalette.of(context).bgPrimary,
+            onSurface: LifePalette.of(context).inkPrimary,
           ),
-          dialogTheme: const DialogThemeData(
-            backgroundColor: LifeTokens.bgPrimary,
+          dialogTheme: DialogThemeData(
+            backgroundColor: LifePalette.of(context).bgPrimary,
           ),
         ),
         child: child!,
@@ -145,10 +144,15 @@ class _BloodworkEntryScreenState extends ConsumerState<BloodworkEntryScreen> {
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context)!;
     if (_parsedValue == null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(l10n.invalidNumber),
-        backgroundColor: const Color(0xFFA84A3A),
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            l10n.invalidNumber,
+            style: TextStyle(color: LifePalette.of(context).onAccent),
+          ),
+          backgroundColor: LifePalette.of(context).danger,
+        ),
+      );
       return;
     }
     HapticFeedback.heavyImpact();
@@ -163,38 +167,54 @@ class _BloodworkEntryScreenState extends ConsumerState<BloodworkEntryScreen> {
       await repo.saveBloodworkEntry(result);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('${l10n.error}: $e'),
-        backgroundColor: const Color(0xFFA84A3A),
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            '${l10n.error}: $e',
+            style: TextStyle(color: LifePalette.of(context).onAccent),
+          ),
+          backgroundColor: LifePalette.of(context).danger,
+        ),
+      );
       return;
     }
     if (!mounted) return;
     context.pop(result);
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(l10n.healthMarkerSavedSnack(_marker.shortName)),
-      backgroundColor: LifeTokens.accent,
-    ));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(l10n.healthMarkerSavedSnack(_marker.shortName)),
+        backgroundColor: LifePalette.of(context).accent,
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final status =
-        _parsedValue != null ? _marker.statusFor(_parsedValue!) : null;
+    final status = _parsedValue != null
+        ? _marker.statusFor(_parsedValue!)
+        : null;
 
     return Scaffold(
-      backgroundColor: LifeTokens.bgPrimary,
+      backgroundColor: LifePalette.of(context).bgPrimary,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.close_rounded,
-              color: LifeTokens.inkPrimary, size: 22),
+          icon: Icon(
+            Icons.close_rounded,
+            color: LifePalette.of(context).inkPrimary,
+            size: 22,
+          ),
           onPressed: () => context.pop(),
         ),
-        title: Text(AppLocalizations.of(context)!.healthBloodworkEntryTitle,
-            style: _manrope(
-                fontSize: 18, fontWeight: FontWeight.w600)),
+        title: Text(
+          AppLocalizations.of(context)!.healthBloodworkEntryTitle,
+          style: _systemHeading(
+            context,
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
       ),
       body: SafeArea(
         child: Column(
@@ -214,33 +234,49 @@ class _BloodworkEntryScreenState extends ConsumerState<BloodworkEntryScreen> {
                           height: 44,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: LifeTokens.accent.withValues(alpha: 0.12),
+                            color: LifePalette.of(
+                              context,
+                            ).accent.withValues(alpha: 0.12),
                           ),
-                          child: Icon(_marker.category.icon,
-                              size: 20, color: LifeTokens.accent),
+                          child: Icon(
+                            _marker.category.icon,
+                            size: 20,
+                            color: LifePalette.of(context).accent,
+                          ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(AppLocalizations.of(context)!.healthMarkerLabel,
-                                  style: _label.copyWith(
-                                      color: LifeTokens.inkTertiary)),
-                              const SizedBox(height: 2),
-                              Text(_marker.name,
-                                  style: _manrope(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w600)),
                               Text(
-                                  '${_marker.refLow.toStringAsFixed(_marker.refLow < 10 ? 1 : 0)} – '
-                                  '${_marker.refHigh.toStringAsFixed(_marker.refHigh < 10 ? 1 : 0)} ${_marker.unit}',
-                                  style: _bodySmall),
+                                AppLocalizations.of(context)!.healthMarkerLabel,
+                                style: _label(context).copyWith(
+                                  color: LifePalette.of(context).inkTertiary,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                _marker.nameOf(AppLocalizations.of(context)!),
+                                style: _systemHeading(
+                                  context,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              Text(
+                                '${_marker.refLow.toStringAsFixed(_marker.refLow < 10 ? 1 : 0)} – '
+                                '${_marker.refHigh.toStringAsFixed(_marker.refHigh < 10 ? 1 : 0)} ${_marker.unit}',
+                                style: _bodySmall(context),
+                              ),
                             ],
                           ),
                         ),
-                        const Icon(Icons.edit_rounded,
-                            size: 18, color: LifeTokens.inkTertiary),
+                        Icon(
+                          Icons.edit_rounded,
+                          size: 18,
+                          color: LifePalette.of(context).inkTertiary,
+                        ),
                       ],
                     ),
                   ),
@@ -251,9 +287,14 @@ class _BloodworkEntryScreenState extends ConsumerState<BloodworkEntryScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(AppLocalizations.of(context)!.healthBloodworkValueLabel,
-                            style: _label.copyWith(
-                                color: LifeTokens.inkTertiary)),
+                        Text(
+                          AppLocalizations.of(
+                            context,
+                          )!.healthBloodworkValueLabel,
+                          style: _label(context).copyWith(
+                            color: LifePalette.of(context).inkTertiary,
+                          ),
+                        ),
                         const SizedBox(height: 6),
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.end,
@@ -262,27 +303,35 @@ class _BloodworkEntryScreenState extends ConsumerState<BloodworkEntryScreen> {
                               child: TextField(
                                 controller: _valueCtrl,
                                 autofocus: true,
-                                keyboardType: const TextInputType
-                                    .numberWithOptions(decimal: true),
-                                style: _manrope(
-                                    fontSize: 40,
-                                    fontWeight: FontWeight.w700,
-                                    color: LifeTokens.inkPrimary),
-                                decoration: const InputDecoration(
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                      decimal: true,
+                                    ),
+                                style: _systemHeading(
+                                  context,
+                                  fontSize: 40,
+                                  fontWeight: FontWeight.w700,
+                                  color: LifePalette.of(context).inkPrimary,
+                                ),
+                                decoration: InputDecoration(
                                   border: InputBorder.none,
                                   isDense: true,
                                   contentPadding: EdgeInsets.zero,
                                   hintText: '0',
-                                  hintStyle:
-                                      TextStyle(color: LifeTokens.inkTertiary),
+                                  hintStyle: TextStyle(
+                                    color: LifePalette.of(context).inkTertiary,
+                                  ),
                                 ),
                               ),
                             ),
                             Padding(
                               padding: const EdgeInsets.only(bottom: 8),
-                              child: Text(_marker.unit,
-                                  style: _bodyMedium.copyWith(
-                                      color: LifeTokens.inkSecondary)),
+                              child: Text(
+                                _marker.unit,
+                                style: _bodyMedium(context).copyWith(
+                                  color: LifePalette.of(context).inkSecondary,
+                                ),
+                              ),
                             ),
                           ],
                         ),
@@ -300,18 +349,23 @@ class _BloodworkEntryScreenState extends ConsumerState<BloodworkEntryScreen> {
                     padding: const EdgeInsets.all(16),
                     child: Row(
                       children: [
-                        const Icon(Icons.calendar_today_rounded,
-                            size: 18, color: LifeTokens.inkSecondary),
+                        Icon(
+                          Icons.calendar_today_rounded,
+                          size: 18,
+                          color: LifePalette.of(context).inkSecondary,
+                        ),
                         const SizedBox(width: 12),
                         Text(
                           '${_date.day.toString().padLeft(2, '0')}.'
                           '${_date.month.toString().padLeft(2, '0')}.'
                           '${_date.year}',
-                          style: _bodyLarge,
+                          style: _bodyLarge(context),
                         ),
                         const Spacer(),
-                        const Icon(Icons.chevron_right_rounded,
-                            color: LifeTokens.inkTertiary),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          color: LifePalette.of(context).inkTertiary,
+                        ),
                       ],
                     ),
                   ),
@@ -322,11 +376,13 @@ class _BloodworkEntryScreenState extends ConsumerState<BloodworkEntryScreen> {
                     child: TextField(
                       controller: _noteCtrl,
                       maxLines: 3,
-                      style: _bodyLarge,
+                      style: _bodyLarge(context),
                       decoration: InputDecoration(
                         border: InputBorder.none,
-                        hintText: AppLocalizations.of(context)!.healthNoteOptionalHint,
-                        hintStyle: _bodyMedium,
+                        hintText: AppLocalizations.of(
+                          context,
+                        )!.healthNoteOptionalHint,
+                        hintStyle: _bodyMedium(context),
                       ),
                     ),
                   ),
@@ -361,29 +417,33 @@ class _LiveStatus extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: status.color.withValues(alpha: 0.1),
+        color: status.colorOf(LifePalette.of(context)).withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(LifeTokens.radiusSheet),
-        border: Border.all(color: status.color.withValues(alpha: 0.3)),
+        border: Border.all(
+          color: status.colorOf(LifePalette.of(context)).withValues(alpha: 0.3),
+        ),
       ),
       child: Row(
         children: [
           Container(
             width: 8,
             height: 8,
-            decoration:
-                BoxDecoration(shape: BoxShape.circle, color: status.color),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: status.colorOf(LifePalette.of(context)),
+            ),
           ),
           const SizedBox(width: 10),
-          Text(status.labelOf(AppLocalizations.of(context)!),
-              style: TextStyle(
-                  color: status.color,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600)),
-          const SizedBox(width: 8),
           Text(
-            _hint(context, status, marker),
-            style: _bodySmall,
+            status.labelOf(AppLocalizations.of(context)!),
+            style: TextStyle(
+              color: status.colorOf(LifePalette.of(context)),
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+            ),
           ),
+          const SizedBox(width: 8),
+          Text(_hint(context, status, marker), style: _bodySmall(context)),
         ],
       ),
     );
@@ -419,14 +479,18 @@ class _MarkerPickerSheetState extends State<_MarkerPickerSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final q = _query.toLowerCase().trim();
+    final q = catalogSearchKey(_query);
     final filtered = q.isEmpty
         ? kBloodMarkers
         : kBloodMarkers
-            .where((m) =>
-                m.name.toLowerCase().contains(q) ||
-                m.shortName.toLowerCase().contains(q))
-            .toList();
+              .where(
+                (m) =>
+                    catalogSearchKey(
+                      m.nameOf(AppLocalizations.of(context)!),
+                    ).contains(q) ||
+                    catalogSearchKey(m.shortName).contains(q),
+              )
+              .toList();
 
     return DraggableScrollableSheet(
       initialChildSize: 0.85,
@@ -438,7 +502,7 @@ class _MarkerPickerSheetState extends State<_MarkerPickerSheet> {
             width: 40,
             height: 4,
             decoration: BoxDecoration(
-              color: LifeTokens.inkTertiary,
+              color: LifePalette.of(context).inkTertiary,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -447,17 +511,18 @@ class _MarkerPickerSheetState extends State<_MarkerPickerSheet> {
             child: TextField(
               autofocus: false,
               onChanged: (v) => setState(() => _query = v),
-              style: _bodyLarge,
+              style: _bodyLarge(context),
               decoration: InputDecoration(
                 hintText: AppLocalizations.of(context)!.healthMarkerSearchHint,
-                hintStyle: _bodyMedium,
-                prefixIcon: const Icon(Icons.search_rounded,
-                    color: LifeTokens.inkTertiary),
+                hintStyle: _bodyMedium(context),
+                prefixIcon: Icon(
+                  Icons.search_rounded,
+                  color: LifePalette.of(context).inkTertiary,
+                ),
                 filled: true,
-                fillColor: LifeTokens.bgElevated,
+                fillColor: LifePalette.of(context).bgElevated,
                 border: OutlineInputBorder(
-                  borderRadius:
-                      BorderRadius.circular(LifeTokens.radiusSheet),
+                  borderRadius: BorderRadius.circular(LifeTokens.radiusSheet),
                   borderSide: BorderSide.none,
                 ),
               ),
@@ -474,49 +539,59 @@ class _MarkerPickerSheetState extends State<_MarkerPickerSheet> {
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: InkWell(
-                    borderRadius:
-                        BorderRadius.circular(LifeTokens.radiusSheet),
+                    borderRadius: BorderRadius.circular(LifeTokens.radiusSheet),
                     onTap: () => Navigator.of(ctx).pop(m),
                     child: Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
                         color: selected
-                            ? LifeTokens.accent.withValues(alpha: 0.1)
-                            : LifeTokens.bgElevated,
-                        borderRadius:
-                            BorderRadius.circular(LifeTokens.radiusSheet),
+                            ? LifePalette.of(
+                                context,
+                              ).accent.withValues(alpha: 0.1)
+                            : LifePalette.of(context).bgElevated,
+                        borderRadius: BorderRadius.circular(
+                          LifeTokens.radiusSheet,
+                        ),
                         border: Border.all(
                           color: selected
-                              ? LifeTokens.accent
-                              : LifeTokens.line,
+                              ? LifePalette.of(context).accent
+                              : LifePalette.of(context).line,
                         ),
                       ),
                       child: Row(
                         children: [
-                          Icon(m.category.icon,
-                              size: 18,
-                              color: selected
-                                  ? LifeTokens.accent
-                                  : LifeTokens.inkSecondary),
+                          Icon(
+                            m.category.icon,
+                            size: 18,
+                            color: selected
+                                ? LifePalette.of(context).accent
+                                : LifePalette.of(context).inkSecondary,
+                          ),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(m.name,
-                                    style: _manrope(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w600)),
                                 Text(
-                                    m.category
-                                        .labelOf(AppLocalizations.of(context)!),
-                                    style: _label.copyWith(
-                                        color: LifeTokens.inkTertiary)),
+                                  m.nameOf(AppLocalizations.of(context)!),
+                                  style: _systemHeading(
+                                    context,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                Text(
+                                  m.category.labelOf(
+                                    AppLocalizations.of(context)!,
+                                  ),
+                                  style: _label(context).copyWith(
+                                    color: LifePalette.of(context).inkTertiary,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
-                          Text(m.unit,
-                              style: _bodySmall),
+                          Text(m.unit, style: _bodySmall(context)),
                         ],
                       ),
                     ),

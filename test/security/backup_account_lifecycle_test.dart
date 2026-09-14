@@ -1,0 +1,411 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
+import 'package:lifeos/core/integrity/secure_wipe_service.dart';
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/services/account_deletion_service.dart';
+import 'package:lifeos/core/services/provider_credential_service.dart';
+import 'package:lifeos/core/services/provider_credential_store.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/backup_models.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/features/backup_restore/backup_restore_screen.dart';
+import 'package:lifeos/features/backup_restore/presentation/backup_restore_provider.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+// R69: every file and account below is synthetic. Production filesystem and
+// credential/key/widget/notification drivers never receive a write from here.
+class _BackupPaths extends PathProviderPlatform {
+  _BackupPaths(this.documents);
+
+  final String documents;
+  Completer<void>? entered;
+  Completer<void>? release;
+
+  @override
+  Future<String?> getApplicationDocumentsPath() async {
+    final gate = release;
+    if (gate != null) {
+      if (!entered!.isCompleted) entered!.complete();
+      await gate.future;
+    }
+    return documents;
+  }
+}
+
+List<ProviderDeletionReceipt> _credentialReceipts() => [
+  for (final provider in ProviderId.values)
+    ProviderDeletionReceipt(
+      provider: provider,
+      localDenyDurable: true,
+      runtimeDenied: true,
+      secureBytesRemoved: true,
+      bindingRemoved: true,
+      retryFrom: ProviderDeletionPhase.complete,
+    ),
+];
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late Directory fixture;
+  late Directory documents;
+  late Directory cache;
+  late PathProviderPlatform previousPaths;
+  late _BackupPaths paths;
+  late ProviderContainer container;
+  var localEffectsStarted = false;
+  final cipher = HiveAesCipher(List<int>.generate(32, (i) => i + 1));
+
+  setUp(() async {
+    fixture = await Directory.systemTemp.createTemp('lifeos_r69_backup_');
+    documents = await Directory('${fixture.path}/documents').create();
+    cache = await Directory('${fixture.path}/cache').create();
+    previousPaths = PathProviderPlatform.instance;
+    paths = _BackupPaths(documents.path);
+    PathProviderPlatform.instance = paths;
+    SharedPreferences.setMockInitialValues({});
+    FlutterSecureStorage.setMockInitialValues({});
+    EncryptedBoxOpener.debugCipherProvider = () async => cipher;
+    await HiveService.initForTesting('${fixture.path}/hive', cipher: cipher);
+    ScopeService.setCurrentUserId('user-a');
+    HiveService.debugBackupExportDirectory = null;
+    HiveService.debugBackupOperatingSystem = 'ios';
+    HiveService.debugBackupHomeDirectory = '${fixture.path}/external-home';
+    await Directory(HiveService.debugBackupHomeDirectory!).create();
+    await HiveService.writeSchemaVersion(4);
+    await HiveService.writeTracker('owner-secret', {
+      'id': 'owner-secret',
+      'title': 'R69 synthetic private note',
+      'sortOrder': 0,
+    });
+    localEffectsStarted = false;
+    container = ProviderContainer(
+      overrides: [
+        accountDeletionServiceProvider.overrideWith(
+          (ref) => AccountDeletionService(
+            ref,
+            deleteProviderCredentials: () async => _credentialReceipts(),
+            closeDatabase: () async {
+              localEffectsStarted = true;
+            },
+            resetEncryptionKeys: () async {},
+            deleteSyncKeys: (_) async {},
+            clearWidget: () async {},
+            cancelNotifications: () async {},
+          ),
+        ),
+      ],
+    );
+    await container.read(backupRestoreControllerProvider.future);
+  });
+
+  tearDown(() async {
+    container.dispose();
+    ScopeService.setCurrentUserId(null);
+    HiveService.debugBackupExportDirectory = null;
+    HiveService.debugBackupOperatingSystem = null;
+    HiveService.debugBackupHomeDirectory = null;
+    EncryptedBoxOpener.debugCipherProvider = null;
+    PathProviderPlatform.instance = previousPaths;
+    await Hive.close();
+    await fixture.delete(recursive: true);
+  });
+
+  BackupRestoreController controller() =>
+      container.read(backupRestoreControllerProvider.notifier);
+
+  BackupRestoreState state() =>
+      container.read(backupRestoreControllerProvider).requireValue;
+
+  Future<LocalWipeReceipt> wipe({String? userId = 'user-a'}) => container
+      .read(accountDeletionServiceProvider)
+      .wipeLocalDevice(userId: userId, documentsDir: documents);
+
+  Future<String> loadOwnedExport() async {
+    await controller().exportBackup();
+    final path = state().lastExportPath!;
+    await controller().loadPreviewFromPath(path);
+    expect(state().importJson, contains('R69 synthetic private note'));
+    expect(state().preview, isNotNull);
+    return path;
+  }
+
+  void expectNoCachedBackup() {
+    final current = state();
+    expect(current.importJson, isNull, reason: 'the old JSON must be revoked');
+    expect(current.importPath, isNull);
+    expect(current.preview, isNull);
+    expect(current.lastExportPath, isNull);
+    expect(current.lastExportAtEpochMs, isNull);
+    expect(current.isBusy, isFalse);
+  }
+
+  for (final os in ['ios', 'android']) {
+    test(
+      '$os account wipe removes all managed backup bytes and cached JSON',
+      () async {
+        HiveService.debugBackupOperatingSystem = os;
+        final exported = await loadOwnedExport();
+        // A restore creates a second, otherwise unreferenced safety export.
+        await HiveService.restoreBackupFromJson(
+          state().importJson!,
+          mode: RestoreMode.replace,
+        );
+        final root = Directory('${documents.path}/lifeos_backups');
+        expect((await root.list().toList()).length, greaterThanOrEqualTo(2));
+        final interrupted = await Directory(
+          '${root.path}/export_interrupted',
+        ).create();
+        await File(
+          '${interrupted.path}/backup.json.partial',
+        ).writeAsString('R69 partial secret');
+        final external = File('${documents.path}/user-saved-backup.json');
+        await external.writeAsString('keep-user-file');
+
+        final receipt = await wipe();
+
+        expect(
+          receipt.databaseFilesDeleted,
+          0,
+          reason: 'JSON is not a database file',
+        );
+        expect(await File(exported).exists(), isFalse);
+        expect(await root.exists(), isFalse);
+        expect(await external.readAsString(), 'keep-user-file');
+        expectNoCachedBackup();
+        await controller().restore();
+        expect(HiveService.readTrackers(), isEmpty);
+      },
+    );
+  }
+
+  test(
+    'corruption recovery removes managed JSON and revokes retained preview',
+    () async {
+      final path = await loadOwnedExport();
+      final external = File('${documents.path}/user-saved.json');
+      await external.writeAsString('external copy');
+      await SecureWipeService.wipeAllData(
+        documentsDir: documents,
+        tempDir: cache,
+      );
+      expect(await File(path).exists(), isFalse);
+      expectNoCachedBackup();
+      expect(await external.readAsString(), 'external copy');
+    },
+  );
+
+  test(
+    'scope A to B to A immediately revokes every retained representation',
+    () async {
+      await loadOwnedExport();
+      ScopeService.setCurrentUserId('user-b');
+      ScopeService.setCurrentUserId('user-a');
+      expectNoCachedBackup();
+    },
+  );
+
+  test(
+    'guest to guest wipe invalidates preview without an auth event',
+    () async {
+      ScopeService.setCurrentUserId(null);
+      await container.read(backupRestoreControllerProvider.future);
+      await HiveService.writeTracker('guest-secret', {
+        'id': 'guest-secret',
+        'title': 'guest',
+      });
+      await controller().exportBackup();
+      await controller().loadPreviewFromPath(state().lastExportPath!);
+      expect(state().importJson, contains('guest-secret'));
+      await wipe(userId: null);
+      expectNoCachedBackup();
+    },
+  );
+
+  test(
+    'wipe waits for an already started export before local effects',
+    () async {
+      paths.entered = Completer<void>();
+      paths.release = Completer<void>();
+      final exporting = controller().exportBackup();
+      await paths.entered!.future;
+      final wiping = wipe();
+      try {
+        await Future<void>.delayed(Duration.zero);
+        expect(
+          localEffectsStarted,
+          isFalse,
+          reason: 'no physical wipe may race the old writer',
+        );
+        await expectLater(
+          HiveService.exportBackupToFile(),
+          throwsA(isA<BackupOperationCancelled>()),
+        );
+        paths.release!.complete();
+        await exporting;
+        await wiping;
+        expect(
+          await Directory('${documents.path}/lifeos_backups').exists(),
+          isFalse,
+        );
+        expect(HiveService.readScopedMeta()['lastBackupPath'], isNull);
+        expectNoCachedBackup();
+      } finally {
+        if (!paths.release!.isCompleted) paths.release!.complete();
+        await exporting;
+        await wiping;
+      }
+    },
+  );
+
+  test(
+    'scope change during restore safety export cannot overwrite the next scope',
+    () async {
+      final json = await HiveService.exportBackupJson();
+      ScopeService.setCurrentUserId('user-b');
+      await HiveService.writeTracker('b-kept', {
+        'id': 'b-kept',
+        'title': 'B untouched',
+      });
+      ScopeService.setCurrentUserId('user-a');
+      paths.entered = Completer<void>();
+      paths.release = Completer<void>();
+      Object? failure;
+      final restoring =
+          HiveService.restoreBackupFromJson(
+            json,
+            mode: RestoreMode.replace,
+          ).catchError((Object error) {
+            failure = error;
+          });
+      await paths.entered!.future;
+      ScopeService.setCurrentUserId('user-b');
+      paths.release!.complete();
+      await restoring;
+      expect(
+        failure,
+        isNotNull,
+        reason: 'cancellation must escape the safety-export catch',
+      );
+      expect(HiveService.readTrackers().map((row) => row['id']), ['b-kept']);
+    },
+  );
+
+  test(
+    'a pending real file preview cannot publish across an account transition',
+    () async {
+      final path = await HiveService.exportBackupToFile();
+      final previewing = controller().loadPreviewFromPath(path);
+      // readAsString has started and cannot complete before this synchronous
+      // scope transition; no mocked JSON parser or timing-dependent sleep.
+      ScopeService.setCurrentUserId('user-b');
+      await previewing;
+      expectNoCachedBackup();
+    },
+  );
+
+  test(
+    'provider disposal revokes a pending file preview without early drain',
+    () async {
+      final path = await HiveService.exportBackupToFile();
+      final previewing = controller().loadPreviewFromPath(path);
+      container.dispose();
+      // Replace only the test handle; tearDown still disposes a live container.
+      container = ProviderContainer();
+      await previewing;
+      await container.read(backupRestoreControllerProvider.future);
+      expect(state().importJson, isNull);
+      expect(state().preview, isNull);
+    },
+  );
+
+  test(
+    'account wipe drains a restore stopped inside its safety export',
+    () async {
+      final json = await HiveService.exportBackupJson();
+      paths.entered = Completer<void>();
+      paths.release = Completer<void>();
+      Object? failure;
+      final restoring =
+          HiveService.restoreBackupFromJson(
+            json,
+            mode: RestoreMode.replace,
+          ).catchError((Object error) {
+            failure = error;
+          });
+      await paths.entered!.future;
+      final wiping = wipe();
+      try {
+        await Future<void>.delayed(Duration.zero);
+        expect(localEffectsStarted, isFalse);
+      } finally {
+        paths.release!.complete();
+        await restoring;
+        await wiping;
+      }
+      expect(failure, isA<BackupOperationCancelled>());
+      expect(HiveService.readTrackers(), isEmpty);
+      expect(
+        await Directory('${documents.path}/lifeos_backups').exists(),
+        isFalse,
+      );
+    },
+  );
+
+  test('a new explicit external import remains usable after wipe', () async {
+    final external = File('${fixture.path}/deliberately-saved.json');
+    await external.writeAsString(await HiveService.exportBackupJson());
+    await wipe();
+    await controller().loadPreviewFromPath(external.path);
+    await controller().restore();
+    expect(state().error, isNull);
+    expect(HiveService.readTrackers().map((row) => row['id']), [
+      'owner-secret',
+    ]);
+    expect(await external.exists(), isTrue);
+  });
+
+  test('macOS external output is preserved by account wipe', () async {
+    HiveService.debugBackupOperatingSystem = 'macos';
+    final path = await HiveService.exportBackupToFile();
+    final original = await File(path).readAsString();
+    await wipe();
+    expect(await File(path).readAsString(), original);
+  });
+
+  testWidgets(
+    'a mounted backup screen clears its pasted path on scope change',
+    (tester) async {
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const MaterialApp(
+            locale: Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: BackupRestoreScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byType(TextField),
+        '/old-private-backup.json',
+      );
+      ScopeService.setCurrentUserId('user-b');
+      await tester.pump();
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        isEmpty,
+      );
+    },
+  );
+}

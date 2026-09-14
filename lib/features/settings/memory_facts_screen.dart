@@ -24,11 +24,23 @@ class MemoryFactsScreen extends ConsumerStatefulWidget {
 class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
   final _controller = TextEditingController();
   String? _filter; // null = all
+  String _lastDraftText = '';
+  int _draftRevision = 0;
+  final _deleting = <String>{};
 
   @override
   void initState() {
     super.initState();
-    _controller.addListener(() => setState(() {}));
+    _controller.addListener(_onDraftChanged);
+  }
+
+  void _onDraftChanged() {
+    final text = _controller.text;
+    if (text != _lastDraftText) {
+      _lastDraftText = text;
+      _draftRevision++;
+    }
+    if (mounted) setState(() {});
   }
 
   @override
@@ -42,6 +54,7 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
   Future<void> _add() async {
     final text = _controller.text.trim();
     if (text.isEmpty || _classifying) return;
+    final submittedRevision = _draftRevision;
     // v2 L-029(a) — kategori/güven artık GERÇEKTEN hesaplanır (şema-bağlı
     // Gemma çıkarımı). Model yoksa kategorisiz + tam güvenle kaydedilir;
     // ekran da bunu vaat eder (eski sabit "%72 yaşam" balonu söküldü).
@@ -61,10 +74,44 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
           .read(memoryFactsProvider.notifier)
           .add(text, category: result.category, confidence: result.confidence);
       if (!mounted) return;
-      _controller.clear();
+      // Text equality is insufficient: A → B → A is a new edited draft.
+      if (_draftRevision == submittedRevision) _controller.clear();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context)!.settingsMemorySaveUnconfirmed,
+            ),
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _classifying = false);
     }
+  }
+
+  Future<void> _delete(String id) async {
+    if (_deleting.contains(id)) return;
+    setState(() => _deleting.add(id));
+    try {
+      final ok = await ref.read(memoryFactsProvider.notifier).delete(id);
+      if (!ok && mounted) _showDeleteError();
+    } catch (_) {
+      if (mounted) _showDeleteError();
+    } finally {
+      if (mounted) setState(() => _deleting.remove(id));
+    }
+  }
+
+  void _showDeleteError() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          AppLocalizations.of(context)!.settingsMemoryDeleteUnconfirmed,
+        ),
+      ),
+    );
   }
 
   @override
@@ -95,7 +142,7 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
     ];
 
     return Scaffold(
-      backgroundColor: LifeTokens.bgPrimary,
+      backgroundColor: LifePalette.of(context).bgPrimary,
       body: SafeArea(
         child: Column(
           children: [
@@ -106,17 +153,18 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
                 children: [
                   TextButton.icon(
                     onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.chevron_left,
                       size: 18,
-                      color: LifeTokens.inkSecondary,
+                      color: LifePalette.of(context).inkSecondary,
                     ),
                     label: Text(
                       // v2 L-031(f) — geri butonu sabit Türkçeydi.
                       AppLocalizations.of(context)!.settingsTopBarTitle,
-                      style: LifeType.body(
-                        context,
-                      ).copyWith(fontSize: 14, color: LifeTokens.inkSecondary),
+                      style: LifeType.body(context).copyWith(
+                        fontSize: 14,
+                        color: LifePalette.of(context).inkSecondary,
+                      ),
                     ),
                     style: TextButton.styleFrom(
                       padding: EdgeInsets.zero,
@@ -127,9 +175,10 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
                   const Spacer(),
                   Text(
                     '⋯',
-                    style: LifeType.body(
-                      context,
-                    ).copyWith(fontSize: 18, color: LifeTokens.inkSecondary),
+                    style: LifeType.body(context).copyWith(
+                      fontSize: 18,
+                      color: LifePalette.of(context).inkSecondary,
+                    ),
                   ),
                 ],
               ),
@@ -156,7 +205,7 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
                       Expanded(
                         child: Container(
                           decoration: BoxDecoration(
-                            color: LifeTokens.bgInset,
+                            color: LifePalette.of(context).bgInset,
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: TextField(
@@ -171,7 +220,7 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
                               hintStyle: LifeType.body(context).copyWith(
                                 fontSize: 15,
                                 fontStyle: FontStyle.italic,
-                                color: LifeTokens.inkTertiary,
+                                color: LifePalette.of(context).inkTertiary,
                               ),
                               border: InputBorder.none,
                               contentPadding: const EdgeInsets.symmetric(
@@ -190,8 +239,8 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
                           height: 40,
                           decoration: BoxDecoration(
                             color: _classifying
-                                ? LifeTokens.bgInset
-                                : LifeTokens.accent,
+                                ? LifePalette.of(context).bgInset
+                                : LifePalette.of(context).accent,
                             shape: BoxShape.circle,
                           ),
                           alignment: Alignment.center,
@@ -199,19 +248,19 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
                           // sürebiliyor; eskiden buton hiç değişmiyordu,
                           // kullanıcı basıyor ve hiçbir şey olmuyor sanıyordu.
                           child: _classifying
-                              ? const SizedBox(
+                              ? SizedBox(
                                   width: 16,
                                   height: 16,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
-                                    color: LifeTokens.inkTertiary,
+                                    color: LifePalette.of(context).inkTertiary,
                                   ),
                                 )
                               : Text(
                                   '+',
                                   style: LifeType.h1(context).copyWith(
                                     fontSize: 20,
-                                    color: LifeTokens.bgPrimary,
+                                    color: LifePalette.of(context).bgPrimary,
                                     fontWeight: FontWeight.w400,
                                   ),
                                 ),
@@ -229,7 +278,7 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
                         vertical: 12,
                       ),
                       decoration: BoxDecoration(
-                        color: LifeTokens.accentSoft,
+                        color: LifePalette.of(context).accentSoft,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
@@ -239,9 +288,10 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
                                 false)
                             ? l10n.settingsMemoryAddPreviewAi
                             : l10n.settingsMemoryAddPreviewNoAi,
-                        style: LifeType.aiVoice(
-                          context,
-                        ).copyWith(fontSize: 13, color: LifeTokens.inkPrimary),
+                        style: LifeType.aiVoice(context).copyWith(
+                          fontSize: 13,
+                          color: LifePalette.of(context).inkPrimary,
+                        ),
                       ),
                     ),
                   ],
@@ -267,7 +317,7 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
                             ),
                             decoration: BoxDecoration(
                               color: on
-                                  ? LifeTokens.inkPrimary
+                                  ? LifePalette.of(context).inkPrimary
                                   : Colors.transparent,
                               borderRadius: BorderRadius.circular(999),
                             ),
@@ -277,8 +327,8 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
                               style: LifeType.caption(context).copyWith(
                                 fontSize: 12,
                                 color: on
-                                    ? LifeTokens.bgPrimary
-                                    : LifeTokens.inkSecondary,
+                                    ? LifePalette.of(context).bgPrimary
+                                    : LifePalette.of(context).inkSecondary,
                               ),
                             ),
                           ),
@@ -297,25 +347,18 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
                         isLast: i == filtered.length - 1,
                         // v2 L-087: silme sonucu kontrol edilir — kutu
                         // kapalıyken sessiz sahte-başarı olmaz (KVKK).
-                        onDelete: () async {
-                          final ok = await ref
-                              .read(memoryFactsProvider.notifier)
-                              .delete(filtered[i].id);
-                          if (!ok && context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                  content:
-                                      Text(l10n.commonNotSavedSnack)),
-                            );
-                          }
-                        },
+                        onDelete: _deleting.contains(filtered[i].id)
+                            ? null
+                            : () => _delete(filtered[i].id),
                       ),
 
                   const SizedBox(height: 28),
                   Container(
                     padding: const EdgeInsets.only(top: 18),
-                    decoration: const BoxDecoration(
-                      border: Border(top: BorderSide(color: LifeTokens.line)),
+                    decoration: BoxDecoration(
+                      border: Border(
+                        top: BorderSide(color: LifePalette.of(context).line),
+                      ),
                     ),
                     child: Text(
                       l10n.settingsMemoryFooter,
@@ -335,7 +378,7 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
 class _FactRow extends StatelessWidget {
   final MemoryFact fact;
   final bool isLast;
-  final VoidCallback onDelete;
+  final VoidCallback? onDelete;
 
   const _FactRow({
     required this.fact,
@@ -362,12 +405,12 @@ class _FactRow extends StatelessWidget {
   /// kullanıyordu, yani kopyala-yapıştır kalıntısı). AI Hafıza kartındaki
   /// kategori rozeti 10 dilde Türkçe basılıyordu.
   String _label(AppLocalizations l10n, String? cat) => switch (cat) {
-        'health' => l10n.settingsDomainHealth,
-        'finance' => l10n.settingsDomainFinance,
-        'education' => l10n.settingsDomainEducation,
-        'vehicle' => l10n.settingsDomainVehicle,
-        _ => l10n.settingsDomainLife,
-      };
+    'health' => l10n.settingsDomainHealth,
+    'finance' => l10n.settingsDomainFinance,
+    'education' => l10n.settingsDomainEducation,
+    'vehicle' => l10n.settingsDomainVehicle,
+    _ => l10n.settingsDomainLife,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -377,9 +420,9 @@ class _FactRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 14),
       decoration: BoxDecoration(
         border: Border(
-          top: const BorderSide(color: LifeTokens.line),
+          top: BorderSide(color: LifePalette.of(context).line),
           bottom: isLast
-              ? const BorderSide(color: LifeTokens.line)
+              ? BorderSide(color: LifePalette.of(context).line)
               : BorderSide.none,
         ),
       ),
@@ -395,7 +438,7 @@ class _FactRow extends StatelessWidget {
                 style: LifeType.numCaption(context).copyWith(
                   fontSize: 10,
                   letterSpacing: 0.06 * 10,
-                  color: LifeTokens.domain(domain),
+                  color: LifePalette.of(context).domain(domain),
                 ),
               ),
             ),
@@ -407,13 +450,14 @@ class _FactRow extends StatelessWidget {
               children: [
                 Text(
                   '"${fact.content}"',
-                  style: LifeType.aiVoice(
-                    context,
-                  ).copyWith(fontSize: 14, color: LifeTokens.inkPrimary),
+                  style: LifeType.aiVoice(context).copyWith(
+                    fontSize: 14,
+                    color: LifePalette.of(context).inkPrimary,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  _meta(fact),
+                  _meta(context, fact),
                   style: LifeType.caption(context).copyWith(fontSize: 11),
                 ),
               ],
@@ -429,9 +473,10 @@ class _FactRow extends StatelessWidget {
               padding: const EdgeInsets.only(top: 3),
               child: Text(
                 '%${(fact.confidence * 100).round()}',
-                style: LifeType.numCaption(
-                  context,
-                ).copyWith(fontSize: 11, color: LifeTokens.inkTertiary),
+                style: LifeType.numCaption(context).copyWith(
+                  fontSize: 11,
+                  color: LifePalette.of(context).inkTertiary,
+                ),
               ),
             ),
           const SizedBox(width: 8),
@@ -439,9 +484,10 @@ class _FactRow extends StatelessWidget {
             onTap: onDelete,
             child: Text(
               '×',
-              style: LifeType.body(
-                context,
-              ).copyWith(fontSize: 14, color: LifeTokens.inkTertiary),
+              style: LifeType.body(context).copyWith(
+                fontSize: 14,
+                color: LifePalette.of(context).inkTertiary,
+              ),
             ),
           ),
         ],
@@ -449,11 +495,11 @@ class _FactRow extends StatelessWidget {
     );
   }
 
-  String _meta(MemoryFact f) {
+  String _meta(BuildContext context, MemoryFact f) {
     final added = f.addedAt.length >= 10
         ? f.addedAt.substring(0, 10)
         : f.addedAt;
-    return 'eklendi $added';
+    return AppLocalizations.of(context)!.settingsMemoryAddedOn(added);
   }
 }
 
@@ -467,10 +513,10 @@ class _EmptyState extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 36),
         child: Text(
-          '"Bu kategoride henüz bir şey kaydedilmedi."',
+          AppLocalizations.of(context)!.settingsMemoryCategoryEmpty,
           style: LifeType.aiVoice(
             context,
-          ).copyWith(fontSize: 14, color: LifeTokens.inkTertiary),
+          ).copyWith(fontSize: 14, color: LifePalette.of(context).inkTertiary),
         ),
       );
     }
@@ -481,21 +527,22 @@ class _EmptyState extends StatelessWidget {
         children: [
           Container(
             padding: const EdgeInsets.only(left: 14),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               border: Border(
-                left: BorderSide(color: LifeTokens.line, width: 2),
+                left: BorderSide(color: LifePalette.of(context).line, width: 2),
               ),
             ),
             child: Text(
-              '"Henüz seninle ilgili bir şey hatırlamıyorum. Kullandıkça öğrenirim — ya da yukarıdaki kutuya bir şey yazarsın."',
-              style: LifeType.aiVoice(
-                context,
-              ).copyWith(fontSize: 16, color: LifeTokens.inkSecondary),
+              AppLocalizations.of(context)!.settingsMemoryEmpty,
+              style: LifeType.aiVoice(context).copyWith(
+                fontSize: 16,
+                color: LifePalette.of(context).inkSecondary,
+              ),
             ),
           ),
           const SizedBox(height: 22),
           Text(
-            'Örnek: "Laktoz hassasım", "Sabah 9–11 odağım yüksek", "Pazartesi motivasyonum düşük".',
+            AppLocalizations.of(context)!.settingsMemoryExamples,
             style: LifeType.caption(context).copyWith(fontSize: 13),
           ),
         ],

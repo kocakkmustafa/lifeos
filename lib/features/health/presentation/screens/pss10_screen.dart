@@ -99,14 +99,22 @@ class _PSS10ScreenState extends ConsumerState<PSS10Screen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: LifeTokens.bgPrimary,
+      backgroundColor: LifePalette.of(context).bgPrimary,
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context)!.healthPss10ScreenTitle,
-            style: const TextStyle(
-                color: LifeTokens.inkPrimary, fontWeight: FontWeight.w600)),
-        backgroundColor: LifeTokens.bgPrimary, scrolledUnderElevation: 0,
+        title: Text(
+          AppLocalizations.of(context)!.healthPss10ScreenTitle,
+          style: TextStyle(
+            color: LifePalette.of(context).inkPrimary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        backgroundColor: LifePalette.of(context).bgPrimary,
+        scrolledUnderElevation: 0,
         elevation: 0,
-        iconTheme: const IconThemeData(color: LifeTokens.inkPrimary, size: 18),
+        iconTheme: IconThemeData(
+          color: LifePalette.of(context).inkPrimary,
+          size: 18,
+        ),
       ),
       body: _submitted ? _buildResult() : _buildQuestionnaire(),
     );
@@ -116,10 +124,10 @@ class _PSS10ScreenState extends ConsumerState<PSS10Screen> {
     final l10n = AppLocalizations.of(context)!;
     final interpretation = _pss10Interpretation(l10n, _total!);
     final color = _total! <= 13
-        ? LifeTokens.success
+        ? LifePalette.of(context).success
         : _total! <= 26
-            ? LifeTokens.warning
-            : LifeTokens.danger;
+        ? LifePalette.of(context).warning
+        : LifePalette.of(context).danger;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
@@ -128,35 +136,50 @@ class _PSS10ScreenState extends ConsumerState<PSS10Screen> {
           GlassHealthCard(
             child: Column(
               children: [
-                const Icon(Icons.check_circle,
-                    color: LifeTokens.success, size: 48),
+                Icon(
+                  Icons.check_circle,
+                  color: LifePalette.of(context).success,
+                  size: 48,
+                ),
                 const SizedBox(height: 12),
-                Text(l10n.healthPss10ResultTitle,
-                    style: const TextStyle(
-                        color: LifeTokens.inkSecondary, fontSize: 14)),
+                Text(
+                  l10n.healthPss10ResultTitle,
+                  style: TextStyle(
+                    color: LifePalette.of(context).inkSecondary,
+                    fontSize: 14,
+                  ),
+                ),
                 const SizedBox(height: 8),
                 Text(
                   '$_total / 40',
                   style: TextStyle(
-                      color: color, fontSize: 48, fontWeight: FontWeight.w800),
+                    color: color,
+                    fontSize: 48,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
                 const SizedBox(height: 8),
-                Text(interpretation,
-                    style: TextStyle(
-                        color: color,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600)),
+                Text(
+                  interpretation,
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
                 const SizedBox(height: 16),
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: LifeTokens.bgInset,
+                    color: LifePalette.of(context).bgInset,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
                     l10n.healthPss10ResultDisclaimer,
-                    style: const TextStyle(
-                        color: LifeTokens.inkSecondary, fontSize: 11),
+                    style: TextStyle(
+                      color: LifePalette.of(context).inkSecondary,
+                      fontSize: 11,
+                    ),
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -166,10 +189,11 @@ class _PSS10ScreenState extends ConsumerState<PSS10Screen> {
                   child: ElevatedButton(
                     onPressed: () => Navigator.pop(context),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: LifeTokens.accentSoft,
-                      foregroundColor: LifeTokens.accent,
+                      backgroundColor: LifePalette.of(context).accentSoft,
+                      foregroundColor: LifePalette.of(context).accent,
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12)),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
                     child: Text(l10n.healthPss10Done),
                   ),
@@ -180,10 +204,11 @@ class _PSS10ScreenState extends ConsumerState<PSS10Screen> {
           const SizedBox(height: 12),
           Text(
             l10n.healthPss10Reference,
-            style: const TextStyle(
-                color: LifeTokens.inkTertiary,
-                fontSize: 9,
-                fontStyle: FontStyle.italic),
+            style: TextStyle(
+              color: LifePalette.of(context).inkTertiary,
+              fontSize: 9,
+              fontStyle: FontStyle.italic,
+            ),
             textAlign: TextAlign.center,
           ),
         ],
@@ -198,8 +223,10 @@ class _PSS10ScreenState extends ConsumerState<PSS10Screen> {
         // Progress indicator
         LinearProgressIndicator(
           value: _responses.where((r) => r != null).length / 10,
-          backgroundColor: LifeTokens.bgInset,
-          valueColor: const AlwaysStoppedAnimation<Color>(LifeTokens.accent),
+          backgroundColor: LifePalette.of(context).bgInset,
+          valueColor: AlwaysStoppedAnimation<Color>(
+            LifePalette.of(context).accent,
+          ),
         ),
         Expanded(
           child: SingleChildScrollView(
@@ -209,31 +236,35 @@ class _PSS10ScreenState extends ConsumerState<PSS10Screen> {
               children: [
                 Text(
                   l10n.healthPss10Heading,
-                  style: const TextStyle(
-                      color: LifeTokens.inkPrimary,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    color: LifePalette.of(context).inkPrimary,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   l10n.healthPss10Instructions,
-                  style: const TextStyle(
-                      color: LifeTokens.inkSecondary, fontSize: 12),
+                  style: TextStyle(
+                    color: LifePalette.of(context).inkSecondary,
+                    fontSize: 12,
+                  ),
                 ),
                 const SizedBox(height: 16),
                 ...List.generate(10, (index) {
-                  final isReverse =
-                      PSS10Questions.reverseIndices.contains(index);
+                  final isReverse = PSS10Questions.reverseIndices.contains(
+                    index,
+                  );
                   return Container(
                     margin: const EdgeInsets.only(bottom: 16),
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: LifeTokens.bgInset,
+                      color: LifePalette.of(context).bgInset,
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
                         color: _responses[index] != null
-                            ? LifeTokens.accent
-                            : LifeTokens.line,
+                            ? LifePalette.of(context).accent
+                            : LifePalette.of(context).line,
                       ),
                     ),
                     child: Column(
@@ -244,17 +275,20 @@ class _PSS10ScreenState extends ConsumerState<PSS10Screen> {
                           children: [
                             Text(
                               '${index + 1}.',
-                              style: const TextStyle(
-                                  color: LifeTokens.accent,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.bold),
+                              style: TextStyle(
+                                color: LifePalette.of(context).accent,
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 _pss10QuestionText(l10n, index),
-                                style: const TextStyle(
-                                    color: LifeTokens.inkPrimary, fontSize: 13),
+                                style: TextStyle(
+                                  color: LifePalette.of(context).inkPrimary,
+                                  fontSize: 13,
+                                ),
                               ),
                             ),
                           ],
@@ -264,10 +298,11 @@ class _PSS10ScreenState extends ConsumerState<PSS10Screen> {
                             padding: const EdgeInsets.only(top: 4, left: 20),
                             child: Text(
                               l10n.healthPss10ReverseScored,
-                              style: const TextStyle(
-                                  color: LifeTokens.inkTertiary,
-                                  fontSize: 9,
-                                  fontStyle: FontStyle.italic),
+                              style: TextStyle(
+                                color: LifePalette.of(context).inkTertiary,
+                                fontSize: 9,
+                                fontStyle: FontStyle.italic,
+                              ),
                             ),
                           ),
                         const SizedBox(height: 10),
@@ -280,24 +315,26 @@ class _PSS10ScreenState extends ConsumerState<PSS10Screen> {
                                   setState(() => _responses[index] = optIdx),
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 6),
+                                  horizontal: 10,
+                                  vertical: 6,
+                                ),
                                 decoration: BoxDecoration(
                                   color: selected
-                                      ? LifeTokens.accentSoft
-                                      : LifeTokens.bgPrimary,
+                                      ? LifePalette.of(context).accentSoft
+                                      : LifePalette.of(context).bgPrimary,
                                   borderRadius: BorderRadius.circular(8),
                                   border: Border.all(
                                     color: selected
-                                        ? LifeTokens.accent
-                                        : LifeTokens.line,
+                                        ? LifePalette.of(context).accent
+                                        : LifePalette.of(context).line,
                                   ),
                                 ),
                                 child: Text(
                                   _pss10OptionText(l10n, optIdx),
                                   style: TextStyle(
                                     color: selected
-                                        ? LifeTokens.accent
-                                        : LifeTokens.inkSecondary,
+                                        ? LifePalette.of(context).accent
+                                        : LifePalette.of(context).inkSecondary,
                                     fontSize: 11,
                                     fontWeight: selected
                                         ? FontWeight.w600
@@ -318,18 +355,24 @@ class _PSS10ScreenState extends ConsumerState<PSS10Screen> {
                   child: ElevatedButton(
                     onPressed: _allAnswered ? _submit : null,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: LifeTokens.accentSoft,
-                      foregroundColor: LifeTokens.accent,
-                      disabledBackgroundColor: LifeTokens.bgInset,
-                      disabledForegroundColor: LifeTokens.inkTertiary,
+                      backgroundColor: LifePalette.of(context).accentSoft,
+                      foregroundColor: LifePalette.of(context).accent,
+                      disabledBackgroundColor: LifePalette.of(context).bgInset,
+                      disabledForegroundColor: LifePalette.of(
+                        context,
+                      ).inkTertiary,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14)),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                     ),
-                    child: Text(_allAnswered
-                        ? l10n.healthPss10Submit
-                        : l10n.healthPss10AnsweredCount(
-                            _responses.where((r) => r != null).length)),
+                    child: Text(
+                      _allAnswered
+                          ? l10n.healthPss10Submit
+                          : l10n.healthPss10AnsweredCount(
+                              _responses.where((r) => r != null).length,
+                            ),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 40),

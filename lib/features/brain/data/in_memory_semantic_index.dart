@@ -6,6 +6,8 @@ import 'package:lifeos/features/brain/domain/semantic_index.dart';
 class InMemorySemanticIndex implements SemanticIndex {
   final Map<String, List<double>> _vectors = {};
 
+  void clear() => _vectors.clear();
+
   @override
   Future<void> put(String cellId, List<double> vector) async {
     _vectors[cellId] = vector;

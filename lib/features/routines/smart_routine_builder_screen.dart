@@ -49,8 +49,9 @@ class _SmartRoutineBuilderScreenState
   // v2 L-031(b) — eskiden TÜRKÇE ön-dolu ('Her gün') idi ve bu değer
   // DB'ye yazılıyordu: kullanıcı hangi dilde olursa olsun veriye Türkçe
   // sızıyordu. Artık kanonik anahtar tutulur, etiket çeviriden gelir.
-  final _frequencyController =
-      TextEditingController(text: RoutineFrequency.daily);
+  final _frequencyController = TextEditingController(
+    text: RoutineFrequency.daily,
+  );
   String _moduleType = 'life';
   String _frequencyType = 'daily';
   final Set<int> _specificDays = <int>{}; // Mon=1 .. Sun=7
@@ -66,7 +67,8 @@ class _SmartRoutineBuilderScreenState
   String? _suggestedReminder;
 
   // RoutineType discriminator + per-type fields (faz 1.2.1 + 1.2.2)
-  String _routineKind = 'checkbox'; // checkbox | quantity | duration | targetByDate | avoid
+  String _routineKind =
+      'checkbox'; // checkbox | quantity | duration | targetByDate | avoid
   final _targetUnitController = TextEditingController();
   final _targetValueController = TextEditingController();
   DateTime? _targetDeadline; // for targetByDate
@@ -126,10 +128,14 @@ class _SmartRoutineBuilderScreenState
     if (r == null) {
       if (!mounted) return;
       setState(() => _loading = false);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        behavior: SnackBarBehavior.floating,
-        content: Text(AppLocalizations.of(context)!.routinesBuilderNotFoundSnack),
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          content: Text(
+            AppLocalizations.of(context)!.routinesBuilderNotFoundSnack,
+          ),
+        ),
+      );
       return;
     }
     final meta = await repo.metadataFor(widget.editingRoutineId!);
@@ -158,10 +164,8 @@ class _SmartRoutineBuilderScreenState
             kind == 'duration' ||
             kind == 'targetByDate') {
           _routineKind = kind!;
-          _targetValueController.text =
-              (typeMeta['target'] ?? '').toString();
-          _targetUnitController.text =
-              (typeMeta['unit'] as String?) ?? '';
+          _targetValueController.text = (typeMeta['target'] ?? '').toString();
+          _targetUnitController.text = (typeMeta['unit'] as String?) ?? '';
           final deadlineRaw = typeMeta['deadline'] as String?;
           if (kind == 'targetByDate' && deadlineRaw != null) {
             _targetDeadline = DateTime.tryParse(deadlineRaw);
@@ -290,7 +294,6 @@ class _SmartRoutineBuilderScreenState
     }
   }
 
-
   @override
   void dispose() {
     _nameController.dispose();
@@ -305,17 +308,21 @@ class _SmartRoutineBuilderScreenState
     final l10n = AppLocalizations.of(context)!;
     final name = _nameController.text.trim();
     if (name.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        behavior: SnackBarBehavior.floating,
-        content: Text(l10n.routinesBuilderNameRequiredSnack),
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          content: Text(l10n.routinesBuilderNameRequiredSnack),
+        ),
+      );
       return;
     }
     if (_frequencyType == 'weekly_specific_days' && _specificDays.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        behavior: SnackBarBehavior.floating,
-        content: Text(l10n.routinesBuilderPickDaySnack),
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          content: Text(l10n.routinesBuilderPickDaySnack),
+        ),
+      );
       return;
     }
 
@@ -355,8 +362,7 @@ class _SmartRoutineBuilderScreenState
       if (_isEdit) {
         // Read-modify-write the metadata so we don't clobber keys other
         // fazes will eventually own.
-        final existingMeta =
-            await repo.metadataFor(widget.editingRoutineId!);
+        final existingMeta = await repo.metadataFor(widget.editingRoutineId!);
         if (_reminderTime != null) {
           existingMeta['reminderTime'] = _formatTime(_reminderTime!);
         } else {
@@ -406,8 +412,7 @@ class _SmartRoutineBuilderScreenState
       // notification when the routine has a reminderTime set.
       final notifSvc = ref.read(routineNotificationServiceProvider);
       if (_isEdit) {
-        final updated =
-            await repo.byId(widget.editingRoutineId!);
+        final updated = await repo.byId(widget.editingRoutineId!);
         if (updated != null) {
           await notifSvc.cancel(updated.id);
           await notifSvc.schedule(updated);
@@ -423,21 +428,27 @@ class _SmartRoutineBuilderScreenState
       // ignore: unused_result
       ref.refresh(activeRoutinesProvider);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        behavior: SnackBarBehavior.floating,
-        content: Text(_isEdit
-            ? l10n.routinesUpdatedSnack(name)
-            : l10n.routinesCreatedSnack(name)),
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          content: Text(
+            _isEdit
+                ? l10n.routinesUpdatedSnack(name)
+                : l10n.routinesCreatedSnack(name),
+          ),
+        ),
+      );
       context.pop();
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: LifeTokens.danger,
-        content: Text(l10n.routinesBuilderSaveFailedSnack('$e')),
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: LifePalette.of(context).danger,
+          content: Text(l10n.routinesBuilderSaveFailedSnack('$e')),
+        ),
+      );
     }
   }
 
@@ -453,17 +464,19 @@ class _SmartRoutineBuilderScreenState
 
     return LifePageScaffold(
       topBar: LifeTopBar(
-          leftLabel: _isEdit
-              ? l10n.routinesBuilderEditTopBar
-              : l10n.routinesBuilderNewTopBar),
+        leftLabel: _isEdit
+            ? l10n.routinesBuilderEditTopBar
+            : l10n.routinesBuilderNewTopBar,
+      ),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
         children: [
           Text(
-              _isEdit
-                  ? l10n.routinesBuilderEditHeading
-                  : l10n.routinesBuilderNewHeading,
-              style: LifeType.h1(context).copyWith(fontSize: 26)),
+            _isEdit
+                ? l10n.routinesBuilderEditHeading
+                : l10n.routinesBuilderNewHeading,
+            style: LifeType.h1(context).copyWith(fontSize: 26),
+          ),
           const SizedBox(height: 6),
           Text(
             _isEdit
@@ -498,7 +511,9 @@ class _SmartRoutineBuilderScreenState
             controller: _identityController,
             textInputAction: TextInputAction.next,
             decoration: _inputDecoration(
-                context, l10n.routinesBuilderIdentityHint),
+              context,
+              l10n.routinesBuilderIdentityHint,
+            ),
             style: LifeType.body(context),
             minLines: 1,
             maxLines: 2,
@@ -506,20 +521,22 @@ class _SmartRoutineBuilderScreenState
           const SizedBox(height: LifeTokens.space5),
 
           // AI mentor suggestion (live, rule-based — Gemini swap in faz 1.4.1)
-          Builder(builder: (ctx) {
-            final suggestion = ref
-                .read(aiRoutineSuggesterProvider)
-                .suggest(
-                  name: _nameController.text,
-                  moduleType: _moduleType,
-                  frequencyType: _frequencyType,
-                );
-            if (suggestion == null) return const SizedBox.shrink();
-            return Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: _SuggestionCard(suggestion: suggestion),
-            );
-          }),
+          Builder(
+            builder: (ctx) {
+              final suggestion = ref
+                  .read(aiRoutineSuggesterProvider)
+                  .suggest(
+                    name: _nameController.text,
+                    moduleType: _moduleType,
+                    frequencyType: _frequencyType,
+                  );
+              if (suggestion == null) return const SizedBox.shrink();
+              return Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: _SuggestionCard(suggestion: suggestion),
+              );
+            },
+          ),
           const SizedBox(height: LifeTokens.space5),
 
           // 2. Routine type (Checkbox / Quantity / Duration)
@@ -544,9 +561,9 @@ class _SmartRoutineBuilderScreenState
             Container(
               padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
               decoration: BoxDecoration(
-                color: LifeTokens.bgInset,
+                color: LifePalette.of(context).bgInset,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: LifeTokens.line),
+                border: Border.all(color: LifePalette.of(context).line),
               ),
               child: Text(
                 l10n.routinesAvoidExplainer,
@@ -557,64 +574,83 @@ class _SmartRoutineBuilderScreenState
           // Conditional sub-fields for non-checkbox types
           if (_routineKind == 'quantity') ...[
             const SizedBox(height: 10),
-            Row(children: [
-              Expanded(
-                flex: 2,
-                child: TextField(
-                  controller: _targetValueController,
-                  keyboardType: TextInputType.number,
-                  decoration: _inputDecoration(context, l10n.routinesTargetHint3),
-                  style: LifeType.body(context),
+            Row(
+              children: [
+                Expanded(
+                  flex: 2,
+                  child: TextField(
+                    controller: _targetValueController,
+                    keyboardType: TextInputType.number,
+                    decoration: _inputDecoration(
+                      context,
+                      l10n.routinesTargetHint3,
+                    ),
+                    style: LifeType.body(context),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                flex: 3,
-                child: TextField(
-                  controller: _targetUnitController,
-                  decoration: _inputDecoration(context, l10n.routinesUnitHintGlass),
-                  style: LifeType.body(context),
+                const SizedBox(width: 8),
+                Expanded(
+                  flex: 3,
+                  child: TextField(
+                    controller: _targetUnitController,
+                    decoration: _inputDecoration(
+                      context,
+                      l10n.routinesUnitHintGlass,
+                    ),
+                    style: LifeType.body(context),
+                  ),
                 ),
-              ),
-            ]),
+              ],
+            ),
           ] else if (_routineKind == 'duration') ...[
             const SizedBox(height: 10),
             TextField(
               controller: _targetValueController,
               keyboardType: TextInputType.number,
-              decoration: _inputDecoration(context, l10n.routinesDurationHint20),
+              decoration: _inputDecoration(
+                context,
+                l10n.routinesDurationHint20,
+              ),
               style: LifeType.body(context),
             ),
           ] else if (_routineKind == 'targetByDate') ...[
             const SizedBox(height: 10),
-            Row(children: [
-              Expanded(
-                flex: 2,
-                child: TextField(
-                  controller: _targetValueController,
-                  keyboardType: TextInputType.number,
-                  decoration: _inputDecoration(context, l10n.routinesTargetHint5),
-                  style: LifeType.body(context),
+            Row(
+              children: [
+                Expanded(
+                  flex: 2,
+                  child: TextField(
+                    controller: _targetValueController,
+                    keyboardType: TextInputType.number,
+                    decoration: _inputDecoration(
+                      context,
+                      l10n.routinesTargetHint5,
+                    ),
+                    style: LifeType.body(context),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                flex: 3,
-                child: TextField(
-                  controller: _targetUnitController,
-                  decoration: _inputDecoration(context, l10n.routinesUnitHintKg),
-                  style: LifeType.body(context),
+                const SizedBox(width: 8),
+                Expanded(
+                  flex: 3,
+                  child: TextField(
+                    controller: _targetUnitController,
+                    decoration: _inputDecoration(
+                      context,
+                      l10n.routinesUnitHintKg,
+                    ),
+                    style: LifeType.body(context),
+                  ),
                 ),
-              ),
-            ]),
+              ],
+            ),
             const SizedBox(height: 8),
             GestureDetector(
               onTap: () async {
                 final now = DateTime.now();
                 final picked = await showDatePicker(
                   context: context,
-                  initialDate: _targetDeadline ??
-                      now.add(const Duration(days: 30)),
+                  initialDate:
+                      _targetDeadline ?? now.add(const Duration(days: 30)),
                   firstDate: now,
                   lastDate: now.add(const Duration(days: 365 * 5)),
                 );
@@ -622,39 +658,52 @@ class _SmartRoutineBuilderScreenState
               },
               child: Container(
                 padding: const EdgeInsets.symmetric(
-                    horizontal: 14, vertical: 12),
+                  horizontal: 14,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
-                  color: LifeTokens.accentSoft.withValues(alpha: 0.35),
+                  color: LifePalette.of(
+                    context,
+                  ).accentSoft.withValues(alpha: 0.35),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Row(children: [
-                  Icon(Icons.event,
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.event,
                       size: 18,
                       color: _targetDeadline == null
-                          ? LifeTokens.inkSecondary
-                          : LifeTokens.accent),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      _targetDeadline == null
-                          ? l10n.routinesPickEndDate
-                          : l10n.routinesEndDate(_targetDeadline!.day,
-                              _targetDeadline!.month, _targetDeadline!.year),
-                      style: LifeType.body(context).copyWith(
-                        color: _targetDeadline == null
-                            ? LifeTokens.inkSecondary
-                            : LifeTokens.inkPrimary,
+                          ? LifePalette.of(context).inkSecondary
+                          : LifePalette.of(context).accent,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        _targetDeadline == null
+                            ? l10n.routinesPickEndDate
+                            : l10n.routinesEndDate(
+                                _targetDeadline!.day,
+                                _targetDeadline!.month,
+                                _targetDeadline!.year,
+                              ),
+                        style: LifeType.body(context).copyWith(
+                          color: _targetDeadline == null
+                              ? LifePalette.of(context).inkSecondary
+                              : LifePalette.of(context).inkPrimary,
+                        ),
                       ),
                     ),
-                  ),
-                  if (_targetDeadline != null)
-                    GestureDetector(
-                      onTap: () =>
-                          setState(() => _targetDeadline = null),
-                      child: const Icon(Icons.close,
-                          size: 16, color: LifeTokens.inkSecondary),
-                    ),
-                ]),
+                    if (_targetDeadline != null)
+                      GestureDetector(
+                        onTap: () => setState(() => _targetDeadline = null),
+                        child: Icon(
+                          Icons.close,
+                          size: 16,
+                          color: LifePalette.of(context).inkSecondary,
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
           ],
@@ -672,8 +721,7 @@ class _SmartRoutineBuilderScreenState
                 icon: opt.$3,
                 selected: opt.$1 == _healthSource,
                 onTap: () => setState(
-                  () => _healthSource =
-                      opt.$1 == _healthSource ? null : opt.$1,
+                  () => _healthSource = opt.$1 == _healthSource ? null : opt.$1,
                 ),
               );
             }).toList(),
@@ -683,19 +731,16 @@ class _SmartRoutineBuilderScreenState
             Container(
               padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
               decoration: BoxDecoration(
-                color: LifeTokens.bgInset,
+                color: LifePalette.of(context).bgInset,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: LifeTokens.line),
+                border: Border.all(color: LifePalette.of(context).line),
               ),
-              child: Text(
-                switch (_healthSource!) {
-                  'steps' => l10n.routinesHealthStepsExplainer,
-                  'sleep' => l10n.routinesHealthSleepExplainer,
-                  'workout' => l10n.routinesHealthWorkoutExplainer,
-                  _ => '',
-                },
-                style: LifeType.caption(context).copyWith(height: 1.4),
-              ),
+              child: Text(switch (_healthSource!) {
+                'steps' => l10n.routinesHealthStepsExplainer,
+                'sleep' => l10n.routinesHealthSleepExplainer,
+                'workout' => l10n.routinesHealthWorkoutExplainer,
+                _ => '',
+              }, style: LifeType.caption(context).copyWith(height: 1.4)),
             ),
           ],
           const SizedBox(height: LifeTokens.space5),
@@ -721,41 +766,43 @@ class _SmartRoutineBuilderScreenState
           // 3. Frequency type
           _SectionLabel(l10n.routinesFrequencyLabel),
           const SizedBox(height: 8),
-          Row(children: [
-            Expanded(
-              child: _SegmentBtn(
-                label: l10n.routinesFreqDailySegment,
-                selected: _frequencyType == 'daily',
-                onTap: () {
-                  setState(() {
-                    _frequencyType = 'daily';
-                    _specificDays.clear();
-                    if (_frequencyController.text.trim() ==
-                        RoutineFrequency.specificDays) {
-                      _frequencyController.text = RoutineFrequency.daily;
-                    }
-                  });
-                },
+          Row(
+            children: [
+              Expanded(
+                child: _SegmentBtn(
+                  label: l10n.routinesFreqDailySegment,
+                  selected: _frequencyType == 'daily',
+                  onTap: () {
+                    setState(() {
+                      _frequencyType = 'daily';
+                      _specificDays.clear();
+                      if (_frequencyController.text.trim() ==
+                          RoutineFrequency.specificDays) {
+                        _frequencyController.text = RoutineFrequency.daily;
+                      }
+                    });
+                  },
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: _SegmentBtn(
-                label: l10n.routinesFreqSpecificDaysSegment,
-                selected: _frequencyType == 'weekly_specific_days',
-                onTap: () {
-                  setState(() {
-                    _frequencyType = 'weekly_specific_days';
-                    if (_frequencyController.text.trim() ==
-                        RoutineFrequency.daily) {
-                      _frequencyController.text =
-                          RoutineFrequency.specificDays;
-                    }
-                  });
-                },
+              const SizedBox(width: 8),
+              Expanded(
+                child: _SegmentBtn(
+                  label: l10n.routinesFreqSpecificDaysSegment,
+                  selected: _frequencyType == 'weekly_specific_days',
+                  onTap: () {
+                    setState(() {
+                      _frequencyType = 'weekly_specific_days';
+                      if (_frequencyController.text.trim() ==
+                          RoutineFrequency.daily) {
+                        _frequencyController.text =
+                            RoutineFrequency.specificDays;
+                      }
+                    });
+                  },
+                ),
               ),
-            ),
-          ]),
+            ],
+          ),
           if (_frequencyType == 'weekly_specific_days') ...[
             const SizedBox(height: 12),
             Wrap(
@@ -784,8 +831,7 @@ class _SmartRoutineBuilderScreenState
           const SizedBox(height: 8),
           TextField(
             controller: _frequencyController,
-            decoration:
-                _inputDecoration(context, l10n.routinesDescriptionHint),
+            decoration: _inputDecoration(context, l10n.routinesDescriptionHint),
             style: LifeType.body(context),
           ),
           const SizedBox(height: LifeTokens.space5),
@@ -803,7 +849,9 @@ class _SmartRoutineBuilderScreenState
           // Veri yetersiz ya da dağınıksa çip HİÇ görünmez — üç kayıttan
           // "senin saatin şu" demek uydurma içgörü olurdu.
           if (_suggestedReminder != null &&
-              _formatTime(_reminderTime ?? const TimeOfDay(hour: -1, minute: 0)) !=
+              _formatTime(
+                    _reminderTime ?? const TimeOfDay(hour: -1, minute: 0),
+                  ) !=
                   _suggestedReminder) ...[
             GestureDetector(
               onTap: () {
@@ -814,31 +862,37 @@ class _SmartRoutineBuilderScreenState
               },
               child: Container(
                 margin: const EdgeInsets.only(bottom: 8),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
-                  color: LifeTokens.bgInset,
+                  color: LifePalette.of(context).bgInset,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: LifeTokens.line),
+                  border: Border.all(color: LifePalette.of(context).line),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.schedule,
-                        size: 15, color: LifeTokens.inkTertiary),
+                    Icon(
+                      Icons.schedule,
+                      size: 15,
+                      color: LifePalette.of(context).inkTertiary,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         l10n.routinesReminderSuggestion(_suggestedReminder!),
-                        style: LifeType.caption(context)
-                            .copyWith(fontSize: 12),
+                        style: LifeType.caption(context).copyWith(fontSize: 12),
                       ),
                     ),
-                    Text(l10n.routinesReminderUseSuggestion,
-                        style: LifeType.caption(context).copyWith(
-                          fontSize: 12,
-                          color: LifeTokens.accent,
-                          fontWeight: FontWeight.w600,
-                        )),
+                    Text(
+                      l10n.routinesReminderUseSuggestion,
+                      style: LifeType.caption(context).copyWith(
+                        fontSize: 12,
+                        color: LifePalette.of(context).accent,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -848,44 +902,53 @@ class _SmartRoutineBuilderScreenState
             onTap: () async {
               final picked = await showTimePicker(
                 context: context,
-                initialTime: _reminderTime ?? const TimeOfDay(hour: 9, minute: 0),
+                initialTime:
+                    _reminderTime ?? const TimeOfDay(hour: 9, minute: 0),
               );
               if (picked != null) {
                 setState(() => _reminderTime = picked);
               }
             },
             child: Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               decoration: BoxDecoration(
-                color: LifeTokens.accentSoft.withValues(alpha: 0.35),
+                color: LifePalette.of(
+                  context,
+                ).accentSoft.withValues(alpha: 0.35),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
                 children: [
-                  Icon(Icons.alarm,
-                      size: 18,
-                      color: _reminderTime == null
-                          ? LifeTokens.inkSecondary
-                          : LifeTokens.accent),
+                  Icon(
+                    Icons.alarm,
+                    size: 18,
+                    color: _reminderTime == null
+                        ? LifePalette.of(context).inkSecondary
+                        : LifePalette.of(context).accent,
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       _reminderTime == null
                           ? l10n.routinesReminderNone
-                          : l10n.routinesEveryDayAt(_formatTime(_reminderTime!)),
+                          : l10n.routinesEveryDayAt(
+                              _formatTime(_reminderTime!),
+                            ),
                       style: LifeType.body(context).copyWith(
                         color: _reminderTime == null
-                            ? LifeTokens.inkSecondary
-                            : LifeTokens.inkPrimary,
+                            ? LifePalette.of(context).inkSecondary
+                            : LifePalette.of(context).inkPrimary,
                       ),
                     ),
                   ),
                   if (_reminderTime != null)
                     GestureDetector(
                       onTap: () => setState(() => _reminderTime = null),
-                      child: const Icon(Icons.close,
-                          size: 16, color: LifeTokens.inkSecondary),
+                      child: Icon(
+                        Icons.close,
+                        size: 16,
+                        color: LifePalette.of(context).inkSecondary,
+                      ),
                     ),
                 ],
               ),
@@ -895,9 +958,12 @@ class _SmartRoutineBuilderScreenState
           Text(
             l10n.routinesReminderComingSoon,
             style: LifeType.caption(context).copyWith(
-                fontSize: 11,
-                color: LifeTokens.inkSecondary.withValues(alpha: 0.8),
-                fontStyle: FontStyle.italic),
+              fontSize: 11,
+              color: LifePalette.of(
+                context,
+              ).inkSecondary.withValues(alpha: 0.8),
+              fontStyle: FontStyle.italic,
+            ),
           ),
           const SizedBox(height: LifeTokens.space5),
 
@@ -923,8 +989,8 @@ class _SmartRoutineBuilderScreenState
           ElevatedButton(
             onPressed: _saving ? null : _save,
             style: ElevatedButton.styleFrom(
-              backgroundColor: LifeTokens.accent,
-              foregroundColor: LifeTokens.bgPrimary,
+              backgroundColor: LifePalette.of(context).accent,
+              foregroundColor: LifePalette.of(context).bgPrimary,
               padding: const EdgeInsets.symmetric(vertical: 14),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
@@ -932,12 +998,14 @@ class _SmartRoutineBuilderScreenState
               elevation: 0,
             ),
             child: _saving
-                ? const SizedBox(
+                ? SizedBox(
                     width: 18,
                     height: 18,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation(LifeTokens.onAccent),
+                      valueColor: AlwaysStoppedAnimation(
+                        LifePalette.of(context).onAccent,
+                      ),
                     ),
                   )
                 : Text(
@@ -945,7 +1013,7 @@ class _SmartRoutineBuilderScreenState
                         ? l10n.routinesSaveChangesButton
                         : l10n.routinesSaveRoutineButton,
                     style: LifeType.body(context).copyWith(
-                      color: LifeTokens.bgPrimary,
+                      color: LifePalette.of(context).bgPrimary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -954,7 +1022,9 @@ class _SmartRoutineBuilderScreenState
           Text(
             l10n.routinesNotifTrackerComingSoon,
             style: LifeType.caption(context).copyWith(
-                color: LifeTokens.inkSecondary, fontStyle: FontStyle.italic),
+              color: LifePalette.of(context).inkSecondary,
+              fontStyle: FontStyle.italic,
+            ),
             textAlign: TextAlign.center,
           ),
         ],
@@ -965,15 +1035,16 @@ class _SmartRoutineBuilderScreenState
   InputDecoration _inputDecoration(BuildContext ctx, String hint) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: LifeType.body(ctx).copyWith(color: LifeTokens.inkSecondary),
+      hintStyle: LifeType.body(
+        ctx,
+      ).copyWith(color: LifePalette.of(ctx).inkSecondary),
       filled: true,
-      fillColor: LifeTokens.accentSoft.withValues(alpha: 0.35),
+      fillColor: LifePalette.of(ctx).accentSoft.withValues(alpha: 0.35),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
         borderSide: BorderSide.none,
       ),
-      contentPadding:
-          const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
     );
   }
 }
@@ -988,11 +1059,9 @@ class _SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text.toUpperCase(),
-      style: LifeType.caption(context).copyWith(
-        letterSpacing: 1.2,
-        fontWeight: FontWeight.w600,
-        fontSize: 11,
-      ),
+      style: LifeType.caption(
+        context,
+      ).copyWith(letterSpacing: 1.2, fontWeight: FontWeight.w600, fontSize: 11),
     );
   }
 }
@@ -1017,22 +1086,29 @@ class _Chip extends StatelessWidget {
         duration: const Duration(milliseconds: 160),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: selected ? LifeTokens.accent : LifeTokens.accentSoft.withValues(alpha: 0.45),
+          color: selected
+              ? LifePalette.of(context).accent
+              : LifePalette.of(context).accentSoft.withValues(alpha: 0.45),
           borderRadius: BorderRadius.circular(20),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon,
-                size: 16,
-                color: selected ? LifeTokens.bgPrimary : LifeTokens.inkPrimary),
+            Icon(
+              icon,
+              size: 16,
+              color: selected
+                  ? LifePalette.of(context).bgPrimary
+                  : LifePalette.of(context).inkPrimary,
+            ),
             const SizedBox(width: 6),
             Text(
               label,
               style: LifeType.body(context).copyWith(
                 fontSize: 14,
-                color:
-                    selected ? LifeTokens.bgPrimary : LifeTokens.inkPrimary,
+                color: selected
+                    ? LifePalette.of(context).bgPrimary
+                    : LifePalette.of(context).inkPrimary,
                 fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
               ),
             ),
@@ -1061,14 +1137,18 @@ class _SegmentBtn extends StatelessWidget {
         duration: const Duration(milliseconds: 160),
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
-          color: selected ? LifeTokens.accent : LifeTokens.accentSoft.withValues(alpha: 0.45),
+          color: selected
+              ? LifePalette.of(context).accent
+              : LifePalette.of(context).accentSoft.withValues(alpha: 0.45),
           borderRadius: BorderRadius.circular(8),
         ),
         alignment: Alignment.center,
         child: Text(
           label,
           style: LifeType.body(context).copyWith(
-            color: selected ? LifeTokens.bgPrimary : LifeTokens.inkPrimary,
+            color: selected
+                ? LifePalette.of(context).bgPrimary
+                : LifePalette.of(context).inkPrimary,
             fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
           ),
         ),
@@ -1097,15 +1177,17 @@ class _DayChip extends StatelessWidget {
         height: 44,
         decoration: BoxDecoration(
           color: selected
-              ? LifeTokens.accent
-              : LifeTokens.accentSoft.withValues(alpha: 0.45),
+              ? LifePalette.of(context).accent
+              : LifePalette.of(context).accentSoft.withValues(alpha: 0.45),
           borderRadius: BorderRadius.circular(22),
         ),
         alignment: Alignment.center,
         child: Text(
           label,
           style: LifeType.caption(context).copyWith(
-            color: selected ? LifeTokens.bgPrimary : LifeTokens.inkPrimary,
+            color: selected
+                ? LifePalette.of(context).bgPrimary
+                : LifePalette.of(context).inkPrimary,
             fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
           ),
         ),
@@ -1120,36 +1202,74 @@ class _SuggestionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final headline = switch (suggestion.kind) {
+      RoutineSuggestionKind.mind => l10n.routinesSuggestMindHeadline,
+      RoutineSuggestionKind.sleep => l10n.routinesSuggestSleepHeadline,
+      RoutineSuggestionKind.movement => l10n.routinesSuggestMovementHeadline,
+      RoutineSuggestionKind.nutrition => l10n.routinesSuggestNutritionHeadline,
+      RoutineSuggestionKind.focus => l10n.routinesSuggestFocusHeadline,
+      RoutineSuggestionKind.financeWeekly =>
+        l10n.routinesSuggestFinanceWeeklyHeadline,
+      RoutineSuggestionKind.healthFallback =>
+        l10n.routinesSuggestHealthFallbackHeadline,
+      RoutineSuggestionKind.financeFallback =>
+        l10n.routinesSuggestFinanceFallbackHeadline,
+      RoutineSuggestionKind.educationFallback =>
+        l10n.routinesSuggestEducationFallbackHeadline,
+      null => suggestion.headline,
+    };
+    final rationale = switch (suggestion.kind) {
+      RoutineSuggestionKind.mind => l10n.routinesSuggestMindRationale,
+      RoutineSuggestionKind.sleep => l10n.routinesSuggestSleepRationale,
+      RoutineSuggestionKind.movement => l10n.routinesSuggestMovementRationale,
+      RoutineSuggestionKind.nutrition => l10n.routinesSuggestNutritionRationale,
+      RoutineSuggestionKind.focus => l10n.routinesSuggestFocusRationale,
+      RoutineSuggestionKind.financeWeekly =>
+        l10n.routinesSuggestFinanceWeeklyRationale,
+      RoutineSuggestionKind.healthFallback =>
+        l10n.routinesSuggestHealthFallbackRationale,
+      RoutineSuggestionKind.financeFallback =>
+        l10n.routinesSuggestFinanceFallbackRationale,
+      RoutineSuggestionKind.educationFallback =>
+        l10n.routinesSuggestEducationFallbackRationale,
+      null => suggestion.rationale,
+    };
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       decoration: BoxDecoration(
-        color: LifeTokens.accent.withValues(alpha: 0.10),
+        color: LifePalette.of(context).accent.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-            color: LifeTokens.accent.withValues(alpha: 0.35), width: 1),
+          color: LifePalette.of(context).accent.withValues(alpha: 0.35),
+          width: 1,
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.auto_awesome,
-              color: LifeTokens.accent.withValues(alpha: 0.9), size: 18),
+          Icon(
+            Icons.auto_awesome,
+            color: LifePalette.of(context).accent.withValues(alpha: 0.9),
+            size: 18,
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  suggestion.headline,
+                  headline,
                   style: LifeType.body(context).copyWith(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: LifeTokens.accent,
+                    color: LifePalette.of(context).accent,
                   ),
                 ),
-                if (suggestion.rationale != null) ...[
+                if (rationale != null) ...[
                   const SizedBox(height: 2),
                   Text(
-                    suggestion.rationale!,
+                    rationale,
                     style: LifeType.caption(context).copyWith(fontSize: 11),
                   ),
                 ],
@@ -1185,15 +1305,19 @@ class _SwitchRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label,
-                    style: LifeType.body(context).copyWith(
-                      fontWeight: FontWeight.w500,
-                      fontSize: 15,
-                    )),
+                Text(
+                  label,
+                  style: LifeType.body(
+                    context,
+                  ).copyWith(fontWeight: FontWeight.w500, fontSize: 15),
+                ),
                 const SizedBox(height: 2),
-                Text(sub,
-                    style: LifeType.caption(context)
-                        .copyWith(color: LifeTokens.inkSecondary)),
+                Text(
+                  sub,
+                  style: LifeType.caption(
+                    context,
+                  ).copyWith(color: LifePalette.of(context).inkSecondary),
+                ),
               ],
             ),
           ),
@@ -1201,7 +1325,7 @@ class _SwitchRow extends StatelessWidget {
           Switch(
             value: value,
             onChanged: onChanged,
-            activeThumbColor: LifeTokens.accent,
+            activeThumbColor: LifePalette.of(context).accent,
           ),
         ],
       ),

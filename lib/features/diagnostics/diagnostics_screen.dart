@@ -20,22 +20,22 @@ class DiagnosticsScreen extends ConsumerWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text(l10n.diagnosticsTitle,
-              style: LifeType.h1(context).copyWith(fontSize: 24)),
-          const SizedBox(height: 12),
           Text(
-            l10n.diagnosticsIntro,
-            style: LifeType.body(context),
+            l10n.diagnosticsTitle,
+            style: LifeType.h1(context).copyWith(fontSize: 24),
           ),
+          const SizedBox(height: 12),
+          Text(l10n.diagnosticsIntro, style: LifeType.body(context)),
           const SizedBox(height: 16),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: LifeTokens.accent,
-              foregroundColor: LifeTokens.bgPrimary,
+              backgroundColor: LifePalette.of(context).accent,
+              foregroundColor: LifePalette.of(context).bgPrimary,
               elevation: 0,
               padding: const EdgeInsets.symmetric(vertical: 14),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10)),
+                borderRadius: BorderRadius.circular(10),
+              ),
             ),
             onPressed: state.isBusy
                 ? null
@@ -54,18 +54,20 @@ class DiagnosticsScreen extends ConsumerWidget {
                       SnackBar(content: Text(l10n.diagnosticsExportSuccess)),
                     );
                   },
-            child: Text(state.isBusy
-                ? l10n.diagnosticsGenerating
-                : l10n.diagnosticsGenerateExport),
+            child: Text(
+              state.isBusy
+                  ? l10n.diagnosticsGenerating
+                  : l10n.diagnosticsGenerateExport,
+            ),
           ),
           if (state.lastPath != null) ...[
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: LifeTokens.bgInset,
+                color: LifePalette.of(context).bgInset,
                 borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-                border: Border.all(color: LifeTokens.line),
+                border: Border.all(color: LifePalette.of(context).line),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -75,23 +77,24 @@ class DiagnosticsScreen extends ConsumerWidget {
                     style: LifeType.sectionLabel(context),
                   ),
                   const SizedBox(height: 6),
-                  Text(state.lastPath!,
-                      style: LifeType.numCaption(context).copyWith(
-                        fontSize: 12,
-                        color: LifeTokens.inkSecondary,
-                      )),
+                  Text(
+                    state.lastPath!,
+                    style: LifeType.numCaption(context).copyWith(
+                      fontSize: 12,
+                      color: LifePalette.of(context).inkSecondary,
+                    ),
+                  ),
                   const SizedBox(height: 8),
                   OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: LifeTokens.inkSecondary,
-                      side: const BorderSide(color: LifeTokens.line),
+                      foregroundColor: LifePalette.of(context).inkSecondary,
+                      side: BorderSide(color: LifePalette.of(context).line),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10)),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                     ),
                     onPressed: () {
-                      Clipboard.setData(
-                        ClipboardData(text: state.lastPath!),
-                      );
+                      Clipboard.setData(ClipboardData(text: state.lastPath!));
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(content: Text(l10n.diagnosticsPathCopied)),
                       );

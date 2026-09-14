@@ -26,12 +26,12 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
   int _pill = 2;
 
   static List<String> _financePills(AppLocalizations l10n) => [
-        l10n.financePillToday,
-        l10n.financePillPortfolio,
-        l10n.financePillBudget,
-        l10n.financePillGoals,
-        l10n.financePillSubscriptions,
-      ];
+    l10n.financePillToday,
+    l10n.financePillPortfolio,
+    l10n.financePillBudget,
+    l10n.financePillGoals,
+    l10n.financePillSubscriptions,
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -45,9 +45,13 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
         trailing: [
           InkWell(
             onTap: () => _showBudgetForm(context),
-            child: const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-              child: Icon(Icons.add, size: 20, color: LifeTokens.inkSecondary),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+              child: Icon(
+                Icons.add,
+                size: 20,
+                color: LifePalette.of(context).inkSecondary,
+              ),
             ),
           ),
         ],
@@ -78,22 +82,27 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
           const SizedBox(height: LifeTokens.space5),
           _methodologySection(context),
           budgetsAsync.when(
-            loading: () => const Padding(
-              padding: EdgeInsets.symmetric(vertical: 40),
+            loading: () => Padding(
+              padding: const EdgeInsets.symmetric(vertical: 40),
               child: Center(
-                  child: CircularProgressIndicator(color: LifeTokens.accent)),
+                child: CircularProgressIndicator(
+                  color: LifePalette.of(context).accent,
+                ),
+              ),
             ),
             error: (e, _) => Padding(
               padding: const EdgeInsets.symmetric(vertical: 40),
               child: Center(
-                child: Text('—',
-                    style: LifeType.body(context)
-                        .copyWith(color: LifeTokens.inkTertiary)),
+                child: Text(
+                  '—',
+                  style: LifeType.body(
+                    context,
+                  ).copyWith(color: LifePalette.of(context).inkTertiary),
+                ),
               ),
             ),
-            data: (rows) => rows.isEmpty
-                ? _emptyState(context)
-                : _content(context, rows),
+            data: (rows) =>
+                rows.isEmpty ? _emptyState(context) : _content(context, rows),
           ),
         ],
       ),
@@ -152,11 +161,18 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
     );
   }
 
-  Widget _zeroBasedBanner(BuildContext context, AppLocalizations l10n,
-      double income, List<BudgetRow> rows, String symbol) {
+  Widget _zeroBasedBanner(
+    BuildContext context,
+    AppLocalizations l10n,
+    double income,
+    List<BudgetRow> rows,
+    String symbol,
+  ) {
     if (income <= 0) {
-      return Text(l10n.financeBudgetNoIncomeNote,
-          style: LifeType.caption(context));
+      return Text(
+        l10n.financeBudgetNoIncomeNote,
+        style: LifeType.caption(context),
+      );
     }
     const engine = BudgetEngine();
     final unassigned = engine.calculateUnassigned(
@@ -177,15 +193,17 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
     final Color color;
     if (unassigned.abs() < 0.01) {
       text = l10n.financeBudgetAllAssigned;
-      color = LifeTokens.success;
+      color = LifePalette.of(context).success;
     } else if (unassigned > 0) {
-      text = l10n
-          .financeBudgetUnassigned('$symbol${unassigned.toStringAsFixed(0)}');
-      color = LifeTokens.accent;
+      text = l10n.financeBudgetUnassigned(
+        '$symbol${unassigned.toStringAsFixed(0)}',
+      );
+      color = LifePalette.of(context).accent;
     } else {
       text = l10n.financeBudgetOverAssigned(
-          '$symbol${unassigned.abs().toStringAsFixed(0)}');
-      color = LifeTokens.warning;
+        '$symbol${unassigned.abs().toStringAsFixed(0)}',
+      );
+      color = LifePalette.of(context).warning;
     }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -194,17 +212,26 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
         borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
         border: Border.all(color: color.withValues(alpha: 0.35)),
       ),
-      child: Text(text,
-          style: LifeType.body(context)
-              .copyWith(fontSize: 13, fontWeight: FontWeight.w600)),
+      child: Text(
+        text,
+        style: LifeType.body(
+          context,
+        ).copyWith(fontSize: 13, fontWeight: FontWeight.w600),
+      ),
     );
   }
 
-  Widget _fiftyThirtyTwentyCard(BuildContext context, AppLocalizations l10n,
-      double income, String symbol) {
+  Widget _fiftyThirtyTwentyCard(
+    BuildContext context,
+    AppLocalizations l10n,
+    double income,
+    String symbol,
+  ) {
     if (income <= 0) {
-      return Text(l10n.financeBudgetNoIncomeNote,
-          style: LifeType.caption(context));
+      return Text(
+        l10n.financeBudgetNoIncomeNote,
+        style: LifeType.caption(context),
+      );
     }
     final targets = <(String, double)>[
       (l10n.financeBudgetCatNeeds, income * 0.5),
@@ -214,9 +241,9 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: LifeTokens.bgInset,
+        color: LifePalette.of(context).bgInset,
         borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
-        border: Border.all(color: LifeTokens.line),
+        border: Border.all(color: LifePalette.of(context).line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -224,8 +251,10 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
           for (final (label, amount) in targets)
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
-              child: Text('$label · $symbol${amount.toStringAsFixed(0)}',
-                  style: LifeType.body(context).copyWith(fontSize: 13)),
+              child: Text(
+                '$label · $symbol${amount.toStringAsFixed(0)}',
+                style: LifeType.body(context).copyWith(fontSize: 13),
+              ),
             ),
           const SizedBox(height: 6),
           LifeButton(
@@ -245,9 +274,9 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
     await ref.read(financePlanningRepoProvider).applyBudgetTargets(targets);
     ref.invalidate(budgetsProvider);
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.financeBudget503020Applied)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(l10n.financeBudget503020Applied)));
   }
 
   Widget _emptyState(BuildContext context) {
@@ -255,23 +284,32 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: LifeTokens.bgInset,
+        color: LifePalette.of(context).bgInset,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: LifeTokens.line),
+        border: Border.all(color: LifePalette.of(context).line),
       ),
       child: Column(
         children: [
-          const Icon(Icons.savings_outlined,
-              size: 32, color: LifeTokens.inkTertiary),
+          Icon(
+            Icons.savings_outlined,
+            size: 32,
+            color: LifePalette.of(context).inkTertiary,
+          ),
           const SizedBox(height: 12),
-          Text(l10n.financeBudgetEmptyTitle,
-              style: LifeType.body(context)
-                  .copyWith(color: LifeTokens.inkSecondary)),
+          Text(
+            l10n.financeBudgetEmptyTitle,
+            style: LifeType.body(
+              context,
+            ).copyWith(color: LifePalette.of(context).inkSecondary),
+          ),
           const SizedBox(height: 4),
-          Text(l10n.financeBudgetEmptyBody,
-              textAlign: TextAlign.center,
-              style: LifeType.caption(context)
-                  .copyWith(color: LifeTokens.inkTertiary)),
+          Text(
+            l10n.financeBudgetEmptyBody,
+            textAlign: TextAlign.center,
+            style: LifeType.caption(
+              context,
+            ).copyWith(color: LifePalette.of(context).inkTertiary),
+          ),
           const SizedBox(height: 16),
           LifeButton(
             label: l10n.financeBudgetAddButton,
@@ -293,16 +331,24 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l10n.financeBudgetMonthHeader, style: LifeType.sectionLabel(context)),
+        Text(
+          l10n.financeBudgetMonthHeader,
+          style: LifeType.sectionLabel(context),
+        ),
         const SizedBox(height: 6),
         Row(
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
           children: [
-            Text('$symbol${_fmt(totalSpent)}', style: LifeType.numLarge(context)),
+            Text(
+              '$symbol${_fmt(totalSpent)}',
+              style: LifeType.numLarge(context),
+            ),
             const SizedBox(width: 8),
-            Text(l10n.financeBudgetOfTotal('$symbol${_fmt(totalLimit)}'),
-                style: LifeType.numCaption(context).copyWith(fontSize: 13)),
+            Text(
+              l10n.financeBudgetOfTotal('$symbol${_fmt(totalLimit)}'),
+              style: LifeType.numCaption(context).copyWith(fontSize: 13),
+            ),
           ],
         ),
         const SizedBox(height: 14),
@@ -312,24 +358,29 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
             height: 5,
             child: Stack(
               children: [
-                Container(color: LifeTokens.bgInset),
+                Container(color: LifePalette.of(context).bgInset),
                 FractionallySizedBox(
                   widthFactor: pct.clamp(0.0, 1.0),
                   child: Container(
-                      color: pct > 1.0
-                          ? LifeTokens.danger
-                          : LifeTokens.inkPrimary),
+                    color: pct > 1.0
+                        ? LifePalette.of(context).danger
+                        : LifePalette.of(context).inkPrimary,
+                  ),
                 ),
               ],
             ),
           ),
         ),
         const SizedBox(height: 6),
-        Text(l10n.financeBudgetConsumedPct((pct * 100).round()),
-            style: LifeType.numCaption(context).copyWith(fontSize: 11)),
+        Text(
+          l10n.financeBudgetConsumedPct((pct * 100).round()),
+          style: LifeType.numCaption(context).copyWith(fontSize: 11),
+        ),
         const SizedBox(height: LifeTokens.space5),
-        Text(l10n.financeBudgetSectionCategories,
-            style: LifeType.sectionLabel(context)),
+        Text(
+          l10n.financeBudgetSectionCategories,
+          style: LifeType.sectionLabel(context),
+        ),
         const SizedBox(height: LifeTokens.space2),
         for (final row in rows) ...[
           _categoryBlock(context, row, symbol),
@@ -344,8 +395,10 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
     final over = row.actual > row.limit;
     final warn = ratio > 0.85 && !over;
     final fillColor = over
-        ? LifeTokens.danger
-        : (warn ? LifeTokens.warning : LifeTokens.inkPrimary);
+        ? LifePalette.of(context).danger
+        : (warn
+              ? LifePalette.of(context).warning
+              : LifePalette.of(context).inkPrimary);
     return InkWell(
       onTap: () => _showBudgetForm(context, row: row),
       child: Column(
@@ -354,13 +407,19 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
           Row(
             children: [
               Expanded(
-                child: Text(row.category,
-                    style: LifeType.body(context).copyWith(fontSize: 14)),
+                child: Text(
+                  row.category,
+                  style: LifeType.body(context).copyWith(fontSize: 14),
+                ),
               ),
-              Text('$symbol${_fmt(row.actual)}',
-                  style: LifeType.numInline(context).copyWith(fontSize: 13)),
-              Text(' / $symbol${_fmt(row.limit)}',
-                  style: LifeType.numCaption(context).copyWith(fontSize: 12)),
+              Text(
+                '$symbol${_fmt(row.actual)}',
+                style: LifeType.numInline(context).copyWith(fontSize: 13),
+              ),
+              Text(
+                ' / $symbol${_fmt(row.limit)}',
+                style: LifeType.numCaption(context).copyWith(fontSize: 12),
+              ),
             ],
           ),
           const SizedBox(height: 6),
@@ -370,7 +429,7 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
               height: 4,
               child: Stack(
                 children: [
-                  Container(color: LifeTokens.bgInset),
+                  Container(color: LifePalette.of(context).bgInset),
                   FractionallySizedBox(
                     widthFactor: ratio.clamp(0.0, 1.0).toDouble(),
                     child: Container(color: fillColor),
@@ -382,12 +441,15 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
           const SizedBox(height: 5),
           Text(
             over
-                ? AppLocalizations.of(context)!
-                    .financeBudgetOverLimit((ratio * 100).round())
+                ? AppLocalizations.of(
+                    context,
+                  )!.financeBudgetOverLimit((ratio * 100).round())
                 : '%${(ratio * 100).round()}',
             style: LifeType.numCaption(context).copyWith(
               fontSize: 11,
-              color: over ? LifeTokens.danger : LifeTokens.inkTertiary,
+              color: over
+                  ? LifePalette.of(context).danger
+                  : LifePalette.of(context).inkTertiary,
             ),
           ),
         ],
@@ -420,12 +482,13 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
   Future<void> _showBudgetForm(BuildContext context, {BudgetRow? row}) async {
     final l10n = AppLocalizations.of(context)!;
     final categoryCtrl = TextEditingController(text: row?.category ?? '');
-    final limitCtrl =
-        TextEditingController(text: row == null ? '' : _fmt(row.limit));
+    final limitCtrl = TextEditingController(
+      text: row == null ? '' : _fmt(row.limit),
+    );
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: LifeTokens.bgPrimary,
+      backgroundColor: LifePalette.of(context).bgPrimary,
       builder: (ctx) => Padding(
         padding: EdgeInsets.only(
           left: 20,
@@ -437,34 +500,43 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(row == null
-                    ? l10n.financeBudgetFormAddTitle
-                    : l10n.financeBudgetFormEditTitle,
-                style: LifeType.h2(context)),
+            Text(
+              row == null
+                  ? l10n.financeBudgetFormAddTitle
+                  : l10n.financeBudgetFormEditTitle,
+              style: LifeType.h2(context),
+            ),
             const SizedBox(height: 16),
             TextField(
               controller: categoryCtrl,
-              decoration:
-                  InputDecoration(labelText: l10n.financeBudgetFieldCategory),
+              decoration: InputDecoration(
+                labelText: l10n.financeBudgetFieldCategory,
+              ),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: limitCtrl,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              decoration:
-                  InputDecoration(labelText: l10n.financeBudgetFieldLimit),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: InputDecoration(
+                labelText: l10n.financeBudgetFieldLimit,
+              ),
             ),
             const SizedBox(height: 20),
             LifeButton(
               label: l10n.financeFormSaveButton,
               onPressed: () async {
                 final category = categoryCtrl.text.trim();
-                final limit = double.tryParse(
-                        limitCtrl.text.replaceAll('.', '').replaceAll(',', '.')) ??
+                final limit =
+                    double.tryParse(
+                      limitCtrl.text.replaceAll('.', '').replaceAll(',', '.'),
+                    ) ??
                     0;
                 if (category.isEmpty || limit <= 0) return;
-                await ref.read(financePlanningRepoProvider).upsertBudget(
+                await ref
+                    .read(financePlanningRepoProvider)
+                    .upsertBudget(
                       id: row?.id,
                       category: category,
                       monthlyLimit: limit,

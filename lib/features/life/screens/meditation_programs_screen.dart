@@ -13,115 +13,113 @@ class MeditationProgramsScreen extends StatelessWidget {
   /// Localized program catalog. Built from [AppLocalizations] so program
   /// titles, levels, durations, and session outlines follow the device
   /// language instead of being hardcoded Turkish.
-  static List<_Program> _programsFor(AppLocalizations l10n) => [
-        _Program(
-          id: 'mindfulness7',
-          title: l10n.meditationProg1Title,
-          style: l10n.meditationProg1Style,
-          level: l10n.meditationLevelBeginner,
-          duration: l10n.meditationProg1Duration,
-          description: l10n.meditationProg1Desc,
-          color: LifeTokens.success,
-          sessions: [
-            l10n.meditationProg1S1,
-            l10n.meditationProg1S2,
-            l10n.meditationProg1S3,
-            l10n.meditationProg1S4,
-            l10n.meditationProg1S5,
-            l10n.meditationProg1S6,
-            l10n.meditationProg1S7,
-          ],
-        ),
-        _Program(
-          id: 'metta',
-          title: l10n.meditationProg2Title,
-          style: l10n.meditationProg2Style,
-          level: l10n.meditationLevelBeginner,
-          duration: l10n.meditationProg2Duration,
-          description: l10n.meditationProg2Desc,
-          color: LifeTokens.domainLife,
-          sessions: [
-            l10n.meditationProg2S1,
-            l10n.meditationProg2S2,
-          ],
-        ),
-        _Program(
-          id: 'breathwork',
-          title: l10n.meditationProg3Title,
-          style: l10n.meditationProg3Style,
-          level: l10n.meditationLevelIntermediate,
-          duration: l10n.meditationProg3Duration,
-          description: l10n.meditationProg3Desc,
-          color: LifeTokens.domainEducation,
-          sessions: [
-            l10n.meditationProg3S1,
-            l10n.meditationProg3S2,
-            l10n.meditationProg3S3,
-          ],
-        ),
-        _Program(
-          id: 'sleep',
-          title: l10n.meditationProg4Title,
-          style: l10n.meditationProg4Style,
-          level: l10n.meditationLevelBeginner,
-          duration: l10n.meditationProg4Duration,
-          description: l10n.meditationProg4Desc,
-          color: LifeTokens.domainVehicle,
-          sessions: [
-            l10n.meditationProg4S1,
-            l10n.meditationProg4S2,
-            l10n.meditationProg4S3,
-          ],
-        ),
-        _Program(
-          id: 'focus',
-          title: l10n.meditationProg5Title,
-          style: l10n.meditationProg5Style,
-          level: l10n.meditationLevelIntermediate,
-          duration: l10n.meditationProg5Duration,
-          description: l10n.meditationProg5Desc,
-          color: LifeTokens.warning,
-          sessions: [
-            l10n.meditationProg5S1,
-            l10n.meditationProg5S2,
-            l10n.meditationProg5S3,
-            l10n.meditationProg5S4,
-          ],
-        ),
-        _Program(
-          id: 'vipassana',
-          title: l10n.meditationProg6Title,
-          style: l10n.meditationProg6Style,
-          level: l10n.meditationLevelAdvanced,
-          duration: l10n.meditationProg6Duration,
-          description: l10n.meditationProg6Desc,
-          color: LifeTokens.accent,
-          sessions: [
-            l10n.meditationProg6S1,
-            l10n.meditationProg6S2,
-          ],
-        ),
-      ];
+  static List<_Program> _programsFor(
+    BuildContext context,
+    AppLocalizations l10n,
+  ) => [
+    _Program(
+      id: 'mindfulness7',
+      title: l10n.meditationProg1Title,
+      style: l10n.meditationProg1Style,
+      level: l10n.meditationLevelBeginner,
+      duration: l10n.meditationProg1Duration,
+      description: l10n.meditationProg1Desc,
+      color: LifePalette.of(context).success,
+      sessions: [
+        l10n.meditationProg1S1,
+        l10n.meditationProg1S2,
+        l10n.meditationProg1S3,
+        l10n.meditationProg1S4,
+        l10n.meditationProg1S5,
+        l10n.meditationProg1S6,
+        l10n.meditationProg1S7,
+      ],
+    ),
+    _Program(
+      id: 'metta',
+      title: l10n.meditationProg2Title,
+      style: l10n.meditationProg2Style,
+      level: l10n.meditationLevelBeginner,
+      duration: l10n.meditationProg2Duration,
+      description: l10n.meditationProg2Desc,
+      color: LifePalette.of(context).domainLife,
+      sessions: [l10n.meditationProg2S1, l10n.meditationProg2S2],
+    ),
+    _Program(
+      id: 'breathwork',
+      title: l10n.meditationProg3Title,
+      style: l10n.meditationProg3Style,
+      level: l10n.meditationLevelIntermediate,
+      duration: l10n.meditationProg3Duration,
+      description: l10n.meditationProg3Desc,
+      color: LifePalette.of(context).domainEducation,
+      sessions: [
+        l10n.meditationProg3S1,
+        l10n.meditationProg3S2,
+        l10n.meditationProg3S3,
+      ],
+    ),
+    _Program(
+      id: 'sleep',
+      title: l10n.meditationProg4Title,
+      style: l10n.meditationProg4Style,
+      level: l10n.meditationLevelBeginner,
+      duration: l10n.meditationProg4Duration,
+      description: l10n.meditationProg4Desc,
+      color: LifePalette.of(context).domainVehicle,
+      sessions: [
+        l10n.meditationProg4S1,
+        l10n.meditationProg4S2,
+        l10n.meditationProg4S3,
+      ],
+    ),
+    _Program(
+      id: 'focus',
+      title: l10n.meditationProg5Title,
+      style: l10n.meditationProg5Style,
+      level: l10n.meditationLevelIntermediate,
+      duration: l10n.meditationProg5Duration,
+      description: l10n.meditationProg5Desc,
+      color: LifePalette.of(context).warning,
+      sessions: [
+        l10n.meditationProg5S1,
+        l10n.meditationProg5S2,
+        l10n.meditationProg5S3,
+        l10n.meditationProg5S4,
+      ],
+    ),
+    _Program(
+      id: 'vipassana',
+      title: l10n.meditationProg6Title,
+      style: l10n.meditationProg6Style,
+      level: l10n.meditationLevelAdvanced,
+      duration: l10n.meditationProg6Duration,
+      description: l10n.meditationProg6Desc,
+      color: LifePalette.of(context).accent,
+      sessions: [l10n.meditationProg6S1, l10n.meditationProg6S2],
+    ),
+  ];
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final programs = _programsFor(l10n);
+    final programs = _programsFor(context, l10n);
     return LifePageScaffold(
       topBar: LifeTopBar(leftLabel: l10n.lifeTopBarMeditation),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text(l10n.lifeMeditationTitle,
-              style: LifeType.h1(context).copyWith(fontSize: 24)),
+          Text(
+            l10n.lifeMeditationTitle,
+            style: LifeType.h1(context).copyWith(fontSize: 24),
+          ),
           const SizedBox(height: 4),
-          Text(l10n.lifeMeditationSubtitle,
-              style: LifeType.caption(context)),
+          Text(l10n.lifeMeditationSubtitle, style: LifeType.caption(context)),
           const SizedBox(height: LifeTokens.space5),
-          ...programs.map((p) => _ProgramCard(
-                program: p,
-                onTap: () => _openProgram(context, p),
-              )),
+          ...programs.map(
+            (p) =>
+                _ProgramCard(program: p, onTap: () => _openProgram(context, p)),
+          ),
         ],
       ),
     );
@@ -130,7 +128,7 @@ class MeditationProgramsScreen extends StatelessWidget {
   void _openProgram(BuildContext context, _Program p) {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: LifeTokens.bgPrimary,
+      backgroundColor: LifePalette.of(context).bgPrimary,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
@@ -151,7 +149,9 @@ class MeditationProgramsScreen extends StatelessWidget {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: LifeTokens.inkTertiary.withValues(alpha: 0.3),
+                    color: LifePalette.of(
+                      context,
+                    ).inkTertiary.withValues(alpha: 0.3),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -167,8 +167,7 @@ class MeditationProgramsScreen extends StatelessWidget {
                 child: Icon(Icons.self_improvement, color: p.color, size: 32),
               ),
               const SizedBox(height: 16),
-              Text(p.title,
-                  style: LifeType.h1(context).copyWith(fontSize: 22)),
+              Text(p.title, style: LifeType.h1(context).copyWith(fontSize: 22)),
               const SizedBox(height: 4),
               Text(
                 '${p.style}  ·  ${p.level}  ·  ${p.duration}',
@@ -177,8 +176,10 @@ class MeditationProgramsScreen extends StatelessWidget {
               const SizedBox(height: 16),
               Text(p.description, style: LifeType.body(context)),
               const SizedBox(height: 20),
-              Text(AppLocalizations.of(context)!.lifeMeditationSessions,
-                  style: LifeType.sectionLabel(context)),
+              Text(
+                AppLocalizations.of(context)!.lifeMeditationSessions,
+                style: LifeType.sectionLabel(context),
+              ),
               const SizedBox(height: 8),
               for (var idx = 0; idx < p.sessions.length; idx++)
                 Padding(
@@ -203,17 +204,21 @@ class MeditationProgramsScreen extends StatelessWidget {
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: Text(p.sessions[idx],
-                            style: LifeType.body(context)
-                                .copyWith(fontSize: 14)),
+                        child: Text(
+                          p.sessions[idx],
+                          style: LifeType.body(context).copyWith(fontSize: 14),
+                        ),
                       ),
                     ],
                   ),
                 ),
               const SizedBox(height: 16),
-              Text(AppLocalizations.of(context)!.lifeMeditationOutlineNote,
-                  style: LifeType.caption(context)
-                      .copyWith(color: LifeTokens.inkTertiary)),
+              Text(
+                AppLocalizations.of(context)!.lifeMeditationOutlineNote,
+                style: LifeType.caption(
+                  context,
+                ).copyWith(color: LifePalette.of(context).inkTertiary),
+              ),
             ],
           ),
         ),
@@ -248,10 +253,7 @@ class _ProgramCard extends StatelessWidget {
   final _Program program;
   final VoidCallback onTap;
 
-  const _ProgramCard({
-    required this.program,
-    required this.onTap,
-  });
+  const _ProgramCard({required this.program, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -261,9 +263,9 @@ class _ProgramCard extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: LifeTokens.bgInset,
+          color: LifePalette.of(context).bgInset,
           borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-          border: Border.all(color: LifeTokens.line),
+          border: Border.all(color: LifePalette.of(context).line),
         ),
         child: Row(
           children: [
@@ -274,8 +276,11 @@ class _ProgramCard extends StatelessWidget {
                 color: program.color.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child:
-                  Icon(Icons.self_improvement, color: program.color, size: 26),
+              child: Icon(
+                Icons.self_improvement,
+                color: program.color,
+                size: 26,
+              ),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -285,7 +290,7 @@ class _ProgramCard extends StatelessWidget {
                   Text(
                     program.title,
                     style: LifeType.body(context).copyWith(
-                      color: LifeTokens.inkPrimary,
+                      color: LifePalette.of(context).inkPrimary,
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
                     ),
@@ -300,15 +305,17 @@ class _ProgramCard extends StatelessWidget {
                     program.description,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: LifeType.caption(context).copyWith(
-                      fontSize: 12,
-                      height: 1.3,
-                    ),
+                    style: LifeType.caption(
+                      context,
+                    ).copyWith(fontSize: 12, height: 1.3),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, color: LifeTokens.inkTertiary),
+            Icon(
+              Icons.chevron_right,
+              color: LifePalette.of(context).inkTertiary,
+            ),
           ],
         ),
       ),

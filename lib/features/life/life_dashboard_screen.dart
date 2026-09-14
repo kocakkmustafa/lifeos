@@ -45,7 +45,9 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
     final date = ref.watch(todayDateProvider);
     final l10n = AppLocalizations.of(context)!;
     final suggestion = alignmentSuggestionText(
-        l10n, ref.watch(alignmentScoreProvider(date)).suggestion);
+      l10n,
+      ref.watch(alignmentScoreProvider(date)).suggestion,
+    );
     final pills = [
       l10n.lifePillToday,
       l10n.lifePillGoals,
@@ -132,34 +134,32 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
       // manual slider. The thumb reflects today's score (0..1).
       SliderTheme(
         data: SliderThemeData(
-          activeTrackColor: LifeTokens.inkPrimary,
-          inactiveTrackColor: LifeTokens.bgInset,
-          thumbColor: LifeTokens.inkPrimary,
-          overlayColor:
-              LifeTokens.inkPrimary.withValues(alpha: 0.1),
+          activeTrackColor: LifePalette.of(context).inkPrimary,
+          inactiveTrackColor: LifePalette.of(context).bgInset,
+          thumbColor: LifePalette.of(context).inkPrimary,
+          overlayColor: LifePalette.of(
+            context,
+          ).inkPrimary.withValues(alpha: 0.1),
           trackHeight: 4,
-          thumbShape:
-              const RoundSliderThumbShape(enabledThumbRadius: 8),
-          overlayShape:
-              const RoundSliderOverlayShape(overlayRadius: 18),
+          thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8),
+          overlayShape: const RoundSliderOverlayShape(overlayRadius: 18),
         ),
-        child: Slider(
-          value: (score / 100).clamp(0.0, 1.0),
-          onChanged: null,
-        ),
+        child: Slider(value: (score / 100).clamp(0.0, 1.0), onChanged: null),
       ),
       const SizedBox(height: 8),
       Text(
-        AppLocalizations.of(context)!
-            .lifeAlignmentScaleCaption(alignment.scoreOutOfTenText),
-        style: LifeType.caption(context).copyWith(
-          fontSize: 12,
-          color: LifeTokens.inkTertiary,
-        ),
+        AppLocalizations.of(
+          context,
+        )!.lifeAlignmentScaleCaption(alignment.scoreOutOfTenText),
+        style: LifeType.caption(
+          context,
+        ).copyWith(fontSize: 12, color: LifePalette.of(context).inkTertiary),
       ),
       const SizedBox(height: LifeTokens.space5),
-      Text(AppLocalizations.of(context)!.lifeTodayHabits,
-          style: LifeType.sectionLabel(context)),
+      Text(
+        AppLocalizations.of(context)!.lifeTodayHabits,
+        style: LifeType.sectionLabel(context),
+      ),
       const SizedBox(height: LifeTokens.space2),
       if (habitState.habits.isEmpty)
         EmptyState(
@@ -184,8 +184,10 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
                 .toggleHabit(habitState.habits[i].id),
           ),
       const SizedBox(height: LifeTokens.space5),
-      Text(AppLocalizations.of(context)!.lifeTodayJournal,
-          style: LifeType.sectionLabel(context)),
+      Text(
+        AppLocalizations.of(context)!.lifeTodayJournal,
+        style: LifeType.sectionLabel(context),
+      ),
       const SizedBox(height: LifeTokens.space2),
       _journal(context),
     ];
@@ -193,6 +195,7 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
 
   /// 1 — Hedefler: aktif çeyreklik plan hedefleri.
   List<Widget> _goalsList(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final planState = ref.watch(quarterlyPlanProvider);
     final plan = planState.activePlan;
     final goals = plan?.goals ?? const <QuarterlyGoal>[];
@@ -227,23 +230,33 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
       );
       rows.add(
         TimelineRow(
-          time: '%$pct',
+          time: l10n.weeklyValuePercent(pct),
           title: g.title,
           detail: detailParts.join(' · '),
-          trailing: g.module,
+          trailing: switch (g.module) {
+            'health' => l10n.homeDomainHealth,
+            'education' => l10n.homeDomainEducation,
+            'finance' => l10n.homeDomainFinance,
+            'life' => l10n.homeDomainLife,
+            _ => g.module,
+          },
         ),
       );
     }
 
     // Summary row — total goals + overall progress (computed by the plan).
     final overallPct = ((plan?.overallProgress ?? 0) * 100).round();
+    final overallPercent = l10n.weeklyValuePercent(overallPct);
     rows.add(
       TimelineRow(
-        time: AppLocalizations.of(context)!.lifeGoalTotal,
-        title: plan?.title ?? AppLocalizations.of(context)!.lifeThisQuarter,
-        detail:
-            '${goals.length} hedef · ortalama %$overallPct · hafta ${plan?.currentWeek ?? 0}/12',
-        trailing: '%$overallPct',
+        time: l10n.lifeGoalTotal,
+        title: plan?.title ?? l10n.lifeThisQuarter,
+        detail: l10n.lifeGoalsSummary(
+          goals.length,
+          overallPercent,
+          plan?.currentWeek ?? 0,
+        ),
+        trailing: overallPercent,
         showBottomBorder: true,
       ),
     );
@@ -277,8 +290,7 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
       return scores.reduce((a, b) => a + b) / scores.length;
     }
 
-    String fmtAvg(double? v) =>
-        v == null ? '—' : (v / 10).toStringAsFixed(1);
+    String fmtAvg(double? v) => v == null ? '—' : (v / 10).toStringAsFixed(1);
 
     final thisWeek = weeklyAvg(0, 6);
     final lastWeek = weeklyAvg(7, 13);
@@ -288,36 +300,45 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
     // Monthly average across all persisted snapshots in the last 28 days.
     final monthAvg = weeklyAvg(0, 27);
     final hasMonth = monthAvg != null;
-    final rising = thisWeek != null &&
-        lastWeek != null &&
-        thisWeek >= lastWeek;
+    final hasComparableWeeks = thisWeek != null && lastWeek != null;
+    final rising = thisWeek != null && lastWeek != null && thisWeek >= lastWeek;
 
     final l10n = AppLocalizations.of(context)!;
+    final trendLabel = hasComparableWeeks
+        ? 'trend ${rising ? l10n.lifeTrendRising : l10n.lifeTrendFalling}'
+        : l10n.lifeTrendNotEnoughData;
     return [
-      Text(l10n.lifeMonthlyAlignmentTrend, style: LifeType.sectionLabel(context)),
+      Text(
+        l10n.lifeMonthlyAlignmentTrend,
+        style: LifeType.sectionLabel(context),
+      ),
       const SizedBox(height: LifeTokens.space3),
       TimelineRow(
-          time: l10n.lifeTrendThisWeek,
-          title: l10n.lifeTrendAverage,
-          trailing: fmtAvg(thisWeek)),
+        time: l10n.lifeTrendThisWeek,
+        title: l10n.lifeTrendAverage,
+        trailing: fmtAvg(thisWeek),
+      ),
       TimelineRow(
-          time: l10n.lifeTrendLastWeek,
-          title: l10n.lifeTrendAverage,
-          trailing: fmtAvg(lastWeek)),
+        time: l10n.lifeTrendLastWeek,
+        title: l10n.lifeTrendAverage,
+        trailing: fmtAvg(lastWeek),
+      ),
       TimelineRow(
-          time: l10n.lifeTrendTwoWeeksAgo,
-          title: l10n.lifeTrendAverage,
-          trailing: fmtAvg(twoWeeks)),
+        time: l10n.lifeTrendTwoWeeksAgo,
+        title: l10n.lifeTrendAverage,
+        trailing: fmtAvg(twoWeeks),
+      ),
       TimelineRow(
-          time: l10n.lifeTrendThreeWeeksAgo,
-          title: l10n.lifeTrendAverage,
-          trailing: fmtAvg(threeWeeks)),
+        time: l10n.lifeTrendThreeWeeksAgo,
+        title: l10n.lifeTrendAverage,
+        trailing: fmtAvg(threeWeeks),
+      ),
       TimelineRow(
         time: l10n.lifeTrendMonthly,
         title: hasMonth
-            ? '${l10n.lifeTrendAverage} ${fmtAvg(monthAvg)} · trend ${rising ? l10n.lifeTrendRising : l10n.lifeTrendFalling}'
+            ? '${l10n.lifeTrendAverage} ${fmtAvg(monthAvg)} · $trendLabel'
             : l10n.lifeTrendNotEnoughData,
-        trailing: hasMonth ? (rising ? '↗' : '↘') : '—',
+        trailing: hasComparableWeeks ? (rising ? '↗' : '↘') : '—',
         showBottomBorder: true,
       ),
     ];
@@ -363,24 +384,29 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
       title: l10n.lifeHubTitle,
       subtitle: l10n.lifeHubSubtitle,
       children: [
-        Text(l10n.lifeHubSectionGoalMgmt,
-            style: LifeType.sectionLabel(context)),
+        Text(
+          l10n.lifeHubSectionGoalMgmt,
+          style: LifeType.sectionLabel(context),
+        ),
         const SizedBox(height: 8),
         HubSheetRow(
-            icon: Icons.flag,
-            title: l10n.lifeHubNewGoal,
-            subtitle: l10n.lifeHubNewGoalSub,
-            route: '/life/goals/new'),
+          icon: Icons.flag,
+          title: l10n.lifeHubNewGoal,
+          subtitle: l10n.lifeHubNewGoalSub,
+          route: '/life/goals/new',
+        ),
         HubSheetRow(
-            icon: Icons.calendar_month,
-            title: l10n.lifeHubQuarterlyPlan,
-            subtitle: l10n.lifeHubQuarterlyPlanSub,
-            route: '/life/quarterly-plan'),
+          icon: Icons.calendar_month,
+          title: l10n.lifeHubQuarterlyPlan,
+          subtitle: l10n.lifeHubQuarterlyPlanSub,
+          route: '/life/quarterly-plan',
+        ),
         HubSheetRow(
-            icon: Icons.task_alt,
-            title: l10n.lifeHubHabits,
-            subtitle: l10n.lifeHubHabitsSub,
-            route: '/life/habits'),
+          icon: Icons.task_alt,
+          title: l10n.lifeHubHabits,
+          subtitle: l10n.lifeHubHabitsSub,
+          route: '/life/habits',
+        ),
         // v2 E-bağla (denetim 2026-07-29): üç ekran GERÇEK veri gösteriyordu
         // ama hiçbir yerden ulaşılamıyordu.
         //  · /today/lifecenter — hizalama skorunun TEK manuel besleme kanalı.
@@ -392,94 +418,111 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
         //  · /templates — şablon tarayıcı; AYRICA /today/health/program/*
         //    ekranlarının tek giriş kapısı (sökülürse üç ekran birden öksüz).
         HubSheetRow(
-            icon: Icons.center_focus_strong_outlined,
-            title: l10n.lifeHubLifeCenter,
-            subtitle: l10n.lifeHubLifeCenterSub,
-            route: '/today/lifecenter'),
+          icon: Icons.center_focus_strong_outlined,
+          title: l10n.lifeHubLifeCenter,
+          subtitle: l10n.lifeHubLifeCenterSub,
+          route: '/today/lifecenter',
+        ),
         HubSheetRow(
-            icon: Icons.movie_outlined,
-            title: l10n.lifeHubLifestyle,
-            subtitle: l10n.lifeHubLifestyleSub,
-            route: '/life/lifestyle'),
+          icon: Icons.movie_outlined,
+          title: l10n.lifeHubLifestyle,
+          subtitle: l10n.lifeHubLifestyleSub,
+          route: '/life/lifestyle',
+        ),
         HubSheetRow(
-            icon: Icons.grid_view_outlined,
-            title: l10n.lifeHubTemplates,
-            subtitle: l10n.lifeHubTemplatesSub,
-            route: '/templates'),
+          icon: Icons.grid_view_outlined,
+          title: l10n.lifeHubTemplates,
+          subtitle: l10n.lifeHubTemplatesSub,
+          route: '/templates',
+        ),
         const SizedBox(height: LifeTokens.space5),
-        Text(l10n.lifeHubSectionTemplates,
-            style: LifeType.sectionLabel(context)),
+        Text(
+          l10n.lifeHubSectionTemplates,
+          style: LifeType.sectionLabel(context),
+        ),
         const SizedBox(height: 8),
         HubSheetRow(
-            icon: Icons.check_circle_outline,
-            title: l10n.lifeHubHabitFrameworks,
-            subtitle: 'Atomic Habits, 75 Hard, Tiny Habits',
-            route: '/templates/library/habit'),
+          icon: Icons.check_circle_outline,
+          title: l10n.lifeHubHabitFrameworks,
+          subtitle: 'Atomic Habits, 75 Hard, Tiny Habits',
+          route: '/templates/library/habit',
+        ),
         HubSheetRow(
-            icon: Icons.self_improvement,
-            title: l10n.lifeHubMeditationPrograms,
-            subtitle: 'Mindfulness, Vipassana, Loving-Kindness',
-            route: '/templates/library/meditation'),
+          icon: Icons.self_improvement,
+          title: l10n.lifeHubMeditationPrograms,
+          subtitle: 'Mindfulness, Vipassana, Loving-Kindness',
+          route: '/templates/library/meditation',
+        ),
         HubSheetRow(
-            icon: Icons.air,
-            title: l10n.lifeHubBreathingExercises,
-            subtitle: 'Box, 4-7-8, Wim Hof, Coherent',
-            route: '/templates/library/breathing'),
+          icon: Icons.air,
+          title: l10n.lifeHubBreathingExercises,
+          subtitle: 'Box, 4-7-8, Wim Hof, Coherent',
+          route: '/templates/library/breathing',
+        ),
         HubSheetRow(
-            icon: Icons.menu_book,
-            title: l10n.lifeHubGratitudeJournalTemplate,
-            subtitle: 'Şükran, Stoik, Morning Pages',
-            route: '/templates/library/gratitude'),
+          icon: Icons.menu_book,
+          title: l10n.lifeHubGratitudeJournalTemplate,
+          subtitle: l10n.lifeJournalTemplatesSub,
+          route: '/templates/library/gratitude',
+        ),
         HubSheetRow(
-            icon: Icons.flag_outlined,
-            title: l10n.lifeHubGoalFrameworks,
-            subtitle: 'SMART, OKR, BHAG, Whole Life',
-            route: '/templates/library/goal'),
+          icon: Icons.flag_outlined,
+          title: l10n.lifeHubGoalFrameworks,
+          subtitle: 'SMART, OKR, BHAG, Whole Life',
+          route: '/templates/library/goal',
+        ),
         const SizedBox(height: LifeTokens.space5),
-        Text(l10n.lifeHubSectionTools,
-            style: LifeType.sectionLabel(context)),
+        Text(l10n.lifeHubSectionTools, style: LifeType.sectionLabel(context)),
         const SizedBox(height: 8),
         HubSheetRow(
-            icon: Icons.layers,
-            title: l10n.lifeHubProjects,
-            subtitle: l10n.lifeHubProjectsSub,
-            route: '/life/project'),
+          icon: Icons.layers,
+          title: l10n.lifeHubProjects,
+          subtitle: l10n.lifeHubProjectsSub,
+          route: '/life/project',
+        ),
         HubSheetRow(
-            icon: Icons.person_outline,
-            title: l10n.lifeHubCharacterFarm,
-            subtitle: l10n.lifeHubCharacterFarmSub,
-            route: '/life/character'),
+          icon: Icons.person_outline,
+          title: l10n.lifeHubCharacterFarm,
+          subtitle: l10n.lifeHubCharacterFarmSub,
+          route: '/life/character',
+        ),
         HubSheetRow(
-            icon: Icons.visibility,
-            title: l10n.lifeHubVisionNotebook,
-            subtitle: l10n.lifeHubVisionNotebookSub,
-            route: '/life/vision'),
+          icon: Icons.visibility,
+          title: l10n.lifeHubVisionNotebook,
+          subtitle: l10n.lifeHubVisionNotebookSub,
+          route: '/life/vision',
+        ),
         HubSheetRow(
-            icon: Icons.calculate_outlined,
-            title: l10n.lifeHubFreedomSimulator,
-            subtitle: l10n.lifeHubFreedomSimulatorSub,
-            route: '/life/freedom'),
+          icon: Icons.calculate_outlined,
+          title: l10n.lifeHubFreedomSimulator,
+          subtitle: l10n.lifeHubFreedomSimulatorSub,
+          route: '/life/freedom',
+        ),
         HubSheetRow(
-            icon: Icons.edit_note,
-            title: l10n.lifeHubLifeJournal,
-            subtitle: l10n.lifeHubLifeJournalSub,
-            route: '/life/lifestyle-journal'),
+          icon: Icons.edit_note,
+          title: l10n.lifeHubLifeJournal,
+          subtitle: l10n.lifeHubLifeJournalSub,
+          route: '/life/lifestyle-journal',
+        ),
         HubSheetRow(
-            icon: Icons.spa,
-            title: l10n.lifeHubBreathingExercises,
-            subtitle: l10n.lifeHubBreathingSub,
-            route: '/life/breathing'),
+          icon: Icons.spa,
+          title: l10n.lifeHubBreathingExercises,
+          subtitle: l10n.lifeHubBreathingSub,
+          route: '/life/breathing',
+        ),
         HubSheetRow(
-            icon: Icons.favorite_outline,
-            title: l10n.lifeHubGratitudeJournal,
-            subtitle: l10n.lifeHubGratitudeJournalSub,
-            route: '/life/gratitude'),
+          icon: Icons.favorite_outline,
+          title: l10n.lifeHubGratitudeJournal,
+          subtitle: l10n.lifeHubGratitudeJournalSub,
+          route: '/life/gratitude',
+        ),
         HubSheetRow(
-            icon: Icons.bedtime,
-            title: l10n.lifeHubMeditationPrograms,
-            subtitle: l10n.lifeHubMeditationProgramsSub,
-            route: '/life/meditation',
-            isLast: true),
+          icon: Icons.bedtime,
+          title: l10n.lifeHubMeditationPrograms,
+          subtitle: l10n.lifeHubMeditationProgramsSub,
+          route: '/life/meditation',
+          isLast: true,
+        ),
       ],
     );
   }
@@ -513,14 +556,15 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
                 crossAxisAlignment: CrossAxisAlignment.baseline,
                 textBaseline: TextBaseline.alphabetic,
                 children: [
-                  Text(alignment.scoreOutOfTenText,
-                      style:
-                          LifeType.numLarge(context).copyWith(fontSize: 32)),
+                  Text(
+                    alignment.scoreOutOfTenText,
+                    style: LifeType.numLarge(context).copyWith(fontSize: 32),
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     '/ 10',
                     style: LifeType.numInline(context).copyWith(
-                      color: LifeTokens.inkTertiary,
+                      color: LifePalette.of(context).inkTertiary,
                       fontSize: 18,
                     ),
                   ),
@@ -528,10 +572,10 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
               ),
               const SizedBox(height: 2),
               Text(
-                AppLocalizations.of(context)!
-                    .lifeDashboardGoalsStreak(habitCount, streak),
-                style:
-                    LifeType.caption(context).copyWith(fontSize: 13),
+                AppLocalizations.of(
+                  context,
+                )!.lifeDashboardGoalsStreak(habitCount, streak),
+                style: LifeType.caption(context).copyWith(fontSize: 13),
               ),
             ],
           ),
@@ -545,8 +589,10 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
-          decoration: const BoxDecoration(
-            border: Border(top: BorderSide(color: LifeTokens.line)),
+          decoration: BoxDecoration(
+            border: Border(
+              top: BorderSide(color: LifePalette.of(context).line),
+            ),
           ),
           padding: const EdgeInsets.symmetric(vertical: 14),
           child: TextField(
@@ -560,7 +606,7 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
               hintText: AppLocalizations.of(context)!.lifeJournalHint,
               hintStyle: LifeType.body(context).copyWith(
                 fontSize: 14,
-                color: LifeTokens.inkTertiary,
+                color: LifePalette.of(context).inkTertiary,
               ),
             ),
             style: LifeType.body(context).copyWith(fontSize: 14, height: 1.6),
@@ -574,10 +620,9 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Text(
                 AppLocalizations.of(context)!.lifeSaveArrow,
-                style: LifeType.body(context).copyWith(
-                  fontSize: 13,
-                  color: LifeTokens.accent,
-                ),
+                style: LifeType.body(
+                  context,
+                ).copyWith(fontSize: 13, color: LifePalette.of(context).accent),
               ),
             ),
           ),
@@ -593,21 +638,24 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
         SnackBar(
           content: Text(
             AppLocalizations.of(context)!.lifeJournalHint,
-            style:
-                LifeType.body(context).copyWith(color: LifeTokens.bgPrimary),
+            style: LifeType.body(
+              context,
+            ).copyWith(color: LifePalette.of(context).bgPrimary),
           ),
-          backgroundColor: LifeTokens.danger,
+          backgroundColor: LifePalette.of(context).danger,
           behavior: SnackBarBehavior.floating,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
         ),
       );
       return;
     }
 
     final firstLine = text.split('\n').first.trim();
-    final title =
-        firstLine.isEmpty ? AppLocalizations.of(context)!.lifeJournalDefaultTitle : firstLine;
+    final title = firstLine.isEmpty
+        ? AppLocalizations.of(context)!.lifeJournalDefaultTitle
+        : firstLine;
 
     // v2 L-046: `addEntry` AWAIT EDİLMEDEN çağrılıyor, hemen ardından
     // "Günlüğe kaydedildi" gösteriliyordu. `JournalProvider` hatayı
@@ -616,8 +664,9 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
     // Async boşluktan ÖNCE context'e bağlı her şeyi çöz.
     final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context)!;
-    final bodyStyle =
-        LifeType.body(context).copyWith(color: LifeTokens.bgPrimary);
+    final bodyStyle = LifeType.body(
+      context,
+    ).copyWith(color: LifePalette.of(context).bgPrimary);
 
     final notifier = ref.read(journalProvider.notifier);
     // v2 L-067: `state.error` YAZMA sonucunu güvenilir biçimde temsil
@@ -625,11 +674,7 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
     // ve kullanıcı "Kaydedilemedi" görüp tekrar deneyerek ÇİFT KAYIT
     // oluşturuyordu. Artık yazmanın kendi dönüş değerine bakılır.
     final saved = await notifier.addEntry(
-      JournalEntry.create(
-        date: DateTime.now(),
-        title: title,
-        content: text,
-      ),
+      JournalEntry.create(date: DateTime.now(), title: title, content: text),
     );
     if (!mounted) return;
 
@@ -642,7 +687,9 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
           saved ? l10n.lifeJournalSaved : l10n.lifeJournalSaveFailed,
           style: bodyStyle,
         ),
-        backgroundColor: saved ? LifeTokens.success : LifeTokens.danger,
+        backgroundColor: saved
+            ? LifePalette.of(context).success
+            : LifePalette.of(context).danger,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
@@ -662,6 +709,7 @@ class _AlignmentAxis extends StatelessWidget {
       height: height,
       child: CustomPaint(
         painter: _AxisPainter(
+          palette: LifePalette.of(context),
           value: value.clamp(0.0, 1.0).toDouble(),
         ),
       ),
@@ -671,37 +719,31 @@ class _AlignmentAxis extends StatelessWidget {
 
 class _AxisPainter extends CustomPainter {
   final double value;
-  _AxisPainter({required this.value});
+  _AxisPainter({required this.value, required this.palette});
+  final LifePalette palette;
 
   @override
   void paint(Canvas canvas, Size size) {
     final centerX = size.width / 2;
     final track = Paint()
-      ..color = LifeTokens.line
+      ..color = palette.line
       ..strokeWidth = 2
       ..style = PaintingStyle.stroke;
-    canvas.drawLine(
-      Offset(centerX, 0),
-      Offset(centerX, size.height),
-      track,
-    );
+    canvas.drawLine(Offset(centerX, 0), Offset(centerX, size.height), track);
 
     for (var i = 0; i < 5; i++) {
       final y = i * (size.height / 4);
-      canvas.drawLine(
-        Offset(centerX - 6, y),
-        Offset(centerX + 6, y),
-        track,
-      );
+      canvas.drawLine(Offset(centerX - 6, y), Offset(centerX + 6, y), track);
     }
 
     // Dot — value=0 at top, value=1 at bottom (matches "0 = aligned"
     // semantics from the design where the dot sits high at 8.2).
     final dotY = (1 - value) * size.height;
-    final dot = Paint()..color = LifeTokens.accent;
+    final dot = Paint()..color = palette.accent;
     canvas.drawCircle(Offset(centerX, dotY), 6, dot);
   }
 
   @override
-  bool shouldRepaint(_AxisPainter old) => old.value != value;
+  bool shouldRepaint(_AxisPainter old) =>
+      old.value != value || old.palette != palette;
 }

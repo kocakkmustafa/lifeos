@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/gratitude_journal_store.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -9,10 +10,8 @@ import 'package:lifeos/shared/design/tokens.dart';
 
 /// `/life/gratitude` — Claude Design V2.
 ///
-/// 1:1 port of `Life Sub-Screens.html` → screen-gratitude. Hero "Bugünün
-/// şükranı." + italic AI line, italic placeholder, 3 numbered textareas
-/// (Fraunces 15px), terracotta "Kaydet" chip + ghost "Atla", weekly
-/// streak footer.
+/// Three editable journal lines. Only saved user text is displayed; this
+/// surface has no historical streak, mood correlation or keyword analysis.
 class GratitudeJournalScreen extends ConsumerStatefulWidget {
   const GratitudeJournalScreen({super.key});
 
@@ -27,72 +26,96 @@ class _GratitudeJournalScreenState
   final _c2 = TextEditingController();
   final _c3 = TextEditingController();
 
-  /// Gratitude entries are private journal content, so they are persisted in
-  /// the platform keychain / Keystore rather than plaintext SharedPreferences.
-  static const FlutterSecureStorage _secure = FlutterSecureStorage(
-    aOptions: AndroidOptions(),
-    iOptions: IOSOptions(
-      accessibility: KeychainAccessibility.first_unlock_this_device,
-    ),
-  );
-
+  static const _store = GratitudeJournalStore();
   bool _saving = false;
+  bool _loading = true;
+  int _loadRevision = 0;
 
   @override
   void initState() {
     super.initState();
+    BackupLifecycle.changes.addListener(_onLifetimeChanged);
     _load();
   }
 
-  String _key(String day, int line) => 'gratitude_${day}_l$line';
-
   Future<void> _load() async {
+    final load = ++_loadRevision;
+    final lifetime = BackupLifecycle.revision;
     final today = DateTime.now().toIso8601String().substring(0, 10);
-    await _migratePlaintextIfNeeded(today);
-    _c1.text = await _secure.read(key: _key(today, 1)) ?? '';
-    _c2.text = await _secure.read(key: _key(today, 2)) ?? '';
-    _c3.text = await _secure.read(key: _key(today, 3)) ?? '';
-    if (mounted) setState(() {});
-  }
-
-  /// One-time migration: move any pre-existing plaintext gratitude entries for
-  /// [day] out of SharedPreferences into secure storage, then delete the
-  /// plaintext copies. No data loss; safe to run on every load.
-  Future<void> _migratePlaintextIfNeeded(String day) async {
-    final prefs = await SharedPreferences.getInstance();
-    for (var line = 1; line <= 3; line++) {
-      final prefKey = _key(day, line);
-      final legacy = prefs.getString(prefKey);
-      if (legacy == null) continue;
-      // Only seed secure storage if it doesn't already hold a value, so a
-      // freshly saved (secure) entry is never overwritten by stale plaintext.
-      if (await _secure.read(key: prefKey) == null) {
-        await _secure.write(key: prefKey, value: legacy);
+    try {
+      final values = await _store.readDay(today);
+      if (!mounted ||
+          load != _loadRevision ||
+          lifetime != BackupLifecycle.revision ||
+          BackupLifecycle.isWiping) {
+        return;
       }
-      await prefs.remove(prefKey);
+      _c1.text = values[0];
+      _c2.text = values[1];
+      _c3.text = values[2];
+      setState(() => _loading = false);
+    } on BackupOperationCancelled {
+      // A wipe or account transition revoked the old content.
+    } catch (_) {
+      if (mounted && load == _loadRevision) {
+        // Unknown stored content is not an empty journal safe to overwrite.
+        _showError(retry: _load);
+      }
     }
   }
 
+  void _onLifetimeChanged() {
+    if (!mounted) return;
+    _loadRevision++;
+    _c1.clear();
+    _c2.clear();
+    _c3.clear();
+    setState(() => _loading = true);
+    if (!BackupLifecycle.isWiping) _load();
+  }
+
   Future<void> _save() async {
+    if (_saving || _loading || BackupLifecycle.isWiping) return;
+    final lifetime = BackupLifecycle.revision;
     setState(() => _saving = true);
     try {
       final today = DateTime.now().toIso8601String().substring(0, 10);
-      await _secure.write(key: _key(today, 1), value: _c1.text.trim());
-      await _secure.write(key: _key(today, 2), value: _c2.text.trim());
-      await _secure.write(key: _key(today, 3), value: _c3.text.trim());
-      if (!mounted) return;
+      await _store.writeDay(today, [_c1.text, _c2.text, _c3.text]);
+      if (!mounted ||
+          lifetime != BackupLifecycle.revision ||
+          BackupLifecycle.isWiping) {
+        return;
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content:
-                Text(AppLocalizations.of(context)!.lifeGratitudeSaved)),
+          content: Text(AppLocalizations.of(context)!.lifeGratitudeSaved),
+        ),
       );
+    } on BackupOperationCancelled {
+      // The wipe drains any started write, then erases it; never report saved.
+    } catch (_) {
+      if (mounted && lifetime == BackupLifecycle.revision) _showError();
     } finally {
       if (mounted) setState(() => _saving = false);
     }
   }
 
+  void _showError({VoidCallback? retry}) {
+    final l10n = AppLocalizations.of(context)!;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(l10n.genericError),
+        action: retry == null
+            ? null
+            : SnackBarAction(label: l10n.retry, onPressed: retry),
+      ),
+    );
+  }
+
   @override
   void dispose() {
+    BackupLifecycle.changes.removeListener(_onLifetimeChanged);
+    _loadRevision++;
     _c1.dispose();
     _c2.dispose();
     _c3.dispose();
@@ -109,18 +132,23 @@ class _GratitudeJournalScreenState
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text(AppLocalizations.of(context)!.lifeGratitudeTitle,
-              style: LifeType.h1(context).copyWith(fontSize: 24)),
+          Text(
+            AppLocalizations.of(context)!.lifeGratitudeTitle,
+            style: LifeType.h1(context).copyWith(fontSize: 24),
+          ),
           const SizedBox(height: 12),
           Container(
             padding: const EdgeInsets.only(left: 14),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               border: Border(
-                left: BorderSide(color: LifeTokens.accent, width: 2),
+                left: BorderSide(
+                  color: LifePalette.of(context).accent,
+                  width: 2,
+                ),
               ),
             ),
             child: Text(
-              '"Bunu 47 gündür sürdürüyorsun. Şükran yazdığın günlerde mood ortalama +1.2 yüksek."',
+              AppLocalizations.of(context)!.lifeGratitudeGuidance,
               style: LifeType.aiVoice(context).copyWith(fontSize: 16),
             ),
           ),
@@ -130,72 +158,60 @@ class _GratitudeJournalScreenState
             style: LifeType.aiVoice(context).copyWith(fontSize: 16),
           ),
           const SizedBox(height: 24),
-          _row(context, '01', _c1,
-              hint: AppLocalizations.of(context)!.lifeGratitudeHint1),
-          _row(context, '02', _c2,
-              hint: AppLocalizations.of(context)!.lifeGratitudeHint2),
-          _row(context, '03', _c3,
-              hint: AppLocalizations.of(context)!.lifeGratitudeHint3,
-              isLast: true),
+          _row(
+            context,
+            '01',
+            _c1,
+            hint: AppLocalizations.of(context)!.lifeGratitudeHint1,
+          ),
+          _row(
+            context,
+            '02',
+            _c2,
+            hint: AppLocalizations.of(context)!.lifeGratitudeHint2,
+          ),
+          _row(
+            context,
+            '03',
+            _c3,
+            hint: AppLocalizations.of(context)!.lifeGratitudeHint3,
+            isLast: true,
+          ),
           const SizedBox(height: 22),
           Row(
             children: [
               FilledButton(
-                onPressed: _saving ? null : _save,
+                onPressed: _saving || _loading || BackupLifecycle.isWiping
+                    ? null
+                    : _save,
                 style: FilledButton.styleFrom(
-                  backgroundColor: LifeTokens.accent,
-                  foregroundColor: LifeTokens.bgPrimary,
+                  backgroundColor: LifePalette.of(context).accent,
+                  foregroundColor: LifePalette.of(context).bgPrimary,
                   shape: const StadiumBorder(),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 22,
+                    vertical: 12,
+                  ),
                 ),
-                child: Text(_saving
-                    ? '…'
-                    : AppLocalizations.of(context)!.lifeSave),
+                child: Text(
+                  _saving ? '…' : AppLocalizations.of(context)!.lifeSave,
+                ),
               ),
               const SizedBox(width: 10),
               OutlinedButton(
                 onPressed: () => Navigator.of(context).maybePop(),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: LifeTokens.inkSecondary,
-                  side: const BorderSide(color: LifeTokens.line),
+                  foregroundColor: LifePalette.of(context).inkSecondary,
+                  side: BorderSide(color: LifePalette.of(context).line),
                   shape: const StadiumBorder(),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 22,
+                    vertical: 12,
+                  ),
                 ),
                 child: Text(AppLocalizations.of(context)!.lifeGratitudeSkip),
               ),
             ],
-          ),
-          const SizedBox(height: 24),
-          Container(
-            padding: const EdgeInsets.only(top: 18),
-            decoration: const BoxDecoration(
-              border: Border(top: BorderSide(color: LifeTokens.line)),
-            ),
-            child: Text.rich(
-              TextSpan(
-                style: LifeType.caption(context).copyWith(fontSize: 12),
-                children: const [
-                  TextSpan(
-                    text: 'Bu hafta: ',
-                    style: TextStyle(
-                      color: LifeTokens.inkSecondary,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  TextSpan(text: '5/7 gün şükran yazdın. Pazartesi + Cuma atladın.'),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: LifeTokens.space5),
-          Text(AppLocalizations.of(context)!.lifeGratitudeLast7DaysPattern,
-              style: LifeType.sectionLabel(context)),
-          const SizedBox(height: 10),
-          Text(
-            '"Çoğunluk \'eş\', \'sabah\', \'kitap\', \'yürüyüş\' geçiyor. Tekrar eden insanlar ve anlar — fark ettin mi?"',
-            style: LifeType.aiVoice(context).copyWith(fontSize: 13),
           ),
         ],
       ),
@@ -213,9 +229,10 @@ class _GratitudeJournalScreenState
       padding: const EdgeInsets.symmetric(vertical: 14),
       decoration: BoxDecoration(
         border: Border(
-          top: const BorderSide(color: LifeTokens.line),
-          bottom:
-              isLast ? const BorderSide(color: LifeTokens.line) : BorderSide.none,
+          top: BorderSide(color: LifePalette.of(context).line),
+          bottom: isLast
+              ? BorderSide(color: LifePalette.of(context).line)
+              : BorderSide.none,
         ),
       ),
       child: Row(
@@ -229,7 +246,7 @@ class _GratitudeJournalScreenState
                 num,
                 style: LifeType.numCaption(context).copyWith(
                   fontSize: 14,
-                  color: LifeTokens.inkTertiary,
+                  color: LifePalette.of(context).inkTertiary,
                 ),
               ),
             ),
@@ -238,18 +255,19 @@ class _GratitudeJournalScreenState
           Expanded(
             child: TextField(
               controller: c,
+              enabled: !_loading && !BackupLifecycle.isWiping,
               maxLines: null,
               minLines: 1,
               style: LifeType.aiVoice(context).copyWith(
                 fontSize: 15,
                 fontStyle: c.text.isEmpty ? FontStyle.italic : FontStyle.normal,
-                color: LifeTokens.inkPrimary,
+                color: LifePalette.of(context).inkPrimary,
               ),
               decoration: InputDecoration(
                 hintText: hint,
                 hintStyle: LifeType.aiVoice(context).copyWith(
                   fontSize: 15,
-                  color: LifeTokens.inkTertiary,
+                  color: LifePalette.of(context).inkTertiary,
                 ),
                 border: InputBorder.none,
                 isDense: true,

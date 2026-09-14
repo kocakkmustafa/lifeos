@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/integrations/flutter_gemma_local_ai_service.dart';
@@ -16,14 +17,13 @@ import 'package:lifeos/shared/design/tokens.dart';
 /// [LocalAiService.isAvailable] + [LocalAiService.activeModel] tek atışta
 /// okunur; ekran bunu `.when` ile gösterir. Gemma/indirme yokken stub
 /// `AiModelInfo.none` + `false` döner → "henüz indirilmedi" dalı çizilir.
-final brainModelStatusProvider = FutureProvider<({bool available, AiModelInfo model})>(
-  (ref) async {
-    final ai = ref.watch(localAiServiceProvider);
-    final available = await ai.isAvailable();
-    final model = await ai.activeModel();
-    return (available: available, model: model);
-  },
-);
+final brainModelStatusProvider =
+    FutureProvider<({bool available, AiModelInfo model})>((ref) async {
+      final ai = ref.watch(localAiServiceProvider);
+      final available = await ai.isAvailable();
+      final model = await ai.activeModel();
+      return (available: available, model: model);
+    });
 
 /// Beyne kaç bilgi hücresi işlendiğini sayan FutureProvider.
 final brainCellCountProvider = FutureProvider<int>(
@@ -39,8 +39,7 @@ final brainCellCountProvider = FutureProvider<int>(
 ///     tier / yetenekler; model yoksa "henüz indirilmedi" + indir butonu
 ///     (gerçek indirmeyi tetikler: isAvailable → ensureReady → indir + yükle).
 ///  3. **📊 Beyin istatistiği** — [brainCellCountProvider] ile hücre sayısı.
-///  4. **🗑 Beyni sıfırla** — onay dialog'u → tüm hücreleri sil (queryCells →
-///     removeCell), geri bildirim.
+///  4. **🗑 Beyni sıfırla** — onay → atomik store silme + canlı durum yenileme.
 ///
 /// [BrainInsightsScreen]/[ZReportScreen] ile aynı iskelet: [LifePageScaffold] +
 /// [LifeTopBar], async durumlar `.when`/`setState` ile; renk/tipo yalnız
@@ -82,9 +81,7 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _preparing = true);
     messenger.showSnackBar(
-      SnackBar(
-        content: Text(l10n.brainSettingsDownloadSnack),
-      ),
+      SnackBar(content: Text(l10n.brainSettingsDownloadSnack)),
     );
 
     final ai = ref.read(localAiServiceProvider);
@@ -116,19 +113,23 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
     return showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: LifeTokens.bgPrimary,
+        backgroundColor: LifePalette.of(context).bgPrimary,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
         ),
         title: Row(
           children: [
-            const Icon(Icons.cloud_download_outlined,
-                color: LifeTokens.accent, size: 22),
+            Icon(
+              Icons.cloud_download_outlined,
+              color: LifePalette.of(context).accent,
+              size: 22,
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                  AppLocalizations.of(ctx)!.brainModelDownloadConfirmTitle,
-                  style: LifeType.h2(ctx)),
+                AppLocalizations.of(ctx)!.brainModelDownloadConfirmTitle,
+                style: LifeType.h2(ctx),
+              ),
             ),
           ],
         ),
@@ -141,22 +142,22 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
             onPressed: () => Navigator.pop(ctx, false),
             child: Text(
               AppLocalizations.of(ctx)!.brainSettingsCancel,
-              style:
-                  LifeType.body(ctx).copyWith(color: LifeTokens.inkTertiary),
+              style: LifeType.body(
+                ctx,
+              ).copyWith(color: LifePalette.of(context).inkTertiary),
             ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: LifeTokens.accent,
-              foregroundColor: LifeTokens.bgPrimary,
+              backgroundColor: LifePalette.of(context).accent,
+              foregroundColor: LifePalette.of(context).bgPrimary,
               elevation: 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
               ),
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child:
-                Text(AppLocalizations.of(ctx)!.brainModelDownloadConfirmCta),
+            child: Text(AppLocalizations.of(ctx)!.brainModelDownloadConfirmCta),
           ),
         ],
       ),
@@ -170,32 +171,36 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
     // await öncesi messenger'ı yakala (context.mounted güvenliği).
     final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context)!;
-
-    final confirmed = await _confirmReset();
-    if (confirmed != true) return;
-    if (!mounted) return;
-
+    final revision = BackupLifecycle.revision;
     setState(() => _resetting = true);
-
-    final repo = ref.read(brainRepositoryProvider);
+    var erased = false;
     try {
-      // Tüm hücreleri al → tek tek sil (removeCell değen kenarları da temizler).
-      final cells = await repo.queryCells();
-      for (final cell in cells) {
-        await repo.removeCell(cell.id);
+      final confirmed = await _confirmReset();
+      if (confirmed != true ||
+          !mounted ||
+          BackupLifecycle.isWiping ||
+          revision != BackupLifecycle.revision) {
+        return;
       }
+      await BackupLifecycle.run((operation) async {
+        await ref.read(brainSessionProvider.notifier).erase();
+        operation.checkCurrent();
+      });
+      erased = true;
     } catch (_) {
-      // Beyin patlamaz: hata olsa da silinebilenler silindi.
+      // A failed transaction is not successful erasure. Keep retry available.
+    } finally {
+      if (mounted) setState(() => _resetting = false);
     }
-
-    if (!mounted) return;
-    setState(() => _resetting = false);
-
-    // Hücre sayacını tazele → "0 bilgi hücresi" anında yansır.
-    ref.invalidate(brainCellCountProvider);
-
+    if (!mounted ||
+        revision != BackupLifecycle.revision ||
+        BackupLifecycle.isWiping) {
+      return;
+    }
     messenger.showSnackBar(
-      SnackBar(content: Text(l10n.brainSettingsResetDone)),
+      SnackBar(
+        content: Text(erased ? l10n.brainSettingsResetDone : l10n.genericError),
+      ),
     );
   }
 
@@ -204,17 +209,22 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
     return showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: LifeTokens.bgPrimary,
+        backgroundColor: LifePalette.of(context).bgPrimary,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
         ),
         title: Row(
           children: [
-            const Icon(Icons.warning_amber_rounded,
-                color: LifeTokens.danger, size: 22),
+            Icon(
+              Icons.warning_amber_rounded,
+              color: LifePalette.of(context).danger,
+              size: 22,
+            ),
             const SizedBox(width: 8),
-            Text(AppLocalizations.of(ctx)!.brainSettingsResetButton,
-                style: LifeType.h2(ctx)),
+            Text(
+              AppLocalizations.of(ctx)!.brainSettingsResetButton,
+              style: LifeType.h2(ctx),
+            ),
           ],
         ),
         content: Column(
@@ -228,8 +238,9 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
             const SizedBox(height: 8),
             Text(
               AppLocalizations.of(ctx)!.brainSettingsResetIrreversible,
-              style: LifeType.caption(ctx)
-                  .copyWith(fontSize: 12, color: LifeTokens.danger),
+              style: LifeType.caption(
+                ctx,
+              ).copyWith(fontSize: 12, color: LifePalette.of(context).danger),
             ),
           ],
         ),
@@ -238,14 +249,15 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
             onPressed: () => Navigator.pop(ctx, false),
             child: Text(
               AppLocalizations.of(ctx)!.brainSettingsCancel,
-              style:
-                  LifeType.body(ctx).copyWith(color: LifeTokens.inkTertiary),
+              style: LifeType.body(
+                ctx,
+              ).copyWith(color: LifePalette.of(context).inkTertiary),
             ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: LifeTokens.danger,
-              foregroundColor: LifeTokens.bgPrimary,
+              backgroundColor: LifePalette.of(context).danger,
+              foregroundColor: LifePalette.of(context).bgPrimary,
               elevation: 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
@@ -266,12 +278,15 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
 
     return LifePageScaffold(
       topBar: LifeTopBar(
-          leftLabel: AppLocalizations.of(context)!.brainSettingsTopBar),
+        leftLabel: AppLocalizations.of(context)!.brainSettingsTopBar,
+      ),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
         children: [
-          Text(AppLocalizations.of(context)!.brainSettingsTopBar,
-              style: LifeType.h1(context).copyWith(fontSize: 24)),
+          Text(
+            AppLocalizations.of(context)!.brainSettingsTopBar,
+            style: LifeType.h1(context).copyWith(fontSize: 24),
+          ),
           const SizedBox(height: 6),
           Text(
             AppLocalizations.of(context)!.brainSettingsSubtitle,
@@ -280,16 +295,20 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
           const SizedBox(height: LifeTokens.space6),
 
           // ── 1. Gizlilik (en üstte) ─────────────────────────────────
-          Text(AppLocalizations.of(context)!.brainSettingsPrivacySection,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            AppLocalizations.of(context)!.brainSettingsPrivacySection,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: LifeTokens.space3),
           const _PrivacyCard(),
 
           const SizedBox(height: LifeTokens.space6),
 
           // ── 2. AI model durumu ─────────────────────────────────────
-          Text(AppLocalizations.of(context)!.brainSettingsAiModelSection,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            AppLocalizations.of(context)!.brainSettingsAiModelSection,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: LifeTokens.space3),
           statusAsync.when(
             loading: () => const Padding(
@@ -298,8 +317,9 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
             ),
             error: (e, _) => _InfoCard(
               icon: Icons.error_outline,
-              message: AppLocalizations.of(context)!
-                  .brainSettingsModelReadError('$e'),
+              message: AppLocalizations.of(
+                context,
+              )!.brainSettingsModelReadError('$e'),
             ),
             data: (status) => _ModelStatusView(
               available: status.available,
@@ -326,8 +346,10 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
 
           // ── 3. Beyin istatistiği ───────────────────────────────────
           // ── Regl / döngü takibi (opt-in, gizli başlar) ─────────────
-          Text(AppLocalizations.of(context)!.brainSettingsCycleSection,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            AppLocalizations.of(context)!.brainSettingsCycleSection,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: LifeTokens.space2),
           Text(
             AppLocalizations.of(context)!.brainSettingsCycleDesc,
@@ -337,14 +359,19 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
           SizedBox(
             width: double.infinity,
             child: LifeButton.ghost(
-              label: AppLocalizations.of(context)!.brainSettingsOpenCycleTracking,
+              label: AppLocalizations.of(
+                context,
+              )!.brainSettingsOpenCycleTracking,
               icon: Icons.favorite_border,
               onPressed: () {
                 ref.read(cycleGateOpenController.notifier).state = true;
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text(AppLocalizations.of(context)!
-                        .brainSettingsCycleCardOpened),
+                    content: Text(
+                      AppLocalizations.of(
+                        context,
+                      )!.brainSettingsCycleCardOpened,
+                    ),
                   ),
                 );
               },
@@ -352,8 +379,10 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
           ),
           const SizedBox(height: LifeTokens.space6),
 
-          Text(AppLocalizations.of(context)!.brainSettingsStatsSection,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            AppLocalizations.of(context)!.brainSettingsStatsSection,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: LifeTokens.space3),
           countAsync.when(
             loading: () => const Padding(
@@ -362,8 +391,9 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
             ),
             error: (e, _) => _InfoCard(
               icon: Icons.error_outline,
-              message: AppLocalizations.of(context)!
-                  .brainSettingsCellCountReadError('$e'),
+              message: AppLocalizations.of(
+                context,
+              )!.brainSettingsCellCountReadError('$e'),
             ),
             data: (count) => _CellCountView(count: count),
           ),
@@ -371,8 +401,10 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
           const SizedBox(height: LifeTokens.space6),
 
           // ── AI yanıtını bildir (GenAI-safety report — cihaz-içi) ───
-          Text(AppLocalizations.of(context)!.aiReportTitle,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            AppLocalizations.of(context)!.aiReportTitle,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: LifeTokens.space2),
           Text(
             AppLocalizations.of(context)!.brainSettingsReportDesc,
@@ -390,8 +422,10 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
           const SizedBox(height: LifeTokens.space6),
 
           // ── 4. Beyni sıfırla ───────────────────────────────────────
-          Text(AppLocalizations.of(context)!.brainSettingsResetSection,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            AppLocalizations.of(context)!.brainSettingsResetSection,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: LifeTokens.space3),
           Text(
             AppLocalizations.of(context)!.brainSettingsResetDesc,
@@ -418,8 +452,10 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
           const SizedBox(height: LifeTokens.space7),
           Container(
             padding: const EdgeInsets.only(top: 16),
-            decoration: const BoxDecoration(
-              border: Border(top: BorderSide(color: LifeTokens.line)),
+            decoration: BoxDecoration(
+              border: Border(
+                top: BorderSide(color: LifePalette.of(context).line),
+              ),
             ),
             child: Text(
               // Denetim düzeltmesi: bu cümle de KOŞULSUZ "şifreli" diyordu —
@@ -451,23 +487,31 @@ class _PrivacyCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final degraded = ref.watch(brainStorageModeProvider) ==
+    final degraded =
+        ref.watch(brainStorageModeProvider) ==
         BrainStorageMode.inMemoryFallback;
 
-    final accent = degraded ? LifeTokens.warning : LifeTokens.accent;
+    final accent = degraded
+        ? LifePalette.of(context).warning
+        : LifePalette.of(context).accent;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: degraded ? LifeTokens.bgInset : LifeTokens.accentSoft,
+        color: degraded
+            ? LifePalette.of(context).bgInset
+            : LifePalette.of(context).accentSoft,
         borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
         border: Border.all(color: accent),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(degraded ? Icons.lock_open_outlined : Icons.lock_outline,
-              size: 18, color: accent),
+          Icon(
+            degraded ? Icons.lock_open_outlined : Icons.lock_outline,
+            size: 18,
+            color: accent,
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
@@ -476,7 +520,7 @@ class _PrivacyCard extends ConsumerWidget {
                   : l10n.brainSettingsPrivacyCard,
               style: LifeType.body(context).copyWith(
                 fontSize: 14,
-                color: LifeTokens.inkPrimary,
+                color: LifePalette.of(context).inkPrimary,
               ),
             ),
           ),
@@ -513,20 +557,23 @@ class _ModelStatusView extends StatelessWidget {
       children: [
         MetricRow(label: l10n.brainSettingsModelLabel, value: model.modelId),
         MetricRow(
-            label: l10n.brainSettingsTierLabel,
-            value: _tierLabel(context, model.tier)),
+          label: l10n.brainSettingsTierLabel,
+          value: _tierLabel(context, model.tier),
+        ),
         MetricRow(
           label: l10n.brainSettingsStatusLabel,
           value: model.loaded
               ? l10n.brainSettingsStatusLoaded
               : (model.downloaded
-                  ? l10n.brainSettingsStatusDownloaded
-                  : l10n.brainSettingsStatusNotDownloaded),
+                    ? l10n.brainSettingsStatusDownloaded
+                    : l10n.brainSettingsStatusNotDownloaded),
         ),
         if (model.capabilities.isNotEmpty) ...[
           const SizedBox(height: LifeTokens.space3),
-          Text(l10n.brainSettingsCapabilitiesLabel,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            l10n.brainSettingsCapabilitiesLabel,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: LifeTokens.space2),
           Wrap(
             spacing: LifeTokens.space2,
@@ -581,22 +628,25 @@ class _CellCountView extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: LifeTokens.bgInset,
+        color: LifePalette.of(context).bgInset,
         borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-        border: Border.all(color: LifeTokens.line),
+        border: Border.all(color: LifePalette.of(context).line),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const Icon(Icons.psychology_outlined,
-              size: 18, color: LifeTokens.accent),
+          Icon(
+            Icons.psychology_outlined,
+            size: 18,
+            color: LifePalette.of(context).accent,
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
               AppLocalizations.of(context)!.brainSettingsCellCount(count),
               style: LifeType.body(context).copyWith(
                 fontSize: 14,
-                color: LifeTokens.inkPrimary,
+                color: LifePalette.of(context).inkPrimary,
               ),
             ),
           ),
@@ -620,21 +670,21 @@ class _InfoCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: LifeTokens.bgInset,
+        color: LifePalette.of(context).bgInset,
         borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-        border: Border.all(color: LifeTokens.line),
+        border: Border.all(color: LifePalette.of(context).line),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 18, color: LifeTokens.inkTertiary),
+          Icon(icon, size: 18, color: LifePalette.of(context).inkTertiary),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               message,
               style: LifeType.body(context).copyWith(
                 fontSize: 14,
-                color: LifeTokens.inkSecondary,
+                color: LifePalette.of(context).inkSecondary,
               ),
             ),
           ),

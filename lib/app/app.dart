@@ -9,9 +9,12 @@ import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/system/recovery/boot_screen.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
+import 'package:lifeos/shared/design/aurora_glass.dart';
+import 'package:lifeos/features/settings/appearance_preferences.dart';
 import 'package:lifeos/app/router.dart';
 
 import 'package:lifeos/core/error/global_error_notifier.dart';
@@ -29,17 +32,18 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
     with WidgetsBindingObserver {
   StreamSubscription<AuthUser?>? _authSub;
   StreamSubscription<void>? _recoverySub;
+  late final VoidCallback _onDataChanged;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    SyncService.setOnDataChanged(
-      () => ref.read(appRefreshProvider.notifier).bump(),
-    );
-    HiveService.setOnDataChanged(
-      () => ref.read(appRefreshProvider.notifier).bump(),
-    );
+    _onDataChanged = () {
+      if (!mounted || BackupLifecycle.isWiping) return;
+      ref.read(appRefreshProvider.notifier).bump();
+    };
+    SyncService.setOnDataChanged(_onDataChanged);
+    HiveService.setOnDataChanged(_onDataChanged);
     final authService = ref.read(authServiceProvider);
     ScopeService.setCurrentUserId(authService.currentUser?.id);
     // LIFEOS-P0-05: the legacy-entitlement adoption is deliberately NOT called
@@ -50,9 +54,11 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
     // immediately after init(); this listener re-runs it on auth changes,
     // by which point storage is open.
     _authSub = authService.onAuthStateChange.listen((user) {
+      if (!mounted || BackupLifecycle.isWiping) return;
       ScopeService.setCurrentUserId(user?.id);
       unawaited(PremiumService.adoptLegacyEntitlementForCurrentScope());
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || BackupLifecycle.isWiping) return;
         ref.read(appRefreshProvider.notifier).bump();
       });
     });
@@ -61,6 +67,7 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
     // ekranına götür. Recovery linki geçici bir oturum açar; ekran
     // auth.updateUser ile şifreyi günceller.
     _recoverySub = authService.onPasswordRecovery.listen((_) {
+      if (!mounted || BackupLifecycle.isWiping) return;
       router.go('/reset-password');
     });
     // IAP akışını boot'ta başlat: purchase-stream listener'ı paywall hiç
@@ -78,6 +85,8 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
 
   @override
   void dispose() {
+    HiveService.removeOnDataChanged(_onDataChanged);
+    SyncService.removeOnDataChanged(_onDataChanged);
     _authSub?.cancel();
     _recoverySub?.cancel();
     WidgetsBinding.instance.removeObserver(this);
@@ -99,34 +108,47 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<bool>(
-      valueListenable: GlobalErrorNotifier.isFatalError,
-      builder: (context, isFatal, child) {
-        if (isFatal) {
-          return const SafeRecoveryScreen();
-        }
+    final appearance = ref.watch(appearancePreferencesProvider);
+    return AppearanceScope(
+      child: Builder(
+        builder: (context) {
+          return ValueListenableBuilder<bool>(
+            valueListenable: GlobalErrorNotifier.isFatalError,
+            builder: (context, isFatal, child) {
+              if (isFatal) {
+                return SafeRecoveryScreen(themeMode: appearance.themeMode);
+              }
 
-        // Claude Design V2 is light-only (warm paper). User-selected
-        // theme mode is ignored at the MaterialApp level so the entire
-        // app always renders the warm-paper Claude surface.
-        return MaterialApp.router(
-          title: 'LifeOS',
-          debugShowCheckedModeBanner: false,
-          routerConfig: router,
-          themeMode: ThemeMode.light,
-          theme: buildAppTheme(),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          builder: (context, child) {
-            // Keep intl's default locale in sync with the active app locale so
-            // context-free NumberFormat/DateFormat calls (e.g. in providers)
-            // render separators/symbols for the user's locale, not en_US.
-            Intl.defaultLocale =
-                Localizations.localeOf(context).toLanguageTag();
-            return BootScreen(child: child ?? const SizedBox.shrink());
-          },
-        );
-      },
+              // Keep OS accessibility above MaterialApp's theme selection.
+              // Theme changes preserve the existing router and provider container.
+              return MaterialApp.router(
+                title: 'LifeOS',
+                debugShowCheckedModeBanner: false,
+                routerConfig: router,
+                themeMode: appearance.themeMode,
+                theme: buildAppTheme(),
+                darkTheme: buildAppTheme(brightness: Brightness.dark),
+                highContrastTheme: buildAppTheme(highContrast: true),
+                highContrastDarkTheme: buildAppTheme(
+                  brightness: Brightness.dark,
+                  highContrast: true,
+                ),
+                themeAnimationDuration: AuroraSettings.still(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 180),
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                builder: (context, child) {
+                  Intl.defaultLocale = Localizations.localeOf(
+                    context,
+                  ).toLanguageTag();
+                  return BootScreen(child: child ?? const SizedBox.shrink());
+                },
+              );
+            },
+          );
+        },
+      ),
     );
   }
 }

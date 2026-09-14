@@ -394,6 +394,9 @@ ExportFilterResult _buildExportRows(
   );
 }
 
+@visibleForTesting
+String debugBuildExportCsv(List<ExportRow> rows) => _buildCsv(rows);
+
 String _buildCsv(List<ExportRow> rows) {
   final buffer = StringBuffer();
   buffer
@@ -403,7 +406,7 @@ String _buildCsv(List<ExportRow> rows) {
       row.dateKey,
       row.categoryId,
       row.categoryTitle,
-      _valueToString(row.value),
+      row.value,
       row.note ?? '',
       row.createdAtIso,
       row.updatedAtIso,
@@ -453,13 +456,28 @@ String _buildJson({
   return jsonEncode(data);
 }
 
-String _csvRow(List<String> values) {
+String _csvRow(List<Object?> values) {
   return values.map(_escapeCsv).join(',');
 }
 
-String _escapeCsv(String value) {
+final _csvFormulaPrefix = RegExp(r'^[\s\u0000-\u001f\u007f\ufeff]*[=+\-@＝＋－＠]');
+final _csvLeadingControl = RegExp(r'^[\u0000-\u001f\u007f]');
+
+String _escapeCsv(Object? rawValue) {
+  var value = _valueToString(rawValue);
+  // Preserve actual numbers (including negatives), not numeric-looking text.
+  // CSV quoting alone does not prevent a spreadsheet from evaluating formulas.
+  final isFiniteNumber = rawValue is num && rawValue.isFinite;
+  final markAsText =
+      !isFiniteNumber &&
+      (_csvFormulaPrefix.hasMatch(value) || _csvLeadingControl.hasMatch(value));
+  if (markAsText) value = "'$value";
   final needsQuotes =
-      value.contains(',') || value.contains('"') || value.contains('\n');
+      markAsText ||
+      value.contains(',') ||
+      value.contains('"') ||
+      value.contains('\n') ||
+      value.contains('\r');
   if (!needsQuotes) return value;
   final escaped = value.replaceAll('"', '""');
   return '"$escaped"';

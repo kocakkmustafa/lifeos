@@ -71,8 +71,9 @@ class _CourseFormScreenState extends ConsumerState<CourseFormScreen> {
     _type = course.type;
     _platformCtrl.text = course.platform ?? '';
     _startDate = DateTime.tryParse(course.startDate) ?? DateTime.now();
-    _endDate =
-        course.endDate != null ? DateTime.tryParse(course.endDate!) : null;
+    _endDate = course.endDate != null
+        ? DateTime.tryParse(course.endDate!)
+        : null;
     _progressPct = course.progressPct.clamp(0.0, 100.0);
     _certificateUrlCtrl.text = course.certificateUrl ?? '';
   }
@@ -98,15 +99,21 @@ class _CourseFormScreenState extends ConsumerState<CourseFormScreen> {
       return detailAsync.when(
         loading: () => LifePageScaffold(
           topBar: LifeTopBar(leftLabel: l10n.courseFormEditTitle),
-          child: const Center(
-              child: CircularProgressIndicator(color: LifeTokens.accent)),
+          child: Center(
+            child: CircularProgressIndicator(
+              color: LifePalette.of(context).accent,
+            ),
+          ),
         ),
         error: (e, _) => LifePageScaffold(
           topBar: LifeTopBar(leftLabel: l10n.courseFormEditTitle),
           child: Center(
-            child: Text('—',
-                style: LifeType.body(context)
-                    .copyWith(color: LifeTokens.inkTertiary)),
+            child: Text(
+              '—',
+              style: LifeType.body(
+                context,
+              ).copyWith(color: LifePalette.of(context).inkTertiary),
+            ),
           ),
         ),
         data: (detail) {
@@ -126,7 +133,9 @@ class _CourseFormScreenState extends ConsumerState<CourseFormScreen> {
     return LifePageScaffold(
       topBar: LifeTopBar(
         leftLabel: _isEdit
-            ? l10n.courseFormEditTitle
+            ? (_initialized && _type == 'book'
+                  ? l10n.booksEditTitle
+                  : l10n.courseFormEditTitle)
             : (_isBookFlow ? l10n.booksAddCta : l10n.courseFormAddTitle),
       ),
       child: ListView(
@@ -157,7 +166,9 @@ class _CourseFormScreenState extends ConsumerState<CourseFormScreen> {
           const SizedBox(height: 12),
           TextField(
             controller: _platformCtrl,
-            decoration: InputDecoration(labelText: l10n.courseFormFieldPlatform),
+            decoration: InputDecoration(
+              labelText: l10n.courseFormFieldPlatform,
+            ),
           ),
           const SizedBox(height: 12),
           _datePickerField(
@@ -180,12 +191,19 @@ class _CourseFormScreenState extends ConsumerState<CourseFormScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(l10n.courseFormFieldProgress,
-                  style: LifeType.caption(context)
-                      .copyWith(color: LifeTokens.inkSecondary, fontSize: 13)),
-              Text(l10n.coursesProgressPct(_progressPct.round()),
-                  style: LifeType.numCaption(context)
-                      .copyWith(fontWeight: FontWeight.w600)),
+              Text(
+                l10n.courseFormFieldProgress,
+                style: LifeType.caption(context).copyWith(
+                  color: LifePalette.of(context).inkSecondary,
+                  fontSize: 13,
+                ),
+              ),
+              Text(
+                l10n.coursesProgressPct(_progressPct.round()),
+                style: LifeType.numCaption(
+                  context,
+                ).copyWith(fontWeight: FontWeight.w600),
+              ),
             ],
           ),
           Slider(
@@ -193,8 +211,8 @@ class _CourseFormScreenState extends ConsumerState<CourseFormScreen> {
             min: 0,
             max: 100,
             divisions: 100,
-            activeColor: LifeTokens.accent,
-            inactiveColor: LifeTokens.line,
+            activeColor: LifePalette.of(context).accent,
+            inactiveColor: LifePalette.of(context).line,
             onChanged: (v) => setState(() => _progressPct = v),
           ),
           const SizedBox(height: 12),
@@ -288,10 +306,11 @@ class _CourseFormScreenState extends ConsumerState<CourseFormScreen> {
   /// filtresiz kurs listesine dönülür.
   String get _listRouteAfterCreate =>
       (widget.initialType == 'book' && _type == 'book')
-          ? '/education/books'
-          : '/education/courses';
+      ? '/education/books'
+      : '/education/courses';
 
-  static String _typeLabel(AppLocalizations l10n, String type) => switch (type) {
+  static String _typeLabel(AppLocalizations l10n, String type) =>
+      switch (type) {
         'school' => l10n.courseTypeSchool,
         'online' => l10n.courseTypeOnline,
         'book' => l10n.courseTypeBook,

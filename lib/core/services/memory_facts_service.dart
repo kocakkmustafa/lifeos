@@ -5,6 +5,7 @@ import 'package:hive_ce/hive.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/domain/ai/memory_fact.dart';
 
 /// Manages the AI Companion's long-term memory cards. Backed by the encrypted
@@ -15,6 +16,14 @@ import 'package:lifeos/domain/ai/memory_fact.dart';
 /// Soft-deleted facts are retained for [_softDeleteRetention] days so the
 /// audit trail covers the user's right-to-be-forgotten request.
 class MemoryFactsService {
+  final _lifetime = PrivateDataLifetime();
+  MemoryFactsService() : _readBox = HiveService.aiMemoryFactsBox;
+
+  @visibleForTesting
+  MemoryFactsService.forTesting(this._readBox);
+
+  final Box<Map>? Function() _readBox;
+
   /// Hard cap on stored (non-deleted) facts. ~50 sentences ≈ ~500 tokens.
   static const int maxFacts = 50;
 
@@ -26,13 +35,21 @@ class MemoryFactsService {
 
   static const _uuid = Uuid();
 
-  Box<Map>? _box() => HiveService.aiMemoryFactsBox();
+  Box<Map>? _box() => _lifetime.isCurrent ? _readBox() : null;
 
   /// All non-deleted facts, sorted by `lastUsedAt` desc (most recently
   /// referenced first), tie-breaking by confidence desc.
-  List<MemoryFact> all() {
+  List<MemoryFact> all() => snapshotIfAvailable() ?? const [];
+
+  /// Null means unavailable storage, not a confirmed empty collection.
+  /// UI refreshes must retain their last known items in that case.
+  List<MemoryFact>? snapshotIfAvailable() {
     final box = _box();
-    if (box == null) return const [];
+    if (box == null || !box.isOpen) return null;
+    return _activeFacts(box);
+  }
+
+  List<MemoryFact> _activeFacts(Box<Map> box) {
     final facts = box.values
         .map((raw) => MemoryFact.fromMap(raw))
         .where((f) => !f.deleted)
@@ -49,23 +66,24 @@ class MemoryFactsService {
 
   /// Top [promptInjectionLimit] facts to inject into a Gemini prompt.
   /// Bumps `lastUsedAt` so eviction prefers stale entries.
-  Future<List<MemoryFact>> topForPrompt({int? limit}) async {
-    final box = _box();
-    if (box == null) return const [];
-    final picked = all().take(limit ?? promptInjectionLimit).toList();
-    final now = DateTime.now().toIso8601String();
-    for (final fact in picked) {
-      await box.put(fact.id, fact.copyWith(lastUsedAt: now).toMap());
-    }
-    return picked;
-  }
+  Future<List<MemoryFact>> topForPrompt({int? limit}) =>
+      _lifetime.run(() async {
+        final box = _box();
+        if (box == null) return const [];
+        final picked = all().take(limit ?? promptInjectionLimit).toList();
+        final now = DateTime.now().toIso8601String();
+        for (final fact in picked) {
+          await box.put(fact.id, fact.copyWith(lastUsedAt: now).toMap());
+        }
+        return picked;
+      });
 
   /// Adds (or merges by exact content match) a fact.
   Future<MemoryFact> add({
     required String content,
     String? category,
     double confidence = 1.0,
-  }) async {
+  }) => _lifetime.run(() async {
     final trimmed = content.trim();
     if (trimmed.isEmpty) {
       throw ArgumentError('Memory fact content cannot be empty.');
@@ -84,16 +102,16 @@ class MemoryFactsService {
       final existing = MemoryFact.fromMap(raw);
       if (!existing.deleted && existing.content == trimmed) {
         final merged = existing.copyWith(
-          confidence:
-              (existing.confidence + confidence).clamp(0.0, 1.0).toDouble(),
+          confidence: (existing.confidence + confidence)
+              .clamp(0.0, 1.0)
+              .toDouble(),
           category: existing.category ?? category,
         );
         await box.put(existing.id, merged.toMap());
+        await _maybeEvict(box, keepId: existing.id);
         return merged;
       }
     }
-
-    await _maybeEvict(box);
 
     final fact = MemoryFact(
       id: _uuid.v4(),
@@ -103,14 +121,18 @@ class MemoryFactsService {
       addedAt: DateTime.now().toIso8601String(),
     );
     await box.put(fact.id, fact.toMap());
+    // Never evict an existing fact before the new write is confirmed.
+    // These are sequential writes, not a transaction: if eviction fails,
+    // the new fact may exist above the cap and the error must propagate.
+    await _maybeEvict(box, keepId: fact.id);
     return fact;
-  }
+  });
 
   /// Soft-deletes a fact (KVKK / GDPR right-to-erasure with audit trail).
   /// v2 L-087: dönüş YAZMANIN sonucudur — yok sayan çağıran, silinmemiş
   /// bir kaydı 'silindi' gösterir (KVKK silme hakkı sahte onaya döner).
   @useResult
-  Future<bool> delete(String id) async {
+  Future<bool> delete(String id) => _lifetime.run(() async {
     final box = _box();
     if (box == null) return false;
     final raw = box.get(id);
@@ -119,11 +141,11 @@ class MemoryFactsService {
     if (existing.deleted) return false;
     await box.put(id, existing.copyWith(deleted: true).toMap());
     return true;
-  }
+  });
 
   /// Hard-purges soft-deleted facts whose deletion is past the retention
   /// window. Call from a maintenance / login hook.
-  Future<int> purgeExpiredDeletions() async {
+  Future<int> purgeExpiredDeletions() => _lifetime.run(() async {
     final box = _box();
     if (box == null) return 0;
     final now = DateTime.now();
@@ -141,10 +163,10 @@ class MemoryFactsService {
       await box.delete(id);
     }
     return toRemove.length;
-  }
+  });
 
   /// Updates the content of an existing fact.
-  Future<bool> edit(String id, String newContent) async {
+  Future<bool> edit(String id, String newContent) => _lifetime.run(() async {
     final trimmed = newContent.trim();
     if (trimmed.isEmpty) {
       throw ArgumentError('Memory fact content cannot be empty.');
@@ -156,23 +178,28 @@ class MemoryFactsService {
     final existing = MemoryFact.fromMap(raw);
     await box.put(id, existing.copyWith(content: trimmed).toMap());
     return true;
-  }
+  });
 
   /// Convenience text block ready to drop into a Gemini system prompt.
   /// Returns empty string when no facts are stored — keeps the prompt clean.
   Future<String> promptContextBlock() async {
     final facts = await topForPrompt();
+    _lifetime.checkCurrent();
     if (facts.isEmpty) return '';
     final lines = facts.map((f) => '- ${f.content}').join('\n');
     return '\n\nUSER MEMORY (long-term facts):\n$lines\n';
   }
 
-  Future<void> _maybeEvict(Box<Map> box) async {
-    final active = all();
-    if (active.length < maxFacts) return;
-    // Evict the worst entry — least-recently-used, lowest confidence.
-    final candidate = active.last;
-    await box.put(candidate.id, candidate.copyWith(deleted: true).toMap());
+  Future<void> _maybeEvict(Box<Map> box, {required String keepId}) async {
+    final active = _activeFacts(box);
+    final excess = active.length - maxFacts;
+    if (excess <= 0) return;
+    // A prior failed eviction may have left overflow. Keep this confirmed
+    // new fact and evict enough least-used old candidates to restore the cap.
+    final candidates = active.reversed.where((fact) => fact.id != keepId);
+    for (final candidate in candidates.take(excess)) {
+      await box.put(candidate.id, candidate.copyWith(deleted: true).toMap());
+    }
   }
 }
 
@@ -183,33 +210,70 @@ final memoryFactsServiceProvider = Provider<MemoryFactsService>((_) {
 
 final memoryFactsProvider =
     StateNotifierProvider<MemoryFactsNotifier, List<MemoryFact>>((ref) {
-  return MemoryFactsNotifier(ref.read(memoryFactsServiceProvider));
-});
+      return MemoryFactsNotifier(ref.read(memoryFactsServiceProvider));
+    });
 
 class MemoryFactsNotifier extends StateNotifier<List<MemoryFact>> {
   MemoryFactsNotifier(this._service) : super(_service.all());
 
   final MemoryFactsService _service;
+  // Hive can expose a provisional in-memory write before its Future settles.
+  // Keep unconfirmed delete rows across other successful mutations/refreshes.
+  final _unconfirmedDeletes = <String, MemoryFact>{};
+  final _confirmedDeletedIds = <String>{};
+
+  void _applySnapshot(List<MemoryFact> snapshot) {
+    final byId = {
+      for (final fact in snapshot)
+        if (!_confirmedDeletedIds.contains(fact.id)) fact.id: fact,
+    };
+    for (final fact in _unconfirmedDeletes.values) {
+      byId.putIfAbsent(fact.id, () => fact);
+    }
+    state = byId.values.toList();
+  }
 
   Future<void> refresh() async {
-    state = _service.all();
+    if (!mounted) return;
+    final snapshot = _service.snapshotIfAvailable();
+    if (snapshot != null) _applySnapshot(snapshot);
   }
 
   /// v2 L-029(a) — [confidence] artık çağırandan gelir: gerçek sınıflandırma
   /// varsa modelin skoru, yoksa 1.0 (kullanıcının kendi beyanı kesindir).
-  Future<void> add(String content,
-      {String? category, double confidence = 1.0}) async {
-    await _service.add(
-        content: content, category: category, confidence: confidence);
-    await refresh();
+  Future<void> add(
+    String content, {
+    String? category,
+    double confidence = 1.0,
+  }) async {
+    final fact = await _service.add(
+      content: content,
+      category: category,
+      confidence: confidence,
+    );
+    if (!mounted) return;
+    _applySnapshot(
+      _service.snapshotIfAvailable() ??
+          [fact, ...state.where((existing) => existing.id != fact.id)],
+    );
   }
 
   /// v2 L-087: sonuç çağırana taşınır — KVKK silme talebi sahte onaya
   /// dönmesin (kutu kapalıyken sessizce "başarılı" görünüyordu).
   @useResult
   Future<bool> delete(String id) async {
+    if (mounted) {
+      for (final fact in state) {
+        if (fact.id == id) _unconfirmedDeletes[id] = fact;
+      }
+    }
     final ok = await _service.delete(id);
-    await refresh();
+    if (ok && mounted) {
+      _unconfirmedDeletes.remove(id);
+      // IDs are immutable UUIDs; a late earlier merge must not resurrect one.
+      _confirmedDeletedIds.add(id);
+      state = state.where((fact) => fact.id != id).toList();
+    }
     return ok;
   }
 

@@ -8,6 +8,7 @@ import 'package:lifeos/features/common/back_fab.dart';
 import 'package:lifeos/features/export/presentation/export_providers.dart';
 import 'package:lifeos/core/services/category_providers.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 class ExportScreen extends ConsumerStatefulWidget {
   const ExportScreen({super.key});
@@ -109,7 +110,9 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
                   const SizedBox(height: 4),
                   Text(
                     l10n.exportPreviewRange(
-                        _dateKey(preview.start), _dateKey(preview.end)),
+                      _dateKey(preview.start),
+                      _dateKey(preview.end),
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(l10n.exportPreviewCategory(preview.categoryLabel)),
@@ -120,9 +123,11 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
           const SizedBox(height: 16),
           FilledButton(
             onPressed: exportState.isBusy ? null : () => _export(context),
-            child: Text(exportState.isBusy
-                ? l10n.exportButtonExporting
-                : l10n.exportButtonExport),
+            child: Text(
+              exportState.isBusy
+                  ? l10n.exportButtonExporting
+                  : l10n.exportButtonExport,
+            ),
           ),
           if (exportState.lastPath != null) ...[
             const SizedBox(height: 12),
@@ -233,8 +238,9 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
                   start: filters.startDate,
                   end: filters.endDate,
                 ),
-                firstDate:
-                    DateTime.now().subtract(const Duration(days: 365 * 5)),
+                firstDate: DateTime.now().subtract(
+                  const Duration(days: 365 * 5),
+                ),
                 lastDate: DateTime.now(),
               );
               if (picked == null) return;
@@ -260,25 +266,26 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
       onTap: onTap,
       child: Chip(
         label: Text(label),
-        backgroundColor: selected ? null : const Color(0xFF8A887F),
+        backgroundColor: selected
+            ? LifePalette.of(context).accentSoft
+            : LifePalette.of(context).bgInset,
       ),
     );
   }
 
   Future<void> _export(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
-    final ok =
-        await ref.read(exportControllerProvider.notifier).exportToFile();
+    final ok = await ref.read(exportControllerProvider.notifier).exportToFile();
     if (!mounted) return;
     if (!ok) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.exportSnackFailed)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.exportSnackFailed)));
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.exportSnackDone)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(l10n.exportSnackDone)));
   }
 
   String _dateKey(DateTime dt) {

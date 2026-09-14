@@ -2,40 +2,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:lifeos/core/services/streak_service.dart';
-import 'package:lifeos/features/education/domain/providers/education_today_providers.dart';
-import 'package:lifeos/features/finance/domain/providers/finance_today_providers.dart';
-import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/features/journal/domain/models/journal_entry.dart';
 import 'package:lifeos/features/journal/domain/providers/journal_provider.dart';
-import 'package:lifeos/features/lifecenter/domain/providers/lifecenter_providers.dart';
-import 'package:lifeos/features/lifecenter/presentation/alignment_suggestion_text.dart';
 import 'package:lifeos/features/routines/widgets/today_routines_section.dart';
-import 'package:lifeos/features/today/widgets/hydration_card.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/widgets/capture_bar.dart';
 import 'package:lifeos/features/today/widgets/day_summary_card.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
-import 'package:lifeos/features/today/widgets/now_card.dart';
 import 'package:lifeos/features/brain/presentation/cycle_tracking.dart';
-import 'package:lifeos/features/brain/presentation/twin.dart';
 import 'package:lifeos/features/health/integrations/health_sync_provider.dart';
 import 'package:lifeos/features/health/widgets/health_connect_card.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/design/aurora_glass.dart';
+import 'package:lifeos/features/today/widgets/today_domain_panel.dart';
 
 /// `/today` — the heart screen of LifeOS.
 ///
-/// Layout (Brief B, handoff 2026-06-11 — 8+ blok → 5):
-///  1 Hero: minimal greeting + tek "şimdi kartı" (AI koç cümlesi kartın
-///    alt satırı — ayrı kart değil)
-///  2 Rutinler: maks 3 + "tümünü gör"
-///  3 Alan nabzı: 5 domain TEK kompakt şerit (detay domain sayfasında)
-///  4 Hızlı giriş: tek satır yatay çip
-///  5 Günlük + arşiv en altta; cycle yalnız opt-in
-/// Every value is sourced from a real provider; elements without a real
-/// data source are intentionally omitted.
+/// Approved V6: named domains and real modular records, then daily actions.
+/// Providers and write paths are retained; no score or coaching hero.
 class TodayScreen extends ConsumerStatefulWidget {
   const TodayScreen({super.key});
 
@@ -45,28 +31,23 @@ class TodayScreen extends ConsumerStatefulWidget {
 
 class _TodayScreenState extends ConsumerState<TodayScreen> {
   final _journalCtrl = TextEditingController();
+  final _journalFocus = FocusNode();
+  final _scrollCtrl = ScrollController();
+  final _journalKey = GlobalKey();
 
   @override
   void dispose() {
     _journalCtrl.dispose();
+    _journalFocus.dispose();
+    _scrollCtrl.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final date = ref.watch(todayDateProvider);
-    final health = ref.watch(healthAggregatesProvider(date));
-    final finance = ref.watch(financeSummaryProvider(date));
-    final currencySymbol = ref.watch(currencySymbolProvider).value ?? r'$';
-    final education = ref.watch(educationSummaryProvider(date));
-    final alignment = ref.watch(alignmentScoreProvider(date));
-
-    final streak = StreakService.computeOverallStreak();
-    final coachLine =
-        alignmentSuggestionText(AppLocalizations.of(context)!, alignment.suggestion);
-
+    final selected = ref.watch(selectedTodayDomainProvider);
     final l10n = AppLocalizations.of(context)!;
-
     return LifePageScaffold(
       topBar: LifeTopBar(
         leftLabel: _turkishDate(context, date),
@@ -74,111 +55,97 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       ),
       bottomBar: const LifeMainTabs(activeId: 'today'),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+        controller: _scrollCtrl,
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 32),
         children: [
-          Row(
+          TodayDomainHeader(onJournalFocus: _focusJournal),
+          const SizedBox(height: 16),
+          TodayDomainPanel(date: date, onJournalFocus: _focusJournal),
+          // Keep one stable sliver slot so changing domains cannot replace drafts.
+          Column(
             children: [
-              // Brief D yüzey 1: mini-twin — tek bakışta durum, tap → Brain.
-              GestureDetector(
-                onTap: () => context.push('/brain/insights'),
-                child: Twin(
-                  state: ref.watch(twinStateProvider),
-                  size: 46,
-                  threads: [
-                    health.dietKcal > 0,
-                    finance.dailyNet != 0,
-                    education.totalTasks > 0,
-                    (alignment.score ?? 0) > 0,
-                  ].where((x) => x).length,
-                  semanticLabel: l10n.twinLabel,
+              if (selected == LifeDomain.health) ...[
+                if (!ref.watch(healthSyncProvider).connected) ...[
+                  const HealthConnectCard(compact: true),
+                  const SizedBox(height: 12),
+                ],
+                const CycleSection(),
+              ],
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            l10n.v6DailyFlow,
+            style: LifeType.h2(context).copyWith(fontSize: 17),
+          ),
+          const SizedBox(height: 10),
+          LifeGlass(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextButton(
+                  onPressed: () => context.push('/today/mood'),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(l10n.v6Mood),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child:
-                    _greeting(context, streakDays: streak.currentStreak),
-              ),
-            ],
+                const TodayRoutinesSection(maxItems: 3),
+              ],
+            ),
           ),
-          const SizedBox(height: LifeTokens.space4),
-          // 1 · Tek "şimdi kartı" — eski AiCard + ayrı mood kartı + ayrı
-          //     Z-Raporu CTA'sının yerini saat-bağlamlı tek kart aldı.
-          NowCard(coachLine: coachLine),
-          const SizedBox(height: LifeTokens.space3),
-          // 1b · Çapraz-özet: bugün ders/rutin/antrenman sayısı (v2 L8.3).
-          // Üçü de 0 ise kendini gizler (SizedBox.shrink).
+          const SizedBox(height: 12),
           const DaySummaryCard(),
-          const SizedBox(height: LifeTokens.space6),
-          // Apple Health / Health Connect nudge — yalnız BAĞLI DEĞİLKEN
-          // görünür (primary feature görünürlüğü, 2.5.1). Bağlanınca gizlenir,
-          // Today sadeliği korunur; tam kart Health panosunda.
-          if (!ref.watch(healthSyncProvider).connected) ...[
-            const HealthConnectCard(compact: true),
-            const SizedBox(height: LifeTokens.space6),
-          ],
-          // Opt-in olmadıkça kendini gizler (SizedBox.shrink).
-          const CycleSection(),
-          // 2 · Rutinler: maks 3 (spec) + "tümünü gör".
-          const TodayRoutinesSection(maxItems: 3),
-          const SizedBox(height: LifeTokens.space6),
-          // 3 · Alan nabzı — 5 domain tek kompakt şerit.
-          Text(l10n.todaySectionPulse, style: LifeType.sectionLabel(context)),
-          const SizedBox(height: LifeTokens.space2),
-          _DomainPulseStrip(
-            segments: [
-              (
-                LifeDomain.health,
-                '${health.dietKcal}',
-                'kcal',
-                () => context.push('/health'),
+          const SizedBox(height: 18),
+          const CaptureBar(key: ValueKey('today-capture')),
+          const SizedBox(height: 12),
+          _quickChips(context),
+          const SizedBox(height: 22),
+          Text(l10n.todaySectionJournal, style: LifeType.sectionLabel(context)),
+          const SizedBox(height: 10),
+          LifeGlass(key: _journalKey, child: _journal(context)),
+          const SizedBox(height: 10),
+          _archiveRow(context),
+          Wrap(
+            spacing: 12,
+            children: [
+              TextButton(
+                onPressed: () => context.push('/brain/z-report'),
+                child: Text(l10n.settingsRowZReportTitle),
               ),
-              (
-                LifeDomain.finance,
-                _signedTry(finance.dailyNet, currencySymbol),
-                l10n.todayDomainFinance,
-                () => context.push('/finance'),
-              ),
-              (
-                LifeDomain.education,
-                '${education.completedTasks}/${education.totalTasks}',
-                l10n.todayDomainEducation,
-                () => context.push('/education'),
-              ),
-              (
-                LifeDomain.life,
-                alignment.scoreOutOfTenText,
-                l10n.todayDomainLife,
-                () => context.push('/life-dashboard'),
+              TextButton(
+                onPressed: () => context.push('/programs'),
+                child: Text(l10n.settingsRowProgramsTitle),
               ),
             ],
           ),
-          const SizedBox(height: LifeTokens.space6),
-          // 3.5 · Su — günün hidrasyon toplamı + tek dokunuş ekleme.
-          // DEFTER L-014: hidrasyon ekranı ORPHAN'dı (hiç nav kaynağı yoktu),
-          // bu yüzden onboarding'in ilk su logu ve L3'ün "su 500" kaydı
-          // kullanıcıya hiçbir yerde görünmüyordu. Bu kart o verinin görünür
-          // yüzeyi VE hidrasyon ekranının giriş kapısı.
-          Text(l10n.todayHydrationTitle,
-              style: LifeType.sectionLabel(context)),
-          const SizedBox(height: LifeTokens.space2),
-          const HydrationCard(),
-          const SizedBox(height: LifeTokens.space6),
-          // 4 · Hızlı giriş — önce doğal-dil çubuğu (v2 L3), altında çipler.
-          Text(l10n.todaySectionQuickAdd, style: LifeType.sectionLabel(context)),
-          const SizedBox(height: LifeTokens.space2),
-          const CaptureBar(),
-          const SizedBox(height: LifeTokens.space3),
-          _quickChips(context),
-          const SizedBox(height: LifeTokens.space6),
-          // 5 · Günlük + arşiv.
-          Text(l10n.todaySectionJournal, style: LifeType.sectionLabel(context)),
-          const SizedBox(height: LifeTokens.space2),
-          _journal(context),
-          const SizedBox(height: LifeTokens.space2),
-          _archiveRow(context),
         ],
       ),
     );
+  }
+
+  Future<void> _focusJournal() async {
+    if (!_scrollCtrl.hasClients) return;
+    if (AuroraSettings.still(context)) {
+      _scrollCtrl.jumpTo(_scrollCtrl.position.maxScrollExtent);
+      await WidgetsBinding.instance.endOfFrame;
+    } else {
+      await _scrollCtrl.animateTo(
+        _scrollCtrl.position.maxScrollExtent,
+        duration: LifeTokens.motionBase,
+        curve: Curves.easeOut,
+      );
+    }
+    if (!mounted) return;
+    final target = _journalKey.currentContext;
+    if (target != null && target.mounted) {
+      await Scrollable.ensureVisible(
+        target,
+        duration: Duration.zero,
+        alignment: .1,
+      );
+    }
+    if (mounted) _journalFocus.requestFocus();
   }
 
   // ── Turkish date label ────────────────────────────────────────────
@@ -210,65 +177,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final month = months[date.month - 1];
     final weekday = weekdays[date.weekday - 1];
     return '${date.day} $month · $weekday';
-  }
-
-  String _signedTry(double value, String symbol) {
-    final sign = value > 0 ? '+' : (value < 0 ? '-' : '');
-    return '$sign$symbol${value.abs().round()}';
-  }
-
-  // ── Greeting ──────────────────────────────────────────────────────
-  Widget _greeting(BuildContext context, {required int streakDays}) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: Text('${_timeGreeting(context)}.', style: LifeType.hero(context)),
-        ),
-        if (streakDays > 0) ...[
-          const SizedBox(width: LifeTokens.space3),
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: _streakChip(context, days: streakDays),
-          ),
-        ],
-      ],
-    );
-  }
-
-  String _timeGreeting(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final hour = DateTime.now().hour;
-    if (hour >= 5 && hour < 12) return l10n.todayGreetingMorning;
-    if (hour >= 12 && hour < 18) return l10n.todayGreetingAfternoon;
-    if (hour >= 18 && hour < 22) return l10n.todayGreetingEvening;
-    return l10n.todayGreetingNight;
-  }
-
-  Widget _streakChip(BuildContext context, {required int days}) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        border: Border.all(color: LifeTokens.line),
-        borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 6,
-            height: 6,
-            decoration: const BoxDecoration(
-              color: LifeTokens.accent,
-              shape: BoxShape.circle,
-            ),
-          ),
-          const SizedBox(width: 6),
-          Text(AppLocalizations.of(context)!.todayStreakDays(days),
-              style: LifeType.caption(context).copyWith(fontSize: 12)),
-        ],
-      ),
-    );
   }
 
   // ── Quick chips ───────────────────────────────────────────────────
@@ -320,12 +228,15 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
-          decoration: const BoxDecoration(
-            border: Border(top: BorderSide(color: LifeTokens.line)),
+          decoration: BoxDecoration(
+            border: Border(
+              top: BorderSide(color: LifePalette.of(context).line),
+            ),
           ),
           padding: const EdgeInsets.symmetric(vertical: 14),
           child: TextField(
             controller: _journalCtrl,
+            focusNode: _journalFocus,
             maxLines: null,
             minLines: 3,
             decoration: InputDecoration(
@@ -335,14 +246,16 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
               hintText: AppLocalizations.of(context)!.todayJournalHint,
               hintStyle: LifeType.body(context).copyWith(
                 fontSize: 14,
-                color: LifeTokens.inkTertiary,
+                color: LifePalette.of(context).inkTertiary,
               ),
             ),
             style: LifeType.body(context).copyWith(fontSize: 14, height: 1.6),
           ),
         ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: 12,
+          runSpacing: 8,
           children: [
             InkWell(
               onTap: () => context.push('/ai-journal'),
@@ -352,14 +265,17 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.auto_awesome,
-                        size: 14, color: LifeTokens.accent),
+                    Icon(
+                      Icons.auto_awesome,
+                      size: 14,
+                      color: LifePalette.of(context).accent,
+                    ),
                     const SizedBox(width: 4),
                     Text(
                       AppLocalizations.of(context)!.aiJournalSubmitButton,
                       style: LifeType.body(context).copyWith(
                         fontSize: 13,
-                        color: LifeTokens.accent,
+                        color: LifePalette.of(context).accent,
                       ),
                     ),
                   ],
@@ -374,7 +290,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                   AppLocalizations.of(context)!.todayJournalSave,
                   style: LifeType.body(context).copyWith(
                     fontSize: 13,
-                    color: LifeTokens.accent,
+                    color: LifePalette.of(context).accent,
                   ),
                 ),
               ),
@@ -400,7 +316,9 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     // "Kaydedildi" görüyor ve metni siliniyordu. (Aynı sınıfın
     // `life_dashboard` dışındaki ikinci vakası.) Artık yazmanın dönüş
     // değerine bakılır.
-    final saved = await ref.read(journalProvider.notifier).addEntry(
+    final saved = await ref
+        .read(journalProvider.notifier)
+        .addEntry(
           JournalEntry.create(
             date: DateTime.now(),
             title: title,
@@ -413,9 +331,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       // Kullanıcının metni TEK NÜSHA — silme.
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content:
-              Text(AppLocalizations.of(context)!.lifeJournalSaveFailed),
-          backgroundColor: LifeTokens.danger,
+          content: Text(AppLocalizations.of(context)!.lifeJournalSaveFailed),
+          backgroundColor: LifePalette.of(context).danger,
         ),
       );
       return;
@@ -433,84 +350,26 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       onTap: () => context.push('/settings/archive-center'),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: LifeTokens.line)),
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: LifePalette.of(context).line)),
         ),
         child: Row(
           children: [
             Text(
               AppLocalizations.of(context)!.todayArchiveRow,
-              style: LifeType.body(context)
-                  .copyWith(fontSize: 13, color: LifeTokens.inkSecondary),
-            ),
-            const Spacer(),
-            const Icon(Icons.chevron_right,
-                size: 16, color: LifeTokens.inkTertiary),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Brief B blok 3 — 5 domain TEK kompakt şerit: renkli üst çizgi + değer +
-/// etiket; detay domain sayfasında. Eski 5 uzun satırın yerini alır.
-class _DomainPulseStrip extends StatelessWidget {
-  const _DomainPulseStrip({required this.segments});
-
-  /// (domain, value, label, onTap)
-  final List<(LifeDomain, String, String, VoidCallback)> segments;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        border: Border.all(color: LifeTokens.line),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Row(
-        children: [
-          for (var i = 0; i < segments.length; i++) ...[
-            Expanded(
-              child: InkWell(
-                onTap: segments[i].$4,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  decoration: BoxDecoration(
-                    border: Border(
-                      top: BorderSide(
-                        color: LifeTokens.domain(segments[i].$1),
-                        width: 2,
-                      ),
-                    ),
-                  ),
-                  child: Column(
-                    children: [
-                      Text(
-                        segments[i].$2,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: LifeType.numCaption(context)
-                            .copyWith(fontSize: 14),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        segments[i].$3,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: LifeType.caption(context).copyWith(
-                            fontSize: 9.5, color: LifeTokens.inkTertiary),
-                      ),
-                    ],
-                  ),
-                ),
+              style: LifeType.body(context).copyWith(
+                fontSize: 13,
+                color: LifePalette.of(context).inkSecondary,
               ),
             ),
-            if (i < segments.length - 1)
-              Container(width: 1, height: 44, color: LifeTokens.line),
+            const Spacer(),
+            Icon(
+              Icons.chevron_right,
+              size: 16,
+              color: LifePalette.of(context).inkTertiary,
+            ),
           ],
-        ],
+        ),
       ),
     );
   }

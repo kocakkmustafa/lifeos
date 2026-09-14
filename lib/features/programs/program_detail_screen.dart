@@ -24,27 +24,27 @@ class _ProgramDetailBundle {
 
 final _programDetailProvider = FutureProvider.autoDispose
     .family<_ProgramDetailBundle, String>((ref, id) async {
-  final repo = ref.watch(programsRepositoryProvider);
-  final program = await repo.programById(id);
-  if (program == null) {
-    throw StateError('Program not found: $id');
-  }
-  final days = await repo.daysFor(id);
-  // Use allEnrollments so paused enrollments still surface on the detail.
-  final enrollments = await repo.allEnrollments();
-  ProgramEnrollment? mine;
-  for (final e in enrollments) {
-    if (e.programId == id && e.status != 'abandoned') {
-      mine = e;
-      break;
-    }
-  }
-  return _ProgramDetailBundle(
-    program: program,
-    days: days,
-    enrollment: mine,
-  );
-});
+      final repo = ref.watch(programsRepositoryProvider);
+      final program = await repo.programById(id);
+      if (program == null) {
+        throw StateError('Program not found: $id');
+      }
+      final days = await repo.daysFor(id);
+      // Use allEnrollments so paused enrollments still surface on the detail.
+      final enrollments = await repo.allEnrollments();
+      ProgramEnrollment? mine;
+      for (final e in enrollments) {
+        if (e.programId == id && e.status != 'abandoned') {
+          mine = e;
+          break;
+        }
+      }
+      return _ProgramDetailBundle(
+        program: program,
+        days: days,
+        enrollment: mine,
+      );
+    });
 
 /// `/programs/:id` — Per-program detail.
 ///
@@ -70,10 +70,13 @@ class ProgramDetailScreen extends ConsumerWidget {
         error: (e, _) => Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
-            child: Text(l10n.miscLoadFailed(e),
-                style: LifeType.body(context)
-                    .copyWith(color: LifeTokens.danger),
-                textAlign: TextAlign.center),
+            child: Text(
+              l10n.miscLoadFailed(e),
+              style: LifeType.body(
+                context,
+              ).copyWith(color: LifePalette.of(context).danger),
+              textAlign: TextAlign.center,
+            ),
           ),
         ),
         data: (bundle) {
@@ -103,29 +106,35 @@ class ProgramDetailScreen extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
             children: [
               // Header
-              Text(p.name,
-                  style: LifeType.h1(context).copyWith(fontSize: 26)),
+              Text(p.name, style: LifeType.h1(context).copyWith(fontSize: 26)),
               const SizedBox(height: 6),
               Wrap(
                 spacing: 6,
                 runSpacing: 6,
                 children: [
                   _Pill(
-                      label: AppLocalizations.of(context)!
-                          .programsDurationDays(p.durationDays),
-                      icon: Icons.event_repeat,
-                      color: LifeTokens.accent),
+                    label: AppLocalizations.of(
+                      context,
+                    )!.programsDurationDays(p.durationDays),
+                    icon: Icons.event_repeat,
+                    color: LifePalette.of(context).accent,
+                  ),
                   if (p.source != null)
                     _Pill(
-                        label: p.source!,
-                        icon: Icons.bookmark_outline,
-                        color: LifeTokens.inkSecondary),
+                      label: p.source!,
+                      icon: Icons.bookmark_outline,
+                      color: LifePalette.of(context).inkSecondary,
+                    ),
                   if (isEnrolled)
                     _Pill(
-                        label: l10n.miscProgramDayProgressPill(currentDay!,
-                            completedDays.length, p.durationDays),
-                        icon: Icons.local_fire_department,
-                        color: LifeTokens.accent),
+                      label: l10n.miscProgramDayProgressPill(
+                        currentDay!,
+                        completedDays.length,
+                        p.durationDays,
+                      ),
+                      icon: Icons.local_fire_department,
+                      color: LifePalette.of(context).accent,
+                    ),
                 ],
               ),
               const SizedBox(height: 14),
@@ -145,10 +154,12 @@ class ProgramDetailScreen extends ConsumerWidget {
                     // ignore: unused_result
                     ref.refresh(_programDetailProvider(programId));
                     if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      behavior: SnackBarBehavior.floating,
-                      content: Text(l10n.miscProgramResumedSnack(p.name)),
-                    ));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        behavior: SnackBarBehavior.floating,
+                        content: Text(l10n.miscProgramResumedSnack(p.name)),
+                      ),
+                    );
                   },
                 ),
                 const SizedBox(height: LifeTokens.space5),
@@ -160,8 +171,9 @@ class ProgramDetailScreen extends ConsumerWidget {
                   !isPaused &&
                   !isFinished &&
                   ProgramWeeklyLetter.shouldShow(
-                      currentDay: currentDay ?? 0,
-                      durationDays: p.durationDays)) ...[
+                    currentDay: currentDay ?? 0,
+                    durationDays: p.durationDays,
+                  )) ...[
                 ProgramWeeklyLetter(
                   program: p,
                   enrollment: enr,
@@ -171,37 +183,44 @@ class ProgramDetailScreen extends ConsumerWidget {
               ],
 
               // Today's focus card (only when enrolled, active, not finished)
-              if (isEnrolled && !isPaused && !isFinished && todayStep != null) ...[
+              if (isEnrolled &&
+                  !isPaused &&
+                  !isFinished &&
+                  todayStep != null) ...[
                 _TodayFocusCard(
                   step: todayStep,
                   alreadyCompleted: completedDays.contains(todayStep.dayNumber),
                   onComplete: () async {
-                    final programsRepo =
-                        ref.read(programsRepositoryProvider);
-                    final routinesRepo =
-                        ref.read(routineRepositoryProvider);
+                    final programsRepo = ref.read(programsRepositoryProvider);
+                    final routinesRepo = ref.read(routineRepositoryProvider);
                     await programsRepo.markDayCompleted(
-                        enr.id, todayStep.dayNumber);
+                      enr.id,
+                      todayStep.dayNumber,
+                    );
                     // Faz 2.2 evolver — auto-create any routines the
                     // program day suggests. Best-effort: silent skip
                     // on missing templates / DB errors.
-                    final newRoutineCount =
-                        await programsRepo.activateSuggestedTemplates(
-                      programId: p.id,
-                      dayNumber: todayStep.dayNumber,
-                      routineRepository: routinesRepo,
-                    );
+                    final newRoutineCount = await programsRepo
+                        .activateSuggestedTemplates(
+                          programId: p.id,
+                          dayNumber: todayStep.dayNumber,
+                          routineRepository: routinesRepo,
+                        );
                     // ignore: unused_result
                     ref.refresh(_programDetailProvider(programId));
                     if (!context.mounted) return;
                     final message = newRoutineCount > 0
                         ? l10n.miscProgramDayDoneWithRoutines(
-                            todayStep.dayNumber, newRoutineCount)
+                            todayStep.dayNumber,
+                            newRoutineCount,
+                          )
                         : l10n.miscProgramDayDone(todayStep.dayNumber);
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      behavior: SnackBarBehavior.floating,
-                      content: Text(message),
-                    ));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        behavior: SnackBarBehavior.floating,
+                        content: Text(message),
+                      ),
+                    );
                   },
                 ),
                 const SizedBox(height: LifeTokens.space6),
@@ -215,16 +234,16 @@ class ProgramDetailScreen extends ConsumerWidget {
                   completedDaysCount: completedDays.length,
                   onCreateRoutine: () => context.push('/routines/new'),
                   onRestart: () async {
-                    await ref
-                        .read(programsRepositoryProvider)
-                        .enroll(p.id);
+                    await ref.read(programsRepositoryProvider).enroll(p.id);
                     // ignore: unused_result
                     ref.refresh(_programDetailProvider(programId));
                     if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      behavior: SnackBarBehavior.floating,
-                      content: Text(l10n.miscProgramRestartedSnack(p.name)),
-                    ));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        behavior: SnackBarBehavior.floating,
+                        content: Text(l10n.miscProgramRestartedSnack(p.name)),
+                      ),
+                    );
                   },
                 ),
                 const SizedBox(height: LifeTokens.space6),
@@ -234,26 +253,30 @@ class ProgramDetailScreen extends ConsumerWidget {
               if (!isEnrolled) ...[
                 ElevatedButton.icon(
                   onPressed: () async {
-                    await ref
-                        .read(programsRepositoryProvider)
-                        .enroll(p.id);
+                    await ref.read(programsRepositoryProvider).enroll(p.id);
                     // ignore: unused_result
                     ref.refresh(_programDetailProvider(programId));
                     if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      behavior: SnackBarBehavior.floating,
-                      content:
-                          Text(l10n.miscProgramStartedSnackDetail(p.name)),
-                    ));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        behavior: SnackBarBehavior.floating,
+                        content: Text(
+                          l10n.miscProgramStartedSnackDetail(p.name),
+                        ),
+                      ),
+                    );
                   },
                   icon: const Icon(Icons.play_arrow, size: 22),
-                  label: Text(l10n.miscProgramStartButton,
-                      style: LifeType.body(context).copyWith(
-                          color: LifeTokens.bgPrimary,
-                          fontWeight: FontWeight.w700)),
+                  label: Text(
+                    l10n.miscProgramStartButton,
+                    style: LifeType.body(context).copyWith(
+                      color: LifePalette.of(context).bgPrimary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: LifeTokens.accent,
-                    foregroundColor: LifeTokens.bgPrimary,
+                    backgroundColor: LifePalette.of(context).accent,
+                    foregroundColor: LifePalette.of(context).bgPrimary,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
@@ -265,16 +288,20 @@ class ProgramDetailScreen extends ConsumerWidget {
               ],
 
               // Day timeline
-              Text(l10n.miscProgramSectionDays,
-                  style: LifeType.sectionLabel(context)),
+              Text(
+                l10n.miscProgramSectionDays,
+                style: LifeType.sectionLabel(context),
+              ),
               const SizedBox(height: 8),
-              ...days.map((d) => _DayRow(
-                    day: d,
-                    isToday: d.dayNumber == currentDay,
-                    isCompleted: completedDays.contains(d.dayNumber),
-                    isFuture: currentDay != null && d.dayNumber > currentDay,
-                    onTap: () => _showDayDetail(context, d),
-                  )),
+              ...days.map(
+                (d) => _DayRow(
+                  day: d,
+                  isToday: d.dayNumber == currentDay,
+                  isCompleted: completedDays.contains(d.dayNumber),
+                  isFuture: currentDay != null && d.dayNumber > currentDay,
+                  onTap: () => _showDayDetail(context, d),
+                ),
+              ),
 
               // Pause CTA (active + not finished)
               if (isEnrolled && !isPaused && !isFinished) ...[
@@ -287,16 +314,24 @@ class ProgramDetailScreen extends ConsumerWidget {
                     // ignore: unused_result
                     ref.refresh(_programDetailProvider(programId));
                     if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      behavior: SnackBarBehavior.floating,
-                      content: Text(l10n.miscProgramPausedSnack(p.name)),
-                    ));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        behavior: SnackBarBehavior.floating,
+                        content: Text(l10n.miscProgramPausedSnack(p.name)),
+                      ),
+                    );
                   },
-                  icon: const Icon(Icons.pause_circle_outline,
-                      size: 18, color: LifeTokens.inkSecondary),
-                  label: Text(l10n.miscProgramPauseButton,
-                      style: LifeType.body(context)
-                          .copyWith(color: LifeTokens.inkSecondary)),
+                  icon: Icon(
+                    Icons.pause_circle_outline,
+                    size: 18,
+                    color: LifePalette.of(context).inkSecondary,
+                  ),
+                  label: Text(
+                    l10n.miscProgramPauseButton,
+                    style: LifeType.body(
+                      context,
+                    ).copyWith(color: LifePalette.of(context).inkSecondary),
+                  ),
                 ),
               ],
 
@@ -311,12 +346,14 @@ class ProgramDetailScreen extends ConsumerWidget {
                         content: Text(l10n.miscProgramAbandonBody(p.name)),
                         actions: [
                           TextButton(
-                              onPressed: () => Navigator.pop(ctx, false),
-                              child: Text(l10n.miscCancel)),
+                            onPressed: () => Navigator.pop(ctx, false),
+                            child: Text(l10n.miscCancel),
+                          ),
                           FilledButton(
                             onPressed: () => Navigator.pop(ctx, true),
                             style: FilledButton.styleFrom(
-                                backgroundColor: LifeTokens.danger),
+                              backgroundColor: LifePalette.of(context).danger,
+                            ),
                             child: Text(l10n.miscProgramAbandonConfirm),
                           ),
                         ],
@@ -330,17 +367,28 @@ class ProgramDetailScreen extends ConsumerWidget {
                     ref.refresh(_programDetailProvider(programId));
                     if (!context.mounted) return;
                     context.pop();
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      behavior: SnackBarBehavior.floating,
-                      content: Text(l10n.miscProgramStoppedSnack(p.name)),
-                    ));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        behavior: SnackBarBehavior.floating,
+                        content: Text(l10n.miscProgramStoppedSnack(p.name)),
+                      ),
+                    );
                   },
-                  icon: Icon(Icons.stop_circle_outlined,
-                      size: 18,
-                      color: LifeTokens.danger.withValues(alpha: 0.85)),
-                  label: Text(l10n.miscProgramAbandonFooter,
-                      style: LifeType.body(context).copyWith(
-                          color: LifeTokens.danger.withValues(alpha: 0.85))),
+                  icon: Icon(
+                    Icons.stop_circle_outlined,
+                    size: 18,
+                    color: LifePalette.of(
+                      context,
+                    ).danger.withValues(alpha: 0.85),
+                  ),
+                  label: Text(
+                    l10n.miscProgramAbandonFooter,
+                    style: LifeType.body(context).copyWith(
+                      color: LifePalette.of(
+                        context,
+                      ).danger.withValues(alpha: 0.85),
+                    ),
+                  ),
                 ),
               ],
             ],
@@ -353,7 +401,7 @@ class ProgramDetailScreen extends ConsumerWidget {
   void _showDayDetail(BuildContext context, ProgramDay d) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: LifeTokens.bgPrimary,
+      backgroundColor: LifePalette.of(context).bgPrimary,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
@@ -369,17 +417,21 @@ class ProgramDetailScreen extends ConsumerWidget {
                 height: 4,
                 margin: const EdgeInsets.only(bottom: 12),
                 decoration: BoxDecoration(
-                  color: LifeTokens.inkSecondary.withValues(alpha: 0.3),
+                  color: LifePalette.of(
+                    context,
+                  ).inkSecondary.withValues(alpha: 0.3),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
             ),
-            Text(AppLocalizations.of(ctx)!.miscProgramDayLabel(d.dayNumber),
-                style: LifeType.caption(ctx)
-                    .copyWith(fontWeight: FontWeight.w700, fontSize: 11)),
+            Text(
+              AppLocalizations.of(ctx)!.miscProgramDayLabel(d.dayNumber),
+              style: LifeType.caption(
+                ctx,
+              ).copyWith(fontWeight: FontWeight.w700, fontSize: 11),
+            ),
             const SizedBox(height: 4),
-            Text(d.title,
-                style: LifeType.h1(ctx).copyWith(fontSize: 20)),
+            Text(d.title, style: LifeType.h1(ctx).copyWith(fontSize: 20)),
             const SizedBox(height: 10),
             Text(d.instruction, style: LifeType.body(ctx)),
           ],
@@ -392,38 +444,46 @@ class ProgramDetailScreen extends ConsumerWidget {
 class _PausedBanner extends StatelessWidget {
   final String programName;
   final Future<void> Function() onResume;
-  const _PausedBanner({
-    required this.programName,
-    required this.onResume,
-  });
+  const _PausedBanner({required this.programName, required this.onResume});
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: LifeTokens.inkSecondary.withValues(alpha: 0.10),
+        color: LifePalette.of(context).inkSecondary.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-            color: LifeTokens.inkSecondary.withValues(alpha: 0.3), width: 1),
+          color: LifePalette.of(context).inkSecondary.withValues(alpha: 0.3),
+          width: 1,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: [
-            const Icon(Icons.pause_circle_outline,
-                color: LifeTokens.inkSecondary, size: 22),
-            const SizedBox(width: 8),
-            Text(AppLocalizations.of(context)!.miscProgramPausedBadge,
+          Row(
+            children: [
+              Icon(
+                Icons.pause_circle_outline,
+                color: LifePalette.of(context).inkSecondary,
+                size: 22,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                AppLocalizations.of(context)!.miscProgramPausedBadge,
                 style: LifeType.caption(context).copyWith(
-                    color: LifeTokens.inkSecondary,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 11)),
-          ]),
+                  color: LifePalette.of(context).inkSecondary,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 11,
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 10),
           Text(
-            AppLocalizations.of(context)!
-                .miscProgramPausedBannerBody(programName),
+            AppLocalizations.of(
+              context,
+            )!.miscProgramPausedBannerBody(programName),
             style: LifeType.body(context),
           ),
           const SizedBox(height: 12),
@@ -432,13 +492,16 @@ class _PausedBanner extends StatelessWidget {
             child: ElevatedButton.icon(
               onPressed: onResume,
               icon: const Icon(Icons.play_arrow, size: 20),
-              label: Text(AppLocalizations.of(context)!.miscProgramResumeButton,
-                  style: LifeType.body(context).copyWith(
-                      color: LifeTokens.bgPrimary,
-                      fontWeight: FontWeight.w700)),
+              label: Text(
+                AppLocalizations.of(context)!.miscProgramResumeButton,
+                style: LifeType.body(context).copyWith(
+                  color: LifePalette.of(context).bgPrimary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: LifeTokens.accent,
-                foregroundColor: LifeTokens.bgPrimary,
+                backgroundColor: LifePalette.of(context).accent,
+                foregroundColor: LifePalette.of(context).bgPrimary,
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
@@ -472,12 +535,12 @@ class _Pill extends StatelessWidget {
         children: [
           Icon(icon, size: 12, color: color),
           const SizedBox(width: 4),
-          Text(label,
-              style: LifeType.caption(context).copyWith(
-                color: color,
-                fontWeight: FontWeight.w600,
-                fontSize: 11,
-              )),
+          Text(
+            label,
+            style: LifeType.caption(
+              context,
+            ).copyWith(color: color, fontWeight: FontWeight.w600, fontSize: 11),
+          ),
         ],
       ),
     );
@@ -500,27 +563,37 @@ class _TodayFocusCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: LifeTokens.accent.withValues(alpha: 0.10),
+        color: LifePalette.of(context).accent.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: LifeTokens.accent.withValues(alpha: 0.4)),
+        border: Border.all(
+          color: LifePalette.of(context).accent.withValues(alpha: 0.4),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: [
-            const Icon(Icons.today, color: LifeTokens.accent, size: 18),
-            const SizedBox(width: 6),
-            Text(
-                AppLocalizations.of(context)!
-                    .miscProgramTodayDayBadge(step.dayNumber),
+          Row(
+            children: [
+              Icon(
+                Icons.today,
+                color: LifePalette.of(context).accent,
+                size: 18,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                AppLocalizations.of(
+                  context,
+                )!.miscProgramTodayDayBadge(step.dayNumber),
                 style: LifeType.caption(context).copyWith(
-                    color: LifeTokens.accent,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 11)),
-          ]),
+                  color: LifePalette.of(context).accent,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 11,
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 10),
-          Text(step.title,
-              style: LifeType.h1(context).copyWith(fontSize: 22)),
+          Text(step.title, style: LifeType.h1(context).copyWith(fontSize: 22)),
           const SizedBox(height: 8),
           Text(step.instruction, style: LifeType.body(context)),
           const SizedBox(height: 14),
@@ -529,20 +602,23 @@ class _TodayFocusCard extends StatelessWidget {
             child: ElevatedButton.icon(
               onPressed: alreadyCompleted ? null : onComplete,
               icon: Icon(
-                  alreadyCompleted ? Icons.check : Icons.check_circle_outline,
-                  size: 20),
+                alreadyCompleted ? Icons.check : Icons.check_circle_outline,
+                size: 20,
+              ),
               label: Text(
-                  alreadyCompleted
-                      ? AppLocalizations.of(context)!.miscProgramTodayDone
-                      : AppLocalizations.of(context)!.miscProgramCompleteToday,
-                  style: LifeType.body(context).copyWith(
-                      color: LifeTokens.bgPrimary,
-                      fontWeight: FontWeight.w700)),
+                alreadyCompleted
+                    ? AppLocalizations.of(context)!.miscProgramTodayDone
+                    : AppLocalizations.of(context)!.miscProgramCompleteToday,
+                style: LifeType.body(context).copyWith(
+                  color: LifePalette.of(context).bgPrimary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: alreadyCompleted
-                    ? LifeTokens.success
-                    : LifeTokens.accent,
-                foregroundColor: LifeTokens.bgPrimary,
+                    ? LifePalette.of(context).success
+                    : LifePalette.of(context).accent,
+                foregroundColor: LifePalette.of(context).bgPrimary,
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
@@ -575,31 +651,45 @@ class _FinishedCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final missedDays = durationDays - completedDaysCount;
-    final consistencyPct =
-        ((completedDaysCount / durationDays) * 100).round();
+    final consistencyPct = ((completedDaysCount / durationDays) * 100).round();
 
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: LifeTokens.success.withValues(alpha: 0.12),
+        color: LifePalette.of(context).success.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: LifeTokens.success.withValues(alpha: 0.45)),
+        border: Border.all(
+          color: LifePalette.of(context).success.withValues(alpha: 0.45),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: [
-            const Icon(Icons.celebration, color: LifeTokens.success, size: 22),
-            const SizedBox(width: 8),
-            Text(AppLocalizations.of(context)!.miscProgramFinishedBadge,
+          Row(
+            children: [
+              Icon(
+                Icons.celebration,
+                color: LifePalette.of(context).success,
+                size: 22,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                AppLocalizations.of(context)!.miscProgramFinishedBadge,
                 style: LifeType.caption(context).copyWith(
-                    color: LifeTokens.success,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 11)),
-          ]),
+                  color: LifePalette.of(context).success,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 11,
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 10),
-          Text(AppLocalizations.of(context)!.miscProgramDaysCompleted(durationDays),
-              style: LifeType.h1(context).copyWith(fontSize: 22)),
+          Text(
+            AppLocalizations.of(
+              context,
+            )!.miscProgramDaysCompleted(durationDays),
+            style: LifeType.h1(context).copyWith(fontSize: 22),
+          ),
           const SizedBox(height: 6),
           Text(
             AppLocalizations.of(context)!.programsGraduationSummary(
@@ -608,8 +698,9 @@ class _FinishedCard extends StatelessWidget {
               durationDays,
               consistencyPct,
               missedDays > 0
-                  ? AppLocalizations.of(context)!
-                      .programsGraduationMissedSuffix(missedDays)
+                  ? AppLocalizations.of(
+                      context,
+                    )!.programsGraduationMissedSuffix(missedDays)
                   : '',
             ),
             style: LifeType.body(context),
@@ -622,13 +713,16 @@ class _FinishedCard extends StatelessWidget {
             child: ElevatedButton.icon(
               onPressed: onCreateRoutine,
               icon: const Icon(Icons.add_task, size: 20),
-              label: Text(AppLocalizations.of(context)!.miscProgramCreateOwnRoutine,
-                  style: LifeType.body(context).copyWith(
-                      color: LifeTokens.bgPrimary,
-                      fontWeight: FontWeight.w700)),
+              label: Text(
+                AppLocalizations.of(context)!.miscProgramCreateOwnRoutine,
+                style: LifeType.body(context).copyWith(
+                  color: LifePalette.of(context).bgPrimary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: LifeTokens.success,
-                foregroundColor: LifeTokens.bgPrimary,
+                backgroundColor: LifePalette.of(context).success,
+                foregroundColor: LifePalette.of(context).bgPrimary,
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
@@ -644,15 +738,22 @@ class _FinishedCard extends StatelessWidget {
             width: double.infinity,
             child: OutlinedButton.icon(
               onPressed: onRestart,
-              icon: const Icon(Icons.replay,
-                  size: 18, color: LifeTokens.success),
-              label: Text(AppLocalizations.of(context)!.miscProgramRestartButton,
-                  style: LifeType.body(context).copyWith(
-                      color: LifeTokens.success,
-                      fontWeight: FontWeight.w600)),
+              icon: Icon(
+                Icons.replay,
+                size: 18,
+                color: LifePalette.of(context).success,
+              ),
+              label: Text(
+                AppLocalizations.of(context)!.miscProgramRestartButton,
+                style: LifeType.body(context).copyWith(
+                  color: LifePalette.of(context).success,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
               style: OutlinedButton.styleFrom(
                 side: BorderSide(
-                    color: LifeTokens.success.withValues(alpha: 0.5)),
+                  color: LifePalette.of(context).success.withValues(alpha: 0.5),
+                ),
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
@@ -684,15 +785,13 @@ class _DayRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final markerBg = isCompleted
-        ? LifeTokens.accent
+        ? LifePalette.of(context).accent
         : (isToday
-            ? LifeTokens.accent.withValues(alpha: 0.18)
-            : LifeTokens.accentSoft.withValues(alpha: 0.35));
+              ? LifePalette.of(context).accent.withValues(alpha: 0.18)
+              : LifePalette.of(context).accentSoft.withValues(alpha: 0.35));
     final markerBorder = isToday
-        ? LifeTokens.accent
-        : (isCompleted
-            ? LifeTokens.accent
-            : Colors.transparent);
+        ? LifePalette.of(context).accent
+        : (isCompleted ? LifePalette.of(context).accent : Colors.transparent);
     final markerIcon = isCompleted ? Icons.check : null;
 
     return InkWell(
@@ -712,16 +811,21 @@ class _DayRow extends StatelessWidget {
               ),
               alignment: Alignment.center,
               child: markerIcon != null
-                  ? Icon(markerIcon,
-                      size: 16, color: LifeTokens.bgPrimary)
-                  : Text('${day.dayNumber}',
+                  ? Icon(
+                      markerIcon,
+                      size: 16,
+                      color: LifePalette.of(context).bgPrimary,
+                    )
+                  : Text(
+                      '${day.dayNumber}',
                       style: LifeType.caption(context).copyWith(
                         fontWeight: FontWeight.w700,
                         color: isFuture
-                            ? LifeTokens.inkSecondary
-                            : LifeTokens.inkPrimary,
+                            ? LifePalette.of(context).inkSecondary
+                            : LifePalette.of(context).inkPrimary,
                         fontSize: 12,
-                      )),
+                      ),
+                    ),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -730,17 +834,23 @@ class _DayRow extends StatelessWidget {
                 style: LifeType.body(context).copyWith(
                   fontSize: 15,
                   color: isFuture
-                      ? LifeTokens.inkSecondary.withValues(alpha: 0.85)
-                      : LifeTokens.inkPrimary,
+                      ? LifePalette.of(
+                          context,
+                        ).inkSecondary.withValues(alpha: 0.85)
+                      : LifePalette.of(context).inkPrimary,
                   fontWeight: isToday ? FontWeight.w700 : FontWeight.w500,
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            Icon(Icons.chevron_right,
-                size: 16,
-                color: LifeTokens.inkSecondary.withValues(alpha: 0.5)),
+            Icon(
+              Icons.chevron_right,
+              size: 16,
+              color: LifePalette.of(
+                context,
+              ).inkSecondary.withValues(alpha: 0.5),
+            ),
           ],
         ),
       ),

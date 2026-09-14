@@ -37,9 +37,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
 
   bool _saving = false;
 
-  static const _bloodTypes = [
-    'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'
-  ];
+  static const _bloodTypes = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 
   /// KARARLI anahtarlar — depoya bunlar yazılır, ekranda `_chronicLabel()`
   /// ile çevrilir. Eskiden burada sabit Türkçe metinler vardı ve Hive'a AYNEN
@@ -152,13 +150,17 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
       extendBodyBehindAppBar: true,
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: Text(l10n.settingsProfileAppBarTitle,
-            style: const TextStyle(
-                color: LifeTokens.inkPrimary, fontWeight: FontWeight.bold)),
+        title: Text(
+          l10n.settingsProfileAppBarTitle,
+          style: TextStyle(
+            color: LifePalette.of(context).inkPrimary,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
-        iconTheme: const IconThemeData(color: LifeTokens.inkPrimary),
+        iconTheme: IconThemeData(color: LifePalette.of(context).inkPrimary),
       ),
       body: MarbleBackground(
         child: SafeArea(
@@ -174,11 +176,13 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
                       height: 90,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        gradient: const LinearGradient(
-                          colors: LifeTokens.primaryGradient,
+                        gradient: LinearGradient(
+                          colors: LifePalette.of(context).primaryGradient,
                         ),
                         border: Border.all(
-                          color: LifeTokens.accent.withValues(alpha: 0.4),
+                          color: LifePalette.of(
+                            context,
+                          ).accent.withValues(alpha: 0.4),
                           width: 2,
                         ),
                       ),
@@ -187,8 +191,11 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
                         // harfi sanılan, aslında uydurma bir harf. Ad yoksa
                         // nötr bir simge gösterilir.
                         child: _nameController.text.isEmpty
-                            ? const Icon(Icons.person_outline_rounded,
-                                size: 36, color: LifeTokens.onAccent)
+                            ? Icon(
+                                Icons.person_outline_rounded,
+                                size: 36,
+                                color: LifePalette.of(context).onAccent,
+                              )
                             : Text(
                                 _nameController.text
                                     .split(' ')
@@ -196,10 +203,10 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
                                     .take(2)
                                     .join()
                                     .toUpperCase(),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 32,
                                   fontWeight: FontWeight.w700,
-                                  color: LifeTokens.onAccent,
+                                  color: LifePalette.of(context).onAccent,
                                 ),
                               ),
                       ),
@@ -207,19 +214,19 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
                     const SizedBox(height: 8),
                     Text(
                       _nameController.text,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w600,
-                        color: LifeTokens.inkPrimary,
+                        color: LifePalette.of(context).inkPrimary,
                         height: 1.4,
                       ),
                     ),
                     Text(
                       _emailController.text,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w400,
-                        color: LifeTokens.inkSecondary,
+                        color: LifePalette.of(context).inkSecondary,
                         height: 1.5,
                       ),
                     ),
@@ -235,10 +242,16 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   children: [
-                    _textField(l10n.settingsProfileFieldFullName, _nameController),
+                    _textField(
+                      l10n.settingsProfileFieldFullName,
+                      _nameController,
+                    ),
                     const SizedBox(height: 12),
-                    _textField(l10n.settingsProfileFieldEmail, _emailController,
-                        keyboardType: TextInputType.emailAddress),
+                    _textField(
+                      l10n.settingsProfileFieldEmail,
+                      _emailController,
+                      keyboardType: TextInputType.emailAddress,
+                    ),
                     const SizedBox(height: 12),
 
                     // Birth date
@@ -256,15 +269,17 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
                           firstDate: DateTime(1940),
                           lastDate: DateTime.now(),
                           builder: (ctx, child) => Theme(
-                            data: ThemeData.light().copyWith(
-                              colorScheme: const ColorScheme.light(
-                                primary: LifeTokens.accent,
-                                onPrimary: LifeTokens.bgPrimary,
-                                surface: LifeTokens.bgPrimary,
-                                onSurface: LifeTokens.inkPrimary,
+                            data: Theme.of(ctx).copyWith(
+                              colorScheme: Theme.of(ctx).colorScheme.copyWith(
+                                primary: LifePalette.of(context).accent,
+                                onPrimary: LifePalette.of(context).onAccent,
+                                surface: LifePalette.of(context).bgPrimary,
+                                onSurface: LifePalette.of(context).inkPrimary,
                               ),
-                              dialogTheme: const DialogThemeData(
-                                backgroundColor: LifeTokens.bgPrimary,
+                              dialogTheme: DialogThemeData(
+                                backgroundColor: LifePalette.of(
+                                  context,
+                                ).bgPrimary,
                               ),
                             ),
                             child: child!,
@@ -292,32 +307,48 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
                     Row(
                       children: [
                         Expanded(
-                            child: _textField(l10n.settingsProfileFieldHeight, _heightController,
-                                keyboardType: TextInputType.number)),
+                          child: _textField(
+                            l10n.settingsProfileFieldHeight,
+                            _heightController,
+                            keyboardType: TextInputType.number,
+                          ),
+                        ),
                         const SizedBox(width: 12),
                         Expanded(
-                            child: _textField(l10n.settingsProfileFieldWeight, _weightController,
-                                keyboardType: TextInputType.number)),
+                          child: _textField(
+                            l10n.settingsProfileFieldWeight,
+                            _weightController,
+                            keyboardType: TextInputType.number,
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 12),
 
                     // Blood type
-                    _dropdownField(l10n.settingsProfileFieldBloodType, _bloodType, _bloodTypes,
-                        (v) => setState(() => _bloodType = v ?? _bloodType)),
+                    _dropdownField(
+                      l10n.settingsProfileFieldBloodType,
+                      _bloodType,
+                      _bloodTypes,
+                      (v) => setState(() => _bloodType = v ?? _bloodType),
+                    ),
                     const SizedBox(height: 16),
 
                     // Chronic diseases
                     _chipSelectField(
-                        l10n.settingsProfileFieldChronicDiseases,
-                        _chronicOptions,
-                        _chronicDiseases,
-                        (k) => _chronicLabel(l10n, k)),
+                      l10n.settingsProfileFieldChronicDiseases,
+                      _chronicOptions,
+                      _chronicDiseases,
+                      (k) => _chronicLabel(l10n, k),
+                    ),
                     const SizedBox(height: 12),
 
                     // Allergies
-                    _textField(l10n.settingsProfileFieldAllergies, _allergiesController,
-                        hint: l10n.settingsProfileAllergiesHint),
+                    _textField(
+                      l10n.settingsProfileFieldAllergies,
+                      _allergiesController,
+                      hint: l10n.settingsProfileAllergiesHint,
+                    ),
                   ],
                 ),
               ),
@@ -343,9 +374,13 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   children: [
-                    _goalRow(Icons.water_drop_rounded, l10n.settingsProfileGoalDailyWater,
-                        _waterGoalController, 'ml',
-                        color: const Color(0xFF4DABF7)),
+                    _goalRow(
+                      Icons.water_drop_rounded,
+                      l10n.settingsProfileGoalDailyWater,
+                      _waterGoalController,
+                      'ml',
+                      color: const Color(0xFF4DABF7),
+                    ),
                   ],
                 ),
               ),
@@ -369,13 +404,15 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: LifeTokens.primaryGradient,
+                    gradient: LinearGradient(
+                      colors: LifePalette.of(context).primaryGradient,
                     ),
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: [
                       BoxShadow(
-                        color: LifeTokens.accent.withValues(alpha: 0.3),
+                        color: LifePalette.of(
+                          context,
+                        ).accent.withValues(alpha: 0.3),
                         blurRadius: 12,
                         offset: const Offset(0, 4),
                       ),
@@ -383,18 +420,18 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
                   ),
                   child: Center(
                     child: _saving
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: LifeTokens.onAccent,
+                              color: LifePalette.of(context).onAccent,
                             ),
                           )
                         : Text(
                             l10n.settingsProfileUpdateButton,
-                            style: const TextStyle(
-                              color: LifeTokens.onAccent,
+                            style: TextStyle(
+                              color: LifePalette.of(context).onAccent,
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
                             ),
@@ -417,10 +454,10 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
       padding: const EdgeInsets.only(left: 8.0),
       child: Text(
         text.toUpperCase(),
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w800,
-          color: LifeTokens.accent,
+          color: LifePalette.of(context).accent,
           letterSpacing: 1.2,
         ),
       ),
@@ -436,37 +473,48 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label,
-            style: const TextStyle(
-                color: LifeTokens.inkSecondary,
-                fontSize: 12,
-                fontWeight: FontWeight.w600)),
+        Text(
+          label,
+          style: TextStyle(
+            color: LifePalette.of(context).inkSecondary,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         const SizedBox(height: 6),
         TextField(
           controller: controller,
           keyboardType: keyboardType,
-          style:
-              const TextStyle(color: LifeTokens.inkPrimary, fontSize: 15),
+          style: TextStyle(
+            color: LifePalette.of(context).inkPrimary,
+            fontSize: 15,
+          ),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: const TextStyle(
-                color: LifeTokens.inkTertiary, fontSize: 14),
+            hintStyle: TextStyle(
+              color: LifePalette.of(context).inkTertiary,
+              fontSize: 14,
+            ),
             filled: true,
-            fillColor: LifeTokens.bgElevated,
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            fillColor: LifePalette.of(context).bgElevated,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 12,
+            ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: LifeTokens.line),
+              borderSide: BorderSide(color: LifePalette.of(context).line),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: LifeTokens.line),
+              borderSide: BorderSide(color: LifePalette.of(context).line),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide:
-                  const BorderSide(color: LifeTokens.accent, width: 1.5),
+              borderSide: BorderSide(
+                color: LifePalette.of(context).accent,
+                width: 1.5,
+              ),
             ),
           ),
         ),
@@ -477,25 +525,33 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
   /// [isPlaceholder] = alan henüz doldurulmadı → soluk renk. Eskiden bu,
   /// değerin sabit `'Sec...'` metnine EŞİT olmasıyla anlaşılıyordu; metin
   /// çevrilince o karşılaştırma sessizce bozulurdu.
-  Widget _tapField(String label, String value, IconData icon, VoidCallback onTap,
-      {bool isPlaceholder = false}) {
+  Widget _tapField(
+    String label,
+    String value,
+    IconData icon,
+    VoidCallback onTap, {
+    bool isPlaceholder = false,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label,
-            style: const TextStyle(
-                color: LifeTokens.inkSecondary,
-                fontSize: 12,
-                fontWeight: FontWeight.w600)),
+        Text(
+          label,
+          style: TextStyle(
+            color: LifePalette.of(context).inkSecondary,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         const SizedBox(height: 6),
         GestureDetector(
           onTap: onTap,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color: LifeTokens.bgElevated,
+              color: LifePalette.of(context).bgElevated,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: LifeTokens.line),
+              border: Border.all(color: LifePalette.of(context).line),
             ),
             child: Row(
               children: [
@@ -504,13 +560,17 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
                     value,
                     style: TextStyle(
                       color: isPlaceholder
-                          ? LifeTokens.inkTertiary
-                          : LifeTokens.inkPrimary,
+                          ? LifePalette.of(context).inkTertiary
+                          : LifePalette.of(context).inkPrimary,
                       fontSize: 15,
                     ),
                   ),
                 ),
-                Icon(icon, color: LifeTokens.inkTertiary, size: 18),
+                Icon(
+                  icon,
+                  color: LifePalette.of(context).inkTertiary,
+                  size: 18,
+                ),
               ],
             ),
           ),
@@ -530,49 +590,57 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label,
-            style: const TextStyle(
-                color: LifeTokens.inkSecondary,
-                fontSize: 12,
-                fontWeight: FontWeight.w600)),
+        Text(
+          label,
+          style: TextStyle(
+            color: LifePalette.of(context).inkSecondary,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         const SizedBox(height: 6),
         Row(
           children: options
-              .map((opt) => Expanded(
-                    child: GestureDetector(
-                      onTap: () => onChanged(opt),
-                      child: Container(
-                        margin: EdgeInsets.only(
-                            right: opt != options.last ? 8 : 0),
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        decoration: BoxDecoration(
+              .map(
+                (opt) => Expanded(
+                  child: GestureDetector(
+                    onTap: () => onChanged(opt),
+                    child: Container(
+                      margin: EdgeInsets.only(
+                        right: opt != options.last ? 8 : 0,
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      decoration: BoxDecoration(
+                        color: selected == opt
+                            ? LifePalette.of(
+                                context,
+                              ).accent.withValues(alpha: 0.2)
+                            : LifePalette.of(context).bgElevated,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
                           color: selected == opt
-                              ? LifeTokens.accent.withValues(alpha: 0.2)
-                              : LifeTokens.bgElevated,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                            color: selected == opt
-                                ? LifeTokens.accent
-                                : LifeTokens.line,
-                            width: selected == opt ? 1.5 : 1,
-                          ),
+                              ? LifePalette.of(context).accent
+                              : LifePalette.of(context).line,
+                          width: selected == opt ? 1.5 : 1,
                         ),
-                        child: Text(
-                          opt,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: selected == opt
-                                ? LifeTokens.accent
-                                : LifeTokens.inkSecondary,
-                            fontWeight: selected == opt
-                                ? FontWeight.w700
-                                : FontWeight.w500,
-                            fontSize: 13,
-                          ),
+                      ),
+                      child: Text(
+                        opt,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: selected == opt
+                              ? LifePalette.of(context).accent
+                              : LifePalette.of(context).inkSecondary,
+                          fontWeight: selected == opt
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                          fontSize: 13,
                         ),
                       ),
                     ),
-                  ))
+                  ),
+                ),
+              )
               .toList(),
         ),
       ],
@@ -589,33 +657,39 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label,
-            style: const TextStyle(
-                color: LifeTokens.inkSecondary,
-                fontSize: 12,
-                fontWeight: FontWeight.w600)),
+        Text(
+          label,
+          style: TextStyle(
+            color: LifePalette.of(context).inkSecondary,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         const SizedBox(height: 6),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(
-            color: LifeTokens.bgElevated,
+            color: LifePalette.of(context).bgElevated,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: LifeTokens.line),
+            border: Border.all(color: LifePalette.of(context).line),
           ),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<String>(
               value: value,
               isExpanded: true,
-              dropdownColor: LifeTokens.bgElevated,
-              style: const TextStyle(
-                  color: LifeTokens.inkPrimary, fontSize: 15),
-              icon: const Icon(Icons.keyboard_arrow_down_rounded,
-                  color: LifeTokens.inkTertiary),
+              dropdownColor: LifePalette.of(context).bgElevated,
+              style: TextStyle(
+                color: LifePalette.of(context).inkPrimary,
+                fontSize: 15,
+              ),
+              icon: Icon(
+                Icons.keyboard_arrow_down_rounded,
+                color: LifePalette.of(context).inkTertiary,
+              ),
               items: items
-                  .map((item) => DropdownMenuItem(
-                        value: item,
-                        child: Text(item),
-                      ))
+                  .map(
+                    (item) => DropdownMenuItem(value: item, child: Text(item)),
+                  )
                   .toList(),
               onChanged: onChanged,
             ),
@@ -625,59 +699,72 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
     );
   }
 
-  Widget _chipSelectField(String label, List<String> options,
-      Set<String> selected, String Function(String) labelOf) {
+  Widget _chipSelectField(
+    String label,
+    List<String> options,
+    Set<String> selected,
+    String Function(String) labelOf,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label,
-            style: const TextStyle(
-                color: LifeTokens.inkSecondary,
-                fontSize: 12,
-                fontWeight: FontWeight.w600)),
+        Text(
+          label,
+          style: TextStyle(
+            color: LifePalette.of(context).inkSecondary,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
           runSpacing: 8,
           children: options
-              .map((opt) => GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        if (selected.contains(opt)) {
-                          selected.remove(opt);
-                        } else {
-                          selected.add(opt);
-                        }
-                      });
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 8),
-                      decoration: BoxDecoration(
+              .map(
+                (opt) => GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      if (selected.contains(opt)) {
+                        selected.remove(opt);
+                      } else {
+                        selected.add(opt);
+                      }
+                    });
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: selected.contains(opt)
+                          ? LifePalette.of(
+                              context,
+                            ).success.withValues(alpha: 0.2)
+                          : LifePalette.of(context).bgElevated,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
                         color: selected.contains(opt)
-                            ? LifeTokens.success.withValues(alpha: 0.2)
-                            : LifeTokens.bgElevated,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: selected.contains(opt)
-                              ? LifeTokens.success
-                              : LifeTokens.line,
-                        ),
-                      ),
-                      child: Text(
-                        labelOf(opt),
-                        style: TextStyle(
-                          color: selected.contains(opt)
-                              ? LifeTokens.success
-                              : LifeTokens.inkSecondary,
-                          fontWeight: selected.contains(opt)
-                              ? FontWeight.w700
-                              : FontWeight.w500,
-                          fontSize: 13,
-                        ),
+                            ? LifePalette.of(context).success
+                            : LifePalette.of(context).line,
                       ),
                     ),
-                  ))
+                    child: Text(
+                      labelOf(opt),
+                      style: TextStyle(
+                        color: selected.contains(opt)
+                            ? LifePalette.of(context).success
+                            : LifePalette.of(context).inkSecondary,
+                        fontWeight: selected.contains(opt)
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
+                ),
+              )
               .toList(),
         ),
       ],
@@ -689,8 +776,9 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
     String label,
     TextEditingController controller,
     String unit, {
-    Color color = LifeTokens.accent,
+    Color? color,
   }) {
+    color ??= LifePalette.of(context).accent;
     return Row(
       children: [
         Container(
@@ -704,11 +792,14 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: Text(label,
-              style: const TextStyle(
-                  color: LifeTokens.inkPrimary,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500)),
+          child: Text(
+            label,
+            style: TextStyle(
+              color: LifePalette.of(context).inkPrimary,
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
         ),
         SizedBox(
           width: 80,
@@ -717,10 +808,15 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
             keyboardType: TextInputType.number,
             textAlign: TextAlign.center,
             style: TextStyle(
-                color: color, fontSize: 15, fontWeight: FontWeight.w700),
+              color: color,
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+            ),
             decoration: InputDecoration(
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 8,
+                vertical: 8,
+              ),
               filled: true,
               fillColor: color.withValues(alpha: 0.08),
               border: OutlineInputBorder(
@@ -741,9 +837,13 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
         const SizedBox(width: 8),
         SizedBox(
           width: 40,
-          child: Text(unit,
-              style: const TextStyle(
-                  color: LifeTokens.inkTertiary, fontSize: 12)),
+          child: Text(
+            unit,
+            style: TextStyle(
+              color: LifePalette.of(context).inkTertiary,
+              fontSize: 12,
+            ),
+          ),
         ),
       ],
     );
@@ -785,10 +885,13 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(l10n.settingsProfileUpdatedSnack),
-          backgroundColor: LifeTokens.success.withValues(alpha: 0.9),
+          backgroundColor: LifePalette.of(
+            context,
+          ).success.withValues(alpha: 0.9),
           behavior: SnackBarBehavior.floating,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
       );
     }

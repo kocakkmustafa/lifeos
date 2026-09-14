@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/app/di/exports/today_models.dart';
 import 'package:lifeos/features/today/domain/logic/stress_index_calculator.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
@@ -15,6 +16,7 @@ class StressFrontScreen extends ConsumerStatefulWidget {
 }
 
 class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
+  final _lifetime = PrivateDataLifetime();
   // Optional manual inputs
   double? _rmssd;
   double? _restingHR;
@@ -27,28 +29,30 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
     final entries = ref.watch(healthEntriesProvider(date));
 
     // Gather available data from today's entries
-    final sleepSeEntries = entries
-        .where((e) => e.trackerType == TrackerTypes.sleepSePct)
-        .toList()
-      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-    final sleepTstEntries = entries
-        .where((e) => e.trackerType == TrackerTypes.sleepTstMin)
-        .toList()
-      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final sleepSeEntries =
+        entries.where((e) => e.trackerType == TrackerTypes.sleepSePct).toList()
+          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final sleepTstEntries =
+        entries.where((e) => e.trackerType == TrackerTypes.sleepTstMin).toList()
+          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
-    double? sleepSe =
-        sleepSeEntries.isNotEmpty ? sleepSeEntries.first.value : null;
-    double? sleepTst =
-        sleepTstEntries.isNotEmpty ? sleepTstEntries.first.value : null;
-    double? sleepDebt =
-        sleepTst != null ? ((8 * 60 - sleepTst) / 60).clamp(0, 8) : null;
+    double? sleepSe = sleepSeEntries.isNotEmpty
+        ? sleepSeEntries.first.value
+        : null;
+    double? sleepTst = sleepTstEntries.isNotEmpty
+        ? sleepTstEntries.first.value
+        : null;
+    double? sleepDebt = sleepTst != null
+        ? ((8 * 60 - sleepTst) / 60).clamp(0, 8)
+        : null;
 
     // Training load from today's cardio + workout
     double trimpToday = 0;
     for (final e in entries) {
       if (e.trackerType == TrackerTypes.cardioMinutes) {
-        trimpToday +=
-            StressIndexCalculator.computeTRIMP(durationMinutes: e.value);
+        trimpToday += StressIndexCalculator.computeTRIMP(
+          durationMinutes: e.value,
+        );
       }
       if (e.trackerType == TrackerTypes.workoutSetDone) {
         trimpToday += 2; // ~2 TRIMP units per set
@@ -92,7 +96,7 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
                         height: 100,
                         child: CircularProgressIndicator(
                           value: result.score / 100,
-                          backgroundColor: LifeTokens.line,
+                          backgroundColor: LifePalette.of(context).line,
                           color: _scoreColor(result.score),
                           strokeWidth: 6,
                         ),
@@ -100,15 +104,19 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
                       Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text('${result.score}',
-                              style: LifeType.numLarge(context).copyWith(
-                                fontSize: 28,
-                              )),
-                          Text('/100',
-                              style: LifeType.caption(context).copyWith(
-                                fontSize: 11,
-                                color: LifeTokens.inkTertiary,
-                              )),
+                          Text(
+                            '${result.score}',
+                            style: LifeType.numLarge(
+                              context,
+                            ).copyWith(fontSize: 28),
+                          ),
+                          Text(
+                            '/100',
+                            style: LifeType.caption(context).copyWith(
+                              fontSize: 11,
+                              color: LifePalette.of(context).inkTertiary,
+                            ),
+                          ),
                         ],
                       ),
                     ],
@@ -116,18 +124,25 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
                 ),
                 const SizedBox(height: 12),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: _scoreColor(result.score).withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(12),
-                    border:
-                        Border.all(color: _scoreColor(result.score), width: 1),
+                    border: Border.all(
+                      color: _scoreColor(result.score),
+                      width: 1,
+                    ),
                   ),
-                  child: Text(_levelLabel(context, result.level),
-                      style: LifeType.body(context).copyWith(
-                          color: _scoreColor(result.score),
-                          fontWeight: FontWeight.w600)),
+                  child: Text(
+                    _levelLabel(context, result.level),
+                    style: LifeType.body(context).copyWith(
+                      color: _scoreColor(result.score),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -139,8 +154,12 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(AppLocalizations.of(context)!.todayStressFactorBreakdownHeader,
-                    style: LifeType.sectionLabel(context)),
+                Text(
+                  AppLocalizations.of(
+                    context,
+                  )!.todayStressFactorBreakdownHeader,
+                  style: LifeType.sectionLabel(context),
+                ),
                 const SizedBox(height: 12),
                 ...result.factors.map(_buildFactorRow),
               ],
@@ -153,27 +172,32 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(AppLocalizations.of(context)!.todayStressManualInputsHeader,
-                    style: LifeType.sectionLabel(context)),
+                Text(
+                  AppLocalizations.of(context)!.todayStressManualInputsHeader,
+                  style: LifeType.sectionLabel(context),
+                ),
                 const SizedBox(height: 12),
                 _inputRow(
-                    AppLocalizations.of(context)!.todayStressInputRmssd,
-                    _rmssd,
-                    (v) => setState(() {
-                          _rmssd = v;
-                        })),
+                  AppLocalizations.of(context)!.todayStressInputRmssd,
+                  _rmssd,
+                  (v) => setState(() {
+                    _rmssd = v;
+                  }),
+                ),
                 _inputRow(
-                    AppLocalizations.of(context)!.todayStressInputRestingHr,
-                    _restingHR,
-                    (v) => setState(() {
-                          _restingHR = v;
-                        })),
+                  AppLocalizations.of(context)!.todayStressInputRestingHr,
+                  _restingHR,
+                  (v) => setState(() {
+                    _restingHR = v;
+                  }),
+                ),
                 _inputRow(
-                    AppLocalizations.of(context)!.todayStressInputNasaTlx,
-                    _nasaTlx,
-                    (v) => setState(() {
-                          _nasaTlx = v;
-                        })),
+                  AppLocalizations.of(context)!.todayStressInputNasaTlx,
+                  _nasaTlx,
+                  (v) => setState(() {
+                    _nasaTlx = v;
+                  }),
+                ),
               ],
             ),
           ),
@@ -184,22 +208,26 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
             width: double.infinity,
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor:
-                    hasSaved ? LifeTokens.bgInset : LifeTokens.accent,
-                foregroundColor:
-                    hasSaved ? LifeTokens.inkSecondary : LifeTokens.bgPrimary,
+                backgroundColor: hasSaved
+                    ? LifePalette.of(context).bgInset
+                    : LifePalette.of(context).accent,
+                foregroundColor: hasSaved
+                    ? LifePalette.of(context).inkSecondary
+                    : LifePalette.of(context).bgPrimary,
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10)),
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
               onPressed: hasSaved ? null : () => _save(result),
               child: Text(
                 hasSaved
                     ? AppLocalizations.of(context)!.todaySaved
                     : AppLocalizations.of(context)!.todayStressSave,
-                style: LifeType.body(context)
-                    .copyWith(fontWeight: FontWeight.w600),
+                style: LifeType.body(
+                  context,
+                ).copyWith(fontWeight: FontWeight.w600),
               ),
             ),
           ),
@@ -216,8 +244,10 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(AppLocalizations.of(context)!.todaySectionLast7Days,
-                    style: LifeType.sectionLabel(context)),
+                Text(
+                  AppLocalizations.of(context)!.todaySectionLast7Days,
+                  style: LifeType.sectionLabel(context),
+                ),
                 const SizedBox(height: 12),
                 SizedBox(height: 80, child: _buildTrend(date)),
               ],
@@ -240,8 +270,9 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
               Expanded(
                 child: Text(
                   '${_factorName(context, f.id)}${f.available ? '' : AppLocalizations.of(context)!.todayStressFactorDefaultSuffix}',
-                  style: LifeType.body(context).copyWith(
-                      fontSize: 14, fontWeight: FontWeight.w500),
+                  style: LifeType.body(
+                    context,
+                  ).copyWith(fontSize: 14, fontWeight: FontWeight.w500),
                 ),
               ),
               Text(
@@ -258,7 +289,7 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
                   borderRadius: BorderRadius.circular(4),
                   child: LinearProgressIndicator(
                     value: f.normalizedValue.clamp(0.0, 1.0),
-                    backgroundColor: LifeTokens.line,
+                    backgroundColor: LifePalette.of(context).line,
                     color: _factorColor(f.normalizedValue),
                     minHeight: 6,
                   ),
@@ -271,9 +302,10 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
                   (f.contribution * 100).toStringAsFixed(1),
                   textAlign: TextAlign.right,
                   style: LifeType.numCaption(context).copyWith(
-                      color: _factorColor(f.normalizedValue),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600),
+                    color: _factorColor(f.normalizedValue),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
@@ -281,8 +313,9 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
           const SizedBox(height: 2),
           Text(
             'w=${f.weight.toStringAsFixed(2)}  norm=${f.normalizedValue.toStringAsFixed(2)}',
-            style: LifeType.numCaption(context)
-                .copyWith(fontSize: 9, color: LifeTokens.inkTertiary),
+            style: LifeType.numCaption(
+              context,
+            ).copyWith(fontSize: 9, color: LifePalette.of(context).inkTertiary),
           ),
         ],
       ),
@@ -290,15 +323,23 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
   }
 
   Widget _inputRow(
-      String label, double? value, ValueChanged<double?> onChanged) {
+    String label,
+    double? value,
+    ValueChanged<double?> onChanged,
+  ) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(
         children: [
           Expanded(
-              child: Text(label,
-                  style: LifeType.caption(context).copyWith(
-                      color: LifeTokens.inkSecondary, fontSize: 13))),
+            child: Text(
+              label,
+              style: LifeType.caption(context).copyWith(
+                color: LifePalette.of(context).inkSecondary,
+                fontSize: 13,
+              ),
+            ),
+          ),
           SizedBox(
             width: 100,
             child: TextField(
@@ -306,8 +347,9 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
               style: LifeType.numInline(context),
               decoration: InputDecoration(
                 hintText: value?.toStringAsFixed(0) ?? '—',
-                hintStyle: LifeType.numInline(context)
-                    .copyWith(color: LifeTokens.inkTertiary),
+                hintStyle: LifeType.numInline(
+                  context,
+                ).copyWith(color: LifePalette.of(context).inkTertiary),
                 border: InputBorder.none,
                 isDense: true,
               ),
@@ -322,8 +364,11 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
   Widget _buildTrend(DateTime date) {
     final repo = ref.read(dailyEntryRepositoryProvider);
     final start = date.subtract(const Duration(days: 6));
-    final trendEntries =
-        repo.listEntriesByDateRange(start, date, TrackerTypes.stressScore);
+    final trendEntries = repo.listEntriesByDateRange(
+      start,
+      date,
+      TrackerTypes.stressScore,
+    );
     final dayValues = <int, double>{};
     for (final e in trendEntries) {
       dayValues[e.date.day] = e.value;
@@ -363,8 +408,8 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
               style: LifeType.caption(context).copyWith(
                 fontSize: 9,
                 color: isToday
-                    ? LifeTokens.inkPrimary
-                    : LifeTokens.inkTertiary,
+                    ? LifePalette.of(context).inkPrimary
+                    : LifePalette.of(context).inkTertiary,
               ),
             ),
           ],
@@ -374,29 +419,33 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
   }
 
   Future<void> _save(StressResult result) async {
+    if (!mounted || !_lifetime.isCurrent) return;
     final date = ref.read(todayDateProvider);
     final notifier = ref.read(healthEntriesProvider(date).notifier);
 
-    await notifier.addEntry(DailyEntry(
-      date: date,
-      trackerType: TrackerTypes.stressScore,
-      value: result.score.toDouble(),
-      unit: 'score',
-      source: EntrySources.manual,
-      meta: {
-        'level': result.level.name,
-        'weights': {
-          'hrv': 0.35,
-          'rhr': 0.20,
-          'sleep': 0.20,
-          'load': 0.15,
-          'tlx': 0.10,
+    await notifier.addEntry(
+      DailyEntry(
+        date: date,
+        trackerType: TrackerTypes.stressScore,
+        value: result.score.toDouble(),
+        unit: 'score',
+        source: EntrySources.manual,
+        meta: {
+          'level': result.level.name,
+          'weights': {
+            'hrv': 0.35,
+            'rhr': 0.20,
+            'sleep': 0.20,
+            'load': 0.15,
+            'tlx': 0.10,
+          },
         },
-      },
-    ));
+      ),
+    );
 
     // Persist component norms
     for (final f in result.factors) {
+      if (!mounted || !_lifetime.isCurrent) return;
       String type;
       switch (f.id) {
         case StressFactorId.hrv:
@@ -415,16 +464,18 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
           type = TrackerTypes.stressTlxNorm;
           break;
       }
-      await notifier.addEntry(DailyEntry(
-        date: date,
-        trackerType: type,
-        value: f.normalizedValue,
-        source: EntrySources.manual,
-        meta: {'rawValue': f.rawValue, 'weight': f.weight},
-      ));
+      await notifier.addEntry(
+        DailyEntry(
+          date: date,
+          trackerType: type,
+          value: f.normalizedValue,
+          source: EntrySources.manual,
+          meta: {'rawValue': f.rawValue, 'weight': f.weight},
+        ),
+      );
     }
 
-    setState(() => _saved = true);
+    if (mounted && _lifetime.isCurrent) setState(() => _saved = true);
   }
 
   String _levelLabel(BuildContext context, StressLevel level) {
@@ -460,14 +511,14 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
   }
 
   Color _scoreColor(int score) {
-    if (score < 30) return LifeTokens.success;
-    if (score < 60) return LifeTokens.warning;
-    return LifeTokens.danger;
+    if (score < 30) return LifePalette.of(context).success;
+    if (score < 60) return LifePalette.of(context).warning;
+    return LifePalette.of(context).danger;
   }
 
   Color _factorColor(double norm) {
-    if (norm < 0.3) return LifeTokens.success;
-    if (norm < 0.6) return LifeTokens.warning;
-    return LifeTokens.danger;
+    if (norm < 0.3) return LifePalette.of(context).success;
+    if (norm < 0.6) return LifePalette.of(context).warning;
+    return LifePalette.of(context).danger;
   }
 }

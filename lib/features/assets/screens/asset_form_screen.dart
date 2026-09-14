@@ -56,10 +56,12 @@ class _AssetFormScreenState extends ConsumerState<AssetFormScreen> {
   void _prefill(PhysicalAssetData asset) {
     _nameCtrl.text = asset.name;
     _kind = asset.kind;
-    _purchaseDate =
-        asset.purchaseDate != null ? DateTime.tryParse(asset.purchaseDate!) : null;
-    _purchaseCostCtrl.text =
-        asset.purchaseCost != null ? _fmtNum(asset.purchaseCost!) : '';
+    _purchaseDate = asset.purchaseDate != null
+        ? DateTime.tryParse(asset.purchaseDate!)
+        : null;
+    _purchaseCostCtrl.text = asset.purchaseCost != null
+        ? _fmtNum(asset.purchaseCost!)
+        : '';
     _warrantyUntil = asset.warrantyUntil != null
         ? DateTime.tryParse(asset.warrantyUntil!)
         : null;
@@ -70,8 +72,9 @@ class _AssetFormScreenState extends ConsumerState<AssetFormScreen> {
     _makeCtrl.text = asset.make ?? '';
     _modelCtrl.text = asset.model ?? '';
     _modelYearCtrl.text = asset.modelYear?.toString() ?? '';
-    _mileageCtrl.text =
-        asset.mileageKm != null ? _fmtNum(asset.mileageKm!) : '';
+    _mileageCtrl.text = asset.mileageKm != null
+        ? _fmtNum(asset.mileageKm!)
+        : '';
     _fuelType = asset.fuelType ?? 'gasoline';
   }
 
@@ -84,15 +87,21 @@ class _AssetFormScreenState extends ConsumerState<AssetFormScreen> {
       return detailAsync.when(
         loading: () => LifePageScaffold(
           topBar: LifeTopBar(leftLabel: l10n.assetsFormEditTitle),
-          child: const Center(
-              child: CircularProgressIndicator(color: LifeTokens.accent)),
+          child: Center(
+            child: CircularProgressIndicator(
+              color: LifePalette.of(context).accent,
+            ),
+          ),
         ),
         error: (e, _) => LifePageScaffold(
           topBar: LifeTopBar(leftLabel: l10n.assetsFormEditTitle),
           child: Center(
-            child: Text('—',
-                style: LifeType.body(context)
-                    .copyWith(color: LifeTokens.inkTertiary)),
+            child: Text(
+              '—',
+              style: LifeType.body(
+                context,
+              ).copyWith(color: LifePalette.of(context).inkTertiary),
+            ),
           ),
         ),
         data: (detail) {
@@ -130,7 +139,12 @@ class _AssetFormScreenState extends ConsumerState<AssetFormScreen> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final k in const ['vehicle', 'appliance', 'electronics', 'other'])
+              for (final k in const [
+                'vehicle',
+                'appliance',
+                'electronics',
+                'other',
+              ])
                 ChoiceChip(
                   label: Text(_kindLabel(l10n, k)),
                   selected: _kind == k,
@@ -149,7 +163,9 @@ class _AssetFormScreenState extends ConsumerState<AssetFormScreen> {
           TextField(
             controller: _purchaseCostCtrl,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(labelText: l10n.assetsFieldPurchaseCost),
+            decoration: InputDecoration(
+              labelText: l10n.assetsFieldPurchaseCost,
+            ),
           ),
           const SizedBox(height: 12),
           _datePickerField(
@@ -172,8 +188,10 @@ class _AssetFormScreenState extends ConsumerState<AssetFormScreen> {
           ),
           if (_kind == 'vehicle') ...[
             const SizedBox(height: LifeTokens.space5),
-            Text(l10n.assetsSectionVehicleDetails,
-                style: LifeType.sectionLabel(context)),
+            Text(
+              l10n.assetsSectionVehicleDetails,
+              style: LifeType.sectionLabel(context),
+            ),
             const SizedBox(height: LifeTokens.space2),
             TextField(
               controller: _makeCtrl,
@@ -193,7 +211,9 @@ class _AssetFormScreenState extends ConsumerState<AssetFormScreen> {
             const SizedBox(height: 12),
             TextField(
               controller: _mileageCtrl,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               decoration: InputDecoration(labelText: l10n.assetsFieldMileage),
             ),
             const SizedBox(height: 12),
@@ -201,7 +221,14 @@ class _AssetFormScreenState extends ConsumerState<AssetFormScreen> {
               spacing: 8,
               runSpacing: 8,
               children: [
-                for (final f in const ['gasoline', 'diesel', 'hybrid', 'ev', 'lpg', 'other'])
+                for (final f in const [
+                  'gasoline',
+                  'diesel',
+                  'hybrid',
+                  'ev',
+                  'lpg',
+                  'other',
+                ])
                   ChoiceChip(
                     label: Text(_fuelLabel(l10n, f)),
                     selected: _fuelType == f,
@@ -256,8 +283,9 @@ class _AssetFormScreenState extends ConsumerState<AssetFormScreen> {
     setState(() => _saving = true);
 
     final repo = ref.read(assetsRepositoryProvider);
-    final purchaseCost =
-        double.tryParse(_purchaseCostCtrl.text.replaceAll(',', '.'));
+    final purchaseCost = double.tryParse(
+      _purchaseCostCtrl.text.replaceAll(',', '.'),
+    );
     final modelYear = int.tryParse(_modelYearCtrl.text);
     final mileageKm = _kind == 'vehicle'
         ? double.tryParse(_mileageCtrl.text.replaceAll(',', '.'))
@@ -269,12 +297,13 @@ class _AssetFormScreenState extends ConsumerState<AssetFormScreen> {
       kind: _kind,
       purchaseDate: _purchaseDate != null ? _fmtDate(_purchaseDate!) : null,
       purchaseCost: purchaseCost,
-      warrantyUntil:
-          _warrantyUntil != null ? _fmtDate(_warrantyUntil!) : null,
-      insuranceRenewal:
-          _insuranceRenewal != null ? _fmtDate(_insuranceRenewal!) : null,
-      serialNo:
-          _serialNoCtrl.text.trim().isEmpty ? null : _serialNoCtrl.text.trim(),
+      warrantyUntil: _warrantyUntil != null ? _fmtDate(_warrantyUntil!) : null,
+      insuranceRenewal: _insuranceRenewal != null
+          ? _fmtDate(_insuranceRenewal!)
+          : null,
+      serialNo: _serialNoCtrl.text.trim().isEmpty
+          ? null
+          : _serialNoCtrl.text.trim(),
       make: _kind == 'vehicle' && _makeCtrl.text.trim().isNotEmpty
           ? _makeCtrl.text.trim()
           : null,
@@ -300,14 +329,16 @@ class _AssetFormScreenState extends ConsumerState<AssetFormScreen> {
     }
   }
 
-  static String _kindLabel(AppLocalizations l10n, String kind) => switch (kind) {
+  static String _kindLabel(AppLocalizations l10n, String kind) =>
+      switch (kind) {
         'vehicle' => l10n.assetsKindVehicle,
         'appliance' => l10n.assetsKindAppliance,
         'electronics' => l10n.assetsKindElectronics,
         _ => l10n.assetsKindOther,
       };
 
-  static String _fuelLabel(AppLocalizations l10n, String fuel) => switch (fuel) {
+  static String _fuelLabel(AppLocalizations l10n, String fuel) =>
+      switch (fuel) {
         'gasoline' => l10n.assetsFuelGasoline,
         'diesel' => l10n.assetsFuelDiesel,
         'hybrid' => l10n.assetsFuelHybrid,

@@ -20,19 +20,22 @@ class MedsManagementScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      backgroundColor: LifeTokens.bgPrimary,
+      backgroundColor: LifePalette.of(context).bgPrimary,
       appBar: AppBar(
         title: Text(
           l10n.healthMedsManagementTitle,
-          style: const TextStyle(
-            color: LifeTokens.inkPrimary,
+          style: TextStyle(
+            color: LifePalette.of(context).inkPrimary,
             fontWeight: FontWeight.w600,
           ),
         ),
-        backgroundColor: LifeTokens.bgPrimary,
+        backgroundColor: LifePalette.of(context).bgPrimary,
         scrolledUnderElevation: 0,
         elevation: 0,
-        iconTheme: const IconThemeData(color: LifeTokens.inkPrimary, size: 18),
+        iconTheme: IconThemeData(
+          color: LifePalette.of(context).inkPrimary,
+          size: 18,
+        ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.go('/health'),
@@ -55,15 +58,15 @@ class MedsManagementScreen extends ConsumerWidget {
                       padding: const EdgeInsets.only(bottom: 12),
                       child: Text(
                         state.error!,
-                        style: const TextStyle(color: LifeTokens.danger),
+                        style: TextStyle(color: LifePalette.of(context).danger),
                       ),
                     ),
                   if (state.isLoading)
-                    const Center(
+                    Center(
                       child: Padding(
-                        padding: EdgeInsets.all(24),
+                        padding: const EdgeInsets.all(24),
                         child: CircularProgressIndicator(
-                          color: LifeTokens.accent,
+                          color: LifePalette.of(context).accent,
                         ),
                       ),
                     )
@@ -85,13 +88,16 @@ class MedsManagementScreen extends ConsumerWidget {
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
                     onPressed: () => _showMedForm(context, ref, null),
-                    icon: const Icon(Icons.add, color: LifeTokens.accent),
+                    icon: Icon(
+                      Icons.add,
+                      color: LifePalette.of(context).accent,
+                    ),
                     label: Text(
                       l10n.healthMedsAddItem,
-                      style: const TextStyle(color: LifeTokens.accent),
+                      style: TextStyle(color: LifePalette.of(context).accent),
                     ),
                     style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: LifeTokens.accent),
+                      side: BorderSide(color: LifePalette.of(context).accent),
                     ),
                   ),
                 ],
@@ -120,7 +126,7 @@ class MedsManagementScreen extends ConsumerWidget {
 
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: LifeTokens.bgElevated,
+      backgroundColor: LifePalette.of(context).bgElevated,
       isScrollControlled: true,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setState) => Padding(
@@ -137,8 +143,8 @@ class MedsManagementScreen extends ConsumerWidget {
                   existing == null
                       ? l10n.healthMedsNewItem
                       : l10n.healthMedsEditItem,
-                  style: const TextStyle(
-                    color: LifeTokens.inkPrimary,
+                  style: TextStyle(
+                    color: LifePalette.of(context).inkPrimary,
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
@@ -148,15 +154,17 @@ class MedsManagementScreen extends ConsumerWidget {
                   controller: nameC,
                   decoration: InputDecoration(
                     labelText: l10n.healthMedsName,
-                    labelStyle: const TextStyle(color: LifeTokens.inkTertiary),
+                    labelStyle: TextStyle(
+                      color: LifePalette.of(context).inkTertiary,
+                    ),
                   ),
-                  style: const TextStyle(color: LifeTokens.inkPrimary),
+                  style: TextStyle(color: LifePalette.of(context).inkPrimary),
                 ),
                 const SizedBox(height: 12),
                 DropdownButton<String>(
                   value: type,
-                  dropdownColor: LifeTokens.bgElevated,
-                  style: const TextStyle(color: LifeTokens.inkPrimary),
+                  dropdownColor: LifePalette.of(context).bgElevated,
+                  style: TextStyle(color: LifePalette.of(context).inkPrimary),
                   items: [
                     DropdownMenuItem(
                       value: 'med',
@@ -174,15 +182,17 @@ class MedsManagementScreen extends ConsumerWidget {
                   controller: doseC,
                   decoration: InputDecoration(
                     labelText: l10n.healthMedsDose,
-                    labelStyle: const TextStyle(color: LifeTokens.inkTertiary),
+                    labelStyle: TextStyle(
+                      color: LifePalette.of(context).inkTertiary,
+                    ),
                   ),
-                  style: const TextStyle(color: LifeTokens.inkPrimary),
+                  style: TextStyle(color: LifePalette.of(context).inkPrimary),
                 ),
                 const SizedBox(height: 12),
                 DropdownButton<String>(
                   value: frequency,
-                  dropdownColor: LifeTokens.bgElevated,
-                  style: const TextStyle(color: LifeTokens.inkPrimary),
+                  dropdownColor: LifePalette.of(context).bgElevated,
+                  style: TextStyle(color: LifePalette.of(context).inkPrimary),
                   items: [
                     DropdownMenuItem(
                       value: 'daily',
@@ -200,9 +210,11 @@ class MedsManagementScreen extends ConsumerWidget {
                   controller: notesC,
                   decoration: InputDecoration(
                     labelText: l10n.healthMedsNotes,
-                    labelStyle: const TextStyle(color: LifeTokens.inkTertiary),
+                    labelStyle: TextStyle(
+                      color: LifePalette.of(context).inkTertiary,
+                    ),
                   ),
-                  style: const TextStyle(color: LifeTokens.inkPrimary),
+                  style: TextStyle(color: LifePalette.of(context).inkPrimary),
                   maxLines: 2,
                 ),
                 Row(
@@ -210,11 +222,13 @@ class MedsManagementScreen extends ConsumerWidget {
                     Checkbox(
                       value: active,
                       onChanged: (v) => setState(() => active = v ?? true),
-                      activeColor: LifeTokens.accent,
+                      activeColor: LifePalette.of(context).accent,
                     ),
                     Text(
                       l10n.healthMedsActive,
-                      style: const TextStyle(color: LifeTokens.inkSecondary),
+                      style: TextStyle(
+                        color: LifePalette.of(context).inkSecondary,
+                      ),
                     ),
                   ],
                 ),
@@ -309,7 +323,9 @@ class _MedTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final isSupplement = med.type == 'supplement';
-    final color = isSupplement ? LifeTokens.success : LifeTokens.accent;
+    final color = isSupplement
+        ? LifePalette.of(context).success
+        : LifePalette.of(context).accent;
     final frequencyLabel = med.frequency == 'weekly'
         ? l10n.healthMedsFrequencyWeekly
         : l10n.healthMedsFrequencyDaily;
@@ -333,8 +349,8 @@ class _MedTile extends StatelessWidget {
               Expanded(
                 child: Text(
                   med.name,
-                  style: const TextStyle(
-                    color: LifeTokens.inkPrimary,
+                  style: TextStyle(
+                    color: LifePalette.of(context).inkPrimary,
                     fontWeight: FontWeight.w600,
                     fontSize: 14,
                   ),
@@ -342,9 +358,9 @@ class _MedTile extends StatelessWidget {
                 ),
               ),
               IconButton(
-                icon: const Icon(
+                icon: Icon(
                   Icons.delete_outline,
-                  color: LifeTokens.danger,
+                  color: LifePalette.of(context).danger,
                   size: 20,
                 ),
                 onPressed: onDelete,
@@ -354,8 +370,8 @@ class _MedTile extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             '${med.dose} · $frequencyLabel',
-            style: const TextStyle(
-              color: LifeTokens.inkSecondary,
+            style: TextStyle(
+              color: LifePalette.of(context).inkSecondary,
               fontSize: 12,
             ),
           ),

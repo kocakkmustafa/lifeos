@@ -11,8 +11,9 @@ Widget _harness() {
   return ProviderScope(
     overrides: [
       // Stub: isAvailable()=false → state.connected=false → "Bağlan" dalı.
-      healthPlatformServiceProvider
-          .overrideWithValue(HealthPlatformServiceStub()),
+      healthPlatformServiceProvider.overrideWithValue(
+        HealthPlatformServiceStub(),
+      ),
     ],
     child: const MaterialApp(
       locale: Locale('tr'),
@@ -24,8 +25,9 @@ Widget _harness() {
 }
 
 void main() {
-  testWidgets('bağlı değilken değer önerisi + Bağlan CTA gösterir',
-      (tester) async {
+  testWidgets('bağlı değilken değer önerisi + Bağlan CTA gösterir', (
+    tester,
+  ) async {
     await tester.pumpWidget(_harness());
     await tester.pump(const Duration(milliseconds: 50));
 
@@ -33,6 +35,11 @@ void main() {
     expect(find.text('Sağlık verilerini bağla'), findsOneWidget);
     expect(find.widgetWithText(FilledButton, 'Bağlan'), findsOneWidget);
     // Değer cümlesi kaynak adını içerir (Health Connect / Apple Health).
-    expect(find.textContaining('otomatik getir'), findsOneWidget);
+    expect(find.textContaining('izin verdiğin adım'), findsOneWidget);
+    expect(
+      find.textContaining('cihazının sağlık ayarlarından'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Health Connect'), findsOneWidget);
   });
 }

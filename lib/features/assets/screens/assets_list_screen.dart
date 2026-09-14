@@ -32,9 +32,13 @@ class AssetsListScreen extends ConsumerWidget {
             child: InkWell(
               onTap: () => context.push('/assets/new'),
               borderRadius: BorderRadius.circular(20),
-              child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-                child: Icon(Icons.add, size: 20, color: LifeTokens.inkSecondary),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                child: Icon(
+                  Icons.add,
+                  size: 20,
+                  color: LifePalette.of(context).inkSecondary,
+                ),
               ),
             ),
           ),
@@ -42,12 +46,18 @@ class AssetsListScreen extends ConsumerWidget {
       ),
       bottomBar: const LifeMainTabs(activeId: 'home'),
       child: assetsAsync.when(
-        loading: () => const Center(
-            child: CircularProgressIndicator(color: LifeTokens.accent)),
+        loading: () => Center(
+          child: CircularProgressIndicator(
+            color: LifePalette.of(context).accent,
+          ),
+        ),
         error: (e, _) => Center(
-          child: Text('—',
-              style: LifeType.body(context)
-                  .copyWith(color: LifeTokens.inkTertiary)),
+          child: Text(
+            '—',
+            style: LifeType.body(
+              context,
+            ).copyWith(color: LifePalette.of(context).inkTertiary),
+          ),
         ),
         data: (assets) => assets.isEmpty
             ? _emptyView(context)
@@ -72,8 +82,11 @@ class AssetsListScreen extends ConsumerWidget {
     );
   }
 
-  Widget _listView(BuildContext context, List<PhysicalAssetData> assets,
-      List<AssetDueItem> dueItems) {
+  Widget _listView(
+    BuildContext context,
+    List<PhysicalAssetData> assets,
+    List<AssetDueItem> dueItems,
+  ) {
     final dueCountByAsset = <String, int>{};
     for (final item in dueItems) {
       dueCountByAsset[item.assetId] = (dueCountByAsset[item.assetId] ?? 0) + 1;
@@ -88,7 +101,11 @@ class AssetsListScreen extends ConsumerWidget {
     );
   }
 
-  Widget _assetRow(BuildContext context, PhysicalAssetData asset, int dueCount) {
+  Widget _assetRow(
+    BuildContext context,
+    PhysicalAssetData asset,
+    int dueCount,
+  ) {
     final l10n = AppLocalizations.of(context)!;
     final subtitle = asset.kind == 'vehicle' && asset.mileageKm != null
         ? '${_kindLabel(l10n, asset.kind)} · ${asset.mileageKm!.round()} km'
@@ -98,8 +115,8 @@ class AssetsListScreen extends ConsumerWidget {
       onTap: () => context.push('/assets/${asset.id}'),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: LifeTokens.line)),
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: LifePalette.of(context).line)),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -108,27 +125,29 @@ class AssetsListScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(asset.name,
-                      style: LifeType.h2(context).copyWith(fontSize: 16)),
+                  Text(
+                    asset.name,
+                    style: LifeType.h2(context).copyWith(fontSize: 16),
+                  ),
                   const SizedBox(height: 2),
-                  Text(subtitle,
-                      style:
-                          LifeType.caption(context).copyWith(fontSize: 12)),
+                  Text(
+                    subtitle,
+                    style: LifeType.caption(context).copyWith(fontSize: 12),
+                  ),
                 ],
               ),
             ),
             if (dueCount > 0)
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: LifeTokens.danger.withValues(alpha: 0.12),
+                  color: LifePalette.of(context).danger.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
                 ),
                 child: Text(
                   '$dueCount',
                   style: LifeType.numCaption(context).copyWith(
-                    color: LifeTokens.danger,
+                    color: LifePalette.of(context).danger,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -139,7 +158,8 @@ class AssetsListScreen extends ConsumerWidget {
     );
   }
 
-  static String _kindLabel(AppLocalizations l10n, String kind) => switch (kind) {
+  static String _kindLabel(AppLocalizations l10n, String kind) =>
+      switch (kind) {
         'vehicle' => l10n.assetsKindVehicle,
         'appliance' => l10n.assetsKindAppliance,
         'electronics' => l10n.assetsKindElectronics,

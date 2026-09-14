@@ -19,11 +19,13 @@ class CaptureConfirmSheet extends StatefulWidget {
 
   /// Kullanıcının onayladığı parçaları döndürür; iptalde null.
   static Future<List<CapturedEntry>?> show(
-      BuildContext context, List<CapturedEntry> entries) {
+    BuildContext context,
+    List<CapturedEntry> entries,
+  ) {
     return showModalBottomSheet<List<CapturedEntry>>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: LifeTokens.bgPrimary,
+      backgroundColor: LifePalette.of(context).bgPrimary,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -45,28 +47,28 @@ class _CaptureConfirmSheetState extends State<CaptureConfirmSheet> {
       e.type != CaptureType.unknown && e.amount != null;
 
   String _typeLabel(AppLocalizations l10n, CaptureType t) => switch (t) {
-        CaptureType.expense => l10n.captureTypeExpense,
-        CaptureType.income => l10n.captureTypeIncome,
-        CaptureType.water => l10n.captureTypeWater,
-        CaptureType.sleep => l10n.captureTypeSleep,
-        CaptureType.caffeine => l10n.captureTypeCaffeine,
-        CaptureType.workout => l10n.captureTypeWorkout,
-        CaptureType.steps => l10n.captureTypeSteps,
-        CaptureType.mood => l10n.captureTypeMood,
-        CaptureType.unknown => l10n.captureSheetUnknownLabel,
-      };
+    CaptureType.expense => l10n.captureTypeExpense,
+    CaptureType.income => l10n.captureTypeIncome,
+    CaptureType.water => l10n.captureTypeWater,
+    CaptureType.sleep => l10n.captureTypeSleep,
+    CaptureType.caffeine => l10n.captureTypeCaffeine,
+    CaptureType.workout => l10n.captureTypeWorkout,
+    CaptureType.steps => l10n.captureTypeSteps,
+    CaptureType.mood => l10n.captureTypeMood,
+    CaptureType.unknown => l10n.captureSheetUnknownLabel,
+  };
 
   IconData _typeIcon(CaptureType t) => switch (t) {
-        CaptureType.expense => Icons.remove_circle_outline,
-        CaptureType.income => Icons.add_circle_outline,
-        CaptureType.water => Icons.water_drop_outlined,
-        CaptureType.sleep => Icons.bedtime_outlined,
-        CaptureType.caffeine => Icons.coffee_outlined,
-        CaptureType.workout => Icons.fitness_center,
-        CaptureType.steps => Icons.directions_walk,
-        CaptureType.mood => Icons.sentiment_satisfied_outlined,
-        CaptureType.unknown => Icons.help_outline,
-      };
+    CaptureType.expense => Icons.remove_circle_outline,
+    CaptureType.income => Icons.add_circle_outline,
+    CaptureType.water => Icons.water_drop_outlined,
+    CaptureType.sleep => Icons.bedtime_outlined,
+    CaptureType.caffeine => Icons.coffee_outlined,
+    CaptureType.workout => Icons.fitness_center,
+    CaptureType.steps => Icons.directions_walk,
+    CaptureType.mood => Icons.sentiment_satisfied_outlined,
+    CaptureType.unknown => Icons.help_outline,
+  };
 
   /// Sayıyı gereksiz ondalıksız yazar (500.0 → 500; 7.5 → 7.5).
   static String _num(double v) =>
@@ -93,7 +95,7 @@ class _CaptureConfirmSheetState extends State<CaptureConfirmSheet> {
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: LifeTokens.line,
+                color: LifePalette.of(context).line,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -119,17 +121,20 @@ class _CaptureConfirmSheetState extends State<CaptureConfirmSheet> {
               onPressed: count == 0
                   ? null
                   : () => Navigator.of(context).pop(<CapturedEntry>[
-                        for (final i in _selected) widget.entries[i],
-                      ]),
+                      for (final i in _selected) widget.entries[i],
+                    ]),
             ),
           ),
           const SizedBox(height: LifeTokens.space2),
           Center(
             child: TextButton(
               onPressed: () => Navigator.of(context).pop(null),
-              child: Text(l10n.captureSheetCancel,
-                  style: LifeType.body(context)
-                      .copyWith(color: LifeTokens.inkSecondary)),
+              child: Text(
+                l10n.captureSheetCancel,
+                style: LifeType.body(
+                  context,
+                ).copyWith(color: LifePalette.of(context).inkSecondary),
+              ),
             ),
           ),
         ],
@@ -152,27 +157,30 @@ class _CaptureConfirmSheetState extends State<CaptureConfirmSheet> {
           : null,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: LifeTokens.line)),
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: LifePalette.of(context).line)),
         ),
         child: Row(
           children: [
             Icon(
               writable
-                  ? (on
-                      ? Icons.check_circle
-                      : Icons.radio_button_unchecked)
+                  ? (on ? Icons.check_circle : Icons.radio_button_unchecked)
                   : Icons.block,
               size: 20,
               color: writable
-                  ? (on ? LifeTokens.accent : LifeTokens.inkTertiary)
-                  : LifeTokens.inkTertiary,
+                  ? (on
+                        ? LifePalette.of(context).accent
+                        : LifePalette.of(context).inkTertiary)
+                  : LifePalette.of(context).inkTertiary,
             ),
             const SizedBox(width: 12),
-            Icon(_typeIcon(e.type),
-                size: 18,
-                color:
-                    writable ? LifeTokens.inkSecondary : LifeTokens.inkTertiary),
+            Icon(
+              _typeIcon(e.type),
+              size: 18,
+              color: writable
+                  ? LifePalette.of(context).inkSecondary
+                  : LifePalette.of(context).inkTertiary,
+            ),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -186,8 +194,8 @@ class _CaptureConfirmSheetState extends State<CaptureConfirmSheet> {
                           style: LifeType.h2(context).copyWith(
                             fontSize: 14,
                             color: writable
-                                ? LifeTokens.inkPrimary
-                                : LifeTokens.inkTertiary,
+                                ? LifePalette.of(context).inkPrimary
+                                : LifePalette.of(context).inkTertiary,
                           ),
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -196,25 +204,32 @@ class _CaptureConfirmSheetState extends State<CaptureConfirmSheet> {
                         const SizedBox(width: 8),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 6, vertical: 2),
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
-                            color: LifeTokens.warning.withValues(alpha: 0.14),
+                            color: LifePalette.of(
+                              context,
+                            ).warning.withValues(alpha: 0.14),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
                             l10n.captureSheetLowConfidence,
                             style: LifeType.caption(context).copyWith(
-                                fontSize: 10, color: LifeTokens.warning),
+                              fontSize: 10,
+                              color: LifePalette.of(context).warning,
+                            ),
                           ),
                         ),
                       ],
                     ],
                   ),
                   const SizedBox(height: 2),
-                  Text('"${e.raw}"',
-                      style: LifeType.caption(context)
-                          .copyWith(fontSize: 11.5),
-                      overflow: TextOverflow.ellipsis),
+                  Text(
+                    '"${e.raw}"',
+                    style: LifeType.caption(context).copyWith(fontSize: 11.5),
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ],
               ),
             ),

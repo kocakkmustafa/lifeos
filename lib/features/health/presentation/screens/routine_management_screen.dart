@@ -20,17 +20,22 @@ class RoutineManagementScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      backgroundColor: LifeTokens.bgPrimary,
+      backgroundColor: LifePalette.of(context).bgPrimary,
       appBar: AppBar(
         title: Text(
           l10n.healthRoutinesManagementTitle,
-          style: const TextStyle(
-              color: LifeTokens.inkPrimary, fontWeight: FontWeight.w600),
+          style: TextStyle(
+            color: LifePalette.of(context).inkPrimary,
+            fontWeight: FontWeight.w600,
+          ),
         ),
-        backgroundColor: LifeTokens.bgPrimary,
+        backgroundColor: LifePalette.of(context).bgPrimary,
         scrolledUnderElevation: 0,
         elevation: 0,
-        iconTheme: const IconThemeData(color: LifeTokens.inkPrimary, size: 18),
+        iconTheme: IconThemeData(
+          color: LifePalette.of(context).inkPrimary,
+          size: 18,
+        ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.go('/health'),
@@ -53,39 +58,46 @@ class RoutineManagementScreen extends ConsumerWidget {
                       padding: const EdgeInsets.only(bottom: 12),
                       child: Text(
                         state.error!,
-                        style: const TextStyle(color: LifeTokens.danger),
+                        style: TextStyle(color: LifePalette.of(context).danger),
                       ),
                     ),
                   if (state.isLoading)
-                    const Center(
-                        child: Padding(
-                      padding: EdgeInsets.all(24),
-                      child:
-                          CircularProgressIndicator(color: LifeTokens.success),
-                    ))
+                    Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: CircularProgressIndicator(
+                          color: LifePalette.of(context).success,
+                        ),
+                      ),
+                    )
                   else if (state.routines.isEmpty)
                     EmptyState(
                       message: l10n.healthRoutineEmpty,
                       icon: Icons.event_repeat,
                     )
                   else
-                    ...state.routines.map((r) => _RoutineTile(
-                          routine: r,
-                          onEdit: () => _showRoutineForm(context, ref, r),
-                          onDelete: () => ref
-                              .read(routineManagementProvider.notifier)
-                              .delete(r.id),
-                        )),
+                    ...state.routines.map(
+                      (r) => _RoutineTile(
+                        routine: r,
+                        onEdit: () => _showRoutineForm(context, ref, r),
+                        onDelete: () => ref
+                            .read(routineManagementProvider.notifier)
+                            .delete(r.id),
+                      ),
+                    ),
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
                     onPressed: () => _showRoutineForm(context, ref, null),
-                    icon: const Icon(Icons.add, color: LifeTokens.success),
+                    icon: Icon(
+                      Icons.add,
+                      color: LifePalette.of(context).success,
+                    ),
                     label: Text(
                       l10n.healthRoutineAddRoutine,
-                      style: const TextStyle(color: LifeTokens.success),
+                      style: TextStyle(color: LifePalette.of(context).success),
                     ),
                     style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: LifeTokens.success),
+                      side: BorderSide(color: LifePalette.of(context).success),
                     ),
                   ),
                 ],
@@ -98,7 +110,10 @@ class RoutineManagementScreen extends ConsumerWidget {
   }
 
   void _showRoutineForm(
-      BuildContext context, WidgetRef ref, RoutineModel? existing) {
+    BuildContext context,
+    WidgetRef ref,
+    RoutineModel? existing,
+  ) {
     final l10n = AppLocalizations.of(context)!;
     final nameC = TextEditingController(text: existing?.name ?? '');
     final notesC = TextEditingController(text: existing?.notes ?? '');
@@ -109,7 +124,7 @@ class RoutineManagementScreen extends ConsumerWidget {
 
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: LifeTokens.bgElevated,
+      backgroundColor: LifePalette.of(context).bgElevated,
       isScrollControlled: true,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setState) => Padding(
@@ -126,8 +141,8 @@ class RoutineManagementScreen extends ConsumerWidget {
                   existing == null
                       ? l10n.healthRoutineNewRoutine
                       : l10n.healthRoutineEditRoutine,
-                  style: const TextStyle(
-                    color: LifeTokens.inkPrimary,
+                  style: TextStyle(
+                    color: LifePalette.of(context).inkPrimary,
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
@@ -137,43 +152,51 @@ class RoutineManagementScreen extends ConsumerWidget {
                   controller: nameC,
                   decoration: InputDecoration(
                     labelText: l10n.healthRoutineName,
-                    labelStyle: const TextStyle(color: LifeTokens.inkTertiary),
+                    labelStyle: TextStyle(
+                      color: LifePalette.of(context).inkTertiary,
+                    ),
                   ),
-                  style: const TextStyle(color: LifeTokens.inkPrimary),
+                  style: TextStyle(color: LifePalette.of(context).inkPrimary),
                 ),
                 const SizedBox(height: 12),
                 DropdownButton<String>(
                   value: type,
-                  dropdownColor: LifeTokens.bgElevated,
-                  style: const TextStyle(color: LifeTokens.inkPrimary),
+                  dropdownColor: LifePalette.of(context).bgElevated,
+                  style: TextStyle(color: LifePalette.of(context).inkPrimary),
                   items: [
                     DropdownMenuItem(
-                        value: 'daily',
-                        child: Text(l10n.healthRoutineTypeDaily)),
+                      value: 'daily',
+                      child: Text(l10n.healthRoutineTypeDaily),
+                    ),
                     DropdownMenuItem(
-                        value: 'weekly',
-                        child: Text(l10n.healthRoutineTypeWeekly)),
+                      value: 'weekly',
+                      child: Text(l10n.healthRoutineTypeWeekly),
+                    ),
                   ],
                   onChanged: (v) => setState(() => type = v ?? type),
                 ),
                 const SizedBox(height: 12),
                 DropdownButton<String>(
                   value: category,
-                  dropdownColor: LifeTokens.bgElevated,
-                  style: const TextStyle(color: LifeTokens.inkPrimary),
+                  dropdownColor: LifePalette.of(context).bgElevated,
+                  style: TextStyle(color: LifePalette.of(context).inkPrimary),
                   items: [
                     DropdownMenuItem(
-                        value: 'health',
-                        child: Text(l10n.healthRoutineCategoryHealth)),
+                      value: 'health',
+                      child: Text(l10n.healthRoutineCategoryHealth),
+                    ),
                     DropdownMenuItem(
-                        value: 'mindset',
-                        child: Text(l10n.healthRoutineCategoryMindset)),
+                      value: 'mindset',
+                      child: Text(l10n.healthRoutineCategoryMindset),
+                    ),
                     DropdownMenuItem(
-                        value: 'mobility',
-                        child: Text(l10n.healthRoutineCategoryMobility)),
+                      value: 'mobility',
+                      child: Text(l10n.healthRoutineCategoryMobility),
+                    ),
                     DropdownMenuItem(
-                        value: 'recovery',
-                        child: Text(l10n.healthRoutineCategoryRecovery)),
+                      value: 'recovery',
+                      child: Text(l10n.healthRoutineCategoryRecovery),
+                    ),
                   ],
                   onChanged: (v) => setState(() => category = v ?? category),
                 ),
@@ -182,9 +205,11 @@ class RoutineManagementScreen extends ConsumerWidget {
                   controller: notesC,
                   decoration: InputDecoration(
                     labelText: l10n.healthRoutineNotes,
-                    labelStyle: const TextStyle(color: LifeTokens.inkTertiary),
+                    labelStyle: TextStyle(
+                      color: LifePalette.of(context).inkTertiary,
+                    ),
                   ),
-                  style: const TextStyle(color: LifeTokens.inkPrimary),
+                  style: TextStyle(color: LifePalette.of(context).inkPrimary),
                   maxLines: 2,
                 ),
                 const SizedBox(height: 12),
@@ -193,10 +218,14 @@ class RoutineManagementScreen extends ConsumerWidget {
                     Checkbox(
                       value: reminder,
                       onChanged: (v) => setState(() => reminder = v ?? false),
-                      activeColor: LifeTokens.success,
+                      activeColor: LifePalette.of(context).success,
                     ),
-                    Text(l10n.healthRoutineReminder,
-                        style: const TextStyle(color: LifeTokens.inkSecondary)),
+                    Text(
+                      l10n.healthRoutineReminder,
+                      style: TextStyle(
+                        color: LifePalette.of(context).inkSecondary,
+                      ),
+                    ),
                   ],
                 ),
                 Row(
@@ -204,10 +233,14 @@ class RoutineManagementScreen extends ConsumerWidget {
                     Checkbox(
                       value: active,
                       onChanged: (v) => setState(() => active = v ?? true),
-                      activeColor: LifeTokens.success,
+                      activeColor: LifePalette.of(context).success,
                     ),
-                    Text(l10n.healthRoutineActive,
-                        style: const TextStyle(color: LifeTokens.inkSecondary)),
+                    Text(
+                      l10n.healthRoutineActive,
+                      style: TextStyle(
+                        color: LifePalette.of(context).inkSecondary,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -215,8 +248,9 @@ class RoutineManagementScreen extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     TextButton(
-                        onPressed: () => Navigator.pop(ctx),
-                        child: Text(l10n.healthRoutineCancel)),
+                      onPressed: () => Navigator.pop(ctx),
+                      child: Text(l10n.healthRoutineCancel),
+                    ),
                     const SizedBox(width: 8),
                     FilledButton(
                       onPressed: () {
@@ -303,8 +337,8 @@ class _RoutineTile extends StatelessWidget {
               Expanded(
                 child: Text(
                   routine.name,
-                  style: const TextStyle(
-                    color: LifeTokens.inkPrimary,
+                  style: TextStyle(
+                    color: LifePalette.of(context).inkPrimary,
                     fontWeight: FontWeight.w600,
                     fontSize: 14,
                   ),
@@ -312,8 +346,11 @@ class _RoutineTile extends StatelessWidget {
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.delete_outline,
-                    color: LifeTokens.danger, size: 20),
+                icon: Icon(
+                  Icons.delete_outline,
+                  color: LifePalette.of(context).danger,
+                  size: 20,
+                ),
                 onPressed: onDelete,
               ),
             ],
@@ -321,14 +358,18 @@ class _RoutineTile extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             '${_typeLabel(l10n)} · ${_categoryLabel(l10n)}',
-            style: const TextStyle(
-                color: LifeTokens.inkSecondary, fontSize: 12),
+            style: TextStyle(
+              color: LifePalette.of(context).inkSecondary,
+              fontSize: 12,
+            ),
           ),
           if (routine.notes.isNotEmpty)
             Text(
               routine.notes,
-              style: const TextStyle(
-                  color: LifeTokens.inkTertiary, fontSize: 11),
+              style: TextStyle(
+                color: LifePalette.of(context).inkTertiary,
+                fontSize: 11,
+              ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),

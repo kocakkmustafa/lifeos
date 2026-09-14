@@ -41,20 +41,23 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
     return LifePageScaffold(
       topBar: LifeTopBar(
         leftLabel: _selectedDomain != null
-            ? AppLocalizations.of(context)!
-                .templatesLibraryDomainHeader(_selectedDomain!.label)
+            ? AppLocalizations.of(
+                context,
+              )!.templatesLibraryDomainHeader(_selectedDomain!.label)
             : AppLocalizations.of(context)!.templatesLibraryTitle,
       ),
       floatingAction: FloatingActionButton.extended(
         onPressed: () => context.push('/routines/new'),
-        backgroundColor: LifeTokens.accent,
-        foregroundColor: LifeTokens.bgPrimary,
+        backgroundColor: LifePalette.of(context).accent,
+        foregroundColor: LifePalette.of(context).bgPrimary,
         icon: const Icon(Icons.add, size: 18),
-        label: Text(AppLocalizations.of(context)!.templatesScratchRoutine,
-            style: LifeType.body(context).copyWith(
-              color: LifeTokens.bgPrimary,
-              fontWeight: FontWeight.w600,
-            )),
+        label: Text(
+          AppLocalizations.of(context)!.templatesScratchRoutine,
+          style: LifeType.body(context).copyWith(
+            color: LifePalette.of(context).bgPrimary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
       ),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
@@ -66,8 +69,9 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
           ),
           const SizedBox(height: 6),
           Text(
-            AppLocalizations.of(context)!
-                .templatesExpertDesignsTagline(TemplateRegistry.all.length),
+            AppLocalizations.of(
+              context,
+            )!.templatesExpertDesignsTagline(TemplateRegistry.all.length),
             style: LifeType.caption(context),
           ),
           const SizedBox(height: LifeTokens.space5),
@@ -79,15 +83,19 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
             child: Container(
               padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
               decoration: BoxDecoration(
-                color: LifeTokens.accent.withValues(alpha: 0.10),
+                color: LifePalette.of(context).accent.withValues(alpha: 0.10),
                 borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
                 border: Border.all(
-                    color: LifeTokens.accent.withValues(alpha: 0.30)),
+                  color: LifePalette.of(context).accent.withValues(alpha: 0.30),
+                ),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.auto_awesome_outlined,
-                      size: 18, color: LifeTokens.accent),
+                  Icon(
+                    Icons.auto_awesome_outlined,
+                    size: 18,
+                    color: LifePalette.of(context).accent,
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -95,8 +103,11 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
                       style: LifeType.caption(context),
                     ),
                   ),
-                  const Icon(Icons.chevron_right,
-                      size: 18, color: LifeTokens.accent),
+                  Icon(
+                    Icons.chevron_right,
+                    size: 18,
+                    color: LifePalette.of(context).accent,
+                  ),
                 ],
               ),
             ),
@@ -107,27 +118,35 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
           TextField(
             decoration: InputDecoration(
               hintText: AppLocalizations.of(context)!.templatesSearchHint,
-              hintStyle: LifeType.body(context)
-                  .copyWith(color: LifeTokens.inkTertiary),
-              prefixIcon: const Icon(Icons.search,
-                  color: LifeTokens.inkTertiary, size: 18),
+              hintStyle: LifeType.body(
+                context,
+              ).copyWith(color: LifePalette.of(context).inkTertiary),
+              prefixIcon: Icon(
+                Icons.search,
+                color: LifePalette.of(context).inkTertiary,
+                size: 18,
+              ),
               filled: true,
-              fillColor: LifeTokens.bgInset,
+              fillColor: LifePalette.of(context).bgInset,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(color: LifeTokens.line),
+                borderSide: BorderSide(color: LifePalette.of(context).line),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(color: LifeTokens.line),
+                borderSide: BorderSide(color: LifePalette.of(context).line),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                    color: LifeTokens.accent, width: 1.5),
+                borderSide: BorderSide(
+                  color: LifePalette.of(context).accent,
+                  width: 1.5,
+                ),
               ),
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 12,
+              ),
             ),
             style: LifeType.body(context),
             onChanged: (v) => setState(() => _searchQuery = v),
@@ -139,7 +158,10 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              _domainChip(null, AppLocalizations.of(context)!.templatesDomainAll),
+              _domainChip(
+                null,
+                AppLocalizations.of(context)!.templatesDomainAll,
+              ),
               for (final domain in TemplateDomain.values)
                 _domainChip(domain, TemplateL10n.domainLabel(context, domain)),
             ],
@@ -160,12 +182,18 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
               child: Center(
                 child: Column(
                   children: [
-                    const Icon(Icons.search_off,
-                        color: LifeTokens.inkTertiary, size: 32),
+                    Icon(
+                      Icons.search_off,
+                      color: LifePalette.of(context).inkTertiary,
+                      size: 32,
+                    ),
                     const SizedBox(height: 8),
-                    Text(AppLocalizations.of(context)!.templatesNoMatch,
-                        style: LifeType.body(context)
-                            .copyWith(color: LifeTokens.inkTertiary)),
+                    Text(
+                      AppLocalizations.of(context)!.templatesNoMatch,
+                      style: LifeType.body(
+                        context,
+                      ).copyWith(color: LifePalette.of(context).inkTertiary),
+                    ),
                   ],
                 ),
               ),
@@ -185,10 +213,14 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? LifeTokens.inkPrimary : LifeTokens.bgInset,
+          color: isSelected
+              ? LifePalette.of(context).inkPrimary
+              : LifePalette.of(context).bgInset,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? LifeTokens.inkPrimary : LifeTokens.line,
+            color: isSelected
+                ? LifePalette.of(context).inkPrimary
+                : LifePalette.of(context).line,
           ),
         ),
         child: Row(
@@ -199,8 +231,8 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
                 domain.icon,
                 size: 14,
                 color: isSelected
-                    ? LifeTokens.bgPrimary
-                    : LifeTokens.inkSecondary,
+                    ? LifePalette.of(context).bgPrimary
+                    : LifePalette.of(context).inkSecondary,
               ),
             if (domain != null) const SizedBox(width: 6),
             Text(
@@ -208,8 +240,8 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
               style: LifeType.caption(context).copyWith(
                 fontSize: 12,
                 color: isSelected
-                    ? LifeTokens.bgPrimary
-                    : LifeTokens.inkSecondary,
+                    ? LifePalette.of(context).bgPrimary
+                    : LifePalette.of(context).inkSecondary,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -228,22 +260,23 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: LifeTokens.bgInset,
+            color: LifePalette.of(context).bgInset,
             borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-            border: Border.all(color: LifeTokens.line),
+            border: Border.all(color: LifePalette.of(context).line),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  Icon(t.icon, size: 18, color: LifeTokens.accent),
+                  Icon(t.icon, size: 18, color: LifePalette.of(context).accent),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       TemplateL10n.title(context, t),
-                      style: LifeType.body(context)
-                          .copyWith(fontWeight: FontWeight.w600),
+                      style: LifeType.body(
+                        context,
+                      ).copyWith(fontWeight: FontWeight.w600),
                     ),
                   ),
                   _difficultyBadge(context, t.difficulty),
@@ -258,23 +291,28 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    const Icon(Icons.schedule,
-                        size: 12, color: LifeTokens.inkTertiary),
+                    Icon(
+                      Icons.schedule,
+                      size: 12,
+                      color: LifePalette.of(context).inkTertiary,
+                    ),
                     const SizedBox(width: 4),
                     Text(
                       TemplateL10n.duration(context, t)!,
-                      style: LifeType.caption(context)
-                          .copyWith(fontSize: 11),
+                      style: LifeType.caption(context).copyWith(fontSize: 11),
                     ),
                     const SizedBox(width: 12),
-                    const Icon(Icons.format_list_bulleted,
-                        size: 12, color: LifeTokens.inkTertiary),
+                    Icon(
+                      Icons.format_list_bulleted,
+                      size: 12,
+                      color: LifePalette.of(context).inkTertiary,
+                    ),
                     const SizedBox(width: 4),
                     Text(
-                      AppLocalizations.of(context)!
-                          .templatesStepsCount(t.items.length),
-                      style: LifeType.caption(context)
-                          .copyWith(fontSize: 11),
+                      AppLocalizations.of(
+                        context,
+                      )!.templatesStepsCount(t.items.length),
+                      style: LifeType.caption(context).copyWith(fontSize: 11),
                     ),
                   ],
                 ),
@@ -295,11 +333,9 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
       ),
       child: Text(
         TemplateL10n.difficultyLabel(context, d),
-        style: LifeType.caption(context).copyWith(
-          fontSize: 10,
-          color: d.color,
-          fontWeight: FontWeight.w600,
-        ),
+        style: LifeType.caption(
+          context,
+        ).copyWith(fontSize: 10, color: d.color, fontWeight: FontWeight.w600),
       ),
     );
   }
@@ -315,8 +351,10 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
         // Match against both the localized and the raw (Turkish) text so
         // search works regardless of the user's active locale.
         final localizedTitle = TemplateL10n.title(context, t).toLowerCase();
-        final localizedSubtitle =
-            TemplateL10n.subtitle(context, t).toLowerCase();
+        final localizedSubtitle = TemplateL10n.subtitle(
+          context,
+          t,
+        ).toLowerCase();
         return localizedTitle.contains(q) ||
             localizedSubtitle.contains(q) ||
             t.title.toLowerCase().contains(q) ||

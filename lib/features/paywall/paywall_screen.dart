@@ -29,14 +29,8 @@ Future<void> showPaywall(
 /// (küçümseme dili yok); "Free ile devam et" primary CTA ile EŞİT görünür;
 /// dark pattern yok (sahte sayaç/suçlayıcı vazgeçme yasak).
 ///
-/// Durum varyantları:
-///  - Trial'lı ürün: 3-node tarihli zaman çizelgesi (Finch pattern).
-///    Konsollarda 14g intro offer TANIMLANINCA
-///    `--dart-define=PAYWALL_TRIAL_DAYS=14` ile açılır — store'da olmayan
-///    bir denemeyi göstermek 3.1.2 ihlali olurdu, default KAPALI.
-///  - Trial'sız: çizelge yok + dürüst "deneme yok ama Free tam" cümlesi.
-///  - Ürün yüklenemedi: "—" + Retry; satın alma CTA'sı fiyat gelene dek
-///    pasif; "Free her zaman çalışır" güvencesi.
+/// Prices and applicable offers are confirmed by the store.
+/// Product metadata alone does not establish this account's trial eligibility.
 class PaywallScreen extends ConsumerStatefulWidget {
   const PaywallScreen({
     super.key,
@@ -46,15 +40,6 @@ class PaywallScreen extends ConsumerStatefulWidget {
 
   final SubscriptionTier highlightTier;
   final String? contextLabel;
-
-  /// 14 gün FREE_TRIAL her iki mağazada da TANIMLI (2026-06-12, API ile:
-  /// ASC subscriptionIntroductoryOffers 175 bölge ×2 sub; Play trial14
-  /// offer'ları monthly base plan'larda ACTIVE) → çizelge varsayılan açık.
-  /// Mağaza tarafı değişirse --dart-define=PAYWALL_TRIAL_DAYS=0 ile kapat.
-  static const int kTrialDays = int.fromEnvironment(
-    'PAYWALL_TRIAL_DAYS',
-    defaultValue: 14,
-  );
 
   @override
   ConsumerState<PaywallScreen> createState() => _PaywallScreenState();
@@ -104,7 +89,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     final productsAsync = ref.watch(subscriptionProductsProvider);
 
     return Scaffold(
-      backgroundColor: LifeTokens.bgPrimary,
+      backgroundColor: LifePalette.of(context).bgPrimary,
       body: SafeArea(
         child: Column(
           children: [
@@ -117,16 +102,17 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                     onTap: () => Navigator.of(context).maybePop(),
                     child: Text(
                       '✕',
-                      style: LifeType.body(
-                        context,
-                      ).copyWith(fontSize: 18, color: LifeTokens.inkTertiary),
+                      style: LifeType.body(context).copyWith(
+                        fontSize: 18,
+                        color: LifePalette.of(context).inkTertiary,
+                      ),
                     ),
                   ),
                   const Spacer(),
                   TextButton(
                     onPressed: _isPurchasing ? null : _restorePurchases,
                     style: TextButton.styleFrom(
-                      foregroundColor: LifeTokens.inkSecondary,
+                      foregroundColor: LifePalette.of(context).inkSecondary,
                       textStyle: LifeType.body(context).copyWith(fontSize: 13),
                     ),
                     child: Text(l10n.restorePurchases),
@@ -155,9 +141,12 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                   const SizedBox(height: 10),
                   Container(
                     padding: const EdgeInsets.only(left: 12),
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       border: Border(
-                        left: BorderSide(color: LifeTokens.accent, width: 2),
+                        left: BorderSide(
+                          color: LifePalette.of(context).accent,
+                          width: 2,
+                        ),
                       ),
                     ),
                     child: Text(
@@ -183,9 +172,10 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                     child: Text(
                       l10n.privacyHook5,
                       textAlign: TextAlign.center,
-                      style: LifeType.caption(
-                        context,
-                      ).copyWith(fontSize: 11.5, color: LifeTokens.inkTertiary),
+                      style: LifeType.caption(context).copyWith(
+                        fontSize: 11.5,
+                        color: LifePalette.of(context).inkTertiary,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -193,9 +183,10 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                     child: Text(
                       l10n.paywallFreeTierPromise,
                       textAlign: TextAlign.center,
-                      style: LifeType.caption(
-                        context,
-                      ).copyWith(fontSize: 11.5, color: LifeTokens.inkTertiary),
+                      style: LifeType.caption(context).copyWith(
+                        fontSize: 11.5,
+                        color: LifePalette.of(context).inkTertiary,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 24),
@@ -203,8 +194,10 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                   // ── Legal footer (her varyantta) ──
                   Container(
                     padding: const EdgeInsets.only(top: 18),
-                    decoration: const BoxDecoration(
-                      border: Border(top: BorderSide(color: LifeTokens.line)),
+                    decoration: BoxDecoration(
+                      border: Border(
+                        top: BorderSide(color: LifePalette.of(context).line),
+                      ),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -219,7 +212,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                             style: LifeType.caption(context).copyWith(
                               fontSize: 11.5,
                               height: 1.6,
-                              color: LifeTokens.inkTertiary,
+                              color: LifePalette.of(context).inkTertiary,
                             ),
                             children: [
                               TextSpan(text: l10n.miscPaywallDisclaimerBody),
@@ -232,16 +225,16 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                               // link görünümü kaldırıldı.
                               TextSpan(
                                 text: l10n.miscPaywallRightOfWithdrawal,
-                                style: const TextStyle(
-                                  color: LifeTokens.inkSecondary,
+                                style: TextStyle(
+                                  color: LifePalette.of(context).inkSecondary,
                                 ),
                               ),
                               const TextSpan(text: ' · '),
                               TextSpan(
                                 text: l10n.miscPaywallTermsOfUse,
                                 recognizer: _termsTap,
-                                style: const TextStyle(
-                                  color: LifeTokens.inkSecondary,
+                                style: TextStyle(
+                                  color: LifePalette.of(context).inkSecondary,
                                   decoration: TextDecoration.underline,
                                 ),
                               ),
@@ -249,8 +242,8 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                               TextSpan(
                                 text: l10n.miscPaywallPrivacyNotice,
                                 recognizer: _privacyTap,
-                                style: const TextStyle(
-                                  color: LifeTokens.inkSecondary,
+                                style: TextStyle(
+                                  color: LifePalette.of(context).inkSecondary,
                                   decoration: TextDecoration.underline,
                                 ),
                               ),
@@ -328,35 +321,20 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
       // Durum varyantı
       if (failed && !storeReady)
         _StoreFailBlock(l10n: l10n, onRetry: _retryProducts)
-      else if (PaywallScreen.kTrialDays > 0 &&
-          effectivePeriod == SubscriptionPeriod.monthly)
-        _TrialTimeline(l10n: l10n, days: PaywallScreen.kTrialDays)
-      else if (effectivePeriod == SubscriptionPeriod.yearly)
-        // K17: deneme yalnız aylık planlarda — yıllık seçiliyken dürüst not.
-        Container(
-          padding: const EdgeInsets.only(left: 12),
-          decoration: const BoxDecoration(
-            border: Border(left: BorderSide(color: LifeTokens.line, width: 2)),
-          ),
-          child: Text(
-            '"${l10n.pw2YearlyTrialNote}"',
-            style: LifeType.aiVoice(
-              context,
-            ).copyWith(fontSize: 13, color: LifeTokens.inkSecondary),
-          ),
-        )
       else
-        // Trial'sız dürüst not.
         Container(
           padding: const EdgeInsets.only(left: 12),
-          decoration: const BoxDecoration(
-            border: Border(left: BorderSide(color: LifeTokens.line, width: 2)),
+          decoration: BoxDecoration(
+            border: Border(
+              left: BorderSide(color: LifePalette.of(context).line, width: 2),
+            ),
           ),
           child: Text(
-            '"${l10n.pw2NoTrialNote}"',
-            style: LifeType.aiVoice(
-              context,
-            ).copyWith(fontSize: 13, color: LifeTokens.inkSecondary),
+            '"${l10n.pw2OfferConfirmationNote}"',
+            style: LifeType.aiVoice(context).copyWith(
+              fontSize: 13,
+              color: LifePalette.of(context).inkSecondary,
+            ),
           ),
         ),
       const SizedBox(height: 22),
@@ -369,23 +347,15 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
           key: const ValueKey('premium-purchase-button'),
           onPressed: (_isPurchasing || selected == null) ? null : _onContinue,
           style: FilledButton.styleFrom(
-            backgroundColor: LifeTokens.accent,
-            foregroundColor: LifeTokens.bgPrimary,
-            disabledBackgroundColor: LifeTokens.accentSoft,
+            backgroundColor: LifePalette.of(context).accent,
+            foregroundColor: LifePalette.of(context).bgPrimary,
+            disabledBackgroundColor: LifePalette.of(context).accentSoft,
             shape: const StadiumBorder(),
             textStyle: LifeType.body(
               context,
             ).copyWith(fontSize: 15, fontWeight: FontWeight.w600),
           ),
-          child: Text(
-            // K17: deneme yalnız aylıklarda — yıllık üründe deneme CTA'sı
-            // göstermek 3.1.2 yalanı olurdu.
-            PaywallScreen.kTrialDays > 0 &&
-                    selected != null &&
-                    selected.period == SubscriptionPeriod.monthly
-                ? l10n.pw2TrialCta
-                : l10n.pw2GoPro,
-          ),
+          child: Text(l10n.pw2GoPro),
         ),
       ),
       const SizedBox(height: 6),
@@ -398,9 +368,10 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
               : (selected.period == SubscriptionPeriod.yearly
                     ? l10n.pw2PriceCaptionYearly(selected.price)
                     : l10n.pw2PriceCaption(selected.price)),
-          style: LifeType.caption(
-            context,
-          ).copyWith(fontSize: 11.5, color: LifeTokens.inkTertiary),
+          style: LifeType.caption(context).copyWith(
+            fontSize: 11.5,
+            color: LifePalette.of(context).inkTertiary,
+          ),
         ),
       ),
       const SizedBox(height: 12),
@@ -410,8 +381,8 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
         child: OutlinedButton(
           onPressed: () => Navigator.of(context).maybePop(),
           style: OutlinedButton.styleFrom(
-            foregroundColor: LifeTokens.inkPrimary,
-            side: const BorderSide(color: LifeTokens.line),
+            foregroundColor: LifePalette.of(context).inkPrimary,
+            side: BorderSide(color: LifePalette.of(context).line),
             shape: const StadiumBorder(),
             textStyle: LifeType.body(
               context,
@@ -426,9 +397,10 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
           child: Text(
             l10n.pw2FreeWorks,
             textAlign: TextAlign.center,
-            style: LifeType.caption(
-              context,
-            ).copyWith(fontSize: 11, color: LifeTokens.inkTertiary),
+            style: LifeType.caption(context).copyWith(
+              fontSize: 11,
+              color: LifePalette.of(context).inkTertiary,
+            ),
           ),
         ),
       ],
@@ -594,7 +566,7 @@ class _ComparisonTable extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        border: Border.all(color: LifeTokens.line),
+        border: Border.all(color: LifePalette.of(context).line),
         borderRadius: BorderRadius.circular(12),
       ),
       clipBehavior: Clip.antiAlias,
@@ -602,7 +574,7 @@ class _ComparisonTable extends StatelessWidget {
         children: [
           // Başlık satırı — yeni satışta tek ürün ailesi Premium'dur.
           Container(
-            color: LifeTokens.bgElevated,
+            color: LifePalette.of(context).bgElevated,
             child: Row(
               children: [
                 const Expanded(flex: 5, child: SizedBox()),
@@ -636,7 +608,7 @@ class _ComparisonTable extends StatelessWidget {
               decoration: BoxDecoration(
                 border: Border(
                   top: BorderSide(
-                    color: LifeTokens.line.withValues(alpha: 0.6),
+                    color: LifePalette.of(context).line.withValues(alpha: 0.6),
                     width: 0.5,
                   ),
                 ),
@@ -650,7 +622,7 @@ class _ComparisonTable extends StatelessWidget {
                       rows[i].$1,
                       style: LifeType.body(context).copyWith(
                         fontSize: 12.5,
-                        color: LifeTokens.inkSecondary,
+                        color: LifePalette.of(context).inkSecondary,
                       ),
                     ),
                   ),
@@ -682,7 +654,9 @@ class _ComparisonTable extends StatelessWidget {
           decoration: BoxDecoration(
             border: Border(
               top: BorderSide(
-                color: highlighted ? LifeTokens.accent : Colors.transparent,
+                color: highlighted
+                    ? LifePalette.of(context).accent
+                    : Colors.transparent,
                 width: 2,
               ),
             ),
@@ -695,8 +669,8 @@ class _ComparisonTable extends StatelessWidget {
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: highlighted
-                      ? LifeTokens.accent
-                      : LifeTokens.inkPrimary,
+                      ? LifePalette.of(context).accent
+                      : LifePalette.of(context).inkPrimary,
                 ),
               ),
               const SizedBox(height: 2),
@@ -715,9 +689,9 @@ class _ComparisonTable extends StatelessWidget {
 
   Widget _cell(BuildContext context, String v, {bool emphasized = false}) {
     final color = switch (v) {
-      _check => LifeTokens.success,
-      _dash => LifeTokens.inkTertiary,
-      _ => LifeTokens.warning, // sayısal limit (ör. "5") amber
+      _check => LifePalette.of(context).success,
+      _dash => LifePalette.of(context).inkTertiary,
+      _ => LifePalette.of(context).warning, // sayısal limit (ör. "5") amber
     };
     return Expanded(
       flex: 2,
@@ -730,98 +704,6 @@ class _ComparisonTable extends StatelessWidget {
           fontWeight: emphasized && v == _check ? FontWeight.w700 : null,
         ),
       ),
-    );
-  }
-}
-
-/// 3-node tarihli deneme çizelgesi (Finch pattern) — yalnız mağazada
-/// trial tanımlıyken görünür (kTrialDays > 0).
-class _TrialTimeline extends StatelessWidget {
-  const _TrialTimeline({required this.l10n, required this.days});
-
-  final AppLocalizations l10n;
-  final int days;
-
-  String _fmt(DateTime d) => '${d.day}.${d.month.toString().padLeft(2, '0')}';
-
-  @override
-  Widget build(BuildContext context) {
-    final now = DateTime.now();
-    final reminder = now.add(Duration(days: days - 2));
-    final billing = now.add(Duration(days: days));
-    final nodes = <(String, String)>[
-      (l10n.pw2TrialN1T, l10n.pw2TrialN1D(_fmt(now))),
-      (l10n.pw2TrialN2T, l10n.pw2TrialN2D(_fmt(reminder))),
-      (l10n.pw2TrialN3T, l10n.pw2TrialN3D(_fmt(billing))),
-    ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(l10n.pw2TrialTitle, style: LifeType.sectionLabel(context)),
-        const SizedBox(height: 4),
-        Text(
-          l10n.pw2TrialNoSurprise,
-          style: LifeType.caption(
-            context,
-          ).copyWith(color: LifeTokens.inkTertiary),
-        ),
-        const SizedBox(height: 12),
-        for (var i = 0; i < nodes.length; i++)
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Column(
-                  children: [
-                    Container(
-                      width: 10,
-                      height: 10,
-                      margin: const EdgeInsets.only(top: 3),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: i == 0
-                            ? LifeTokens.accent
-                            : LifeTokens.bgPrimary,
-                        border: Border.all(color: LifeTokens.accent),
-                      ),
-                    ),
-                    if (i < nodes.length - 1)
-                      Expanded(
-                        child: Container(
-                          width: 1.5,
-                          color: LifeTokens.accentSoft,
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          nodes[i].$1,
-                          style: LifeType.body(context).copyWith(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        Text(
-                          nodes[i].$2,
-                          style: LifeType.caption(
-                            context,
-                          ).copyWith(fontSize: 12),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-      ],
     );
   }
 }
@@ -853,10 +735,14 @@ class _PeriodSelector extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 10),
             decoration: BoxDecoration(
-              color: active ? LifeTokens.bgElevated : Colors.transparent,
+              color: active
+                  ? LifePalette.of(context).bgElevated
+                  : Colors.transparent,
               borderRadius: BorderRadius.circular(9),
               border: Border.all(
-                color: active ? LifeTokens.accent : Colors.transparent,
+                color: active
+                    ? LifePalette.of(context).accent
+                    : Colors.transparent,
               ),
             ),
             child: Column(
@@ -867,8 +753,8 @@ class _PeriodSelector extends StatelessWidget {
                     fontSize: 13.5,
                     fontWeight: active ? FontWeight.w600 : FontWeight.w500,
                     color: active
-                        ? LifeTokens.inkPrimary
-                        : LifeTokens.inkSecondary,
+                        ? LifePalette.of(context).inkPrimary
+                        : LifePalette.of(context).inkSecondary,
                   ),
                 ),
                 if (badge != null) ...[
@@ -877,7 +763,7 @@ class _PeriodSelector extends StatelessWidget {
                     badge,
                     style: LifeType.caption(context).copyWith(
                       fontSize: 10.5,
-                      color: LifeTokens.success,
+                      color: LifePalette.of(context).success,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -892,7 +778,7 @@ class _PeriodSelector extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        border: Border.all(color: LifeTokens.line),
+        border: Border.all(color: LifePalette.of(context).line),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -925,16 +811,17 @@ class _StoreFailBlock extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: LifeTokens.bgInset,
+        color: LifePalette.of(context).bgInset,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         children: [
           Text(
             '—',
-            style: LifeType.numLarge(
-              context,
-            ).copyWith(fontSize: 30, color: LifeTokens.inkTertiary),
+            style: LifeType.numLarge(context).copyWith(
+              fontSize: 30,
+              color: LifePalette.of(context).inkTertiary,
+            ),
           ),
           const SizedBox(height: 6),
           Text(
@@ -948,7 +835,9 @@ class _StoreFailBlock extends StatelessWidget {
           TextButton.icon(
             onPressed: onRetry,
             icon: const Icon(Icons.refresh, size: 16),
-            style: TextButton.styleFrom(foregroundColor: LifeTokens.accent),
+            style: TextButton.styleFrom(
+              foregroundColor: LifePalette.of(context).accent,
+            ),
             label: Text(l10n.retry),
           ),
         ],
@@ -966,14 +855,16 @@ class _ErrorBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
       margin: const EdgeInsets.only(top: 4),
-      decoration: const BoxDecoration(
-        border: Border(left: BorderSide(color: LifeTokens.danger, width: 2)),
+      decoration: BoxDecoration(
+        border: Border(
+          left: BorderSide(color: LifePalette.of(context).danger, width: 2),
+        ),
       ),
       child: Text(
         message,
         style: LifeType.aiVoice(
           context,
-        ).copyWith(fontSize: 13.5, color: LifeTokens.inkSecondary),
+        ).copyWith(fontSize: 13.5, color: LifePalette.of(context).inkSecondary),
       ),
     );
   }

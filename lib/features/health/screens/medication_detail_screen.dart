@@ -38,14 +38,20 @@ class _MedicationDetailScreenState
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text(AppLocalizations.of(context)!.healthMedSupplementHeader,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            AppLocalizations.of(context)!.healthMedSupplementHeader,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: 6),
-          Text(AppLocalizations.of(context)!.healthTodaysScheduleTitle,
-              style: LifeType.h1(context).copyWith(fontSize: 24)),
+          Text(
+            AppLocalizations.of(context)!.healthTodaysScheduleTitle,
+            style: LifeType.h1(context).copyWith(fontSize: 24),
+          ),
           const SizedBox(height: 16),
-          Text(AppLocalizations.of(context)!.healthTodaysScheduleHeader,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            AppLocalizations.of(context)!.healthTodaysScheduleHeader,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: 10),
           medsAsync.when(
             data: (meds) {
@@ -63,13 +69,19 @@ class _MedicationDetailScreenState
                 ],
               );
             },
-            loading: () => const Center(
-                child: CircularProgressIndicator(color: LifeTokens.accent)),
+            loading: () => Center(
+              child: CircularProgressIndicator(
+                color: LifePalette.of(context).accent,
+              ),
+            ),
             error: (e, _) {
               debugPrint('medication schedule load failed: $e');
-              return Text(AppLocalizations.of(context)!.genericError,
-                  style: LifeType.body(context)
-                      .copyWith(color: LifeTokens.danger));
+              return Text(
+                AppLocalizations.of(context)!.genericError,
+                style: LifeType.body(
+                  context,
+                ).copyWith(color: LifePalette.of(context).danger),
+              );
             },
           ),
         ],
@@ -80,31 +92,39 @@ class _MedicationDetailScreenState
   /// Real supplement summary built from today's scheduled supplements.
   /// Renders nothing when there are no supplements in the schedule.
   Widget _supplementSummary(
-      BuildContext context, List<MedicationScheduleModel> meds) {
-    final supplements =
-        meds.where((m) => m.type == 'supplement').toList();
+    BuildContext context,
+    List<MedicationScheduleModel> meds,
+  ) {
+    final supplements = meds.where((m) => m.type == 'supplement').toList();
     if (supplements.isEmpty) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(AppLocalizations.of(context)!.healthSupplementStackHeader,
-            style: LifeType.sectionLabel(context)),
+        Text(
+          AppLocalizations.of(context)!.healthSupplementStackHeader,
+          style: LifeType.sectionLabel(context),
+        ),
         const SizedBox(height: 10),
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: LifeTokens.bgInset,
+            color: LifePalette.of(context).bgInset,
             borderRadius: BorderRadius.circular(8),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(AppLocalizations.of(context)!.healthSupplementStackTitle,
-                  style: LifeType.body(context)
-                      .copyWith(fontWeight: FontWeight.w600)),
+              Text(
+                AppLocalizations.of(context)!.healthSupplementStackTitle,
+                style: LifeType.body(
+                  context,
+                ).copyWith(fontWeight: FontWeight.w600),
+              ),
               const SizedBox(height: 4),
-              Text(supplements.map((s) => s.name).join(' · '),
-                  style: LifeType.caption(context)),
+              Text(
+                supplements.map((s) => s.name).join(' · '),
+                style: LifeType.caption(context),
+              ),
             ],
           ),
         ),
@@ -119,7 +139,7 @@ class _MedicationDetailScreenState
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: LifeTokens.bgInset,
+          color: LifePalette.of(context).bgInset,
           borderRadius: BorderRadius.circular(8),
         ),
         child: Row(
@@ -127,7 +147,9 @@ class _MedicationDetailScreenState
             Icon(
               med.type == 'supplement' ? Icons.spa : Icons.medication,
               size: 18,
-              color: isTaken ? LifeTokens.success : LifeTokens.inkTertiary,
+              color: isTaken
+                  ? LifePalette.of(context).success
+                  : LifePalette.of(context).inkTertiary,
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -138,14 +160,14 @@ class _MedicationDetailScreenState
                     med.name,
                     style: LifeType.body(context).copyWith(
                       fontWeight: FontWeight.w600,
-                      decoration:
-                          isTaken ? TextDecoration.lineThrough : null,
-                      color: isTaken ? LifeTokens.inkTertiary : LifeTokens.inkPrimary,
+                      decoration: isTaken ? TextDecoration.lineThrough : null,
+                      color: isTaken
+                          ? LifePalette.of(context).inkTertiary
+                          : LifePalette.of(context).inkPrimary,
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(med.dosage,
-                      style: LifeType.caption(context)),
+                  Text(med.dosage, style: LifeType.caption(context)),
                 ],
               ),
             ),
@@ -178,10 +200,9 @@ class _MedicationDetailScreenState
                           }
                           return m;
                         }).toList();
-                        await HiveService.healthV2CacheBox.put(
-                          key,
-                          {'list': updated.map((e) => e.toMap()).toList()},
-                        );
+                        await HiveService.healthV2CacheBox.put(key, {
+                          'list': updated.map((e) => e.toMap()).toList(),
+                        });
                       } catch (e) {
                         debugPrint('medication toggle save failed: $e');
                         if (!mounted) return;
@@ -191,8 +212,10 @@ class _MedicationDetailScreenState
                         if (!context.mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                              content: Text(AppLocalizations.of(context)!
-                                  .genericError)),
+                            content: Text(
+                              AppLocalizations.of(context)!.genericError,
+                            ),
+                          ),
                         );
                       } finally {
                         if (mounted) {
@@ -202,7 +225,7 @@ class _MedicationDetailScreenState
                         }
                       }
                     },
-              activeColor: LifeTokens.success,
+              activeColor: LifePalette.of(context).success,
             ),
           ],
         ),

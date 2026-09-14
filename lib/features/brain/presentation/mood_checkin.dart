@@ -10,6 +10,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:lifeos/features/brain/brain_providers.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -91,9 +92,9 @@ class _MoodCardShell extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(LifeTokens.space5),
       decoration: BoxDecoration(
-        color: LifeTokens.bgInset,
+        color: LifePalette.of(context).bgInset,
         borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-        border: Border.all(color: LifeTokens.line),
+        border: Border.all(color: LifePalette.of(context).line),
       ),
       child: child,
     );
@@ -137,8 +138,9 @@ class _MoodError extends StatelessWidget {
         ),
         const SizedBox(height: LifeTokens.space3),
         LifeButton.ghost(
-            label: AppLocalizations.of(context)!.brainMoodRetry,
-            onPressed: onRetry),
+          label: AppLocalizations.of(context)!.brainMoodRetry,
+          onPressed: onRetry,
+        ),
       ],
     );
   }
@@ -152,10 +154,11 @@ class _MoodSummary extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final String moodLabel =
-        _moodLabels(context)[(entry.mood - 1).clamp(0, 4)];
-    final String energyLabel =
-        _energyLabels(context)[(entry.energy - 1).clamp(0, 4)];
+    final session = ref.watch(brainSessionProvider);
+    final String moodLabel = _moodLabels(context)[(entry.mood - 1).clamp(0, 4)];
+    final String energyLabel = _energyLabels(
+      context,
+    )[(entry.energy - 1).clamp(0, 4)];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -163,26 +166,34 @@ class _MoodSummary extends ConsumerWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
-            Text(AppLocalizations.of(context)!.brainMoodTodayLabel,
-                style: LifeType.sectionLabel(context)),
+            Text(
+              AppLocalizations.of(context)!.brainMoodTodayLabel,
+              style: LifeType.sectionLabel(context),
+            ),
             GestureDetector(
-              onTap: () => _edit(ref),
+              onTap: () {
+                if (session.isCurrent) _edit(ref);
+              },
               behavior: HitTestBehavior.opaque,
               child: Text(
                 AppLocalizations.of(context)!.brainMoodEditLink,
-                style: LifeType.caption(context).copyWith(color: LifeTokens.accent),
+                style: LifeType.caption(
+                  context,
+                ).copyWith(color: LifePalette.of(context).accent),
               ),
             ),
           ],
         ),
         const SizedBox(height: LifeTokens.space3),
         MetricRow(
-            label: AppLocalizations.of(context)!.brainMoodRow,
-            value: moodLabel),
+          label: AppLocalizations.of(context)!.brainMoodRow,
+          value: moodLabel,
+        ),
         const SizedBox(height: LifeTokens.space2),
         MetricRow(
-            label: AppLocalizations.of(context)!.brainEnergyRow,
-            value: energyLabel),
+          label: AppLocalizations.of(context)!.brainEnergyRow,
+          value: energyLabel,
+        ),
         if (entry.factors.isNotEmpty) ...<Widget>[
           const SizedBox(height: LifeTokens.space3),
           Wrap(
@@ -243,17 +254,26 @@ class _MoodDraft {
   }
 }
 
-final _moodDraftProvider =
-    StateProvider.autoDispose<_MoodDraft>((ref) => const _MoodDraft());
+final _moodDraftProvider = StateProvider.autoDispose<_MoodDraft>((ref) {
+  ref.watch(brainSessionProvider);
+  return const _MoodDraft();
+});
 
-final _factorsOpenProvider = StateProvider.autoDispose<bool>((ref) => false);
-final _submittingProvider = StateProvider.autoDispose<bool>((ref) => false);
+final _factorsOpenProvider = StateProvider.autoDispose<bool>((ref) {
+  ref.watch(brainSessionProvider);
+  return false;
+});
+final _submittingProvider = StateProvider.autoDispose<bool>((ref) {
+  ref.watch(brainSessionProvider);
+  return false;
+});
 
 class _MoodEntryForm extends ConsumerWidget {
   const _MoodEntryForm();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final session = ref.watch(brainSessionProvider);
     final _MoodDraft draft = ref.watch(_moodDraftProvider);
     final bool factorsOpen = ref.watch(_factorsOpenProvider);
     final bool submitting = ref.watch(_submittingProvider);
@@ -261,34 +281,38 @@ class _MoodEntryForm extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(AppLocalizations.of(context)!.brainMoodFormTitle,
-            style: LifeType.sectionLabel(context)),
+        Text(
+          AppLocalizations.of(context)!.brainMoodFormTitle,
+          style: LifeType.sectionLabel(context),
+        ),
         const SizedBox(height: LifeTokens.space4),
 
         // RUH HALİ
-        Text(AppLocalizations.of(context)!.brainMoodLabel,
-            style: LifeType.caption(context)),
+        Text(
+          AppLocalizations.of(context)!.brainMoodLabel,
+          style: LifeType.caption(context),
+        ),
         const SizedBox(height: LifeTokens.space2),
         _LevelScale(
           selected: draft.mood,
           labels: _moodLabels(context),
-          onSelect: (int v) =>
-              ref.read(_moodDraftProvider.notifier).state =
-                  draft.copyWith(mood: v),
+          onSelect: (int v) => ref.read(_moodDraftProvider.notifier).state =
+              draft.copyWith(mood: v),
         ),
 
         const SizedBox(height: LifeTokens.space4),
 
         // ENERJİ
-        Text(AppLocalizations.of(context)!.brainEnergyRow,
-            style: LifeType.caption(context)),
+        Text(
+          AppLocalizations.of(context)!.brainEnergyRow,
+          style: LifeType.caption(context),
+        ),
         const SizedBox(height: LifeTokens.space2),
         _LevelScale(
           selected: draft.energy,
           labels: _energyLabels(context),
-          onSelect: (int v) =>
-              ref.read(_moodDraftProvider.notifier).state =
-                  draft.copyWith(energy: v),
+          onSelect: (int v) => ref.read(_moodDraftProvider.notifier).state =
+              draft.copyWith(energy: v),
         ),
 
         const SizedBox(height: LifeTokens.space4),
@@ -302,16 +326,20 @@ class _MoodEntryForm extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
               Flexible(
-                child: Text(AppLocalizations.of(context)!.brainMoodFactorsLabel,
-                    style: LifeType.caption(context),
-                    overflow: TextOverflow.ellipsis),
+                child: Text(
+                  AppLocalizations.of(context)!.brainMoodFactorsLabel,
+                  style: LifeType.caption(context),
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
               const SizedBox(width: 8),
               Text(
                 factorsOpen
                     ? AppLocalizations.of(context)!.brainMoodFactorsHide
                     : AppLocalizations.of(context)!.brainMoodFactorsAdd,
-                style: LifeType.caption(context).copyWith(color: LifeTokens.accent),
+                style: LifeType.caption(
+                  context,
+                ).copyWith(color: LifePalette.of(context).accent),
               ),
             ],
           ),
@@ -329,8 +357,8 @@ class _MoodEntryForm extends ConsumerWidget {
                   onTap: () {
                     final List<String> next = List<String>.of(draft.factors);
                     next.contains(key) ? next.remove(key) : next.add(key);
-                    ref.read(_moodDraftProvider.notifier).state =
-                        draft.copyWith(factors: next);
+                    ref.read(_moodDraftProvider.notifier).state = draft
+                        .copyWith(factors: next);
                   },
                 ),
             ],
@@ -345,7 +373,9 @@ class _MoodEntryForm extends ConsumerWidget {
               ? AppLocalizations.of(context)!.brainMoodSaving
               : AppLocalizations.of(context)!.brainMoodSave,
           onPressed: (draft.canSubmit && !submitting)
-              ? () => _submit(context, ref, draft)
+              ? () {
+                  if (session.isCurrent) _submit(context, ref, draft);
+                }
               : null,
         ),
       ],
@@ -357,9 +387,13 @@ class _MoodEntryForm extends ConsumerWidget {
     WidgetRef ref,
     _MoodDraft draft,
   ) async {
+    final session = ref.read(brainSessionProvider);
+    if (!session.isCurrent) return;
     ref.read(_submittingProvider.notifier).state = true;
     try {
-      await ref.read(moodBrainControllerProvider).submit(
+      await ref
+          .read(moodBrainControllerProvider)
+          .submit(
             MoodEntry(
               mood: draft.mood!,
               energy: draft.energy!,
@@ -367,23 +401,26 @@ class _MoodEntryForm extends ConsumerWidget {
               date: DateTime.now(),
             ),
           );
+      if (!context.mounted || !session.isCurrent) return;
       ref.invalidate(moodTodayProvider);
-            // Not/şükran metni 'son girişler' listesinde de anında görünsün.
-            ref.invalidate(moodHistoryProvider);
+      // Not/şükran metni 'son girişler' listesinde de anında görünsün.
+      ref.invalidate(moodHistoryProvider);
       // Taslağı temizle ki bir sonraki girişte sıfırdan başlasın.
       ref.read(_moodDraftProvider.notifier).state = const _MoodDraft();
       ref.read(_factorsOpenProvider.notifier).state = false;
     } catch (e) {
       // Sessizce başarısız olmak yerine kullanıcıyı bilgilendir.
-      if (context.mounted) {
+      if (context.mounted && session.isCurrent) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content:
-                  Text(AppLocalizations.of(context)!.brainMoodSaveFailed)),
+            content: Text(AppLocalizations.of(context)!.brainMoodSaveFailed),
+          ),
         );
       }
     } finally {
-      ref.read(_submittingProvider.notifier).state = false;
+      if (context.mounted && session.isCurrent) {
+        ref.read(_submittingProvider.notifier).state = false;
+      }
     }
   }
 }
@@ -457,24 +494,30 @@ class _LevelDot extends StatelessWidget {
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        curve: Curves.easeOut,
-        height: 44, // erişilebilir dokunma hedefi
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: active ? LifeTokens.accent : LifeTokens.bgPrimary,
-          borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
-          border: Border.all(
-            color: active ? LifeTokens.accent : LifeTokens.line,
+          duration: const Duration(milliseconds: 160),
+          curve: Curves.easeOut,
+          height: 44, // erişilebilir dokunma hedefi
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: active
+                ? LifePalette.of(context).accent
+                : LifePalette.of(context).bgPrimary,
+            borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
+            border: Border.all(
+              color: active
+                  ? LifePalette.of(context).accent
+                  : LifePalette.of(context).line,
+            ),
+          ),
+          child: Text(
+            '$level',
+            style: LifeType.body(context).copyWith(
+              color: active
+                  ? LifePalette.of(context).bgPrimary
+                  : LifePalette.of(context).inkSecondary,
+            ),
           ),
         ),
-        child: Text(
-          '$level',
-          style: LifeType.body(context).copyWith(
-            color: active ? LifeTokens.bgPrimary : LifeTokens.inkSecondary,
-          ),
-        ),
-      ),
       ),
     );
   }

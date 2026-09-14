@@ -15,23 +15,29 @@ class ProjectDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return LifePageScaffold(
       topBar: LifeTopBar(
-        leftLabel: AppLocalizations.of(context)!.lifeProjectTitle(project.title),
+        leftLabel: AppLocalizations.of(
+          context,
+        )!.lifeProjectTitle(project.title),
         sync: SyncStatus.synced,
       ),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text(AppLocalizations.of(context)!.lifeProjectDetailHeader,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            AppLocalizations.of(context)!.lifeProjectDetailHeader,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: 6),
-          Text(project.title,
-              style: LifeType.h1(context).copyWith(fontSize: 24)),
+          Text(
+            project.title,
+            style: LifeType.h1(context).copyWith(fontSize: 24),
+          ),
           const SizedBox(height: 16),
           // Status card
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: LifeTokens.bgInset,
+              color: LifePalette.of(context).bgInset,
               borderRadius: BorderRadius.circular(8),
             ),
             child: Row(
@@ -45,13 +51,14 @@ class ProjectDetailScreen extends StatelessWidget {
                       CircularProgressIndicator(
                         value: project.progress,
                         strokeWidth: 5,
-                        backgroundColor: LifeTokens.line,
-                        color: LifeTokens.accent,
+                        backgroundColor: LifePalette.of(context).line,
+                        color: LifePalette.of(context).accent,
                       ),
                       Text(
                         '${(project.progress * 100).toInt()}%',
-                        style: LifeType.numCaption(context)
-                            .copyWith(fontWeight: FontWeight.w600),
+                        style: LifeType.numCaption(
+                          context,
+                        ).copyWith(fontWeight: FontWeight.w600),
                       ),
                     ],
                   ),
@@ -61,22 +68,27 @@ class ProjectDetailScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(AppLocalizations.of(context)!.lifeProjectStatus,
-                          style: LifeType.sectionLabel(context)),
+                      Text(
+                        AppLocalizations.of(context)!.lifeProjectStatus,
+                        style: LifeType.sectionLabel(context),
+                      ),
                       const SizedBox(height: 4),
                       Text(
                         project.isCompleted
                             ? AppLocalizations.of(context)!.lifeProjectCompleted
-                            : AppLocalizations.of(context)!
-                                .lifeProjectInProgress,
-                        style: LifeType.body(context)
-                            .copyWith(fontWeight: FontWeight.w600),
+                            : AppLocalizations.of(
+                                context,
+                              )!.lifeProjectInProgress,
+                        style: LifeType.body(
+                          context,
+                        ).copyWith(fontWeight: FontWeight.w600),
                       ),
                       if (project.deadline != null) ...[
                         const SizedBox(height: 4),
                         Text(
                           AppLocalizations.of(context)!.lifeProjectDeadline(
-                              project.deadline!.toString().split(' ')[0]),
+                            project.deadline!.toString().split(' ')[0],
+                          ),
                           style: LifeType.caption(context),
                         ),
                       ],
@@ -87,20 +99,23 @@ class ProjectDetailScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: LifeTokens.space5),
-          Text(AppLocalizations.of(context)!.lifeProjectMilestones,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            AppLocalizations.of(context)!.lifeProjectMilestones,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: 10),
           if (project.milestones.isEmpty)
             EmptyState(
               icon: Icons.flag_outlined,
-              message: AppLocalizations.of(context)!
-                  .lifeProjectMilestonesEmpty,
+              message: AppLocalizations.of(context)!.lifeProjectMilestonesEmpty,
             )
           else
             ...project.milestones.map((m) => _milestone(context, false, m)),
           const SizedBox(height: LifeTokens.space5),
-          Text(AppLocalizations.of(context)!.lifeProjectRequiredResources,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            AppLocalizations.of(context)!.lifeProjectRequiredResources,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: 10),
           EmptyState(
             icon: Icons.inventory_2_outlined,
@@ -117,7 +132,7 @@ class ProjectDetailScreen extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: LifeTokens.bgInset,
+          color: LifePalette.of(context).bgInset,
           borderRadius: BorderRadius.circular(8),
         ),
         child: Row(
@@ -125,7 +140,9 @@ class ProjectDetailScreen extends StatelessWidget {
             Icon(
               done ? Icons.check_circle : Icons.radio_button_unchecked,
               size: 18,
-              color: done ? LifeTokens.success : LifeTokens.inkTertiary,
+              color: done
+                  ? LifePalette.of(context).success
+                  : LifePalette.of(context).inkTertiary,
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -133,7 +150,9 @@ class ProjectDetailScreen extends StatelessWidget {
                 title,
                 style: LifeType.body(context).copyWith(
                   decoration: done ? TextDecoration.lineThrough : null,
-                  color: done ? LifeTokens.inkTertiary : LifeTokens.inkPrimary,
+                  color: done
+                      ? LifePalette.of(context).inkTertiary
+                      : LifePalette.of(context).inkPrimary,
                 ),
               ),
             ),

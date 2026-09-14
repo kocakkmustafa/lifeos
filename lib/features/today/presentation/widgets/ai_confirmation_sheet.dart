@@ -30,10 +30,11 @@ class AiConfirmationSheet extends StatelessWidget {
     final lowConfidence = result.confidence < 0.6;
 
     return Container(
-      decoration: const BoxDecoration(
-        color: LifeTokens.bgPrimary,
-        borderRadius:
-            BorderRadius.vertical(top: Radius.circular(LifeTokens.radiusSheet)),
+      decoration: BoxDecoration(
+        color: LifePalette.of(context).bgPrimary,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(LifeTokens.radiusSheet),
+        ),
       ),
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
       child: Column(
@@ -44,7 +45,7 @@ class AiConfirmationSheet extends StatelessWidget {
             width: 40,
             height: 4,
             decoration: BoxDecoration(
-              color: LifeTokens.line,
+              color: LifePalette.of(context).line,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -55,7 +56,9 @@ class AiConfirmationSheet extends StatelessWidget {
             children: [
               Icon(
                 lowConfidence ? Icons.help_outline : Icons.check_circle_outline,
-                color: lowConfidence ? LifeTokens.warning : LifeTokens.success,
+                color: lowConfidence
+                    ? LifePalette.of(context).warning
+                    : LifePalette.of(context).success,
                 size: 24,
               ),
               const SizedBox(width: 10),
@@ -63,8 +66,8 @@ class AiConfirmationSheet extends StatelessWidget {
                 lowConfidence
                     ? l10n.aiConfirmReviewTitle
                     : l10n.aiConfirmActionsTitle,
-                style: const TextStyle(
-                  color: LifeTokens.inkPrimary,
+                style: TextStyle(
+                  color: LifePalette.of(context).inkPrimary,
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
@@ -76,8 +79,8 @@ class AiConfirmationSheet extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: Text(
               l10n.aiConfirmConfidence((result.confidence * 100).toInt()),
-              style: const TextStyle(
-                color: LifeTokens.inkTertiary,
+              style: TextStyle(
+                color: LifePalette.of(context).inkTertiary,
                 fontSize: 12,
               ),
             ),
@@ -104,13 +107,18 @@ class AiConfirmationSheet extends StatelessWidget {
                 child: OutlinedButton(
                   onPressed: () => Navigator.pop(context, false),
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: LifeTokens.line),
+                    side: BorderSide(color: LifePalette.of(context).line),
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
-                  child: Text(l10n.aiConfirmCancel,
-                      style: const TextStyle(color: LifeTokens.inkSecondary)),
+                  child: Text(
+                    l10n.aiConfirmCancel,
+                    style: TextStyle(
+                      color: LifePalette.of(context).inkSecondary,
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -120,17 +128,19 @@ class AiConfirmationSheet extends StatelessWidget {
                       ? () => Navigator.pop(context, true)
                       : null,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: LifeTokens.success,
-                    disabledBackgroundColor: LifeTokens.bgInset,
+                    backgroundColor: LifePalette.of(context).success,
+                    disabledBackgroundColor: LifePalette.of(context).bgInset,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                   child: Text(
                     l10n.aiConfirmApplyActions(actions.length),
-                    style: const TextStyle(
-                        color: LifeTokens.bgPrimary,
-                        fontWeight: FontWeight.w600),
+                    style: TextStyle(
+                      color: LifePalette.of(context).bgPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
@@ -156,19 +166,21 @@ class _ActionTile extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: isUnknown
-              ? LifeTokens.danger.withValues(alpha: 0.08)
-              : LifeTokens.bgInset,
+              ? LifePalette.of(context).danger.withValues(alpha: 0.08)
+              : LifePalette.of(context).bgInset,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
             color: isUnknown
-                ? LifeTokens.danger.withValues(alpha: 0.2)
-                : LifeTokens.line,
+                ? LifePalette.of(context).danger.withValues(alpha: 0.2)
+                : LifePalette.of(context).line,
           ),
         ),
         child: Text(
           action.displaySummary,
           style: TextStyle(
-            color: isUnknown ? LifeTokens.danger : LifeTokens.inkPrimary,
+            color: isUnknown
+                ? LifePalette.of(context).danger
+                : LifePalette.of(context).inkPrimary,
             fontSize: 14,
           ),
         ),

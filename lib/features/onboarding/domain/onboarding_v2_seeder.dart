@@ -1,9 +1,12 @@
 import 'dart:convert';
 
+import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
+import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/core/validation/data_validator.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
@@ -24,30 +27,38 @@ typedef WaterSink = Future<void> Function(double ml, DateTime date);
 /// bir başlangıç kurar. Tek rutin (intent'e göre ad/saat/modül) + ekran 5'te
 /// gerçek su logu. SeedRow copy'leri yalnız burada kurulanları söyler.
 class OnboardingV2Seeder {
-  OnboardingV2Seeder(this._routines, this._db, {WaterSink? waterSink})
-      : _waterSink = waterSink;
+  OnboardingV2Seeder(
+    this._routines,
+    this._db, {
+    WaterSink? waterSink,
+    DateTime Function()? now,
+  }) : _waterSink = waterSink,
+       _now = now ?? DateTime.now;
 
   final RoutineRepository _routines;
   final AppDatabase _db;
+  final DateTime Function() _now;
+  final _lifetime = PrivateDataLifetime();
+  Future<void> _waterQueue = Future<void>.value();
 
   /// Suyu kullanıcının GÖRDÜĞÜ yüzeye yazan kablo (bkz. [logFirstWater]).
   /// Composition root'ta bağlanır; null ise yalnız Drift kaydı yapılır.
   final WaterSink? _waterSink;
 
   static String moduleFor(OnboardingIntent i) => switch (i) {
-        OnboardingIntent.sleep || OnboardingIntent.energy => 'health',
-        OnboardingIntent.money => 'finance',
-        OnboardingIntent.focus => 'education',
-        OnboardingIntent.habit || OnboardingIntent.balance => 'life',
-      };
+    OnboardingIntent.sleep || OnboardingIntent.energy => 'health',
+    OnboardingIntent.money => 'finance',
+    OnboardingIntent.focus => 'education',
+    OnboardingIntent.habit || OnboardingIntent.balance => 'life',
+  };
 
   /// Rutinin hatırlatma saati (ekran 6 önizlemesi + opsiyonel schedule).
   static String reminderFor(OnboardingIntent i) => switch (i) {
-        OnboardingIntent.energy => '07:30',
-        OnboardingIntent.focus => '09:00',
-        OnboardingIntent.habit => '21:00',
-        _ => '22:30', // sleep / money / balance — akşam
-      };
+    OnboardingIntent.energy => '07:30',
+    OnboardingIntent.focus => '09:00',
+    OnboardingIntent.habit => '21:00',
+    _ => '22:30', // sleep / money / balance — akşam
+  };
 
   /// İlk rutini kurar; routine id döner.
   ///
@@ -69,7 +80,7 @@ class OnboardingV2Seeder {
       streakType: 'flexible', // recovery-aware default — ceza yok
       metadata: {
         'intent': intent.name,
-        'reminderTime': reminderFor(intent),
+        // The next screen offers a reminder; a seed is not consent.
         'source': 'onboarding_v2',
         'steps': 3,
       },
@@ -93,29 +104,25 @@ class OnboardingV2Seeder {
     return null;
   }
 
-  /// Ekran 5 — ilk su logu ("aha" anı).
-  ///
-  /// İKİ yüzeye birden yazar (L4.0 tek-yazar köprüsünün su karşılığı):
-  ///  1. **Görünür yüzey** — Hive tracker `hydration_ml` ([_waterSink]).
-  ///     Hidrasyon ekranı, Sağlık ve Today buradan okur.
-  ///  2. **Drift `healthDailyLogs`** — doktor raporunun (`doctor_report_service`)
-  ///     okuduğu kaynak.
-  ///
-  /// TARİHSEL HATA (2026-07-25 canlı UI turu): yalnız (2) yazılıyordu, ama
-  /// hiçbir su yüzeyi o tabloyu okumuyor → kullanıcının uygulamadaki İLK
-  /// verisi (aha anı) hiçbir ekranda görünmüyordu; Sağlık "Bugün için kayıt
-  /// yok" diyordu.
-  Future<void> logFirstWater({required int cups}) async {
-    final ml = cups * 250;
-    final now = DateTime.now();
-    final dateStr = now.toIso8601String().substring(0, 10);
+  /// Adds water to the SQL daily record, then the visible Hive/Brain sink.
+  /// The sink is best-effort, not a cross-store transaction. DoctorReportService
+  /// reads its own Hive source, not this SQL table.
+  Future<void> logFirstWater({required int cups}) {
+    // Capture the tap's date before queuing: midnight cannot move this entry.
+    final now = _now();
+    final pending = _waterQueue.then((_) => _logWater(cups, now));
+    // A failed operation does not poison the next explicit retry.
+    _waterQueue = pending.then<void>(
+      (_) {},
+      onError: (Object _, StackTrace _) {},
+    );
+    return pending;
+  }
 
-    // (1) Görünür yüzey — hata olsa bile Drift kaydı yine denenir.
-    try {
-      await _waterSink?.call(ml.toDouble(), now);
-    } catch (_) {
-      // best-effort; (2) doktor raporu kaydını engellemez
-    }
+  Future<void> _logWater(int cups, DateTime now) async {
+    if (cups <= 0) throw ArgumentError.value(cups, 'cups', 'Must be positive');
+    final ml = cups * 250;
+    final dateStr = now.toIso8601String().substring(0, 10);
     DataValidator.healthLog(
       date: dateStr,
       calories: 0,
@@ -126,27 +133,58 @@ class OnboardingV2Seeder {
       sleepHours: 0,
       cardioMinutes: 0,
     );
-    await _db.into(_db.healthDailyLogs).insertOnConflictUpdate(
-          HealthDailyLogsCompanion.insert(
-            date: dateStr,
-            caloriesConsumed: 0,
-            protein: 0,
-            carbs: 0,
-            fats: 0,
-            waterMl: ml,
-            sleepHours: 0,
-            workoutCompleted: false,
-            cardioMinutes: 0,
-            stretchCompleted: false,
-            id: DateTime.now().millisecondsSinceEpoch.toString(),
-            createdAt: DateTime.now(),
-            updatedAt: DateTime.now(),
-          ),
-        );
+    await _lifetime.run(
+      () => _db.transaction(() async {
+        _lifetime.checkCurrent();
+        final saved = await _db
+            .into(_db.healthDailyLogs)
+            .insertReturning(
+              HealthDailyLogsCompanion.insert(
+                date: dateStr,
+                caloriesConsumed: 0,
+                protein: 0,
+                carbs: 0,
+                fats: 0,
+                waterMl: ml,
+                sleepHours: 0,
+                workoutCompleted: false,
+                cardioMinutes: 0,
+                stretchCompleted: false,
+                id: const Uuid().v4(),
+                createdAt: now,
+                updatedAt: now,
+              ),
+              onConflict: DoUpdate(
+                (old) => HealthDailyLogsCompanion.custom(
+                  waterMl: old.waterMl + Variable(ml),
+                  updatedAt: Variable(now),
+                ),
+                target: [_db.healthDailyLogs.date],
+                // An archived day is not permission to restore private data.
+                where: (old) => old.deletedAt.isNull(),
+              ),
+            );
+        _lifetime.checkCurrent();
+        final actual = await (_db.select(
+          _db.healthDailyLogs,
+        )..where((row) => row.date.equals(dateStr))).getSingleOrNull();
+        if (actual != saved) throw StateError('Water record was not saved');
+        _lifetime.checkCurrent();
+      }),
+    );
+    _lifetime.checkCurrent();
+    // No network/model lease: erasure must not wait for this optional bridge.
+    // Production health repository and captured BrainService fence late IO.
+    try {
+      await _waterSink?.call(ml.toDouble(), now);
+    } catch (_) {
+      // Preserve the existing best-effort sink contract after SQL success.
+    }
   }
 }
 
 final onboardingV2SeederProvider = Provider<OnboardingV2Seeder>((ref) {
+  final brain = ref.watch(brainServiceProvider);
   return OnboardingV2Seeder(
     ref.watch(routineRepositoryProvider),
     ref.watch(appDatabaseProvider),
@@ -155,7 +193,9 @@ final onboardingV2SeederProvider = Provider<OnboardingV2Seeder>((ref) {
     // yüzeyinde (hidrasyon/Sağlık/Today) anında görünür.
     waterSink: (ml, date) async {
       final day = DateTime(date.year, date.month, date.day);
-      await ref.read(healthEntriesProvider(day).notifier).addEntry(
+      await ref
+          .read(healthEntriesProvider(day).notifier)
+          .addEntry(
             DailyEntry(
               date: day,
               trackerType: TrackerTypes.hydrationMl,
@@ -164,8 +204,9 @@ final onboardingV2SeederProvider = Provider<OnboardingV2Seeder>((ref) {
               source: 'onboarding_v2',
             ),
           );
-      await CaptureBrainBridge.fromService(ref.read(brainServiceProvider))
-          .ingest(CaptureType.water, ml, date);
+      await CaptureBrainBridge.fromService(
+        brain,
+      ).ingest(CaptureType.water, ml, date);
     },
   );
 });

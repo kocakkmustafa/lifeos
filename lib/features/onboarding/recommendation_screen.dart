@@ -40,8 +40,9 @@ class _RecommendationScreenState extends ConsumerState<RecommendationScreen> {
     // Pre-select the focus from the user's REAL onboarding answers so this
     // screen opens tuned instead of blank. Best-effort: silently leaves the
     // picker empty if onboarding state can't be read.
-    WidgetsBinding.instance
-        .addPostFrameCallback((_) => _seedFocusFromOnboarding());
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _seedFocusFromOnboarding(),
+    );
   }
 
   Future<void> _seedFocusFromOnboarding() async {
@@ -72,21 +73,40 @@ class _RecommendationScreenState extends ConsumerState<RecommendationScreen> {
   // Identity is the [OnboardingFocus] enum (compared via `_focus == o.$1`);
   // only the displayed label is localized at build time.
   List<(OnboardingFocus, String, IconData)> _focusOptions(
-      BuildContext context) {
+    BuildContext context,
+  ) {
     final l10n = AppLocalizations.of(context)!;
     return [
-      (OnboardingFocus.sleep, l10n.onboardingRecoFocusSleep,
-          Icons.bedtime_outlined),
-      (OnboardingFocus.fitness, l10n.onboardingRecoFocusFitness,
-          Icons.fitness_center),
-      (OnboardingFocus.mind, l10n.onboardingRecoFocusMind,
-          Icons.self_improvement_outlined),
-      (OnboardingFocus.learning, l10n.onboardingRecoFocusLearning,
-          Icons.menu_book_outlined),
-      (OnboardingFocus.nutrition, l10n.onboardingRecoFocusNutrition,
-          Icons.restaurant_menu),
-      (OnboardingFocus.newHabit, l10n.onboardingRecoFocusNewHabit,
-          Icons.eco_outlined),
+      (
+        OnboardingFocus.sleep,
+        l10n.onboardingRecoFocusSleep,
+        Icons.bedtime_outlined,
+      ),
+      (
+        OnboardingFocus.fitness,
+        l10n.onboardingRecoFocusFitness,
+        Icons.fitness_center,
+      ),
+      (
+        OnboardingFocus.mind,
+        l10n.onboardingRecoFocusMind,
+        Icons.self_improvement_outlined,
+      ),
+      (
+        OnboardingFocus.learning,
+        l10n.onboardingRecoFocusLearning,
+        Icons.menu_book_outlined,
+      ),
+      (
+        OnboardingFocus.nutrition,
+        l10n.onboardingRecoFocusNutrition,
+        Icons.restaurant_menu,
+      ),
+      (
+        OnboardingFocus.newHabit,
+        l10n.onboardingRecoFocusNewHabit,
+        Icons.eco_outlined,
+      ),
     ];
   }
 
@@ -124,21 +144,26 @@ class _RecommendationScreenState extends ConsumerState<RecommendationScreen> {
     final templates = rec == null
         ? const <PresetTemplate>[]
         : rec.templateIds
-            .map(TemplateRegistry.byId)
-            .whereType<PresetTemplate>()
-            .toList();
+              .map(TemplateRegistry.byId)
+              .whereType<PresetTemplate>()
+              .toList();
 
     return LifePageScaffold(
       topBar: LifeTopBar(
-          leftLabel: AppLocalizations.of(context)!.onboardingRecoTopBar),
+        leftLabel: AppLocalizations.of(context)!.onboardingRecoTopBar,
+      ),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
         children: [
-          Text(AppLocalizations.of(context)!.onboardingRecoTitle,
-              style: LifeType.h1(context).copyWith(fontSize: 24)),
+          Text(
+            AppLocalizations.of(context)!.onboardingRecoTitle,
+            style: LifeType.h1(context).copyWith(fontSize: 24),
+          ),
           const SizedBox(height: 6),
-          Text(AppLocalizations.of(context)!.onboardingRecoSubtitle,
-              style: LifeType.caption(context)),
+          Text(
+            AppLocalizations.of(context)!.onboardingRecoSubtitle,
+            style: LifeType.caption(context),
+          ),
           const SizedBox(height: LifeTokens.space5),
 
           Wrap(
@@ -146,22 +171,30 @@ class _RecommendationScreenState extends ConsumerState<RecommendationScreen> {
             runSpacing: 8,
             children: [
               for (final o in _focusOptions(context))
-                _chip(o.$2, o.$3, _focus == o.$1,
-                    () => setState(() => _focus = o.$1)),
+                _chip(
+                  o.$2,
+                  o.$3,
+                  _focus == o.$1,
+                  () => setState(() => _focus = o.$1),
+                ),
             ],
           ),
           if (_seededFromOnboarding && _focus != null) ...[
             const SizedBox(height: 8),
             Row(
               children: [
-                const Icon(Icons.auto_awesome,
-                    size: 14, color: LifeTokens.accent),
+                Icon(
+                  Icons.auto_awesome,
+                  size: 14,
+                  color: LifePalette.of(context).accent,
+                ),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
                     AppLocalizations.of(context)!.onboardingRecoSeededNote,
-                    style: LifeType.caption(context)
-                        .copyWith(color: LifeTokens.accent),
+                    style: LifeType.caption(
+                      context,
+                    ).copyWith(color: LifePalette.of(context).accent),
                   ),
                 ),
               ],
@@ -170,32 +203,49 @@ class _RecommendationScreenState extends ConsumerState<RecommendationScreen> {
           const SizedBox(height: LifeTokens.space5),
 
           if (_focus != null) ...[
-            Text(AppLocalizations.of(context)!.onboardingRecoDailyTimeLabel,
-                style: LifeType.sectionLabel(context)),
+            Text(
+              AppLocalizations.of(context)!.onboardingRecoDailyTimeLabel,
+              style: LifeType.sectionLabel(context),
+            ),
             const SizedBox(height: 8),
-            Wrap(spacing: 8, runSpacing: 8, children: [
-              _chip(AppLocalizations.of(context)!.onboardingRecoTimeLow,
-                  Icons.timer_outlined, _minutes == 5,
-                  () => setState(() => _minutes = 5)),
-              _chip(AppLocalizations.of(context)!.onboardingRecoTimeMedium,
-                  Icons.timer_outlined, _minutes == 15,
-                  () => setState(() => _minutes = 15)),
-              _chip(AppLocalizations.of(context)!.onboardingRecoTimeHigh,
-                  Icons.timer_outlined, _minutes == 45,
-                  () => setState(() => _minutes = 45)),
-            ]),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                _chip(
+                  AppLocalizations.of(context)!.onboardingRecoTimeLow,
+                  Icons.timer_outlined,
+                  _minutes == 5,
+                  () => setState(() => _minutes = 5),
+                ),
+                _chip(
+                  AppLocalizations.of(context)!.onboardingRecoTimeMedium,
+                  Icons.timer_outlined,
+                  _minutes == 15,
+                  () => setState(() => _minutes = 15),
+                ),
+                _chip(
+                  AppLocalizations.of(context)!.onboardingRecoTimeHigh,
+                  Icons.timer_outlined,
+                  _minutes == 45,
+                  () => setState(() => _minutes = 45),
+                ),
+              ],
+            ),
             const SizedBox(height: 6),
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
               value: _structure,
               onChanged: (v) => setState(() => _structure = v),
-              activeThumbColor: LifeTokens.accent,
+              activeThumbColor: LifePalette.of(context).accent,
               title: Text(
-                  AppLocalizations.of(context)!.onboardingRecoStructureTitle,
-                  style: LifeType.body(context)),
+                AppLocalizations.of(context)!.onboardingRecoStructureTitle,
+                style: LifeType.body(context),
+              ),
               subtitle: Text(
-                  AppLocalizations.of(context)!.onboardingRecoStructureSubtitle,
-                  style: LifeType.caption(context)),
+                AppLocalizations.of(context)!.onboardingRecoStructureSubtitle,
+                style: LifeType.caption(context),
+              ),
             ),
             const SizedBox(height: LifeTokens.space5),
           ],
@@ -204,68 +254,91 @@ class _RecommendationScreenState extends ConsumerState<RecommendationScreen> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: LifeTokens.accent.withValues(alpha: 0.08),
+                color: LifePalette.of(context).accent.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-                border:
-                    Border.all(color: LifeTokens.accent.withValues(alpha: 0.25)),
+                border: Border.all(
+                  color: LifePalette.of(context).accent.withValues(alpha: 0.25),
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(children: [
-                    const Icon(Icons.auto_awesome_outlined,
-                        size: 14, color: LifeTokens.accent),
-                    const SizedBox(width: 6),
-                    Text(AppLocalizations.of(context)!.onboardingRecoForYouLabel,
-                        style: LifeType.sectionLabel(context)
-                            .copyWith(color: LifeTokens.accent)),
-                  ]),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.auto_awesome_outlined,
+                        size: 14,
+                        color: LifePalette.of(context).accent,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        AppLocalizations.of(context)!.onboardingRecoForYouLabel,
+                        style: LifeType.sectionLabel(
+                          context,
+                        ).copyWith(color: LifePalette.of(context).accent),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: 8),
-                  Text(rec.rationale,
-                      style: LifeType.body(context).copyWith(height: 1.5)),
+                  Text(
+                    rec.rationale,
+                    style: LifeType.body(context).copyWith(height: 1.5),
+                  ),
                 ],
               ),
             ),
             const SizedBox(height: LifeTokens.space5),
             if (rec.programId != null &&
                 _knownProgramIds.contains(rec.programId)) ...[
-              Text(AppLocalizations.of(context)!.onboardingRecoProgramLabel,
-                  style: LifeType.sectionLabel(context)),
+              Text(
+                AppLocalizations.of(context)!.onboardingRecoProgramLabel,
+                style: LifeType.sectionLabel(context),
+              ),
               const SizedBox(height: 8),
               _itemTile(
-                  Icons.event_repeat,
-                  _programName(context, rec.programId)!,
-                  AppLocalizations.of(context)!.onboardingRecoProgramSubtitle),
+                Icons.event_repeat,
+                _programName(context, rec.programId)!,
+                AppLocalizations.of(context)!.onboardingRecoProgramSubtitle,
+              ),
               const SizedBox(height: LifeTokens.space5),
             ],
             if (templates.isNotEmpty) ...[
-              Text(AppLocalizations.of(context)!.onboardingRecoRoutinesLabel,
-                  style: LifeType.sectionLabel(context)),
+              Text(
+                AppLocalizations.of(context)!.onboardingRecoRoutinesLabel,
+                style: LifeType.sectionLabel(context),
+              ),
               const SizedBox(height: 8),
               for (final t in templates)
-                _itemTile(t.icon, t.title,
-                    t.evidence?.level.label ?? t.domain.label),
+                _itemTile(
+                  t.icon,
+                  t.title,
+                  t.evidence?.level.label ?? t.domain.label,
+                ),
               const SizedBox(height: LifeTokens.space5),
             ],
             ElevatedButton(
               onPressed: _adding ? null : () => _addAll(rec, templates),
               style: ElevatedButton.styleFrom(
-                backgroundColor: LifeTokens.accent,
-                foregroundColor: LifeTokens.bgPrimary,
+                backgroundColor: LifePalette.of(context).accent,
+                foregroundColor: LifePalette.of(context).bgPrimary,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10)),
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
               child: _adding
                   ? const SizedBox(
                       height: 18,
                       width: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2))
-                  : Text(AppLocalizations.of(context)!.onboardingRecoAddAllButton,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Text(
+                      AppLocalizations.of(context)!.onboardingRecoAddAllButton,
                       style: LifeType.body(context).copyWith(
-                        color: LifeTokens.bgPrimary,
+                        color: LifePalette.of(context).bgPrimary,
                         fontWeight: FontWeight.w600,
-                      )),
+                      ),
+                    ),
             ),
           ],
           const SizedBox(height: 8),
@@ -274,8 +347,9 @@ class _RecommendationScreenState extends ConsumerState<RecommendationScreen> {
               onPressed: _adding ? null : _skip,
               child: Text(
                 AppLocalizations.of(context)!.onboardingRecoSkip,
-                style: LifeType.body(context)
-                    .copyWith(color: LifeTokens.inkSecondary),
+                style: LifeType.body(
+                  context,
+                ).copyWith(color: LifePalette.of(context).inkSecondary),
               ),
             ),
           ),
@@ -295,33 +369,42 @@ class _RecommendationScreenState extends ConsumerState<RecommendationScreen> {
     }
   }
 
-  Widget _chip(
-      String label, IconData icon, bool selected, VoidCallback onTap) {
+  Widget _chip(String label, IconData icon, bool selected, VoidCallback onTap) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
         decoration: BoxDecoration(
           color: selected
-              ? LifeTokens.accent.withValues(alpha: 0.12)
-              : LifeTokens.bgInset,
+              ? LifePalette.of(context).accent.withValues(alpha: 0.12)
+              : LifePalette.of(context).bgInset,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-              color: selected ? LifeTokens.accent : LifeTokens.line),
+            color: selected
+                ? LifePalette.of(context).accent
+                : LifePalette.of(context).line,
+          ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon,
-                size: 14,
-                color: selected ? LifeTokens.accent : LifeTokens.inkSecondary),
+            Icon(
+              icon,
+              size: 14,
+              color: selected
+                  ? LifePalette.of(context).accent
+                  : LifePalette.of(context).inkSecondary,
+            ),
             const SizedBox(width: 6),
-            Text(label,
-                style: LifeType.caption(context).copyWith(
-                  color:
-                      selected ? LifeTokens.accent : LifeTokens.inkSecondary,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                )),
+            Text(
+              label,
+              style: LifeType.caption(context).copyWith(
+                color: selected
+                    ? LifePalette.of(context).accent
+                    : LifePalette.of(context).inkSecondary,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+              ),
+            ),
           ],
         ),
       ),
@@ -333,29 +416,38 @@ class _RecommendationScreenState extends ConsumerState<RecommendationScreen> {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       decoration: BoxDecoration(
-        color: LifeTokens.bgInset,
+        color: LifePalette.of(context).bgInset,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: LifeTokens.line),
+        border: Border.all(color: LifePalette.of(context).line),
       ),
       child: Row(
         children: [
-          Icon(icon, size: 18, color: LifeTokens.accent),
+          Icon(icon, size: 18, color: LifePalette.of(context).accent),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(title,
-                style: LifeType.body(context)
-                    .copyWith(fontWeight: FontWeight.w600, fontSize: 14)),
+            child: Text(
+              title,
+              style: LifeType.body(
+                context,
+              ).copyWith(fontWeight: FontWeight.w600, fontSize: 14),
+            ),
           ),
-          Text(trailing,
-              style: LifeType.caption(context)
-                  .copyWith(fontSize: 10, color: LifeTokens.inkTertiary)),
+          Text(
+            trailing,
+            style: LifeType.caption(context).copyWith(
+              fontSize: 10,
+              color: LifePalette.of(context).inkTertiary,
+            ),
+          ),
         ],
       ),
     );
   }
 
   Future<void> _addAll(
-      OnboardingRecommendation rec, List<PresetTemplate> templates) async {
+    OnboardingRecommendation rec,
+    List<PresetTemplate> templates,
+  ) async {
     setState(() => _adding = true);
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
@@ -373,21 +465,30 @@ class _RecommendationScreenState extends ConsumerState<RecommendationScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _adding = false);
-      messenger.showSnackBar(SnackBar(
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: LifeTokens.danger,
-        content: Text(AppLocalizations.of(context)!.onboardingRecoAddFailed),
-      ));
+      messenger.showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: LifePalette.of(context).danger,
+          content: Text(AppLocalizations.of(context)!.onboardingRecoAddFailed),
+        ),
+      );
       return;
     }
     if (!mounted) return;
-    messenger.showSnackBar(SnackBar(
-      behavior: SnackBarBehavior.floating,
-      content: Text(rec.programId != null
-          ? AppLocalizations.of(context)!
-              .onboardingRecoAddedWithProgram(added)
-          : AppLocalizations.of(context)!.onboardingRecoAddedRoutinesOnly(added)),
-    ));
+    messenger.showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        content: Text(
+          rec.programId != null
+              ? AppLocalizations.of(
+                  context,
+                )!.onboardingRecoAddedWithProgram(added)
+              : AppLocalizations.of(
+                  context,
+                )!.onboardingRecoAddedRoutinesOnly(added),
+        ),
+      ),
+    );
     router.go('/routines');
   }
 }

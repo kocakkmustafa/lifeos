@@ -3,20 +3,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
-import 'package:lifeos/core/services/streak_service.dart';
 import 'package:lifeos/features/assets/providers/assets_providers.dart';
 import 'package:lifeos/features/education/domain/providers/education_today_providers.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/finance/providers/finance_dashboard_provider.dart';
 import 'package:lifeos/features/life/providers/habit_provider.dart';
-import 'package:lifeos/features/lifecenter/domain/providers/lifecenter_providers.dart';
-import 'package:lifeos/features/lifecenter/presentation/alignment_suggestion_text.dart';
 import 'package:lifeos/features/health/integrations/health_sync_provider.dart';
 import 'package:lifeos/features/health/widgets/health_connect_card.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/design/aurora_glass.dart';
+import 'package:lifeos/domain/compute/asset_reminders.dart';
 
 /// `/home` — five life-domain rows.
 ///
@@ -36,8 +35,9 @@ class HomeScreen extends ConsumerWidget {
 
     return LifePageScaffold(
       topBar: LifeTopBar(
-        leftLabel: AppLocalizations.of(context)!
-            .homeTopBarAreas(_formatDayMonth(context, date)),
+        leftLabel: AppLocalizations.of(
+          context,
+        )!.homeTopBarAreas(_formatDayMonth(context, date)),
         sync: SyncStatus.synced,
         trailing: [
           Tooltip(
@@ -45,23 +45,30 @@ class HomeScreen extends ConsumerWidget {
             child: InkWell(
               onTap: () => context.push('/search'),
               borderRadius: BorderRadius.circular(20),
-              child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-                child: Icon(Icons.search,
-                    size: 20, color: LifeTokens.inkSecondary),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                child: Icon(
+                  Icons.search,
+                  size: 20,
+                  color: LifePalette.of(context).inkSecondary,
+                ),
               ),
             ),
           ),
           Tooltip(
-            message: AppLocalizations.of(context)!
-                .monthlyTitle(date.year, date.month.toString().padLeft(2, '0')),
+            message: AppLocalizations.of(
+              context,
+            )!.monthlyTitle(date.year, date.month.toString().padLeft(2, '0')),
             child: InkWell(
               onTap: () => context.push('/monthly'),
               borderRadius: BorderRadius.circular(20),
-              child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-                child: Icon(Icons.calendar_month_outlined,
-                    size: 20, color: LifeTokens.inkSecondary),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                child: Icon(
+                  Icons.calendar_month_outlined,
+                  size: 20,
+                  color: LifePalette.of(context).inkSecondary,
+                ),
               ),
             ),
           ),
@@ -70,10 +77,13 @@ class HomeScreen extends ConsumerWidget {
             child: InkWell(
               onTap: () => context.push('/weekly'),
               borderRadius: BorderRadius.circular(20),
-              child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-                child: Icon(Icons.auto_stories_outlined,
-                    size: 20, color: LifeTokens.inkSecondary),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                child: Icon(
+                  Icons.auto_stories_outlined,
+                  size: 20,
+                  color: LifePalette.of(context).inkSecondary,
+                ),
               ),
             ),
           ),
@@ -102,16 +112,14 @@ class HomeScreen extends ConsumerWidget {
   // ── Health ─────────────────────────────────────────────────────────
   Widget _buildHealthRow(BuildContext context, WidgetRef ref, DateTime date) {
     final health = ref.watch(healthAggregatesProvider(date));
-    final streak =
-        StreakService.computeModuleStreak(module: 'health').currentStreak;
 
     final metrics = <String>['${health.dietKcal} kcal'];
     if (health.sleepTstMinutes > 0) {
-      metrics.add(AppLocalizations.of(context)!
-          .homeMetricSleep(health.sleepHours.toStringAsFixed(1)));
-    }
-    if (streak > 0) {
-      metrics.add(AppLocalizations.of(context)!.homeMetricStreak(streak));
+      metrics.add(
+        AppLocalizations.of(
+          context,
+        )!.homeMetricSleep(health.sleepHours.toStringAsFixed(1)),
+      );
     }
 
     return _DomainRow(
@@ -181,7 +189,13 @@ class HomeScreen extends ConsumerWidget {
             route: '/assets',
           );
         }
-        final dueCount = ref.watch(assetDueItemsProvider).value?.length ?? 0;
+        final dueCount =
+            ref
+                .watch(assetDueItemsProvider)
+                .value
+                ?.where((item) => item.status == AssetDueStatus.due)
+                .length ??
+            0;
         final metrics = <String>[
           AppLocalizations.of(context)!.assetsHomeCount(assets.length),
         ];
@@ -200,35 +214,39 @@ class HomeScreen extends ConsumerWidget {
 
   // ── Education ──────────────────────────────────────────────────────
   Widget _buildEducationRow(
-      BuildContext context, WidgetRef ref, DateTime date) {
+    BuildContext context,
+    WidgetRef ref,
+    DateTime date,
+  ) {
     final summary = ref.watch(educationSummaryProvider(date));
 
     final metrics = <String>[
-      AppLocalizations.of(context)!.homeMetricMinutesToday(summary.totalMinutes)
+      AppLocalizations.of(
+        context,
+      )!.homeMetricMinutesToday(summary.totalMinutes),
     ];
     if (summary.totalTasks > 0) {
-      metrics.add(AppLocalizations.of(context)!
-          .homeMetricTasks(summary.completedTasks, summary.totalTasks));
+      metrics.add(
+        AppLocalizations.of(
+          context,
+        )!.homeMetricTasks(summary.completedTasks, summary.totalTasks),
+      );
     }
 
     return _DomainRow(
       domain: LifeDomain.education,
       label: AppLocalizations.of(context)!.homeDomainEducation,
       metrics: metrics,
-      metricColors: const [null, LifeTokens.inkTertiary],
+      metricColors: [null, LifePalette.of(context).inkTertiary],
       route: '/education',
     );
   }
 
   // ── Life ───────────────────────────────────────────────────────────
   Widget _buildLifeRow(BuildContext context, WidgetRef ref, DateTime date) {
-    final alignment = ref.watch(alignmentScoreProvider(date));
     final habitCount = ref.watch(habitProvider).habits.length;
 
-    final metrics = <String>[
-      AppLocalizations.of(context)!
-          .homeMetricAlignment(alignment.scoreOutOfTenText),
-    ];
+    final metrics = <String>[];
     if (habitCount > 0) {
       metrics.add(AppLocalizations.of(context)!.homeMetricHabits(habitCount));
     }
@@ -236,15 +254,12 @@ class HomeScreen extends ConsumerWidget {
     return _DomainRow(
       domain: LifeDomain.life,
       label: AppLocalizations.of(context)!.homeDomainLife,
-      aiLine: alignment.suggestion.isNotEmpty
-          ? '"${alignmentSuggestionText(AppLocalizations.of(context)!, alignment.suggestion)}"'
-          : null,
+
       metrics: metrics,
       route: '/life-dashboard',
       isLast: true,
     );
   }
-
 }
 
 // ── Locale-aware day · month formatter ────────────────────────────────
@@ -260,7 +275,6 @@ String _formatDayMonth(BuildContext context, DateTime d) {
 class _DomainRow extends StatelessWidget {
   final LifeDomain domain;
   final String label;
-  final String? aiLine;
   final List<String> metrics;
   final List<Color?>? metricColors;
   final bool isLast;
@@ -271,25 +285,17 @@ class _DomainRow extends StatelessWidget {
     required this.label,
     required this.metrics,
     required this.route,
-    this.aiLine,
     this.metricColors,
     this.isLast = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () => context.push(route),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 22),
-        decoration: BoxDecoration(
-          border: Border(
-            top: const BorderSide(color: LifeTokens.line),
-            bottom: isLast
-                ? const BorderSide(color: LifeTokens.line)
-                : BorderSide.none,
-          ),
-        ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: LifeGlass(
+        onTap: () => context.push(route),
+        padding: const EdgeInsets.all(17),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -297,19 +303,21 @@ class _DomainRow extends StatelessWidget {
               children: [
                 DomainDot(domain: domain, size: 7),
                 const SizedBox(width: 8),
-                Text(
-                  label.toUpperCase(),
-                  style: LifeType.sectionLabel(context),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: LifeType.body(
+                      context,
+                    ).copyWith(fontWeight: FontWeight.w600),
+                  ),
+                ),
+                Icon(
+                  Icons.chevron_right,
+                  size: 18,
+                  color: LifePalette.of(context).inkTertiary,
                 ),
               ],
             ),
-            if (aiLine != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                aiLine!,
-                style: LifeType.aiVoice(context).copyWith(fontSize: 16),
-              ),
-            ],
             if (metrics.isNotEmpty) ...[
               const SizedBox(height: 8),
               _MetricsLine(metrics: metrics, colors: metricColors),
@@ -330,23 +338,27 @@ class _MetricsLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final spans = <InlineSpan>[];
     for (var i = 0; i < metrics.length; i++) {
-      spans.add(TextSpan(
-        text: metrics[i],
-        style: LifeType.numInline(context).copyWith(
-          fontSize: 13,
-          color: colors != null && i < colors!.length && colors![i] != null
-              ? colors![i]
-              : LifeTokens.inkPrimary,
-        ),
-      ));
-      if (i < metrics.length - 1) {
-        spans.add(TextSpan(
-          text: '  ·  ',
-          style: LifeType.caption(context).copyWith(
-            color: LifeTokens.inkTertiary,
+      spans.add(
+        TextSpan(
+          text: metrics[i],
+          style: LifeType.numInline(context).copyWith(
             fontSize: 13,
+            color: colors != null && i < colors!.length && colors![i] != null
+                ? colors![i]
+                : LifePalette.of(context).inkPrimary,
           ),
-        ));
+        ),
+      );
+      if (i < metrics.length - 1) {
+        spans.add(
+          TextSpan(
+            text: '  ·  ',
+            style: LifeType.caption(context).copyWith(
+              color: LifePalette.of(context).inkTertiary,
+              fontSize: 13,
+            ),
+          ),
+        );
       }
     }
     return Text.rich(TextSpan(children: spans));

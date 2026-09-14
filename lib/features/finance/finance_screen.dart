@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
-import 'package:lifeos/data/database/app_database.dart' show FinanceTransactionData;
+import 'package:lifeos/data/database/app_database.dart'
+    show FinanceTransactionData;
 import 'package:lifeos/features/finance/domain/recurring_service.dart';
+import 'package:lifeos/features/finance/finance_display.dart';
 import 'package:lifeos/domain/compute/finance_reflection.dart';
 import 'package:lifeos/features/finance/data/finance_prefs_store.dart';
 import 'package:lifeos/features/journal/domain/models/journal_entry.dart';
@@ -105,9 +107,9 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
       margin: const EdgeInsets.only(bottom: LifeTokens.space5),
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
       decoration: BoxDecoration(
-        color: LifeTokens.bgInset,
+        color: LifePalette.of(context).bgInset,
         borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-        border: Border.all(color: LifeTokens.line),
+        border: Border.all(color: LifePalette.of(context).line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -122,29 +124,46 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(s.title,
-                            style:
-                                LifeType.h2(context).copyWith(fontSize: 15),
-                            overflow: TextOverflow.ellipsis),
-                        Text('$symbol${s.amount.toStringAsFixed(0)}',
-                            style: LifeType.caption(context)
-                                .copyWith(fontSize: 12)),
+                        Text(
+                          s.title,
+                          style: LifeType.h2(context).copyWith(fontSize: 15),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Text(
+                          formatFinanceAmount(
+                            s.amount,
+                            locale: Localizations.localeOf(
+                              context,
+                            ).toLanguageTag(),
+                            symbol: symbol,
+                          ),
+                          style: LifeType.caption(
+                            context,
+                          ).copyWith(fontSize: 12),
+                        ),
                       ],
                     ),
                   ),
                   TextButton(
                     onPressed: () => _skipDue(s),
-                    child: Text(l10n.financeDueSkip,
-                        style: LifeType.body(context).copyWith(
-                            fontSize: 13, color: LifeTokens.inkSecondary)),
+                    child: Text(
+                      l10n.financeDueSkip,
+                      style: LifeType.body(context).copyWith(
+                        fontSize: 13,
+                        color: LifePalette.of(context).inkSecondary,
+                      ),
+                    ),
                   ),
                   TextButton(
                     onPressed: () => _confirmDue(s),
-                    child: Text(l10n.financeDueConfirm,
-                        style: LifeType.body(context).copyWith(
-                            fontSize: 13,
-                            color: LifeTokens.accent,
-                            fontWeight: FontWeight.w700)),
+                    child: Text(
+                      l10n.financeDueConfirm,
+                      style: LifeType.body(context).copyWith(
+                        fontSize: 13,
+                        color: LifePalette.of(context).accent,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -192,36 +211,46 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
       margin: const EdgeInsets.only(bottom: LifeTokens.space5),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: LifeTokens.bgInset,
+        color: LifePalette.of(context).bgInset,
         borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-        border: Border.all(color: LifeTokens.line),
+        border: Border.all(color: LifePalette.of(context).line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.financeReflectTitle,
-              style: LifeType.sectionLabel(context)),
+          Text(l10n.financeReflectTitle, style: LifeType.sectionLabel(context)),
           const SizedBox(height: 8),
           Text(
             l10n.financeReflectObservation(
-                '$symbol${data.total.toStringAsFixed(0)}',
-                data.topCategory ?? '—'),
+              formatFinanceAmount(
+                data.total,
+                locale: Localizations.localeOf(context).toLanguageTag(),
+                symbol: symbol,
+              ),
+              data.topCategory ?? '—',
+            ),
             style: LifeType.body(context).copyWith(fontSize: 14, height: 1.5),
           ),
           const SizedBox(height: 4),
-          Text(l10n.financeReflectQuestion,
-              style: LifeType.caption(context)
-                  .copyWith(fontSize: 12.5, height: 1.5)),
+          Text(
+            l10n.financeReflectQuestion,
+            style: LifeType.caption(
+              context,
+            ).copyWith(fontSize: 12.5, height: 1.5),
+          ),
           const SizedBox(height: 8),
           Align(
             alignment: Alignment.centerRight,
             child: TextButton(
               onPressed: _openReflectionNote,
-              child: Text(l10n.financeReflectCta,
-                  style: LifeType.body(context).copyWith(
-                      fontSize: 13,
-                      color: LifeTokens.accent,
-                      fontWeight: FontWeight.w700)),
+              child: Text(
+                l10n.financeReflectCta,
+                style: LifeType.body(context).copyWith(
+                  fontSize: 13,
+                  color: LifePalette.of(context).accent,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
           ),
         ],
@@ -235,7 +264,7 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
     final saved = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: LifeTokens.bgPrimary,
+      backgroundColor: LifePalette.of(context).bgPrimary,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -256,8 +285,9 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
               controller: ctrl,
               maxLines: 4,
               autofocus: true,
-              decoration:
-                  InputDecoration(hintText: l10n.financeReflectQuestion),
+              decoration: InputDecoration(
+                hintText: l10n.financeReflectQuestion,
+              ),
             ),
             const SizedBox(height: 12),
             LifeButton.accent(
@@ -285,7 +315,9 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
     // Yazma patlarsa kullanıcı metnini geri alamıyordu. Artık: yazma
     // başarısızsa hafta İŞARETLENMEZ, dürüst hata gösterilir ve metin
     // controller'da durur (dispose yalnız başarıdan sonra).
-    final written = await ref.read(journalProvider.notifier).addEntry(
+    final written = await ref
+        .read(journalProvider.notifier)
+        .addEntry(
           JournalEntry.create(
             date: DateTime.now(),
             title: l10n.financeReflectJournalTitle,
@@ -300,7 +332,7 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(l10n.lifeJournalSaveFailed),
-          backgroundColor: LifeTokens.danger,
+          backgroundColor: LifePalette.of(context).danger,
         ),
       );
       return; // controller SAĞ — metin kaybolmasın.
@@ -310,9 +342,9 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
     await persistReflectionDone(weekKeyOf(DateTime.now()));
     ref.invalidate(weeklyReflectionProvider);
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.financeReflectSaved)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(l10n.financeReflectSaved)));
   }
 
   // ════════════════════════════════════════════════════════════════════
@@ -324,10 +356,13 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
     final txAsync = ref.watch(todayTransactionsProvider);
     final symbol = ref.watch(currencySymbolProvider).value ?? r'$';
     return txAsync.when(
-      loading: () => const Padding(
-        padding: EdgeInsets.symmetric(vertical: 32),
-        child:
-            Center(child: CircularProgressIndicator(color: LifeTokens.accent)),
+      loading: () => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 32),
+        child: Center(
+          child: CircularProgressIndicator(
+            color: LifePalette.of(context).accent,
+          ),
+        ),
       ),
       error: (e, _) => const SizedBox.shrink(),
       data: (txs) {
@@ -344,22 +379,37 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
     );
   }
 
-  Widget _txRow(BuildContext context, FinanceTransactionData tx, String symbol,
-      {required bool last}) {
+  Widget _txRow(
+    BuildContext context,
+    FinanceTransactionData tx,
+    String symbol, {
+    required bool last,
+  }) {
+    final l10n = AppLocalizations.of(context)!;
+    final typeLabel = switch (tx.type) {
+      'expense' => l10n.financeQuickSegmentExpense,
+      'income' => l10n.financeQuickSegmentIncome,
+      'saving' || 'savings' => l10n.financeEntryNounSavings,
+      'transfer' || 'investment_allocation' => l10n.financeQuickSegmentTransfer,
+      _ => l10n.financeEntryNounRecord,
+    };
     // Toleranslı okuma: eski AI kayıtları 'saving' (tekil) yazmıştı; kanonik
     // set 'savings'. Görüntü katmanı ikisini de pozitif akış sayar.
     const positive = {'income', 'saving', 'savings', 'investment_allocation'};
     final isIncome = positive.contains(tx.type);
     final sign = isIncome ? '+' : '-';
-    final color = isIncome ? LifeTokens.success : LifeTokens.danger;
+    final color = isIncome
+        ? LifePalette.of(context).success
+        : LifePalette.of(context).danger;
     final t = tx.createdAt.toLocal();
     final time =
         '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
     return TimelineRow(
       time: time,
       title: tx.category,
-      detail: tx.note.isEmpty ? tx.type : tx.note,
-      trailing: '$sign$symbol${tx.amount.round()}',
+      detail: tx.note.isEmpty ? typeLabel : tx.note,
+      trailing:
+          '$sign${formatFinanceAmount(tx.amount, locale: Localizations.localeOf(context).toLanguageTag(), symbol: symbol)}',
       trailingColor: color,
       showBottomBorder: last,
     );
@@ -376,8 +426,10 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
       title: l10n.financeHubSheetTitle,
       subtitle: l10n.financeHubSheetSubtitle,
       children: [
-        Text(l10n.financeSectionQuickTransaction,
-            style: LifeType.sectionLabel(context)),
+        Text(
+          l10n.financeSectionQuickTransaction,
+          style: LifeType.sectionLabel(context),
+        ),
         const SizedBox(height: 8),
         HubSheetRow(
           icon: Icons.add,
@@ -387,8 +439,10 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
         ),
 
         const SizedBox(height: LifeTokens.space5),
-        Text(l10n.financeSectionFinanceTemplates,
-            style: LifeType.sectionLabel(context)),
+        Text(
+          l10n.financeSectionFinanceTemplates,
+          style: LifeType.sectionLabel(context),
+        ),
         const SizedBox(height: 8),
         HubSheetRow(
           icon: Icons.pie_chart_outline,
@@ -410,8 +464,10 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
         ),
 
         const SizedBox(height: LifeTokens.space5),
-        Text(l10n.financeSectionManagement,
-            style: LifeType.sectionLabel(context)),
+        Text(
+          l10n.financeSectionManagement,
+          style: LifeType.sectionLabel(context),
+        ),
         const SizedBox(height: 8),
         HubSheetRow(
           icon: Icons.account_balance_wallet,
@@ -455,21 +511,20 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l10n.financeHeroNetWorthLabel,
-            style: LifeType.sectionLabel(context)),
+        Text(
+          l10n.financeHeroNetWorthLabel,
+          style: LifeType.sectionLabel(context),
+        ),
         const SizedBox(height: 4),
-        Text('$symbol${_fmt(netWorth)}', style: LifeType.numLarge(context)),
+        Text(
+          formatFinanceAmount(
+            netWorth,
+            locale: Localizations.localeOf(context).toLanguageTag(),
+            symbol: symbol,
+          ),
+          style: LifeType.numLarge(context),
+        ),
       ],
     );
-  }
-
-  static String _fmt(double n) {
-    final s = n.round().toString();
-    final buf = StringBuffer();
-    for (var i = 0; i < s.length; i++) {
-      if (i > 0 && (s.length - i) % 3 == 0) buf.write('.');
-      buf.write(s[i]);
-    }
-    return buf.toString();
   }
 }

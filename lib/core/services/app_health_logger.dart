@@ -41,11 +41,9 @@ class AppHealthLogEntry {
 }
 
 class AppHealthLogger {
-  AppHealthLogger({
-    this.maxEntries = 500,
-    DateTime Function()? nowProvider,
-  })  : assert(maxEntries > 0),
-        _nowProvider = nowProvider ?? DateTime.now;
+  AppHealthLogger({this.maxEntries = 500, DateTime Function()? nowProvider})
+    : assert(maxEntries > 0),
+      _nowProvider = nowProvider ?? DateTime.now;
 
   final int maxEntries;
   final DateTime Function() _nowProvider;
@@ -53,26 +51,15 @@ class AppHealthLogger {
 
   List<AppHealthLogEntry> get entries => UnmodifiableListView(_entries);
 
+  /// Drops this runtime snapshot as well as any live views of it.
+  void clear() => _entries.clear();
+
   void logInfo(String tag, String message, {Map<String, dynamic>? data}) {
-    _addEntry(
-      createEntry(
-        AppHealthLogLevel.info,
-        tag,
-        message,
-        data: data,
-      ),
-    );
+    _addEntry(createEntry(AppHealthLogLevel.info, tag, message, data: data));
   }
 
   void logWarn(String tag, String message, {Map<String, dynamic>? data}) {
-    _addEntry(
-      createEntry(
-        AppHealthLogLevel.warn,
-        tag,
-        message,
-        data: data,
-      ),
-    );
+    _addEntry(createEntry(AppHealthLogLevel.warn, tag, message, data: data));
   }
 
   void logError(

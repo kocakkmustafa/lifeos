@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/design/aurora_glass.dart';
 
 /// `GlassHealthCard` — Claude Design V2 alias.
 ///
@@ -25,13 +26,9 @@ class GlassHealthCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final card = Container(
+    final card = LifeGlass(
       padding: padding,
-      decoration: BoxDecoration(
-        color: LifeTokens.bgPrimary,
-        borderRadius: BorderRadius.circular(borderRadius),
-        border: Border.all(color: LifeTokens.line),
-      ),
+      borderRadius: BorderRadius.circular(borderRadius),
       child: child,
     );
     return Padding(
@@ -48,18 +45,18 @@ class GlassHealthCard extends StatelessWidget {
 }
 
 /// Section header used inside `GlassHealthCard`. Claude Design — terracotta
-/// accent dot + serif title.
+/// accent dot + system-font title.
 class GlassCardHeader extends StatelessWidget {
   final String title;
   final IconData icon;
-  final Color accentColor;
+  final Color? accentColor;
   final Widget? trailing;
 
   const GlassCardHeader({
     super.key,
     required this.title,
     required this.icon,
-    this.accentColor = LifeTokens.accent,
+    this.accentColor,
     this.trailing,
   });
 
@@ -71,7 +68,7 @@ class GlassCardHeader extends StatelessWidget {
           width: 8,
           height: 8,
           decoration: BoxDecoration(
-            color: accentColor,
+            color: accentColor ?? LifePalette.of(context).accent,
             shape: BoxShape.circle,
           ),
         ),
@@ -79,11 +76,10 @@ class GlassCardHeader extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            style: const TextStyle(
-              fontFamily: 'Fraunces',
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w500,
-              color: LifeTokens.inkPrimary,
+              color: LifePalette.of(context).inkPrimary,
               letterSpacing: -0.2,
             ),
             overflow: TextOverflow.ellipsis,
@@ -100,14 +96,14 @@ class GlassCardHeader extends StatelessWidget {
 class MiniMetricTile extends StatelessWidget {
   final String label;
   final String value;
-  final Color color;
+  final Color? color;
   final IconData? icon;
 
   const MiniMetricTile({
     super.key,
     required this.label,
     required this.value,
-    this.color = LifeTokens.inkPrimary,
+    this.color,
     this.icon,
   });
 
@@ -116,13 +112,18 @@ class MiniMetricTile extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (icon != null) Icon(icon, color: color, size: 14),
+        if (icon != null)
+          Icon(
+            icon,
+            color: color ?? LifePalette.of(context).inkPrimary,
+            size: 14,
+          ),
         if (icon != null) const SizedBox(height: 4),
         Text(
           value,
           style: TextStyle(
-            fontFamily: 'JetBrainsMono',
-            color: color,
+            fontFeatures: const [FontFeature.tabularFigures()],
+            color: color ?? LifePalette.of(context).inkPrimary,
             fontSize: 16,
             fontWeight: FontWeight.w500,
           ),
@@ -130,9 +131,8 @@ class MiniMetricTile extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           label.toUpperCase(),
-          style: const TextStyle(
-            fontFamily: 'Inter',
-            color: LifeTokens.inkTertiary,
+          style: TextStyle(
+            color: LifePalette.of(context).inkTertiary,
             fontSize: 10,
             letterSpacing: 0.08 * 10,
           ),

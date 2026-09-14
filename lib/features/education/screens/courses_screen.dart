@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:lifeos/features/education/widgets/course_row.dart';
 
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/features/education/providers/courses_providers.dart';
@@ -58,21 +58,31 @@ class CoursesScreen extends ConsumerWidget {
             child: InkWell(
               onTap: () => context.push(_newRoute),
               borderRadius: BorderRadius.circular(20),
-              child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-                child: Icon(Icons.add, size: 20, color: LifeTokens.inkSecondary),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                child: Icon(
+                  Icons.add,
+                  size: 20,
+                  color: LifePalette.of(context).inkSecondary,
+                ),
               ),
             ),
           ),
         ],
       ),
       child: coursesAsync.when(
-        loading: () => const Center(
-            child: CircularProgressIndicator(color: LifeTokens.accent)),
+        loading: () => Center(
+          child: CircularProgressIndicator(
+            color: LifePalette.of(context).accent,
+          ),
+        ),
         error: (e, _) => Center(
-          child: Text('—',
-              style: LifeType.body(context)
-                  .copyWith(color: LifeTokens.inkTertiary)),
+          child: Text(
+            '—',
+            style: LifeType.body(
+              context,
+            ).copyWith(color: LifePalette.of(context).inkTertiary),
+          ),
         ),
         data: (courses) {
           final visible = typeFilter == null
@@ -102,48 +112,41 @@ class CoursesScreen extends ConsumerWidget {
     );
   }
 
-  Widget _listView(BuildContext context, WidgetRef ref, AppLocalizations l10n,
-      List<CourseData> courses) {
+  Widget _listView(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+    List<CourseData> courses,
+  ) {
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
       itemCount: courses.length,
-      itemBuilder: (context, i) => _courseRow(
-        context,
-        ref,
-        l10n,
-        courses[i],
-        showTopBorder: i > 0,
-      ),
+      itemBuilder: (context, i) =>
+          _courseRow(context, ref, l10n, courses[i], showTopBorder: i > 0),
     );
   }
 
-  Widget _courseRow(BuildContext context, WidgetRef ref, AppLocalizations l10n,
-      CourseData course, {required bool showTopBorder}) {
-    final hasPlatform =
-        course.platform != null && course.platform!.isNotEmpty;
-    // Tek türe filtrelenmiş görünümde tür etiketi her satırda tekrarlanırdı
-    // ("Kitap · Yayınevi" × N) — filtre varken yalnız kaynak gösterilir.
-    final subtitle = typeFilter != null
-        ? (hasPlatform ? course.platform! : _typeLabel(l10n, course.type))
-        : (hasPlatform
-            ? '${_typeLabel(l10n, course.type)} · ${course.platform}'
-            : _typeLabel(l10n, course.type));
-    final pct = course.progressPct.clamp(0.0, 100.0);
-    final hasCertificate =
-        course.certificateUrl != null && course.certificateUrl!.isNotEmpty;
-
+  Widget _courseRow(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+    CourseData course, {
+    required bool showTopBorder,
+  }) {
     return Dismissible(
       key: ValueKey(course.id),
       direction: DismissDirection.endToStart,
       background: Container(
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.symmetric(horizontal: 24),
-        color: LifeTokens.danger,
-        child: Text(l10n.coursesDeleteConfirmConfirm,
-            style: LifeType.body(context).copyWith(
-              color: LifeTokens.bgPrimary,
-              fontWeight: FontWeight.w500,
-            )),
+        color: LifePalette.of(context).danger,
+        child: Text(
+          l10n.coursesDeleteConfirmConfirm,
+          style: LifeType.body(context).copyWith(
+            color: LifePalette.of(context).bgPrimary,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
       ),
       // Silme burada, confirmDismiss İÇİNDE olur ve her zaman false döner —
       // Dismissible kendini asla dismiss etmez (async-sil sırasında
@@ -158,81 +161,22 @@ class CoursesScreen extends ConsumerWidget {
         }
         return false;
       },
-      child: InkWell(
-        onTap: () => context.push('/education/courses/${course.id}/edit'),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          decoration: BoxDecoration(
-            border: Border(
-                top: showTopBorder
-                    ? const BorderSide(color: LifeTokens.line)
-                    : BorderSide.none),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(course.name,
-                              style: LifeType.h2(context)
-                                  .copyWith(fontSize: 16)),
-                        ),
-                        if (pct >= 100)
-                          Padding(
-                            padding: const EdgeInsets.only(left: 6),
-                            child: hasCertificate
-                                ? InkWell(
-                                    onTap: () => _openCertificate(
-                                        course.certificateUrl!),
-                                    child: Tooltip(
-                                      message: l10n.coursesCertificateOpen,
-                                      child: const Icon(
-                                        Icons.workspace_premium,
-                                        size: 18,
-                                        color: LifeTokens.accent,
-                                      ),
-                                    ),
-                                  )
-                                : const Icon(
-                                    Icons.workspace_premium,
-                                    size: 18,
-                                    color: LifeTokens.accent,
-                                  ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(subtitle,
-                        style:
-                            LifeType.caption(context).copyWith(fontSize: 12)),
-                    const SizedBox(height: 8),
-                    ProgressLine(
-                      label: '',
-                      progress: pct / 100.0,
-                      trailing: l10n.coursesProgressPct(pct.round()),
-                      width: 0,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
+      child: CourseRow(
+        course: course,
+        typeFilter: typeFilter,
+        showTopBorder: showTopBorder,
       ),
     );
   }
 
   Future<bool> _confirmDelete(
-      BuildContext context, AppLocalizations l10n) async {
+    BuildContext context,
+    AppLocalizations l10n,
+  ) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: LifeTokens.bgPrimary,
+        backgroundColor: LifePalette.of(context).bgPrimary,
         title: Text(l10n.coursesDeleteConfirmTitle),
         content: Text(l10n.coursesDeleteConfirmBody),
         actions: [
@@ -249,25 +193,4 @@ class CoursesScreen extends ConsumerWidget {
     );
     return ok ?? false;
   }
-
-  Future<void> _openCertificate(String url) async {
-    final uri = Uri.tryParse(url);
-    if (uri == null) return;
-    if (uri.scheme != 'http' && uri.scheme != 'https') return;
-    try {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } catch (_) {
-      // Sertifika linki açılamadı — sessizce yut, akışı bozma.
-    }
-  }
-
-  static String _typeLabel(AppLocalizations l10n, String type) => switch (type) {
-        'school' => l10n.courseTypeSchool,
-        'online' => l10n.courseTypeOnline,
-        'book' => l10n.courseTypeBook,
-        // AI/Pomodoro yoluyla açılan kurslar bu türle gelir; eskiden
-        // tanınmadığı için listede yanlışlıkla "Online kurs" yazıyordu.
-        'self_study' => l10n.courseTypeSelfStudy,
-        _ => l10n.courseTypeOnline,
-      };
 }

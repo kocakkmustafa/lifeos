@@ -41,8 +41,10 @@ class VisionDetailScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text(_timeframeLabel(context, vision.timeframe),
-              style: LifeType.h1(context).copyWith(fontSize: 24)),
+          Text(
+            _timeframeLabel(context, vision.timeframe),
+            style: LifeType.h1(context).copyWith(fontSize: 24),
+          ),
           const SizedBox(height: 14),
           if (paras.isEmpty)
             EmptyState(
@@ -53,7 +55,7 @@ class VisionDetailScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.fromLTRB(22, 24, 22, 24),
               decoration: BoxDecoration(
-                color: LifeTokens.bgElevated,
+                color: LifePalette.of(context).bgElevated,
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Column(
@@ -66,7 +68,7 @@ class VisionDetailScreen extends StatelessWidget {
                       style: LifeType.aiVoice(context).copyWith(
                         fontSize: 16,
                         height: 1.7,
-                        color: LifeTokens.inkPrimary,
+                        color: LifePalette.of(context).inkPrimary,
                       ),
                     ),
                   ],

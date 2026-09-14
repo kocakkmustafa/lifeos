@@ -55,8 +55,10 @@ class WeeklyScreen extends ConsumerWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text(l10n.miscWeeklyTitle,
-              style: LifeType.h1(context).copyWith(fontSize: 24)),
+          Text(
+            l10n.miscWeeklyTitle,
+            style: LifeType.h1(context).copyWith(fontSize: 24),
+          ),
           const SizedBox(height: LifeTokens.space3),
           _WeekNavigator(
             label: l10n.weeklyRangeLabel(
@@ -71,14 +73,19 @@ class WeeklyScreen extends ConsumerWidget {
                 : () => ref.read(weekCursorProvider.notifier).next(),
           ),
           const SizedBox(height: LifeTokens.space5),
-          Text(l10n.miscWeeklySectionEssence,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            l10n.miscWeeklySectionEssence,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: LifeTokens.space3),
           summaryAsync.when(
-            loading: () => const Padding(
-              padding: EdgeInsets.symmetric(vertical: LifeTokens.space5),
+            loading: () => Padding(
+              padding: const EdgeInsets.symmetric(vertical: LifeTokens.space5),
               child: Center(
-                  child: CircularProgressIndicator(color: LifeTokens.accent)),
+                child: CircularProgressIndicator(
+                  color: LifePalette.of(context).accent,
+                ),
+              ),
             ),
             error: (_, _) => EmptyState(
               icon: Icons.insights_outlined,
@@ -114,8 +121,10 @@ class WeeklyScreen extends ConsumerWidget {
               }
               return <Widget>[
                 const SizedBox(height: LifeTokens.space5),
-                Text(l10n.miscWeeklySectionRetreat,
-                    style: LifeType.sectionLabel(context)),
+                Text(
+                  l10n.miscWeeklySectionRetreat,
+                  style: LifeType.sectionLabel(context),
+                ),
                 const SizedBox(height: LifeTokens.space2),
                 if (insight == null)
                   EmptyState(
@@ -168,16 +177,22 @@ class _WeekNavigator extends StatelessWidget {
           child: InkWell(
             onTap: onPrev,
             borderRadius: BorderRadius.circular(20),
-            child: const Padding(
-              padding: EdgeInsets.all(6),
-              child: Icon(Icons.chevron_left,
-                  size: 22, color: LifeTokens.inkSecondary),
+            child: Padding(
+              padding: const EdgeInsets.all(6),
+              child: Icon(
+                Icons.chevron_left,
+                size: 22,
+                color: LifePalette.of(context).inkSecondary,
+              ),
             ),
           ),
         ),
-        Text(label,
-            style: LifeType.numCaption(context)
-                .copyWith(color: LifeTokens.inkPrimary)),
+        Text(
+          label,
+          style: LifeType.numCaption(
+            context,
+          ).copyWith(color: LifePalette.of(context).inkPrimary),
+        ),
         Tooltip(
           message: nextTooltip,
           child: InkWell(
@@ -189,8 +204,8 @@ class _WeekNavigator extends StatelessWidget {
                 Icons.chevron_right,
                 size: 22,
                 color: onNext == null
-                    ? LifeTokens.inkTertiary
-                    : LifeTokens.inkSecondary,
+                    ? LifePalette.of(context).inkTertiary
+                    : LifePalette.of(context).inkSecondary,
               ),
             ),
           ),
@@ -223,12 +238,15 @@ class _EssenceMetrics extends StatelessWidget {
       rows.add((
         l10n.weeklyMetricSleep,
         l10n.weeklyValueHours(
-            decimal.format(n(WeeklySummaryCalculator.kSleepAvg))),
+          decimal.format(n(WeeklySummaryCalculator.kSleepAvg)),
+        ),
       ));
       final liters = n(WeeklySummaryCalculator.kWaterSum) / 1000.0;
       if (liters > 0) {
-        rows.add((l10n.weeklyMetricWater,
-            l10n.weeklyValueLiters(decimal.format(liters))));
+        rows.add((
+          l10n.weeklyMetricWater,
+          l10n.weeklyValueLiters(decimal.format(liters)),
+        ));
       }
     }
 
@@ -248,32 +266,32 @@ class _EssenceMetrics extends StatelessWidget {
     // doğru düzeltme metriği GERÇEKTE ölçtüğü şeyle adlandırmaktır.
     // Alışkanlıkların özete katılması ayrı bir iş (DEFTER L-060 notu).
     if (n(WeeklySummaryCalculator.kRoutineLogCount) > 0) {
-      final pct =
-          (n(WeeklySummaryCalculator.kRoutinesRate) * 100).round();
+      final pct = (n(WeeklySummaryCalculator.kRoutinesRate) * 100).round();
       rows.add((l10n.weeklyMetricRoutines, l10n.weeklyValuePercent(pct)));
     }
 
     // v2 L-069: alışkanlıklar artık özete giriyor. ORAN DEĞİL SAYIM —
     // "atlandı" logu olmadığı için dürüst bir payda üretilemez.
-    final habitCompletions =
-        n(WeeklySummaryCalculator.kHabitsCompleted).toInt();
+    final habitCompletions = n(
+      WeeklySummaryCalculator.kHabitsCompleted,
+    ).toInt();
     if (habitCompletions > 0) {
-      rows.add((l10n.weeklyMetricHabits,
-          l10n.weeklyValueCompletions(habitCompletions)));
+      rows.add((
+        l10n.weeklyMetricHabits,
+        l10n.weeklyValueCompletions(habitCompletions),
+      ));
     }
 
     if (n(WeeklySummaryCalculator.kAlignmentDayCount) > 0) {
       rows.add((
         l10n.weeklyMetricAlignment,
-        l10n.weeklyValueScore(
-            n(WeeklySummaryCalculator.kAlignmentAvg).round()),
+        l10n.weeklyValueScore(n(WeeklySummaryCalculator.kAlignmentAvg).round()),
       ));
     }
 
     final journalDays = n(WeeklySummaryCalculator.kLifeEntryCount).toInt();
     if (journalDays > 0) {
-      rows.add(
-          (l10n.weeklyMetricJournal, l10n.unitDaysShort('$journalDays')));
+      rows.add((l10n.weeklyMetricJournal, l10n.unitDaysShort('$journalDays')));
     }
 
     return Column(
@@ -323,8 +341,9 @@ class _ReflectionCard extends StatelessWidget {
               DateFormat.MMMd(locale).format(start),
               DateFormat.MMMd(locale).format(end),
             ),
-            style: LifeType.caption(context)
-                .copyWith(color: LifeTokens.inkTertiary),
+            style: LifeType.caption(
+              context,
+            ).copyWith(color: LifePalette.of(context).inkTertiary),
           ),
         ],
       ],

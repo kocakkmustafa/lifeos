@@ -1,0 +1,331 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
+import 'package:lifeos/core/services/memory_facts_service.dart';
+import 'package:lifeos/domain/ai/memory_fact.dart';
+
+MemoryFact _fact(String id) =>
+    MemoryFact(id: id, content: 'Fact $id', addedAt: '2026-09-01T00:00:00Z');
+
+class _Box extends Fake implements Box<Map> {
+  final data = <String, Map>{};
+  final writes = <String>[];
+  bool Function(String, Map)? failPut;
+  bool mutateBeforeFailure = false;
+
+  @override
+  bool get isOpen => true;
+
+  @override
+  Iterable<Map> get values => data.values;
+
+  @override
+  Map? get(dynamic key, {Map? defaultValue}) => data[key] ?? defaultValue;
+
+  @override
+  Future<void> put(dynamic key, Map value) async {
+    writes.add(key as String);
+    if (failPut?.call(key, value) ?? false) {
+      if (mutateBeforeFailure) data[key] = value;
+      throw StateError('test write failed');
+    }
+    data[key] = value;
+  }
+}
+
+class _Service extends MemoryFactsService {
+  List<MemoryFact> facts = [_fact('a'), _fact('b')];
+  bool available = true;
+  Future<MemoryFact> Function()? onAdd;
+  Future<bool> Function(String)? onDelete;
+
+  @override
+  List<MemoryFact> all() => available ? List.of(facts) : [];
+
+  @override
+  List<MemoryFact>? snapshotIfAvailable() => available ? List.of(facts) : null;
+
+  @override
+  Future<MemoryFact> add({
+    required String content,
+    String? category,
+    double confidence = 1,
+  }) => onAdd!();
+
+  @override
+  Future<bool> delete(String id) => onDelete!(id);
+}
+
+void main() {
+  group('write-before-evict', () {
+    late _Box box;
+    late MemoryFactsService service;
+    setUp(() {
+      box = _Box();
+      for (var i = 0; i < MemoryFactsService.maxFacts; i++) {
+        final fact = _fact('old-$i');
+        box.data[fact.id] = fact.toMap();
+      }
+      service = MemoryFactsService.forTesting(() => box);
+    });
+
+    for (final mutationBeforeError in [false, true]) {
+      test(
+        'failed new put preserves all old 50; mutation=$mutationBeforeError',
+        () async {
+          box.mutateBeforeFailure = mutationBeforeError;
+          box.failPut = (id, _) => !id.startsWith('old-');
+          await expectLater(service.add(content: 'New fact'), throwsStateError);
+          expect(box.writes, hasLength(1));
+          expect(box.writes.single, isNot(startsWith('old-')));
+          for (var i = 0; i < 50; i++) {
+            expect(MemoryFact.fromMap(box.data['old-$i']!).deleted, isFalse);
+          }
+        },
+      );
+    }
+
+    test(
+      'successful put precedes old eviction and cap returns to 50',
+      () async {
+        final result = await service.add(content: 'New fact');
+        expect(box.writes.first, result.id);
+        expect(box.writes, hasLength(2));
+        expect(box.writes.last, startsWith('old-'));
+        expect(service.all(), hasLength(50));
+        expect(service.all().any((fact) => fact.id == result.id), isTrue);
+      },
+    );
+
+    test(
+      'eviction failure propagates; does not claim rollback of new fact',
+      () async {
+        box.failPut = (id, _) => id.startsWith('old-');
+        await expectLater(service.add(content: 'New fact'), throwsStateError);
+        expect(service.all(), hasLength(51));
+        expect(
+          service.all().where((fact) => fact.content == 'New fact'),
+          hasLength(1),
+        );
+        expect(
+          service.all().where((fact) => fact.id.startsWith('old-')),
+          hasLength(50),
+        );
+      },
+    );
+
+    test(
+      'later successful new add repairs prior overflow without evicting itself',
+      () async {
+        box.failPut = (id, _) => id.startsWith('old-');
+        await expectLater(
+          service.add(content: 'First new fact'),
+          throwsStateError,
+        );
+        box.failPut = null;
+        final result = await service.add(content: 'Second new fact');
+        expect(service.all(), hasLength(50));
+        expect(service.all().any((fact) => fact.id == result.id), isTrue);
+      },
+    );
+
+    test('closed box rejects add and does not confirm delete', () async {
+      final closed = MemoryFactsService.forTesting(() => null);
+      await expectLater(closed.add(content: 'New fact'), throwsStateError);
+      expect(await closed.delete('old-0'), isFalse);
+    });
+
+    test(
+      'retrying a confirmed partial add merges its ID and repairs overflow',
+      () async {
+        box.failPut = (id, _) => id.startsWith('old-');
+        await expectLater(service.add(content: 'New fact'), throwsStateError);
+        final originalId = service
+            .all()
+            .singleWhere((fact) => fact.content == 'New fact')
+            .id;
+        box.failPut = null;
+        final result = await service.add(content: 'New fact');
+        expect(result.id, originalId);
+        expect(service.all(), hasLength(50));
+        expect(
+          service.all().where((fact) => fact.content == 'New fact'),
+          hasLength(1),
+        );
+      },
+    );
+
+    test(
+      'ordinary merge at capacity preserves every existing active ID',
+      () async {
+        final originalIds = service.all().map((fact) => fact.id).toSet();
+        final result = await service.add(content: 'Fact old-0');
+        expect(result.id, 'old-0');
+        expect(box.writes, ['old-0']);
+        expect(service.all().map((fact) => fact.id).toSet(), originalIds);
+      },
+    );
+  });
+
+  group('notifier mutation receipts', () {
+    late _Service service;
+    late ProviderContainer container;
+    late MemoryFactsNotifier notifier;
+    var disposed = false;
+    setUp(() {
+      disposed = false;
+      service = _Service();
+      container = ProviderContainer(
+        overrides: [memoryFactsServiceProvider.overrideWithValue(service)],
+      );
+      notifier = container.read(memoryFactsProvider.notifier);
+    });
+    tearDown(() {
+      if (!disposed) container.dispose();
+    });
+
+    test(
+      'false delete after store closes retains prior visible facts',
+      () async {
+        service.onDelete = (_) async {
+          service.available = false;
+          return false;
+        };
+        expect(await notifier.delete('a'), isFalse);
+        expect(container.read(memoryFactsProvider).map((fact) => fact.id), [
+          'a',
+          'b',
+        ]);
+      },
+    );
+
+    test('thrown delete retains prior visible facts', () async {
+      service.onDelete = (_) async => throw StateError('delete failed');
+      await expectLater(notifier.delete('a'), throwsStateError);
+      expect(container.read(memoryFactsProvider).map((fact) => fact.id), [
+        'a',
+        'b',
+      ]);
+    });
+
+    test('confirmed delete removes only its ID even if store closes', () async {
+      service.onDelete = (_) async {
+        service.available = false;
+        return true;
+      };
+      expect(await notifier.delete('a'), isTrue);
+      expect(container.read(memoryFactsProvider).map((fact) => fact.id), ['b']);
+    });
+
+    test(
+      'confirmed add retains prior facts when post-write store is unavailable',
+      () async {
+        service.onAdd = () async {
+          service.available = false;
+          return _fact('new');
+        };
+        await notifier.add('Fact new');
+        expect(
+          container.read(memoryFactsProvider).map((fact) => fact.id),
+          containsAll(['a', 'b', 'new']),
+        );
+      },
+    );
+
+    test('failed add never replaces prior state', () async {
+      service.onAdd = () async => throw StateError('save failed');
+      await expectLater(notifier.add('Fact new'), throwsStateError);
+      expect(container.read(memoryFactsProvider).map((fact) => fact.id), [
+        'a',
+        'b',
+      ]);
+    });
+
+    test(
+      'refresh from a closed store does not mean an empty confirmed list',
+      () async {
+        service.available = false;
+        await notifier.refresh();
+        expect(container.read(memoryFactsProvider).map((fact) => fact.id), [
+          'a',
+          'b',
+        ]);
+      },
+    );
+
+    test('pending add completion after notifier disposal is safe', () async {
+      final pending = Completer<MemoryFact>();
+      service.onAdd = () => pending.future;
+      final result = notifier.add('Fact new');
+      container.dispose();
+      disposed = true;
+      final checked = expectLater(result, completes);
+      pending.complete(_fact('new'));
+      await checked;
+    });
+
+    test('pending delete completion after notifier disposal is safe', () async {
+      final pending = Completer<bool>();
+      service.onDelete = (_) => pending.future;
+      final result = notifier.delete('a');
+      container.dispose();
+      disposed = true;
+      final checked = expectLater(result, completion(isTrue));
+      pending.complete(true);
+      await checked;
+    });
+
+    test(
+      'receipt race: add cannot hide a pending then failed deletion',
+      () async {
+        final pendingDelete = Completer<bool>();
+        service.onDelete = (_) {
+          // Hive may expose an in-memory mutation before its Future confirms it.
+          service.facts.removeWhere((fact) => fact.id == 'a');
+          return pendingDelete.future;
+        };
+        final deletion = notifier.delete('a');
+        final checked = expectLater(deletion, throwsStateError);
+        service.onAdd = () async {
+          final fact = _fact('new');
+          service.facts.add(fact);
+          return fact;
+        };
+        await notifier.add('Fact new');
+        final whilePending = container.read(memoryFactsProvider);
+        pendingDelete.completeError(StateError('unconfirmed delete'));
+        await checked;
+        expect(
+          whilePending.map((fact) => fact.id),
+          containsAll(['a', 'b', 'new']),
+        );
+        await notifier.refresh();
+        expect(
+          container.read(memoryFactsProvider).map((fact) => fact.id),
+          containsAll(['a', 'b', 'new']),
+        );
+      },
+    );
+
+    test(
+      'receipt race: late same-ID add cannot resurrect a confirmed deletion',
+      () async {
+        final pendingAdd = Completer<MemoryFact>();
+        service.onAdd = () => pendingAdd.future;
+        final addition = notifier.add('Fact a');
+        service.onDelete = (_) async {
+          service.available = false;
+          return true;
+        };
+        expect(await notifier.delete('a'), isTrue);
+        pendingAdd.complete(_fact('a'));
+        await addition;
+        expect(container.read(memoryFactsProvider).map((fact) => fact.id), [
+          'b',
+        ]);
+      },
+    );
+  });
+}

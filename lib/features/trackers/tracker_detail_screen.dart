@@ -19,10 +19,11 @@ class TrackerDetailScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final tracker = ref.watch(trackerByIdProvider(trackerId));
     final allEntries = ref.watch(trackerEntriesProvider);
-    final entries = allEntries
-        .where((e) => e.trackerId == trackerId && !e.isDeleted)
-        .toList()
-      ..sort((a, b) => b.occurredAt.compareTo(a.occurredAt));
+    final entries =
+        allEntries
+            .where((e) => e.trackerId == trackerId && !e.isDeleted)
+            .toList()
+          ..sort((a, b) => b.occurredAt.compareTo(a.occurredAt));
 
     if (tracker == null) {
       return Scaffold(
@@ -60,7 +61,8 @@ class TrackerDetailScreen extends ConsumerWidget {
             Text(
               l10n.trackerDetailEmptyEntries,
               style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             )
           else
             ...entries.map((entry) => _entryTile(context, ref, tracker, entry)),
@@ -76,7 +78,7 @@ class TrackerDetailScreen extends ConsumerWidget {
           backgroundColor: _parseColor(tracker.colorHex),
           child: Icon(
             iconFromCodePoint(tracker.iconCodePoint),
-            color: LifeTokens.onAccent,
+            color: LifePalette.contrastingInk(_parseColor(tracker.colorHex)),
             size: 18,
           ),
         ),
@@ -165,8 +167,8 @@ class TrackerDetailScreen extends ConsumerWidget {
       text: entry == null
           ? ''
           : (isText
-              ? (entry.valueText ?? '')
-              : (entry.valueNum ?? entry.value).toString()),
+                ? (entry.valueText ?? '')
+                : (entry.valueNum ?? entry.value).toString()),
     );
     final noteController = TextEditingController(text: entry?.note ?? '');
     DateTime selectedDate = entry == null ? DateTime.now() : entry.occurredAt;
@@ -206,8 +208,9 @@ class TrackerDetailScreen extends ConsumerWidget {
                             context: context,
                             initialDate: selectedDate,
                             firstDate: DateTime(2000),
-                            lastDate:
-                                DateTime.now().add(const Duration(days: 1)),
+                            lastDate: DateTime.now().add(
+                              const Duration(days: 1),
+                            ),
                           );
                           if (picked != null) {
                             setState(() => selectedDate = picked);
@@ -248,7 +251,9 @@ class TrackerDetailScreen extends ConsumerWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(l10n.trackerDetailEntryValueWithUnit(tracker.unit)),
+                        Text(
+                          l10n.trackerDetailEntryValueWithUnit(tracker.unit),
+                        ),
                         Slider(
                           value: scaleValue,
                           min: tracker.scaleMin ?? 0,
@@ -273,9 +278,10 @@ class TrackerDetailScreen extends ConsumerWidget {
                         labelText: isText
                             ? l10n.trackerDetailEntryFieldText
                             : (tracker.unit.isEmpty
-                                ? l10n.trackerDetailEntryFieldValue
-                                : l10n.trackerDetailEntryFieldValueWithUnit(
-                                    tracker.unit)),
+                                  ? l10n.trackerDetailEntryFieldValue
+                                  : l10n.trackerDetailEntryFieldValueWithUnit(
+                                      tracker.unit,
+                                    )),
                       ),
                     ),
                   const SizedBox(height: 8),
@@ -283,7 +289,8 @@ class TrackerDetailScreen extends ConsumerWidget {
                     key: const Key('entry_note_input'),
                     controller: noteController,
                     decoration: InputDecoration(
-                        labelText: l10n.trackerDetailEntryFieldNote),
+                      labelText: l10n.trackerDetailEntryFieldNote,
+                    ),
                   ),
                   const SizedBox(height: 16),
                   Row(
@@ -352,7 +359,10 @@ class TrackerDetailScreen extends ConsumerWidget {
   }
 
   String _formatValue(
-      AppLocalizations l10n, Tracker tracker, TrackerEntry entry) {
+    AppLocalizations l10n,
+    Tracker tracker,
+    TrackerEntry entry,
+  ) {
     switch (tracker.valueType) {
       case TrackerValueType.boolean:
         return entry.valueBool == true
@@ -370,8 +380,7 @@ class TrackerDetailScreen extends ConsumerWidget {
     }
   }
 
-  String _typeLabel(
-      AppLocalizations l10n, TrackerValueType type, String unit) {
+  String _typeLabel(AppLocalizations l10n, TrackerValueType type, String unit) {
     switch (type) {
       case TrackerValueType.boolean:
         return l10n.trackerDetailTypeBoolean;

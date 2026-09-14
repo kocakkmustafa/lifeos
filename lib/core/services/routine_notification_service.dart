@@ -31,14 +31,17 @@ abstract class RoutineNotificationService {
   /// onboarding "enable reminders" step uses the default (prompt in context);
   /// boot-time rehydrate passes false to set up channels WITHOUT a prompt so
   /// it never pre-empts that contextual ask.
-  Future<void> init({bool requestPermission = true});
+  /// Returns the actual OS permission, not whether the request completed.
+  Future<bool> init({bool requestPermission = true});
 
   /// Schedule (or reschedule) the daily reminder for [routine]. If the
-  /// routine has no `metadata.reminderTime`, this is a no-op.
-  Future<void> schedule(Routine routine);
+  /// routine has no `metadata.reminderTime`, any old schedule is cancelled.
+  /// Returns plugin acknowledgement, not proof of delivery on a device.
+  Future<bool> schedule(Routine routine);
 
   /// Cancel any pending notification for this routine id.
-  Future<void> cancel(String routineId);
+  /// Returns false on a platform failure so interactive callers can retry.
+  Future<bool> cancel(String routineId);
 
   /// On app boot (or after sign-in / restore), iterate every active
   /// routine and re-call `schedule` so the OS scheduler matches our DB
@@ -69,24 +72,27 @@ class NoOpRoutineNotificationService implements RoutineNotificationService {
   final _log = Logger('NoOpRoutineNotificationService');
 
   @override
-  Future<void> init({bool requestPermission = true}) async {
+  Future<bool> init({bool requestPermission = true}) async {
     _log.fine('init() — noop');
+    return false; // A test/no-op implementation cannot prove OS permission.
   }
 
   @override
-  Future<void> schedule(Routine routine) async {
+  Future<bool> schedule(Routine routine) async {
     final t = _extractReminderTime(routine.metadataJson);
     if (t == null) {
       _log.fine('schedule(${routine.id}) — no reminderTime, skipping');
-      return;
+      return false;
     }
     _log.info(
         'schedule(${routine.id}) — would fire daily at $t (no-op until faz 1.1.2)');
+    return false;
   }
 
   @override
-  Future<void> cancel(String routineId) async {
+  Future<bool> cancel(String routineId) async {
     _log.fine('cancel($routineId) — noop');
+    return false;
   }
 
   @override
@@ -183,7 +189,7 @@ class AwesomeRoutineNotificationService
       };
 
   @override
-  Future<void> init({bool requestPermission = true}) async {
+  Future<bool> init({bool requestPermission = true}) async {
     try {
       final l10n = _l10n();
       await AwesomeNotifications().initialize(
@@ -216,39 +222,37 @@ class AwesomeRoutineNotificationService
       // interactive ask AND the user hasn't decided. Boot rehydrate passes
       // requestPermission:false so it never pre-empts onboarding's prompt;
       // channels are already set up above so already-granted users still work.
-      if (requestPermission) {
-        final allowed =
-            await AwesomeNotifications().isNotificationAllowed();
-        if (!allowed) {
-          await AwesomeNotifications()
-              .requestPermissionToSendNotifications();
-        }
+      var allowed = await AwesomeNotifications().isNotificationAllowed();
+      if (requestPermission && !allowed) {
+        await AwesomeNotifications().requestPermissionToSendNotifications();
+        allowed = await AwesomeNotifications().isNotificationAllowed();
       }
+      return allowed;
     } catch (e) {
       _log.warning('init failed (ignoring): $e');
+      return false;
     }
   }
 
   @override
-  Future<void> schedule(Routine routine) async {
+  Future<bool> schedule(Routine routine) async {
     final reminder = _extractReminderTime(routine.metadataJson);
     if (reminder == null) {
       // Make sure any stale schedule is cancelled when the reminder
       // is cleared via edit.
-      await cancel(routine.id);
-      return;
+      return cancel(routine.id);
     }
     final parts = reminder.split(':');
-    if (parts.length != 2) return;
+    if (parts.length != 2) return false;
     final hour = int.tryParse(parts[0]);
     final minute = int.tryParse(parts[1]);
-    if (hour == null || minute == null) return;
+    if (hour == null || minute == null) return false;
 
     final id = _idFromRoutineId(routine.id);
     try {
       final l10n = _l10n();
       await AwesomeNotifications().cancel(id);
-      await AwesomeNotifications().createNotification(
+      final created = await AwesomeNotifications().createNotification(
         content: NotificationContent(
           id: id,
           channelKey: _channelKey,
@@ -273,19 +277,23 @@ class AwesomeRoutineNotificationService
           ),
         ],
       );
-      _log.info('scheduled ${routine.id} at $reminder');
+      if (created) _log.info('scheduled ${routine.id} at $reminder');
+      return created;
     } catch (e) {
       _log.warning('schedule(${routine.id}) failed: $e');
+      return false;
     }
   }
 
   @override
-  Future<void> cancel(String routineId) async {
+  Future<bool> cancel(String routineId) async {
     final id = _idFromRoutineId(routineId);
     try {
       await AwesomeNotifications().cancel(id);
+      return true;
     } catch (e) {
       _log.fine('cancel($routineId) noop / failed: $e');
+      return false;
     }
   }
 

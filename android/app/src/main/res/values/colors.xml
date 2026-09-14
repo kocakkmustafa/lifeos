@@ -9,4 +9,5 @@
     <color name="widget_text_primary">#FAF9F6</color>
     <color name="widget_text_secondary">#B9B6AC</color>
     <color name="widget_accent">#C86B3C</color>
+	<color name="ic_launcher_background">#101322</color>
 </resources>

@@ -108,8 +108,10 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
           // altında kısa dürüst varyant (uzun anlatı onboarding'de).
           Text(
             AppLocalizations.of(context)!.healthPhoneEnough,
-            style: LifeType.caption(context)
-                .copyWith(fontSize: 11.5, color: LifeTokens.inkTertiary),
+            style: LifeType.caption(context).copyWith(
+              fontSize: 11.5,
+              color: LifePalette.of(context).inkTertiary,
+            ),
           ),
           const SizedBox(height: 4),
           // 10.3 gizlilik cümle #2 — hassas sağlık izni öncesi güvence;
@@ -117,8 +119,10 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
           // yaşar sorusunu ayrıca yanıtlar; yan yana anlamlı durur.
           Text(
             AppLocalizations.of(context)!.privacyHook2,
-            style: LifeType.caption(context)
-                .copyWith(fontSize: 11.5, color: LifeTokens.inkTertiary),
+            style: LifeType.caption(context).copyWith(
+              fontSize: 11.5,
+              color: LifePalette.of(context).inkTertiary,
+            ),
           ),
           const SizedBox(height: LifeTokens.space5),
           AiCard(
@@ -193,9 +197,9 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
 
   /// 0 — Bugün: tüm domain'lerin günlük özeti.
   List<Widget> _todayTimeline() => _emptyPill(
-        AppLocalizations.of(context)!.healthEmptyToday,
-        Icons.today_outlined,
-      );
+    AppLocalizations.of(context)!.healthEmptyToday,
+    Icons.today_outlined,
+  );
 
   /// Pill satırlarında yerel-duyarlı kısa tarih (dil sızıntısı yok).
   String _pillDate(DateTime d) =>
@@ -226,11 +230,13 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
               time: _pillDate(shown[i].date),
               title: shown[i].title.isEmpty
                   ? (shown[i].isCardio
-                      ? l10n.healthTrainingTypeCardio
-                      : l10n.healthTrainingTypeStrength)
+                        ? l10n.healthTrainingTypeCardio
+                        : l10n.healthTrainingTypeStrength)
                   : shown[i].title,
               trailing: l10n.healthPillMinutesKcal(
-                  shown[i].durationMinutes, shown[i].caloriesBurned),
+                shown[i].durationMinutes,
+                shown[i].caloriesBurned,
+              ),
               showBottomBorder: i == shown.length - 1,
             ),
         ];
@@ -302,27 +308,33 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
       Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: LifeTokens.bgInset,
+          color: LifePalette.of(context).bgInset,
           borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-          border: Border.all(color: LifeTokens.line),
+          border: Border.all(color: LifePalette.of(context).line),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(AppLocalizations.of(context)!.healthStressNowLevel,
-                style: LifeType.sectionLabel(context)),
+            Text(
+              AppLocalizations.of(context)!.healthStressNowLevel,
+              style: LifeType.sectionLabel(context),
+            ),
             const SizedBox(height: 10),
             Row(
               children: [
-                Text(_stressLevel.toStringAsFixed(0),
-                    style:
-                        LifeType.numLarge(context).copyWith(fontSize: 36)),
+                Text(
+                  _stressLevel.toStringAsFixed(0),
+                  style: LifeType.numLarge(context).copyWith(fontSize: 36),
+                ),
                 const SizedBox(width: 8),
                 Padding(
                   padding: const EdgeInsets.only(bottom: 6),
-                  child: Text('/ 10',
-                      style: LifeType.caption(context)
-                          .copyWith(color: LifeTokens.inkTertiary)),
+                  child: Text(
+                    '/ 10',
+                    style: LifeType.caption(
+                      context,
+                    ).copyWith(color: LifePalette.of(context).inkTertiary),
+                  ),
                 ),
               ],
             ),
@@ -331,17 +343,21 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
               min: 0,
               max: 10,
               divisions: 10,
-              activeColor: LifeTokens.accent,
-              inactiveColor: LifeTokens.line,
+              activeColor: LifePalette.of(context).accent,
+              inactiveColor: LifePalette.of(context).line,
               onChanged: (v) => setState(() => _stressLevel = v),
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(AppLocalizations.of(context)!.healthStressCalm,
-                    style: LifeType.caption(context)),
-                Text(AppLocalizations.of(context)!.healthStressVeryHigh,
-                    style: LifeType.caption(context)),
+                Text(
+                  AppLocalizations.of(context)!.healthStressCalm,
+                  style: LifeType.caption(context),
+                ),
+                Text(
+                  AppLocalizations.of(context)!.healthStressVeryHigh,
+                  style: LifeType.caption(context),
+                ),
               ],
             ),
             const SizedBox(height: 12),
@@ -356,8 +372,10 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
         ),
       ),
       const SizedBox(height: LifeTokens.space4),
-      Text(AppLocalizations.of(context)!.healthLast24Hours,
-          style: LifeType.sectionLabel(context)),
+      Text(
+        AppLocalizations.of(context)!.healthLast24Hours,
+        style: LifeType.sectionLabel(context),
+      ),
       const SizedBox(height: 8),
       ..._stressHistory(context),
     ];
@@ -371,7 +389,9 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context)!;
     final value = _stressLevel;
-    await ref.read(healthRepoV2Provider).saveBiometric(
+    await ref
+        .read(healthRepoV2Provider)
+        .saveBiometric(
           BiometricReading(
             timestamp: DateTime.now(),
             metricKey: 'stress_level',
@@ -443,15 +463,17 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
       Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: LifeTokens.bgInset,
+          color: LifePalette.of(context).bgInset,
           borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-          border: Border.all(color: LifeTokens.line),
+          border: Border.all(color: LifePalette.of(context).line),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(AppLocalizations.of(context)!.healthNewMeasurement,
-                style: LifeType.sectionLabel(context)),
+            Text(
+              AppLocalizations.of(context)!.healthNewMeasurement,
+              style: LifeType.sectionLabel(context),
+            ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               initialValue: _measurementType,
@@ -459,33 +481,38 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
                 labelText: AppLocalizations.of(context)!.healthMeasurementType,
                 labelStyle: LifeType.caption(context),
                 border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8)),
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
               items: [
                 DropdownMenuItem(
-                    value: _mtWeight,
-                    child: Text(
-                        AppLocalizations.of(context)!.healthMeasureWeight)),
+                  value: _mtWeight,
+                  child: Text(
+                    AppLocalizations.of(context)!.healthMeasureWeight,
+                  ),
+                ),
                 DropdownMenuItem(
-                    value: _mtBodyFat,
-                    child: Text(
-                        AppLocalizations.of(context)!.healthMeasureBodyFat)),
+                  value: _mtBodyFat,
+                  child: Text(
+                    AppLocalizations.of(context)!.healthMeasureBodyFat,
+                  ),
+                ),
                 DropdownMenuItem(
-                    value: _mtWaist,
-                    child: Text(
-                        AppLocalizations.of(context)!.healthMeasureWaist)),
+                  value: _mtWaist,
+                  child: Text(AppLocalizations.of(context)!.healthMeasureWaist),
+                ),
                 DropdownMenuItem(
-                    value: _mtHips,
-                    child:
-                        Text(AppLocalizations.of(context)!.healthMeasureHip)),
+                  value: _mtHips,
+                  child: Text(AppLocalizations.of(context)!.healthMeasureHip),
+                ),
                 DropdownMenuItem(
-                    value: _mtChest,
-                    child: Text(
-                        AppLocalizations.of(context)!.healthMeasureChest)),
+                  value: _mtChest,
+                  child: Text(AppLocalizations.of(context)!.healthMeasureChest),
+                ),
                 DropdownMenuItem(
-                    value: _mtArm,
-                    child:
-                        Text(AppLocalizations.of(context)!.healthMeasureArm)),
+                  value: _mtArm,
+                  child: Text(AppLocalizations.of(context)!.healthMeasureArm),
+                ),
               ],
               onChanged: (v) {
                 if (v != null) setState(() => _measurementType = v);
@@ -494,14 +521,16 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
             const SizedBox(height: 10),
             TextField(
               controller: _measurementController,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               decoration: InputDecoration(
                 labelText: AppLocalizations.of(context)!.healthValueLabel,
                 hintText: AppLocalizations.of(context)!.healthValueHintExample,
                 labelStyle: LifeType.caption(context),
                 border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8)),
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
             ),
             const SizedBox(height: 12),
@@ -516,8 +545,10 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
         ),
       ),
       const SizedBox(height: LifeTokens.space4),
-      Text(AppLocalizations.of(context)!.healthRecentMeasurements,
-          style: LifeType.sectionLabel(context)),
+      Text(
+        AppLocalizations.of(context)!.healthRecentMeasurements,
+        style: LifeType.sectionLabel(context),
+      ),
       const SizedBox(height: 8),
       // v2 L-043: burası KOŞULSUZ `EmptyState` idi. Hemen üstündeki form
       // ölçümü GERÇEKTEN kaydediyor ("kaydedildi" snackbar'ı da doğruydu) ama
@@ -536,8 +567,10 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
       ..maximumFractionDigits = 1;
 
     return snapshotAsync.when(
-      loading: () => const LinearProgressIndicator(
-          color: LifeTokens.accent, minHeight: 2),
+      loading: () => LinearProgressIndicator(
+        color: LifePalette.of(context).accent,
+        minHeight: 2,
+      ),
       error: (e, _) => EmptyState(
         message: AppLocalizations.of(context)!.healthEmptyMeasurementHistory,
         icon: Icons.straighten_outlined,
@@ -545,8 +578,9 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
       data: (snapshot) {
         if (!snapshot.hasData) {
           return EmptyState(
-            message:
-                AppLocalizations.of(context)!.healthEmptyMeasurementHistory,
+            message: AppLocalizations.of(
+              context,
+            )!.healthEmptyMeasurementHistory,
             icon: Icons.straighten_outlined,
           );
         }
@@ -586,9 +620,11 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
               const SizedBox(height: 6),
               Text(
                 l10n.healthBodyCompLatest(
-                    DateFormat.yMMMd(locale).format(latestDate)),
-                style: LifeType.caption(context)
-                    .copyWith(color: LifeTokens.inkTertiary),
+                  DateFormat.yMMMd(locale).format(latestDate),
+                ),
+                style: LifeType.caption(
+                  context,
+                ).copyWith(color: LifePalette.of(context).inkTertiary),
               ),
             ],
           ],
@@ -615,32 +651,46 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
 
     switch (_measurementType) {
       case _mtWeight:
-        await repo.saveBiometric(BiometricReading(
-            timestamp: now, metricKey: 'weight', value: value, unit: 'kg'));
+        await repo.saveBiometric(
+          BiometricReading(
+            timestamp: now,
+            metricKey: 'weight',
+            value: value,
+            unit: 'kg',
+          ),
+        );
       case _mtBodyFat:
-        await repo.saveBiometric(BiometricReading(
-            timestamp: now, metricKey: 'body_fat', value: value, unit: '%'));
+        await repo.saveBiometric(
+          BiometricReading(
+            timestamp: now,
+            metricKey: 'body_fat',
+            value: value,
+            unit: '%',
+          ),
+        );
       case _mtWaist:
         await repo.saveBodyMeasurement(
-            BodyMeasurementRecord(date: now, waistCm: value));
+          BodyMeasurementRecord(date: now, waistCm: value),
+        );
       case _mtHips:
         await repo.saveBodyMeasurement(
-            BodyMeasurementRecord(date: now, hipsCm: value));
+          BodyMeasurementRecord(date: now, hipsCm: value),
+        );
       case _mtChest:
         await repo.saveBodyMeasurement(
-            BodyMeasurementRecord(date: now, chestCm: value));
+          BodyMeasurementRecord(date: now, chestCm: value),
+        );
       case _mtArm:
         await repo.saveBodyMeasurement(
-            BodyMeasurementRecord(date: now, leftArmCm: value));
+          BodyMeasurementRecord(date: now, leftArmCm: value),
+        );
     }
 
     ref.invalidate(bodyMeasurementsProvider);
     if (!mounted) return;
     _measurementController.clear();
     messenger.showSnackBar(
-      SnackBar(
-        content: Text(l10n.healthMeasurementSavedSnack(typeLabel, raw)),
-      ),
+      SnackBar(content: Text(l10n.healthMeasurementSavedSnack(typeLabel, raw))),
     );
   }
 
@@ -697,8 +747,10 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
       subtitle: AppLocalizations.of(context)!.healthHubSheetSubtitle,
       children: [
         // 1. HIZLI LOG
-        Text(AppLocalizations.of(context)!.healthQuickLog,
-            style: LifeType.sectionLabel(context)),
+        Text(
+          AppLocalizations.of(context)!.healthQuickLog,
+          style: LifeType.sectionLabel(context),
+        ),
         const SizedBox(height: 8),
         HubSheetRow(
           icon: Icons.add_chart_outlined,
@@ -725,8 +777,10 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
         const SizedBox(height: LifeTokens.space5),
 
         // 2. HAZIR ŞABLONLAR
-        Text(AppLocalizations.of(context)!.healthReadyTemplates,
-            style: LifeType.sectionLabel(context)),
+        Text(
+          AppLocalizations.of(context)!.healthReadyTemplates,
+          style: LifeType.sectionLabel(context),
+        ),
         const SizedBox(height: 8),
         HubSheetRow(
           icon: Icons.fitness_center,
@@ -765,21 +819,25 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
         const SizedBox(height: LifeTokens.space5),
 
         // 3. YÖNETİM
-        Text(AppLocalizations.of(context)!.healthManagement,
-            style: LifeType.sectionLabel(context)),
+        Text(
+          AppLocalizations.of(context)!.healthManagement,
+          style: LifeType.sectionLabel(context),
+        ),
         const SizedBox(height: 8),
         HubSheetRow(
           icon: Icons.directions_run,
           title: AppLocalizations.of(context)!.healthTrainingManagementMenu,
-          subtitle: AppLocalizations.of(context)!
-              .healthTrainingManagementMenuSub,
+          subtitle: AppLocalizations.of(
+            context,
+          )!.healthTrainingManagementMenuSub,
           route: '/health/training/manage',
         ),
         HubSheetRow(
           icon: Icons.local_dining,
           title: AppLocalizations.of(context)!.healthNutritionManagementMenu,
-          subtitle: AppLocalizations.of(context)!
-              .healthNutritionManagementMenuSub,
+          subtitle: AppLocalizations.of(
+            context,
+          )!.healthNutritionManagementMenuSub,
           route: '/health/nutrition/manage',
         ),
         HubSheetRow(
@@ -839,8 +897,7 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
         HubSheetRow(
           icon: Icons.psychology,
           title: AppLocalizations.of(context)!.healthStressAnalyticsMenu,
-          subtitle:
-              AppLocalizations.of(context)!.healthStressAnalyticsMenuSub,
+          subtitle: AppLocalizations.of(context)!.healthStressAnalyticsMenuSub,
           route: '/health/stress-analytics',
         ),
         HubSheetRow(
@@ -859,5 +916,4 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
       ],
     );
   }
-
 }

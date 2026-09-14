@@ -42,10 +42,13 @@ class FitnessDetailScreen extends ConsumerWidget {
             child: InkWell(
               onTap: () => showCardioLogSheet(context, ref),
               borderRadius: BorderRadius.circular(20),
-              child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-                child: Icon(Icons.directions_run,
-                    size: 20, color: LifeTokens.inkSecondary),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                child: Icon(
+                  Icons.directions_run,
+                  size: 20,
+                  color: LifePalette.of(context).inkSecondary,
+                ),
               ),
             ),
           ),
@@ -54,9 +57,13 @@ class FitnessDetailScreen extends ConsumerWidget {
             child: InkWell(
               onTap: () => showWorkoutLogSheet(context, ref),
               borderRadius: BorderRadius.circular(20),
-              child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-                child: Icon(Icons.add, size: 20, color: LifeTokens.inkSecondary),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                child: Icon(
+                  Icons.add,
+                  size: 20,
+                  color: LifePalette.of(context).inkSecondary,
+                ),
               ),
             ),
           ),
@@ -65,14 +72,20 @@ class FitnessDetailScreen extends ConsumerWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text(l10n.healthFitnessBodyHeader,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            l10n.healthFitnessBodyHeader,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: 6),
-          Text(l10n.healthTrainingFormTitle,
-              style: LifeType.h1(context).copyWith(fontSize: 24)),
+          Text(
+            l10n.healthTrainingFormTitle,
+            style: LifeType.h1(context).copyWith(fontSize: 24),
+          ),
           const SizedBox(height: LifeTokens.space5),
-          Text(l10n.healthTrainingProgramHeader,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            l10n.healthTrainingProgramHeader,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: 10),
           trainingAsync.when(
             data: (entries) => entries.isEmpty
@@ -83,15 +96,22 @@ class FitnessDetailScreen extends ConsumerWidget {
                     onCta: () => showWorkoutLogSheet(context, ref),
                   )
                 : _TrainingList(entries: entries),
-            loading: () => const LinearProgressIndicator(
-                color: LifeTokens.accent, minHeight: 2),
-            error: (e, _) => Text(l10n.healthFitnessLoadError,
-                style:
-                    LifeType.body(context).copyWith(color: LifeTokens.danger)),
+            loading: () => LinearProgressIndicator(
+              color: LifePalette.of(context).accent,
+              minHeight: 2,
+            ),
+            error: (e, _) => Text(
+              l10n.healthFitnessLoadError,
+              style: LifeType.body(
+                context,
+              ).copyWith(color: LifePalette.of(context).danger),
+            ),
           ),
           const SizedBox(height: LifeTokens.space5),
-          Text(l10n.healthBodyCompositionHeader,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            l10n.healthBodyCompositionHeader,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: 10),
           bodyAsync.when(
             data: (snapshot) => snapshot.hasData
@@ -104,11 +124,16 @@ class FitnessDetailScreen extends ConsumerWidget {
                     cta: l10n.healthBodyCompAllMeasurements,
                     onCta: () => context.push('/health/body-measurements'),
                   ),
-            loading: () => const LinearProgressIndicator(
-                color: LifeTokens.accent, minHeight: 2),
-            error: (e, _) => Text(l10n.healthFitnessLoadError,
-                style:
-                    LifeType.body(context).copyWith(color: LifeTokens.danger)),
+            loading: () => LinearProgressIndicator(
+              color: LifePalette.of(context).accent,
+              minHeight: 2,
+            ),
+            error: (e, _) => Text(
+              l10n.healthFitnessLoadError,
+              style: LifeType.body(
+                context,
+              ).copyWith(color: LifePalette.of(context).danger),
+            ),
           ),
         ],
       ),
@@ -124,14 +149,18 @@ class _TrainingList extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context).toString();
-    final totalMinutes =
-        entries.fold<int>(0, (sum, e) => sum + e.durationMinutes);
+    final totalMinutes = entries.fold<int>(
+      0,
+      (sum, e) => sum + e.durationMinutes,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(l10n.healthTrainingSessionsCount(entries.length, totalMinutes),
-            style: LifeType.caption(context)),
+        Text(
+          l10n.healthTrainingSessionsCount(entries.length, totalMinutes),
+          style: LifeType.caption(context),
+        ),
         const SizedBox(height: 10),
         for (final entry in entries.take(10))
           Padding(
@@ -139,7 +168,7 @@ class _TrainingList extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: LifeTokens.bgInset,
+                color: LifePalette.of(context).bgInset,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
@@ -149,7 +178,7 @@ class _TrainingList extends StatelessWidget {
                         ? Icons.directions_run
                         : Icons.fitness_center,
                     size: 18,
-                    color: LifeTokens.inkTertiary,
+                    color: LifePalette.of(context).inkTertiary,
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -162,20 +191,26 @@ class _TrainingList extends StatelessWidget {
                           entry.title.isNotEmpty
                               ? entry.title
                               : (entry.isCardio
-                                  ? l10n.healthTrainingTypeCardio
-                                  : l10n.healthTrainingTypeStrength),
-                          style: LifeType.body(context)
-                              .copyWith(fontWeight: FontWeight.w600),
+                                    ? l10n.healthTrainingTypeCardio
+                                    : l10n.healthTrainingTypeStrength),
+                          style: LifeType.body(
+                            context,
+                          ).copyWith(fontWeight: FontWeight.w600),
                         ),
                         const SizedBox(height: 2),
-                        Text(DateFormat.MMMd(locale).format(entry.date),
-                            style: LifeType.caption(context)),
+                        Text(
+                          DateFormat.MMMd(locale).format(entry.date),
+                          style: LifeType.caption(context),
+                        ),
                       ],
                     ),
                   ),
-                  Text(l10n.unitMinutesShort('${entry.durationMinutes}'),
-                      style: LifeType.numCaption(context)
-                          .copyWith(color: LifeTokens.inkPrimary)),
+                  Text(
+                    l10n.unitMinutesShort('${entry.durationMinutes}'),
+                    style: LifeType.numCaption(
+                      context,
+                    ).copyWith(color: LifePalette.of(context).inkPrimary),
+                  ),
                 ],
               ),
             ),
@@ -218,7 +253,7 @@ class _BodyComposition extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: LifeTokens.bgInset,
+            color: LifePalette.of(context).bgInset,
             borderRadius: BorderRadius.circular(8),
           ),
           child: Row(
@@ -232,9 +267,11 @@ class _BodyComposition extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             l10n.healthBodyCompLatest(
-                DateFormat.yMMMd(locale).format(snapshot.measurement!.date)),
-            style: LifeType.caption(context)
-                .copyWith(color: LifeTokens.inkTertiary),
+              DateFormat.yMMMd(locale).format(snapshot.measurement!.date),
+            ),
+            style: LifeType.caption(
+              context,
+            ).copyWith(color: LifePalette.of(context).inkTertiary),
           ),
         ],
         const SizedBox(height: 8),
@@ -243,9 +280,12 @@ class _BodyComposition extends StatelessWidget {
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () => context.push('/health/body-measurements'),
-            child: Text(l10n.healthBodyCompAllMeasurements,
-                style: LifeType.caption(context)
-                    .copyWith(color: LifeTokens.accent)),
+            child: Text(
+              l10n.healthBodyCompAllMeasurements,
+              style: LifeType.caption(
+                context,
+              ).copyWith(color: LifePalette.of(context).accent),
+            ),
           ),
         ),
       ],

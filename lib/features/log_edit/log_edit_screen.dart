@@ -26,7 +26,8 @@ class LogEditScreen extends ConsumerWidget {
 
     return LifePageScaffold(
       topBar: LifeTopBar(
-          leftLabel: AppLocalizations.of(context)!.logEditTopBarLabel),
+        leftLabel: AppLocalizations.of(context)!.logEditTopBarLabel,
+      ),
       child: _EditForm(
         key: ValueKey(dateKey),
         dateKey: dateKey,
@@ -100,8 +101,8 @@ class _EditFormState extends ConsumerState<_EditForm> {
     final filtered = query.isEmpty
         ? widget.categories
         : widget.categories
-            .where((c) => c.title.toLowerCase().contains(query))
-            .toList();
+              .where((c) => c.title.toLowerCase().contains(query))
+              .toList();
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
@@ -118,22 +119,31 @@ class _EditFormState extends ConsumerState<_EditForm> {
           style: LifeType.body(context),
           decoration: InputDecoration(
             hintText: AppLocalizations.of(context)!.logEditSearchHint,
-            hintStyle: LifeType.body(context)
-                .copyWith(color: LifeTokens.inkTertiary),
-            prefixIcon: const Icon(Icons.search,
-                color: LifeTokens.inkTertiary, size: 18),
+            hintStyle: LifeType.body(
+              context,
+            ).copyWith(color: LifePalette.of(context).inkTertiary),
+            prefixIcon: Icon(
+              Icons.search,
+              color: LifePalette.of(context).inkTertiary,
+              size: 18,
+            ),
             filled: true,
-            fillColor: LifeTokens.bgInset,
+            fillColor: LifePalette.of(context).bgInset,
             border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(color: LifeTokens.line)),
+              borderRadius: BorderRadius.circular(10),
+              borderSide: BorderSide(color: LifePalette.of(context).line),
+            ),
             enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(color: LifeTokens.line)),
+              borderRadius: BorderRadius.circular(10),
+              borderSide: BorderSide(color: LifePalette.of(context).line),
+            ),
             focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                    color: LifeTokens.accent, width: 1.5)),
+              borderRadius: BorderRadius.circular(10),
+              borderSide: BorderSide(
+                color: LifePalette.of(context).accent,
+                width: 1.5,
+              ),
+            ),
           ),
           onChanged: (_) => setState(() {}),
         ),
@@ -149,7 +159,10 @@ class _EditFormState extends ConsumerState<_EditForm> {
               subtitle: list.isEmpty
                   ? AppLocalizations.of(context)!.logEditNoValueYet
                   : AppLocalizations.of(context)!.logEditValueUnitRecords(
-                      value, category.unit, list.length),
+                      value,
+                      category.unit,
+                      list.length,
+                    ),
               onTap: () => category.valueType == CategoryValueType.scale
                   ? _openScaleDialog(category, value)
                   : _openNumericDialog(category, value),
@@ -162,7 +175,9 @@ class _EditFormState extends ConsumerState<_EditForm> {
               title: category.title,
               subtitle: list.isEmpty
                   ? AppLocalizations.of(context)!.logEditNoRecordsYet
-                  : AppLocalizations.of(context)!.logEditRecordsCount(list.length),
+                  : AppLocalizations.of(
+                      context,
+                    )!.logEditRecordsCount(list.length),
               onTap: () => _openTextDialog(category),
             );
           }
@@ -176,12 +191,13 @@ class _EditFormState extends ConsumerState<_EditForm> {
         const SizedBox(height: 20),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-            backgroundColor: LifeTokens.accent,
-            foregroundColor: LifeTokens.bgPrimary,
+            backgroundColor: LifePalette.of(context).accent,
+            foregroundColor: LifePalette.of(context).bgPrimary,
             elevation: 0,
             padding: const EdgeInsets.symmetric(vertical: 14),
             shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10)),
+              borderRadius: BorderRadius.circular(10),
+            ),
           ),
           onPressed: () async {
             for (final category in widget.categories) {
@@ -223,16 +239,19 @@ class _EditFormState extends ConsumerState<_EditForm> {
       key: key,
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
-        color: LifeTokens.bgInset,
+        color: LifePalette.of(context).bgInset,
         borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-        border: Border.all(color: LifeTokens.line),
+        border: Border.all(color: LifePalette.of(context).line),
       ),
       child: SwitchListTile(
-        title: Text(title,
-            style: LifeType.body(context).copyWith(
-                fontWeight: FontWeight.w600, fontSize: 14)),
+        title: Text(
+          title,
+          style: LifeType.body(
+            context,
+          ).copyWith(fontWeight: FontWeight.w600, fontSize: 14),
+        ),
         value: value,
-        activeThumbColor: LifeTokens.accent,
+        activeThumbColor: LifePalette.of(context).accent,
         onChanged: onChanged,
       ),
     );
@@ -248,26 +267,35 @@ class _EditFormState extends ConsumerState<_EditForm> {
       key: key,
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
-        color: LifeTokens.bgInset,
+        color: LifePalette.of(context).bgInset,
         borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-        border: Border.all(color: LifeTokens.line),
+        border: Border.all(color: LifePalette.of(context).line),
       ),
       child: ListTile(
-        title: Text(title,
-            style: LifeType.body(context).copyWith(
-                fontWeight: FontWeight.w600, fontSize: 14)),
+        title: Text(
+          title,
+          style: LifeType.body(
+            context,
+          ).copyWith(fontWeight: FontWeight.w600, fontSize: 14),
+        ),
         subtitle: Text(subtitle, style: LifeType.caption(context)),
-        trailing:
-            const Icon(Icons.add, color: LifeTokens.inkTertiary, size: 18),
+        trailing: Icon(
+          Icons.add,
+          color: LifePalette.of(context).inkTertiary,
+          size: 18,
+        ),
         onTap: onTap,
       ),
     );
   }
 
   Future<void> _openNumericDialog(
-      Category category, double currentValue) async {
+    Category category,
+    double currentValue,
+  ) async {
     final controller = TextEditingController(
-        text: currentValue == 0 ? '' : currentValue.toString());
+      text: currentValue == 0 ? '' : currentValue.toString(),
+    );
     final saved = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -279,8 +307,10 @@ class _EditFormState extends ConsumerState<_EditForm> {
             decimal: true,
           ),
           decoration: InputDecoration(
-              labelText: AppLocalizations.of(context)!
-                  .categoriesValueWithUnit(category.unit)),
+            labelText: AppLocalizations.of(
+              context,
+            )!.categoriesValueWithUnit(category.unit),
+          ),
         ),
         actions: [
           TextButton(
@@ -289,8 +319,8 @@ class _EditFormState extends ConsumerState<_EditForm> {
           ),
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: LifeTokens.accent,
-              foregroundColor: LifeTokens.bgPrimary,
+              backgroundColor: LifePalette.of(context).accent,
+              foregroundColor: LifePalette.of(context).bgPrimary,
             ),
             onPressed: () => Navigator.pop(context, true),
             child: Text(AppLocalizations.of(context)!.logEditSaveButton),
@@ -310,8 +340,9 @@ class _EditFormState extends ConsumerState<_EditForm> {
   }
 
   Future<void> _openScaleDialog(Category category, double currentValue) async {
-    double scaleValue =
-        currentValue == 0 ? (category.scaleMin ?? 0) : currentValue;
+    double scaleValue = currentValue == 0
+        ? (category.scaleMin ?? 0)
+        : currentValue;
     final saved = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -326,11 +357,15 @@ class _EditFormState extends ConsumerState<_EditForm> {
                 max: category.scaleMax ?? 10,
                 divisions: 20,
                 label: scaleValue.toStringAsFixed(1),
-                activeColor: LifeTokens.accent,
+                activeColor: LifePalette.of(context).accent,
                 onChanged: (v) => setState(() => scaleValue = v),
               ),
-              Text(AppLocalizations.of(context)!.logEditValueLabel(
-                  scaleValue.toStringAsFixed(1), category.unit)),
+              Text(
+                AppLocalizations.of(context)!.logEditValueLabel(
+                  scaleValue.toStringAsFixed(1),
+                  category.unit,
+                ),
+              ),
             ],
           ),
         ),
@@ -341,8 +376,8 @@ class _EditFormState extends ConsumerState<_EditForm> {
           ),
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: LifeTokens.accent,
-              foregroundColor: LifeTokens.bgPrimary,
+              backgroundColor: LifePalette.of(context).accent,
+              foregroundColor: LifePalette.of(context).bgPrimary,
             ),
             onPressed: () => Navigator.pop(context, true),
             child: Text(AppLocalizations.of(context)!.logEditSaveButton),
@@ -371,7 +406,8 @@ class _EditFormState extends ConsumerState<_EditForm> {
           controller: controller,
           keyboardType: TextInputType.text,
           decoration: InputDecoration(
-              labelText: AppLocalizations.of(context)!.logEditTextLabel),
+            labelText: AppLocalizations.of(context)!.logEditTextLabel,
+          ),
         ),
         actions: [
           TextButton(
@@ -380,8 +416,8 @@ class _EditFormState extends ConsumerState<_EditForm> {
           ),
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: LifeTokens.accent,
-              foregroundColor: LifeTokens.bgPrimary,
+              backgroundColor: LifePalette.of(context).accent,
+              foregroundColor: LifePalette.of(context).bgPrimary,
             ),
             onPressed: () => Navigator.pop(context, true),
             child: Text(AppLocalizations.of(context)!.logEditSaveButton),

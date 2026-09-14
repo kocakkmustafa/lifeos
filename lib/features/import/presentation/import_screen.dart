@@ -95,8 +95,11 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     return LifePageScaffold(
       topBar: LifeTopBar(leftLabel: l10n.importTitle),
       child: _loading
-          ? const Center(
-              child: CircularProgressIndicator(color: LifeTokens.accent))
+          ? Center(
+              child: CircularProgressIndicator(
+                color: LifePalette.of(context).accent,
+              ),
+            )
           : ListView(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
               children: [
@@ -134,7 +137,9 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
           ),
         ];
       case _ImportStage.drivvoUnsupported:
-        return [ImportDrivvoUnsupportedCard(message: l10n.importDrivvoUnsupported)];
+        return [
+          ImportDrivvoUnsupportedCard(message: l10n.importDrivvoUnsupported),
+        ];
       case _ImportStage.preview:
         return _previewStage(context, l10n);
       case _ImportStage.result:
@@ -146,20 +151,26 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: LifeTokens.danger.withValues(alpha: 0.12),
+        color: LifePalette.of(context).danger.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-        border: Border.all(color: LifeTokens.danger),
+        border: Border.all(color: LifePalette.of(context).danger),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.warning_amber_rounded,
-              color: LifeTokens.danger, size: 18),
+          Icon(
+            Icons.warning_amber_rounded,
+            color: LifePalette.of(context).danger,
+            size: 18,
+          ),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(message,
-                style: LifeType.caption(context)
-                    .copyWith(color: LifeTokens.danger)),
+            child: Text(
+              message,
+              style: LifeType.caption(
+                context,
+              ).copyWith(color: LifePalette.of(context).danger),
+            ),
           ),
         ],
       ),
@@ -170,11 +181,15 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
 
   List<Widget> _pickFileStage(BuildContext context, AppLocalizations l10n) {
     return [
-      Text(l10n.importIntro,
-          style: LifeType.body(context).copyWith(fontSize: 15)),
+      Text(
+        l10n.importIntro,
+        style: LifeType.body(context).copyWith(fontSize: 15),
+      ),
       const SizedBox(height: LifeTokens.space3),
-      Text(l10n.importSupportedFormats,
-          style: LifeType.caption(context).copyWith(fontSize: 13)),
+      Text(
+        l10n.importSupportedFormats,
+        style: LifeType.caption(context).copyWith(fontSize: 13),
+      ),
       const SizedBox(height: LifeTokens.space5),
       LifeButton.accent(
         label: l10n.importPickFile,
@@ -208,9 +223,9 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
         // it did before the guard existed. R2 finding F6, 2026-08-19.
         ImportFileGuard.checkFileSize(await file.length());
         final bytes = await file.readAsBytes();
-        await _onReport(parseLoop(
-          ImportFileGuard.readArchiveTextEntries(bytes),
-        ));
+        await _onReport(
+          parseLoop(ImportFileGuard.readArchiveTextEntries(bytes)),
+        );
       } else {
         final content = await _readTextFile(file);
         final format = detectFormat(content, fileName: file.name);
@@ -290,8 +305,10 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   /// parse eder (Atla seçilenler override'a girmez, hata olarak kalıp
   /// önizlemede görünmeye devam eder — sessizce yutulmaz).
   void _applyDaylioMoodMapping() {
-    final report = parseDaylio(_daylioContent!,
-        moodOverrides: Map.of(_daylioMoodSelections));
+    final report = parseDaylio(
+      _daylioContent!,
+      moodOverrides: Map.of(_daylioMoodSelections),
+    );
     _onReport(report);
   }
 
@@ -303,7 +320,8 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   /// geçilir (diğer formatlarla aynı yol).
   Future<void> _onDrivvoParsed(String content) async {
     final report = parseDrivvo(content);
-    if (report.rows.isEmpty && report.warnings.contains('drivvoUnverifiedVariant')) {
+    if (report.rows.isEmpty &&
+        report.warnings.contains('drivvoUnverifiedVariant')) {
       setState(() => _stage = _ImportStage.drivvoUnsupported);
       return;
     }
@@ -328,7 +346,11 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     });
   }
 
-  String _columnLabel(AppLocalizations l10n, int index, List<String> headerRow) {
+  String _columnLabel(
+    AppLocalizations l10n,
+    int index,
+    List<String> headerRow,
+  ) {
     if (_hasHeader &&
         index < headerRow.length &&
         headerRow[index].trim().isNotEmpty) {
@@ -340,10 +362,9 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   Widget _genericPreviewTable(BuildContext context, AppLocalizations l10n) {
     if (_genericPreviewRows.isEmpty) return const SizedBox.shrink();
     final headerRow = _genericPreviewRows.first.cells;
-    final dataRows = (_hasHeader
-            ? _genericPreviewRows.skip(1)
-            : _genericPreviewRows)
-        .toList();
+    final dataRows =
+        (_hasHeader ? _genericPreviewRows.skip(1) : _genericPreviewRows)
+            .toList();
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Column(
@@ -354,17 +375,20 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
               for (var i = 0; i < _genericColumnCount; i++)
                 Container(
                   width: 120,
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 6,
+                    horizontal: 8,
+                  ),
                   child: Text(
                     _columnLabel(l10n, i, headerRow),
-                    style: LifeType.caption(context)
-                        .copyWith(fontWeight: FontWeight.w600),
+                    style: LifeType.caption(
+                      context,
+                    ).copyWith(fontWeight: FontWeight.w600),
                   ),
                 ),
             ],
           ),
-          const Divider(height: 1, color: LifeTokens.line),
+          Divider(height: 1, color: LifePalette.of(context).line),
           for (final row in dataRows)
             Row(
               children: [
@@ -372,7 +396,9 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
                   Container(
                     width: 120,
                     padding: const EdgeInsets.symmetric(
-                        vertical: 6, horizontal: 8),
+                      vertical: 6,
+                      horizontal: 8,
+                    ),
                     child: Text(
                       i < row.cells.length ? row.cells[i] : '',
                       style: LifeType.caption(context).copyWith(fontSize: 12),
@@ -402,47 +428,67 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
           DropdownMenuItem(value: null, child: Text(l10n.importColumnNone)),
         for (var i = 0; i < _genericColumnCount; i++)
           DropdownMenuItem(
-              value: i, child: Text(_columnLabel(l10n, i, headerRow))),
+            value: i,
+            child: Text(_columnLabel(l10n, i, headerRow)),
+          ),
       ],
       onChanged: onChanged,
     );
   }
 
-  List<Widget> _genericMappingStage(BuildContext context, AppLocalizations l10n) {
-    final headerRow =
-        _genericPreviewRows.isNotEmpty ? _genericPreviewRows.first.cells : const <String>[];
+  List<Widget> _genericMappingStage(
+    BuildContext context,
+    AppLocalizations l10n,
+  ) {
+    final headerRow = _genericPreviewRows.isNotEmpty
+        ? _genericPreviewRows.first.cells
+        : const <String>[];
     return [
-      Text(l10n.importGenericPreviewTitle, style: LifeType.sectionLabel(context)),
+      Text(
+        l10n.importGenericPreviewTitle,
+        style: LifeType.sectionLabel(context),
+      ),
       const SizedBox(height: LifeTokens.space2),
       _genericPreviewTable(context, l10n),
       const SizedBox(height: LifeTokens.space4),
       SwitchListTile(
         contentPadding: EdgeInsets.zero,
-        title: Text(l10n.importHasHeader,
-            style: LifeType.body(context).copyWith(fontSize: 14)),
+        title: Text(
+          l10n.importHasHeader,
+          style: LifeType.body(context).copyWith(fontSize: 14),
+        ),
         value: _hasHeader,
-        activeThumbColor: LifeTokens.accent,
+        activeThumbColor: LifePalette.of(context).accent,
         onChanged: (v) => setState(() => _hasHeader = v),
       ),
       const SizedBox(height: LifeTokens.space3),
-      _columnDropdown(context, l10n,
-          label: l10n.importColumnDate,
-          value: _dateCol,
-          required: true,
-          headerRow: headerRow,
-          onChanged: (v) => setState(() => _dateCol = v)),
+      _columnDropdown(
+        context,
+        l10n,
+        label: l10n.importColumnDate,
+        value: _dateCol,
+        required: true,
+        headerRow: headerRow,
+        onChanged: (v) => setState(() => _dateCol = v),
+      ),
       const SizedBox(height: LifeTokens.space3),
-      _columnDropdown(context, l10n,
-          label: l10n.importColumnAmount,
-          value: _amountCol,
-          required: true,
-          headerRow: headerRow,
-          onChanged: (v) => setState(() => _amountCol = v)),
+      _columnDropdown(
+        context,
+        l10n,
+        label: l10n.importColumnAmount,
+        value: _amountCol,
+        required: true,
+        headerRow: headerRow,
+        onChanged: (v) => setState(() => _amountCol = v),
+      ),
       const SizedBox(height: LifeTokens.space3),
       // mühür P1-3 — ondalık ayracı: "auto" iken tek-ayraçlı+3-hane
       // belirsiz sayılar ambiguousNumber olarak reddedilir; kullanıcı burada
       // dosyanın gerçek biçimini seçip belirsizliği baştan giderebilir.
-      Text(l10n.importDecimalSep, style: LifeType.caption(context).copyWith(fontSize: 13)),
+      Text(
+        l10n.importDecimalSep,
+        style: LifeType.caption(context).copyWith(fontSize: 13),
+      ),
       const SizedBox(height: LifeTokens.space2),
       Wrap(
         spacing: 8,
@@ -460,31 +506,41 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
         ],
       ),
       const SizedBox(height: LifeTokens.space3),
-      _columnDropdown(context, l10n,
-          label: l10n.importColumnType,
-          value: _typeCol,
-          required: false,
-          headerRow: headerRow,
-          onChanged: (v) => setState(() => _typeCol = v)),
+      _columnDropdown(
+        context,
+        l10n,
+        label: l10n.importColumnType,
+        value: _typeCol,
+        required: false,
+        headerRow: headerRow,
+        onChanged: (v) => setState(() => _typeCol = v),
+      ),
       const SizedBox(height: LifeTokens.space3),
-      _columnDropdown(context, l10n,
-          label: l10n.importColumnCategory,
-          value: _categoryCol,
-          required: false,
-          headerRow: headerRow,
-          onChanged: (v) => setState(() => _categoryCol = v)),
+      _columnDropdown(
+        context,
+        l10n,
+        label: l10n.importColumnCategory,
+        value: _categoryCol,
+        required: false,
+        headerRow: headerRow,
+        onChanged: (v) => setState(() => _categoryCol = v),
+      ),
       const SizedBox(height: LifeTokens.space3),
-      _columnDropdown(context, l10n,
-          label: l10n.importColumnNote,
-          value: _noteCol,
-          required: false,
-          headerRow: headerRow,
-          onChanged: (v) => setState(() => _noteCol = v)),
+      _columnDropdown(
+        context,
+        l10n,
+        label: l10n.importColumnNote,
+        value: _noteCol,
+        required: false,
+        headerRow: headerRow,
+        onChanged: (v) => setState(() => _noteCol = v),
+      ),
       const SizedBox(height: LifeTokens.space5),
       LifeButton.accent(
         label: l10n.importPreviewButton,
-        onPressed:
-            (_dateCol != null && _amountCol != null) ? _applyGenericMapping : null,
+        onPressed: (_dateCol != null && _amountCol != null)
+            ? _applyGenericMapping
+            : null,
       ),
     ];
   }
@@ -514,8 +570,9 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       _result = null;
       _plan = null;
     });
-    final needsRoutines =
-        report.rows.any((r) => r.kind == ImportRowKind.habitCheck);
+    final needsRoutines = report.rows.any(
+      (r) => r.kind == ImportRowKind.habitCheck,
+    );
     if (needsRoutines) {
       final routines = await ref.read(routineRepositoryProvider).listActive();
       if (!mounted) return;
@@ -528,7 +585,9 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     final report = _report;
     if (report == null) return;
     setState(() => _planLoading = true);
-    final plan = await ref.read(importApplyServiceProvider).planImport(
+    final plan = await ref
+        .read(importApplyServiceProvider)
+        .planImport(
           report.rows,
           targetAssetId: _targetAssetId,
           routineIdByHabit: Map.of(_routineIdByHabit),
@@ -546,9 +605,11 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
         (ref.watch(assetsListProvider).value ?? const <PhysicalAssetData>[])
             .where((a) => a.kind == 'vehicle')
             .toList();
-    final needsVehicle = report.rows.any((r) =>
-        r.kind == ImportRowKind.fuelRecord ||
-        r.kind == ImportRowKind.costRecord);
+    final needsVehicle = report.rows.any(
+      (r) =>
+          r.kind == ImportRowKind.fuelRecord ||
+          r.kind == ImportRowKind.costRecord,
+    );
     final habitNames = <String>[];
     for (final r in report.rows) {
       if (r.kind == ImportRowKind.habitCheck &&
@@ -584,7 +645,8 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
           _recomputePlan();
         },
         includeDuplicates: _includeDuplicates,
-        onIncludeDuplicatesChanged: (v) => setState(() => _includeDuplicates = v),
+        onIncludeDuplicatesChanged: (v) =>
+            setState(() => _includeDuplicates = v),
         saving: _saving || _planLoading,
         onApply: _apply,
       ),
@@ -596,10 +658,9 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     if (plan == null || _saving) return;
     setState(() => _saving = true);
     try {
-      final result = await ref.read(importApplyServiceProvider).apply(
-            plan,
-            includeDuplicates: _includeDuplicates,
-          );
+      final result = await ref
+          .read(importApplyServiceProvider)
+          .apply(plan, includeDuplicates: _includeDuplicates);
       if (!mounted) return;
       // v2 L5 asset_detail_screen invalidate deseni — aşağı akış görünümleri
       // yeni yazılan varlık kayıtlarını hemen görsün.
@@ -652,24 +713,35 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       const SizedBox(height: LifeTokens.space3),
       Text(
         l10n.importResultSummary(
-            result.written, result.skippedDuplicates, result.skippedNoTarget),
+          result.written,
+          result.skippedDuplicates,
+          result.skippedNoTarget,
+        ),
         style: LifeType.body(context).copyWith(fontSize: 14),
       ),
       if (parts.isNotEmpty) ...[
         const SizedBox(height: LifeTokens.space2),
-        Text(l10n.importResultByKind(parts.join(' · ')),
-            style: LifeType.caption(context).copyWith(fontSize: 13)),
+        Text(
+          l10n.importResultByKind(parts.join(' · ')),
+          style: LifeType.caption(context).copyWith(fontSize: 13),
+        ),
       ],
       const SizedBox(height: LifeTokens.space5),
       Row(
         children: [
           Expanded(
-              child: LifeButton.ghost(
-                  label: l10n.importRestartCta, onPressed: _restart)),
+            child: LifeButton.ghost(
+              label: l10n.importRestartCta,
+              onPressed: _restart,
+            ),
+          ),
           const SizedBox(width: LifeTokens.space3),
           Expanded(
-              child: LifeButton.accent(
-                  label: l10n.importDoneCta, onPressed: () => context.pop())),
+            child: LifeButton.accent(
+              label: l10n.importDoneCta,
+              onPressed: () => context.pop(),
+            ),
+          ),
         ],
       ),
     ];
@@ -712,20 +784,24 @@ class ImportDrivvoUnsupportedCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: LifeTokens.bgInset,
+        color: LifePalette.of(context).bgInset,
         borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-        border: Border.all(color: LifeTokens.line),
+        border: Border.all(color: LifePalette.of(context).line),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.info_outline,
-              color: LifeTokens.inkTertiary, size: 20),
+          Icon(
+            Icons.info_outline,
+            color: LifePalette.of(context).inkTertiary,
+            size: 20,
+          ),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(message,
-                style:
-                    LifeType.body(context).copyWith(fontSize: 14, height: 1.5)),
+            child: Text(
+              message,
+              style: LifeType.body(context).copyWith(fontSize: 14, height: 1.5),
+            ),
           ),
         ],
       ),
@@ -763,8 +839,10 @@ class ImportDaylioMoodMappingSection extends StatelessWidget {
       children: [
         Text(l10n.importMoodMapTitle, style: LifeType.h2(context)),
         const SizedBox(height: LifeTokens.space2),
-        Text(l10n.importMoodMapSub,
-            style: LifeType.caption(context).copyWith(fontSize: 13)),
+        Text(
+          l10n.importMoodMapSub,
+          style: LifeType.caption(context).copyWith(fontSize: 13),
+        ),
         const SizedBox(height: LifeTokens.space4),
         for (final label in unresolvedLabels) ...[
           DropdownButtonFormField<int?>(
@@ -772,7 +850,9 @@ class ImportDaylioMoodMappingSection extends StatelessWidget {
             decoration: InputDecoration(labelText: label),
             items: [
               DropdownMenuItem(
-                  value: null, child: Text(l10n.importMoodMapSkip)),
+                value: null,
+                child: Text(l10n.importMoodMapSkip),
+              ),
               DropdownMenuItem(value: 1, child: Text(l10n.importMoodLevel1)),
               DropdownMenuItem(value: 2, child: Text(l10n.importMoodLevel2)),
               DropdownMenuItem(value: 3, child: Text(l10n.importMoodLevel3)),
@@ -785,7 +865,9 @@ class ImportDaylioMoodMappingSection extends StatelessWidget {
         ],
         const SizedBox(height: LifeTokens.space2),
         LifeButton.accent(
-            label: l10n.importMoodMapContinue, onPressed: onContinue),
+          label: l10n.importMoodMapContinue,
+          onPressed: onContinue,
+        ),
       ],
     );
   }
@@ -826,7 +908,8 @@ class ImportPreviewSection extends StatelessWidget {
   final List<String> habitNames;
   final List<Routine> routines;
   final Map<String, String> routineIdByHabit;
-  final void Function(String habitName, String? routineId) onHabitRoutineChanged;
+  final void Function(String habitName, String? routineId)
+  onHabitRoutineChanged;
   final bool includeDuplicates;
   final ValueChanged<bool> onIncludeDuplicatesChanged;
   final bool saving;
@@ -839,38 +922,48 @@ class ImportPreviewSection extends StatelessWidget {
     final applyCount = currentPlan == null
         ? 0
         : currentPlan.items
-            .where((i) => i.decision == ImportRowDecision.apply)
-            .length;
+              .where((i) => i.decision == ImportRowDecision.apply)
+              .length;
     final duplicateCount = currentPlan == null
         ? 0
         : currentPlan.items
-            .where((i) => i.decision == ImportRowDecision.duplicate)
-            .length;
+              .where((i) => i.decision == ImportRowDecision.duplicate)
+              .length;
     final noTargetCount = currentPlan == null
         ? 0
         : currentPlan.items
-            .where((i) => i.decision == ImportRowDecision.noTarget)
-            .length;
+              .where((i) => i.decision == ImportRowDecision.noTarget)
+              .length;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l10n.importFormatDetected(_formatLabel(l10n, report.format)),
-            style: LifeType.sectionLabel(context)),
+        Text(
+          l10n.importFormatDetected(_formatLabel(l10n, report.format)),
+          style: LifeType.sectionLabel(context),
+        ),
         const SizedBox(height: LifeTokens.space2),
-        Text(l10n.importPreviewCounts(report.rows.length, report.errors.length),
-            style: LifeType.body(context).copyWith(fontSize: 14)),
+        Text(
+          l10n.importPreviewCounts(report.rows.length, report.errors.length),
+          style: LifeType.body(context).copyWith(fontSize: 14),
+        ),
         if (report.warnings.contains('multiVehicleFirstOnly')) ...[
           const SizedBox(height: LifeTokens.space2),
-          Text(l10n.importWarnMultiVehicle,
-              style:
-                  LifeType.caption(context).copyWith(color: LifeTokens.warning)),
+          Text(
+            l10n.importWarnMultiVehicle,
+            style: LifeType.caption(
+              context,
+            ).copyWith(color: LifePalette.of(context).warning),
+          ),
         ],
         if (report.warnings.contains('multiMoodDayCollapsed')) ...[
           const SizedBox(height: LifeTokens.space2),
-          Text(l10n.importWarnMultiMood,
-              style:
-                  LifeType.caption(context).copyWith(color: LifeTokens.warning)),
+          Text(
+            l10n.importWarnMultiMood,
+            style: LifeType.caption(
+              context,
+            ).copyWith(color: LifePalette.of(context).warning),
+          ),
         ],
         if (report.errors.isNotEmpty) ...[
           const SizedBox(height: LifeTokens.space3),
@@ -879,14 +972,18 @@ class ImportPreviewSection extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 2),
               child: Text(
                 l10n.importErrorLine(e.line, _reasonLabel(l10n, e.reason)),
-                style: LifeType.caption(context)
-                    .copyWith(fontSize: 12, color: LifeTokens.danger),
+                style: LifeType.caption(
+                  context,
+                ).copyWith(fontSize: 12, color: LifePalette.of(context).danger),
               ),
             ),
         ],
         const SizedBox(height: LifeTokens.space5),
         if (needsVehicleTarget) ...[
-          Text(l10n.importTargetVehicleLabel, style: LifeType.sectionLabel(context)),
+          Text(
+            l10n.importTargetVehicleLabel,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: LifeTokens.space2),
           if (vehicles.isEmpty)
             EmptyState(
@@ -897,7 +994,9 @@ class ImportPreviewSection extends StatelessWidget {
           else
             DropdownButtonFormField<String?>(
               initialValue: targetAssetId,
-              decoration: InputDecoration(labelText: l10n.importTargetVehicleLabel),
+              decoration: InputDecoration(
+                labelText: l10n.importTargetVehicleLabel,
+              ),
               items: [
                 for (final v in vehicles)
                   DropdownMenuItem(value: v.id, child: Text(v.name)),
@@ -907,14 +1006,20 @@ class ImportPreviewSection extends StatelessWidget {
           const SizedBox(height: LifeTokens.space5),
         ],
         if (habitNames.isNotEmpty) ...[
-          Text(l10n.importTargetHabitsTitle, style: LifeType.sectionLabel(context)),
+          Text(
+            l10n.importTargetHabitsTitle,
+            style: LifeType.sectionLabel(context),
+          ),
           const SizedBox(height: LifeTokens.space2),
           for (final habit in habitNames) ...[
             DropdownButtonFormField<String?>(
               initialValue: routineIdByHabit[habit],
               decoration: InputDecoration(labelText: habit),
               items: [
-                DropdownMenuItem(value: null, child: Text(l10n.importSkipHabit)),
+                DropdownMenuItem(
+                  value: null,
+                  child: Text(l10n.importSkipHabit),
+                ),
                 for (final r in routines)
                   DropdownMenuItem(value: r.id, child: Text(r.name)),
               ],
@@ -925,20 +1030,28 @@ class ImportPreviewSection extends StatelessWidget {
         ],
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: Text(l10n.importIncludeDuplicates,
-              style: LifeType.body(context).copyWith(fontSize: 14)),
+          title: Text(
+            l10n.importIncludeDuplicates,
+            style: LifeType.body(context).copyWith(fontSize: 14),
+          ),
           value: includeDuplicates,
-          activeThumbColor: LifeTokens.accent,
+          activeThumbColor: LifePalette.of(context).accent,
           onChanged: onIncludeDuplicatesChanged,
         ),
         if (includeDuplicates)
-          Text(l10n.importIncludeDuplicatesWarn,
-              style: LifeType.caption(context)
-                  .copyWith(fontSize: 12, color: LifeTokens.warning)),
+          Text(
+            l10n.importIncludeDuplicatesWarn,
+            style: LifeType.caption(
+              context,
+            ).copyWith(fontSize: 12, color: LifePalette.of(context).warning),
+          ),
         const SizedBox(height: LifeTokens.space4),
-        Text(l10n.importPlanSummary(applyCount, duplicateCount, noTargetCount),
-            style: LifeType.body(context)
-                .copyWith(fontSize: 14, fontWeight: FontWeight.w600)),
+        Text(
+          l10n.importPlanSummary(applyCount, duplicateCount, noTargetCount),
+          style: LifeType.body(
+            context,
+          ).copyWith(fontSize: 14, fontWeight: FontWeight.w600),
+        ),
         const SizedBox(height: LifeTokens.space3),
         if (currentPlan != null)
           for (final item in currentPlan.items.take(30))
@@ -954,7 +1067,11 @@ class ImportPreviewSection extends StatelessWidget {
     );
   }
 
-  Widget _rowTile(BuildContext context, AppLocalizations l10n, ImportPlanItem item) {
+  Widget _rowTile(
+    BuildContext context,
+    AppLocalizations l10n,
+    ImportPlanItem item,
+  ) {
     final row = item.row;
     final badgeLabel = switch (item.decision) {
       ImportRowDecision.apply => l10n.importDecisionApply,
@@ -962,31 +1079,43 @@ class ImportPreviewSection extends StatelessWidget {
       ImportRowDecision.noTarget => l10n.importDecisionNoTarget,
     };
     final badgeColor = switch (item.decision) {
-      ImportRowDecision.apply => LifeTokens.success,
-      ImportRowDecision.duplicate => LifeTokens.warning,
-      ImportRowDecision.noTarget => LifeTokens.inkTertiary,
+      ImportRowDecision.apply => LifePalette.of(context).success,
+      ImportRowDecision.duplicate => LifePalette.of(context).warning,
+      ImportRowDecision.noTarget => LifePalette.of(context).inkTertiary,
     };
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: LifeTokens.line)),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: LifePalette.of(context).line)),
       ),
       child: Row(
         children: [
           SizedBox(
             width: 88,
-            child: Text(_fmtDate(row.date), style: LifeType.numCaption(context)),
+            child: Text(
+              _fmtDate(row.date),
+              style: LifeType.numCaption(context),
+            ),
           ),
           Expanded(
-            child: Text(_kindNoun(l10n, row.kind),
-                style: LifeType.body(context).copyWith(fontSize: 13)),
+            child: Text(
+              _kindNoun(l10n, row.kind),
+              style: LifeType.body(context).copyWith(fontSize: 13),
+            ),
           ),
-          Text(_rowValue(row),
-              style: LifeType.numInline(context).copyWith(fontSize: 13)),
+          Text(
+            _rowValue(row),
+            style: LifeType.numInline(context).copyWith(fontSize: 13),
+          ),
           const SizedBox(width: 8),
-          Text(badgeLabel,
-              style: LifeType.caption(context).copyWith(
-                  fontSize: 11, color: badgeColor, fontWeight: FontWeight.w600)),
+          Text(
+            badgeLabel,
+            style: LifeType.caption(context).copyWith(
+              fontSize: 11,
+              color: badgeColor,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ],
       ),
     );
@@ -996,33 +1125,33 @@ class ImportPreviewSection extends StatelessWidget {
 // ── Paylaşılan yardımcılar ───────────────────────────────────────────────
 
 String _reasonLabel(AppLocalizations l10n, String reason) => switch (reason) {
-      'badDate' => l10n.importReasonBadDate,
-      'badNumber' => l10n.importReasonBadNumber,
-      'missingField' => l10n.importReasonMissingField,
-      'unknownMood' => l10n.importReasonUnknownMood,
-      'emptyRow' => l10n.importReasonEmptyRow,
-      'tooFewColumns' => l10n.importReasonTooFewColumns,
-      'ambiguousNumber' => l10n.importReasonAmbiguousNumber,
-      _ => reason,
-    };
+  'badDate' => l10n.importReasonBadDate,
+  'badNumber' => l10n.importReasonBadNumber,
+  'missingField' => l10n.importReasonMissingField,
+  'unknownMood' => l10n.importReasonUnknownMood,
+  'emptyRow' => l10n.importReasonEmptyRow,
+  'tooFewColumns' => l10n.importReasonTooFewColumns,
+  'ambiguousNumber' => l10n.importReasonAmbiguousNumber,
+  _ => reason,
+};
 
 String _formatLabel(AppLocalizations l10n, String format) => switch (format) {
-      'fuelio' => l10n.importFormatFuelio,
-      'daylio' => l10n.importFormatDaylio,
-      'loopHabits' => l10n.importFormatLoopHabits,
-      'genericFinance' => l10n.importFormatGenericFinance,
-      'drivvo' => l10n.importFormatDrivvo,
-      _ => format,
-    };
+  'fuelio' => l10n.importFormatFuelio,
+  'daylio' => l10n.importFormatDaylio,
+  'loopHabits' => l10n.importFormatLoopHabits,
+  'genericFinance' => l10n.importFormatGenericFinance,
+  'drivvo' => l10n.importFormatDrivvo,
+  _ => format,
+};
 
 String _kindNoun(AppLocalizations l10n, ImportRowKind kind) => switch (kind) {
-      ImportRowKind.financeExpense => l10n.importKindFinanceExpense,
-      ImportRowKind.financeIncome => l10n.importKindFinanceIncome,
-      ImportRowKind.mood => l10n.importKindMood,
-      ImportRowKind.fuelRecord => l10n.importKindFuelRecord,
-      ImportRowKind.costRecord => l10n.importKindCostRecord,
-      ImportRowKind.habitCheck => l10n.importKindHabitCheck,
-    };
+  ImportRowKind.financeExpense => l10n.importKindFinanceExpense,
+  ImportRowKind.financeIncome => l10n.importKindFinanceIncome,
+  ImportRowKind.mood => l10n.importKindMood,
+  ImportRowKind.fuelRecord => l10n.importKindFuelRecord,
+  ImportRowKind.costRecord => l10n.importKindCostRecord,
+  ImportRowKind.habitCheck => l10n.importKindHabitCheck,
+};
 
 String _fmtDate(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';

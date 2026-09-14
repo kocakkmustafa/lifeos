@@ -16,10 +16,67 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
+// SDK 9.22.0's protocol transaction requires this internal tracer. The fixture
+// never initializes Sentry, finishes its root span, or installs a transport.
+// sentry is pinned transitively by sentry_flutter in pubspec.lock.
+// ignore: implementation_imports, depend_on_referenced_packages
+import 'package:sentry/src/noop_hub.dart';
+// ignore: implementation_imports, depend_on_referenced_packages
+import 'package:sentry/src/sentry_tracer.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 import 'package:lifeos/core/services/sentry_privacy_gate.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+
+Future<SentryTransaction> _transaction({bool sampled = true}) async {
+  // ignore: invalid_use_of_internal_member
+  final tracer = SentryTracer(
+    SentryTransactionContext(
+      'synthetic screen load',
+      'ui.load',
+      description: 'screen rendering',
+      traceId: SentryId.fromId('11111111111111111111111111111111'),
+      spanId: SpanId.fromId('2222222222222222'),
+      parentSpanId: SpanId.fromId('3333333333333333'),
+      samplingDecision: SentryTracesSamplingDecision(sampled),
+      origin: 'manual.test',
+    ),
+    NoOpHub(),
+    startTimestamp: DateTime.utc(2026, 1, 1),
+  );
+  tracer.setData('diagnostic', 'seeded-root-secret');
+  tracer.status = const SpanStatus.ok();
+  final child = tracer.startChild(
+    'ui.layout',
+    startTimestamp: DateTime.utc(2026, 1, 1, 0, 0, 1),
+  );
+  await child.finish(endTimestamp: DateTime.utc(2026, 1, 1, 0, 0, 2));
+  final transaction = SentryTransaction(
+    tracer,
+    eventId: SentryId.fromId('44444444444444444444444444444444'),
+    timestamp: DateTime.utc(2026, 1, 1, 0, 0, 3),
+    user: SentryUser(id: 'seeded-user', email: 'seeded@example.invalid'),
+    request: SentryRequest(
+      url:
+          'https://seeded-user:seeded-pass@provider.invalid:8443/path'
+          '?token=seeded-query#seeded-fragment',
+      method: 'POST',
+      queryString: 'token=seeded-query',
+      fragment: 'seeded-fragment',
+      cookies: 'seeded-cookie',
+      headers: const {'authorization': 'seeded-header'},
+      data: const {'diagnostic': 'seeded-body'},
+      env: const {'diagnostic': 'seeded-env'},
+    ),
+    measurements: {'frames': SentryMeasurement('frames', 12)},
+  );
+  transaction.contexts['custom'] = {'diagnostic': 'seeded-context'};
+  transaction.fingerprint = ['seeded-fingerprint'];
+  transaction.contexts.trace!.replayId = SentryId.fromId(
+    '55555555555555555555555555555555',
+  );
+  return transaction;
+}
 
 void main() {
   group('LIFEOS-P0-01 — Sentry gizlilik kapıları', () {
@@ -40,6 +97,209 @@ void main() {
       await tempDir.delete(recursive: true);
     });
 
+    test('private automatic print/native collection is disabled at boot', () {
+      expect(options.enablePrintBreadcrumbs, isFalse);
+      expect(options.enableAutoNativeBreadcrumbs, isFalse);
+      expect(options.enableAppLifecycleBreadcrumbs, isTrue);
+      expect(options.beforeBreadcrumb, isNotNull);
+    });
+
+    test(
+      'scope breadcrumb ingestion is consent gated and strips private text',
+      () async {
+        expect(options.beforeBreadcrumb, isNotNull);
+        final scope = Scope(options);
+        final lifecycle = Breadcrumb(
+          category: 'app.lifecycle',
+          type: 'navigation',
+          data: {'state': 'resumed'},
+          message: 'seeded-private',
+        );
+        await scope.addBreadcrumb(lifecycle);
+        expect(scope.breadcrumbs, isEmpty);
+        await HiveService.writeCrashReportingEnabled(true);
+        await scope.addBreadcrumb(
+          Breadcrumb.console(message: 'seeded-journal'),
+        );
+        await scope.addBreadcrumb(lifecycle);
+        expect(scope.breadcrumbs, hasLength(1));
+        expect(scope.breadcrumbs.single.message, isNull);
+        expect(scope.breadcrumbs.single.data, {'state': 'resumed'});
+        await HiveService.writeCrashReportingEnabled(false);
+        await scope.addBreadcrumb(lifecycle);
+        expect(scope.breadcrumbs, hasLength(1));
+      },
+    );
+
+    for (final kind in ['error', 'transaction']) {
+      test(
+        '$kind filters direct breadcrumbs without mutating source objects',
+        () async {
+          await HiveService.writeCrashReportingEnabled(true);
+          final safeTime = DateTime.utc(2026, 9, 13);
+          final lifecycle = Breadcrumb.fromJson({
+            'timestamp': safeTime.toIso8601String(),
+            'category': 'app.lifecycle',
+            'type': 'navigation',
+            'level': 'warning',
+            'message': 'seeded-free-text',
+            'data': {'state': 'paused', 'innocent': 'seeded-nested'},
+            'innocent_unknown': {'value': 'seeded-unknown'},
+          });
+          final sourceJson = lifecycle.toJson();
+          final event = kind == 'transaction'
+              ? await _transaction()
+              : SentryEvent();
+          event.breadcrumbs = [
+            for (final category in [
+              'console',
+              'http',
+              'navigation',
+              'ui.click',
+              'custom',
+            ])
+              Breadcrumb(
+                category: category,
+                type: 'debug',
+                message: 'seeded-message',
+                data: {'value': 'seeded-private'},
+              ),
+            lifecycle,
+          ];
+          final result = kind == 'transaction'
+              ? await options.beforeSendTransaction!(
+                  event as SentryTransaction,
+                  Hint(),
+                )
+              : await options.beforeSend!(event, Hint());
+          expect(result, same(event));
+          expect(result!.breadcrumbs, hasLength(1));
+          final crumb = result.breadcrumbs!.single;
+          expect(crumb, isNot(same(lifecycle)));
+          expect(crumb.toJson(), {
+            'timestamp': sourceJson['timestamp'],
+            'category': 'app.lifecycle',
+            'type': 'navigation',
+            'level': 'info',
+            'data': {'state': 'paused'},
+          });
+          expect(result.toJson().toString(), isNot(contains('seeded-')));
+          expect(lifecycle.toJson(), sourceJson);
+        },
+      );
+    }
+
+    test(
+      'breadcrumb allowlist accepts only exact finite lifecycle states',
+      () async {
+        await HiveService.writeCrashReportingEnabled(true);
+        expect(options.beforeBreadcrumb, isNotNull);
+        expect(options.beforeBreadcrumb!(null, Hint()), isNull);
+        expect(
+          options.beforeBreadcrumb!(
+            Breadcrumb(category: 'app.lifecycle', type: 'navigation'),
+            Hint(),
+          ),
+          isNull,
+        );
+        for (final state in [
+          'resumed',
+          'inactive',
+          'paused',
+          'detached',
+          'hidden',
+        ]) {
+          final result = options.beforeBreadcrumb!(
+            Breadcrumb(
+              category: 'app.lifecycle',
+              type: 'navigation',
+              data: {'state': state, 'text': 'seeded-secret'},
+            ),
+            Hint(),
+          );
+          expect(result!.data, {'state': state});
+        }
+        for (final state in <Object?>[
+          null,
+          1,
+          true,
+          ['paused'],
+          {'state': 'paused'},
+          'Paused',
+          'paused seeded-private',
+          'AppLifecycleState.paused',
+        ]) {
+          expect(
+            options.beforeBreadcrumb!(
+              Breadcrumb(
+                category: 'app.lifecycle',
+                type: 'navigation',
+                data: {'state': state},
+              ),
+              Hint(),
+            ),
+            isNull,
+          );
+        }
+        expect(
+          options.beforeBreadcrumb!(
+            Breadcrumb(
+              category: 'app.lifecycle',
+              type: 'seeded-private',
+              data: {'state': 'paused'},
+            ),
+            Hint(),
+          ),
+          isNull,
+        );
+      },
+    );
+
+    test(
+      'lazy cast errors cannot restore raw breadcrumbs through SDK fallback',
+      () async {
+        await HiveService.writeCrashReportingEnabled(true);
+        final malformed = Breadcrumb(
+          category: 'app.lifecycle',
+          type: 'navigation',
+          message: 'seeded-private-message',
+          data: <String, Object>{'state': 123}.cast<String, String>(),
+        );
+        final scope = Scope(options);
+        await scope.addBreadcrumb(malformed);
+        expect(scope.breadcrumbs, isEmpty);
+        for (final event in [SentryEvent(), await _transaction()]) {
+          event.breadcrumbs = [malformed];
+          final result = event is SentryTransaction
+              ? await options.beforeSendTransaction!(event, Hint())
+              : await options.beforeSend!(event, Hint());
+          expect(result, same(event));
+          expect(result!.breadcrumbs, isEmpty);
+          expect(result.toJson().toString(), isNot(contains('seeded-')));
+        }
+      },
+    );
+
+    test(
+      'unavailable or malformed consent cannot leak through breadcrumb callback errors',
+      () async {
+        expect(options.beforeBreadcrumb, isNotNull);
+        final crumb = Breadcrumb(
+          category: 'app.lifecycle',
+          type: 'navigation',
+          data: {'state': 'resumed'},
+        );
+        await HiveService.writeAppMeta({'crashReportingEnabled': 'true'});
+        expect(options.beforeBreadcrumb!(crumb, Hint()), isNull);
+        await Hive.close();
+        expect(options.beforeBreadcrumb!(crumb, Hint()), isNull);
+        expect(
+          await options.beforeSend!(SentryEvent(breadcrumbs: [crumb]), Hint()),
+          isNull,
+        );
+      },
+    );
+
     test(
       'enableAutoSessionTracking kalıcı kapalı — consent durumundan bağımsız',
       () {
@@ -49,6 +309,7 @@ void main() {
         // bu noktada henüz açık olmayabileceği için consent okunarak
         // koşullu bırakılamaz (bkz. sentry_privacy_gate.dart yorum).
         expect(options.enableAutoSessionTracking, isFalse);
+        expect(options.sendDefaultPii, isFalse);
       },
     );
 
@@ -123,13 +384,162 @@ void main() {
       },
     );
 
-    test('beforeSendTransaction aynı consent mantığını uygular', () async {
-      expect(HiveService.readCrashReportingEnabled(), isFalse);
-      expect(
-        options.beforeSendTransaction,
-        isNotNull,
-        reason: 'performans transaction\'ları da aynı kapıdan geçmeli',
+    test(
+      'beforeSendTransaction defaults to dropping populated events',
+      () async {
+        expect(HiveService.readCrashReportingEnabled(), isFalse);
+        expect(
+          await options.beforeSendTransaction!(await _transaction(), Hint()),
+          isNull,
+        );
+      },
+    );
+
+    for (final sampled in [true, false]) {
+      test(
+        'transaction envelope is redacted; trace survives (sampled=$sampled)',
+        () async {
+          await HiveService.writeCrashReportingEnabled(true);
+          final transaction = await _transaction(sampled: sampled);
+          final before = transaction.toJson();
+          final traceBefore = transaction.contexts.trace!;
+          expect(
+            traceBefore.data,
+            containsPair('diagnostic', 'seeded-root-secret'),
+          );
+          expect(transaction.spans, hasLength(1));
+          expect(transaction.spans.single.finished, isTrue);
+          final result = await options.beforeSendTransaction!(
+            transaction,
+            Hint(),
+          );
+
+          expect(result, same(transaction));
+          expect(result!.user, isNull);
+          expect(result.request!.toJson(), {
+            'url': 'https://provider.invalid:8443/path',
+            'method': 'POST',
+          });
+          // ignore: deprecated_member_use
+          expect(result.extra, isNull);
+          expect(result.fingerprint, isNull);
+          expect(result.contexts.toJson().keys, ['trace']);
+          final traceAfter = result.contexts.trace!;
+          expect(traceAfter, isNot(same(traceBefore)));
+          expect(traceAfter.data, isNull);
+          expect(traceAfter.sampled, sampled);
+          expect(result.sampled, sampled);
+          final expectedTrace = Map<String, dynamic>.from(traceBefore.toJson())
+            ..remove('data');
+          expect(traceAfter.toJson(), expectedTrace);
+          final after = result.toJson();
+          for (final key in [
+            'event_id',
+            'type',
+            'transaction',
+            'timestamp',
+            'start_timestamp',
+            'spans',
+            'measurements',
+            'transaction_info',
+          ]) {
+            expect(after[key], before[key], reason: '$key must survive');
+          }
+          expect(after.toString(), isNot(contains('seeded-')));
+          expect(after.toString(), isNot(contains('seeded@example.invalid')));
+          // Clearing the envelope must not mutate the shared source trace data.
+          expect(
+            traceBefore.data,
+            containsPair('diagnostic', 'seeded-root-secret'),
+          );
+        },
       );
+    }
+
+    test(
+      'trace unknown fields cannot reintroduce redacted envelope keys',
+      () async {
+        await HiveService.writeCrashReportingEnabled(true);
+        final transaction = await _transaction();
+        transaction.contexts.trace = SentryTraceContext.fromJson({
+          'trace_id': '11111111111111111111111111111111',
+          'span_id': '2222222222222222',
+          'op': 'ui.load',
+          'user': {'email': 'seeded@example.invalid'},
+          'extra': {'diagnostic': 'seeded-unknown'},
+        });
+        final result = await options.beforeSendTransaction!(
+          transaction,
+          Hint(),
+        );
+        expect(
+          result!.contexts.trace!.toJson().keys,
+          unorderedEquals(['trace_id', 'span_id', 'op']),
+        );
+        expect(result.toJson().toString(), isNot(contains('seeded')));
+      },
+    );
+
+    test('consent revocation applies without recreating callbacks', () async {
+      await HiveService.writeCrashReportingEnabled(true);
+      expect(
+        await options.beforeSendTransaction!(await _transaction(), Hint()),
+        isNotNull,
+      );
+      await HiveService.writeCrashReportingEnabled(false);
+      expect(
+        await options.beforeSendTransaction!(await _transaction(), Hint()),
+        isNull,
+      );
+      expect(await options.beforeSend!(SentryEvent(), Hint()), isNull);
     });
+
+    for (final (url, expected) in <(String?, String?)>[
+      (null, null),
+      ('https://[invalid', null),
+      (
+        'https://provider.invalid:999999999999999999999999999999/path'
+            '?token=seeded-query',
+        null,
+      ),
+      ('/relative?token=seeded-query#seeded-fragment', '/relative'),
+    ]) {
+      test('both callbacks safely sanitize request URL $url', () async {
+        await HiveService.writeCrashReportingEnabled(true);
+        final transaction = await _transaction();
+        transaction.request = SentryRequest(url: url, method: 'GET');
+        final event = SentryEvent(
+          request: SentryRequest(url: url, method: 'GET'),
+          contexts: Contexts()..['custom'] = {'value': 'seeded-context'},
+          fingerprint: ['seeded-fingerprint'],
+        );
+        for (final result in [
+          await options.beforeSend!(event, Hint()),
+          await options.beforeSendTransaction!(transaction, Hint()),
+        ]) {
+          expect(result, isNotNull);
+          expect(result!.request!.url, expected);
+          expect(result.request!.method, 'GET');
+          expect(result.toJson().toString(), isNot(contains('seeded')));
+        }
+      });
+    }
+
+    test(
+      'a transaction with an absent trace is still safely sanitized',
+      () async {
+        await HiveService.writeCrashReportingEnabled(true);
+        final transaction = await _transaction();
+        transaction.contexts = Contexts();
+        final result = await options.beforeSendTransaction!(
+          transaction,
+          Hint(),
+        );
+        expect(result, same(transaction));
+        expect(result!.sampled, isFalse);
+        expect(result.contexts.trace, isNull);
+        expect(result.toJson().toString(), isNot(contains('seeded')));
+      },
+    );
   });
 }
