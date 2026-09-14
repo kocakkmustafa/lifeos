@@ -16,33 +16,36 @@ class MentorPersonaScreen extends ConsumerWidget {
 
   // `id` (MentorPersona enum) is the stored/compared identity; only the
   // displayed `name` is localized — resolved by id in [_personaName].
-  // `samples` stay as-is (no localization keys defined for them).
-  static List<_PersonaInfo> _personas(BuildContext context) => <_PersonaInfo>[
-    _PersonaInfo(
-      id: MentorPersona.calm,
-      color: LifePalette.of(context).success,
-      samples: [
-        '"Dün az uyumuşsun. Bugün kendine biraz alan ver, sert antrenmanı yarına bırakalım."',
-        '"Bunu yaparsan dünden iyi olursun. Acelen yok."',
-      ],
-    ),
-    _PersonaInfo(
-      id: MentorPersona.tough,
-      color: LifePalette.of(context).warning,
-      samples: [
-        '"3 gündür antrenman atlıyorsun. Bahane değil, ayakkabıyı giy."',
-        '"Hedefin 80 kg\'a inmek mi, yoksa söylemek mi? Karar ver."',
-      ],
-    ),
-    _PersonaInfo(
-      id: MentorPersona.stoic,
-      color: LifePalette.of(context).domainLife,
-      samples: [
-        '"Uyku elinde olan bir şey değildi. Bugün elinde olan şeye bak."',
-        '"Disiplin, kendine verdiğin sözleri tutmaktır. Bir sözüne dön."',
-      ],
-    ),
-  ];
+  // Samples demonstrate a tone, never an observation about this user.
+  static List<_PersonaInfo> _personas(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return <_PersonaInfo>[
+      _PersonaInfo(
+        id: MentorPersona.calm,
+        color: LifePalette.of(context).success,
+        samples: [
+          l10n.settingsMentorCalmSample1,
+          l10n.settingsMentorCalmSample2,
+        ],
+      ),
+      _PersonaInfo(
+        id: MentorPersona.tough,
+        color: LifePalette.of(context).warning,
+        samples: [
+          l10n.settingsMentorToughSample1,
+          l10n.settingsMentorToughSample2,
+        ],
+      ),
+      _PersonaInfo(
+        id: MentorPersona.stoic,
+        color: LifePalette.of(context).domainLife,
+        samples: [
+          l10n.settingsMentorStoicSample1,
+          l10n.settingsMentorStoicSample2,
+        ],
+      ),
+    ];
+  }
 
   /// Localized display name for a persona (storage/compare use the enum id).
   static String _personaName(AppLocalizations l10n, MentorPersona id) {
@@ -248,6 +251,11 @@ class _PersonaCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 10),
+            Text(
+              AppLocalizations.of(context)!.settingsMentorSampleLabel,
+              style: LifeType.sectionLabel(context),
+            ),
+            const SizedBox(height: 8),
             for (var i = 0; i < info.samples.length; i++) ...[
               if (i > 0) const SizedBox(height: 8),
               Padding(

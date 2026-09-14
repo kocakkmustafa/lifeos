@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/features/brain/presentation/brain_privacy_boundary.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -24,14 +25,23 @@ import 'package:lifeos/shared/design/tokens.dart';
 /// kaydırılabilir form, async durum `setState` ile; renk/tipo yalnız tokens'tan.
 /// Beyin domain/data/integration mantığına DOKUNMAZ — yalnız seeder'ı + facade'i
 /// (brainServiceProvider) + repo'yu kullanır.
-class BrainSetupScreen extends ConsumerStatefulWidget {
+class BrainSetupScreen extends StatelessWidget {
   const BrainSetupScreen({super.key});
 
   @override
-  ConsumerState<BrainSetupScreen> createState() => _BrainSetupScreenState();
+  Widget build(BuildContext context) =>
+      const BrainPrivacyBoundary(child: _BrainSetupBody());
 }
 
-class _BrainSetupScreenState extends ConsumerState<BrainSetupScreen> {
+class _BrainSetupBody extends ConsumerStatefulWidget {
+  const _BrainSetupBody();
+
+  @override
+  ConsumerState<_BrainSetupBody> createState() => _BrainSetupScreenState();
+}
+
+class _BrainSetupScreenState extends ConsumerState<_BrainSetupBody>
+    with BrainPrivateState {
   // Sağlık profili — 4 ayrı büyüyen etiket listesi.
   final List<String> _diseases = <String>[];
   final List<String> _allergies = <String>[];
@@ -59,7 +69,7 @@ class _BrainSetupScreenState extends ConsumerState<BrainSetupScreen> {
 
   // ── Beynimi oluştur ────────────────────────────────────────────────
   Future<void> _seed() async {
-    if (_seeding) return;
+    if (_seeding || !brainIsCurrent) return;
     FocusScope.of(context).unfocus();
 
     // await öncesi messenger + router'ı yakala (context.mounted güvenliği).
@@ -116,7 +126,7 @@ class _BrainSetupScreenState extends ConsumerState<BrainSetupScreen> {
       // Beyin patlamaz: hata olsa da o ana dek yazılan hücreler kalır.
     }
 
-    if (!mounted) return;
+    if (!brainIsCurrent) return;
     setState(() {
       _seeding = false;
       _seededCount = count;
@@ -141,7 +151,7 @@ class _BrainSetupScreenState extends ConsumerState<BrainSetupScreen> {
     // Kısa bir başarı anı sonrası ana sayfaya geç (uyarı okunabilsin diye
     // düşüş kipinde daha uzun beklenir).
     await Future<void>.delayed(Duration(milliseconds: degraded ? 2500 : 700));
-    if (!mounted) return;
+    if (!brainIsCurrent) return;
     router.go('/today');
   }
 

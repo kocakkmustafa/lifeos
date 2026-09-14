@@ -64,18 +64,29 @@ part 'app_database.g.dart';
 ])
 class AppDatabase extends _$AppDatabase {
   /// Production constructor — uses the centralized [createAppDatabase] factory.
-  AppDatabase() : super(createAppDatabase());
+  AppDatabase() : this._(DbInstanceRegistration());
 
-  /// For testing only — bypasses encryption and instance guard.
-  AppDatabase.forTesting(super.e);
+  AppDatabase._(this._registration)
+    : super(createAppDatabase(registration: _registration!));
+
+  /// Injected executor for tests/migrations; no canonical registration by
+  /// default. Lifecycle tests may explicitly supply an owned registration.
+  AppDatabase.forTesting(super.e, [this._registration]);
+
+  final DbInstanceRegistration? _registration;
+  Future<void>? _closeFuture;
 
   @override
   int get schemaVersion => 21;
 
   @override
-  Future<void> close() {
-    DbInstanceGuard.onClose();
-    return super.close();
+  Future<void> close() => _closeFuture ??= _closeOnce();
+
+  Future<void> _closeOnce() async {
+    await super.close();
+    // Do not announce closure while the native executor is still closing,
+    // or if it failed. Cache both success and failure for repeated callers.
+    _registration?.dispose();
   }
 
   @override

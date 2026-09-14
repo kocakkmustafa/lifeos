@@ -2,10 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/features/finance/data/models/finance_models.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/storage/private_data_lifetime.dart';
 
 /// Offline-first repository for Finance data.
 /// Three Hive boxes: entries, portfolio assets, portfolio snapshots.
 class FinanceRepository {
+  final _lifetime = PrivateDataLifetime();
   static const String entriesBoxName = 'finance_daily_entries';
   static const String assetsBoxName = 'finance_portfolio_assets';
   static const String snapshotsBoxName = 'finance_portfolio_snapshots';
@@ -14,24 +16,31 @@ class FinanceRepository {
   Box<Map>? _assetsBox;
   Box<Map>? _snapshotsBox;
 
-  Future<void> ensureBoxOpen() async {
+  Future<void> ensureBoxOpen() => _lifetime.run(_ensureBoxOpen);
+
+  Future<void> _ensureBoxOpen() async {
+    _lifetime.checkCurrent();
     _entriesBox ??= Hive.isBoxOpen(entriesBoxName)
         ? Hive.box<Map>(entriesBoxName)
         : await EncryptedBoxOpener.open<Map>(entriesBoxName);
+    _lifetime.checkCurrent();
     _assetsBox ??= Hive.isBoxOpen(assetsBoxName)
         ? Hive.box<Map>(assetsBoxName)
         : await EncryptedBoxOpener.open<Map>(assetsBoxName);
+    _lifetime.checkCurrent();
     _snapshotsBox ??= Hive.isBoxOpen(snapshotsBoxName)
         ? Hive.box<Map>(snapshotsBoxName)
         : await EncryptedBoxOpener.open<Map>(snapshotsBoxName);
   }
 
   bool get isReady =>
+      _lifetime.isCurrent &&
       (_entriesBox?.isOpen ?? false) &&
       (_assetsBox?.isOpen ?? false) &&
       (_snapshotsBox?.isOpen ?? false);
 
   Box<Map> get _entries {
+    _lifetime.checkCurrent();
     if (_entriesBox == null) {
       throw StateError(
         'FinanceRepository: _entriesBox is null. '
@@ -42,6 +51,7 @@ class FinanceRepository {
   }
 
   Box<Map> get _assets {
+    _lifetime.checkCurrent();
     if (_assetsBox == null) {
       throw StateError(
         'FinanceRepository: _assetsBox is null. '
@@ -52,6 +62,7 @@ class FinanceRepository {
   }
 
   Box<Map> get _snapshots {
+    _lifetime.checkCurrent();
     if (_snapshotsBox == null) {
       throw StateError(
         'FinanceRepository: _snapshotsBox is null. '
@@ -63,12 +74,13 @@ class FinanceRepository {
 
   // ── ENTRIES ────────────────────────────────────────────────────
 
-  Future<DailyFinanceEntry> addEntry(DailyFinanceEntry entry) async {
-    await ensureBoxOpen();
-    await _entries.put(entry.id, entry.toJson());
-    debugPrint('FinanceRepo: Added ${entry.type} ₺${entry.amount}');
-    return entry;
-  }
+  Future<DailyFinanceEntry> addEntry(DailyFinanceEntry entry) =>
+      _lifetime.run(() async {
+        await _ensureBoxOpen();
+        await _entries.put(entry.id, entry.toJson());
+        debugPrint('FinanceRepo: Added entry');
+        return entry;
+      });
 
   List<DailyFinanceEntry> listEntriesByDate(DateTime date) {
     if (!isReady) return [];
@@ -85,17 +97,17 @@ class FinanceRepository {
             d.day == bucket.day) {
           results.add(DailyFinanceEntry.fromJson(map));
         }
-      } catch (e) {
-        debugPrint('FinanceRepo: corrupt entry $key: $e');
+      } catch (_) {
+        debugPrint('FinanceRepo: Skipped corrupt entry');
       }
     }
     return results;
   }
 
-  Future<void> deleteEntry(String id) async {
-    await ensureBoxOpen();
+  Future<void> deleteEntry(String id) => _lifetime.run(() async {
+    await _ensureBoxOpen();
     await _entries.delete(id);
-  }
+  });
 
   // ── PORTFOLIO ASSETS ───────────────────────────────────────────
 
@@ -107,32 +119,33 @@ class FinanceRepository {
       if (raw == null) continue;
       try {
         results.add(PortfolioAsset.fromJson(Map<String, dynamic>.from(raw)));
-      } catch (e) {
-        debugPrint('FinanceRepo: corrupt asset $key: $e');
+      } catch (_) {
+        debugPrint('FinanceRepo: Skipped corrupt asset');
       }
     }
     return results;
   }
 
-  Future<PortfolioAsset> saveAsset(PortfolioAsset asset) async {
-    await ensureBoxOpen();
-    await _assets.put(asset.id, asset.toJson());
-    return asset;
-  }
+  Future<PortfolioAsset> saveAsset(PortfolioAsset asset) =>
+      _lifetime.run(() async {
+        await _ensureBoxOpen();
+        await _assets.put(asset.id, asset.toJson());
+        return asset;
+      });
 
-  Future<void> increaseAssetValue(String assetId, double amount) async {
-    await ensureBoxOpen();
-    final raw = _assets.get(assetId);
-    if (raw == null) return;
-    final asset = PortfolioAsset.fromJson(Map<String, dynamic>.from(raw));
-    final updated = asset.copyWith(
-      currentValue: asset.currentValue + amount,
-      lastUpdated: DateTime.now(),
-    );
-    await _assets.put(assetId, updated.toJson());
-    debugPrint(
-        'FinanceRepo: Asset "${asset.name}" +₺$amount = ₺${updated.currentValue}');
-  }
+  Future<void> increaseAssetValue(String assetId, double amount) =>
+      _lifetime.run(() async {
+        await _ensureBoxOpen();
+        final raw = _assets.get(assetId);
+        if (raw == null) return;
+        final asset = PortfolioAsset.fromJson(Map<String, dynamic>.from(raw));
+        final updated = asset.copyWith(
+          currentValue: asset.currentValue + amount,
+          lastUpdated: DateTime.now(),
+        );
+        await _assets.put(assetId, updated.toJson());
+        debugPrint('FinanceRepo: Updated asset value');
+      });
 
   double totalPortfolioValue() {
     final assets = listAssets();
@@ -155,19 +168,24 @@ class FinanceRepository {
     return PortfolioSnapshot.fromJson(Map<String, dynamic>.from(raw));
   }
 
-  Future<void> saveSnapshot(PortfolioSnapshot snapshot) async {
-    await ensureBoxOpen();
-    await _snapshots.put(_snapshotKey(snapshot.date), snapshot.toJson());
-  }
+  Future<void> saveSnapshot(PortfolioSnapshot snapshot) =>
+      _lifetime.run(() async {
+        await _ensureBoxOpen();
+        await _snapshots.put(_snapshotKey(snapshot.date), snapshot.toJson());
+      });
 
   /// Ensures yesterday's snapshot exists for daily gain computation.
-  Future<void> ensureYesterdaySnapshot() async {
-    await ensureBoxOpen();
+  Future<void> ensureYesterdaySnapshot() => _lifetime.run(() async {
+    await _ensureBoxOpen();
+    _lifetime.checkCurrent();
     final yesterday = DateTime.now().subtract(const Duration(days: 1));
     final existing = getSnapshot(yesterday);
     if (existing != null) return;
     final total = totalPortfolioValue();
-    await saveSnapshot(PortfolioSnapshot(date: yesterday, totalValue: total));
-    debugPrint('FinanceRepo: Created yesterday snapshot ₺$total');
-  }
+    await _snapshots.put(
+      _snapshotKey(yesterday),
+      PortfolioSnapshot(date: yesterday, totalValue: total).toJson(),
+    );
+    debugPrint('FinanceRepo: Created yesterday snapshot');
+  });
 }

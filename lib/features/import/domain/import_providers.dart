@@ -16,8 +16,10 @@ import 'package:lifeos/features/import/domain/import_apply_service.dart';
 /// zaten gördüğü GERÇEK yüzeylerin tek-yazar servislerine bağlanır
 /// (quick_capture_providers.dart'taki _RiverpodSinks emsali).
 class _RiverpodImportSinks implements ImportSinks {
-  _RiverpodImportSinks(this._ref);
+  _RiverpodImportSinks(this._ref, this._brain, this._mood);
   final Ref _ref;
+  final BrainService _brain;
+  final MoodBrainController _mood;
 
   @override
   Future<void> addFinance(
@@ -27,7 +29,9 @@ class _RiverpodImportSinks implements ImportSinks {
     String? note,
     DateTime date,
   ) async {
-    await _ref.read(financeEntryServiceProvider).record(
+    await _ref
+        .read(financeEntryServiceProvider)
+        .record(
           type: type,
           amount: amount,
           category: category,
@@ -38,13 +42,13 @@ class _RiverpodImportSinks implements ImportSinks {
 
   @override
   Future<void> financeCell(double amount, DateTime date) =>
-      CaptureBrainBridge.fromService(_ref.read(brainServiceProvider))
-          .ingest(CaptureType.expense, amount, date);
+      CaptureBrainBridge.fromService(
+        _brain,
+      ).ingest(CaptureType.expense, amount, date);
 
   @override
-  Future<void> setMood(int mood, DateTime date, {String? note}) => _ref
-      .read(moodBrainControllerProvider)
-      .submitMoodOnly(mood, date, note: note);
+  Future<void> setMood(int mood, DateTime date, {String? note}) =>
+      _mood.submitMoodOnly(mood, date, note: note);
 
   @override
   Future<void> addAssetRecord({
@@ -55,7 +59,9 @@ class _RiverpodImportSinks implements ImportSinks {
     double? odometerKm,
     String note = '',
   }) async {
-    await _ref.read(assetsRepositoryProvider).insertRecord(
+    await _ref
+        .read(assetsRepositoryProvider)
+        .insertRecord(
           assetId: assetId,
           type: type,
           amount: amount,
@@ -68,8 +74,12 @@ class _RiverpodImportSinks implements ImportSinks {
   }
 
   @override
-  Future<void> markRoutineDay(String routineId, DateTime day,
-      {required bool done, String? note}) {
+  Future<void> markRoutineDay(
+    String routineId,
+    DateTime day, {
+    required bool done,
+    String? note,
+  }) {
     final repo = _ref.read(routineRepositoryProvider);
     return done
         ? repo.markCompleted(routineId, day, note: note)
@@ -91,19 +101,27 @@ class DriftImportDedupSource implements ImportDedupSource {
   @override
   Future<bool> financeExists(DateTime day, double amount) async {
     final dayStr = _iso(day);
-    final row = await (_db.select(_db.financeTransactions)
-          ..where((t) => t.deletedAt.isNull())
-          ..where((t) => t.date.equals(dayStr))
-          ..where((t) => t.amount.isBetweenValues(
-              amount - _amountTolerance, amount + _amountTolerance))
-          ..limit(1))
-        .getSingleOrNull();
+    final row =
+        await (_db.select(_db.financeTransactions)
+              ..where((t) => t.deletedAt.isNull())
+              ..where((t) => t.date.equals(dayStr))
+              ..where(
+                (t) => t.amount.isBetweenValues(
+                  amount - _amountTolerance,
+                  amount + _amountTolerance,
+                ),
+              )
+              ..limit(1))
+            .getSingleOrNull();
     return row != null;
   }
 
   @override
   Future<bool> assetRecordExists(
-      String assetId, DateTime day, double? amount) async {
+    String assetId,
+    DateTime day,
+    double? amount,
+  ) async {
     final dayStr = _iso(day);
     final query = _db.select(_db.assetMaintenanceRecords)
       ..where((t) => t.deletedAt.isNull())
@@ -111,8 +129,12 @@ class DriftImportDedupSource implements ImportDedupSource {
       ..where((t) => t.date.equals(dayStr))
       ..limit(1);
     if (amount != null) {
-      query.where((t) => t.amount.isBetweenValues(
-          amount - _amountTolerance, amount + _amountTolerance));
+      query.where(
+        (t) => t.amount.isBetweenValues(
+          amount - _amountTolerance,
+          amount + _amountTolerance,
+        ),
+      );
     }
     final row = await query.getSingleOrNull();
     return row != null;
@@ -121,19 +143,24 @@ class DriftImportDedupSource implements ImportDedupSource {
   @override
   Future<bool> routineLogExists(String routineId, DateTime day) async {
     final dayStr = _iso(day);
-    final row = await (_db.select(_db.routineLogs)
-          ..where((t) => t.deletedAt.isNull())
-          ..where((t) => t.routineId.equals(routineId))
-          ..where((t) => t.date.equals(dayStr))
-          ..limit(1))
-        .getSingleOrNull();
+    final row =
+        await (_db.select(_db.routineLogs)
+              ..where((t) => t.deletedAt.isNull())
+              ..where((t) => t.routineId.equals(routineId))
+              ..where((t) => t.date.equals(dayStr))
+              ..limit(1))
+            .getSingleOrNull();
     return row != null;
   }
 }
 
 final importApplyServiceProvider = Provider<ImportApplyService>((ref) {
   return ImportApplyService(
-    _RiverpodImportSinks(ref),
+    _RiverpodImportSinks(
+      ref,
+      ref.watch(brainServiceProvider),
+      ref.watch(moodBrainControllerProvider),
+    ),
     ref.watch(importDedupSourceProvider),
   );
 });

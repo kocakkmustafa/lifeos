@@ -2,10 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/domain/models/education/daily_task_progress.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/storage/private_data_lifetime.dart';
 
 /// Offline-first repository for DailyTaskProgress records.
 /// Supports multiple entries per task per day with proper aggregation.
 class DailyTaskProgressRepository {
+  final _lifetime = PrivateDataLifetime();
   static const String boxName = 'education_daily_progress';
   static const String _completionBoxName = 'education_daily_completion';
 
@@ -17,6 +19,7 @@ class DailyTaskProgressRepository {
   // ── Box accessors ─────────────────────────────────────────────
 
   Box<Map> get _box {
+    _lifetime.checkCurrent();
     if (_boxCache != null && _boxCache!.isOpen) return _boxCache!;
     if (Hive.isBoxOpen(boxName)) {
       _boxCache = Hive.box<Map>(boxName);
@@ -26,6 +29,7 @@ class DailyTaskProgressRepository {
   }
 
   Box<Map> get _completionBox {
+    _lifetime.checkCurrent();
     if (_completionBoxCache != null && _completionBoxCache!.isOpen) {
       return _completionBoxCache!;
     }
@@ -34,15 +38,20 @@ class DailyTaskProgressRepository {
       return _completionBoxCache!;
     }
     throw HiveError(
-        'Box $_completionBoxName not open. Call ensureBoxOpen() first.');
+      'Box $_completionBoxName not open. Call ensureBoxOpen() first.',
+    );
   }
 
-  Future<void> ensureBoxOpen() async {
+  Future<void> ensureBoxOpen() => _lifetime.run(_ensureBoxOpen);
+
+  Future<void> _ensureBoxOpen() async {
+    _lifetime.checkCurrent();
     if (_boxCache == null || !_boxCache!.isOpen) {
       if (Hive.isBoxOpen(boxName)) {
         _boxCache = Hive.box<Map>(boxName);
       } else {
         _boxCache = await EncryptedBoxOpener.open<Map>(boxName);
+        _lifetime.checkCurrent();
         debugPrint('DailyTaskProgressRepo: Opened box $boxName on demand');
       }
     }
@@ -50,31 +59,39 @@ class DailyTaskProgressRepository {
       if (Hive.isBoxOpen(_completionBoxName)) {
         _completionBoxCache = Hive.box<Map>(_completionBoxName);
       } else {
-        _completionBoxCache = await EncryptedBoxOpener.open<Map>(_completionBoxName);
+        _completionBoxCache = await EncryptedBoxOpener.open<Map>(
+          _completionBoxName,
+        );
+        _lifetime.checkCurrent();
         debugPrint(
-            'DailyTaskProgressRepo: Opened box $_completionBoxName on demand');
+          'DailyTaskProgressRepo: Opened box $_completionBoxName on demand',
+        );
       }
     }
   }
 
   bool get isReady {
+    if (!_lifetime.isCurrent) return false;
     final mainReady =
         (_boxCache != null && _boxCache!.isOpen) || Hive.isBoxOpen(boxName);
     final compReady =
         (_completionBoxCache != null && _completionBoxCache!.isOpen) ||
-            Hive.isBoxOpen(_completionBoxName);
+        Hive.isBoxOpen(_completionBoxName);
     return mainReady && compReady;
   }
 
   // ── CREATE ─────────────────────────────────────────────────────
 
-  Future<DailyTaskProgress> addProgress(DailyTaskProgress entry) async {
-    await ensureBoxOpen();
-    await _box.put(entry.id, entry.toJson());
-    debugPrint('DailyTaskProgressRepo: Added progress for task ${entry.taskId} '
-        '(${entry.progressPercent}%, ${entry.minutesWorked}min)');
-    return entry;
-  }
+  Future<DailyTaskProgress> addProgress(DailyTaskProgress entry) =>
+      _lifetime.run(() async {
+        await _ensureBoxOpen();
+        await _box.put(entry.id, entry.toJson());
+        debugPrint(
+          'DailyTaskProgressRepo: Added progress for task ${entry.taskId} '
+          '(${entry.progressPercent}%, ${entry.minutesWorked}min)',
+        );
+        return entry;
+      });
 
   // ── READ ───────────────────────────────────────────────────────
 
@@ -138,20 +155,21 @@ class DailyTaskProgressRepository {
 
   // ── UPDATE ─────────────────────────────────────────────────────
 
-  Future<DailyTaskProgress> updateProgress(DailyTaskProgress entry) async {
-    await ensureBoxOpen();
-    await _box.put(entry.id, entry.toJson());
-    debugPrint('DailyTaskProgressRepo: Updated ${entry.id}');
-    return entry;
-  }
+  Future<DailyTaskProgress> updateProgress(DailyTaskProgress entry) =>
+      _lifetime.run(() async {
+        await _ensureBoxOpen();
+        await _box.put(entry.id, entry.toJson());
+        debugPrint('DailyTaskProgressRepo: Updated ${entry.id}');
+        return entry;
+      });
 
   // ── DELETE ─────────────────────────────────────────────────────
 
-  Future<void> deleteProgress(String id) async {
-    await ensureBoxOpen();
+  Future<void> deleteProgress(String id) => _lifetime.run(() async {
+    await _ensureBoxOpen();
     await _box.delete(id);
     debugPrint('DailyTaskProgressRepo: Deleted $id');
-  }
+  });
 
   // ── DAILY COMPLETION TRACKING ─────────────────────────────────
 
@@ -167,13 +185,13 @@ class DailyTaskProgressRepository {
     return DailyEducationCompletion.fromJson(Map<String, dynamic>.from(raw));
   }
 
-  Future<void> markNotified(DateTime date) async {
-    await ensureBoxOpen();
+  Future<void> markNotified(DateTime date) => _lifetime.run(() async {
+    await _ensureBoxOpen();
     final key = _completionKey(date);
     final completion = DailyEducationCompletion(date: date, notified: true);
     await _completionBox.put(key, completion.toJson());
     debugPrint('DailyTaskProgressRepo: Marked notified for $key');
-  }
+  });
 
   bool wasNotifiedToday(DateTime date) {
     final completion = getCompletion(date);

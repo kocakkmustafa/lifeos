@@ -2,17 +2,31 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import 'package:lifeos/core/integrity/secure_wipe_service.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 import 'package:lifeos/shared/design/aurora_glass.dart';
 
 /// Last-resort error screen shown when `GlobalErrorNotifier.isFatalError`
-/// is flipped. Claude Design V2: warm paper, italic Fraunces error
-/// quote, terracotta restart CTA.
-class SafeRecoveryScreen extends StatelessWidget {
+/// is flipped. Keeps an independent localized, themed recovery shell.
+class SafeRecoveryScreen extends StatefulWidget {
   final ThemeMode themeMode;
-  const SafeRecoveryScreen({super.key, this.themeMode = ThemeMode.system});
+  @visibleForTesting
+  final VoidCallback? onExit;
+  const SafeRecoveryScreen({
+    super.key,
+    this.themeMode = ThemeMode.system,
+    this.onExit,
+  });
+
+  @override
+  State<SafeRecoveryScreen> createState() => _SafeRecoveryScreenState();
+}
+
+class _SafeRecoveryScreenState extends State<SafeRecoveryScreen> {
+  bool _isResetting = false;
+  bool _isWiping = false;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +37,7 @@ class SafeRecoveryScreen extends StatelessWidget {
       // localization delegates for `AppLocalizations.of` to resolve.
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      themeMode: themeMode,
+      themeMode: widget.themeMode,
       theme: buildAppTheme(),
       darkTheme: buildAppTheme(brightness: Brightness.dark),
       highContrastTheme: buildAppTheme(highContrast: true),
@@ -91,7 +105,7 @@ class SafeRecoveryScreen extends StatelessWidget {
                     SizedBox(
                       width: double.infinity,
                       child: FilledButton(
-                        onPressed: () => exit(0),
+                        onPressed: _isResetting ? null : _exitApp,
                         style: FilledButton.styleFrom(
                           backgroundColor: LifePalette.of(context).accent,
                           foregroundColor: LifePalette.of(context).onAccent,
@@ -105,7 +119,9 @@ class SafeRecoveryScreen extends StatelessWidget {
                     SizedBox(
                       width: double.infinity,
                       child: OutlinedButton(
-                        onPressed: () => _confirmReset(context),
+                        onPressed: _isResetting
+                            ? null
+                            : () => _confirmReset(context),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: LifePalette.of(context).danger,
                           side: BorderSide(color: LifePalette.of(context).line),
@@ -115,6 +131,11 @@ class SafeRecoveryScreen extends StatelessWidget {
                         child: Text(l10n.safeRecoveryResetLocal),
                       ),
                     ),
+                    if (_isWiping)
+                      const Padding(
+                        padding: EdgeInsets.only(top: 16),
+                        child: Center(child: CircularProgressIndicator()),
+                      ),
                   ],
                 ),
               );
@@ -125,45 +146,66 @@ class SafeRecoveryScreen extends StatelessWidget {
     );
   }
 
-  void _confirmReset(BuildContext context) {
+  Future<void> _confirmReset(BuildContext context) async {
+    if (_isResetting) return;
     final l10n = AppLocalizations.of(context)!;
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: LifePalette.of(context).bgPrimary,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        title: Text(
-          l10n.safeRecoveryResetDialogTitle,
-          style: TextStyle(color: LifePalette.of(context).inkPrimary),
-        ),
-        content: Text(
-          l10n.safeRecoveryResetDialogBody,
-          style: TextStyle(
-            fontStyle: FontStyle.italic,
-            color: LifePalette.of(context).inkSecondary,
+    setState(() => _isResetting = true);
+    try {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: LifePalette.of(context).bgPrimary,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
           ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(
-              l10n.safeRecoveryResetDialogCancel,
-              style: TextStyle(color: LifePalette.of(context).inkSecondary),
+          title: Text(
+            l10n.safeRecoveryResetDialogTitle,
+            style: TextStyle(color: LifePalette.of(context).inkPrimary),
+          ),
+          content: Text(
+            l10n.safeRecoveryResetDialogBody,
+            style: TextStyle(
+              fontStyle: FontStyle.italic,
+              color: LifePalette.of(context).inkSecondary,
             ),
           ),
-          TextButton(
-            onPressed: _performReset,
-            child: Text(
-              l10n.safeRecoveryResetDialogConfirm,
-              style: TextStyle(color: LifePalette.of(context).danger),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: Text(
+                l10n.safeRecoveryResetDialogCancel,
+                style: TextStyle(color: LifePalette.of(context).inkSecondary),
+              ),
             ),
-          ),
-        ],
-      ),
-    );
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: Text(
+                l10n.safeRecoveryResetDialogConfirm,
+                style: TextStyle(color: LifePalette.of(context).danger),
+              ),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true || !mounted || !context.mounted) return;
+      setState(() => _isWiping = true);
+      await SecureWipeService.wipeAllData();
+      if (mounted) _exitApp();
+    } catch (_) {
+      if (mounted && context.mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.genericError)));
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isResetting = false;
+          _isWiping = false;
+        });
+      }
+    }
   }
 
-  void _performReset() async {
-    exit(0);
-  }
+  void _exitApp() => widget.onExit != null ? widget.onExit!() : exit(0);
 }

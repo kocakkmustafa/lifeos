@@ -98,6 +98,114 @@ abstract class AppLocalizations {
     Locale('tr'),
   ];
 
+  /// No description provided for @bloodCatalogRangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About these ranges'**
+  String get bloodCatalogRangeTitle;
+
+  /// No description provided for @bloodCatalogRangeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'These are catalog ranges, not ranges from your laboratory report. Check the units and reference interval on your own report.'**
+  String get bloodCatalogRangeBody;
+
+  /// No description provided for @bloodCatalogReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review your results'**
+  String get bloodCatalogReviewTitle;
+
+  /// No description provided for @bloodCatalogReviewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A value inside or outside these ranges cannot, by itself, diagnose or rule out a condition. Discuss your results with a qualified clinician.'**
+  String get bloodCatalogReviewBody;
+
+  /// No description provided for @bloodCatalogUrgentNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This screen does not assess emergencies. For urgent symptoms, seek urgent medical care.'**
+  String get bloodCatalogUrgentNotice;
+
+  /// No description provided for @lifeGratitudeGuidance.
+  ///
+  /// In en, this message translates to:
+  /// **'You can leave lines empty. Save when you are ready.'**
+  String get lifeGratitudeGuidance;
+
+  /// No description provided for @lifeBreathingGuidance.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a rhythm and follow the timer. You can pause at any time.'**
+  String get lifeBreathingGuidance;
+
+  /// No description provided for @settingsMentorSampleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'EXAMPLE STYLE'**
+  String get settingsMentorSampleLabel;
+
+  /// No description provided for @settingsMentorCalmSample1.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose one small step that feels manageable today.'**
+  String get settingsMentorCalmSample1;
+
+  /// No description provided for @settingsMentorCalmSample2.
+  ///
+  /// In en, this message translates to:
+  /// **'You can adjust your plan without abandoning it.'**
+  String get settingsMentorCalmSample2;
+
+  /// No description provided for @settingsMentorToughSample1.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your next action and decide when you will do it.'**
+  String get settingsMentorToughSample1;
+
+  /// No description provided for @settingsMentorToughSample2.
+  ///
+  /// In en, this message translates to:
+  /// **'Make the plan specific: what, when and where?'**
+  String get settingsMentorToughSample2;
+
+  /// No description provided for @settingsMentorStoicSample1.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus on what you can influence today.'**
+  String get settingsMentorStoicSample1;
+
+  /// No description provided for @settingsMentorStoicSample2.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to the next step within your control.'**
+  String get settingsMentorStoicSample2;
+
+  /// No description provided for @settingsMemoryCategoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes saved in this category yet.'**
+  String get settingsMemoryCategoryEmpty;
+
+  /// No description provided for @settingsMemoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved notes yet. Add a note above to remember a preference or detail.'**
+  String get settingsMemoryEmpty;
+
+  /// No description provided for @settingsMemoryExamples.
+  ///
+  /// In en, this message translates to:
+  /// **'Example: “I prefer morning workouts” or “I study best in a quiet room”.'**
+  String get settingsMemoryExamples;
+
+  /// No description provided for @settingsMemoryAddedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {date}'**
+  String settingsMemoryAddedOn(String date);
+
   /// Sleep-screen calculation explanation; retain existing equations and citation, localize presentation only.
   ///
   /// In en, this message translates to:
@@ -2457,7 +2565,7 @@ abstract class AppLocalizations {
   /// No description provided for @educationAddTaskTemplateChip.
   ///
   /// In en, this message translates to:
-  /// **'+ Add task / template'**
+  /// **'Add task / template'**
   String get educationAddTaskTemplateChip;
 
   /// No description provided for @educationHubSheetTitle.
@@ -3303,7 +3411,7 @@ abstract class AppLocalizations {
   /// No description provided for @financeAddTransactionTemplateChip.
   ///
   /// In en, this message translates to:
-  /// **'+ Add transaction / template'**
+  /// **'Add transaction / template'**
   String get financeAddTransactionTemplateChip;
 
   /// No description provided for @financeHubSheetTitle.
@@ -4005,7 +4113,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthAddRoutineLog.
   ///
   /// In en, this message translates to:
-  /// **'+ Add routine / log'**
+  /// **'Add routine / log'**
   String get healthAddRoutineLog;
 
   /// No description provided for @healthStressNowLevel.
@@ -5331,7 +5439,7 @@ abstract class AppLocalizations {
   /// No description provided for @lifeAddLife.
   ///
   /// In en, this message translates to:
-  /// **'+ Add life'**
+  /// **'Add life'**
   String get lifeAddLife;
 
   /// No description provided for @lifeHeroAlignmentThisMonth.
@@ -6441,7 +6549,7 @@ abstract class AppLocalizations {
   /// No description provided for @lifeBreathingTitle.
   ///
   /// In en, this message translates to:
-  /// **'4 minutes of breathing.'**
+  /// **'Breathing timer.'**
   String get lifeBreathingTitle;
 
   /// No description provided for @lifeBreathingPhaseInhale.
@@ -10015,13 +10123,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsMemoryAddPreviewAi.
   ///
   /// In en, this message translates to:
-  /// **'\"I\'ll categorise this on your device and save it with the confidence I actually compute. I\'ll take it into account in the next chat.\"'**
+  /// **'I will categorise this on your device and save the note with the resulting confidence score.'**
   String get settingsMemoryAddPreviewAi;
 
   /// No description provided for @settingsMemoryAddPreviewNoAi.
   ///
   /// In en, this message translates to:
-  /// **'\"The on-device AI isn\'t ready, so I\'ll save this exactly as you wrote it — without a category. I\'ll still take it into account.\"'**
+  /// **'The on-device AI is not ready. I will save this as you wrote it, without a category.'**
   String get settingsMemoryAddPreviewNoAi;
 
   /// No description provided for @settingsMemoryFilterAll.
@@ -10063,13 +10171,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsMemoryFooter.
   ///
   /// In en, this message translates to:
-  /// **'The AI reads these facts before every response and personalizes it for you.'**
+  /// **'These are your saved notes. You can add or remove them here.'**
   String get settingsMemoryFooter;
 
   /// No description provided for @settingsMentorSaveButton.
   ///
   /// In en, this message translates to:
-  /// **'Save'**
+  /// **'Select a style'**
   String get settingsMentorSaveButton;
 
   /// No description provided for @settingsMentorSectionLabel.
@@ -10081,7 +10189,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsMentorIntroQuote.
   ///
   /// In en, this message translates to:
-  /// **'\"Choose a tone. The AI will give all its answers in this voice.\"'**
+  /// **'Choose a tone. The examples below show each style.'**
   String get settingsMentorIntroQuote;
 
   /// No description provided for @settingsMentorPersonaCalmName.
@@ -10105,7 +10213,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsMentorFooter.
   ///
   /// In en, this message translates to:
-  /// **'The persona shapes the AI\'s daily phrasing, reflection questions and Z-report summaries. You can change it any time during a chat.'**
+  /// **'Tap a style to select it. You can change your selection here.'**
   String get settingsMentorFooter;
 
   /// No description provided for @settingsProfileAppBarTitle.
@@ -11143,7 +11251,7 @@ abstract class AppLocalizations {
   /// No description provided for @lifeBreathingCyclesHeartbeat.
   ///
   /// In en, this message translates to:
-  /// **'{cycle}/{total} cycles · heartbeat 64 → 58 bpm'**
+  /// **'Cycle {cycle}/{total}'**
   String lifeBreathingCyclesHeartbeat(Object cycle, Object total);
 
   /// No description provided for @lifeFreedomAgeQuote.
@@ -13618,6 +13726,12 @@ abstract class AppLocalizations {
   /// **'Your selected amount is saved when you tap Continue.'**
   String get onb2FirstLogCelebrate;
 
+  /// No description provided for @onb2WaterRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'This amount has been recorded. Continuing won\'t add it again.'**
+  String get onb2WaterRecorded;
+
   /// No description provided for @onb2DoLater.
   ///
   /// In en, this message translates to:
@@ -14091,6 +14205,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Connected'**
   String get healthConnectConnected;
+
+  /// No description provided for @healthConnectAppleRequestCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Access request completed'**
+  String get healthConnectAppleRequestCompleted;
+
+  /// No description provided for @healthConnectAppleReadAccessHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage read access in Apple Health. LifeOS cannot check which data types you allowed.'**
+  String get healthConnectAppleReadAccessHint;
 
   /// No description provided for @healthConnectSyncNow.
   ///
@@ -17149,7 +17275,7 @@ abstract class AppLocalizations {
   /// No description provided for @archiveDeleteOneBody.
   ///
   /// In en, this message translates to:
-  /// **'This action cannot be undone. All entries for this tracker will be permanently deleted.'**
+  /// **'This action cannot be undone. This tracker, its entries and plans will be deleted. Cloud deletion requires a connection and will remain pending until confirmed.'**
   String get archiveDeleteOneBody;
 
   /// No description provided for @archiveDeleteManyTitle.
@@ -17161,8 +17287,32 @@ abstract class AppLocalizations {
   /// No description provided for @archiveDeleteManyBody.
   ///
   /// In en, this message translates to:
-  /// **'This action cannot be undone. All entries for these trackers will be permanently deleted.'**
+  /// **'This action cannot be undone. These trackers, their entries and plans will be deleted. Cloud deletion requires a connection and will remain pending until confirmed.'**
   String get archiveDeleteManyBody;
+
+  /// No description provided for @archiveRemotePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud deletion is not yet confirmed. Connect to the internet and retry.'**
+  String get archiveRemotePending;
+
+  /// No description provided for @archiveDeletedLocally.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted from this device. Cloud deletion is pending.'**
+  String get archiveDeletedLocally;
+
+  /// No description provided for @archiveRemoteConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud deletion confirmed.'**
+  String get archiveRemoteConfirmed;
+
+  /// No description provided for @archiveSelectionChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The archive has changed. Review your selection and try again.'**
+  String get archiveSelectionChanged;
 
   /// No description provided for @archiveSnackRestored.
   ///

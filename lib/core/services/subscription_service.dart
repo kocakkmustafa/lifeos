@@ -8,7 +8,7 @@ import 'package:logging/logging.dart';
 
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
-import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 
 /// Internal subscription tier exposed to the UI (paywall, settings, gates).
 ///
@@ -389,10 +389,16 @@ class SubscriptionService {
     }
   }
 
+  @visibleForTesting
+  Future<void> debugApplyPurchaseUpdates(List<PurchaseDetails> updates) =>
+      _onPurchaseUpdate(updates);
+
   Future<void> _persistEntitlement(
     SubscriptionTier tier,
     PurchaseDetails purchase,
   ) async {
+    final revision = BackupLifecycle.revision;
+    if (BackupLifecycle.isWiping) return;
     // Default subscription duration; the source of truth for the actual
     // expiration date is the receipt verified server-side. The Hive cache
     // here is best-effort offline state.
@@ -406,15 +412,12 @@ class SubscriptionService {
       // premium while a webhook crosses the network — but it is recorded as
       // unconfirmed until reconcileFromServer sees the row the webhook wrote.
       verified: false,
+      subscriptionTier: tier.name,
+      subscriptionProductId: purchase.productID,
     );
-    // Scoped, not top-level app_meta: these two fields ARE the entitlement's
-    // tier, and leaving them in the flat map would keep serving the previous
-    // account's plan to whoever signs in next (LIFEOS-P0-05).
-    await HiveService.writeEntitlement({
-      ...?HiveService.readEntitlement(),
-      'subscriptionTier': tier.name,
-      'subscriptionProductId': purchase.productID,
-    });
+    // All entitlement fields were written together into the initiating scope.
+    // Its delayed completion must not announce a tier for a new account/wipe.
+    if (BackupLifecycle.isWiping || BackupLifecycle.revision != revision) return;
     _statusController.add(tier);
   }
 

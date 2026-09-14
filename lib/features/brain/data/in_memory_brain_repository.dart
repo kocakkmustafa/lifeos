@@ -8,6 +8,11 @@ class InMemoryBrainRepository implements BrainRepository {
   final Map<String, Cell> _cells = {};
   final Map<String, Edge> _edges = {};
 
+  void clear() {
+    _cells.clear();
+    _edges.clear();
+  }
+
   @override
   Future<void> upsertCell(Cell cell) async {
     _cells[cell.id] = cell;

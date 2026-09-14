@@ -1,4 +1,23 @@
 {
+  "bloodCatalogRangeTitle": "Bu aralıklar hakkında",
+  "bloodCatalogRangeBody": "Bunlar katalog aralıklarıdır; laboratuvar raporundaki aralıklar değildir. Kendi raporundaki birimleri ve referans aralığını kontrol et.",
+  "bloodCatalogReviewTitle": "Sonuçlarını değerlendir",
+  "bloodCatalogReviewBody": "Bu aralıkların içinde veya dışında bir değer, tek başına tanı koyamaz veya bir hastalığı dışlayamaz. Sonuçlarını bir hekimle değerlendir.",
+  "bloodCatalogUrgentNotice": "Bu ekran acil durum değerlendirmesi yapmaz. Acil belirtiler için acil tıbbi yardım al.",
+  "lifeGratitudeGuidance": "Satırları boş bırakabilirsin. Hazır olduğunda kaydet.",
+  "lifeBreathingGuidance": "Bir ritim seç ve zamanlayıcıyı takip et. İstediğin zaman duraklatabilirsin.",
+  "settingsMentorSampleLabel": "ÖRNEK ÜSLUP",
+  "settingsMentorCalmSample1": "Bugün sana uygun gelen küçük bir adım seç.",
+  "settingsMentorCalmSample2": "Planından vazgeçmeden onu değiştirebilirsin.",
+  "settingsMentorToughSample1": "Sıradaki adımını seç ve ne zaman yapacağına karar ver.",
+  "settingsMentorToughSample2": "Planı netleştir: ne, ne zaman ve nerede?",
+  "settingsMentorStoicSample1": "Bugün etkileyebildiğin şeylere odaklan.",
+  "settingsMentorStoicSample2": "Kontrolündeki bir sonraki adıma dön.",
+  "settingsMemoryCategoryEmpty": "Bu kategoride henüz kayıtlı not yok.",
+  "settingsMemoryEmpty": "Henüz kayıtlı not yok. Bir tercihi veya ayrıntıyı hatırlamak için yukarıdan not ekle.",
+  "settingsMemoryExamples": "Örnek: “Sabah egzersizini tercih ederim” veya “En iyi sessiz bir odada çalışırım”.",
+  "settingsMemoryAddedOn": "Eklenme: {date}",
+  "@settingsMemoryAddedOn": {"placeholders": {"date": {"type": "String"}}},
   "todaySleepComputationExplanation": "UYKU ÖLÇÜMLERİ — NASIL HESAPLANIYOR\n\n1) Yatakta Geçen Süre (TIB)\n   = Kalkış saati − Yatış saati\n   = {wakeTime} − {bedTime}\n   = {tibMinutes} dk  ({tibHours}sa)\n\n2) Toplam Uyku Süresi (TST)\n   = TIB − SOL − WASO\n   = {tibMinutes} − {solMinutes} − {wasoMinutes}\n   = {tstMinutes} dk  ({tstHours}sa)\n\n3) Uyku Verimliliği (SE%)\n   = (TST / TIB) × 100\n   = ({tstMinutes} / {tibMinutes}) × 100\n   = {efficiencyPercent}%\n\nTanımlar\n  SOL  = Uykuya dalma gecikmesi (uykuya dalmak için geçen süre)\n  WASO = Uyku başladıktan sonraki uyanıklık (gece boyunca uyanık kalınan süre)\n\nRef: Buysse et al. PSQI 1989; AASM Standards\n",
   "@todaySleepComputationExplanation": {
     "placeholders": {
@@ -581,7 +600,7 @@
   "educationPillPomodoro": "Pomodoro",
   "educationPillPlan": "Plan",
   "educationPillReview": "Değerlendirme",
-  "educationAddTaskTemplateChip": "+ Görev / Şablon ekle",
+  "educationAddTaskTemplateChip": "Görev / Şablon ekle",
   "educationHubSheetTitle": "Eğitim · Görev / Şablon ekle",
   "educationHubSheetSubtitle": "Hızlı görev, hazır şablon, veya gelişmiş araçlar.",
   "educationSectionQuickAdd": "HIZLI EKLE",
@@ -785,7 +804,7 @@
   "financeRoleTagPlanner": "PLANLAYICI",
   "financeRoleTagGuide": "REHBER",
   "financeRoleTagCommentator": "YORUMCU",
-  "financeAddTransactionTemplateChip": "+ İşlem / Şablon ekle",
+  "financeAddTransactionTemplateChip": "İşlem / Şablon ekle",
   "financeHubSheetTitle": "Finans · İşlem / Şablon ekle",
   "financeHubSheetSubtitle": "Hızlı işlem, hazır finansal şablon, veya yönetim.",
   "financeSectionQuickTransaction": "HIZLI İŞLEM",
@@ -932,7 +951,7 @@
   "healthPillMedication": "İlaç",
   "healthPillMeasurement": "Ölçüm",
   "healthPillBloodwork": "Kan tahlili",
-  "healthAddRoutineLog": "+ Rutin / log ekle",
+  "healthAddRoutineLog": "Rutin / log ekle",
   "healthStressNowLevel": "ŞU AN STRES SEVİYESİ",
   "healthStressCalm": "Sakin",
   "healthStressVeryHigh": "Çok yüksek",
@@ -1281,7 +1300,7 @@
   "lifePillCharacter": "Karakter",
   "lifePillVision": "Vizyon",
   "lifeRoleTagPsychologist": "PSİKOLOG",
-  "lifeAddLife": "+ Yaşam ekle",
+  "lifeAddLife": "Yaşam ekle",
   "lifeHeroAlignmentThisMonth": "BU AY HİZALAMA",
   "lifeTodayAlignmentQuestion": "BUGÜN DEĞERLERİNLE NE KADAR HİZALIYDIN?",
   "lifeTodayHabits": "BUGÜNKÜ ALIŞKANLIKLAR",
@@ -1479,7 +1498,7 @@
   "lifeMeditationSubtitle": "Başlangıçtan ileri seviyeye rehberli pratikler",
   "lifeMeditationSessions": "OTURUMLAR",
   "lifeMeditationStart": "PROGRAMI BAŞLAT",
-  "lifeBreathingTitle": "4 dakika nefes.",
+  "lifeBreathingTitle": "Nefes zamanlayıcısı.",
   "lifeBreathingPhaseInhale": "nefes al",
   "lifeBreathingPhaseHold": "tut",
   "lifeBreathingPhaseExhale": "ver",
@@ -2228,8 +2247,8 @@
   "settingsMemoryComposerHint": "Yeni bir gerçek ekle...",
   "settingsMemorySaveUnconfirmed": "Kaydı doğrulayamadık. Yazdıklarını silmedik.",
   "settingsMemoryDeleteUnconfirmed": "Silme işlemini doğrulayamadık.",
-  "settingsMemoryAddPreviewAi": "\"Bunu cihazında kategorileyip gerçekten hesapladığım güven skoruyla kaydedeceğim. Sonraki sohbette dikkate alacağım.\"",
-  "settingsMemoryAddPreviewNoAi": "\"Cihaz-içi AI hazır değil; bunu yazdığın gibi, kategorisiz kaydedeceğim. Yine de dikkate alacağım.\"",
+  "settingsMemoryAddPreviewAi": "Bunu cihazında kategorileyip çıkan güven skoruyla kaydedeceğim.",
+  "settingsMemoryAddPreviewNoAi": "Cihaz-içi AI hazır değil. Bunu yazdığın gibi, kategorisiz kaydedeceğim.",
   "settingsMemoryFilterAll": "Tümü · {count}",
   "@settingsMemoryFilterAll": {
     "placeholders": {
@@ -2266,14 +2285,14 @@
       "count": {}
     }
   },
-  "settingsMemoryFooter": "AI bu gerçekleri her yanıt öncesi okur ve sana özel hale getirir.",
-  "settingsMentorSaveButton": "Kaydet",
+  "settingsMemoryFooter": "Bunlar kayıtlı notların. Buradan not ekleyebilir veya silebilirsin.",
+  "settingsMentorSaveButton": "Bir stil seç",
   "settingsMentorSectionLabel": "MENTOR PERSONA",
-  "settingsMentorIntroQuote": "\"Bir tonu seç. AI tüm cevaplarını bu sesle verecek.\"",
+  "settingsMentorIntroQuote": "Bir ton seç. Aşağıdaki örnekler her üslubu gösterir.",
   "settingsMentorPersonaCalmName": "Sakin Koç",
   "settingsMentorPersonaToughName": "Sert Koç",
   "settingsMentorPersonaStoicName": "Stoik Bilge",
-  "settingsMentorFooter": "Persona, AI'nın günlük cümlelerinde, refleksiyon sorularında ve Z-rapor özetlerinde belirleyici olur. Sohbet sırasında istediğin an değiştirebilirsin.",
+  "settingsMentorFooter": "Seçmek için bir üsluba dokun. Seçimini buradan değiştirebilirsin.",
   "settingsProfileAppBarTitle": "Profil",
   "settingsProfileSectionPersonal": "Kisisel Bilgiler",
   "settingsProfileFieldFullName": "Ad Soyad",
@@ -2561,7 +2580,7 @@
       "total": {}
     }
   },
-  "lifeBreathingCyclesHeartbeat": "{cycle}/{total} döngü · kalp atışı 64 → 58 bpm",
+  "lifeBreathingCyclesHeartbeat": "Döngü {cycle}/{total}",
   "@lifeBreathingCyclesHeartbeat": {
     "placeholders": {
       "cycle": {},
@@ -3267,6 +3286,7 @@
   "onb2WaterCup": "Bir bardak su",
   "onb2WaterHint": "İçtikçe doldur · hedef 2.5 L",
   "onb2FirstLogCelebrate": "Seçtiğin miktar Devam'a dokunduğunda kaydedilir.",
+  "onb2WaterRecorded": "Bu miktar kaydedildi. Devam etmek yeniden kayıt eklemez.",
   "onb2DoLater": "Sonra yaparım",
   "onb2NotifTitle": "Akşam rutinini hatırlatalım mı?",
   "onb2NotifSub": "Mentor'unun sesinden, günde en fazla 1 bildirim. İstediğin an kapatırsın.",
@@ -3353,6 +3373,8 @@
   },
   "healthConnectCta": "Bağlan",
   "healthConnectConnected": "Bağlı",
+  "healthConnectAppleRequestCompleted": "Erişim isteği tamamlandı",
+  "healthConnectAppleReadAccessHint": "Okuma erişimini Apple Sağlık'tan yönet. LifeOS, hangi veri türlerine izin verdiğini doğrulayamaz.",
   "healthConnectSyncNow": "Şimdi senkronla",
   "healthConnectSyncing": "Senkronlanıyor…",
   "healthConnectStepsToday": "bugün {steps} adım",
@@ -4160,7 +4182,7 @@
       }
     }
   },
-  "archiveDeleteOneBody": "Bu işlem geri alınamaz. Bu izleyiciye ait tüm kayıtlar kalıcı olarak silinecek.",
+  "archiveDeleteOneBody": "Bu işlem geri alınamaz. Bu izleyici, kayıtları ve planları silinecek. Buluttan silme bağlantı gerektirir ve doğrulanana kadar beklemede kalır.",
   "archiveDeleteManyTitle": "{count} kategori kalıcı olarak silinsin mi?",
   "@archiveDeleteManyTitle": {
     "placeholders": {
@@ -4169,7 +4191,11 @@
       }
     }
   },
-  "archiveDeleteManyBody": "Bu işlem geri alınamaz. Bu izleyicilere ait tüm kayıtlar kalıcı olarak silinecek.",
+  "archiveDeleteManyBody": "Bu işlem geri alınamaz. Bu izleyiciler, kayıtları ve planları silinecek. Buluttan silme bağlantı gerektirir ve doğrulanana kadar beklemede kalır.",
+  "archiveRemotePending": "Buluttan silme henüz doğrulanmadı. İnternete bağlanıp yeniden deneyin.",
+  "archiveDeletedLocally": "Bu cihazdan silindi. Buluttan silme beklemede.",
+  "archiveRemoteConfirmed": "Buluttan silme doğrulandı.",
+  "archiveSelectionChanged": "Arşiv değişti. Seçiminizi kontrol edip yeniden deneyin.",
   "archiveSnackRestored": "Geri yüklendi",
   "archiveSnackDeleted": "Kalıcı olarak silindi",
   "archiveSnackDeletedMany": "{count} kategori kalıcı olarak silindi",

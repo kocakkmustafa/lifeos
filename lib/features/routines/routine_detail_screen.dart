@@ -235,6 +235,7 @@ class RoutineDetailScreen extends ConsumerWidget {
               // Checkbox routines stay one-tap.
               ElevatedButton.icon(
                 onPressed: () async {
+                  final brainSync = ref.read(routineBrainSyncProvider);
                   double? value;
                   String? note;
                   if (_typeLabelOf(r, l10n) != null) {
@@ -256,14 +257,12 @@ class RoutineDetailScreen extends ConsumerWidget {
                         note: note,
                       );
                   // Beyin köprüsü: elle giriş beyni de besler → içgörü/öneri.
-                  await ref
-                      .read(routineBrainSyncProvider)
-                      .ingestCompletion(
-                        routineId: r.id,
-                        date: completedAt,
-                        value: value,
-                        note: note,
-                      );
+                  await brainSync.ingestCompletion(
+                    routineId: r.id,
+                    date: completedAt,
+                    value: value,
+                    note: note,
+                  );
                   // ignore: unused_result
                   ref.refresh(_routineDetailProvider(routineId));
                   // ignore: unused_result

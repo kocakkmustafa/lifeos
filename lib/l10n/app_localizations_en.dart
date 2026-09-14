@@ -9,6 +9,76 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get bloodCatalogRangeTitle => 'About these ranges';
+
+  @override
+  String get bloodCatalogRangeBody =>
+      'These are catalog ranges, not ranges from your laboratory report. Check the units and reference interval on your own report.';
+
+  @override
+  String get bloodCatalogReviewTitle => 'Review your results';
+
+  @override
+  String get bloodCatalogReviewBody =>
+      'A value inside or outside these ranges cannot, by itself, diagnose or rule out a condition. Discuss your results with a qualified clinician.';
+
+  @override
+  String get bloodCatalogUrgentNotice =>
+      'This screen does not assess emergencies. For urgent symptoms, seek urgent medical care.';
+
+  @override
+  String get lifeGratitudeGuidance =>
+      'You can leave lines empty. Save when you are ready.';
+
+  @override
+  String get lifeBreathingGuidance =>
+      'Choose a rhythm and follow the timer. You can pause at any time.';
+
+  @override
+  String get settingsMentorSampleLabel => 'EXAMPLE STYLE';
+
+  @override
+  String get settingsMentorCalmSample1 =>
+      'Choose one small step that feels manageable today.';
+
+  @override
+  String get settingsMentorCalmSample2 =>
+      'You can adjust your plan without abandoning it.';
+
+  @override
+  String get settingsMentorToughSample1 =>
+      'Choose your next action and decide when you will do it.';
+
+  @override
+  String get settingsMentorToughSample2 =>
+      'Make the plan specific: what, when and where?';
+
+  @override
+  String get settingsMentorStoicSample1 =>
+      'Focus on what you can influence today.';
+
+  @override
+  String get settingsMentorStoicSample2 =>
+      'Return to the next step within your control.';
+
+  @override
+  String get settingsMemoryCategoryEmpty =>
+      'No notes saved in this category yet.';
+
+  @override
+  String get settingsMemoryEmpty =>
+      'No saved notes yet. Add a note above to remember a preference or detail.';
+
+  @override
+  String get settingsMemoryExamples =>
+      'Example: “I prefer morning workouts” or “I study best in a quiet room”.';
+
+  @override
+  String settingsMemoryAddedOn(String date) {
+    return 'Added $date';
+  }
+
+  @override
   String todaySleepComputationExplanation(
     String wakeTime,
     String bedTime,
@@ -1340,7 +1410,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get educationPillReview => 'Review';
 
   @override
-  String get educationAddTaskTemplateChip => '+ Add task / template';
+  String get educationAddTaskTemplateChip => 'Add task / template';
 
   @override
   String get educationHubSheetTitle => 'Education · Add task / template';
@@ -1799,8 +1869,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get financeRoleTagCommentator => 'ANALYST';
 
   @override
-  String get financeAddTransactionTemplateChip =>
-      '+ Add transaction / template';
+  String get financeAddTransactionTemplateChip => 'Add transaction / template';
 
   @override
   String get financeHubSheetTitle => 'Finance · Add transaction / template';
@@ -2175,7 +2244,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get healthPillBloodwork => 'Bloodwork';
 
   @override
-  String get healthAddRoutineLog => '+ Add routine / log';
+  String get healthAddRoutineLog => 'Add routine / log';
 
   @override
   String get healthStressNowLevel => 'CURRENT STRESS LEVEL';
@@ -2907,7 +2976,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lifeRoleTagPsychologist => 'PSYCHOLOGIST';
 
   @override
-  String get lifeAddLife => '+ Add life';
+  String get lifeAddLife => 'Add life';
 
   @override
   String get lifeHeroAlignmentThisMonth => 'ALIGNMENT THIS MONTH';
@@ -3486,7 +3555,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lifeMeditationStart => 'START PROGRAM';
 
   @override
-  String get lifeBreathingTitle => '4 minutes of breathing.';
+  String get lifeBreathingTitle => 'Breathing timer.';
 
   @override
   String get lifeBreathingPhaseInhale => 'inhale';
@@ -5432,11 +5501,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsMemoryAddPreviewAi =>
-      '\"I\'ll categorise this on your device and save it with the confidence I actually compute. I\'ll take it into account in the next chat.\"';
+      'I will categorise this on your device and save the note with the resulting confidence score.';
 
   @override
   String get settingsMemoryAddPreviewNoAi =>
-      '\"The on-device AI isn\'t ready, so I\'ll save this exactly as you wrote it — without a category. I\'ll still take it into account.\"';
+      'The on-device AI is not ready. I will save this as you wrote it, without a category.';
 
   @override
   String settingsMemoryFilterAll(Object count) {
@@ -5470,17 +5539,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsMemoryFooter =>
-      'The AI reads these facts before every response and personalizes it for you.';
+      'These are your saved notes. You can add or remove them here.';
 
   @override
-  String get settingsMentorSaveButton => 'Save';
+  String get settingsMentorSaveButton => 'Select a style';
 
   @override
   String get settingsMentorSectionLabel => 'MENTOR PERSONA';
 
   @override
   String get settingsMentorIntroQuote =>
-      '\"Choose a tone. The AI will give all its answers in this voice.\"';
+      'Choose a tone. The examples below show each style.';
 
   @override
   String get settingsMentorPersonaCalmName => 'Calm Coach';
@@ -5493,7 +5562,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsMentorFooter =>
-      'The persona shapes the AI\'s daily phrasing, reflection questions and Z-report summaries. You can change it any time during a chat.';
+      'Tap a style to select it. You can change your selection here.';
 
   @override
   String get settingsProfileAppBarTitle => 'Profile';
@@ -6067,7 +6136,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String lifeBreathingCyclesHeartbeat(Object cycle, Object total) {
-    return '$cycle/$total cycles · heartbeat 64 → 58 bpm';
+    return 'Cycle $cycle/$total';
   }
 
   @override
@@ -7466,6 +7535,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your selected amount is saved when you tap Continue.';
 
   @override
+  String get onb2WaterRecorded =>
+      'This amount has been recorded. Continuing won\'t add it again.';
+
+  @override
   String get onb2DoLater => 'I\'ll do it later';
 
   @override
@@ -7732,6 +7805,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get healthConnectConnected => 'Connected';
+
+  @override
+  String get healthConnectAppleRequestCompleted => 'Access request completed';
+
+  @override
+  String get healthConnectAppleReadAccessHint =>
+      'Manage read access in Apple Health. LifeOS cannot check which data types you allowed.';
 
   @override
   String get healthConnectSyncNow => 'Sync now';
@@ -9457,7 +9537,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get archiveDeleteOneBody =>
-      'This action cannot be undone. All entries for this tracker will be permanently deleted.';
+      'This action cannot be undone. This tracker, its entries and plans will be deleted. Cloud deletion requires a connection and will remain pending until confirmed.';
 
   @override
   String archiveDeleteManyTitle(int count) {
@@ -9466,7 +9546,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get archiveDeleteManyBody =>
-      'This action cannot be undone. All entries for these trackers will be permanently deleted.';
+      'This action cannot be undone. These trackers, their entries and plans will be deleted. Cloud deletion requires a connection and will remain pending until confirmed.';
+
+  @override
+  String get archiveRemotePending =>
+      'Cloud deletion is not yet confirmed. Connect to the internet and retry.';
+
+  @override
+  String get archiveDeletedLocally =>
+      'Deleted from this device. Cloud deletion is pending.';
+
+  @override
+  String get archiveRemoteConfirmed => 'Cloud deletion confirmed.';
+
+  @override
+  String get archiveSelectionChanged =>
+      'The archive has changed. Review your selection and try again.';
 
   @override
   String get archiveSnackRestored => 'Restored';

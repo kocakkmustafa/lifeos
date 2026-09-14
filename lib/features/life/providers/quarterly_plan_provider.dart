@@ -10,6 +10,8 @@ final quarterlyPlanRepositoryProvider =
 
 /// State for the quarterly plan feature.
 class QuarterlyPlanState {
+  static const _unchangedPlan = Object();
+
   final bool isLoading;
   final QuarterlyPlan? activePlan;
   final List<QuarterlyPlan> allPlans;
@@ -24,13 +26,15 @@ class QuarterlyPlanState {
 
   QuarterlyPlanState copyWith({
     bool? isLoading,
-    QuarterlyPlan? activePlan,
+    Object? activePlan = _unchangedPlan,
     List<QuarterlyPlan>? allPlans,
     String? error,
   }) {
     return QuarterlyPlanState(
       isLoading: isLoading ?? this.isLoading,
-      activePlan: activePlan ?? this.activePlan,
+      activePlan: identical(activePlan, _unchangedPlan)
+          ? this.activePlan
+          : activePlan as QuarterlyPlan?,
       allPlans: allPlans ?? this.allPlans,
       error: error,
     );
@@ -38,8 +42,16 @@ class QuarterlyPlanState {
 }
 
 class QuarterlyPlanNotifier extends Notifier<QuarterlyPlanState> {
+  int _loadRevision = 0;
+  int _lifetime = 0;
+
   @override
   QuarterlyPlanState build() {
+    _lifetime++;
+    ref.onDispose(() {
+      _lifetime++;
+      _loadRevision++;
+    });
     _loadData();
     return const QuarterlyPlanState();
   }
@@ -48,16 +60,21 @@ class QuarterlyPlanNotifier extends Notifier<QuarterlyPlanState> {
       ref.read(quarterlyPlanRepositoryProvider);
 
   Future<void> _loadData() async {
+    final revision = ++_loadRevision;
     try {
-      await _repo.ensureBoxOpen();
-      final active = await _repo.getActivePlan();
-      final all = await _repo.getAllPlans();
+      final repo = _repo;
+      await repo.ensureBoxOpen();
+      final active = await repo.getActivePlan();
+      final all = await repo.getAllPlans();
+      // A stale read must not restore a plan removed by a newer operation.
+      if (revision != _loadRevision) return;
       state = state.copyWith(
         isLoading: false,
         activePlan: active,
         allPlans: all,
       );
     } catch (e) {
+      if (revision != _loadRevision) return;
       state = state.copyWith(isLoading: false, error: e.toString());
     }
   }
@@ -138,7 +155,14 @@ class QuarterlyPlanNotifier extends Notifier<QuarterlyPlanState> {
 
   /// Delete a plan.
   Future<void> deletePlan(String planId) async {
+    final lifetime = _lifetime;
     await _repo.deletePlan(planId);
+    if (lifetime != _lifetime) return;
+    // Erasure is already durable. Do not retain private content if reload fails.
+    state = state.copyWith(
+      activePlan: state.activePlan?.id == planId ? null : state.activePlan,
+      allPlans: state.allPlans.where((plan) => plan.id != planId).toList(),
+    );
     await _loadData();
   }
 }

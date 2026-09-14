@@ -9,6 +9,76 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
+  String get bloodCatalogRangeTitle => 'Bu aralıklar hakkında';
+
+  @override
+  String get bloodCatalogRangeBody =>
+      'Bunlar katalog aralıklarıdır; laboratuvar raporundaki aralıklar değildir. Kendi raporundaki birimleri ve referans aralığını kontrol et.';
+
+  @override
+  String get bloodCatalogReviewTitle => 'Sonuçlarını değerlendir';
+
+  @override
+  String get bloodCatalogReviewBody =>
+      'Bu aralıkların içinde veya dışında bir değer, tek başına tanı koyamaz veya bir hastalığı dışlayamaz. Sonuçlarını bir hekimle değerlendir.';
+
+  @override
+  String get bloodCatalogUrgentNotice =>
+      'Bu ekran acil durum değerlendirmesi yapmaz. Acil belirtiler için acil tıbbi yardım al.';
+
+  @override
+  String get lifeGratitudeGuidance =>
+      'Satırları boş bırakabilirsin. Hazır olduğunda kaydet.';
+
+  @override
+  String get lifeBreathingGuidance =>
+      'Bir ritim seç ve zamanlayıcıyı takip et. İstediğin zaman duraklatabilirsin.';
+
+  @override
+  String get settingsMentorSampleLabel => 'ÖRNEK ÜSLUP';
+
+  @override
+  String get settingsMentorCalmSample1 =>
+      'Bugün sana uygun gelen küçük bir adım seç.';
+
+  @override
+  String get settingsMentorCalmSample2 =>
+      'Planından vazgeçmeden onu değiştirebilirsin.';
+
+  @override
+  String get settingsMentorToughSample1 =>
+      'Sıradaki adımını seç ve ne zaman yapacağına karar ver.';
+
+  @override
+  String get settingsMentorToughSample2 =>
+      'Planı netleştir: ne, ne zaman ve nerede?';
+
+  @override
+  String get settingsMentorStoicSample1 =>
+      'Bugün etkileyebildiğin şeylere odaklan.';
+
+  @override
+  String get settingsMentorStoicSample2 =>
+      'Kontrolündeki bir sonraki adıma dön.';
+
+  @override
+  String get settingsMemoryCategoryEmpty =>
+      'Bu kategoride henüz kayıtlı not yok.';
+
+  @override
+  String get settingsMemoryEmpty =>
+      'Henüz kayıtlı not yok. Bir tercihi veya ayrıntıyı hatırlamak için yukarıdan not ekle.';
+
+  @override
+  String get settingsMemoryExamples =>
+      'Örnek: “Sabah egzersizini tercih ederim” veya “En iyi sessiz bir odada çalışırım”.';
+
+  @override
+  String settingsMemoryAddedOn(String date) {
+    return 'Eklenme: $date';
+  }
+
+  @override
   String todaySleepComputationExplanation(
     String wakeTime,
     String bedTime,
@@ -1339,7 +1409,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get educationPillReview => 'Değerlendirme';
 
   @override
-  String get educationAddTaskTemplateChip => '+ Görev / Şablon ekle';
+  String get educationAddTaskTemplateChip => 'Görev / Şablon ekle';
 
   @override
   String get educationHubSheetTitle => 'Eğitim · Görev / Şablon ekle';
@@ -1800,7 +1870,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get financeRoleTagCommentator => 'YORUMCU';
 
   @override
-  String get financeAddTransactionTemplateChip => '+ İşlem / Şablon ekle';
+  String get financeAddTransactionTemplateChip => 'İşlem / Şablon ekle';
 
   @override
   String get financeHubSheetTitle => 'Finans · İşlem / Şablon ekle';
@@ -2174,7 +2244,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthPillBloodwork => 'Kan tahlili';
 
   @override
-  String get healthAddRoutineLog => '+ Rutin / log ekle';
+  String get healthAddRoutineLog => 'Rutin / log ekle';
 
   @override
   String get healthStressNowLevel => 'ŞU AN STRES SEVİYESİ';
@@ -2899,7 +2969,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get lifeRoleTagPsychologist => 'PSİKOLOG';
 
   @override
-  String get lifeAddLife => '+ Yaşam ekle';
+  String get lifeAddLife => 'Yaşam ekle';
 
   @override
   String get lifeHeroAlignmentThisMonth => 'BU AY HİZALAMA';
@@ -3478,7 +3548,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get lifeMeditationStart => 'PROGRAMI BAŞLAT';
 
   @override
-  String get lifeBreathingTitle => '4 dakika nefes.';
+  String get lifeBreathingTitle => 'Nefes zamanlayıcısı.';
 
   @override
   String get lifeBreathingPhaseInhale => 'nefes al';
@@ -5424,11 +5494,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsMemoryAddPreviewAi =>
-      '\"Bunu cihazında kategorileyip gerçekten hesapladığım güven skoruyla kaydedeceğim. Sonraki sohbette dikkate alacağım.\"';
+      'Bunu cihazında kategorileyip çıkan güven skoruyla kaydedeceğim.';
 
   @override
   String get settingsMemoryAddPreviewNoAi =>
-      '\"Cihaz-içi AI hazır değil; bunu yazdığın gibi, kategorisiz kaydedeceğim. Yine de dikkate alacağım.\"';
+      'Cihaz-içi AI hazır değil. Bunu yazdığın gibi, kategorisiz kaydedeceğim.';
 
   @override
   String settingsMemoryFilterAll(Object count) {
@@ -5462,17 +5532,17 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsMemoryFooter =>
-      'AI bu gerçekleri her yanıt öncesi okur ve sana özel hale getirir.';
+      'Bunlar kayıtlı notların. Buradan not ekleyebilir veya silebilirsin.';
 
   @override
-  String get settingsMentorSaveButton => 'Kaydet';
+  String get settingsMentorSaveButton => 'Bir stil seç';
 
   @override
   String get settingsMentorSectionLabel => 'MENTOR PERSONA';
 
   @override
   String get settingsMentorIntroQuote =>
-      '\"Bir tonu seç. AI tüm cevaplarını bu sesle verecek.\"';
+      'Bir ton seç. Aşağıdaki örnekler her üslubu gösterir.';
 
   @override
   String get settingsMentorPersonaCalmName => 'Sakin Koç';
@@ -5485,7 +5555,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsMentorFooter =>
-      'Persona, AI\'nın günlük cümlelerinde, refleksiyon sorularında ve Z-rapor özetlerinde belirleyici olur. Sohbet sırasında istediğin an değiştirebilirsin.';
+      'Seçmek için bir üsluba dokun. Seçimini buradan değiştirebilirsin.';
 
   @override
   String get settingsProfileAppBarTitle => 'Profil';
@@ -6047,7 +6117,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String lifeBreathingCyclesHeartbeat(Object cycle, Object total) {
-    return '$cycle/$total döngü · kalp atışı 64 → 58 bpm';
+    return 'Döngü $cycle/$total';
   }
 
   @override
@@ -7444,6 +7514,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Seçtiğin miktar Devam\'a dokunduğunda kaydedilir.';
 
   @override
+  String get onb2WaterRecorded =>
+      'Bu miktar kaydedildi. Devam etmek yeniden kayıt eklemez.';
+
+  @override
   String get onb2DoLater => 'Sonra yaparım';
 
   @override
@@ -7710,6 +7784,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get healthConnectConnected => 'Bağlı';
+
+  @override
+  String get healthConnectAppleRequestCompleted => 'Erişim isteği tamamlandı';
+
+  @override
+  String get healthConnectAppleReadAccessHint =>
+      'Okuma erişimini Apple Sağlık\'tan yönet. LifeOS, hangi veri türlerine izin verdiğini doğrulayamaz.';
 
   @override
   String get healthConnectSyncNow => 'Şimdi senkronla';
@@ -9442,7 +9523,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get archiveDeleteOneBody =>
-      'Bu işlem geri alınamaz. Bu izleyiciye ait tüm kayıtlar kalıcı olarak silinecek.';
+      'Bu işlem geri alınamaz. Bu izleyici, kayıtları ve planları silinecek. Buluttan silme bağlantı gerektirir ve doğrulanana kadar beklemede kalır.';
 
   @override
   String archiveDeleteManyTitle(int count) {
@@ -9451,7 +9532,22 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get archiveDeleteManyBody =>
-      'Bu işlem geri alınamaz. Bu izleyicilere ait tüm kayıtlar kalıcı olarak silinecek.';
+      'Bu işlem geri alınamaz. Bu izleyiciler, kayıtları ve planları silinecek. Buluttan silme bağlantı gerektirir ve doğrulanana kadar beklemede kalır.';
+
+  @override
+  String get archiveRemotePending =>
+      'Buluttan silme henüz doğrulanmadı. İnternete bağlanıp yeniden deneyin.';
+
+  @override
+  String get archiveDeletedLocally =>
+      'Bu cihazdan silindi. Buluttan silme beklemede.';
+
+  @override
+  String get archiveRemoteConfirmed => 'Buluttan silme doğrulandı.';
+
+  @override
+  String get archiveSelectionChanged =>
+      'Arşiv değişti. Seçiminizi kontrol edip yeniden deneyin.';
 
   @override
   String get archiveSnackRestored => 'Geri yüklendi';

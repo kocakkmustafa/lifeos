@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
+import 'package:lifeos/features/brain/data/brain_store.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
 import 'package:lifeos/features/brain/presentation/brain_settings_screen.dart';
@@ -112,7 +113,7 @@ Widget _harness({
 }) {
   return ProviderScope(
     overrides: [
-      brainRepositoryProvider.overrideWithValue(repo),
+      brainStoreProvider.overrideWithValue(BrainStore.memory(repository: repo)),
       localAiServiceProvider.overrideWithValue(ai),
       // L-027: bu testler NORMAL (şifreli kalıcı) oturumu kurgular; depolama
       // kipi artık iddianın koşuludur (düşüş kipi ayrı dosyada sınanır:

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/integrations/flutter_gemma_local_ai_service.dart';
@@ -38,8 +39,7 @@ final brainCellCountProvider = FutureProvider<int>(
 ///     tier / yetenekler; model yoksa "henüz indirilmedi" + indir butonu
 ///     (gerçek indirmeyi tetikler: isAvailable → ensureReady → indir + yükle).
 ///  3. **📊 Beyin istatistiği** — [brainCellCountProvider] ile hücre sayısı.
-///  4. **🗑 Beyni sıfırla** — onay dialog'u → tüm hücreleri sil (queryCells →
-///     removeCell), geri bildirim.
+///  4. **🗑 Beyni sıfırla** — onay → atomik store silme + canlı durum yenileme.
 ///
 /// [BrainInsightsScreen]/[ZReportScreen] ile aynı iskelet: [LifePageScaffold] +
 /// [LifeTopBar], async durumlar `.when`/`setState` ile; renk/tipo yalnız
@@ -171,32 +171,36 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
     // await öncesi messenger'ı yakala (context.mounted güvenliği).
     final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context)!;
-
-    final confirmed = await _confirmReset();
-    if (confirmed != true) return;
-    if (!mounted) return;
-
+    final revision = BackupLifecycle.revision;
     setState(() => _resetting = true);
-
-    final repo = ref.read(brainRepositoryProvider);
+    var erased = false;
     try {
-      // Tüm hücreleri al → tek tek sil (removeCell değen kenarları da temizler).
-      final cells = await repo.queryCells();
-      for (final cell in cells) {
-        await repo.removeCell(cell.id);
+      final confirmed = await _confirmReset();
+      if (confirmed != true ||
+          !mounted ||
+          BackupLifecycle.isWiping ||
+          revision != BackupLifecycle.revision) {
+        return;
       }
+      await BackupLifecycle.run((operation) async {
+        await ref.read(brainSessionProvider.notifier).erase();
+        operation.checkCurrent();
+      });
+      erased = true;
     } catch (_) {
-      // Beyin patlamaz: hata olsa da silinebilenler silindi.
+      // A failed transaction is not successful erasure. Keep retry available.
+    } finally {
+      if (mounted) setState(() => _resetting = false);
     }
-
-    if (!mounted) return;
-    setState(() => _resetting = false);
-
-    // Hücre sayacını tazele → "0 bilgi hücresi" anında yansır.
-    ref.invalidate(brainCellCountProvider);
-
+    if (!mounted ||
+        revision != BackupLifecycle.revision ||
+        BackupLifecycle.isWiping) {
+      return;
+    }
     messenger.showSnackBar(
-      SnackBar(content: Text(l10n.brainSettingsResetDone)),
+      SnackBar(
+        content: Text(erased ? l10n.brainSettingsResetDone : l10n.genericError),
+      ),
     );
   }
 

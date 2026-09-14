@@ -19,6 +19,15 @@ void configureSentryPrivacyGates(SentryFlutterOptions options) {
   options.enableAutoSessionTracking = false;
   // Disable automatic PII enrichment; explicit envelope fields are stripped below.
   options.sendDefaultPii = false;
+  // Release-mode debugPrint and native breadcrumbs can include private record
+  // contents. Collect only the finite Dart lifecycle vocabulary below.
+  options.enablePrintBreadcrumbs = false;
+  options.enableAutoNativeBreadcrumbs = false;
+  options.enableAppLifecycleBreadcrumbs = true;
+  options.beforeBreadcrumb = (breadcrumb, hint) {
+    if (!HiveService.readCrashReportingEnabled()) return null;
+    return _sanitizedBreadcrumb(breadcrumb);
+  };
   options.beforeSend = (event, hint) {
     // Honour the in-app crash-reporting opt-out (Settings › Privacy):
     // when off, drop the event entirely. Defaults OFF; reads safely even
@@ -37,6 +46,15 @@ void configureSentryPrivacyGates(SentryFlutterOptions options) {
 
 void _sanitizeEventEnvelope(SentryEvent event) {
   event.user = null;
+  // Reapply at dispatch: directly supplied event breadcrumbs do not necessarily
+  // pass through the scope's beforeBreadcrumb hook. Never mutate shared crumbs.
+  final breadcrumbs = event.breadcrumbs;
+  if (breadcrumbs != null) {
+    event.breadcrumbs = breadcrumbs
+        .map(_sanitizedBreadcrumb)
+        .whereType<Breadcrumb>()
+        .toList();
+  }
   final request = event.request;
   if (request != null) {
     event.request = SentryRequest(
@@ -66,6 +84,40 @@ void _sanitizeEventEnvelope(SentryEvent event) {
           ),
   );
   event.fingerprint = null;
+}
+
+Breadcrumb? _sanitizedBreadcrumb(Breadcrumb? breadcrumb) {
+  try {
+    if (breadcrumb == null ||
+        breadcrumb.category != 'app.lifecycle' ||
+        breadcrumb.type != 'navigation') {
+      return null;
+    }
+    final state = breadcrumb.data?['state'];
+    if (state is! String ||
+        !const {
+          'resumed',
+          'inactive',
+          'paused',
+          'detached',
+          'hidden',
+        }.contains(state)) {
+      return null;
+    }
+    // Reconstruct rather than copying: message, arbitrary data and SDK unknown
+    // fields must not survive even on an otherwise valid lifecycle breadcrumb.
+    return Breadcrumb(
+      category: 'app.lifecycle',
+      type: 'navigation',
+      timestamp: breadcrumb.timestamp,
+      level: SentryLevel.info,
+      data: {'state': state},
+    );
+  } catch (_) {
+    // Lazy cast maps can throw on lookup. SDK beforeBreadcrumb errors fall back
+    // to the original crumb, so reject malformed input without throwing/logging.
+    return null;
+  }
 }
 
 String? _sanitizedRequestUrl(String? rawUrl) {

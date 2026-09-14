@@ -19,6 +19,7 @@ import 'package:flutter_test/flutter_test.dart';
 final _persist = RegExp(
   r'ref\s*\.\s*read\s*\([^)]*[Pp]rovider|ref\s*\.\s*read\s*\([^)]*Service|Repository\b|'
   r'\.into\(\s*_?\w*db|HiveService\.|\bawait\s+_?db\.|\.notifier\)\.|'
+  r'\bawait\s+SecureWipeService\s*\.\s*wipeAllData\s*\(|'
   r'Service\)\.\w+\(',
 );
 final _saveMethod = RegExp(
@@ -48,6 +49,26 @@ String _stripComments(String src) =>
     src.split('\n').where((l) => !l.trimLeft().startsWith('//')).join('\n');
 
 void main() {
+  test(
+    'awaited recovery wipe is persistence, a name or callback reference is not',
+    () {
+      for (final source in [
+        'await SecureWipeService.wipeAllData();',
+        'await SecureWipeService\n .wipeAllData(\n);',
+      ]) {
+        expect(_persist.hasMatch(source), isTrue);
+      }
+      for (final source in [
+        'SecureWipeService.wipeAllData();',
+        'await SecureWipeService.wipeAllData;',
+        'await SecureWipeService.checkAndResumeWipe();',
+        'showSnackBar(genericError);',
+      ]) {
+        expect(_persist.hasMatch(source), isFalse);
+      }
+    },
+  );
+
   test(
     'health write guard accepts formatting but still requires a save call',
     () {

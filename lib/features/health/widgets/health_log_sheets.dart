@@ -35,9 +35,8 @@ Future<void> _showLogSheet({
   fields,
   required Future<void> Function() onSave,
   required bool Function() validate,
-  // Adversarial tur (2026-07-28, R4): sheet'ler her açılışta 1-5
-  // `TextEditingController` yaratıyor ve hiçbiri dispose EDİLMİYORDU.
-  // Sheet kapandığında hepsi burada serbest bırakılır.
+  // Ownership transfers to the sheet body. The modal result completes at
+  // pop, before closing widgets/keyboard animations stop using controllers.
   List<TextEditingController> controllers = const [],
 }) async {
   await showModalBottomSheet<void>(
@@ -53,12 +52,10 @@ Future<void> _showLogSheet({
         fields: fields,
         onSave: onSave,
         validate: validate,
+        controllers: controllers,
       );
     },
   );
-  for (final c in controllers) {
-    c.dispose();
-  }
 }
 
 class _LogSheetBody extends StatefulWidget {
@@ -67,6 +64,7 @@ class _LogSheetBody extends StatefulWidget {
     required this.fields,
     required this.onSave,
     required this.validate,
+    required this.controllers,
   });
 
   final String title;
@@ -74,6 +72,7 @@ class _LogSheetBody extends StatefulWidget {
   fields;
   final Future<void> Function() onSave;
   final bool Function() validate;
+  final List<TextEditingController> controllers;
 
   @override
   State<_LogSheetBody> createState() => _LogSheetBodyState();
@@ -82,6 +81,14 @@ class _LogSheetBody extends StatefulWidget {
 class _LogSheetBodyState extends State<_LogSheetBody> {
   bool _saving = false;
   bool _showValidation = false;
+
+  @override
+  void dispose() {
+    for (final controller in widget.controllers) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

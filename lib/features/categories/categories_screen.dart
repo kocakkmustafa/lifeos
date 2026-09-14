@@ -1,5 +1,6 @@
 // ignore_for_file: unreachable_switch_default
 import 'package:flutter/material.dart';
+import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -143,84 +144,99 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                   borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
                   border: Border.all(color: LifePalette.of(context).line),
                 ),
-                child: ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: _parseColor(category.colorHex),
-                    child: Icon(
-                      iconFromCodePoint(category.iconCodePoint),
-                      color: LifePalette.contrastingInk(
-                        _parseColor(category.colorHex),
-                      ),
-                      size: 18,
-                    ),
-                  ),
-                  title: Text(
-                    category.title,
-                    style: LifeType.body(
-                      context,
-                    ).copyWith(fontWeight: FontWeight.w600, fontSize: 14),
-                  ),
-                  subtitle: Text(
-                    '${_typeLabel(context, category.valueType)}'
-                    '${category.unit.isNotEmpty ? ' • ${category.unit}' : ''}'
-                    '${category.isActive ? '' : ' • ${AppLocalizations.of(context)!.categoriesInactive}'}',
-                    style: LifeType.caption(context),
-                  ),
-                  trailing: isBuiltIn
-                      ? Chip(
-                          label: Text(
-                            AppLocalizations.of(context)!.categoriesBuiltIn,
-                            style: LifeType.caption(context).copyWith(
-                              color: LifePalette.of(context).inkSecondary,
-                            ),
-                          ),
-                          backgroundColor: LifePalette.of(context).bgPrimary,
-                          side: BorderSide(color: LifePalette.of(context).line),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                        )
-                      : Switch(
-                          value: category.isActive,
-                          activeThumbColor: LifePalette.of(context).accent,
-                          onChanged: (v) async {
-                            try {
-                              await CategoryWriter.setCategoryActive(
-                                category.id,
-                                v,
-                              );
-                              ref.read(appRefreshProvider.notifier).bump();
-                              if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      v
-                                          ? AppLocalizations.of(
-                                              context,
-                                            )!.categoriesUnarchived
-                                          : AppLocalizations.of(
-                                              context,
-                                            )!.categoriesArchived,
-                                    ),
-                                  ),
-                                );
-                              }
-                            } catch (_) {
-                              if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      AppLocalizations.of(
-                                        context,
-                                      )!.categoriesActionFailed,
-                                    ),
-                                  ),
-                                );
-                              }
-                            }
-                          },
+                child: Material(
+                  color: Colors.transparent,
+                  borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+                  child: ListTile(
+                    leading: CircleAvatar(
+                      backgroundColor: _parseColor(category.colorHex),
+                      child: Icon(
+                        iconFromCodePoint(category.iconCodePoint),
+                        color: LifePalette.contrastingInk(
+                          _parseColor(category.colorHex),
                         ),
-                  onTap: () => context.push('/categories/${category.id}'),
+                        size: 18,
+                      ),
+                    ),
+                    title: Text(
+                      category.title,
+                      style: LifeType.body(
+                        context,
+                      ).copyWith(fontWeight: FontWeight.w600, fontSize: 14),
+                    ),
+                    subtitle: Text(
+                      '${_typeLabel(context, category.valueType)}'
+                      '${category.unit.isNotEmpty ? ' • ${category.unit}' : ''}'
+                      '${category.isActive ? '' : ' • ${AppLocalizations.of(context)!.categoriesInactive}'}',
+                      style: LifeType.caption(context),
+                    ),
+                    trailing: isBuiltIn
+                        ? Chip(
+                            label: Text(
+                              AppLocalizations.of(context)!.categoriesBuiltIn,
+                              style: LifeType.caption(context).copyWith(
+                                color: LifePalette.of(context).inkSecondary,
+                              ),
+                            ),
+                            backgroundColor: LifePalette.of(context).bgPrimary,
+                            side: BorderSide(
+                              color: LifePalette.of(context).line,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          )
+                        : Switch(
+                            value: category.isActive,
+                            activeThumbColor: LifePalette.of(context).accent,
+                            onChanged: (v) async {
+                              try {
+                                await CategoryWriter.setCategoryActive(
+                                  category.id,
+                                  v,
+                                );
+                                ref.read(appRefreshProvider.notifier).bump();
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        v
+                                            ? AppLocalizations.of(
+                                                context,
+                                              )!.categoriesUnarchived
+                                            : AppLocalizations.of(
+                                                context,
+                                              )!.categoriesArchived,
+                                      ),
+                                    ),
+                                  );
+                                }
+                              } on TrackerLimitReached {
+                                if (context.mounted) {
+                                  await showPaywall(
+                                    context,
+                                    contextLabel: AppLocalizations.of(
+                                      context,
+                                    )!.paywallLabelTrackers,
+                                  );
+                                }
+                              } catch (_) {
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        AppLocalizations.of(
+                                          context,
+                                        )!.categoriesActionFailed,
+                                      ),
+                                    ),
+                                  );
+                                }
+                              }
+                            },
+                          ),
+                    onTap: () => context.push('/categories/${category.id}'),
+                  ),
                 ),
               );
             }),
@@ -463,6 +479,10 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
           context,
         ).showSnackBar(SnackBar(content: Text(l10n.categoriesCreated)));
         context.push('/categories/$id');
+      }
+    } on TrackerLimitReached {
+      if (context.mounted) {
+        await showPaywall(context, contextLabel: l10n.paywallLabelTrackers);
       }
     } catch (_) {
       if (context.mounted) {

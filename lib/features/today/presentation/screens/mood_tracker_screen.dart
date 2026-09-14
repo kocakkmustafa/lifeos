@@ -1,20 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/features/brain/presentation/brain_privacy_boundary.dart';
 import 'package:lifeos/features/brain/mood_brain_controller.dart';
 import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
-class MoodTrackerScreen extends ConsumerStatefulWidget {
+class MoodTrackerScreen extends StatelessWidget {
   const MoodTrackerScreen({super.key});
 
   @override
-  ConsumerState<MoodTrackerScreen> createState() => _MoodTrackerScreenState();
+  Widget build(BuildContext context) =>
+      const BrainPrivacyBoundary(child: _MoodTrackerBody());
 }
 
-class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
-    with SingleTickerProviderStateMixin {
+class _MoodTrackerBody extends ConsumerStatefulWidget {
+  const _MoodTrackerBody();
+
+  @override
+  ConsumerState<_MoodTrackerBody> createState() => _MoodTrackerScreenState();
+}
+
+class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
+    with SingleTickerProviderStateMixin, BrainPrivateState {
   int _selectedMood = 3; // 1-5 scale, default Normal
   double _energyLevel = 5.0;
   double _anxietyLevel = 3.0;
@@ -90,7 +99,10 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
 
   @override
   Widget build(BuildContext context) {
-    final today = ref.watch(moodTodayProvider).value;
+    final todayState = ref.watch(moodTodayProvider);
+    // Riverpod retains previous data during reload. It must not rehydrate
+    // the freshly cleared text controllers after a privacy reset.
+    final today = todayState.isLoading ? null : todayState.value;
     if (!_notesHydrated && today != null) {
       _notesHydrated = true;
       _journalController.text = today.note ?? '';
@@ -462,6 +474,7 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
   Widget _buildRecentNotes(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final historyAsync = ref.watch(moodHistoryProvider);
+    if (historyAsync.isLoading) return const SizedBox.shrink();
 
     final entries =
         historyAsync.value
@@ -771,6 +784,7 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
   }
 
   Future<void> _save() async {
+    if (!brainIsCurrent) return;
     // Persist to the brain (mood + energy measurement cells). Emotions and
     // triggers are stored as `factors` so the correlation engine can use them.
     // Energy slider is 1-10; the brain stores a 1-5 scale, so map it.
@@ -800,7 +814,7 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
       // NOT: alanlar TEMİZLENMEZ — boş alan artık "sil" demek. Alanlar
       // bugünün kaydını gösterir; kullanıcı silmek isterse kendisi temizler.
 
-      if (!mounted) return;
+      if (!mounted || !brainIsCurrent) return;
       _saveAnimController.forward().then((_) {
         _saveAnimController.reverse();
       });
@@ -821,7 +835,7 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
         ),
       );
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || !brainIsCurrent) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(

@@ -21,7 +21,7 @@ class LegalScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final doc = docType == LegalDocType.privacy
-        ? _privacyDoc(l10n)
+        ? privacyDocument(l10n)
         : _termsDoc(l10n);
     return LifePageScaffold(
       topBar: LifeTopBar(leftLabel: doc.title),
@@ -91,7 +91,7 @@ class LegalSection {
 // PRIVACY POLICY — localized
 // ════════════════════════════════════════════════════════════════════
 
-LegalDoc _privacyDoc(AppLocalizations l10n) => LegalDoc(
+LegalDoc privacyDocument(AppLocalizations l10n) => LegalDoc(
   title: l10n.legalPrivacyTitle,
   lastUpdated: l10n.legalPrivacyUpdatedDate,
   contactNote: l10n.legalPrivacyContact,

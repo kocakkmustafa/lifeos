@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:lifeos/core/storage/private_data_lifetime.dart';
 
 import 'package:lifeos/features/today/data/repositories/lifestyle_repository.dart';
 import 'package:lifeos/features/today/domain/models/lifestyle_factor_model.dart';
@@ -29,7 +30,8 @@ class LifestyleJournalScreen extends ConsumerStatefulWidget {
 class _LifestyleJournalScreenState
     extends ConsumerState<LifestyleJournalScreen> {
   final _notesController = TextEditingController();
-  static const _repo = LifestyleRepository();
+  final _repo = LifestyleRepository();
+  final _lifetime = PrivateDataLifetime();
 
   @override
   void initState() {
@@ -41,6 +43,7 @@ class _LifestyleJournalScreenState
     final existing = _repo.getToday();
     if (existing != null) {
       Future.microtask(() {
+        if (!mounted || !_lifetime.isCurrent) return;
         ref.read(_caffeineCupsProvider.notifier).state = existing.caffeineCups;
         ref.read(_alcoholUnitsProvider.notifier).state = existing.alcoholUnits;
         ref.read(_screenTimeProvider.notifier).state =
@@ -57,6 +60,7 @@ class _LifestyleJournalScreenState
 
   @override
   void dispose() {
+    _lifetime.dispose();
     _notesController.dispose();
     super.dispose();
   }
@@ -474,6 +478,7 @@ class _LifestyleJournalScreenState
   }
 
   Future<void> _save() async {
+    if (!mounted || !_lifetime.isCurrent) return;
     final factor = LifestyleFactor(
       date: DateTime.now(),
       caffeineCups: ref.read(_caffeineCupsProvider),
@@ -486,6 +491,7 @@ class _LifestyleJournalScreenState
     );
 
     await _repo.save(factor);
+    if (!mounted || !_lifetime.isCurrent) return;
     ref.read(_savedProvider.notifier).state = true;
 
     if (mounted) {

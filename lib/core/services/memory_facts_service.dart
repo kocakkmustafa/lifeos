@@ -5,6 +5,7 @@ import 'package:hive_ce/hive.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/domain/ai/memory_fact.dart';
 
 /// Manages the AI Companion's long-term memory cards. Backed by the encrypted
@@ -15,6 +16,7 @@ import 'package:lifeos/domain/ai/memory_fact.dart';
 /// Soft-deleted facts are retained for [_softDeleteRetention] days so the
 /// audit trail covers the user's right-to-be-forgotten request.
 class MemoryFactsService {
+  final _lifetime = PrivateDataLifetime();
   MemoryFactsService() : _readBox = HiveService.aiMemoryFactsBox;
 
   @visibleForTesting
@@ -33,7 +35,7 @@ class MemoryFactsService {
 
   static const _uuid = Uuid();
 
-  Box<Map>? _box() => _readBox();
+  Box<Map>? _box() => _lifetime.isCurrent ? _readBox() : null;
 
   /// All non-deleted facts, sorted by `lastUsedAt` desc (most recently
   /// referenced first), tie-breaking by confidence desc.
@@ -64,23 +66,24 @@ class MemoryFactsService {
 
   /// Top [promptInjectionLimit] facts to inject into a Gemini prompt.
   /// Bumps `lastUsedAt` so eviction prefers stale entries.
-  Future<List<MemoryFact>> topForPrompt({int? limit}) async {
-    final box = _box();
-    if (box == null) return const [];
-    final picked = all().take(limit ?? promptInjectionLimit).toList();
-    final now = DateTime.now().toIso8601String();
-    for (final fact in picked) {
-      await box.put(fact.id, fact.copyWith(lastUsedAt: now).toMap());
-    }
-    return picked;
-  }
+  Future<List<MemoryFact>> topForPrompt({int? limit}) =>
+      _lifetime.run(() async {
+        final box = _box();
+        if (box == null) return const [];
+        final picked = all().take(limit ?? promptInjectionLimit).toList();
+        final now = DateTime.now().toIso8601String();
+        for (final fact in picked) {
+          await box.put(fact.id, fact.copyWith(lastUsedAt: now).toMap());
+        }
+        return picked;
+      });
 
   /// Adds (or merges by exact content match) a fact.
   Future<MemoryFact> add({
     required String content,
     String? category,
     double confidence = 1.0,
-  }) async {
+  }) => _lifetime.run(() async {
     final trimmed = content.trim();
     if (trimmed.isEmpty) {
       throw ArgumentError('Memory fact content cannot be empty.');
@@ -123,13 +126,13 @@ class MemoryFactsService {
     // the new fact may exist above the cap and the error must propagate.
     await _maybeEvict(box, keepId: fact.id);
     return fact;
-  }
+  });
 
   /// Soft-deletes a fact (KVKK / GDPR right-to-erasure with audit trail).
   /// v2 L-087: dönüş YAZMANIN sonucudur — yok sayan çağıran, silinmemiş
   /// bir kaydı 'silindi' gösterir (KVKK silme hakkı sahte onaya döner).
   @useResult
-  Future<bool> delete(String id) async {
+  Future<bool> delete(String id) => _lifetime.run(() async {
     final box = _box();
     if (box == null) return false;
     final raw = box.get(id);
@@ -138,11 +141,11 @@ class MemoryFactsService {
     if (existing.deleted) return false;
     await box.put(id, existing.copyWith(deleted: true).toMap());
     return true;
-  }
+  });
 
   /// Hard-purges soft-deleted facts whose deletion is past the retention
   /// window. Call from a maintenance / login hook.
-  Future<int> purgeExpiredDeletions() async {
+  Future<int> purgeExpiredDeletions() => _lifetime.run(() async {
     final box = _box();
     if (box == null) return 0;
     final now = DateTime.now();
@@ -160,10 +163,10 @@ class MemoryFactsService {
       await box.delete(id);
     }
     return toRemove.length;
-  }
+  });
 
   /// Updates the content of an existing fact.
-  Future<bool> edit(String id, String newContent) async {
+  Future<bool> edit(String id, String newContent) => _lifetime.run(() async {
     final trimmed = newContent.trim();
     if (trimmed.isEmpty) {
       throw ArgumentError('Memory fact content cannot be empty.');
@@ -175,12 +178,13 @@ class MemoryFactsService {
     final existing = MemoryFact.fromMap(raw);
     await box.put(id, existing.copyWith(content: trimmed).toMap());
     return true;
-  }
+  });
 
   /// Convenience text block ready to drop into a Gemini system prompt.
   /// Returns empty string when no facts are stored — keeps the prompt clean.
   Future<String> promptContextBlock() async {
     final facts = await topForPrompt();
+    _lifetime.checkCurrent();
     if (facts.isEmpty) return '';
     final lines = facts.map((f) => '- ${f.content}').join('\n');
     return '\n\nUSER MEMORY (long-term facts):\n$lines\n';

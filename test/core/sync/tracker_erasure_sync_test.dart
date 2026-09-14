@@ -1,0 +1,616 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:cryptography/cryptography.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:lifeos/core/crypto/sync_envelope.dart';
+import 'package:lifeos/core/crypto/sync_key_service.dart';
+import 'package:lifeos/core/services/device_id_service.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/services/sync_service.dart';
+import 'package:lifeos/core/services/tracker_erasure_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+const owner = '11111111-1111-1111-1111-111111111111';
+const other = '22222222-2222-2222-2222-222222222222';
+const root = '10000000-0000-0000-0000-000000000001';
+const retained = '10000000-0000-0000-0000-000000000002';
+const entry = '11000000-0000-0000-0000-000000000001';
+const remoteEntry = '11000000-0000-0000-0000-000000000002';
+const encryptedEntry = '11000000-0000-0000-0000-000000000003';
+const plan = '12000000-0000-0000-0000-000000000001';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late Directory fixture;
+  late SupabaseClient client;
+  late Map<String, List<Map<String, dynamic>>> tables;
+  late List<http.Request> requests;
+  Future<http.Response?> Function(http.Request)? intercept;
+  final keyBytes = List.generate(32, (i) => (i * 7 + 3) % 256);
+  final at = DateTime.utc(2026, 9, 13, 9);
+
+  http.Response response(http.Request r, Object value, [int status = 200]) =>
+      http.Response(
+        jsonEncode(value),
+        status,
+        request: r,
+        headers: {'content-type': 'application/json'},
+      );
+
+  void marker(String id, String type) {
+    if (tables['tracker_erasure_markers']!.any((r) => r['id'] == id)) return;
+    tables['tracker_erasure_markers']!.add({
+      'user_id': owner,
+      'id': id,
+      'entity_type': type,
+      'deleted_at': at.toIso8601String(),
+    });
+  }
+
+  Future<void> authAs(String user) async {
+    String encode(Object v) =>
+        base64Url.encode(utf8.encode(jsonEncode(v))).replaceAll('=', '');
+    final token =
+        '${encode({'alg': 'HS256'})}.${encode({'sub': user, 'exp': DateTime.now().add(const Duration(hours: 2)).millisecondsSinceEpoch ~/ 1000})}.fixture-signature';
+    await client.auth.recoverSession(
+      jsonEncode(
+        Session(
+          accessToken: token,
+          refreshToken: 'synthetic-refresh',
+          tokenType: 'bearer',
+          user: User(
+            id: user,
+            appMetadata: {},
+            userMetadata: {},
+            aud: 'authenticated',
+            createdAt: at.toIso8601String(),
+          ),
+        ).toJson(),
+      ),
+    );
+  }
+
+  Map<String, dynamic> localTracker(String id, {bool archived = true}) => {
+    'id': id,
+    'title': 'synthetic-private-title',
+    'icon': 'category',
+    'colorHex': '#5B8DEF',
+    'sortOrder': 0,
+    'isArchived': archived,
+    'valueType': 'numeric',
+    'unit': 'count',
+    'createdAtEpochMs': at.millisecondsSinceEpoch,
+    'updatedAtEpochMs': at.millisecondsSinceEpoch,
+  };
+
+  Future<void> localContent() async {
+    await HiveService.writeTracker(root, localTracker(root));
+    await HiveService.writeTrackerEntry(entry, {
+      'id': entry,
+      'trackerId': root,
+      'note': 'synthetic-private-note',
+      'occurredAtEpochMs': at.millisecondsSinceEpoch,
+      'entryDateEpochMs': at.millisecondsSinceEpoch,
+      'createdAtEpochMs': at.millisecondsSinceEpoch,
+      'updatedAtEpochMs': at.millisecondsSinceEpoch,
+      'isDeleted': false,
+    });
+    await HiveService.writeTrackerPlan(plan, {
+      'id': plan,
+      'trackerId': root,
+      'title': 'synthetic-private-plan',
+      'cadence': 'weekly',
+      'createdAtEpochMs': at.millisecondsSinceEpoch,
+      'updatedAtEpochMs': at.millisecondsSinceEpoch,
+    });
+  }
+
+  Future<void> encryptedChild(
+    String id,
+    String parent, {
+    int version = 1,
+  }) async {
+    tables[kEncryptedSyncTable]!.add(
+      await EncryptedSyncRowCodec.toRow(
+        payload: {'id': id, 'trackerId': parent, 'note': 'synthetic-secret'},
+        key: SecretKey(keyBytes),
+        deviceId: 'remote-device',
+        context: SyncRecordContext(
+          userId: owner,
+          recordType: 'entry',
+          id: id,
+          schemaVersion: 1,
+          keyVersion: version,
+          updatedAt: at,
+        ),
+      ),
+    );
+  }
+
+  setUp(() async {
+    fixture = await Directory.systemTemp.createTemp('lifeos_erasure_sdk_');
+    ScopeService.setCurrentUserId(owner);
+    FlutterSecureStorage.setMockInitialValues({
+      'lifeos_device_id': 'fixture-device',
+      'lifeos_sync_key_v1_$owner': base64Encode(keyBytes),
+      'lifeos_sync_key_active_version_$owner': '1',
+    });
+    SyncKeyService.setStorage(const FlutterSecureStorage());
+    DeviceIdService.debugResetCacheForTesting();
+    await HiveService.initForTesting(
+      fixture.path,
+      cipher: HiveAesCipher(List.generate(32, (i) => (i * 19 + 5) % 256)),
+    );
+    await HiveService.updateScopedMeta({
+      'syncEnabled': true,
+      'lastSyncAtEpochMs': 0,
+    });
+    tables = {
+      'trackers': [
+        for (final id in [root, retained])
+          {
+            'user_id': owner,
+            'id': id,
+            'title': 'synthetic-private-title',
+            'value_type': 'number',
+            'is_archived': true,
+            'created_at': at.toIso8601String(),
+            'updated_at': at.toIso8601String(),
+          },
+      ],
+      'tracker_entries': [
+        for (final id in [entry, remoteEntry])
+          {
+            'user_id': owner,
+            'id': id,
+            'tracker_id': root,
+            'note': 'synthetic-private-note',
+            'occurred_at': at.toIso8601String(),
+            'created_at': at.toIso8601String(),
+            'updated_at': at.toIso8601String(),
+          },
+      ],
+      'tracker_erasure_markers': [],
+      kEncryptedSyncTable: [],
+    };
+    requests = [];
+    intercept = null;
+    client = SupabaseClient(
+      'https://fixture.invalid',
+      'synthetic-anon-key',
+      authOptions: const AuthClientOptions(autoRefreshToken: false),
+      httpClient: MockClient((r) async {
+        requests.add(r);
+        final overridden = await intercept?.call(r);
+        if (overridden != null) return overridden;
+        final table = r.url.pathSegments.last;
+        if (table == 'erase_tracker_records') {
+          final data = jsonDecode(r.body) as Map;
+          final roots = List<String>.from(data['tracker_ids'] as List);
+          final entries = List<String>.from(data['entry_ids'] as List);
+          final plans = List<String>.from(data['plan_ids'] as List);
+          for (final id in roots) {
+            marker(id, 'tracker');
+          }
+          for (final row in tables['tracker_entries']!) {
+            if (roots.contains(row['tracker_id'])) {
+              marker(row['id'] as String, 'entry');
+            }
+          }
+          for (final id in entries) {
+            marker(id, 'entry');
+          }
+          for (final id in plans) {
+            marker(id, 'plan');
+          }
+          tables['trackers']!.removeWhere((e) => roots.contains(e['id']));
+          tables['tracker_entries']!.removeWhere(
+            (e) => roots.contains(e['tracker_id']) || entries.contains(e['id']),
+          );
+          final ids = tables['tracker_erasure_markers']!
+              .map((e) => e['id'])
+              .toSet();
+          tables[kEncryptedSyncTable]!.removeWhere(
+            (e) => ids.contains(e['id']),
+          );
+          return response(r, true);
+        }
+        if (r.method != 'GET') return response(r, []);
+        var rows = [...tables[table] ?? <Map<String, dynamic>>[]];
+        for (final e in r.url.queryParameters.entries) {
+          if (e.value.startsWith('eq.')) {
+            rows = rows
+                .where((row) => row[e.key].toString() == e.value.substring(3))
+                .toList();
+          } else if (e.value.startsWith('gt.')) {
+            rows = rows
+                .where(
+                  (row) =>
+                      row[e.key].toString().compareTo(e.value.substring(3)) > 0,
+                )
+                .toList();
+          } else if (e.value.startsWith('in.(')) {
+            final values = e.value
+                .substring(4, e.value.length - 1)
+                .replaceAll('"', '')
+                .split(',');
+            rows = rows
+                .where((row) => values.contains(row[e.key].toString()))
+                .toList();
+          }
+        }
+        if (r.url.queryParameters.containsKey('order')) {
+          rows.sort((a, b) => (a['id'] as String).compareTo(b['id'] as String));
+        }
+        // Intentionally cap to ONE row, smaller than the requested page size.
+        if (table == 'tracker_erasure_markers' ||
+            table == kEncryptedSyncTable) {
+          rows = rows.take(1).toList();
+        }
+        return response(r, rows);
+      }),
+    );
+    await authAs(owner);
+    SyncService.clientForTesting = client;
+    TrackerErasureService.clientForTesting = client;
+  });
+
+  tearDown(() async {
+    SyncService.clientForTesting = null;
+    TrackerErasureService.clientForTesting = null;
+    await client.dispose();
+    HiveService.debugClearOnDataChangedForTesting();
+    await Hive.close();
+    ScopeService.setCurrentUserId(null);
+    await fixture.delete(recursive: true);
+  });
+
+  test(
+    'SDK archive delete erases plaintext remote-only children and encrypted copies while preserving unrelated data',
+    () async {
+      await localContent();
+      await encryptedChild(encryptedEntry, root);
+      await encryptedChild('11000000-0000-0000-0000-000000000004', retained);
+      await HiveService.updateScopedMeta({'syncEnabled': false});
+      final result = await TrackerErasureService.deleteArchived([root]);
+      expect(result.deletedCount, 1);
+      expect(result.remotePending, false);
+      expect(TrackerErasureService.isPending, false);
+      expect(tables['trackers']!.map((r) => r['id']), [retained]);
+      expect(tables['tracker_entries'], isEmpty);
+      expect(tables[kEncryptedSyncTable]!.map((r) => r['id']), [
+        '11000000-0000-0000-0000-000000000004',
+      ]);
+      expect(HiveService.readTracker(root), isNull);
+      expect(HiveService.readEntry(entry), isNull);
+      expect(HiveService.readTrackerPlan(plan), isNull);
+      for (final id in [root, entry, remoteEntry, encryptedEntry, plan]) {
+        expect(HiveService.readTombstone(id)?['permanent'], true);
+      }
+      expect(HiveService.readScopedMeta()['syncEnabled'], false);
+      expect(
+        requests.where(
+          (r) =>
+              r.method != 'GET' &&
+              r.url.pathSegments.last != 'erase_tracker_records',
+        ),
+        isEmpty,
+      );
+      expect(
+        requests
+            .where((r) => r.method == 'GET')
+            .every((r) => r.url.queryParameters['user_id'] == 'eq.$owner'),
+        true,
+      );
+    },
+  );
+
+  test(
+    'fresh-cursor sync drains offline intent BEFORE pulling old private content',
+    () async {
+      await localContent();
+      TrackerErasureService.clientForTesting = null;
+      final deleted = await TrackerErasureService.deleteArchived([root]);
+      expect(deleted.remotePending, true);
+      await SyncService.syncNow();
+      expect(tables['trackers']!.any((r) => r['id'] == root), false);
+      expect(tables['tracker_entries'], isEmpty);
+      expect(HiveService.readTracker(root), isNull);
+      expect(HiveService.readEntry(entry), isNull);
+      expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+      expect(requests.first.url.pathSegments.last, 'tracker_erasure_markers');
+    },
+  );
+
+  test(
+    'another device applies owner markers before uploading its stale local copy',
+    () async {
+      await localContent();
+      marker(root, 'tracker');
+      await SyncService.syncNow();
+      expect(HiveService.readTracker(root), isNull);
+      expect(HiveService.readEntry(entry), isNull);
+      expect(HiveService.readTrackerPlan(plan), isNull);
+      final uploaded = requests.where(
+        (r) => r.method == 'POST' && r.url.pathSegments.last == 'trackers',
+      );
+      expect(
+        uploaded,
+        isNotEmpty,
+        reason: 'Unrelated tracker remains writable',
+      );
+      for (final request in uploaded) {
+        final rows = jsonDecode(request.body) as List;
+        expect(rows.map((r) => r['id']), [retained]);
+      }
+    },
+  );
+
+  for (final problem in [
+    'missing-migration',
+    'missing-key',
+    'corrupt-cipher',
+    'rpc-false',
+    'readback-content',
+  ]) {
+    test(
+      '$problem leaves remote erasure pending without restoring local content',
+      () async {
+        await localContent();
+        if (problem == 'missing-key') {
+          await encryptedChild(encryptedEntry, root, version: 2);
+        }
+        if (problem == 'corrupt-cipher') {
+          await encryptedChild(encryptedEntry, root);
+          tables[kEncryptedSyncTable]!.single['ciphertext_b64'] = 'broken';
+        }
+        intercept = (r) async {
+          final table = r.url.pathSegments.last;
+          if (problem == 'missing-migration' &&
+              table == 'tracker_erasure_markers') {
+            return response(r, {
+              'code': '42P01',
+              'message': 'missing migration',
+            }, 404);
+          }
+          if (problem == 'rpc-false' && table == 'erase_tracker_records') {
+            return response(r, false);
+          }
+          if (problem == 'readback-content' && table == 'trackers') {
+            return response(r, [
+              {'id': root},
+            ]);
+          }
+          return null;
+        };
+        final result = await TrackerErasureService.deleteArchived([root]);
+        expect(result.remotePending, true);
+        expect(TrackerErasureService.isPending, true);
+        expect(HiveService.readTracker(root), isNull);
+        expect(HiveService.readTrackerPlan(plan), isNull);
+        expect(HiveService.readTombstone(root)?['permanent'], true);
+      },
+    );
+  }
+
+  test(
+    'retry after outage is idempotent and clears pending only after readback',
+    () async {
+      await localContent();
+      intercept = (r) async => response(r, {'message': 'unavailable'}, 400);
+      expect(
+        (await TrackerErasureService.deleteArchived([root])).remotePending,
+        true,
+      );
+      intercept = null;
+      expect(await TrackerErasureService.synchronize(), true);
+      final first = jsonEncode(tables);
+      expect(await TrackerErasureService.synchronize(), true);
+      expect(jsonEncode(tables), first);
+      expect(TrackerErasureService.isPending, false);
+    },
+  );
+
+  test(
+    'RPC true without a persisted owner marker is not a completed erasure',
+    () async {
+      await localContent();
+      tables['trackers'] = [];
+      tables['tracker_entries'] = [];
+      intercept = (r) async =>
+          r.url.pathSegments.last == 'erase_tracker_records'
+          ? response(r, true)
+          : null;
+      final result = await TrackerErasureService.deleteArchived([root]);
+      expect(result.remotePending, true);
+      expect(TrackerErasureService.isPending, true);
+    },
+  );
+
+  for (final transition in ['scope', 'session', 'wipe']) {
+    // Account/wipe lifetimes are independent of erasure completion ordering.
+    test(
+      'late $transition cannot apply markers or write another account',
+      () async {
+        marker(root, 'tracker');
+        final requested = Completer<void>();
+        final release = Completer<void>();
+        intercept = (r) async {
+          if (!requested.isCompleted) {
+            requested.complete();
+            await release.future;
+          }
+          return null;
+        };
+        final pending = TrackerErasureService.synchronize();
+        final assertion = expectLater(
+          pending,
+          throwsA(isA<BackupOperationCancelled>()),
+        );
+        await requested.future;
+        if (transition == 'scope') ScopeService.setCurrentUserId(other);
+        if (transition == 'session') await authAs(owner);
+        if (transition == 'wipe') await BackupLifecycle.wipe(() async {});
+        release.complete();
+        await assertion;
+        expect(HiveService.readTombstones(), isEmpty);
+        expect(requests.length, 1);
+      },
+    );
+  }
+
+  for (final held in ['trackers', 'tracker_entries', kEncryptedSyncTable]) {
+    test(
+      'late $held response cannot resurrect a concurrently erased record',
+      () async {
+        await localContent();
+        final snapshot = held == kEncryptedSyncTable
+            ? [
+                await EncryptedSyncRowCodec.toRow(
+                  payload: HiveService.readEntry(entry)!,
+                  key: SecretKey(keyBytes),
+                  deviceId: 'remote-device',
+                  context: SyncRecordContext(
+                    userId: owner,
+                    recordType: 'entry',
+                    id: entry,
+                    schemaVersion: 1,
+                    keyVersion: 1,
+                    updatedAt: at,
+                  ),
+                ),
+              ]
+            : [Map<String, dynamic>.from(tables[held]!.first)];
+        if (held == kEncryptedSyncTable) {
+          await HiveService.updateScopedMeta({'encryptedSyncEnabled': true});
+        }
+        final requested = Completer<void>();
+        final release = Completer<void>();
+        intercept = (r) async {
+          if (r.method == 'GET' &&
+              r.url.pathSegments.last == held &&
+              r.url.queryParameters.containsKey('updated_at') &&
+              !requested.isCompleted) {
+            requested.complete();
+            await release.future;
+            return response(r, snapshot);
+          }
+          return null;
+        };
+        final sync = SyncService.syncNow();
+        await requested.future;
+        expect(
+          (await TrackerErasureService.deleteArchived([root])).remotePending,
+          false,
+        );
+        release.complete();
+        await sync;
+        expect(HiveService.readTracker(root), isNull);
+        expect(HiveService.readEntry(entry), isNull);
+        expect(HiveService.readTrackerPlan(plan), isNull);
+        expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+      },
+    );
+  }
+
+  test('an older readback cannot acknowledge a newly queued erasure', () async {
+    await localContent();
+    var queued = false;
+    intercept = (r) async {
+      if (!queued &&
+          r.method == 'GET' &&
+          r.url.pathSegments.last == 'trackers') {
+        queued = true;
+        await HiveService.writePermanentErasures({retained: 'tracker'});
+        await HiveService.updateScopedMeta({'trackerErasurePending': true});
+      }
+      return null;
+    };
+    final result = await TrackerErasureService.deleteArchived([root]);
+    expect(queued, true);
+    expect(result.remotePending, true);
+    expect(TrackerErasureService.isPending, true);
+    expect(
+      tables['tracker_erasure_markers']!.any((r) => r['id'] == retained),
+      false,
+    );
+    intercept = null;
+    expect(await TrackerErasureService.synchronize(), true);
+    expect(tables['trackers'], isEmpty);
+  });
+
+  for (final malformed in ['owner', 'id', 'type', 'repeated-page']) {
+    test('malformed $malformed marker coverage fails closed', () async {
+      await localContent();
+      final row = <String, dynamic>{
+        'id': root,
+        'entity_type': 'tracker',
+        'user_id': owner,
+        'deleted_at': at.toIso8601String(),
+      };
+      if (malformed == 'owner') row['user_id'] = other;
+      if (malformed == 'id') row['id'] = 'invalid';
+      if (malformed == 'type') row['entity_type'] = 'unsupported';
+      intercept = (r) async =>
+          r.url.pathSegments.last == 'tracker_erasure_markers'
+          ? response(r, [row])
+          : null;
+      final result = await TrackerErasureService.deleteArchived([root]);
+      expect(result.remotePending, true);
+      expect(TrackerErasureService.isPending, true);
+      expect(requests.where((r) => r.method != 'GET'), isEmpty);
+    });
+  }
+
+  test(
+    'more than one RPC batch preserves every permanent ID with capped pages',
+    () async {
+      tables['trackers'] = [];
+      tables['tracker_entries'] = [];
+      final ids = {
+        for (var i = 0; i < 201; i++)
+          '80000000-0000-0000-0000-${i.toString().padLeft(12, '0')}': 'tracker',
+      };
+      await HiveService.writePermanentErasures(ids);
+      expect(await TrackerErasureService.synchronize(), true);
+      expect(
+        tables['tracker_erasure_markers']!.map((r) => r['id']).toSet(),
+        ids.keys.toSet(),
+      );
+      final calls = requests.where(
+        (r) => r.url.pathSegments.last == 'erase_tracker_records',
+      );
+      expect(
+        calls.length,
+        4,
+        reason: 'Two bounded batches, replayed idempotently',
+      );
+      for (final request in calls) {
+        final data = jsonDecode(request.body) as Map;
+        expect((data['tracker_ids'] as List).length, lessThanOrEqualTo(200));
+      }
+    },
+  );
+
+  test(
+    'guest erasure never borrows a signed-in account for remote deletion',
+    () async {
+      ScopeService.setCurrentUserId(null);
+      await localContent();
+      final result = await TrackerErasureService.deleteArchived([root]);
+      expect(result.remotePending, false);
+      expect(result.deletedCount, 1);
+      expect(requests, isEmpty);
+      expect(tables['trackers']!.length, 2);
+    },
+  );
+}

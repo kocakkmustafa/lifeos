@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/features/brain/presentation/brain_privacy_boundary.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/core/services/premium_service.dart';
@@ -35,14 +36,23 @@ import 'package:lifeos/shared/design/tokens.dart';
 /// async durumlar `setState` ile; renk/tipo yalnız tokens'tan. Beyin
 /// domain/data mantığına DOKUNMAZ — yalnız facade'i (brainServiceProvider)
 /// ve yakalama soyutlamalarını kullanır.
-class ZReportScreen extends ConsumerStatefulWidget {
+class ZReportScreen extends StatelessWidget {
   const ZReportScreen({super.key});
 
   @override
-  ConsumerState<ZReportScreen> createState() => _ZReportScreenState();
+  Widget build(BuildContext context) =>
+      const BrainPrivacyBoundary(child: _ZReportBody());
 }
 
-class _ZReportScreenState extends ConsumerState<ZReportScreen> {
+class _ZReportBody extends ConsumerStatefulWidget {
+  const _ZReportBody();
+
+  @override
+  ConsumerState<_ZReportBody> createState() => _ZReportScreenState();
+}
+
+class _ZReportScreenState extends ConsumerState<_ZReportBody>
+    with BrainPrivateState {
   final TextEditingController _transcriptCtrl = TextEditingController();
 
   /// Seçilen/çekilen yemek fotoğrafı dosya yolları (birden çok eklenebilir).
@@ -99,6 +109,7 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
 
   // ── Sesli rapor ────────────────────────────────────────────────────
   Future<void> _toggleRecording() async {
+    if (!brainIsCurrent) return;
     final sttLocale = _sttLocaleFor(context);
     final audio = ref.read(audioCaptureServiceProvider);
     if (_recording) {
@@ -113,6 +124,7 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
       } catch (_) {
         path = null;
       }
+      if (!brainIsCurrent) return;
       // Paralel dinleyen STT yedeğini de durdur (başlatılabildiyse).
       String fallbackText = '';
       try {
@@ -120,6 +132,7 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
       } catch (_) {
         fallbackText = '';
       }
+      if (!brainIsCurrent) return;
       String text = '';
       if (path != null && path.isNotEmpty) {
         try {
@@ -138,7 +151,7 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
       if (text.trim().isEmpty && fallbackText.trim().isNotEmpty) {
         text = fallbackText;
       }
-      if (!mounted) return;
+      if (!brainIsCurrent) return;
       setState(() {
         _transcribing = false;
         // İkisi de boş döndüyse mevcut metni koru, üzerine yazma — asla
@@ -161,7 +174,7 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
       } catch (_) {
         micStarted = false;
       }
-      if (!mounted) return;
+      if (!brainIsCurrent) return;
       if (!micStarted) {
         setState(() => _micFailed = true);
         return;
@@ -177,8 +190,10 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
         final activeModel = await ref
             .read(localAiServiceProvider)
             .activeModel();
+        if (!brainIsCurrent) return;
         if (!activeModel.capabilities.contains(AiCapability.transcribe)) {
           if (await _sttFallback.initialize()) {
+            if (!brainIsCurrent) return;
             _sttFallback.startListening(localeId: sttLocale);
           }
         }
@@ -199,7 +214,7 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
     } catch (_) {
       path = null;
     }
-    if (!mounted) return;
+    if (!brainIsCurrent) return;
     if (path != null && path.isNotEmpty) {
       setState(() => _photoPaths.add(path!));
     }
@@ -211,7 +226,7 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
 
   // ── Günü işle ──────────────────────────────────────────────────────
   Future<void> _ingest() async {
-    if (_ingesting) return;
+    if (_ingesting || !brainIsCurrent) return;
     final transcript = _transcriptCtrl.text.trim();
     final photoPrompt = AppLocalizations.of(context)!.brainZReportPhotoPrompt;
     FocusScope.of(context).unfocus();
@@ -266,6 +281,7 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
         for (final path in _photoPaths) {
           try {
             final desc = await ai.describeImage(path, photoPrompt);
+            if (!brainIsCurrent) return;
             if (desc.trim().isNotEmpty) {
               descriptions.add(desc.trim());
             } else {
@@ -276,7 +292,7 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
           }
         }
         describedPhotos = descriptions.length;
-        if (!mounted) return;
+        if (!brainIsCurrent) return;
         if (descriptions.isNotEmpty) {
           final existing = _transcriptCtrl.text.trim();
           _transcriptCtrl.text = [
@@ -306,7 +322,7 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
       // Beyin patlamaz: hata = boş sonuç (model yok / çıkarım başarısız).
       result = const ZReportResult(cells: [], needsConfirmation: []);
     }
-    if (!mounted) return;
+    if (!brainIsCurrent) return;
     setState(() {
       _ingesting = false;
       _result = result;

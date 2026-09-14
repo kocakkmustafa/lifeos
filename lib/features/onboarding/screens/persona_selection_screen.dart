@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -14,11 +15,12 @@ const String _kPersonaSelectedAtKey = 'user.persona.selectedAt';
 /// One-shot migration from SharedPreferences → encrypted Hive secure settings.
 /// On first read after the upgrade, we pick up the legacy value (if any),
 /// move it into Hive, and wipe the plaintext SharedPreferences copy.
-Future<void> _migratePersonaFromSharedPrefs() async {
+Future<void> _migratePersonaFromSharedPrefs(BackupOperation operation) async {
   // If Hive already holds a value we've already migrated — nothing to do.
   if (HiveService.readSecureSetting(_kPersonaKey) != null) return;
 
   final prefs = await SharedPreferences.getInstance();
+  operation.checkCurrent();
   final legacyId = prefs.getString(_kPersonaKey);
   if (legacyId == null) return;
 
@@ -26,11 +28,13 @@ Future<void> _migratePersonaFromSharedPrefs() async {
   final legacySelectedAt = prefs.getInt(_kPersonaSelectedAtKey);
 
   await HiveService.writeSecureSetting(_kPersonaKey, legacyId);
+  operation.checkCurrent();
   await HiveService.writeSecureSetting(
     _kPersonaDashboardsKey,
     legacyDashboards,
   );
   if (legacySelectedAt != null) {
+    operation.checkCurrent();
     await HiveService.writeSecureSetting(
       _kPersonaSelectedAtKey,
       legacySelectedAt,
@@ -38,6 +42,7 @@ Future<void> _migratePersonaFromSharedPrefs() async {
   }
 
   // Wipe the plaintext copy so it can't be harvested by a root reader.
+  operation.checkCurrent();
   await prefs.remove(_kPersonaKey);
   await prefs.remove(_kPersonaDashboardsKey);
   await prefs.remove(_kPersonaSelectedAtKey);
@@ -151,26 +156,39 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
   }
 
   Future<void> _confirm() async {
-    if (_selected == null) return;
+    final selected = _selected;
+    if (selected == null || _saving || BackupLifecycle.isWiping) return;
     setState(() => _saving = true);
-
-    // Lazy migration: lift any legacy plaintext prefs → encrypted Hive.
-    await _migratePersonaFromSharedPrefs();
-
-    await HiveService.writeSecureSetting(_kPersonaKey, _selected!);
-    await HiveService.writeSecureSetting(
-      _kPersonaDashboardsKey,
-      _personas.firstWhere((p) => p.id == _selected!).defaultDashboards,
-    );
-    await HiveService.writeSecureSetting(
-      _kPersonaSelectedAtKey,
-      DateTime.now().millisecondsSinceEpoch,
-    );
+    try {
+      await BackupLifecycle.run((operation) async {
+        await _migratePersonaFromSharedPrefs(operation);
+        operation.checkCurrent();
+        await HiveService.writeSecureSetting(_kPersonaKey, selected);
+        operation.checkCurrent();
+        await HiveService.writeSecureSetting(
+          _kPersonaDashboardsKey,
+          _personas.firstWhere((p) => p.id == selected).defaultDashboards,
+        );
+        operation.checkCurrent();
+        await HiveService.writeSecureSetting(
+          _kPersonaSelectedAtKey,
+          DateTime.now().millisecondsSinceEpoch,
+        );
+      });
+    } catch (_) {
+      if (mounted && !BackupLifecycle.isWiping) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context)!.genericError)),
+        );
+      }
+      return;
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
     if (!mounted) return;
-    setState(() => _saving = false);
     // Pop back, or navigate to /home if part of onboarding chain
     if (context.canPop()) {
-      context.pop(_selected);
+      context.pop(selected);
     } else {
       context.go('/home');
     }

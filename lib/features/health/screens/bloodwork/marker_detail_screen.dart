@@ -10,6 +10,7 @@ import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/shared/widgets/glass_card.dart';
 import 'package:lifeos/shared/widgets/glass_button.dart';
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog.dart';
+import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog_copy.dart';
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_screen.dart'
     show bloodworkEntriesProvider;
 
@@ -128,7 +129,7 @@ class MarkerDetailScreen extends ConsumerWidget {
               loading: () => const <Widget>[],
               error: (_, _) => const <Widget>[],
             ),
-            _ImpactCard(marker: marker),
+            const _ReferenceGuidanceCard(),
             const SizedBox(height: 24),
             GlassButton(
               label: AppLocalizations.of(context)!.healthEnterNewValue,
@@ -183,7 +184,7 @@ class _HeroCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      marker.name,
+                      marker.nameOf(AppLocalizations.of(context)!),
                       style: _systemHeading(
                         context,
                         fontSize: 18,
@@ -203,7 +204,10 @@ class _HeroCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          Text(marker.description, style: _bodySmall(context)),
+          Text(
+            marker.descriptionOf(AppLocalizations.of(context)!),
+            style: _bodySmall(context),
+          ),
         ],
       ),
     );
@@ -240,23 +244,22 @@ class _RangeCard extends StatelessWidget {
             unit: marker.unit,
           ),
           const SizedBox(height: 14),
-          Row(
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
             children: [
               _StatusChip(
                 status: BloodMarkerStatus.low,
                 label: AppLocalizations.of(context)!.healthStatusLow,
               ),
-              const SizedBox(width: 8),
               _StatusChip(
                 status: BloodMarkerStatus.optimal,
                 label: AppLocalizations.of(context)!.healthStatusOptimal,
               ),
-              const SizedBox(width: 8),
               _StatusChip(
                 status: BloodMarkerStatus.borderline,
                 label: AppLocalizations.of(context)!.healthStatusBorderlineLong,
               ),
-              const SizedBox(width: 8),
               _StatusChip(
                 status: BloodMarkerStatus.high,
                 label: AppLocalizations.of(context)!.healthStatusHigh,
@@ -355,22 +358,27 @@ class _RangeLabels extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          '${refLow.toStringAsFixed(refLow < 10 ? 2 : 0)} $unit',
-          style: _bodySmall(
-            context,
-          ).copyWith(color: LifePalette.of(context).inkSecondary),
-        ),
-        Text(
-          '${refHigh.toStringAsFixed(refHigh < 10 ? 2 : 0)} $unit',
-          style: _bodySmall(
-            context,
-          ).copyWith(color: LifePalette.of(context).inkSecondary),
-        ),
-      ],
+    return SizedBox(
+      width: double.infinity,
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        spacing: 12,
+        runSpacing: 8,
+        children: [
+          Text(
+            '${refLow.toStringAsFixed(refLow < 10 ? 2 : 0)} $unit',
+            style: _bodySmall(
+              context,
+            ).copyWith(color: LifePalette.of(context).inkSecondary),
+          ),
+          Text(
+            '${refHigh.toStringAsFixed(refHigh < 10 ? 2 : 0)} $unit',
+            style: _bodySmall(
+              context,
+            ).copyWith(color: LifePalette.of(context).inkSecondary),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -707,9 +715,8 @@ class _ConsultCard extends StatelessWidget {
   }
 }
 
-class _ImpactCard extends StatelessWidget {
-  final BloodMarker marker;
-  const _ImpactCard({required this.marker});
+class _ReferenceGuidanceCard extends StatelessWidget {
+  const _ReferenceGuidanceCard();
 
   @override
   Widget build(BuildContext context) {
@@ -719,23 +726,23 @@ class _ImpactCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _ImpactRow(
-            color: const Color(0xFF3B82F6),
-            icon: Icons.arrow_downward_rounded,
-            title: AppLocalizations.of(context)!.healthWhenLow,
-            body: marker.lowImpact,
+            color: LifePalette.of(context).accent,
+            icon: Icons.info_outline_rounded,
+            title: AppLocalizations.of(context)!.bloodCatalogRangeTitle,
+            body: AppLocalizations.of(context)!.bloodCatalogRangeBody,
           ),
           const SizedBox(height: 14),
           Container(height: 1, color: LifePalette.of(context).line),
           const SizedBox(height: 14),
           _ImpactRow(
-            color: const Color(0xFFEF4444),
-            icon: Icons.arrow_upward_rounded,
-            title: AppLocalizations.of(context)!.healthWhenHigh,
-            body: marker.highImpact,
+            color: LifePalette.of(context).accent,
+            icon: Icons.medical_information_outlined,
+            title: AppLocalizations.of(context)!.bloodCatalogReviewTitle,
+            body: AppLocalizations.of(context)!.bloodCatalogReviewBody,
           ),
           const SizedBox(height: 16),
           Text(
-            AppLocalizations.of(context)!.healthImpactDisclaimer,
+            AppLocalizations.of(context)!.bloodCatalogUrgentNotice,
             style: _bodySmall(context).copyWith(
               color: LifePalette.of(context).inkTertiary,
               fontStyle: FontStyle.italic,

@@ -199,6 +199,7 @@ class _RoutinesListScreenState extends ConsumerState<RoutinesListScreen> {
                   routine: r,
                   onTap: () => context.push('/routines/${r.id}'),
                   onComplete: () async {
+                    final brainSync = ref.read(routineBrainSyncProvider);
                     final completedAt = DateTime.now();
                     await ref
                         .read(routineRepositoryProvider)
@@ -209,9 +210,10 @@ class _RoutinesListScreenState extends ConsumerState<RoutinesListScreen> {
                       daySummaryRoutinesProvider(ref.read(todayDateProvider)),
                     );
                     // Beyin köprüsü: tamamlama beyni besler (içgörü için).
-                    await ref
-                        .read(routineBrainSyncProvider)
-                        .ingestCompletion(routineId: r.id, date: completedAt);
+                    await brainSync.ingestCompletion(
+                      routineId: r.id,
+                      date: completedAt,
+                    );
                     // v2 L9.2 — widget güncellemesi markCompleted'in
                     // merkezî onMutated kancasından gelir (mühür fix P1).
                     if (!context.mounted) return;

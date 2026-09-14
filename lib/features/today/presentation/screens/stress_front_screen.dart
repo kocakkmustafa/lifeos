@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/app/di/exports/today_models.dart';
 import 'package:lifeos/features/today/domain/logic/stress_index_calculator.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
@@ -15,6 +16,7 @@ class StressFrontScreen extends ConsumerStatefulWidget {
 }
 
 class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
+  final _lifetime = PrivateDataLifetime();
   // Optional manual inputs
   double? _rmssd;
   double? _restingHR;
@@ -417,6 +419,7 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
   }
 
   Future<void> _save(StressResult result) async {
+    if (!mounted || !_lifetime.isCurrent) return;
     final date = ref.read(todayDateProvider);
     final notifier = ref.read(healthEntriesProvider(date).notifier);
 
@@ -442,6 +445,7 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
 
     // Persist component norms
     for (final f in result.factors) {
+      if (!mounted || !_lifetime.isCurrent) return;
       String type;
       switch (f.id) {
         case StressFactorId.hrv:
@@ -471,7 +475,7 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
       );
     }
 
-    setState(() => _saved = true);
+    if (mounted && _lifetime.isCurrent) setState(() => _saved = true);
   }
 
   String _levelLabel(BuildContext context, StressLevel level) {

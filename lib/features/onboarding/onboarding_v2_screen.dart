@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +10,7 @@ import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/features/onboarding/domain/onboarding_v2_seeder.dart';
 import 'package:lifeos/features/brain/presentation/twin.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
@@ -50,10 +53,17 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
   // Ekran 5
   int _cups = 0;
   bool _waterLogged = false;
+  bool _savingWater = false;
+  // Ekran 6: persist the choice before leaving; never borrow a fresh lifetime
+  // when the OS prompt returns after disposal or a private-data wipe.
+  bool _savingReminder = false;
+  final _reminderLifetime = PrivateDataLifetime();
   static const _steps = 7;
+  bool get _savingChoice => _savingReminder || _savingWater;
 
   @override
   void dispose() {
+    _reminderLifetime.dispose();
     _page.dispose();
     super.dispose();
   }
@@ -128,34 +138,75 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
   }
 
   Future<void> _logWaterAndContinue() async {
-    if (_cups > 0 && !_waterLogged) {
-      try {
+    if (_savingWater || _step != 4 || !_reminderLifetime.isCurrent) return;
+    setState(() => _savingWater = true);
+    try {
+      if (_cups > 0 && !_waterLogged) {
         await ref.read(onboardingV2SeederProvider).logFirstWater(cups: _cups);
-        _waterLogged = true;
-      } catch (_) {
-        // Yazım başarısızsa sessiz geç — aha kutlaması yine gösterildi.
+        if (!mounted || !_reminderLifetime.isCurrent) return;
+        setState(() => _waterLogged = true);
       }
+      if (mounted && _reminderLifetime.isCurrent) await _go(5);
+    } catch (_) {
+      if (mounted && _reminderLifetime.isCurrent) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context)!.genericError)),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _savingWater = false);
     }
-    if (mounted) await _go(5);
   }
 
-  Future<void> _enableReminder() async {
-    // Spec: izin reddi akışı KESMEZ. init() OS iznini ister; schedule
-    // yalnız seed'lenen rutine kurulur.
+  Future<void> _setReminder({required bool enabled}) async {
+    if (_savingReminder) return;
+    setState(() => _savingReminder = true);
     try {
-      final svc = ref.read(routineNotificationServiceProvider);
-      await svc.init();
       final id = _routineId;
       if (id != null) {
-        final routine = await ref
-            .read(routineRepositoryProviderForOnb)
-            .byId(id);
-        if (routine != null) await svc.schedule(routine);
+        final svc = ref.read(routineNotificationServiceProvider);
+        final repository = ref.read(routineRepositoryProviderForOnb);
+        final intent = _intent ?? OnboardingIntent.balance;
+        // A user-controlled OS prompt holds no local IO lease.
+        final allowed = enabled && await svc.init();
+        if (!mounted || !_reminderLifetime.isCurrent) return;
+        await _reminderLifetime.run(() async {
+          final metadata = await repository.metadataFor(id);
+          _reminderLifetime.checkCurrent();
+          final time = allowed ? OnboardingV2Seeder.reminderFor(intent) : null;
+          if (time != null) {
+            metadata['reminderTime'] = time;
+          } else {
+            metadata.remove('reminderTime');
+          }
+          await repository.update(id, metadata: metadata);
+          _reminderLifetime.checkCurrent();
+          final current = await repository.byId(id);
+          _reminderLifetime.checkCurrent();
+          if (current == null) throw StateError('Reminder routine unavailable');
+          final readback = jsonDecode(current.metadataJson);
+          if (readback is! Map ||
+              readback['reminderTime'] != time ||
+              (time == null && readback.containsKey('reminderTime'))) {
+            throw StateError('Reminder choice was not saved');
+          }
+          // No time means cancel. Drain this short DB/platform operation
+          // before erasure clears all notifications; the OS prompt is above.
+          if (!await svc.schedule(current)) {
+            throw StateError('Reminder platform operation failed');
+          }
+        });
       }
+      if (mounted && _reminderLifetime.isCurrent) await _go(6);
     } catch (_) {
-      // best-effort
+      if (mounted && _reminderLifetime.isCurrent) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context)!.genericError)),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _savingReminder = false);
     }
-    if (mounted) await _go(6);
   }
 
   Future<void> _complete({bool openPaywall = false}) async {
@@ -221,10 +272,10 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
                   if (_step > 0)
                     Semantics(
                       button: true,
-                      enabled: true,
+                      enabled: !_savingChoice,
                       label: l10n.onboardingBack,
                       child: GestureDetector(
-                        onTap: () => _go(_previousStep),
+                        onTap: _savingChoice ? null : () => _go(_previousStep),
                         child: Icon(
                           Icons.arrow_back,
                           size: 20,
@@ -314,7 +365,7 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
 
   Widget _footerRow(
     String secondary,
-    VoidCallback onSecondary,
+    VoidCallback? onSecondary,
     String primary,
     VoidCallback? onPrimary,
   ) => Row(
@@ -606,8 +657,7 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
           done: _routineId != null,
           pending: _seeding,
           title: _routineName(l10n, intent),
-          sub:
-              '${l10n.onb2SeedRoutineSub} · ${OnboardingV2Seeder.reminderFor(intent)}',
+          sub: l10n.onb2SeedRoutineSub,
         ),
         _SeedRow(
           done: true,
@@ -659,15 +709,17 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
                   for (var i = 1; i <= 5; i++)
                     Semantics(
                       button: true,
-                      enabled: true,
+                      enabled: !_savingWater && !_waterLogged,
                       selected: i == _cups,
                       label:
                           '${l10n.water}, ${MaterialLocalizations.of(context).formatDecimal(i * 250)} ml',
                       child: GestureDetector(
-                        onTap: () {
-                          HapticFeedback.lightImpact();
-                          setState(() => _cups = i);
-                        },
+                        onTap: _savingWater || _waterLogged
+                            ? null
+                            : () {
+                                HapticFeedback.lightImpact();
+                                setState(() => _cups = i);
+                              },
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 6),
                           child: Icon(
@@ -702,7 +754,7 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
               ),
             ),
             child: Text(
-              '"${l10n.onb2FirstLogCelebrate}"',
+              '"${_waterLogged ? l10n.onb2WaterRecorded : l10n.onb2FirstLogCelebrate}"',
               style: LifeType.aiVoice(context),
             ),
           ),
@@ -710,9 +762,9 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
       ],
       footer: _footerRow(
         l10n.onb2DoLater,
-        () => _go(5),
+        _savingWater ? null : () => _go(5),
         l10n.onb2Continue,
-        _cups > 0 ? _logWaterAndContinue : null,
+        _cups > 0 && !_savingWater ? _logWaterAndContinue : null,
       ),
     );
   }
@@ -806,9 +858,9 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
       ],
       footer: _footerRow(
         l10n.onb2NotifDecline,
-        () => _go(6),
+        _savingReminder ? null : () => _setReminder(enabled: false),
         l10n.onb2NotifAccept,
-        _enableReminder,
+        _savingReminder ? null : () => _setReminder(enabled: true),
       ),
     );
   }

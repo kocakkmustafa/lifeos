@@ -59,7 +59,7 @@ class _NowCardState extends ConsumerState<NowCard> {
 
     final now = DateTime.now();
     final timed = _dueWithin2h(pending, now);
-    final moodLogged = moodToday.value != null;
+    final moodLogged = !moodToday.isLoading && moodToday.value != null;
 
     // ── Kural sırası ──
     if (timed != null) {
@@ -129,13 +129,12 @@ class _NowCardState extends ConsumerState<NowCard> {
     setState(() => _completing = true);
     HapticFeedback.mediumImpact();
     try {
+      final brainSync = ref.read(routineBrainSyncProvider);
       final completedAt = DateTime.now();
       await ref
           .read(routineRepositoryProvider)
           .markCompleted(r.id, completedAt);
-      await ref
-          .read(routineBrainSyncProvider)
-          .ingestCompletion(routineId: r.id, date: completedAt);
+      await brainSync.ingestCompletion(routineId: r.id, date: completedAt);
       ref.invalidate(activeRoutinesProvider);
     } catch (_) {
       // Rutin listesi bölümünden tekrar denenebilir.

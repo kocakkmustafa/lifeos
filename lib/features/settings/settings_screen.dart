@@ -669,6 +669,9 @@ class SettingsScreen extends ConsumerWidget {
       final receipt = await ref
           .read(accountDeletionServiceProvider)
           .deleteAccountAndWipe();
+      // The root erasure boundary has removed this screen and its private
+      // lifetime. Never append the old outcome or modify the fresh setup.
+      if (!context.mounted) return;
       if (!receipt.remoteSucceeded) {
         // Local data is genuinely gone either way; the remote call itself
         // failing is logged (not surfaced as a distinct failure state —

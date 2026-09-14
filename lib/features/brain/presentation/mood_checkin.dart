@@ -10,6 +10,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:lifeos/features/brain/brain_providers.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -153,6 +154,7 @@ class _MoodSummary extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final session = ref.watch(brainSessionProvider);
     final String moodLabel = _moodLabels(context)[(entry.mood - 1).clamp(0, 4)];
     final String energyLabel = _energyLabels(
       context,
@@ -169,7 +171,9 @@ class _MoodSummary extends ConsumerWidget {
               style: LifeType.sectionLabel(context),
             ),
             GestureDetector(
-              onTap: () => _edit(ref),
+              onTap: () {
+                if (session.isCurrent) _edit(ref);
+              },
               behavior: HitTestBehavior.opaque,
               child: Text(
                 AppLocalizations.of(context)!.brainMoodEditLink,
@@ -250,18 +254,26 @@ class _MoodDraft {
   }
 }
 
-final _moodDraftProvider = StateProvider.autoDispose<_MoodDraft>(
-  (ref) => const _MoodDraft(),
-);
+final _moodDraftProvider = StateProvider.autoDispose<_MoodDraft>((ref) {
+  ref.watch(brainSessionProvider);
+  return const _MoodDraft();
+});
 
-final _factorsOpenProvider = StateProvider.autoDispose<bool>((ref) => false);
-final _submittingProvider = StateProvider.autoDispose<bool>((ref) => false);
+final _factorsOpenProvider = StateProvider.autoDispose<bool>((ref) {
+  ref.watch(brainSessionProvider);
+  return false;
+});
+final _submittingProvider = StateProvider.autoDispose<bool>((ref) {
+  ref.watch(brainSessionProvider);
+  return false;
+});
 
 class _MoodEntryForm extends ConsumerWidget {
   const _MoodEntryForm();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final session = ref.watch(brainSessionProvider);
     final _MoodDraft draft = ref.watch(_moodDraftProvider);
     final bool factorsOpen = ref.watch(_factorsOpenProvider);
     final bool submitting = ref.watch(_submittingProvider);
@@ -361,7 +373,9 @@ class _MoodEntryForm extends ConsumerWidget {
               ? AppLocalizations.of(context)!.brainMoodSaving
               : AppLocalizations.of(context)!.brainMoodSave,
           onPressed: (draft.canSubmit && !submitting)
-              ? () => _submit(context, ref, draft)
+              ? () {
+                  if (session.isCurrent) _submit(context, ref, draft);
+                }
               : null,
         ),
       ],
@@ -373,6 +387,8 @@ class _MoodEntryForm extends ConsumerWidget {
     WidgetRef ref,
     _MoodDraft draft,
   ) async {
+    final session = ref.read(brainSessionProvider);
+    if (!session.isCurrent) return;
     ref.read(_submittingProvider.notifier).state = true;
     try {
       await ref
@@ -385,6 +401,7 @@ class _MoodEntryForm extends ConsumerWidget {
               date: DateTime.now(),
             ),
           );
+      if (!context.mounted || !session.isCurrent) return;
       ref.invalidate(moodTodayProvider);
       // Not/şükran metni 'son girişler' listesinde de anında görünsün.
       ref.invalidate(moodHistoryProvider);
@@ -393,7 +410,7 @@ class _MoodEntryForm extends ConsumerWidget {
       ref.read(_factorsOpenProvider.notifier).state = false;
     } catch (e) {
       // Sessizce başarısız olmak yerine kullanıcıyı bilgilendir.
-      if (context.mounted) {
+      if (context.mounted && session.isCurrent) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(AppLocalizations.of(context)!.brainMoodSaveFailed),
@@ -401,7 +418,9 @@ class _MoodEntryForm extends ConsumerWidget {
         );
       }
     } finally {
-      ref.read(_submittingProvider.notifier).state = false;
+      if (context.mounted && session.isCurrent) {
+        ref.read(_submittingProvider.notifier).state = false;
+      }
     }
   }
 }

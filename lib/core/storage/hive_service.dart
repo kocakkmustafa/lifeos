@@ -16,6 +16,24 @@ import 'package:lifeos/features/today/domain/models/daily_models.dart';
 import 'package:lifeos/core/storage/backup_models.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 
+final class HiveWipeIncomplete implements Exception {
+  const HiveWipeIncomplete(this.failedSteps);
+  final int failedSteps;
+  @override
+  String toString() => 'Hive erasure incomplete ($failedSteps steps)';
+}
+
+final class _HiveWipeProgress {
+  int failures = 0;
+  Future<void> attempt(Future<void> Function() action) async {
+    try {
+      await action();
+    } catch (_) {
+      failures++;
+    }
+  }
+}
+
 class HiveService {
   static bool _initialized = false;
   static bool get isInitialized => _initialized;
@@ -168,20 +186,28 @@ class HiveService {
       Hive.init(dir.path);
       _hiveDirPath = dir.path;
 
-      Hive.registerAdapter(DailyHealthDataAdapter());
-      Hive.registerAdapter(DailyMealAdapter());
-      Hive.registerAdapter(WorkoutExerciseAdapter());
-      Hive.registerAdapter(DailyMedAdapter());
-      Hive.registerAdapter(DailyEducationDataAdapter());
-      Hive.registerAdapter(DailyTaskAdapter());
-      Hive.registerAdapter(DailyFinanceDataAdapter());
-      Hive.registerAdapter(DailyLifeDataAdapter());
-      Hive.registerAdapter(DailySummaryAdapter());
+      // Hive.close() closes boxes, but preserves the process-wide adapters.
+      // Interrupted recovery can initialize these stores again without exit.
+      void register<T>(TypeAdapter<T> adapter) {
+        if (!Hive.isAdapterRegistered(adapter.typeId)) {
+          Hive.registerAdapter<T>(adapter);
+        }
+      }
+
+      register(DailyHealthDataAdapter());
+      register(DailyMealAdapter());
+      register(WorkoutExerciseAdapter());
+      register(DailyMedAdapter());
+      register(DailyEducationDataAdapter());
+      register(DailyTaskAdapter());
+      register(DailyFinanceDataAdapter());
+      register(DailyLifeDataAdapter());
+      register(DailySummaryAdapter());
 
       // V3 Event Sourcing Adapters (Legacy/Intermediate)
-      Hive.registerAdapter(TrackedValueAdapter());
-      Hive.registerAdapter(ComputedStressAdapter());
-      Hive.registerAdapter(StressFactorAdapter());
+      register(TrackedValueAdapter());
+      register(ComputedStressAdapter());
+      register(StressFactorAdapter());
 
       // V2 Offline-First Adapters (New Architecture)
       // JSON Storage used for V2, no adapters needed for these models.
@@ -317,6 +343,59 @@ class HiveService {
       names.add(base.substring(0, base.length - '.hive'.length));
     }
     return names;
+  }
+
+  /// Full corruption recovery, not account erasure: every local scope goes.
+  /// Works before init/with an unreadable registry; direct disk inventory is
+  /// authoritative. Only Hive files and their corresponding locks are selected.
+  static Future<void> wipeAllDeviceBoxes({Directory? supportDir}) async {
+    final root =
+        supportDir ??
+        (_hiveDirPath == null
+            ? await getApplicationSupportDirectory()
+            : Directory(_hiveDirPath!));
+    final type = await FileSystemEntity.type(root.path, followLinks: false);
+    if (type != FileSystemEntityType.directory &&
+        type != FileSystemEntityType.notFound) {
+      throw const HiveWipeIncomplete(1);
+    }
+    await Hive.close();
+    _initialized = false;
+    _appHealthLogsBox = null;
+    _cipher = null;
+    if (type == FileSystemEntityType.notFound) return;
+    final progress = _HiveWipeProgress();
+    final files = await root.list(followLinks: false).toList();
+    final boxNames = <String>{};
+    for (final file in files) {
+      final name = p.basename(file.path);
+      if (name.endsWith('.hive')) {
+        boxNames.add(name.substring(0, name.length - 5));
+      }
+      if (name.endsWith('.hivec')) {
+        boxNames.add(name.substring(0, name.length - 6));
+      }
+    }
+    for (final name in boxNames) {
+      for (final extension in ['.hive', '.hivec', '.lock']) {
+        final path = p.join(root.path, '$name$extension');
+        await progress.attempt(() async {
+          final kind = await FileSystemEntity.type(path, followLinks: false);
+          if (kind == FileSystemEntityType.link) {
+            await Link(path).delete();
+          } else if (kind == FileSystemEntityType.file) {
+            await File(path).delete();
+          } else if (kind != FileSystemEntityType.notFound) {
+            throw const HiveWipeIncomplete(1);
+          }
+          if (await FileSystemEntity.type(path, followLinks: false) !=
+              FileSystemEntityType.notFound) {
+            throw const HiveWipeIncomplete(1);
+          }
+        });
+      }
+    }
+    if (progress.failures != 0) throw HiveWipeIncomplete(progress.failures);
   }
 
   /// Opens a [Box<Map>] with optional encryption if the box is in the
@@ -640,13 +719,14 @@ class HiveService {
   }
 
   static void setOnDataChanged(void Function() callback) {
-    _onDataChanged ??= callback;
+    _onDataChanged = callback;
   }
 
-  /// Test seam. The callback is set-once and holds a Riverpod ref for the
-  /// app's lifetime, which is right in production and wrong across tests: a
-  /// suite that installed one leaks it into every later test, where the ref
-  /// belongs to an unmounted widget.
+  static void removeOnDataChanged(void Function() callback) {
+    if (identical(_onDataChanged, callback)) _onDataChanged = null;
+  }
+
+  /// Test seam. Production removes the exact callback when its app UI detaches.
   @visibleForTesting
   static void debugClearOnDataChangedForTesting() {
     _onDataChanged = null;
@@ -824,7 +904,24 @@ class HiveService {
   }
 
   static Future<void> writeTracker(String id, Map<String, dynamic> data) async {
+    _checkNotErased(id);
     await _categoriesBox.put(_scopedKey(_scope(), id), data);
+    _notifyDataChanged();
+  }
+
+  /// One local transaction for a preflighted group; bind every key to one scope.
+  static Future<void> writeTrackers(
+    Map<String, Map<String, dynamic>> records,
+  ) async {
+    if (records.isEmpty) return;
+    for (final id in records.keys) {
+      _checkNotErased(id);
+    }
+    final scope = _scope();
+    await _categoriesBox.putAll({
+      for (final entry in records.entries)
+        _scopedKey(scope, entry.key): entry.value,
+    });
     _notifyDataChanged();
   }
 
@@ -861,6 +958,7 @@ class HiveService {
     String id,
     Map<String, dynamic> data,
   ) async {
+    _checkNotErased(id, trackerId: data['trackerId'] ?? data['categoryId']);
     await _entriesBox.put(_scopedKey(_scope(), id), data);
     _notifyDataChanged();
   }
@@ -937,6 +1035,7 @@ class HiveService {
     String id,
     Map<String, dynamic> data,
   ) async {
+    _checkNotErased(id, trackerId: data['trackerId'] ?? data['categoryId']);
     await _plansBox.put(_scopedKey(_scope(), id), data);
     _notifyDataChanged();
   }
@@ -1107,11 +1206,52 @@ class HiveService {
     return value == null ? null : Map<String, dynamic>.from(value);
   }
 
+  static bool isPermanentlyErased(String id, {String? trackerId}) =>
+      readTombstone(id)?['permanent'] == true ||
+      (trackerId != null && readTombstone(trackerId)?['permanent'] == true);
+
+  static void _checkNotErased(String id, {Object? trackerId}) {
+    if (isPermanentlyErased(
+      id,
+      trackerId: trackerId is String ? trackerId : null,
+    )) {
+      throw StateError('Record was permanently erased');
+    }
+  }
+
+  /// Durable intent precedes content deletion. One box transaction binds all
+  /// identifiers to one account and carries no title, note or plan content.
+  static Future<void> writePermanentErasures(Map<String, String> ids) async {
+    if (ids.isEmpty) return;
+    if (ids.entries.any(
+      (e) =>
+          e.key.isEmpty ||
+          !const {'tracker', 'entry', 'plan'}.contains(e.value),
+    )) {
+      throw const FormatException('Invalid erasure intent');
+    }
+    final scope = _scope();
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await _tombstonesBox.putAll({
+      for (final e in ids.entries)
+        if (!isPermanentlyErased(e.key))
+          _scopedKey(scope, e.key): {
+            'id': e.key,
+            'entityType': e.value,
+            'deletedAtEpochMs': now,
+            'deviceId': null,
+            'permanent': true,
+          },
+    });
+    _notifyDataChanged();
+  }
+
   static Future<void> writeTombstone({
     required String id,
     required String entityType,
     required String deviceId,
   }) async {
+    if (isPermanentlyErased(id)) return;
     await _tombstonesBox.put(_scopedKey(_scope(), id), {
       'id': id,
       'entityType': entityType,
@@ -1121,6 +1261,7 @@ class HiveService {
   }
 
   static Future<void> deleteTombstone(String id) async {
+    if (isPermanentlyErased(id)) return;
     await _tombstonesBox.delete(_scopedKey(_scope(), id));
     _notifyDataChanged();
   }
@@ -1748,6 +1889,11 @@ class HiveService {
       final box = Hive.box<Map>(entry.value);
       for (final key in _scopedKeys(box, scope)) {
         operation.checkCurrent();
+        // Restore replaces content, not a prior explicit permanent-erasure
+        // decision. Ordinary LWW tombstones keep their existing contract.
+        if (entry.key == 'tombstones' && box.get(key)?['permanent'] == true) {
+          continue;
+        }
         await box.delete(key);
       }
     }
@@ -1769,6 +1915,7 @@ class HiveService {
     if (id is! String || id.isEmpty) return false;
     if (entityType is! String || entityType.isEmpty) return false;
     if (deletedAt is! int) return false;
+    if (isPermanentlyErased(id)) return false;
     await _tombstonesBox.put(_scopedKey(_scope(), id), {
       'id': id,
       'entityType': entityType,
@@ -1854,6 +2001,10 @@ class HiveService {
     for (final item in categories) {
       lease.checkCurrent();
       if (item is Map && item['id'] is String) {
+        if (isPermanentlyErased(item['id'] as String)) {
+          skipped++;
+          continue;
+        }
         await writeTracker(
           item['id'] as String,
           Map<String, dynamic>.from(item),
@@ -1869,6 +2020,10 @@ class HiveService {
       if (item is Map && item['id'] is String) {
         final trackerId = item['trackerId'] ?? item['categoryId'];
         if (trackerId is String) {
+          if (isPermanentlyErased(item['id'] as String, trackerId: trackerId)) {
+            skipped++;
+            continue;
+          }
           await writeTrackerEntry(
             item['id'] as String,
             Map<String, dynamic>.from(item),
@@ -1887,6 +2042,10 @@ class HiveService {
       if (item is Map && item['id'] is String) {
         final trackerId = item['trackerId'] ?? item['categoryId'];
         if (trackerId is String) {
+          if (isPermanentlyErased(item['id'] as String, trackerId: trackerId)) {
+            skipped++;
+            continue;
+          }
           await writeTrackerPlan(
             item['id'] as String,
             Map<String, dynamic>.from(item),
@@ -2030,43 +2189,54 @@ class HiveService {
   ///     deleted: single-scope-per-device today, so nothing else's data
   ///     is ever at risk from clearing them entirely.
   static Future<void> clearAllUserData() async {
+    final progress = _HiveWipeProgress();
     final scope = _scope();
     for (final boxName in _scopedBoxNames) {
-      final box = Hive.box<Map>(boxName);
-      // Snapshotted: box.keys is a LIVE view over the keystore, and delete()
-      // inside the loop mutates it. Safe with the current skip-list at the
-      // sizes measured (400 keys), but iterating a collection while mutating
-      // it is not a property worth depending on.
-      for (final key in _scopedKeys(box, scope).toList()) {
-        await box.delete(key);
-      }
-      // Per-key deletion only reaches '<scope>::' keys, so a row written
-      // without a scope prefix would survive every wipe forever. No code path
-      // writes one today and _migrateUnscopedToGuest() covers 5 of these 10
-      // boxes, so the invariant that makes this pass complete is unenforced —
-      // enforce it here instead of trusting it. R2 round-2 finding R3.
-      for (final key in box.keys.toList()) {
-        if (!key.toString().contains('::')) {
+      await progress.attempt(() async {
+        final box = Hive.box<Map>(boxName);
+        // Snapshotted: box.keys is a LIVE view over the keystore, and delete()
+        // inside the loop mutates it. Safe with the current skip-list at the
+        // sizes measured (400 keys), but iterating a collection while mutating
+        // it is not a property worth depending on.
+        for (final key in _scopedKeys(box, scope).toList()) {
           await box.delete(key);
         }
-      }
-      // A Hive box file is an append-only log: delete() APPENDS a deletion
-      // record and leaves the original bytes in place. Without compaction the
-      // wiped rows are still readable with a hex editor — and two of these
-      // boxes (app_meta, lifeos_categories) are not in _sensitiveBoxNames, so
-      // that residue is plaintext. For a privacy wipe "the getter returns
-      // null" is not the bar.
-      await _compactSafely(box, boxName);
+        // Per-key deletion only reaches '<scope>::' keys, so a row written
+        // without a scope prefix would survive every wipe forever. No code path
+        // writes one today and _migrateUnscopedToGuest() covers 5 of these 10
+        // boxes, so the invariant that makes this pass complete is unenforced —
+        // enforce it here instead of trusting it. R2 round-2 finding R3.
+        for (final key in box.keys.toList()) {
+          if (!key.toString().contains('::')) {
+            await box.delete(key);
+          }
+        }
+        // A Hive box file is an append-only log: delete() APPENDS a deletion
+        // record and leaves the original bytes in place. Without compaction the
+        // wiped rows are still readable with a hex editor — and two of these
+        // boxes (app_meta, lifeos_categories) are not in _sensitiveBoxNames, so
+        // that residue is plaintext. For a privacy wipe "the getter returns
+        // null" is not the bar.
+        if (_scopedKeys(box, scope).isNotEmpty ||
+            box.keys.any((key) => !key.toString().contains('::'))) {
+          throw const HiveWipeIncomplete(1);
+        }
+        await _compactSafely(box, progress);
+      });
       // These boxes are cleared per key, never deleted, so they never reach
       // _deleteBoxFromDiskSafely — their sidecars are only cleaned as a side
       // effect of compact(), which returns early when nothing was deleted. A
       // stale sidecar here is destroyed at the next open by Hive's own
       // cleanup, so this is belt-and-braces rather than a live fix.
-      await _deleteCompactionSidecar(boxName);
+      await _deleteCompactionSidecar(boxName, progress);
     }
 
-    await _onboardingBox.clear();
-    await _compactSafely(_onboardingBox, _onboardingBoxName);
+    await progress.attempt(() async {
+      await _onboardingBox.clear();
+      if (_onboardingBox.isNotEmpty) throw const HiveWipeIncomplete(1);
+      await _compactSafely(_onboardingBox, progress);
+    });
+    await _deleteCompactionSidecar(_onboardingBoxName, progress);
 
     // Union of two INDEPENDENT sources, because neither alone is complete:
     //  - the EncryptedBoxOpener registry sees boxes features opened through
@@ -2076,14 +2246,17 @@ class HiveService {
     //    written by a version of the app that no longer opens them.
     // Measured 2026-08-19: registry-only missed streak_day_statuses,
     // streak_user_status, lifeos_events and lifeos_snapshots in production.
-    final wipeTargets = <String>{
-      ...await EncryptedBoxOpener.registeredBoxNames(),
-      ..._boxNamesOnDisk(),
-    };
+    final wipeTargets = <String>{};
+    await progress.attempt(() async {
+      wipeTargets.addAll(await EncryptedBoxOpener.registeredBoxNames());
+    });
+    await progress.attempt(() async {
+      wipeTargets.addAll(_boxNamesOnDisk());
+    });
     for (final name in wipeTargets) {
       if (_scopedBoxNames.contains(name)) continue;
       if (_wipeExcludedBoxNames.contains(name)) continue;
-      await _deleteBoxFromDiskSafely(name);
+      await _deleteBoxFromDiskSafely(name, progress);
     }
 
     // Deleting a box from disk CLOSES it. Without reopening, the app is left
@@ -2093,29 +2266,22 @@ class HiveService {
     // the account, land back on onboarding, write anything, crash. Found
     // 2026-08-19 by restoring a backup onto a wiped device in a test.
     //
-    // Best-effort, matching _deleteBoxFromDiskSafely two lines above: that
-    // helper deliberately SWALLOWS a delete failure so one bad file cannot
-    // abort the wipe, and then hands the same locked/corrupt file to these
-    // opens. Letting them throw would abort account deletion partway —
-    // skipping the guest-scope pass, the key resets, the widget and
-    // notification clears and the receipt. R2 finding F3, 2026-08-19.
-    try {
+    // Attempt independent cleanup even when a file failed. The final receipt
+    // must still report that failure; continuing is not equivalent to success.
+    await progress.attempt(() async {
       await _openV2Boxes();
+    });
+    await progress.attempt(() async {
       await _openAllBoxes();
-    } catch (e) {
-      debugPrint('HiveService.clearAllUserData: reopen failed: $e');
-    }
+    });
 
     // Inside best-effort handling for the same reason the reopen is: this is
     // the tail of the wipe, and anything that escapes here skips the caller's
     // remaining steps — key resets, widget and notification clears, the guest
     // scope pass and the receipt. R2 round-2 finding R2, 2026-08-19.
-    try {
-      await _wipeAppMetaForCurrentScope();
-    } catch (e) {
-      debugPrint('HiveService.clearAllUserData: app_meta wipe failed: $e');
-    }
+    await progress.attempt(() => _wipeAppMetaForCurrentScope(progress));
     _notifyDataChanged();
+    if (progress.failures != 0) throw HiveWipeIncomplete(progress.failures);
   }
 
   /// app_meta keys that survive a wipe. An ALLOWLIST on purpose: a key added
@@ -2146,7 +2312,9 @@ class HiveService {
   /// `userProfile`, which holds the user's blood type and chronic conditions
   /// (see writeUserProfile), in a box that is not encrypted at rest. Found by
   /// independent review 2026-08-19 (R2 finding F1).
-  static Future<void> _wipeAppMetaForCurrentScope() async {
+  static Future<void> _wipeAppMetaForCurrentScope(
+    _HiveWipeProgress progress,
+  ) async {
     final meta = readAppMeta() ?? {};
     // Type-checked rather than cast: a corrupt or hand-edited app_meta with a
     // non-Map under 'scopes' would otherwise throw a _TypeError out of the
@@ -2164,20 +2332,22 @@ class HiveService {
       if (scopes.isNotEmpty) 'scopes': scopes,
     };
     await writeAppMeta(kept);
-    await _compactSafely(_metaBox, _metaBoxName);
+    final readback = readAppMeta() ?? {};
+    final remainingScopes = readback['scopes'];
+    if ((remainingScopes is Map && remainingScopes.containsKey(_scope())) ||
+        readback.keys.any(
+          (key) => key != 'scopes' && !_appMetaKeysSurvivingWipe.contains(key),
+        )) {
+      throw const HiveWipeIncomplete(1);
+    }
+    await _compactSafely(_metaBox, progress);
+    await _deleteCompactionSidecar(_metaBoxName, progress);
   }
 
   /// Compaction is best-effort for the same reason deletion is: one box's
   /// failure must not abort the rest of the wipe.
-  static Future<void> _compactSafely(Box box, String name) async {
-    try {
-      await box.compact();
-    } catch (e) {
-      debugPrint(
-        'HiveService.clearAllUserData: compact failed for "$name": $e',
-      );
-    }
-  }
+  static Future<void> _compactSafely(Box box, _HiveWipeProgress progress) =>
+      progress.attempt(box.compact);
 
   /// The scoped-box set, for tests that need to build a Hive world matching
   /// what this class expects to be open.
@@ -2217,14 +2387,11 @@ class HiveService {
   /// mismatched type on an already-open box throws. `deleteBoxFromDisk`
   /// closes an open box internally regardless of its type, so this stays
   /// type-agnostic by construction.
-  static Future<void> _deleteBoxFromDiskSafely(String name) async {
-    try {
-      await Hive.deleteBoxFromDisk(name);
-    } catch (e) {
-      debugPrint(
-        'HiveService.clearAllUserData: failed to delete box "$name": $e',
-      );
-    }
+  static Future<void> _deleteBoxFromDiskSafely(
+    String name,
+    _HiveWipeProgress progress,
+  ) async {
+    await progress.attempt(() => Hive.deleteBoxFromDisk(name));
     // deleteBoxFromDisk branches on whether the box is OPEN. During a wipe
     // every box is open, so it takes the path that deletes ONLY the .hive and
     // leaves the .hivec compaction sidecar behind. On the next open Hive sees
@@ -2236,7 +2403,15 @@ class HiveService {
     //
     // Stays filesystem-level, so this helper still never has to know a box's
     // generic type — the reason it does not close the box itself.
-    await _deleteCompactionSidecar(name);
+    await _deleteCompactionSidecar(name, progress);
+    await progress.attempt(() async {
+      final dir = _hiveDirPath;
+      if (dir != null &&
+          await FileSystemEntity.type('$dir/$name.hive', followLinks: false) !=
+              FileSystemEntityType.notFound) {
+        throw const HiveWipeIncomplete(1);
+      }
+    });
   }
 
   /// Removes an orphaned `<name>.hivec`.
@@ -2245,15 +2420,20 @@ class HiveService {
   /// of deleteBoxFromDisk, so removing it here is a no-op in the happy path,
   /// and in the unhappy one (deleteBoxFromDisk threw and left the box open)
   /// it makes that box's eventual close() throw PathNotFoundException.
-  static Future<void> _deleteCompactionSidecar(String name) async {
+  static Future<void> _deleteCompactionSidecar(
+    String name,
+    _HiveWipeProgress progress,
+  ) async {
     final dir = _hiveDirPath;
     if (dir == null) return;
-    try {
+    await progress.attempt(() async {
       final f = File('$dir/$name.hivec');
       if (f.existsSync()) await f.delete();
-    } catch (e) {
-      debugPrint('HiveService: failed to delete sidecar "$name.hivec": $e');
-    }
+      if (await FileSystemEntity.type(f.path, followLinks: false) !=
+          FileSystemEntityType.notFound) {
+        throw const HiveWipeIncomplete(1);
+      }
+    });
   }
 
   static Future<void> selfCheckAndLog() async {
@@ -2535,6 +2715,7 @@ class HiveService {
       await _plansBox.delete(key);
     }
     for (final key in _scopedKeys(_tombstonesBox, scope)) {
+      if (_tombstonesBox.get(key)?['permanent'] == true) continue;
       await _tombstonesBox.delete(key);
     }
     _notifyDataChanged();

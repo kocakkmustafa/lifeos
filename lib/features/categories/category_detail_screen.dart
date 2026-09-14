@@ -1,5 +1,6 @@
 // ignore_for_file: use_build_context_synchronously
 import 'package:flutter/material.dart';
+import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/domain/category_models.dart';
@@ -334,19 +335,40 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
                       ),
                     ),
                     onPressed: () async {
-                      await CategoryWriter.updateCategory(
-                        id: category.id,
-                        title: _titleController.text,
-                        unit: _selectedType == CategoryValueType.boolean
-                            ? 'count'
-                            : _unitController.text,
-                        colorHex: _selectedColorHex,
-                        iconCodePoint: _selectedIcon.icon.codePoint,
-                        iconFontFamily: 'MaterialIcons',
-                        valueType: _selectedType,
-                        isActive: _isActive,
-                      );
-                      ref.read(appRefreshProvider.notifier).bump();
+                      try {
+                        await CategoryWriter.updateCategory(
+                          id: category.id,
+                          title: _titleController.text,
+                          unit: _selectedType == CategoryValueType.boolean
+                              ? 'count'
+                              : _unitController.text,
+                          colorHex: _selectedColorHex,
+                          iconCodePoint: _selectedIcon.icon.codePoint,
+                          iconFontFamily: 'MaterialIcons',
+                          valueType: _selectedType,
+                          isActive: _isActive,
+                        );
+                        if (mounted) {
+                          ref.read(appRefreshProvider.notifier).bump();
+                        }
+                      } on TrackerLimitReached {
+                        if (!mounted) return;
+                        await showPaywall(
+                          context,
+                          contextLabel: AppLocalizations.of(
+                            context,
+                          )!.paywallLabelTrackers,
+                        );
+                      } catch (_) {
+                        if (!mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              AppLocalizations.of(context)!.genericError,
+                            ),
+                          ),
+                        );
+                      }
                     },
                     child: Text(AppLocalizations.of(context)!.categoriesSave),
                   ),

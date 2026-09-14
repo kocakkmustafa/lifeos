@@ -56,6 +56,7 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
     final written = await ref
         .read(quickCaptureApplyProvider)
         .apply(selected, DateTime.now());
+    if (!mounted) return;
 
     // Yerel kalite defteri (cihazdan çıkmaz): parser nerede zayıf kaldı?
     await logCaptureEvent(

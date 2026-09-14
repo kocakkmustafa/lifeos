@@ -49,6 +49,7 @@ final class BackupOperation {
 /// for itself on a second queue.
 abstract final class BackupLifecycle {
   static final _changes = ValueNotifier<int>(0);
+  static final _erasureChanges = ValueNotifier<int>(0);
   static final _active = <BackupOperation>{};
   static var _revision = 0;
   static var _pendingWipes = 0;
@@ -78,6 +79,10 @@ abstract final class BackupLifecycle {
 
   static bool get isWiping => _pendingWipes != 0;
 
+  /// Explicit erasure only. Ordinary account changes retain device-local data.
+  static int get erasureRevision => _erasureChanges.value;
+  static ValueListenable<int> get erasureChanges => _erasureChanges;
+
   static BackupOperation begin() {
     _listenToScope();
     if (isWiping) throw const BackupOperationCancelled();
@@ -105,6 +110,7 @@ abstract final class BackupLifecycle {
     _listenToScope();
     // Synchronous, including guest -> guest and two queued wipe requests.
     _pendingWipes++;
+    _erasureChanges.value++;
     _invalidate();
     final previous = _wipeTail;
     final draining = _active.map((op) => op._finished.future).toList();
@@ -115,14 +121,12 @@ abstract final class BackupLifecycle {
         return await action();
       } finally {
         _pendingWipes--;
+        _erasureChanges.value++;
         _changes.value++;
       }
     }();
     // A failed wipe must not prevent a later explicit retry from running.
-    _wipeTail = result.then<void>(
-      (_) {},
-      onError: (Object _, StackTrace _) {},
-    );
+    _wipeTail = result.then<void>((_) {}, onError: (Object _, StackTrace _) {});
     return result;
   }
 

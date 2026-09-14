@@ -64,6 +64,54 @@ void main() {
 
   // Synthetic platform events exercise the actual restore stream and local
   // persistence; they do not prove StoreKit/Play receipt verification.
+  test(
+    'restored event cannot split entitlement fields or emit a foreign tier',
+    () async {
+      ScopeService.setCurrentUserId('user-b');
+      await HiveService.writeEntitlement({
+        'marker': 'B unchanged',
+        'isPremium': false,
+      });
+      final other = HiveService.readEntitlement();
+      ScopeService.setCurrentUserId('user-restore-event');
+      final service = restoringService('lifeos.premium.yearly');
+      final tiers = <SubscriptionTier>[];
+      final tierSubscription = service.tierStream.listen(tiers.add);
+      addTearDown(tierSubscription.cancel);
+      var writes = 0;
+      final storageSubscription = Hive.box<Map>('app_meta')
+          .watch(key: 'meta')
+          .listen((_) {
+            writes++;
+            if (writes == 1) ScopeService.setCurrentUserId('user-b');
+          });
+      addTearDown(storageSubscription.cancel);
+      await service.debugApplyPurchaseUpdates([
+        PurchaseDetails(
+          purchaseID: 'fixture-restored-transaction',
+          productID: 'lifeos.premium.yearly',
+          verificationData: PurchaseVerificationData(
+            localVerificationData: '',
+            serverVerificationData: '',
+            source: 'test',
+          ),
+          transactionDate: '1',
+          status: PurchaseStatus.restored,
+        ),
+      ]);
+      await Future<void>(() {});
+      expect(writes, 1);
+      expect(HiveService.readEntitlementForScope('user-b'), other);
+      final original = HiveService.readEntitlementForScope(
+        'user-restore-event',
+      )!;
+      expect(original['subscriptionTier'], 'pro');
+      expect(original['subscriptionProductId'], 'lifeos.premium.yearly');
+      expect(original['premiumVerified'], isFalse);
+      expect(tiers, isEmpty);
+    },
+  );
+
   for (final id in {
     ...SubscriptionService.kLegacyRestoreProductIds,
     'lifeos.premium.monthly',

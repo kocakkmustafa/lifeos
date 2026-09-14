@@ -1078,9 +1078,18 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
             ),
           ),
           TextButton(
-            onPressed: () {
-              ref.read(quarterlyPlanProvider.notifier).deletePlan(planId);
+            onPressed: () async {
               Navigator.pop(ctx);
+              try {
+                await ref.read(quarterlyPlanProvider.notifier).deletePlan(planId);
+              } catch (_) {
+                if (!mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(AppLocalizations.of(context)!.genericError),
+                  ),
+                );
+              }
             },
             child: Text(
               AppLocalizations.of(context)!.lifeDelete,

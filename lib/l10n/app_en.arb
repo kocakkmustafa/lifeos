@@ -1,4 +1,23 @@
 {
+  "bloodCatalogRangeTitle": "About these ranges",
+  "bloodCatalogRangeBody": "These are catalog ranges, not ranges from your laboratory report. Check the units and reference interval on your own report.",
+  "bloodCatalogReviewTitle": "Review your results",
+  "bloodCatalogReviewBody": "A value inside or outside these ranges cannot, by itself, diagnose or rule out a condition. Discuss your results with a qualified clinician.",
+  "bloodCatalogUrgentNotice": "This screen does not assess emergencies. For urgent symptoms, seek urgent medical care.",
+  "lifeGratitudeGuidance": "You can leave lines empty. Save when you are ready.",
+  "lifeBreathingGuidance": "Choose a rhythm and follow the timer. You can pause at any time.",
+  "settingsMentorSampleLabel": "EXAMPLE STYLE",
+  "settingsMentorCalmSample1": "Choose one small step that feels manageable today.",
+  "settingsMentorCalmSample2": "You can adjust your plan without abandoning it.",
+  "settingsMentorToughSample1": "Choose your next action and decide when you will do it.",
+  "settingsMentorToughSample2": "Make the plan specific: what, when and where?",
+  "settingsMentorStoicSample1": "Focus on what you can influence today.",
+  "settingsMentorStoicSample2": "Return to the next step within your control.",
+  "settingsMemoryCategoryEmpty": "No notes saved in this category yet.",
+  "settingsMemoryEmpty": "No saved notes yet. Add a note above to remember a preference or detail.",
+  "settingsMemoryExamples": "Example: “I prefer morning workouts” or “I study best in a quiet room”.",
+  "settingsMemoryAddedOn": "Added {date}",
+  "@settingsMemoryAddedOn": {"placeholders": {"date": {"type": "String"}}},
   "todaySleepComputationExplanation": "SLEEP METRICS — HOW COMPUTED\n\n1) Time In Bed (TIB)\n   = Wake Time − Bed Time\n   = {wakeTime} − {bedTime}\n   = {tibMinutes} min  ({tibHours}h)\n\n2) Total Sleep Time (TST)\n   = TIB − SOL − WASO\n   = {tibMinutes} − {solMinutes} − {wasoMinutes}\n   = {tstMinutes} min  ({tstHours}h)\n\n3) Sleep Efficiency (SE%)\n   = (TST / TIB) × 100\n   = ({tstMinutes} / {tibMinutes}) × 100\n   = {efficiencyPercent}%\n\nDefinitions\n  SOL  = Sleep Onset Latency (time to fall asleep)\n  WASO = Wake After Sleep Onset (awake time during night)\n\nRef: Buysse et al. PSQI 1989; AASM Standards\n",
   "@todaySleepComputationExplanation": {
     "description": "Sleep-screen calculation explanation; retain existing equations and citation, localize presentation only.",
@@ -587,7 +606,7 @@
   "educationPillPomodoro": "Pomodoro",
   "educationPillPlan": "Plan",
   "educationPillReview": "Review",
-  "educationAddTaskTemplateChip": "+ Add task / template",
+  "educationAddTaskTemplateChip": "Add task / template",
   "educationHubSheetTitle": "Education · Add task / template",
   "educationHubSheetSubtitle": "Quick task, ready-made template, or advanced tools.",
   "educationSectionQuickAdd": "QUICK ADD",
@@ -791,7 +810,7 @@
   "financeRoleTagPlanner": "PLANNER",
   "financeRoleTagGuide": "GUIDE",
   "financeRoleTagCommentator": "ANALYST",
-  "financeAddTransactionTemplateChip": "+ Add transaction / template",
+  "financeAddTransactionTemplateChip": "Add transaction / template",
   "financeHubSheetTitle": "Finance · Add transaction / template",
   "financeHubSheetSubtitle": "Quick transaction, ready-made financial template, or management.",
   "financeSectionQuickTransaction": "QUICK TRANSACTION",
@@ -938,7 +957,7 @@
   "healthPillMedication": "Medication",
   "healthPillMeasurement": "Measurement",
   "healthPillBloodwork": "Bloodwork",
-  "healthAddRoutineLog": "+ Add routine / log",
+  "healthAddRoutineLog": "Add routine / log",
   "healthStressNowLevel": "CURRENT STRESS LEVEL",
   "healthStressCalm": "Calm",
   "healthStressVeryHigh": "Very high",
@@ -1286,7 +1305,7 @@
   "lifePillCharacter": "Character",
   "lifePillVision": "Vision",
   "lifeRoleTagPsychologist": "PSYCHOLOGIST",
-  "lifeAddLife": "+ Add life",
+  "lifeAddLife": "Add life",
   "lifeHeroAlignmentThisMonth": "ALIGNMENT THIS MONTH",
   "lifeTodayAlignmentQuestion": "HOW ALIGNED WERE YOU WITH YOUR VALUES TODAY?",
   "lifeTodayHabits": "TODAY'S HABITS",
@@ -1484,7 +1503,7 @@
   "lifeMeditationSubtitle": "Guided practices from beginner to advanced",
   "lifeMeditationSessions": "SESSIONS",
   "lifeMeditationStart": "START PROGRAM",
-  "lifeBreathingTitle": "4 minutes of breathing.",
+  "lifeBreathingTitle": "Breathing timer.",
   "lifeBreathingPhaseInhale": "inhale",
   "lifeBreathingPhaseHold": "hold",
   "lifeBreathingPhaseExhale": "exhale",
@@ -2233,8 +2252,8 @@
   "settingsMemoryComposerHint": "Add a new fact...",
   "settingsMemorySaveUnconfirmed": "We couldn’t confirm the save. We haven’t cleared your input.",
   "settingsMemoryDeleteUnconfirmed": "We couldn’t confirm the deletion.",
-  "settingsMemoryAddPreviewAi": "\"I'll categorise this on your device and save it with the confidence I actually compute. I'll take it into account in the next chat.\"",
-  "settingsMemoryAddPreviewNoAi": "\"The on-device AI isn't ready, so I'll save this exactly as you wrote it — without a category. I'll still take it into account.\"",
+  "settingsMemoryAddPreviewAi": "I will categorise this on your device and save the note with the resulting confidence score.",
+  "settingsMemoryAddPreviewNoAi": "The on-device AI is not ready. I will save this as you wrote it, without a category.",
   "settingsMemoryFilterAll": "All · {count}",
   "@settingsMemoryFilterAll": {
     "placeholders": {
@@ -2271,14 +2290,14 @@
       "count": {}
     }
   },
-  "settingsMemoryFooter": "The AI reads these facts before every response and personalizes it for you.",
-  "settingsMentorSaveButton": "Save",
+  "settingsMemoryFooter": "These are your saved notes. You can add or remove them here.",
+  "settingsMentorSaveButton": "Select a style",
   "settingsMentorSectionLabel": "MENTOR PERSONA",
-  "settingsMentorIntroQuote": "\"Choose a tone. The AI will give all its answers in this voice.\"",
+  "settingsMentorIntroQuote": "Choose a tone. The examples below show each style.",
   "settingsMentorPersonaCalmName": "Calm Coach",
   "settingsMentorPersonaToughName": "Tough Coach",
   "settingsMentorPersonaStoicName": "Stoic Sage",
-  "settingsMentorFooter": "The persona shapes the AI's daily phrasing, reflection questions and Z-report summaries. You can change it any time during a chat.",
+  "settingsMentorFooter": "Tap a style to select it. You can change your selection here.",
   "settingsProfileAppBarTitle": "Profile",
   "settingsProfileSectionPersonal": "Personal Information",
   "settingsProfileFieldFullName": "Full Name",
@@ -2562,7 +2581,7 @@
       "total": {}
     }
   },
-  "lifeBreathingCyclesHeartbeat": "{cycle}/{total} cycles · heartbeat 64 → 58 bpm",
+  "lifeBreathingCyclesHeartbeat": "Cycle {cycle}/{total}",
   "@lifeBreathingCyclesHeartbeat": {
     "placeholders": {
       "cycle": {},
@@ -3268,6 +3287,7 @@
   "onb2WaterCup": "A glass of water",
   "onb2WaterHint": "Fill as you drink · goal 2.5 L",
   "onb2FirstLogCelebrate": "Your selected amount is saved when you tap Continue.",
+  "onb2WaterRecorded": "This amount has been recorded. Continuing won't add it again.",
   "onb2DoLater": "I'll do it later",
   "onb2NotifTitle": "Want a reminder for your evening routine?",
   "onb2NotifSub": "In your mentor's voice, at most 1 a day. Turn it off any time.",
@@ -3354,6 +3374,8 @@
   },
   "healthConnectCta": "Connect",
   "healthConnectConnected": "Connected",
+  "healthConnectAppleRequestCompleted": "Access request completed",
+  "healthConnectAppleReadAccessHint": "Manage read access in Apple Health. LifeOS cannot check which data types you allowed.",
   "healthConnectSyncNow": "Sync now",
   "healthConnectSyncing": "Syncing…",
   "healthConnectStepsToday": "{steps} steps today",
@@ -4260,7 +4282,7 @@
       }
     }
   },
-  "archiveDeleteOneBody": "This action cannot be undone. All entries for this tracker will be permanently deleted.",
+  "archiveDeleteOneBody": "This action cannot be undone. This tracker, its entries and plans will be deleted. Cloud deletion requires a connection and will remain pending until confirmed.",
   "archiveDeleteManyTitle": "Delete {count} categories permanently?",
   "@archiveDeleteManyTitle": {
     "placeholders": {
@@ -4269,7 +4291,11 @@
       }
     }
   },
-  "archiveDeleteManyBody": "This action cannot be undone. All entries for these trackers will be permanently deleted.",
+  "archiveDeleteManyBody": "This action cannot be undone. These trackers, their entries and plans will be deleted. Cloud deletion requires a connection and will remain pending until confirmed.",
+  "archiveRemotePending": "Cloud deletion is not yet confirmed. Connect to the internet and retry.",
+  "archiveDeletedLocally": "Deleted from this device. Cloud deletion is pending.",
+  "archiveRemoteConfirmed": "Cloud deletion confirmed.",
+  "archiveSelectionChanged": "The archive has changed. Review your selection and try again.",
   "archiveSnackRestored": "Restored",
   "archiveSnackDeleted": "Deleted permanently",
   "archiveSnackDeletedMany": "{count} categories deleted permanently",

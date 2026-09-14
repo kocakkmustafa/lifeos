@@ -18,7 +18,8 @@ import 'package:lifeos/shared/design/tokens.dart';
 ///
 /// Davranış:
 ///  - Bağlı değil → değer önerisi + Bağlan (connect() → izin + ilk senkron)
-///  - Bağlı → kaynak adı + bugünkü adım + Şimdi senkronla
+///  - Apple isteği tamamlandı → okuma izni iddiası olmadan kaynak + açıklama
+///  - Android bağlı → kaynak adı + bugünkü adım + Şimdi senkronla
 ///  - İzin reddi/hata → Ayarlar yönlendirmesi (akış kesilmez)
 class HealthConnectCard extends ConsumerWidget {
   const HealthConnectCard({super.key, this.compact = false});
@@ -58,31 +59,59 @@ class HealthConnectCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(
-                connected ? Icons.favorite : Icons.favorite_border,
-                size: 18,
-                color: LifePalette.of(context).domainHealth,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  connected ? source : l10n.healthConnectTitle,
-                  style: LifeType.h2(context).copyWith(fontSize: 16),
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      connected ? Icons.favorite : Icons.favorite_border,
+                      size: 18,
+                      color: LifePalette.of(context).domainHealth,
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        connected ? source : l10n.healthConnectTitle,
+                        style: LifeType.h2(context).copyWith(fontSize: 16),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              if (connected)
-                Text(
-                  '✓ ${l10n.healthConnectConnected}',
-                  style: LifeType.caption(context).copyWith(
-                    color: LifePalette.of(context).success,
-                    fontSize: 12,
+                if (connected && !_isApple)
+                  Text(
+                    '✓ ${l10n.healthConnectConnected}',
+                    style: LifeType.caption(context).copyWith(
+                      color: LifePalette.of(context).success,
+                      fontSize: 12,
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: 8),
+          if (connected && _isApple) ...[
+            // HealthKit completes the request even when every READ is denied.
+            // Neither this persisted handshake nor a sample verifies all grants.
+            Text(
+              l10n.healthConnectAppleRequestCompleted,
+              style: LifeType.caption(context).copyWith(fontSize: 12.5),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              l10n.healthConnectAppleReadAccessHint,
+              style: LifeType.caption(
+                context,
+              ).copyWith(fontSize: 12.5, height: 1.5),
+            ),
+            const SizedBox(height: 8),
+          ],
           if (!connected)
             Text(
               l10n.healthConnectBody(source),
@@ -109,8 +138,8 @@ class HealthConnectCard extends ConsumerWidget {
             ),
           ],
           const SizedBox(height: 14),
-          SizedBox(
-            height: 40,
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 40),
             child: FilledButton(
               onPressed: syncing
                   ? null
@@ -145,7 +174,7 @@ class HealthConnectCard extends ConsumerWidget {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         ),
                         const SizedBox(width: 8),
-                        Text(l10n.healthConnectSyncing),
+                        Flexible(child: Text(l10n.healthConnectSyncing)),
                       ],
                     )
                   : Text(

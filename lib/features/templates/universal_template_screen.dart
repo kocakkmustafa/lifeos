@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog.dart';
+import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog_copy.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -28,9 +29,9 @@ class _UniversalTemplateScreenState extends State<UniversalTemplateScreen> {
     final filtered = all.where((e) {
       if (_active != _LibraryDomain.all && e.domain != _active) return false;
       if (_query.trim().isEmpty) return true;
-      final q = _query.toLowerCase();
-      return e.title.toLowerCase().contains(q) ||
-          e.tagline.toLowerCase().contains(q);
+      final q = catalogSearchKey(_query);
+      return catalogSearchKey(e.title).contains(q) ||
+          catalogSearchKey(e.tagline).contains(q);
     }).toList();
 
     return LifePageScaffold(
@@ -132,8 +133,8 @@ class _UniversalTemplateScreenState extends State<UniversalTemplateScreen> {
       // ── Blood panels ──
       ...kBloodPanels.map(
         (p) => _LibraryEntry(
-          title: p.name,
-          tagline: p.tagline,
+          title: p.nameOf(l10n),
+          tagline: p.taglineOf(l10n),
           meta: l10n.templatesMetaMarkerCount(p.markerIds.length),
           icon: p.icon,
           accent: LifePalette.of(context).catalogAccent(p.accent),

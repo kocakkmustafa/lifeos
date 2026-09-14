@@ -136,7 +136,7 @@ class _BreathingScreenState extends State<BreathingScreen>
               ),
             ),
             child: Text(
-              '"Akşam stresin bugün yüksek. Box breathing 90 saniyede sakinleştirir."',
+              l10n.lifeBreathingGuidance,
               style: LifeType.aiVoice(context).copyWith(fontSize: 16),
             ),
           ),

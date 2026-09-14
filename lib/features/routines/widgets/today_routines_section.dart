@@ -78,6 +78,7 @@ class TodayRoutinesSection extends ConsumerWidget {
                 isHealthTracked:
                     healthHintForMetadata(r.id, r.metadataJson) != null,
                 onComplete: () async {
+                  final brainSync = ref.read(routineBrainSyncProvider);
                   final completedAt = DateTime.now();
                   await ref
                       .read(routineRepositoryProvider)
@@ -88,9 +89,10 @@ class TodayRoutinesSection extends ConsumerWidget {
                     daySummaryRoutinesProvider(ref.read(todayDateProvider)),
                   );
                   // Beyin köprüsü: tamamlama beyni besler (içgörü için).
-                  await ref
-                      .read(routineBrainSyncProvider)
-                      .ingestCompletion(routineId: r.id, date: completedAt);
+                  await brainSync.ingestCompletion(
+                    routineId: r.id,
+                    date: completedAt,
+                  );
                   if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(

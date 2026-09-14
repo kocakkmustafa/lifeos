@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import 'package:lifeos/app/di/repository_providers.dart';
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog.dart';
+import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog_copy.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -164,7 +165,7 @@ class _BloodworkRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  m.name,
+                  m.nameOf(AppLocalizations.of(context)!),
                   style: LifeType.body(
                     context,
                   ).copyWith(fontWeight: FontWeight.w600),
@@ -172,7 +173,7 @@ class _BloodworkRow extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   '${_fmt(m.refLow)}–${_fmt(m.refHigh)} ${m.unit}'
-                  ' · ${DateFormat.yMMMd().format(entry.date)}',
+                  ' · ${DateFormat.yMMMd(AppLocalizations.of(context)!.localeName).format(entry.date)}',
                   style: LifeType.caption(
                     context,
                   ).copyWith(color: LifePalette.of(context).inkTertiary),

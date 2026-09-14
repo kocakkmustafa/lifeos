@@ -47,6 +47,12 @@ class _BootScreenState extends ConsumerState<BootScreen> {
 
       // Move Hive Init and Migration here to not block main()
       await HiveService.init();
+      // Older releases kept the resume marker only in encrypted Hive. It was
+      // invisible to the cold check above; adopt it before migrations/UI read
+      // private data, then reopen the stores removed by the recovery.
+      if (await SecureWipeService.checkAndResumeWipe()) {
+        await HiveService.init();
+      }
       await MigrationRunner.run();
       if (!mounted) return;
       if (!ref
@@ -192,15 +198,17 @@ class _BootScreenState extends ConsumerState<BootScreen> {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    Text(
-                      isMigrating
-                          ? l10n.nightBootMigrating
-                          : l10n.nightBootSecurity,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: LifePalette.of(
-                          context,
-                        ).inkTertiary, // inkTertiary
+                    Expanded(
+                      child: Text(
+                        isMigrating
+                            ? l10n.nightBootMigrating
+                            : l10n.nightBootSecurity,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: LifePalette.of(
+                            context,
+                          ).inkTertiary, // inkTertiary
+                        ),
                       ),
                     ),
                   ],

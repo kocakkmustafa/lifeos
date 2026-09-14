@@ -6,6 +6,7 @@ import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/category_providers.dart';
 import 'package:lifeos/core/utils/icon_resolver.dart';
 import 'package:lifeos/features/common/state_view.dart';
+import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -73,6 +74,13 @@ class ArchivedCategoriesScreen extends ConsumerWidget {
                             SnackBar(
                               content: Text(l10n.archivedCatsUnarchivedSnack),
                             ),
+                          );
+                        }
+                      } on TrackerLimitReached {
+                        if (context.mounted) {
+                          await showPaywall(
+                            context,
+                            contextLabel: l10n.paywallLabelTrackers,
                           );
                         }
                       } catch (_) {

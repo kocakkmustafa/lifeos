@@ -9,6 +9,7 @@ import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/shared/widgets/glass_card.dart';
 import 'package:lifeos/shared/widgets/glass_button.dart';
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog.dart';
+import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog_copy.dart';
 
 // Formerly `_bodySmall(context)/.bodyMedium/.bodyLarge/.label/.manrope(...)`
 // — inlined here since the bridge is gone; values unchanged.
@@ -256,7 +257,7 @@ class _BloodworkEntryScreenState extends ConsumerState<BloodworkEntryScreen> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                _marker.name,
+                                _marker.nameOf(AppLocalizations.of(context)!),
                                 style: _systemHeading(
                                   context,
                                   fontSize: 16,
@@ -478,14 +479,16 @@ class _MarkerPickerSheetState extends State<_MarkerPickerSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final q = _query.toLowerCase().trim();
+    final q = catalogSearchKey(_query);
     final filtered = q.isEmpty
         ? kBloodMarkers
         : kBloodMarkers
               .where(
                 (m) =>
-                    m.name.toLowerCase().contains(q) ||
-                    m.shortName.toLowerCase().contains(q),
+                    catalogSearchKey(
+                      m.nameOf(AppLocalizations.of(context)!),
+                    ).contains(q) ||
+                    catalogSearchKey(m.shortName).contains(q),
               )
               .toList();
 
@@ -570,7 +573,7 @@ class _MarkerPickerSheetState extends State<_MarkerPickerSheet> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  m.name,
+                                  m.nameOf(AppLocalizations.of(context)!),
                                   style: _systemHeading(
                                     context,
                                     fontSize: 14,

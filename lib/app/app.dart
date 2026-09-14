@@ -9,6 +9,7 @@ import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/system/recovery/boot_screen.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
@@ -31,17 +32,18 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
     with WidgetsBindingObserver {
   StreamSubscription<AuthUser?>? _authSub;
   StreamSubscription<void>? _recoverySub;
+  late final VoidCallback _onDataChanged;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    SyncService.setOnDataChanged(
-      () => ref.read(appRefreshProvider.notifier).bump(),
-    );
-    HiveService.setOnDataChanged(
-      () => ref.read(appRefreshProvider.notifier).bump(),
-    );
+    _onDataChanged = () {
+      if (!mounted || BackupLifecycle.isWiping) return;
+      ref.read(appRefreshProvider.notifier).bump();
+    };
+    SyncService.setOnDataChanged(_onDataChanged);
+    HiveService.setOnDataChanged(_onDataChanged);
     final authService = ref.read(authServiceProvider);
     ScopeService.setCurrentUserId(authService.currentUser?.id);
     // LIFEOS-P0-05: the legacy-entitlement adoption is deliberately NOT called
@@ -52,9 +54,11 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
     // immediately after init(); this listener re-runs it on auth changes,
     // by which point storage is open.
     _authSub = authService.onAuthStateChange.listen((user) {
+      if (!mounted || BackupLifecycle.isWiping) return;
       ScopeService.setCurrentUserId(user?.id);
       unawaited(PremiumService.adoptLegacyEntitlementForCurrentScope());
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || BackupLifecycle.isWiping) return;
         ref.read(appRefreshProvider.notifier).bump();
       });
     });
@@ -63,6 +67,7 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
     // ekranına götür. Recovery linki geçici bir oturum açar; ekran
     // auth.updateUser ile şifreyi günceller.
     _recoverySub = authService.onPasswordRecovery.listen((_) {
+      if (!mounted || BackupLifecycle.isWiping) return;
       router.go('/reset-password');
     });
     // IAP akışını boot'ta başlat: purchase-stream listener'ı paywall hiç
@@ -80,6 +85,8 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
 
   @override
   void dispose() {
+    HiveService.removeOnDataChanged(_onDataChanged);
+    SyncService.removeOnDataChanged(_onDataChanged);
     _authSub?.cancel();
     _recoverySub?.cancel();
     WidgetsBinding.instance.removeObserver(this);

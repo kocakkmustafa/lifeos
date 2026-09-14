@@ -183,14 +183,27 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
         await _movePinned(tracker, 1);
       case _TrackerAction.archive:
         final nextArchived = !tracker.isArchived;
-        await TrackerWriter.updateTracker(
-          id: tracker.id,
-          title: tracker.title,
-          isArchived: nextArchived,
-          pinnedRank: nextArchived ? null : tracker.pinnedRank,
-          setPinnedRank: nextArchived,
-        );
-        ref.read(appRefreshProvider.notifier).bump();
+        try {
+          await TrackerWriter.updateTracker(
+            id: tracker.id,
+            title: tracker.title,
+            isArchived: nextArchived,
+            pinnedRank: nextArchived ? null : tracker.pinnedRank,
+            setPinnedRank: nextArchived,
+          );
+          if (mounted) ref.read(appRefreshProvider.notifier).bump();
+        } on TrackerLimitReached {
+          if (!context.mounted) return;
+          await showPaywall(
+            context,
+            contextLabel: AppLocalizations.of(context)!.paywallLabelTrackers,
+          );
+        } catch (_) {
+          if (!context.mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(AppLocalizations.of(context)!.genericError)),
+          );
+        }
     }
   }
 
@@ -278,7 +291,7 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
           .read(allTrackersProvider)
           .where((t) => !t.isArchived)
           .length;
-      if (activeCount >= 5 &&
+      if (activeCount >= TrackerWriter.freeActiveLimit &&
           !ref
               .read(premiumServiceProvider)
               .hasAccess(PremiumFeature.unlimitedTrackers)) {
@@ -601,6 +614,13 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
             },
           });
         }
+      } on TrackerLimitReached {
+        if (!context.mounted) return;
+        await showPaywall(
+          context,
+          contextLabel: AppLocalizations.of(context)!.paywallLabelTrackers,
+        );
+        return;
       } catch (e) {
         debugPrint('tracker create failed: $e');
         if (context.mounted) {

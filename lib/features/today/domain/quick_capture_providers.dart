@@ -13,14 +13,20 @@ import 'package:lifeos/features/today/domain/quick_capture_apply_service.dart';
 /// gördüğü yüzeylerin gerçek notifier'larına bağlanır (Today-Hive finans +
 /// sağlık girişleri, mood beyin denetleyicisi, korelasyon köprüsü).
 class _RiverpodSinks implements QuickCaptureSinks {
-  _RiverpodSinks(this._ref);
+  _RiverpodSinks(this._ref, this._brain, this._mood);
   final Ref _ref;
+  final BrainService _brain;
+  final MoodBrainController _mood;
 
   static DateTime _bucket(DateTime d) => DateTime(d.year, d.month, d.day);
 
   @override
   Future<void> addFinance(
-      String type, double amount, String? note, DateTime date) async {
+    String type,
+    double amount,
+    String? note,
+    DateTime date,
+  ) async {
     // Tek-yazar köprü (L4.0): Hive (Today şeridi) + Drift (hub/bütçe) birlikte.
     await _ref
         .read(financeEntryServiceProvider)
@@ -29,9 +35,15 @@ class _RiverpodSinks implements QuickCaptureSinks {
 
   @override
   Future<void> addHealthEntry(
-      String trackerType, double value, String? unit, DateTime date) async {
+    String trackerType,
+    double value,
+    String? unit,
+    DateTime date,
+  ) async {
     final day = _bucket(date);
-    await _ref.read(healthEntriesProvider(day).notifier).addEntry(
+    await _ref
+        .read(healthEntriesProvider(day).notifier)
+        .addEntry(
           DailyEntry(
             date: day,
             trackerType: trackerType,
@@ -44,14 +56,19 @@ class _RiverpodSinks implements QuickCaptureSinks {
 
   @override
   Future<void> setMood(int mood, DateTime date) =>
-      _ref.read(moodBrainControllerProvider).submitMoodOnly(mood, date);
+      _mood.submitMoodOnly(mood, date);
 
   @override
   Future<void> brainIngest(CaptureType type, double amount, DateTime date) =>
-      CaptureBrainBridge.fromService(_ref.read(brainServiceProvider))
-          .ingest(type, amount, date);
+      CaptureBrainBridge.fromService(_brain).ingest(type, amount, date);
 }
 
 final quickCaptureApplyProvider = Provider<QuickCaptureApplyService>(
-  (ref) => QuickCaptureApplyService(_RiverpodSinks(ref)),
+  (ref) => QuickCaptureApplyService(
+    _RiverpodSinks(
+      ref,
+      ref.watch(brainServiceProvider),
+      ref.watch(moodBrainControllerProvider),
+    ),
+  ),
 );

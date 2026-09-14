@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/features/brain/presentation/brain_privacy_boundary.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:intl/intl.dart';
@@ -202,18 +203,28 @@ String _insightSentence(
 // ─────────────────────────────────────────────────────────────────────────
 
 /// `/brain/insights` — Çapraz-Alan İçgörüleri (Claude Design v2).
-class BrainInsightsScreen extends ConsumerStatefulWidget {
+class BrainInsightsScreen extends StatelessWidget {
   /// Tab modu (İçgörü sekmesi): alt 4-tab bar gösterilir, geri butonu yok.
   /// Pushed mod (Ayarlar → Beyin içgörüleri): tab-bar yok, geri otomatik.
   final bool asTab;
   const BrainInsightsScreen({super.key, this.asTab = false});
 
   @override
-  ConsumerState<BrainInsightsScreen> createState() =>
+  Widget build(BuildContext context) =>
+      BrainPrivacyBoundary(child: _BrainInsightsBody(asTab: asTab));
+}
+
+class _BrainInsightsBody extends ConsumerStatefulWidget {
+  const _BrainInsightsBody({required this.asTab});
+  final bool asTab;
+
+  @override
+  ConsumerState<_BrainInsightsBody> createState() =>
       _BrainInsightsScreenState();
 }
 
-class _BrainInsightsScreenState extends ConsumerState<BrainInsightsScreen> {
+class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
+    with BrainPrivateState {
   final TextEditingController _askCtrl = TextEditingController();
 
   bool _asking = false;
@@ -232,7 +243,9 @@ class _BrainInsightsScreenState extends ConsumerState<BrainInsightsScreen> {
   void initState() {
     super.initState();
     loadHiddenInsightKeys().then((keys) {
-      if (mounted && keys.isNotEmpty) setState(() => _hidden.addAll(keys));
+      if (brainIsCurrent && keys.isNotEmpty) {
+        setState(() => _hidden.addAll(keys));
+      }
     });
   }
 
@@ -259,7 +272,7 @@ class _BrainInsightsScreenState extends ConsumerState<BrainInsightsScreen> {
 
   Future<void> _ask() async {
     final query = _askCtrl.text.trim();
-    if (query.isEmpty || _asking) return;
+    if (query.isEmpty || _asking || !brainIsCurrent) return;
     // Plus gate: cross-domain AI Q&A. Viewing single-domain insights is free.
     if (!ref
         .read(premiumServiceProvider)
@@ -281,7 +294,7 @@ class _BrainInsightsScreenState extends ConsumerState<BrainInsightsScreen> {
     } catch (_) {
       result = const BrainAnswer(text: '', usedCells: [], grounded: false);
     }
-    if (!mounted) return;
+    if (!brainIsCurrent) return;
     setState(() {
       _asking = false;
       _answer = result;
@@ -294,7 +307,7 @@ class _BrainInsightsScreenState extends ConsumerState<BrainInsightsScreen> {
     // Motorun kendi "strong" hükmü (|r|≥0.85) varsa twin "yeni içgörü" nabzı
     // atar (D.3) — UI ayrı bir eşik uydurmaz, tek doğruluk kaynağı motor.
     final hasStrongInsight =
-        insightsAsync.value?.insights.any(
+        insightsAsync.asData?.value.insights.any(
           (i) => i.verdict == CorrelationVerdict.strong,
         ) ??
         false;

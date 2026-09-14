@@ -106,11 +106,14 @@ SemanticsNode _sliderNode(WidgetTester tester, String label) {
   return sliders.single;
 }
 
-void _expectButton(SemanticsNode node, {bool? selected}) {
+void _expectButton(SemanticsNode node, {bool? selected, bool enabled = true}) {
   final data = node.getSemanticsData();
   expect(data.flagsCollection.isButton, isTrue);
-  expect(data.flagsCollection.isEnabled, Tristate.isTrue);
-  expect(data.hasAction(SemanticsAction.tap), isTrue);
+  expect(
+    data.flagsCollection.isEnabled,
+    enabled ? Tristate.isTrue : Tristate.isFalse,
+  );
+  expect(data.hasAction(SemanticsAction.tap), enabled);
   if (selected != null) {
     expect(
       data.flagsCollection.isSelected,
@@ -453,7 +456,14 @@ void main() {
             find.text(labels.onb2FirstTouchTitle).hitTestable(),
             findsOneWidget,
           );
-          _expectButton(_nodeWithLabel(tester, cupLabels[4]), selected: true);
+          // A saved amount is read-only, including its screen-reader action.
+          for (var i = 0; i < cupLabels.length; i++) {
+            _expectButton(
+              _nodeWithLabel(tester, cupLabels[i]),
+              selected: i == 4,
+              enabled: false,
+            );
+          }
           await _tapLabel(tester, labels.onb2Continue);
           expect(seeder.waterCalls, [5]);
           expect(seeder.routineCalls, 1);

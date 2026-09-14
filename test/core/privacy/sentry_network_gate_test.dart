@@ -97,6 +97,209 @@ void main() {
       await tempDir.delete(recursive: true);
     });
 
+    test('private automatic print/native collection is disabled at boot', () {
+      expect(options.enablePrintBreadcrumbs, isFalse);
+      expect(options.enableAutoNativeBreadcrumbs, isFalse);
+      expect(options.enableAppLifecycleBreadcrumbs, isTrue);
+      expect(options.beforeBreadcrumb, isNotNull);
+    });
+
+    test(
+      'scope breadcrumb ingestion is consent gated and strips private text',
+      () async {
+        expect(options.beforeBreadcrumb, isNotNull);
+        final scope = Scope(options);
+        final lifecycle = Breadcrumb(
+          category: 'app.lifecycle',
+          type: 'navigation',
+          data: {'state': 'resumed'},
+          message: 'seeded-private',
+        );
+        await scope.addBreadcrumb(lifecycle);
+        expect(scope.breadcrumbs, isEmpty);
+        await HiveService.writeCrashReportingEnabled(true);
+        await scope.addBreadcrumb(
+          Breadcrumb.console(message: 'seeded-journal'),
+        );
+        await scope.addBreadcrumb(lifecycle);
+        expect(scope.breadcrumbs, hasLength(1));
+        expect(scope.breadcrumbs.single.message, isNull);
+        expect(scope.breadcrumbs.single.data, {'state': 'resumed'});
+        await HiveService.writeCrashReportingEnabled(false);
+        await scope.addBreadcrumb(lifecycle);
+        expect(scope.breadcrumbs, hasLength(1));
+      },
+    );
+
+    for (final kind in ['error', 'transaction']) {
+      test(
+        '$kind filters direct breadcrumbs without mutating source objects',
+        () async {
+          await HiveService.writeCrashReportingEnabled(true);
+          final safeTime = DateTime.utc(2026, 9, 13);
+          final lifecycle = Breadcrumb.fromJson({
+            'timestamp': safeTime.toIso8601String(),
+            'category': 'app.lifecycle',
+            'type': 'navigation',
+            'level': 'warning',
+            'message': 'seeded-free-text',
+            'data': {'state': 'paused', 'innocent': 'seeded-nested'},
+            'innocent_unknown': {'value': 'seeded-unknown'},
+          });
+          final sourceJson = lifecycle.toJson();
+          final event = kind == 'transaction'
+              ? await _transaction()
+              : SentryEvent();
+          event.breadcrumbs = [
+            for (final category in [
+              'console',
+              'http',
+              'navigation',
+              'ui.click',
+              'custom',
+            ])
+              Breadcrumb(
+                category: category,
+                type: 'debug',
+                message: 'seeded-message',
+                data: {'value': 'seeded-private'},
+              ),
+            lifecycle,
+          ];
+          final result = kind == 'transaction'
+              ? await options.beforeSendTransaction!(
+                  event as SentryTransaction,
+                  Hint(),
+                )
+              : await options.beforeSend!(event, Hint());
+          expect(result, same(event));
+          expect(result!.breadcrumbs, hasLength(1));
+          final crumb = result.breadcrumbs!.single;
+          expect(crumb, isNot(same(lifecycle)));
+          expect(crumb.toJson(), {
+            'timestamp': sourceJson['timestamp'],
+            'category': 'app.lifecycle',
+            'type': 'navigation',
+            'level': 'info',
+            'data': {'state': 'paused'},
+          });
+          expect(result.toJson().toString(), isNot(contains('seeded-')));
+          expect(lifecycle.toJson(), sourceJson);
+        },
+      );
+    }
+
+    test(
+      'breadcrumb allowlist accepts only exact finite lifecycle states',
+      () async {
+        await HiveService.writeCrashReportingEnabled(true);
+        expect(options.beforeBreadcrumb, isNotNull);
+        expect(options.beforeBreadcrumb!(null, Hint()), isNull);
+        expect(
+          options.beforeBreadcrumb!(
+            Breadcrumb(category: 'app.lifecycle', type: 'navigation'),
+            Hint(),
+          ),
+          isNull,
+        );
+        for (final state in [
+          'resumed',
+          'inactive',
+          'paused',
+          'detached',
+          'hidden',
+        ]) {
+          final result = options.beforeBreadcrumb!(
+            Breadcrumb(
+              category: 'app.lifecycle',
+              type: 'navigation',
+              data: {'state': state, 'text': 'seeded-secret'},
+            ),
+            Hint(),
+          );
+          expect(result!.data, {'state': state});
+        }
+        for (final state in <Object?>[
+          null,
+          1,
+          true,
+          ['paused'],
+          {'state': 'paused'},
+          'Paused',
+          'paused seeded-private',
+          'AppLifecycleState.paused',
+        ]) {
+          expect(
+            options.beforeBreadcrumb!(
+              Breadcrumb(
+                category: 'app.lifecycle',
+                type: 'navigation',
+                data: {'state': state},
+              ),
+              Hint(),
+            ),
+            isNull,
+          );
+        }
+        expect(
+          options.beforeBreadcrumb!(
+            Breadcrumb(
+              category: 'app.lifecycle',
+              type: 'seeded-private',
+              data: {'state': 'paused'},
+            ),
+            Hint(),
+          ),
+          isNull,
+        );
+      },
+    );
+
+    test(
+      'lazy cast errors cannot restore raw breadcrumbs through SDK fallback',
+      () async {
+        await HiveService.writeCrashReportingEnabled(true);
+        final malformed = Breadcrumb(
+          category: 'app.lifecycle',
+          type: 'navigation',
+          message: 'seeded-private-message',
+          data: <String, Object>{'state': 123}.cast<String, String>(),
+        );
+        final scope = Scope(options);
+        await scope.addBreadcrumb(malformed);
+        expect(scope.breadcrumbs, isEmpty);
+        for (final event in [SentryEvent(), await _transaction()]) {
+          event.breadcrumbs = [malformed];
+          final result = event is SentryTransaction
+              ? await options.beforeSendTransaction!(event, Hint())
+              : await options.beforeSend!(event, Hint());
+          expect(result, same(event));
+          expect(result!.breadcrumbs, isEmpty);
+          expect(result.toJson().toString(), isNot(contains('seeded-')));
+        }
+      },
+    );
+
+    test(
+      'unavailable or malformed consent cannot leak through breadcrumb callback errors',
+      () async {
+        expect(options.beforeBreadcrumb, isNotNull);
+        final crumb = Breadcrumb(
+          category: 'app.lifecycle',
+          type: 'navigation',
+          data: {'state': 'resumed'},
+        );
+        await HiveService.writeAppMeta({'crashReportingEnabled': 'true'});
+        expect(options.beforeBreadcrumb!(crumb, Hint()), isNull);
+        await Hive.close();
+        expect(options.beforeBreadcrumb!(crumb, Hint()), isNull);
+        expect(
+          await options.beforeSend!(SentryEvent(breadcrumbs: [crumb]), Hint()),
+          isNull,
+        );
+      },
+    );
+
     test(
       'enableAutoSessionTracking kalıcı kapalı — consent durumundan bağımsız',
       () {

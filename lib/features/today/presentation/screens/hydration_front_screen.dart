@@ -52,8 +52,11 @@ class _HydrationFrontScreenState extends ConsumerState<HydrationFrontScreen> {
                   onTap: () => _editGoal(context, vm.targetMl),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    child: Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 4,
+                      runSpacing: 4,
                       children: [
                         Text(
                           '/ ${vm.targetMl} ml',
@@ -61,7 +64,6 @@ class _HydrationFrontScreenState extends ConsumerState<HydrationFrontScreen> {
                             context,
                           ).copyWith(fontSize: 14),
                         ),
-                        const SizedBox(width: 4),
                         Icon(
                           Icons.edit_outlined,
                           size: 13,
@@ -114,13 +116,18 @@ class _HydrationFrontScreenState extends ConsumerState<HydrationFrontScreen> {
                   style: LifeType.sectionLabel(context),
                 ),
                 const SizedBox(height: 12),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    _quickButton(context, 250, Icons.local_drink),
-                    _quickButton(context, 500, Icons.water_drop),
-                    _quickButton(context, 750, Icons.local_cafe),
-                  ],
+                SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceEvenly,
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      _quickButton(context, 250, Icons.local_drink),
+                      _quickButton(context, 500, Icons.water_drop),
+                      _quickButton(context, 750, Icons.local_cafe),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 16),
                 // Custom
@@ -182,24 +189,30 @@ class _HydrationFrontScreenState extends ConsumerState<HydrationFrontScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      AppLocalizations.of(
-                        context,
-                      )!.todayHydrationTodaysLogHeader,
-                      style: LifeType.sectionLabel(context),
-                    ),
-                    Text(
-                      AppLocalizations.of(
-                        context,
-                      )!.todayHydrationRecordCount(vm.entries.length),
-                      style: LifeType.numCaption(
-                        context,
-                      ).copyWith(fontSize: 12),
-                    ),
-                  ],
+                SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      Text(
+                        AppLocalizations.of(
+                          context,
+                        )!.todayHydrationTodaysLogHeader,
+                        style: LifeType.sectionLabel(context),
+                      ),
+                      Text(
+                        AppLocalizations.of(
+                          context,
+                        )!.todayHydrationRecordCount(vm.entries.length),
+                        style: LifeType.numCaption(
+                          context,
+                        ).copyWith(fontSize: 12),
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 12),
                 if (vm.entries.isEmpty)
@@ -336,18 +349,25 @@ class _EntryRow extends StatelessWidget {
             size: 16,
           ),
           const SizedBox(width: 10),
-          Text(
-            '+${entry.value.toInt()} ml',
-            style: LifeType.numInline(
-              context,
-            ).copyWith(fontSize: 14, fontWeight: FontWeight.w500),
+          Expanded(
+            child: Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                Text(
+                  '+${entry.value.toInt()} ml',
+                  style: LifeType.numInline(
+                    context,
+                  ).copyWith(fontSize: 14, fontWeight: FontWeight.w500),
+                ),
+                Text(
+                  time,
+                  style: LifeType.numCaption(context).copyWith(fontSize: 12),
+                ),
+              ],
+            ),
           ),
-          const SizedBox(width: 8),
-          Text(
-            time,
-            style: LifeType.numCaption(context).copyWith(fontSize: 12),
-          ),
-          const Spacer(),
           GestureDetector(
             onTap: onDelete,
             child: Icon(

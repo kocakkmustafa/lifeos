@@ -94,4 +94,19 @@ class BrainDatabase extends _$BrainDatabase {
 
   @override
   int get schemaVersion => 1;
+
+  /// All private graph stores, including orphan vectors, in one transaction.
+  /// Readback failure rolls back too; callers must not report partial success.
+  Future<void> eraseAll() => transaction(() async {
+    await delete(edges).go();
+    await delete(vectors).go();
+    await delete(cells).go();
+    final row = await customSelect(
+      'SELECT (SELECT COUNT(*) FROM cells) + '
+      '(SELECT COUNT(*) FROM edges) + (SELECT COUNT(*) FROM vectors) AS total',
+    ).getSingle();
+    if (row.read<int>('total') != 0) {
+      throw StateError('Brain erasure could not be verified');
+    }
+  });
 }

@@ -457,7 +457,7 @@ class _FactRow extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  _meta(fact),
+                  _meta(context, fact),
                   style: LifeType.caption(context).copyWith(fontSize: 11),
                 ),
               ],
@@ -495,11 +495,11 @@ class _FactRow extends StatelessWidget {
     );
   }
 
-  String _meta(MemoryFact f) {
+  String _meta(BuildContext context, MemoryFact f) {
     final added = f.addedAt.length >= 10
         ? f.addedAt.substring(0, 10)
         : f.addedAt;
-    return 'eklendi $added';
+    return AppLocalizations.of(context)!.settingsMemoryAddedOn(added);
   }
 }
 
@@ -513,7 +513,7 @@ class _EmptyState extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 36),
         child: Text(
-          '"Bu kategoride henüz bir şey kaydedilmedi."',
+          AppLocalizations.of(context)!.settingsMemoryCategoryEmpty,
           style: LifeType.aiVoice(
             context,
           ).copyWith(fontSize: 14, color: LifePalette.of(context).inkTertiary),
@@ -533,7 +533,7 @@ class _EmptyState extends StatelessWidget {
               ),
             ),
             child: Text(
-              '"Henüz seninle ilgili bir şey hatırlamıyorum. Kullandıkça öğrenirim — ya da yukarıdaki kutuya bir şey yazarsın."',
+              AppLocalizations.of(context)!.settingsMemoryEmpty,
               style: LifeType.aiVoice(context).copyWith(
                 fontSize: 16,
                 color: LifePalette.of(context).inkSecondary,
@@ -542,7 +542,7 @@ class _EmptyState extends StatelessWidget {
           ),
           const SizedBox(height: 22),
           Text(
-            'Örnek: "Laktoz hassasım", "Sabah 9–11 odağım yüksek", "Pazartesi motivasyonum düşük".',
+            AppLocalizations.of(context)!.settingsMemoryExamples,
             style: LifeType.caption(context).copyWith(fontSize: 13),
           ),
         ],

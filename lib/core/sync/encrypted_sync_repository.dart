@@ -195,11 +195,11 @@ class EncryptedSyncPullResult {
   final List<String> failedRowIds;
 
   int get maxSeenUpdatedAtEpochMs => records.fold(
-        0,
-        (max, r) => r.meta.updatedAt.millisecondsSinceEpoch > max
-            ? r.meta.updatedAt.millisecondsSinceEpoch
-            : max,
-      );
+    0,
+    (max, r) => r.meta.updatedAt.millisecondsSinceEpoch > max
+        ? r.meta.updatedAt.millisecondsSinceEpoch
+        : max,
+  );
 }
 
 /// The authenticated, plaintext ordering inputs for one encrypted row.
@@ -261,9 +261,9 @@ class EncryptedSyncCandidate {
 Map<String, dynamic> encryptedSyncReplacementUpdateRow(
   EncryptedSyncCandidate replacement,
 ) => <String, dynamic>{
-      ...replacement.row,
-      'deleted_at': replacement.row['deleted_at'],
-    };
+  ...replacement.row,
+  'deleted_at': replacement.row['deleted_at'],
+};
 
 /// Minimal compare-and-swap boundary. The production implementation uses
 /// PostgREST; tests use an in-memory port to exercise real contention.
@@ -340,9 +340,10 @@ class EncryptedSyncConvergentWriter {
 /// integration_test/cross_domain_test.dart per the roadmap's own kabul
 /// komutu, the same way sync_service.dart's plaintext path already is.
 class EncryptedSyncRepository {
-  const EncryptedSyncRepository(this._client);
+  const EncryptedSyncRepository(this._client, {this.checkCurrent});
 
   final SupabaseClient _client;
+  final void Function()? checkCurrent;
 
   Future<EncryptedSyncWriteOutcome> upsertRecord({
     required Map<String, dynamic> payload,
@@ -352,12 +353,14 @@ class EncryptedSyncRepository {
     DateTime? deletedAt,
     SyncKeyResolver? keyResolver,
   }) async {
+    checkCurrent?.call();
     final row = await EncryptedSyncRowCodec.toRow(
       payload: payload,
       key: key,
       context: context,
       deviceId: deviceId,
     );
+    checkCurrent?.call();
     if (deletedAt != null) {
       row['deleted_at'] = deletedAt.toUtc().toIso8601String();
     }
@@ -380,7 +383,7 @@ class EncryptedSyncRepository {
           return key;
         };
     return EncryptedSyncConvergentWriter(
-      _SupabaseEncryptedSyncCasPort(_client, resolver),
+      _SupabaseEncryptedSyncCasPort(_client, resolver, checkCurrent),
     ).write(candidate);
   }
 
@@ -394,22 +397,31 @@ class EncryptedSyncRepository {
     required DateTime since,
     required SyncKeyResolver keyResolver,
   }) async {
+    checkCurrent?.call();
     final rows = await _client
         .from(kEncryptedSyncTable)
         .select()
         .eq('user_id', userId)
         .gt('updated_at', since.toUtc().toIso8601String());
+    checkCurrent?.call();
 
     final records = <DecryptedSyncRecord>[];
     final failedRowIds = <String>[];
     for (final raw in rows) {
+      checkCurrent?.call();
       final row = Map<String, dynamic>.from(raw as Map);
       try {
-        records.add(await EncryptedSyncRowCodec.fromRow(
-          row: row,
-          keyResolver: keyResolver,
-        ));
+        records.add(
+          await EncryptedSyncRowCodec.fromRow(
+            row: row,
+            keyResolver: keyResolver,
+          ),
+        );
+        checkCurrent?.call();
       } on EncryptedSyncRowException catch (e) {
+        // A key resolver may wrap cancellation as a row error. Do not turn an
+        // expired operation into a partial-success pull or continue its rows.
+        checkCurrent?.call();
         failedRowIds.add(row['id']?.toString() ?? '<unknown>');
         if (kDebugMode) {
           debugPrint('[EncryptedSync] skipped undecryptable row: $e');
@@ -424,21 +436,28 @@ class EncryptedSyncRepository {
 }
 
 class _SupabaseEncryptedSyncCasPort implements EncryptedSyncCasPort {
-  const _SupabaseEncryptedSyncCasPort(this._client, this._keyResolver);
+  const _SupabaseEncryptedSyncCasPort(
+    this._client,
+    this._keyResolver,
+    this._checkCurrent,
+  );
 
   final SupabaseClient _client;
   final SyncKeyResolver _keyResolver;
+  final void Function()? _checkCurrent;
 
   @override
   Future<EncryptedSyncCandidate?> readCurrent(
     EncryptedSyncCandidate candidate,
   ) async {
+    _checkCurrent?.call();
     final raw = await _client
         .from(kEncryptedSyncTable)
         .select()
         .eq('user_id', candidate.row['user_id'] as String)
         .eq('id', candidate.row['id'] as String)
         .maybeSingle();
+    _checkCurrent?.call();
     if (raw == null) return null;
 
     final row = Map<String, dynamic>.from(raw);
@@ -446,6 +465,7 @@ class _SupabaseEncryptedSyncCasPort implements EncryptedSyncCasPort {
       row: row,
       keyResolver: _keyResolver,
     );
+    _checkCurrent?.call();
     return EncryptedSyncCandidate(
       row: row,
       version: EncryptedSyncVersion(
@@ -459,9 +479,12 @@ class _SupabaseEncryptedSyncCasPort implements EncryptedSyncCasPort {
   @override
   Future<bool> insertIfAbsent(EncryptedSyncCandidate candidate) async {
     try {
+      _checkCurrent?.call();
       await _client.from(kEncryptedSyncTable).insert(candidate.row);
+      _checkCurrent?.call();
       return true;
     } on PostgrestException catch (error) {
+      _checkCurrent?.call();
       if (error.code == '23505') return false;
       rethrow;
     }
@@ -472,6 +495,7 @@ class _SupabaseEncryptedSyncCasPort implements EncryptedSyncCasPort {
     required EncryptedSyncCandidate observed,
     required EncryptedSyncCandidate replacement,
   }) async {
+    _checkCurrent?.call();
     final rows = await _client
         .from(kEncryptedSyncTable)
         .update(encryptedSyncReplacementUpdateRow(replacement))
@@ -481,6 +505,7 @@ class _SupabaseEncryptedSyncCasPort implements EncryptedSyncCasPort {
         .eq('device_id', observed.row['device_id'] as String)
         .eq('content_hash', observed.row['content_hash'] as String)
         .select('id');
+    _checkCurrent?.call();
     return rows.isNotEmpty;
   }
 }

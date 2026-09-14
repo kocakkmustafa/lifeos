@@ -18,6 +18,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:lifeos/features/brain/brain_providers.dart';
+import 'package:lifeos/features/brain/data/brain_store.dart';
+import 'package:lifeos/features/brain/presentation/brain_privacy_boundary.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -158,8 +161,14 @@ class CycleSection extends ConsumerWidget {
 /// Modülü dışarıdan etkinleştirmek için (ör. Ayarlar → "Döngü takibini aç").
 final cycleGateOpenController = _gateOpenProvider;
 
-final _gateOpenProvider = StateProvider<bool>((ref) => false);
-final _formOpenProvider = StateProvider.autoDispose<bool>((ref) => false);
+final _gateOpenProvider = StateProvider<bool>((ref) {
+  ref.watch(brainSessionProvider);
+  return false;
+});
+final _formOpenProvider = StateProvider.autoDispose<bool>((ref) {
+  ref.watch(brainSessionProvider);
+  return false;
+});
 
 // ── ortak yüzey ──────────────────────────────────────────────────────────────
 
@@ -269,6 +278,36 @@ class CycleSetupForm extends ConsumerStatefulWidget {
 }
 
 class _CycleSetupFormState extends ConsumerState<CycleSetupForm> {
+  late final BrainSession _initialSession;
+
+  @override
+  void initState() {
+    super.initState();
+    _initialSession = ref.read(brainSessionProvider);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.watch(brainSessionProvider);
+    // A still-open edit sheet must never rehydrate its old constructor value.
+    return BrainPrivacyBoundary(
+      child: _CycleSetupBody(
+        initial: _initialSession.isCurrent ? widget.initial : null,
+      ),
+    );
+  }
+}
+
+class _CycleSetupBody extends ConsumerStatefulWidget {
+  const _CycleSetupBody({this.initial});
+  final CycleProfile? initial;
+
+  @override
+  ConsumerState<_CycleSetupBody> createState() => _CycleSetupBodyState();
+}
+
+class _CycleSetupBodyState extends ConsumerState<_CycleSetupBody>
+    with BrainPrivateState {
   late int _cycleLength;
   late DateTime _lastStart;
   late String _regularity;
@@ -403,17 +442,25 @@ class _CycleSetupFormState extends ConsumerState<CycleSetupForm> {
   }
 
   Future<void> _pickDate() async {
+    if (!brainIsCurrent) return;
     final DateTime now = DateTime.now();
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: _lastStart,
       firstDate: now.subtract(const Duration(days: 365)),
       lastDate: now, // gelecekte olamaz
+      builder: (context, child) => Consumer(
+        builder: (context, ref, _) {
+          ref.watch(brainSessionProvider);
+          return brainIsCurrent ? child! : const SizedBox.shrink();
+        },
+      ),
     );
-    if (picked != null) setState(() => _lastStart = picked);
+    if (brainIsCurrent && picked != null) setState(() => _lastStart = picked);
   }
 
   Future<void> _submit() async {
+    if (_submitting || !brainIsCurrent) return;
     setState(() => _submitting = true);
     try {
       await ref
@@ -426,11 +473,12 @@ class _CycleSetupFormState extends ConsumerState<CycleSetupForm> {
               status: _status,
             ),
           );
+      if (!brainIsCurrent) return;
       ref.invalidate(cycleProfileProvider);
       ref.read(_formOpenProvider.notifier).state = false;
     } catch (e) {
       // Sessizce başarısız olmak yerine kullanıcıyı bilgilendir.
-      if (mounted) {
+      if (mounted && brainIsCurrent) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(AppLocalizations.of(context)!.brainCycleSaveFailed),
@@ -438,7 +486,7 @@ class _CycleSetupFormState extends ConsumerState<CycleSetupForm> {
         );
       }
     } finally {
-      if (mounted) setState(() => _submitting = false);
+      if (brainIsCurrent) setState(() => _submitting = false);
     }
   }
 }
@@ -572,6 +620,7 @@ class CycleStatusCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final session = ref.watch(brainSessionProvider);
     final CyclePhase phase = CycleBrainController.phaseOn(
       profile,
       DateTime.now(),
@@ -591,7 +640,9 @@ class CycleStatusCard extends ConsumerWidget {
             ),
             GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: () => _edit(context),
+              onTap: () {
+                if (session.isCurrent) _edit(context, session);
+              },
               child: Text(
                 AppLocalizations.of(context)!.brainCycleEdit,
                 style: LifeType.caption(
@@ -648,7 +699,7 @@ class CycleStatusCard extends ConsumerWidget {
     );
   }
 
-  void _edit(BuildContext context) {
+  void _edit(BuildContext context, BrainSession session) {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -658,14 +709,23 @@ class CycleStatusCard extends ConsumerWidget {
           top: Radius.circular(LifeTokens.radiusCard),
         ),
       ),
-      builder: (_) => Padding(
-        padding: EdgeInsets.only(
-          left: LifeTokens.space5,
-          right: LifeTokens.space5,
-          top: LifeTokens.space5,
-          bottom: MediaQuery.of(context).viewInsets.bottom + LifeTokens.space5,
-        ),
-        child: SingleChildScrollView(child: CycleSetupForm(initial: profile)),
+      builder: (_) => Consumer(
+        builder: (context, ref, _) {
+          ref.watch(brainSessionProvider);
+          if (!session.isCurrent) return const SizedBox.shrink();
+          return Padding(
+            padding: EdgeInsets.only(
+              left: LifeTokens.space5,
+              right: LifeTokens.space5,
+              top: LifeTokens.space5,
+              bottom:
+                  MediaQuery.of(context).viewInsets.bottom + LifeTokens.space5,
+            ),
+            child: SingleChildScrollView(
+              child: CycleSetupForm(initial: profile),
+            ),
+          );
+        },
       ),
     );
   }
@@ -700,27 +760,29 @@ class _HealthSyncRow extends ConsumerStatefulWidget {
   ConsumerState<_HealthSyncRow> createState() => _HealthSyncRowState();
 }
 
-class _HealthSyncRowState extends ConsumerState<_HealthSyncRow> {
+class _HealthSyncRowState extends ConsumerState<_HealthSyncRow>
+    with BrainPrivateState {
   bool _busy = false;
 
   String _format(DateTime d) =>
       '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}';
 
   void _showSnack(String message) {
-    if (!mounted) return;
+    if (!brainIsCurrent) return;
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _sync() async {
-    if (_busy) return;
+    if (_busy || !brainIsCurrent) return;
     setState(() => _busy = true);
     try {
       final AppLocalizations l10n = AppLocalizations.of(context)!;
       final service = ref.read(healthPlatformServiceProvider);
 
       final bool granted = await service.requestMenstruationPermission();
+      if (!brainIsCurrent) return;
       if (!granted) {
         _showSnack(l10n.brainCycleSyncDenied);
         return;
@@ -731,6 +793,7 @@ class _HealthSyncRowState extends ConsumerState<_HealthSyncRow> {
         now.subtract(const Duration(days: 90)),
         now,
       );
+      if (!brainIsCurrent) return;
       final DateTime? found = latestPeriodStart(days);
 
       if (found == null) {
@@ -738,25 +801,31 @@ class _HealthSyncRowState extends ConsumerState<_HealthSyncRow> {
         return;
       }
 
-      if (!mounted) return;
+      if (!mounted || !brainIsCurrent) return;
       final bool? confirmed = await showDialog<bool>(
         context: context,
-        builder: (BuildContext dialogContext) => AlertDialog(
-          title: Text(l10n.brainCycleSyncDialogTitle),
-          content: Text(l10n.brainCycleSyncDialogBody(_format(found))),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: Text(l10n.brainCycleSyncDialogCancel),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: Text(l10n.brainCycleSyncDialogConfirm),
-            ),
-          ],
+        builder: (BuildContext dialogContext) => Consumer(
+          builder: (context, ref, _) {
+            ref.watch(brainSessionProvider);
+            if (!brainIsCurrent) return const SizedBox.shrink();
+            return AlertDialog(
+              title: Text(l10n.brainCycleSyncDialogTitle),
+              content: Text(l10n.brainCycleSyncDialogBody(_format(found))),
+              actions: <Widget>[
+                TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(false),
+                  child: Text(l10n.brainCycleSyncDialogCancel),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(true),
+                  child: Text(l10n.brainCycleSyncDialogConfirm),
+                ),
+              ],
+            );
+          },
         ),
       );
-      if (confirmed != true) return;
+      if (!brainIsCurrent || confirmed != true) return;
 
       if (widget.onSynced != null) {
         // Düzenleme formu bağlamı: formun CANLI state'i (kullanıcı
@@ -778,15 +847,18 @@ class _HealthSyncRowState extends ConsumerState<_HealthSyncRow> {
                 status: widget.profile.status,
               ),
             );
+        if (!brainIsCurrent) return;
         ref.invalidate(cycleProfileProvider);
       }
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (brainIsCurrent) setState(() => _busy = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(brainSessionProvider);
+    if (!brainIsCurrent) return const SizedBox.shrink();
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

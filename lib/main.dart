@@ -8,9 +8,11 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 import 'package:lifeos/app/app.dart';
+import 'package:lifeos/app/private_data_boundary.dart';
 import 'package:lifeos/core/config/runtime_flags.dart';
 import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/core/services/app_health_logger.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/services/connectivity_service.dart';
 import 'package:lifeos/core/services/home_widget_service.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
@@ -23,6 +25,7 @@ import 'package:lifeos/core/utils/startup_tracker.dart';
 import 'package:lifeos/app/di/health_integration_providers.dart';
 import 'package:lifeos/app/di/home_widget_providers.dart';
 import 'package:lifeos/app/di/provider_credential_providers.dart';
+import 'package:lifeos/app/di/private_data_erasure.dart';
 
 import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/data/brain_database_factory.dart';
@@ -32,6 +35,15 @@ import 'package:lifeos/features/brain/integrations/capture_services.dart';
 import 'package:lifeos/features/brain/integrations/record_audio_capture_service.dart';
 import 'package:lifeos/features/brain/integrations/image_picker_photo_capture_service.dart';
 import 'package:lifeos/features/brain/integrations/public_data_gateway.dart';
+import 'package:lifeos/features/legal/health_permissions_rationale.dart';
+
+/// Android Health Connect's public, offline policy entrypoint. Intentionally
+/// separate from main(): no personal storage, account, AI or telemetry bootstrap.
+@pragma('vm:entry-point')
+void healthPermissionsRationale() {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const HealthPermissionsRationaleApp());
+}
 
 final kAppLaunchTime = DateTime.now();
 
@@ -62,7 +74,7 @@ const String _kBuildEnv = String.fromEnvironment(
 Future<void> main() async {
   StartupTracker.start(); // T0
 
-  AppHealthLogger? logger;
+  AppHealthLogger? Function()? currentLogger;
   var isLogging = false;
 
   void safeLog(
@@ -74,7 +86,7 @@ Future<void> main() async {
     if (isLogging) return;
     isLogging = true;
     try {
-      logger?.logError(tag, message, error, stackTrace);
+      currentLogger?.call()?.logError(tag, message, error, stackTrace);
     } catch (logError, logStackTrace) {
       if (kDebugMode) {
         debugPrint('Failed to log error: $logError');
@@ -153,7 +165,11 @@ Future<void> main() async {
         //    Açılış başarısızsa factory kendi içinde in-memory'ye düşer.
         final BrainOpenResult brainOpen = await openEncryptedBrainDatabase();
         brainOverrides.addAll(
-          persistentBrainOverrides(brainOpen.db, mode: brainOpen.mode),
+          persistentBrainOverrides(
+            brainOpen.db,
+            mode: brainOpen.mode,
+            reopen: openEncryptedBrainDatabase,
+          ),
         );
 
         // 2) Cihaz-içi AI motorunu (flutter_gemma) DI'a tak. Stub-güvenli:
@@ -173,11 +189,7 @@ Future<void> main() async {
         //     üst katman güvenle ele alır (uygulama ASLA patlamaz). Native izin
         //     metinleri Info.plist'te hazır (mikrofon/foto/kamera). Konum/geofence
         //     servisi UI'sı gelince ayrıca aktive edilecek.
-        brainOverrides.add(
-          audioCaptureServiceProvider.overrideWith(
-            (ref) => RecordAudioCaptureService(),
-          ),
-        );
+        brainOverrides.add(persistentAudioCaptureOverride());
         brainOverrides.add(
           photoCaptureServiceProvider.overrideWith(
             (ref) => ImagePickerPhotoCaptureService(),
@@ -231,6 +243,7 @@ Future<void> main() async {
       ],
     );
     StartupTracker.mark('T2: Composition root ready');
+    container.read(privateDataErasureProvider);
 
     // ── Faz 1.7: rehydrate routine reminder notifications ──
     // OS notification schedulers (Android AlarmManager, iOS
@@ -242,7 +255,10 @@ Future<void> main() async {
     // caught so it can never crash app launch.
     unawaited(_rehydrateRoutineNotifications(container));
 
-    logger = container.read(appHealthLoggerProvider);
+    // Do not retain an erased logger or create a new one mid-wipe.
+    currentLogger = () => BackupLifecycle.isWiping
+        ? null
+        : container.read(appHealthLoggerProvider);
 
     final initDuration = DateTime.now()
         .difference(kAppLaunchTime)
@@ -253,7 +269,10 @@ Future<void> main() async {
 
     StartupTracker.mark('T4: runApp called');
     runApp(
-      UncontrolledProviderScope(container: container, child: const LifeOSApp()),
+      UncontrolledProviderScope(
+        container: container,
+        child: const PrivateDataBoundary(child: LifeOSApp()),
+      ),
     );
   }
 
@@ -265,7 +284,6 @@ Future<void> main() async {
       // signal; bump after we have baseline data.
       options.tracesSampleRate = kReleaseMode ? 0.2 : 1.0;
       options.attachStacktrace = true;
-      options.enableAutoNativeBreadcrumbs = true;
       configureSentryPrivacyGates(options);
     }, appRunner: bootstrap);
   }

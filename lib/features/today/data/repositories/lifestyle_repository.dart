@@ -1,33 +1,36 @@
 import 'package:flutter/foundation.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/features/today/domain/models/lifestyle_factor_model.dart';
 
 /// Offline-first repository for lifestyle factor entries.
 /// Uses the existing HiveService lifestyle box for persistence.
 class LifestyleRepository {
-  const LifestyleRepository();
+  final _lifetime = PrivateDataLifetime();
 
   // ── CREATE / UPDATE ────────────────────────────────────────────
 
-  Future<void> save(LifestyleFactor factor) async {
+  Future<void> save(LifestyleFactor factor) => _lifetime.run(() async {
     await HiveService.writeLifestyleActivity(
       'lf_${factor.dateKey}',
       factor.toJson(),
     );
     debugPrint('LifestyleRepo: Saved lifestyle factors for ${factor.dateKey}');
-  }
+  });
 
   // ── READ ───────────────────────────────────────────────────────
 
   /// Get lifestyle factor for a specific date.
   LifestyleFactor? getByDate(DateTime date) {
+    if (!_lifetime.isCurrent) return null;
     final dateKey = date.toIso8601String().split('T')[0];
     final all = HiveService.readLifestyleActivities();
     for (final raw in all) {
       try {
         final map = Map<String, dynamic>.from(raw);
-        final entryDate =
-            DateTime.parse(map['date'] as String).toIso8601String().split('T')[0];
+        final entryDate = DateTime.parse(
+          map['date'] as String,
+        ).toIso8601String().split('T')[0];
         if (entryDate == dateKey) {
           return LifestyleFactor.fromJson(map);
         }
@@ -44,6 +47,7 @@ class LifestyleRepository {
   /// Get lifestyle factors for a date range (inclusive).
   /// Useful for the correlation engine.
   List<LifestyleFactor> getByDateRange(DateTime start, DateTime end) {
+    if (!_lifetime.isCurrent) return [];
     final startKey = start.toIso8601String().split('T')[0];
     final endKey = end.toIso8601String().split('T')[0];
     final all = HiveService.readLifestyleActivities();
@@ -52,8 +56,9 @@ class LifestyleRepository {
     for (final raw in all) {
       try {
         final map = Map<String, dynamic>.from(raw);
-        final entryDateStr =
-            DateTime.parse(map['date'] as String).toIso8601String().split('T')[0];
+        final entryDateStr = DateTime.parse(
+          map['date'] as String,
+        ).toIso8601String().split('T')[0];
         if (entryDateStr.compareTo(startKey) >= 0 &&
             entryDateStr.compareTo(endKey) <= 0) {
           results.add(LifestyleFactor.fromJson(map));
@@ -76,9 +81,9 @@ class LifestyleRepository {
 
   // ── DELETE ─────────────────────────────────────────────────────
 
-  Future<void> delete(DateTime date) async {
+  Future<void> delete(DateTime date) => _lifetime.run(() async {
     final dateKey = date.toIso8601String().split('T')[0];
     await HiveService.deleteLifestyleActivity('lf_$dateKey');
     debugPrint('LifestyleRepo: Deleted lifestyle factors for $dateKey');
-  }
+  });
 }

@@ -41,6 +41,10 @@ class HiveEncryptionService {
 
   static HiveAesCipher? _cipher;
 
+  /// Full device recovery removed the box files and key material. Never reuse
+  /// the old in-process cipher for the next clean initialization.
+  static void forgetCachedCipherAfterErasure() => _cipher = null;
+
   /// Returns the cached [HiveAesCipher], initialising it on the first call.
   ///
   /// Callers should await this once during startup and cache the result for
@@ -83,7 +87,8 @@ class HiveEncryptionService {
       stored = await _secureStorage.read(key: _keyName);
     } catch (e) {
       throw HiveKeyUnavailableException(
-          'secure storage read failed — refusing to mint a new key: $e');
+        'secure storage read failed — refusing to mint a new key: $e',
+      );
     }
 
     if (stored != null && stored.isNotEmpty) {
@@ -94,7 +99,8 @@ class HiveEncryptionService {
       // Anahtar bozuk. Yeni üretmek, o anahtarla yazılmış kutuları silmek
       // demektir — sessizce yapılamaz.
       throw HiveKeyUnavailableException(
-          'stored key has invalid length (${decoded.length})');
+        'stored key has invalid length (${decoded.length})',
+      );
     }
 
     // Buraya YALNIZCA anahtar HİÇ YOKKEN gelinir (ilk kurulum ya da kullanıcı
@@ -108,7 +114,8 @@ class HiveEncryptionService {
       // "anahtar yok" → başka bir anahtar üretmek demektir; bu oturumda
       // yazılan şifreli veri okunamaz hâle gelir.
       throw HiveKeyUnavailableException(
-          'failed to persist a freshly generated key: $e');
+        'failed to persist a freshly generated key: $e',
+      );
     }
     return key;
   }

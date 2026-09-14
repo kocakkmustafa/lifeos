@@ -67,6 +67,8 @@ DELETE FROM _spec WHERE tbl = 'user_profiles_placeholder_removed';
 CREATE TEMP TABLE _excluded (tbl text PRIMARY KEY, reason text NOT NULL)
   ON COMMIT DROP;
 INSERT INTO _excluded VALUES
+  ('tracker_erasure_markers',
+   'Immutable owner SELECT/INSERT only, unlike mutable CRUD fixtures. tool/rls_contract_check.sh runs tracker_erasure_contract.sql in its full SQL suite: positive/negative owner, anonymous, RPC and old-writer controls.'),
   ('households',
    'MEASURED BROKEN, not merely dormant: reading it as the legitimate owner raises 42P17 "infinite recursion detected in policy for relation households". households_member_select does EXISTS(SELECT FROM household_members) and household_members_self_select does OR EXISTS(SELECT FROM households) — a mutual cycle. Fail-closed, so nothing leaks, but the whole sharing surface is dead at the database. Asserted inert below rather than silently skipped. Fixing the cycle belongs with the R2 privacy/authorization review that gates household sharing (roadmap §5), not here.'),
   ('household_invitations',

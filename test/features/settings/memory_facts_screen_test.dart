@@ -107,6 +107,64 @@ Future<void> _submit(WidgetTester tester, String text) async {
 
 void main() {
   for (final locale in ['en', 'tr']) {
+    testWidgets('$locale memory empty copy is localized and promises only saved notes', (
+      tester,
+    ) async {
+      final service = _Service()..facts.clear();
+      await _pump(tester, service, _Classifier(), locale: locale);
+      expect(
+        find.text(
+          locale == 'en'
+              ? 'No saved notes yet. Add a note above to remember a preference or detail.'
+              : 'Henüz kayıtlı not yok. Bir tercihi veya ayrıntıyı hatırlamak için yukarıdan not ekle.',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          locale == 'en'
+              ? 'Example: “I prefer morning workouts” or “I study best in a quiet room”.'
+              : 'Örnek: “Sabah egzersizini tercih ederim” veya “En iyi sessiz bir odada çalışırım”.',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          locale == 'en'
+              ? 'These are your saved notes. You can add or remove them here.'
+              : 'Bunlar kayıtlı notların. Buradan not ekleyebilir veya silebilirsin.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets(
+      '$locale memory added date and filtered empty state preserve user content',
+      (tester) async {
+        final service = _Service()..facts.add(_fact('User content — iş'));
+        await _pump(tester, service, _Classifier(), locale: locale);
+        expect(find.text('"User content — iş"'), findsOneWidget);
+        expect(
+          find.text(
+            locale == 'en' ? 'Added 2026-09-01' : 'Eklenme: 2026-09-01',
+          ),
+          findsNWidgets(3),
+        );
+        final l10n = lookupAppLocalizations(Locale(locale));
+        await tester.tap(find.text(l10n.settingsMemoryFilterHealth(0)));
+        await tester.pump();
+        expect(
+          find.text(
+            locale == 'en'
+                ? 'No notes saved in this category yet.'
+                : 'Bu kategoride henüz kayıtlı not yok.',
+          ),
+          findsOneWidget,
+        );
+        expect(service.facts, hasLength(3));
+      },
+    );
+
     final saveError = locale == 'tr'
         ? 'Kaydı doğrulayamadık. Yazdıklarını silmedik.'
         : 'We couldn’t confirm the save. We haven’t cleared your input.';

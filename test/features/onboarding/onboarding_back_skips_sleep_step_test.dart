@@ -26,7 +26,13 @@ void main() {
         isFalse,
         reason: 'Koşulsuz azaltma, uyku-dışı hedeflerde atlanan adıma düşürür',
       );
-      expect(source.contains('onTap: () => _go(_previousStep)'), isTrue);
+      expect(
+        source.replaceAll(RegExp(r'\s+'), ' ').contains(
+          'onTap: _savingChoice ? null : () => _go(_previousStep)',
+        ),
+        isTrue,
+        reason: 'Tercih kaydı sürerken geri kapalı, sonrasında aynı atlama kuralı',
+      );
     });
 
     test('_previousStep, uyku-dışı hedefte adım 2yi atlar', () {
