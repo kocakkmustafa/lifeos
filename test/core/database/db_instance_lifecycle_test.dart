@@ -4,8 +4,10 @@ import 'dart:io';
 import 'package:drift/native.dart';
 import 'package:drift/drift.dart' show QueryExecutor, SqlDialect;
 import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/core/database/db_instance_guard.dart';
+import 'package:lifeos/core/database/encryption_key_manager.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
@@ -39,6 +41,8 @@ void main() {
   final databases = <AppDatabase>[];
 
   setUp(() async {
+    // Linux reaches secure storage; macOS debug normally bypasses that path.
+    FlutterSecureStorage.setMockInitialValues({});
     DbInstanceGuard.reset();
     logs.clear();
     databases.clear();
@@ -84,6 +88,16 @@ void main() {
       1,
     );
   }
+
+  test('fixture persists storage-backed keys on every host', () async {
+    final key = await EncryptionKeyManager.getOrGenerateKeyFromStorage();
+    expect(key, isNotEmpty);
+    expect(await EncryptionKeyManager.getOrGenerateKeyFromStorage(), key);
+    expect(
+      await const FlutterSecureStorage().read(key: 'lifeos_db_active_key_id'),
+      'v1',
+    );
+  });
 
   test(
     'auxiliary open and close never log a negative production count',
