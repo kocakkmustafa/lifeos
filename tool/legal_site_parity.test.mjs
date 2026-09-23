@@ -41,7 +41,7 @@ test('deletion includes every instruction and limitation in both languages', () 
   assert.doesNotMatch(html, /uygulamayı kaldırman cihazdaki tüm yerel veriyi siler|uninstalling[^<.]*all (?:your )?local data/i);
 });
 
-test('existing local aliases, anchors and origin constants are retained', () => {
+test('legacy local aliases remain while runtime links use live YULA pages', () => {
   const config = JSON.parse(read('docs/legal/vercel.json'));
   for (const [source,destination] of [['/privacy','/index.html'],['/terms','/terms.html'],['/delete-account','/delete-account.html']]) {
     assert.ok(config.rewrites.some(r => r.source === source && r.destination === destination));
@@ -49,8 +49,8 @@ test('existing local aliases, anchors and origin constants are retained', () => 
   assert.match(read('docs/legal/index.html'), /id="privacy"/);
   assert.match(read('docs/legal/terms.html'), /id="terms"/);
   const urls = read('lib/core/config/legal_urls.dart');
-  assert.ok(urls.includes("'https://lifeos-legal.vercel.app'"));
-  assert.ok(urls.includes("'$_base/#privacy'"));
+  assert.ok(urls.includes("'https://yulalab.com'"));
+  assert.ok(urls.includes("'$_base/privacy/lifeos'"));
   assert.ok(urls.includes("'$_base/terms'"));
 });
 

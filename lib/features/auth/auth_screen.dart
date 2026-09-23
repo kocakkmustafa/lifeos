@@ -44,7 +44,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
   // Apple 3.1.2 / 5.1.1: legal linkler İŞLEVSEL olmalı — underline'lı ölü
   // metin store reddi sebebi. URL'ler `core/config/legal_urls.dart`'ta
-  // (tek kaynak; eski kopyalanmış `/privacy` sabiti 404 dönüyordu).
+  // tek kaynaktan gelir.
   late final TapGestureRecognizer _termsTap = TapGestureRecognizer()
     ..onTap = () => _openLegal(LegalUrls.terms);
   late final TapGestureRecognizer _privacyTap = TapGestureRecognizer()

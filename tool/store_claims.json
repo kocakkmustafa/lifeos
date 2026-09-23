@@ -24,6 +24,16 @@
     "https://lifeos.app/destek",
     "https://lifeos-legal.vercel.app/#privacy"
   ],
+  "_draftVersionUrlReadback": {
+    "observedOnUtcDate": "2026-09-23",
+    "ascVersion": "1.6.1 Prepare for Submission",
+    "marketingUrl": "https://yulalab.com/projects/lifeos",
+    "supportUrl": "https://yulalab.com/support",
+    "privacyPolicyUrl": "https://yulalab.com/privacy/lifeos",
+    "userPrivacyChoicesUrl": "https://yulalab.com/delete-account/lifeos",
+    "submissionState": "Draft; not added for review",
+    "note": "The urls array above remains the frozen live 1.6.0 readback. This object records the separate 1.6.1 draft and does not assert that the update is live."
+  },
   "localeCompleteThreshold": 100,
   "completeLocales": [
     "en",
@@ -43,34 +53,31 @@
     "set. test/l10n/shipped_locales_test.dart is the other half of the guard."
   ],
   "_openFounderItems": [
-    "MARKETING URL SERVES THE WRONG PRODUCT (open, not gate-detectable).",
-    "https://lifeos.app resolves to Firebase Hosting (199.36.158.100; registrar",
-    "Spaceship, i.e. the founder's own domain) but serves an English template for",
-    "a different product — 'Operating System for Life', Lorem ipsum body text.",
-    "The Turkish marketing site that belongs there is ventures/lifeos/site and has",
-    "never been deployed: no .firebaserc, and its README still says to pick a",
-    "Firebase project on first init.",
+    "LIVE 1.6.0 MARKETING AND SUPPORT URLS REMAIN WRONG until a new iOS version ships.",
+    "On 2026-09-23, the lifeos.app/destek HTML transport returned HTTP 200 but",
+    "Chrome rendered '404 Page not found' under a 'Life OS' site credited to",
+    "Farr Industries Corp. This is not the YULALAB LifeOS support page. Public",
+    "DNS resolution was intermittent earlier the same day; current ownership and",
+    "domain mapping are not verified here. The separate 1.6.1 draft points to",
+    "verified live yulalab.com marketing and support pages.",
     "",
-    "This gate cannot catch it. The URL is live and returns a real page; what is",
-    "wrong is WHICH page, and no status code expresses that. Recorded here so it",
+    "This gate cannot catch it. The URL returns an HTTP 200 SPA shell while",
+    "the rendered route is a 404 from another company. Recorded so it",
     "stays visible rather than looking resolved because the check is green."
   ],
   "_pendingListingChanges": [
-    "SUPPORT URL — approved by the founder 2026-08-21, BLOCKED until the next",
-    "version submission. https://lifeos.app/destek renders '404 Page not found'",
-    "and must become https://yulalab.com/support (verified 200, and that origin",
-    "returns a real 404 for a control path, so its status codes mean something).",
+    "SUPPORT AND MARKETING URL — the frozen live 1.6.0 listing still has",
+    "lifeos.app and lifeos.app/destek; the 1.6.1 draft now has yulalab.com",
+    "project and support pages, both verified HTTP 200 on 2026-09-23.",
     "",
     "Attempted via the API and refused:",
     "  PATCH /appStoreVersionLocalizations/2e54eab0-… → 409 STATE_ERROR",
     "  \"Attribute 'supportUrl' cannot be edited at this time\"",
     "supportUrl lives on the VERSION localization, and 1.6.0 is READY_FOR_SALE, so",
     "the field is frozen. Editing it needs a version in PREPARE_FOR_SUBMISSION —",
-    "which is a submission-class action the roadmap explicitly withholds from this",
-    "task (STORE_READY → MANUAL_GATE).",
+    "the 1.6.1 draft has the corrected URL but is not yet distributed.",
     "",
-    "So it rides with the next version. Until then this gate stays RED on that URL,",
-    "on purpose: users tapping Support today land on a 404, and that should not",
-    "look resolved because a decision was made about it."
+    "So the live 1.6.0 URL gate stays RED until the new version is approved and",
+    "distributed. A saved draft is not a published metadata correction."
   ]
 }
