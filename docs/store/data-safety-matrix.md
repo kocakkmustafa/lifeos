@@ -20,7 +20,7 @@ reviewer anahtarı sunmaz. Kullanıcı bir sağlayıcıyı açıkça yapılandı
 ilgili özellik kapalı kalır; hesabın veya Option C kurtarma kitinin doğrulanması
 sağlayıcı anahtarını kurtarmaz ya da başka cihaza taşımaz.
 
-**Data deletion bölümü:** "Yes, users can request data deletion" → URL: `https://lifeos-legal.vercel.app/delete-account` + in-app path var.
+**Data deletion bölümü:** "Yes, users can request data deletion" → Play taslağında hesap ve kısmi veri silme URL'si `https://yulalab.com/delete-account/lifeos`; in-app path ayrıca var. Taslak kaydı, Google incelemesine gönderim veya canlı yayın anlamına gelmez.
 **Encryption in transit:** Yes (HTTPS/TLS). **All data encrypted at rest on device:** SQLCipher + Hive AES (formda sorulmaz ama policy'de yazsın).
 
 ## 2. Apple Privacy Nutrition Label

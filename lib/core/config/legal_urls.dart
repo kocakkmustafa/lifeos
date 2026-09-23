@@ -1,27 +1,20 @@
 /// Kullanıcıya açılan YASAL bağlantıların TEK doğruluk kaynağı.
 ///
-/// Neden ayrı dosya: bu iki URL App Store 3.1.2 / Play politikası gereği
-/// ÇALIŞMAK ZORUNDA (ölü ya da 404 link = ret sebebi) ve iki ayrı yüzeyden
-/// (paywall + auth) açılıyor. Kopyalanan sabitler ayrı ayrı bayatlıyordu.
+/// Bu iki URL paywall ve kimlik ekranından açılır. Uygulama ile mağaza
+/// bağlantıları aynı canlı YULA Lab yasal sayfalarına gitmelidir.
 ///
-/// TARİHSEL HATA (2026-07-24, canlı simülatör turunda yakalandı):
-/// `.../privacy` sayfası yasal sitede HİÇ YOK — 404 dönüyordu. Gizlilik/KVKK
-/// metni ana sayfadaki `#privacy` çapasında yaşıyor. Paywall'daki "KVKK
-/// aydınlatma" linki bu yüzden ölüydü; Apple denetçisi paywall linklerini
-/// rutin olarak tıklar (BF projesi tam bu maddeden reddedilmişti).
-///
-/// DEĞİŞTİRMEDEN ÖNCE: yeni URL'i gerçekten `curl -I` ile doğrula; site
-/// yapısı değişirse (örn. gerçek `/privacy` sayfası eklenirse) burayı
-/// güncelle — sözleşme testi `test/core/config/legal_urls_test.dart`
-/// biçimi kilitliyor, canlılığı kilitleyemez.
+/// Önceki Vercel `/#privacy` bağlantısı ve ayrı `/privacy` yolu
+/// yayındaki yasal sayfaların kaynağı değildir. Değişiklikte gerçek HTTP
+/// yanıtını ve LifeOS içeriğini ayrıca denetle; çevrimdışı sözleşme testi
+/// tek başına canlılığı kanıtlayamaz.
 class LegalUrls {
   const LegalUrls._();
 
-  static const String _base = 'https://lifeos-legal.vercel.app';
+  static const String _base = 'https://yulalab.com';
 
-  /// Kullanım Koşulları (EULA) — Vercel clean-URL ile `terms.html`'e çözülür.
+  /// Ortak kullanım koşulları/EULA LifeOS'u açıkça kapsar.
   static const String terms = '$_base/terms';
 
-  /// Gizlilik Politikası / KVKK aydınlatma — ana sayfadaki bölüm çapası.
-  static const String privacy = '$_base/#privacy';
+  /// LifeOS'a özgü gizlilik politikası / KVKK aydınlatma.
+  static const String privacy = '$_base/privacy/lifeos';
 }

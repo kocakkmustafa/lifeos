@@ -56,9 +56,8 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   // Apple 3.1.2: the paywall must carry FUNCTIONAL Terms of Use (EULA)
   // and Privacy Policy links — underlined-but-dead text gets rejected.
   //
-  // URL'ler `core/config/legal_urls.dart`'tan gelir: gizlilik metni yasal
-  // sitede AYRI SAYFA DEĞİL, ana sayfadaki `#privacy` çapasıdır —
-  // `/privacy` 404 döner (2026-07-24 canlı simülatör turunda yakalandı).
+  // URL'ler `core/config/legal_urls.dart`'tan gelir; LifeOS gizlilik
+  // politikası YULA Lab sitesinde ayrı ve canlı bir sayfadır.
   late final TapGestureRecognizer _termsTap = TapGestureRecognizer()
     ..onTap = () => _openLegal(LegalUrls.terms);
   late final TapGestureRecognizer _privacyTap = TapGestureRecognizer()
