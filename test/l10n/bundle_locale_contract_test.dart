@@ -452,7 +452,8 @@ void main() {
     expect(_storeLocalizations(), {'tr'});
     expect(claims.containsKey('readback'), isFalse);
     final historical = <String, dynamic>{...claims}
-      ..remove('localReleaseTarget');
+      ..remove('localReleaseTarget')
+      ..remove('_draftVersionUrlReadback');
     final historicalHash = sha256
         .convert(utf8.encode(jsonEncode(_canonicalJson(historical))))
         .toString();
