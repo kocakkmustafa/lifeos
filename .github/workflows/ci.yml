@@ -49,7 +49,7 @@ jobs:
           distribution: temurin
           java-version: '25'
       - name: Install pinned Android SDK packages
-        run: sdkmanager 'platforms;android-37' 'build-tools;37.0.0' 'ndk;30.0.16248370' 'cmake;3.22.1'
+        run: "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37' 'build-tools;37.0.0' 'ndk;30.0.16248370' 'cmake;3.22.1'
       - name: Flutter pub get
         run: flutter pub get
       - name: Analyze
@@ -88,7 +88,7 @@ jobs:
           distribution: temurin
           java-version: '25'
       - name: Install pinned Android SDK packages
-        run: sdkmanager 'platforms;android-37' 'build-tools;37.0.0' 'ndk;30.0.16248370' 'cmake;3.22.1'
+        run: "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37' 'build-tools;37.0.0' 'ndk;30.0.16248370' 'cmake;3.22.1'
       - name: Flutter pub get
         run: flutter pub get
       - name: Build unsigned release smoke bundle (not for submission)
