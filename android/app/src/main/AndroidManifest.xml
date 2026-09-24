@@ -24,12 +24,11 @@
          üretir. Biyometrik kilit gerçekten yazıldığında geri eklenir. -->
 
     <!-- Health Connect read permissions (read only; uygulama veri yazmıyor).
-         Matches exactly the 7 types requested in
-         health_sync_provider.dart connect(): steps, heart rate, HRV, sleep,
+         Matches exactly the 6 types requested in
+         health_sync_provider.dart connect(): steps, heart rate, sleep,
          workout, weight, blood oxygen (SpO2). -->
     <uses-permission android:name="android.permission.health.READ_STEPS"/>
     <uses-permission android:name="android.permission.health.READ_HEART_RATE"/>
-    <uses-permission android:name="android.permission.health.READ_HEART_RATE_VARIABILITY"/>
     <uses-permission android:name="android.permission.health.READ_SLEEP"/>
     <uses-permission android:name="android.permission.health.READ_EXERCISE"/>
     <uses-permission android:name="android.permission.health.READ_WEIGHT"/>

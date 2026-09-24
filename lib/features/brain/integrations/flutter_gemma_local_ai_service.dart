@@ -301,7 +301,7 @@ class FlutterGemmaLocalAiService implements LocalAiService {
   bool _consentDeferred = false;
 
   FlutterGemmaLocalAiService({
-    required ProviderCredentialResolver credentialResolver,
+    required this._credentialResolver,
     Future<bool> Function()? isModelInstalled,
     Future<void> Function(String token)? initializeForDownload,
     ActiveGemmaModelLoader? loadActiveModel,
@@ -312,8 +312,7 @@ class FlutterGemmaLocalAiService implements LocalAiService {
     this.fallbackProfile = GemmaModelProfile.basic,
     this.embeddingEnabled = true,
     this.preferredBackend,
-  }) : _credentialResolver = credentialResolver,
-       _installedProbe = isModelInstalled,
+  }) : _installedProbe = isModelInstalled,
        _downloadInitializer = initializeForDownload,
        _activeModelLoader = loadActiveModel,
        _gatedModelInstaller = installModelForDownload,

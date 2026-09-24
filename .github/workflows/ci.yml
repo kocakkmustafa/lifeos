@@ -42,12 +42,14 @@ jobs:
           df -h /
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.44.9'
+          flutter-version: '3.47.5'
           cache: true
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '25'
+      - name: Install pinned Android SDK packages
+        run: sdkmanager 'platforms;android-37' 'build-tools;37.0.0' 'ndk;30.0.16248370' 'cmake;3.22.1'
       - name: Flutter pub get
         run: flutter pub get
       - name: Analyze
@@ -79,12 +81,14 @@ jobs:
           df -h /
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.44.9'
+          flutter-version: '3.47.5'
           cache: true
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '25'
+      - name: Install pinned Android SDK packages
+        run: sdkmanager 'platforms;android-37' 'build-tools;37.0.0' 'ndk;30.0.16248370' 'cmake;3.22.1'
       - name: Flutter pub get
         run: flutter pub get
       - name: Build unsigned release smoke bundle (not for submission)
@@ -109,7 +113,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.44.9'
+          flutter-version: '3.47.5'
           cache: true
       - name: Flutter pub get
         run: flutter pub get
@@ -131,7 +135,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.44.9'
+          flutter-version: '3.47.5'
           cache: true
       - name: Flutter pub get
         run: flutter pub get

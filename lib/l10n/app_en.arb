@@ -2164,17 +2164,19 @@
   "settingsRowTermsSub": "Terms of service, subscription rules",
   "settingsSectionAccountActions": "ACCOUNT ACTIONS",
   "settingsRowDeleteAccountTitle": "Permanently delete my account",
-  "settingsRowDeleteAccountSub": "All your data is deleted. This cannot be undone.",
+  "settingsRowDeleteAccountSub": "Requests online deletion and clears in-scope data on this device.",
   "settingsAppFooter": "LifeOS · Offline-first personal life operating system.",
   "settingsDeleteDialogTitle": "Delete account",
   "settingsDeleteConfirmWord": "DELETE",
   "settingsDeleteDialogIntro": "If you delete your account, this happens:",
-  "settingsDeleteDialogBulletData": "• All your data (habits, goals, logs) is deleted.",
+  "settingsDeleteDialogBulletData": "• The app requests deletion of your online account and synced records, and clears in-scope device data. If online deletion cannot be confirmed, you will see a separate warning.",
   "settingsDeleteDialogBulletSubscription": "• If you have an active subscription, you must also cancel it separately in the App Store/Play.",
   "settingsDeleteDialogBulletIrreversible": "• This action cannot be undone.",
   "settingsDeleteConfirmPrompt": "To confirm, type \"DELETE\" below:",
   "settingsCancelButton": "Cancel",
   "settingsDeleteAccountButton": "Delete my account",
+  "settingsRemoteDeletionUnconfirmedTitle": "Online account deletion not confirmed",
+  "settingsRemoteDeletionUnconfirmedBody": "The data on this device has been cleared. We couldn’t confirm deletion of your online account and cloud data; they may still exist. Sign in again to request deletion, or contact support using the details in the privacy policy.",
   "settingsAccountDeletedSnack": "Your account has been deleted. Signing out...",
   "settingsAccountDeleteFailedSnack": "Could not delete account: {error}",
   "@settingsAccountDeleteFailedSnack": {
@@ -3512,7 +3514,7 @@
     }
   },
   "healthStatWaist": "Waist",
-  "healthMealsCount": "{count} meals",
+  "healthMealsCount": "{count, plural, =1{1 meal} other{{count} meals}}",
   "@healthMealsCount": {
     "placeholders": {
       "count": {

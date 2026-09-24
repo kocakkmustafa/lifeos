@@ -56,11 +56,10 @@ class HttpPublicDataGateway implements PublicDataGateway {
   final bool finnhubHeaderAuthenticationVerified;
 
   HttpPublicDataGateway({
-    required HttpGet get,
+    required this._get,
     PublicDataCredentialResolver? credentialResolver,
     this.finnhubHeaderAuthenticationVerified = false,
-  }) : _get = get,
-       _credentialResolver = credentialResolver ?? _missingCredential;
+  }) : _credentialResolver = credentialResolver ?? _missingCredential;
 
   static Future<ProviderSecret> _missingCredential(ProviderId provider) =>
       throw const ProviderCredentialUnavailable('missing');

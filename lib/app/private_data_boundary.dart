@@ -61,7 +61,7 @@ class _PrivateDataBoundaryState extends State<PrivateDataBoundary>
   ) => ValueListenableBuilder<AccountErasureUiState>(
     valueListenable: AccountErasureUi.state,
     builder: (context, state, _) {
-      if (!state.busy && !state.failed) {
+      if (!state.busy && !state.failed && !state.remoteDeletionUnconfirmed) {
         return KeyedSubtree(
           key: ValueKey(state.generation),
           child: widget.child,
@@ -85,7 +85,7 @@ class _PrivateDataBoundaryState extends State<PrivateDataBoundary>
               builder: (context) {
                 final l10n = AppLocalizations.of(context)!;
                 return Center(
-                  child: Padding(
+                  child: SingleChildScrollView(
                     padding: const EdgeInsets.all(24),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -96,7 +96,7 @@ class _PrivateDataBoundaryState extends State<PrivateDataBoundary>
                           ),
                           const SizedBox(height: 16),
                           Text(l10n.loading),
-                        ] else ...[
+                        ] else if (state.failed) ...[
                           Text(
                             l10n.settingsAccountDeleteFailedSnack(
                               l10n.genericError,
@@ -120,6 +120,23 @@ class _PrivateDataBoundaryState extends State<PrivateDataBoundary>
                                     }
                                   },
                             child: Text(l10n.retry),
+                          ),
+                        ] else ...[
+                          Text(
+                            l10n.settingsRemoteDeletionUnconfirmedTitle,
+                            style: Theme.of(context).textTheme.titleLarge,
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            l10n.settingsRemoteDeletionUnconfirmedBody,
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 16),
+                          FilledButton(
+                            onPressed: AccountErasureUi
+                                .acknowledgeRemoteDeletionNotice,
+                            child: Text(l10n.close),
                           ),
                         ],
                       ],

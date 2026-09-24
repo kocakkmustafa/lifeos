@@ -20,7 +20,7 @@ import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
 /// v2 araştırması Gemma'yı serbest üretimde %79+ halüsinasyonlu, şema-bağlı
 /// çıkarımda güvenli bulmuştu. Model kurulu değilse dürüst cloudDisabled.
 class AiParseService {
-  const AiParseService({LocalAiService? localAi}) : _localAi = localAi;
+  const AiParseService({this._localAi});
 
   final LocalAiService? _localAi;
 

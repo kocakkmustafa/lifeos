@@ -183,7 +183,11 @@ void main() {
                   );
                   expect(result, isTrue);
                   await tester.pumpAndSettle();
-                  expect(native.requests.single, hasLength(7));
+                  expect(native.requests.single, hasLength(6));
+                  expect(
+                    native.requests.single,
+                    isNot(contains(HealthDataType.heartRateVariability)),
+                  );
                   expect(
                     container.read(healthSyncProvider).dailyData?.steps,
                     0,

@@ -35,8 +35,7 @@ class SummaryOrchestrator implements SummaryRecomputeRunner {
   final Map<String, Future<void>> _inFlight = {};
 
   SummaryOrchestrator(this._db, this._summaryRepo, this._clock,
-      {HabitLogReader? habitLogReader})
-      : _habitLogReader = habitLogReader;
+      {this._habitLogReader});
 
   @override
   Future<void> recomputeForDates(Set<DateTime> dates) async {

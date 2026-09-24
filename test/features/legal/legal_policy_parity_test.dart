@@ -68,6 +68,19 @@ void main() {
     }
   });
 
+  test('deletion confirmation distinguishes a request from a verified result', () {
+    for (final arb in [en, tr]) {
+      final summary = _value(arb, 'settingsRowDeleteAccountSub');
+      final confirmation = _value(arb, 'settingsDeleteDialogBulletData');
+      final unconfirmed = _value(arb, 'settingsRemoteDeletionUnconfirmedBody');
+      expect(summary, isNot(contains('All your data')));
+      expect(summary, isNot(contains('Tüm verilerin')));
+      expect(confirmation, contains(arb == en ? 'requests deletion' : 'silinmesi istenir'));
+      expect(confirmation, contains(arb == en ? 'cannot be confirmed' : 'doğrulanamazsa'));
+      expect(unconfirmed, contains(arb == en ? 'may still exist' : 'hâlâ mevcut olabilir'));
+    }
+  });
+
   test(
     'existing public technical identifier disclosure is rendered in app',
     () {

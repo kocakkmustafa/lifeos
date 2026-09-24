@@ -9775,7 +9775,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsRowDeleteAccountSub.
   ///
   /// In en, this message translates to:
-  /// **'All your data is deleted. This cannot be undone.'**
+  /// **'Requests online deletion and clears in-scope data on this device.'**
   String get settingsRowDeleteAccountSub;
 
   /// No description provided for @settingsAppFooter.
@@ -9805,7 +9805,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsDeleteDialogBulletData.
   ///
   /// In en, this message translates to:
-  /// **'• All your data (habits, goals, logs) is deleted.'**
+  /// **'• The app requests deletion of your online account and synced records, and clears in-scope device data. If online deletion cannot be confirmed, you will see a separate warning.'**
   String get settingsDeleteDialogBulletData;
 
   /// No description provided for @settingsDeleteDialogBulletSubscription.
@@ -9837,6 +9837,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete my account'**
   String get settingsDeleteAccountButton;
+
+  /// No description provided for @settingsRemoteDeletionUnconfirmedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Online account deletion not confirmed'**
+  String get settingsRemoteDeletionUnconfirmedTitle;
+
+  /// No description provided for @settingsRemoteDeletionUnconfirmedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The data on this device has been cleared. We couldn’t confirm deletion of your online account and cloud data; they may still exist. Sign in again to request deletion, or contact support using the details in the privacy policy.'**
+  String get settingsRemoteDeletionUnconfirmedBody;
 
   /// No description provided for @settingsAccountDeletedSnack.
   ///
@@ -14749,7 +14761,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthMealsCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} meals'**
+  /// **'{count, plural, =1{1 meal} other{{count} meals}}'**
   String healthMealsCount(int count);
 
   /// No description provided for @weeklyRangeLabel.

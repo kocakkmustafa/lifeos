@@ -30,10 +30,7 @@ abstract class AuthService {
     required String password,
   });
 
-  Future<AuthUser?> signUp({
-    required String email,
-    required String password,
-  });
+  Future<AuthUser?> signUp({required String email, required String password});
 
   Future<void> signOut();
 
@@ -46,13 +43,13 @@ abstract class AuthService {
 
   /// Delete the current user's account permanently.
   /// Calls the `delete-account` Edge Function (server-side, uses service_role).
-  /// On success, signs the user out locally.
+  /// On confirmed remote success, returns to the deletion orchestrator;
+  /// that caller signs out after its separate local wipe attempt.
   ///
   /// [idempotencyKey] (LIFEOS-P0-03): when provided, the server records a
-  /// receipt keyed on it — a retry with the SAME key after a dropped
-  /// response replays the recorded outcome instead of re-running the
-  /// deletion. Optional so this stays backward compatible with the
-  /// pre-P0-03 contract (see delete-account/index.ts).
+  /// receipt keyed on it. A replay is possible only while the caller can
+  /// still authenticate; a lost response after auth deletion is unconfirmed
+  /// and needs support reconciliation. Optional for older clients.
   Future<void> deleteAccount({String? idempotencyKey});
 }
 
@@ -64,6 +61,30 @@ final authServiceProvider = Provider<AuthService>((ref) {
 final authUserProvider = StreamProvider<AuthUser?>((ref) {
   return ref.watch(authServiceProvider).onAuthStateChange;
 });
+
+/// A transport-level 200 is not proof that all remote account data was
+/// deleted. Older server versions returned success=true alongside warnings
+/// after a table cleanup error; require an explicit warning-free receipt.
+@visibleForTesting
+void requireConfirmedAccountDeletionResponse(
+  Object? data, {
+  required String expectedUserId,
+  String? idempotencyKey,
+}) {
+  if (data is! Map || data['success'] != true) {
+    throw StateError('Remote account deletion unconfirmed');
+  }
+  final warnings = data['warnings'];
+  if (warnings is! List || warnings.isNotEmpty) {
+    throw StateError('Remote account deletion unconfirmed');
+  }
+  if (data['userId'] != expectedUserId) {
+    throw StateError('Remote account deletion unconfirmed');
+  }
+  if (idempotencyKey != null && data['idempotencyKey'] != idempotencyKey) {
+    throw StateError('Remote account deletion unconfirmed');
+  }
+}
 
 class SupabaseAuthService implements AuthService {
   SupabaseAuthService();
@@ -111,7 +132,8 @@ class SupabaseAuthService implements AuthService {
   @visibleForTesting
   AuthUser? classifyAndMap(AuthState event) {
     ScopeService.setSessionRestoredOnly(
-        ScopeService.isRestoreEvent(event.event));
+      ScopeService.isRestoreEvent(event.event),
+    );
     return _fromUser(event.session?.user);
   }
 
@@ -175,12 +197,20 @@ class SupabaseAuthService implements AuthService {
     //   2. (if idempotencyKey given) check/record the deletion receipt
     //   3. Delete all user_data rows (cascade via FK)
     //   4. Call auth.admin.deleteUser()
-    await Supabase.instance.client.functions.invoke(
+    final client = Supabase.instance.client;
+    final expectedUserId = client.auth.currentUser?.id;
+    if (expectedUserId == null) {
+      throw StateError('Remote account deletion unconfirmed');
+    }
+    final response = await client.functions.invoke(
       'delete-account',
       body: idempotencyKey == null ? null : {'idempotencyKey': idempotencyKey},
     );
-    // Client-side: clear session
-    await Supabase.instance.client.auth.signOut();
+    requireConfirmedAccountDeletionResponse(
+      response.data,
+      expectedUserId: expectedUserId,
+      idempotencyKey: idempotencyKey,
+    );
   }
 }
 
@@ -266,14 +296,8 @@ class FakeAuthService implements AuthService {
     final meta = HiveService.readAppMeta() ?? {};
     final value = _current == null
         ? null
-        : {
-            'id': _current!.id,
-            'email': _current!.email,
-          };
-    await HiveService.writeAppMeta({
-      ...meta,
-      'e2eAuthUser': value,
-    });
+        : {'id': _current!.id, 'email': _current!.email};
+    await HiveService.writeAppMeta({...meta, 'e2eAuthUser': value});
   }
 
   String _idForEmail(String email) => 'e2e_${email.hashCode}';

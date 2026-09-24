@@ -12,9 +12,10 @@
 //
 // IDEMPOTENCY (LIFEOS-P0-03, roadmap §9): istemci opsiyonel bir
 // `{idempotencyKey}` body'si gönderebilir. Verilirse:
-//   * `account_deletion_receipts`'te aynı key TAMAMLANMIŞ olarak
-//     bulunursa, silme mantığı TEKRAR ÇALIŞTIRILMAZ — aynı receipt
-//     replay:true ile döner (ağ kesintisi sonrası güvenli retry).
+//   * `account_deletion_receipts`'te aynı kullanıcıya ait key TAMAMLANMIŞ
+//     bulunursa, silme mantığı TEKRAR ÇALIŞTIRILMAZ — receipt replay edilir.
+//     Auth silindikten sonra JWT geçersizleşebilir; kayıp yanıt için replay
+//     garanti değildir, destek mutabakatı gerekebilir.
 //   * Bulunmazsa, silmeden ÖNCE requested_at ile bir satır yazılır (yarım
 //     kalan denemenin izi kalsın), sonra silme çalışır, en sonda
 //     completed_at/tables_processed/warnings ile işaretlenir.
@@ -25,18 +26,23 @@
 // güncellenmemiş kurulumlarda hesap silmeyi bozar.
 //
 // CASCADE NOTLARI:
-//   user_profiles, trackers, tracker_entries vb. tablolarda FK'lar
-//   `ON DELETE CASCADE` ile auth.users(id)'e bağlı. Bu nedenle
-//   deleteUser çağrısı zincirleme silme tetikler.
+//   Birçok tabloda auth.users FK'si `ON DELETE CASCADE`; invitation
+//   consumed_by FK'si NO ACTION. Açık cleanup önce bu referansı ayırır.
 //   account_deletion_receipts auth.users'a FK'LI DEĞİL (bilerek — bkz.
 //   20260819100000_account_deletion_receipts.sql): receipt, kullanıcı
-//   satırı silindikten SONRA da idempotency-key ile okunabilir kalmalı.
+//   satırı silindikten sonra audit için kalır; aynı JWT ile replay
+//   yapılabileceği anlamına gelmez.
 //
 // DEPLOY:
 //   supabase functions deploy delete-account --no-verify-jwt=false
 //   (JWT doğrulaması zorunlu — anon access yasak)
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  cleanupSteps,
+  deleteDataThenAuth,
+  prepareOwnedDeletionIntent,
+} from "./deletion_contract.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -113,15 +119,59 @@ Deno.serve(async (req) => {
   const adminClient = createClient(supabaseUrl, supabaseServiceKey);
 
   if (idempotencyKey) {
-    const { data: existing } = await adminClient
-      .from("account_deletion_receipts")
-      .select("user_id, completed_at, tables_processed, warnings")
-      .eq("idempotency_key", idempotencyKey)
-      .maybeSingle();
-
-    if (existing?.completed_at) {
-      // Already fully processed — return the SAME receipt, do nothing
-      // destructive again. Safe retry after a network blip.
+    const intent = await prepareOwnedDeletionIntent(
+      userId,
+      async () => {
+        const { data, error } = await adminClient
+          .from("account_deletion_receipts")
+          .select("user_id, completed_at, tables_processed, warnings")
+          .eq("idempotency_key", idempotencyKey)
+          .maybeSingle();
+        return { data, error };
+      },
+      async () => {
+        const { error } = await adminClient
+          .from("account_deletion_receipts")
+          .insert({ idempotency_key: idempotencyKey, user_id: userId });
+        return { error };
+      },
+    );
+    if (intent.kind === "conflict") {
+      return new Response(
+        JSON.stringify({ error: "Deletion request conflict" }),
+        {
+          status: 409,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        },
+      );
+    }
+    if (intent.kind === "error") {
+      return new Response(
+        JSON.stringify({ error: "Failed to record deletion intent" }),
+        {
+          status: 500,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        },
+      );
+    }
+    if (intent.kind === "replay") {
+      const existing = intent.receipt;
+      // Historical receipts could be marked complete despite cleanup
+      // warnings. Never replay those as a confirmed remote deletion.
+      if (!Array.isArray(existing.warnings) || existing.warnings.length > 0) {
+        return new Response(
+          JSON.stringify({
+            error: "Previous remote deletion unconfirmed",
+            replay: true,
+          }),
+          {
+            status: 409,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          },
+        );
+      }
+      // Already fully processed for this authenticated user — return the
+      // same receipt without repeating destructive work.
       return new Response(
         JSON.stringify({
           success: true,
@@ -137,82 +187,59 @@ Deno.serve(async (req) => {
         },
       );
     }
-
-    if (!existing) {
-      // First time we've seen this key — record intent BEFORE anything
-      // destructive, so a crash mid-deletion still leaves a trace.
-      const { error: insertError } = await adminClient
-        .from("account_deletion_receipts")
-        .insert({ idempotency_key: idempotencyKey, user_id: userId });
-      if (insertError && insertError.code !== "23505") {
-        // 23505 = unique_violation: a concurrent request already inserted
-        // this exact key — safe to fall through and continue as normal.
-        return new Response(
-          JSON.stringify({
-            error: "Failed to record deletion intent",
-            details: insertError.message,
-          }),
-          {
-            status: 500,
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
-          },
-        );
-      }
-    }
-    // else: a receipt exists but completed_at is null — a prior attempt
-    // started and never finished. Fall through and redo the deletion; the
-    // table-delete loop and the deleteUser tolerance below are both safe
-    // to repeat.
+    // An owned but incomplete receipt can safely retry table cleanup.
   }
 
   // 3a. Veri tablolarını sil (CASCADE FK'lar varsa otomatik tetiklenir,
   // yine de explicit cleanup ekleyelim).
-  const tablesToClean = [
-    "user_profiles",
-    "trackers",
-    "tracker_entries",
-    "household_members",
-    "household_invitations",
-    "households",
-    "weekly_insights",
-    "ai_memory_facts",
-    "subscriptions",
-    "device_health_kit",
-  ];
-
-  const deletionErrors: string[] = [];
-  for (const table of tablesToClean) {
-    const { error } = await adminClient
-      .from(table)
-      .delete()
-      .eq("user_id", userId);
-    if (error) {
-      // Postgres 42P01 = undefined_table; PostgREST PGRST205 = table not found
-      // in schema cache. Either means the table simply doesn't exist on this
-      // project (drift) and is safe to skip. Match on the typed error code
-      // rather than brittle substring matching on the message.
-      const code = (error as { code?: string }).code;
-      const isMissingTable = code === "42P01" || code === "PGRST205";
-      if (!isMissingTable) {
-        deletionErrors.push(`${table}: ${error.message}`);
-      }
-    }
+  // 3b. Stop before auth deletion when any existing table failed to clean.
+  // Keeping the auth user preserves an authenticated retry path. Every
+  // cleanup table is required by this source's migrations; no error is safe
+  // to reinterpret as completed erasure.
+  const outcome = await deleteDataThenAuth(
+    cleanupSteps.map((step) => step.label),
+    async (label) => {
+      const step = cleanupSteps.find((candidate) => candidate.label === label)!;
+      const { error } = "nullify" in step
+        ? await adminClient.from(step.table).update({ consumed_by: null }).eq(
+          step.column,
+          userId,
+        )
+        : await adminClient.from(step.table).delete().eq(step.column, userId);
+      return { error };
+    },
+    () => adminClient.auth.admin.deleteUser(userId),
+  );
+  if (!outcome.completed) {
+    console.error(
+      `[delete-account] Incomplete deletion for ${userId}: ${outcome.stage}`,
+      outcome.stage === "data" ? outcome.failedTables : [],
+    );
+    return new Response(
+      JSON.stringify({ error: "Remote account deletion incomplete" }),
+      {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      },
+    );
   }
 
-  // 3b. Auth kullanıcısını sil. "Not found" = başka bir istek (veya bu
-  // isteğin daha önceki bir denemesi) zaten sildi — idempotent retry'de
-  // bu bir hata DEĞİL, başarı olarak ele alınır.
-  const { error: deleteError } = await adminClient.auth.admin.deleteUser(userId);
-  if (deleteError) {
-    const alreadyGone = deleteError.message?.toLowerCase().includes("not found") ||
-      (deleteError as { status?: number }).status === 404;
-    if (!alreadyGone) {
+  // 4. İdempotency kaydını tamamlandı işaretle (varsa).
+  if (idempotencyKey) {
+    const { data: completed, error: receiptError } = await adminClient
+      .from("account_deletion_receipts")
+      .update({
+        completed_at: new Date().toISOString(),
+        tables_processed: outcome.tablesProcessed,
+        warnings: [],
+      })
+      .eq("idempotency_key", idempotencyKey)
+      .eq("user_id", userId)
+      .select("idempotency_key")
+      .maybeSingle();
+    if (receiptError || !completed) {
       return new Response(
-        JSON.stringify({
-          error: "Failed to delete auth user",
-          details: deleteError.message,
-          partialDeletion: deletionErrors,
-        }),
+        JSON.stringify({ error: "Deletion receipt unconfirmed" }),
         {
           status: 500,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -221,31 +248,19 @@ Deno.serve(async (req) => {
     }
   }
 
-  // 4. İdempotency kaydını tamamlandı işaretle (varsa).
-  if (idempotencyKey) {
-    await adminClient
-      .from("account_deletion_receipts")
-      .update({
-        completed_at: new Date().toISOString(),
-        tables_processed: tablesToClean.length,
-        warnings: deletionErrors,
-      })
-      .eq("idempotency_key", idempotencyKey);
-  }
-
   // 5. Başarılı — audit log için console (Supabase logs).
   // PII minimizasyonu (KVKK/GDPR): yalnız userId loglanır, e-posta ASLA.
   console.log(
     `[delete-account] User deleted: ${userId} — ` +
-    `${deletionErrors.length} table cleanup warnings`,
+      "0 table cleanup warnings",
   );
 
   return new Response(
     JSON.stringify({
       success: true,
       userId,
-      tablesProcessed: tablesToClean.length,
-      warnings: deletionErrors,
+      tablesProcessed: outcome.tablesProcessed,
+      warnings: [],
       idempotencyKey,
       replay: false,
     }),

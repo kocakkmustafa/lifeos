@@ -7,6 +7,9 @@ import 'package:lifeos/features/today/data/repositories/daily_entry_repository.d
 import 'package:lifeos/features/today/domain/logic/stress_index_calculator.dart';
 import 'package:lifeos/features/today/domain/services/today_compute_service.dart';
 import 'package:lifeos/features/today/domain/providers/plan_providers.dart';
+import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
+import 'package:lifeos/features/health/domain/services/nutrition_analytics_service.dart';
+import 'package:lifeos/features/health/providers/health_providers_v2.dart';
 
 // ─── Repository singleton ─────────────────────────────────────────
 final dailyEntryRepositoryProvider = Provider<DailyEntryRepository>((ref) {
@@ -25,7 +28,7 @@ class HealthEntriesNotifier extends StateNotifier<List<DailyEntry>> {
   final DateTime _date;
 
   HealthEntriesNotifier(this._repo, this._date)
-      : super(_repo.listEntriesByDate(_date)) {
+    : super(_repo.listEntriesByDate(_date)) {
     // If the box wasn't open yet (hot reload scenario),
     // open it asynchronously and refresh state.
     if (!_repo.isReady) {
@@ -38,7 +41,8 @@ class HealthEntriesNotifier extends StateNotifier<List<DailyEntry>> {
       await _repo.ensureBoxOpen();
       state = _repo.listEntriesByDate(_date);
       debugPrint(
-          'HealthEntriesNotifier: Box opened, ${state.length} entries loaded');
+        'HealthEntriesNotifier: Box opened, ${state.length} entries loaded',
+      );
     } catch (e) {
       debugPrint('HealthEntriesNotifier: Failed to open box: $e');
     }
@@ -59,21 +63,26 @@ class HealthEntriesNotifier extends StateNotifier<List<DailyEntry>> {
     state = _repo.listEntriesByDate(_date);
   }
 
-  Future<void> updateEntry(String id,
-      {double? value, Map<String, dynamic>? meta}) async {
+  Future<void> updateEntry(
+    String id, {
+    double? value,
+    Map<String, dynamic>? meta,
+  }) async {
     await _repo.updateEntry(id, value: value, meta: meta);
     state = _repo.listEntriesByDate(_date);
   }
 }
 
 /// Family provider — one notifier per date.
-final healthEntriesProvider = StateNotifierProvider.family<
-    HealthEntriesNotifier, List<DailyEntry>, DateTime>(
-  (ref, date) {
-    final repo = ref.watch(dailyEntryRepositoryProvider);
-    return HealthEntriesNotifier(repo, date);
-  },
-);
+final healthEntriesProvider =
+    StateNotifierProvider.family<
+      HealthEntriesNotifier,
+      List<DailyEntry>,
+      DateTime
+    >((ref, date) {
+      final repo = ref.watch(dailyEntryRepositoryProvider);
+      return HealthEntriesNotifier(repo, date);
+    });
 
 // ─── Health Aggregates ────────────────────────────────────────────
 
@@ -147,8 +156,10 @@ class HealthAggregates {
 }
 
 /// Computed aggregates — auto-invalidates when entries or plans change.
-final healthAggregatesProvider =
-    Provider.family<HealthAggregates, DateTime>((ref, date) {
+final healthAggregatesProvider = Provider.family<HealthAggregates, DateTime>((
+  ref,
+  date,
+) {
   final entries = ref.watch(healthEntriesProvider(date));
   final workoutPlan = ref.watch(workoutPlanProvider);
   final cardioPlan = ref.watch(cardioPlanProvider);
@@ -161,11 +172,24 @@ final healthAggregatesProvider =
     plan: dietPlan,
     entries: entries,
   );
+  // The meal-log sheet writes HealthRepositoryV2, while older quick entries
+  // live in DailyEntryRepository. Both are real user records; summaries must
+  // count each store once and refresh when the V2 meal provider is invalidated.
+  final v2Records = ref.watch(nutritionRecordsProvider).asData?.value;
+  final v2Meals = v2Records == null
+      ? <NutritionRecord>[]
+      : v2Records
+            .where(
+              (record) =>
+                  record.date.year == date.year &&
+                  record.date.month == date.month &&
+                  record.date.day == date.day,
+            )
+            .toList();
+  final v2Diet = NutritionAnalyticsService.aggregateDay(v2Meals);
 
   // 2. Hydration
-  final hydration = TodayComputeService.computeHydration(
-    entries: entries,
-  );
+  final hydration = TodayComputeService.computeHydration(entries: entries);
 
   // 3. Cardio & Stretch
   final cardio = TodayComputeService.computeCardio(
@@ -180,24 +204,21 @@ final healthAggregatesProvider =
   // ─ Sleep (latest TST + SE) ──────────────
   double sleepTst = 0;
   double sleepSe = 0;
-  final sleepEntries = entries
-      .where((e) => e.trackerType == TrackerTypes.sleepTstMin)
-      .toList()
-    ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+  final sleepEntries =
+      entries.where((e) => e.trackerType == TrackerTypes.sleepTstMin).toList()
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
   if (sleepEntries.isNotEmpty) sleepTst = sleepEntries.first.value;
-  final seEntries = entries
-      .where((e) => e.trackerType == TrackerTypes.sleepSePct)
-      .toList()
-    ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+  final seEntries =
+      entries.where((e) => e.trackerType == TrackerTypes.sleepSePct).toList()
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
   if (seEntries.isNotEmpty) sleepSe = seEntries.first.value;
 
   // ─ Stress (latest score) ──────────────
   int stressScore = 0;
   String stressLabel = 'Unknown';
-  final stressEntries = entries
-      .where((e) => e.trackerType == TrackerTypes.stressScore)
-      .toList()
-    ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+  final stressEntries =
+      entries.where((e) => e.trackerType == TrackerTypes.stressScore).toList()
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
   if (stressEntries.isNotEmpty) {
     stressScore = stressEntries.first.value.toInt();
     // Stable level key (e.g. 'optimal'/'high') — localize at any render site.
@@ -205,16 +226,19 @@ final healthAggregatesProvider =
   }
 
   // ─ Meds & Supps ──────────────
-  int medsTaken =
-      entries.where((e) => e.trackerType == TrackerTypes.medTaken).length;
-  int suppsTaken =
-      entries.where((e) => e.trackerType == TrackerTypes.suppTaken).length;
+  int medsTaken = entries
+      .where((e) => e.trackerType == TrackerTypes.medTaken)
+      .length;
+  int suppsTaken = entries
+      .where((e) => e.trackerType == TrackerTypes.suppTaken)
+      .length;
   int medsTotal = medPlan.medications.fold(0, (s, m) => s + m.totalDoses);
   int suppsTotal = medPlan.supplements.fold(0, (s, m) => s + m.totalDoses);
 
   // ─ Workout ──────────────
-  int workoutCompleted =
-      entries.where((e) => e.trackerType == TrackerTypes.workoutSetDone).length;
+  int workoutCompleted = entries
+      .where((e) => e.trackerType == TrackerTypes.workoutSetDone)
+      .length;
   int workoutTotal = workoutPlan.totalSets;
 
   // ─ Next meal ──────────────
@@ -228,7 +252,7 @@ final healthAggregatesProvider =
   }
 
   return HealthAggregates(
-    dietKcal: diet.consumed,
+    dietKcal: diet.consumed + v2Diet.totalCalories,
     dietTargetKcal: dietPlan.targetKcal,
     hydrationMl: hydration.totalMl,
     hydrationTargetMl: hydration.targetMl,
@@ -240,18 +264,24 @@ final healthAggregatesProvider =
     medsTotal: medsTotal,
     suppsTaken: suppsTaken,
     suppsTotal: suppsTotal,
-    workoutProgress:
-        ProgramProgress(completed: workoutCompleted, total: workoutTotal),
+    workoutProgress: ProgramProgress(
+      completed: workoutCompleted,
+      total: workoutTotal,
+    ),
     cardioProgress: ProgramProgress(
-        completed: cardio.totalLogged.toInt(), total: cardio.targetMinutes),
+      completed: cardio.totalLogged.toInt(),
+      total: cardio.targetMinutes,
+    ),
     stretchProgress: ProgramProgress(
-        completed: stretch.totalLogged.toInt(), total: stretch.targetMinutes),
+      completed: stretch.totalLogged.toInt(),
+      total: stretch.targetMinutes,
+    ),
     nextMeal: nextMeal,
-    proteinG: diet.protein,
+    proteinG: diet.protein + v2Diet.totalProteinG.round(),
     proteinTargetG: dietPlan.targetProtein,
-    carbsG: diet.carbs,
+    carbsG: diet.carbs + v2Diet.totalCarbsG.round(),
     carbsTargetG: dietPlan.targetCarbs,
-    fatG: diet.fat,
+    fatG: diet.fat + v2Diet.totalFatG.round(),
     fatTargetG: dietPlan.targetFat,
   );
 });

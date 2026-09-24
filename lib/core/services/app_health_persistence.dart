@@ -9,10 +9,10 @@ import 'package:lifeos/core/storage/private_data_lifetime.dart';
 
 class AppHealthLoggerWithPersistence extends AppHealthLogger {
   AppHealthLoggerWithPersistence({
-    required Future<void> Function(String) persistLog,
+    required this._persistLog,
     super.maxEntries,
     super.nowProvider,
-  }) : _persistLog = persistLog;
+  });
 
   final Future<void> Function(String) _persistLog;
   final _lifetime = PrivateDataLifetime();

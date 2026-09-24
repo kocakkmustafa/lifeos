@@ -128,8 +128,7 @@ final class NamespacedProviderSecureStorage implements ProviderSecureStorage {
 }
 
 final class SecureProviderCredentialStore {
-  SecureProviderCredentialStore({required ProviderSecureStorage storage})
-    : _storage = storage;
+  SecureProviderCredentialStore({required this._storage});
 
   final ProviderSecureStorage _storage;
 
