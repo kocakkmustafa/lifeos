@@ -30,6 +30,15 @@ class HealthScreen extends ConsumerStatefulWidget {
   ConsumerState<HealthScreen> createState() => _HealthScreenState();
 }
 
+/// `healthPillMacros` parameters are generated in placeholder-name order:
+/// carbs, fat, protein. Keep the repository fields tied to those names.
+String healthPillMacroDetail(AppLocalizations l10n, NutritionRecord record) =>
+    l10n.healthPillMacros(
+      record.carbsG.round(),
+      record.fatG.round(),
+      record.proteinG.round(),
+    );
+
 class _HealthScreenState extends ConsumerState<HealthScreen> {
   int _pill = 0;
   List<String> _pills(BuildContext context) {
@@ -195,11 +204,19 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
     ];
   }
 
-  /// 0 — Bugün: tüm domain'lerin günlük özeti.
-  List<Widget> _todayTimeline() => _emptyPill(
-    AppLocalizations.of(context)!.healthEmptyToday,
-    Icons.today_outlined,
-  );
+  /// 0 — Bugün: today's real meal records must not disappear behind an
+  /// unconditional empty state while the Nutrition pill shows them.
+  List<Widget> _todayTimeline() {
+    final l10n = AppLocalizations.of(context)!;
+    final async = ref.watch(nutritionRecordsProvider);
+    return async.when(
+      loading: () => const [LinearProgressIndicator(minHeight: 2)],
+      error: (_, _) => _emptyPill(l10n.healthEmptyToday, Icons.today_outlined),
+      data: (records) => records.isEmpty
+          ? _emptyPill(l10n.healthEmptyToday, Icons.today_outlined)
+          : _nutritionRows(records, l10n),
+    );
+  }
 
   /// Pill satırlarında yerel-duyarlı kısa tarih (dil sızıntısı yok).
   String _pillDate(DateTime d) =>
@@ -252,30 +269,30 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
       loading: () => const [LinearProgressIndicator(minHeight: 2)],
       error: (_, e) =>
           _emptyPill(l10n.healthEmptyNutrition, Icons.restaurant_menu),
-      data: (records) {
-        if (records.isEmpty) {
-          return _emptyPill(l10n.healthEmptyNutrition, Icons.restaurant_menu);
-        }
-        final shown = [...records]..sort((a, b) => b.date.compareTo(a.date));
-        final visible = shown.take(14).toList();
-        return [
-          for (var i = 0; i < visible.length; i++)
-            TimelineRow(
-              time: _pillDate(visible[i].date),
-              title: (visible[i].mealName?.isNotEmpty ?? false)
-                  ? visible[i].mealName!
-                  : mealTypeLabel(l10n, visible[i].mealType),
-              detail: l10n.healthPillMacros(
-                visible[i].proteinG.round(),
-                visible[i].carbsG.round(),
-                visible[i].fatG.round(),
-              ),
-              trailing: '${visible[i].calories} kcal',
-              showBottomBorder: i == visible.length - 1,
-            ),
-        ];
-      },
+      data: (records) => records.isEmpty
+          ? _emptyPill(l10n.healthEmptyNutrition, Icons.restaurant_menu)
+          : _nutritionRows(records, l10n),
     );
+  }
+
+  List<Widget> _nutritionRows(
+    List<NutritionRecord> records,
+    AppLocalizations l10n,
+  ) {
+    final shown = [...records]..sort((a, b) => b.date.compareTo(a.date));
+    final visible = shown.take(14).toList();
+    return [
+      for (var i = 0; i < visible.length; i++)
+        TimelineRow(
+          time: _pillDate(visible[i].date),
+          title: (visible[i].mealName?.isNotEmpty ?? false)
+              ? visible[i].mealName!
+              : mealTypeLabel(l10n, visible[i].mealType),
+          detail: healthPillMacroDetail(l10n, visible[i]),
+          trailing: '${visible[i].calories} kcal',
+          showBottomBorder: i == visible.length - 1,
+        ),
+    ];
   }
 
   /// 3 — Uyku: GERÇEK uyku kayıtları (son 14 gün).

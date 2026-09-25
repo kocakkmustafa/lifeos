@@ -169,7 +169,7 @@ SPEC CHECKSUMS:
   CwlCatchExceptionSupport: 54ccab8d8c78907b57f99717fb19d4cc3bce02dc
   device_info_plus: 21fcca2080fbcd348be798aa36c3e5ed849eefbe
   file_selector_ios: ec57ec07954363dd730b642e765e58f199bb621a
-  Flutter: cabc95a1d2626b1b06e7179b784ebcf0c0cde467
+  Flutter: 71a624a5bc0c04062bf19101d501e466baf2fb47
   flutter_gemma: e8a077d6b5f446a4ed40c9311cd84a80065be4e1
   flutter_secure_storage_darwin: acdb3f316ed05a3e68f856e0353b133eec373a23
   health: 4decf5d74e8f54c58a8c07a385fc72f629a831d9
@@ -195,4 +195,4 @@ SPEC CHECKSUMS:
 
 PODFILE CHECKSUM: 4bef8f6675591a6ab7eaef7db7f1924739b6dfcb
 
-COCOAPODS: 1.16.2
+COCOAPODS: 1.17.0

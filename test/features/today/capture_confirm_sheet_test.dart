@@ -13,37 +13,53 @@ import 'package:lifeos/shared/design/atoms.dart';
 
 const _entries = [
   CapturedEntry(
-      type: CaptureType.water, raw: 'su 500', amount: 500, unit: 'ml'),
+    type: CaptureType.water,
+    raw: 'su 500',
+    amount: 500,
+    unit: 'ml',
+  ),
   CapturedEntry(
-      type: CaptureType.expense,
-      raw: 'kahve 15',
-      amount: 15,
-      unit: 'tl',
-      confident: false),
+    type: CaptureType.expense,
+    raw: 'kahve 15',
+    amount: 15,
+    unit: 'tl',
+    confident: false,
+  ),
   CapturedEntry(type: CaptureType.unknown, raw: 'asdf qwer'),
 ];
 
-Future<List<CapturedEntry>?> _open(WidgetTester tester) async {
+Future<List<CapturedEntry>?> _open(
+  WidgetTester tester, {
+  List<CapturedEntry> entries = _entries,
+  Locale locale = const Locale('tr'),
+  String currencySymbol = r'$',
+}) async {
   List<CapturedEntry>? result;
   var done = false;
-  await tester.pumpWidget(MaterialApp(
-    locale: const Locale('tr'),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    home: Builder(
-      builder: (context) => Scaffold(
-        body: Center(
-          child: ElevatedButton(
-            onPressed: () async {
-              result = await CaptureConfirmSheet.show(context, _entries);
-              done = true;
-            },
-            child: const Text('open'),
+  await tester.pumpWidget(
+    MaterialApp(
+      locale: locale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: Center(
+            child: ElevatedButton(
+              onPressed: () async {
+                result = await CaptureConfirmSheet.show(
+                  context,
+                  entries,
+                  currencySymbol: currencySymbol,
+                );
+                done = true;
+              },
+              child: const Text('open'),
+            ),
           ),
         ),
       ),
     ),
-  ));
+  );
   await tester.tap(find.text('open'));
   await tester.pumpAndSettle();
   expect(done, isFalse); // sheet açık
@@ -51,8 +67,81 @@ Future<List<CapturedEntry>?> _open(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('unknown parça seçilemez, yazılmayacak etiketi görünür',
-      (tester) async {
+  testWidgets('income and expense previews use the selected currency', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      locale: const Locale('en'),
+      currencySymbol: '€',
+      entries: const [
+        CapturedEntry(
+          type: CaptureType.expense,
+          raw: 'kahve 15',
+          amount: 15,
+          unit: 'tl',
+        ),
+        CapturedEntry(
+          type: CaptureType.income,
+          raw: 'gelir 200',
+          amount: 200,
+          unit: 'tl',
+        ),
+      ],
+    );
+
+    expect(find.textContaining('€15'), findsOneWidget);
+    expect(find.textContaining('€200'), findsOneWidget);
+    expect(find.textContaining(' tl'), findsNothing);
+  });
+
+  testWidgets('English previews hide internal Turkish unit codes', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      locale: const Locale('en'),
+      entries: const [
+        CapturedEntry(
+          type: CaptureType.sleep,
+          raw: 'uyku 7',
+          amount: 7,
+          unit: 'saat',
+        ),
+        CapturedEntry(
+          type: CaptureType.workout,
+          raw: 'spor 45',
+          amount: 45,
+          unit: 'dk',
+        ),
+        CapturedEntry(
+          type: CaptureType.steps,
+          raw: '8000 adım',
+          amount: 8000,
+          unit: 'adım',
+        ),
+        CapturedEntry(
+          type: CaptureType.water,
+          raw: 'su 120',
+          amount: 120,
+          unit: 'ml',
+        ),
+      ],
+    );
+
+    expect(find.textContaining('7 h'), findsOneWidget);
+    expect(find.textContaining('45 min'), findsOneWidget);
+    expect(find.text('Steps · 8000'), findsOneWidget);
+    expect(find.textContaining('120 ml'), findsOneWidget);
+    expect(find.textContaining(' saat'), findsNothing);
+    expect(find.textContaining(' dk'), findsNothing);
+    expect(find.textContaining(' · 8000 adım'), findsNothing);
+    expect(find.text('"8000 adım"'), findsOneWidget);
+  });
+
+  testWidgets('unknown parça seçilemez, yazılmayacak etiketi görünür', (
+    tester,
+  ) async {
     await _open(tester);
 
     expect(find.text('ŞUNU ANLADIM'), findsOneWidget);
@@ -62,25 +151,28 @@ void main() {
     expect(find.text('2 kaydı ekle'), findsOneWidget);
   });
 
-  testWidgets('parça çıkarma sayacı günceller; onay seçilenleri döndürür',
-      (tester) async {
+  testWidgets('parça çıkarma sayacı günceller; onay seçilenleri döndürür', (
+    tester,
+  ) async {
     List<CapturedEntry>? captured;
-    await tester.pumpWidget(MaterialApp(
-      locale: const Locale('tr'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: Builder(
-        builder: (context) => Scaffold(
-          body: Center(
-            child: ElevatedButton(
-              onPressed: () async =>
-                  captured = await CaptureConfirmSheet.show(context, _entries),
-              child: const Text('open'),
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('tr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () async => captured =
+                    await CaptureConfirmSheet.show(context, _entries),
+                child: const Text('open'),
+              ),
             ),
           ),
         ),
       ),
-    ));
+    );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 
@@ -89,8 +181,7 @@ void main() {
     await tester.pump();
     expect(find.text('1 kaydı ekle'), findsOneWidget);
 
-    await tester.tap(
-        find.widgetWithText(LifeButton, '1 kaydı ekle'));
+    await tester.tap(find.widgetWithText(LifeButton, '1 kaydı ekle'));
     await tester.pumpAndSettle();
 
     expect(captured, isNotNull);
@@ -98,25 +189,28 @@ void main() {
     expect(captured!.single.type, CaptureType.water);
   });
 
-  testWidgets('iptal null döndürür — hiçbir şey yazılmaz sözleşmesi',
-      (tester) async {
+  testWidgets('iptal null döndürür — hiçbir şey yazılmaz sözleşmesi', (
+    tester,
+  ) async {
     List<CapturedEntry>? captured = _entries; // sentinel
-    await tester.pumpWidget(MaterialApp(
-      locale: const Locale('tr'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: Builder(
-        builder: (context) => Scaffold(
-          body: Center(
-            child: ElevatedButton(
-              onPressed: () async =>
-                  captured = await CaptureConfirmSheet.show(context, _entries),
-              child: const Text('open'),
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('tr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () async => captured =
+                    await CaptureConfirmSheet.show(context, _entries),
+                child: const Text('open'),
+              ),
             ),
           ),
         ),
       ),
-    ));
+    );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 

@@ -672,22 +672,17 @@ class SettingsScreen extends ConsumerWidget {
       // The root erasure boundary has removed this screen and its private
       // lifetime. Never append the old outcome or modify the fresh setup.
       if (!context.mounted) return;
-      if (!receipt.remoteSucceeded) {
-        // Local data is genuinely gone either way; the remote call itself
-        // failing is logged (not surfaced as a distinct failure state —
-        // no persistent retry queue exists yet for a dropped remote call,
-        // see EVIDENCE-LEDGER.md) so it's at least traceable for support.
-        await HiveService.appendLog({
-          'type': 'account_deletion_remote_failed',
-          'idempotencyKey': receipt.idempotencyKey,
-          'error': receipt.remoteError,
-        });
-      }
+      // The root erasure boundary retains only the remote-unconfirmed state.
+      // Never write an error string or request key back to Hive after erasure.
       await HiveService.writeOnboardingCompleted(false);
       if (!context.mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l10n.settingsAccountDeletedSnack)));
+      // The root erasure boundary shows the unconfirmed-online-deletion
+      // warning. Never show a success message for that outcome.
+      if (receipt.remoteSucceeded) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.settingsAccountDeletedSnack)),
+        );
+      }
       await Future.delayed(const Duration(seconds: 1));
       if (context.mounted) {
         context.go('/onboarding');

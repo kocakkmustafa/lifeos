@@ -59,8 +59,7 @@ final class SyncDeviceKeyUnavailable implements Exception {
 /// phase. The persisted representation is protected by Keychain/Keystore and
 /// never synchronized through iCloud Keychain.
 final class SyncDeviceKeyService {
-  SyncDeviceKeyService({required SyncDeviceKeyStorageDriver driver})
-    : _driver = driver;
+  SyncDeviceKeyService({required this._driver});
 
   static const androidStorageNamespace = 'lifeos.sync_recovery.device_key.v1';
   static const androidResetOnError = false;

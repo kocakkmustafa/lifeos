@@ -9,6 +9,7 @@ import 'package:lifeos/app/app.dart';
 import 'package:lifeos/app/di/health_integration_providers.dart';
 import 'package:lifeos/app/router.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/features/home/home_screen.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -85,16 +86,18 @@ Future<void> tapDomain(WidgetTester tester, String domain) async {
     'life' => l10n.homeDomainLife,
     _ => throw ArgumentError.value(domain, 'domain', 'Unsupported domain'),
   };
-  // Domain rows intentionally render section labels in uppercase. Some rows
-  // can also be outside the initial lazy ListView viewport (notably while the
-  // Health Connect nudge is visible), so scroll through the actual Areas list
-  // before asserting the rendered navigation affordance.
-  final domainFinder = find.text(label.toUpperCase());
+  // Rows render their localized labels as supplied by AppLocalizations. Some
+  // can be outside the initial lazy ListView viewport while the Health
+  // Connect nudge is visible, so scroll through the actual Areas list.
+  final domainFinder = find.text(label);
   if (domainFinder.evaluate().isEmpty) {
     await tester.scrollUntilVisible(
       domainFinder,
       180,
-      scrollable: find.byType(ListView).first,
+      scrollable: find.descendant(
+        of: find.byType(HomeScreen),
+        matching: find.byType(Scrollable),
+      ).first,
       maxScrolls: 12,
     );
   }

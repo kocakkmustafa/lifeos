@@ -77,6 +77,7 @@ import 'package:lifeos/shared/design/app_theme.dart';
 class _DeletionAuth extends Fake implements AuthService {
   String? userId = 'erasure-owner';
   int deleteCalls = 0;
+  Object? deleteFailure;
   final signOutEntered = Completer<void>();
   Completer<void>? signOutRelease;
   @override
@@ -86,6 +87,7 @@ class _DeletionAuth extends Fake implements AuthService {
   @override
   Future<void> deleteAccount({String? idempotencyKey}) async {
     deleteCalls++;
+    if (deleteFailure case final failure?) throw failure;
   }
 
   @override
@@ -159,6 +161,10 @@ void main() {
   late _DelayedHealthPlatform healthPlatform;
   bool failDelete = false;
   bool failHive = false;
+  bool failProviderCredential = false;
+  bool incompleteProviderCredential = false;
+  int providerCredentialCalls = 0;
+  int databaseDeleteCalls = 0;
   final now = DateTime(2026, 9, 13);
   final cipher = HiveAesCipher(List.generate(32, (i) => (i * 17 + 9) % 256));
 
@@ -228,22 +234,41 @@ void main() {
       accountDeletionServiceProvider.overrideWith(
         (ref) => AccountDeletionService(
           ref,
-          deleteProviderCredentials: () async => [
-            for (final provider in ProviderId.values)
-              ProviderDeletionReceipt(
-                provider: provider,
-                localDenyDurable: true,
-                runtimeDenied: true,
-                secureBytesRemoved: true,
-                bindingRemoved: true,
-                retryFrom: ProviderDeletionPhase.complete,
-              ),
-          ],
+          deleteProviderCredentials: () async {
+            providerCredentialCalls++;
+            if (failProviderCredential) {
+              throw StateError('private-provider-credential');
+            }
+            if (incompleteProviderCredential) {
+              return [
+                const ProviderDeletionReceipt(
+                  provider: ProviderId.coinGecko,
+                  localDenyDurable: true,
+                  runtimeDenied: true,
+                  secureBytesRemoved: false,
+                  bindingRemoved: false,
+                  retryFrom: ProviderDeletionPhase.secureRemoval,
+                ),
+              ];
+            }
+            return [
+              for (final provider in ProviderId.values)
+                ProviderDeletionReceipt(
+                  provider: provider,
+                  localDenyDurable: true,
+                  runtimeDenied: true,
+                  secureBytesRemoved: true,
+                  bindingRemoved: true,
+                  retryFrom: ProviderDeletionPhase.complete,
+                ),
+            ];
+          },
           resetEncryptionKeys: () async {},
           deleteSyncKeys: (_) async {},
           clearWidget: () async {},
           cancelNotifications: () async {},
           deleteDatabaseFiles: (dir) async {
+            databaseDeleteCalls++;
             if (failDelete) throw StateError('fixture-file-delete-failure');
             return DatabaseFileWipe.deleteAll(documentsDir: dir);
           },
@@ -261,6 +286,10 @@ void main() {
     AccountErasureUi.resetForTesting();
     failDelete = false;
     failHive = false;
+    failProviderCredential = false;
+    incompleteProviderCredential = false;
+    providerCredentialCalls = 0;
+    databaseDeleteCalls = 0;
     auth = _DeletionAuth();
     capture = _DelayedCaptureApply();
     healthPlatform = _DelayedHealthPlatform();
@@ -686,6 +715,204 @@ void main() {
     }
   }
 
+  for (final locale in ['en', 'tr']) {
+    testWidgets(
+      '$locale remote deletion notice survives private UI detachment',
+      (tester) async {
+        auth.deleteFailure = StateError('fixture@example.test private-token');
+        BuildContext? oldContext;
+        final title = locale == 'tr'
+            ? 'Hesabının silindiği doğrulanamadı'
+            : 'Online account deletion not confirmed';
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: PrivateDataBoundary(
+              locale: Locale(locale),
+              child: MaterialApp(
+                home: Builder(
+                  builder: (context) {
+                    oldContext ??= context;
+                    return const Text('fresh-setup');
+                  },
+                ),
+              ),
+            ),
+          ),
+        );
+        await drive(tester, () async {
+          final receipt = await container
+              .read(accountDeletionServiceProvider)
+              .deleteAccountAndWipe(documentsDir: directory);
+          expect(receipt.remoteSucceeded, isFalse);
+          expect(receipt.localWipe.hiveWipeFailed, isFalse);
+        });
+        await tester.pumpAndSettle();
+        expect(oldContext!.mounted, isFalse);
+        expect(auth.currentUser, isNull);
+        expect(AccountErasureUi.state.value.failed, isFalse);
+        expect(find.text(title), findsOneWidget);
+        expect(find.textContaining('fixture@example.test'), findsNothing);
+        expect(find.textContaining('private-token'), findsNothing);
+        expect(find.text('fresh-setup'), findsNothing);
+        expect(auth.deleteCalls, 1);
+        final close = find.byType(FilledButton);
+        final l10n = AppLocalizations.of(tester.element(close))!;
+        expect(l10n.localeName, locale);
+        await tester.tap(close);
+        await tester.pumpAndSettle();
+        expect(find.text(title), findsNothing);
+        expect(find.text('fresh-setup'), findsOneWidget);
+        expect(
+          auth.deleteCalls,
+          1,
+          reason: 'acknowledgement never retries remote deletion',
+        );
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+    );
+  }
+
+  for (final locale in ['en', 'tr']) {
+    for (final preflight in ['throws', 'incomplete']) {
+      for (final remoteFails in [false, true]) {
+        testWidgets(
+          '$locale provider preflight $preflight and remote '
+          '${remoteFails ? 'failure' : 'success'} stays private until retry',
+          (tester) async {
+            auth.deleteFailure = remoteFails
+                ? StateError('fixture@example.test private-remote-token')
+                : null;
+            failProviderCredential = preflight == 'throws';
+            incompleteProviderCredential = preflight == 'incomplete';
+            await tester.pumpWidget(
+              UncontrolledProviderScope(
+                container: container,
+                child: PrivateDataBoundary(
+                  locale: Locale(locale),
+                  child: const MaterialApp(home: Text('private-before-delete')),
+                ),
+              ),
+            );
+            await drive(tester, () async {
+              await expectLater(
+                container
+                    .read(accountDeletionServiceProvider)
+                    .deleteAccountAndWipe(documentsDir: directory),
+                throwsA(anything),
+              );
+            });
+            await tester.pumpAndSettle();
+
+            expect(auth.deleteCalls, 1);
+            expect(providerCredentialCalls, 1);
+            expect(databaseDeleteCalls, 0);
+            expect(AccountErasureUi.state.value.failed, isTrue);
+            expect(find.text('private-before-delete'), findsNothing);
+            final retryButton = find.byType(FilledButton);
+            final l10n = AppLocalizations.of(tester.element(retryButton))!;
+            expect(l10n.localeName, locale);
+            expect(
+              find.text(
+                l10n.settingsAccountDeleteFailedSnack(l10n.genericError),
+              ),
+              findsOneWidget,
+            );
+            expect(find.textContaining('private-remote-token'), findsNothing);
+            expect(
+              find.textContaining('private-provider-credential'),
+              findsNothing,
+            );
+
+            failProviderCredential = false;
+            incompleteProviderCredential = false;
+            await tester.runAsync(() => tester.tap(retryButton));
+            await drive(tester, () async {
+              while (AccountErasureUi.state.value.busy ||
+                  AccountErasureUi.state.value.failed) {
+                await Future<void>.delayed(const Duration(milliseconds: 1));
+              }
+            });
+            await tester.pumpAndSettle();
+            expect(auth.deleteCalls, 1);
+            expect(providerCredentialCalls, 2);
+            expect(databaseDeleteCalls, 1);
+            expect(AccountErasureUi.state.value.failed, isFalse);
+            expect(
+              AccountErasureUi.state.value.remoteDeletionUnconfirmed,
+              remoteFails,
+            );
+            if (remoteFails) {
+              expect(
+                find.text(l10n.settingsRemoteDeletionUnconfirmedTitle),
+                findsOneWidget,
+              );
+              expect(find.text('private-before-delete'), findsNothing);
+              await tester.tap(find.text(l10n.close));
+              await tester.pumpAndSettle();
+            }
+            expect(find.text('private-before-delete'), findsOneWidget);
+            expect(tester.takeException(), isNull);
+            await tester.pumpWidget(const SizedBox.shrink());
+          },
+        );
+      }
+    }
+  }
+
+  testWidgets('remote deletion notice waits for a failed local wipe retry', (
+    tester,
+  ) async {
+    auth.deleteFailure = StateError('private-remote-error');
+    failDelete = true;
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const PrivateDataBoundary(
+          child: MaterialApp(home: Text('fresh-setup')),
+        ),
+      ),
+    );
+    await drive(tester, () async {
+      await expectLater(
+        container
+            .read(accountDeletionServiceProvider)
+            .deleteAccountAndWipe(documentsDir: directory),
+        throwsStateError,
+      );
+    });
+    await tester.pumpAndSettle();
+    expect(AccountErasureUi.state.value.failed, isTrue);
+    expect(find.text('Online account deletion not confirmed'), findsNothing);
+    expect(find.text('fresh-setup'), findsNothing);
+    final retry = find.byType(FilledButton);
+    final l10n = AppLocalizations.of(tester.element(retry))!;
+    expect(find.text(l10n.retry), findsOneWidget);
+    failDelete = false;
+    await tester.runAsync(() => tester.tap(retry));
+    await drive(tester, () async {
+      while (AccountErasureUi.state.value.busy ||
+          AccountErasureUi.state.value.failed) {
+        await Future<void>.delayed(const Duration(milliseconds: 1));
+      }
+    });
+    await tester.pumpAndSettle();
+    expect(find.text('Online account deletion not confirmed'), findsOneWidget);
+    expect(find.textContaining('private-remote-error'), findsNothing);
+    expect(find.text('fresh-setup'), findsNothing);
+    expect(
+      auth.deleteCalls,
+      1,
+      reason: 'local retry never repeats remote deletion',
+    );
+    await tester.tap(find.text(l10n.close));
+    await tester.pumpAndSettle();
+    expect(find.text('fresh-setup'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets(
     'account erasure keeps private UI detached until sign-out finishes',
     (tester) async {
@@ -714,6 +941,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(AccountErasureUi.state.value.busy, isFalse);
       expect(find.text('normal-ui'), findsOneWidget);
+      expect(find.text('Online account deletion not confirmed'), findsNothing);
       expect(auth.currentUser, isNull);
       await tester.pumpWidget(const SizedBox.shrink());
     },

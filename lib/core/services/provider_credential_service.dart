@@ -133,15 +133,12 @@ final class ProviderBindingUnavailable implements Exception {
 
 final class ProviderCredentialService {
   ProviderCredentialService({
-    required SecureProviderCredentialStore store,
-    required ProviderBindingLedger ledger,
-    required ProviderCredentialVerifier verifier,
+    required this._store,
+    required this._ledger,
+    required this._verifier,
     DateTime Function()? clock,
     String Function()? bindingFactory,
-  }) : _store = store,
-       _ledger = ledger,
-       _verifier = verifier,
-       _clock = clock ?? DateTime.now,
+  }) : _clock = clock ?? DateTime.now,
        _bindingFactory = bindingFactory ?? const Uuid().v4;
 
   final SecureProviderCredentialStore _store;
@@ -445,10 +442,9 @@ final class ProviderCredentialService {
 final class HttpProviderCredentialVerifier
     implements ProviderCredentialVerifier {
   HttpProviderCredentialVerifier({
-    required ProviderHttpSend send,
-    Duration timeout = const Duration(seconds: 8),
-  }) : _send = send,
-       _timeout = timeout;
+    required this._send,
+    this._timeout = const Duration(seconds: 8),
+  });
 
   final ProviderHttpSend _send;
   final Duration _timeout;

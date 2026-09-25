@@ -30,10 +30,9 @@ class OnboardingV2Seeder {
   OnboardingV2Seeder(
     this._routines,
     this._db, {
-    WaterSink? waterSink,
+    this._waterSink,
     DateTime Function()? now,
-  }) : _waterSink = waterSink,
-       _now = now ?? DateTime.now;
+  }) : _now = now ?? DateTime.now;
 
   final RoutineRepository _routines;
   final AppDatabase _db;

@@ -46,7 +46,15 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
     final parsed = parseQuickCapture(text);
     if (parsed.isEmpty) return;
 
-    final selected = await CaptureConfirmSheet.show(context, parsed);
+    // Onay sayfası tutarları kullanıcının GERÇEK para birimiyle göstersin.
+    // Parser dahili olarak `unit: 'tl'` üretiyor; sabit "tl" basmak İngilizce
+    // arayüzde Today ekranındaki "$" ile çelişiyordu.
+    final symbol = ref.read(currencySymbolProvider).value ?? r'$';
+    final selected = await CaptureConfirmSheet.show(
+      context,
+      parsed,
+      currencySymbol: symbol,
+    );
     if (!mounted || selected == null) return; // iptal — hiçbir şey yazılmadı
 
     setState(() => _busy = true);

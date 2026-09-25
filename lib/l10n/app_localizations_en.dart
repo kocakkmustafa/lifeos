@@ -5297,7 +5297,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'All your data is deleted. This cannot be undone.';
+      'Requests online deletion and clears in-scope data on this device.';
 
   @override
   String get settingsAppFooter =>
@@ -5315,7 +5315,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• All your data (habits, goals, logs) is deleted.';
+      '• The app requests deletion of your online account and synced records, and clears in-scope device data. If online deletion cannot be confirmed, you will see a separate warning.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -5334,6 +5334,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDeleteAccountButton => 'Delete my account';
+
+  @override
+  String get settingsRemoteDeletionUnconfirmedTitle =>
+      'Online account deletion not confirmed';
+
+  @override
+  String get settingsRemoteDeletionUnconfirmedBody =>
+      'The data on this device has been cleared. We couldn’t confirm deletion of your online account and cloud data; they may still exist. Sign in again to request deletion, or contact support using the details in the privacy policy.';
 
   @override
   String get settingsAccountDeletedSnack =>
@@ -8123,7 +8131,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String healthMealsCount(int count) {
-    return '$count meals';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count meals',
+      one: '1 meal',
+    );
+    return '$_temp0';
   }
 
   @override

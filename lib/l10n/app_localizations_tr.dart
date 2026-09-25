@@ -2530,7 +2530,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthTodaysBalanceTitle => 'Bugünün dengesi.';
 
   @override
-  String get healthMealTimelineHeader => 'ÖĞÜN TİMELINE';
+  String get healthMealTimelineHeader => 'ÖĞÜN ZAMAN ÇİZELGESİ';
 
   @override
   String get healthLowProteinWarning =>
@@ -5292,7 +5292,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'Tüm verilerin silinir. Geri alınamaz.';
+      'Çevrimiçi silme istenir; bu cihazdaki kapsam içi veriler temizlenir.';
 
   @override
   String get settingsAppFooter =>
@@ -5309,7 +5309,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• Tüm verilerin (alışkanlık, hedef, log) silinir.';
+      '• Çevrimiçi hesabının ve eşzamanlanan kayıtlarının silinmesi istenir; bu cihazdaki kapsam içi veriler temizlenir. Çevrimiçi silme doğrulanamazsa ayrı bir uyarı gösterilir.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -5328,6 +5328,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsDeleteAccountButton => 'Hesabımı sil';
+
+  @override
+  String get settingsRemoteDeletionUnconfirmedTitle =>
+      'Hesabının silindiği doğrulanamadı';
+
+  @override
+  String get settingsRemoteDeletionUnconfirmedBody =>
+      'Bu cihazdaki veriler temizlendi. Hesabının ve buluttaki verilerinin silindiğini doğrulayamadık; bunlar hâlâ mevcut olabilir. Silme talebini tekrar göndermek için yeniden giriş yapabilir veya gizlilik politikasındaki iletişim bilgileriyle destek alabilirsin.';
 
   @override
   String get settingsAccountDeletedSnack =>

@@ -10,6 +10,7 @@ void main() {
   setUp(() async {
     root = await Directory.systemTemp.createTemp('lifeos-unsigned-smoke-');
     Directory('${root.path}/scripts').createSync();
+    File('${root.path}/pubspec.lock').writeAsStringSync('synthetic-lock\n');
     Directory('${root.path}/bin').createSync();
     File(
       'scripts/release_build_smoke.sh',
@@ -23,7 +24,7 @@ if [[ "$*" == "--version --machine" ]]; then
   if [[ "${SMOKE_VERSION_MODE:-valid}" == "invalid" ]]; then
     printf 'invalid-json\n'
   else
-    printf '{"frameworkVersion":"%s"}\n' "${SMOKE_FAKE_VERSION:-3.44.9}"
+    printf '{"frameworkVersion":"%s"}\n' "${SMOKE_FAKE_VERSION:-3.47.5}"
   fi
   exit "${SMOKE_VERSION_EXIT:-0}"
 fi
@@ -31,6 +32,12 @@ if [[ "$*" == "pub get --enforce-lockfile" ]]; then
   exit "${SMOKE_PUB_EXIT:-0}"
 fi
 if [[ "${1:-}" == "build" ]]; then
+  if [[ "${SMOKE_MUTATE_LOCK:-0}" == 1 ]]; then
+    printf 'changed\n' >> pubspec.lock
+  fi
+  if [[ "${SMOKE_REMOVE_LOCK:-0}" == 1 ]]; then
+    rm pubspec.lock
+  fi
   exit "${SMOKE_BUILD_EXIT:-0}"
 fi
 exit 91
@@ -62,7 +69,7 @@ exit 92
       'BUILD_IOS': '0',
       'LIFEOS_UNSIGNED_PREPARATION': '0',
       'SMOKE_CALL_LOG': calls.path,
-      'SMOKE_FAKE_VERSION': '3.44.9',
+      'SMOKE_FAKE_VERSION': '3.47.5',
       'SMOKE_VERSION_MODE': 'valid',
       'SMOKE_VERSION_EXIT': '0',
       'SMOKE_PUB_EXIT': '0',
@@ -88,8 +95,8 @@ exit 92
           '1|--version --machine',
           '1|pub get --enforce-lockfile',
           ios
-              ? '1|build ios --release --no-codesign --no-pub'
-              : '1|build apk --release --no-pub',
+              ? '1|build ios --release --no-codesign'
+              : '1|build apk --release',
         ]);
         expect(
           result.stdout,
@@ -161,6 +168,20 @@ exit 92
       isNot(contains('Unsigned release compilation finished')),
     );
   });
+
+  for (final mutation in ['SMOKE_MUTATE_LOCK', 'SMOKE_REMOVE_LOCK']) {
+    test('normal plugin preparation cannot accept dependency drift: $mutation', () async {
+      final result = await run(environment: {mutation: '1'});
+      expect(result.exitCode, 2);
+      expect(recordedCalls(), [
+        '1|--version --machine',
+        '1|pub get --enforce-lockfile',
+        '1|build apk --release',
+      ]);
+      expect(result.stdout, isNot(contains('Unsigned release compilation finished')));
+      expect(result.stderr, contains('Dependency lock'));
+    });
+  }
 
   test('the smoke version matches every current CI Flutter pin', () {
     final script = File('scripts/release_build_smoke.sh').readAsStringSync();

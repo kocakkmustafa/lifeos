@@ -154,15 +154,15 @@ class AccountDeletionReceipt {
     this.remoteError,
   });
 
-  /// Sent to the `delete-account` function's body — lets a retried call
-  /// after a dropped response replay the same server-side outcome instead
-  /// of re-running the deletion (see delete-account/index.ts).
+  /// Sent to the `delete-account` function's body for an owner-bound audit
+  /// receipt. A lost response after auth deletion cannot reliably replay
+  /// because the caller's JWT may already be invalid.
   final String idempotencyKey;
 
   final bool remoteSucceeded;
 
-  /// Set only when [remoteSucceeded] is false — the exception's message,
-  /// for logging/support. The local wipe still runs either way (see
+  /// Set only when [remoteSucceeded] is false — an in-memory diagnostic,
+  /// never persisted after erasure. The local wipe still runs either way (see
   /// [AccountDeletionService.deleteAccountAndWipe]).
   final String? remoteError;
 
@@ -264,13 +264,10 @@ class AccountDeletionService {
     await HiveService.clearAllUserData();
   }
 
-  /// The full "delete my data" flow: remote account deletion (with an
-  /// idempotency key so a dropped response is a safe retry, not a
-  /// duplicate) followed by [wipeLocalDevice] — which runs REGARDLESS of
-  /// whether the remote call succeeded. A user who asked to delete their
-  /// data deserves the local wipe even if the network failed; the remote
-  /// side can be reconciled separately (the server tolerates a retry with
-  /// the same key).
+  /// The full "delete my data" flow: remote account deletion, followed by
+  /// [wipeLocalDevice] regardless of the remote outcome. An interrupted
+  /// remote request can remain unconfirmed after sign-out; the user must see
+  /// that state and use support reconciliation rather than an assumed replay.
   ///
   /// [idempotencyKeyOverride]/[documentsDir] are test-only injection
   /// points — production callers never pass them.
@@ -307,6 +304,7 @@ class AccountDeletionService {
         remoteSucceeded = false;
         remoteError = e.toString();
       }
+      AccountErasureUi.recordRemoteDeletionResult(succeeded: remoteSucceeded);
 
       LocalWipeReceipt? localWipe;
       Object? localFailure;
@@ -316,16 +314,75 @@ class AccountDeletionService {
           userId: userId,
           documentsDir: documentsDir,
         );
+        if (localWipe.hiveWipeFailed) {
+          localFailure = StateError('Local account deletion incomplete');
+          localStack = StackTrace.current;
+        }
       } catch (error, stack) {
         localFailure = error;
         localStack = stack;
-      } finally {
-        try {
-          await auth.signOut();
-        } catch (_) {}
       }
-      if (localFailure != null) {
-        Error.throwWithStackTrace(localFailure, localStack!);
+
+      var signedOut = false;
+      Object? signOutFailure;
+      StackTrace? signOutStack;
+      try {
+        await auth.signOut();
+        signedOut = true;
+      } catch (error, stack) {
+        signOutFailure = error;
+        signOutStack = stack;
+      }
+
+      if (localFailure != null || signOutFailure != null) {
+        // The private tree must stay detached if either local erasure or
+        // session invalidation failed. The retry performs only missing local
+        // work, never repeats the remote deletion with a new key.
+        var localComplete = localFailure == null;
+        late Future<void> Function() retryCompletion;
+        Future<void>? retryPending;
+        Future<void> retryOnce() async {
+          AccountErasureUi.hold();
+          AccountErasureUi.recordRemoteDeletionResult(
+            succeeded: remoteSucceeded,
+          );
+          AccountErasureUi.begin(retryCompletion);
+          var completed = false;
+          try {
+            if (!localComplete) {
+              final retryWipe = await wipeLocalDevice(
+                userId: userId,
+                documentsDir: documentsDir,
+              );
+              if (retryWipe.hiveWipeFailed) {
+                throw StateError('Local account deletion incomplete');
+              }
+              localComplete = true;
+            }
+            if (!signedOut) {
+              await auth.signOut();
+              signedOut = true;
+            }
+            completed = true;
+          } finally {
+            AccountErasureUi.begin(retryCompletion);
+            AccountErasureUi.finish(completed);
+            AccountErasureUi.release();
+          }
+        }
+
+        retryCompletion = () {
+          if (retryPending case final pending?) return pending;
+          return retryPending = retryOnce().whenComplete(() {
+            retryPending = null;
+          });
+        };
+        AccountErasureUi.begin(retryCompletion);
+        AccountErasureUi.finish(false);
+        if (localFailure != null) {
+          Error.throwWithStackTrace(localFailure, localStack!);
+        }
+        Error.throwWithStackTrace(signOutFailure!, signOutStack!);
       }
 
       return AccountDeletionReceipt(
@@ -375,18 +432,20 @@ class AccountDeletionService {
     String? userId,
     Directory? documentsDir,
   }) async {
-    final providerCredentials = await _deleteProviderCredentials();
-    if (providerCredentials.length != ProviderId.values.length ||
-        providerCredentials.any((receipt) => !receipt.complete)) {
-      throw AccountDeletionBlocked(List.unmodifiable(providerCredentials));
-    }
-
-    final erasure = _ref.read(privateDataErasureProvider);
     AccountErasureUi.begin(() async {
       await wipeLocalDevice(userId: userId, documentsDir: documentsDir);
     });
     var complete = false;
     try {
+      // A credential preflight failure must publish the same failed/retryable
+      // privacy boundary as an error later in the local wipe.
+      final providerCredentials = await _deleteProviderCredentials();
+      if (providerCredentials.length != ProviderId.values.length ||
+          providerCredentials.any((receipt) => !receipt.complete)) {
+        throw AccountDeletionBlocked(List.unmodifiable(providerCredentials));
+      }
+
+      final erasure = _ref.read(privateDataErasureProvider);
       final receipt = await BackupLifecycle.wipe(() async {
         try {
           await PrivateDataResources.closeAll();

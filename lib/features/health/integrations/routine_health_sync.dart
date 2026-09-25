@@ -79,8 +79,7 @@ HealthRoutineHint? healthHintForMetadata(String routineId, String metadataJson) 
 /// met. A safe no-op when the platform health service is unavailable (no
 /// device, no permission), so it never throws on a simulator.
 class RoutineHealthSync {
-  RoutineHealthSync(this._health, this._repo, {RoutineBrainSync? brainSync})
-      : _brainSync = brainSync;
+  RoutineHealthSync(this._health, this._repo, {this._brainSync});
 
   final HealthPlatformService _health;
   final RoutineRepository _repo;

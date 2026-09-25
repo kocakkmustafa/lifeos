@@ -121,11 +121,10 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
         return false;
       }
 
-      // Request permissions for key data types
+      // Request only the data types consumed by syncNow().
       final permissions = await _healthService.requestPermissions([
         HealthDataType.steps,
         HealthDataType.heartRate,
-        HealthDataType.heartRateVariability,
         HealthDataType.sleepAnalysis,
         HealthDataType.workout,
         HealthDataType.weight,

@@ -118,6 +118,14 @@ void main() {
               HealthPlatformServiceImpl(health: sdkHealth),
             );
             expect(await notifier.connect(), granted);
+            expect(
+              sdkHealth.requests.expand((types) => types),
+              isNot(contains(sdk.HealthDataType.HEART_RATE_VARIABILITY_RMSSD)),
+            );
+            expect(
+              sdkHealth.requests.expand((types) => types),
+              isNot(contains(sdk.HealthDataType.HEART_RATE_VARIABILITY_SDNN)),
+            );
             expect(notifier.state.connected, granted);
             expect(
               HiveService.readSecureSetting('health_connected') == true,
