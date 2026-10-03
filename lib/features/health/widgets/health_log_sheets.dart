@@ -448,6 +448,7 @@ Future<void> showMealLogSheet(BuildContext context, WidgetRef ref) {
               fatG: _double(fatCtrl),
             ),
           );
+      ref.invalidate(nutritionRecordsForDateProvider);
       ref.invalidate(nutritionRecordsProvider);
     },
   );

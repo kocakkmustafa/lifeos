@@ -175,7 +175,11 @@ final healthAggregatesProvider = Provider.family<HealthAggregates, DateTime>((
   // The meal-log sheet writes HealthRepositoryV2, while older quick entries
   // live in DailyEntryRepository. Both are real user records; summaries must
   // count each store once and refresh when the V2 meal provider is invalidated.
-  final v2Records = ref.watch(nutritionRecordsProvider).asData?.value;
+  final day = DateTime(date.year, date.month, date.day);
+  final v2Records = ref
+      .watch(nutritionRecordsForDateProvider(day))
+      .asData
+      ?.value;
   final v2Meals = v2Records == null
       ? <NutritionRecord>[]
       : v2Records

@@ -95,7 +95,10 @@ Deno.test("undefined column does not masquerade as an absent table", async () =>
       return { error: null };
     },
   );
-  assert(!outcome.completed && outcome.stage === "data", "bad schema blocks deletion");
+  assert(
+    !outcome.completed && outcome.stage === "data",
+    "bad schema blocks deletion",
+  );
   assert(authDeletes === 0, "auth user retained on wrong column");
 });
 
@@ -166,7 +169,7 @@ Deno.test("unique-key race re-reads owner before deletion", async () => {
   assert(reads === 2, "uniqueness race requires a second owner read");
 });
 
-Deno.test("owned completed key can replay; lookup failure cannot", async () => {
+Deno.test("a living authenticated owner must recheck cleanup despite a historical completed key", async () => {
   const owned = await prepareOwnedDeletionIntent(
     "caller",
     async () => ({
@@ -180,7 +183,10 @@ Deno.test("owned completed key can replay; lookup failure cannot", async () => {
     }),
     async () => ({ error: null }),
   );
-  assert(owned.kind === "replay", "only the caller's receipt can replay");
+  assert(
+    owned.kind === "ready",
+    "historical receipt cannot prove current erasure",
+  );
 
   const failedRead = await prepareOwnedDeletionIntent(
     "caller",

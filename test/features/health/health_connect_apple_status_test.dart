@@ -33,6 +33,13 @@ class _NativeReadFixture extends HealthPlatformServiceStub {
     List<HealthDataType> types,
   ) async {
     requests.add(List.of(types));
+    return checkPermissions(types);
+  }
+
+  @override
+  Future<Map<HealthDataType, HealthPermissionStatus>> checkPermissions(
+    List<HealthDataType> types,
+  ) async {
     return {
       for (final type in types)
         type: apple

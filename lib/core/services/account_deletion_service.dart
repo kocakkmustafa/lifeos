@@ -51,10 +51,12 @@ final class ProviderSignOutReceipt {
   const ProviderSignOutReceipt({
     required this.providerCredentials,
     required this.sessionSignedOut,
+    this.remoteRevocationConfirmed = true,
   });
 
   final List<ProviderDeletionReceipt> providerCredentials;
   final bool sessionSignedOut;
+  final bool remoteRevocationConfirmed;
 }
 
 final class ProviderSignOutService {
@@ -95,10 +97,19 @@ final class ProviderSignOutService {
       }
     }
 
-    await _ref.read(authServiceProvider).signOut();
+    var remoteRevocationConfirmed = true;
+    final auth = _ref.read(authServiceProvider);
+    if (auth is SignOutReceiptAuthService) {
+      final receiptAuth = auth as SignOutReceiptAuthService;
+      final receipt = await receiptAuth.signOutWithReceipt();
+      remoteRevocationConfirmed = receipt.remoteRevocationConfirmed;
+    } else {
+      await auth.signOut();
+    }
     return ProviderSignOutReceipt(
       providerCredentials: List.unmodifiable(receipts),
       sessionSignedOut: true,
+      remoteRevocationConfirmed: remoteRevocationConfirmed,
     );
   }
 }

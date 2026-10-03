@@ -7,6 +7,8 @@ import 'package:printing/printing.dart';
 import 'package:lifeos/core/export/doctor_report_service.dart';
 import 'package:lifeos/core/services/account_deletion_service.dart';
 import 'package:lifeos/core/services/auth_service.dart';
+import 'package:lifeos/core/services/auth_failure.dart';
+import 'package:lifeos/features/auth/auth_failure_message.dart';
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/services/provider_credential_service.dart';
 import 'package:lifeos/core/services/provider_credential_store.dart';
@@ -402,15 +404,27 @@ class SettingsScreen extends ConsumerWidget {
     if (confirmed != true) return;
     try {
       final signOutService = ref.read(providerSignOutServiceProvider);
-      await signOutService.signOutPreservingLocalData();
+      final receipt = await signOutService.signOutPreservingLocalData();
       if (!context.mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l10n.settingsSignedOutSnack)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            receipt.remoteRevocationConfirmed
+                ? l10n.settingsSignedOutSnack
+                : l10n.settingsSignedOutRemoteUnconfirmedSnack,
+          ),
+        ),
+      );
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.settingsSignOutFailedSnack(e))),
+        SnackBar(
+          content: Text(
+            e is ProviderSignOutBlocked
+                ? l10n.settingsSignOutProviderBlockedSnack
+                : authFailureMessage(l10n, classifyAuthFailure(e)),
+          ),
+        ),
       );
     }
   }

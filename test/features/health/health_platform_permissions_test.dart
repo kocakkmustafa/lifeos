@@ -139,6 +139,54 @@ void main() {
         );
       }
     }
+
+    test('Android revocation clears the snapshot and exposes denial', () async {
+      final sdkHealth = _HealthFixture()..granted.add(sdk.HealthDataType.STEPS);
+      notifier = HealthSyncNotifier(
+        HealthPlatformServiceImpl(health: sdkHealth),
+      );
+      expect(await notifier.connect(), isTrue);
+      expect(notifier.state.lastSyncTime, isNotNull);
+      sdkHealth.granted.clear();
+      sdkHealth.reads.clear();
+      await notifier.syncNow();
+      expect(notifier.state.connected, isFalse);
+      expect(notifier.state.error, isNotNull);
+      expect(notifier.state.syncInProgress, isFalse);
+      expect(notifier.state.dailyData, isNull);
+      expect(notifier.state.lastSyncTime, isNull);
+      expect(HiveService.readSecureSetting('health_connected'), isFalse);
+      expect(sdkHealth.reads, isEmpty);
+    });
+
+    test('Android partial permission reads only the granted signal', () async {
+      final sdkHealth = _HealthFixture()..granted.add(sdk.HealthDataType.STEPS);
+      notifier = HealthSyncNotifier(
+        HealthPlatformServiceImpl(health: sdkHealth),
+      );
+      expect(await notifier.connect(), isTrue);
+      sdkHealth.reads.clear();
+      await notifier.syncNow();
+      expect(notifier.state.connected, isTrue);
+      expect(notifier.state.error, isNull);
+      expect(sdkHealth.reads.expand((types) => types).toSet(), {
+        sdk.HealthDataType.STEPS,
+      });
+    });
+
+    test('Apple unknown READ status still permits a read attempt', () async {
+      final sdkHealth = _HealthFixture(apple: true);
+      notifier = HealthSyncNotifier(
+        HealthPlatformServiceImpl(health: sdkHealth),
+      );
+      expect(await notifier.connect(), isTrue);
+      sdkHealth.reads.clear();
+      await notifier.syncNow();
+      expect(notifier.state.connected, isTrue);
+      expect(notifier.state.error, isNull);
+      expect(sdkHealth.reads, isNotEmpty);
+      expect(sdkHealth.requests, hasLength(1));
+    });
   });
 
   for (final apple in [false, true]) {

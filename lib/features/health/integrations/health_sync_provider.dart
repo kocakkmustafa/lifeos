@@ -82,6 +82,14 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
   /// "connected" at launch and auto-hide the Connect card, recreating Apple's
   /// 2.5.1 "HealthKit isn't a real/primary feature" rejection.
   static const String _connectedKey = 'health_connected';
+  static const _syncTypes = [
+    HealthDataType.steps,
+    HealthDataType.heartRate,
+    HealthDataType.sleepAnalysis,
+    HealthDataType.workout,
+    HealthDataType.weight,
+    HealthDataType.bloodOxygen,
+  ];
 
   HealthSyncNotifier(this._healthService)
     : super(HealthSyncState(connected: false, syncInProgress: false)) {
@@ -122,21 +130,17 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
       }
 
       // Request only the data types consumed by syncNow().
-      final permissions = await _healthService.requestPermissions([
-        HealthDataType.steps,
-        HealthDataType.heartRate,
-        HealthDataType.sleepAnalysis,
-        HealthDataType.workout,
-        HealthDataType.weight,
-        HealthDataType.bloodOxygen,
-      ]);
+      final permissions = await _healthService.requestPermissions(_syncTypes);
       if (!_current) return false;
 
       // Android needs a real grant. Apple can only confirm that the requested
       // READ prompt completed; notDetermined is not a claim of readable data.
       final connectedTypes = permissions.values
-          .where((p) => p == HealthPermissionStatus.authorized ||
-              p == HealthPermissionStatus.notDetermined)
+          .where(
+            (p) =>
+                p == HealthPermissionStatus.authorized ||
+                p == HealthPermissionStatus.notDetermined,
+          )
           .length;
 
       if (connectedTypes == 0) {
@@ -174,7 +178,7 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
       return;
     }
     if (!_current) return;
-    state = state.copyWith(connected: false, error: null);
+    state = HealthSyncState(connected: false, syncInProgress: false);
   }
 
   /// Trigger a manual sync of today's health data.
@@ -188,15 +192,42 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
     state = state.copyWith(syncInProgress: true, error: null);
 
     try {
+      final permissions = await _healthService.checkPermissions(_syncTypes);
+      if (!_current) return;
+      bool canRead(HealthDataType type) =>
+          permissions[type] == HealthPermissionStatus.authorized ||
+          // Only Apple reports unknown READ grants. Keep its honest handshake
+          // and attempt a read; empty samples must never be treated as denial.
+          permissions[type] == HealthPermissionStatus.notDetermined;
+      if (!_syncTypes.any(canRead)) {
+        await _lifetime.run(
+          () => HiveService.writeSecureSetting(_connectedKey, false),
+        );
+        if (!_current) return;
+        state = HealthSyncState(
+          connected: false,
+          syncInProgress: false,
+          error: permissions.values.contains(HealthPermissionStatus.denied)
+              ? 'Permissions denied'
+              : 'Health platform unavailable',
+        );
+        return;
+      }
       final today = DateTime.now();
       final startOfDay = DateTime(today.year, today.month, today.day);
       final endOfDay = startOfDay.add(const Duration(days: 1));
 
-      final steps = await _healthService.fetchSteps(startOfDay, endOfDay);
+      final steps = canRead(HealthDataType.steps)
+          ? await _healthService.fetchSteps(startOfDay, endOfDay)
+          : 0;
       if (!_current) return;
-      final sleepStages = await _healthService.fetchSleepStages(startOfDay);
+      final sleepStages = canRead(HealthDataType.sleepAnalysis)
+          ? await _healthService.fetchSleepStages(startOfDay)
+          : <String, int>{};
       if (!_current) return;
-      final workouts = await _healthService.fetchWorkouts(startOfDay, endOfDay);
+      final workouts = canRead(HealthDataType.workout)
+          ? await _healthService.fetchWorkouts(startOfDay, endOfDay)
+          : <WorkoutRecord>[];
       if (!_current) return;
       final biometrics = <BiometricReading>[];
       for (final type in const [
@@ -204,6 +235,7 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
         HealthDataType.weight,
         HealthDataType.bloodOxygen,
       ]) {
+        if (!canRead(type)) continue;
         biometrics.addAll(
           await _healthService.fetchBiometrics(
             type: type,

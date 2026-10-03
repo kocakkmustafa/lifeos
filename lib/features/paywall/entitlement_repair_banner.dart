@@ -24,8 +24,9 @@ import 'package:lifeos/shared/design/tokens.dart';
 /// token — the population `v_unattributed_purchases` counts server-side. Their
 /// `subscriptions` row has a NULL user_id, so `reconcileFromServer` filtering
 /// on user_id can never reach it. Today they are silently fine until they
-/// reinstall, at which point they have nothing and no idea why. The repair is
-/// a restore, which re-emits the purchase with the account now signed in.
+/// reinstall, at which point they have nothing and no idea why. Retrying can
+/// find a row already verified for this account; it cannot transfer an
+/// unattributed purchase or another account's subscription to this one.
 class EntitlementRepairBanner extends ConsumerStatefulWidget {
   const EntitlementRepairBanner({super.key});
 
@@ -46,6 +47,12 @@ class _EntitlementRepairBannerState
       await ref.read(premiumServiceProvider).reconcileFromServer();
       if (ref.read(premiumServiceProvider).needsEntitlementRepair) {
         await ref.read(subscriptionServiceProvider).restorePurchases();
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context)!.genericError)),
+        );
       }
     } finally {
       if (mounted) setState(() => _busy = false);

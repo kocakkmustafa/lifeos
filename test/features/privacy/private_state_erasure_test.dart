@@ -131,6 +131,13 @@ class _DelayedHealthPlatform extends HealthPlatformServiceStub {
   }
 
   @override
+  Future<Map<HealthDataType, HealthPermissionStatus>> checkPermissions(
+    List<HealthDataType> types,
+  ) async => {
+    for (final type in types) type: HealthPermissionStatus.authorized,
+  };
+
+  @override
   Future<int> fetchSteps(DateTime from, DateTime to) async {
     if (stepsEntered != null && !stepsEntered!.isCompleted) {
       stepsEntered!.complete();

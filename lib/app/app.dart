@@ -4,6 +4,8 @@ import 'package:intl/intl.dart';
 import 'dart:async';
 
 import 'package:lifeos/core/services/auth_service.dart';
+import 'package:lifeos/core/services/auth_failure.dart';
+import 'package:lifeos/features/auth/auth_failure_message.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/services/subscription_service.dart';
@@ -33,6 +35,41 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
   StreamSubscription<AuthUser?>? _authSub;
   StreamSubscription<void>? _recoverySub;
   late final VoidCallback _onDataChanged;
+  final _authMessengerKey = GlobalKey<ScaffoldMessengerState>();
+  AuthFailureKind? _pendingAuthFailure;
+  Object? _lastAuthError;
+  bool _authFeedbackScheduled = false;
+
+  void _handleAuthError(Object error, StackTrace _) {
+    if (!mounted ||
+        BackupLifecycle.isWiping ||
+        identical(error, _lastAuthError)) {
+      return;
+    }
+    setState(() {
+      _lastAuthError = error;
+      _pendingAuthFailure = classifyAuthFailure(error, recovery: true);
+    });
+    _scheduleAuthFeedback();
+  }
+
+  void _scheduleAuthFeedback() {
+    if (_pendingAuthFailure == null || _authFeedbackScheduled) return;
+    _authFeedbackScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _authFeedbackScheduled = false;
+      if (!mounted || BackupLifecycle.isWiping) return;
+      final messenger = _authMessengerKey.currentState;
+      final context = _authMessengerKey.currentContext;
+      final failure = _pendingAuthFailure;
+      final loc = context == null ? null : AppLocalizations.of(context);
+      if (messenger == null || loc == null || failure == null) return;
+      _pendingAuthFailure = null;
+      messenger.showSnackBar(
+        SnackBar(content: Text(authFailureMessage(loc, failure))),
+      );
+    });
+  }
 
   @override
   void initState() {
@@ -61,15 +98,18 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
         if (!mounted || BackupLifecycle.isWiping) return;
         ref.read(appRefreshProvider.notifier).bump();
       });
-    });
+    }, onError: _handleAuthError);
     // Şifre sıfırlama deep link'i (io.supabase.lifeos://reset-password):
     // Supabase PASSWORD_RECOVERY event'i geldiğinde kullanıcıyı yeni şifre
     // ekranına götür. Recovery linki geçici bir oturum açar; ekran
-    // auth.updateUser ile şifreyi günceller.
+    // yakalanmış token ile yalnız bu recovery hesabının şifresini günceller.
     _recoverySub = authService.onPasswordRecovery.listen((_) {
       if (!mounted || BackupLifecycle.isWiping) return;
+      _pendingAuthFailure = null;
+      _lastAuthError = null;
+      _authMessengerKey.currentState?.hideCurrentSnackBar();
       router.go('/reset-password');
-    });
+    }, onError: _handleAuthError);
     // IAP akışını boot'ta başlat: purchase-stream listener'ı paywall hiç
     // açılmadan da dinlesin — askıda kalan / out-of-band transaction'lar
     // (restore, Ask-to-Buy onayı, kesintiye uğrayan satın alma) kaçmasın.
@@ -108,6 +148,7 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
 
   @override
   Widget build(BuildContext context) {
+    _scheduleAuthFeedback();
     final appearance = ref.watch(appearancePreferencesProvider);
     return AppearanceScope(
       child: Builder(
@@ -124,6 +165,7 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
               return MaterialApp.router(
                 title: 'LifeOS',
                 debugShowCheckedModeBanner: false,
+                scaffoldMessengerKey: _authMessengerKey,
                 routerConfig: router,
                 themeMode: appearance.themeMode,
                 theme: buildAppTheme(),

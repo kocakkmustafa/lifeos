@@ -81,6 +81,7 @@ class MentorPersonaNotifier extends StateNotifier<MentorPersona> {
 
   Future<void> select(MentorPersona persona) async {
     await MentorPersonaService.setPersona(persona);
+    if (!mounted) return;
     state = persona;
   }
 }

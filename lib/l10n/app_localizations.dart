@@ -9514,6 +9514,18 @@ abstract class AppLocalizations {
   /// **'Signed out.'**
   String get settingsSignedOutSnack;
 
+  /// No description provided for @settingsSignedOutRemoteUnconfirmedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed out on this device. We couldn\'t confirm server session revocation.'**
+  String get settingsSignedOutRemoteUnconfirmedSnack;
+
+  /// No description provided for @settingsSignOutProviderBlockedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider credentials could not be removed. Try signing out again.'**
+  String get settingsSignOutProviderBlockedSnack;
+
   /// No description provided for @settingsSignOutFailedSnack.
   ///
   /// In en, this message translates to:
@@ -13383,6 +13395,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not update the password. Please try again.'**
   String get resetPasswordFailed;
+
+  /// No description provided for @authErrorOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Check your connection and try again.'**
+  String get authErrorOffline;
+
+  /// No description provided for @authErrorRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Wait a moment and try again.'**
+  String get authErrorRateLimited;
+
+  /// No description provided for @authErrorEmailUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your email before signing in.'**
+  String get authErrorEmailUnconfirmed;
+
+  /// No description provided for @authErrorRecoveryExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This reset link has expired or was already used. Request a new link.'**
+  String get authErrorRecoveryExpired;
+
+  /// No description provided for @authErrorSessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has expired. Sign in again.'**
+  String get authErrorSessionExpired;
+
+  /// No description provided for @authErrorSessionChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session changed. Open a new reset link to continue.'**
+  String get authErrorSessionChanged;
+
+  /// No description provided for @authErrorUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t complete this request. Try again.'**
+  String get authErrorUnavailable;
 
   /// No description provided for @onb2HeroTitle.
   ///
@@ -21952,22 +22006,22 @@ abstract class AppLocalizations {
   /// **'We couldn\'t confirm your subscription'**
   String get entitlementRepairTitle;
 
-  /// Explains that access is intact but the purchase is not attributed to the account.
+  /// Explains that verification failed and directs the user to the purchasing account or support.
   ///
   /// In en, this message translates to:
-  /// **'Your purchase is active on this device, but our server could not match it to your account. If you reinstall or switch phones you may lose access. Restoring takes a few seconds and fixes it.'**
+  /// **'We couldn\'t verify this subscription for your account. Sign in to the LifeOS account you used for the purchase and try again. If the problem continues, contact support.'**
   String get entitlementRepairBody;
 
   /// Button that reconciles and then restores purchases.
   ///
   /// In en, this message translates to:
-  /// **'Restore purchases'**
+  /// **'Retry verification'**
   String get entitlementRepairAction;
 
   /// Button label while the repair is running.
   ///
   /// In en, this message translates to:
-  /// **'Restoring…'**
+  /// **'Verifying…'**
   String get entitlementRepairBusy;
 
   /// No description provided for @providerKeysTitle.

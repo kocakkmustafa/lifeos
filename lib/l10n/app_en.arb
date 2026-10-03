@@ -2116,6 +2116,8 @@
   "settingsSignOutDialogTitle": "Sign out?",
   "settingsSignOutDialogBody": "Your local data stays on this device. Cloud sync pauses until you sign in again.",
   "settingsSignedOutSnack": "Signed out.",
+  "settingsSignedOutRemoteUnconfirmedSnack": "Signed out on this device. We couldn't confirm server session revocation.",
+  "settingsSignOutProviderBlockedSnack": "Provider credentials could not be removed. Try signing out again.",
   "settingsSignOutFailedSnack": "Sign out failed: {error}",
   "@settingsSignOutFailedSnack": {
     "placeholders": {
@@ -3230,6 +3232,13 @@
   "resetPasswordSubmit": "Update password",
   "resetPasswordSuccess": "Your password has been updated.",
   "resetPasswordFailed": "Could not update the password. Please try again.",
+  "authErrorOffline": "You're offline. Check your connection and try again.",
+  "authErrorRateLimited": "Too many attempts. Wait a moment and try again.",
+  "authErrorEmailUnconfirmed": "Confirm your email before signing in.",
+  "authErrorRecoveryExpired": "This reset link has expired or was already used. Request a new link.",
+  "authErrorSessionExpired": "Your session has expired. Sign in again.",
+  "authErrorSessionChanged": "Your session changed. Open a new reset link to continue.",
+  "authErrorUnavailable": "We couldn't complete this request. Try again.",
   "onb2HeroTitle": "An AI that sees your whole life.",
   "onb2HeroQuote": "Local logging. Optional cloud sync.",
   "onb2Proof1T": "Local records",
@@ -5658,14 +5667,14 @@
     }
   },
   "entitlementRepairTitle": "We couldn't confirm your subscription",
-  "entitlementRepairBody": "Your purchase is active on this device, but our server could not match it to your account. If you reinstall or switch phones you may lose access. Restoring takes a few seconds and fixes it.",
-  "entitlementRepairAction": "Restore purchases",
-  "entitlementRepairBusy": "Restoring…",
+  "entitlementRepairBody": "We couldn't verify this subscription for your account. Sign in to the LifeOS account you used for the purchase and try again. If the problem continues, contact support.",
+  "entitlementRepairAction": "Retry verification",
+  "entitlementRepairBusy": "Verifying…",
   "@entitlementRepairTitle": {
     "description": "Banner shown when a paid entitlement was never confirmed by the store webhook."
   },
   "@entitlementRepairBody": {
-    "description": "Explains that access is intact but the purchase is not attributed to the account."
+    "description": "Explains that verification failed and directs the user to the purchasing account or support."
   },
   "@entitlementRepairAction": {
     "description": "Button that reconciles and then restores purchases."
