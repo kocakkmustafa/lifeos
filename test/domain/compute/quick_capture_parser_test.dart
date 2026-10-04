@@ -12,8 +12,13 @@ CapturedEntry _one(String s) {
   return r.single;
 }
 
-void _expectEntry(String input, CaptureType type,
-    {double? amount, String? unit, bool confident = true}) {
+void _expectEntry(
+  String input,
+  CaptureType type, {
+  double? amount,
+  String? unit,
+  bool confident = true,
+}) {
   final e = _one(input);
   expect(e.type, type, reason: '"$input"');
   if (amount != null) expect(e.amount, amount, reason: '"$input"');
@@ -22,6 +27,68 @@ void _expectEntry(String input, CaptureType type,
 }
 
 void main() {
+  for (final input in [
+    'sleep 20 s',
+    'sleep 20 secs',
+    'sleep 20 ticks',
+    'sleep 20 fortnights',
+    'run 20 miles',
+    'sleep 20 min secs',
+  ]) {
+    test('unsupported duration expression: $input', () {
+      _expectEntry(input, CaptureType.unknown);
+    });
+  }
+  test('ordinary unitless natural phrases preserve defaults', () {
+    _expectEntry('I slept 8 last night', CaptureType.sleep, amount: 8);
+    _expectEntry('8 uyudum', CaptureType.sleep, amount: 8);
+    _expectEntry('dün 7 uyudum', CaptureType.sleep, amount: 7);
+    _expectEntry('I ran for 30 today', CaptureType.workout, amount: 30);
+    _expectEntry('bugün 30 yürüdüm', CaptureType.workout, amount: 30);
+    _expectEntry('I slept 8 hours last night', CaptureType.sleep, amount: 8);
+  });
+
+  test(
+    'leading decimals retain value and sign; incomplete units fail closed',
+    () {
+      for (final input in [
+        'sleep -.5h',
+        'run −.5h',
+        'sleep -,5h',
+        'run1h30',
+        'sleep20sec',
+        'sleep 20 seconds',
+      ]) {
+        _expectEntry(input, CaptureType.unknown);
+      }
+      _expectEntry('sleep .5h', CaptureType.sleep, amount: .5);
+      _expectEntry('sleep ,5h', CaptureType.sleep, amount: .5);
+      _expectEntry('run .5h', CaptureType.workout, amount: 30);
+    },
+  );
+
+  test('explicit durations preserve minutes and compound hours', () {
+    _expectEntry('sleep 20 min', CaptureType.sleep, amount: 1 / 3);
+    _expectEntry('uyku 7 saat 30 dk', CaptureType.sleep, amount: 7.5);
+    _expectEntry('run 1h', CaptureType.workout, amount: 60);
+    _expectEntry('run 0h30min', CaptureType.workout, amount: 30);
+    _expectEntry('sleep 0h30min', CaptureType.sleep, amount: 0.5);
+    _expectEntry('walk 1 hour 30 minutes', CaptureType.workout, amount: 90);
+  });
+  test('non-positive entries never become positive logs', () {
+    for (final input in [
+      'su -500 ml',
+      'water 0 ml',
+      'coffee -2',
+      'kahve 0',
+      'kahve 0 tl',
+      'sleep -8h',
+      'mood -3',
+    ]) {
+      _expectEntry(input, CaptureType.unknown);
+    }
+  });
+
   group('uyku (TR+EN)', () {
     test('temel biçimler', () {
       _expectEntry('8 saat uyudum', CaptureType.sleep, amount: 8);
@@ -63,8 +130,12 @@ void main() {
       _expectEntry('espresso', CaptureType.caffeine, amount: 1);
     });
     test('birimsiz büyük sayı fiyat okumasıdır ama DÜŞÜK GÜVEN', () {
-      _expectEntry('kahve 45', CaptureType.expense,
-          amount: 45, confident: false);
+      _expectEntry(
+        'kahve 45',
+        CaptureType.expense,
+        amount: 45,
+        confident: false,
+      );
     });
     test('10-20 arası gerçekten belirsiz → unknown + düşük güven', () {
       _expectEntry('kahve 15', CaptureType.unknown, confident: false);

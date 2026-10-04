@@ -22,13 +22,19 @@ class _FakeSinks implements QuickCaptureSinks {
 
   @override
   Future<void> addFinance(
-          String type, double amount, String? note, DateTime date) async =>
-      calls.add(_Rec('finance', type, amount));
+    String type,
+    double amount,
+    String? note,
+    DateTime date,
+  ) async => calls.add(_Rec('finance', type, amount));
 
   @override
   Future<void> addHealthEntry(
-          String trackerType, double value, String? unit, DateTime date) async =>
-      calls.add(_Rec('health', trackerType, value));
+    String trackerType,
+    double value,
+    String? unit,
+    DateTime date,
+  ) async => calls.add(_Rec('health', trackerType, value));
 
   @override
   Future<void> setMood(int mood, DateTime date) async =>
@@ -36,8 +42,10 @@ class _FakeSinks implements QuickCaptureSinks {
 
   @override
   Future<void> brainIngest(
-          CaptureType type, double amount, DateTime date) async =>
-      calls.add(_Rec('brain', type.name, amount));
+    CaptureType type,
+    double amount,
+    DateTime date,
+  ) async => calls.add(_Rec('brain', type.name, amount));
 }
 
 CapturedEntry _e(CaptureType t, double? amount, {bool confident = true}) =>
@@ -53,47 +61,88 @@ void main() {
     svc = QuickCaptureApplyService(sinks);
   });
 
-  test('harcama → finans yüzeyi + spending köprüsü; gelir → yalnız finans',
-      () async {
-    final n = await svc.apply([
-      _e(CaptureType.expense, 45),
-      _e(CaptureType.income, 1000),
-    ], day);
+  test(
+    'review durations write only valid normalized tracker and brain values',
+    () async {
+      final count = await svc.apply(
+        parseQuickCapture(
+          'sleep -.5h; run −.5h; run1h30; sleep20sec; sleep 20 s; sleep 20 secs; sleep .5h',
+        ),
+        day,
+      );
+      expect(count, 1);
+      expect(sinks.calls.map((c) => '$c'), [
+        'health(sleep_tst_min, 30.0)',
+        'brain(sleep, 0.5)',
+      ]);
+    },
+  );
 
-    expect(n, 2);
-    expect(sinks.calls.map((c) => '$c'), [
-      'finance(expense, 45.0)',
-      'brain(expense, 45.0)',
-      'finance(income, 1000.0)',
-    ]);
-  });
+  test(
+    'parsed durations reach trackers and insight bridge in matching units',
+    () async {
+      final count = await svc.apply(
+        parseQuickCapture(
+          'uyku 7 saat 30 dk; walk 1h30min; su -500 ml; coffee 0',
+        ),
+        day,
+      );
+      expect(count, 2);
+      expect(sinks.calls.map((c) => '$c'), [
+        'health(sleep_tst_min, 450.0)',
+        'brain(sleep, 7.5)',
+        'brain(workout, 90.0)',
+      ]);
+    },
+  );
 
-  test('su → hydration_ml + köprü; uyku → saat*60 dk yüzeye, SAAT köprüye',
-      () async {
-    await svc.apply([
-      _e(CaptureType.water, 500),
-      _e(CaptureType.sleep, 7.5),
-    ], day);
+  test(
+    'harcama → finans yüzeyi + spending köprüsü; gelir → yalnız finans',
+    () async {
+      final n = await svc.apply([
+        _e(CaptureType.expense, 45),
+        _e(CaptureType.income, 1000),
+      ], day);
 
-    expect(sinks.calls.map((c) => '$c'), [
-      'health(hydration_ml, 500.0)',
-      'brain(water, 500.0)',
-      'health(sleep_tst_min, 450.0)',
-      'brain(sleep, 7.5)',
-    ]);
-  });
+      expect(n, 2);
+      expect(sinks.calls.map((c) => '$c'), [
+        'finance(expense, 45.0)',
+        'brain(expense, 45.0)',
+        'finance(income, 1000.0)',
+      ]);
+    },
+  );
 
-  test('kafein/egzersiz/adım → yalnız köprü (uydurma UI yüzeyi açılmaz)',
-      () async {
-    await svc.apply([
-      _e(CaptureType.caffeine, 2),
-      _e(CaptureType.workout, 30),
-      _e(CaptureType.steps, 8000),
-    ], day);
+  test(
+    'su → hydration_ml + köprü; uyku → saat*60 dk yüzeye, SAAT köprüye',
+    () async {
+      await svc.apply([
+        _e(CaptureType.water, 500),
+        _e(CaptureType.sleep, 7.5),
+      ], day);
 
-    expect(sinks.calls.every((c) => c.sink == 'brain'), isTrue);
-    expect(sinks.calls.length, 3);
-  });
+      expect(sinks.calls.map((c) => '$c'), [
+        'health(hydration_ml, 500.0)',
+        'brain(water, 500.0)',
+        'health(sleep_tst_min, 450.0)',
+        'brain(sleep, 7.5)',
+      ]);
+    },
+  );
+
+  test(
+    'kafein/egzersiz/adım → yalnız köprü (uydurma UI yüzeyi açılmaz)',
+    () async {
+      await svc.apply([
+        _e(CaptureType.caffeine, 2),
+        _e(CaptureType.workout, 30),
+        _e(CaptureType.steps, 8000),
+      ], day);
+
+      expect(sinks.calls.every((c) => c.sink == 'brain'), isTrue);
+      expect(sinks.calls.length, 3);
+    },
+  );
 
   test('mood → setMood(int)', () async {
     await svc.apply([_e(CaptureType.mood, 4)], day);
@@ -101,15 +150,17 @@ void main() {
     expect(sinks.calls.single.a, 4);
   });
 
-  test('unknown ve sayısız parçalar YAZILMAZ; sayaç yalnız yazılanları sayar',
-      () async {
-    final n = await svc.apply([
-      _e(CaptureType.unknown, null),
-      _e(CaptureType.water, null), // sayı çıkarılamadı → yazma
-      _e(CaptureType.water, 300),
-    ], day);
+  test(
+    'unknown ve sayısız parçalar YAZILMAZ; sayaç yalnız yazılanları sayar',
+    () async {
+      final n = await svc.apply([
+        _e(CaptureType.unknown, null),
+        _e(CaptureType.water, null), // sayı çıkarılamadı → yazma
+        _e(CaptureType.water, 300),
+      ], day);
 
-    expect(n, 1);
-    expect(sinks.calls.map((c) => c.sink), ['health', 'brain']);
-  });
+      expect(n, 1);
+      expect(sinks.calls.map((c) => c.sink), ['health', 'brain']);
+    },
+  );
 }
