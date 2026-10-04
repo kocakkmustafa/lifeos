@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -34,6 +35,8 @@ class CaptureConfirmSheet extends StatefulWidget {
     List<CapturedEntry> entries, {
     String currencySymbol = r'$',
   }) {
+    if (BackupLifecycle.isWiping) return Future.value(null);
+    final revision = BackupLifecycle.revision;
     return showModalBottomSheet<List<CapturedEntry>>(
       context: context,
       isScrollControlled: true,
@@ -41,8 +44,26 @@ class CaptureConfirmSheet extends StatefulWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (_) =>
-          CaptureConfirmSheet(entries: entries, currencySymbol: currencySymbol),
+      builder: (sheetContext) => AnimatedBuilder(
+        animation: BackupLifecycle.changes,
+        builder: (_, _) {
+          if (BackupLifecycle.isWiping ||
+              revision != BackupLifecycle.revision) {
+            // Hide private content immediately; remove only this modal route.
+            final route = ModalRoute.of(sheetContext);
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (route != null && route.isActive) {
+                route.navigator?.removeRoute(route);
+              }
+            });
+            return const SizedBox.shrink();
+          }
+          return CaptureConfirmSheet(
+            entries: entries,
+            currencySymbol: currencySymbol,
+          );
+        },
+      ),
     );
   }
 

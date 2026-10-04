@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/features/brain/mood_brain_controller.dart';
@@ -30,19 +31,41 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
   final _ctrl = TextEditingController();
   bool _busy = false;
   final Set<String> _uncertainDrafts = {};
+  late int _draftRevision;
+
+  @override
+  void initState() {
+    super.initState();
+    _draftRevision = BackupLifecycle.revision;
+    BackupLifecycle.changes.addListener(_ownerChanged);
+  }
+
+  void _ownerChanged() {
+    final revision = BackupLifecycle.revision;
+    if (!mounted || revision == _draftRevision) return;
+    _draftRevision = revision;
+    _ctrl.clear();
+    _uncertainDrafts.clear();
+    setState(() => _busy = false);
+  }
 
   @override
   bool get wantKeepAlive => true;
 
   @override
   void dispose() {
+    BackupLifecycle.changes.removeListener(_ownerChanged);
     _ctrl.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
+    if (!mounted) return;
     final text = _ctrl.text.trim();
-    if (text.isEmpty || _busy) return;
+    if (text.isEmpty || _busy || BackupLifecycle.isWiping) return;
+    final revision = BackupLifecycle.revision;
+    bool current() =>
+        !BackupLifecycle.isWiping && revision == BackupLifecycle.revision;
     final l10n = AppLocalizations.of(context)!;
     if (_uncertainDrafts.contains(text)) {
       ScaffoldMessenger.of(
@@ -69,7 +92,7 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
         parsed,
         currencySymbol: symbol,
       );
-      if (!mounted) return;
+      if (!mounted || !current()) return;
       if (selected == null) {
         return; // Cancel preserves the draft and permits a corrected retry.
       }
@@ -80,7 +103,7 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
       final written = await ref
           .read(quickCaptureApplyProvider)
           .apply(selected, date);
-      if (!mounted) return;
+      if (!mounted || !current()) return;
 
       // Yerel kalite defteri (cihazdan çıkmaz): parser nerede zayıf kaldı?
       await logCaptureEvent(
@@ -91,7 +114,7 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
         written: written,
       );
 
-      if (!mounted) return;
+      if (!mounted || !current()) return;
       if (written > 0) {
         _ctrl.clear();
         // Yeni ölçümler korelasyon taramasına anında yansısın.
@@ -107,7 +130,7 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
         );
       }
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || !current()) return;
       // Once apply starts, a sink may have written before another sink fails.
       // Keep the draft visible but never replay the same text automatically.
       if (applyStarted) _uncertainDrafts.add(text);
@@ -121,7 +144,7 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
         ),
       );
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted && current()) setState(() => _busy = false);
     }
   }
 

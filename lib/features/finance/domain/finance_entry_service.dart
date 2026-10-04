@@ -1,3 +1,4 @@
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/app/di/repository_providers.dart';
@@ -45,6 +46,14 @@ class FinanceEntryService {
     String? targetAssetId,
     DateTime? date,
   }) async {
+    final revision = BackupLifecycle.revision;
+    void checkOwner() {
+      if (BackupLifecycle.isWiping || revision != BackupLifecycle.revision) {
+        throw const BackupOperationCancelled();
+      }
+    }
+
+    checkOwner();
     final now = DateTime.now();
     final d = date ?? now;
     final day = DateTime(d.year, d.month, d.day);
@@ -58,13 +67,16 @@ class FinanceEntryService {
     // alanı yok; serbest metin `note` hem satıcı hem açıklama yerine geçer,
     // bu yüzden iki alana da o beslenir (`account` alanı bu sürümde boştur).
     var resolvedCategory = category;
-    if (resolvedCategory == null || resolvedCategory.trim().isEmpty ||
+    if (resolvedCategory == null ||
+        resolvedCategory.trim().isEmpty ||
         resolvedCategory == 'general') {
-      final match = _rules?.apply(rules_domain.FinanceTransaction(
-        merchant: note ?? '',
-        description: note ?? '',
-        amount: amount,
-      ));
+      final match = _rules?.apply(
+        rules_domain.FinanceTransaction(
+          merchant: note ?? '',
+          description: note ?? '',
+          amount: amount,
+        ),
+      );
       if (match?.category != null) resolvedCategory = match!.category;
     }
 
@@ -76,17 +88,22 @@ class FinanceEntryService {
       targetAssetId: targetAssetId,
       note: note,
     );
+    checkOwner();
     await _hiveAdd(entry);
-    await _driftInsert(FinanceTransaction(
-      id: entry.id, // iki yüzeyde AYNI id — ileride mutabakat için
-      date: _dayStr(day),
-      type: type,
-      amount: amount,
-      category: resolvedCategory ?? 'general',
-      note: note ?? '',
-      createdAt: entry.createdAt,
-      updatedAt: entry.createdAt,
-    ));
+    checkOwner();
+    await _driftInsert(
+      FinanceTransaction(
+        id: entry.id, // iki yüzeyde AYNI id — ileride mutabakat için
+        date: _dayStr(day),
+        type: type,
+        amount: amount,
+        category: resolvedCategory ?? 'general',
+        note: note ?? '',
+        createdAt: entry.createdAt,
+        updatedAt: entry.createdAt,
+      ),
+    );
+    checkOwner();
     return entry.id;
   }
 }
@@ -94,8 +111,7 @@ class FinanceEntryService {
 final financeEntryServiceProvider = Provider<FinanceEntryService>((ref) {
   return FinanceEntryService(
     (entry) {
-      final day =
-          DateTime(entry.date.year, entry.date.month, entry.date.day);
+      final day = DateTime(entry.date.year, entry.date.month, entry.date.day);
       return ref.read(financeEntriesProvider(day).notifier).addEntry(entry);
     },
     (tx) => ref.read(financeWriteRepositoryProvider).insertTransaction(tx),

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 
 import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
 import 'package:lifeos/features/brain/data/in_memory_semantic_index.dart';
@@ -100,20 +101,24 @@ final class BrainStore {
 }
 
 final class BrainSession {
-  BrainSession._(this._store, this._generation) {
+  BrainSession._(this._store, this._generation)
+    : _accountRevision = BackupLifecycle.revision {
     repository = _SessionRepository(this);
     index = _SessionIndex(this);
   }
 
   final BrainStore _store;
   final int _generation;
+  final int _accountRevision;
   late final BrainRepository repository;
   late final SemanticIndex index;
 
   bool get isCurrent =>
       !_store._disposed &&
       !_store._resetting &&
-      _generation == _store._generation;
+      _generation == _store._generation &&
+      !BackupLifecycle.isWiping &&
+      _accountRevision == BackupLifecycle.revision;
 
   void checkCurrent() {
     if (!isCurrent) throw const BrainOperationCancelled();
