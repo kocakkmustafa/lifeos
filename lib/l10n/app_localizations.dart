@@ -22233,6 +22233,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please keep LifeOS open.'**
   String get nightBootKeepOpen;
+
+  /// No description provided for @todayCaptureUncertain.
+  ///
+  /// In en, this message translates to:
+  /// **'Some entries may have been saved. Check your records before entering a corrected capture. This draft will not be submitted again.'**
+  String get todayCaptureUncertain;
+
+  /// No description provided for @todayCaptureBeforeWriteError.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmation could not open. Nothing was saved; your draft is ready to try again.'**
+  String get todayCaptureBeforeWriteError;
 }
 
 class _AppLocalizationsDelegate

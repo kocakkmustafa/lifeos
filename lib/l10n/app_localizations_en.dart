@@ -12411,4 +12411,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nightBootKeepOpen => 'Please keep LifeOS open.';
+
+  @override
+  String get todayCaptureUncertain =>
+      'Some entries may have been saved. Check your records before entering a corrected capture. This draft will not be submitted again.';
+
+  @override
+  String get todayCaptureBeforeWriteError =>
+      'Confirmation could not open. Nothing was saved; your draft is ready to try again.';
 }

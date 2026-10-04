@@ -7,6 +7,7 @@ import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/features/today/data/capture_event_store.dart';
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
+import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/presentation/widgets/capture_confirm_sheet.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -28,6 +29,7 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
     with AutomaticKeepAliveClientMixin<CaptureBar> {
   final _ctrl = TextEditingController();
   bool _busy = false;
+  final Set<String> _uncertainDrafts = {};
 
   @override
   bool get wantKeepAlive => true;
@@ -42,6 +44,12 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
     final text = _ctrl.text.trim();
     if (text.isEmpty || _busy) return;
     final l10n = AppLocalizations.of(context)!;
+    if (_uncertainDrafts.contains(text)) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.todayCaptureUncertain)));
+      return;
+    }
 
     final parsed = parseQuickCapture(text);
     if (parsed.isEmpty) return;
@@ -50,46 +58,70 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
     // Parser dahili olarak `unit: 'tl'` üretiyor; sabit "tl" basmak İngilizce
     // arayüzde Today ekranındaki "$" ile çelişiyordu.
     final symbol = ref.read(currencySymbolProvider).value ?? r'$';
-    final selected = await CaptureConfirmSheet.show(
-      context,
-      parsed,
-      currencySymbol: symbol,
-    );
-    if (!mounted || selected == null) return; // iptal — hiçbir şey yazılmadı
-
+    // Keep one confirmation per draft, and bind it to the day currently
+    // displayed in Today rather than the wall clock after confirmation.
+    final date = ref.read(todayDateProvider);
     setState(() => _busy = true);
-    final writableCount = parsed
-        .where((e) => e.type != CaptureType.unknown && e.amount != null)
-        .length;
-    final written = await ref
-        .read(quickCaptureApplyProvider)
-        .apply(selected, DateTime.now());
-    if (!mounted) return;
-
-    // Yerel kalite defteri (cihazdan çıkmaz): parser nerede zayıf kaldı?
-    await logCaptureEvent(
-      parsed: parsed.length,
-      unknownCount: parsed.length - writableCount,
-      lowConfidence: parsed.where((e) => !e.confident).length,
-      removedByUser: writableCount - selected.length,
-      written: written,
-    );
-
-    if (!mounted) return;
-    setState(() => _busy = false);
-    if (written > 0) {
-      _ctrl.clear();
-      // Yeni ölçümler korelasyon taramasına anında yansısın.
-      ref.invalidate(brainCrossMetricInsightsProvider);
-      // v2 L-036 — hızlı kayıt "ruh 4" yazdığında mood sağlayıcıları
-      // (autoDispose DEĞİL) tazelenmezse Today mood kartı bayat kalıyordu;
-      // import akışıyla AYNI boşluktu (paylaşılan sink mimarisi).
-      ref.invalidate(moodTodayProvider);
-      ref.invalidate(moodHistoryProvider);
-      ref.invalidate(todayTransactionsProvider);
-      ScaffoldMessenger.of(
+    var applyStarted = false;
+    try {
+      final selected = await CaptureConfirmSheet.show(
         context,
-      ).showSnackBar(SnackBar(content: Text(l10n.todayCaptureSaved(written))));
+        parsed,
+        currencySymbol: symbol,
+      );
+      if (!mounted) return;
+      if (selected == null) {
+        return; // Cancel preserves the draft and permits a corrected retry.
+      }
+      final writableCount = parsed
+          .where((e) => e.type != CaptureType.unknown && e.amount != null)
+          .length;
+      applyStarted = true;
+      final written = await ref
+          .read(quickCaptureApplyProvider)
+          .apply(selected, date);
+      if (!mounted) return;
+
+      // Yerel kalite defteri (cihazdan çıkmaz): parser nerede zayıf kaldı?
+      await logCaptureEvent(
+        parsed: parsed.length,
+        unknownCount: parsed.length - writableCount,
+        lowConfidence: parsed.where((e) => !e.confident).length,
+        removedByUser: writableCount - selected.length,
+        written: written,
+      );
+
+      if (!mounted) return;
+      if (written > 0) {
+        _ctrl.clear();
+        // Yeni ölçümler korelasyon taramasına anında yansısın.
+        ref.invalidate(brainCrossMetricInsightsProvider);
+        // v2 L-036 — hızlı kayıt "ruh 4" yazdığında mood sağlayıcıları
+        // (autoDispose DEĞİL) tazelenmezse Today mood kartı bayat kalıyordu;
+        // import akışıyla AYNI boşluktu (paylaşılan sink mimarisi).
+        ref.invalidate(moodTodayProvider);
+        ref.invalidate(moodHistoryProvider);
+        ref.invalidate(todayTransactionsProvider);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.todayCaptureSaved(written))),
+        );
+      }
+    } catch (_) {
+      if (!mounted) return;
+      // Once apply starts, a sink may have written before another sink fails.
+      // Keep the draft visible but never replay the same text automatically.
+      if (applyStarted) _uncertainDrafts.add(text);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            applyStarted
+                ? l10n.todayCaptureUncertain
+                : l10n.todayCaptureBeforeWriteError,
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 

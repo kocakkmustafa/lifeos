@@ -5718,5 +5718,7 @@
   "nightBootMigrating": "Updating local data…",
   "nightBootMigrationHint": "This may take a few seconds.",
   "nightBootSecurity": "Preparing secure storage…",
-  "nightBootKeepOpen": "Please keep LifeOS open."
+  "nightBootKeepOpen": "Please keep LifeOS open.",
+  "todayCaptureUncertain": "Some entries may have been saved. Check your records before entering a corrected capture. This draft will not be submitted again.",
+  "todayCaptureBeforeWriteError": "Confirmation could not open. Nothing was saved; your draft is ready to try again."
 }

@@ -5599,5 +5599,7 @@
   "nightBootMigrating": "Yerel veriler güncelleniyor…",
   "nightBootMigrationHint": "Bu işlem birkaç saniye sürebilir.",
   "nightBootSecurity": "Güvenli depolama hazırlanıyor…",
-  "nightBootKeepOpen": "Lütfen LifeOS’u açık bırak."
+  "nightBootKeepOpen": "Lütfen LifeOS’u açık bırak.",
+  "todayCaptureUncertain": "Bazı kayıtlar kaydedilmiş olabilir. Düzeltilmiş bir giriş yapmadan önce kayıtlarınızı kontrol edin. Bu taslak tekrar gönderilmeyecek.",
+  "todayCaptureBeforeWriteError": "Onay açılamadı. Hiçbir şey kaydedilmedi; taslağınız yeniden denemeye hazır."
 }

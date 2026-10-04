@@ -12373,4 +12373,12 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get nightBootKeepOpen => 'Lütfen LifeOS’u açık bırak.';
+
+  @override
+  String get todayCaptureUncertain =>
+      'Bazı kayıtlar kaydedilmiş olabilir. Düzeltilmiş bir giriş yapmadan önce kayıtlarınızı kontrol edin. Bu taslak tekrar gönderilmeyecek.';
+
+  @override
+  String get todayCaptureBeforeWriteError =>
+      'Onay açılamadı. Hiçbir şey kaydedilmedi; taslağınız yeniden denemeye hazır.';
 }
