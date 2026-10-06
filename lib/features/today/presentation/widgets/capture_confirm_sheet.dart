@@ -19,21 +19,21 @@ class CaptureConfirmSheet extends StatefulWidget {
     super.key,
     required this.entries,
     this.currencySymbol = r'$',
+    this.currencyCode,
   });
   final List<CapturedEntry> entries;
 
-  /// Kullanıcının para birimi sembolü. Parser `unit: 'tl'` gibi DAHİLİ bir kod
-  /// üretiyor (depolama ve testler ona bağlı, değiştirilmedi); gösterimde o kod
-  /// kullanıcının gerçek para birimine çevriliyor. Sheet'i Riverpod'a bağlamak
-  /// yerine dışarıdan geçiriyoruz: widget aptal kalıyor ve mevcut widget testi
-  /// `ProviderScope` olmadan çalışmaya devam ediyor.
+  /// The symbol and code describe the selected finance profile. Missing or
+  /// conflicting explicit currency is visible but cannot be selected.
   final String currencySymbol;
+  final String? currencyCode;
 
   /// Kullanıcının onayladığı parçaları döndürür; iptalde null.
   static Future<List<CapturedEntry>?> show(
     BuildContext context,
     List<CapturedEntry> entries, {
     String currencySymbol = r'$',
+    String? currencyCode,
   }) {
     if (BackupLifecycle.isWiping) return Future.value(null);
     final revision = BackupLifecycle.revision;
@@ -61,6 +61,7 @@ class CaptureConfirmSheet extends StatefulWidget {
           return CaptureConfirmSheet(
             entries: entries,
             currencySymbol: currencySymbol,
+            currencyCode: currencyCode,
           );
         },
       ),
@@ -77,22 +78,13 @@ class _CaptureConfirmSheetState extends State<CaptureConfirmSheet> {
       if (_writable(widget.entries[i])) i,
   };
 
-  static bool _writable(CapturedEntry e) =>
-      e.type != CaptureType.unknown && e.amount != null;
+  bool _writable(CapturedEntry e) =>
+      e.type != CaptureType.unknown &&
+      e.amount != null &&
+      captureCurrencyMatches(e, widget.currencyCode);
 
-  /// Parser'ın DAHİLİ birim kodlarını gösterime çevirir.
-  ///
-  /// Neden burada: `quick_capture_parser` birimleri sabit Türkçe yazıyor
-  /// (`saat`, `tl`, `adım`, `dk`, `adet`) ve bunlar 10 dilin hepsinde aynen
-  /// basılıyordu — İngilizce arayüzde "7 saat" / "120 tl" görünüyordu, üstelik
-  /// aynı kayıt Today ekranında "−$120" olarak gösteriliyordu. Parser'a
-  /// dokunmuyoruz: depolama, z-report pipeline'ı ve mevcut testler o kodlara
-  /// bağlı. Çeviri yalnız gösterim katmanında yapılıyor.
-  ///
-  /// Seçilen karşılıklar bilinçli olarak DİL-NÖTR: `h`, `min`, `ml`, `kcal`
-  /// her dilde okunuyor, bu yüzden 10 ayrı l10n anahtarı eklemeye gerek kalmıyor.
-  /// Para birimi kullanıcının ayarından geliyor ve Today ekranıyla aynı biçimde
-  /// ÖNEK olarak yazılıyor.
+  /// Finance rows use the profile symbol only after currency validation.
+  /// Existing normalized physical-unit labels remain display-only mappings.
   String _valueText(CapturedEntry e) {
     final n = _num(e.amount!);
     if (e.type == CaptureType.expense || e.type == CaptureType.income) {

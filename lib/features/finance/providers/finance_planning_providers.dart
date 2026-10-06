@@ -466,6 +466,16 @@ final dueSubscriptionsProvider =
       .toList();
 });
 
+/// Actual profile currency identity for explicit quick-capture validation.
+/// The default matches the existing symbol provider's no-profile USD policy.
+final currencyCodeProvider = FutureProvider.autoDispose<String>((ref) async {
+  final db = ref.watch(appDatabaseProvider);
+  final profile = await (db.select(db.financeProfiles)
+        ..where((t) => t.deletedAt.isNull()))
+      .getSingleOrNull();
+  return profile?.currency ?? 'USD';
+});
+
 /// The user's currency symbol (from their finance profile; defaults to $).
 final currencySymbolProvider = FutureProvider.autoDispose<String>((ref) async {
   final db = ref.watch(appDatabaseProvider);

@@ -59,7 +59,9 @@ class SecureWipeService {
       await HiveService.wipeAllDeviceBoxes(supportDir: supportDir);
 
       // 2. Clear Secure Storage (Keys)
-      const storage = FlutterSecureStorage();
+      const storage = FlutterSecureStorage(
+        aOptions: AndroidOptions(resetOnError: false),
+      );
       await storage.deleteAll();
       if ((await storage.readAll()).isNotEmpty) {
         throw StateError('Recovery secure-storage erasure was not confirmed');

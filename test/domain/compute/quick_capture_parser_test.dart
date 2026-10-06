@@ -181,6 +181,41 @@ void main() {
       _expectEntry('ruh hali 3', CaptureType.mood, amount: 3);
       _expectEntry('mood 9', CaptureType.unknown);
     });
+    test('mood accepts every discrete value without rounding', () {
+      for (var mood = 1; mood <= 5; mood++) {
+        _expectEntry('mood $mood', CaptureType.mood, amount: mood.toDouble());
+        _expectEntry('ruh hali $mood,0', CaptureType.mood,
+            amount: mood.toDouble());
+      }
+    });
+    test('fractional and out-of-range mood remain unknown in TR and EN', () {
+      for (final input in [
+        'mood 1.5',
+        'mood 4.5',
+        'ruh hali 3,5',
+        'moral 2.25',
+        'mood 0',
+        'mood 6',
+        'mood -3',
+        'mood',
+        'mood 4.5 usd',
+        'mood 3,5 water',
+      ]) {
+        _expectEntry(input, CaptureType.unknown);
+        expect(_one(input).amount, isNull, reason: input);
+      }
+    });
+    test('invalid mood does not consume a separate valid segment', () {
+      final entries = parseQuickCapture('ruh hali 3,5; su 500; mood 5');
+      expect(entries.map((e) => e.type), [
+        CaptureType.unknown,
+        CaptureType.water,
+        CaptureType.mood,
+      ]);
+      expect(entries[0].raw, 'ruh hali 3,5');
+      expect(entries[1].amount, 500);
+      expect(entries[2].amount, 5);
+    });
   });
 
   group('çoklu-varlık ayrıştırma', () {

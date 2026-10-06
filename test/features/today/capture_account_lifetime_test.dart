@@ -123,6 +123,7 @@ void main() {
       overrides: [
         todayDateProvider.overrideWith((ref) => day),
         currencySymbolProvider.overrideWith((ref) async => r'$'),
+        currencyCodeProvider.overrideWith((ref) async => 'TRY'),
         dailyEntryRepositoryProvider.overrideWithValue(health),
         financeRepoProvider.overrideWithValue(finance),
         appDatabaseProvider.overrideWithValue(appDb),

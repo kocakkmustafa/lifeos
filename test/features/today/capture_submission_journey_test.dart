@@ -91,6 +91,7 @@ void main() {
         todayDateProvider.overrideWith((ref) => day),
         dailyEntryRepositoryProvider.overrideWithValue(repo),
         currencySymbolProvider.overrideWith((ref) async => r'$'),
+        currencyCodeProvider.overrideWith((ref) async => 'TRY'),
         quickCaptureApplyProvider.overrideWith(
           (ref) => QuickCaptureApplyService(sinks),
         ),

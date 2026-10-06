@@ -96,6 +96,11 @@ class BrainInsightService {
     return insights;
   }
 
-  String _dayKey(DateTime d) =>
-      '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+  String _dayKey(DateTime d) {
+    // Daily capture uses the device's local calendar day. Drift returns UTC
+    // instants; convert only at this daily grouping boundary, not in storage.
+    // This follows the current device timezone, without recording a travel zone.
+    final local = d.toLocal();
+    return '${local.year}-${local.month.toString().padLeft(2, '0')}-${local.day.toString().padLeft(2, '0')}';
+  }
 }

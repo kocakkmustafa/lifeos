@@ -34,7 +34,11 @@ class QuickCaptureApplyService {
   /// Onaydan geçmiş [entries] listesini uygular; yazılan kayıt sayısını
   /// döndürür. `unknown`/sayısız parçalar YAZILMAZ (dürüstlük — sheet
   /// zaten göstermiştir).
-  Future<int> apply(List<CapturedEntry> entries, DateTime date) async {
+  Future<int> apply(
+    List<CapturedEntry> entries,
+    DateTime date, {
+    String? currencyCode,
+  }) async {
     final revision = BackupLifecycle.revision;
     void checkOwner() {
       if (BackupLifecycle.isWiping || revision != BackupLifecycle.revision) {
@@ -53,6 +57,13 @@ class QuickCaptureApplyService {
     for (final e in entries) {
       final amount = e.amount;
       if (e.type == CaptureType.unknown || amount == null) continue;
+      // Also guard direct callers and a profile change after confirmation.
+      if (!captureCurrencyMatches(e, currencyCode)) continue;
+      // Entries can also arrive from callers other than the text parser.
+      // Validate before any sink call/count; toInt below is now lossless.
+      if (e.type == CaptureType.mood && !isValidMoodCaptureAmount(amount)) {
+        continue;
+      }
 
       switch (e.type) {
         case CaptureType.expense:

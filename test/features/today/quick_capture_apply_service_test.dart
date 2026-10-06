@@ -150,6 +150,51 @@ void main() {
     expect(sinks.calls.single.a, 4);
   });
 
+  test('direct invalid mood entries make no sink calls and are not counted',
+      () async {
+    final count = await svc.apply([
+      for (final amount in [
+        1.5,
+        3.5,
+        4.999,
+        -1.0,
+        0.0,
+        6.0,
+        double.nan,
+        double.infinity,
+        double.negativeInfinity,
+      ])
+        _e(CaptureType.mood, amount),
+    ], day);
+    expect(count, 0);
+    expect(sinks.calls, isEmpty);
+  });
+
+  test('every valid mood reaches the sink as the same integer', () async {
+    final count = await svc.apply([
+      for (var mood = 1; mood <= 5; mood++)
+        _e(CaptureType.mood, mood.toDouble()),
+    ], day);
+    expect(count, 5);
+    expect(sinks.calls.map((c) => c.sink), everyElement('mood'));
+    expect(sinks.calls.map((c) => c.a), [1, 2, 3, 4, 5]);
+  });
+
+  test('invalid mood is skipped while separate valid entries still apply',
+      () async {
+    final count = await svc.apply([
+      _e(CaptureType.mood, 3.5),
+      _e(CaptureType.water, 500),
+      _e(CaptureType.mood, 5),
+    ], day);
+    expect(count, 2);
+    expect(sinks.calls.map((c) => '$c'), [
+      'health(hydration_ml, 500.0)',
+      'brain(water, 500.0)',
+      'mood(5)',
+    ]);
+  });
+
   test(
     'unknown ve sayısız parçalar YAZILMAZ; sayaç yalnız yazılanları sayar',
     () async {

@@ -67,6 +67,35 @@ Future<List<CapturedEntry>?> _open(
 }
 
 void main() {
+  testWidgets('fractional mood is blocked and cannot enable Apply',
+      (tester) async {
+    await _open(
+      tester,
+      locale: const Locale('en'),
+      entries: parseQuickCapture('mood 3.5; ruh hali 4,5'),
+    );
+    expect(find.byIcon(Icons.block), findsNWidgets(2));
+    expect(find.text('"mood 3.5"'), findsOneWidget);
+    expect(find.text('"ruh hali 4,5"'), findsOneWidget);
+    expect(tester.widget<LifeButton>(find.byType(LifeButton)).onPressed, isNull);
+  });
+
+  testWidgets('invalid mood is blocked beside a selectable valid integer',
+      (tester) async {
+    await _open(
+      tester,
+      locale: const Locale('en'),
+      entries: parseQuickCapture('mood 3.5; mood 5'),
+    );
+    expect(find.byIcon(Icons.block), findsOneWidget);
+    expect(find.text('Mood · 5'), findsOneWidget);
+    expect(tester.widget<LifeButton>(find.byType(LifeButton)).onPressed,
+        isNotNull);
+    await tester.tap(find.text('Mood · 5'));
+    await tester.pump();
+    expect(tester.widget<LifeButton>(find.byType(LifeButton)).onPressed, isNull);
+  });
+
   testWidgets(
     'review invalid durations are blocked; decimal preview is exact',
     (tester) async {

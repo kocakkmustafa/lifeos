@@ -1,5 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/domain/compute/mood_calendar_window.dart';
+import 'package:lifeos/features/brain/brain_providers.dart';
+import 'package:lifeos/features/brain/data/brain_store.dart';
 import 'package:lifeos/features/brain/presentation/brain_privacy_boundary.dart';
 import 'package:lifeos/features/brain/mood_brain_controller.dart';
 import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
@@ -7,36 +13,410 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
-class MoodTrackerScreen extends StatelessWidget {
+class MoodTrackerScreen extends StatefulWidget {
   const MoodTrackerScreen({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      const BrainPrivacyBoundary(child: _MoodTrackerBody());
+  State<MoodTrackerScreen> createState() => _MoodTrackerRouteState();
+}
+
+// Each attempt holds only the subscriptions it created. Release detaches its
+// fields before closing, so a stale completion cannot close a newer attempt.
+Object? _closeMoodSubscriptions(
+    Iterable<ProviderSubscription<Object?>?> subscriptions) {
+  Object? firstError;
+  for (final subscription in subscriptions) {
+    try {
+      subscription?.close();
+    } catch (error) {
+      firstError ??= error;
+    }
+  }
+  return firstError;
+}
+
+class _MoodRouteData {
+  _MoodRouteData(this.session, this.generation);
+
+  final BrainSession session;
+  final int generation;
+  ProviderSubscription<AsyncValue<MoodEntry?>>? today;
+  ProviderSubscription<AsyncValue<List<MoodEntry>>>? history;
+  bool released = false;
+  Object? cleanupError;
+
+  void close() {
+    released = true;
+    final owned = <ProviderSubscription<Object?>?>[today, history];
+    today = null;
+    history = null;
+    final error = _closeMoodSubscriptions(owned);
+    cleanupError ??= error;
+  }
+}
+
+class _MoodRouteOwner {
+  _MoodRouteOwner(this.container);
+
+  final ProviderContainer container;
+  ProviderSubscription<BrainSession>? session;
+  _MoodRouteData? data;
+  bool failed = false;
+  bool released = false;
+  Object? cleanupError;
+
+  Object? closeData() {
+    final owned = data;
+    data = null;
+    owned?.close();
+    return owned?.cleanupError;
+  }
+
+  void close() {
+    released = true;
+    final owned = session;
+    session = null;
+    final error = _closeMoodSubscriptions([owned]);
+    cleanupError ??= error;
+    final dataError = closeData();
+    cleanupError ??= dataError;
+  }
+}
+
+class _MoodTrackerRouteState extends State<MoodTrackerScreen> {
+  _MoodRouteOwner? _owner;
+  BrainSession? _sessionValue;
+  AsyncValue<MoodEntry?> _todayValue = const AsyncLoading();
+  AsyncValue<List<MoodEntry>> _historyValue = const AsyncLoading();
+  int _sessionEpoch = 0;
+  bool _ready = false;
+  bool _routeError = false;
+
+  bool _isOwner(_MoodRouteOwner owner) =>
+      mounted && identical(_owner, owner);
+
+  bool _owns(_MoodRouteOwner owner) =>
+      _isOwner(owner) && !owner.failed && !owner.released;
+
+  bool _ownsData(_MoodRouteOwner owner, _MoodRouteData data) =>
+      _owns(owner) && !data.released && identical(owner.data, data) &&
+      _sessionEpoch == data.generation &&
+      identical(_sessionValue, data.session) && data.session.isCurrent;
+
+  void _ownedAction(_MoodRouteOwner owner, VoidCallback action,
+      {bool Function()? current}) {
+    if (!_isOwner(owner) || (current != null && !current())) return;
+    try {
+      action();
+    } catch (_) {
+      if (current == null ? _owns(owner) : current()) _failOwner(owner);
+    }
+  }
+
+  void _outsideBuild(_MoodRouteOwner owner, VoidCallback action,
+      {bool Function()? current}) {
+    void run() => _ownedAction(owner, action, current: current);
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => run());
+    } else {
+      scheduleMicrotask(run);
+    }
+  }
+
+  void _clearValues() {
+    _ready = false;
+    _todayValue = const AsyncLoading();
+    _historyValue = const AsyncLoading();
+  }
+
+  void _failOwner(_MoodRouteOwner owner) {
+    // Failure from an obsolete drain/listener has no authority over new UI.
+    if (!_isOwner(owner) || owner.failed || owner.released) return;
+    owner.failed = true;
+    _sessionEpoch++;
+    _sessionValue = null;
+    _clearValues();
+    owner.close();
+    _routeError = true;
+    _outsideBuild(owner, () {
+      if (_routeError && owner.failed) setState(() {});
+    });
+  }
+
+  void _releaseOwner() {
+    final owned = _owner;
+    _owner = null; // Fence callbacks before cleanup can notify providers.
+    _sessionEpoch++;
+    _sessionValue = null;
+    _clearValues();
+    _routeError = false;
+    owned?.close();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final container = ProviderScope.containerOf(context);
+    if (identical(_owner?.container, container)) return;
+    _releaseOwner();
+    final owner = _MoodRouteOwner(container);
+    _owner = owner;
+    _outsideBuild(owner, () => _bindSession(owner));
+  }
+
+  void _bindSession(_MoodRouteOwner owner, {bool retry = false}) {
+    ProviderSubscription<BrainSession>? subscription;
+    var retained = false;
+    try {
+      if (!_owns(owner)) return;
+      final container = owner.container;
+      if (retry) {
+        // Rebuild a cached failed storage dependency only when it failed.
+        // A healthy store keeps its lifetime and persisted data on UI retry.
+        try {
+          container.read(brainStoreProvider);
+        } catch (_) {
+          if (!_owns(owner)) return;
+          container.invalidate(brainStoreProvider);
+        }
+        if (!_owns(owner)) return;
+        container.invalidate(brainSessionProvider);
+      }
+      if (!_owns(owner)) return;
+      subscription = container.listen(brainSessionProvider, (_, value) {
+        if (!_owns(owner)) return;
+        try {
+          _acceptSession(owner, value);
+        } catch (_) {
+          if (_owns(owner) && identical(_sessionValue, value)) {
+            _failOwner(owner);
+          }
+        }
+      }, onError: (_, _) => _failOwner(owner));
+      // An onError may run synchronously before listen returns its handle.
+      if (!_owns(owner)) return;
+      owner.session = subscription;
+      final value = subscription.read();
+      if (!_owns(owner)) return;
+      _acceptSession(owner, value);
+      retained = _owns(owner) && identical(owner.session, subscription);
+    } catch (_) {
+      _failOwner(owner);
+    } finally {
+      if (!retained) {
+        final error = _closeMoodSubscriptions([subscription]);
+        owner.cleanupError ??= error;
+        if (error != null) _failOwner(owner);
+      }
+    }
+  }
+
+  void _acceptSession(_MoodRouteOwner owner, BrainSession session) {
+    if (!_owns(owner) || identical(_sessionValue, session)) return;
+    // Session revocation remains synchronous in BrainStore. The legal next
+    // frame detaches the old private child, including while this route is hidden.
+    _sessionValue = session;
+    final generation = ++_sessionEpoch;
+    _clearValues();
+    final cleanupError = owner.closeData();
+    if (!_owns(owner) || _sessionEpoch != generation ||
+        !identical(_sessionValue, session)) {
+      return;
+    }
+    if (cleanupError != null) {
+      _failOwner(owner);
+      return;
+    }
+    _outsideBuild(owner, () {
+      if (_owns(owner) && _sessionEpoch == generation) setState(() {});
+    });
+    if (!session.isCurrent) return;
+    final data = _MoodRouteData(session, generation);
+    owner.data = data;
+    _outsideBuild(owner, () {
+      if (_ownsData(owner, data)) unawaited(_prepareData(owner, data));
+    }, current: () => _ownsData(owner, data));
+  }
+
+  Future<void> _prepareData(_MoodRouteOwner owner, _MoodRouteData data) async {
+    var retained = false;
+    try {
+      if (!_ownsData(owner, data)) return;
+      data.today = owner.container.listen(moodTodayProvider, (_, value) {
+        _ownedAction(owner, () {
+          if (!_ownsData(owner, data)) return;
+          _todayValue = value;
+          _refreshData(owner, data);
+        }, current: () => _ownsData(owner, data));
+      }, onError: (_, _) {
+        if (_ownsData(owner, data)) _failOwner(owner);
+      });
+      if (!_ownsData(owner, data)) return;
+      data.history = owner.container.listen(moodHistoryProvider, (_, value) {
+        _ownedAction(owner, () {
+          if (!_ownsData(owner, data)) return;
+          _historyValue = value;
+          _refreshData(owner, data);
+        }, current: () => _ownsData(owner, data));
+      }, onError: (_, _) {
+        if (_ownsData(owner, data)) _failOwner(owner);
+      });
+      if (!_ownsData(owner, data)) return;
+      final today = data.today!.read();
+      if (!_ownsData(owner, data)) return;
+      final history = data.history!.read();
+      if (!_ownsData(owner, data)) return;
+      _todayValue = today;
+      _historyValue = history;
+      // Public scheduler drain only: future data may still be loading. The
+      // private form retains its existing loading/error/retry/save behavior.
+      await owner.container.pump();
+      if (!_ownsData(owner, data)) return;
+      _outsideBuild(owner, () {
+        if (!_ownsData(owner, data)) return;
+        final today = data.today!.read();
+        if (!_ownsData(owner, data)) return;
+        final history = data.history!.read();
+        if (!_ownsData(owner, data)) return;
+        _todayValue = today;
+        _historyValue = history;
+        _ready = true;
+        setState(() {});
+      }, current: () => _ownsData(owner, data));
+      retained = true;
+    } catch (_) {
+      // The exact data attempt, not just its container, owns this failure.
+      if (_ownsData(owner, data)) _failOwner(owner);
+    } finally {
+      if (!retained) {
+        final wasCurrent = _ownsData(owner, data);
+        data.close(); // Only this attempt's handles, even after a rebind.
+        if (data.cleanupError != null && wasCurrent && _owns(owner) &&
+            identical(owner.data, data) &&
+            _sessionEpoch == data.generation) {
+          _failOwner(owner);
+        }
+      }
+    }
+  }
+
+  void _refreshData(_MoodRouteOwner owner, _MoodRouteData data) {
+    _outsideBuild(owner, () {
+      if (_ownsData(owner, data)) setState(() {});
+    }, current: () => _ownsData(owner, data));
+  }
+
+  void _retry(_MoodRouteOwner failed) {
+    if (!_isOwner(failed) || !_routeError) return;
+    final container = failed.container;
+    _releaseOwner();
+    final owner = _MoodRouteOwner(container);
+    _owner = owner;
+    setState(() {});
+    _outsideBuild(owner, () => _bindSession(owner, retry: true));
+  }
+
+  @override
+  void dispose() {
+    _releaseOwner();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final owner = _owner;
+    if (_routeError && owner != null) {
+      final l10n = AppLocalizations.of(context)!;
+      return GlassScreenScaffold(
+        title: l10n.todayMoodTitle,
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: GlassSection(
+            key: const ValueKey('mood-route-bind-error'),
+            child: Row(
+              children: [
+                Expanded(child: Text(l10n.error, style: LifeType.body(context))),
+                TextButton(
+                  key: const ValueKey('mood-route-bind-retry'),
+                  onPressed: () => _retry(owner),
+                  child: Text(l10n.brainMoodRetry),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    final session = _sessionValue;
+    if (!_ready || session == null || !session.isCurrent) {
+      return const SizedBox.shrink();
+    }
+    return KeyedSubtree(
+      key: ObjectKey(session),
+      child: _MoodTrackerBody(
+        todayState: _todayValue,
+        historyState: _historyValue,
+      ),
+    );
+  }
 }
 
 class _MoodTrackerBody extends ConsumerStatefulWidget {
-  const _MoodTrackerBody();
+  const _MoodTrackerBody({
+    required this.todayState,
+    required this.historyState,
+  });
+
+  final AsyncValue<MoodEntry?> todayState;
+  final AsyncValue<List<MoodEntry>> historyState;
 
   @override
   ConsumerState<_MoodTrackerBody> createState() => _MoodTrackerScreenState();
 }
 
+enum _MoodFormLoadState { loading, error, ready }
+
 class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
     with SingleTickerProviderStateMixin, BrainPrivateState {
   int _selectedMood = 3; // 1-5 scale, default Normal
   double _energyLevel = 5.0;
-  double _anxietyLevel = 3.0;
+  int? _anxietyLevel;
   final Set<String> _selectedEmotions = {};
   final Set<String> _selectedTriggers = {};
   final _gratitudeController = TextEditingController();
   final _journalController = TextEditingController();
   bool _saved = false;
+  bool _saving = false;
+  int _editRevision = 0;
+  int? _journalEditRevision;
+  int? _gratitudeEditRevision;
+  int? _anxietyEditRevision;
 
-  /// Bugünün kayıtlı not/şükran metni alanlara bir kez yüklendi mi?
-  /// Zorunlu: boş alan artık "sil" anlamına geliyor (bkz. `_keep`); alanları
-  /// doldurmazsak ekranı açıp mood kaydeden kullanıcı kendi notunu silerdi.
-  bool _notesHydrated = false;
+  // A successful null result is ready too. A loading/error result is never
+  // permission to interpret empty controllers as an intentional deletion.
+  // The route's session boundary remounts this state on reset/owner revocation.
+  bool _initialLoadComplete = false;
+
+  bool get _canSave =>
+      brainIsCurrent && _initialLoadComplete && !_saving && !_saved;
+
+  void _edit(
+    VoidCallback change, {
+    bool journal = false,
+    bool gratitude = false,
+    bool anxiety = false,
+  }) {
+    if (!brainIsCurrent) return;
+    setState(() {
+      change();
+      _editRevision++;
+      if (journal) _journalEditRevision = _editRevision;
+      if (gratitude) _gratitudeEditRevision = _editRevision;
+      if (anxiety) _anxietyEditRevision = _editRevision;
+      _saved = false;
+    });
+  }
 
   late AnimationController _saveAnimController;
   late Animation<double> _saveScaleAnim;
@@ -99,20 +479,71 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
 
   @override
   Widget build(BuildContext context) {
-    final todayState = ref.watch(moodTodayProvider);
+    final todayState = widget.todayState;
     // Riverpod retains previous data during reload. It must not rehydrate
     // the freshly cleared text controllers after a privacy reset.
-    final today = todayState.isLoading ? null : todayState.value;
-    if (!_notesHydrated && today != null) {
-      _notesHydrated = true;
-      _journalController.text = today.note ?? '';
-      _gratitudeController.text = today.gratitude ?? '';
+    if (!_initialLoadComplete &&
+        !todayState.isLoading &&
+        !todayState.hasError &&
+        todayState.hasValue) {
+      _initialLoadComplete = true;
+      final today = todayState.value;
+      // Hydrate each untouched field independently. A late read or retry must
+      // never replace a draft, including an explicitly cleared dirty field.
+      if (_journalEditRevision == null) {
+        _journalController.text = today?.note ?? '';
+      }
+      if (_gratitudeEditRevision == null) {
+        _gratitudeController.text = today?.gratitude ?? '';
+      }
+      if (_anxietyEditRevision == null) _anxietyLevel = today?.anxiety;
     }
+    final loadState = _initialLoadComplete
+        ? _MoodFormLoadState.ready
+        : todayState.hasError && !todayState.isLoading
+            ? _MoodFormLoadState.error
+            : _MoodFormLoadState.loading;
     return GlassScreenScaffold(
       title: AppLocalizations.of(context)!.todayMoodTitle,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
+          if (loadState != _MoodFormLoadState.ready) ...[
+            GlassSection(
+              key: ValueKey(loadState == _MoodFormLoadState.loading
+                  ? 'mood-form-loading'
+                  : 'mood-form-load-error'),
+              child: Row(
+                children: [
+                  if (loadState == _MoodFormLoadState.loading) ...[
+                    const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                    const SizedBox(width: 12),
+                  ],
+                  Expanded(
+                    child: Text(
+                      loadState == _MoodFormLoadState.loading
+                          ? AppLocalizations.of(context)!.loading
+                          : AppLocalizations.of(context)!.error,
+                      style: LifeType.body(context),
+                    ),
+                  ),
+                  if (loadState == _MoodFormLoadState.error)
+                    TextButton(
+                      key: const ValueKey('mood-form-retry'),
+                      onPressed: () {
+                        if (brainIsCurrent) ref.invalidate(moodTodayProvider);
+                      },
+                      child: Text(AppLocalizations.of(context)!.brainMoodRetry),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
           // 7-day trend mini chart
           _buildTrendChart(context),
           const SizedBox(height: 20),
@@ -134,7 +565,7 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
               max: 10,
               divisions: 9,
               activeColor: LifePalette.of(context).accent,
-              onChanged: (v) => setState(() => _energyLevel = v),
+              onChanged: (v) => _edit(() => _energyLevel = v),
             ),
           ),
           const SizedBox(height: 12),
@@ -144,16 +575,31 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
             child: _buildSlider(
               context: context,
               label: AppLocalizations.of(context)!.todayMoodAnxietyLevel,
-              value: _anxietyLevel,
+              sliderKey: const ValueKey('mood-form-anxiety'),
+              value: _anxietyLevel?.toDouble() ?? 3.0,
+              valueLabel: '${_anxietyLevel ?? '—'}/10',
               min: 1,
               max: 10,
               divisions: 9,
-              activeColor: _anxietyLevel > 7
+              activeColor: _anxietyLevel == null
+                  ? LifePalette.of(context).inkSecondary
+                  : _anxietyLevel! > 7
                   ? LifePalette.of(context).danger
-                  : _anxietyLevel > 4
+                  : _anxietyLevel! > 4
                   ? LifePalette.of(context).warning
                   : LifePalette.of(context).success,
-              onChanged: (v) => setState(() => _anxietyLevel = v),
+              onChanged: (v) =>
+                  _edit(() => _anxietyLevel = v.round(), anxiety: true),
+              // A deliberate selection of the placeholder position (3) also
+              // counts, even when Slider suppresses an unchanged onChanged.
+              onChangeEnd: (v) {
+                if (_anxietyEditRevision == null || _anxietyLevel != v.round()) {
+                  _edit(() => _anxietyLevel = v.round(), anxiety: true);
+                }
+              },
+              semanticFormatter: (v) => _anxietyLevel == null && v == 3
+                  ? '—/10'
+                  : '${v.round()}/10',
             ),
           ),
           const SizedBox(height: 16),
@@ -177,7 +623,7 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
                           context: context,
                           label: _emotionLabel(context, e),
                           selected: _selectedEmotions.contains(e),
-                          onTap: () => setState(() {
+                          onTap: () => _edit(() {
                             if (_selectedEmotions.contains(e)) {
                               _selectedEmotions.remove(e);
                             } else {
@@ -213,7 +659,7 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
                           context: context,
                           label: _triggerLabel(context, t),
                           selected: _selectedTriggers.contains(t),
-                          onTap: () => setState(() {
+                          onTap: () => _edit(() {
                             if (_selectedTriggers.contains(t)) {
                               _selectedTriggers.remove(t);
                             } else {
@@ -241,7 +687,9 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
                 ),
                 const SizedBox(height: 8),
                 TextField(
+                  key: const ValueKey('mood-form-gratitude'),
                   controller: _gratitudeController,
+                  onChanged: (_) => _edit(() {}, gratitude: true),
                   maxLines: 2,
                   style: LifeType.body(context),
                   decoration: InputDecoration(
@@ -271,7 +719,9 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
                 ),
                 const SizedBox(height: 8),
                 TextField(
+                  key: const ValueKey('mood-form-journal'),
                   controller: _journalController,
+                  onChanged: (_) => _edit(() {}, journal: true),
                   maxLines: 4,
                   style: LifeType.body(context),
                   decoration: InputDecoration(
@@ -296,6 +746,7 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
             child: SizedBox(
               width: double.infinity,
               child: ElevatedButton(
+                key: const ValueKey('mood-form-save'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: _saved
                       ? LifePalette.of(context).bgInset
@@ -309,19 +760,27 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
                     borderRadius: BorderRadius.circular(10),
                   ),
                 ),
-                onPressed: _saved ? null : _save,
+                onPressed: _canSave ? _save : null,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    if (_saved)
+                    if (_saving)
+                      const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    else if (_saved)
                       const Icon(Icons.check_circle, size: 20)
                     else
                       const Icon(Icons.save_outlined, size: 20),
                     const SizedBox(width: 8),
                     Text(
-                      _saved
-                          ? AppLocalizations.of(context)!.todaySaved
-                          : AppLocalizations.of(context)!.todaySaveButton,
+                      _saving
+                          ? AppLocalizations.of(context)!.loading
+                          : _saved
+                              ? AppLocalizations.of(context)!.todaySaved
+                              : AppLocalizations.of(context)!.todaySaveButton,
                       style: LifeType.body(
                         context,
                       ).copyWith(fontWeight: FontWeight.w600),
@@ -350,7 +809,7 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
     ];
 
     // Real mood history (last 30 days). Empty when nothing has been logged.
-    final historyAsync = ref.watch(moodHistoryProvider);
+    final historyAsync = widget.historyState;
 
     return GlassSection(
       child: Column(
@@ -380,6 +839,7 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
               // Map logged moods to their day (yyyy-mm-dd) for fast lookup.
               final byDay = <String, int>{};
               for (final e in entries) {
+                if (e.mood == 0) continue;
                 final key = _dayKey(e.date);
                 byDay.putIfAbsent(key, () => e.mood.clamp(0, 5));
               }
@@ -394,66 +854,103 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
               final now = DateTime.now();
               final windowDays = <String>[];
               final windowData = <int>[];
-              for (var i = 6; i >= 0; i--) {
-                final d = DateTime(
-                  now.year,
-                  now.month,
-                  now.day,
-                ).subtract(Duration(days: i));
+              for (final d in moodTrendCalendarWindow(now)) {
                 windowDays.add(days[d.weekday - 1]);
                 windowData.add(byDay[_dayKey(d)] ?? 0);
               }
 
-              return SizedBox(
-                height: 80,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: List.generate(7, (i) {
-                    final val = windowData[i];
-                    final isToday = i == 6;
-                    final barHeight = val > 0
-                        ? (val / 5 * 56).clamp(8.0, 56.0)
-                        : 8.0;
-                    final color = val > 0
-                        ? _moodColors[val - 1]
-                        : LifePalette.of(context).line;
-                    return Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        if (val > 0)
-                          Text(
-                            _moodEmojis[val - 1],
+              // Natural-height text rows surround a fixed 56px plot area.
+              // Seven equal day slots keep bars and labels aligned when text
+              // grows or labels wrap; the ListView provides vertical room.
+              return Column(
+                key: const ValueKey('mood-week-trend'),
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ExcludeSemantics(
+                    child: Row(
+                      children: List.generate(7, (i) {
+                        final val = windowData[i];
+                        return Expanded(
+                          child: Text(
+                            val > 0 ? _moodEmojis[val - 1] : '',
+                            key: ValueKey('mood-trend-emoji-$i'),
+                            textAlign: TextAlign.center,
                             style: const TextStyle(fontSize: 14),
                           ),
-                        const SizedBox(height: 4),
-                        Container(
-                          width: 22,
-                          height: barHeight,
-                          decoration: BoxDecoration(
-                            color: isToday
-                                ? color
-                                : color.withValues(alpha: val > 0 ? 0.5 : 1.0),
-                            borderRadius: BorderRadius.circular(4),
+                        );
+                      }),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  SizedBox(
+                    height: 56,
+                    child: Row(
+                      key: const ValueKey('mood-trend-bars'),
+                      children: List.generate(7, (i) {
+                        final val = windowData[i];
+                        final isToday = i == 6;
+                        final barHeight = val > 0
+                            ? (val / 5 * 56).clamp(8.0, 56.0)
+                            : 8.0;
+                        final color = val > 0
+                            ? _moodColors[val - 1]
+                            : LifePalette.of(context).line;
+                        return Expanded(
+                          // Keep one accessible observation per day even
+                          // though the visual text occupies separate rows.
+                          child: Semantics(
+                            key: ValueKey('mood-trend-observation-$i'),
+                            container: true,
+                            label: windowDays[i],
+                            value: val > 0 ? _moodEmojis[val - 1] : null,
+                            child: Align(
+                              alignment: Alignment.bottomCenter,
+                              child: Container(
+                                key: ValueKey('mood-trend-bar-$i'),
+                                width: 22,
+                                height: barHeight,
+                                decoration: BoxDecoration(
+                                  color: isToday
+                                      ? color
+                                      : color.withValues(
+                                          alpha: val > 0 ? 0.5 : 1.0,
+                                        ),
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          windowDays[i],
-                          style: LifeType.caption(context).copyWith(
-                            color: isToday
-                                ? LifePalette.of(context).inkPrimary
-                                : LifePalette.of(context).inkTertiary,
-                            fontSize: 10,
-                            fontWeight: isToday
-                                ? FontWeight.w600
-                                : FontWeight.w400,
+                        );
+                      }),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  ExcludeSemantics(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: List.generate(7, (i) {
+                        final isToday = i == 6;
+                        return Expanded(
+                          child: Text(
+                            windowDays[i],
+                            key: ValueKey('mood-trend-label-$i'),
+                            textAlign: TextAlign.center,
+                            style: LifeType.caption(context).copyWith(
+                              color: isToday
+                                  ? LifePalette.of(context).inkPrimary
+                                  : LifePalette.of(context).inkTertiary,
+                              fontSize: 10,
+                              fontWeight: isToday
+                                  ? FontWeight.w600
+                                  : FontWeight.w400,
+                            ),
                           ),
-                        ),
-                      ],
-                    );
-                  }),
-                ),
+                        );
+                      }),
+                    ),
+                  ),
+                ],
               );
             },
           ),
@@ -468,12 +965,11 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
   /// v2 L-034/L-039 — günlük metninin GÖRÜNÜR yüzeyi.
   ///
   /// İki kaynak besler: kullanıcının bu ekranda yazdığı günlük/şükran notu ve
-  /// Daylio içe aktarımıyla gelen yılların günlüğü. Notu olmayan gün hiç
-  /// listelenmez (boş satır gürültüsü yok); hiç not yoksa bölüm tamamen
-  /// gizlenir — "yakında" tarzı boş vaat gösterilmez.
+  /// Daylio içe aktarımıyla gelen yılların günlüğü ve günlük kaygı ölçümü.
+  /// Not veya kaygı ölçümü yoksa bölüm tamamen gizlenir.
   Widget _buildRecentNotes(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final historyAsync = ref.watch(moodHistoryProvider);
+    final historyAsync = widget.historyState;
     if (historyAsync.isLoading) return const SizedBox.shrink();
 
     final entries =
@@ -481,7 +977,8 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
             ?.where(
               (e) =>
                   (e.note?.isNotEmpty ?? false) ||
-                  (e.gratitude?.isNotEmpty ?? false),
+                  (e.gratitude?.isNotEmpty ?? false) ||
+                  e.anxiety != null,
             )
             .take(10)
             .toList() ??
@@ -505,11 +1002,13 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      _moodEmojis[(e.mood - 1).clamp(0, 4)],
-                      style: const TextStyle(fontSize: 18),
-                    ),
-                    const SizedBox(width: 10),
+                    if (e.mood > 0) ...[
+                      Text(
+                        _moodEmojis[(e.mood - 1).clamp(0, 4)],
+                        style: const TextStyle(fontSize: 18),
+                      ),
+                      const SizedBox(width: 10),
+                    ],
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -518,6 +1017,14 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
                             '${e.date.day.toString().padLeft(2, '0')}.${e.date.month.toString().padLeft(2, '0')}.${e.date.year}',
                             style: LifeType.caption(context),
                           ),
+                          if (e.anxiety != null) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              '${l10n.todayMoodAnxietyLevel}: ${e.anxiety}/10',
+                              key: ValueKey('mood-history-anxiety-${_dayKey(e.date)}'),
+                              style: LifeType.body(context),
+                            ),
+                          ],
                           if (e.note != null) ...[
                             const SizedBox(height: 2),
                             Text(e.note!, style: LifeType.body(context)),
@@ -561,49 +1068,56 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
             style: LifeType.sectionLabel(context),
           ),
           const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: List.generate(5, (i) {
-              final mood = i + 1;
-              final isSelected = _selectedMood == mood;
-              return GestureDetector(
-                onTap: () => setState(() => _selectedMood = mood),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: isSelected
-                        ? _moodColors[i].withValues(alpha: 0.15)
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(10),
-                    border: isSelected
-                        ? Border.all(color: _moodColors[i], width: 2)
-                        : Border.all(color: Colors.transparent, width: 2),
-                  ),
-                  child: Column(
-                    children: [
-                      Text(
-                        _moodEmojis[i],
-                        style: TextStyle(fontSize: isSelected ? 36 : 28),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        moodLabels[i],
-                        style: LifeType.caption(context).copyWith(
-                          color: isSelected
-                              ? _moodColors[i]
-                              : LifePalette.of(context).inkTertiary,
-                          fontSize: 10,
-                          fontWeight: isSelected
-                              ? FontWeight.w600
-                              : FontWeight.w400,
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceEvenly,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: List.generate(5, (i) {
+                final mood = i + 1;
+                final isSelected = _selectedMood == mood;
+                return GestureDetector(
+                  key: ValueKey('mood-form-mood-$mood'),
+                  onTap: () => _edit(() => _selectedMood = mood),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? _moodColors[i].withValues(alpha: 0.15)
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(10),
+                      border: isSelected
+                          ? Border.all(color: _moodColors[i], width: 2)
+                          : Border.all(color: Colors.transparent, width: 2),
+                    ),
+                    child: Column(
+                      children: [
+                        Text(
+                          _moodEmojis[i],
+                          style: TextStyle(fontSize: isSelected ? 36 : 28),
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 4),
+                        Text(
+                          moodLabels[i],
+                          style: LifeType.caption(context).copyWith(
+                            color: isSelected
+                                ? _moodColors[i]
+                                : LifePalette.of(context).inkTertiary,
+                            fontSize: 10,
+                            fontWeight: isSelected
+                                ? FontWeight.w600
+                                : FontWeight.w400,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              );
-            }),
+                );
+              }),
+            ),
           ),
         ],
       ),
@@ -619,35 +1133,45 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
     required int divisions,
     required Color activeColor,
     required ValueChanged<double> onChanged,
+    Key? sliderKey,
+    String? valueLabel,
+    ValueChanged<double>? onChangeEnd,
+    SemanticFormatterCallback? semanticFormatter,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              label,
-              style: LifeType.body(
-                context,
-              ).copyWith(fontSize: 15, fontWeight: FontWeight.w600),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: activeColor.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(8),
+        SizedBox(
+          width: double.infinity,
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              Text(
+                label,
+                style: LifeType.body(
+                  context,
+                ).copyWith(fontSize: 15, fontWeight: FontWeight.w600),
               ),
-              child: Text(
-                '${value.toInt()}/10',
-                style: LifeType.numCaption(context).copyWith(
-                  color: activeColor,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13,
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: activeColor.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  valueLabel ?? '${value.toInt()}/10',
+                  style: LifeType.numCaption(context).copyWith(
+                    color: activeColor,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         const SizedBox(height: 8),
         SliderTheme(
@@ -659,11 +1183,14 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
             trackHeight: 4,
           ),
           child: Slider(
+            key: sliderKey,
             value: value,
             min: min,
             max: max,
             divisions: divisions,
+            semanticFormatterCallback: semanticFormatter,
             onChanged: onChanged,
+            onChangeEnd: onChangeEnd,
           ),
         ),
       ],
@@ -784,41 +1311,56 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
   }
 
   Future<void> _save() async {
-    if (!brainIsCurrent) return;
+    // This synchronous guard also rejects two taps before the next rebuild.
+    if (!_canSave) return;
     // Persist to the brain (mood + energy measurement cells). Emotions and
     // triggers are stored as `factors` so the correlation engine can use them.
     // Energy slider is 1-10; the brain stores a 1-5 scale, so map it.
     final energy1to5 = ((_energyLevel / 2).round()).clamp(1, 5);
     final factors = <String>[..._selectedEmotions, ..._selectedTriggers];
+    final revision = _editRevision;
+    final journalRevision = _journalEditRevision;
+    final gratitudeRevision = _gratitudeEditRevision;
+    final anxietyRevision = _anxietyEditRevision;
+    final snapshot = MoodEntry(
+      mood: _selectedMood.clamp(1, 5),
+      energy: energy1to5,
+      anxiety: anxietyRevision == null ? null : _anxietyLevel,
+      factors: factors,
+      date: DateTime.now(),
+      // null means untouched/preserve. A dirty empty string is a deliberate
+      // deletion. Capture text once; editing during IO belongs to the next save.
+      note: journalRevision == null ? null : _journalController.text.trim(),
+      gratitude:
+          gratitudeRevision == null ? null : _gratitudeController.text.trim(),
+    );
+    setState(() => _saving = true);
 
     try {
-      await ref
-          .read(moodBrainControllerProvider)
-          .submit(
-            MoodEntry(
-              mood: _selectedMood.clamp(1, 5),
-              energy: energy1to5,
-              factors: factors,
-              date: DateTime.now(),
-              // v2 L-039 — bu iki alan EKRANDA VARDI ama hiçbir yere
-              // yazılmıyordu: kullanıcı yazıyor, "Kaydedildi" görüyor, metin
-              // uçuyordu. Artık gün hücresinde saklanıyor ve aşağıdaki
-              // "son girişler" bölümünde görünüyor.
-              note: _journalController.text.trim(),
-              gratitude: _gratitudeController.text.trim(),
-            ),
-          );
+      await ref.read(moodBrainControllerProvider).submit(snapshot);
+      if (!mounted || !brainIsCurrent) return;
       // Refresh today's entry + the trend chart.
       ref.invalidate(moodTodayProvider);
       ref.invalidate(moodHistoryProvider);
       // NOT: alanlar TEMİZLENMEZ — boş alan artık "sil" demek. Alanlar
       // bugünün kaydını gösterir; kullanıcı silmek isterse kendisi temizler.
 
-      if (!mounted || !brainIsCurrent) return;
-      _saveAnimController.forward().then((_) {
-        _saveAnimController.reverse();
+      setState(() {
+        _saving = false;
+        // Clear only the field edit that this snapshot actually committed.
+        if (_journalEditRevision == journalRevision) _journalEditRevision = null;
+        if (_gratitudeEditRevision == gratitudeRevision) {
+          _gratitudeEditRevision = null;
+        }
+        if (_anxietyEditRevision == anxietyRevision) _anxietyEditRevision = null;
+        _saved = _editRevision == revision;
       });
-      setState(() => _saved = true);
+      // The snapshot was saved, but a newer draft is still pending. Do not
+      // label that new draft Saved or change/clear any of its controls.
+      if (!_saved) return;
+      _saveAnimController.forward().then((_) {
+        if (brainIsCurrent) _saveAnimController.reverse();
+      });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -836,6 +1378,7 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
       );
     } catch (_) {
       if (!mounted || !brainIsCurrent) return;
+      setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(

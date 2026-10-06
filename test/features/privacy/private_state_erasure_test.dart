@@ -152,7 +152,9 @@ class _DelayedCaptureApply extends QuickCaptureApplyService {
   final entered = Completer<void>();
   final release = Completer<int>();
   @override
-  Future<int> apply(List<CapturedEntry> entries, DateTime date) {
+  Future<int> apply(List<CapturedEntry> entries, DateTime date, {
+    String? currencyCode,
+  }) {
     entered.complete();
     return release.future;
   }

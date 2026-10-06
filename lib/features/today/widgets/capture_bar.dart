@@ -6,6 +6,7 @@ import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/features/brain/mood_brain_controller.dart';
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
+import 'package:lifeos/features/finance/domain/services/currency_service.dart';
 import 'package:lifeos/features/today/data/capture_event_store.dart';
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
@@ -77,9 +78,7 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
     final parsed = parseQuickCapture(text);
     if (parsed.isEmpty) return;
 
-    // Onay sayfası tutarları kullanıcının GERÇEK para birimiyle göstersin.
-    // Parser dahili olarak `unit: 'tl'` üretiyor; sabit "tl" basmak İngilizce
-    // arayüzde Today ekranındaki "$" ile çelişiyordu.
+    final needsCurrency = parsed.any(captureNeedsCurrencyContext);
     final symbol = ref.read(currencySymbolProvider).value ?? r'$';
     // Keep one confirmation per draft, and bind it to the day currently
     // displayed in Today rather than the wall clock after confirmation.
@@ -87,22 +86,42 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
     setState(() => _busy = true);
     var applyStarted = false;
     try {
+      final currencyCode = needsCurrency
+          ? await ref.refresh(currencyCodeProvider.future)
+          : null;
+      if (!mounted || !current()) return;
       final selected = await CaptureConfirmSheet.show(
         context,
         parsed,
-        currencySymbol: symbol,
+        currencySymbol: currencyCode == null
+            ? symbol
+            : CurrencyService.symbol(currencyCode),
+        currencyCode: currencyCode,
       );
       if (!mounted || !current()) return;
       if (selected == null) {
         return; // Cancel preserves the draft and permits a corrected retry.
       }
       final writableCount = parsed
-          .where((e) => e.type != CaptureType.unknown && e.amount != null)
+          .where((e) => e.type != CaptureType.unknown &&
+              e.amount != null && captureCurrencyMatches(e, currencyCode))
           .length;
+      // Re-read the actual profile after approval. A changed currency must not
+      // reinterpret the approved explicit amount as the new profile currency.
+      final applyCurrency = selected.any(captureNeedsCurrencyContext)
+          ? await ref.refresh(currencyCodeProvider.future)
+          : null;
+      if (!mounted || !current()) return;
+      // Revalidate the WHOLE selected batch before any sink. Skipping only a
+      // mismatched finance row could save another row and clear its draft.
+      if (selected.any((entry) =>
+          !captureCurrencyMatches(entry, applyCurrency))) {
+        throw StateError('Capture currency changed before apply');
+      }
       applyStarted = true;
       final written = await ref
           .read(quickCaptureApplyProvider)
-          .apply(selected, date);
+          .apply(selected, date, currencyCode: applyCurrency);
       if (!mounted || !current()) return;
 
       // Yerel kalite defteri (cihazdan çıkmaz): parser nerede zayıf kaldı?
