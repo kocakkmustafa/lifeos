@@ -32,7 +32,9 @@ class EncryptionKeyManager {
   static const String _devMacosKey =
       'AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=';
 
-  static FlutterSecureStorage _storage = const FlutterSecureStorage();
+  static FlutterSecureStorage _storage = const FlutterSecureStorage(
+    aOptions: AndroidOptions(resetOnError: false),
+  );
 
   /// Sets a custom storage instance (for testing).
   @visibleForTesting

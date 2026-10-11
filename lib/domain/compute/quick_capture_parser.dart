@@ -51,6 +51,14 @@ class CapturedEntry {
   });
 }
 
+/// Mood capture uses the existing discrete 1-5 scale at every input boundary.
+/// A fractional value must never be previewed and then silently truncated.
+bool isValidMoodCaptureAmount(double amount) =>
+    amount.isFinite &&
+    amount >= 1 &&
+    amount <= 5 &&
+    amount == amount.truncateToDouble();
+
 /// Tek satırlık serbest girdiyi parçalara ayırır ve her parçayı sınıflar.
 /// Parça ayırıcıları: virgül (ondalık "7,5" HARİÇ — rakamlar arasındaki
 /// virgül bölmez), orta nokta, noktalı virgül, satır sonu, " ve ".
@@ -68,47 +76,192 @@ List<CapturedEntry> parseQuickCapture(String input) {
 // sınırı YANLIŞ çalışır ("çay", "maaş" kaçar). Bu yüzden sınırlar, Türkçe
 // harf sınıfıyla elle kurulur (T13 korpusunun yakaladığı gerçek hata).
 const String _ltr = r'a-zA-ZçğıiİöşüÇĞIÖŞÜ';
-RegExp _kw(String alts) => RegExp('(?<![$_ltr])(?:$alts)(?![$_ltr])', caseSensitive: false);
+RegExp _kw(String alts) =>
+    RegExp('(?<![$_ltr])(?:$alts)(?![$_ltr])', caseSensitive: false);
 
-final _currency = RegExp('(?<![$_ltr])(tl|lira|try|usd|eur)(?![$_ltr])|[₺\$€]',
-    caseSensitive: false);
+final _currency = RegExp(
+  '(?<![$_ltr])(tl|lira|try|usd|eur)(?![$_ltr])|[₺\$€]',
+  caseSensitive: false,
+);
+// Known currency markers outside the parser's TRY/USD/EUR vocabulary must
+// not fall through to a bare amount or a caffeine count.
+final _unsupportedCurrency = RegExp(
+  '(?<![$_ltr])(gbp|jpy|chf|cad|aud|sek|nok|dkk|pln|czk|huf|ron|inr|cny|'
+  'krw|brl|mxn|zar|sgd|hkd|nzd|aed|sar|rub)(?![$_ltr])|[£¥₹₩]|'
+  r'(?<![a-zA-Z])(C|A|R|NZ|HK|SG)\$',
+  caseSensitive: false,
+);
+// Explicit currency is still present in raw text until persistence. Validate
+// its identity rather than interpreting every marker as the profile currency.
+Set<String> _explicitCurrencyCodes(String raw) => {
+  for (final match in _currency.allMatches(raw))
+    switch (match.group(0)!.toLowerCase()) {
+      'tl' || 'lira' || 'try' || '₺' => 'TRY',
+      'usd' || r'$' => 'USD',
+      'eur' || '€' => 'EUR',
+      _ => throw StateError('Unrecognized currency regex match'),
+    },
+};
+
+bool captureNeedsCurrencyContext(CapturedEntry entry) =>
+    (entry.type == CaptureType.expense || entry.type == CaptureType.income) &&
+    (_currency.hasMatch(entry.raw) || _unsupportedCurrency.hasMatch(entry.raw));
+
+/// Bare finance values keep the selected-profile convention. Explicit markers
+/// require a known, matching profile code; no amount conversion is performed.
+bool captureCurrencyMatches(CapturedEntry entry, String? currencyCode) {
+  if (!captureNeedsCurrencyContext(entry)) return true;
+  if (_unsupportedCurrency.hasMatch(entry.raw)) return false;
+  final codes = _explicitCurrencyCodes(entry.raw);
+  return codes.length == 1 &&
+      currencyCode != null &&
+      codes.single == currencyCode.toUpperCase();
+}
+
 final _incomeWords = _kw(r'gelir|maaş|maas|income|salary|kazandım|kazandim');
-final _sleepWords = RegExp('(?<![$_ltr])(uyu[$_ltr]*|uyku|sleep|slept)',
-    caseSensitive: false);
+final _sleepWords = RegExp(
+  '(?<![$_ltr])(uyu[$_ltr]*|uyku|sleep|slept)',
+  caseSensitive: false,
+);
 final _waterWords = _kw(r'su|water');
-final _caffeineWords = _kw(r'kahve|coffee|kafein|caffeine|espresso|çay|cay|tea');
+final _caffeineWords = _kw(
+  r'kahve|coffee|kafein|caffeine|espresso|çay|cay|tea',
+);
 final _workoutWords = RegExp(
-    '(?<![$_ltr])(koş[$_ltr]*|kos[$_ltr]*|run|ran|yürü[$_ltr]*|yuru[$_ltr]*|walk[$_ltr]*|antrenman|workout|spor|egzersiz|exercise|gym)(?![$_ltr])',
-    caseSensitive: false);
+  '(?<![$_ltr])(koş[$_ltr]*|kos[$_ltr]*|run|ran|yürü[$_ltr]*|yuru[$_ltr]*|walk[$_ltr]*|antrenman|workout|spor|egzersiz|exercise|gym)(?![$_ltr])',
+  caseSensitive: false,
+);
 final _stepsWords = _kw(r'adım|adim|steps?');
 final _moodWords = _kw(r'mood|ruh hali|moral');
-final _hourUnits = _kw(r'saat|sa|hours?|hrs?|h');
-final _minuteUnits = _kw(r'dakika|dk|minutes?|mins?|m');
+// Match the number with its own unit, including attached units and mixed
+// durations. Looking for a unit anywhere in the segment misreads 1h30min.
+final _durationParts = RegExp(
+  r'([+−-]?(?:\d+(?:[.,]\d+)?|[.,]\d+))\s*(saat|sa|hours?|hrs?|h|dakika|dk|minutes?|mins?|m)(?![a-zA-ZçğıiİöşüÇĞIÖŞÜ])',
+  caseSensitive: false,
+);
+final _durationHours = _kw(r'saat|sa|hours?|hrs?|h');
+
+final _durationContext = _kw(
+  r'i|for|today|tonight|yesterday|last|night|this|morning|about|approximately|'
+  r'ben|bugün|bugun|dün|dun|gece|bu|sabah|boyunca|yaklaşık|yaklasik',
+);
+
+double? _durationMinutes(String raw) {
+  final parts = _durationParts.allMatches(raw).toList();
+  // A duration is either completely unit-bearing, or genuinely unitless.
+  // Permit ordinary TR/EN sentence words around it, not arbitrary leftover
+  // tokens that could be an unsupported unit. NaN fails the range check.
+  var remainder = raw
+      .replaceAll(_sleepWords, ' ')
+      .replaceAll(_workoutWords, ' ');
+  if (parts.isEmpty) {
+    if (_numbers.allMatches(raw).length != 1) return double.nan;
+    remainder = remainder.replaceAll(_numbers, ' ');
+  } else {
+    remainder = remainder.replaceAll(_durationParts, ' ');
+    if (_numbers.hasMatch(remainder)) return double.nan;
+  }
+  remainder = remainder.replaceAll(_durationContext, ' ');
+  if (remainder.replaceAll(RegExp(r'[\s.!?]'), '').isNotEmpty) {
+    return double.nan;
+  }
+  if (parts.isEmpty) return null;
+  var minutes = 0.0;
+  for (final part in parts) {
+    final value = double.parse(part.group(1)!.replaceAll(',', '.'));
+    minutes += value * (_durationHours.hasMatch(part.group(2)!) ? 60 : 1);
+  }
+  return minutes;
+}
+
 // Bitişik birimler ("1.5l", "500ml"): rakamdan sonra da eşleşir.
-final _mlUnits = RegExp('(?<![$_ltr])(ml|mililitre)(?![$_ltr])|(?<=\\d)\\s*ml(?![$_ltr])',
-    caseSensitive: false);
+final _mlUnits = RegExp(
+  '(?<![$_ltr])(ml|mililitre)(?![$_ltr])|(?<=\\d)\\s*ml(?![$_ltr])',
+  caseSensitive: false,
+);
 final _literUnits = RegExp(
-    '(?<![$_ltr])(litre|liters?|lt)(?![$_ltr])|(?<=\\d)\\s*(l|lt)(?![$_ltr])',
-    caseSensitive: false);
+  '(?<![$_ltr])(litre|liters?|lt)(?![$_ltr])|(?<=\\d)\\s*(l|lt)(?![$_ltr])',
+  caseSensitive: false,
+);
 final _glassUnits = _kw(r'bardak|glass(es)?');
+
+final _numbers = RegExp(r'[+−-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)');
 
 /// İlk sayıyı yakalar (TR ondalık virgülü desteklenir: "1,5" → 1.5).
 double? _firstNumber(String s) {
-  final m = RegExp(r'(\d+(?:[.,]\d+)?)').firstMatch(s);
+  final m = _numbers.firstMatch(s);
   if (m == null) return null;
-  return double.tryParse(m.group(1)!.replaceAll(',', '.'));
+  return double.tryParse(m.group(0)!.replaceAll(',', '.').replaceAll('−', '-'));
+}
+
+final _waterContext = _kw(
+  r'i|drank|drink|of|for|today|yesterday|about|approximately|'
+  r'ben|içtim|ictim|bugün|bugun|dün|dun|yaklaşık|yaklasik',
+);
+
+double? _waterMilliliters(String raw, double? number) {
+  if (number == null || !number.isFinite || number <= 0 ||
+      _numbers.allMatches(raw).length != 1) {
+    return null;
+  }
+  final ml = _mlUnits.hasMatch(raw);
+  final liters = _literUnits.hasMatch(raw);
+  final glasses = _glassUnits.hasMatch(raw);
+  if ([ml, liters, glasses].where((unit) => unit).length > 1) {
+    return null;
+  }
+  final remainder = raw
+      .replaceAll(_waterWords, ' ')
+      .replaceAll(_mlUnits, ' ')
+      .replaceAll(_literUnits, ' ')
+      .replaceAll(_glassUnits, ' ')
+      .replaceAll(_numbers, ' ')
+      .replaceAll(_waterContext, ' ')
+      .replaceAll(RegExp(r'[\s.!?]'), '');
+  // A remaining token can be an unsupported unit; never guess milliliters.
+  if (remainder.isNotEmpty) return null;
+  final normalized = liters
+      ? number * 1000
+      : glasses
+          ? number * 250
+          : ml
+              ? number
+              : number <= 10
+                  ? number * 250
+                  : number;
+  // A finite input can overflow when scaled to milliliters. Never preview or
+  // persist a non-finite/non-positive normalized measurement.
+  return normalized.isFinite && normalized > 0 ? normalized : null;
 }
 
 CapturedEntry _parseSegment(String raw) {
   final n = _firstNumber(raw);
   final hasCurrency = _currency.hasMatch(raw);
+  if (_unsupportedCurrency.hasMatch(raw) ||
+      _explicitCurrencyCodes(raw).length > 1) {
+    return CapturedEntry(type: CaptureType.unknown, raw: raw);
+  }
+  // A signed or zero quantity must not become a positive measurement (or
+  // the default one coffee). Unknown remains visible and cannot be saved.
+  if (RegExp(r'[-−]\s*(?:\d|[.,]\d)').hasMatch(raw) ||
+      (n != null &&
+          n <= 0 &&
+          !((_sleepWords.hasMatch(raw) || _workoutWords.hasMatch(raw)) &&
+              (_durationMinutes(raw) ?? 0) > 0))) {
+    return CapturedEntry(type: CaptureType.unknown, raw: raw);
+  }
 
   // 1) Uyku — "8 saat uyudum" / "slept 7.5h" / "uyku 8".
   if (_sleepWords.hasMatch(raw)) {
-    final hours = n;
+    final duration = _durationMinutes(raw);
+    final hours = duration == null ? n : duration / 60;
     if (hours != null && hours > 0 && hours <= 24) {
       return CapturedEntry(
-          type: CaptureType.sleep, amount: hours, unit: 'saat', raw: raw);
+        type: CaptureType.sleep,
+        amount: hours,
+        unit: 'saat',
+        raw: raw,
+      );
     }
     return CapturedEntry(type: CaptureType.unknown, raw: raw);
   }
@@ -116,48 +269,46 @@ CapturedEntry _parseSegment(String raw) {
   // 2) Adım — "8000 adım" / "steps 12000".
   if (_stepsWords.hasMatch(raw) && n != null && n >= 1) {
     return CapturedEntry(
-        type: CaptureType.steps, amount: n, unit: 'adım', raw: raw);
+      type: CaptureType.steps,
+      amount: n,
+      unit: 'adım',
+      raw: raw,
+    );
   }
 
-  // 3) Mood — "mood 4" / "ruh hali 3" (yalnız 1-5).
-  if (_moodWords.hasMatch(raw) && n != null && n >= 1 && n <= 5) {
-    return CapturedEntry(type: CaptureType.mood, amount: n, raw: raw);
+  // 3) Mood — "mood 4" / "ruh hali 3" (yalnız tam sayı 1-5).
+  if (_moodWords.hasMatch(raw)) {
+    if (n != null && isValidMoodCaptureAmount(n)) {
+      return CapturedEntry(type: CaptureType.mood, amount: n, raw: raw);
+    }
+    // Invalid explicit mood must not fall through to a currency/water rule.
+    return CapturedEntry(type: CaptureType.unknown, raw: raw);
   }
 
   // 4) Su — "su 500" (ml varsayılır) / "2 litre su" / "3 bardak su".
   if (_waterWords.hasMatch(raw) && !hasCurrency) {
-    if (n == null) {
-      // "su" tek başına → 1 bardak varsayımı YOK; belirsiz bırak.
+    final ml = _waterMilliliters(raw, n);
+    if (ml == null) {
       return CapturedEntry(type: CaptureType.unknown, raw: raw);
     }
-    double ml;
-    if (_literUnits.hasMatch(raw) && !_mlUnits.hasMatch(raw)) {
-      ml = n * 1000;
-    } else if (_glassUnits.hasMatch(raw)) {
-      ml = n * 250; // 1 bardak ≈ 250 ml (belgeli varsayım)
-    } else if (_mlUnits.hasMatch(raw)) {
-      ml = n;
-    } else {
-      // Çıplak sayı: ≤10 → bardak sayısıdır ("2 su"), >10 → ml ("su 500").
-      ml = n <= 10 ? n * 250 : n;
-    }
     return CapturedEntry(
-        type: CaptureType.water, amount: ml, unit: 'ml', raw: raw);
+      type: CaptureType.water,
+      amount: ml,
+      unit: 'ml',
+      raw: raw,
+    );
   }
 
   // 5) Egzersiz — "30dk koşu" / "run 45 min" (süre dakika).
   if (_workoutWords.hasMatch(raw) && !hasCurrency) {
-    double? minutes;
-    if (n != null) {
-      if (_hourUnits.hasMatch(raw) && !_minuteUnits.hasMatch(raw)) {
-        minutes = n * 60;
-      } else {
-        minutes = n; // birim yoksa dk varsay (yaygın kullanım)
-      }
-    }
+    final minutes = _durationMinutes(raw) ?? n;
     if (minutes != null && minutes > 0 && minutes <= 24 * 60) {
       return CapturedEntry(
-          type: CaptureType.workout, amount: minutes, unit: 'dk', raw: raw);
+        type: CaptureType.workout,
+        amount: minutes,
+        unit: 'dk',
+        raw: raw,
+      );
     }
     return CapturedEntry(type: CaptureType.unknown, raw: raw);
   }
@@ -166,41 +317,66 @@ CapturedEntry _parseSegment(String raw) {
   if (_caffeineWords.hasMatch(raw)) {
     if (hasCurrency) {
       return CapturedEntry(
-          type: CaptureType.expense, amount: n, unit: 'tl', raw: raw);
+        type: CaptureType.expense,
+        amount: n,
+        unit: 'tl',
+        raw: raw,
+      );
     }
     if (n == null || n <= 0) {
       // "kahve" tek başına → 1 fincan.
       return CapturedEntry(
-          type: CaptureType.caffeine, amount: 1, unit: 'adet', raw: raw);
+        type: CaptureType.caffeine,
+        amount: 1,
+        unit: 'adet',
+        raw: raw,
+      );
     }
     if (n <= 10) {
       return CapturedEntry(
-          type: CaptureType.caffeine, amount: n, unit: 'adet', raw: raw);
+        type: CaptureType.caffeine,
+        amount: n,
+        unit: 'adet',
+        raw: raw,
+      );
     }
     if (n >= 20) {
       // Birimsiz büyük sayı: fiyat okuması (düşük güven — önizleme vurgular).
       return CapturedEntry(
-          type: CaptureType.expense,
-          amount: n,
-          unit: 'tl',
-          raw: raw,
-          confident: false);
+        type: CaptureType.expense,
+        amount: n,
+        unit: 'tl',
+        raw: raw,
+        confident: false,
+      );
     }
     // 10-20 arası gerçekten belirsiz.
     return CapturedEntry(
-        type: CaptureType.unknown, amount: n, raw: raw, confident: false);
+      type: CaptureType.unknown,
+      amount: n,
+      raw: raw,
+      confident: false,
+    );
   }
 
   // 7) Gelir — "maaş 85000" / "income 500".
   if (_incomeWords.hasMatch(raw) && n != null && n > 0) {
     return CapturedEntry(
-        type: CaptureType.income, amount: n, unit: 'tl', raw: raw);
+      type: CaptureType.income,
+      amount: n,
+      unit: 'tl',
+      raw: raw,
+    );
   }
 
   // 8) Harcama — para birimi işaretli her şey ("market 850 tl").
   if (hasCurrency && n != null && n > 0) {
     return CapturedEntry(
-        type: CaptureType.expense, amount: n, unit: 'tl', raw: raw);
+      type: CaptureType.expense,
+      amount: n,
+      unit: 'tl',
+      raw: raw,
+    );
   }
 
   return CapturedEntry(type: CaptureType.unknown, raw: raw);

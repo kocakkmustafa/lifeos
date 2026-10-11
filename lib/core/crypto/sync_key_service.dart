@@ -37,7 +37,9 @@ class SyncKeyUnavailableException implements Exception {
 class SyncKeyService {
   static const int currentKeyVersion = 1;
 
-  static FlutterSecureStorage _storage = const FlutterSecureStorage();
+  static FlutterSecureStorage _storage = const FlutterSecureStorage(
+    aOptions: AndroidOptions(resetOnError: false),
+  );
 
   @visibleForTesting
   static void setStorage(FlutterSecureStorage storage) {

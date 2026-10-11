@@ -7,7 +7,9 @@ import 'package:lifeos/core/storage/hive_service.dart';
 class DeviceIdService {
   DeviceIdService._();
 
-  static const _storage = FlutterSecureStorage();
+  static const _storage = FlutterSecureStorage(
+    aOptions: AndroidOptions(resetOnError: false),
+  );
   static const _key = 'lifeos_device_id';
   static const _uuid = Uuid();
   static String? _cachedId;

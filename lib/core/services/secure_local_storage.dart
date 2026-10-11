@@ -19,7 +19,7 @@ class SecureLocalStorage extends LocalStorage {
   static const String _kSessionKey = 'supabase.auth.token';
 
   static const FlutterSecureStorage _storage = FlutterSecureStorage(
-    aOptions: AndroidOptions(),
+    aOptions: AndroidOptions(resetOnError: false),
     iOptions: IOSOptions(
       accessibility: KeychainAccessibility.first_unlock_this_device,
     ),

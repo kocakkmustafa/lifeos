@@ -10,8 +10,11 @@ import 'package:lifeos/core/security/password_policy.dart';
 import 'package:lifeos/core/services/app_health_logger.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/auth_service.dart';
+import 'package:lifeos/core/services/auth_failure.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/services/sync_enabled_provider.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/features/auth/auth_failure_message.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// `/auth` — Claude Design V2.
@@ -32,6 +35,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   bool _loading = false;
+  int _operationRevision = 0;
   String? _error;
 
   /// Hata olmayan kalıcı bilgi notu (ör. "e-postanı onayla"). Yeni bir
@@ -65,6 +69,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
   @override
   void dispose() {
+    _operationRevision++;
     _passwordController.removeListener(_onPasswordChanged);
     _emailController.dispose();
     _passwordController.dispose();
@@ -82,6 +87,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   }
 
   Future<void> _handleAuth() async {
+    if (_loading) return;
     final email = _emailController.text.trim();
     final password = _passwordController.text;
     if (email.isEmpty || password.isEmpty) {
@@ -97,17 +103,22 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     setState(() {
       _loading = true;
       _notice = null;
+      _error = null;
     });
+    final revision = ++_operationRevision;
+    bool canPublish() => mounted && revision == _operationRevision;
     try {
       final authService = ref.read(authServiceProvider);
+      AuthUser? result;
       if (_mode == AuthMode.signUp) {
-        await authService.signUp(email: email, password: password);
-        if (!mounted) return;
+        result = await authService.signUp(email: email, password: password);
+        if (!mounted || !canPublish()) return;
         // Supabase e-posta onayı AÇIK: signUp user döndürür ama session
         // null kalır → kullanıcı maili onaylayana dek oturum açılmaz. Bu
         // durumda KALICI "e-postanı onayla" notu göster ve burada dur —
         // aşağıdaki temizleme/pop akışına düşersen not anında silinir.
-        if (authService.currentUser == null) {
+        if (authService.currentUser == null ||
+            result?.id != authService.currentUser?.id) {
           setState(() {
             _error = null;
             _notice = AppLocalizations.of(context)!.authConfirmEmailNotice;
@@ -115,11 +126,16 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           return;
         }
       } else {
-        await authService.signInWithPassword(email: email, password: password);
+        result = await authService.signInWithPassword(
+          email: email,
+          password: password,
+        );
       }
-      if (mounted) {
+      if (mounted && canPublish()) {
         setState(() => _error = null);
-        if (authService.currentUser != null) {
+        final userId = authService.currentUser?.id;
+        final accountRevision = BackupLifecycle.revision;
+        if (userId != null && userId == result?.id) {
           try {
             // v2 L12.2 — GİRİŞ, BULUT SYNC RIZASI DEĞİLDİR.
             // Eskiden burada `setEnabled(true)` vardı: kullanıcı sadece
@@ -132,33 +148,44 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               await SyncService.startBackground();
               await SyncService.syncNow();
             }
-            ref.read(appRefreshProvider.notifier).bump();
-          } catch (e) {
-            debugPrint('Sync start failed: $e');
+            if (canPublish() &&
+                userId == authService.currentUser?.id &&
+                accountRevision == BackupLifecycle.revision) {
+              ref.read(appRefreshProvider.notifier).bump();
+            }
+          } catch (_) {
+            debugPrint('Sync start failed');
           }
-          if (mounted && widget.popOnSuccess) {
+          if (mounted &&
+              canPublish() &&
+              userId == authService.currentUser?.id &&
+              accountRevision == BackupLifecycle.revision &&
+              widget.popOnSuccess) {
             Navigator.of(context).pop(true);
           }
         }
       }
     } catch (e, stackTrace) {
-      if (!mounted) return;
+      if (!mounted || !canPublish()) return;
+      final failure = AuthFailure(classifyAuthFailure(e));
       try {
         ref
             .read(appHealthLoggerProvider)
             .logError(
               'auth',
               'sign_in_or_sign_up_failed',
-              e,
+              failure,
               stackTrace,
               data: {'mode': _mode.name},
             );
       } catch (_) {
-        debugPrint('Auth failure: $e');
+        debugPrint('Auth failure: ${failure.kind.name}');
       }
-      _showError(AppLocalizations.of(context)!.authErrorCredentialsMismatch);
+      _showError(
+        authFailureMessage(AppLocalizations.of(context)!, failure.kind),
+      );
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (canPublish()) setState(() => _loading = false);
     }
   }
 
@@ -167,6 +194,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   }
 
   Future<void> _showForgotPasswordDialog(BuildContext context) async {
+    if (_loading) return;
     final ctrl = TextEditingController(text: _emailController.text);
     final result = await showDialog<bool>(
       context: context,
@@ -239,17 +267,32 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       return;
     }
 
+    final revision = ++_operationRevision;
+    bool canPublish() => mounted && revision == _operationRevision;
+    if (!context.mounted || !canPublish()) return;
+    setState(() {
+      _loading = true;
+      _error = null;
+      _notice = null;
+    });
     try {
       await ref.read(authServiceProvider).sendPasswordReset(email: email);
-      if (!context.mounted) return;
+      if (!context.mounted || !canPublish()) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(AppLocalizations.of(context)!.authResetLinkSent(email)),
         ),
       );
     } catch (e) {
-      if (!context.mounted) return;
-      _showError(AppLocalizations.of(context)!.authResetFailed(e));
+      if (!context.mounted || !canPublish()) return;
+      _showError(
+        authFailureMessage(
+          AppLocalizations.of(context)!,
+          classifyAuthFailure(e),
+        ),
+      );
+    } finally {
+      if (canPublish()) setState(() => _loading = false);
     }
   }
 
@@ -314,6 +357,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   // Segment control
                   _SegmentControl(
                     mode: _mode,
+                    enabled: !_loading,
                     onChanged: (m) => setState(() {
                       _mode = m;
                       _error = null;
@@ -342,7 +386,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     label: AppLocalizations.of(context)!.authPasswordLabel,
                     trailing: _mode == AuthMode.signIn
                         ? GestureDetector(
-                            onTap: () => _showForgotPasswordDialog(context),
+                            onTap: _loading
+                                ? null
+                                : () => _showForgotPasswordDialog(context),
                             child: Text(
                               AppLocalizations.of(
                                 context,
@@ -641,15 +687,20 @@ class _Field extends StatelessWidget {
 
 class _SegmentControl extends StatelessWidget {
   final AuthMode mode;
+  final bool enabled;
   final ValueChanged<AuthMode> onChanged;
 
-  const _SegmentControl({required this.mode, required this.onChanged});
+  const _SegmentControl({
+    required this.mode,
+    required this.onChanged,
+    required this.enabled,
+  });
 
   Widget _btn(BuildContext c, AuthMode m, String label) {
     final on = mode == m;
     return Expanded(
       child: GestureDetector(
-        onTap: () => onChanged(m),
+        onTap: enabled ? () => onChanged(m) : null,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           height: 40,

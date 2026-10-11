@@ -67,8 +67,7 @@ class PremiumService {
       return _freeFeatures.contains(feature);
     }
     if (tier == PremiumTier.plus) {
-      return _freeFeatures.contains(feature) ||
-          _plusFeatures.contains(feature);
+      return _freeFeatures.contains(feature) || _plusFeatures.contains(feature);
     }
     return true;
   }
@@ -91,79 +90,210 @@ class PremiumService {
   ///
   /// Safe to call opportunistically (e.g. on app resume / after auth changes).
   Future<void> reconcileFromServer() async {
+    await _reconcileFromServer();
+  }
+
+  /// A native restore is not app-account ownership evidence. Only a matching
+  /// store transaction in the current user's server-verified rows can restore
+  /// an entitlement into that account. An inconclusive read stays a no-op.
+  /// [receiptTransactionId] is a Google purchase token, never an Apple app
+  /// receipt containing more than one transaction.
+  Future<bool> reconcilePurchaseFromServer({
+    required String productId,
+    required String transactionId,
+    String? receiptTransactionId,
+    required bool Function() isCurrent,
+  }) {
+    final transactionIds = {
+      if (transactionId.isNotEmpty) transactionId,
+      if (receiptTransactionId?.isNotEmpty == true) receiptTransactionId!,
+    };
+    if (SubscriptionService.tierFromProductId(productId) == null ||
+        transactionIds.isEmpty ||
+        !isCurrent()) {
+      return Future<bool>.value(false);
+    }
+    return _reconcileFromServer(
+      expectedProductId: productId,
+      expectedTransactionIds: transactionIds,
+      callerIsCurrent: isCurrent,
+    );
+  }
+
+  Future<bool> _reconcileFromServer({
+    String? expectedProductId,
+    Set<String>? expectedTransactionIds,
+    bool Function()? callerIsCurrent,
+  }) async {
     final client = _clientOverride ?? SupabaseService.clientOrNull;
     final session = client?.auth.currentSession;
     final userId = session?.user.id;
-    if (client == null || session == null || userId == null ||
-        userId != ScopeService.currentUserId()) {
-      return;
+    if (client == null ||
+        session == null ||
+        userId == null ||
+        userId != ScopeService.currentUserId() ||
+        callerIsCurrent?.call() == false) {
+      return false;
     }
     // The existing lifetime clock also changes for A -> B -> A and local wipes.
     // Do not hold a backup lease across HTTP: a wipe must not wait for network.
     final revision = BackupLifecycle.revision;
-    if (BackupLifecycle.isWiping) return;
+    if (BackupLifecycle.isWiping) return false;
 
     try {
-      final rows = await client
+      const columns =
+          'tier, status, expires_at, grace_period_expires_at, '
+          'product_id, latest_transaction_id, original_transaction_id';
+      var query = client
           .from('subscriptions')
-          .select('tier, status, expires_at')
-          .eq('user_id', userId)
-          // nullsFirst: false is load-bearing. DESC sorts NULLs FIRST in
-          // Postgres, and the re-drive can write rows with a null
-          // last_notification_at — so without this, a replayed old row for a
-          // superseded transaction outranks the user's current active one and
-          // reconcile would read the wrong row.
-          .order('last_notification_at', ascending: false, nullsFirst: false)
-          .limit(1);
+          .select(columns)
+          .eq('user_id', userId);
+      if (expectedProductId != null) {
+        query = query.eq('product_id', expectedProductId);
+      }
+      final List<Map<String, dynamic>> rows;
+      if (expectedTransactionIds == null) {
+        rows = await query
+            // DESC otherwise sorts NULLs FIRST, allowing a replayed old row
+            // with no delivery date to outrank the current entitlement.
+            .order('last_notification_at', ascending: false, nullsFirst: false)
+            .limit(1);
+      } else {
+        // Filter exact IDs before limiting, including historical lineages.
+        // inFilter treats SDK IDs as escaped values. Never put an app receipt
+        // or a purchase token into raw PostgREST operator syntax.
+        Future<List<Map<String, dynamic>>> matching(String field) async =>
+            await client
+                .from('subscriptions')
+                .select('$columns, last_notification_at')
+                .eq('user_id', userId)
+                .eq('product_id', expectedProductId!)
+                .inFilter(field, expectedTransactionIds.toList())
+                .order(
+                  'last_notification_at',
+                  ascending: false,
+                  nullsFirst: false,
+                )
+                .limit(1);
+        final matches = await Future.wait([
+          matching('latest_transaction_id'),
+          matching('original_transaction_id'),
+        ]);
+        rows = [for (final match in matches) ...match];
+        rows.sort((a, b) {
+          final left = DateTime.tryParse(
+            a['last_notification_at'] as String? ?? '',
+          );
+          final right = DateTime.tryParse(
+            b['last_notification_at'] as String? ?? '',
+          );
+          if (left == null) return right == null ? 0 : 1;
+          if (right == null) return -1;
+          return right.compareTo(left);
+        });
+      }
 
       if (BackupLifecycle.isWiping ||
           BackupLifecycle.revision != revision ||
           ScopeService.currentUserId() != userId ||
-          !identical(client.auth.currentSession, session)) {
-        return;
+          !identical(client.auth.currentSession, session) ||
+          callerIsCurrent?.call() == false) {
+        return false;
       }
 
-      if (rows.isEmpty) return; // no server record → trust local cache
+      if (rows.isEmpty) return false; // no server record → trust local cache
 
-      final row = rows.first;
+      final row = expectedTransactionIds == null
+          ? rows.first
+          : rows.where((candidate) {
+              return candidate['product_id'] == expectedProductId &&
+                  candidate['tier'] ==
+                      SubscriptionService.tierFromProductId(
+                        expectedProductId!,
+                      )?.name &&
+                  (expectedTransactionIds.contains(
+                        candidate['latest_transaction_id'],
+                      ) ||
+                      expectedTransactionIds.contains(
+                        candidate['original_transaction_id'],
+                      ));
+            }).firstOrNull;
+      if (row == null) return false;
       final status = row['status'] as String?;
       final tier = row['tier'] as String?;
       final expiresAt = row['expires_at'] as String?;
-      if (status == null) return;
-
-      final expiresParsed =
-          expiresAt != null ? DateTime.tryParse(expiresAt) : null;
+      final graceExpiresAt = row['grace_period_expires_at'] as String?;
+      final rowProductId = row['product_id'] as String?;
+      final latestTransactionId = row['latest_transaction_id'] as String?;
+      final originalTransactionId = row['original_transaction_id'] as String?;
+      if (status == null) return false;
+      final expiresParsed = expiresAt != null
+          ? DateTime.tryParse(expiresAt)
+          : null;
+      final graceParsed = graceExpiresAt != null
+          ? DateTime.tryParse(graceExpiresAt)
+          : null;
+      final effectiveExpiry =
+          status == 'in_grace_period' &&
+              graceParsed != null &&
+              (expiresParsed == null || graceParsed.isAfter(expiresParsed))
+          ? graceParsed
+          : expiresParsed;
       final decision = decideFromServerRow(
         status: status,
         tier: tier,
-        expiresAt: expiresParsed,
+        expiresAt: effectiveExpiry,
       );
 
       if (decision == ServerEntitlementDecision.activate) {
         // Reactivate / refresh the local cache from the authoritative row.
-        final expires = expiresParsed;
+        final expires = effectiveExpiry;
         // v2 P2 (adversarial tur 2026-07-29): fallback 31 gün sabitti;
         // `expires_at` boş dönen bir satırda YILLIK abone 31 gün sonra
         // offline "süresi dolmuş" olurdu. Süre artık ürün kimliğinden.
         final productId =
-            HiveService.readEntitlement()?['subscriptionProductId'] as String?;
-        final fallback = productId != null &&
+            rowProductId ??
+            (HiveService.readEntitlement()?['subscriptionProductId']
+                as String?);
+        final fallback =
+            productId != null &&
                 SubscriptionService.periodFromProductId(productId) ==
                     SubscriptionPeriod.yearly
             ? const Duration(days: 366)
             : const Duration(days: 31);
         await activatePremium(
           transactionId:
+              latestTransactionId ??
+              originalTransactionId ??
               (HiveService.readEntitlement()?['premiumTransactionId']
                   as String?) ??
-                  '',
+              '',
           expiresAt: expires ?? DateTime.now().add(fallback),
           // The authoritative path: this row was written by the apple-asn-v2 /
           // google-rtdn webhook after the store verified the receipt.
           verified: true,
           subscriptionTier: tier,
+          subscriptionProductId: productId,
         );
+        return BackupLifecycle.revision == revision &&
+            callerIsCurrent?.call() != false &&
+            isPremium &&
+            isEntitlementVerified;
       } else if (decision == ServerEntitlementDecision.deactivate) {
+        if (expectedTransactionIds != null) {
+          // An explicit restore can return an older ended lineage. It may
+          // revoke only the product and transaction currently cached locally.
+          final cached = HiveService.readEntitlement();
+          final cachedTransactionId =
+              cached?['premiumTransactionId'] as String?;
+          if (cached?['subscriptionProductId'] != rowProductId ||
+              cachedTransactionId == null ||
+              cachedTransactionId.isEmpty ||
+              (cachedTransactionId != latestTransactionId &&
+                  cachedTransactionId != originalTransactionId)) {
+            return false;
+          }
+        }
         // Server says the entitlement ended → honor it locally.
         await deactivatePremium();
       }
@@ -172,6 +302,7 @@ class PremiumService {
       // Network error, missing table, RLS, etc. → fail-safe no-op.
       // We deliberately do NOT downgrade the user on an inconclusive read.
     }
+    return false;
   }
 
   /// Whether the active entitlement has been confirmed by a server-verified
@@ -271,7 +402,8 @@ class PremiumService {
     // on EVERY reconcile and discarded the authoritative expires_at the
     // webhook had just written. A subscriber whose renewal the server
     // confirmed stayed locked out — worse than before the guard existed.
-    final sameTransaction = meta['premiumTransactionId'] == transactionId &&
+    final sameTransaction =
+        meta['premiumTransactionId'] == transactionId &&
         transactionId.isNotEmpty;
     final isClientReplay = sameTransaction && !verified;
     final wasVerified = meta['premiumVerified'] as bool? ?? false;
@@ -287,8 +419,7 @@ class PremiumService {
       // A client replay keeps the original expiry; anything the server tells
       // us, and any genuinely new transaction, moves it.
       'premiumExpiresAt': isClientReplay
-          ? (meta['premiumExpiresAt'] as String? ??
-              expiresAt.toIso8601String())
+          ? (meta['premiumExpiresAt'] as String? ?? expiresAt.toIso8601String())
           : expiresAt.toIso8601String(),
       // Verification only ever ratchets UP for a given entitlement. A device
       // re-emitting a restored purchase after the webhook already confirmed it
@@ -301,11 +432,10 @@ class PremiumService {
       // anything confirms the entitlement, including a ratcheted-up replay —
       // otherwise a user whose subscription the server has since confirmed
       // keeps being nagged.
-      'premiumUnverifiedSince':
-          (verified || (sameTransaction && wasVerified))
-              ? null
-              : (meta['premiumUnverifiedSince'] as String? ??
-                  DateTime.now().toIso8601String()),
+      'premiumUnverifiedSince': (verified || (sameTransaction && wasVerified))
+          ? null
+          : (meta['premiumUnverifiedSince'] as String? ??
+                DateTime.now().toIso8601String()),
     });
   }
 
@@ -482,7 +612,8 @@ class PremiumService {
     // That is deliberate: we cannot tell them from the stranger, and they have
     // Restore Purchases, which attributes through the store instead of through
     // a guess we would be making on their behalf.
-    final isProvisional = adoptedBy == ScopeService.guestScope &&
+    final isProvisional =
+        adoptedBy == ScopeService.guestScope &&
         _adoptedGuestThisSession &&
         ScopeService.isRestoredSession;
     final canClaim = isProvisional && scope != ScopeService.guestScope;
@@ -492,7 +623,8 @@ class PremiumService {
       // Move the provisional record rather than re-reading the legacy keys,
       // which adoption already removed.
       final guestRecord = HiveService.readEntitlementForScope(
-          ScopeService.guestScope);
+        ScopeService.guestScope,
+      );
       // Never overwrite an entitlement this account already holds. The claim
       // is a whole-map replace, so without this a current subscriber could be
       // replaced by a stale guest record — flagged as latent by review, and a

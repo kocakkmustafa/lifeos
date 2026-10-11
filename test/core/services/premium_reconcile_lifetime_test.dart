@@ -74,12 +74,17 @@ void main() {
     String status, {
     String? tier = 'pro',
     bool omitExpiry = false,
+    DateTime? expiry,
+    DateTime? graceExpiry,
   }) => http.Response(
     jsonEncode([
       {
         'status': status,
         'tier': tier,
-        'expires_at': omitExpiry ? null : futureExpiry.toIso8601String(),
+        'expires_at': omitExpiry
+            ? null
+            : (expiry ?? futureExpiry).toIso8601String(),
+        'grace_period_expires_at': graceExpiry?.toIso8601String(),
       },
     ]),
     200,
@@ -275,6 +280,36 @@ void main() {
     );
   }
 
+  test('Apple grace preserves access after the paid period expires', () async {
+    final graceExpiry = DateTime.now().add(const Duration(days: 3));
+    response.complete(
+      rowResponse(
+        'in_grace_period',
+        expiry: DateTime.now().subtract(const Duration(days: 1)),
+        graceExpiry: graceExpiry,
+      ),
+    );
+    await service.reconcileFromServer();
+    expect(service.isPremium, isTrue);
+    expect(service.isEntitlementVerified, isTrue);
+    expect(
+      HiveService.readEntitlement()?['premiumExpiresAt'],
+      graceExpiry.toIso8601String(),
+    );
+  });
+
+  test('elapsed Apple grace does not extend paid access', () async {
+    response.complete(
+      rowResponse(
+        'in_grace_period',
+        expiry: DateTime.now().subtract(const Duration(days: 4)),
+        graceExpiry: DateTime.now().subtract(const Duration(days: 1)),
+      ),
+    );
+    await service.reconcileFromServer();
+    expect(service.isPremium, isFalse);
+  });
+
   test(
     'a cancelled row with an explicit null tier retains prior row semantics',
     () async {
@@ -299,7 +334,8 @@ void main() {
         await service.reconcileFromServer();
         expect(requests, hasLength(1));
         expect(requests.single.url.queryParameters, {
-          'select': 'tier,status,expires_at',
+          'select':
+              'tier,status,expires_at,grace_period_expires_at,product_id,latest_transaction_id,original_transaction_id',
           'user_id': 'eq.user-a',
           'order': 'last_notification_at.desc.nullslast',
           'limit': '1',

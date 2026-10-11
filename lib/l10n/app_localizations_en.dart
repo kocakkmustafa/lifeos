@@ -5155,6 +5155,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSignedOutSnack => 'Signed out.';
 
   @override
+  String get settingsSignedOutRemoteUnconfirmedSnack =>
+      'Signed out on this device. We couldn\'t confirm server session revocation.';
+
+  @override
+  String get settingsSignOutProviderBlockedSnack =>
+      'Provider credentials could not be removed. Try signing out again.';
+
+  @override
   String settingsSignOutFailedSnack(Object error) {
     return 'Sign out failed: $error';
   }
@@ -7355,6 +7363,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get resetPasswordFailed =>
       'Could not update the password. Please try again.';
+
+  @override
+  String get authErrorOffline =>
+      'You\'re offline. Check your connection and try again.';
+
+  @override
+  String get authErrorRateLimited =>
+      'Too many attempts. Wait a moment and try again.';
+
+  @override
+  String get authErrorEmailUnconfirmed =>
+      'Confirm your email before signing in.';
+
+  @override
+  String get authErrorRecoveryExpired =>
+      'This reset link has expired or was already used. Request a new link.';
+
+  @override
+  String get authErrorSessionExpired =>
+      'Your session has expired. Sign in again.';
+
+  @override
+  String get authErrorSessionChanged =>
+      'Your session changed. Open a new reset link to continue.';
+
+  @override
+  String get authErrorUnavailable =>
+      'We couldn\'t complete this request. Try again.';
 
   @override
   String get onb2HeroTitle => 'An AI that sees your whole life.';
@@ -12257,13 +12293,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get entitlementRepairBody =>
-      'Your purchase is active on this device, but our server could not match it to your account. If you reinstall or switch phones you may lose access. Restoring takes a few seconds and fixes it.';
+      'We couldn\'t verify this subscription for your account. Sign in to the LifeOS account you used for the purchase and try again. If the problem continues, contact support.';
 
   @override
-  String get entitlementRepairAction => 'Restore purchases';
+  String get entitlementRepairAction => 'Retry verification';
 
   @override
-  String get entitlementRepairBusy => 'Restoring…';
+  String get entitlementRepairBusy => 'Verifying…';
 
   @override
   String get providerKeysTitle => 'Provider keys';
@@ -12375,4 +12411,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nightBootKeepOpen => 'Please keep LifeOS open.';
+
+  @override
+  String get todayCaptureUncertain =>
+      'Some entries may have been saved. Check your records before entering a corrected capture. This draft will not be submitted again.';
+
+  @override
+  String get todayCaptureBeforeWriteError =>
+      'Confirmation could not open. Nothing was saved; your draft is ready to try again.';
 }

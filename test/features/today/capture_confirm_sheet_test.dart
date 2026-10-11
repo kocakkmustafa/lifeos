@@ -67,6 +67,67 @@ Future<List<CapturedEntry>?> _open(
 }
 
 void main() {
+  testWidgets('fractional mood is blocked and cannot enable Apply',
+      (tester) async {
+    await _open(
+      tester,
+      locale: const Locale('en'),
+      entries: parseQuickCapture('mood 3.5; ruh hali 4,5'),
+    );
+    expect(find.byIcon(Icons.block), findsNWidgets(2));
+    expect(find.text('"mood 3.5"'), findsOneWidget);
+    expect(find.text('"ruh hali 4,5"'), findsOneWidget);
+    expect(tester.widget<LifeButton>(find.byType(LifeButton)).onPressed, isNull);
+  });
+
+  testWidgets('invalid mood is blocked beside a selectable valid integer',
+      (tester) async {
+    await _open(
+      tester,
+      locale: const Locale('en'),
+      entries: parseQuickCapture('mood 3.5; mood 5'),
+    );
+    expect(find.byIcon(Icons.block), findsOneWidget);
+    expect(find.text('Mood · 5'), findsOneWidget);
+    expect(tester.widget<LifeButton>(find.byType(LifeButton)).onPressed,
+        isNotNull);
+    await tester.tap(find.text('Mood · 5'));
+    await tester.pump();
+    expect(tester.widget<LifeButton>(find.byType(LifeButton)).onPressed, isNull);
+  });
+
+  testWidgets(
+    'review invalid durations are blocked; decimal preview is exact',
+    (tester) async {
+      await _open(
+        tester,
+        locale: const Locale('en'),
+        entries: parseQuickCapture(
+          'sleep -.5h; run1h30; sleep20sec; sleep .5h',
+        ),
+      );
+      expect(find.byIcon(Icons.block), findsNWidgets(3));
+      expect(find.textContaining('0.5 h'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'parsed mixed duration and invalid measurements preview honestly',
+    (tester) async {
+      await _open(
+        tester,
+        locale: const Locale('en'),
+        entries: parseQuickCapture(
+          'uyku 7 saat 30 dk; walk 1h30min; water 0 ml',
+        ),
+      );
+      expect(find.textContaining('7.5 h'), findsOneWidget);
+      expect(find.textContaining('90 min'), findsOneWidget);
+      expect(find.byIcon(Icons.block), findsOneWidget);
+      expect(find.textContaining('0 ml', findRichText: false), findsOneWidget);
+    },
+  );
+
   testWidgets('income and expense previews use the selected currency', (
     tester,
   ) async {

@@ -12,10 +12,11 @@
 //
 // IDEMPOTENCY (LIFEOS-P0-03, roadmap §9): istemci opsiyonel bir
 // `{idempotencyKey}` body'si gönderebilir. Verilirse:
-//   * `account_deletion_receipts`'te aynı kullanıcıya ait key TAMAMLANMIŞ
-//     bulunursa, silme mantığı TEKRAR ÇALIŞTIRILMAZ — receipt replay edilir.
-//     Auth silindikten sonra JWT geçersizleşebilir; kayıp yanıt için replay
-//     garanti değildir, destek mutabakatı gerekebilir.
+//   * Aynı kullanıcıya ait tamamlanmış receipt tarihsel kanıttır. getUser
+//     hesabın halen var olduğunu doğruladıysa cleanup yeniden çalışır;
+//     restore/backfill sonrasında eski receipt başarı diye yayımlanmaz.
+//     Silinmiş Auth kullanıcısı JWT ile tekrar doğrulanamaz; kayıp yanıt
+//     için destek mutabakatı gerekebilir.
 //   * Bulunmazsa, silmeden ÖNCE requested_at ile bir satır yazılır (yarım
 //     kalan denemenin izi kalsın), sonra silme çalışır, en sonda
 //     completed_at/tables_processed/warnings ile işaretlenir.
@@ -154,40 +155,9 @@ Deno.serve(async (req) => {
         },
       );
     }
-    if (intent.kind === "replay") {
-      const existing = intent.receipt;
-      // Historical receipts could be marked complete despite cleanup
-      // warnings. Never replay those as a confirmed remote deletion.
-      if (!Array.isArray(existing.warnings) || existing.warnings.length > 0) {
-        return new Response(
-          JSON.stringify({
-            error: "Previous remote deletion unconfirmed",
-            replay: true,
-          }),
-          {
-            status: 409,
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
-          },
-        );
-      }
-      // Already fully processed for this authenticated user — return the
-      // same receipt without repeating destructive work.
-      return new Response(
-        JSON.stringify({
-          success: true,
-          userId: existing.user_id,
-          tablesProcessed: existing.tables_processed,
-          warnings: existing.warnings,
-          idempotencyKey,
-          replay: true,
-        }),
-        {
-          status: 200,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        },
-      );
-    }
-    // An owned but incomplete receipt can safely retry table cleanup.
+    // getUser above proved this account currently exists. Even an owned
+    // completed receipt cannot prove its CURRENT data/Auth are erased after
+    // a restore/backfill. Repeat idempotent cleanup before publishing success.
   }
 
   // 3a. Veri tablolarını sil (CASCADE FK'lar varsa otomatik tetiklenir,

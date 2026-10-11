@@ -307,6 +307,7 @@ export interface GooglePlaySubscriptionPurchaseV2 {
   lineItems?: Array<{
     productId: string;
     expiryTime?: string; // RFC 3339
+    latestSuccessfulOrderId?: string; // Current V2 line-item order identifier.
     autoRenewingPlan?: {
       autoRenewEnabled?: boolean;
     };

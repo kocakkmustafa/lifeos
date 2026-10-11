@@ -37,7 +37,11 @@ class HiveEncryptionService {
 
   static const String _keyName = 'lifeos_hive_encryption_key';
 
-  static const FlutterSecureStorage _secureStorage = FlutterSecureStorage();
+  // A native read failure must remain an error, never deletion followed by
+  // null: null legitimately creates a first-install key below.
+  static const FlutterSecureStorage _secureStorage = FlutterSecureStorage(
+    aOptions: AndroidOptions(resetOnError: false),
+  );
 
   static HiveAesCipher? _cipher;
 
@@ -52,6 +56,19 @@ class HiveEncryptionService {
   static Future<HiveAesCipher> getEncryptionCipher() async {
     if (_cipher != null) return _cipher!;
 
+    // Keep the existing debug fallback out of the real storage path so tests
+    // can exercise Android channel options even on the macOS development host.
+    if (Platform.isMacOS && kDebugMode) {
+      return _cipher = HiveAesCipher(_deterministicDevKey());
+    }
+    return getEncryptionCipherFromStorage();
+  }
+
+  /// Actual secure-storage path; bypasses only the platform debug fallback.
+  @visibleForTesting
+  static Future<HiveAesCipher> getEncryptionCipherFromStorage() async {
+    if (_cipher != null) return _cipher!;
+
     final encryptionKey = await _getOrCreateKey();
     _cipher = HiveAesCipher(encryptionKey);
     return _cipher!;
@@ -59,15 +76,6 @@ class HiveEncryptionService {
 
   /// Reads the existing key from secure storage or generates a new one.
   static Future<Uint8List> _getOrCreateKey() async {
-    // macOS desktop DEBUG-only fallback — keychain requires an entitlement we
-    // can't ship with ad-hoc signing. Gated behind [kDebugMode] so a RELEASE
-    // macOS build never ships this source-visible deterministic key; release
-    // falls through to the real secure-storage path below like every other
-    // platform. (Mirrors EncryptionKeyManager.getOrGenerateKey.)
-    if (Platform.isMacOS && kDebugMode) {
-      return _deterministicDevKey();
-    }
-
     // ⚠️ v2 P0-2 (adversarial tur 2026-07-29): OKUMA HATASI YUTULAMAZ.
     //
     // Eski hâlde `read` fırlatınca hata `debugPrint`'e düşüyor, akış aşağı

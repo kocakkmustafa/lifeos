@@ -5152,6 +5152,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsSignedOutSnack => 'Oturum kapatıldı.';
 
   @override
+  String get settingsSignedOutRemoteUnconfirmedSnack =>
+      'Bu cihazda oturum kapatıldı. Sunucudaki oturum iptali doğrulanamadı.';
+
+  @override
+  String get settingsSignOutProviderBlockedSnack =>
+      'Sağlayıcı bilgileri kaldırılamadı. Oturumu kapatmayı yeniden dene.';
+
+  @override
   String settingsSignOutFailedSnack(Object error) {
     return 'Oturum kapatılamadı: $error';
   }
@@ -7333,6 +7341,33 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get resetPasswordFailed => 'Şifre güncellenemedi. Lütfen tekrar dene.';
+
+  @override
+  String get authErrorOffline =>
+      'Bağlantı kurulamadı. İnternetini kontrol edip yeniden dene.';
+
+  @override
+  String get authErrorRateLimited =>
+      'Çok fazla deneme yapıldı. Biraz bekleyip yeniden dene.';
+
+  @override
+  String get authErrorEmailUnconfirmed =>
+      'Oturum açmadan önce e-postanı onayla.';
+
+  @override
+  String get authErrorRecoveryExpired =>
+      'Bu sıfırlama bağlantısının süresi dolmuş veya daha önce kullanılmış. Yeni bir bağlantı iste.';
+
+  @override
+  String get authErrorSessionExpired =>
+      'Oturumunun süresi dolmuş. Yeniden giriş yap.';
+
+  @override
+  String get authErrorSessionChanged =>
+      'Oturumun değişti. Devam etmek için yeni bir sıfırlama bağlantısı aç.';
+
+  @override
+  String get authErrorUnavailable => 'İşlem tamamlanamadı. Yeniden dene.';
 
   @override
   String get onb2HeroTitle => 'Hayatının tamamını gören bir AI.';
@@ -12220,13 +12255,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get entitlementRepairBody =>
-      'Satın alman bu cihazda etkin, ancak sunucumuz onu hesabınla eşleştiremedi. Uygulamayı yeniden kurarsan veya telefon değiştirirsen erişimini kaybedebilirsin. Geri yükleme birkaç saniye sürer ve bunu düzeltir.';
+      'Abonelik bu hesap için doğrulanamadı. Satın almayı yaptığınız LifeOS hesabıyla giriş yapıp yeniden deneyin. Sorun sürerse destekle iletişime geçin.';
 
   @override
-  String get entitlementRepairAction => 'Satın almaları geri yükle';
+  String get entitlementRepairAction => 'Doğrulamayı yeniden dene';
 
   @override
-  String get entitlementRepairBusy => 'Geri yükleniyor…';
+  String get entitlementRepairBusy => 'Doğrulanıyor…';
 
   @override
   String get providerKeysTitle => 'Sağlayıcı anahtarları';
@@ -12338,4 +12373,12 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get nightBootKeepOpen => 'Lütfen LifeOS’u açık bırak.';
+
+  @override
+  String get todayCaptureUncertain =>
+      'Bazı kayıtlar kaydedilmiş olabilir. Düzeltilmiş bir giriş yapmadan önce kayıtlarınızı kontrol edin. Bu taslak tekrar gönderilmeyecek.';
+
+  @override
+  String get todayCaptureBeforeWriteError =>
+      'Onay açılamadı. Hiçbir şey kaydedilmedi; taslağınız yeniden denemeye hazır.';
 }

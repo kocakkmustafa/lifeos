@@ -1,21 +1,11 @@
 # CLAUDE.md — LifeOS (Flutter app)
 
+Ortak şirket/ürün/servis/durum bağlamı için önce [YULAlab ortak girişini](../../../AGENTS.md) oku. Teknik yöntemi model seçer; bu dosya işlem yetkisi üretmez. Yerel ürün ve güvenlik bilgileri aşağıdadır.
+
 Offline-first kişisel yaşam işletim sistemi. Vizyon/karar bağlamı: `../VENTURE.md` + workspace defterleri (`../workspace/`).
 
-## Komutlar
 
-```bash
-flutter pub get               # bağımlılıklar
-flutter analyze               # lint / statik analiz
-flutter test                  # unit + widget testleri
-flutter test integration_test/ --dart-define=E2E=true  # entegrasyon testleri
-flutter run --dart-define=E2E=true   # E2E modunda çalıştır
-flutter build apk             # Android APK
-flutter build macos --release # macOS release
-dart run build_runner build   # Freezed/JsonSerializable/Hive/Drift modelleri değişince
-```
-
-## Mimari — katman izolasyonu SIKI (CI: `tool/architecture_check.sh`)
+## Mevcut mimari ve repo sözleşmesi (CI: `tool/architecture_check.sh`)
 
 | Katman | Yol | Kural |
 |---|---|---|
@@ -30,5 +20,5 @@ dart run build_runner build   # Freezed/JsonSerializable/Hive/Drift modelleri de
 
 ## Proje kuralları
 - Ana geliştirme dalı **develop** (main değil). Commit/push öncesi kurucuya sor.
-- v2 program defterleri: `../workspace/PROGRESS.md` + `DEFTER.md` — oturuma başlarken OKU.
-- iOS build iCloud tuzağı: `build/` symlink → `~/lifeos_buildout` (bkz. vault `30 Deneyimler`).
+- v2 program geçmişi `../workspace/PROGRESS.md` + `DEFTER.md`; güncel kabul/aday ayrımı ortak PROJECTS üzerinden bulunur.
+- Tarihsel iCloud build sorunu için `~/lifeos_buildout` symlink çözümü kayıtlıdır (Vault `30 Deneyimler`); mevcut yolu incelemeden symlink oluşturma/taşıma yapılmaz.

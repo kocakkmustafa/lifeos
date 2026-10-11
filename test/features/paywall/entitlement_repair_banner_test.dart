@@ -8,6 +8,7 @@
 //   2. that it is MOUNTED. A widget nobody renders reproduces the original
 //      finding one level up, and analyze/typecheck cannot see the difference
 //      (DEFTER: a router that is never mounted still compiles).
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -18,6 +19,7 @@ import 'package:hive_ce/hive.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/paywall/entitlement_repair_banner.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -39,8 +41,10 @@ void main() {
   ) async {
     await tester.runAsync(() async {
       tempDir = await Directory.systemTemp.createTemp('lifeos_repair_banner_');
-      await HiveService.initForTesting(tempDir!.path,
-          cipher: HiveAesCipher(testKey));
+      await HiveService.initForTesting(
+        tempDir!.path,
+        cipher: HiveAesCipher(testKey),
+      );
       ScopeService.setCurrentUserId('user-banner-1');
       await body();
     });
@@ -66,26 +70,34 @@ void main() {
   /// test.
   late ProviderContainer container;
 
-  Future<void> pump(WidgetTester tester) async {
-    container = ProviderContainer();
+  Future<void> pump(WidgetTester tester, {SubscriptionService? store}) async {
+    container = ProviderContainer(
+      overrides: [
+        if (store != null) subscriptionServiceProvider.overrideWithValue(store),
+      ],
+    );
     HiveService.setOnDataChanged(
-        () => container.read(appRefreshProvider.notifier).bump());
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: const MaterialApp(
-        locale: Locale('en'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(body: EntitlementRepairBanner()),
+      () => container.read(appRefreshProvider.notifier).bump(),
+    );
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(
+          locale: Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: EntitlementRepairBanner()),
+        ),
       ),
-    ));
+    );
     await tester.pump();
   }
 
   /// The banner's identity in the tree, read from the shipped strings rather
   /// than restated here — a copy edit must not silently disarm this gate.
   Finder bannerAction() => find.text(
-      lookupAppLocalizations(const Locale('en')).entitlementRepairAction);
+    lookupAppLocalizations(const Locale('en')).entitlementRepairAction,
+  );
 
   testWidgets('nothing is shown to a free user', (tester) async {
     await withHive(tester, () async {});
@@ -93,8 +105,9 @@ void main() {
     expect(bannerAction(), findsNothing);
   });
 
-  testWidgets('nothing is shown for a server-confirmed entitlement',
-      (tester) async {
+  testWidgets('nothing is shown for a server-confirmed entitlement', (
+    tester,
+  ) async {
     await withHive(tester, () async {
       await const PremiumService().activatePremium(
         transactionId: 'tx-ok',
@@ -106,8 +119,9 @@ void main() {
     expect(bannerAction(), findsNothing);
   });
 
-  testWidgets('nothing is shown while a fresh grant is still in flight',
-      (tester) async {
+  testWidgets('nothing is shown while a fresh grant is still in flight', (
+    tester,
+  ) async {
     await withHive(tester, () async {
       await const PremiumService().activatePremium(
         transactionId: 'tx-fresh',
@@ -116,9 +130,13 @@ void main() {
       );
     });
     await pump(tester);
-    expect(bannerAction(), findsNothing,
-        reason: 'someone who paid five seconds ago is being told their '
-            'subscription could not be confirmed');
+    expect(
+      bannerAction(),
+      findsNothing,
+      reason:
+          'someone who paid five seconds ago is being told their '
+          'subscription could not be confirmed',
+    );
   });
 
   testWidgets('an entitlement unconfirmed past the grace window is offered a '
@@ -131,20 +149,26 @@ void main() {
         verified: false,
       );
       await premium.debugSetUnverifiedSince(
-          DateTime.now().subtract(const Duration(days: 3)));
+        DateTime.now().subtract(const Duration(days: 3)),
+      );
     });
 
     await pump(tester);
 
-    expect(bannerAction(), findsOneWidget,
-        reason: 'the unattributed buyer is still told nothing — they will '
-            'discover the problem only when they reinstall and have nothing');
+    expect(
+      bannerAction(),
+      findsOneWidget,
+      reason:
+          'the unattributed buyer is still told nothing — they will '
+          'discover the problem only when they reinstall and have nothing',
+    );
     // Still premium: this is a prompt, not a gate (founder decision).
     expect(premium.isPremium, isTrue);
   });
 
-  testWidgets('a repair that succeeds in the background clears the banner',
-      (tester) async {
+  testWidgets('a repair that succeeds in the background clears the banner', (
+    tester,
+  ) async {
     // Pins reactivity, which the R2 review found was asserted in a comment and
     // false in the code: premiumServiceProvider is a plain Provider returning
     // a const service, so watching it alone never rebuilds. Only the setState
@@ -164,7 +188,8 @@ void main() {
         verified: false,
       );
       await premium.debugSetUnverifiedSince(
-          DateTime.now().subtract(const Duration(days: 3)));
+        DateTime.now().subtract(const Duration(days: 3)),
+      );
     });
     await pump(tester);
     expect(bannerAction(), findsOneWidget);
@@ -181,10 +206,52 @@ void main() {
     container.read(appRefreshProvider.notifier).bump();
     await tester.pump();
 
-    expect(bannerAction(), findsNothing,
-        reason: 'the entitlement was confirmed but the banner is still telling '
-            'the user it could not be — it is not watching appRefreshProvider');
+    expect(
+      bannerAction(),
+      findsNothing,
+      reason:
+          'the entitlement was confirmed but the banner is still telling '
+          'the user it could not be — it is not watching appRefreshProvider',
+    );
   });
+
+  testWidgets(
+    'unavailable store shows a retryable error without revoking access',
+    (tester) async {
+      const premium = PremiumService();
+      await withHive(tester, () async {
+        await premium.activatePremium(
+          transactionId: 'tx-unavailable-store',
+          expiresAt: DateTime.now().add(const Duration(days: 31)),
+          verified: false,
+        );
+        await premium.debugSetUnverifiedSince(
+          DateTime.now().subtract(const Duration(days: 3)),
+        );
+      });
+      SubscriptionService.debugStoreSupportedOverride = true;
+      addTearDown(() => SubscriptionService.debugStoreSupportedOverride = null);
+      final store = SubscriptionService.testStore(
+        purchaseStream: const Stream.empty(),
+        isAvailable: () async => false,
+        queryProductDetails: (_) async => throw StateError('not reached'),
+        buyNonConsumable: (_) async => throw StateError('not reached'),
+        restorePurchases: () async => throw StateError('not reached'),
+      );
+      addTearDown(store.dispose);
+      await pump(tester, store: store);
+      await tester.tap(bannerAction());
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(
+        find.text(lookupAppLocalizations(const Locale('en')).genericError),
+        findsOneWidget,
+      );
+      expect(bannerAction(), findsOneWidget);
+      expect(premium.isPremium, isTrue);
+      expect(premium.isEntitlementVerified, isFalse);
+    },
+  );
 
   // Pinned after all, and not by me: the R2 reviewer disagreed with my "cannot
   // be tested here" and supplied the technique. Skip the widget harness
@@ -225,10 +292,14 @@ void main() {
       await HiveService.writeEntitlement({'isPremium': true});
       await flushFrame(b);
 
-      expect(n, greaterThan(0),
-          reason: 'an entitlement change raised no signal, so nothing showing '
-              'entitlement state can update itself — the repair banner would '
-              'sit there stale after the server confirmed the subscription');
+      expect(
+        n,
+        greaterThan(0),
+        reason:
+            'an entitlement change raised no signal, so nothing showing '
+            'entitlement state can update itself — the repair banner would '
+            'sit there stale after the server confirmed the subscription',
+      );
     });
 
     test('plain writeAppMeta does NOT notify (control)', () async {
@@ -251,13 +322,21 @@ void main() {
     // compiler enforces, rather than on formatting: `const
     // EntitlementRepairBanner()` may be wrapped across lines, given a key, or
     // moved inside another widget, and all of those are still a mount.
-    final settings =
-        File('lib/features/settings/settings_screen.dart').readAsStringSync();
-    expect(settings.contains('entitlement_repair_banner.dart'), isTrue,
-        reason: 'settings_screen no longer imports the banner — the only '
-            'consumer of isEntitlementVerified is unreachable again, and '
-            'nothing else in the build would notice');
-    expect(settings.contains('EntitlementRepairBanner('), isTrue,
-        reason: 'the banner is imported but never constructed');
+    final settings = File(
+      'lib/features/settings/settings_screen.dart',
+    ).readAsStringSync();
+    expect(
+      settings.contains('entitlement_repair_banner.dart'),
+      isTrue,
+      reason:
+          'settings_screen no longer imports the banner — the only '
+          'consumer of isEntitlementVerified is unreachable again, and '
+          'nothing else in the build would notice',
+    );
+    expect(
+      settings.contains('EntitlementRepairBanner('),
+      isTrue,
+      reason: 'the banner is imported but never constructed',
+    );
   });
 }

@@ -6,7 +6,7 @@ Do not copy old console answers, build numbers or product states into a new rele
 
 ## 1. Seal the candidate and its evidence
 
-- [ ] Record the exact clean candidate commit/tree, Flutter 3.44.9 executable,
+- [ ] Record the exact clean candidate commit/tree, Flutter 3.47.5 executable,
   dependency locks, build configuration and unsigned artifact hashes.
 - [ ] Complete analyze, the full test suite, architecture and honesty gates.
   Record a fresh normal-user device run; old binaries and E2E/auth-bypass runs
@@ -20,7 +20,7 @@ Do not copy old console answers, build numbers or product states into a new rele
 ## 2. Unsigned preparation is not signing
 
 - [ ] For compilation smoke, explicitly supply an absolute
-  `LIFEOS_FLUTTER_BIN` pointing to Flutter 3.44.9:
+  `LIFEOS_FLUTTER_BIN` pointing to Flutter 3.47.5:
   `LIFEOS_FLUTTER_BIN=/absolute/sdk/bin/flutter bash scripts/release_build_smoke.sh`.
   Add `BUILD_IOS=1` for iOS. This command forces unsigned preparation even if
   Android signing keys are present, and uses `--no-codesign` for iOS.

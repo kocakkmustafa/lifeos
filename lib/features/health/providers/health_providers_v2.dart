@@ -181,10 +181,21 @@ final cardioSessionsProvider = FutureProvider<List<CardioRecord>>((ref) async {
 
 // ─── Nutrition Providers ─────────────────────────────────────────────────────
 
-final nutritionRecordsProvider =
-    FutureProvider<List<NutritionRecord>>((ref) async {
-  final repo = ref.watch(healthRepoV2Provider);
-  return repo.getNutritionRecords(DateTime.now());
+/// Calendar-day records for date-aware consumers (Home/Areas history).
+final nutritionRecordsForDateProvider =
+    FutureProvider.family<List<NutritionRecord>, DateTime>((ref, date) async {
+      final repo = ref.watch(healthRepoV2Provider);
+      final day = DateTime(date.year, date.month, date.day);
+      return repo.getNutritionRecords(day);
+    });
+
+/// Today's Health screens share the same date-scoped query as Home/Areas.
+final nutritionRecordsProvider = FutureProvider<List<NutritionRecord>>((
+  ref,
+) async {
+  final now = DateTime.now();
+  final day = DateTime(now.year, now.month, now.day);
+  return ref.watch(nutritionRecordsForDateProvider(day).future);
 });
 
 final dailyNutritionAggregateProvider =

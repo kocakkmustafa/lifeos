@@ -131,6 +131,13 @@ class _DelayedHealthPlatform extends HealthPlatformServiceStub {
   }
 
   @override
+  Future<Map<HealthDataType, HealthPermissionStatus>> checkPermissions(
+    List<HealthDataType> types,
+  ) async => {
+    for (final type in types) type: HealthPermissionStatus.authorized,
+  };
+
+  @override
   Future<int> fetchSteps(DateTime from, DateTime to) async {
     if (stepsEntered != null && !stepsEntered!.isCompleted) {
       stepsEntered!.complete();
@@ -145,7 +152,9 @@ class _DelayedCaptureApply extends QuickCaptureApplyService {
   final entered = Completer<void>();
   final release = Completer<int>();
   @override
-  Future<int> apply(List<CapturedEntry> entries, DateTime date) {
+  Future<int> apply(List<CapturedEntry> entries, DateTime date, {
+    String? currencyCode,
+  }) {
     entered.complete();
     return release.future;
   }

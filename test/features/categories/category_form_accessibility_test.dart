@@ -118,10 +118,18 @@ class _Fixture {
         ),
       ];
       if (seedRecords) {
+        // The detail view defaults to a rolling 30-day filter. A fixed date
+        // eventually hides these records; sample today once for both categories.
+        final fixtureNow = DateTime.now();
+        final fixtureEntryDate = DateTime(
+          fixtureNow.year,
+          fixtureNow.month,
+          fixtureNow.day,
+        );
         for (final id in ids) {
           await CategoryEntryWriter.addEntryWithId(
             categoryId: id,
-            date: DateTime(2026, 9, 1),
+            date: fixtureEntryDate,
             value: 7,
             note: 'Protected entry',
           );
@@ -176,7 +184,8 @@ class _Fixture {
                 builder: (context) => TextButton(
                   onPressed: () => Navigator.of(context).push<void>(
                     MaterialPageRoute(
-                      builder: (_) => CategoryDetailScreen(categoryId: ids.first),
+                      builder: (_) =>
+                          CategoryDetailScreen(categoryId: ids.first),
                     ),
                   ),
                   child: const Text('Open fixture category'),
@@ -908,7 +917,10 @@ void main() {
           for (final item in {
             labels.categoriesFieldType: labels.categoriesTypeNumeric,
             labels.categoriesFieldColor: _optionLabel('Teal', currentLanguage),
-            labels.categoriesFieldIcon: _optionLabel('Finance', currentLanguage),
+            labels.categoriesFieldIcon: _optionLabel(
+              'Finance',
+              currentLanguage,
+            ),
           }.entries) {
             final field = _field(item.key);
             await _reveal(tester, field);
@@ -966,12 +978,14 @@ void main() {
               );
               await tester.pumpAndSettle();
               _fullText(tester, itemText, visible, scale);
-              final item = find.ancestor(
-                of: itemText,
-                matching: find.byWidgetPredicate(
-                  (widget) => widget is DropdownMenuItem,
-                ),
-              ).first;
+              final item = find
+                  .ancestor(
+                    of: itemText,
+                    matching: find.byWidgetPredicate(
+                      (widget) => widget is DropdownMenuItem,
+                    ),
+                  )
+                  .first;
               expect(
                 tester.widget<DropdownMenuItem>(item).value,
                 same(originalItems[colorMenu ? 1 : 2][index]),
@@ -981,13 +995,16 @@ void main() {
               index++;
             }
             expect(index, colorMenu ? 7 : 6);
-            final currentField = _field(colorMenu
-                ? fixture.labels(tester).categoriesFieldColor
-                : fixture.labels(tester).categoriesFieldIcon);
+            final currentField = _field(
+              colorMenu
+                  ? fixture.labels(tester).categoriesFieldColor
+                  : fixture.labels(tester).categoriesFieldIcon,
+            );
             expect(
               tester
                   .widget<Semantics>(_expandedSemantics(currentField))
-                  .properties.expanded,
+                  .properties
+                  .expanded,
               isTrue,
             );
           }
@@ -998,7 +1015,10 @@ void main() {
               _optionLabel(colorMenu ? 'Teal' : 'Finance', language),
             ),
           );
-          await Scrollable.ensureVisible(tester.element(selected), alignment: .5);
+          await Scrollable.ensureVisible(
+            tester.element(selected),
+            alignment: .5,
+          );
           await tester.pumpAndSettle();
           expect(selected.hitTestable(), findsOneWidget);
           await tester.tap(selected);
@@ -1018,7 +1038,8 @@ void main() {
             i < 100 &&
                 fixture.container
                         .read(categoryByIdProvider(fixture.id))!
-                        .title != draftTitle;
+                        .title !=
+                    draftTitle;
             i++
           ) {
             await Future<void>.delayed(const Duration(milliseconds: 10));
@@ -1071,7 +1092,9 @@ void main() {
         );
         await expectClosed(language);
         expect(
-          tester.state<FormFieldState>(_field(labels.categoriesFieldIcon)).value,
+          tester
+              .state<FormFieldState>(_field(labels.categoriesFieldIcon))
+              .value,
           same(selectedIcon),
         );
         expect(

@@ -42,11 +42,14 @@ type ReadReceiptResult = {
 };
 export type IntentOutcome =
   | { kind: "ready" }
-  | { kind: "replay"; receipt: DeletionReceipt }
   | { kind: "conflict" }
   | { kind: "error" };
 
-/** Bind every lookup, including an insert race, to the authenticated user. */
+/**
+ * Called only after getUser proves this user currently exists. Bind every
+ * lookup/race to that owner. A completed receipt is historical: a restored
+ * auth user or backfilled data must go through cleanup again before success.
+ */
 export async function prepareOwnedDeletionIntent(
   userId: string,
   read: () => Promise<ReadReceiptResult>,
@@ -69,7 +72,6 @@ export async function prepareOwnedDeletionIntent(
     }
   }
   if (receipt && receipt.user_id !== userId) return { kind: "conflict" };
-  if (receipt?.completed_at) return { kind: "replay", receipt };
   return { kind: "ready" };
 }
 

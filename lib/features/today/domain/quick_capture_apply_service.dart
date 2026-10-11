@@ -1,3 +1,4 @@
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 
@@ -11,9 +12,17 @@ import 'package:lifeos/features/today/data/models/daily_entry.dart';
 /// Today'de yüzeyleri yok, uydurma yüzey açılmaz).
 abstract class QuickCaptureSinks {
   Future<void> addFinance(
-      String type, double amount, String? note, DateTime date);
+    String type,
+    double amount,
+    String? note,
+    DateTime date,
+  );
   Future<void> addHealthEntry(
-      String trackerType, double value, String? unit, DateTime date);
+    String trackerType,
+    double value,
+    String? unit,
+    DateTime date,
+  );
   Future<void> setMood(int mood, DateTime date);
   Future<void> brainIngest(CaptureType type, double amount, DateTime date);
 }
@@ -25,35 +34,84 @@ class QuickCaptureApplyService {
   /// Onaydan geçmiş [entries] listesini uygular; yazılan kayıt sayısını
   /// döndürür. `unknown`/sayısız parçalar YAZILMAZ (dürüstlük — sheet
   /// zaten göstermiştir).
-  Future<int> apply(List<CapturedEntry> entries, DateTime date) async {
+  Future<int> apply(
+    List<CapturedEntry> entries,
+    DateTime date, {
+    String? currencyCode,
+  }) async {
+    final revision = BackupLifecycle.revision;
+    void checkOwner() {
+      if (BackupLifecycle.isWiping || revision != BackupLifecycle.revision) {
+        throw const BackupOperationCancelled();
+      }
+    }
+
+    Future<void> write(Future<void> Function() action) async {
+      checkOwner();
+      await action();
+      checkOwner();
+    }
+
+    checkOwner();
     var written = 0;
     for (final e in entries) {
       final amount = e.amount;
       if (e.type == CaptureType.unknown || amount == null) continue;
+      // Also guard direct callers and a profile change after confirmation.
+      if (!captureCurrencyMatches(e, currencyCode)) continue;
+      // Entries can also arrive from callers other than the text parser.
+      // Validate before any sink call/count; toInt below is now lossless.
+      if (e.type == CaptureType.mood && !isValidMoodCaptureAmount(amount)) {
+        continue;
+      }
 
       switch (e.type) {
         case CaptureType.expense:
-          await _sinks.addFinance('expense', amount, e.raw, date);
-          await _sinks.brainIngest(CaptureType.expense, amount, date);
+          await write(() => _sinks.addFinance('expense', amount, e.raw, date));
+          await write(
+            () => _sinks.brainIngest(CaptureType.expense, amount, date),
+          );
         case CaptureType.income:
-          await _sinks.addFinance('income', amount, e.raw, date);
+          await write(() => _sinks.addFinance('income', amount, e.raw, date));
         case CaptureType.water:
-          await _sinks.addHealthEntry(
-              TrackerTypes.hydrationMl, amount, 'ml', date);
-          await _sinks.brainIngest(CaptureType.water, amount, date);
+          await write(
+            () => _sinks.addHealthEntry(
+              TrackerTypes.hydrationMl,
+              amount,
+              'ml',
+              date,
+            ),
+          );
+          await write(
+            () => _sinks.brainIngest(CaptureType.water, amount, date),
+          );
         case CaptureType.sleep:
           // Hive tracker dakika cinsinden (sleep_tst_min); köprü saat tutar.
-          await _sinks.addHealthEntry(
-              TrackerTypes.sleepTstMin, amount * 60, 'dk', date);
-          await _sinks.brainIngest(CaptureType.sleep, amount, date);
+          await write(
+            () => _sinks.addHealthEntry(
+              TrackerTypes.sleepTstMin,
+              amount * 60,
+              'dk',
+              date,
+            ),
+          );
+          await write(
+            () => _sinks.brainIngest(CaptureType.sleep, amount, date),
+          );
         case CaptureType.caffeine:
-          await _sinks.brainIngest(CaptureType.caffeine, amount, date);
+          await write(
+            () => _sinks.brainIngest(CaptureType.caffeine, amount, date),
+          );
         case CaptureType.workout:
-          await _sinks.brainIngest(CaptureType.workout, amount, date);
+          await write(
+            () => _sinks.brainIngest(CaptureType.workout, amount, date),
+          );
         case CaptureType.steps:
-          await _sinks.brainIngest(CaptureType.steps, amount, date);
+          await write(
+            () => _sinks.brainIngest(CaptureType.steps, amount, date),
+          );
         case CaptureType.mood:
-          await _sinks.setMood(amount.toInt(), date);
+          await write(() => _sinks.setMood(amount.toInt(), date));
         case CaptureType.unknown:
           continue;
       }
