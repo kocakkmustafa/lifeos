@@ -73,7 +73,9 @@ class MoodCheckInCard extends ConsumerWidget {
         child: _MoodError(onRetry: () => ref.invalidate(moodTodayProvider)),
       ),
       data: (MoodEntry? entry) {
-        if (entry == null) {
+        // Anxiety-only records remain available to the tracker/history, but
+        // zero here means mood/energy was never recorded, not the first label.
+        if (entry == null || (entry.mood == 0 && entry.energy == 0)) {
           return const _MoodCardShell(child: _MoodEntryForm());
         }
         return _MoodCardShell(child: _MoodSummary(entry: entry));

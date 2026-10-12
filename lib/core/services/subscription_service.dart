@@ -81,7 +81,7 @@ class PurchaseError extends PurchaseResult {
   final String message;
 }
 
-/// Captured before starting store work, never reacquired when an event arrives.
+/// Captured before store work or at stream arrival, never during queued work.
 final class _StoreOwner {
   _StoreOwner()
     : scope = ScopeService.currentScope(),
@@ -107,11 +107,19 @@ final class _PurchaseOperation {
 }
 
 final class _StoreEvent {
-  const _StoreEvent(this.purchase, this.operation, this.restoreOwner);
+  const _StoreEvent(
+    this.purchase,
+    this.operation,
+    this.restoreOwner,
+    this.arrivalOwner,
+  );
 
   final PurchaseDetails purchase;
   final _PurchaseOperation? operation;
   final _StoreOwner? restoreOwner;
+  // An unsolicited approval can only verify against the account/lifetime in
+  // which it arrived. This snapshot is not proof of transaction ownership.
+  final _StoreOwner arrivalOwner;
 }
 
 /// Manages in-app purchase flows on iOS (StoreKit 2) and Android (Play
@@ -603,9 +611,15 @@ class SubscriptionService {
   Future<void> _queuePurchaseUpdates(List<PurchaseDetails> updates) {
     // Capture at arrival: a queued pre-launch event must not borrow an
     // operation added before this asynchronous queue reaches it.
+    final arrivalOwner = _StoreOwner();
     final events = [
       for (final purchase in updates)
-        _StoreEvent(purchase, _operations[purchase.productID], _restoreOwner),
+        _StoreEvent(
+          purchase,
+          _operations[purchase.productID],
+          _restoreOwner,
+          arrivalOwner,
+        ),
     ];
     return _eventTail = _eventTail.then((_) async {
       for (final event in events) {
@@ -649,6 +663,9 @@ class SubscriptionService {
     if (purchase.status != PurchaseStatus.restored &&
         identities.any(_unownedTransactions.contains)) {
       _unownedTransactions.addAll(identities);
+      if (purchase.status == PurchaseStatus.purchased) {
+        await _reconcileUnownedPurchase(event, key);
+      }
       return;
     }
     final appliedOwner = identities
@@ -667,7 +684,7 @@ class SubscriptionService {
       if (operation != null && !await operation.launched.future) return;
       // A restore must still reach the verified path after an earlier
       // optimistic purchase. Retired native bindings cannot claim ownership.
-      final verified = await _applyVerifiedRestore(purchase, owner, key);
+      final verified = await _applyVerifiedPurchase(purchase, owner, key);
       if (operation != null && !operation.retired) {
         _finishOperation(
           operation,
@@ -785,11 +802,26 @@ class SubscriptionService {
         purchase.status == PurchaseStatus.pending) {
       _unownedTransactions.addAll(identities);
     }
-    // Unsolicited events have no captured app-account owner. They cannot
-    // create an optimistic grant in whichever account happens to be open.
+    if (purchase.status == PurchaseStatus.purchased) {
+      await _reconcileUnownedPurchase(event, key);
+    }
   }
 
-  Future<bool> _applyVerifiedRestore(
+  Future<void> _reconcileUnownedPurchase(_StoreEvent event, String? key) async {
+    // Ask-to-Buy/Play approvals can arrive after a process restart, when no
+    // initiating operation survives. Require the server's exact ownership
+    // evidence; neither the open account nor a native SKU can grant access.
+    if (!_ownerIsCurrent(event.arrivalOwner)) return;
+    try {
+      await _applyVerifiedPurchase(event.purchase, event.arrivalOwner, key);
+    } catch (_) {
+      // Native acknowledgement may fail after the verified cache was written.
+      // A replay retries completion; an unrelated interactive buy stays live.
+      _log.warning('Unsolicited subscription event could not be completed.');
+    }
+  }
+
+  Future<bool> _applyVerifiedPurchase(
     PurchaseDetails purchase,
     _StoreOwner owner,
     String? key,
@@ -807,11 +839,18 @@ class SubscriptionService {
     for (final identity in identities) {
       _appliedTransactions[identity] = owner;
     }
-    await _completeOnce(purchase, key);
-    if (!_ownerIsCurrent(owner)) return false;
-    final tier = tierFromProductId(purchase.productID);
-    if (tier != null) _statusController.add(tier);
-    return true;
+    try {
+      await _completeOnce(purchase, key);
+    } finally {
+      // Verified access is visible even when acknowledgement needs a replay.
+      // Native completion can itself span an account transition, so recheck
+      // the captured lifetime before publishing a tier, including on failure.
+      if (_ownerIsCurrent(owner)) {
+        final tier = tierFromProductId(purchase.productID);
+        if (tier != null) _statusController.add(tier);
+      }
+    }
+    return _ownerIsCurrent(owner);
   }
 
   @visibleForTesting
