@@ -200,6 +200,303 @@ void main() {
     return service;
   }
 
+  // Restarted-process approvals use no native purchase/restore call. The
+  // stream, server responses and Hive directory are entirely synthetic.
+  ({
+    SubscriptionService service,
+    Future<void> Function(List<PurchaseDetails>) emit,
+    List<PurchaseDetails> completions,
+  })
+  approvalListener({bool failCompletion = false, void Function()? onComplete}) {
+    final updates = StreamController<List<PurchaseDetails>>.broadcast(
+      sync: true,
+    );
+    final completions = <PurchaseDetails>[];
+    final service = SubscriptionService.testStore(
+      purchaseStream: updates.stream,
+      isAvailable: () async => true,
+      queryProductDetails: (_) async =>
+          throw StateError('approval must not query'),
+      buyNonConsumable: (_) async => throw StateError('approval must not buy'),
+      restorePurchases: () async =>
+          throw StateError('approval must not restore'),
+      premiumService: PremiumService(client: client),
+      completePurchase: (purchase) async {
+        completions.add(purchase);
+        onComplete?.call();
+        if (failCompletion && completions.length == 1) {
+          throw StateError('synthetic completion failure');
+        }
+      },
+    );
+    addTearDown(() async {
+      await service.dispose();
+      await updates.close();
+    });
+    return (
+      service: service,
+      completions: completions,
+      emit: (events) async {
+        updates.add(events);
+        // A synchronous stream callback enqueues before this empty drain.
+        await service.debugApplyPurchaseUpdates([]);
+      },
+    );
+  }
+
+  PurchaseDetails approval({
+    String? transaction = 'approved-after-restart',
+    String token = '',
+    String source = 'app_store',
+    PurchaseStatus status = PurchaseStatus.purchased,
+  }) => PurchaseDetails(
+    purchaseID: transaction,
+    productID: SubscriptionService.kPremiumMonthlyId,
+    verificationData: PurchaseVerificationData(
+      localVerificationData: '',
+      serverVerificationData: token,
+      source: source,
+    ),
+    transactionDate: '1',
+    status: status,
+  )..pendingCompletePurchase = status == PurchaseStatus.purchased;
+
+  test(
+    'restart approval verifies owner and completes once without manual restore',
+    () async {
+      const id = SubscriptionService.kPremiumMonthlyId;
+      final previous = approvalListener();
+      await previous.service.initialize();
+      await previous.emit([approval(status: PurchaseStatus.pending)]);
+      expect(requests, isEmpty);
+      expect(HiveService.readEntitlement(), isNull);
+      await previous.service.dispose();
+
+      final restarted = approvalListener();
+      final tiers = <SubscriptionTier>[];
+      final listener = restarted.service.tierStream.listen(tiers.add);
+      addTearDown(listener.cancel);
+      reply = (_) async =>
+          response([row(id, transaction: 'approved-after-restart')]);
+      await restarted.service.initialize();
+      await restarted.emit([approval()]);
+      expect(requests, hasLength(2));
+      expect(const PremiumService().isEntitlementVerified, isTrue);
+      expect(
+        HiveService.readEntitlement()?['premiumTransactionId'],
+        'approved-after-restart',
+      );
+      expect(restarted.completions, hasLength(1));
+      await restarted.emit([approval(), approval()]);
+      expect(requests, hasLength(2));
+      expect(restarted.completions, hasLength(1));
+      expect(tiers, [SubscriptionTier.pro]);
+    },
+  );
+
+  test(
+    'unbound pending token can be verified when approval adds an order ID',
+    () async {
+      const id = SubscriptionService.kPremiumMonthlyId;
+      final restarted = approvalListener();
+      await restarted.service.initialize();
+      await restarted.emit([
+        approval(
+          transaction: null,
+          token: 'pending-token',
+          source: 'google_play',
+          status: PurchaseStatus.pending,
+        ),
+      ]);
+      expect(requests, isEmpty);
+      reply = (_) async => response([
+        {
+          ...row(id, transaction: 'approved-after-restart'),
+          'original_transaction_id': 'pending-token',
+        },
+      ]);
+      await restarted.emit([
+        approval(token: 'pending-token', source: 'google_play'),
+      ]);
+      expect(requests, hasLength(2));
+      expect(const PremiumService().isEntitlementVerified, isTrue);
+      expect(restarted.completions, hasLength(1));
+      await restarted.emit([
+        approval(
+          transaction: null,
+          token: 'pending-token',
+          source: 'google_play',
+        ),
+      ]);
+      expect(restarted.completions, hasLength(1));
+    },
+  );
+
+  test(
+    'approval without server evidence stays retryable until webhook evidence arrives',
+    () async {
+      const id = SubscriptionService.kPremiumMonthlyId;
+      final restarted = approvalListener();
+      await restarted.service.initialize();
+      reply = (_) async => response([]);
+      await restarted.emit([approval()]);
+      expect(requests, hasLength(2));
+      expect(HiveService.readEntitlement(), isNull);
+      expect(restarted.completions, isEmpty);
+      reply = (_) async =>
+          response([row(id, transaction: 'approved-after-restart')]);
+      await restarted.emit([approval()]);
+      expect(const PremiumService().isEntitlementVerified, isTrue);
+      expect(restarted.completions, hasLength(1));
+    },
+  );
+
+  for (final mismatch in ['transaction', 'product', 'pending', 'refunded']) {
+    test(
+      'unsolicited approval rejects $mismatch evidence without completing',
+      () async {
+        const id = SubscriptionService.kPremiumMonthlyId;
+        final restarted = approvalListener();
+        await restarted.service.initialize();
+        reply = (_) async => response([
+          switch (mismatch) {
+            'transaction' => row(id, transaction: 'foreign-order'),
+            'product' => row(
+              SubscriptionService.kPremiumYearlyId,
+              transaction: 'approved-after-restart',
+            ),
+            _ => row(
+              id,
+              transaction: 'approved-after-restart',
+              status: mismatch,
+            ),
+          },
+        ]);
+        await restarted.emit([approval()]);
+        expect(requests, hasLength(2));
+        expect(HiveService.readEntitlement(), isNull);
+        expect(restarted.completions, isEmpty);
+      },
+    );
+  }
+
+  for (final roundtrip in [false, true]) {
+    test(
+      'approval verification cannot cross account transition ($roundtrip)',
+      () async {
+        const id = SubscriptionService.kPremiumMonthlyId;
+        final requested = Completer<void>();
+        final serverResponse = Completer<http.Response>();
+        reply = (_) async {
+          if (!requested.isCompleted) requested.complete();
+          return serverResponse.future;
+        };
+        final restarted = approvalListener();
+        await restarted.service.initialize();
+        final applying = restarted.emit([approval()]);
+        // Bounded wait also makes this regression fail on the old no-op path.
+        await requested.future.timeout(const Duration(seconds: 2));
+        ScopeService.setCurrentUserId('user-b');
+        if (roundtrip) ScopeService.setCurrentUserId(owner);
+        serverResponse.complete(
+          response([row(id, transaction: 'approved-after-restart')]),
+        );
+        await applying;
+        expect(HiveService.readEntitlementForScope(owner), isNull);
+        expect(HiveService.readEntitlementForScope('user-b'), isNull);
+        expect(restarted.completions, isEmpty);
+      },
+    );
+  }
+
+  test(
+    'failed approval completion retries acknowledgement without re-verifying',
+    () async {
+      const id = SubscriptionService.kPremiumMonthlyId;
+      final restarted = approvalListener(failCompletion: true);
+      final tiers = <SubscriptionTier>[];
+      final listener = restarted.service.tierStream.listen(tiers.add);
+      addTearDown(listener.cancel);
+      await restarted.service.initialize();
+      reply = (_) async =>
+          response([row(id, transaction: 'approved-after-restart')]);
+      await restarted.emit([approval()]);
+      expect(const PremiumService().isEntitlementVerified, isTrue);
+      expect(restarted.completions, hasLength(1));
+      await restarted.emit([approval(), approval()]);
+      expect(requests, hasLength(2));
+      expect(restarted.completions, hasLength(2));
+      expect(tiers, [SubscriptionTier.pro]);
+    },
+  );
+
+  test('queued approval keeps its arrival lifetime across A-B-A', () async {
+    const id = SubscriptionService.kPremiumMonthlyId;
+    final requested = Completer<void>();
+    final serverResponse = Completer<http.Response>();
+    reply = (_) async {
+      if (!requested.isCompleted) requested.complete();
+      return serverResponse.future;
+    };
+    final restarted = approvalListener();
+    await restarted.service.initialize();
+    final first = restarted.emit([approval()]);
+    await requested.future.timeout(const Duration(seconds: 2));
+    final queued = restarted.emit([approval(transaction: 'queued-approval')]);
+    ScopeService.setCurrentUserId('user-b');
+    ScopeService.setCurrentUserId(owner);
+    serverResponse.complete(
+      response([row(id, transaction: 'approved-after-restart')]),
+    );
+    await first;
+    await queued;
+    expect(requests, hasLength(2));
+    expect(HiveService.readEntitlementForScope(owner), isNull);
+    expect(HiveService.readEntitlementForScope('user-b'), isNull);
+    expect(restarted.completions, isEmpty);
+  });
+
+  test(
+    'approval with no transaction identity cannot grant or complete',
+    () async {
+      final restarted = approvalListener();
+      await restarted.service.initialize();
+      await restarted.emit([approval(transaction: null)]);
+      expect(requests, isEmpty);
+      expect(HiveService.readEntitlement(), isNull);
+      expect(restarted.completions, isEmpty);
+    },
+  );
+
+  for (final roundtrip in [false, true]) {
+    test(
+      'approval completion cannot announce a tier across account change ($roundtrip)',
+      () async {
+        const id = SubscriptionService.kPremiumMonthlyId;
+        final restarted = approvalListener(
+          onComplete: () {
+            ScopeService.setCurrentUserId('user-b');
+            if (roundtrip) ScopeService.setCurrentUserId(owner);
+          },
+        );
+        final tiers = <SubscriptionTier>[];
+        final listener = restarted.service.tierStream.listen(tiers.add);
+        addTearDown(listener.cancel);
+        await restarted.service.initialize();
+        reply = (_) async =>
+            response([row(id, transaction: 'approved-after-restart')]);
+        await restarted.emit([approval()]);
+        expect(
+          HiveService.readEntitlementForScope(owner)?['premiumVerified'],
+          isTrue,
+        );
+        expect(HiveService.readEntitlementForScope('user-b'), isNull);
+        expect(restarted.completions, hasLength(1));
+        expect(tiers, isEmpty);
+      },
+    );
+  }
+
   // These tests drive the actual SDK-shaped stream plus an owner-filtered mock
   // server read. They do not establish real StoreKit/Play receipt acceptance.
   test('unsolicited restored event cannot claim an app account', () async {

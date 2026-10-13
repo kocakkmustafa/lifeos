@@ -10463,6 +10463,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sysRecoveryDbFailed => 'The database could not be opened.';
 
   @override
+  String get sysRecoveryKeyAccessUnavailable =>
+      'The app cannot access the security key for your data right now. Retry when secure storage is available, or contact support. Resetting local data will not restore key access.';
+
+  @override
   String get sysRecoveryRetry => 'Try again';
 
   @override

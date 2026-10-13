@@ -30,8 +30,12 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
 
   bool _isWiping = false;
 
-  String get _errorMessage =>
-      RecoveryOrchestrator.getInstruction(widget.error?.toString());
+  bool get _keyAccessUnavailable =>
+      RecoveryOrchestrator.isKeyAccessUnavailable(widget.error);
+
+  String get _errorMessage => _keyAccessUnavailable
+      ? AppLocalizations.of(context)!.sysRecoveryKeyAccessUnavailable
+      : RecoveryOrchestrator.getInstruction(widget.error);
 
   Future<void> _handleReset() async {
     final l10n = AppLocalizations.of(context)!;
@@ -200,20 +204,22 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
                     child: Text(l10n.sysRecoveryRetry),
                   ),
                 ),
-                const SizedBox(height: 10),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton(
-                    onPressed: _handleReset,
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: LifePalette.of(context).danger,
-                      side: BorderSide(color: LifePalette.of(context).line),
-                      minimumSize: const Size.fromHeight(48),
-                      shape: const StadiumBorder(),
+                if (!_keyAccessUnavailable) ...[
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton(
+                      onPressed: _handleReset,
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: LifePalette.of(context).danger,
+                        side: BorderSide(color: LifePalette.of(context).line),
+                        minimumSize: const Size.fromHeight(48),
+                        shape: const StadiumBorder(),
+                      ),
+                      child: Text(l10n.sysRecoveryResetLocalDestructive),
                     ),
-                    child: Text(l10n.sysRecoveryResetLocalDestructive),
                   ),
-                ),
+                ],
               ],
             ],
           ),
