@@ -70,30 +70,30 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             message: l10n.searchLoadingMessage,
           ),
           error: (error, _) => _errorView(context, error),
-          data: (_) => Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _searchBar(),
-                    const SizedBox(height: 8),
-                    _filterRow(filters),
-                    const SizedBox(height: 8),
-                    _categoryFilter(),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: TabBarView(
-                  children: [
-                    _entriesList(query, entryResults),
-                    _categoriesList(query, categoryResults),
-                  ],
+          data: (_) => NestedScrollView(
+            headerSliverBuilder: (context, innerBoxIsScrolled) => [
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _searchBar(),
+                      const SizedBox(height: 8),
+                      _filterRow(filters),
+                      const SizedBox(height: 8),
+                      _categoryFilter(),
+                    ],
+                  ),
                 ),
               ),
             ],
+            body: TabBarView(
+              children: [
+                _entriesList(query, entryResults),
+                _categoriesList(query, categoryResults),
+              ],
+            ),
           ),
         ),
       ),
@@ -266,6 +266,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final filters = ref.watch(searchFiltersProvider);
     final categories = data?.categories ?? [];
     return DropdownButtonFormField<String?>(
+      isExpanded: true,
       initialValue: filters.categoryId,
       decoration: InputDecoration(labelText: l10n.searchFieldCategory),
       items: [
