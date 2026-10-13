@@ -18922,6 +18922,12 @@ abstract class AppLocalizations {
   /// **'The database could not be opened.'**
   String get sysRecoveryDbFailed;
 
+  /// No description provided for @sysRecoveryKeyAccessUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The app cannot access the security key for your data right now. Retry when secure storage is available, or contact support. Resetting local data will not restore key access.'**
+  String get sysRecoveryKeyAccessUnavailable;
+
   /// No description provided for @sysRecoveryRetry.
   ///
   /// In en, this message translates to:

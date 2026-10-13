@@ -4699,6 +4699,7 @@
   "archivedCatsTypeNumeric": "Sayısal",
   "sysRecoverySecurityWarning": "GÜVENLİK UYARISI",
   "sysRecoveryDbFailed": "Veritabanı açılamadı.",
+  "sysRecoveryKeyAccessUnavailable": "Uygulama şu anda verilerinizin güvenlik anahtarına erişemiyor. Güvenli depolama erişimi geri geldiğinde yeniden deneyin veya destek alın. Yerel verileri sıfırlamak anahtar erişimini geri getirmez.",
   "sysRecoveryRetry": "Tekrar dene",
   "sysRecoveryResetLocalDestructive": "Yerel veriyi sıfırla (yıkıcı)",
   "sysRecoveryResetTitle": "Tüm Yerel Veriler Sıfırlansın mı?",

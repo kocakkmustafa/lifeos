@@ -10444,6 +10444,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get sysRecoveryDbFailed => 'Veritabanı açılamadı.';
 
   @override
+  String get sysRecoveryKeyAccessUnavailable =>
+      'Uygulama şu anda verilerinizin güvenlik anahtarına erişemiyor. Güvenli depolama erişimi geri geldiğinde yeniden deneyin veya destek alın. Yerel verileri sıfırlamak anahtar erişimini geri getirmez.';
+
+  @override
   String get sysRecoveryRetry => 'Tekrar dene';
 
   @override
