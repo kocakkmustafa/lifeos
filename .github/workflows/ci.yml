@@ -25,6 +25,7 @@ jobs:
   analyze_test:
     name: Analyze + Test
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
       - name: Free disk space
@@ -70,6 +71,7 @@ jobs:
   android_release_smoke:
     name: Android release smoke (no signing)
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     needs: analyze_test
     # The 16 KiB ELF gate is source acceptance, so PRs must build the AAB too.
     steps:
@@ -103,12 +105,14 @@ jobs:
         run: flutter build appbundle --release
       - name: Verify Android 16 KiB ELF alignment
         run: python3 tool/android_16kb_elf_check.py build/app/outputs/bundle/release/app-release.aab
+      - name: Check CI artifact budget
+        run: python3 -c "from pathlib import Path; p = Path('build/app/outputs/bundle/release/app-release.aab'); assert p.stat().st_size <= 524288000, 'AAB exceeds the 500 MiB CI artifact budget'"
       - name: Upload AAB artifact
         uses: actions/upload-artifact@v7
         with:
           name: lifeos-unsigned-release-smoke-aab
           path: build/app/outputs/bundle/release/app-release.aab
-          retention-days: 7
+          retention-days: 1
 
   # macOS + iOS jobs cost 10× Linux. Gate behind release tags or manual dispatch.
   macos_build:
