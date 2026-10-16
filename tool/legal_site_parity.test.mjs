@@ -32,7 +32,7 @@ test('deletion includes every instruction and limitation in both languages', () 
     assert.deepEqual(ids.sort(), [...deletionIds].sort());
     const path = ['settingsTopBarTitle','settingsSectionAccountActions','settingsRowDeleteAccountTitle'].map(k => arbs[locale][k]).join(' → ');
     assert.ok(text(region[1]).includes(path));
-    assert.match(region[1], /mailto:privacy@yulalab\.com\?subject=/);
+    assert.match(region[1], /mailto:support@yulalab\.com\?subject=/);
     assert.match(region[1], /https:\/\/play\.google\.com\/store\/account\/subscriptions/);
   }
   assert.match(html, /automatic retries are not guaranteed/);

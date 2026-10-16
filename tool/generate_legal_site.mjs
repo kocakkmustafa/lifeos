@@ -10,7 +10,7 @@ const value = (locale, key) => {
   return arbs[locale][key];
 };
 const mapDoc = kind => {
-  const body = source.match(new RegExp(`LegalDoc _${kind}Doc\\(AppLocalizations l10n\\) => LegalDoc\\(([\\s\\S]*?)\\n\\);`))?.[1];
+  const body = source.match(new RegExp(`LegalDoc ${kind === 'privacy' ? 'privacyDocument' : '_termsDoc'}\\(AppLocalizations l10n\\) => LegalDoc\\(([\\s\\S]*?)\\n\\);`))?.[1];
   assert.ok(body, `missing ${kind} LegalDoc mapping`);
   const field = name => {
     const key = body.match(new RegExp(`${name}: l10n\\.(\\w+)`))?.[1];
@@ -35,7 +35,7 @@ const nav = (locale, kind) => {
   return `<nav aria-label="${en ? 'Legal documents' : 'Yasal belgeler'}">${links.map(([href,label]) => `<a href="${esc(href)}">${esc(label)}</a>`).join('\n')}</nav>`;
 };
 const copy = (locale,key) => {
-  let html = esc(value(locale,key)).replace(/(?:privacy|legal)@yulalab\.com/g, mail => `<a href="mailto:${mail}">${mail}</a>`);
+  let html = esc(value(locale,key)).replace(/(?:support|privacy|legal)@yulalab\.com/g, mail => `<a href="mailto:${mail}">${mail}</a>`);
   if (key === 'legalPrivacyS5P4') {
     const label = locale === 'en' ? 'web deletion steps' : 'web silme adımları';
     assert.ok(html.includes(label));

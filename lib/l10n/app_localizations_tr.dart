@@ -11395,7 +11395,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get legalPrivacyContact =>
-      'Veri silme, taşıma veya itiraz talepleri için: privacy@yulalab.com — KVKK kapsamında 30 gün içinde yanıtlanır.';
+      'Veri silme, taşıma veya itiraz talepleri için: support@yulalab.com — KVKK kapsamında 30 gün içinde yanıtlanır.';
 
   @override
   String get legalPrivacyS1Heading => '1. Toplanan veriler';
@@ -11521,7 +11521,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get legalTermsContact =>
-      'Hukuki sorular ve şikayetler için: legal@yulalab.com';
+      'Hukuki sorular ve şikayetler için: support@yulalab.com';
 
   @override
   String get legalTermsS1Heading => '1. Hizmet tanımı';

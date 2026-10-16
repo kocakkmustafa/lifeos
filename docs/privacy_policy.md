@@ -7,7 +7,7 @@
 Bu Gizlilik Politikası ("Politika"), LifeOS mobil uygulaması ("Uygulama") tarafından kullanıcı verilerinin nasıl toplandığını, kullanıldığını, saklandığını ve korunduğunu açıklar. LifeOS'u kullanarak, bu Gizlilik Politikası'ndaki uygulamaları kabul etmiş olursunuz.
 
 **Geliştirici:** Mustafa Kaan Koçak
-**İletişim:** kocakmkaan@gmail.com
+**İletişim:** support@yulalab.com
 **Kurumsal Yapı:** Türk bireysel girişimci/şirket
 
 ## 2. Veri İşleme İlkeleri
@@ -254,7 +254,7 @@ LifeOS, Türkiye Cumhuriyet Hükümeti tarafından yayımlanan Kişisel Verileri
 ### 8.3 Veri Sorumlusu
 
 **Veri Sorumlusu:** Mustafa Kaan Koçak
-**İletişim Adresi:** kocakmkaan@gmail.com
+**İletişim Adresi:** support@yulalab.com
 
 Verileriniz, işletmeci tarafından işlenir ve korunur.
 
@@ -272,7 +272,7 @@ LifeOS, 13 yaşın altındaki çocuklara yönelik değildir. Eğer:
 - 13 yaşın altında bir çocuğun verilerine erişimimiz varsa
 - Çocuğun ebeveynleri veya velileri buna karşı çıkarsa
 
-Veriler derhal silinecektir. Lütfen kocakmkaan@gmail.com ile iletişim kurun.
+Veriler derhal silinecektir. Lütfen support@yulalab.com ile iletişim kurun.
 
 ## 11. Gizlilik Politikası'nın Güncellenmesi
 
@@ -299,7 +299,7 @@ Bu Gizlilik Politikası hakkında sorularınız, endişeleriniz veya talep ve ş
 **İletişim Bilgileri**
 
 - **Geliştirici:** Mustafa Kaan Koçak
-- **E-posta:** kocakmkaan@gmail.com
+- **E-posta:** support@yulalab.com
 - **Uygulama Adı:** LifeOS
 - **Platform:** iOS, Android
 

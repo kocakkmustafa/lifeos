@@ -11428,7 +11428,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacyContact =>
-      'For data deletion, portability, or objection requests: privacy@yulalab.com — answered within 30 days under GDPR/KVKK.';
+      'For data deletion, portability, or objection requests: support@yulalab.com — answered within 30 days under GDPR/KVKK.';
 
   @override
   String get legalPrivacyS1Heading => '1. Data we collect';
@@ -11554,7 +11554,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalTermsContact =>
-      'For legal questions and complaints: legal@yulalab.com';
+      'For legal questions and complaints: support@yulalab.com';
 
   @override
   String get legalTermsS1Heading => '1. Service description';

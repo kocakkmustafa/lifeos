@@ -20533,7 +20533,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalPrivacyContact.
   ///
   /// In en, this message translates to:
-  /// **'For data deletion, portability, or objection requests: privacy@yulalab.com — answered within 30 days under GDPR/KVKK.'**
+  /// **'For data deletion, portability, or objection requests: support@yulalab.com — answered within 30 days under GDPR/KVKK.'**
   String get legalPrivacyContact;
 
   /// No description provided for @legalPrivacyS1Heading.
@@ -20743,7 +20743,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalTermsContact.
   ///
   /// In en, this message translates to:
-  /// **'For legal questions and complaints: legal@yulalab.com'**
+  /// **'For legal questions and complaints: support@yulalab.com'**
   String get legalTermsContact;
 
   /// No description provided for @legalTermsS1Heading.
