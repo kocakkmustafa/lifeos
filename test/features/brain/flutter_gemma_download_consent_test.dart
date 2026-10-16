@@ -19,9 +19,9 @@ import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _embeddingUrl =
-    'https://huggingface.co/google/embeddinggemma-300m/resolve/main/model.tflite';
+    'https://huggingface.co/litert-community/embeddinggemma-300m/resolve/459f1d37fec9635eb1730ebdbc219bfc3226c8e7/embeddinggemma-300M_seq1024_mixed-precision.tflite';
 const _tokenizerUrl =
-    'https://huggingface.co/google/embeddinggemma-300m/resolve/main/sentencepiece.model';
+    'https://huggingface.co/litert-community/embeddinggemma-300m/resolve/459f1d37fec9635eb1730ebdbc219bfc3226c8e7/sentencepiece.model';
 const _syntheticCredential = 'hf_r38_synthetic_fixture_credential';
 
 InferenceModelSpec _modelSpec(GemmaModelProfile profile) {
@@ -177,7 +177,7 @@ void main() {
 
       expect(
         _embeddingSpec().files.last.filename,
-        'model__sentencepiece.model',
+        'embeddinggemma-300M_seq1024_mixed-precision__sentencepiece.model',
       );
       expect(await service.isAvailable(), isTrue);
       expect(await service.embed('fixture document'), [0.25, 0.75]);
@@ -223,6 +223,30 @@ void main() {
       },
     );
   }
+
+  test(
+    'gated embedding failure never advertises retrieval readiness',
+    () async {
+      await fixture.seedModel(GemmaModelProfile.standard);
+      fixture.consent = true;
+      fixture.downloads.beforeDownload = () async {
+        throw const HttpException('Synthetic gated artifact access denied');
+      };
+      final service = fixture.service();
+
+      // Existing inference remains usable; denied embedding is not reported
+      // as ready. No real network, account, license acceptance or model runs.
+      expect(await service.isAvailable(), isTrue);
+      expect(fixture.downloads.urls, [_embeddingUrl]);
+      expect(fixture.credentialCalls, 1);
+      expect(
+        (await service.activeModel()).capabilities,
+        isNot(contains(AiCapability.embed)),
+      );
+      expect(await service.embed('synthetic document'), isEmpty);
+      expect(fixture.downloads.urls, [_embeddingUrl]);
+    },
+  );
 
   test(
     'R38 control: consented main fallback and embedder use the gated download sink',

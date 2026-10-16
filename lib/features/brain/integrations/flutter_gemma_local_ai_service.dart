@@ -49,14 +49,14 @@ Future<void> initializeLifeOsGemmaRuntime() => FlutterGemma.initialize(
   embeddingBackends: const [LiteRtEmbeddingBackend()],
 );
 
-/// EmbeddingGemma 300M (768-dim) ağırlık + tokenizer URL'leri — `flutter_gemma`
-/// paketinin `rag/embedding_models.dart` enum'undaki resmi değerlerle aynıdır.
-/// (O enum'u import ETMİYORUZ: adı `EmbeddingModel` ve flutter_gemma'nın soyut
-/// `EmbeddingModel` sınıfıyla çakışır.) Gated → HF token gerekir.
+/// Matched EmbeddingGemma 300M seq1024 TFLite + SentencePiece pair from the
+/// locked flutter_gemma 1.7.0 catalog, pinned to the published LiteRT revision.
+/// Gemma license/access remains gated; downloads still require consent and a
+/// verified Hugging Face credential. These are separate from inference weights.
 const String _kEmbeddingGemmaModelUrl =
-    'https://huggingface.co/google/embeddinggemma-300m/resolve/main/model.tflite';
+    'https://huggingface.co/litert-community/embeddinggemma-300m/resolve/459f1d37fec9635eb1730ebdbc219bfc3226c8e7/embeddinggemma-300M_seq1024_mixed-precision.tflite';
 const String _kEmbeddingGemmaTokenizerUrl =
-    'https://huggingface.co/google/embeddinggemma-300m/resolve/main/sentencepiece.model';
+    'https://huggingface.co/litert-community/embeddinggemma-300m/resolve/459f1d37fec9635eb1730ebdbc219bfc3226c8e7/sentencepiece.model';
 
 /// Cihaz RAM sınıfına göre seçilecek model profili.
 ///
