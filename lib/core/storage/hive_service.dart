@@ -2259,6 +2259,21 @@ class HiveService {
       await _deleteBoxFromDiskSafely(name, progress);
     }
 
+    // The registry survives a wipe. Reset pending migration phases only after
+    // every file/compaction-sidecar deletion succeeded; reopening a missing
+    // source in an ordinary interrupted migration must still fail closed.
+    if (progress.failures == 0) {
+      await progress.attempt(
+        () => EncryptedBoxOpener.completeWipe(
+          wipeTargets.where(
+            (name) =>
+                !_scopedBoxNames.contains(name) &&
+                !_wipeExcludedBoxNames.contains(name),
+          ),
+        ),
+      );
+    }
+
     // Deleting a box from disk CLOSES it. Without reopening, the app is left
     // holding closed boxes and the next write anywhere throws
     // "HiveError: Box not found" — reachable in production because init()

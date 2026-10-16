@@ -32,7 +32,7 @@ import 'package:lifeos/core/security/hive_encryption_service.dart';
 ///     uymayan kutuyu Hive sessizce `truncate(0)` etmek yerine HiveError
 ///     fırlatır — sessiz imha yerine kurtarılabilir hata.
 ///
-/// Defter kutusu kullanıcı verisi içermez (yalnız kutu adı → bool) ve bu
+/// Defter kutusu kullanıcı verisi içermez (yalnız kutu adı → format/geçiş durumu) ve bu
 /// yüzden düz metindir.
 class EncryptedBoxOpener {
   EncryptedBoxOpener._();
@@ -59,7 +59,7 @@ class EncryptedBoxOpener {
   static Future<Box<dynamic>> _registry() async {
     return Hive.isBoxOpen(_registryBoxName)
         ? Hive.box<dynamic>(_registryBoxName)
-        : await Hive.openBox<dynamic>(_registryBoxName);
+        : await Hive.openBox<dynamic>(_registryBoxName, crashRecovery: false);
   }
 
   /// `HiveService` gibi kutularını KENDİ açan katmanlar, şifreli açtıkları
@@ -67,7 +67,8 @@ class EncryptedBoxOpener {
   /// (boot-sırası yarışı) düz-metin denemesi ve Hive'ın sessiz silmesi
   /// imkânsızlaşır.
   static Future<void> registerExternallyEncrypted(
-      Iterable<String> names) async {
+    Iterable<String> names,
+  ) async {
     final reg = await _registry();
     for (final name in names) {
       if (reg.get(name) != true) {
@@ -90,96 +91,174 @@ class EncryptedBoxOpener {
     return reg.keys.cast<String>().toList(growable: false);
   }
 
-  static Future<Box<T>> open<T>(String name) async {
-    if (Hive.isBoxOpen(name)) return Hive.box<T>(name);
-
-    // ⚠️ P0-1 (adversarial tur 2026-07-29): defter cipher'DAN ÖNCE okunur.
-    // Eski sırada `cipher == null` dalı deftere HİÇ bakmadan düz açıyordu;
-    // yani göç etmiş (şifreli) bir kutu, keychain arızasında DÜZ açılmaya
-    // çalışılıyor ve Hive onu sessizce siliyordu — tam da bu sınıfın
-    // önlemek için var olduğu senaryo.
+  /// Called only after an explicit full wipe has deleted both migration files.
+  /// Ordinary opens must keep missing-source phases as errors, not empty data.
+  static Future<void> completeWipe(Iterable<String> names) async {
     final reg = await _registry();
-    final registered = reg.get(name) == true;
-    final cipher = await _cipher();
-
-    if (cipher == null) {
-      if (registered) {
-        // Kutu şifreli, anahtar yok. Düz açmak = içeriği yok etmek.
-        throw StateError(
-            'EncryptedBoxOpener: "$name" şifreli ama anahtar alınamadı — '
-            'kutu AÇILMIYOR (düz açmak içeriği silerdi).');
+    for (final name in names) {
+      final state = reg.get(name);
+      if (state != _copying && state != _promoting) continue;
+      if (_opening.containsKey(name) ||
+          await Hive.boxExists(name) ||
+          await Hive.boxExists('${name}__enc')) {
+        throw StateError('Wipe has not removed migration "$name".');
       }
-      // Hiç şifrelenmemiş kutu + anahtar yok → eski davranış (düz metin).
-      // Defter kaydı DÜŞÜLMEZ ki anahtar dönünce göç yine çalışsın.
-      return Hive.openBox<T>(name);
+      await reg.put(name, true);
     }
+    await reg.flush();
+  }
 
+  static const _copying = 'copying';
+  static const _promoting = 'promoting';
+  static final _opening = <String, Future<dynamic>>{};
+
+  static Future<Box<T>> open<T>(String name) {
+    // Hive names are case-insensitive. One migration owns a physical box.
+    final key = name.toLowerCase();
+    final pending = _opening[key];
+    if (pending != null) return pending.then((box) => box as Box<T>);
+    final result = _open<T>(key).whenComplete(() {
+      _opening.remove(key);
+    });
+    _opening[key] = result;
+    return result;
+  }
+
+  static Future<Box<T>> _open<T>(String name) async {
+    if (Hive.isBoxOpen(name)) return Hive.box<T>(name);
+    final reg = await _registry();
+    final state = reg.get(name);
+    final registered = state == true;
+    final stagingName = '${name}__enc';
+    final staged = await Hive.boxExists(stagingName);
+    final exists = await Hive.boxExists(name);
+    final cipher = await _cipher();
+    if (cipher == null) {
+      if (registered || staged || state == _copying || state == _promoting) {
+        throw StateError('Encrypted box or migration "$name" needs its key.');
+      }
+      return Hive.openBox<T>(name, crashRecovery: false);
+    }
+    if (state == _promoting || (!exists && staged && state != _copying)) {
+      return _promote<T>(name, cipher, reg);
+    }
     if (registered) {
-      // Kayıtlı kutu şifreli açılır. Gerçek bozulmada Hive'ın kendi
-      // kurtarması devreye girer (eski davranışla aynı sınır).
-      return Hive.openBox<T>(name,
-          encryptionCipher: cipher, crashRecovery: false);
+      final box = await Hive.openBox<T>(
+        name,
+        encryptionCipher: cipher,
+        crashRecovery: false,
+      );
+      try {
+        // A committed primary wins; a stale stage must never overwrite it.
+        if (staged) await Hive.deleteBoxFromDisk(stagingName);
+        return box;
+      } catch (_) {
+        await box.close();
+        rethrow;
+      }
     }
-
-    // Kayıtsız kutu: ya hiç var olmadı ya eski sürümün DÜZ METNİ.
+    if (state == _copying && !exists) {
+      throw StateError('Migration "$name" lost its plaintext source.');
+    }
+    if (!exists && !staged) {
+      // Persist the format before creating even an empty encrypted file.
+      await reg.put(name, true);
+      await reg.flush();
+      return Hive.openBox<T>(
+        name,
+        encryptionCipher: cipher,
+        crashRecovery: false,
+      );
+    }
     return _migrateToEncrypted<T>(name, cipher, reg);
   }
 
-  /// P0-3: göç ÇÖKME-GÜVENLİ sırayla yapılır.
-  ///
-  /// Eski sıra `deleteFromDisk()` → `openBox(cipher)` → `putAll` → defter idi.
-  /// İki ölümcül pencere vardı: (a) silme ile yazma arasında çökme → kutu
-  /// kalıcı BOŞ; (b) yazma ile defter arasında çökme → dosya şifreli ama
-  /// defter kayıtsız → sonraki açılışta düz-metin denemesi → Hive siler.
-  ///
-  /// Yeni sıra: veriyi ÖNCE ayrı bir şifreli kutuya yaz (`<name>__enc`),
-  /// sonra düzü sil, sonra son ada taşı, en sonda defteri işaretle. Hangi
-  /// adımda çökülürse çökülsün ya düz kopya ya şifreli kopya diskte durur;
-  /// defter yalnız iş bittiğinde "şifreli" der, dolayısıyla yarım göçte
-  /// asla düz-metin denemesi yapılmaz.
+  /// Durable states use the existing name slot, so wipe inventory stays valid.
+  /// copying: primary is plaintext authority; staging may be incomplete.
+  /// promoting: staging is complete; primary may be absent or partially written.
+  /// true: primary was flushed/reopened before the registry commit.
   static Future<Box<T>> _migrateToEncrypted<T>(
-      String name, HiveAesCipher cipher, Box<dynamic> reg) async {
-    final stagingName = '${name}__enc';
-    final plain = await Hive.openBox<T>(name);
-    if (plain.isEmpty) {
-      // Taşınacak veri yok — yeni kutu. Düzü sil, şifreli aç, deftere yaz.
-      await plain.deleteFromDisk();
-      final fresh = await Hive.openBox<T>(name,
-          encryptionCipher: cipher, crashRecovery: false);
-      await reg.put(name, true);
-      return fresh;
+    String name,
+    HiveAesCipher cipher,
+    Box<dynamic> reg,
+  ) async {
+    Box<T>? plain;
+    Box<T>? staging;
+    try {
+      // Never let Hive truncate an unmarked encrypted/corrupt legacy primary.
+      plain = await Hive.openBox<T>(name, crashRecovery: false);
+      final copy = plain.toMap();
+      await reg.put(name, _copying);
+      await reg.flush();
+      staging = await Hive.openBox<T>(
+        '${name}__enc',
+        encryptionCipher: cipher,
+        crashRecovery: false,
+      );
+      await staging.clear();
+      await staging.putAll(copy);
+      await staging.flush();
+      await staging.close();
+      staging = null;
+      await plain.close();
+      plain = null;
+      return await _promote<T>(name, cipher, reg);
+    } catch (_) {
+      if (plain?.isOpen ?? false) await plain!.close();
+      if (staging?.isOpen ?? false) await staging!.close();
+      rethrow;
     }
+  }
 
-    final copy = <dynamic, T>{
-      for (final k in plain.keys)
-        if (plain.get(k) != null) k: plain.get(k) as T,
-    };
-
-    // 1) Şifreli kopyayı AYRI bir dosyaya tam olarak yaz.
-    final staging =
-        await Hive.openBox<T>(stagingName,
-            encryptionCipher: cipher, crashRecovery: false);
-    await staging.clear();
-    await staging.putAll(copy);
-    await staging.close();
-
-    // 2) Düz kopyayı sil (artık şifreli kopya diskte hazır).
-    await plain.deleteFromDisk();
-
-    // 3) Şifreli kopyayı son ada taşı.
-    final target = await Hive.openBox<T>(name,
-        encryptionCipher: cipher, crashRecovery: false);
-    await target.putAll(copy);
-    final stagingBox =
-        await Hive.openBox<T>(stagingName,
-            encryptionCipher: cipher, crashRecovery: false);
-    await stagingBox.deleteFromDisk();
-
-    // 4) EN SON deftere işle — buraya kadar gelinmediyse kutu hâlâ
-    //    "kayıtsız" görünür ve göç bir sonraki açılışta baştan koşar.
-    await reg.put(name, true);
-    debugPrint('EncryptedBoxOpener: "$name" düz metinden şifreliye göçtü '
-        '(${copy.length} kayıt).');
-    return target;
+  static Future<Box<T>> _promote<T>(
+    String name,
+    HiveAesCipher cipher,
+    Box<dynamic> reg,
+  ) async {
+    final stagingName = '${name}__enc';
+    if (!await Hive.boxExists(stagingName)) {
+      throw StateError('Migration "$name" has no complete staging copy.');
+    }
+    Box<T>? staging;
+    Box<T>? target;
+    try {
+      // Open/check the complete encrypted copy before deleting any primary.
+      staging = await Hive.openBox<T>(
+        stagingName,
+        encryptionCipher: cipher,
+        crashRecovery: false,
+      );
+      final copy = staging.toMap();
+      await reg.put(name, _promoting);
+      await reg.flush();
+      if (await Hive.boxExists(name)) await Hive.deleteBoxFromDisk(name);
+      target = await Hive.openBox<T>(
+        name,
+        encryptionCipher: cipher,
+        crashRecovery: false,
+      );
+      await target.putAll(copy);
+      await target.flush();
+      await target.close();
+      target = await Hive.openBox<T>(
+        name,
+        encryptionCipher: cipher,
+        crashRecovery: false,
+      );
+      if (target.length != copy.length ||
+          copy.keys.any((key) => !target!.containsKey(key))) {
+        throw StateError('Migration "$name" target readback failed.');
+      }
+      await reg.put(name, true);
+      await reg.flush();
+      // Keep staging until format and target are committed together.
+      await staging.deleteFromDisk();
+      staging = null;
+      return target;
+    } catch (_) {
+      if (target?.isOpen ?? false) await target!.close();
+      if (staging?.isOpen ?? false) await staging!.close();
+      rethrow;
+    }
   }
 }
