@@ -200,7 +200,9 @@ final _waterContext = _kw(
 );
 
 double? _waterMilliliters(String raw, double? number) {
-  if (number == null || !number.isFinite || number <= 0 ||
+  if (number == null ||
+      !number.isFinite ||
+      number <= 0 ||
       _numbers.allMatches(raw).length != 1) {
     return null;
   }
@@ -223,12 +225,12 @@ double? _waterMilliliters(String raw, double? number) {
   final normalized = liters
       ? number * 1000
       : glasses
-          ? number * 250
-          : ml
-              ? number
-              : number <= 10
-                  ? number * 250
-                  : number;
+      ? number * 250
+      : ml
+      ? number
+      : number <= 10
+      ? number * 250
+      : number;
   // A finite input can overflow when scaled to milliliters. Never preview or
   // persist a non-finite/non-positive normalized measurement.
   return normalized.isFinite && normalized > 0 ? normalized : null;
@@ -236,6 +238,9 @@ double? _waterMilliliters(String raw, double? number) {
 
 CapturedEntry _parseSegment(String raw) {
   final n = _firstNumber(raw);
+  if (n != null && !n.isFinite) {
+    return CapturedEntry(type: CaptureType.unknown, raw: raw);
+  }
   final hasCurrency = _currency.hasMatch(raw);
   if (_unsupportedCurrency.hasMatch(raw) ||
       _explicitCurrencyCodes(raw).length > 1) {

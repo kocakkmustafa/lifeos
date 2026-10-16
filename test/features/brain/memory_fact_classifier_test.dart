@@ -19,8 +19,9 @@ class _FakeAi extends LocalAiServiceStub {
 
   @override
   Future<Map<String, Object?>> extractStructured(
-          String prompt, Map<String, Object?> jsonSchema) async =>
-      _out;
+    String prompt,
+    Map<String, Object?> jsonSchema,
+  ) async => _out;
 }
 
 class _ThrowingAi extends LocalAiServiceStub {
@@ -31,23 +32,69 @@ class _ThrowingAi extends LocalAiServiceStub {
 
   @override
   Future<Map<String, Object?>> extractStructured(
-          String prompt, Map<String, Object?> jsonSchema) async =>
-      throw StateError('model patladı');
+    String prompt,
+    Map<String, Object?> jsonSchema,
+  ) async => throw StateError('model patladı');
+}
+
+class _UnavailableWithError extends LocalAiServiceStub {
+  const _UnavailableWithError();
+  @override
+  Future<bool> isAvailable() async =>
+      throw StateError('synthetic availability failure');
 }
 
 void main() {
-  test('AI yokken kategori İDDİA EDİLMEZ (güven 1.0 — beyan kesindir)',
-      () async {
-    const c = MemoryFactClassifier(LocalAiServiceStub());
-    final r = await c.classify('Kahveyi sütsüz içerim');
-
-    expect(r.category, isNull);
-    expect(r.confidence, 1.0);
+  test('availability failure keeps user statement without category', () async {
+    final result = await const MemoryFactClassifier(
+      _UnavailableWithError(),
+    ).classify('SYNTHETIC fact');
+    expect(result.category, isNull);
+    expect(result.confidence, 1.0);
   });
+  for (final invalid in [
+    null,
+    '0.9',
+    double.nan,
+    double.infinity,
+    double.negativeInfinity,
+  ]) {
+    test(
+      'invalid confidence $invalid cannot claim a classified fact',
+      () async {
+        final result = await MemoryFactClassifier(
+          _FakeAi(true, {'category': 'health', 'confidence': invalid}),
+        ).classify('SYNTHETIC fact');
+        expect(result.category, isNull);
+        expect(result.confidence, 1.0);
+      },
+    );
+  }
+  for (final category in MemoryFactClassifier.categories) {
+    test('schema accepted category $category preserves confidence', () async {
+      final result = await MemoryFactClassifier(
+        _FakeAi(true, {'category': category, 'confidence': 0.6}),
+      ).classify('SYNTHETIC fact');
+      expect(result.category, category);
+      expect(result.confidence, 0.6);
+    });
+  }
+
+  test(
+    'AI yokken kategori İDDİA EDİLMEZ (güven 1.0 — beyan kesindir)',
+    () async {
+      const c = MemoryFactClassifier(LocalAiServiceStub());
+      final r = await c.classify('Kahveyi sütsüz içerim');
+
+      expect(r.category, isNull);
+      expect(r.confidence, 1.0);
+    },
+  );
 
   test('geçerli çıktı → gerçek kategori + gerçek güven', () async {
     const c = MemoryFactClassifier(
-        _FakeAi(true, {'category': 'health', 'confidence': 0.62}));
+      _FakeAi(true, {'category': 'health', 'confidence': 0.62}),
+    );
     final r = await c.classify('Laktoz intoleransım var');
 
     expect(r.category, 'health');
@@ -56,7 +103,8 @@ void main() {
 
   test('şema dışı kategori UYDURMA sayılır ve reddedilir', () async {
     const c = MemoryFactClassifier(
-        _FakeAi(true, {'category': 'astroloji', 'confidence': 0.99}));
+      _FakeAi(true, {'category': 'astroloji', 'confidence': 0.99}),
+    );
     final r = await c.classify('Terazi burcuyum');
 
     expect(r.category, isNull, reason: 'serbest metin kategori kabul edilmez');
@@ -65,7 +113,8 @@ void main() {
 
   test('güven aralık dışıysa kırpılır', () async {
     const c = MemoryFactClassifier(
-        _FakeAi(true, {'category': 'finance', 'confidence': 7.5}));
+      _FakeAi(true, {'category': 'finance', 'confidence': 7.5}),
+    );
     final r = await c.classify('Her ay 5000 TL biriktiriyorum');
 
     expect(r.category, 'finance');

@@ -56,7 +56,16 @@ class QuickCaptureApplyService {
     var written = 0;
     for (final e in entries) {
       final amount = e.amount;
-      if (e.type == CaptureType.unknown || amount == null) continue;
+      if (e.type == CaptureType.unknown ||
+          amount == null ||
+          !amount.isFinite ||
+          amount <= 0) {
+        continue;
+      }
+      if ((e.type == CaptureType.sleep && amount > 24) ||
+          (e.type == CaptureType.workout && amount > 24 * 60)) {
+        continue;
+      }
       // Also guard direct callers and a profile change after confirmation.
       if (!captureCurrencyMatches(e, currencyCode)) continue;
       // Entries can also arrive from callers other than the text parser.

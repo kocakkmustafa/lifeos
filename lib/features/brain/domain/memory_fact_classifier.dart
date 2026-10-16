@@ -58,11 +58,10 @@ class MemoryFactClassifier {
   Future<MemoryFactClassification> classify(String content) async {
     final text = content.trim();
     if (text.isEmpty) return const MemoryFactClassification(confidence: 1.0);
-    if (!await _ai.isAvailable()) {
-      return const MemoryFactClassification(confidence: 1.0);
-    }
-
     try {
+      if (!await _ai.isAvailable()) {
+        return const MemoryFactClassification(confidence: 1.0);
+      }
       final out = await _ai.extractStructured(
         'Classify this personal memory fact into exactly one category from the '
         'allowed list and give your confidence between 0 and 1. '
@@ -74,7 +73,10 @@ class MemoryFactClassifier {
         return const MemoryFactClassification(confidence: 1.0);
       }
       final raw = out['confidence'];
-      final conf = raw is num ? raw.toDouble().clamp(0.0, 1.0) : 1.0;
+      if (raw is! num || !raw.isFinite) {
+        return const MemoryFactClassification(confidence: 1.0);
+      }
+      final conf = raw.toDouble().clamp(0.0, 1.0);
       return MemoryFactClassification(category: category, confidence: conf);
     } catch (_) {
       // Sınıflandırma başarısız → kayıt YİNE de yapılır, sadece kategorisiz.

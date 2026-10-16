@@ -52,6 +52,65 @@ CapturedEntry _e(CaptureType t, double? amount, {bool confident = true}) =>
     CapturedEntry(type: t, raw: 'x', amount: amount, confident: confident);
 
 void main() {
+  test(
+    'overflowing offline amounts stay unknown and cannot reach storage',
+    () async {
+      final huge = List.filled(400, '9').join();
+      for (final text in [
+        'steps $huge',
+        'income $huge TL',
+        'expense $huge TL',
+        'coffee $huge',
+      ]) {
+        final entries = parseQuickCapture(text);
+        expect(
+          entries.every((e) => e.type == CaptureType.unknown),
+          isTrue,
+          reason: text,
+        );
+        final target = _FakeSinks();
+        expect(
+          await QuickCaptureApplyService(target).apply(entries, DateTime(2026)),
+          0,
+        );
+        expect(target.calls, isEmpty);
+      }
+    },
+  );
+  for (final type in CaptureType.values.where(
+    (t) => t != CaptureType.unknown,
+  )) {
+    test(
+      'direct $type rejects invalid numeric amounts before any sink',
+      () async {
+        final target = _FakeSinks();
+        final entries = [
+          double.nan,
+          double.infinity,
+          double.negativeInfinity,
+          -1.0,
+          0.0,
+        ].map((value) => _e(type, value)).toList();
+        expect(
+          await QuickCaptureApplyService(target).apply(entries, DateTime(2026)),
+          0,
+        );
+        expect(target.calls, isEmpty);
+      },
+    );
+  }
+  test('direct durations cannot exceed the parser day limits', () async {
+    final target = _FakeSinks();
+    expect(
+      await QuickCaptureApplyService(target).apply([
+        _e(CaptureType.sleep, 25),
+        _e(CaptureType.workout, 1441),
+      ], DateTime(2026)),
+      0,
+    );
+    expect(target.calls, isEmpty);
+  });
+
   late _FakeSinks sinks;
   late QuickCaptureApplyService svc;
   final day = DateTime(2026, 7, 19);
@@ -150,25 +209,27 @@ void main() {
     expect(sinks.calls.single.a, 4);
   });
 
-  test('direct invalid mood entries make no sink calls and are not counted',
-      () async {
-    final count = await svc.apply([
-      for (final amount in [
-        1.5,
-        3.5,
-        4.999,
-        -1.0,
-        0.0,
-        6.0,
-        double.nan,
-        double.infinity,
-        double.negativeInfinity,
-      ])
-        _e(CaptureType.mood, amount),
-    ], day);
-    expect(count, 0);
-    expect(sinks.calls, isEmpty);
-  });
+  test(
+    'direct invalid mood entries make no sink calls and are not counted',
+    () async {
+      final count = await svc.apply([
+        for (final amount in [
+          1.5,
+          3.5,
+          4.999,
+          -1.0,
+          0.0,
+          6.0,
+          double.nan,
+          double.infinity,
+          double.negativeInfinity,
+        ])
+          _e(CaptureType.mood, amount),
+      ], day);
+      expect(count, 0);
+      expect(sinks.calls, isEmpty);
+    },
+  );
 
   test('every valid mood reaches the sink as the same integer', () async {
     final count = await svc.apply([
@@ -180,20 +241,22 @@ void main() {
     expect(sinks.calls.map((c) => c.a), [1, 2, 3, 4, 5]);
   });
 
-  test('invalid mood is skipped while separate valid entries still apply',
-      () async {
-    final count = await svc.apply([
-      _e(CaptureType.mood, 3.5),
-      _e(CaptureType.water, 500),
-      _e(CaptureType.mood, 5),
-    ], day);
-    expect(count, 2);
-    expect(sinks.calls.map((c) => '$c'), [
-      'health(hydration_ml, 500.0)',
-      'brain(water, 500.0)',
-      'mood(5)',
-    ]);
-  });
+  test(
+    'invalid mood is skipped while separate valid entries still apply',
+    () async {
+      final count = await svc.apply([
+        _e(CaptureType.mood, 3.5),
+        _e(CaptureType.water, 500),
+        _e(CaptureType.mood, 5),
+      ], day);
+      expect(count, 2);
+      expect(sinks.calls.map((c) => '$c'), [
+        'health(hydration_ml, 500.0)',
+        'brain(water, 500.0)',
+        'mood(5)',
+      ]);
+    },
+  );
 
   test(
     'unknown ve sayısız parçalar YAZILMAZ; sayaç yalnız yazılanları sayar',
