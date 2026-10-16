@@ -20,6 +20,15 @@ export type Policy = {
   output_nano_usd_per_token: number | null;
   total_budget_nano_usd: number | null;
 };
+export type TerminalReceipt = {
+  providerRequestId: string;
+  messageId: string;
+  model: string;
+  inputTokens: number;
+  outputTokens: number;
+  responseSha256: string;
+  stopReason: string;
+};
 export type Provider = {
   // Includes the fixed task instructions/schema overhead. Must be a verified
   // upper bound for the selected tokenizer, never text.length / 4 guessing.
@@ -31,6 +40,7 @@ export type Provider = {
     maxOutputTokens: number;
     thinking: "disabled";
     signal: AbortSignal;
+    onTerminal?(receipt: TerminalReceipt): void;
   }): Promise<{ result: unknown; inputTokens: number; outputTokens: number }>;
 };
 export type Reservation = { outcome: string; lease?: string };
@@ -46,6 +56,12 @@ export type Dependencies = {
     version: string,
     task: Task,
   ): Promise<Reservation>;
+  reconcile?(
+    caller: Caller,
+    id: string,
+    lease: string,
+    receipt: TerminalReceipt,
+  ): Promise<boolean>;
   settle(
     caller: Caller,
     id: string,
@@ -343,6 +359,16 @@ export function createAiGateway(deps: Dependencies) {
       return json(503, "quota_unavailable");
     }
     const lease = reservation.lease;
+    let terminal: TerminalReceipt | undefined;
+    let acceptingReceipt = true;
+    const reconcile = async () => {
+      if (!terminal || !deps.reconcile) return false;
+      try {
+        return await deps.reconcile(caller!, id, lease, terminal);
+      } catch {
+        return false;
+      } // No proof/DB confirmation: keep the hold.
+    };
     try {
       // Exactly one provider attempt. No automatic fallback provider or retries.
       // Output tokens MUST include thinking/reasoning if an adapter ever allows it.
@@ -356,6 +382,9 @@ export function createAiGateway(deps: Dependencies) {
             maxOutputTokens: p.max_output_tokens!,
             thinking: "disabled",
             signal,
+            onTerminal: (receipt) => {
+              if (acceptingReceipt) terminal = receipt;
+            },
           }),
       );
       if (
@@ -370,6 +399,7 @@ export function createAiGateway(deps: Dependencies) {
         out.outputTokens * p.output_nano_usd_per_token!;
       if (!count(cost) || cost > worstCost(p)) throw new Error("usage");
       if (!await deps.settle(caller, id, lease, cost, "succeeded")) {
+        await reconcile(); // Full charge only, never a refund on an ambiguous save.
         return json(503, "settlement_unavailable");
       }
       return Response.json({ id, result: out.result }, {
@@ -381,7 +411,12 @@ export function createAiGateway(deps: Dependencies) {
       try {
         await deps.settle(caller, id, lease, worstCost(p), "uncertain");
       } catch { /* held in DB */ }
+      await reconcile();
       return json(503, "provider_unavailable");
+    } finally {
+      // No background DB work after a deadline/response. A late receipt is not
+      // an instruction to free a hold; a durable recovery path needs proof.
+      acceptingReceipt = false;
     }
   };
 }

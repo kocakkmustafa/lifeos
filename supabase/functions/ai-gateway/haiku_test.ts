@@ -12,6 +12,9 @@ const input = {
   signal: new AbortController().signal,
 };
 const output = {
+  type: "message",
+  role: "assistant",
+  id: "msg_Synthetic00001",
   model: HAIKU_MODEL,
   stop_reason: "end_turn",
   content: [{ type: "text", text: "Synthetic answer" }],
@@ -29,18 +32,21 @@ function fixture(response = output, count = 100, status = 200) {
       String(url).endsWith("/count_tokens")
         ? { input_tokens: count }
         : response,
-      { status },
+      { status, headers: { "request-id": "req_Synthetic00001" } },
     );
   };
   const provider = createHaikuProvider({
     apiKey: "synthetic-secret",
     maxInputTokens: 200,
-    verifiedInputBound: () => 200,
+    inputTokenBound: () => 200,
     fetcher,
   });
   return { provider, calls };
 }
-async function denies(p: Provider, i = input) {
+async function denies(
+  p: Provider,
+  i: Parameters<Provider["complete"]>[0] = input,
+) {
   let denied = false;
   try {
     await p.complete(i);
@@ -113,4 +119,144 @@ Deno.test("Haiku unexpected model, thinking/tool content, truncation, cache and 
       (await f.provider.complete({ ...input, task: "metrics_extract" })).result,
     ) === '{"metrics":[]}',
   );
+});
+
+Deno.test("only a complete matching terminal HTTP message produces a recovery receipt", async () => {
+  for (
+    const patch of [
+      { stop_reason: "max_tokens" },
+      { content: [{ type: "text", text: "invalid JSON" }] },
+    ]
+  ) {
+    const f = fixture({ ...output, ...patch } as typeof output);
+    const receipts: unknown[] = [];
+    try {
+      await f.provider.complete({
+        ...input,
+        task: "journal_extract",
+        onTerminal: (r) => receipts.push(r),
+      });
+    } catch { /* invalid result */ }
+    assert(receipts.length === 1);
+    const r = receipts[0] as {
+      providerRequestId: string;
+      responseSha256: string;
+    };
+    assert(
+      r.providerRequestId === "req_Synthetic00001" &&
+        /^[a-f0-9]{64}$/.test(r.responseSha256),
+    );
+  }
+  for (
+    const patch of [
+      { type: "error" },
+      { role: "user" },
+      { id: "bad" },
+      { model: "other" },
+      { stop_reason: null },
+      { usage: { input_tokens: 201, output_tokens: 1 } },
+      {
+        usage: {
+          input_tokens: 100,
+          output_tokens: 1,
+          server_tool_use: { web_search_requests: 1 },
+        },
+      },
+      {
+        usage: {
+          input_tokens: 100,
+          output_tokens: 1,
+          output_tokens_details: { thinking_tokens: 1 },
+        },
+      },
+      {
+        usage: {
+          input_tokens: 100,
+          output_tokens: 1,
+          service_tier: "priority",
+        },
+      },
+    ]
+  ) {
+    const f = fixture({ ...output, ...patch } as typeof output);
+    let receipts = 0;
+    await denies(f.provider, { ...input, onTerminal: () => receipts++ });
+    assert(receipts === 0);
+  }
+});
+Deno.test("UTF-8 byte cap is exact; count estimate never replaces actual billed usage", async () => {
+  const f = fixture(output, 1);
+  const out = await f.provider.complete({ ...input, text: "ş".repeat(2048) });
+  assert(out.inputTokens === 100 && f.calls.length === 2);
+  const denied = fixture();
+  await denies(denied.provider, { ...input, text: "ş".repeat(2049) });
+  assert(denied.calls.length === 0);
+  const undercount = fixture({
+    ...output,
+    usage: { input_tokens: 201, output_tokens: 1 },
+  }, 1);
+  let receipts = 0;
+  await denies(undercount.provider, { ...input, onTerminal: () => receipts++ });
+  assert(receipts === 0);
+});
+
+Deno.test("terminal metadata is absent on missing request-id, HTTP failure or truncated JSON", async () => {
+  for (
+    const [status, body, header] of [[200, JSON.stringify(output), false], [
+      429,
+      JSON.stringify(output),
+      true,
+    ], [200, '{"type":"message"', true]] as const
+  ) {
+    let receipts = 0;
+    let calls = 0;
+    const p = createHaikuProvider({
+      apiKey: "synthetic-secret",
+      maxInputTokens: 200,
+      inputTokenBound: () => 200,
+      fetcher: async (url) => {
+        calls++;
+        return String(url).endsWith("/count_tokens")
+          ? Response.json({ input_tokens: 100 })
+          : new Response(body, {
+            status,
+            headers: header ? { "request-id": "req_Synthetic00001" } : {},
+          });
+      },
+    });
+    await denies(p, { ...input, onTerminal: () => receipts++ });
+    assert(calls === 2 && receipts === 0);
+  }
+});
+
+Deno.test("present malformed optional billing dimensions never produce terminal proof", async () => {
+  const invalid = [
+    { cache_creation_input_tokens: null },
+    { cache_read_input_tokens: null },
+    { cache_creation_input_tokens: "0" },
+    { cache_creation: null },
+    { cache_creation: [] },
+    { cache_creation: { ephemeral_5m_input_tokens: null } },
+    { server_tool_use: null },
+    { server_tool_use: "unknown" },
+    { server_tool_use: [] },
+    { server_tool_use: { web_search_requests: "0" } },
+    { server_tool_use: { web_fetch_requests: null } },
+    { server_tool_use: { new_billable_tool: 1 } },
+    { output_tokens_details: null },
+    { output_tokens_details: [] },
+    { output_tokens_details: { thinking_tokens: null } },
+    { output_tokens_details: { thinking_tokens: -1 } },
+  ];
+  for (const dims of invalid) {
+    const f = fixture(
+      {
+        ...output,
+        usage: { input_tokens: 100, output_tokens: 5, ...dims },
+      } as typeof output,
+    );
+    let observed = 0;
+    await denies(f.provider, { ...input, onTerminal: () => observed++ });
+    assert(observed === 0);
+  }
 });

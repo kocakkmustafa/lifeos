@@ -73,6 +73,14 @@ export function supabasePorts(
         p_task: task,
       }) as Reservation;
     },
+    async reconcile(c, id, lease, receipt) {
+      return await rpc("ai_gateway_reconcile", {
+        p_user: c.userId,
+        p_request: id,
+        p_lease: lease,
+        p_receipt: receipt,
+      }) === true;
+    },
     async settle(c, id, lease, cost, outcome) {
       return await rpc("ai_gateway_settle", {
         p_user: c.userId,

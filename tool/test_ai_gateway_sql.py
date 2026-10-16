@@ -17,7 +17,7 @@ import uuid
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--pg-bin', required=True)
-    parser.add_argument('--migration', type=pathlib.Path, required=True)
+    parser.add_argument('--migration', type=pathlib.Path, required=True, nargs='+')
     args = parser.parse_args()
     pg = pathlib.Path(args.pg_bin)
     temp = pathlib.Path(tempfile.mkdtemp(prefix='lifeos-ai-sql-'))
@@ -44,7 +44,7 @@ def main():
     sessions = [str(uuid.uuid4()), str(uuid.uuid4())]
 
     def config(**overrides):
-        sql('truncate ai_gateway_private.requests; update ai_gateway_private.totals set held_nano_usd=0,spent_nano_usd=0;')
+        sql('truncate ai_gateway_private.requests cascade; update ai_gateway_private.totals set held_nano_usd=0,spent_nano_usd=0;')
         values = dict(enabled='true', provider="'synthetic'", model="'fixture'",
                       billing_version="'synthetic-prices-v1'", daily_requests=20,
                       requests_per_minute=60, concurrent_requests=4,
@@ -81,7 +81,8 @@ def main():
         for u in users:
             sql(f"insert into public.subscriptions values('{u}','pro','active',clock_timestamp()+interval '1 day',null,"
                 "'com.mustafakaankocak.lifeos.pro.monthly','Production');")
-        sql(args.migration.read_text())
+        for migration in args.migration:
+            sql(migration.read_text())
         version = sql('select version from ai_gateway_private.policy;')
         check('selected Haiku/20 profile stays disabled without money budget',
               reserve(version=version)[1]['outcome'] == 'disabled' and
@@ -176,6 +177,70 @@ def main():
         settle(request, out['lease'], cost=3000, outcome='uncertain')
         check('uncertain provider still holds concurrency until manual reconciliation',
               reserve()[1]['outcome'] == 'concurrent_limit')
+        # Terminal recovery uses service-only metadata for the exact leased call.
+        def receipt(tag='A',**patch):
+            value=dict(providerRequestId='req_Synthetic'+tag,messageId='msg_Synthetic'+tag,
+                       model='claude-haiku-5-5',inputTokens=30,outputTokens=5,
+                       responseSha256='c'*64,stopReason='end_turn')
+            value.update(patch)
+            return value
+        def reconcile(request,lease,proof,who=0,role='service_role'):
+            payload=json.dumps(proof).replace("'","''")
+            return sql(f"select public.ai_gateway_reconcile('{users[who]}','{request}','{lease}','{payload}'::jsonb);",role)=='t'
+        for state in ['pending','uncertain']:
+            config(provider="'anthropic'",model="'claude-haiku-5-5'",concurrent_requests=1)
+            request,out=reserve()
+            if state=='uncertain':settle(request,out['lease'],cost=3000,outcome='uncertain')
+            invalid=[None,{},receipt(model='other'),receipt(inputTokens=201),receipt(outputTokens=51),
+                     receipt(inputTokens='30'),receipt(inputTokens=None),receipt(inputTokens=1.5),
+                     receipt(stopReason=None),receipt(stopReason='running'),receipt(responseSha256='bad'),
+                     receipt(providerRequestId='bad'),receipt(extra='private'),receipt(messageId='bad')]
+            check(state+' unknown/malformed/over-cap proof never releases hold',
+                  all(not reconcile(request,out['lease'],proof) for proof in invalid) and
+                  reserve()[1]['outcome']=='concurrent_limit')
+            check(state+' wrong owner and lease cannot reconcile',
+                  not reconcile(request,out['lease'],receipt(),who=1) and not reconcile(request,str(uuid.uuid4()),receipt()))
+            check(state+' verified terminal metadata releases concurrency without refund',
+                  reconcile(request,out['lease'],receipt()) and
+                  sql("select held_nano_usd||'|'||spent_nano_usd from ai_gateway_private.totals;")=='0|3000' and
+                  reserve()[1]['outcome']=='reserved')
+            check(state+' exact reconciliation replay is idempotent; conflicting proof rejected',
+                  reconcile(request,out['lease'],receipt()) and not reconcile(request,out['lease'],receipt('B')) and
+                  sql('select count(*) from ai_gateway_private.terminal_receipts;')=='1' and
+                  not settle(request,out['lease'],cost=400) and reserve(request)[1]['outcome']=='uncertain')
+            second,second_out=reserve(who=1)
+            check(state+' provider receipt cannot authorize a second request',
+                  not reconcile(second,second_out['lease'],receipt(),who=1))
+        config(provider="'anthropic'",model="'claude-haiku-5-5'")
+        request,out=reserve();settle(request,out['lease'],cost=400)
+        check('successful usage cannot be rewritten as uncertain',not reconcile(request,out['lease'],receipt()))
+        for role in ['anon','authenticated']:
+            try:reconcile(request,out['lease'],receipt(),role=role);denied=False
+            except subprocess.CalledProcessError:denied=True
+            check(role+' cannot call recovery RPC',denied)
+        config(provider="'anthropic'",model="'claude-haiku-5-5'")
+        request,out=reserve()
+        with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
+            recovered=list(pool.map(lambda _:reconcile(request,out['lease'],receipt()),range(12)))
+        check('12 concurrent proof deliveries charge once and append one receipt',all(recovered) and
+              sql('select spent_nano_usd from ai_gateway_private.totals;')=='3000' and
+              sql('select count(*) from ai_gateway_private.terminal_receipts;')=='1')
+        check('service receipt audit is append-only',
+              sql("select not has_table_privilege('service_role','ai_gateway_private.terminal_receipts','UPDATE') and not has_table_privilege('service_role','ai_gateway_private.terminal_receipts','DELETE');")=='t')
+        config(provider="'anthropic'",model="'claude-haiku-5-5'")
+        request,out=reserve()
+        sql("update ai_gateway_private.policy set enabled=false,model='future-model',input_nano_usd_per_token=999;")
+        check('recovery uses reserved snapshot even after disable/model/price change',reconcile(request,out['lease'],receipt()) and
+              sql('select spent_nano_usd from ai_gateway_private.totals;')=='3000')
+        config(provider="'anthropic'",model="'claude-haiku-5-5'")
+        request,out=reserve()
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+            a=pool.submit(reconcile,request,out['lease'],receipt())
+            b=pool.submit(settle,request,out['lease'],400,'succeeded')
+            outcomes=[a.result(),b.result()]
+        check('late exact settlement versus conservative recovery race never double charges or refunds',
+              outcomes.count(True)==1 and sql('select held_nano_usd from ai_gateway_private.totals;')=='0' and
+              sql('select spent_nano_usd from ai_gateway_private.totals;') in ['400','3000'])
         old = config()
         sql("update ai_gateway_private.policy set billing_version='synthetic-prices-v2';")
         check('policy edits auto-version; stale admission fails', reserve(version=old)[1]['outcome'] == 'disabled')

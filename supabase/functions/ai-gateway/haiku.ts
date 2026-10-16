@@ -1,14 +1,25 @@
-import type { Provider, Task } from "./handler.ts";
+import type { Provider, Task, TerminalReceipt } from "./handler.ts";
 
 export const HAIKU_MODEL = "claude-haiku-5-5";
 export const HAIKU_BILLING = "haiku55-standard-20261016";
 // Server-only candidate. Not registered by index.ts. A verified tokenizer bound,
 // provider contract/usage acceptance and numeric budget are live-release gates.
 // In particular count_tokens is documented as an estimate, not a hard bound.
+function zeroCounter(value: unknown): boolean {
+  return value === undefined || (Number.isSafeInteger(value) && value === 0);
+}
+function zeroGroup(value: unknown, keys: string[]): boolean {
+  if (value === undefined) return true;
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  return Object.entries(value).every(([key, counter]) =>
+    keys.includes(key) && zeroCounter(counter)
+  );
+}
 export function createHaikuProvider(options: {
   apiKey: string;
   maxInputTokens: number;
-  verifiedInputBound(task: Task, text: string): number;
+  // Injected contract port; tests use a synthetic bound, not Haiku evidence.
+  inputTokenBound(task: Task, text: string): number;
   fetcher?: typeof fetch;
 }): Provider {
   if (
@@ -64,10 +75,18 @@ export function createHaikuProvider(options: {
       all.set(c, at);
       at += c.length;
     }
-    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(all));
+    const hash = await crypto.subtle.digest("SHA-256", all);
+    return {
+      body: JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(all)),
+      requestId: response.headers.get("request-id"),
+      sha256: Array.from(
+        new Uint8Array(hash),
+        (b) => b.toString(16).padStart(2, "0"),
+      ).join(""),
+    };
   };
   return {
-    boundInputTokens: options.verifiedInputBound,
+    boundInputTokens: options.inputTokenBound,
     async complete(input) {
       if (
         input.model !== HAIKU_MODEL || input.thinking !== "disabled" ||
@@ -83,24 +102,79 @@ export function createHaikuProvider(options: {
         thinking: { type: "disabled" },
       };
       // Same system and selected text; free count is also subject to per-id quota.
-      const preflight = await post(
+      const preflightResponse = await post(
         "messages/count_tokens",
         prompt,
         input.signal,
       );
+      const preflight = preflightResponse.body;
       if (
         !Number.isSafeInteger(preflight.input_tokens) ||
         preflight.input_tokens < 1 ||
         preflight.input_tokens > options.maxInputTokens
       ) throw new Error("provider_input_limit");
       if (input.signal.aborted) throw new Error("provider_input");
-      const response = await post("messages", {
+      const wire = await post("messages", {
         ...prompt,
         max_tokens: input.maxOutputTokens,
+        service_tier: "standard_only",
         output_config: { effort: "low" },
       }, input.signal);
+      const response = wire.body;
+      const terminalStops = [
+        "end_turn",
+        "max_tokens",
+        "stop_sequence",
+        "tool_use",
+        "pause_turn",
+        "refusal",
+        "model_context_window_exceeded",
+      ];
+      const terminalReady = Boolean(
+        response.type === "message" && response.role === "assistant" &&
+          typeof response.id === "string" &&
+          /^msg_[A-Za-z0-9]{8,120}$/.test(response.id) &&
+          wire.requestId && /^req_[A-Za-z0-9]{8,120}$/.test(wire.requestId) &&
+          response.model === HAIKU_MODEL &&
+          terminalStops.includes(response.stop_reason) &&
+          response.usage && Number.isSafeInteger(response.usage.input_tokens) &&
+          response.usage.input_tokens >= 1 &&
+          response.usage.input_tokens <= options.maxInputTokens &&
+          Number.isSafeInteger(response.usage.output_tokens) &&
+          response.usage.output_tokens >= 0 &&
+          response.usage.output_tokens <= input.maxOutputTokens &&
+          zeroCounter(response.usage.cache_creation_input_tokens) &&
+          zeroCounter(response.usage.cache_read_input_tokens) &&
+          zeroGroup(response.usage.cache_creation, [
+            "ephemeral_5m_input_tokens",
+            "ephemeral_1h_input_tokens",
+          ]) &&
+          zeroGroup(response.usage.output_tokens_details, [
+            "thinking_tokens",
+          ]) &&
+          zeroGroup(response.usage.server_tool_use, [
+            "web_search_requests",
+            "web_fetch_requests",
+          ]) &&
+          [undefined, "standard"].includes(response.usage.service_tier) &&
+          [undefined, "standard"].includes(response.usage.speed) &&
+          [undefined, "global"].includes(response.usage.inference_geo),
+      );
+      if (terminalReady) {
+        const receipt: TerminalReceipt = {
+          providerRequestId: wire.requestId!,
+          messageId: response.id,
+          model: response.model,
+          inputTokens: response.usage.input_tokens,
+          outputTokens: response.usage.output_tokens,
+          responseSha256: wire.sha256,
+          stopReason: response.stop_reason,
+        };
+        input.onTerminal?.(receipt);
+      }
       if (
-        response.model !== HAIKU_MODEL || response.stop_reason !== "end_turn" ||
+        !terminalReady || response.model !== HAIKU_MODEL ||
+        response.stop_reason !== "end_turn" ||
         !Array.isArray(response.content) || response.content.length !== 1 ||
         response.content[0].type !== "text" ||
         typeof response.content[0].text !== "string" ||

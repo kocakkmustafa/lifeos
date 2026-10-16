@@ -401,3 +401,119 @@ Deno.test("server entitlement rejection stops paid provider dispatch", async () 
   const r = await createAiGateway(f.deps)(f.request());
   assert(r.status === 403 && f.state.calls === 0);
 });
+
+const receipt = {
+  providerRequestId: "req_Synthetic00001",
+  messageId: "msg_Synthetic00001",
+  model: "fixture",
+  inputTokens: 30,
+  outputTokens: 5,
+  responseSha256: "c".repeat(64),
+  stopReason: "end_turn",
+};
+Deno.test("invalid output with terminal proof charges full and reconciles only exact authenticated lease", async () => {
+  const f = fixture();
+  let reconciled = 0;
+  f.provider.complete = async (i) => {
+    i.onTerminal?.(receipt);
+    throw new Error("synthetic invalid JSON");
+  };
+  f.deps.reconcile = async (c, r, l, proof) => {
+    assert(c.userId === user && r === id && l === lease && proof === receipt);
+    reconciled++;
+    return true;
+  };
+  const r = await createAiGateway(f.deps)(f.request());
+  assert(
+    r.status === 503 && reconciled === 1 &&
+      f.state.settlements[0][3] === 3000 &&
+      f.state.settlements[0][4] === "uncertain",
+  );
+});
+Deno.test("timeout/no proof never reconciles; proof arriving after response cannot release a hold", async () => {
+  const f = fixture();
+  f.deps.providerDeadlineMs = 1;
+  let calls = 0;
+  let finish!: () => void;
+  const ready = new Promise<void>((resolve) => finish = resolve);
+  f.provider.complete = async (i) => {
+    await ready;
+    i.onTerminal?.(receipt);
+    return { result: "late", inputTokens: 30, outputTokens: 5 };
+  };
+  f.deps.reconcile = async () => {
+    calls++;
+    return true;
+  };
+  assert(
+    (await createAiGateway(f.deps)(f.request())).status === 503 && calls === 0,
+  );
+  finish();
+  await new Promise((r) => setTimeout(r, 0));
+  assert(calls === 0 && f.state.settlements[0][3] === 3000);
+});
+Deno.test("unconfirmed successful settlement uses full-charge proof recovery; DB failure stays closed", async () => {
+  for (const fail of [false, true]) {
+    const f = fixture();
+    let calls = 0;
+    f.provider.complete = async (i) => {
+      i.onTerminal?.(receipt);
+      return { result: "ok", inputTokens: 30, outputTokens: 5 };
+    };
+    f.deps.settle = async () => false;
+    f.deps.reconcile = async () => {
+      calls++;
+      if (fail) throw new Error("private failure");
+      return true;
+    };
+    const r = await createAiGateway(f.deps)(f.request());
+    assert(r.status === 503 && calls === 1 && !(await r.text()).includes("ok"));
+  }
+});
+Deno.test("selected Haiku/count estimate alone cannot register a live provider", () => {
+  const d = supabasePorts(
+    "https://fixture.invalid",
+    "synthetic-server-key",
+    async () => Response.json({}),
+  );
+  assert(
+    d.provider({
+      ...policy,
+      provider: "anthropic",
+      model: "claude-haiku-5-5",
+      daily_requests: 20,
+    }) === null,
+  );
+});
+
+Deno.test("recovery REST port sends only fixed service-side lease and receipt fields", async () => {
+  let called = false;
+  const d = supabasePorts(
+    "https://fixture.invalid",
+    "synthetic-server",
+    async (url, init) => {
+      assert(
+        String(url) ===
+            "https://fixture.invalid/rest/v1/rpc/ai_gateway_reconcile" &&
+          init?.redirect === "error",
+      );
+      const b = JSON.parse(String(init?.body));
+      assert(
+        b.p_user === user && b.p_request === id && b.p_lease === lease &&
+          b.p_receipt.responseSha256 === receipt.responseSha256,
+      );
+      assert(Object.keys(b).length === 4);
+      called = true;
+      return Response.json(true);
+    },
+  );
+  assert(
+    await d.reconcile?.(
+      { userId: user, sessionId: session },
+      id,
+      lease,
+      receipt,
+    ),
+  );
+  assert(called);
+});
