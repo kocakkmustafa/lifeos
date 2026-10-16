@@ -12,9 +12,14 @@ export type Policy = {
   daily_requests: number | null;
   requests_per_minute: number | null;
   concurrent_requests: number | null;
+  global_concurrent_requests: number | null;
   max_input_bytes: number | null;
   max_input_estimate_tokens: number | null;
-  input_context_ceiling_tokens: number | null;
+  input_context_ceiling_tokens: number | null; // Provider usage validity, not reservation.
+  estimate_margin_percent: number | null;
+  estimate_padding_tokens: number | null;
+  long_input_nano_usd_per_token: number | null;
+  long_output_nano_usd_per_token: number | null;
   max_output_tokens: number | null;
   max_output_bytes: number | null;
   input_nano_usd_per_token: number | null;
@@ -39,6 +44,7 @@ export type Provider = {
     thinking: "disabled";
     signal: AbortSignal;
     onTerminal?(receipt: TerminalReceipt): void;
+    onEstimate?(tokens: number): Promise<boolean>;
   }): Promise<{ result: unknown; inputTokens: number; outputTokens: number }>;
 };
 export type Reservation = { outcome: string; lease?: string };
@@ -55,6 +61,12 @@ export type Dependencies = {
     task: Task,
   ): Promise<Reservation>;
   reviewRequired?(caller: Caller): Promise<boolean>;
+  estimateReservation?(
+    caller: Caller,
+    id: string,
+    lease: string,
+    tokens: number,
+  ): Promise<boolean>;
   reconcile?(
     caller: Caller,
     id: string,
@@ -67,6 +79,7 @@ export type Dependencies = {
     lease: string,
     cost: number,
     outcome: "succeeded" | "uncertain",
+    usage?: { inputTokens: number; outputTokens: number },
   ): Promise<boolean>;
 };
 
@@ -108,6 +121,7 @@ function validPolicy(p: Policy): boolean {
       p.daily_requests,
       p.requests_per_minute,
       p.concurrent_requests,
+      p.global_concurrent_requests,
       p.max_input_bytes,
       p.max_input_estimate_tokens,
       p.input_context_ceiling_tokens,
@@ -116,21 +130,42 @@ function validPolicy(p: Policy): boolean {
       p.input_nano_usd_per_token,
       p.output_nano_usd_per_token,
       p.total_budget_nano_usd,
+      p.long_input_nano_usd_per_token,
+      p.long_output_nano_usd_per_token,
     ].every(positive) &&
+    count(p.estimate_margin_percent) && p.estimate_margin_percent! <= 100 &&
+    count(p.estimate_padding_tokens) && p.estimate_padding_tokens! <= 4096 &&
     p.max_input_bytes! <= 16384 && p.max_input_estimate_tokens! <= 32768 &&
     p.input_context_ceiling_tokens! <= 1048576 &&
+    p.global_concurrent_requests! <= 4 &&
     p.max_output_tokens! <= 4096 && p.max_output_bytes! <= 32768 &&
-    positive(worstCost(p)) &&
+    positive(estimatedReserve(p)) &&
     (!(p.provider === "anthropic" && p.model === "claude-haiku-5-5") ||
       (p.input_context_ceiling_tokens! >= 1048576 &&
-        p.input_nano_usd_per_token! >= 500 &&
-        p.output_nano_usd_per_token! >= 2500 && p.max_input_bytes! <= 4096 &&
+        p.input_nano_usd_per_token! >= 100 &&
+        p.output_nano_usd_per_token! >= 500 &&
+        p.long_input_nano_usd_per_token! >= 500 &&
+        p.long_output_nano_usd_per_token! >= 2500 &&
+        p.max_input_estimate_tokens! <= 8192 && p.max_input_bytes! <= 4096 &&
         p.max_output_tokens! <= 512 &&
-        p.billing_version === "haiku55-context-ceiling-20261016"));
+        p.billing_version === "haiku55-estimate-margin-20261016"));
 }
-function worstCost(p: Policy): number {
-  return p.input_context_ceiling_tokens! * p.input_nano_usd_per_token! +
-    p.max_output_tokens! * p.output_nano_usd_per_token!;
+// Engineering estimate, NOT a tokenizer proof or external invoice guarantee.
+export function estimatedReserve(
+  p: Policy,
+  tokens = p.max_input_estimate_tokens!,
+): number {
+  const padded = Math.ceil(tokens * (100 + p.estimate_margin_percent!) / 100) +
+    p.estimate_padding_tokens!;
+  return padded * p.long_input_nano_usd_per_token! +
+    p.max_output_tokens! * p.long_output_nano_usd_per_token!;
+}
+export function usageCost(p: Policy, inputs: number, outputs: number): number {
+  const long = inputs > 100000;
+  return inputs *
+      (long ? p.long_input_nano_usd_per_token! : p.input_nano_usd_per_token!) +
+    outputs *
+      (long ? p.long_output_nano_usd_per_token! : p.output_nano_usd_per_token!);
 }
 async function limitedBody(req: Request): Promise<string> {
   // Stream cap also covers chunked requests and a dishonest Content-Length.
@@ -357,7 +392,13 @@ export function createAiGateway(deps: Dependencies) {
         return json(409, denied);
       }
       if (
-        ["daily_limit", "rate_limit", "concurrent_limit", "budget_limit"]
+        [
+          "daily_limit",
+          "rate_limit",
+          "concurrent_limit",
+          "budget_limit",
+          "budget_overrun",
+        ]
           .includes(denied)
       ) return json(429, denied);
       if (
@@ -373,6 +414,9 @@ export function createAiGateway(deps: Dependencies) {
     }
     const lease = reservation.lease;
     let terminal: TerminalReceipt | undefined;
+    let reserveAmount = estimatedReserve(p);
+    let estimateStarted = false;
+    let estimateConfirmed = false;
     let acceptingReceipt = true;
     const reconcile = async () => {
       if (!terminal || !deps.reconcile) return false;
@@ -395,12 +439,35 @@ export function createAiGateway(deps: Dependencies) {
             maxOutputTokens: p.max_output_tokens!,
             thinking: "disabled",
             signal,
+            onEstimate: async (tokens) => {
+              if (
+                !acceptingReceipt || signal.aborted || estimateStarted ||
+                !positive(tokens) ||
+                tokens > p.max_input_estimate_tokens! ||
+                !deps.estimateReservation
+              ) return false;
+              estimateStarted = true;
+              const confirmed = await deps.estimateReservation(
+                caller!,
+                id,
+                lease,
+                tokens,
+              );
+              if (!confirmed || signal.aborted || !acceptingReceipt) {
+                return false;
+              }
+              reserveAmount = estimatedReserve(p, tokens);
+              estimateConfirmed = true;
+              return true;
+            },
             onTerminal: (receipt) => {
               if (acceptingReceipt) terminal = receipt;
             },
           }),
       );
       if (
+        (p.provider === "anthropic" && p.model === "claude-haiku-5-5" &&
+          !estimateConfirmed) ||
         !count(out.inputTokens) || !count(out.outputTokens) ||
         out.inputTokens > p.input_context_ceiling_tokens! ||
         out.outputTokens > p.max_output_tokens! ||
@@ -408,10 +475,16 @@ export function createAiGateway(deps: Dependencies) {
         new TextEncoder().encode(JSON.stringify(out.result)).byteLength >
           p.max_output_bytes!
       ) throw new Error("output");
-      const cost = out.inputTokens * p.input_nano_usd_per_token! +
-        out.outputTokens * p.output_nano_usd_per_token!;
-      if (!count(cost) || cost > worstCost(p)) throw new Error("usage");
-      if (!await deps.settle(caller, id, lease, cost, "succeeded")) {
+      const cost = usageCost(p, out.inputTokens, out.outputTokens);
+      if (!count(cost)) throw new Error("usage");
+      // Never clip known debt to the estimate. SQL records actual usage/cost
+      // atomically and freezes global admission on any reservation overrun.
+      if (
+        !await deps.settle(caller, id, lease, cost, "succeeded", {
+          inputTokens: out.inputTokens,
+          outputTokens: out.outputTokens,
+        })
+      ) {
         await reconcile(); // Full charge only, never a refund on an ambiguous save.
         return json(503, "settlement_unavailable");
       }
@@ -420,9 +493,9 @@ export function createAiGateway(deps: Dependencies) {
       });
     } catch {
       // An HTTP error/abort is not proof of zero bill. Keep/charge the entire
-      // reservation; never free it for a client retry or on a timer.
+      // estimated reservation (SQL reads the row, never stale local amount); never free it for a client retry or on a timer.
       try {
-        await deps.settle(caller, id, lease, worstCost(p), "uncertain");
+        await deps.settle(caller, id, lease, reserveAmount, "uncertain");
       } catch { /* held in DB */ }
       await reconcile();
       return json(409, terminal ? "request_not_retryable" : "review_required");

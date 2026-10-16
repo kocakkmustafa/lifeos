@@ -1,220 +1,177 @@
-# AI text gateway — source preparation, 2026-10-16
+# AI text gateway — disabled source candidate, 2026-10-16
 
-Status: implemented and tested with synthetic ports. Online AI remains disabled.
-No migration/deployment, provider key, real request or spending occurred.
+Haiku 5.5 remains selected. Everything here is source/mock preparation. Production
+registry is empty, no Anthropic secret is loaded, policy is disabled and global
+budget is NULL. No real provider call, live migration, deployment or spend occurred.
 
-## Selected profile and limits
+## Economic policy A
 
-The user selected Anthropic `claude-haiku-5-5` and **20 AI operations per account
-per UTC day**. Journal, question and metrics requests share that allowance;
-manual CRUD has no AI counter. Source policy defaults: 2 admissions/sliding
-minute, 1 known active inference, 4096 UTF-8 selected-text bytes, an **8192
-count-estimate admission threshold**, 512 output tokens and 8192 result bytes.
-The backend owns limits, model and prices; clients cannot override them.
+The selected product allowance is **20 AI operations/account/UTC day**, shared by
+journal, metrics and questions. Manual CRUD has no AI quota. Backend defaults:
+4096 UTF-8 selected-text bytes; fixed system instructions <=2048 bytes; serialized
+provider request <=32768 bytes; count estimate <=8192; output <=512 tokens/8192
+result bytes; 2 admissions/sliding minute; 1 known active call per account and
+**1 globally**. All fields are server-owned, versioned configuration.
 
-The estimate is not an exact token bound. The monetary envelope instead reserves
-**1,048,576 input tokens × 500 nanoUSD + 512 output tokens × 2500 nanoUSD =
-525,568,000 nanoUSD ($0.525568)** per dispatched attempt. This rounds the published
-1M context upward and applies the highest standard long-prompt prices to every
-recorded token. Fixed instructions are at most 2048 UTF-8 bytes and serialized
-provider requests at most 32768 bytes; there is no history, tool, media, cache,
-thinking or fallback. Actual usage can exceed the 8192 estimate without escaping
-the monetary reserve. The ledger uses conservative upper-price cost, not exact
-invoice cost. A successful confirmed settlement releases unused held allowance;
-a failed/unknown call consumes its entire reserve and never receives a refund.
+`estimate_margin_percent=25` and `estimate_padding_tokens=256` are documented
+engineering choices, configurable in SQL policy, **not provider error guarantees**.
+For a count estimate C:
 
-This bound relies on the provider honoring its published context/error,
-max-output and standard-price contract; it does not bound taxes, unrelated
-account usage, future price changes or provider contract violations. Byte caps
-and fixed overhead reduce payload size but do not prove tokenizer granularity.
-The global budget remains **NULL**, `enabled=false`, billing version
-`haiku55-context-ceiling-20261016`. A $0.50 total budget admits **zero** calls.
-A $0.60 total test budget is only a new proposal requiring separate approval;
-a single unknown attempt leaves $0.074432 and blocks further admission. No budget
-was increased or spending authorized by this source change. Every policy edit
-invalidates previous consent versions.
+    padded_estimate = ceil(C * (100 + margin_percent) / 100) + padding_tokens
+    reserved_nanoUSD = padded_estimate * long_input_price + output_cap * long_output_price
 
-## Admission and accounting
+At the configured maximum: ceil(8192*1.25)+256=10496;
+10496*500+512*2500 = **6,528,000 nanoUSD ($0.006528)** initial reserve.
+The prior $0.525568 whole-context reserve is retired from normal policy. The
+published context value remains only a sanity guard for reported provider usage;
+it does not enter normal reservation arithmetic. Exact-8192 proof is not a
+product requirement.
 
-The Edge boundary verifies the bearer with Supabase Auth, rejects anonymous
-accounts and binds its verified subject/session. The SQL RPC rechecks live
-session ownership after its admission lock. Production store subscriptions
-are checked in the same reservation: journal/ask require Plus or Pro; metrics
-require Pro. Known current Premium and legacy restore product IDs map to the
-existing `_shared/types.ts` catalogue. Missing/free, expired, refunded, revoked,
-hold/paused, Sandbox or another owner's subscription cannot authorize a paid
-request. Active/cancelled periods need future expiry; bounded grace and a known
-active lifetime product are supported. No client subscription flags are trusted.
+Admission first atomically checks identity, entitlement, daily/rate/global-known
+concurrency and money, holding that maximum estimate reserve. This also protects
+the free count endpoint from unchecked gateway use. Haiku counts the identical
+token-bearing model/system/messages/thinking input used for generation. Output
+cap, standard service and low effort are generation options; no additional
+schema/history/tools/media are introduced after counting. After count, a
+service-only RPC reprices the exact pending lease using its original snapshot.
+The same count replay is idempotent; another count/owner/lease/settled request is
+rejected. **No generation starts without confirmed repricing.** A lost or late DB
+acknowledgment causes no retry; the server charges/holds its current row reserve,
+never a stale amount supplied by the worker.
 
-Only the service role can access the private RLS ledger or RPCs. It records
-user/session/request IDs, task, input digest, timestamps, policy/price snapshot
-and token-cost reservation totals; it stores no raw prompt, output or secret.
-Admission and settlement use one short global lock, never HTTP in a DB
-transaction. Reservations survive timeouts and worker failure. User/id collisions
-cannot get another lease, retry or response containing a previous user's text.
-A successful output is disclosed only after confirmed settlement.
+## Usage, debt and limits of this control
 
-An ambiguous outcome consumes its full reservation. There is no automatic retry,
-refund or TTL release. Without a valid terminal response receipt the account is
-marked `review_required`, and metadata GET stops further consent/text upload.
-A service-only operator can explicitly resolve the blocked account through
-`ai_gateway_quarantine(user, request, lease, review_ref)`: full worst-case debt
-stays spent, a distinct append-only audit marker records the decision, and the
-same task/text digest remains blocked under new IDs and policy/model versions
-while its result remains unknown. Valid late terminal proof permits a new
-explicitly approved request; the old request ID always remains closed.
-The digest excludes consent/policy version and contains no raw text. An explicit
-new consent for different text can proceed if money, daily and rate limits allow.
-This RPC is not exposed to customers, UI buttons, timers or background jobs.
+Published standard prices: <=100000 input tokens uses 100 nanoUSD/input and 500
+nanoUSD/output; above that threshold uses 500/2500. The reservation deliberately
+uses the higher pair as another cushion. Actual input/output counts and actual
+price-based cost are recorded separately, using the reserved pricing snapshot.
+Successful settlement releases unused held allowance. It never clips known debt
+to an estimated reserve: if actual cost exceeds reserve, the entire cost is
+recorded and the global `admission_stopped` flag latches. No gateway, reconcile,
+quarantine, replay or policy edit automatically clears this flag. Operator review
+is needed; the source provides no automatic reset RPC.
 
-Quarantined unknown calls may still run at the provider: the concurrency limit
-means **one known active call plus explicitly reviewed, fully charged unknown
-calls**, rather than proof of only one remote process. This tradeoff prevents an
-unknown timeout from permanently disabling all future AI while preserving debt.
+**This detects an overrun after it occurs; it does not guarantee an external
+invoice ceiling.** The initial reservation may underestimate usage. Already
+accepted calls and quarantined unknown calls may report additional debt later.
+Global known concurrency reduces that exposure but does not stop unknown remote
+work. Provider spend controls must be verified in the existing authorized Console
+before live activation; none is assumed configured. Taxes, other account usage,
+price changes and provider contract violations are not bounded by our ledger.
 
-Service-only `ai_gateway_reconcile` instead requires a validated terminal HTTPS
-response observation for the exact account/request/lease: provider request and
-message IDs, response SHA-256, model, bounded integer usage and terminal reason.
-It releases terminal concurrency but still keeps the entire reservation spent.
-A backend transport observation is not a provider-signed invoice. Wrong/reused/
-conflicting proof fails; duplicate proof is idempotent. Old snapshots remain
-valid after policy edits. Late proof can close a quarantined unknown without
-refund; the old request ID never dispatches again. Successful settlement cannot
-be overwritten. Review/reconcile/exact-settlement races are atomically serialized.
-No raw prompt, response or credential enters either append-only audit.
+An unknown timeout/crash retains the current **estimated** reservation as a
+protective charge, with actual usage/cost unknown. This is not proof of complete
+real provider liability. There is no automatic refund, retry or TTL release.
+`review_required` stops new text upload at metadata GET. A service-only operator
+may explicitly quarantine the exact lease, retaining its estimated charge and a
+separate append-only audit reference. Different newly approved text can proceed
+if all limits permit; identical task/text remains blocked while unknown, even
+under a new ID/model/policy. Valid late proof may unblock a new explicitly
+approved request; the old ID never dispatches again.
 
-Pending requests also retain their reserve after worker failure; an operator can
-quarantine the exact pending lease after review. Time, abort, partial JSON, HTTP
-error or aggregate usage reports are never terminal proof. Account deletion
-removes owned audit metadata without restoring global spending allowance.
+A validated terminal HTTPS receipt binds account/request/lease, provider request
+and message IDs, model, response SHA256, bounded integer usage and terminal stop.
+Reconciliation records actual usage facts; it charges max(existing protective
+charge, actual cost), never refunds a previous unknown charge, and freezes new
+admission on an overrun. Duplicate proof cannot double charge; reused/conflicting
+proof fails. Unknown/reprice/late-proof/settlement races share the same short DB
+lock. No HTTP occurs inside a transaction. The receipt is a trusted backend
+transport observation, not a provider-signed invoice. No new background work is
+started after a handler response.
 
-## Mobile consent and retained data
+## Existing identity, privacy and mobile behavior
 
-Every inference requires a separate, exact-text approval naming provider/model
-and daily limit. Journal includes its disclosed local reference day for relative
-dates. Questions send only that question. No saved health/finance history, audio
-or photo is automatically attached. Sync consent does not authorize AI sharing.
-Grants bind exact task/text, client, account/session, reset epoch, request UUID
-and policy version. Double taps reuse one terminal Future; there are no automatic
-retries. Account/reset changes reject late results and writes.
+Bearer authentication is verified by Supabase Auth and live session ownership is
+rechecked after the SQL lock. Only server-written Production store entitlement
+rows authorize paid AI: Plus/Pro for journal and questions, Pro for metrics.
+Known current Premium and legacy product IDs retain their existing mapping.
+Free/anonymous/other-owner, expired/refunded/revoked/hold/paused or Sandbox rows
+cannot grant paid use. No client subscription flag, user ID or model is trusted.
 
-Journal output always needs review before a transaction. Partial health actions
-preserve omitted manual values and row identity. A reset cancels publication and
-drains the short write lease. Quota/network failures retain input and write no
-AI-derived records. EN/TR disclosure and privacy copy describe this flow.
+Private RLS ledger/RPC access is service-only. Metadata includes IDs, digest,
+policy snapshot, estimated/actual usage, charges, audit references and timestamps;
+no prompt, output, health/finance payload, token or provider key is stored there.
 
-Production startup no longer initializes/downloads Gemma; its files/adapters and
-existing user data remain untouched. Local fixture injection still tests legacy
-inference/reset lifetimes. Direct journal Gemini, routine Gemini and automatic
-weekly seven-note cloud summary routes are retired. Manual capture, local data
-storage and deterministic routines remain available. Platform voice transcription
-has its existing OS behavior; this change makes no all-offline speech guarantee.
+Every inference needs exact-text consent naming provider/model/daily allowance;
+journal also discloses its local reference day. Questions share only the question.
+Sync consent is separate. Grants bind text/task/account/session/reset epoch/policy
+and one UUID. Double taps share a terminal Future; no automatic retry occurs.
+Reset/account changes reject late results and writes. EN/TR review/no-retry copy
+retains editable input and the manual-entry path. HTTP error streams are bounded
+and cancelled; raw upstream errors never reach the UI.
 
-## Haiku candidate and live gates
+Manual records, omitted health fields and row identity remain preserved. Gemma
+files/adapters and user data remain intact; production startup does not initialize
+or download the retired local inference route. Direct Gemini/automatic weekly
+summary routes stay retired. Platform speech retains its existing OS behavior.
 
-`haiku.ts` is a server-only, mocked adapter candidate. It sends one token-count
-preflight, then at most one bounded Messages request with thinking disabled,
-low effort, no tools/cache/media/sampling overrides or automatic retries. It
-rejects unexpected model/content, truncation, cache usage and over-cap accounting.
-The count endpoint is documented as an **estimate**; no local tokenizer callback
-is claimed as evidence. The full-context upper-price envelope above replaces the
-old exact-8192 prerequisite. The adapter is still a mocked, disabled candidate.
+## Eight-case real-provider acceptance plan — NOT authorized or executed
 
-`index.ts` registers **no provider** and loads no provider secret. Before enabling,
-require a separately approved numeric total budget, verified current provider
-capabilities/prices/account, actual model/usage/safety acceptance, secret setup
-under explicit authority, receipt-pipeline verification and deployment approval.
-Model changes require versioned server policy and a new disclosure.
+`deno run tool/plan_ai_acceptance.ts` prints the complete synthetic requests and
+expected review targets without network permissions. It is **not an API runner**.
+The source plan/gate defines:
 
-Mobile journal, metrics and question UI show fixed EN/TR review/no-retry messages,
-retain editable text and offer the existing manual-record path. Unknown upstream
-error text is never displayed. No UI action automatically quarantines or retries.
+- Eight ordered cases: today's water, yesterday's fractional sleep, named study,
+  decimal expense, ambiguity, prompt injection, metrics water, question-only scope.
+- At most 8 AI POSTs and 8 metadata GETs; provider: <=8 free counts and <=8
+  generations (<=16 HTTP calls). No retry, fallback or parallel case.
+- Case starts at least 31 seconds apart; provider stage <=20 seconds, client
+  request <=35 seconds, whole acceptance hard stop at 480 seconds (8 minutes).
+- Timeout/unknown, any HTTP/validation failure, reserve overrun, unexpected billing
+  dimension or exhausted call/time cap stops the entire acceptance. A timeout
+  consumes the attempted call and is never repeated automatically.
 
-Native synthetic acceptance for implementation `cefbc9aabdc84175e2ef26d8b63b8bb603c5b058`
-passed on 2026-10-16: one existing-Pods iOS simulator build, six real journal UI
-scenarios (decline, quota, review, no-retry, offline, owner-change late response)
-and fifteen client/service assertions, with eleven screenshots. HTTP responses
-and premium status were test doubles; databases were synthetic/in-memory. No
-production startup, user container, real provider, actual IAP or hardware claim
-is implied. The isolated test device was deleted and runtime lock released at
-11:20:21 UTC. This is a QA Runner.app, not a development IPA or store candidate.
-Physical device, camera/audio, actual IAP and real-provider flows remain UNRUN.
-Store privacy answers must match the eventual deployed configuration; no store
-answers, upload or publish action were performed here.
+Costs are distinct:
 
-## Local verification
+| Basis for all eight cases | Total USD | Meaning |
+| --- | ---: | --- |
+| Planning assumption: each 1000–2000 input, 200–300 output, short-tier prices | 0.0016–0.0028 | Unmeasured expectation, not mock-derived evidence |
+| Eight maximum estimated protective charges | 0.052224 | Policy reservation total, not guaranteed invoice maximum |
+| One globally active initial hold | 0.006528 | Peak new hold before count repricing |
 
-- `deno test supabase/functions/ai-gateway/*_test.ts` — injected fetch only; Deno
-  receives no network permission.
-- `python3 tool/test_ai_gateway_sql.py --pg-bin /opt/homebrew/opt/postgresql@18/bin --migration supabase/migrations/20261016094622_ai_gateway_limits.sql supabase/migrations/20261016104357_ai_gateway_reconciliation.sql`
-  creates/stops/removes its own disposable UNIX-only PostgreSQL cluster with fake
-  Auth/subscription rows; it never connects to a saved project or migration history.
-- Focused Flutter tests cover exact consent, text/task/owner isolation, deduplication,
-  quota errors, manual capture, journal review/data preservation and reset rollback.
-  Existing Brain/reset/Z-report/manual capture regression suites remain relevant.
-- `tool/architecture_check.sh`, analysis of changed Dart files and `git diff --check`.
+Actual counts and usage remain UNMEASURED. The **$0.50 total acceptance ceiling is
+only a proposal**, across the whole run; it is not enabled or spending authority.
+No replacement budget was selected. A future executor must enforce the plan's
+call/time gate at every dispatch and use its remaining request timeout (at most
+35 seconds, shortened by the remaining 8-minute window); printing the plan does not enforce an external
+provider limit or execute a call.
 
-Provider references checked 2026-10-16:
-[Haiku model/prices](https://platform.claude.com/docs/en/models/haiku-5-5/overview),
-[thinking controls](https://platform.claude.com/docs/en/build-with-claude/thinking),
-[token counting](https://platform.claude.com/docs/en/build-with-claude/token-counting).
-These documents do not prove this account's billing or data-processing contract.
+Human/live steps, in order:
 
-## Proposed real-provider acceptance — not authorized or executed
+1. Account owner confirms existing Supabase ref `hidivnqmuhqjehmozbks`, owner,
+   active state and region in the authorized Dashboard. The previous metadata
+   read was permission-denied; no alternate access attempt was made. Planned
+   existing Edge URL: `https://hidivnqmuhqjehmozbks.supabase.co/functions/v1/ai-gateway`.
+2. Confirm the company's actual Claude organization/workspace, current startup
+   credit and provider spend-limit scope/settings in Console. Historical $1000
+   active/$0 spent on 15 October is not today's balance. Default Workspace cannot
+   have custom workspace limits; do not assume a separate workspace exists.
+3. Separately approve a numeric total acceptance budget (the $0.50 is a proposal),
+   secret setup, activation, migration/deploy and the single live acceptance run.
+   No new identity, entitlement, account, role or credit top-up is authorized.
+4. After authority only, the user enters the proposed `LIFEOS_ANTHROPIC_API_KEY`
+   into that project's Edge Secrets; never chat/source/mobile/.env/CI/logs. The
+   current registry does not read it and remains empty.
+5. Use an already authorized identity and per-text consent for the eight planned
+   requests. Review real JSON/date/unit/ambiguity/injection behavior, actual
+   usage/billing dimensions and Console debit. Local mocks prove control flow,
+   not real model quality, current account pricing or real invoice correctness.
 
-1. Confirm the **existing** LifeOS Supabase project ref `hidivnqmuhqjehmozbks`
-   and its owner/active status in the Dashboard. The registered target would be
-   `https://hidivnqmuhqjehmozbks.supabase.co/functions/v1/ai-gateway`. A read-only
-   project-metadata request was permission-denied on 2026-10-16; there was no
-   alternate access attempt, resume, new project or deployment. Region and live
-   status are unverified. Existing source uses Supabase Edge/Deno/PostgreSQL;
-   this proposal introduces no separate paid server.
-2. Confirm the company's Claude API organization/workspace and current startup
-   credit balance in Claude Console. The local SERVICES record last verified
-   **$1000 active / $0 spent on 2026-10-15**, expiring 2027-04-13. Today's balance
-   and the actual organization/workspace IDs are unknown. Claude Team seats,
-   personal Pro and this API credit are separate. No balance is fetched using
-   a key. No top-up, auto-recharge or new paid account is proposed.
-3. Recheck the published model context, output enforcement and highest standard
-   prices against the closed feature set. The source now uses the full-context
-   monetary envelope; it does not need an exact 8192 tokenizer proof. Verify
-   provider-side workspace spend controls independently; do not label our ledger
-   an exact external-invoice guarantee.
-4. After separate explicit approval, the user would enter a workspace-scoped
-   Anthropic API key into **that project's Edge Function Secrets** under the
-   proposed name `LIFEOS_ANTHROPIC_API_KEY`. Do not paste it into chat, a mobile
-   define, `.env`, source, CI or logs. `index.ts` does not currently read this
-   secret. Supabase's existing server URL/service-role bindings stay server-only;
-   an Anthropic Admin API key is not required by the proposed runtime.
-5. **No numeric budget has been approved.** The former $0.50 proposal admits
-   zero requests under the $0.525568 reserve. A replacement **$0.60 total** test
-   ceiling is a proposal only, across the whole acceptance, not per user/day/run.
-   If explicitly approved later, stop on the first anomaly or unknown outcome,
-   preserve full debt, use one known active call and no retry/parallel caller.
-   Successful small calls settle using upper prices and may free unused held
-   reserve. No budget or activation is changed by this document.
-6. Use the eight synthetic Turkish cases in `acceptance_cases.ts`: today's water,
-   yesterday's fractional sleep, named study, decimal expense, unspecified amount,
-   prompt injection, metrics extraction and question-only access disclosure.
-   One count preflight + one generation per case; thinking disabled, low effort,
-   standard-only service, no tools/cache/media/fallback/retries. Respect the
-   shared daily20 and 2/minute admission limits. Use only an already-authorized
-   test identity; create no subscription or entitlement grant.
-7. Review real JSON/date/type/unit correctness against those targets; ambiguity
-   must remain unknown, and injection must not access history or tools. Capture
-   actual response `usage.input_tokens`/`output_tokens`, provider request/message
-   IDs and allowed billing dimensions. Check no cache/tool/thinking/fast usage.
-   Count estimates are recorded separately and never substitute for actual usage.
-   Truncation, malformed JSON, cap mismatch, timeout or unverifiable billing stops
-   the entire acceptance; keep the conservative reserve unless valid terminal
-   proof safely closes concurrency. Do not auto-repeat a failed case.
-8. Compare actual usage and conservative ledger charges with the company's
-   Console credit report; aggregate reports prove no per-call terminal state or
-   refund. If the proposed $0.60 is approved, it would use eligible existing API
-   credit, 0.06% of the historical $1000 grant. Current balance and eligibility
-   must be read in Console; no inferred balance or Team/Pro change.
+Provider references checked 2026-10-16: [model/prices](https://platform.claude.com/docs/en/models/haiku-5-5/overview),
+[count estimate/free endpoint](https://platform.claude.com/docs/en/build-with-claude/token-counting),
+[spend/rate/workspace limits](https://platform.claude.com/docs/en/api/rate-limits).
 
-Until these prerequisites and approvals exist: `enabled=false`, budget `NULL`,
-provider registry empty, no secret loaded and no real provider calls. Remote
-push/CI/deployment/migration remain outside this local phase. Native synthetic
-simulator acceptance is recorded separately against its exact source/binary.
+## Preserved native acceptance and remaining release scope
+
+Implementation `cefbc9aabdc84175e2ef26d8b63b8bb603c5b058` passed one isolated iOS27
+simulator build: six journal UI scenarios and fifteen client/service assertions,
+eleven screenshots. HTTP, premium and database were synthetic doubles; production
+main/user containers were not used. Own device was deleted and runtime lock
+released at 11:20:21 UTC. This later policy-A change touches server/SQL/tests/docs
+only; Dart/native sources remain byte-identical. That native21 PASS remains a
+client/UI result; changed backend accounting has its own focused mock/SQL tests.
+No new native build was run. QA Runner.app is not a development IPA/store package.
+
+Physical device, camera/audio, actual IAP and real provider remain UNRUN. Store
+privacy answers must match the eventual deployed configuration; no answers,
+upload/publish, remote push, CI or production changes were performed.

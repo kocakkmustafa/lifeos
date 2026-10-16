@@ -2,8 +2,10 @@ import {
   CONSENT_VERSION,
   createAiGateway,
   Dependencies,
+  estimatedReserve,
   Policy,
   Provider,
+  usageCost,
 } from "./handler.ts";
 import { supabasePorts } from "./transport.ts";
 
@@ -23,9 +25,14 @@ const policy: Policy = {
   daily_requests: 2,
   requests_per_minute: 2,
   concurrent_requests: 1,
+  global_concurrent_requests: 1,
   max_input_bytes: 100,
   max_input_estimate_tokens: 200,
   input_context_ceiling_tokens: 200,
+  estimate_margin_percent: 0,
+  estimate_padding_tokens: 0,
+  long_input_nano_usd_per_token: 10,
+  long_output_nano_usd_per_token: 20,
   max_output_tokens: 50,
   max_output_bytes: 500,
   input_nano_usd_per_token: 10,
@@ -369,7 +376,12 @@ Deno.test("verified Auth user/session and service RPC payload contracts use serv
   assert(c?.userId === user && c.sessionId === session);
   await d.policy();
   await d.reserve(c, id, "a".repeat(64), policy.version, "ask");
-  assert(await d.settle(c, id, lease, 400, "succeeded"));
+  assert(
+    await d.settle(c, id, lease, 400, "succeeded", {
+      inputTokens: 30,
+      outputTokens: 5,
+    }),
+  );
   for (const call of calls.slice(1)) {
     const headers = new Headers(call.init?.headers);
     assert(
@@ -544,6 +556,10 @@ Deno.test("count admission estimate never becomes an exact input ceiling", async
     ...policy,
     max_input_estimate_tokens: 8192,
     input_context_ceiling_tokens: 1048576,
+    estimate_margin_percent: 25,
+    estimate_padding_tokens: 256,
+    long_input_nano_usd_per_token: 500,
+    long_output_nano_usd_per_token: 2500,
     input_nano_usd_per_token: 500,
     output_nano_usd_per_token: 2500,
     total_budget_nano_usd: 1000000000,
@@ -560,10 +576,14 @@ Deno.test("Haiku under-reservation and excess profile features fail before dispa
     ...policy,
     provider: "anthropic",
     model: "claude-haiku-5-5",
-    billing_version: "haiku55-context-ceiling-20261016",
+    billing_version: "haiku55-estimate-margin-20261016",
     max_input_bytes: 4096,
     max_input_estimate_tokens: 8192,
     input_context_ceiling_tokens: 1048576,
+    estimate_margin_percent: 25,
+    estimate_padding_tokens: 256,
+    long_input_nano_usd_per_token: 500,
+    long_output_nano_usd_per_token: 2500,
     max_output_tokens: 512,
     input_nano_usd_per_token: 500,
     output_nano_usd_per_token: 2500,
@@ -572,8 +592,8 @@ Deno.test("Haiku under-reservation and excess profile features fail before dispa
   for (
     const patch of [
       { input_context_ceiling_tokens: 8192 },
-      { input_nano_usd_per_token: 499 },
-      { output_nano_usd_per_token: 2499 },
+      { input_nano_usd_per_token: 99 },
+      { output_nano_usd_per_token: 499 },
       { max_output_tokens: 513 },
       { max_input_bytes: 4097 },
       { billing_version: "old" },
@@ -584,4 +604,113 @@ Deno.test("Haiku under-reservation and excess profile features fail before dispa
     const r = await createAiGateway(f.deps)(f.request());
     assert(r.status === 503 && f.state.calls === 0 && f.state.reserves === 0);
   }
+});
+
+Deno.test("estimated reserve uses configurable margin and prices, not full model context", () => {
+  const p = {
+    ...policy,
+    max_input_estimate_tokens: 8192,
+    estimate_margin_percent: 25,
+    estimate_padding_tokens: 256,
+    max_output_tokens: 512,
+    input_nano_usd_per_token: 100,
+    output_nano_usd_per_token: 500,
+    long_input_nano_usd_per_token: 500,
+    long_output_nano_usd_per_token: 2500,
+  };
+  assert(
+    estimatedReserve(p) === 6528000 && estimatedReserve(p, 100) === 1470500,
+  );
+  assert(
+    estimatedReserve({
+      ...p,
+      estimate_margin_percent: 0,
+      estimate_padding_tokens: 0,
+    }, 100) === 1330000,
+  );
+  assert(
+    usageCost(p, 100000, 512) === 10256000 &&
+      usageCost(p, 100001, 512) === 51280500,
+  );
+});
+Deno.test("late or unconfirmed estimate prevents generation; known overrun debt is not clipped", async () => {
+  for (const confirmed of [true, false]) {
+    const f = fixture();
+    f.deps.estimateReservation = async () => confirmed;
+    f.provider.complete = async (input) => {
+      if (!await input.onEstimate!(1)) throw new Error("estimate_unconfirmed");
+      f.state.calls++;
+      return { result: "synthetic", inputTokens: 200, outputTokens: 50 };
+    };
+    const r = await createAiGateway(f.deps)(f.request());
+    assert(
+      r.status === (confirmed ? 200 : 409) &&
+        f.state.calls === (confirmed ? 1 : 0),
+    );
+    if (confirmed) {
+      assert(
+        f.state.settlements[0][3] === 3000 &&
+          JSON.stringify(f.state.settlements[0][5]) ===
+            JSON.stringify({ inputTokens: 200, outputTokens: 50 }),
+      );
+    }
+  }
+});
+Deno.test("global overrun stop rejects before count or generation", async () => {
+  const f = fixture();
+  f.deps.reserve = async () => ({ outcome: "budget_overrun" });
+  assert(
+    (await createAiGateway(f.deps)(f.request())).status === 429 &&
+      f.state.calls === 0,
+  );
+});
+Deno.test("REST accounting uses exact usage and server-owned unknown reserve, never client cost", async () => {
+  const calls: { url: string; body: Record<string, unknown> }[] = [];
+  const d = supabasePorts(
+    "https://fixture.invalid",
+    "server-only",
+    async (url, init) => {
+      calls.push({ url: String(url), body: JSON.parse(String(init?.body)) });
+      return Response.json(true);
+    },
+  );
+  const c = { userId: user, sessionId: session };
+  assert(await d.estimateReservation!(c, id, lease, 123));
+  assert(
+    await d.settle(c, id, lease, 999, "succeeded", {
+      inputTokens: 100,
+      outputTokens: 5,
+    }),
+  );
+  assert(await d.settle(c, id, lease, 999, "uncertain"));
+  assert(
+    calls[0].url.endsWith("/ai_gateway_estimate_reservation") &&
+      calls[0].body.p_estimate === 123,
+  );
+  assert(
+    calls[1].url.endsWith("/ai_gateway_settle_usage") &&
+      !("p_cost" in calls[1].body),
+  );
+  assert(
+    calls[2].url.endsWith("/ai_gateway_mark_uncertain") &&
+      !("p_cost" in calls[2].body),
+  );
+});
+Deno.test("deadline during repricing never starts generation after a late DB acknowledgement", async () => {
+  const f = fixture();
+  f.deps.providerDeadlineMs = 2;
+  f.deps.estimateReservation = async () => {
+    await new Promise((resolve) => setTimeout(resolve, 15));
+    return true;
+  };
+  f.provider.complete = async (input) => {
+    if (!await input.onEstimate!(30)) throw new Error("late_estimate");
+    f.state.calls++;
+    return { result: "late", inputTokens: 30, outputTokens: 5 };
+  };
+  const response = await createAiGateway(f.deps)(f.request());
+  assert(response.status === 409 && f.state.calls === 0);
+  const writes = f.state.settlements.length;
+  await new Promise((resolve) => setTimeout(resolve, 25));
+  assert(f.state.calls === 0 && f.state.settlements.length === writes);
 });

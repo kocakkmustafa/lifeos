@@ -9,6 +9,7 @@ const input = {
   model: HAIKU_MODEL,
   maxOutputTokens: 50,
   thinking: "disabled" as const,
+  onEstimate: async () => true,
   signal: new AbortController().signal,
 };
 const output = {
@@ -258,5 +259,38 @@ Deno.test("present malformed optional billing dimensions never produce terminal 
     let observed = 0;
     await denies(f.provider, { ...input, onTerminal: () => observed++ });
     assert(observed === 0);
+  }
+});
+
+Deno.test("count and generation share all token-bearing input and durable estimate gates generation", async () => {
+  const f = fixture();
+  let count = -1;
+  await f.provider.complete({
+    ...input,
+    onEstimate: async (n) => {
+      count = n;
+      return true;
+    },
+  });
+  assert(count === 100 && f.calls.length === 2);
+  const a = f.calls[0].body, b = f.calls[1].body;
+  for (const key of ["model", "system", "messages", "thinking"]) {
+    assert(JSON.stringify(a[key]) === JSON.stringify(b[key]));
+  }
+  for (const mode of ["missing", "false", "throw"]) {
+    const g = fixture();
+    let rejected = false;
+    try {
+      await g.provider.complete({
+        ...input,
+        onEstimate: mode === "missing" ? undefined : async () => {
+          if (mode === "throw") throw new Error("ambiguous DB");
+          return false;
+        },
+      });
+    } catch {
+      rejected = true;
+    }
+    assert(rejected && g.calls.length === 1);
   }
 });

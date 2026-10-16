@@ -26,8 +26,11 @@ def main():
     checks = []
 
     def run(binary, *params, **kwargs):
-        return subprocess.run([str(pg / binary), *map(str, params)], text=True,
-                              capture_output=True, check=True, **kwargs).stdout.strip()
+        result = subprocess.run([str(pg / binary), *map(str, params)], text=True,
+                                capture_output=True, **kwargs)
+        if result.returncode:
+            raise subprocess.CalledProcessError(result.returncode, [binary], output=result.stdout, stderr=result.stderr)
+        return result.stdout.strip()
 
     def sql(text, role=None):
         prefix = f'set role {role};' if role else ''
@@ -44,10 +47,11 @@ def main():
     sessions = [str(uuid.uuid4()), str(uuid.uuid4())]
 
     def config(**overrides):
-        sql('truncate ai_gateway_private.requests cascade; update ai_gateway_private.totals set held_nano_usd=0,spent_nano_usd=0;')
+        sql('truncate ai_gateway_private.requests cascade; update ai_gateway_private.totals set held_nano_usd=0,spent_nano_usd=0,admission_stopped=false;')
         values = dict(enabled='true', provider="'synthetic'", model="'fixture'",
                       billing_version="'synthetic-prices-v1'", daily_requests=20,
-                      requests_per_minute=60, concurrent_requests=4,
+                      requests_per_minute=60, concurrent_requests=4,global_concurrent_requests=4,
+                      estimate_margin_percent=0,estimate_padding_tokens=0,long_input_nano_usd_per_token=10,long_output_nano_usd_per_token=20,
                       max_input_bytes=100, max_input_estimate_tokens=200,input_context_ceiling_tokens=200, max_output_tokens=50,
                       max_output_bytes=500, input_nano_usd_per_token=10,
                       output_nano_usd_per_token=20, total_budget_nano_usd=1000000)
@@ -82,7 +86,9 @@ def main():
             sql(f"insert into public.subscriptions values('{u}','pro','active',clock_timestamp()+interval '1 day',null,"
                 "'com.mustafakaankocak.lifeos.pro.monthly','Production');")
         for migration in args.migration:
-            sql(migration.read_text())
+            try: sql(migration.read_text())
+            except subprocess.CalledProcessError as error:
+                print(error.stderr,flush=True);raise
         version = sql('select version from ai_gateway_private.policy;')
         check('selected Haiku/20 profile stays disabled without money budget',
               reserve(version=version)[1]['outcome'] == 'disabled' and
@@ -294,24 +300,90 @@ def main():
         check('quarantine/reconcile/late exact settlement race never refunds or double charges',
               any(outcomes) and sql('select held_nano_usd from ai_gateway_private.totals;')=='0' and
               sql('select spent_nano_usd from ai_gateway_private.totals;') in ['400','3000'])
-        real=dict(provider="'anthropic'",model="'claude-haiku-5-5'",billing_version="'haiku55-context-ceiling-20261016'",
+        real=dict(provider="'anthropic'",model="'claude-haiku-5-5'",billing_version="'haiku55-estimate-margin-20261016'",
                   input_context_ceiling_tokens=1048576,max_input_bytes=4096,max_input_estimate_tokens=8192,
-                  max_output_tokens=512,input_nano_usd_per_token=500,output_nano_usd_per_token=2500,concurrent_requests=1)
+                  estimate_margin_percent=25,estimate_padding_tokens=256,global_concurrent_requests=1,
+                  max_output_tokens=512,input_nano_usd_per_token=100,output_nano_usd_per_token=500,
+                  long_input_nano_usd_per_token=500,long_output_nano_usd_per_token=2500,concurrent_requests=1)
+        def estimate(request,lease,n,who=0,role='service_role'):
+            return sql(f"select public.ai_gateway_estimate_reservation('{users[who]}','{request}','{lease}',{n});",role)=='t'
+        def unknown(request,lease,who=0,role='service_role'):
+            return sql(f"select public.ai_gateway_mark_uncertain('{users[who]}','{request}','{lease}');",role)=='t'
+        def usage(request,lease,i,o,who=0,role='service_role'):
+            payload=json.dumps(dict(inputTokens=i,outputTokens=o)).replace("'","''")
+            return sql(f"select public.ai_gateway_settle_usage('{users[who]}','{request}','{lease}','{payload}'::jsonb);",role)=='t'
         config(**real,total_budget_nano_usd=500000000)
-        check('0.50 USD admits zero calls against 0.525568 USD reserve',reserve()[1]['outcome']=='budget_limit' and
-              sql('select count(*) from ai_gateway_private.requests;')=='0')
-        config(**real,total_budget_nano_usd=600000000)
-        request,out=reserve();check('full context upper-price reservation is 525568000 nanoUSD',out['outcome']=='reserved' and
-              sql('select held_nano_usd from ai_gateway_private.totals;')=='525568000')
-        settle(request,out['lease'],525568000,'uncertain');quarantine(request,out['lease'],str(uuid.uuid4()))
-        check('0.60 proposal synthetic unknown debt leaves insufficient room for another call',
-              reserve(digest='b'*64)[1]['outcome']=='budget_limit' and sql('select spent_nano_usd from ai_gateway_private.totals;')=='525568000')
+        for i in range(8):
+            req,out=reserve(digest=f'{i:064x}');assert out['outcome']=='reserved'
+            assert unknown(req,out['lease']) and quarantine(req,out['lease'],str(uuid.uuid4()))
+        check('proposed 0.50 budget admits eight full estimated charges; no 1M reservation',
+              sql('select spent_nano_usd from ai_gateway_private.totals;')=='52224000')
+        config(**real,total_budget_nano_usd=6528000)
+        request,out=reserve()
+        check('initial reserve is configured count ceiling plus25percent+256 at upper prices',
+              out['outcome']=='reserved' and sql('select held_nano_usd from ai_gateway_private.totals;')=='6528000')
+        check('global known concurrency protects other accounts before count',reserve(who=1)[1]['outcome']=='concurrent_limit')
+        check('wrong owner/lease/invalid count cannot reprice',not estimate(request,out['lease'],100,who=1) and
+              not estimate(request,str(uuid.uuid4()),100) and not estimate(request,out['lease'],0) and not estimate(request,out['lease'],8193))
+        check('count reprices exact lease with margin; same estimate idempotent, changed estimate rejected',
+              estimate(request,out['lease'],100) and estimate(request,out['lease'],100) and not estimate(request,out['lease'],101) and
+              sql('select held_nano_usd from ai_gateway_private.totals;')=='1470500')
+        sql("update ai_gateway_private.policy set estimate_margin_percent=50,estimate_padding_tokens=999;")
+        check('reprice snapshot survives policy edits',estimate(request,out['lease'],100) and
+              sql('select held_nano_usd from ai_gateway_private.totals;')=='1470500')
+        check('actual usage rejects wrong lease/owner and malformed or outside-contract counts',
+              not usage(request,str(uuid.uuid4()),100,5) and not usage(request,out['lease'],100,5,who=1) and
+              all(not usage(request,out['lease'],i,o) for i,o in [(None,5),('100',5),(1.5,5),(0,5),(-1,5),(1048577,5),(100,-1),(100,513)]) and
+              sql('select held_nano_usd from ai_gateway_private.totals;')=='1470500')
+        check('short-tier actual usage is recorded and unused held reserve released',usage(request,out['lease'],1000,200) and
+              sql("select held_nano_usd||'|'||spent_nano_usd||'|'||admission_stopped from ai_gateway_private.totals;")=='0|200000|false' and
+              sql("select actual_input_tokens||'|'||actual_output_tokens||'|'||actual_cost_nano_usd from ai_gateway_private.requests;")=='1000|200|200000')
+        check('known usage settlement idempotent; conflicting/other owner usage rejected',usage(request,out['lease'],1000,200) and
+              not usage(request,out['lease'],1001,200) and not usage(request,out['lease'],1000,200,who=1) and
+              not unknown(request,out['lease']) and not estimate(request,out['lease'],100))
+        config(**real,total_budget_nano_usd=1000000000);request,out=reserve();estimate(request,out['lease'],100)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
+            settled=list(pool.map(lambda _:usage(request,out['lease'],1000,200),range(12)))
+        check('12 concurrent actual usage deliveries record and charge exactly once',all(settled) and
+              sql('select spent_nano_usd from ai_gateway_private.totals;')=='200000')
+        for actual_input in [100000,100001]:
+            config(**real,total_budget_nano_usd=1000000000);request,out=reserve();estimate(request,out['lease'],100)
+            cost=actual_input*(100 if actual_input<=100000 else 500)+512*(500 if actual_input<=100000 else 2500)
+            check(str(actual_input)+' usage debt above reserve is never clipped; global stop is latched',
+                  usage(request,out['lease'],actual_input,512) and sql('select spent_nano_usd from ai_gateway_private.totals;')==str(cost) and
+                  sql('select admission_stopped from ai_gateway_private.totals;')=='t' and reserve(who=1)[1]['outcome']=='budget_overrun')
+            check('settlement replay and policy edits cannot clear overrun stop',usage(request,out['lease'],actual_input,512) and
+                  sql("update ai_gateway_private.policy set requests_per_minute=59;select admission_stopped from ai_gateway_private.totals;")=='t')
+        config(**real,total_budget_nano_usd=1000000000);request,out=reserve();estimate(request,out['lease'],100)
+        check('unknown outcome charges current repriced amount, not stale handler amount',unknown(request,out['lease']) and unknown(request,out['lease']) and
+              sql('select spent_nano_usd from ai_gateway_private.totals;')=='1470500' and needs_review() and not estimate(request,out['lease'],100))
+        quarantine(request,out['lease'],str(uuid.uuid4()))
+        proof=receipt(model='claude-haiku-5-5',inputTokens=20000,outputTokens=512)
+        check('late quarantined terminal overrun appends full actual debt without refund and stops all accounts',reconcile(request,out['lease'],proof) and
+              sql('select spent_nano_usd from ai_gateway_private.totals;')=='2256000' and reserve(who=1)[1]['outcome']=='budget_overrun' and
+              reconcile(request,out['lease'],proof) and sql('select spent_nano_usd from ai_gateway_private.totals;')=='2256000')
+        config(**real,total_budget_nano_usd=1000000000);request,out=reserve();estimate(request,out['lease'],100);unknown(request,out['lease'])
+        check('low actual usage proof is recorded separately; unknown estimated charge is not auto-refunded',
+              reconcile(request,out['lease'],receipt(model='claude-haiku-5-5',inputTokens=30,outputTokens=5)) and
+              sql('select spent_nano_usd from ai_gateway_private.totals;')=='1470500' and
+              sql('select actual_cost_nano_usd from ai_gateway_private.requests;')=='5500')
+        config(provider="'anthropic'",model="'fixture'");request,out=reserve()
+        with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+            a=pool.submit(estimate,request,out['lease'],100);b=pool.submit(unknown,request,out['lease'])
+            c=pool.submit(reconcile,request,out['lease'],receipt(inputTokens=200,outputTokens=50));results=[a.result(),b.result(),c.result()]
+        check('count/unknown/terminal race retains full known debt and charges once',any(results) and
+              sql("select held_nano_usd||'|'||spent_nano_usd from ai_gateway_private.totals;")=='0|3000' and
+              sql('select actual_cost_nano_usd from ai_gateway_private.requests;')=='3000')
+        for role in ['anon','authenticated']:
+            for action in ['estimate','usage','unknown']:
+                try:
+                    {'estimate':lambda:estimate(request,out['lease'],100,role=role),
+                     'usage':lambda:usage(request,out['lease'],100,5,role=role),
+                     'unknown':lambda:unknown(request,out['lease'],role=role)}[action]();denied=False
+                except subprocess.CalledProcessError:denied=True
+                check(role+' cannot call '+action+' RPC',denied)
         config(**real,total_budget_nano_usd=1000000000)
-        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
-            admission=list(pool.map(lambda i:reserve(who=i%2,digest=str(i)*64)[1]['outcome'],range(8)))
-        check('global envelope race across accounts never exceeds total USD ceiling',admission.count('reserved')==1 and
-              sql('select held_nano_usd+spent_nano_usd<=1000000000 from ai_gateway_private.totals;')=='t')
-        for field,value in [('input_context_ceiling_tokens',8192),('input_nano_usd_per_token',499),('output_nano_usd_per_token',2499),('max_output_tokens',513),('max_input_bytes',4097)]:
+        for field,value in [('input_context_ceiling_tokens',8192),('input_nano_usd_per_token',99),('output_nano_usd_per_token',499),('long_input_nano_usd_per_token',499),('long_output_nano_usd_per_token',2499),('max_output_tokens',513),('max_input_bytes',4097),('estimate_margin_percent',101),('estimate_padding_tokens',4097),('global_concurrent_requests',0)]:
             try:sql(f'update ai_gateway_private.policy set {field}={value};');denied=False
             except subprocess.CalledProcessError:denied=True
             check('SQL rejects unsafe Haiku '+field,denied)
@@ -347,4 +419,6 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    try: main()
+    except subprocess.CalledProcessError as error:
+        print(error.stderr,flush=True);raise

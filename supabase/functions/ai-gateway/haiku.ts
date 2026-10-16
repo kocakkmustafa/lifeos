@@ -1,12 +1,12 @@
 import type { Provider, Task, TerminalReceipt } from "./handler.ts";
 
-// Official 1M context, conservatively rounded upward; all system/schema input
-// is included. This is a monetary envelope, not a byte/tokenizer estimate.
+// Published context bounds validation of reported usage only. It is NOT used
+// for the normal monetary reservation; count + configured margin is an estimate.
 export const HAIKU_INPUT_CONTEXT_CEILING = 1048576;
 export const HAIKU_MODEL = "claude-haiku-5-5";
-export const HAIKU_BILLING = "haiku55-context-ceiling-20261016";
-// Server-only candidate. Not registered by index.ts. A verified tokenizer bound,
-// provider contract/usage acceptance and numeric budget are live-release gates.
+export const HAIKU_BILLING = "haiku55-estimate-margin-20261016";
+// Server-only candidate. Not registered by index.ts. Actual provider acceptance,
+// verified provider spend controls and numeric budget remain live-release gates.
 // In particular count_tokens is documented as an estimate, not a hard bound.
 function zeroCounter(value: unknown): boolean {
   return value === undefined || (Number.isSafeInteger(value) && value === 0);
@@ -119,7 +119,14 @@ export function createHaikuProvider(options: {
         preflight.input_tokens < 1 ||
         preflight.input_tokens > options.maxInputEstimateTokens
       ) throw new Error("provider_input_limit");
-      if (input.signal.aborted) throw new Error("provider_input");
+      // The exact same token-bearing model/system/messages/thinking object is
+      // counted and sent. Generation requires durable repricing of this lease.
+      if (
+        !input.onEstimate || !await input.onEstimate(preflight.input_tokens) ||
+        input.signal.aborted
+      ) {
+        throw new Error("estimate_unconfirmed");
+      }
       const wire = await post("messages", {
         ...prompt,
         max_tokens: input.maxOutputTokens,

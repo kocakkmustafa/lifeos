@@ -60,7 +60,7 @@ export function supabasePorts(
       return await rpc("ai_gateway_policy", {}) as Policy;
     },
     // Deliberately empty production registry. A provider/model/billing version,
-    // tokenizer bound and no-thinking output cap need separate selection and
+    // provider spend controls and no-thinking output cap need separate verification and
     // adapter acceptance before a real network-capable provider is registered.
     provider: () => null,
     async reserve(c, id, digest, version, task) {
@@ -72,6 +72,14 @@ export function supabasePorts(
         p_version: version,
         p_task: task,
       }) as Reservation;
+    },
+    async estimateReservation(c, id, lease, tokens) {
+      return await rpc("ai_gateway_estimate_reservation", {
+        p_user: c.userId,
+        p_request: id,
+        p_lease: lease,
+        p_estimate: tokens,
+      }) === true;
     },
     async reviewRequired(c) {
       const result = await rpc("ai_gateway_review_status", {
@@ -88,13 +96,21 @@ export function supabasePorts(
         p_receipt: receipt,
       }) === true;
     },
-    async settle(c, id, lease, cost, outcome) {
-      return await rpc("ai_gateway_settle", {
+    async settle(c, id, lease, _cost, outcome, usage) {
+      if (outcome === "uncertain") {
+        // Server-owned current reserve handles an ambiguous repricing response.
+        return await rpc("ai_gateway_mark_uncertain", {
+          p_user: c.userId,
+          p_request: id,
+          p_lease: lease,
+        }) === true;
+      }
+      if (!usage) throw new Error("missing_usage");
+      return await rpc("ai_gateway_settle_usage", {
         p_user: c.userId,
         p_request: id,
         p_lease: lease,
-        p_cost: cost,
-        p_outcome: outcome,
+        p_usage: usage,
       }) === true;
     },
   };
