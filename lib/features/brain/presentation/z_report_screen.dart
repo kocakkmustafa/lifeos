@@ -1,5 +1,6 @@
 import 'package:lifeos/core/services/ai_gateway.dart';
 import 'package:lifeos/shared/widgets/ai_text_sharing.dart';
+
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -444,9 +445,7 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            e.code == 'limit'
-                ? AppLocalizations.of(context)!.aiGatewayLimit
-                : AppLocalizations.of(context)!.aiGatewayUnavailable,
+            aiGatewayMessage(AppLocalizations.of(context)!, e.code),
           ),
         ),
       );

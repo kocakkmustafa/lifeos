@@ -13,7 +13,8 @@ export type Policy = {
   requests_per_minute: number | null;
   concurrent_requests: number | null;
   max_input_bytes: number | null;
-  max_input_tokens: number | null;
+  max_input_estimate_tokens: number | null;
+  input_context_ceiling_tokens: number | null;
   max_output_tokens: number | null;
   max_output_bytes: number | null;
   input_nano_usd_per_token: number | null;
@@ -30,9 +31,6 @@ export type TerminalReceipt = {
   stopReason: string;
 };
 export type Provider = {
-  // Includes the fixed task instructions/schema overhead. Must be a verified
-  // upper bound for the selected tokenizer, never text.length / 4 guessing.
-  boundInputTokens(task: Task, text: string): number;
   complete(input: {
     task: Task;
     text: string;
@@ -56,6 +54,7 @@ export type Dependencies = {
     version: string,
     task: Task,
   ): Promise<Reservation>;
+  reviewRequired?(caller: Caller): Promise<boolean>;
   reconcile?(
     caller: Caller,
     id: string,
@@ -110,19 +109,27 @@ function validPolicy(p: Policy): boolean {
       p.requests_per_minute,
       p.concurrent_requests,
       p.max_input_bytes,
-      p.max_input_tokens,
+      p.max_input_estimate_tokens,
+      p.input_context_ceiling_tokens,
       p.max_output_tokens,
       p.max_output_bytes,
       p.input_nano_usd_per_token,
       p.output_nano_usd_per_token,
       p.total_budget_nano_usd,
     ].every(positive) &&
-    p.max_input_bytes! <= 16384 && p.max_input_tokens! <= 32768 &&
+    p.max_input_bytes! <= 16384 && p.max_input_estimate_tokens! <= 32768 &&
+    p.input_context_ceiling_tokens! <= 1048576 &&
     p.max_output_tokens! <= 4096 && p.max_output_bytes! <= 32768 &&
-    positive(worstCost(p));
+    positive(worstCost(p)) &&
+    (!(p.provider === "anthropic" && p.model === "claude-haiku-5-5") ||
+      (p.input_context_ceiling_tokens! >= 1048576 &&
+        p.input_nano_usd_per_token! >= 500 &&
+        p.output_nano_usd_per_token! >= 2500 && p.max_input_bytes! <= 4096 &&
+        p.max_output_tokens! <= 512 &&
+        p.billing_version === "haiku55-context-ceiling-20261016"));
 }
 function worstCost(p: Policy): number {
-  return p.max_input_tokens! * p.input_nano_usd_per_token! +
+  return p.input_context_ceiling_tokens! * p.input_nano_usd_per_token! +
     p.max_output_tokens! * p.output_nano_usd_per_token!;
 }
 async function limitedBody(req: Request): Promise<string> {
@@ -273,6 +280,13 @@ export function createAiGateway(deps: Dependencies) {
       return json(503, "provider_unconfigured");
     }
     if (!provider) return json(503, "provider_unconfigured");
+    try {
+      if (await deps.reviewRequired?.(caller)) {
+        return json(409, "review_required");
+      }
+    } catch {
+      return json(503, "review_unavailable");
+    }
     if (req.method === "GET") {
       return Response.json({
         policyVersion: p.version,
@@ -316,13 +330,9 @@ export function createAiGateway(deps: Dependencies) {
         !text.trim() ||
         new TextEncoder().encode(text).byteLength > p.max_input_bytes!
       ) throw new Error("input");
-      const tokens = provider.boundInputTokens(task, text);
-      if (!positive(tokens) || tokens > p.max_input_tokens!) {
-        throw new Error("tokens");
-      }
       const hash = await crypto.subtle.digest(
         "SHA-256",
-        new TextEncoder().encode(JSON.stringify([task, text, CONSENT_VERSION])),
+        new TextEncoder().encode(JSON.stringify([task, text])),
       );
       digest = Array.from(
         new Uint8Array(hash),
@@ -343,6 +353,9 @@ export function createAiGateway(deps: Dependencies) {
       !uuid.test(reservation.lease)
     ) {
       const denied = reservation?.outcome;
+      if (["review_required", "request_not_retryable"].includes(denied)) {
+        return json(409, denied);
+      }
       if (
         ["daily_limit", "rate_limit", "concurrent_limit", "budget_limit"]
           .includes(denied)
@@ -389,7 +402,7 @@ export function createAiGateway(deps: Dependencies) {
       );
       if (
         !count(out.inputTokens) || !count(out.outputTokens) ||
-        out.inputTokens > p.max_input_tokens! ||
+        out.inputTokens > p.input_context_ceiling_tokens! ||
         out.outputTokens > p.max_output_tokens! ||
         !validResult(task, out.result) ||
         new TextEncoder().encode(JSON.stringify(out.result)).byteLength >
@@ -412,7 +425,7 @@ export function createAiGateway(deps: Dependencies) {
         await deps.settle(caller, id, lease, worstCost(p), "uncertain");
       } catch { /* held in DB */ }
       await reconcile();
-      return json(503, "provider_unavailable");
+      return json(409, terminal ? "request_not_retryable" : "review_required");
     } finally {
       // No background DB work after a deadline/response. A late receipt is not
       // an instruction to free a hold; a durable recovery path needs proof.

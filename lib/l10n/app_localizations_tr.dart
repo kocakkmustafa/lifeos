@@ -12451,4 +12451,12 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get aiAnswerQuestionOnly =>
       'Yalnız sorunuza dayanır. Kayıtlı geçmişiniz paylaşılmadı.';
+
+  @override
+  String get aiGatewayReviewRequired =>
+      'Önceki AI işleminin sonucu bilinmiyor. Metniniz korundu. Yeni AI isteği göndermeden önce inceleme için destekle iletişime geçin. Manuel kayıt ekleyebilirsiniz.';
+
+  @override
+  String get aiGatewayNotRetryable =>
+      'Bu metnin önceki işlem sonucu bilinmediği için yeniden gönderilemez. Metniniz korundu. İnceleme için destekle iletişime geçin veya manuel kayıt ekleyin.';
 }

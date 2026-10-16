@@ -59,3 +59,11 @@ Future<AiTextGrant?> requestAiTextSharing(
     rethrow;
   }
 }
+
+/// Shared, fixed copy for all AI entry points. Text and manual CRUD are kept.
+String aiGatewayMessage(AppLocalizations l10n, String code) => switch (code) {
+  'limit' => l10n.aiGatewayLimit,
+  'review_required' => l10n.aiGatewayReviewRequired,
+  'request_not_retryable' => l10n.aiGatewayNotRetryable,
+  _ => l10n.aiGatewayUnavailable,
+};

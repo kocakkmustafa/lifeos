@@ -22359,6 +22359,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Based only on your question. Your saved history was not shared.'**
   String get aiAnswerQuestionOnly;
+
+  /// No description provided for @aiGatewayReviewRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'The previous AI result is unknown. Your text is kept. Contact support for a review before sending more AI requests. You can still add records manually.'**
+  String get aiGatewayReviewRequired;
+
+  /// No description provided for @aiGatewayNotRetryable.
+  ///
+  /// In en, this message translates to:
+  /// **'The previous result for this text is unknown, so it cannot be sent again. Your text is kept. Contact support for a review or add the record manually.'**
+  String get aiGatewayNotRetryable;
 }
 
 class _AppLocalizationsDelegate

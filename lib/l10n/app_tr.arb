@@ -5620,5 +5620,7 @@
   "aiShareTitle": "Bu metin AI ile paylaşılsın mı?",
   "aiShareBody": "Bu metin LifeOS üzerinden {provider} ({model}) sağlayıcısına gönderilecek. Başka kayıtlarınız, ses veya fotoğraf eklenmeyecek. Günlük sınır: {limit} AI isteği. Bulut senkronizasyonu ayrı bir tercihtir. Göndermeden önce aşağıdaki metni kontrol edin.",
   "aiShareSend": "Bu metni gönder",
-  "aiAnswerQuestionOnly": "Yalnız sorunuza dayanır. Kayıtlı geçmişiniz paylaşılmadı."
+  "aiAnswerQuestionOnly": "Yalnız sorunuza dayanır. Kayıtlı geçmişiniz paylaşılmadı.",
+  "aiGatewayReviewRequired": "Önceki AI işleminin sonucu bilinmiyor. Metniniz korundu. Yeni AI isteği göndermeden önce inceleme için destekle iletişime geçin. Manuel kayıt ekleyebilirsiniz.",
+  "aiGatewayNotRetryable": "Bu metnin önceki işlem sonucu bilinmediği için yeniden gönderilemez. Metniniz korundu. İnceleme için destekle iletişime geçin veya manuel kayıt ekleyin."
 }

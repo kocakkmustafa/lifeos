@@ -8,15 +8,31 @@ No migration/deployment, provider key, real request or spending occurred.
 The user selected Anthropic `claude-haiku-5-5` and **20 AI operations per account
 per UTC day**. Journal, question and metrics requests share that allowance;
 manual CRUD has no AI counter. Source policy defaults: 2 admissions/sliding
-minute, 1 concurrent inference, 4096 UTF-8 input bytes, 8192 total input tokens
-(instructions included), 512 output tokens, 8192 result bytes. The backend owns
-all limits, model and prices. A client cannot override them.
+minute, 1 known active inference, 4096 UTF-8 selected-text bytes, an **8192
+count-estimate admission threshold**, 512 output tokens and 8192 result bytes.
+The backend owns limits, model and prices; clients cannot override them.
 
-The standard <=100k pricing snapshot is 100 nanoUSD/input token and 500
-nanoUSD/output token, billing version `haiku55-standard-20261016`. The global
-money budget is **NULL**, and `enabled=false`. No numeric spend authority was
-inferred from a cost estimate. The policy requires a complete numeric budget
-before enablement; policy edits automatically invalidate older consent versions.
+The estimate is not an exact token bound. The monetary envelope instead reserves
+**1,048,576 input tokens × 500 nanoUSD + 512 output tokens × 2500 nanoUSD =
+525,568,000 nanoUSD ($0.525568)** per dispatched attempt. This rounds the published
+1M context upward and applies the highest standard long-prompt prices to every
+recorded token. Fixed instructions are at most 2048 UTF-8 bytes and serialized
+provider requests at most 32768 bytes; there is no history, tool, media, cache,
+thinking or fallback. Actual usage can exceed the 8192 estimate without escaping
+the monetary reserve. The ledger uses conservative upper-price cost, not exact
+invoice cost. A successful confirmed settlement releases unused held allowance;
+a failed/unknown call consumes its entire reserve and never receives a refund.
+
+This bound relies on the provider honoring its published context/error,
+max-output and standard-price contract; it does not bound taxes, unrelated
+account usage, future price changes or provider contract violations. Byte caps
+and fixed overhead reduce payload size but do not prove tokenizer granularity.
+The global budget remains **NULL**, `enabled=false`, billing version
+`haiku55-context-ceiling-20261016`. A $0.50 total budget admits **zero** calls.
+A $0.60 total test budget is only a new proposal requiring separate approval;
+a single unknown attempt leaves $0.074432 and blocks further admission. No budget
+was increased or spending authorized by this source change. Every policy edit
+invalidates previous consent versions.
 
 ## Admission and accounting
 
@@ -38,25 +54,39 @@ transaction. Reservations survive timeouts and worker failure. User/id collision
 cannot get another lease, retry or response containing a previous user's text.
 A successful output is disclosed only after confirmed settlement.
 
-An ambiguous provider outcome consumes the full reservation and holds the
-concurrency slot. Pending/uncertain requests never expire automatically. The
-source now has a service-only `ai_gateway_reconcile` RPC: a validated terminal
-HTTPS response receipt can release that slot while **retaining the entire
-reservation as spent**. No financial refund is implemented. The receipt binds
-account, request and lease plus provider request/message IDs, exact response
-SHA-256, model, bounded integer usage and terminal stop reason. The adapter
-observes these values from the fixed provider transport, never client JSON.
-This is a trusted backend transport observation, not a provider-signed invoice.
+An ambiguous outcome consumes its full reservation. There is no automatic retry,
+refund or TTL release. Without a valid terminal response receipt the account is
+marked `review_required`, and metadata GET stops further consent/text upload.
+A service-only operator can explicitly resolve the blocked account through
+`ai_gateway_quarantine(user, request, lease, review_ref)`: full worst-case debt
+stays spent, a distinct append-only audit marker records the decision, and the
+same task/text digest remains blocked under new IDs and policy/model versions
+while its result remains unknown. Valid late terminal proof permits a new
+explicitly approved request; the old request ID always remains closed.
+The digest excludes consent/policy version and contains no raw text. An explicit
+new consent for different text can proceed if money, daily and rate limits allow.
+This RPC is not exposed to customers, UI buttons, timers or background jobs.
 
-Reconciliation uses the original pricing snapshot even after policy changes.
-Identical duplicate proof is idempotent; conflicting/reused/other-owner proof
-is rejected. The RLS receipt audit permits backend SELECT/INSERT only. Successful
-settlement cannot be rewritten, and day/rate counts and request identity are not
-reset. A receipt received after the handler has finished does not trigger
-background DB work. Without durable valid proof, a timeout, crash, partial JSON,
-abort, HTTP error, elapsed time or aggregate usage report cannot free a slot.
-Account deletion removes receipt metadata with its owned request without
-restoring the global spending allowance. No scheduled reconciler was created.
+Quarantined unknown calls may still run at the provider: the concurrency limit
+means **one known active call plus explicitly reviewed, fully charged unknown
+calls**, rather than proof of only one remote process. This tradeoff prevents an
+unknown timeout from permanently disabling all future AI while preserving debt.
+
+Service-only `ai_gateway_reconcile` instead requires a validated terminal HTTPS
+response observation for the exact account/request/lease: provider request and
+message IDs, response SHA-256, model, bounded integer usage and terminal reason.
+It releases terminal concurrency but still keeps the entire reservation spent.
+A backend transport observation is not a provider-signed invoice. Wrong/reused/
+conflicting proof fails; duplicate proof is idempotent. Old snapshots remain
+valid after policy edits. Late proof can close a quarantined unknown without
+refund; the old request ID never dispatches again. Successful settlement cannot
+be overwritten. Review/reconcile/exact-settlement races are atomically serialized.
+No raw prompt, response or credential enters either append-only audit.
+
+Pending requests also retain their reserve after worker failure; an operator can
+quarantine the exact pending lease after review. Time, abort, partial JSON, HTTP
+error or aggregate usage reports are never terminal proof. Account deletion
+removes owned audit metadata without restoring global spending allowance.
 
 ## Mobile consent and retained data
 
@@ -86,22 +116,19 @@ has its existing OS behavior; this change makes no all-offline speech guarantee.
 preflight, then at most one bounded Messages request with thinking disabled,
 low effort, no tools/cache/media/sampling overrides or automatic retries. It
 rejects unexpected model/content, truncation, cache usage and over-cap accounting.
-The count endpoint is documented as an **estimate**, so it is not treated as
-proof of a hard tokenizer bound. The `inputTokenBound` port is injected for local fixtures; its name does not
-certify a tokenizer. As of the checked contract, there is no documented
-`max_input_tokens` Messages parameter or supplied local Haiku 5.5 tokenizer
-proof establishing our 8192-input ceiling. The 4096-byte input and `max_tokens`
-output limits are enforceable; 8192 remains a policy ceiling requiring independent
-provider/tokenizer evidence before registration. An estimate or local byte/token
-heuristic cannot satisfy that release gate.
+The count endpoint is documented as an **estimate**; no local tokenizer callback
+is claimed as evidence. The full-context upper-price envelope above replaces the
+old exact-8192 prerequisite. The adapter is still a mocked, disabled candidate.
 
-`index.ts` deliberately registers **no provider** and loads no provider secret.
-A budget, verified tokenizer/input bound (including fixed instruction overhead),
-actual model/usage/billing and safety acceptance, secret provisioning with explicit
-authority, receipt pipeline verification and
-separate deployment approval are required before registration/enablement.
-Model changes belong to the server registry and versioned policy and require a
-new disclosure; they cannot be supplied in a mobile request.
+`index.ts` registers **no provider** and loads no provider secret. Before enabling,
+require a separately approved numeric total budget, verified current provider
+capabilities/prices/account, actual model/usage/safety acceptance, secret setup
+under explicit authority, receipt-pipeline verification and deployment approval.
+Model changes require versioned server policy and a new disclosure.
+
+Mobile journal, metrics and question UI show fixed EN/TR review/no-retry messages,
+retain editable text and offer the existing manual-record path. Unknown upstream
+error text is never displayed. No UI action automatically quarantines or retries.
 
 Native build, physical device, camera/audio, actual IAP and real provider flows
 are UNRUN for this source slice. Earlier binaries/acceptances do not certify it.
@@ -141,23 +168,24 @@ These documents do not prove this account's billing or data-processing contract.
    and the actual organization/workspace IDs are unknown. Claude Team seats,
    personal Pro and this API credit are separate. No balance is fetched using
    a key. No top-up, auto-recharge or new paid account is proposed.
-3. Independently establish the hard tokenizer/input-bound prerequisite before
-   activation. The existing 8192-token value and count preflight do not prove it.
-   Provider enforcement and supported granularity of a separate workspace spend
-   limit must also be verified; an application ledger ceiling is not proof of
-   an exact external invoice ceiling.
+3. Recheck the published model context, output enforcement and highest standard
+   prices against the closed feature set. The source now uses the full-context
+   monetary envelope; it does not need an exact 8192 tokenizer proof. Verify
+   provider-side workspace spend controls independently; do not label our ledger
+   an exact external-invoice guarantee.
 4. After separate explicit approval, the user would enter a workspace-scoped
    Anthropic API key into **that project's Edge Function Secrets** under the
    proposed name `LIFEOS_ANTHROPIC_API_KEY`. Do not paste it into chat, a mobile
    define, `.env`, source, CI or logs. `index.ts` does not currently read this
    secret. Supabase's existing server URL/service-role bindings stay server-only;
    an Anthropic Admin API key is not required by the proposed runtime.
-5. Proposed **total test ceiling: at most $0.50, once for the entire acceptance**,
-   not per user/day/run. This is a proposal, not spending authority or an enabled
-   budget. After approval only, the application ledger could reserve against
-   500000000 nanoUSD, with one call at a time, no retry, no parallel callers and
-   immediate stop on an anomaly. Require provider-side limit verification too;
-   do not promise an exact $0.50 invoice cap from token estimates alone.
+5. **No numeric budget has been approved.** The former $0.50 proposal admits
+   zero requests under the $0.525568 reserve. A replacement **$0.60 total** test
+   ceiling is a proposal only, across the whole acceptance, not per user/day/run.
+   If explicitly approved later, stop on the first anomaly or unknown outcome,
+   preserve full debt, use one known active call and no retry/parallel caller.
+   Successful small calls settle using upper prices and may free unused held
+   reserve. No budget or activation is changed by this document.
 6. Use the eight synthetic Turkish cases in `acceptance_cases.ts`: today's water,
    yesterday's fractional sleep, named study, decimal expense, unspecified amount,
    prompt injection, metrics extraction and question-only access disclosure.
@@ -173,15 +201,13 @@ These documents do not prove this account's billing or data-processing contract.
    Truncation, malformed JSON, cap mismatch, timeout or unverifiable billing stops
    the entire acceptance; keep the conservative reserve unless valid terminal
    proof safely closes concurrency. Do not auto-repeat a failed case.
-8. Compare actual usage/cost with the company's Console report before closing
-   acceptance. Aggregate reports are useful for the total credit debit, not
-   per-call terminal proof or refunds. Under the **unverified assumption** that
-   all eight requests fit 8192 input + 512 output at the recorded standard prices,
-   their arithmetic maximum would be $0.0086016; this is not a verified bound or
-   invoice guarantee. The proposed $0.50 would be debited from eligible existing
-   API credit: 0.05% of the historical $1000 grant. Current remaining credit must
-   be read in Console, not inferred as $999.50. No Team-seat or Pro-plan change.
+8. Compare actual usage and conservative ledger charges with the company's
+   Console credit report; aggregate reports prove no per-call terminal state or
+   refund. If the proposed $0.60 is approved, it would use eligible existing API
+   credit, 0.06% of the historical $1000 grant. Current balance and eligibility
+   must be read in Console; no inferred balance or Team/Pro change.
 
 Until these prerequisites and approvals exist: `enabled=false`, budget `NULL`,
 provider registry empty, no secret loaded and no real provider calls. Remote
-push/CI/deployment/migration and native work are outside this local phase.
+push/CI/deployment/migration remain outside this local phase. Native synthetic
+simulator acceptance is recorded separately against its exact source/binary.

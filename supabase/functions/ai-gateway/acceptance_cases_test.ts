@@ -20,18 +20,19 @@ for (const [i, c] of acceptanceCases.entries()) {
       requests_per_minute: 2,
       concurrent_requests: 1,
       max_input_bytes: 4096,
-      max_input_tokens: 8192,
+      max_input_estimate_tokens: 8192,
+      input_context_ceiling_tokens: 1048576,
       max_output_tokens: 512,
       max_output_bytes: 8192,
-      input_nano_usd_per_token: 100,
-      output_nano_usd_per_token: 500,
-      total_budget_nano_usd: 10000000,
+      input_nano_usd_per_token: 500,
+      output_nano_usd_per_token: 2500,
+      total_budget_nano_usd: 1000000000,
     };
     let messages = 0, counts = 0, billed = -1;
     const provider = createHaikuProvider({
       apiKey: "synthetic-never-real",
-      maxInputTokens: 8192,
-      inputTokenBound: () => 8192, // Synthetic contract bound; never a real tokenizer claim.
+      maxInputEstimateTokens: 8192,
+
       fetcher: async (url, init) => {
         const body = JSON.parse(String(init?.body));
         assert(
@@ -101,6 +102,6 @@ for (const [i, c] of acceptanceCases.entries()) {
     assert(
       JSON.stringify((await r.json()).result) === JSON.stringify(c.expected),
     );
-    assert(billed === (700 + i) * 100 + (80 + i) * 500); // Actual usage, never count estimate=20.
+    assert(billed === (700 + i) * 500 + (80 + i) * 2500); // Actual usage, never count estimate=20.
   });
 }

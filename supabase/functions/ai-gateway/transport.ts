@@ -73,6 +73,13 @@ export function supabasePorts(
         p_task: task,
       }) as Reservation;
     },
+    async reviewRequired(c) {
+      const result = await rpc("ai_gateway_review_status", {
+        p_user: c.userId,
+      });
+      if (typeof result !== "boolean") throw new Error("review_unavailable");
+      return result;
+    },
     async reconcile(c, id, lease, receipt) {
       return await rpc("ai_gateway_reconcile", {
         p_user: c.userId,

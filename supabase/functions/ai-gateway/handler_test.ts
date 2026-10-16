@@ -24,7 +24,8 @@ const policy: Policy = {
   requests_per_minute: 2,
   concurrent_requests: 1,
   max_input_bytes: 100,
-  max_input_tokens: 200,
+  max_input_estimate_tokens: 200,
+  input_context_ceiling_tokens: 200,
   max_output_tokens: 50,
   max_output_bytes: 500,
   input_nano_usd_per_token: 10,
@@ -34,7 +35,6 @@ const policy: Policy = {
 function fixture() {
   const state = { calls: 0, reserves: 0, settlements: [] as unknown[][] };
   const provider: Provider = {
-    boundInputTokens: (_, t) => new TextEncoder().encode(t).length + 20,
     complete: async () => {
       state.calls++;
       return { result: "synthetic answer", inputTokens: 30, outputTokens: 5 };
@@ -137,13 +137,13 @@ Deno.test("client cannot choose user/model/budget/media/context; missing consent
     assert(res.status === 400 && f.state.calls === 0 && f.state.reserves === 0);
   }
 });
-Deno.test("chunked body hard cap and tokenizer input bound are checked before reservation", async () => {
+Deno.test("chunked body hard cap and UTF-8 input bound are checked before reservation", async () => {
   const f = fixture();
   const req = f.request({ text: "x".repeat(25000) });
   assert((await createAiGateway(f.deps)(req)).status === 400);
-  f.provider.boundInputTokens = () => 201;
   assert(
-    (await createAiGateway(f.deps)(f.request())).status === 400 &&
+    (await createAiGateway(f.deps)(f.request({ text: "é".repeat(51) })))
+          .status === 400 &&
       f.state.reserves === 0,
   );
 });
@@ -186,7 +186,7 @@ Deno.test("uncertain HTTP and invalid usage/output charge worst case without ret
     };
     const r = await createAiGateway(f.deps)(f.request());
     assert(
-      r.status === 503 && f.state.calls === 1 &&
+      r.status === 409 && f.state.calls === 1 &&
         f.state.settlements[0][3] === 3000 &&
         f.state.settlements[0][4] === "uncertain",
     );
@@ -204,7 +204,7 @@ Deno.test("deadline remains bounded even if provider ignores abort, without rele
   f.deps.providerDeadlineMs = 5;
   f.provider.complete = () => new Promise(() => {});
   const r = await createAiGateway(f.deps)(f.request());
-  assert(r.status === 503 && f.state.settlements[0][3] === 3000);
+  assert(r.status === 409 && f.state.settlements[0][3] === 3000);
 });
 Deno.test("concurrent HTTP replays dispatch once and user comes exclusively from auth port", async () => {
   const f = fixture();
@@ -301,25 +301,25 @@ Deno.test("journal typed fields/date/nonempty actions validated before output di
   for (
     const [action, expected] of [
       [valid.actions[0], 200],
-      [{ type: "health_log", date: "2026-10-16" }, 503],
-      [{ type: "health_log", date: "2026-02-30", sleep_hours: 8 }, 503],
-      [{ type: "health_log", date: "2026-10-16", sleep_hours: 25 }, 503],
-      [{ type: "health_log", date: "2026-10-16", water_ml: "100" }, 503],
+      [{ type: "health_log", date: "2026-10-16" }, 409],
+      [{ type: "health_log", date: "2026-02-30", sleep_hours: 8 }, 409],
+      [{ type: "health_log", date: "2026-10-16", sleep_hours: 25 }, 409],
+      [{ type: "health_log", date: "2026-10-16", water_ml: "100" }, 409],
       [{
         type: "education_log",
         date: "2026-10-16",
         course_name: "",
         minutes_studied: 30,
-      }, 503],
+      }, 409],
       [{
         type: "finance_tx",
         date: "2026-10-16",
         tx_type: "expense",
         amount: -1,
-      }, 503],
+      }, 409],
       [
         { type: "life_alignment", date: "2026-10-16", alignment_score: 101 },
-        503,
+        409,
       ],
       [{ type: "unknown", reason: "unclear" }, 200],
     ] as const
@@ -425,7 +425,7 @@ Deno.test("invalid output with terminal proof charges full and reconciles only e
   };
   const r = await createAiGateway(f.deps)(f.request());
   assert(
-    r.status === 503 && reconciled === 1 &&
+    r.status === 409 && reconciled === 1 &&
       f.state.settlements[0][3] === 3000 &&
       f.state.settlements[0][4] === "uncertain",
   );
@@ -446,7 +446,7 @@ Deno.test("timeout/no proof never reconciles; proof arriving after response cann
     return true;
   };
   assert(
-    (await createAiGateway(f.deps)(f.request())).status === 503 && calls === 0,
+    (await createAiGateway(f.deps)(f.request())).status === 409 && calls === 0,
   );
   finish();
   await new Promise((r) => setTimeout(r, 0));
@@ -516,4 +516,72 @@ Deno.test("recovery REST port sends only fixed service-side lease and receipt fi
     ),
   );
   assert(called);
+});
+
+Deno.test("review status stops metadata and POST without dispatch; reserve codes are public", async () => {
+  for (const method of ["GET", "POST"]) {
+    const f = fixture();
+    f.deps.reviewRequired = async () => true;
+    const r = await createAiGateway(f.deps)(
+      method === "GET" ? new Request("https://fixture.invalid") : f.request(),
+    );
+    assert(r.status === 409 && (await r.json()).error === "review_required");
+    assert(f.state.calls === 0 && f.state.reserves === 0);
+  }
+  for (const code of ["review_required", "request_not_retryable"]) {
+    const f = fixture();
+    f.deps.reserve = async () => ({ outcome: code });
+    const r = await createAiGateway(f.deps)(f.request());
+    assert(
+      r.status === 409 && (await r.json()).error === code &&
+        f.state.calls === 0,
+    );
+  }
+});
+Deno.test("count admission estimate never becomes an exact input ceiling", async () => {
+  const f = fixture();
+  f.deps.policy = async () => ({
+    ...policy,
+    max_input_estimate_tokens: 8192,
+    input_context_ceiling_tokens: 1048576,
+    input_nano_usd_per_token: 500,
+    output_nano_usd_per_token: 2500,
+    total_budget_nano_usd: 1000000000,
+  });
+  f.provider.complete = async () => {
+    f.state.calls++;
+    return { result: "synthetic", inputTokens: 100001, outputTokens: 50 };
+  };
+  const r = await createAiGateway(f.deps)(f.request());
+  assert(r.status === 200 && f.state.settlements[0][3] === 50125500);
+});
+Deno.test("Haiku under-reservation and excess profile features fail before dispatch", async () => {
+  const profile = {
+    ...policy,
+    provider: "anthropic",
+    model: "claude-haiku-5-5",
+    billing_version: "haiku55-context-ceiling-20261016",
+    max_input_bytes: 4096,
+    max_input_estimate_tokens: 8192,
+    input_context_ceiling_tokens: 1048576,
+    max_output_tokens: 512,
+    input_nano_usd_per_token: 500,
+    output_nano_usd_per_token: 2500,
+    total_budget_nano_usd: 1000000000,
+  };
+  for (
+    const patch of [
+      { input_context_ceiling_tokens: 8192 },
+      { input_nano_usd_per_token: 499 },
+      { output_nano_usd_per_token: 2499 },
+      { max_output_tokens: 513 },
+      { max_input_bytes: 4097 },
+      { billing_version: "old" },
+    ]
+  ) {
+    const f = fixture();
+    f.deps.policy = async () => ({ ...profile, ...patch });
+    const r = await createAiGateway(f.deps)(f.request());
+    assert(r.status === 503 && f.state.calls === 0 && f.state.reserves === 0);
+  }
 });

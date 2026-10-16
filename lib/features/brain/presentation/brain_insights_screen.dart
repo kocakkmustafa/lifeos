@@ -314,6 +314,16 @@ class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
       } else {
         result = await service.answer(query);
       }
+    } on AiGatewayException catch (e) {
+      if (!mounted || !brainIsCurrent) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            aiGatewayMessage(AppLocalizations.of(context)!, e.code),
+          ),
+        ),
+      );
+      result = const BrainAnswer(text: '', usedCells: [], grounded: false);
     } catch (_) {
       result = const BrainAnswer(text: '', usedCells: [], grounded: false);
     }

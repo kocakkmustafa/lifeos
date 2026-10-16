@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'dart:async';
+
 import 'package:http/http.dart' as http;
 import 'package:uuid/uuid.dart';
 
@@ -209,7 +211,9 @@ class AiGatewayClient {
     } on AiGatewayException {
       rethrow;
     } catch (_) {
-      throw const AiGatewayException('unavailable');
+      throw AiGatewayException(
+        method == 'POST' ? 'review_required' : 'unavailable',
+      );
     }
   }
 
@@ -230,13 +234,49 @@ class AiGatewayClient {
           .send(request)
           .timeout(const Duration(seconds: 35));
       if (response.statusCode != 200) {
-        await response.stream.drain<void>().timeout(const Duration(seconds: 2));
-        throw AiGatewayException(switch (response.statusCode) {
+        var code = switch (response.statusCode) {
           401 => 'signed_out',
           409 => 'request_conflict',
           429 => 'limit',
           _ => 'unavailable',
-        });
+        };
+        // Only bounded, allowlisted status codes enter the UI. Never show an
+        // upstream body; do not retry a POST whose bill/result is unknown.
+        final errorBytes = <int>[];
+        final stream = StreamIterator(response.stream);
+        final elapsed = Stopwatch()..start();
+        var complete = false;
+        try {
+          while (true) {
+            final remaining = const Duration(seconds: 2) - elapsed.elapsed;
+            if (remaining <= Duration.zero) break;
+            if (!await stream.moveNext().timeout(remaining)) {
+              complete = true;
+              break;
+            }
+            if (errorBytes.length + stream.current.length > 1024) break;
+            errorBytes.addAll(stream.current);
+          }
+        } catch (_) {
+          /* Keep the fixed public fallback. */
+        } finally {
+          await stream.cancel();
+        }
+        if (response.statusCode == 409 && complete) {
+          try {
+            final detail = jsonDecode(utf8.decode(errorBytes));
+            if (detail is Map<String, dynamic> &&
+                const {
+                  'review_required',
+                  'request_not_retryable',
+                }.contains(detail['error'])) {
+              code = detail['error'] as String;
+            }
+          } catch (_) {
+            /* Never expose upstream details. */
+          }
+        }
+        throw AiGatewayException(code);
       }
       final bytes = <int>[];
       await for (final chunk in response.stream.timeout(
@@ -251,7 +291,9 @@ class AiGatewayClient {
     } on AiGatewayException {
       rethrow;
     } catch (_) {
-      throw const AiGatewayException('unavailable');
+      throw AiGatewayException(
+        method == 'POST' ? 'review_required' : 'unavailable',
+      );
     }
   }
 }

@@ -12489,4 +12489,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aiAnswerQuestionOnly =>
       'Based only on your question. Your saved history was not shared.';
+
+  @override
+  String get aiGatewayReviewRequired =>
+      'The previous AI result is unknown. Your text is kept. Contact support for a review before sending more AI requests. You can still add records manually.';
+
+  @override
+  String get aiGatewayNotRetryable =>
+      'The previous result for this text is unknown, so it cannot be sent again. Your text is kept. Contact support for a review or add the record manually.';
 }

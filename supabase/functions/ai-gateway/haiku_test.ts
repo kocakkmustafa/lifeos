@@ -37,8 +37,8 @@ function fixture(response = output, count = 100, status = 200) {
   };
   const provider = createHaikuProvider({
     apiKey: "synthetic-secret",
-    maxInputTokens: 200,
-    inputTokenBound: () => 200,
+    maxInputEstimateTokens: 200,
+
     fetcher,
   });
   return { provider, calls };
@@ -95,7 +95,7 @@ Deno.test("Haiku unexpected model, thinking/tool content, truncation, cache and 
       { model: "other" },
       { stop_reason: "max_tokens" },
       { content: [{ type: "thinking", text: "hidden" }] },
-      { usage: { input_tokens: 201, output_tokens: 5 } },
+      { usage: { input_tokens: 1048577, output_tokens: 5 } },
       { usage: { input_tokens: 100, output_tokens: 51 } },
       {
         usage: {
@@ -154,7 +154,7 @@ Deno.test("only a complete matching terminal HTTP message produces a recovery re
       { id: "bad" },
       { model: "other" },
       { stop_reason: null },
-      { usage: { input_tokens: 201, output_tokens: 1 } },
+      { usage: { input_tokens: 1048577, output_tokens: 1 } },
       {
         usage: {
           input_tokens: 100,
@@ -193,7 +193,7 @@ Deno.test("UTF-8 byte cap is exact; count estimate never replaces actual billed 
   assert(denied.calls.length === 0);
   const undercount = fixture({
     ...output,
-    usage: { input_tokens: 201, output_tokens: 1 },
+    usage: { input_tokens: 1048577, output_tokens: 1 },
   }, 1);
   let receipts = 0;
   await denies(undercount.provider, { ...input, onTerminal: () => receipts++ });
@@ -212,8 +212,8 @@ Deno.test("terminal metadata is absent on missing request-id, HTTP failure or tr
     let calls = 0;
     const p = createHaikuProvider({
       apiKey: "synthetic-secret",
-      maxInputTokens: 200,
-      inputTokenBound: () => 200,
+      maxInputEstimateTokens: 200,
+
       fetcher: async (url) => {
         calls++;
         return String(url).endsWith("/count_tokens")

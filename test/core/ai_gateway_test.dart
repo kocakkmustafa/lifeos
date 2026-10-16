@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -73,6 +74,27 @@ class _Fixture {
 
 Matcher _error(String code) =>
     isA<AiGatewayException>().having((e) => e.code, 'code', code);
+
+class _ErrorStreamClient extends http.BaseClient {
+  _ErrorStreamClient(this.status, {this.oversize = false});
+  final int status;
+  final bool oversize;
+  bool cancelled = false;
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    late StreamController<List<int>> body;
+    body = StreamController<List<int>>(
+      onListen: () {
+        body.add(utf8.encode(oversize ? 'x' * 2048 : 'private upstream'));
+      },
+      onCancel: () {
+        cancelled = true;
+      },
+    );
+    // Deliberately remains open: a bounded client must cancel, not hang/drain.
+    return http.StreamedResponse(body.stream, status);
+  }
+}
 
 void main() {
   test('disabled and signed out fail before any HTTP', () async {
@@ -202,6 +224,117 @@ void main() {
         throwsA(_error('owner_changed')),
       );
       expect(f.posts, 1);
+    },
+  );
+  test('review statuses are allowlisted, cached and never retried', () async {
+    for (final code in ['review_required', 'request_not_retryable']) {
+      final f = _Fixture(
+        reply: (_) async => http.Response(jsonEncode({'error': code}), 409),
+      );
+      addTearDown(f.close);
+      final grant = await f.approve();
+      for (var i = 0; i < 2; i++) {
+        await expectLater(
+          f.gateway.execute(grant, AiTextTask.ask, _text),
+          throwsA(_error(code)),
+        );
+      }
+      expect(f.posts, 1);
+    }
+    for (final body in [
+      jsonEncode({'error': 'SECRET'}),
+      'x' * 2048,
+    ]) {
+      final f = _Fixture(reply: (_) async => http.Response(body, 409));
+      addTearDown(f.close);
+      final grant = await f.approve();
+      await expectLater(
+        f.gateway.execute(grant, AiTextTask.ask, _text),
+        throwsA(_error('request_conflict')),
+      );
+    }
+  });
+  test('metadata review stops before disclosure and any text upload', () async {
+    var approvals = 0;
+    final requests = <http.Request>[];
+    final transport = MockClient((r) async {
+      requests.add(r);
+      return http.Response(jsonEncode({'error': 'review_required'}), 409);
+    });
+    addTearDown(transport.close);
+    final generation = Object();
+    final gateway = AiGatewayClient(
+      enabled: true,
+      endpoint: Uri.https('fixture.invalid', '/gateway'),
+      publishableKey: 'fixture',
+      client: transport,
+      session: () => const AiGatewaySession(_user, _session, 'fixture'),
+      epoch: () => generation,
+      isWiping: () => false,
+    );
+    await expectLater(
+      gateway.prepare(
+        AiTextTask.ask,
+        _text,
+        approve: (_) async {
+          approvals++;
+          return true;
+        },
+      ),
+      throwsA(_error('review_required')),
+    );
+    expect(approvals, 0);
+    expect(requests.single.method, 'GET');
+    expect(requests.single.body, isEmpty);
+    expect(requests.single.url.query, isEmpty);
+  });
+  test(
+    'every HTTP error stream is bounded and cancelled without leaking its body',
+    () async {
+      for (final status in [401, 403, 409, 429, 503]) {
+        final transport = _ErrorStreamClient(status, oversize: true);
+        final generation = Object();
+        final gateway = AiGatewayClient(
+          enabled: true,
+          endpoint: Uri.https('fixture.invalid', '/gateway'),
+          publishableKey: 'fixture',
+          client: transport,
+          session: () => const AiGatewaySession(_user, _session, 'fixture'),
+          epoch: () => generation,
+          isWiping: () => false,
+        );
+        final code = status == 401
+            ? 'signed_out'
+            : status == 409
+            ? 'request_conflict'
+            : status == 429
+            ? 'limit'
+            : 'unavailable';
+        await expectLater(
+          gateway.prepare(AiTextTask.ask, _text, approve: (_) async => true),
+          throwsA(_error(code)),
+        );
+        expect(transport.cancelled, isTrue, reason: 'status=$status');
+        transport.close();
+      }
+    },
+  );
+  test(
+    'POST network timeout is explicitly unknown and is never auto retried',
+    () async {
+      final f = _Fixture(
+        reply: (_) async => throw TimeoutException('synthetic timeout'),
+      );
+      addTearDown(f.close);
+      final grant = await f.approve();
+      for (var i = 0; i < 2; i++) {
+        await expectLater(
+          f.gateway.execute(grant, AiTextTask.ask, _text),
+          throwsA(_error('review_required')),
+        );
+      }
+      expect(f.posts, 1);
+      expect(grant.text, _text);
     },
   );
   test('account switch during approval prevents POST', () async {

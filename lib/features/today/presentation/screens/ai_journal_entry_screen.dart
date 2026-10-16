@@ -169,9 +169,7 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
       if (!mounted) return;
       setState(() {
         _isProcessing = false;
-        _statusMessage = e.code == 'limit'
-            ? l10n.aiGatewayLimit
-            : l10n.aiGatewayUnavailable;
+        _statusMessage = aiGatewayMessage(l10n, e.code);
       });
     } on AiParseException catch (e) {
       if (!mounted) return;
