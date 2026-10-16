@@ -1,0 +1,86 @@
+import { Caller, Dependencies, Policy, Reservation } from "./handler.ts";
+
+// REST ports avoid adding/updating mobile or Edge dependencies. All destinations
+// come from server environment, never request JSON. No request/response logging.
+export function supabasePorts(
+  url: string,
+  serviceKey: string,
+  fetcher: typeof fetch = fetch,
+): Dependencies {
+  const base = new URL(url);
+  if (base.protocol !== "https:" || base.pathname !== "/" || !serviceKey) {
+    throw new Error("config");
+  }
+  const rpc = async (name: string, body: unknown): Promise<unknown> => {
+    const res = await fetcher(new URL(`/rest/v1/rpc/${name}`, base), {
+      method: "POST",
+      redirect: "error",
+      signal: AbortSignal.timeout(5000),
+      headers: {
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) throw new Error("database_unavailable");
+    return await res.json();
+  };
+  return {
+    async authenticate(req): Promise<Caller | null> {
+      const bearer = req.headers.get("authorization") ?? "";
+      if (!/^Bearer [A-Za-z0-9._-]{20,8192}$/.test(bearer)) return null;
+      // Auth server verifies signature/expiry/account existence. Decoding below
+      // is not the authentication step. Live session is also checked in SQL.
+      const res = await fetcher(new URL("/auth/v1/user", base), {
+        redirect: "error",
+        signal: AbortSignal.timeout(5000),
+        headers: { apikey: serviceKey, Authorization: bearer },
+      });
+      if (!res.ok) return null;
+      const user = await res.json();
+      if (user.is_anonymous !== false || typeof user.id !== "string") {
+        return null;
+      }
+      try {
+        const part = bearer.slice(7).split(".")[1];
+        const jwt = JSON.parse(
+          atob(part.replace(/-/g, "+").replace(/_/g, "/")),
+        );
+        if (
+          jwt.sub !== user.id || jwt.role !== "authenticated" ||
+          typeof jwt.session_id !== "string"
+        ) return null;
+        return { userId: user.id, sessionId: jwt.session_id };
+      } catch {
+        return null;
+      }
+    },
+    async policy() {
+      return await rpc("ai_gateway_policy", {}) as Policy;
+    },
+    // Deliberately empty production registry. A provider/model/billing version,
+    // tokenizer bound and no-thinking output cap need separate selection and
+    // adapter acceptance before a real network-capable provider is registered.
+    provider: () => null,
+    async reserve(c, id, digest, version, task) {
+      return await rpc("ai_gateway_reserve", {
+        p_user: c.userId,
+        p_session: c.sessionId,
+        p_request: id,
+        p_digest: digest,
+        p_version: version,
+        p_task: task,
+      }) as Reservation;
+    },
+    async settle(c, id, lease, cost, outcome) {
+      return await rpc("ai_gateway_settle", {
+        p_user: c.userId,
+        p_request: id,
+        p_lease: lease,
+        p_cost: cost,
+        p_outcome: outcome,
+      }) === true;
+    },
+  };
+}

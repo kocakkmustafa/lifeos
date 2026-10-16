@@ -1,0 +1,403 @@
+import {
+  CONSENT_VERSION,
+  createAiGateway,
+  Dependencies,
+  Policy,
+  Provider,
+} from "./handler.ts";
+import { supabasePorts } from "./transport.ts";
+
+function assert(ok: unknown, message = "assertion failed"): asserts ok {
+  if (!ok) throw new Error(message);
+}
+const user = "10000000-0000-4000-8000-000000000001";
+const session = "20000000-0000-4000-8000-000000000001";
+const id = "30000000-0000-4000-8000-000000000001";
+const lease = "40000000-0000-4000-8000-000000000001";
+const policy: Policy = {
+  enabled: true,
+  version: id,
+  provider: "synthetic",
+  model: "fixture",
+  billing_version: "test-prices-not-live",
+  daily_requests: 2,
+  requests_per_minute: 2,
+  concurrent_requests: 1,
+  max_input_bytes: 100,
+  max_input_tokens: 200,
+  max_output_tokens: 50,
+  max_output_bytes: 500,
+  input_nano_usd_per_token: 10,
+  output_nano_usd_per_token: 20,
+  total_budget_nano_usd: 10000,
+};
+function fixture() {
+  const state = { calls: 0, reserves: 0, settlements: [] as unknown[][] };
+  const provider: Provider = {
+    boundInputTokens: (_, t) => new TextEncoder().encode(t).length + 20,
+    complete: async () => {
+      state.calls++;
+      return { result: "synthetic answer", inputTokens: 30, outputTokens: 5 };
+    },
+  };
+  const deps: Dependencies = {
+    authenticate: async () => ({ userId: user, sessionId: session }),
+    policy: async () => ({ ...policy }),
+    provider: () => provider,
+    reserve: async () => {
+      state.reserves++;
+      return { outcome: "reserved", lease };
+    },
+    settle: async (...args) => {
+      state.settlements.push(args);
+      return true;
+    },
+  };
+  const request = (patch: Record<string, unknown> = {}) =>
+    new Request("https://fixture.invalid/ai-gateway", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        id,
+        task: "ask",
+        text: "Synthetic input",
+        consentVersion: CONSENT_VERSION,
+        policyVersion: policy.version,
+        ...patch,
+      }),
+    });
+  return { deps, state, provider, request };
+}
+
+Deno.test("authenticated text request reserves, calls once, settles before exposing output", async () => {
+  const f = fixture();
+  const res = await createAiGateway(f.deps)(f.request());
+  assert(res.status === 200 && f.state.calls === 1 && f.state.reserves === 1);
+  assert(
+    f.state.settlements[0][3] === 400 &&
+      f.state.settlements[0][4] === "succeeded",
+  );
+  assert(res.headers.get("cache-control") === "no-store");
+});
+Deno.test("auth, policy, provider and quota outages fail before provider dispatch", async () => {
+  for (
+    const change of [
+      (d: Dependencies) => {
+        d.authenticate = async () => null;
+      },
+      (d: Dependencies) => {
+        d.authenticate = async () => {
+          throw new Error("secret detail");
+        };
+      },
+      (d: Dependencies) => {
+        d.policy = async () => ({ ...policy, enabled: false });
+      },
+      (d: Dependencies) => {
+        d.policy = async () => ({ ...policy, daily_requests: null });
+      },
+      (d: Dependencies) => {
+        d.policy = async () => ({ ...policy, billing_version: null });
+      },
+      (d: Dependencies) => {
+        d.provider = () => null;
+      },
+      (d: Dependencies) => {
+        d.reserve = async () => {
+          throw new Error("secret detail");
+        };
+      },
+    ]
+  ) {
+    const f = fixture();
+    change(f.deps);
+    const r = await createAiGateway(f.deps)(f.request());
+    assert(
+      r.status >= 400 && f.state.calls === 0 &&
+        !(await r.text()).includes("secret detail"),
+    );
+  }
+});
+Deno.test("client cannot choose user/model/budget/media/context; missing consent denied", async () => {
+  for (
+    const patch of [
+      { userId: user },
+      { model: "cheap" },
+      { maxOutputTokens: 999 },
+      { context: ["medical record"] },
+      { image: "base64" },
+      { task: "embed" },
+      { consentVersion: undefined },
+      { text: "é".repeat(51) },
+      { text: "" },
+    ]
+  ) {
+    const f = fixture();
+    const res = await createAiGateway(f.deps)(f.request(patch));
+    assert(res.status === 400 && f.state.calls === 0 && f.state.reserves === 0);
+  }
+});
+Deno.test("chunked body hard cap and tokenizer input bound are checked before reservation", async () => {
+  const f = fixture();
+  const req = f.request({ text: "x".repeat(25000) });
+  assert((await createAiGateway(f.deps)(req)).status === 400);
+  f.provider.boundInputTokens = () => 201;
+  assert(
+    (await createAiGateway(f.deps)(f.request())).status === 400 &&
+      f.state.reserves === 0,
+  );
+});
+Deno.test("quota, concurrency, rate, budget, idempotency and in-flight denials do not dispatch", async () => {
+  for (
+    const outcome of [
+      "daily_limit",
+      "concurrent_limit",
+      "rate_limit",
+      "budget_limit",
+      "pending",
+      "succeeded",
+      "uncertain",
+      "idempotency_conflict",
+    ]
+  ) {
+    const f = fixture();
+    f.deps.reserve = async () => ({ outcome });
+    const res = await createAiGateway(f.deps)(f.request());
+    assert([409, 429].includes(res.status) && f.state.calls === 0);
+  }
+});
+Deno.test("uncertain HTTP and invalid usage/output charge worst case without retry or disclosure", async () => {
+  const failures: Provider["complete"][] = [
+    async () => {
+      throw new Error("upstream secret response");
+    },
+    async () => ({ result: "x", inputTokens: 201, outputTokens: 1 }),
+    async () => ({ result: "x", inputTokens: 1, outputTokens: 51 }),
+    async () => ({ result: "x", inputTokens: NaN, outputTokens: 1 }),
+    async () => ({ result: "x".repeat(501), inputTokens: 1, outputTokens: 1 }),
+    async () => ({ result: { tool: "run" }, inputTokens: 1, outputTokens: 1 }),
+  ];
+  for (const fail of failures) {
+    const f = fixture();
+    f.provider.complete = async (a) => {
+      f.state.calls++;
+      assert(a.thinking === "disabled" && a.maxOutputTokens === 50);
+      return await fail(a);
+    };
+    const r = await createAiGateway(f.deps)(f.request());
+    assert(
+      r.status === 503 && f.state.calls === 1 &&
+        f.state.settlements[0][3] === 3000 &&
+        f.state.settlements[0][4] === "uncertain",
+    );
+    assert(!(await r.text()).includes("secret"));
+  }
+});
+Deno.test("unconfirmed settlement never returns AI result", async () => {
+  const f = fixture();
+  f.deps.settle = async () => false;
+  const r = await createAiGateway(f.deps)(f.request());
+  assert(r.status === 503 && !(await r.text()).includes("synthetic answer"));
+});
+Deno.test("deadline remains bounded even if provider ignores abort, without releasing budget", async () => {
+  const f = fixture();
+  f.deps.providerDeadlineMs = 5;
+  f.provider.complete = () => new Promise(() => {});
+  const r = await createAiGateway(f.deps)(f.request());
+  assert(r.status === 503 && f.state.settlements[0][3] === 3000);
+});
+Deno.test("concurrent HTTP replays dispatch once and user comes exclusively from auth port", async () => {
+  const f = fixture();
+  let admitted = false;
+  let release!: () => void;
+  const hold = new Promise<void>((r) => release = r);
+  f.deps.reserve = async (c) => {
+    assert(c.userId === user);
+    if (admitted) return { outcome: "pending" };
+    admitted = true;
+    return { outcome: "reserved", lease };
+  };
+  f.provider.complete = async () => {
+    f.state.calls++;
+    await hold;
+    return { result: "ok", inputTokens: 1, outputTokens: 1 };
+  };
+  const handler = createAiGateway(f.deps);
+  const first = handler(f.request());
+  // Yield until the provider boundary, without timing assumptions.
+  while (f.state.calls === 0) await new Promise((r) => setTimeout(r, 0));
+  const rest = await Promise.all(
+    Array.from({ length: 10 }, () => handler(f.request())),
+  );
+  assert(rest.every((r) => r.status === 409) && f.state.calls === 1);
+  release();
+  assert((await first).status === 200);
+});
+Deno.test("Auth transport rejects unsigned identity assumptions, anonymous and missing session", async () => {
+  const token = (claims: unknown) =>
+    `e30.${btoa(JSON.stringify(claims)).replace(/=/g, "")}.signature`;
+  for (
+    const [status, body, claims] of [
+      [401, {}, { sub: user, role: "authenticated", session_id: session }],
+      [200, { id: user, is_anonymous: true }, {
+        sub: user,
+        role: "authenticated",
+        session_id: session,
+      }],
+      [200, { id: user, is_anonymous: false }, {
+        sub: user,
+        role: "authenticated",
+      }],
+      [200, { id: user, is_anonymous: false }, {
+        sub: session,
+        role: "authenticated",
+        session_id: session,
+      }],
+    ] as const
+  ) {
+    const fakeFetch: typeof fetch = async (url, init) => {
+      assert(
+        String(url).endsWith("/auth/v1/user") && init?.redirect === "error",
+      );
+      return Response.json(body, { status });
+    };
+    const deps = supabasePorts(
+      "https://fixture.invalid",
+      "synthetic-service-key",
+      fakeFetch,
+    );
+    const result = await deps.authenticate(
+      new Request("https://fixture.invalid", {
+        headers: { authorization: `Bearer ${token(claims)}` },
+      }),
+    );
+    assert(result === null);
+  }
+});
+
+Deno.test("metadata contains only current disclosure; stale policy and invalid ledger response fail closed", async () => {
+  const f = fixture();
+  const h = createAiGateway(f.deps);
+  const res = await h(
+    new Request("https://fixture.invalid", { method: "GET" }),
+  );
+  const data = await res.json();
+  assert(
+    res.status === 200 && data.dailyRequests === 2 &&
+      data.policyVersion === policy.version,
+  );
+  assert(!("text" in data) && f.state.reserves === 0 && f.state.calls === 0);
+  for (const policyVersion of [undefined, "stale"]) {
+    assert((await h(f.request({ policyVersion }))).status === 400);
+  }
+  f.deps.reserve = async () => null as unknown as { outcome: string };
+  assert((await h(f.request())).status === 503 && f.state.calls === 0);
+});
+Deno.test("journal typed fields/date/nonempty actions validated before output disclosure", async () => {
+  const valid = {
+    confidence: 1,
+    actions: [{ type: "health_log", date: "2026-10-16", sleep_hours: 8 }],
+  };
+  for (
+    const [action, expected] of [
+      [valid.actions[0], 200],
+      [{ type: "health_log", date: "2026-10-16" }, 503],
+      [{ type: "health_log", date: "2026-02-30", sleep_hours: 8 }, 503],
+      [{ type: "health_log", date: "2026-10-16", sleep_hours: 25 }, 503],
+      [{ type: "health_log", date: "2026-10-16", water_ml: "100" }, 503],
+      [{
+        type: "education_log",
+        date: "2026-10-16",
+        course_name: "",
+        minutes_studied: 30,
+      }, 503],
+      [{
+        type: "finance_tx",
+        date: "2026-10-16",
+        tx_type: "expense",
+        amount: -1,
+      }, 503],
+      [
+        { type: "life_alignment", date: "2026-10-16", alignment_score: 101 },
+        503,
+      ],
+      [{ type: "unknown", reason: "unclear" }, 200],
+    ] as const
+  ) {
+    const f = fixture();
+    f.provider.complete = async () => ({
+      result: { ...valid, actions: [action] },
+      inputTokens: 20,
+      outputTokens: 10,
+    });
+    assert(
+      (await createAiGateway(f.deps)(f.request({ task: "journal_extract" })))
+        .status === expected,
+    );
+  }
+});
+Deno.test("verified Auth user/session and service RPC payload contracts use server credentials only", async () => {
+  const calls: { url: string; init?: RequestInit }[] = [];
+  const token = `e30.${
+    btoa(
+      JSON.stringify({ sub: user, role: "authenticated", session_id: session }),
+    ).replace(/=/g, "")
+  }.signature`;
+  const fetcher: typeof fetch = async (url, init) => {
+    calls.push({ url: String(url), init });
+    if (String(url).endsWith("/auth/v1/user")) {
+      return Response.json({ id: user, is_anonymous: false });
+    }
+    if (String(url).endsWith("/ai_gateway_policy")) {
+      return Response.json(policy);
+    }
+    if (String(url).endsWith("/ai_gateway_reserve")) {
+      return Response.json({ outcome: "reserved", lease });
+    }
+    return Response.json(true);
+  };
+  const d = supabasePorts(
+    "https://fixture.invalid",
+    "server-only-fixture",
+    fetcher,
+  );
+  const c = await d.authenticate(
+    new Request("https://fixture.invalid", {
+      headers: { authorization: `Bearer ${token}` },
+    }),
+  );
+  assert(c?.userId === user && c.sessionId === session);
+  await d.policy();
+  await d.reserve(c, id, "a".repeat(64), policy.version, "ask");
+  assert(await d.settle(c, id, lease, 400, "succeeded"));
+  for (const call of calls.slice(1)) {
+    const headers = new Headers(call.init?.headers);
+    assert(
+      headers.get("authorization") === "Bearer server-only-fixture" &&
+        call.init?.redirect === "error",
+    );
+  }
+  const body = JSON.parse(String(calls[2].init?.body));
+  assert(
+    body.p_user === user && body.p_session === session && body.p_request === id,
+  );
+  const failing = supabasePorts(
+    "https://fixture.invalid",
+    "synthetic",
+    async () => new Response("private detail", { status: 503 }),
+  );
+  let denied = false;
+  try {
+    await failing.policy();
+  } catch (e) {
+    denied = e instanceof Error && e.message === "database_unavailable";
+  }
+  assert(denied);
+});
+
+Deno.test("server entitlement rejection stops paid provider dispatch", async () => {
+  const f = fixture();
+  f.deps.reserve = async () => ({ outcome: "entitlement_required" });
+  const r = await createAiGateway(f.deps)(f.request());
+  assert(r.status === 403 && f.state.calls === 0);
+});
