@@ -12385,4 +12385,40 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get todayCaptureBeforeWriteError =>
       'Onay açılamadı. Hiçbir şey kaydedilmedi; taslağınız yeniden denemeye hazır.';
+
+  @override
+  String get brainZReportPreviewTitle => 'Kaydetmeden önce kontrol et';
+
+  @override
+  String get brainZReportPreviewBody =>
+      'Henüz kayıt yapılmadı. Miktarları kontrol edip kaydedilecek yeni ölçümleri seç. Mevcut ölçümler ve Bugün kayıtları değişmez.';
+
+  @override
+  String get brainZReportAlreadyRecorded =>
+      'Bu gün için bir ölçüm zaten kayıtlı. Korunacak ve yeniden eklenmeyecek.';
+
+  @override
+  String get brainZReportRejected =>
+      'Bazı ölçümlerin birimi desteklenmiyor veya verileri çelişiyor; önizlemeye alınmadı. Asıl kaydı kontrol et.';
+
+  @override
+  String get brainZReportConfirmSelected => 'Seçili ölçümleri kaydet';
+
+  @override
+  String get brainZReportDiscardPreview => 'Önizlemeyi iptal et';
+
+  @override
+  String get brainZReportUndoSaved => 'Bu kaydı geri al';
+
+  @override
+  String get brainZReportUndoScope =>
+      'Bu ekran açıkken ve kayıtlar değişmediyse bu kaydı geri alabilirsin.';
+
+  @override
+  String get brainZReportReviewFailed =>
+      'Kaydetme veya geri alma tamamlanamadı. Mevcut veriler korundu. Yeniden önizle; kayıtlar değiştiyse asıl kaydı kontrol et.';
+
+  @override
+  String get brainZReportSaveUndone =>
+      'Bu kayıt geri alındı. Önceki kayıtların değişmedi.';
 }

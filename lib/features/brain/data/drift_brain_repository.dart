@@ -1,3 +1,4 @@
+import 'package:lifeos/features/brain/domain/brain_review_batch.dart';
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
@@ -12,7 +13,7 @@ import 'package:lifeos/features/brain/domain/cell.dart';
 ///
 /// Enum'lar `.name` (TEXT) olarak saklanır, `.values.byName` ile çözülür.
 /// `data` Map'i ve embedding List'i JSON string olarak tutulur (dart:convert).
-class DriftBrainRepository implements BrainRepository {
+class DriftBrainRepository implements BrainRepository, BrainReviewRepository {
   DriftBrainRepository(this._db);
 
   final BrainDatabase _db;
@@ -20,36 +21,40 @@ class DriftBrainRepository implements BrainRepository {
   // ---- satır ↔ domain eşlemeleri -------------------------------------------
 
   Cell _cellFromRow(CellRow row) => Cell(
-        id: row.id,
-        family: CellFamily.values.byName(row.family),
-        domain: LifeDomain.values.byName(row.domain),
-        kind: row.kind,
-        label: row.label,
-        occurredAt:
-            DateTime.fromMillisecondsSinceEpoch(row.occurredAt, isUtc: true),
-        recordedAt:
-            DateTime.fromMillisecondsSinceEpoch(row.recordedAt, isUtc: true),
-        provenance: Provenance.values.byName(row.provenance),
-        confidence: row.confidence,
-        data: _decodeMap(row.dataJson),
-      );
+    id: row.id,
+    family: CellFamily.values.byName(row.family),
+    domain: LifeDomain.values.byName(row.domain),
+    kind: row.kind,
+    label: row.label,
+    occurredAt: DateTime.fromMillisecondsSinceEpoch(
+      row.occurredAt,
+      isUtc: true,
+    ),
+    recordedAt: DateTime.fromMillisecondsSinceEpoch(
+      row.recordedAt,
+      isUtc: true,
+    ),
+    provenance: Provenance.values.byName(row.provenance),
+    confidence: row.confidence,
+    data: _decodeMap(row.dataJson),
+  );
 
   Edge _edgeFromRow(EdgeRow row) => Edge(
-        id: row.id,
-        fromCellId: row.fromCellId,
-        toCellId: row.toCellId,
-        type: EdgeType.values.byName(row.type),
-        weight: row.weight,
-        confidence: row.confidence,
-        provenance: Provenance.values.byName(row.provenance),
-        rationale: row.rationale,
-        validFrom: row.validFrom == null
-            ? null
-            : DateTime.fromMillisecondsSinceEpoch(row.validFrom!, isUtc: true),
-        validTo: row.validTo == null
-            ? null
-            : DateTime.fromMillisecondsSinceEpoch(row.validTo!, isUtc: true),
-      );
+    id: row.id,
+    fromCellId: row.fromCellId,
+    toCellId: row.toCellId,
+    type: EdgeType.values.byName(row.type),
+    weight: row.weight,
+    confidence: row.confidence,
+    provenance: Provenance.values.byName(row.provenance),
+    rationale: row.rationale,
+    validFrom: row.validFrom == null
+        ? null
+        : DateTime.fromMillisecondsSinceEpoch(row.validFrom!, isUtc: true),
+    validTo: row.validTo == null
+        ? null
+        : DateTime.fromMillisecondsSinceEpoch(row.validTo!, isUtc: true),
+  );
 
   Map<String, Object?> _decodeMap(String json) {
     if (json.isEmpty) return const {};
@@ -62,7 +67,9 @@ class DriftBrainRepository implements BrainRepository {
 
   @override
   Future<void> upsertCell(Cell cell) async {
-    await _db.into(_db.cells).insertOnConflictUpdate(
+    await _db
+        .into(_db.cells)
+        .insertOnConflictUpdate(
           CellsCompanion.insert(
             id: cell.id,
             family: cell.family.name,
@@ -80,7 +87,9 @@ class DriftBrainRepository implements BrainRepository {
 
   @override
   Future<void> upsertEdge(Edge edge) async {
-    await _db.into(_db.edges).insertOnConflictUpdate(
+    await _db
+        .into(_db.edges)
+        .insertOnConflictUpdate(
           EdgesCompanion.insert(
             id: edge.id,
             fromCellId: edge.fromCellId,
@@ -96,13 +105,114 @@ class DriftBrainRepository implements BrainRepository {
         );
   }
 
+  @override
+  bool get storesReviewVectors => true;
+
+  Future<Map<String, List<double>>> _reviewVectors(Set<String> ids) async {
+    final rows = await (_db.select(
+      _db.vectors,
+    )..where((v) => v.cellId.isIn(ids))).get();
+    return {
+      for (final row in rows)
+        row.cellId: (jsonDecode(row.vectorJson) as List)
+            .map((v) => (v as num).toDouble())
+            .toList(),
+    };
+  }
+
+  @override
+  Future<void> insertReview(
+    BrainReviewBatch batch, {
+    void Function()? checkCurrent,
+  }) => _db.transaction(() async {
+    checkCurrent?.call();
+    final cells = await queryCells();
+    final edges = (await _db.select(_db.edges).get())
+        .map(_edgeFromRow)
+        .toList();
+    final vectors = await _reviewVectors(batch.ids);
+    checkCurrent?.call();
+    batch.validateInsert(cells, edges, vectors);
+    for (final cell in batch.cells) {
+      await upsertCell(cell);
+      checkCurrent?.call();
+    }
+    for (final edge in batch.edges) {
+      await upsertEdge(edge);
+      checkCurrent?.call();
+    }
+    for (final entry in batch.vectors.entries) {
+      await _db
+          .into(_db.vectors)
+          .insert(
+            VectorsCompanion.insert(
+              cellId: entry.key,
+              vectorJson: jsonEncode(entry.value),
+            ),
+          );
+      checkCurrent?.call();
+    }
+    batch.validateUndo(
+      await queryCells(),
+      (await _db.select(_db.edges).get()).map(_edgeFromRow).toList(),
+      await _reviewVectors(batch.ids),
+    );
+    checkCurrent?.call();
+  });
+
+  @override
+  Future<void> undoReview(
+    BrainReviewBatch batch, {
+    void Function()? checkCurrent,
+  }) => _db.transaction(() async {
+    checkCurrent?.call();
+    final ownedRows = await (_db.select(
+      _db.cells,
+    )..where((c) => c.id.isIn(batch.ids))).get();
+    if (ownedRows.any((row) => row.vectorJson != null)) {
+      throw const BrainReviewConflict();
+    }
+    final cells = await queryCells();
+    final edges = (await _db.select(_db.edges).get())
+        .map(_edgeFromRow)
+        .toList();
+    final vectors = await _reviewVectors(batch.ids);
+    checkCurrent?.call();
+    batch.validateUndo(cells, edges, vectors);
+    await (_db.delete(
+      _db.edges,
+    )..where((e) => e.id.isIn(batch.edges.map((e) => e.id)))).go();
+    checkCurrent?.call();
+    await (_db.delete(
+      _db.vectors,
+    )..where((v) => v.cellId.isIn(batch.ids))).go();
+    checkCurrent?.call();
+    await (_db.delete(_db.cells)..where((c) => c.id.isIn(batch.ids))).go();
+    checkCurrent?.call();
+    final remainingCells = await (_db.select(
+      _db.cells,
+    )..where((c) => c.id.isIn(batch.ids))).get();
+    final remainingEdges =
+        await (_db.select(_db.edges)..where(
+              (e) => e.fromCellId.isIn(batch.ids) | e.toCellId.isIn(batch.ids),
+            ))
+            .get();
+    final remainingVectors = await _reviewVectors(batch.ids);
+    if (remainingCells.isNotEmpty ||
+        remainingEdges.isNotEmpty ||
+        remainingVectors.isNotEmpty) {
+      throw StateError('Review undo readback failed');
+    }
+    checkCurrent?.call();
+  });
+
   // ---- okuma ---------------------------------------------------------------
 
   @override
   Future<Cell?> cellById(String id) async {
-    final row = await (_db.select(_db.cells)
-          ..where((t) => t.id.equals(id)))
-        .getSingleOrNull();
+    final row = await (_db.select(
+      _db.cells,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
     return row == null ? null : _cellFromRow(row);
   }
 
@@ -135,12 +245,14 @@ class DriftBrainRepository implements BrainRepository {
     if (since != null) {
       // since dahil: occurredAt >= since
       query.where(
-          (t) => t.occurredAt.isBiggerOrEqualValue(since.millisecondsSinceEpoch));
+        (t) => t.occurredAt.isBiggerOrEqualValue(since.millisecondsSinceEpoch),
+      );
     }
     if (until != null) {
       // until hariç: occurredAt < until
       query.where(
-          (t) => t.occurredAt.isSmallerThanValue(until.millisecondsSinceEpoch));
+        (t) => t.occurredAt.isSmallerThanValue(until.millisecondsSinceEpoch),
+      );
     }
     query.orderBy([(t) => OrderingTerm.asc(t.occurredAt)]);
     final rows = await query.get();
@@ -183,10 +295,11 @@ class DriftBrainRepository implements BrainRepository {
     visited.remove(cellId); // tohum hariç
     if (visited.isEmpty) return const [];
 
-    final rows = await (_db.select(_db.cells)
-          ..where((t) => t.id.isIn(visited))
-          ..orderBy([(t) => OrderingTerm.asc(t.occurredAt)]))
-        .get();
+    final rows =
+        await (_db.select(_db.cells)
+              ..where((t) => t.id.isIn(visited))
+              ..orderBy([(t) => OrderingTerm.asc(t.occurredAt)]))
+            .get();
     return rows.map(_cellFromRow).toList();
   }
 
@@ -194,9 +307,9 @@ class DriftBrainRepository implements BrainRepository {
   Future<void> removeCell(String id) async {
     await _db.transaction(() async {
       await (_db.delete(_db.cells)..where((t) => t.id.equals(id))).go();
-      await (_db.delete(_db.edges)
-            ..where((t) => t.fromCellId.equals(id) | t.toCellId.equals(id)))
-          .go();
+      await (_db.delete(
+        _db.edges,
+      )..where((t) => t.fromCellId.equals(id) | t.toCellId.equals(id))).go();
     });
   }
 }

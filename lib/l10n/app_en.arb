@@ -5721,5 +5721,15 @@
   "nightBootSecurity": "Preparing secure storage…",
   "nightBootKeepOpen": "Please keep LifeOS open.",
   "todayCaptureUncertain": "Some entries may have been saved. Check your records before entering a corrected capture. This draft will not be submitted again.",
-  "todayCaptureBeforeWriteError": "Confirmation could not open. Nothing was saved; your draft is ready to try again."
+  "todayCaptureBeforeWriteError": "Confirmation could not open. Nothing was saved; your draft is ready to try again.",
+  "brainZReportPreviewTitle": "Review before saving",
+  "brainZReportPreviewBody": "Nothing has been saved. Check the amounts and select the new measurements to save. Existing measurements and Today entries stay unchanged.",
+  "brainZReportAlreadyRecorded": "A measurement is already recorded for this day. It is preserved and will not be added again.",
+  "brainZReportRejected": "Some measurements have unsupported units or conflicting data and were left out. Check them in the original entry.",
+  "brainZReportConfirmSelected": "Save selected measurements",
+  "brainZReportDiscardPreview": "Discard preview",
+  "brainZReportUndoSaved": "Undo this save",
+  "brainZReportUndoScope": "You can undo this save while this screen remains open, provided the records have not changed.",
+  "brainZReportReviewFailed": "The save or undo could not complete. Existing data was preserved. Review again; if records changed, check them in their original entry.",
+  "brainZReportSaveUndone": "This save was undone. Your earlier records are unchanged."
 }

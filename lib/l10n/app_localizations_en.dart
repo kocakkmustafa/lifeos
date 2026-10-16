@@ -12423,4 +12423,40 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get todayCaptureBeforeWriteError =>
       'Confirmation could not open. Nothing was saved; your draft is ready to try again.';
+
+  @override
+  String get brainZReportPreviewTitle => 'Review before saving';
+
+  @override
+  String get brainZReportPreviewBody =>
+      'Nothing has been saved. Check the amounts and select the new measurements to save. Existing measurements and Today entries stay unchanged.';
+
+  @override
+  String get brainZReportAlreadyRecorded =>
+      'A measurement is already recorded for this day. It is preserved and will not be added again.';
+
+  @override
+  String get brainZReportRejected =>
+      'Some measurements have unsupported units or conflicting data and were left out. Check them in the original entry.';
+
+  @override
+  String get brainZReportConfirmSelected => 'Save selected measurements';
+
+  @override
+  String get brainZReportDiscardPreview => 'Discard preview';
+
+  @override
+  String get brainZReportUndoSaved => 'Undo this save';
+
+  @override
+  String get brainZReportUndoScope =>
+      'You can undo this save while this screen remains open, provided the records have not changed.';
+
+  @override
+  String get brainZReportReviewFailed =>
+      'The save or undo could not complete. Existing data was preserved. Review again; if records changed, check them in their original entry.';
+
+  @override
+  String get brainZReportSaveUndone =>
+      'This save was undone. Your earlier records are unchanged.';
 }

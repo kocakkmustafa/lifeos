@@ -29,7 +29,8 @@ import 'package:lifeos/shared/design/tokens.dart';
 ///  2. **Yemek fotoğrafı** — çek/galeriden seç ([photoCaptureServiceProvider]),
 ///     küçük önizleme(ler). [LocalAiService.describeImage] stub'da boş → "AI
 ///     hazır olunca otomatik analiz" notu.
-///  3. **Günü işle** — [BrainService.ingestZReport] çağırır; kaç hücre oluştu +
+///  3. **Günü işle** — read-only preview; explicit save/undo follows review.
+///     [BrainService.ingestZReport] prepares candidates;
 ///     varsa onay bekleyen metrikler gösterilir.
 ///
 /// [BrainInsightsScreen] ile aynı iskelet: [LifePageScaffold] + [LifeTopBar],
@@ -96,12 +97,105 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
 
   /// Son işleme sonucu (null = henüz işlenmedi).
   ZReportResult? _result;
+  final Set<String> _selected = {};
+  ZReportCommit? _saved;
+  BrainService? _reviewOwner;
+  BrainService? _savedOwner;
+  bool _reviewFailed = false;
+  bool _undone = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _transcriptCtrl.addListener(() {
+      if (_result != null && brainIsCurrent) {
+        _reviewOwner?.discardZReport(_result!);
+        setState(() {
+          _result = null;
+          _selected.clear();
+        });
+      }
+    });
+  }
+
+  Future<void> _confirmReview() async {
+    final preview = _result;
+    if (_ingesting ||
+        _recording ||
+        _transcribing ||
+        !brainIsCurrent ||
+        preview == null ||
+        _selected.isEmpty) {
+      return;
+    }
+    final BrainService service =
+        _reviewOwner ?? ref.read<BrainService>(brainServiceProvider);
+    setState(() {
+      _ingesting = true;
+      _reviewFailed = false;
+    });
+    try {
+      final receipt = await service.confirmZReport(preview, _selected);
+      if (!brainIsCurrent) return;
+      setState(() {
+        _saved = receipt;
+        _savedOwner = service;
+        _result = null;
+        _selected.clear();
+        _undone = false;
+      });
+    } catch (_) {
+      if (!brainIsCurrent) return;
+      setState(() {
+        _reviewFailed = true;
+      });
+    } finally {
+      if (brainIsCurrent) {
+        setState(() {
+          _ingesting = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _undoReview() async {
+    final receipt = _saved;
+    if (_ingesting || !brainIsCurrent || receipt == null) return;
+    final BrainService service =
+        _savedOwner ?? ref.read<BrainService>(brainServiceProvider);
+    setState(() {
+      _ingesting = true;
+      _reviewFailed = false;
+    });
+    try {
+      await service.undoZReport(receipt);
+      if (!brainIsCurrent) return;
+      setState(() {
+        _saved = null;
+        _result = null;
+        _selected.clear();
+        _undone = true;
+      });
+    } catch (_) {
+      if (!brainIsCurrent) return;
+      setState(() {
+        _reviewFailed = true;
+      });
+    } finally {
+      if (brainIsCurrent) {
+        setState(() {
+          _ingesting = false;
+        });
+      }
+    }
+  }
 
   /// İşleme boş transkript+foto nedeniyle atlandıysa nazik bilgi.
   bool _emptyNote = false;
 
   @override
   void dispose() {
+    if (_result != null) _reviewOwner?.discardZReport(_result!);
     _transcriptCtrl.dispose();
     _sttFallback.dispose();
     super.dispose();
@@ -109,7 +203,7 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
 
   // ── Sesli rapor ────────────────────────────────────────────────────
   Future<void> _toggleRecording() async {
-    if (!brainIsCurrent) return;
+    if (!brainIsCurrent || _ingesting) return;
     final sttLocale = _sttLocaleFor(context);
     final audio = ref.read(audioCaptureServiceProvider);
     if (_recording) {
@@ -226,7 +320,8 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
 
   // ── Günü işle ──────────────────────────────────────────────────────
   Future<void> _ingest() async {
-    if (_ingesting || !brainIsCurrent) return;
+    if (_ingesting || _recording || _transcribing || !brainIsCurrent) return;
+    if (_result != null) _reviewOwner?.discardZReport(_result!);
     final transcript = _transcriptCtrl.text.trim();
     final photoPrompt = AppLocalizations.of(context)!.brainZReportPhotoPrompt;
     FocusScope.of(context).unfocus();
@@ -254,6 +349,9 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
     setState(() {
       _ingesting = true;
       _emptyNote = false;
+      _reviewFailed = false;
+      _undone = false;
+      _selected.clear();
       _result = null;
     });
 
@@ -314,9 +412,9 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
       if (transcript.isEmpty) {
         result = const ZReportResult(cells: [], needsConfirmation: []);
       } else {
-        result = await ref
-            .read(brainServiceProvider)
-            .ingestZReport(transcript, day: day);
+        final service = ref.read(brainServiceProvider);
+        _reviewOwner = service;
+        result = await service.ingestZReport(transcript, day: day);
       }
     } catch (_) {
       // Beyin patlamaz: hata = boş sonuç (model yok / çıkarım başarısız).
@@ -326,6 +424,16 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
     setState(() {
       _ingesting = false;
       _result = result;
+      _selected.addAll(
+        result?.cells
+                .where(
+                  (c) =>
+                      result!.canSave(c) &&
+                      !result.needsConfirmation.contains(c.kind),
+                )
+                .map((c) => c.id) ??
+            <String>[],
+      );
       // Fotoğraf var ama hiçbiri açıklanamadıysa kullanıcı bunu BİLMELİ.
       _photosNotAnalyzed = _photoPaths.isNotEmpty && describedPhotos == 0;
     });
@@ -365,7 +473,9 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
           _RecordControl(
             recording: _recording,
             transcribing: _transcribing,
-            onTap: (_recording || !_transcribing) ? _toggleRecording : null,
+            onTap: !_ingesting && (_recording || !_transcribing)
+                ? _toggleRecording
+                : null,
           ),
           const SizedBox(height: LifeTokens.space3),
           _TranscriptField(
@@ -482,7 +592,9 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
                   ? AppLocalizations.of(context)!.brainZReportProcessing
                   : AppLocalizations.of(context)!.brainZReportTitle,
               icon: Icons.auto_awesome,
-              onPressed: _ingesting ? null : _ingest,
+              onPressed: _ingesting || _recording || _transcribing
+                  ? null
+                  : _ingest,
             ),
           ),
           if (_ingesting) ...[
@@ -498,8 +610,47 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
           ],
           if (_result != null) ...[
             const SizedBox(height: LifeTokens.space4),
-            _ResultView(result: _result!),
+            _ResultView(
+              result: _result!,
+              selected: _selected,
+              busy: _ingesting || _recording || _transcribing,
+              onToggle: (id) => setState(() {
+                if (!_selected.add(id)) _selected.remove(id);
+              }),
+              onConfirm: _confirmReview,
+              onDiscard: () => setState(() {
+                _reviewOwner?.discardZReport(_result!);
+                _result = null;
+                _selected.clear();
+              }),
+            ),
           ],
+
+          if (_saved != null) ...[
+            const SizedBox(height: LifeTokens.space4),
+            _InfoCard(
+              icon: Icons.check_circle_outline,
+              message: AppLocalizations.of(
+                context,
+              )!.brainZReportResultProcessed(_saved!.batch.cells.length),
+            ),
+            Text(AppLocalizations.of(context)!.brainZReportUndoScope),
+            LifeButton(
+              label: AppLocalizations.of(context)!.brainZReportUndoSaved,
+              icon: Icons.undo,
+              onPressed: _ingesting ? null : _undoReview,
+            ),
+          ],
+          if (_reviewFailed)
+            _InfoCard(
+              icon: Icons.warning_amber,
+              message: AppLocalizations.of(context)!.brainZReportReviewFailed,
+            ),
+          if (_undone)
+            _InfoCard(
+              icon: Icons.undo,
+              message: AppLocalizations.of(context)!.brainZReportSaveUndone,
+            ),
 
           // ── Disclaimer dipnotu ─────────────────────────────────────
           const SizedBox(height: LifeTokens.space7),
@@ -748,68 +899,70 @@ class _PhotoThumb extends StatelessWidget {
 
 /// İşleme sonucu — oluşan hücre sayısı + (varsa) onay bekleyen metrikler.
 class _ResultView extends StatelessWidget {
-  const _ResultView({required this.result});
-
+  const _ResultView({
+    required this.result,
+    required this.selected,
+    required this.busy,
+    required this.onToggle,
+    required this.onConfirm,
+    required this.onDiscard,
+  });
   final ZReportResult result;
-
+  final Set<String> selected;
+  final bool busy;
+  final ValueChanged<String> onToggle;
+  final VoidCallback onConfirm;
+  final VoidCallback onDiscard;
   @override
   Widget build(BuildContext context) {
-    final cells = result.cells;
-    if (cells.isEmpty) {
-      // Çıkarım hiç metrik üretmedi (model yok / metin yapılandırılamadı).
+    final l10n = AppLocalizations.of(context)!;
+    if (result.cells.isEmpty && result.rejected.isEmpty) {
       return _InfoCard(
         icon: Icons.cloud_download_outlined,
-        message: AppLocalizations.of(context)!.brainZReportNoMetrics,
+        message: l10n.brainZReportNoMetrics,
       );
     }
-
-    final confirm = result.needsConfirmation;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        AiCard(
-          body: AppLocalizations.of(
-            context,
-          )!.brainZReportResultProcessed(cells.length),
-          roleTag: AppLocalizations.of(context)!.brainZReportResultRoleTag,
-        ),
-        const SizedBox(height: LifeTokens.space3),
-        for (final cell in cells)
-          MetricRow(label: _labelFor(cell), value: _valueFor(cell)),
-        if (confirm.isNotEmpty) ...[
-          const SizedBox(height: LifeTokens.space4),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: LifePalette.of(context).bgInset,
-              borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-              border: Border.all(color: LifePalette.of(context).warning),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(
-                  Icons.help_outline,
-                  size: 18,
-                  color: LifePalette.of(context).warning,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    AppLocalizations.of(
-                      context,
-                    )!.brainZReportNeedsConfirmation(confirm.join(", ")),
-                    style: LifeType.body(context).copyWith(
-                      fontSize: 14,
-                      color: LifePalette.of(context).inkSecondary,
-                    ),
-                  ),
-                ),
-              ],
+        Text(l10n.brainZReportPreviewTitle, style: LifeType.h2(context)),
+        Text(l10n.brainZReportPreviewBody),
+        for (final cell in result.cells) ...[
+          Material(
+            color: Colors.transparent,
+            child: CheckboxListTile(
+              value: selected.contains(cell.id),
+              onChanged: busy || !result.canSave(cell)
+                  ? null
+                  : (_) => onToggle(cell.id),
+              title: Text(_labelFor(cell)),
+              subtitle: Text(_valueFor(cell)),
+              controlAffinity: ListTileControlAffinity.leading,
             ),
           ),
+          if (!result.canSave(cell)) ...[
+            Text(l10n.brainZReportAlreadyRecorded),
+            for (final existing in result.existing[cell.kind]!)
+              MetricRow(label: _labelFor(existing), value: _valueFor(existing)),
+          ],
         ],
+        if (result.needsConfirmation.isNotEmpty)
+          Text(
+            l10n.brainZReportNeedsConfirmation(
+              result.needsConfirmation.join(', '),
+            ),
+          ),
+        if (result.rejected.isNotEmpty) Text(l10n.brainZReportRejected),
+        LifeButton.accent(
+          label: l10n.brainZReportConfirmSelected,
+          icon: Icons.check,
+          onPressed: busy || selected.isEmpty ? null : onConfirm,
+        ),
+        LifeButton(
+          label: l10n.brainZReportDiscardPreview,
+          icon: Icons.close,
+          onPressed: busy ? null : onDiscard,
+        ),
       ],
     );
   }
@@ -823,7 +976,7 @@ class _ResultView extends StatelessWidget {
     final value = cell.data['value'];
     final unit = cell.data['unit'];
     final unitStr = (unit is String && unit.isNotEmpty) ? ' $unit' : '';
-    if (value is num) {
+    if (value is num && value.isFinite && value.abs() <= 9007199254740991) {
       // Tam sayıyı süssüz göster (2.0 → "2"), ondalığı 1 hane.
       final asInt = value.truncateToDouble() == value;
       final num shown = asInt ? value.toInt() : value;

@@ -1,3 +1,4 @@
+import 'package:lifeos/features/brain/domain/brain_review_batch.dart';
 import 'dart:async';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 
@@ -127,10 +128,43 @@ final class BrainSession {
   Future<T> _run<T>(Future<T> Function() action) => _store._run(this, action);
 }
 
-final class _SessionRepository implements BrainRepository {
+final class _SessionRepository
+    implements BrainRepository, BrainReviewRepository {
   _SessionRepository(this.session);
   final BrainSession session;
   BrainRepository get _repo => session._store._repository;
+
+  BrainReviewRepository get _reviews => _repo is BrainReviewRepository
+      ? _repo as BrainReviewRepository
+      : throw UnsupportedError('Atomic review storage unavailable');
+  @override
+  bool get storesReviewVectors => _reviews.storesReviewVectors;
+  @override
+  Future<void> insertReview(
+    BrainReviewBatch batch, {
+    void Function()? checkCurrent,
+  }) => session._run(
+    () => _reviews.insertReview(
+      batch,
+      checkCurrent: () {
+        session.checkCurrent();
+        checkCurrent?.call();
+      },
+    ),
+  );
+  @override
+  Future<void> undoReview(
+    BrainReviewBatch batch, {
+    void Function()? checkCurrent,
+  }) => session._run(
+    () => _reviews.undoReview(
+      batch,
+      checkCurrent: () {
+        session.checkCurrent();
+        checkCurrent?.call();
+      },
+    ),
+  );
 
   @override
   Future<void> upsertCell(Cell cell) =>

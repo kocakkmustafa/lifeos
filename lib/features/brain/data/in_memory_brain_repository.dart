@@ -1,16 +1,59 @@
+import 'package:lifeos/features/brain/domain/brain_review_batch.dart';
 import 'package:lifeos/features/brain/domain/brain_repository.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 
 /// Saf bellek-içi [BrainRepository] — test + erken MVP + GraphRAG mantığını
 /// gerçek DB olmadan doğrulamak için. Kalıcı (Drift+ObjectBox) implementasyon
 /// AYNI arayüzü uygular, böylece üst katman hiç değişmez.
-class InMemoryBrainRepository implements BrainRepository {
+class InMemoryBrainRepository
+    implements BrainRepository, BrainReviewRepository {
   final Map<String, Cell> _cells = {};
   final Map<String, Edge> _edges = {};
+  final Map<String, List<double>> _reviewVectors = {};
 
   void clear() {
     _cells.clear();
     _edges.clear();
+    _reviewVectors.clear();
+  }
+
+  @override
+  bool get storesReviewVectors => false; // Separate in-memory search cache.
+  @override
+  Future<void> insertReview(
+    BrainReviewBatch batch, {
+    void Function()? checkCurrent,
+  }) async {
+    checkCurrent?.call();
+    batch.validateInsert(
+      _cells.values.toList(),
+      _edges.values.toList(),
+      _reviewVectors,
+    );
+    // No await inside validation+mutation: one event-loop turn.
+    _cells.addAll({for (final cell in batch.cells) cell.id: cell});
+    _edges.addAll({for (final edge in batch.edges) edge.id: edge});
+    _reviewVectors.addAll(batch.vectors);
+  }
+
+  @override
+  Future<void> undoReview(
+    BrainReviewBatch batch, {
+    void Function()? checkCurrent,
+  }) async {
+    checkCurrent?.call();
+    batch.validateUndo(
+      _cells.values.toList(),
+      _edges.values.toList(),
+      _reviewVectors,
+    );
+    for (final id in batch.ids) {
+      _cells.remove(id);
+      _reviewVectors.remove(id);
+    }
+    for (final edge in batch.edges) {
+      _edges.remove(edge.id);
+    }
   }
 
   @override
@@ -44,21 +87,26 @@ class InMemoryBrainRepository implements BrainRepository {
       if (since != null && c.occurredAt.isBefore(since)) return false;
       if (until != null && !c.occurredAt.isBefore(until)) return false;
       return true;
-    }).toList()
-      ..sort((a, b) => a.occurredAt.compareTo(b.occurredAt));
+    }).toList()..sort((a, b) => a.occurredAt.compareTo(b.occurredAt));
   }
 
   @override
   Future<List<Edge>> edgesOf(String cellId, {EdgeType? type}) async {
     return _edges.values
-        .where((e) =>
-            (e.fromCellId == cellId || e.toCellId == cellId) &&
-            (type == null || e.type == type))
+        .where(
+          (e) =>
+              (e.fromCellId == cellId || e.toCellId == cellId) &&
+              (type == null || e.type == type),
+        )
         .toList();
   }
 
   @override
-  Future<List<Cell>> neighbors(String cellId, {int hops = 1, EdgeType? type}) async {
+  Future<List<Cell>> neighbors(
+    String cellId, {
+    int hops = 1,
+    EdgeType? type,
+  }) async {
     final visited = <String>{cellId};
     var frontier = <String>{cellId};
     for (var h = 0; h < hops; h++) {
@@ -76,16 +124,14 @@ class InMemoryBrainRepository implements BrainRepository {
       frontier = next;
     }
     visited.remove(cellId); // tohum hariç
-    return visited
-        .map((id) => _cells[id])
-        .whereType<Cell>()
-        .toList()
+    return visited.map((id) => _cells[id]).whereType<Cell>().toList()
       ..sort((a, b) => a.occurredAt.compareTo(b.occurredAt));
   }
 
   @override
   Future<void> removeCell(String id) async {
     _cells.remove(id);
+    _reviewVectors.remove(id);
     _edges.removeWhere((_, e) => e.fromCellId == id || e.toCellId == id);
   }
 }

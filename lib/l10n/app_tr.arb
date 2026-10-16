@@ -5602,5 +5602,15 @@
   "nightBootSecurity": "Güvenli depolama hazırlanıyor…",
   "nightBootKeepOpen": "Lütfen LifeOS’u açık bırak.",
   "todayCaptureUncertain": "Bazı kayıtlar kaydedilmiş olabilir. Düzeltilmiş bir giriş yapmadan önce kayıtlarınızı kontrol edin. Bu taslak tekrar gönderilmeyecek.",
-  "todayCaptureBeforeWriteError": "Onay açılamadı. Hiçbir şey kaydedilmedi; taslağınız yeniden denemeye hazır."
+  "todayCaptureBeforeWriteError": "Onay açılamadı. Hiçbir şey kaydedilmedi; taslağınız yeniden denemeye hazır.",
+  "brainZReportPreviewTitle": "Kaydetmeden önce kontrol et",
+  "brainZReportPreviewBody": "Henüz kayıt yapılmadı. Miktarları kontrol edip kaydedilecek yeni ölçümleri seç. Mevcut ölçümler ve Bugün kayıtları değişmez.",
+  "brainZReportAlreadyRecorded": "Bu gün için bir ölçüm zaten kayıtlı. Korunacak ve yeniden eklenmeyecek.",
+  "brainZReportRejected": "Bazı ölçümlerin birimi desteklenmiyor veya verileri çelişiyor; önizlemeye alınmadı. Asıl kaydı kontrol et.",
+  "brainZReportConfirmSelected": "Seçili ölçümleri kaydet",
+  "brainZReportDiscardPreview": "Önizlemeyi iptal et",
+  "brainZReportUndoSaved": "Bu kaydı geri al",
+  "brainZReportUndoScope": "Bu ekran açıkken ve kayıtlar değişmediyse bu kaydı geri alabilirsin.",
+  "brainZReportReviewFailed": "Kaydetme veya geri alma tamamlanamadı. Mevcut veriler korundu. Yeniden önizle; kayıtlar değiştiyse asıl kaydı kontrol et.",
+  "brainZReportSaveUndone": "Bu kayıt geri alındı. Önceki kayıtların değişmedi."
 }

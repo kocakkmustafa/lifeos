@@ -22251,6 +22251,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Confirmation could not open. Nothing was saved; your draft is ready to try again.'**
   String get todayCaptureBeforeWriteError;
+
+  /// No description provided for @brainZReportPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review before saving'**
+  String get brainZReportPreviewTitle;
+
+  /// No description provided for @brainZReportPreviewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing has been saved. Check the amounts and select the new measurements to save. Existing measurements and Today entries stay unchanged.'**
+  String get brainZReportPreviewBody;
+
+  /// No description provided for @brainZReportAlreadyRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'A measurement is already recorded for this day. It is preserved and will not be added again.'**
+  String get brainZReportAlreadyRecorded;
+
+  /// No description provided for @brainZReportRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Some measurements have unsupported units or conflicting data and were left out. Check them in the original entry.'**
+  String get brainZReportRejected;
+
+  /// No description provided for @brainZReportConfirmSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Save selected measurements'**
+  String get brainZReportConfirmSelected;
+
+  /// No description provided for @brainZReportDiscardPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard preview'**
+  String get brainZReportDiscardPreview;
+
+  /// No description provided for @brainZReportUndoSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo this save'**
+  String get brainZReportUndoSaved;
+
+  /// No description provided for @brainZReportUndoScope.
+  ///
+  /// In en, this message translates to:
+  /// **'You can undo this save while this screen remains open, provided the records have not changed.'**
+  String get brainZReportUndoScope;
+
+  /// No description provided for @brainZReportReviewFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The save or undo could not complete. Existing data was preserved. Review again; if records changed, check them in their original entry.'**
+  String get brainZReportReviewFailed;
+
+  /// No description provided for @brainZReportSaveUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'This save was undone. Your earlier records are unchanged.'**
+  String get brainZReportSaveUndone;
 }
 
 class _AppLocalizationsDelegate
