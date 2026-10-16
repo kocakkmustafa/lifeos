@@ -11,6 +11,11 @@ class AiInput {
   final DateTime createdAt;
   final String localId;
 
+  /// The local reference day is disclosed together with the selected text.
+  /// It is never hidden device history or a timezone inferred by the provider.
+  String get gatewayText =>
+      'Local reference date: ${createdAt.toLocal().toIso8601String().substring(0, 10)}\n\n$rawText';
+
   const AiInput({
     required this.sourceType,
     required this.rawText,
@@ -44,15 +49,11 @@ class AiParseResult {
 
 class AiAction {
   final String
-      type; // health_log | education_log | finance_tx | life_alignment | unknown
+  type; // health_log | education_log | finance_tx | life_alignment | unknown
   final String date;
   final Map<String, dynamic> data;
 
-  const AiAction({
-    required this.type,
-    required this.date,
-    required this.data,
-  });
+  const AiAction({required this.type, required this.date, required this.data});
 
   factory AiAction.fromJson(Map<String, dynamic> json) {
     return AiAction(
@@ -71,6 +72,7 @@ class AiAction {
   double? get sleepHours => (data['sleep_hours'] as num?)?.toDouble();
   int? get cardioMinutes => data['cardio_minutes'] as int?;
   bool? get workoutCompleted => data['workout_completed'] as bool?;
+  bool? get stretchCompleted => data['stretch_completed'] as bool?;
 
   // Education getters
   String? get courseName => data['course_name'] as String?;

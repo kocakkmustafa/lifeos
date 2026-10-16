@@ -193,65 +193,73 @@ void main() {
   }
 
   for (final operation in ['embed', 'extract', 'generate']) {
-    test(
-      'late AI $operation cannot resurrect or publish private data',
-      () async {
-        final db = BrainDatabase(NativeDatabase.memory());
-        final ai = _DelayedAi(operation);
-        final container = ProviderContainer(
-          overrides: [
-            ...persistentBrainOverrides(db),
-            localAiServiceProvider.overrideWithValue(ai),
-          ],
-        );
-        addTearDown(db.close);
-        addTearDown(container.dispose);
-        final brain = container.read(brainServiceProvider);
-        await brain.repo.upsertCell(_cell());
-        await brain.index.put(_cell().id, [1, 0]);
-        final Future<Object?> pending = switch (operation) {
-          'embed' => brain.indexAndLink(_cell()),
-          'extract' => brain.ingestZReport(
-            'synthetic-private-input',
-            day: DateTime(2026, 9, 13),
+    test('late AI $operation cannot resurrect or publish private data', () async {
+      final db = BrainDatabase(NativeDatabase.memory());
+      final ai = _DelayedAi(operation);
+      final container = ProviderContainer(
+        overrides: [
+          ...persistentBrainOverrides(db),
+          localAiServiceProvider.overrideWithValue(ai),
+          // Explicit legacy fixture: this suite tests local inference/reset lifetimes.
+          // Production uses the separately consented gateway; its lifetimes are
+          // covered in ai_gateway_test, not silently routed through this fixture.
+          brainServiceProvider.overrideWith(
+            (ref) => BrainService(
+              repo: ref.watch(brainRepositoryProvider),
+              index: ref.watch(semanticIndexProvider),
+              ai: ref.watch(localAiServiceProvider),
+              checkCurrent: ref.watch(brainSessionProvider).checkCurrent,
+            ),
           ),
-          _ => brain.answer('synthetic-question'),
-        };
-        final rejected = expectLater(
-          pending,
-          throwsA(isA<BrainOperationCancelled>()),
-        );
-        await ai.started.future;
-        await container.read(brainSessionProvider.notifier).erase();
-        expect(
-          ai.release.isCompleted,
-          isFalse,
-          reason: 'reset never waits for AI',
-        );
-        ai.release.complete();
-        await rejected;
-        expect(await db.select(db.cells).get(), isEmpty);
-        expect(await db.select(db.edges).get(), isEmpty);
-        expect(await db.select(db.vectors).get(), isEmpty);
-        final calls = ai.calls;
-        await expectLater(
-          brain.answer('old-handle'),
-          throwsA(isA<BrainOperationCancelled>()),
-        );
-        expect(
-          ai.calls,
-          calls,
-          reason: 'revoked handle cannot start more inference',
-        );
-        final fresh = container.read(brainServiceProvider);
-        await fresh.repo.upsertCell(_cell());
-        await fresh.indexAndLink(_cell());
-        expect(
-          (await fresh.answer('new-request')).text,
-          'synthetic-private-answer',
-        );
-      },
-    );
+        ],
+      );
+      addTearDown(db.close);
+      addTearDown(container.dispose);
+      final brain = container.read(brainServiceProvider);
+      await brain.repo.upsertCell(_cell());
+      await brain.index.put(_cell().id, [1, 0]);
+      final Future<Object?> pending = switch (operation) {
+        'embed' => brain.indexAndLink(_cell()),
+        'extract' => brain.ingestZReport(
+          'synthetic-private-input',
+          day: DateTime(2026, 9, 13),
+        ),
+        _ => brain.answer('synthetic-question'),
+      };
+      final rejected = expectLater(
+        pending,
+        throwsA(isA<BrainOperationCancelled>()),
+      );
+      await ai.started.future;
+      await container.read(brainSessionProvider.notifier).erase();
+      expect(
+        ai.release.isCompleted,
+        isFalse,
+        reason: 'reset never waits for AI',
+      );
+      ai.release.complete();
+      await rejected;
+      expect(await db.select(db.cells).get(), isEmpty);
+      expect(await db.select(db.edges).get(), isEmpty);
+      expect(await db.select(db.vectors).get(), isEmpty);
+      final calls = ai.calls;
+      await expectLater(
+        brain.answer('old-handle'),
+        throwsA(isA<BrainOperationCancelled>()),
+      );
+      expect(
+        ai.calls,
+        calls,
+        reason: 'revoked handle cannot start more inference',
+      );
+      final fresh = container.read(brainServiceProvider);
+      await fresh.repo.upsertCell(_cell());
+      await fresh.indexAndLink(_cell());
+      expect(
+        (await fresh.answer('new-request')).text,
+        'synthetic-private-answer',
+      );
+    });
   }
 
   for (final operation in ['read', 'write']) {

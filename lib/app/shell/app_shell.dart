@@ -7,7 +7,6 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/connectivity_service.dart';
 import 'package:lifeos/features/auth/auth_screen.dart';
-import 'package:lifeos/features/memory/smart_memory_service.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// Persistent app shell — Claude Design V2.
@@ -26,14 +25,6 @@ class AppShell extends ConsumerStatefulWidget {
 }
 
 class _AppShellState extends ConsumerState<AppShell> {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      SmartMemoryService.checkForWeeklySummary();
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     // v2 L-044 — özet hattının dinleyicisini kurar (yerel-yalnız hesap,

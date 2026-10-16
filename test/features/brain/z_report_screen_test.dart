@@ -1,3 +1,4 @@
+import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -124,6 +125,15 @@ Widget _harness({
       brainRepositoryProvider.overrideWithValue(repo),
       semanticIndexProvider.overrideWithValue(index),
       localAiServiceProvider.overrideWithValue(ai),
+      // Explicit local fixture; production AI requires separate gateway consent.
+      brainServiceProvider.overrideWith(
+        (ref) => BrainService(
+          repo: ref.watch(brainRepositoryProvider),
+          index: ref.watch(semanticIndexProvider),
+          ai: ref.watch(localAiServiceProvider),
+          checkCurrent: ref.watch(brainSessionProvider).checkCurrent,
+        ),
+      ),
       audioCaptureServiceProvider.overrideWithValue(audio ?? _FakeAudio()),
       photoCaptureServiceProvider.overrideWithValue(photo ?? _FakePhoto()),
       premiumServiceProvider.overrideWithValue(const _PremiumAll()),

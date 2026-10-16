@@ -1,3 +1,5 @@
+import 'package:lifeos/core/services/ai_gateway.dart';
+import 'package:lifeos/shared/widgets/ai_text_sharing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -29,6 +31,7 @@ class AiJournalEntryScreen extends ConsumerStatefulWidget {
 class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
   final _controller = TextEditingController();
   bool _isProcessing = false;
+  bool _submitting = false;
   String? _statusMessage;
 
   @override
@@ -38,8 +41,10 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
   }
 
   Future<void> _submit() async {
+    if (_isProcessing || _submitting) return;
     final l10n = AppLocalizations.of(context)!;
-    final text = _controller.text.trim();
+    final originalText = _controller.text;
+    final text = originalText.trim();
     if (text.isEmpty) return;
 
     // Plus gate: AI parsing of free-text journal entries. Manual structured
@@ -54,6 +59,7 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
       return;
     }
 
+    _submitting = true;
     setState(() {
       _isProcessing = true;
       _statusMessage = l10n.aiJournalStatusAnalyzing;
@@ -69,13 +75,34 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
 
       // 1. Parse via AI
       final parseService = ref.read(aiParseServiceProvider);
-      final result = await parseService.parse(input);
+      final sharing = parseService.requiresSharing
+          ? await requestAiTextSharing(
+              context,
+              ref,
+              AiTextTask.journalExtract,
+              input.gatewayText,
+              beforeDialog: () {
+                if (mounted) setState(() => _isProcessing = false);
+              },
+            )
+          : null;
+      if (!mounted) return;
+      if (parseService.requiresSharing && sharing == null) {
+        setState(() => _isProcessing = false);
+        return;
+      }
+      setState(() => _isProcessing = true);
+      final result = sharing != null
+          ? await parseService.parseApproved(input, sharing)
+          : await parseService.parse(input);
 
       if (!mounted) return;
 
-      // 2. Confirm if needed
+      setState(() => _isProcessing = false);
+      // 2. Always review before writing
       bool approved = true;
-      if (result.needsConfirmation) {
+      {
+        // Remote confidence never authorizes a database write. Always review.
         approved = await AiConfirmationSheet.show(context, result);
       }
 
@@ -89,10 +116,18 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
       }
 
       // 3. Apply
-      setState(() => _statusMessage = l10n.aiJournalStatusApplying);
+      setState(() {
+        _isProcessing = true;
+        _statusMessage = l10n.aiJournalStatusApplying;
+      });
       final container = ProviderScope.containerOf(context, listen: false);
       final applyService = ref.read(aiEntryApplyServiceProvider);
-      final count = await applyService.apply(result);
+      void checkWrite() {
+        if (!mounted) throw const AiGatewayException('owner_changed');
+        if (sharing != null) parseService.checkApproved(input, sharing);
+      }
+
+      final count = await applyService.apply(result, checkCurrent: checkWrite);
 
       if (count > 0) {
         // v2 kapı-3: AiEntryApplyService çalışma logu da yazabildiği için
@@ -124,11 +159,19 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
         _statusMessage = '✅ ${l10n.aiJournalStatusApplied(count)}';
       });
 
-      _controller.clear();
+      if (_controller.text == originalText) _controller.clear();
 
       // Auto-dismiss after success
       Future.delayed(const Duration(seconds: 2), () {
-        if (mounted) Navigator.of(context).pop();
+        if (mounted && _controller.text.isEmpty) Navigator.of(context).pop();
+      });
+    } on AiGatewayException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isProcessing = false;
+        _statusMessage = e.code == 'limit'
+            ? l10n.aiGatewayLimit
+            : l10n.aiGatewayUnavailable;
       });
     } on AiParseException catch (e) {
       if (!mounted) return;
@@ -147,6 +190,8 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
         _isProcessing = false;
         _statusMessage = '❌ ${l10n.aiJournalStatusError('$e')}';
       });
+    } finally {
+      _submitting = false;
     }
   }
 

@@ -1,3 +1,5 @@
+import 'package:lifeos/core/services/ai_gateway.dart';
+import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/features/brain/domain/reconciliation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -102,6 +104,7 @@ class BrainService {
     required this.repo,
     required this.index,
     required this.ai,
+    this.gateway,
     EdgeBuilder? edgeBuilder,
     GraphRagRetriever? rag,
     void Function()? checkCurrent,
@@ -115,6 +118,7 @@ class BrainService {
   final BrainRepository repo;
   final SemanticIndex index;
   final LocalAiService ai;
+  final AiGatewayClient? gateway;
   final EdgeBuilder edgeBuilder;
   final GraphRagRetriever rag;
 
@@ -134,11 +138,38 @@ class BrainService {
   Future<ZReportResult> ingestZReport(
     String transcript, {
     required DateTime day,
+  }) => _ingestZReport(transcript, day: day);
+
+  Future<ZReportResult> ingestZReportApproved(
+    String transcript, {
+    required DateTime day,
+    required AiTextGrant sharing,
+  }) => _ingestZReport(transcript, day: day, sharing: sharing);
+
+  Future<ZReportResult> _ingestZReport(
+    String transcript, {
+    required DateTime day,
+    AiTextGrant? sharing,
   }) async {
     _checkCurrent();
     final pipeline = ZReportPipeline(repo, (t) async {
       _checkCurrent();
-      final raw = await ai.extractStructured(t, _zSchema);
+      final remote = gateway;
+      final Map<String, Object?> raw;
+      if (remote != null) {
+        if (sharing == null) throw const AiGatewayException('consent_required');
+        final result = await remote.execute(
+          sharing,
+          AiTextTask.metricsExtract,
+          t,
+        );
+        if (result is! Map<String, dynamic>) {
+          throw const AiGatewayException('unavailable');
+        }
+        raw = result;
+      } else {
+        raw = await ai.extractStructured(t, _zSchema);
+      }
       _checkCurrent();
       return parseExtractedMetrics(raw);
     });
@@ -337,8 +368,23 @@ class BrainService {
 
   /// Kişiye-özgü öneri/analiz: sorgu → embed → GraphRAG bağlam → Gemma.
   /// Model/bağlam yoksa grounded=false döner (üst katman deterministik gösterir).
+  Future<BrainAnswer> answerApproved(String query, AiTextGrant sharing) async {
+    _checkCurrent();
+    final remote = gateway;
+    if (remote == null) throw const AiGatewayException('disabled');
+    // First slice sends only the question explicitly reviewed by the user.
+    // No automatic retrieval/export of local health, finance or other cells.
+    final text = await remote.execute(sharing, AiTextTask.ask, query);
+    _checkCurrent();
+    if (text is! String || text.trim().isEmpty) {
+      throw const AiGatewayException('unavailable');
+    }
+    return BrainAnswer(text: text, usedCells: const [], grounded: false);
+  }
+
   Future<BrainAnswer> answer(String query, {int maxTokens = 4096}) async {
     _checkCurrent();
+    if (gateway != null) throw const AiGatewayException('consent_required');
     final qv = await ai.embed(query);
     _checkCurrent();
     if (qv.isEmpty) {
@@ -386,6 +432,7 @@ final brainServiceProvider = Provider<BrainService>((ref) {
     repo: ref.watch(brainRepositoryProvider),
     index: ref.watch(semanticIndexProvider),
     ai: ref.watch(localAiServiceProvider),
+    gateway: ref.watch(aiGatewayClientProvider),
     checkCurrent: ref.watch(brainSessionProvider).checkCurrent,
   );
 });

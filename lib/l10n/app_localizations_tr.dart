@@ -493,7 +493,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get yourDataAiBody =>
-      'Uyumlu model hazırlandığında yerel AI cihazında çalışır. Model indirmeleri ve isteğe bağlı dış veri kaynakları ağ bağlantısı kullanır. Kullanılabilirlik cihazına ve ayarlarına bağlıdır.';
+      'Çevrimiçi AI, her istek için ayrı onayda gösterilen metni ve gerekiyorsa yerel referans tarihini alır. Onayda sağlayıcı ve model belirtilir. Kayıt geçmişiniz, fotoğraflarınız ve sesiniz otomatik eklenmez. Manuel kayıt AI olmadan çevrimdışı çalışır.';
 
   @override
   String get yourDataSyncTitle => 'NE SENKRONLANIR — YALNIZ SEN AÇARSAN';
@@ -696,7 +696,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get brainAnswerNeedsModel =>
-      'Sohbet için cihaz-içi AI modeli gerekir (Ayarlar → \"Beyin AI\'sını indir\"). O zamana dek yukarıdaki örüntüler, rutinlerini işaretledikçe verinden çıkan bağları gösterir.';
+      'AI kullanılamıyor. Kayıtlarınız ve yerel örüntüleriniz kullanılabilir.';
 
   @override
   String get brainAnswerRoleTag => 'BEYİN';
@@ -10353,7 +10353,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get aiJournalCloudDisabled =>
-      'Cihaz-içi AI henüz kurulu değil — Beyin Kurulumu\'ndan modeli indir, bu özellik tamamen çevrimdışı çalışır. Hiçbir şey hiçbir yere gönderilmez.';
+      'AI etkin değil. Metniniz korundu; manuel giriş yapabilirsiniz.';
 
   @override
   String aiJournalStatusError(String error) {
@@ -11427,7 +11427,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P8 =>
-      '• AI: AI özellikleri desteklenen cihazlarda yerel işlem kullanabilir. Hangi verinin cihaz dışına aktarılabileceği, isteğe bağlı bulut senkronizasyonu ve tanılama seçimlerine göre aşağıda açıklanır.';
+      '• AI: çevrimiçi metin işleme her istek için ayrı onay gerektirir. Onayda seçilen metin, varsa yerel referans tarihi, sağlayıcı ve model gösterilir. Bulut senkronizasyonu onayı AI paylaşımını kapsamaz.';
 
   @override
   String get legalPrivacyS1P9 =>
@@ -11472,7 +11472,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get legalPrivacyS4P1 =>
-      'AI özellikleri desteklenen cihazlarda yerel işlem kullanabilir. Bu politika, her AI veya destek özelliğinin her koşulda yalnız cihazda kalacağına dair mutlak bir söz vermez. İsteğe bağlı bulut senkronizasyonu veya tanılamayı etkinleştirdiğinde ilgili veri akışı yukarıdaki kapsamla sınırlıdır.';
+      'Çevrimiçi AI kullanılabilir olduğunda, onaylanan metin kimlik doğrulamalı LifeOS geçidi üzerinden onayda belirtilen sağlayıcıya iletilir. Yalnız seçilen metin ve gerekli referans tarihi gönderilir; kayıt geçmişi, ses ve fotoğraflar otomatik eklenmez. Geçit; erişim ve kullanım kontrolü için istek kimliklerini, hesap/oturum kimliklerini, kota zamanlarını ve token/maliyet sayaçlarını saklar; ham metin ve model yanıtlarını kota defterine kaydetmez. Sağlayıcının işlemesi ilgili sağlayıcının geçerli koşullarına tabidir. Yerel manuel kayıt AI veya bulut senkronizasyonu gerektirmez.';
 
   @override
   String get legalPrivacyS5Heading => '5. KVKK / GDPR hakların';
@@ -12421,4 +12421,34 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get brainZReportSaveUndone =>
       'Bu kayıt geri alındı. Önceki kayıtların değişmedi.';
+
+  @override
+  String get aiGatewayTitle => 'ÇEVRİMİÇİ AI';
+
+  @override
+  String get aiGatewayDescription =>
+      'Çevrimiçi AI her metin için ayrı onay kullanır. Günlük limitler ve kullanılabilirlik sunucuda belirlenir. Manuel kayıt AI olmadan çalışır. Çevrimiçi AI şu anda kullanılamıyor.';
+
+  @override
+  String get aiGatewayUnavailable =>
+      'AI kullanılamıyor veya oturumunuzun kontrol edilmesi gerekiyor. Metniniz korundu. Manuel giriş yapabilirsiniz.';
+
+  @override
+  String get aiGatewayLimit =>
+      'AI kullanım sınırına ulaşıldı. Metniniz korundu. Manuel giriş yapabilirsiniz.';
+
+  @override
+  String get aiShareTitle => 'Bu metin AI ile paylaşılsın mı?';
+
+  @override
+  String aiShareBody(String provider, String model, int limit) {
+    return 'Bu metin LifeOS üzerinden $provider ($model) sağlayıcısına gönderilecek. Başka kayıtlarınız, ses veya fotoğraf eklenmeyecek. Günlük sınır: $limit AI isteği. Bulut senkronizasyonu ayrı bir tercihtir. Göndermeden önce aşağıdaki metni kontrol edin.';
+  }
+
+  @override
+  String get aiShareSend => 'Bu metni gönder';
+
+  @override
+  String get aiAnswerQuestionOnly =>
+      'Yalnız sorunuza dayanır. Kayıtlı geçmişiniz paylaşılmadı.';
 }

@@ -921,7 +921,7 @@ abstract class AppLocalizations {
   /// No description provided for @yourDataAiBody.
   ///
   /// In en, this message translates to:
-  /// **'Local AI runs on your device when a compatible model is prepared. Model downloads and optional external data sources use network connections. Availability depends on your device and settings.'**
+  /// **'Online AI receives only the text shown in a separate approval for each request, including a local reference date when needed. The approval names the provider and model. Your saved history, photos and audio are not automatically attached. Manual logging works offline without AI.'**
   String get yourDataAiBody;
 
   /// No description provided for @yourDataSyncTitle.
@@ -1281,7 +1281,7 @@ abstract class AppLocalizations {
   /// No description provided for @brainAnswerNeedsModel.
   ///
   /// In en, this message translates to:
-  /// **'Chat needs an on-device AI model (Settings → \"Download Brain AI\"). Until then, the patterns above show the links drawn from your data as you log your routines.'**
+  /// **'AI is unavailable. Your saved data and local patterns remain available.'**
   String get brainAnswerNeedsModel;
 
   /// No description provided for @brainAnswerRoleTag.
@@ -18763,7 +18763,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiJournalCloudDisabled.
   ///
   /// In en, this message translates to:
-  /// **'On-device AI isn\'t set up yet — download the model in Brain Setup and this works fully offline. Nothing is ever sent anywhere.'**
+  /// **'AI is not enabled. Your text is kept; manual entry remains available.'**
   String get aiJournalCloudDisabled;
 
   /// No description provided for @aiJournalStatusError.
@@ -20587,7 +20587,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalPrivacyS1P8.
   ///
   /// In en, this message translates to:
-  /// **'• AI: AI features may use on-device processing where supported. Data that may leave the device depends on the optional cloud sync and diagnostics choices described below.'**
+  /// **'• AI: online text processing requires separate approval for each request. The approval shows the selected text, any local reference date, provider and model. Cloud sync consent does not authorize AI sharing.'**
   String get legalPrivacyS1P8;
 
   /// No description provided for @legalPrivacyS1P9.
@@ -20659,7 +20659,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalPrivacyS4P1.
   ///
   /// In en, this message translates to:
-  /// **'AI features may use local processing on supported devices. This policy does not promise that every AI or support feature always remains on-device. If you enable optional cloud sync or diagnostics, the related data flow is limited to the scope described above.'**
+  /// **'When online AI is available, approved text passes through the authenticated LifeOS gateway to the provider named in the approval. Only the selected text and required reference date are sent; saved records, audio and photos are not automatically attached. Request identifiers, account/session identifiers, quota timestamps and token/cost counters are retained by the gateway for access and usage controls; raw prompts and model replies are not stored in its quota ledger. Provider processing is subject to that provider’s applicable terms. Local manual logging does not require AI or cloud sync.'**
   String get legalPrivacyS4P1;
 
   /// No description provided for @legalPrivacyS5Heading.
@@ -22311,6 +22311,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This save was undone. Your earlier records are unchanged.'**
   String get brainZReportSaveUndone;
+
+  /// No description provided for @aiGatewayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'ONLINE AI'**
+  String get aiGatewayTitle;
+
+  /// No description provided for @aiGatewayDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Online AI uses a separate approval for each text. The server controls daily limits and availability. Manual logging works without AI. Online AI is currently unavailable.'**
+  String get aiGatewayDescription;
+
+  /// No description provided for @aiGatewayUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'AI is unavailable or your session needs attention. Your text has been kept. You can use manual entry.'**
+  String get aiGatewayUnavailable;
+
+  /// No description provided for @aiGatewayLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI usage limit was reached. Your text has been kept. Manual entry remains available.'**
+  String get aiGatewayLimit;
+
+  /// No description provided for @aiShareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share this text with AI?'**
+  String get aiShareTitle;
+
+  /// No description provided for @aiShareBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This text will be sent through LifeOS to {provider} ({model}). No other stored records, audio or photos will be added. Daily limit: {limit} AI requests. Cloud sync is a separate choice. Review the text below before sending.'**
+  String aiShareBody(String provider, String model, int limit);
+
+  /// No description provided for @aiShareSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send this text'**
+  String get aiShareSend;
+
+  /// No description provided for @aiAnswerQuestionOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Based only on your question. Your saved history was not shared.'**
+  String get aiAnswerQuestionOnly;
 }
 
 class _AppLocalizationsDelegate

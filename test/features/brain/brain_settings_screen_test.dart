@@ -143,7 +143,7 @@ void main() {
       // Başlık + bölüm etiketleri.
       expect(find.text('Beyin Ayarları'), findsWidgets); // top bar + başlık
       expect(find.text('🔒 GİZLİLİK'), findsOneWidget);
-      expect(find.text('🧩 AI MODEL DURUMU'), findsOneWidget);
+      expect(find.text('ÇEVRİMİÇİ AI'), findsOneWidget);
       expect(find.text('📊 BEYİN İSTATİSTİĞİ'), findsOneWidget);
       expect(find.text('🗑 BEYNİ SIFIRLA'), findsOneWidget);
 
@@ -165,7 +165,7 @@ void main() {
       // Aksiyon butonları.
       expect(
         find.widgetWithText(LifeButton, 'Beyin AI\'sını indir'),
-        findsOneWidget,
+        findsNothing,
       );
       expect(find.widgetWithText(LifeButton, 'Beyni sıfırla'), findsOneWidget);
 
@@ -187,12 +187,17 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
 
     // Stub → isAvailable false + tier none → "henüz indirilmedi" dalı.
-    expect(find.textContaining('AI beyni henüz indirilmedi'), findsOneWidget);
+    expect(
+      find.textContaining(
+        'Günlük limitler ve kullanılabilirlik sunucuda belirlenir',
+      ),
+      findsOneWidget,
+    );
     // Model var dalının satırları GÖRÜNMEZ.
     expect(find.text('gemma-4-e2b'), findsNothing);
   });
 
-  testWidgets('model var (fake): tier + yetenek rozetleri gösterir', (
+  testWidgets('online AI disclosure replaces legacy model badges', (
     tester,
   ) async {
     _useTallView(tester);
@@ -201,67 +206,13 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
-    // Model satırları + tier + durum.
-    expect(find.text('gemma-4-e2b'), findsOneWidget);
-    expect(find.textContaining('Standart'), findsOneWidget);
-    expect(find.text('Yüklü'), findsOneWidget);
-    // Yetenek rozetleri.
-    expect(find.text('Metin üretimi'), findsOneWidget);
-    expect(find.text('Anlamsal arama'), findsOneWidget);
-    // "henüz indirilmedi" GÖRÜNMEZ.
-    expect(find.textContaining('henüz indirilmedi'), findsNothing);
-  });
-
-  testWidgets(
-    '"Beyin AI\'sını indir" → 4.2.3(ii) onay dialogu → onayla → GERÇEK indirme tetiklenir',
-    (tester) async {
-      _useTallView(tester);
-      final repo = await _populatedRepo(count: 1);
-      await tester.pumpWidget(_harness(repo: repo, ai: _StubAi()));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 50));
-
-      await tester.tap(find.widgetWithText(LifeButton, 'Beyin AI\'sını indir'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 50));
-
-      // Apple 4.2.3(ii): indirme başlamadan ÖNCE boyut + Wi-Fi uyarılı onay.
-      expect(find.text('AI modeli indirilsin mi?'), findsOneWidget);
-      expect(find.textContaining('2,4 GB'), findsOneWidget);
-
-      // Onayla → gerçek indirme/yükleme yolu tetiklenir → "indiriliyor"
-      // snackbar'ı. (Stub AI olduğundan akış sonunda güvenli başarısızlık
-      // döner, ama tetiklenen yol GERÇEK.)
-      await tester.tap(find.widgetWithText(ElevatedButton, 'İndir'));
-      await tester.pump(); // dialog kapanır
-      await tester.pump(); // snackbar belirir
-
-      expect(find.textContaining('indiriliyor'), findsOneWidget);
-
-      // Async akış otursun (stub isAvailable=false çözülür) → patlama yok.
-      await tester.pump(const Duration(milliseconds: 50));
-    },
-  );
-
-  testWidgets('"Beyin AI\'sını indir" → İptal → indirme tetiklenmez', (
-    tester,
-  ) async {
-    _useTallView(tester);
-    final repo = await _populatedRepo(count: 1);
-    await tester.pumpWidget(_harness(repo: repo, ai: _StubAi()));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
-
-    await tester.tap(find.widgetWithText(LifeButton, 'Beyin AI\'sını indir'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
-
-    await tester.tap(find.widgetWithText(TextButton, 'İptal'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
-
-    // Onay verilmedi → indirme yolu hiç tetiklenmedi (snackbar yok).
-    expect(find.textContaining('indiriliyor'), findsNothing);
+    expect(find.text('gemma-4-e2b'), findsNothing);
+    expect(find.text('Yüklü'), findsNothing);
+    expect(find.text('ÇEVRİMİÇİ AI'), findsOneWidget);
+    expect(
+      find.textContaining('Manuel kayıt AI olmadan çalışır'),
+      findsOneWidget,
+    );
   });
 
   testWidgets(

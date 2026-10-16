@@ -491,7 +491,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get yourDataAiBody =>
-      'Local AI runs on your device when a compatible model is prepared. Model downloads and optional external data sources use network connections. Availability depends on your device and settings.';
+      'Online AI receives only the text shown in a separate approval for each request, including a local reference date when needed. The approval names the provider and model. Your saved history, photos and audio are not automatically attached. Manual logging works offline without AI.';
 
   @override
   String get yourDataSyncTitle => 'WHAT SYNCS — ONLY IF YOU TURN IT ON';
@@ -694,7 +694,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get brainAnswerNeedsModel =>
-      'Chat needs an on-device AI model (Settings → \"Download Brain AI\"). Until then, the patterns above show the links drawn from your data as you log your routines.';
+      'AI is unavailable. Your saved data and local patterns remain available.';
 
   @override
   String get brainAnswerRoleTag => 'BRAIN';
@@ -10373,7 +10373,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiJournalCloudDisabled =>
-      'On-device AI isn\'t set up yet — download the model in Brain Setup and this works fully offline. Nothing is ever sent anywhere.';
+      'AI is not enabled. Your text is kept; manual entry remains available.';
 
   @override
   String aiJournalStatusError(String error) {
@@ -11460,7 +11460,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P8 =>
-      '• AI: AI features may use on-device processing where supported. Data that may leave the device depends on the optional cloud sync and diagnostics choices described below.';
+      '• AI: online text processing requires separate approval for each request. The approval shows the selected text, any local reference date, provider and model. Cloud sync consent does not authorize AI sharing.';
 
   @override
   String get legalPrivacyS1P9 =>
@@ -11505,7 +11505,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacyS4P1 =>
-      'AI features may use local processing on supported devices. This policy does not promise that every AI or support feature always remains on-device. If you enable optional cloud sync or diagnostics, the related data flow is limited to the scope described above.';
+      'When online AI is available, approved text passes through the authenticated LifeOS gateway to the provider named in the approval. Only the selected text and required reference date are sent; saved records, audio and photos are not automatically attached. Request identifiers, account/session identifiers, quota timestamps and token/cost counters are retained by the gateway for access and usage controls; raw prompts and model replies are not stored in its quota ledger. Provider processing is subject to that provider’s applicable terms. Local manual logging does not require AI or cloud sync.';
 
   @override
   String get legalPrivacyS5Heading => '5. Your GDPR / KVKK rights';
@@ -12459,4 +12459,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get brainZReportSaveUndone =>
       'This save was undone. Your earlier records are unchanged.';
+
+  @override
+  String get aiGatewayTitle => 'ONLINE AI';
+
+  @override
+  String get aiGatewayDescription =>
+      'Online AI uses a separate approval for each text. The server controls daily limits and availability. Manual logging works without AI. Online AI is currently unavailable.';
+
+  @override
+  String get aiGatewayUnavailable =>
+      'AI is unavailable or your session needs attention. Your text has been kept. You can use manual entry.';
+
+  @override
+  String get aiGatewayLimit =>
+      'The AI usage limit was reached. Your text has been kept. Manual entry remains available.';
+
+  @override
+  String get aiShareTitle => 'Share this text with AI?';
+
+  @override
+  String aiShareBody(String provider, String model, int limit) {
+    return 'This text will be sent through LifeOS to $provider ($model). No other stored records, audio or photos will be added. Daily limit: $limit AI requests. Cloud sync is a separate choice. Review the text below before sending.';
+  }
+
+  @override
+  String get aiShareSend => 'Send this text';
+
+  @override
+  String get aiAnswerQuestionOnly =>
+      'Based only on your question. Your saved history was not shared.';
 }

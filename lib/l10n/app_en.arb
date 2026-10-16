@@ -220,7 +220,7 @@
   "yourDataWhereTitle": "WHERE IT LIVES",
   "yourDataWhereBody": "LifeOS keeps records on this device. If you enable cloud sync, supported tracker records are also sent to your account. Storage protection depends on the platform and storage type.",
   "yourDataAiTitle": "WHAT THE AI SEES",
-  "yourDataAiBody": "Local AI runs on your device when a compatible model is prepared. Model downloads and optional external data sources use network connections. Availability depends on your device and settings.",
+  "yourDataAiBody": "Online AI receives only the text shown in a separate approval for each request, including a local reference date when needed. The approval names the provider and model. Your saved history, photos and audio are not automatically attached. Manual logging works offline without AI.",
   "yourDataSyncTitle": "WHAT SYNCS — ONLY IF YOU TURN IT ON",
   "yourDataSyncBody": "Cloud sync is off until you enable it for a signed-in account. It covers supported trackers and entries; it is not a complete backup of every area. Review the privacy details before enabling sync or external data sources.",
   "yourDataProofTitle": "SEE IT FOR YOURSELF",
@@ -316,7 +316,7 @@
   "brainInsightHideWrong": "Wrong · hide",
   "brainMiniChartInsufficient": "insufficient data",
   "brainAskFieldHint": "Ask your brain a question…",
-  "brainAnswerNeedsModel": "Chat needs an on-device AI model (Settings → \"Download Brain AI\"). Until then, the patterns above show the links drawn from your data as you log your routines.",
+  "brainAnswerNeedsModel": "AI is unavailable. Your saved data and local patterns remain available.",
   "brainAnswerRoleTag": "BRAIN",
   "brainAnswerGroundedCells": "Based on {count} cells — only your data.",
   "@brainAnswerGroundedCells": {
@@ -4751,7 +4751,7 @@
       }
     }
   },
-  "aiJournalCloudDisabled": "On-device AI isn't set up yet — download the model in Brain Setup and this works fully offline. Nothing is ever sent anywhere.",
+  "aiJournalCloudDisabled": "AI is not enabled. Your text is kept; manual entry remains available.",
   "aiJournalStatusError": "Error: {error}",
   "@aiJournalStatusError": {
     "placeholders": {
@@ -5293,7 +5293,7 @@
   "legalPrivacyS1P5": "• Finance: transaction, budget, goal, and subscription records",
   "legalPrivacyS1P6": "• Life: habits, journal, gratitude, vision",
   "legalPrivacyS1P7": "• Diagnostics: Sentry error reports are sent only if you explicitly enable crash reporting. User and email fields are removed before transmission; technical device, operating-system, and error context may remain.",
-  "legalPrivacyS1P8": "• AI: AI features may use on-device processing where supported. Data that may leave the device depends on the optional cloud sync and diagnostics choices described below.",
+  "legalPrivacyS1P8": "• AI: online text processing requires separate approval for each request. The approval shows the selected text, any local reference date, provider and model. Cloud sync consent does not authorize AI sharing.",
   "legalPrivacyS1P9": "• Technical identifier: randomly generated device identifier, app version, and synchronization status information",
   "legalPrivacyS2Heading": "2. Data storage",
   "legalPrivacyS2P1": "Health and finance data is stored in encrypted local stores on your device (SQLCipher + Hive). Optional cloud synchronization is off by default.",
@@ -5305,7 +5305,7 @@
   "legalPrivacyS3P4": "• Apple App Store / Google Play Billing: subscription management.",
   "legalPrivacyS3P5": "• Apple Health / Health Connect: read only with your permission.",
   "legalPrivacyS4Heading": "4. AI data usage",
-  "legalPrivacyS4P1": "AI features may use local processing on supported devices. This policy does not promise that every AI or support feature always remains on-device. If you enable optional cloud sync or diagnostics, the related data flow is limited to the scope described above.",
+  "legalPrivacyS4P1": "When online AI is available, approved text passes through the authenticated LifeOS gateway to the provider named in the approval. Only the selected text and required reference date are sent; saved records, audio and photos are not automatically attached. Request identifiers, account/session identifiers, quota timestamps and token/cost counters are retained by the gateway for access and usage controls; raw prompts and model replies are not stored in its quota ledger. Provider processing is subject to that provider’s applicable terms. Local manual logging does not require AI or cloud sync.",
   "legalPrivacyS5Heading": "5. Your GDPR / KVKK rights",
   "legalPrivacyS5P1": "Under GDPR and KVKK you have the following rights:",
   "legalPrivacyS5P2": "• Access your data and request a copy (Me → Export)",
@@ -5731,5 +5731,14 @@
   "brainZReportUndoSaved": "Undo this save",
   "brainZReportUndoScope": "You can undo this save while this screen remains open, provided the records have not changed.",
   "brainZReportReviewFailed": "The save or undo could not complete. Existing data was preserved. Review again; if records changed, check them in their original entry.",
-  "brainZReportSaveUndone": "This save was undone. Your earlier records are unchanged."
+  "brainZReportSaveUndone": "This save was undone. Your earlier records are unchanged.",
+  "aiGatewayTitle": "ONLINE AI",
+  "aiGatewayDescription": "Online AI uses a separate approval for each text. The server controls daily limits and availability. Manual logging works without AI. Online AI is currently unavailable.",
+  "aiGatewayUnavailable": "AI is unavailable or your session needs attention. Your text has been kept. You can use manual entry.",
+  "aiGatewayLimit": "The AI usage limit was reached. Your text has been kept. Manual entry remains available.",
+  "aiShareTitle": "Share this text with AI?",
+  "aiShareBody": "This text will be sent through LifeOS to {provider} ({model}). No other stored records, audio or photos will be added. Daily limit: {limit} AI requests. Cloud sync is a separate choice. Review the text below before sending.",
+  "aiShareSend": "Send this text",
+  "aiAnswerQuestionOnly": "Based only on your question. Your saved history was not shared.",
+  "@aiShareBody": {"placeholders": {"provider": {"type": "String"}, "model": {"type": "String"}, "limit": {"type": "int"}}}
 }

@@ -119,6 +119,14 @@ void main() {
         await tester.enterText(find.byType(TextField), input);
         await tester.tap(find.text(labels.aiJournalSubmitButton));
         await tester.pumpAndSettle();
+        expect(
+          await db.select(db.studyDailyLogs).get(),
+          isEmpty,
+          reason:
+              'Even high model confidence must not write before user review.',
+        );
+        await tester.tap(find.text(labels.aiConfirmApplyActions(1)));
+        await tester.pumpAndSettle();
         if (success) {
           expect(
             find.text('✅ ${labels.aiJournalStatusApplied(1)}'),

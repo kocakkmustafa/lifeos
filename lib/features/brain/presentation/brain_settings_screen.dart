@@ -5,7 +5,6 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
-import 'package:lifeos/features/brain/integrations/flutter_gemma_local_ai_service.dart';
 import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
 import 'package:lifeos/features/brain/presentation/ai_report_sheet.dart';
 import 'package:lifeos/features/brain/presentation/cycle_tracking.dart';
@@ -56,115 +55,6 @@ class BrainSettingsScreen extends ConsumerStatefulWidget {
 
 class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
   bool _resetting = false;
-  bool _preparing = false;
-
-  // ── AI beynini indir + yükle ──────────────────────────────────────
-  //
-  // Model URL'leri YAPILANDIRILDI (GemmaModelSpec, flutter_gemma kataloğu). Bu
-  // buton GERÇEK indirmeyi tetikler: isAvailable() → ensureReady() (tek-uçuş
-  // guard'lı → aynı anda açık olabilen otomatik indirmeyle çakışmaz) → indir +
-  // yükle. İlk model büyük (standard ~2.4GB) olduğundan async + "hazırlanıyor"
-  // durumu gösterilir. (Canlı % ilerleme çubuğu ileri polish; şimdilik durum
-  // loaded/none olarak güncellenir.)
-  Future<void> _downloadModel() async {
-    if (_preparing) return;
-    final l10n = AppLocalizations.of(context)!;
-
-    // Apple 4.2.3(ii): multi-GB indirme öncesi boyut + hücresel-veri uyarılı
-    // açık onay. Onay kalıcı — daha önce verildiyse dialog atlanır.
-    if (!FlutterGemmaLocalAiService.hasDownloadConsent()) {
-      final ok = await _confirmModelDownload();
-      if (ok != true || !mounted) return;
-      await FlutterGemmaLocalAiService.grantDownloadConsent();
-      if (!mounted) return;
-    }
-
-    final messenger = ScaffoldMessenger.of(context);
-    setState(() => _preparing = true);
-    messenger.showSnackBar(
-      SnackBar(content: Text(l10n.brainSettingsDownloadSnack)),
-    );
-
-    final ai = ref.read(localAiServiceProvider);
-    var ok = false;
-    try {
-      // ensureReady'yi tetikler (indir + yükle); model/ağ/bellek yoksa servis
-      // güvenli false döner, ASLA patlamaz.
-      ok = await ai.isAvailable();
-    } catch (_) {
-      ok = false;
-    }
-
-    if (!mounted) return;
-    setState(() => _preparing = false);
-    ref.invalidate(brainModelStatusProvider);
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          ok
-              ? l10n.brainSettingsDownloadSuccess
-              : l10n.brainSettingsDownloadFailed,
-        ),
-      ),
-    );
-  }
-
-  /// 4.2.3(ii) — büyük indirme onayı: boyut (~2.4 GB) + Wi-Fi önerisi.
-  Future<bool?> _confirmModelDownload() {
-    return showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: LifePalette.of(context).bgPrimary,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-        ),
-        title: Row(
-          children: [
-            Icon(
-              Icons.cloud_download_outlined,
-              color: LifePalette.of(context).accent,
-              size: 22,
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                AppLocalizations.of(ctx)!.brainModelDownloadConfirmTitle,
-                style: LifeType.h2(ctx),
-              ),
-            ),
-          ],
-        ),
-        content: Text(
-          AppLocalizations.of(ctx)!.brainModelDownloadConfirmBody,
-          style: LifeType.body(ctx).copyWith(fontSize: 14, height: 1.5),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(
-              AppLocalizations.of(ctx)!.brainSettingsCancel,
-              style: LifeType.body(
-                ctx,
-              ).copyWith(color: LifePalette.of(context).inkTertiary),
-            ),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: LifePalette.of(context).accent,
-              foregroundColor: LifePalette.of(context).bgPrimary,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
-              ),
-            ),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(AppLocalizations.of(ctx)!.brainModelDownloadConfirmCta),
-          ),
-        ],
-      ),
-    );
-  }
-
   // ── Beyni sıfırla ─────────────────────────────────────────────────
   Future<void> _resetBrain() async {
     if (_resetting) return;
@@ -274,7 +164,6 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final statusAsync = ref.watch(brainModelStatusProvider);
     final countAsync = ref.watch(brainCellCountProvider);
 
     return LifePageScaffold(
@@ -305,44 +194,15 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
 
           const SizedBox(height: LifeTokens.space6),
 
-          // ── 2. AI model durumu ─────────────────────────────────────
           Text(
-            AppLocalizations.of(context)!.brainSettingsAiModelSection,
+            AppLocalizations.of(context)!.aiGatewayTitle,
             style: LifeType.sectionLabel(context),
           ),
           const SizedBox(height: LifeTokens.space3),
-          statusAsync.when(
-            loading: () => const Padding(
-              padding: EdgeInsets.symmetric(vertical: 24),
-              child: Center(child: CircularProgressIndicator()),
-            ),
-            error: (e, _) => _InfoCard(
-              icon: Icons.error_outline,
-              message: AppLocalizations.of(
-                context,
-              )!.brainSettingsModelReadError('$e'),
-            ),
-            data: (status) => _ModelStatusView(
-              available: status.available,
-              model: status.model,
-            ),
+          _InfoCard(
+            icon: Icons.cloud_outlined,
+            message: AppLocalizations.of(context)!.aiGatewayDescription,
           ),
-          const SizedBox(height: LifeTokens.space4),
-          SizedBox(
-            width: double.infinity,
-            child: LifeButton(
-              label: _preparing
-                  ? AppLocalizations.of(context)!.brainSettingsPreparing
-                  : AppLocalizations.of(context)!.brainSettingsDownloadAi,
-              icon: Icons.download_outlined,
-              onPressed: _preparing ? null : _downloadModel,
-            ),
-          ),
-          if (_preparing) ...[
-            const SizedBox(height: LifeTokens.space4),
-            const Center(child: CircularProgressIndicator()),
-          ],
-
           const SizedBox(height: LifeTokens.space6),
 
           // ── 3. Beyin istatistiği ───────────────────────────────────
@@ -535,83 +395,6 @@ class _PrivacyCard extends ConsumerWidget {
 ///
 /// Model indirilmiş + yüklüyse: tier + indir/yükle durumu + yetenek rozetleri.
 /// Yoksa (tier none / indirilmemiş): "AI beyni henüz indirilmedi" bilgi kartı.
-class _ModelStatusView extends StatelessWidget {
-  const _ModelStatusView({required this.available, required this.model});
-
-  final bool available;
-  final AiModelInfo model;
-
-  @override
-  Widget build(BuildContext context) {
-    // Hazır değil / model yok → nazik "henüz indirilmedi" durumu.
-    if (!available || model.tier == AiTier.none || !model.downloaded) {
-      return _InfoCard(
-        icon: Icons.cloud_download_outlined,
-        message: AppLocalizations.of(context)!.brainSettingsModelNotDownloaded,
-      );
-    }
-
-    // Model var → durum satırları + yetenekler.
-    final l10n = AppLocalizations.of(context)!;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        MetricRow(label: l10n.brainSettingsModelLabel, value: model.modelId),
-        MetricRow(
-          label: l10n.brainSettingsTierLabel,
-          value: _tierLabel(context, model.tier),
-        ),
-        MetricRow(
-          label: l10n.brainSettingsStatusLabel,
-          value: model.loaded
-              ? l10n.brainSettingsStatusLoaded
-              : (model.downloaded
-                    ? l10n.brainSettingsStatusDownloaded
-                    : l10n.brainSettingsStatusNotDownloaded),
-        ),
-        if (model.capabilities.isNotEmpty) ...[
-          const SizedBox(height: LifeTokens.space3),
-          Text(
-            l10n.brainSettingsCapabilitiesLabel,
-            style: LifeType.sectionLabel(context),
-          ),
-          const SizedBox(height: LifeTokens.space2),
-          Wrap(
-            spacing: LifeTokens.space2,
-            runSpacing: LifeTokens.space2,
-            children: [
-              for (final cap in model.capabilities)
-                ChipAtom(label: _capabilityLabel(context, cap)),
-            ],
-          ),
-        ],
-      ],
-    );
-  }
-
-  static String _tierLabel(BuildContext context, AiTier tier) {
-    final l10n = AppLocalizations.of(context)!;
-    return switch (tier) {
-      AiTier.basic => l10n.brainTierBasic,
-      AiTier.standard => l10n.brainTierStandard,
-      AiTier.full => l10n.brainTierFull,
-      AiTier.none => l10n.brainTierNone,
-    };
-  }
-
-  static String _capabilityLabel(BuildContext context, AiCapability cap) {
-    final l10n = AppLocalizations.of(context)!;
-    return switch (cap) {
-      AiCapability.generate => l10n.brainCapabilityGenerate,
-      AiCapability.embed => l10n.brainCapabilityEmbed,
-      AiCapability.functionCall => l10n.brainCapabilityFunctionCall,
-      AiCapability.transcribe => l10n.brainCapabilityTranscribe,
-      AiCapability.vision => l10n.brainCapabilityVision,
-    };
-  }
-}
-
-/// Beyne işlenen hücre sayısının insan-okur özeti.
 class _CellCountView extends StatelessWidget {
   const _CellCountView({required this.count});
 

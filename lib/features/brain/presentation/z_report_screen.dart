@@ -1,3 +1,5 @@
+import 'package:lifeos/core/services/ai_gateway.dart';
+import 'package:lifeos/shared/widgets/ai_text_sharing.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -414,8 +416,41 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
       } else {
         final service = ref.read(brainServiceProvider);
         _reviewOwner = service;
-        result = await service.ingestZReport(transcript, day: day);
+        if (service.gateway != null) {
+          final sharing = await requestAiTextSharing(
+            context,
+            ref,
+            AiTextTask.metricsExtract,
+            transcript,
+          );
+          if (!brainIsCurrent) return;
+          if (sharing == null) {
+            setState(() => _ingesting = false);
+            return;
+          }
+          result = await service.ingestZReportApproved(
+            transcript,
+            day: day,
+            sharing: sharing,
+          );
+        } else {
+          result = await service.ingestZReport(transcript, day: day);
+        }
       }
+    } on AiGatewayException catch (e) {
+      if (!mounted) return;
+      if (!brainIsCurrent) return;
+      setState(() => _ingesting = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            e.code == 'limit'
+                ? AppLocalizations.of(context)!.aiGatewayLimit
+                : AppLocalizations.of(context)!.aiGatewayUnavailable,
+          ),
+        ),
+      );
+      return; // Preserve the editable transcript; quota/network failure saved nothing.
     } catch (_) {
       // Beyin patlamaz: hata = boş sonuç (model yok / çıkarım başarısız).
       result = const ZReportResult(cells: [], needsConfirmation: []);

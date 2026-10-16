@@ -1,0 +1,257 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'package:uuid/uuid.dart';
+
+enum AiTextTask {
+  journalExtract('journal_extract'),
+  metricsExtract('metrics_extract'),
+  ask('ask');
+
+  const AiTextTask(this.wire);
+  final String wire;
+}
+
+class AiGatewayException implements Exception {
+  const AiGatewayException(this.code);
+  final String code;
+  @override
+  String toString() => 'AiGatewayException($code)';
+}
+
+class AiGatewaySession {
+  const AiGatewaySession(this.userId, this.sessionId, this.accessToken);
+  final String userId, sessionId, accessToken;
+}
+
+class AiTextDisclosure {
+  const AiTextDisclosure(
+    this.task,
+    this.text,
+    this.provider,
+    this.model,
+    this.dailyLimit,
+  );
+  final AiTextTask task;
+  final String text, provider, model;
+  final int dailyLimit;
+}
+
+/// Only prepare() can create a grant: exact text/task + account/session/epoch +
+/// server policy version + explicit disclosure approval. No sync opt-in reuse.
+class AiTextGrant {
+  AiTextGrant._(
+    this._owner,
+    this.id,
+    this.task,
+    this.text,
+    this._user,
+    this._session,
+    this._epoch,
+    this._policy,
+  );
+  final Object _owner;
+  final String id, text, _user, _session, _policy;
+  final Object _epoch;
+  final AiTextTask task;
+  Future<Object?>? _result;
+}
+
+class AiGatewayClient {
+  AiGatewayClient({
+    required this.enabled,
+    required this.endpoint,
+    required this.publishableKey,
+    required this.client,
+    required this.session,
+    required this.epoch,
+    required this.isWiping,
+  });
+  final bool enabled;
+  final Uri endpoint;
+  final String
+  publishableKey; // Supabase public key, never a model provider key.
+  final http.Client client;
+  final AiGatewaySession? Function() session;
+  final Object Function() epoch;
+  final bool Function() isWiping;
+  final Object _owner = Object();
+  static const consentVersion = 'ai-text-v1';
+
+  AiGatewaySession _current() {
+    if (!enabled || endpoint.scheme != 'https' || publishableKey.isEmpty) {
+      throw const AiGatewayException('disabled');
+    }
+    final s = session();
+    if (s == null ||
+        s.userId.isEmpty ||
+        s.sessionId.isEmpty ||
+        s.accessToken.isEmpty) {
+      throw const AiGatewayException('signed_out');
+    }
+    if (isWiping()) throw const AiGatewayException('owner_changed');
+    return s;
+  }
+
+  void _check(AiGatewaySession owner, Object revision) {
+    final now = _current();
+    if (now.userId != owner.userId ||
+        now.sessionId != owner.sessionId ||
+        !identical(epoch(), revision)) {
+      throw const AiGatewayException('owner_changed');
+    }
+  }
+
+  Future<AiTextGrant> prepare(
+    AiTextTask task,
+    String text, {
+    required Future<bool> Function(AiTextDisclosure) approve,
+  }) async {
+    final owner = _current();
+    final revision = epoch();
+    if (text.trim().isEmpty || utf8.encode(text).length > 16384) {
+      throw const AiGatewayException('input_limit');
+    }
+    // Metadata only: the selected text has not left the device at this stage.
+    final raw = await _http('GET', owner);
+    _check(owner, revision);
+    if (raw is! Map<String, dynamic> ||
+        raw['consentVersion'] != consentVersion ||
+        raw['policyVersion'] is! String ||
+        raw['provider'] is! String ||
+        raw['model'] is! String ||
+        raw['dailyRequests'] is! int ||
+        raw['maxInputBytes'] is! int ||
+        (raw['dailyRequests'] as int) <= 0 ||
+        (raw['maxInputBytes'] as int) <= 0 ||
+        (raw['policyVersion'] as String).isEmpty ||
+        (raw['provider'] as String).isEmpty ||
+        (raw['model'] as String).isEmpty) {
+      throw const AiGatewayException('unavailable');
+    }
+    if (utf8.encode(text).length > (raw['maxInputBytes'] as int)) {
+      throw const AiGatewayException('input_limit');
+    }
+    final allowed = await approve(
+      AiTextDisclosure(
+        task,
+        text,
+        raw['provider'] as String,
+        raw['model'] as String,
+        raw['dailyRequests'] as int,
+      ),
+    );
+    _check(owner, revision);
+    if (!allowed) throw const AiGatewayException('consent_required');
+    return AiTextGrant._(
+      _owner,
+      const Uuid().v4(),
+      task,
+      text,
+      owner.userId,
+      owner.sessionId,
+      revision,
+      raw['policyVersion'] as String,
+    );
+  }
+
+  void checkGrant(AiTextGrant grant, AiTextTask task, String text) {
+    final owner = _current();
+    _check(owner, grant._epoch);
+    if (!identical(grant._owner, _owner) ||
+        grant._user != owner.userId ||
+        grant._session != owner.sessionId ||
+        grant.task != task ||
+        grant.text != text) {
+      throw const AiGatewayException('consent_changed');
+    }
+  }
+
+  Future<Object?> execute(AiTextGrant grant, AiTextTask task, String text) {
+    checkGrant(grant, task, text);
+    final owner = _current();
+    // Both double taps and a later reuse share the same terminal Future/id.
+    // Timeout does not mint a new id or silently retry a potentially billed call.
+    return grant._result ??= _execute(grant, owner);
+  }
+
+  Future<Object?> _execute(AiTextGrant grant, AiGatewaySession owner) async {
+    final raw = await _http(
+      'POST',
+      owner,
+      body: {
+        'id': grant.id,
+        'task': grant.task.wire,
+        'text': grant.text,
+        'consentVersion': consentVersion,
+        'policyVersion': grant._policy,
+      },
+    );
+    _check(owner, grant._epoch);
+    if (raw is! Map<String, dynamic> ||
+        raw['id'] != grant.id ||
+        !raw.containsKey('result')) {
+      throw const AiGatewayException('unavailable');
+    }
+    return raw['result'];
+  }
+
+  Future<Object?> _http(
+    String method,
+    AiGatewaySession owner, {
+    Object? body,
+  }) async {
+    try {
+      return await _httpOnce(
+        method,
+        owner,
+        body: body,
+      ).timeout(const Duration(seconds: 35));
+    } on AiGatewayException {
+      rethrow;
+    } catch (_) {
+      throw const AiGatewayException('unavailable');
+    }
+  }
+
+  Future<Object?> _httpOnce(
+    String method,
+    AiGatewaySession owner, {
+    Object? body,
+  }) async {
+    try {
+      final request = http.Request(method, endpoint)..followRedirects = false;
+      request.headers.addAll({
+        'Authorization': 'Bearer ${owner.accessToken}',
+        'apikey': publishableKey,
+        'Content-Type': 'application/json',
+      });
+      if (body != null) request.body = jsonEncode(body);
+      final response = await client
+          .send(request)
+          .timeout(const Duration(seconds: 35));
+      if (response.statusCode != 200) {
+        await response.stream.drain<void>().timeout(const Duration(seconds: 2));
+        throw AiGatewayException(switch (response.statusCode) {
+          401 => 'signed_out',
+          409 => 'request_conflict',
+          429 => 'limit',
+          _ => 'unavailable',
+        });
+      }
+      final bytes = <int>[];
+      await for (final chunk in response.stream.timeout(
+        const Duration(seconds: 5),
+      )) {
+        if (bytes.length + chunk.length > 65536) {
+          throw const AiGatewayException('unavailable');
+        }
+        bytes.addAll(chunk);
+      }
+      return jsonDecode(utf8.decode(bytes));
+    } on AiGatewayException {
+      rethrow;
+    } catch (_) {
+      throw const AiGatewayException('unavailable');
+    }
+  }
+}

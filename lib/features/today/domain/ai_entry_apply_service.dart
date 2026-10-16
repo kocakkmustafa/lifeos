@@ -1,3 +1,4 @@
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/core/validation/data_validator.dart';
 import 'package:lifeos/features/education/domain/services/study_log_service.dart';
@@ -17,65 +18,84 @@ class AiEntryApplyService {
 
   /// Apply all actions from a parse result inside a transaction.
   /// Returns the count of successfully applied actions.
-  Future<int> apply(AiParseResult result) async {
-    return _db.transaction(() async {
-      int applied = 0;
-      final appliedActions = <AiAction>[];
+  Future<int> apply(
+    AiParseResult result, {
+    void Function()? checkCurrent,
+  }) async {
+    return BackupLifecycle.run((operation) async {
+      void check() {
+        operation.checkCurrent();
+        checkCurrent?.call();
+      }
 
-      for (final action in result.actions) {
-        try {
-          switch (action.type) {
-            case 'health_log':
-              await _applyHealthLog(action);
-              applied++;
-              appliedActions.add(action);
-              break;
-            case 'education_log':
-              await _applyEducationLog(action);
-              applied++;
-              appliedActions.add(action);
-              break;
-            case 'finance_tx':
-              await _applyFinanceTx(action);
-              applied++;
-              appliedActions.add(action);
-              break;
-            case 'life_alignment':
-              await _applyLifeAlignment(action);
-              applied++;
-              appliedActions.add(action);
-              break;
-            case 'unknown':
-              break;
+      check();
+      return _db.transaction(() async {
+        check();
+        int applied = 0;
+        final appliedActions = <AiAction>[];
+
+        for (final action in result.actions) {
+          check();
+          try {
+            switch (action.type) {
+              case 'health_log':
+                await _applyHealthLog(action);
+                applied++;
+                appliedActions.add(action);
+                break;
+              case 'education_log':
+                await _applyEducationLog(action);
+                applied++;
+                appliedActions.add(action);
+                break;
+              case 'finance_tx':
+                await _applyFinanceTx(action);
+                applied++;
+                appliedActions.add(action);
+                break;
+              case 'life_alignment':
+                await _applyLifeAlignment(action);
+                applied++;
+                appliedActions.add(action);
+                break;
+              case 'unknown':
+                break;
+            }
+          } on ValidationException {
+            // Invalid data — skip this action, continue with others
+            rethrow;
+          } catch (_) {
+            // DB error — skip but don't break the batch
           }
-        } on ValidationException {
-          // Invalid data — skip this action, continue with others
-          rethrow;
-        } catch (_) {
-          // DB error — skip but don't break the batch
+          check(); // Outside catch: revocation rolls back the transaction.
         }
-      }
 
-      if (applied > 0) {
-        // Denetim düzeltmesi: eskiden TÜM aksiyonlar veriliyordu; yazılamayan
-        // (ör. konusuz eğitim kaydı) aksiyon da günü "eğitim girildi" diye
-        // işaretliyordu. Yalnız GERÇEKTEN uygulananlar sayılır.
-        await _ensureDailyEntry(appliedActions);
-      }
+        if (applied > 0) {
+          // Denetim düzeltmesi: eskiden TÜM aksiyonlar veriliyordu; yazılamayan
+          // (ör. konusuz eğitim kaydı) aksiyon da günü "eğitim girildi" diye
+          // işaretliyordu. Yalnız GERÇEKTEN uygulananlar sayılır.
+          await _ensureDailyEntry(appliedActions);
+        }
 
-      return applied;
+        check();
+        return applied;
+      });
     });
   }
 
   Future<void> _applyHealthLog(AiAction action) async {
     final dateStr = action.date.isNotEmpty ? action.date : _todayStr();
-    final cal = action.calories ?? 0;
-    final prot = action.proteinG ?? 0;
-    final carb = action.carbsG ?? 0;
-    final fat = action.fatsG ?? 0;
-    final water = action.waterMl ?? 0;
-    final sleep = action.sleepHours ?? 0.0;
-    final cardio = action.cardioMinutes ?? 0;
+    // AI may omit fields. Preserve existing manual data, identity and timestamps.
+    final existing = await (_db.select(
+      _db.healthDailyLogs,
+    )..where((t) => t.date.equals(dateStr))).getSingleOrNull();
+    final cal = action.calories ?? existing?.caloriesConsumed ?? 0;
+    final prot = action.proteinG ?? existing?.protein ?? 0;
+    final carb = action.carbsG ?? existing?.carbs ?? 0;
+    final fat = action.fatsG ?? existing?.fats ?? 0;
+    final water = action.waterMl ?? existing?.waterMl ?? 0;
+    final sleep = action.sleepHours ?? existing?.sleepHours ?? 0.0;
+    final cardio = action.cardioMinutes ?? existing?.cardioMinutes ?? 0;
 
     DataValidator.healthLog(
       date: dateStr,
@@ -88,7 +108,9 @@ class AiEntryApplyService {
       cardioMinutes: cardio,
     );
 
-    await _db.into(_db.healthDailyLogs).insertOnConflictUpdate(
+    await _db
+        .into(_db.healthDailyLogs)
+        .insertOnConflictUpdate(
           HealthDailyLogsCompanion.insert(
             date: dateStr,
             caloriesConsumed: cal,
@@ -97,11 +119,15 @@ class AiEntryApplyService {
             fats: fat,
             waterMl: water,
             sleepHours: sleep,
-            workoutCompleted: action.workoutCompleted ?? false,
+            workoutCompleted:
+                action.workoutCompleted ?? existing?.workoutCompleted ?? false,
             cardioMinutes: cardio,
-            stretchCompleted: false,
-            id: DateTime.now().millisecondsSinceEpoch.toString(),
-            createdAt: DateTime.now(),
+            stretchCompleted:
+                action.stretchCompleted ?? existing?.stretchCompleted ?? false,
+            id:
+                existing?.id ??
+                DateTime.now().millisecondsSinceEpoch.toString(),
+            createdAt: existing?.createdAt ?? DateTime.now(),
             updatedAt: DateTime.now(),
           ),
         );
@@ -151,7 +177,9 @@ class AiEntryApplyService {
       category: cat,
     );
 
-    await _db.into(_db.financeTransactions).insert(
+    await _db
+        .into(_db.financeTransactions)
+        .insert(
           FinanceTransactionsCompanion.insert(
             id: DateTime.now().millisecondsSinceEpoch.toString(),
             date: dateStr,
@@ -171,7 +199,9 @@ class AiEntryApplyService {
     DataValidator.date(dateStr, 'date');
     DataValidator.percentage(score, 'alignmentScore');
 
-    await _db.into(_db.dailyAlignmentLogs).insertOnConflictUpdate(
+    await _db
+        .into(_db.dailyAlignmentLogs)
+        .insertOnConflictUpdate(
           DailyAlignmentLogsCompanion.insert(
             id: DateTime.now().millisecondsSinceEpoch.toString(),
             date: dateStr,
@@ -190,12 +220,14 @@ class AiEntryApplyService {
     final hasFinance = actions.any((a) => a.type == 'finance_tx');
     final hasLife = actions.any((a) => a.type == 'life_alignment');
 
-    final existing = await (_db.select(_db.dailyEntries)
-          ..where((e) => e.date.equals(dateStr)))
-        .getSingleOrNull();
+    final existing = await (_db.select(
+      _db.dailyEntries,
+    )..where((e) => e.date.equals(dateStr))).getSingleOrNull();
 
     if (existing == null) {
-      await _db.into(_db.dailyEntries).insert(
+      await _db
+          .into(_db.dailyEntries)
+          .insert(
             DailyEntriesCompanion.insert(
               date: dateStr,
               hasHealthEntry: hasHealth,

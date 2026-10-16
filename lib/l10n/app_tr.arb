@@ -217,7 +217,7 @@
   "yourDataWhereTitle": "NEREDE DURUYOR",
   "yourDataWhereBody": "LifeOS kayıtları bu cihazda tutar. Bulut senkronunu açarsan desteklenen takip kayıtları hesabına da gönderilir. Depolama koruması platforma ve depolama türüne bağlıdır.",
   "yourDataAiTitle": "AI NE GÖRÜYOR",
-  "yourDataAiBody": "Uyumlu model hazırlandığında yerel AI cihazında çalışır. Model indirmeleri ve isteğe bağlı dış veri kaynakları ağ bağlantısı kullanır. Kullanılabilirlik cihazına ve ayarlarına bağlıdır.",
+  "yourDataAiBody": "Çevrimiçi AI, her istek için ayrı onayda gösterilen metni ve gerekiyorsa yerel referans tarihini alır. Onayda sağlayıcı ve model belirtilir. Kayıt geçmişiniz, fotoğraflarınız ve sesiniz otomatik eklenmez. Manuel kayıt AI olmadan çevrimdışı çalışır.",
   "yourDataSyncTitle": "NE SENKRONLANIR — YALNIZ SEN AÇARSAN",
   "yourDataSyncBody": "Bulut senkronu, oturum açılmış bir hesap için sen etkinleştirene kadar kapalıdır. Desteklenen takip öğelerini ve kayıtlarını kapsar; tüm alanların eksiksiz yedeği değildir. Senkronu veya dış veri kaynaklarını açmadan önce gizlilik ayrıntılarını incele.",
   "yourDataProofTitle": "KENDİN DOĞRULA",
@@ -313,7 +313,7 @@
   "brainInsightHideWrong": "Yanlış · gizle",
   "brainMiniChartInsufficient": "yetersiz veri",
   "brainAskFieldHint": "Beynine bir soru sor…",
-  "brainAnswerNeedsModel": "Sohbet için cihaz-içi AI modeli gerekir (Ayarlar → \"Beyin AI'sını indir\"). O zamana dek yukarıdaki örüntüler, rutinlerini işaretledikçe verinden çıkan bağları gösterir.",
+  "brainAnswerNeedsModel": "AI kullanılamıyor. Kayıtlarınız ve yerel örüntüleriniz kullanılabilir.",
   "brainAnswerRoleTag": "BEYİN",
   "brainAnswerGroundedCells": "Dayandığı {count} hücre — yalnızca senin verin.",
   "@brainAnswerGroundedCells": {
@@ -4651,7 +4651,7 @@
       }
     }
   },
-  "aiJournalCloudDisabled": "Cihaz-içi AI henüz kurulu değil — Beyin Kurulumu'ndan modeli indir, bu özellik tamamen çevrimdışı çalışır. Hiçbir şey hiçbir yere gönderilmez.",
+  "aiJournalCloudDisabled": "AI etkin değil. Metniniz korundu; manuel giriş yapabilirsiniz.",
   "aiJournalStatusError": "Hata: {error}",
   "@aiJournalStatusError": {
     "placeholders": {
@@ -5186,7 +5186,7 @@
   "legalPrivacyS1P5": "• Finans: işlem, bütçe, hedef, abonelik kayıtları",
   "legalPrivacyS1P6": "• Yaşam: alışkanlık, journal, şükran, vizyon",
   "legalPrivacyS1P7": "• Tanılama: Sentry hata raporları yalnızca crash reporting seçeneğini açıkça etkinleştirirsen gönderilir. Kullanıcı ve e-posta alanları gönderimden önce kaldırılır; teknik cihaz, işletim sistemi ve hata bağlamı kalabilir.",
-  "legalPrivacyS1P8": "• AI: AI özellikleri desteklenen cihazlarda yerel işlem kullanabilir. Hangi verinin cihaz dışına aktarılabileceği, isteğe bağlı bulut senkronizasyonu ve tanılama seçimlerine göre aşağıda açıklanır.",
+  "legalPrivacyS1P8": "• AI: çevrimiçi metin işleme her istek için ayrı onay gerektirir. Onayda seçilen metin, varsa yerel referans tarihi, sağlayıcı ve model gösterilir. Bulut senkronizasyonu onayı AI paylaşımını kapsamaz.",
   "legalPrivacyS1P9": "• Teknik tanımlayıcı: rastgele cihaz kimliği, uygulama sürümü ve senkronizasyon durum bilgileri",
   "legalPrivacyS2Heading": "2. Veri depolama",
   "legalPrivacyS2P1": "Sağlık ve finans verilerin cihazda şifrelenmiş yerel depolarda tutulur (SQLCipher + Hive). İsteğe bağlı bulut senkronizasyonu varsayılan olarak kapalıdır.",
@@ -5198,7 +5198,7 @@
   "legalPrivacyS3P4": "• Apple App Store / Google Play Billing: abonelik yönetimi.",
   "legalPrivacyS3P5": "• Apple Health / Health Connect: sadece sen izin verirsen okunur.",
   "legalPrivacyS4Heading": "4. AI veri kullanımı",
-  "legalPrivacyS4P1": "AI özellikleri desteklenen cihazlarda yerel işlem kullanabilir. Bu politika, her AI veya destek özelliğinin her koşulda yalnız cihazda kalacağına dair mutlak bir söz vermez. İsteğe bağlı bulut senkronizasyonu veya tanılamayı etkinleştirdiğinde ilgili veri akışı yukarıdaki kapsamla sınırlıdır.",
+  "legalPrivacyS4P1": "Çevrimiçi AI kullanılabilir olduğunda, onaylanan metin kimlik doğrulamalı LifeOS geçidi üzerinden onayda belirtilen sağlayıcıya iletilir. Yalnız seçilen metin ve gerekli referans tarihi gönderilir; kayıt geçmişi, ses ve fotoğraflar otomatik eklenmez. Geçit; erişim ve kullanım kontrolü için istek kimliklerini, hesap/oturum kimliklerini, kota zamanlarını ve token/maliyet sayaçlarını saklar; ham metin ve model yanıtlarını kota defterine kaydetmez. Sağlayıcının işlemesi ilgili sağlayıcının geçerli koşullarına tabidir. Yerel manuel kayıt AI veya bulut senkronizasyonu gerektirmez.",
   "legalPrivacyS5Heading": "5. KVKK / GDPR hakların",
   "legalPrivacyS5P1": "KVKK ve GDPR çerçevesinde şu haklara sahipsin:",
   "legalPrivacyS5P2": "• Verilerine erişme ve kopyasını isteme (Ben → Dışa aktar)",
@@ -5612,5 +5612,13 @@
   "brainZReportUndoSaved": "Bu kaydı geri al",
   "brainZReportUndoScope": "Bu ekran açıkken ve kayıtlar değişmediyse bu kaydı geri alabilirsin.",
   "brainZReportReviewFailed": "Kaydetme veya geri alma tamamlanamadı. Mevcut veriler korundu. Yeniden önizle; kayıtlar değiştiyse asıl kaydı kontrol et.",
-  "brainZReportSaveUndone": "Bu kayıt geri alındı. Önceki kayıtların değişmedi."
+  "brainZReportSaveUndone": "Bu kayıt geri alındı. Önceki kayıtların değişmedi.",
+  "aiGatewayTitle": "ÇEVRİMİÇİ AI",
+  "aiGatewayDescription": "Çevrimiçi AI her metin için ayrı onay kullanır. Günlük limitler ve kullanılabilirlik sunucuda belirlenir. Manuel kayıt AI olmadan çalışır. Çevrimiçi AI şu anda kullanılamıyor.",
+  "aiGatewayUnavailable": "AI kullanılamıyor veya oturumunuzun kontrol edilmesi gerekiyor. Metniniz korundu. Manuel giriş yapabilirsiniz.",
+  "aiGatewayLimit": "AI kullanım sınırına ulaşıldı. Metniniz korundu. Manuel giriş yapabilirsiniz.",
+  "aiShareTitle": "Bu metin AI ile paylaşılsın mı?",
+  "aiShareBody": "Bu metin LifeOS üzerinden {provider} ({model}) sağlayıcısına gönderilecek. Başka kayıtlarınız, ses veya fotoğraf eklenmeyecek. Günlük sınır: {limit} AI isteği. Bulut senkronizasyonu ayrı bir tercihtir. Göndermeden önce aşağıdaki metni kontrol edin.",
+  "aiShareSend": "Bu metni gönder",
+  "aiAnswerQuestionOnly": "Yalnız sorunuza dayanır. Kayıtlı geçmişiniz paylaşılmadı."
 }

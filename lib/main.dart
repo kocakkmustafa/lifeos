@@ -29,8 +29,6 @@ import 'package:lifeos/app/di/private_data_erasure.dart';
 
 import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/data/brain_database_factory.dart';
-import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
-import 'package:lifeos/features/brain/integrations/flutter_gemma_local_ai_service.dart';
 import 'package:lifeos/features/brain/integrations/capture_services.dart';
 import 'package:lifeos/features/brain/integrations/record_audio_capture_service.dart';
 import 'package:lifeos/features/brain/integrations/image_picker_photo_capture_service.dart';
@@ -46,15 +44,6 @@ void healthPermissionsRationale() {
 }
 
 final kAppLaunchTime = DateTime.now();
-
-/// Cihaz-içi AI model profili — `--dart-define=GEMMA_PROFILE=basic|standard|full`.
-/// Boş → varsayılan **standard** (Gemma 4 E2B). Flagship'te tam çok-modlu (E4B +
-/// native ses) testi için `full`; ≤4GB cihaz için `basic` (1B). (İleride cihaz-RAM
-/// otomatik tiering'i bunun yerini alabilir.)
-const String _kGemmaProfile = String.fromEnvironment(
-  'GEMMA_PROFILE',
-  defaultValue: '',
-);
 
 /// Sentry DSN injected at build time via `--dart-define=SENTRY_DSN=<dsn>`.
 /// Empty string disables Sentry — used in CI / local dev so we don't pollute
@@ -142,12 +131,12 @@ Future<void> main() async {
     );
 
     // ── LifeOS v2 "beyin" entegrasyonu (additif + güvenli) ──
-    // Şifreli kalıcı beyin DB'si + cihaz-içi AI (flutter_gemma) override'ları.
+    // Şifreli kalıcı beyin DB'si. AI gateway ayrı, varsayılanı kapalı DI katmanında.
     // HER adım graceful: brain açılmazsa/AI init patlasa bile uygulama AÇILIR.
     //
     // v2 B4 (denetim 2026-07-29): eskiden üç ağır await SERİ koşuyordu —
     // initializeDateFormatting (tüm locale sembolleri) → beyin DB açılışı
-    // (keychain round-trip + SQLCipher SELECT 1) → FlutterGemma.initialize.
+    // (keychain round-trip + SQLCipher SELECT 1). Yerel model başlatılmaz.
     // İlk frame üçünün TOPLAMINI bekliyordu. Üçü birbirinden bağımsız →
     // paralel koşarlar; soğuk açılış en yavaş tekine iner. (Beynin runApp
     // SONRASINA tam ertelenmesi ayrı bir iş: override'lar container kurulumunda
@@ -172,17 +161,8 @@ Future<void> main() async {
           ),
         );
 
-        // 2) Cihaz-içi AI motorunu (flutter_gemma) DI'a tak. Stub-güvenli:
-        //    model/token yokken tüm çağrılar güvenli boş döner → override her
-        //    zaman güvenli (model indirmesi ileride lazy ensureReady ile olur).
-        brainOverrides.add(
-          localAiServiceProvider.overrideWith(
-            (ref) => FlutterGemmaLocalAiService(
-              credentialResolver: ref.read(providerCredentialResolverProvider),
-              profile: gemmaProfileFromName(_kGemmaProfile),
-            ),
-          ),
-        );
+        // AI uses the disabled-by-default gateway provider in app/di.
+        // No local model initialization, download or automatic document upload.
 
         // 2b) Gerçek cihaz YAKALAMA impl'lerini DI'a tak: sesli Z-rapor (kayıt +
         //     STT) + yemek fotoğrafı. Stub-güvenli: izin reddi/iptal → null döner,
@@ -215,23 +195,7 @@ Future<void> main() async {
       }
     }
 
-    // flutter_gemma çalışma zamanını boot'ta BİR KEZ başlat. Init yalnız servis
-    // kaydı yapar; model indirmez. try/catch
-    // ile sarılı — başarısızlık uygulamayı engellemez.
-    Future<void> initGemma() async {
-      try {
-        await initializeLifeOsGemmaRuntime();
-      } catch (e, s) {
-        ErrorHandler.handle(e, s);
-        if (kDebugMode) {
-          debugPrint('[Brain] FlutterGemma.initialize failed (graceful): $e');
-        }
-      }
-    }
-
-    // v2 B4: üç bağımsız hazırlık PARALEL — her biri kendi içinde graceful,
-    // Future.wait bu yüzden asla fırlatmaz.
-    await Future.wait([initLocaleData(), initBrainWiring(), initGemma()]);
+    await Future.wait([initLocaleData(), initBrainWiring()]);
 
     // ── Build provider tree and run app ──
     final container = ProviderContainer(

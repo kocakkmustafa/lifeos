@@ -1,3 +1,4 @@
+import 'package:lifeos/features/brain/brain_service.dart';
 import 'dart:async';
 
 import 'package:drift/native.dart';
@@ -96,6 +97,17 @@ void main() {
           return controller.history();
         }),
         localAiServiceProvider.overrideWithValue(ai),
+        // Explicit legacy fixture: this suite tests local inference/reset lifetimes.
+        // Production uses the separately consented gateway; its lifetimes are
+        // covered in ai_gateway_test, not silently routed through this fixture.
+        brainServiceProvider.overrideWith(
+          (ref) => BrainService(
+            repo: ref.watch(brainRepositoryProvider),
+            index: ref.watch(semanticIndexProvider),
+            ai: ref.watch(localAiServiceProvider),
+            checkCurrent: ref.watch(brainSessionProvider).checkCurrent,
+          ),
+        ),
         premiumServiceProvider.overrideWithValue(const _Entitled()),
         photoCaptureServiceProvider.overrideWithValue(_Photo()),
       ],

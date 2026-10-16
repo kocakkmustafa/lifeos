@@ -1,3 +1,5 @@
+import 'package:lifeos/core/services/ai_gateway.dart';
+import 'package:lifeos/shared/widgets/ai_text_sharing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/brain/presentation/brain_privacy_boundary.dart';
@@ -295,7 +297,23 @@ class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
     });
     BrainAnswer? result;
     try {
-      result = await ref.read(brainServiceProvider).answer(query);
+      final service = ref.read(brainServiceProvider);
+      if (service.gateway != null) {
+        final sharing = await requestAiTextSharing(
+          context,
+          ref,
+          AiTextTask.ask,
+          query,
+        );
+        if (!brainIsCurrent) return;
+        if (sharing == null) {
+          setState(() => _asking = false);
+          return;
+        }
+        result = await service.answerApproved(query, sharing);
+      } else {
+        result = await service.answer(query);
+      }
     } catch (_) {
       result = const BrainAnswer(text: '', usedCells: [], grounded: false);
     }
@@ -981,7 +999,7 @@ class _AnswerView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!answer.grounded) {
+    if (answer.text.trim().isEmpty) {
       return Container(
         width: double.infinity,
         padding: const EdgeInsets.all(16),
@@ -1021,9 +1039,11 @@ class _AnswerView extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          AppLocalizations.of(
-            context,
-          )!.brainAnswerGroundedCells(answer.usedCells.length),
+          answer.grounded
+              ? AppLocalizations.of(
+                  context,
+                )!.brainAnswerGroundedCells(answer.usedCells.length)
+              : AppLocalizations.of(context)!.aiAnswerQuestionOnly,
           style: LifeType.numCaption(context),
         ),
       ],
