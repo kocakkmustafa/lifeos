@@ -130,10 +130,17 @@ Mobile journal, metrics and question UI show fixed EN/TR review/no-retry message
 retain editable text and offer the existing manual-record path. Unknown upstream
 error text is never displayed. No UI action automatically quarantines or retries.
 
-Native build, physical device, camera/audio, actual IAP and real provider flows
-are UNRUN for this source slice. Earlier binaries/acceptances do not certify it.
-Store privacy answers must be reconciled with the final deployed configuration;
-no store answers, upload or publish action were performed here.
+Native synthetic acceptance for implementation `cefbc9aabdc84175e2ef26d8b63b8bb603c5b058`
+passed on 2026-10-16: one existing-Pods iOS simulator build, six real journal UI
+scenarios (decline, quota, review, no-retry, offline, owner-change late response)
+and fifteen client/service assertions, with eleven screenshots. HTTP responses
+and premium status were test doubles; databases were synthetic/in-memory. No
+production startup, user container, real provider, actual IAP or hardware claim
+is implied. The isolated test device was deleted and runtime lock released at
+11:20:21 UTC. This is a QA Runner.app, not a development IPA or store candidate.
+Physical device, camera/audio, actual IAP and real-provider flows remain UNRUN.
+Store privacy answers must match the eventual deployed configuration; no store
+answers, upload or publish action were performed here.
 
 ## Local verification
 
