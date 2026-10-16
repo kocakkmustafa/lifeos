@@ -25,8 +25,9 @@ final brainModelStatusProvider =
       return (available: available, model: model);
     });
 
-/// Beyne kaç bilgi hücresi işlendiğini sayan FutureProvider.
-final brainCellCountProvider = FutureProvider<int>(
+/// Beyne kaç bilgi hücresi işlendiğini sayar. Ekran kapandıktan sonra
+/// önbelleği bırakır: kurulum/yakalama/silme repository kimliğini değiştirmez.
+final brainCellCountProvider = FutureProvider.autoDispose<int>(
   (ref) async => ref.watch(brainRepositoryProvider).cellCount(),
 );
 
