@@ -16,6 +16,8 @@ import 'package:lifeos/features/brain/presentation/z_report_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 
+import '../../../integration_test/helpers/enter_text_with_focus.dart';
+
 class _Premium extends PremiumService {
   const _Premium();
   @override
@@ -144,7 +146,7 @@ void main() {
     }
 
     Future<void> preview(WidgetTester tester, AppLocalizations l10n) async {
-      await tester.enterText(find.byType(TextField), 'SYNTHETIC DAY');
+      await enterTextWithFocus(tester, find.byType(TextField), 'SYNTHETIC DAY');
       await tap(tester, l10n.brainZReportTitle);
       await waitFor(
         tester,
@@ -168,7 +170,11 @@ void main() {
         expect(await f.repo.cellCount(), 1);
         expect(await f.index.size(), 1);
         expect(find.text('2000 ml'), findsOneWidget);
-        await tester.enterText(find.byType(TextField), 'EDITED SYNTHETIC DAY');
+        await enterTextWithFocus(
+          tester,
+          find.byType(TextField),
+          'EDITED SYNTHETIC DAY',
+        );
         await tester.pump();
         expect(find.text(l10n.brainZReportConfirmSelected), findsNothing);
         expect(await f.repo.cellCount(), 1);
