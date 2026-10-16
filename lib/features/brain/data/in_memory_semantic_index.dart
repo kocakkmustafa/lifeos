@@ -23,10 +23,19 @@ class InMemorySemanticIndex implements SemanticIndex {
 
   @override
   Future<List<ScoredId>> nearest(List<double> query, {int k = 8}) async {
-    final scored = _vectors.entries
-        .map((e) => ScoredId(e.key, cosineSimilarity(query, e.value)))
-        .toList()
-      ..sort((a, b) => b.score.compareTo(a.score));
+    if (k <= 0 || !isUsableEmbeddingVector(query)) return const [];
+    final scored =
+        _vectors.entries
+            .where(
+              (entry) =>
+                  isUsableEmbeddingVector(entry.value, dimension: query.length),
+            )
+            .map(
+              (entry) =>
+                  ScoredId(entry.key, cosineSimilarity(query, entry.value)),
+            )
+            .toList()
+          ..sort((a, b) => b.score.compareTo(a.score));
     return scored.take(k).toList();
   }
 }

@@ -254,7 +254,8 @@ PreferredBackend lifeOsBackendFor(
 /// [activeModel]/[isAvailable] yalnızca model gerçekten indirilmiş+yüklenmişse
 /// hazır raporlar. Motor yokken tüm çağrılar güvenli boş döner ([LocalAiServiceStub]
 /// davranışı korunur) — asla patlamaz.
-class FlutterGemmaLocalAiService implements LocalAiService {
+class FlutterGemmaLocalAiService
+    implements LocalAiService, PurposefulEmbeddingService {
   final ProviderCredentialResolver _credentialResolver;
   final Future<bool> Function()? _installedProbe;
   final Future<void> Function(String token)? _downloadInitializer;
@@ -307,6 +308,7 @@ class FlutterGemmaLocalAiService implements LocalAiService {
     ActiveGemmaModelLoader? loadActiveModel,
     GatedGemmaModelInstaller? installModelForDownload,
     GatedGemmaEmbedderInstaller? installEmbedderForDownload,
+    EmbeddingModel? loadedEmbedder,
     bool Function()? downloadConsent,
     this.profile = GemmaModelProfile.standard,
     this.fallbackProfile = GemmaModelProfile.basic,
@@ -317,6 +319,7 @@ class FlutterGemmaLocalAiService implements LocalAiService {
        _activeModelLoader = loadActiveModel,
        _gatedModelInstaller = installModelForDownload,
        _gatedEmbedderInstaller = installEmbedderForDownload,
+       _embeddingModel = loadedEmbedder,
        _downloadConsent = downloadConsent ?? hasDownloadConsent,
        _usesInjectedModelSeams =
            isModelInstalled != null || initializeForDownload != null,
@@ -708,7 +711,14 @@ class FlutterGemmaLocalAiService implements LocalAiService {
   }
 
   @override
-  Future<List<double>> embed(String text) async {
+  Future<List<double>> embed(String text) =>
+      embedFor(text, purpose: EmbeddingPurpose.document);
+
+  @override
+  Future<List<double>> embedFor(
+    String text, {
+    required EmbeddingPurpose purpose,
+  }) async {
     // Pasif embed() model indirme/yükleme ASLA tetiklemez: embedder hazır
     // değilse sadece boş dön. (Eski arka-plan unawaited(ensureReady()) kickoff'u
     // iOS sim'de multi-GB Gemma indirmesini başlatıp ilk-açılışı kilitliyordu —
@@ -722,12 +732,14 @@ class FlutterGemmaLocalAiService implements LocalAiService {
       return const [];
     }
     try {
-      // EmbeddingGemma 300M ile tek metin → 768-dim vektör. Belge indeksleme
-      // için retrievalDocument prefix'i (sorgu tarafı retrievalQuery kullanmalı;
-      // üst-katman RAG indeksleme bu varsayılanla çağırır).
+      // The locked SDK adds the canonical prefix exactly once. Keep raw text
+      // unchanged here; query and document tasks are intentionally distinct.
       final vector = await embedder.generateEmbedding(
         text,
-        taskType: TaskType.retrievalDocument,
+        taskType: switch (purpose) {
+          EmbeddingPurpose.document => TaskType.retrievalDocument,
+          EmbeddingPurpose.query => TaskType.retrievalQuery,
+        },
       );
       return vector;
     } catch (_) {
