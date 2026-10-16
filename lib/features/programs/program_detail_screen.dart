@@ -34,10 +34,14 @@ final _programDetailProvider = FutureProvider.autoDispose
       final enrollments = await repo.allEnrollments();
       ProgramEnrollment? mine;
       for (final e in enrollments) {
-        if (e.programId == id && e.status != 'abandoned') {
+        if (e.programId != id || e.status == 'abandoned') continue;
+        mine ??= e;
+        // SQLite createdAt ties can put completed history before the fresh run.
+        if (e.status == 'active') {
           mine = e;
           break;
         }
+        if (e.status == 'paused' && mine.status != 'paused') mine = e;
       }
       return _ProgramDetailBundle(
         program: program,
@@ -234,7 +238,7 @@ class ProgramDetailScreen extends ConsumerWidget {
                   completedDaysCount: completedDays.length,
                   onCreateRoutine: () => context.push('/routines/new'),
                   onRestart: () async {
-                    await ref.read(programsRepositoryProvider).enroll(p.id);
+                    await ref.read(programsRepositoryProvider).restart(p.id);
                     // ignore: unused_result
                     ref.refresh(_programDetailProvider(programId));
                     if (!context.mounted) return;

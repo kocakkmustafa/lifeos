@@ -29,7 +29,7 @@ import 'package:lifeos/features/templates/models/preset_template.dart';
 /// public surface — they will extend the optional parameters here.
 class RoutineRepository {
   RoutineRepository(this._db, {Uuid? uuid, this.onMutated})
-      : _uuid = uuid ?? const Uuid();
+    : _uuid = uuid ?? const Uuid();
 
   final AppDatabase _db;
   final Uuid _uuid;
@@ -56,6 +56,38 @@ class RoutineRepository {
   ///
   /// Returns the id of the newly inserted routine.
   Future<String> createFromTemplate(PresetTemplate t) async {
+    final id = await _insertFromTemplate(t);
+    onMutated?.call();
+    return id;
+  }
+
+  /// Automatic/retried suggestions reuse an active template-backed routine,
+  /// preserving its user edits. Explicit library copies may still be created.
+  Future<bool> ensureFromTemplate(PresetTemplate t) async {
+    final created = await _db.transaction(() async {
+      final active = await (_db.select(
+        _db.routines,
+      )..where((r) => r.deletedAt.isNull())).get();
+      for (final row in active) {
+        try {
+          final metadata = jsonDecode(row.metadataJson);
+          if (metadata is Map &&
+              metadata['templateSource'] is Map &&
+              metadata['templateSource']['templateId'] == t.id) {
+            return false;
+          }
+        } on FormatException {
+          // Malformed older metadata cannot identify a matching template.
+        }
+      }
+      await _insertFromTemplate(t);
+      return true;
+    });
+    if (created) onMutated?.call();
+    return created;
+  }
+
+  Future<String> _insertFromTemplate(PresetTemplate t) async {
     final now = DateTime.now().toUtc();
     final id = _uuid.v4();
 
@@ -67,7 +99,9 @@ class RoutineRepository {
       if (t.metadata.isNotEmpty) ...t.metadata,
     };
 
-    await _db.into(_db.routines).insert(
+    await _db
+        .into(_db.routines)
+        .insert(
           RoutinesCompanion.insert(
             id: id,
             moduleType: _moduleTypeForDomain(t.domain),
@@ -77,13 +111,14 @@ class RoutineRepository {
             // Kind-streak by default — Gentler Streak / 2026 trend. Strict
             // streak is opt-in via Settings later.
             streakType: const Value('flexible'),
-            metadataJson: Value(jsonEncode({'templateSource': templateMetadata})),
+            metadataJson: Value(
+              jsonEncode({'templateSource': templateMetadata}),
+            ),
             createdAt: now,
             updatedAt: now,
           ),
         );
 
-    onMutated?.call();
     return id;
   }
 
@@ -111,7 +146,9 @@ class RoutineRepository {
     final now = DateTime.now().toUtc();
     final id = _uuid.v4();
 
-    await _db.into(_db.routines).insert(
+    await _db
+        .into(_db.routines)
+        .insert(
           RoutinesCompanion.insert(
             id: id,
             moduleType: moduleType,
@@ -153,12 +190,14 @@ class RoutineRepository {
   Future<int> countCompletedOn(DateTime day) async {
     final dateStr =
         '${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
-    final rows = await (_db.select(_db.routineLogs)
-          ..where((l) =>
-              l.date.equals(dateStr) &
-              l.completed.equals(true) &
-              l.deletedAt.isNull()))
-        .get();
+    final rows =
+        await (_db.select(_db.routineLogs)..where(
+              (l) =>
+                  l.date.equals(dateStr) &
+                  l.completed.equals(true) &
+                  l.deletedAt.isNull(),
+            ))
+            .get();
     return rows.map((r) => r.routineId).toSet().length;
   }
 
@@ -186,7 +225,9 @@ class RoutineRepository {
     final dateStr =
         '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 
-    await _db.into(_db.routineLogs).insert(
+    await _db
+        .into(_db.routineLogs)
+        .insert(
           RoutineLogsCompanion.insert(
             id: _uuid.v4(),
             routineId: routineId,
@@ -207,13 +248,18 @@ class RoutineRepository {
   /// düşer. Seri/güç hesabında gün eksen dışı olur (ceza yok) ve gün-sonu
   /// "missed" tespitinden ayrışır. Aynı güne daha sonra markCompleted
   /// çağrılırsa okuma tarafı kuralı gereği completion kazanır.
-  Future<void> markSkipped(String routineId, DateTime date,
-      {String? note}) async {
+  Future<void> markSkipped(
+    String routineId,
+    DateTime date, {
+    String? note,
+  }) async {
     final now = DateTime.now().toUtc();
     final dateStr =
         '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 
-    await _db.into(_db.routineLogs).insert(
+    await _db
+        .into(_db.routineLogs)
+        .insert(
           RoutineLogsCompanion.insert(
             id: _uuid.v4(),
             routineId: routineId,
@@ -238,10 +284,11 @@ class RoutineRepository {
 
   /// Fetch a single routine by id (or null if soft-deleted / missing).
   Future<Routine?> byId(String id) async {
-    final row = await (_db.select(_db.routines)
-          ..where((r) => r.id.equals(id) & r.deletedAt.isNull())
-          ..limit(1))
-        .getSingleOrNull();
+    final row =
+        await (_db.select(_db.routines)
+              ..where((r) => r.id.equals(id) & r.deletedAt.isNull())
+              ..limit(1))
+            .getSingleOrNull();
     if (row == null) return null;
     return RoutineMapper.fromData(row);
   }
@@ -257,10 +304,12 @@ class RoutineRepository {
     final sinceStr =
         '${since.year}-${since.month.toString().padLeft(2, '0')}-${since.day.toString().padLeft(2, '0')}';
     final query = _db.select(_db.routineLogs)
-      ..where((l) =>
-          l.routineId.equals(routineId) &
-          l.deletedAt.isNull() &
-          l.date.isBiggerOrEqualValue(sinceStr))
+      ..where(
+        (l) =>
+            l.routineId.equals(routineId) &
+            l.deletedAt.isNull() &
+            l.date.isBiggerOrEqualValue(sinceStr),
+      )
       ..orderBy([(l) => OrderingTerm.asc(l.date)]);
     final rows = await query.get();
     return rows.map(RoutineLogMapper.fromData).toList();
@@ -285,28 +334,31 @@ class RoutineRepository {
     Map<String, dynamic>? metadata,
   }) async {
     final now = DateTime.now().toUtc();
-    await (_db.update(_db.routines)..where((r) => r.id.equals(routineId)))
-        .write(RoutinesCompanion(
-      name: name == null ? const Value.absent() : Value(name),
-      moduleType:
-          moduleType == null ? const Value.absent() : Value(moduleType),
-      frequency:
-          frequency == null ? const Value.absent() : Value(frequency),
-      frequencyType: frequencyType == null
-          ? const Value.absent()
-          : Value(frequencyType),
-      specificDays: specificDays == null
-          ? const Value.absent()
-          : Value(jsonEncode(specificDays)),
-      critical:
-          critical == null ? const Value.absent() : Value(critical),
-      streakType:
-          streakType == null ? const Value.absent() : Value(streakType),
-      metadataJson: metadata == null
-          ? const Value.absent()
-          : Value(jsonEncode(metadata)),
-      updatedAt: Value(now),
-    ));
+    await (_db.update(
+      _db.routines,
+    )..where((r) => r.id.equals(routineId))).write(
+      RoutinesCompanion(
+        name: name == null ? const Value.absent() : Value(name),
+        moduleType: moduleType == null
+            ? const Value.absent()
+            : Value(moduleType),
+        frequency: frequency == null ? const Value.absent() : Value(frequency),
+        frequencyType: frequencyType == null
+            ? const Value.absent()
+            : Value(frequencyType),
+        specificDays: specificDays == null
+            ? const Value.absent()
+            : Value(jsonEncode(specificDays)),
+        critical: critical == null ? const Value.absent() : Value(critical),
+        streakType: streakType == null
+            ? const Value.absent()
+            : Value(streakType),
+        metadataJson: metadata == null
+            ? const Value.absent()
+            : Value(jsonEncode(metadata)),
+        updatedAt: Value(now),
+      ),
+    );
 
     onMutated?.call();
   }
@@ -314,10 +366,11 @@ class RoutineRepository {
   /// Read the raw `metadataJson` for a routine, decoded into a map.
   /// Returns an empty map if missing/malformed so callers can index safely.
   Future<Map<String, dynamic>> metadataFor(String routineId) async {
-    final row = await (_db.select(_db.routines)
-          ..where((r) => r.id.equals(routineId))
-          ..limit(1))
-        .getSingleOrNull();
+    final row =
+        await (_db.select(_db.routines)
+              ..where((r) => r.id.equals(routineId))
+              ..limit(1))
+            .getSingleOrNull();
     if (row == null) return {};
     try {
       final decoded = jsonDecode(row.metadataJson);
@@ -331,10 +384,7 @@ class RoutineRepository {
   Future<void> softDelete(String routineId) async {
     final now = DateTime.now().toUtc();
     await (_db.update(_db.routines)..where((r) => r.id.equals(routineId)))
-        .write(RoutinesCompanion(
-      deletedAt: Value(now),
-      updatedAt: Value(now),
-    ));
+        .write(RoutinesCompanion(deletedAt: Value(now), updatedAt: Value(now)));
 
     onMutated?.call();
   }

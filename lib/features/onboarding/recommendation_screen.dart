@@ -448,6 +448,7 @@ class _RecommendationScreenState extends ConsumerState<RecommendationScreen> {
     OnboardingRecommendation rec,
     List<PresetTemplate> templates,
   ) async {
+    if (_adding) return;
     setState(() => _adding = true);
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
@@ -456,8 +457,7 @@ class _RecommendationScreenState extends ConsumerState<RecommendationScreen> {
     var added = 0;
     try {
       for (final t in templates) {
-        await routineRepo.createFromTemplate(t);
-        added++;
+        if (await routineRepo.ensureFromTemplate(t)) added++;
       }
       if (rec.programId != null) {
         await programsRepo.enroll(rec.programId!);
