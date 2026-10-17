@@ -174,6 +174,7 @@ class TrackerDetailScreen extends ConsumerWidget {
     DateTime selectedDate = entry == null ? DateTime.now() : entry.occurredAt;
     bool boolValue = entry?.valueBool ?? ((entry?.value ?? 0) > 0);
     double scaleValue = entry?.valueNum ?? tracker.scaleMin ?? 0.0;
+    String? valueError;
 
     final saved = await showModalBottomSheet<bool>(
       context: context,
@@ -274,7 +275,13 @@ class TrackerDetailScreen extends ConsumerWidget {
                               signed: true,
                               decimal: true,
                             ),
+                      onChanged: (_) {
+                        if (valueError != null) {
+                          setState(() => valueError = null);
+                        }
+                      },
                       decoration: InputDecoration(
+                        errorText: valueError,
                         labelText: isText
                             ? l10n.trackerDetailEntryFieldText
                             : (tracker.unit.isEmpty
@@ -305,7 +312,18 @@ class TrackerDetailScreen extends ConsumerWidget {
                       Expanded(
                         child: FilledButton(
                           key: const Key('entry_save_button'),
-                          onPressed: () => Navigator.pop(context, true),
+                          onPressed: () {
+                            if (!isBoolean &&
+                                !isText &&
+                                !isScale &&
+                                _parseNumber(valueController.text) == null) {
+                              setState(
+                                () => valueError = l10n.quickAddInvalidNumber,
+                              );
+                              return;
+                            }
+                            Navigator.pop(context, true);
+                          },
                           child: Text(l10n.trackerDetailButtonSave),
                         ),
                       ),
@@ -365,7 +383,8 @@ class TrackerDetailScreen extends ConsumerWidget {
   ) {
     switch (tracker.valueType) {
       case TrackerValueType.boolean:
-        return entry.valueBool == true
+        // Older quick-add records stored booleans as numeric 1/0.
+        return (entry.valueBool ?? (entry.value > 0))
             ? l10n.trackerDetailValueDone
             : l10n.trackerDetailValueNotDone;
       case TrackerValueType.text:
@@ -398,7 +417,8 @@ class TrackerDetailScreen extends ConsumerWidget {
 
   double? _parseNumber(String input) {
     final normalized = input.trim().replaceAll(',', '.');
-    return double.tryParse(normalized);
+    final value = double.tryParse(normalized);
+    return value != null && value.isFinite ? value : null;
   }
 
   String _formatDateTime(DateTime dt) {
