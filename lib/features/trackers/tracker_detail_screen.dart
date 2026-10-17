@@ -175,8 +175,47 @@ class TrackerDetailScreen extends ConsumerWidget {
     bool boolValue = entry?.valueBool ?? ((entry?.value ?? 0) > 0);
     double scaleValue = entry?.valueNum ?? tracker.scaleMin ?? 0.0;
     String? valueError;
+    String? saveError;
+    var saving = false;
 
-    final saved = await showModalBottomSheet<bool>(
+    Future<void> saveEntry() async {
+      double? valueNum;
+      bool? valueBool;
+      String? valueText;
+      if (isBoolean) {
+        valueBool = boolValue;
+      } else if (isText) {
+        valueText = valueController.text.trim();
+      } else if (isScale) {
+        valueNum = scaleValue;
+      } else {
+        valueNum = _parseNumber(valueController.text);
+      }
+      if (entry == null) {
+        await TrackerEntryWriter.addEntry(
+          trackerId: tracker.id,
+          occurredAt: selectedDate,
+          valueNum: valueNum,
+          valueBool: valueBool,
+          valueText: valueText,
+          note: noteController.text.trim(),
+        );
+      } else {
+        await TrackerEntryWriter.updateEntry(
+          id: entry.id,
+          trackerId: tracker.id,
+          occurredAt: selectedDate,
+          valueNum: valueNum,
+          valueBool: valueBool,
+          valueText: valueText,
+          note: noteController.text.trim(),
+          meta: entry.meta,
+          createdAtEpochMs: entry.createdAtEpochMs,
+        );
+      }
+    }
+
+    await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       builder: (context) {
@@ -299,6 +338,14 @@ class TrackerDetailScreen extends ConsumerWidget {
                       labelText: l10n.trackerDetailEntryFieldNote,
                     ),
                   ),
+                  if (saveError != null)
+                    Text(
+                      saveError!,
+                      key: const Key('entry_save_error'),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
                   const SizedBox(height: 16),
                   Row(
                     children: [
@@ -312,18 +359,40 @@ class TrackerDetailScreen extends ConsumerWidget {
                       Expanded(
                         child: FilledButton(
                           key: const Key('entry_save_button'),
-                          onPressed: () {
-                            if (!isBoolean &&
-                                !isText &&
-                                !isScale &&
-                                _parseNumber(valueController.text) == null) {
-                              setState(
-                                () => valueError = l10n.quickAddInvalidNumber,
-                              );
-                              return;
-                            }
-                            Navigator.pop(context, true);
-                          },
+                          onPressed: saving
+                              ? null
+                              : () async {
+                                  if (saving) return;
+                                  if (!isBoolean &&
+                                      !isText &&
+                                      !isScale &&
+                                      _parseNumber(valueController.text) ==
+                                          null) {
+                                    setState(
+                                      () => valueError =
+                                          l10n.quickAddInvalidNumber,
+                                    );
+                                    return;
+                                  }
+                                  setState(() {
+                                    saving = true;
+                                    saveError = null;
+                                  });
+                                  try {
+                                    await saveEntry();
+                                  } catch (_) {
+                                    if (context.mounted) {
+                                      setState(() {
+                                        saving = false;
+                                        saveError = l10n.categoriesActionFailed;
+                                      });
+                                    }
+                                    return;
+                                  }
+                                  if (!context.mounted) return;
+                                  ref.read(appRefreshProvider.notifier).bump();
+                                  Navigator.pop(context, true);
+                                },
                           child: Text(l10n.trackerDetailButtonSave),
                         ),
                       ),
@@ -337,43 +406,6 @@ class TrackerDetailScreen extends ConsumerWidget {
         );
       },
     );
-
-    if (saved != true) return;
-    double? valueNum;
-    bool? valueBool;
-    String? valueText;
-    if (isBoolean) {
-      valueBool = boolValue;
-    } else if (isText) {
-      valueText = valueController.text.trim();
-    } else if (isScale) {
-      valueNum = scaleValue;
-    } else {
-      valueNum = _parseNumber(valueController.text);
-    }
-
-    if (entry == null) {
-      await TrackerEntryWriter.addEntry(
-        trackerId: tracker.id,
-        occurredAt: selectedDate,
-        valueNum: valueNum,
-        valueBool: valueBool,
-        valueText: valueText,
-        note: noteController.text.trim(),
-      );
-    } else {
-      await TrackerEntryWriter.updateEntry(
-        id: entry.id,
-        trackerId: tracker.id,
-        occurredAt: selectedDate,
-        valueNum: valueNum,
-        valueBool: valueBool,
-        valueText: valueText,
-        note: noteController.text.trim(),
-        createdAtEpochMs: entry.createdAtEpochMs,
-      );
-    }
-    ref.read(appRefreshProvider.notifier).bump();
   }
 
   String _formatValue(

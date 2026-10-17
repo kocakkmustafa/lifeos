@@ -118,6 +118,8 @@ class SyncService {
   }
 
   static void stopBackground() {
+    _debounce?.cancel();
+    _debounce = null;
     _timer?.cancel();
     _timer = null;
     _started = false;
@@ -989,7 +991,10 @@ class SyncService {
         continue;
       }
       if (remoteRow == null) {
-        if (lastSync == 0 && !entry.isDeleted) {
+        // Absence is not a remote deletion for a record created after the
+        // last successful sync: it has not reached the server yet.
+        if (!entry.isDeleted &&
+            (lastSync == 0 || entry.createdAtEpochMs > lastSync)) {
           await client.from('tracker_entries').upsert([
             TrackerEntryDto.toRow(
               userId: userId,

@@ -3,8 +3,6 @@ import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/core/domain/category_models.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
-import 'package:lifeos/core/services/supabase_dtos.dart';
-import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/utils/date_keys.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
@@ -165,7 +163,7 @@ class TrackerEntryWriter {
       isDeleted: false,
     );
     await HiveService.writeTrackerEntry(entry.id, entry.toMap());
-    await _tryPushEntry(entry);
+    await SyncService.scheduleSync();
     return entry.id;
   }
 
@@ -203,7 +201,7 @@ class TrackerEntryWriter {
       isDeleted: false,
     );
     await HiveService.writeTrackerEntry(id, updated.toMap());
-    await _tryPushEntry(updated);
+    await SyncService.scheduleSync();
   }
 
   static Future<void> deleteEntry(String id) async {
@@ -227,36 +225,7 @@ class TrackerEntryWriter {
       isDeleted: true,
     );
     await HiveService.writeTrackerEntry(entry.id, updated.toMap());
-    await _tryDeleteEntry(entry.id);
-  }
-
-  static Future<void> _tryPushEntry(TrackerEntry entry) async {
-    if (!SyncService.isEnabled ||
-        SupabaseService.client.auth.currentUser == null) {
-      SyncService.scheduleSync();
-      return;
-    }
-    final userId = SupabaseService.client.auth.currentUser!.id;
-    final deviceId = await HiveService.getOrCreateDeviceId();
-    final row = TrackerEntryDto.toRow(
-      userId: userId,
-      deviceId: deviceId,
-      local: entry,
-    );
-    await SupabaseService.client
-        .from('tracker_entries')
-        .upsert(row, onConflict: 'id');
-    await SyncService.markSyncedNow();
-  }
-
-  static Future<void> _tryDeleteEntry(String id) async {
-    if (!SyncService.isEnabled ||
-        SupabaseService.client.auth.currentUser == null) {
-      SyncService.scheduleSync();
-      return;
-    }
-    await SupabaseService.client.from('tracker_entries').delete().eq('id', id);
-    await SyncService.markSyncedNow();
+    await SyncService.scheduleSync();
   }
 }
 
@@ -306,11 +275,11 @@ class TrackerWriter {
       lease.checkCurrent();
       return updated;
     });
-    final updated = await mutation;
-    for (final tracker in updated) {
-      checkCurrent();
-      await _tryPushTracker(tracker, checkCurrent: checkCurrent);
-    }
+    await mutation;
+    checkCurrent();
+    // Manual writes complete when durable locally. The normal sync worker owns
+    // transport failures, account lifetime checks and encrypted/plaintext routing.
+    await SyncService.scheduleSync();
   }
 
   static Future<String> createTracker({
@@ -451,30 +420,7 @@ class TrackerWriter {
       updatedAtEpochMs: DateTime.now().millisecondsSinceEpoch,
     );
     await HiveService.writeTracker(id, updated.toMap());
-    await _tryPushTracker(updated);
-  }
-
-  static Future<void> _tryPushTracker(
-    Tracker tracker, {
-    void Function()? checkCurrent,
-  }) async {
-    checkCurrent?.call();
-    if (!SyncService.isEnabled ||
-        SupabaseService.client.auth.currentUser == null) {
-      SyncService.scheduleSync();
-      return;
-    }
-    final userId = SupabaseService.client.auth.currentUser!.id;
-    final deviceId = await HiveService.getOrCreateDeviceId();
-    checkCurrent?.call();
-    final row = TrackerDto.toRow(
-      userId: userId,
-      deviceId: deviceId,
-      local: tracker,
-    );
-    await SupabaseService.client.from('trackers').upsert(row, onConflict: 'id');
-    checkCurrent?.call();
-    await SyncService.markSyncedNow();
+    await SyncService.scheduleSync();
   }
 
   static Future<void> setTrackerArchived(String id, bool archived) async {

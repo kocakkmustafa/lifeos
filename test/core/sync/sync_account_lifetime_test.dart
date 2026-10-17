@@ -10,6 +10,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:lifeos/core/services/device_id_service.dart';
+import 'package:lifeos/core/domain/category_models.dart';
+import 'package:lifeos/core/services/category_providers.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/services/supabase_dtos.dart';
@@ -145,6 +147,7 @@ void main() {
   });
 
   tearDown(() async {
+    SyncService.stopBackground();
     SyncService.clientForTesting = null;
     await client.dispose();
     ScopeService.setCurrentUserId(null);
@@ -603,4 +606,137 @@ void main() {
       },
     );
   }
+  test(
+    'manual writers finish locally without transport or advancing sync cursor',
+    () async {
+      final cursor = DateTime.now()
+          .subtract(const Duration(minutes: 1))
+          .millisecondsSinceEpoch;
+      await HiveService.updateScopedMeta({
+        'lastSyncAtEpochMs': cursor,
+        'lastSyncUserId': 'user-a',
+      });
+      final trackerId = await TrackerWriter.createTracker(
+        title: 'Synthetic offline tracker',
+        unit: 'unit',
+        valueType: TrackerValueType.numeric,
+      );
+      final id = await TrackerEntryWriter.addEntryWithId(
+        trackerId: trackerId,
+        occurredAt: DateTime(2026, 10, 10),
+        valueNum: 3.5,
+        note: 'Synthetic offline note',
+        meta: {'source': 'quick_add'},
+      );
+      final first = HiveService.readEntry(id)!;
+      await TrackerEntryWriter.updateEntry(
+        id: id,
+        trackerId: trackerId,
+        occurredAt: DateTime(2026, 10, 10),
+        valueNum: 7,
+        note: 'Synthetic edit',
+        meta: first['meta'] as Map<String, dynamic>,
+        createdAtEpochMs: first['createdAtEpochMs'] as int,
+      );
+      await TrackerEntryWriter.deleteEntry(id);
+      SyncService.stopBackground();
+      expect(requests, isEmpty);
+      expect(HiveService.readEntry(id)?['isDeleted'], isTrue);
+      expect(HiveService.readEntry(id)?['valueNum'], 7);
+      expect(HiveService.readScopedMeta()['lastSyncAtEpochMs'], cursor);
+      expect(HiveService.readScopedMeta()['syncStatus'], 'idle');
+    },
+  );
+
+  test(
+    'new local row after a completed sync is uploaded when absent remotely',
+    () async {
+      final cursor = DateTime.now()
+          .subtract(const Duration(minutes: 1))
+          .millisecondsSinceEpoch;
+      await HiveService.updateScopedMeta({
+        'lastSyncAtEpochMs': cursor,
+        'lastSyncUserId': 'user-a',
+      });
+      final created = cursor + 1000;
+      await HiveService.writeTrackerEntry('fresh-offline-entry', {
+        'id': 'fresh-offline-entry',
+        'trackerId': 'synthetic-tracker',
+        'valueNum': 8.5,
+        'note': 'Synthetic pending record',
+        'createdAtEpochMs': created,
+        'updatedAtEpochMs': created,
+        'occurredAtEpochMs': created,
+        'entryDateEpochMs': created,
+        'deviceId': 'fixture-device',
+        'isDeleted': false,
+      });
+      heldTable = 'none';
+      release.complete();
+      await SyncService.syncNow();
+      expect(
+        HiveService.readEntry('fresh-offline-entry')?['isDeleted'],
+        isFalse,
+      );
+      final uploads = requests
+          .where(
+            (r) =>
+                r.method == 'POST' &&
+                r.url.pathSegments.last == 'tracker_entries',
+          )
+          .toList();
+      expect(uploads, hasLength(1));
+      final row = (jsonDecode(uploads.single.body) as List).single as Map;
+      expect(row['id'], 'fresh-offline-entry');
+      expect(row['user_id'], 'user-a');
+      expect(row['value_num'], 8.5);
+      expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+    },
+  );
+
+  test(
+    'failed sync retains a queued manual entry for a later explicit run',
+    () async {
+      final cursor = DateTime.now()
+          .subtract(const Duration(minutes: 1))
+          .millisecondsSinceEpoch;
+      await HiveService.updateScopedMeta({
+        'lastSyncAtEpochMs': cursor,
+        'lastSyncUserId': 'user-a',
+      });
+      final id = await TrackerEntryWriter.addEntryWithId(
+        trackerId: 'synthetic-tracker',
+        occurredAt: DateTime(2026, 10, 10),
+        valueText: 'Synthetic offline draft',
+        meta: {'source': 'manual'},
+      );
+      SyncService.stopBackground();
+      final original = HiveService.readEntry(id);
+      final normal = responder;
+      responder = (r) async =>
+          reply(r, {'message': 'Synthetic network failure'}, status: 400);
+      await SyncService.syncNow();
+      expect(HiveService.readEntry(id), original);
+      expect(HiveService.readScopedMeta()['lastSyncAtEpochMs'], cursor);
+      expect(HiveService.readScopedMeta()['syncStatus'], 'error');
+      responder = normal;
+      heldTable = 'none';
+      release.complete();
+      await SyncService.syncNow();
+      expect(HiveService.readEntry(id)?['isDeleted'], isFalse);
+      expect(
+        HiveService.readEntry(id)?['valueText'],
+        'Synthetic offline draft',
+      );
+      expect(
+        requests.where(
+          (r) =>
+              r.method == 'POST' &&
+              r.url.pathSegments.last == 'tracker_entries',
+        ),
+        hasLength(1),
+      );
+      expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+    },
+  );
 }
