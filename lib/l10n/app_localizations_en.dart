@@ -9430,6 +9430,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trackersColorTeal => 'Teal';
 
   @override
+  String get trackerDetailDeletedEntriesTitle => 'Deleted entries';
+
+  @override
+  String get trackerDetailDeletedEntriesEmpty =>
+      'No deleted entries to restore.';
+
+  @override
+  String get trackerDetailRestoreEntry => 'Restore';
+
+  @override
+  String get trackerDetailRestoreExplanation =>
+      'Restoring adds the same value, date and note back to this tracker.';
+
+  @override
   String get trackerDetailTitle => 'Tracker';
 
   @override

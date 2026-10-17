@@ -59,6 +59,46 @@ final trackerEntriesProvider = Provider<List<TrackerEntry>>((ref) {
   }
 });
 
+// Restore adds a fresh live copy; the original deletion remains authoritative.
+const trackerEntryRestoreSourceKey = 'lifeosRestoredFromEntryId';
+
+final deletedTrackerEntriesProvider =
+    Provider.family<AsyncValue<List<TrackerEntry>>, String>((ref, trackerId) {
+      ref.watch(appRefreshProvider);
+      final invalidate = ref.invalidateSelf;
+      BackupLifecycle.changes.addListener(invalidate);
+      ref.onDispose(() => BackupLifecycle.changes.removeListener(invalidate));
+      try {
+        final entries = HiveService.readTrackerEntries()
+            .map(TrackerEntry.fromMap)
+            .where((entry) => entry.trackerId == trackerId)
+            .toList();
+        final restored = entries
+            .where((entry) => !entry.isDeleted)
+            .map((entry) => entry.meta?[trackerEntryRestoreSourceKey])
+            .whereType<String>()
+            .toSet();
+        final deleted =
+            entries
+                .where(
+                  (entry) =>
+                      entry.isDeleted &&
+                      !restored.contains(entry.id) &&
+                      !HiveService.isPermanentlyErased(
+                        entry.id,
+                        trackerId: trackerId,
+                      ),
+                )
+                .toList()
+              ..sort(
+                (a, b) => b.updatedAtEpochMs.compareTo(a.updatedAtEpochMs),
+              );
+        return AsyncData(deleted);
+      } catch (error, stack) {
+        return AsyncError(error, stack);
+      }
+    });
+
 final trackerPlansProvider = Provider<List<TrackerPlan>>((ref) {
   ref.watch(appRefreshProvider);
   try {
@@ -202,6 +242,80 @@ class TrackerEntryWriter {
     );
     await HiveService.writeTrackerEntry(id, updated.toMap());
     await SyncService.scheduleSync();
+  }
+
+  /// Restores content under a new ID so a synchronized delete-wins tombstone
+  /// cannot delete the recovered record again. The source row is never changed.
+  static Future<String> restoreEntry({
+    required String id,
+    required String trackerId,
+  }) async {
+    final restoredId = await TrackerMutations.run((lease) async {
+      TrackerEntry readSource() {
+        final raw = HiveService.readEntry(id);
+        final tracker = HiveService.readTracker(trackerId);
+        if (raw == null ||
+            tracker == null ||
+            Tracker.fromMap(tracker).isArchived ||
+            HiveService.isPermanentlyErased(id, trackerId: trackerId)) {
+          throw StateError('Deleted record is unavailable');
+        }
+        final source = TrackerEntry.fromMap(raw);
+        if (source.trackerId != trackerId || !source.isDeleted) {
+          throw StateError('Deleted record is unavailable');
+        }
+        return source;
+      }
+
+      String? existingCopy() {
+        for (final raw in HiveService.readTrackerEntries()) {
+          final entry = TrackerEntry.fromMap(raw);
+          if (!entry.isDeleted &&
+              entry.trackerId == trackerId &&
+              entry.meta?[trackerEntryRestoreSourceKey] == id &&
+              !HiveService.isPermanentlyErased(
+                entry.id,
+                trackerId: trackerId,
+              )) {
+            return entry.id;
+          }
+        }
+        return null;
+      }
+
+      readSource();
+      final existing = existingCopy();
+      if (existing != null) return existing;
+      final deviceId = await HiveService.getOrCreateDeviceId();
+      lease.checkCurrent();
+      final source = readSource();
+      final currentCopy = existingCopy();
+      if (currentCopy != null) return currentCopy;
+      final cursor =
+          HiveService.readScopedMeta()['lastSyncAtEpochMs'] as int? ?? 0;
+      final wallClock = DateTime.now().millisecondsSinceEpoch;
+      final now = wallClock > cursor ? wallClock : cursor + 1;
+      final restored = TrackerEntry(
+        id: _uuid.v4(),
+        trackerId: source.trackerId,
+        occurredAt: source.occurredAt,
+        entryDate: source.entryDate,
+        valueNum: source.valueNum,
+        valueBool: source.valueBool,
+        valueText: source.valueText,
+        note: source.note,
+        meta: {...?source.meta, trackerEntryRestoreSourceKey: source.id},
+        createdAtEpochMs: now,
+        updatedAtEpochMs: now,
+        deviceId: deviceId,
+        isDeleted: false,
+      );
+      await HiveService.writeTrackerEntry(restored.id, restored.toMap());
+      lease.checkCurrent();
+      return restored.id;
+    });
+    await SyncService.scheduleSync();
+    return restoredId;
   }
 
   static Future<void> deleteEntry(String id) async {

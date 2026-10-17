@@ -9408,6 +9408,20 @@ class AppLocalizationsTr extends AppLocalizations {
   String get trackersColorTeal => 'Turkuaz';
 
   @override
+  String get trackerDetailDeletedEntriesTitle => 'Silinen kayıtlar';
+
+  @override
+  String get trackerDetailDeletedEntriesEmpty =>
+      'Geri yüklenecek silinmiş kayıt yok.';
+
+  @override
+  String get trackerDetailRestoreEntry => 'Geri yükle';
+
+  @override
+  String get trackerDetailRestoreExplanation =>
+      'Geri yükleme, aynı değer, tarih ve notu bu takipçiye yeniden ekler.';
+
+  @override
   String get trackerDetailTitle => 'İzleyici';
 
   @override

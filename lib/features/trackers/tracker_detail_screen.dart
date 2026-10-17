@@ -7,6 +7,8 @@ import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/category_providers.dart';
 import 'package:lifeos/core/utils/icon_resolver.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/features/trackers/deleted_tracker_entries_screen.dart';
+import 'package:lifeos/features/trackers/tracker_entry_display.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 class TrackerDetailScreen extends ConsumerWidget {
@@ -44,6 +46,17 @@ class TrackerDetailScreen extends ConsumerWidget {
             ? BackButton(onPressed: () => Navigator.of(context).maybePop())
             : null,
         actions: [
+          IconButton(
+            key: const Key('tracker_deleted_entries'),
+            tooltip: l10n.trackerDetailDeletedEntriesTitle,
+            icon: const Icon(Icons.restore_from_trash_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    DeletedTrackerEntriesScreen(trackerId: trackerId),
+              ),
+            ),
+          ),
           IconButton(
             onPressed: () => _openEntrySheet(context, ref, tracker),
             icon: const Icon(Icons.add),
@@ -95,11 +108,11 @@ class TrackerDetailScreen extends ConsumerWidget {
     TrackerEntry entry,
   ) {
     final l10n = AppLocalizations.of(context)!;
-    final valueLabel = _formatValue(l10n, tracker, entry);
+    final valueLabel = formatTrackerEntryValue(l10n, tracker, entry);
     return Card(
       child: ListTile(
         title: Text(valueLabel),
-        subtitle: Text(_formatDateTime(entry.occurredAt)),
+        subtitle: Text(formatTrackerEntryDateTime(entry.occurredAt)),
         trailing: PopupMenuButton<_EntryAction>(
           onSelected: (action) =>
               _handleEntryAction(context, ref, tracker, entry, action),
@@ -241,7 +254,9 @@ class TrackerDetailScreen extends ConsumerWidget {
                   const SizedBox(height: 12),
                   Row(
                     children: [
-                      Expanded(child: Text(_formatDateTime(selectedDate))),
+                      Expanded(
+                        child: Text(formatTrackerEntryDateTime(selectedDate)),
+                      ),
                       TextButton(
                         onPressed: () async {
                           final picked = await showDatePicker(
@@ -408,29 +423,6 @@ class TrackerDetailScreen extends ConsumerWidget {
     );
   }
 
-  String _formatValue(
-    AppLocalizations l10n,
-    Tracker tracker,
-    TrackerEntry entry,
-  ) {
-    switch (tracker.valueType) {
-      case TrackerValueType.boolean:
-        // Older quick-add records stored booleans as numeric 1/0.
-        return (entry.valueBool ?? (entry.value > 0))
-            ? l10n.trackerDetailValueDone
-            : l10n.trackerDetailValueNotDone;
-      case TrackerValueType.text:
-        return entry.valueText?.isNotEmpty == true
-            ? entry.valueText!
-            : l10n.trackerDetailValueText;
-      case TrackerValueType.scale:
-      case TrackerValueType.numeric:
-      default:
-        final value = entry.valueNum ?? entry.value;
-        return '${value.toStringAsFixed(2)}${tracker.unit.isEmpty ? '' : ' ${tracker.unit}'}';
-    }
-  }
-
   String _typeLabel(AppLocalizations l10n, TrackerValueType type, String unit) {
     switch (type) {
       case TrackerValueType.boolean:
@@ -451,15 +443,6 @@ class TrackerDetailScreen extends ConsumerWidget {
     final normalized = input.trim().replaceAll(',', '.');
     final value = double.tryParse(normalized);
     return value != null && value.isFinite ? value : null;
-  }
-
-  String _formatDateTime(DateTime dt) {
-    final y = dt.year.toString().padLeft(4, '0');
-    final m = dt.month.toString().padLeft(2, '0');
-    final d = dt.day.toString().padLeft(2, '0');
-    final h = dt.hour.toString().padLeft(2, '0');
-    final min = dt.minute.toString().padLeft(2, '0');
-    return '$y-$m-$d $h:$min';
   }
 
   static Color _parseColor(String hex) {

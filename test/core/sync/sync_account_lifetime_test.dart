@@ -739,4 +739,62 @@ void main() {
       expect(HiveService.readScopedMeta()['syncStatus'], 'success');
     },
   );
+
+  test(
+    'restore uploads a fresh copy without resurrecting the old synchronized tombstone',
+    () async {
+      final cursor = DateTime.now()
+          .add(const Duration(minutes: 1))
+          .millisecondsSinceEpoch;
+      final trackerId = await TrackerWriter.createTracker(
+        title: 'Synthetic restore sync',
+        unit: 'unit',
+        valueType: TrackerValueType.numeric,
+      );
+      final id = await TrackerEntryWriter.addEntryWithId(
+        trackerId: trackerId,
+        occurredAt: DateTime(2026, 10, 10),
+        valueNum: 6.5,
+        meta: {'source': 'manual'},
+      );
+      await TrackerEntryWriter.deleteEntry(id);
+      final original = HiveService.readEntry(id)!;
+      await HiveService.updateScopedMeta({
+        'lastSyncAtEpochMs': cursor,
+        'lastSyncUserId': 'user-a',
+      });
+      final restoredId = await TrackerEntryWriter.restoreEntry(
+        id: id,
+        trackerId: trackerId,
+      );
+      SyncService.stopBackground();
+      expect(requests, isEmpty);
+      expect(
+        HiveService.readEntry(restoredId)?['createdAtEpochMs'],
+        greaterThan(cursor),
+      );
+      heldTable = 'none';
+      release.complete();
+      await SyncService.syncNow();
+      expect(HiveService.readEntry(id), original);
+      expect(HiveService.readEntry(restoredId)?['isDeleted'], false);
+      final uploads = requests
+          .where(
+            (r) =>
+                r.method == 'POST' &&
+                r.url.pathSegments.last == 'tracker_entries',
+          )
+          .toList();
+      expect(uploads, hasLength(1));
+      final row = (jsonDecode(uploads.single.body) as List).single as Map;
+      expect(row['id'], restoredId);
+      expect(row['user_id'], 'user-a');
+      expect(row['value_num'], 6.5);
+      expect(row['meta'], {
+        'source': 'manual',
+        trackerEntryRestoreSourceKey: id,
+      });
+      expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+    },
+  );
 }

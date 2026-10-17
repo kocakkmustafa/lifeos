@@ -17056,6 +17056,30 @@ abstract class AppLocalizations {
   /// **'Teal'**
   String get trackersColorTeal;
 
+  /// No description provided for @trackerDetailDeletedEntriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted entries'**
+  String get trackerDetailDeletedEntriesTitle;
+
+  /// No description provided for @trackerDetailDeletedEntriesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No deleted entries to restore.'**
+  String get trackerDetailDeletedEntriesEmpty;
+
+  /// No description provided for @trackerDetailRestoreEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get trackerDetailRestoreEntry;
+
+  /// No description provided for @trackerDetailRestoreExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring adds the same value, date and note back to this tracker.'**
+  String get trackerDetailRestoreExplanation;
+
   /// No description provided for @trackerDetailTitle.
   ///
   /// In en, this message translates to:
