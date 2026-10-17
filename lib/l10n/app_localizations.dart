@@ -9745,7 +9745,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsRowPrivacySub.
   ///
   /// In en, this message translates to:
-  /// **'GDPR & Sentry opt-out'**
+  /// **'Data controls and optional crash reports'**
   String get settingsRowPrivacySub;
 
   /// No description provided for @settingsRowPrivacyPolicyTitle.
@@ -15277,7 +15277,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyYourDataBody3.
   ///
   /// In en, this message translates to:
-  /// **'No data is sold or shared with third parties.'**
+  /// **'Optional sync, online AI, external data sources and crash reporting can send data to their providers under their own settings or approvals.'**
   String get privacyYourDataBody3;
 
   /// No description provided for @privacySyncTitle.
@@ -15289,13 +15289,13 @@ abstract class AppLocalizations {
   /// No description provided for @privacySyncBody1.
   ///
   /// In en, this message translates to:
-  /// **'If you enable sync, your data is copied to your cloud account to keep devices in sync.'**
+  /// **'If you enable cloud sync for a signed-in account, supported trackers and entries are copied to that account.'**
   String get privacySyncBody1;
 
   /// No description provided for @privacySyncBody2.
   ///
   /// In en, this message translates to:
-  /// **'Sync conflicts are resolved safely to avoid data loss.'**
+  /// **'Sync is not a complete backup. Updates or deletions can replace records across devices.'**
   String get privacySyncBody2;
 
   /// No description provided for @privacySyncBody3.
@@ -15313,13 +15313,13 @@ abstract class AppLocalizations {
   /// No description provided for @privacyBackupBody1.
   ///
   /// In en, this message translates to:
-  /// **'You can export your data at any time.'**
+  /// **'Backup tools export the supported data shown on the backup screen.'**
   String get privacyBackupBody1;
 
   /// No description provided for @privacyBackupBody2.
   ///
   /// In en, this message translates to:
-  /// **'Backup files are saved locally and fully controlled by you.'**
+  /// **'The backup screen shows its scope and saved file location. Exported files are separate from cloud sync.'**
   String get privacyBackupBody2;
 
   /// No description provided for @privacyBackupBody3.
@@ -15343,7 +15343,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyLogsBody2.
   ///
   /// In en, this message translates to:
-  /// **'Logs do not include personal content unless required for debugging.'**
+  /// **'Local log detail and sending crash reports are separate settings.'**
   String get privacyLogsBody2;
 
   /// No description provided for @privacyDiagnosticsLogsLabel.
@@ -15385,13 +15385,13 @@ abstract class AppLocalizations {
   /// No description provided for @privacyCrashReportsBody.
   ///
   /// In en, this message translates to:
-  /// **'Anonymous crash reports help us fix bugs. They never include your personal data. Turn this off to opt out.'**
+  /// **'Crash reporting is off until you explicitly enable it. User and email fields are removed before sending; technical error context may remain. You can turn it off again.'**
   String get privacyCrashReportsBody;
 
   /// No description provided for @privacyCrashReportsToggle.
   ///
   /// In en, this message translates to:
-  /// **'Send anonymous crash reports'**
+  /// **'Send optional crash reports'**
   String get privacyCrashReportsToggle;
 
   /// No description provided for @privacyControlTitle.
@@ -20629,13 +20629,13 @@ abstract class AppLocalizations {
   /// No description provided for @legalPrivacyS2P1.
   ///
   /// In en, this message translates to:
-  /// **'Health and finance data is stored in encrypted local stores on your device (SQLCipher + Hive). Optional cloud synchronization is off by default.'**
+  /// **'LifeOS keeps records in local app storage. Protection depends on the platform and storage type; Brain Settings shows the current storage status. Optional cloud sync is off until you enable it.'**
   String get legalPrivacyS2P1;
 
   /// No description provided for @legalPrivacyS2P2.
   ///
   /// In en, this message translates to:
-  /// **'If you explicitly enable cloud sync, selected account data, the device identifier, and timestamps are sent to Supabase (EU region). Access is limited by account identity and Row Level Security; no absolute access or availability guarantee is made for an online system.'**
+  /// **'If you explicitly enable cloud sync, supported tracker content, the device identifier, and timestamps are sent to Supabase. Access is limited by account identity and Row Level Security; no absolute access or availability guarantee is made for an online system.'**
   String get legalPrivacyS2P2;
 
   /// No description provided for @legalPrivacyS3Heading.
@@ -20647,13 +20647,13 @@ abstract class AppLocalizations {
   /// No description provided for @legalPrivacyS3P1.
   ///
   /// In en, this message translates to:
-  /// **'• Supabase (account + optional sync): EU region; processes email and authentication records, plus selected content and technical sync fields when sync is enabled.'**
+  /// **'• Supabase (account + optional sync): processes email and authentication records, plus supported tracker content and technical sync fields when sync is enabled.'**
   String get legalPrivacyS3P1;
 
   /// No description provided for @legalPrivacyS3P2.
   ///
   /// In en, this message translates to:
-  /// **'• AI processing: may use local processing where supported. This policy does not promise that every AI or support feature always remains on-device.'**
+  /// **'• Online AI is optional and requires separate approval of the exact text for each request. Manual logging works without AI.'**
   String get legalPrivacyS3P2;
 
   /// No description provided for @legalPrivacyS3P3.

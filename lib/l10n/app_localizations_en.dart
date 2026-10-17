@@ -5283,7 +5283,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsRowPrivacyTitle => 'Privacy';
 
   @override
-  String get settingsRowPrivacySub => 'GDPR & Sentry opt-out';
+  String get settingsRowPrivacySub =>
+      'Data controls and optional crash reports';
 
   @override
   String get settingsRowPrivacyPolicyTitle => 'Privacy policy';
@@ -8455,18 +8456,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyYourDataBody3 =>
-      'No data is sold or shared with third parties.';
+      'Optional sync, online AI, external data sources and crash reporting can send data to their providers under their own settings or approvals.';
 
   @override
   String get privacySyncTitle => 'Sync (Optional)';
 
   @override
   String get privacySyncBody1 =>
-      'If you enable sync, your data is copied to your cloud account to keep devices in sync.';
+      'If you enable cloud sync for a signed-in account, supported trackers and entries are copied to that account.';
 
   @override
   String get privacySyncBody2 =>
-      'Sync conflicts are resolved safely to avoid data loss.';
+      'Sync is not a complete backup. Updates or deletions can replace records across devices.';
 
   @override
   String get privacySyncBody3 => 'You can use LifeOS without enabling sync.';
@@ -8475,11 +8476,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacyBackupTitle => 'Backup & Export';
 
   @override
-  String get privacyBackupBody1 => 'You can export your data at any time.';
+  String get privacyBackupBody1 =>
+      'Backup tools export the supported data shown on the backup screen.';
 
   @override
   String get privacyBackupBody2 =>
-      'Backup files are saved locally and fully controlled by you.';
+      'The backup screen shows its scope and saved file location. Exported files are separate from cloud sync.';
 
   @override
   String get privacyBackupBody3 =>
@@ -8494,7 +8496,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyLogsBody2 =>
-      'Logs do not include personal content unless required for debugging.';
+      'Local log detail and sending crash reports are separate settings.';
 
   @override
   String get privacyDiagnosticsLogsLabel => 'Diagnostics logs';
@@ -8517,10 +8519,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyCrashReportsBody =>
-      'Anonymous crash reports help us fix bugs. They never include your personal data. Turn this off to opt out.';
+      'Crash reporting is off until you explicitly enable it. User and email fields are removed before sending; technical error context may remain. You can turn it off again.';
 
   @override
-  String get privacyCrashReportsToggle => 'Send anonymous crash reports';
+  String get privacyCrashReportsToggle => 'Send optional crash reports';
 
   @override
   String get privacyControlTitle => 'Your Control';
@@ -11487,22 +11489,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacyS2P1 =>
-      'Health and finance data is stored in encrypted local stores on your device (SQLCipher + Hive). Optional cloud synchronization is off by default.';
+      'LifeOS keeps records in local app storage. Protection depends on the platform and storage type; Brain Settings shows the current storage status. Optional cloud sync is off until you enable it.';
 
   @override
   String get legalPrivacyS2P2 =>
-      'If you explicitly enable cloud sync, selected account data, the device identifier, and timestamps are sent to Supabase (EU region). Access is limited by account identity and Row Level Security; no absolute access or availability guarantee is made for an online system.';
+      'If you explicitly enable cloud sync, supported tracker content, the device identifier, and timestamps are sent to Supabase. Access is limited by account identity and Row Level Security; no absolute access or availability guarantee is made for an online system.';
 
   @override
   String get legalPrivacyS3Heading => '3. Third-party services';
 
   @override
   String get legalPrivacyS3P1 =>
-      '• Supabase (account + optional sync): EU region; processes email and authentication records, plus selected content and technical sync fields when sync is enabled.';
+      '• Supabase (account + optional sync): processes email and authentication records, plus supported tracker content and technical sync fields when sync is enabled.';
 
   @override
   String get legalPrivacyS3P2 =>
-      '• AI processing: may use local processing where supported. This policy does not promise that every AI or support feature always remains on-device.';
+      '• Online AI is optional and requires separate approval of the exact text for each request. Manual logging works without AI.';
 
   @override
   String get legalPrivacyS3P3 =>

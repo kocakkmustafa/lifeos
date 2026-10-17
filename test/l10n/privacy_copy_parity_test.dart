@@ -33,6 +33,20 @@ void main() {
       tr.privacyHook2,
       en.onb2Proof1D,
       tr.onb2Proof1D,
+      en.privacyYourDataBody3,
+      tr.privacyYourDataBody3,
+      en.privacySyncBody2,
+      tr.privacySyncBody2,
+      en.privacyCrashReportsBody,
+      tr.privacyCrashReportsBody,
+      en.privacyCrashReportsToggle,
+      tr.privacyCrashReportsToggle,
+      en.legalPrivacyS2P1,
+      tr.legalPrivacyS2P1,
+      en.legalPrivacyS2P2,
+      tr.legalPrivacyS2P2,
+      en.legalPrivacyS3P1,
+      tr.legalPrivacyS3P1,
     ];
     for (final value in values) {
       expect(
@@ -40,7 +54,7 @@ void main() {
         isNot(
           matches(
             RegExp(
-              r'SQLCipher|sqlite3mc|100%|never leave|asla çıkmaz|anonymous|anonim',
+              r'SQLCipher|sqlite3mc|100%|never leave|asla çıkmaz|anonymous|anonim|No data.*shared|Hiçbir veri.*paylaşılmaz|EU region|AB bölgesi|avoid data loss|veri kaybını önlemek',
               caseSensitive: false,
             ),
           ),

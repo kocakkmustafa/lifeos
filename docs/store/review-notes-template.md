@@ -7,70 +7,57 @@ Add a tested device/OS or console state only from its actual release receipt.
 
 ```
 OVERVIEW
-LifeOS is an offline-first personal tracking app with five areas:
-Health, Finance, Assets, Education and Life.
-The four bottom tabs are Today, Areas, Insights and Me.
-The app supports English and Turkish.
+LifeOS is an offline-first personal tracking app with English and Turkish.
+Its four bottom tabs are Today, Areas, Insights and Me. Areas contains Health,
+Finance, Assets, Education and Life.
 
-ACCOUNT AND STORAGE
-Basic local tracking is available without creating an account.
+MANUAL REVIEW PATH
+Complete the displayed onboarding and consent choices, then open Today.
+Use Areas to open a tracker and add, edit or delete a manual entry.
+In tracker details, the trash/restore button opens Deleted entries. Restore
+adds the same value, date and note back as one active copy; the deleted source
+is kept. This differs from quick-add Undo, backup import and purchase Restore.
+Manual local tracking needs no account, online AI, AI quota or cloud sync.
+
+ACCOUNT, STORAGE AND PRIVACY
 Cloud sync requires a signed-in account and explicit opt-in. It covers supported
-trackers and entries; it is not a complete backup of every area.
-Records are kept on the device. Storage protection depends on the platform and
-storage type; this is not a claim that every record or cloud path is encrypted.
-Brain settings show storage status, including a warning when records are temporary.
-See Me -> About your data and the in-app privacy information for the available paths.
+trackers and entries, not a complete backup of every area. Updates or deletions
+can replace records across devices. Backup tools show their included data.
+Storage protection depends on platform and storage type. Brain Settings shows
+the current status, including a warning for temporary records.
+Me -> About your data and the in-app privacy information explain these choices.
+Crash reporting is off until explicitly enabled; user/email fields are removed
+before sending, but technical error context may remain. Sync consent is separate
+from online AI approval. No blanket anonymity or no-sharing claim is made.
 
-IN-APP PURCHASES
-New sales use one Premium subscription with monthly/yearly store products. Product IDs:
-`lifeos.premium.monthly` and `lifeos.premium.yearly`.
-The 17 October read-only ASC inventory shows both as Prepare for Submission;
-it does not establish an approved or attached sale product. The approved historical
-Plus/Pro monthly records must not replace the new-sale catalog.
+SUBSCRIPTIONS
+Me -> Plans / Upgrade opens the paywall.
+New sales use one Premium subscription with monthly/yearly store products.
+Product IDs: lifeos.premium.monthly and lifeos.premium.yearly.
 Legacy Plus/Pro products are restore/migration-only and are not offered for new sale.
-Open Me -> Plans / Upgrade to reach the paywall.
-Prices come from the store. The paywall includes restore and policy links;
-unavailable products show a retry state rather than a fabricated price.
-An introductory offer, if any, depends on store availability and eligibility;
-these notes promise no trial period or discount.
+Prices and eligible offers come from the store; these
+notes promise no trial or discount. Missing products show a retry state.
+Purchase Restore and policy links are available in the paywall. Product approval,
+version association and real purchase/restore must be confirmed separately.
 
-OPTIONAL ONLINE AI AND PROVIDERS
-The current API-first source candidate keeps AI disabled: the provider registry
-is empty, no provider secret is loaded and the global AI budget is unset.
-Manual local entries do not require AI, an AI quota or cloud sync.
-The selected gateway policy is 20 AI operations per account per UTC day, shared
-by journal extraction, metrics and questions; this is source/mock preparation,
-not evidence that the online service is available to a reviewer.
-If separately activated and accepted, the app asks the user to review and approve
-the exact text before sending it through the authenticated LifeOS gateway to
-the named provider/model. Saved records, audio and photos are not automatically
-attached. Usage/account/session metadata is retained for access and quota control;
-raw prompts and model replies are not stored in the quota ledger. Provider
-processing remains subject to its applicable terms.
-The retired local model download/inference route is not initialized at normal
-production startup. Existing model files and adapters are retained; they do not
-establish that offline AI is available in this candidate.
-Optional external data features may require the user's own provider credential.
-No shared reviewer credential is supplied. Missing credentials, disabled AI and
-local mocks are not evidence of successful external-service acceptance.
+OPTIONAL ONLINE FEATURES
+Online AI is unavailable in the current source configuration. Manual entry
+remains available. Do not run reviewer API requests until the deployed service
+and limited live acceptance have been authorized and verified.
+If activated separately, each request needs approval of the exact displayed text,
+any reference date, provider and model. Saved history, audio and photos are not
+automatically attached. The gateway keeps usage/account/session metadata for
+access and quota control, without raw prompts/replies in its quota ledger.
+Provider processing follows its applicable terms. No reviewer API key is supplied.
+The retired local model route is not initialized during normal production startup.
+Optional external data features require the user's own provider configuration.
 
 HEALTH
-Open Areas -> Health to find the health-data connection card.
-On supported platforms it requests access to Apple Health or Health Connect.
-Available data depends on the device, supported data types and granted permissions.
-Access can be managed in the device's health settings.
+Areas -> Health contains the health-data connection card. On supported devices,
+Apple Health / Health Connect reads require permission; data availability depends
+on supported types and grants. Manage access in the device health settings.
 LifeOS is a wellness tracking tool, not a diagnosis or treatment service.
-Permission approval and physical-device health reads must be tested separately
-from simulator navigation.
-
-REVIEW PATHS
-- Complete the displayed onboarding and consent choices, then open Today.
-- Use Areas to open Health, Finance, Assets, Education or Life.
-- Use Me -> Plans / Upgrade for subscription products and restore.
-- Use Me -> Brain Settings for the displayed AI availability and storage status.
-- Keep manual entry available when AI is disabled; do not attempt reviewer API calls
-  until the exact deployed candidate and live-test authorization are verified.
-- Use the account and privacy controls under Me for their displayed actions.
+Simulator navigation does not establish real health permissions or device reads.
 ```
 
 ## Submission preparation notes — do not paste as completed results
@@ -89,3 +76,14 @@ REVIEW PATHS
 - Unsigned smoke compilation, provider/privacy/R2 evidence, immutable-artifact
   signing, upload, processing, submission and publication are separate gates.
   Keep each receipt tied to the corresponding source and artifact identities.
+
+## Candidate handoff
+
+- Copy only the fenced English block after checking it against the final signed
+  candidate. Its UTF-8 size must remain <=4000 bytes, the App Review Notes limit
+  ([Apple reference](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/)).
+- Keep review account/contact values in the secure ASC fields, never in this file.
+- The source privacy map is [source-privacy-parity.md](source-privacy-parity.md).
+  The next package action packet is [release-candidate-plan.md](release-candidate-plan.md).
+- The 17 October ASC readback still had the old on-device-model notes on build25;
+  editing this file did not update that console draft or upload a new binary.

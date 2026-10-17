@@ -34,7 +34,10 @@ void main() {
   );
   test('Turkish settings explanations do not fall back to English phrases', () {
     expect(tr.settingsRowSyncNowSub, 'Bulutla elle senkronizasyon');
-    expect(tr.settingsRowPrivacySub, 'KVKK ve Sentry raporlamasını kapatma');
+    expect(
+      tr.settingsRowPrivacySub,
+      'Veri kontrolleri ve isteğe bağlı çökme raporları',
+    );
     expect(
       tr.settingsRowProgramsSub,
       'Çok günlük programlar — 21 günlük sabah yenilenmesi, vb.',

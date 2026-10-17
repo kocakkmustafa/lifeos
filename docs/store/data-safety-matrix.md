@@ -26,6 +26,13 @@ Sources: [AI gateway](../AI_GATEWAY.md), [review notes](review-notes-template.md
 [submission checklist](submission-checklist-2026-06.md), EN/TR `legalPrivacyS1P7`
 and `legalPrivacyS4P1` in `lib/l10n/app_{en,tr}.arb` (paths from the app root).
 
+The active About your data, crash-report toggle, settings subtitle and legal
+storage/service copy are reconciled in [source-privacy-parity.md](source-privacy-parity.md).
+Do not infer an EU region from the old table: live project metadata is still
+permission-denied. The final public policy and forms need the confirmed deployed
+region, provider configuration and identified package. Local record restore,
+backup restore, purchase restore and account/permanent deletion are separate paths.
+
 ## Historical matrix · June 2026 — not current submission answers
 
 # Data Safety (Play) + Privacy Nutrition Label (Apple) Matrisi

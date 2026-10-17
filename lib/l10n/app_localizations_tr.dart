@@ -5278,7 +5278,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsRowPrivacyTitle => 'Gizlilik';
 
   @override
-  String get settingsRowPrivacySub => 'KVKK ve Sentry raporlamasını kapatma';
+  String get settingsRowPrivacySub =>
+      'Veri kontrolleri ve isteğe bağlı çökme raporları';
 
   @override
   String get settingsRowPrivacyPolicyTitle => 'Gizlilik politikası';
@@ -8428,18 +8429,18 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get privacyYourDataBody3 =>
-      'Hiçbir veri satılmaz veya üçüncü taraflarla paylaşılmaz.';
+      'İsteğe bağlı senkronizasyon, çevrimiçi AI, dış veri kaynakları ve çökme raporlama, kendi ayar veya onayları kapsamında ilgili sağlayıcılara veri gönderebilir.';
 
   @override
   String get privacySyncTitle => 'Senkronizasyon (İsteğe Bağlı)';
 
   @override
   String get privacySyncBody1 =>
-      'Senkronizasyonu etkinleştirirseniz, cihazlarınızı eşitli tutmak için verileriniz bulut hesabınıza kopyalanır.';
+      'Oturum açılmış bir hesap için bulut senkronunu etkinleştirirseniz, desteklenen takip öğeleri ve kayıtları o hesaba kopyalanır.';
 
   @override
   String get privacySyncBody2 =>
-      'Senkronizasyon çakışmaları, veri kaybını önlemek için güvenli bir şekilde çözülür.';
+      'Senkronizasyon eksiksiz bir yedek değildir. Güncellemeler veya silmeler cihazlar arasındaki kayıtların yerini alabilir.';
 
   @override
   String get privacySyncBody3 =>
@@ -8450,11 +8451,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get privacyBackupBody1 =>
-      'Verilerinizi istediğiniz zaman dışa aktarabilirsiniz.';
+      'Yedek araçları, yedek ekranında belirtilen desteklenen verileri dışa aktarır.';
 
   @override
   String get privacyBackupBody2 =>
-      'Yedek dosyaları yerel olarak saklanır ve tamamen sizin kontrolünüzdedir.';
+      'Yedek ekranı kapsamını ve dosyanın kaydedildiği konumu gösterir. Dışa aktarılan dosyalar bulut senkronundan ayrıdır.';
 
   @override
   String get privacyBackupBody3 =>
@@ -8469,7 +8470,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get privacyLogsBody2 =>
-      'Günlükler, hata ayıklama için gerekmedikçe kişisel içerik içermez.';
+      'Yerel günlük ayrıntısı ve çökme raporu gönderimi ayrı ayarlardır.';
 
   @override
   String get privacyDiagnosticsLogsLabel => 'Tanılama günlükleri';
@@ -8492,10 +8493,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get privacyCrashReportsBody =>
-      'Anonim çökme raporları hataları düzeltmemize yardımcı olur. Kişisel verini asla içermez. Vazgeçmek için kapat.';
+      'Çökme raporlama, siz açıkça etkinleştirene kadar kapalıdır. Kullanıcı ve e-posta alanları gönderimden önce kaldırılır; teknik hata bağlamı kalabilir. Daha sonra tekrar kapatabilirsiniz.';
 
   @override
-  String get privacyCrashReportsToggle => 'Anonim çökme raporu gönder';
+  String get privacyCrashReportsToggle => 'İsteğe bağlı çökme raporu gönder';
 
   @override
   String get privacyControlTitle => 'Kontrol Sizde';
@@ -11454,22 +11455,22 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get legalPrivacyS2P1 =>
-      'Sağlık ve finans verilerin cihazda şifrelenmiş yerel depolarda tutulur (SQLCipher + Hive). İsteğe bağlı bulut senkronizasyonu varsayılan olarak kapalıdır.';
+      'LifeOS kayıtları cihazdaki uygulama depolarında tutar. Koruma platforma ve depolama türüne bağlıdır; Beyin Ayarları güncel depolama durumunu gösterir. İsteğe bağlı bulut senkronu siz etkinleştirene kadar kapalıdır.';
 
   @override
   String get legalPrivacyS2P2 =>
-      'Bulut senkronizasyonunu açıkça etkinleştirirsen seçtiğin hesap verileri, cihaz kimliği ve zaman damgaları Supabase (AB bölgesi) altyapısına aktarılır. Erişim, hesap kimliği ve Row Level Security politikalarıyla sınırlandırılır; hiçbir çevrimiçi sistem için mutlak erişim veya kesintisizlik garantisi verilmez.';
+      'Bulut senkronunu açıkça etkinleştirirseniz desteklenen takip içeriği, cihaz kimliği ve zaman damgaları Supabase altyapısına aktarılır. Erişim, hesap kimliği ve Row Level Security politikalarıyla sınırlandırılır; hiçbir çevrimiçi sistem için mutlak erişim veya kesintisizlik garantisi verilmez.';
 
   @override
   String get legalPrivacyS3Heading => '3. Üçüncü taraf servisler';
 
   @override
   String get legalPrivacyS3P1 =>
-      '• Supabase (hesap + isteğe bağlı senkronizasyon): AB bölgesi; e-posta ve kimlik doğrulama kaydını, senkronizasyon açıldığında seçili içerik ile teknik senkronizasyon alanlarını işler.';
+      '• Supabase (hesap + isteğe bağlı senkronizasyon): e-posta ve kimlik doğrulama kaydını, senkronizasyon açıldığında desteklenen takip içeriğini ve teknik senkronizasyon alanlarını işler.';
 
   @override
   String get legalPrivacyS3P2 =>
-      '• AI işleme: desteklenen cihazlarda yerel işlem kullanabilir. Bu politika, her AI veya destek özelliğinin her koşulda yalnız cihazda kalacağına dair mutlak bir söz vermez.';
+      '• Çevrimiçi AI isteğe bağlıdır ve her istek için tam metnin ayrı onayını gerektirir. Manuel kayıt AI olmadan çalışır.';
 
   @override
   String get legalPrivacyS3P3 =>

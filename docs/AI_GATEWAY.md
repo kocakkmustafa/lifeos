@@ -138,10 +138,18 @@ provider limit or execute a call.
 
 Human/live steps, in order:
 
-1. Account owner confirms existing Supabase ref `hidivnqmuhqjehmozbks`, owner,
-   active state and region in the authorized Dashboard. The previous metadata
-   read was permission-denied; no alternate access attempt was made. Planned
-   existing Edge URL: `https://hidivnqmuhqjehmozbks.supabase.co/functions/v1/ai-gateway`.
+1. Repair the existing authorized Supabase connection first. The exact
+   `get_project(id=hidivnqmuhqjehmozbks)` metadata read was permission-denied
+   again after explicit permission on 17 October; no metadata returned. Retry
+   only after the coordinator confirms materially new access evidence. Do not
+   substitute CLI, SQL, project lists, URLs or a new token. `get_project` needs
+   Project Settings Read (OAuth: Projects Read); documentation search needs no
+   project permission. Project-scoped MCP mode disables account tools, so do not
+   remove its scope merely to expose this tool. Resolve that configuration with
+   the owner without silently broadening access. Planned existing Edge URL:
+   `https://hidivnqmuhqjehmozbks.supabase.co/functions/v1/ai-gateway`.
+   See the official [MCP guide](https://supabase.com/docs/guides/ai-tools/mcp) and
+   [tool permission table](https://supabase.com/docs/guides/platform/personal-access-tokens#mcp-tools).
 2. Confirm the company's actual Claude organization/workspace, current startup
    credit and provider spend-limit scope/settings in Console. Historical $1000
    active/$0 spent on 15 October is not today's balance. Default Workspace cannot
