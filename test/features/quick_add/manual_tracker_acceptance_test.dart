@@ -19,7 +19,12 @@ import 'package:lifeos/l10n/app_localizations.dart';
 
 // Only synthetic Hive files and a fixture AES key. No production main, account,
 // Keychain, provider, cloud or app-owned data container is opened by this suite.
-void main() {
+void main() => registerManualTrackerAcceptanceTests();
+
+void registerManualTrackerAcceptanceTests({
+  bool useSyntheticViewport = true,
+  Future<void> Function(WidgetTester tester, String name)? onEvidence,
+}) {
   late Directory directory;
   final cipher = HiveAesCipher(List.generate(32, (i) => (i * 19 + 3) % 256));
 
@@ -138,9 +143,11 @@ void main() {
     testWidgets(
       '$language quick add boolean, detail navigation, undo and reopen',
       (tester) async {
-        tester.view.physicalSize = const Size(430, 1000);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
+        if (useSyntheticViewport) {
+          tester.view.physicalSize = const Size(430, 1000);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+        }
         final id = (await tester.runAsync(
           () => seed(TrackerValueType.boolean),
         ))!;
@@ -202,6 +209,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(find.text(labels.trackerDetailValueDone), findsOneWidget);
+        await onEvidence?.call(tester, '${language}_boolean_detail');
         nav.pop();
         await tester.pumpAndSettle();
         await tapWrite(tester, container, find.text(labels.quickAddUndo));
@@ -305,6 +313,7 @@ void main() {
           find.byKey(const Key('entry_save_button')),
         );
         expect(find.text('7.25 unit'), findsOneWidget);
+        await onEvidence?.call(tester, '${language}_numeric_edit');
         await unmount(tester);
         await ioWithPumps(tester, reopen);
         expect(HiveService.readTrackerEntries().single['valueNum'], 7.25);
