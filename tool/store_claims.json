@@ -79,5 +79,15 @@
     "",
     "So the live 1.6.0 URL gate stays RED until the new version is approved and",
     "distributed. A saved draft is not a published metadata correction."
-  ]
+  ],
+  "_draftBuildReadback20261017": {
+    "evidence": "/Users/mustafakaankocak/Documents/Codex/2026-10-17/task-6/read-only-inventory.json",
+    "observedOnUtcDate": "2026-10-17",
+    "ascVersion": "1.6.1",
+    "state": "Prepare for Submission",
+    "selectedBuild": "25",
+    "localSourceVersion": "1.6.1+27",
+    "localSourceHeadBeforeDocumentationFix": "da777e10f1e8b4f13b9d202d1553da858f7c9246",
+    "note": "ASC selected build 25 is not the current source or the local historical release 27/development 28. This inventory did not capture localization text. A subsequent 17 October task-7 read-only Turkish localization check found old on-device-model reviewer notes; those console notes are separate from the current local API-first review template. Old live 1.6.0 fields remain historical."
+  }
 }

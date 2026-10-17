@@ -22,7 +22,11 @@ Brain settings show storage status, including a warning when records are tempora
 See Me -> About your data and the in-app privacy information for the available paths.
 
 IN-APP PURCHASES
-New sales use one Premium subscription with monthly/yearly store products.
+New sales use one Premium subscription with monthly/yearly store products. Product IDs:
+`lifeos.premium.monthly` and `lifeos.premium.yearly`.
+The 17 October read-only ASC inventory shows both as Prepare for Submission;
+it does not establish an approved or attached sale product. The approved historical
+Plus/Pro monthly records must not replace the new-sale catalog.
 Legacy Plus/Pro products are restore/migration-only and are not offered for new sale.
 Open Me -> Plans / Upgrade to reach the paywall.
 Prices come from the store. The paywall includes restore and policy links;

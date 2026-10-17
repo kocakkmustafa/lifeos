@@ -12,8 +12,8 @@
 # Missing or invalid evidence fails before any signing test spy can run.
 # This script does not load .env, print credential values or change packages.
 #
-# NOT: Cloud AI mağazada KAPALI (ENABLE_CLOUD_AI default=false, 5.1.2(i)) → GEMINI_API_KEY
-#      bilinçli olarak GEÇİLMEZ. E2E flag'i release'de GEÇİLMEZ.
+# Current API-first candidate keeps AI disabled, registry empty and budget unset.
+# Do not inject provider credentials or E2E flags into this evidence-only gate.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

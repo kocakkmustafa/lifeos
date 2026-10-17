@@ -1,3 +1,22 @@
+# Tarihsel gizlilik taslağı — güncel yayın metni değildir
+
+17 Ekim 2026 kaynak uzlaştırması: aşağıdaki 5 Nisan taslağı korunmuş tarihsel
+araştırmadır. Gemma, varsayılan şifreleme, kapalı sync, Gemini, saklama/silme ve
+uyumluluk iddiaları güncel kaynak veya son imzalı paket kabulü değildir;
+bu metni mağazaya veya public politikaya güncel metin olarak kopyalamayın.
+
+Güncel kaynak sınırı [data-safety-matrix.md](store/data-safety-matrix.md) ve
+[review-notes-template.md](store/review-notes-template.md) girişlerindedir:
+API-first adayında AI kapalı, provider registry boş ve bütçe unset; normal
+başlangıçta eski yerel inference yolu çalışmaz. İsteğe bağlı sync, açık onaylı
+crash reporting ve platforma göre depolama ayrı değerlendirilir. Etkinleştirilecek
+AI sağlayıcısının işleme/saklama kapsamı, final binary ve public politika eşliği
+ayrı karardır. Bu iş yeni politika, saklama süresi veya hukuki uyumluluk
+taahhüdü yayımlamaz. Güncel uygulama içi TR/EN metinleri `lib/l10n/app_{en,tr}.arb`
+içindedir; mevcut mağaza politika adresi `https://yulalab.com/privacy/lifeos`.
+
+## 5 Nisan 2026 metni — tarihsel kayıt
+
 # LifeOS - Gizlilik Politikası
 
 **Son Güncelleme: 5 Nisan 2026**
