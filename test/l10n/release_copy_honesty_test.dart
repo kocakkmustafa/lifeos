@@ -52,12 +52,17 @@ void main() {
     expect(en.brainInsightsRecordedData, 'RECORDED DATA');
     expect(tr.brainInsightsRecordedData, 'KAYDEDİLEN VERİLER');
   });
-  test('offline AI copy discloses compatible device and prepared model', () {
-    expect(en.yourDataProofBody, contains('supported devices'));
-    expect(en.yourDataProofBody, contains('download and prepare'));
-    expect(tr.yourDataProofBody, contains('desteklenen cihazlarda'));
-    expect(tr.yourDataProofBody, contains('indirip hazırladıktan sonra'));
-  });
+  test(
+    'offline logging remains available and online AI needs text approval',
+    () {
+      expect(en.yourDataProofBody, contains('Manual logging'));
+      expect(en.yourDataProofBody, contains('approval of the exact text'));
+      expect(en.yourDataProofBody, contains('when AI is unavailable'));
+      expect(tr.yourDataProofBody, contains('Manuel kayıt'));
+      expect(tr.yourDataProofBody, contains('tam metin onayın'));
+      expect(tr.yourDataProofBody, contains('AI kullanılamadığında'));
+    },
+  );
   test('selecting onboarding water is not represented as a completed save', () {
     expect(en.onb2FirstLogCelebrate, contains('when you tap Continue'));
     expect(tr.onb2FirstLogCelebrate, contains("Devam'a dokunduğunda"));

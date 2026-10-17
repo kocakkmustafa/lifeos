@@ -945,7 +945,7 @@ abstract class AppLocalizations {
   /// No description provided for @yourDataProofBody.
   ///
   /// In en, this message translates to:
-  /// **'Logging and available local insights work offline. On-device AI also works offline on supported devices after you download and prepare a compatible model. Cloud sync and model downloads require a connection.'**
+  /// **'Manual logging and available local insights work offline. Optional online AI needs a connection, an available service and your approval of the exact text for each request. Cloud sync is a separate choice; manual entry remains available when AI is unavailable.'**
   String get yourDataProofBody;
 
   /// No description provided for @yourDataYoursTitle.
@@ -1305,7 +1305,7 @@ abstract class AppLocalizations {
   /// No description provided for @brainSettingsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'The status, privacy and management of your on-device brain — all under your control.'**
+  /// **'Manage Brain availability, local storage and privacy choices.'**
   String get brainSettingsSubtitle;
 
   /// No description provided for @brainSettingsPrivacySection.
@@ -1491,7 +1491,7 @@ abstract class AppLocalizations {
   /// No description provided for @brainSettingsPrivacyCard.
   ///
   /// In en, this message translates to:
-  /// **'Brain records are stored on this device. Storage status is shown here, including a warning if records are temporary. Model downloads and optional data sources use network connections.'**
+  /// **'Brain records are stored on this device. Storage status is shown here, including a warning if records are temporary. Optional online AI sends only the text you approve for each request; cloud sync and external data sources are separate choices.'**
   String get brainSettingsPrivacyCard;
 
   /// Shown instead of the encrypted-storage privacy claim when the brain DB fell back to in-memory (DEFTER L-027).
@@ -1677,7 +1677,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyHook3.
   ///
   /// In en, this message translates to:
-  /// **'On-device AI uses a compatible model prepared on your supported device. Model downloads and optional external data sources need a connection.'**
+  /// **'Optional online AI needs a connection and your approval of the exact text for each request. The approval names the provider and model. Manual entries work without AI.'**
   String get privacyHook3;
 
   /// No description provided for @brainSetupHealthSection.
@@ -13477,13 +13477,13 @@ abstract class AppLocalizations {
   /// No description provided for @onb2Proof3T.
   ///
   /// In en, this message translates to:
-  /// **'On-device AI'**
+  /// **'AI with your approval'**
   String get onb2Proof3T;
 
   /// No description provided for @onb2Proof3D.
   ///
   /// In en, this message translates to:
-  /// **'Prepare a compatible model on a supported device.'**
+  /// **'When online AI is available, review the exact text and named provider before sending.'**
   String get onb2Proof3D;
 
   /// No description provided for @onb2Disclaimer.
@@ -13873,7 +13873,7 @@ abstract class AppLocalizations {
   /// No description provided for @onb2ProFeatures.
   ///
   /// In en, this message translates to:
-  /// **'More routines · on-device AI on supported devices · cross-domain patterns · monthly summaries'**
+  /// **'More routines · optional online AI when available, with per-request text approval · cross-domain patterns · monthly summaries'**
   String get onb2ProFeatures;
 
   /// No description provided for @onb2ContinueFree.
@@ -14023,7 +14023,7 @@ abstract class AppLocalizations {
   /// No description provided for @pw2RowAiJournal.
   ///
   /// In en, this message translates to:
-  /// **'On-device AI journal analysis'**
+  /// **'Optional online AI journal analysis, when available'**
   String get pw2RowAiJournal;
 
   /// No description provided for @pw2RowCross.

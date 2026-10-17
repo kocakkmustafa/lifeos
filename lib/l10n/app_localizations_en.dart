@@ -505,7 +505,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get yourDataProofBody =>
-      'Logging and available local insights work offline. On-device AI also works offline on supported devices after you download and prepare a compatible model. Cloud sync and model downloads require a connection.';
+      'Manual logging and available local insights work offline. Optional online AI needs a connection, an available service and your approval of the exact text for each request. Cloud sync is a separate choice; manual entry remains available when AI is unavailable.';
 
   @override
   String get yourDataYoursTitle => 'IT\'S YOURS TO TAKE';
@@ -709,7 +709,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get brainSettingsSubtitle =>
-      'The status, privacy and management of your on-device brain — all under your control.';
+      'Manage Brain availability, local storage and privacy choices.';
 
   @override
   String get brainSettingsPrivacySection => '🔒 PRIVACY';
@@ -815,7 +815,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get brainSettingsPrivacyCard =>
-      'Brain records are stored on this device. Storage status is shown here, including a warning if records are temporary. Model downloads and optional data sources use network connections.';
+      'Brain records are stored on this device. Storage status is shown here, including a warning if records are temporary. Optional online AI sends only the text you approve for each request; cloud sync and external data sources are separate choices.';
 
   @override
   String get brainStorageFallbackWarning =>
@@ -919,7 +919,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyHook3 =>
-      'On-device AI uses a compatible model prepared on your supported device. Model downloads and optional external data sources need a connection.';
+      'Optional online AI needs a connection and your approval of the exact text for each request. The approval names the provider and model. Manual entries work without AI.';
 
   @override
   String get brainSetupHealthSection => '🩺 HEALTH PROFILE';
@@ -7412,10 +7412,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onb2Proof2D => 'No email. Full use from the first second.';
 
   @override
-  String get onb2Proof3T => 'On-device AI';
+  String get onb2Proof3T => 'AI with your approval';
 
   @override
-  String get onb2Proof3D => 'Prepare a compatible model on a supported device.';
+  String get onb2Proof3D =>
+      'When online AI is available, review the exact text and named provider before sending.';
 
   @override
   String get onb2Disclaimer =>
@@ -7626,7 +7627,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onb2ProFeatures =>
-      'More routines · on-device AI on supported devices · cross-domain patterns · monthly summaries';
+      'More routines · optional online AI when available, with per-request text approval · cross-domain patterns · monthly summaries';
 
   @override
   String get onb2ContinueFree => 'Continue with Free';
@@ -7702,7 +7703,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pw2RowTrackers => 'Custom trackers';
 
   @override
-  String get pw2RowAiJournal => 'On-device AI journal analysis';
+  String get pw2RowAiJournal =>
+      'Optional online AI journal analysis, when available';
 
   @override
   String get pw2RowCross => 'Cross-domain correlations';

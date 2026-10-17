@@ -1,3 +1,33 @@
+# Current source boundary · 17 October 2026
+
+This file's older form table below is historical research, not a current console
+answer or a completed privacy audit. Do not paste its Yes/No values into a new
+submission. Use the final identified binary, enabled backend configuration and
+actual store readback together.
+
+Current source facts: account/sync are optional; manual local entries do not need
+AI. Crash reporting requires explicit opt-in, rather than the old table's opt-out
+wording. Storage protection varies by platform/store; the older blanket encryption
+claim is not an acceptance result. The API-first candidate keeps AI disabled,
+provider registry empty and budget unset. If separately activated, only exact
+user-approved text is sent through the authenticated gateway to the named
+provider/model; saved records, audio and photos are not automatically attached.
+The gateway retains request/account/session identifiers, quota timestamps and
+usage/cost counters, without raw prompts or model replies in its quota ledger.
+The retired local inference route does not run at normal startup.
+
+Reconcile provider processing, diagnostics, optional sync, actual collected data,
+permission manifests and retention against the enabled release before selecting
+store categories. Existing BYOK data-source credentials and the server AI secret
+are separate paths. No new form answer, legal conclusion, API call or portal write
+was performed by this source review.
+
+Sources: [AI gateway](../AI_GATEWAY.md), [review notes](review-notes-template.md),
+[submission checklist](submission-checklist-2026-06.md), EN/TR `legalPrivacyS1P7`
+and `legalPrivacyS4P1` in `lib/l10n/app_{en,tr}.arb` (paths from the app root).
+
+## Historical matrix · June 2026 — not current submission answers
+
 # Data Safety (Play) + Privacy Nutrition Label (Apple) Matrisi
 
 Gerçek veri akışına göre (2026-06, cloud AI KAPALI build). Privacy policy ↔ form ↔ gerçek trafik üçlüsü birebir örtüşmeli — en sık red nedeni tutarsızlık.

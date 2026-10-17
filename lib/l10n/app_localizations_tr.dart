@@ -507,7 +507,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get yourDataProofBody =>
-      'Kayıt tutma ve mevcut yerel içgörüler çevrimdışı çalışır. Cihaz-içi AI da desteklenen cihazlarda uyumlu bir modeli indirip hazırladıktan sonra çevrimdışı çalışır. Bulut senkronu ve model indirme bağlantı gerektirir.';
+      'Manuel kayıt ve kullanılabilir yerel içgörüler çevrimdışı çalışır. İsteğe bağlı online AI için bağlantı, kullanılabilir hizmet ve her istekte tam metin onayın gerekir. Bulut senkronu ayrı bir seçimdir; AI kullanılamadığında manuel kayıt kullanılabilir.';
 
   @override
   String get yourDataYoursTitle => 'VERİ SENİN, GÖTÜREBİLİRSİN';
@@ -711,7 +711,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get brainSettingsSubtitle =>
-      'Cihaz-içi beyninin durumu, gizliliği ve yönetimi — hepsi senin kontrolünde.';
+      'Beynin kullanılabilirliğini, yerel depolamayı ve gizlilik seçimlerini yönet.';
 
   @override
   String get brainSettingsPrivacySection => '🔒 GİZLİLİK';
@@ -817,7 +817,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get brainSettingsPrivacyCard =>
-      'Beyin kayıtları bu cihazda tutulur. Kayıtlar geçiciyse gösterilen uyarı dahil depolama durumu burada yer alır. Model indirmeleri ve isteğe bağlı veri kaynakları ağ bağlantısı kullanır.';
+      'Beyin kayıtları bu cihazda tutulur. Kayıtlar geçiciyse gösterilen uyarı dahil depolama durumu burada yer alır. İsteğe bağlı online AI yalnız her istekte onayladığın metni gönderir; bulut senkronu ve dış veri kaynakları ayrı seçimlerdir.';
 
   @override
   String get brainStorageFallbackWarning =>
@@ -921,7 +921,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get privacyHook3 =>
-      'Cihaz-içi AI, desteklenen cihazında hazırlanmış uyumlu modeli kullanır. Model indirmeleri ve isteğe bağlı dış veri kaynakları bağlantı gerektirir.';
+      'İsteğe bağlı online AI için bağlantı ve her istekte tam metin onayın gerekir. Onayda sağlayıcı ve model belirtilir. Manuel kayıtlar AI olmadan çalışır.';
 
   @override
   String get brainSetupHealthSection => '🩺 SAĞLIK PROFİLİ';
@@ -7389,10 +7389,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get onb2Proof2D => 'E-posta yok. İlk saniyeden tam kullanım.';
 
   @override
-  String get onb2Proof3T => 'Cihaz-içi AI';
+  String get onb2Proof3T => 'Onayınla AI';
 
   @override
-  String get onb2Proof3D => 'Uyumlu modeli desteklenen cihazında hazırla.';
+  String get onb2Proof3D =>
+      'Online AI kullanılabildiğinde göndermeden önce tam metni ve belirtilen sağlayıcıyı incele.';
 
   @override
   String get onb2Disclaimer =>
@@ -7604,7 +7605,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get onb2ProFeatures =>
-      'Daha fazla rutin · desteklenen cihazlarda cihaz-içi AI · alanlar arası örüntüler · aylık özetler';
+      'Daha fazla rutin · kullanılabildiğinde her istekte metin onaylı online AI · alanlar arası örüntüler · aylık özetler';
 
   @override
   String get onb2ContinueFree => 'Free ile devam et';
@@ -7680,7 +7681,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pw2RowTrackers => 'Özel izleyici';
 
   @override
-  String get pw2RowAiJournal => 'Cihaz-içi AI günlük analiz';
+  String get pw2RowAiJournal =>
+      'Kullanılabildiğinde isteğe bağlı online AI günlük analizi';
 
   @override
   String get pw2RowCross => 'Alanlar-arası korelasyon';

@@ -47,12 +47,12 @@ void main() {
         ),
       );
     }
-    expect(en.yourDataAiBody, contains('compatible model'));
-    expect(tr.yourDataAiBody.toLowerCase(), contains('uyumlu model'));
-    expect(en.privacyHook3, contains('compatible model'));
-    expect(tr.privacyHook3, contains('uyumlu model'));
-    expect(en.onb2Proof3D, contains('supported device'));
-    expect(tr.onb2Proof3D, contains('desteklenen cihaz'));
+    expect(en.yourDataAiBody, contains('separate approval for each request'));
+    expect(tr.yourDataAiBody, contains('onay'));
+    expect(en.privacyHook3, contains('approval of the exact text'));
+    expect(tr.privacyHook3, contains('tam metin onayın'));
+    expect(en.onb2Proof3D, contains('When online AI is available'));
+    expect(tr.onb2Proof3D, contains('Online AI kullanılabildiğinde'));
   });
 
   test('health permission copy preserves platform source and user control', () {
@@ -67,7 +67,10 @@ void main() {
   test('Premium does not promise inactive encrypted sync or universal AI', () {
     expect(en.onb2ProFeatures, isNot(contains('encrypted sync')));
     expect(tr.onb2ProFeatures, isNot(contains('şifreli sync')));
-    expect(en.onb2ProFeatures, contains('supported devices'));
-    expect(tr.onb2ProFeatures, contains('desteklenen cihazlarda'));
+    expect(
+      en.onb2ProFeatures,
+      contains('when available, with per-request text approval'),
+    );
+    expect(tr.onb2ProFeatures, contains('her istekte metin onaylı online AI'));
   });
 }
