@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/features/finance/finance_input.dart';
 import 'package:lifeos/features/finance/domain/services/currency_service.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -324,9 +325,13 @@ class SubscriptionsScreen extends ConsumerWidget {
     SubscriptionView? sub,
   }) async {
     final l10n = AppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final formKey = GlobalKey<FormState>();
     final titleCtrl = TextEditingController(text: sub?.title ?? '');
     final amountCtrl = TextEditingController(
-      text: sub == null ? '' : _fmt(sub.amount),
+      text: sub == null
+          ? ''
+          : formatFinanceAmountInput(sub.amount, locale: locale),
     );
     final categoryCtrl = TextEditingController(text: sub?.category ?? '');
     var period = sub?.period ?? 'monthly';
@@ -345,155 +350,168 @@ class SubscriptionsScreen extends ConsumerWidget {
             top: 20,
             bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                sub == null
-                    ? l10n.financeSubsFormAddTitle
-                    : l10n.financeSubsFormEditTitle,
-                style: LifeType.h2(context),
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: titleCtrl,
-                decoration: InputDecoration(
-                  labelText: l10n.financeSubsFieldName,
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: amountCtrl,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                decoration: InputDecoration(
-                  labelText: l10n.financeSubsFieldAmount,
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: categoryCtrl,
-                decoration: InputDecoration(
-                  labelText: l10n.financeSubsFieldCategory,
-                ),
-              ),
-              const SizedBox(height: 12),
-              // v2 L4.1 — tür: abonelik/fatura/kira TEK kavramın görünümleri;
-              // Maaş gelir akışıdır (txType kuralı kaydetmede uygulanır).
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
+          child: Form(
+            key: formKey,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (final k in const [
-                    'subscription',
-                    'bill',
-                    'rent',
-                    'salary',
-                  ])
-                    ChoiceChip(
-                      label: Text(_kindLabel(l10n, k)),
-                      selected: kind == k,
-                      onSelected: (_) => setSheet(() => kind = k),
+                  Text(
+                    sub == null
+                        ? l10n.financeSubsFormAddTitle
+                        : l10n.financeSubsFormEditTitle,
+                    style: LifeType.h2(context),
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    key: const ValueKey('finance-subscription-name'),
+                    controller: titleCtrl,
+                    validator: (value) => value == null || value.trim().isEmpty
+                        ? l10n.categoriesNameRequired
+                        : null,
+                    decoration: InputDecoration(
+                      labelText: l10n.financeSubsFieldName,
                     ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                children: [
-                  ChoiceChip(
-                    label: Text(l10n.financeSubsPeriodMonthly),
-                    selected: period == 'monthly',
-                    onSelected: (_) => setSheet(() => period = 'monthly'),
                   ),
-                  ChoiceChip(
-                    label: Text(l10n.financeSubsPeriodYearly),
-                    selected: period == 'yearly',
-                    onSelected: (_) => setSheet(() => period = 'yearly'),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    key: const ValueKey('finance-subscription-amount'),
+                    controller: amountCtrl,
+                    validator: (value) => financeAmountValidationError(
+                      value,
+                      locale: locale,
+                      invalidMessage: l10n.financeEntryInvalidAmountSnack,
+                    ),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    decoration: InputDecoration(
+                      labelText: l10n.financeSubsFieldAmount,
+                    ),
                   ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              // v2 L4.1 — sonraki vade: verilirse hub'daki "vadesi gelenler"
-              // onay akışına ve hatırlatmalara girer; boş = yalnız envanter.
-              InkWell(
-                onTap: () async {
-                  final now = DateTime.now();
-                  final picked = await showDatePicker(
-                    context: ctx,
-                    initialDate: nextCharge == null
-                        ? now
-                        : (DateTime.tryParse(nextCharge!) ?? now),
-                    firstDate: DateTime(now.year - 1),
-                    lastDate: DateTime(now.year + 5),
-                  );
-                  if (picked != null) {
-                    setSheet(
-                      () => nextCharge =
-                          '${picked.year.toString().padLeft(4, '0')}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}',
-                    );
-                  }
-                },
-                child: InputDecorator(
-                  decoration: InputDecoration(
-                    labelText: l10n.financeSubsFieldNextCharge,
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: categoryCtrl,
+                    decoration: InputDecoration(
+                      labelText: l10n.financeSubsFieldCategory,
+                    ),
                   ),
-                  child: Text(
-                    nextCharge ?? '—',
-                    style: LifeType.body(context).copyWith(fontSize: 14),
+                  const SizedBox(height: 12),
+                  // v2 L4.1 — tür: abonelik/fatura/kira TEK kavramın görünümleri;
+                  // Maaş gelir akışıdır (txType kuralı kaydetmede uygulanır).
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final k in const [
+                        'subscription',
+                        'bill',
+                        'rent',
+                        'salary',
+                      ])
+                        ChoiceChip(
+                          label: Text(_kindLabel(l10n, k)),
+                          selected: kind == k,
+                          onSelected: (_) => setSheet(() => kind = k),
+                        ),
+                    ],
                   ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              LifeButton(
-                label: l10n.financeFormSaveButton,
-                onPressed: () async {
-                  final title = titleCtrl.text.trim();
-                  final amount =
-                      double.tryParse(
-                        amountCtrl.text
-                            .replaceAll('.', '')
-                            .replaceAll(',', '.'),
-                      ) ??
-                      0;
-                  if (title.isEmpty || amount <= 0) return;
-                  await ref
-                      .read(financePlanningRepoProvider)
-                      .upsertSubscription(
-                        id: sub?.id,
-                        title: title,
-                        amount: amount,
-                        period: period,
-                        category: categoryCtrl.text.trim().isEmpty
-                            ? l10n.financeAssetTypeOther
-                            : categoryCtrl.text.trim(),
-                        nextChargeDate: nextCharge,
-                        currency: sub?.currency ?? 'USD',
-                        kind: kind,
-                        txType: kind == 'salary' ? 'income' : 'expense',
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      ChoiceChip(
+                        label: Text(l10n.financeSubsPeriodMonthly),
+                        selected: period == 'monthly',
+                        onSelected: (_) => setSheet(() => period = 'monthly'),
+                      ),
+                      ChoiceChip(
+                        label: Text(l10n.financeSubsPeriodYearly),
+                        selected: period == 'yearly',
+                        onSelected: (_) => setSheet(() => period = 'yearly'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  // v2 L4.1 — sonraki vade: verilirse hub'daki "vadesi gelenler"
+                  // onay akışına ve hatırlatmalara girer; boş = yalnız envanter.
+                  InkWell(
+                    onTap: () async {
+                      final now = DateTime.now();
+                      final picked = await showDatePicker(
+                        context: ctx,
+                        initialDate: nextCharge == null
+                            ? now
+                            : (DateTime.tryParse(nextCharge!) ?? now),
+                        firstDate: DateTime(now.year - 1),
+                        lastDate: DateTime(now.year + 5),
                       );
-                  if (context.mounted) context.pop();
-                  ref.invalidate(subscriptionsProvider);
-                },
+                      if (picked != null) {
+                        setSheet(
+                          () => nextCharge =
+                              '${picked.year.toString().padLeft(4, '0')}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}',
+                        );
+                      }
+                    },
+                    child: InputDecorator(
+                      decoration: InputDecoration(
+                        labelText: l10n.financeSubsFieldNextCharge,
+                      ),
+                      child: Text(
+                        nextCharge ?? '—',
+                        style: LifeType.body(context).copyWith(fontSize: 14),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  LifeButton(
+                    label: l10n.financeFormSaveButton,
+                    onPressed: () async {
+                      if (formKey.currentState?.validate() != true) return;
+                      final title = titleCtrl.text.trim();
+                      final amount = parseFinanceAmount(
+                        amountCtrl.text,
+                        locale: locale,
+                      )!;
+                      await ref
+                          .read(financePlanningRepoProvider)
+                          .upsertSubscription(
+                            id: sub?.id,
+                            title: title,
+                            amount: amount,
+                            period: period,
+                            category: categoryCtrl.text.trim().isEmpty
+                                ? l10n.financeAssetTypeOther
+                                : categoryCtrl.text.trim(),
+                            nextChargeDate: nextCharge,
+                            currency: sub?.currency ?? 'USD',
+                            kind: kind,
+                            txType: kind == 'salary' ? 'income' : 'expense',
+                          );
+                      if (context.mounted) context.pop();
+                      ref.invalidate(subscriptionsProvider);
+                    },
+                  ),
+                  if (sub != null) ...[
+                    const SizedBox(height: 8),
+                    LifeButton.ghost(
+                      label: l10n.financeFormDeleteButton,
+                      onPressed: () async {
+                        final confirmed = await _confirmDelete(context);
+                        if (!confirmed) return;
+                        await ref
+                            .read(financePlanningRepoProvider)
+                            .deleteSubscription(sub.id);
+                        if (context.mounted) context.pop();
+                        ref.invalidate(subscriptionsProvider);
+                      },
+                    ),
+                  ],
+                ],
               ),
-              if (sub != null) ...[
-                const SizedBox(height: 8),
-                LifeButton.ghost(
-                  label: l10n.financeFormDeleteButton,
-                  onPressed: () async {
-                    final confirmed = await _confirmDelete(context);
-                    if (!confirmed) return;
-                    await ref
-                        .read(financePlanningRepoProvider)
-                        .deleteSubscription(sub.id);
-                    if (context.mounted) context.pop();
-                    ref.invalidate(subscriptionsProvider);
-                  },
-                ),
-              ],
-            ],
+            ),
           ),
         ),
       ),

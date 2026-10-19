@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/features/finance/finance_input.dart';
 import 'package:lifeos/features/finance/data/finance_prefs_store.dart';
 import 'package:lifeos/features/finance/domain/services/budget_engine.dart';
 import 'package:lifeos/features/finance/domain/services/currency_service.dart';
@@ -481,9 +482,13 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
 
   Future<void> _showBudgetForm(BuildContext context, {BudgetRow? row}) async {
     final l10n = AppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final formKey = GlobalKey<FormState>();
     final categoryCtrl = TextEditingController(text: row?.category ?? '');
     final limitCtrl = TextEditingController(
-      text: row == null ? '' : _fmt(row.limit),
+      text: row == null
+          ? ''
+          : formatFinanceAmountInput(row.limit, locale: locale),
     );
     await showModalBottomSheet<void>(
       context: context,
@@ -496,72 +501,87 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
           top: 20,
           bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              row == null
-                  ? l10n.financeBudgetFormAddTitle
-                  : l10n.financeBudgetFormEditTitle,
-              style: LifeType.h2(context),
+        child: Form(
+          key: formKey,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  row == null
+                      ? l10n.financeBudgetFormAddTitle
+                      : l10n.financeBudgetFormEditTitle,
+                  style: LifeType.h2(context),
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  key: const ValueKey('finance-budget-category'),
+                  controller: categoryCtrl,
+                  validator: (value) => value == null || value.trim().isEmpty
+                      ? l10n.categoriesNameRequired
+                      : null,
+                  decoration: InputDecoration(
+                    labelText: l10n.financeBudgetFieldCategory,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  key: const ValueKey('finance-budget-limit'),
+                  controller: limitCtrl,
+                  validator: (value) => financeAmountValidationError(
+                    value,
+                    locale: locale,
+                    invalidMessage: l10n.financeEntryInvalidAmountSnack,
+                  ),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: l10n.financeBudgetFieldLimit,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                LifeButton(
+                  label: l10n.financeFormSaveButton,
+                  onPressed: () async {
+                    if (formKey.currentState?.validate() != true) return;
+                    final category = categoryCtrl.text.trim();
+                    final limit = parseFinanceAmount(
+                      limitCtrl.text,
+                      locale: locale,
+                    )!;
+                    await ref
+                        .read(financePlanningRepoProvider)
+                        .upsertBudget(
+                          id: row?.id,
+                          category: category,
+                          monthlyLimit: limit,
+                          currency: row?.currency ?? 'USD',
+                        );
+                    if (context.mounted) context.pop();
+                    ref.invalidate(budgetsProvider);
+                  },
+                ),
+                if (row != null) ...[
+                  const SizedBox(height: 8),
+                  LifeButton.ghost(
+                    label: l10n.financeFormDeleteButton,
+                    onPressed: () async {
+                      final confirmed = await _confirmDelete(context);
+                      if (!confirmed) return;
+                      await ref
+                          .read(financePlanningRepoProvider)
+                          .deleteBudget(row.id);
+                      if (context.mounted) context.pop();
+                      ref.invalidate(budgetsProvider);
+                    },
+                  ),
+                ],
+              ],
             ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: categoryCtrl,
-              decoration: InputDecoration(
-                labelText: l10n.financeBudgetFieldCategory,
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: limitCtrl,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              decoration: InputDecoration(
-                labelText: l10n.financeBudgetFieldLimit,
-              ),
-            ),
-            const SizedBox(height: 20),
-            LifeButton(
-              label: l10n.financeFormSaveButton,
-              onPressed: () async {
-                final category = categoryCtrl.text.trim();
-                final limit =
-                    double.tryParse(
-                      limitCtrl.text.replaceAll('.', '').replaceAll(',', '.'),
-                    ) ??
-                    0;
-                if (category.isEmpty || limit <= 0) return;
-                await ref
-                    .read(financePlanningRepoProvider)
-                    .upsertBudget(
-                      id: row?.id,
-                      category: category,
-                      monthlyLimit: limit,
-                      currency: row?.currency ?? 'USD',
-                    );
-                if (context.mounted) context.pop();
-                ref.invalidate(budgetsProvider);
-              },
-            ),
-            if (row != null) ...[
-              const SizedBox(height: 8),
-              LifeButton.ghost(
-                label: l10n.financeFormDeleteButton,
-                onPressed: () async {
-                  final confirmed = await _confirmDelete(context);
-                  if (!confirmed) return;
-                  await ref
-                      .read(financePlanningRepoProvider)
-                      .deleteBudget(row.id);
-                  if (context.mounted) context.pop();
-                  ref.invalidate(budgetsProvider);
-                },
-              ),
-            ],
-          ],
+          ),
         ),
       ),
     );

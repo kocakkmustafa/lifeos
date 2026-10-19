@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/features/finance/finance_input.dart';
 import 'package:lifeos/features/finance/domain/services/currency_service.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
@@ -296,19 +297,23 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
 
   Future<void> _showGoalForm(BuildContext context, {GoalView? goal}) async {
     final l10n = AppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final formKey = GlobalKey<FormState>();
     final nameCtrl = TextEditingController(text: goal?.name ?? '');
     final targetCtrl = TextEditingController(
-      text: goal == null ? '' : _fmt(goal.targetAmount),
+      text: goal == null
+          ? ''
+          : formatFinanceAmountInput(goal.targetAmount, locale: locale),
     );
     final currentCtrl = TextEditingController(
-      text: goal == null ? '' : _fmt(goal.currentAmount),
+      text: formatFinanceAmountInput(goal?.currentAmount ?? 0, locale: locale),
     );
     final monthlyCtrl = TextEditingController(
-      text: goal == null ? '' : _fmt(goal.monthlyContribution),
+      text: formatFinanceAmountInput(
+        goal?.monthlyContribution ?? 0,
+        locale: locale,
+      ),
     );
-
-    double parse(String s) =>
-        double.tryParse(s.replaceAll('.', '').replaceAll(',', '.')) ?? 0;
 
     await showModalBottomSheet<void>(
       context: context,
@@ -321,91 +326,130 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
           top: 20,
           bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              goal == null
-                  ? l10n.financeGoalsFormAddTitle
-                  : l10n.financeGoalsFormEditTitle,
-              style: LifeType.h2(context),
+        child: Form(
+          key: formKey,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  goal == null
+                      ? l10n.financeGoalsFormAddTitle
+                      : l10n.financeGoalsFormEditTitle,
+                  style: LifeType.h2(context),
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  key: const ValueKey('finance-goal-name'),
+                  controller: nameCtrl,
+                  validator: (value) => value == null || value.trim().isEmpty
+                      ? l10n.categoriesNameRequired
+                      : null,
+                  decoration: InputDecoration(
+                    labelText: l10n.financeGoalsFieldName,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  key: const ValueKey('finance-goal-target'),
+                  controller: targetCtrl,
+                  validator: (value) => financeAmountValidationError(
+                    value,
+                    locale: locale,
+                    invalidMessage: l10n.financeEntryInvalidAmountSnack,
+                  ),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: l10n.financeGoalsFieldTarget,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  key: const ValueKey('finance-goal-current'),
+                  controller: currentCtrl,
+                  validator: (value) => financeAmountValidationError(
+                    value,
+                    locale: locale,
+                    invalidMessage: l10n.financeEntryInvalidAmountSnack,
+                    allowZero: true,
+                  ),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: l10n.financeGoalsFieldCurrent,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  key: const ValueKey('finance-goal-monthly'),
+                  controller: monthlyCtrl,
+                  validator: (value) => financeAmountValidationError(
+                    value,
+                    locale: locale,
+                    invalidMessage: l10n.financeEntryInvalidAmountSnack,
+                    allowZero: true,
+                  ),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: l10n.financeGoalsFieldMonthly,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                LifeButton(
+                  label: l10n.financeFormSaveButton,
+                  onPressed: () async {
+                    if (formKey.currentState?.validate() != true) return;
+                    final name = nameCtrl.text.trim();
+                    final target = parseFinanceAmount(
+                      targetCtrl.text,
+                      locale: locale,
+                    )!;
+                    await ref
+                        .read(financePlanningRepoProvider)
+                        .upsertGoal(
+                          id: goal?.id,
+                          name: name,
+                          targetAmount: target,
+                          currentAmount: parseFinanceAmount(
+                            currentCtrl.text,
+                            locale: locale,
+                          )!,
+                          monthlyContribution: parseFinanceAmount(
+                            monthlyCtrl.text,
+                            locale: locale,
+                          )!,
+                          targetDate: goal?.targetDate,
+                          currency: goal?.currency ?? 'USD',
+                        );
+                    if (context.mounted) context.pop();
+                    ref.invalidate(goalsProvider);
+                  },
+                ),
+                if (goal != null) ...[
+                  const SizedBox(height: 8),
+                  LifeButton.ghost(
+                    label: l10n.financeFormDeleteButton,
+                    onPressed: () async {
+                      final confirmed = await _confirmDelete(context);
+                      if (!confirmed) return;
+                      await ref
+                          .read(financePlanningRepoProvider)
+                          .deleteGoal(goal.id);
+                      if (context.mounted) context.pop();
+                      ref.invalidate(goalsProvider);
+                    },
+                  ),
+                ],
+              ],
             ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: nameCtrl,
-              decoration: InputDecoration(
-                labelText: l10n.financeGoalsFieldName,
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: targetCtrl,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              decoration: InputDecoration(
-                labelText: l10n.financeGoalsFieldTarget,
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: currentCtrl,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              decoration: InputDecoration(
-                labelText: l10n.financeGoalsFieldCurrent,
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: monthlyCtrl,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              decoration: InputDecoration(
-                labelText: l10n.financeGoalsFieldMonthly,
-              ),
-            ),
-            const SizedBox(height: 20),
-            LifeButton(
-              label: l10n.financeFormSaveButton,
-              onPressed: () async {
-                final name = nameCtrl.text.trim();
-                final target = parse(targetCtrl.text);
-                if (name.isEmpty || target <= 0) return;
-                await ref
-                    .read(financePlanningRepoProvider)
-                    .upsertGoal(
-                      id: goal?.id,
-                      name: name,
-                      targetAmount: target,
-                      currentAmount: parse(currentCtrl.text),
-                      monthlyContribution: parse(monthlyCtrl.text),
-                      targetDate: goal?.targetDate,
-                      currency: goal?.currency ?? 'USD',
-                    );
-                if (context.mounted) context.pop();
-                ref.invalidate(goalsProvider);
-              },
-            ),
-            if (goal != null) ...[
-              const SizedBox(height: 8),
-              LifeButton.ghost(
-                label: l10n.financeFormDeleteButton,
-                onPressed: () async {
-                  final confirmed = await _confirmDelete(context);
-                  if (!confirmed) return;
-                  await ref
-                      .read(financePlanningRepoProvider)
-                      .deleteGoal(goal.id);
-                  if (context.mounted) context.pop();
-                  ref.invalidate(goalsProvider);
-                },
-              ),
-            ],
-          ],
+          ),
         ),
       ),
     );

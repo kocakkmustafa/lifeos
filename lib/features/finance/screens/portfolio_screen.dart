@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/features/finance/finance_input.dart';
 import 'package:lifeos/features/finance/domain/services/currency_service.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
@@ -317,10 +318,14 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
 
   Future<void> _showAssetForm(BuildContext context, {AssetView? asset}) async {
     final l10n = AppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final formKey = GlobalKey<FormState>();
     final nameCtrl = TextEditingController(text: asset?.assetName ?? '');
     final typeCtrl = TextEditingController(text: asset?.assetType ?? '');
     final valueCtrl = TextEditingController(
-      text: asset == null ? '' : _fmt(asset.value),
+      text: asset == null
+          ? ''
+          : formatFinanceAmountInput(asset.value, locale: locale),
     );
 
     await showModalBottomSheet<void>(
@@ -334,88 +339,103 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
           top: 20,
           bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              asset == null
-                  ? l10n.financePortfolioFormAddTitle
-                  : l10n.financePortfolioFormEditTitle,
-              style: LifeType.h2(context),
+        child: Form(
+          key: formKey,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  asset == null
+                      ? l10n.financePortfolioFormAddTitle
+                      : l10n.financePortfolioFormEditTitle,
+                  style: LifeType.h2(context),
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  key: const ValueKey('finance-asset-name'),
+                  controller: nameCtrl,
+                  validator: (value) => value == null || value.trim().isEmpty
+                      ? l10n.categoriesNameRequired
+                      : null,
+                  decoration: InputDecoration(
+                    labelText: l10n.financePortfolioFieldName,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: typeCtrl,
+                  decoration: InputDecoration(
+                    labelText: l10n.financePortfolioFieldType,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  key: const ValueKey('finance-asset-value'),
+                  controller: valueCtrl,
+                  validator: (value) => financeAmountValidationError(
+                    value,
+                    locale: locale,
+                    invalidMessage: l10n.financeEntryInvalidAmountSnack,
+                  ),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: l10n.financePortfolioFieldValue,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                LifeButton(
+                  label: l10n.financeFormSaveButton,
+                  onPressed: () async {
+                    if (formKey.currentState?.validate() != true) return;
+                    final name = nameCtrl.text.trim();
+                    final type = typeCtrl.text.trim().isEmpty
+                        ? l10n.financeAssetTypeOther
+                        : typeCtrl.text.trim();
+                    final value = parseFinanceAmount(
+                      valueCtrl.text,
+                      locale: locale,
+                    )!;
+                    await ref
+                        .read(financePlanningRepoProvider)
+                        .upsertAsset(
+                          id: asset?.id,
+                          assetName: name,
+                          assetType: type,
+                          currentValueOverride: value,
+                        );
+                    // Dismiss the sheet via the SCREEN context (not the sheet
+                    // builder's ctx): the modal is a pageless route on the shell
+                    // navigator, so popping it through the screen context never
+                    // routes through go_router's page stack — using the builder ctx
+                    // empties the single-match stack and crashes ("popped the last
+                    // page off of the stack").
+                    if (context.mounted) context.pop();
+                    ref.invalidate(assetsProvider);
+                  },
+                ),
+                if (asset != null) ...[
+                  const SizedBox(height: 8),
+                  LifeButton.ghost(
+                    label: l10n.financeFormDeleteButton,
+                    onPressed: () async {
+                      final confirmed = await _confirmDelete(context);
+                      if (!confirmed) return;
+                      await ref
+                          .read(financePlanningRepoProvider)
+                          .deleteAsset(asset.id);
+                      if (context.mounted) context.pop();
+                      ref.invalidate(assetsProvider);
+                    },
+                  ),
+                ],
+              ],
             ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: nameCtrl,
-              decoration: InputDecoration(
-                labelText: l10n.financePortfolioFieldName,
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: typeCtrl,
-              decoration: InputDecoration(
-                labelText: l10n.financePortfolioFieldType,
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: valueCtrl,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              decoration: InputDecoration(
-                labelText: l10n.financePortfolioFieldValue,
-              ),
-            ),
-            const SizedBox(height: 20),
-            LifeButton(
-              label: l10n.financeFormSaveButton,
-              onPressed: () async {
-                final name = nameCtrl.text.trim();
-                final type = typeCtrl.text.trim().isEmpty
-                    ? l10n.financeAssetTypeOther
-                    : typeCtrl.text.trim();
-                final value =
-                    double.tryParse(
-                      valueCtrl.text.replaceAll('.', '').replaceAll(',', '.'),
-                    ) ??
-                    0;
-                if (name.isEmpty || value <= 0) return;
-                await ref
-                    .read(financePlanningRepoProvider)
-                    .upsertAsset(
-                      id: asset?.id,
-                      assetName: name,
-                      assetType: type,
-                      currentValueOverride: value,
-                    );
-                // Dismiss the sheet via the SCREEN context (not the sheet
-                // builder's ctx): the modal is a pageless route on the shell
-                // navigator, so popping it through the screen context never
-                // routes through go_router's page stack — using the builder ctx
-                // empties the single-match stack and crashes ("popped the last
-                // page off of the stack").
-                if (context.mounted) context.pop();
-                ref.invalidate(assetsProvider);
-              },
-            ),
-            if (asset != null) ...[
-              const SizedBox(height: 8),
-              LifeButton.ghost(
-                label: l10n.financeFormDeleteButton,
-                onPressed: () async {
-                  final confirmed = await _confirmDelete(context);
-                  if (!confirmed) return;
-                  await ref
-                      .read(financePlanningRepoProvider)
-                      .deleteAsset(asset.id);
-                  if (context.mounted) context.pop();
-                  ref.invalidate(assetsProvider);
-                },
-              ),
-            ],
-          ],
+          ),
         ),
       ),
     );

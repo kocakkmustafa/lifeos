@@ -21,6 +21,17 @@ class EncryptedSyncRowException implements Exception {
   String toString() => 'EncryptedSyncRowException: $message';
 }
 
+/// Invalid ordering cannot be skipped like an undecryptable payload: without
+/// a strictly advancing ID, the caller cannot know that the pull is complete.
+class EncryptedSyncPageException implements Exception {
+  const EncryptedSyncPageException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => 'EncryptedSyncPageException: $message';
+}
+
 /// The non-payload columns of an `encrypted_sync_records` row.
 class EncryptedSyncRecordMeta {
   const EncryptedSyncRecordMeta({
@@ -62,10 +73,8 @@ typedef SyncKeyResolver =
 /// Pure encode/decode between [SyncEnvelope] and the exact column shape of
 /// `public.encrypted_sync_records` (roadmap §6.2). Deliberately has no
 /// Supabase/network dependency — [EncryptedSyncRepository] is the thin I/O
-/// layer around this; this class is what's actually worth unit-testing
-/// (the codebase's established pattern: pure compute is unit-tested here,
-/// the Supabase-calling glue is exercised by integration_test/, matching
-/// how sync_service.dart itself has no unit tests today).
+/// layer around this. Codec tests cover the envelope contract; repository
+/// tests separately capture pagination requests with a fake HTTP transport.
 class EncryptedSyncRowCodec {
   /// Encrypts [payload] under [key] and returns the exact row to
   /// upsert into `encrypted_sync_records`.
@@ -182,7 +191,7 @@ class EncryptedSyncRowCodec {
   }
 }
 
-/// Result of [EncryptedSyncRepository.pullSince] — successfully decrypted
+/// Result of an encrypted pull — successfully decrypted
 /// records plus a count of rows that failed and were skipped, so a caller
 /// can log/surface that without the failures aborting the whole pull.
 class EncryptedSyncPullResult {
@@ -334,16 +343,16 @@ class EncryptedSyncConvergentWriter {
   }
 }
 
-/// Thin Supabase I/O around [EncryptedSyncRowCodec] — the only class in
-/// this file that talks to the network. Not unit-tested directly (see
-/// [EncryptedSyncRowCodec]'s doc comment for why); exercised by
-/// integration_test/cross_domain_test.dart per the roadmap's own kabul
-/// komutu, the same way sync_service.dart's plaintext path already is.
+/// Thin Supabase I/O around [EncryptedSyncRowCodec]. Repository tests capture
+/// HTTP with a fake transport; they do not establish live Supabase acceptance.
 class EncryptedSyncRepository {
   const EncryptedSyncRepository(this._client, {this.checkCurrent});
 
   final SupabaseClient _client;
   final void Function()? checkCurrent;
+  static const _pullPageSize = 200;
+  static const _maxPullPages = 1000;
+  static const _pullPageTimeout = Duration(seconds: 15);
 
   Future<EncryptedSyncWriteOutcome> upsertRecord({
     required Map<String, dynamic> payload,
@@ -391,40 +400,89 @@ class EncryptedSyncRepository {
   /// via [keyResolver]. A row that fails to decrypt (wrong/missing key,
   /// tampered or corrupted envelope, malformed columns) is skipped and
   /// its id recorded in [EncryptedSyncPullResult.failedRowIds] — it does
-  /// NOT abort the pull of the other rows.
+  /// NOT abort the pull of the other rows. Missing or non-increasing cursor
+  /// IDs instead throw [EncryptedSyncPageException], because completeness
+  /// cannot be established by skipping them.
   Future<EncryptedSyncPullResult> pullSince({
     required String userId,
     required DateTime since,
     required SyncKeyResolver keyResolver,
-  }) async {
-    checkCurrent?.call();
-    final rows = await _client
-        .from(kEncryptedSyncTable)
-        .select()
-        .eq('user_id', userId)
-        .gt('updated_at', since.toUtc().toIso8601String());
-    checkCurrent?.call();
+  }) => _pullPages(userId: userId, since: since, keyResolver: keyResolver);
 
+  /// Reconciles the user's rows without relying on authored timestamps.
+  /// Subsequent full passes also pick up late or backdated remote writes.
+  Future<EncryptedSyncPullResult> pullAll({
+    required String userId,
+    required SyncKeyResolver keyResolver,
+  }) => _pullPages(userId: userId, keyResolver: keyResolver);
+
+  Future<EncryptedSyncPullResult> _pullPages({
+    required String userId,
+    required SyncKeyResolver keyResolver,
+    DateTime? since,
+  }) async {
     final records = <DecryptedSyncRecord>[];
     final failedRowIds = <String>[];
-    for (final raw in rows) {
+    String? lastId;
+    var pages = 0;
+    while (true) {
       checkCurrent?.call();
-      final row = Map<String, dynamic>.from(raw as Map);
-      try {
-        records.add(
-          await EncryptedSyncRowCodec.fromRow(
+      if (pages >= _maxPullPages) {
+        throw const EncryptedSyncPageException(
+          'encrypted sync page budget exhausted before completion',
+        );
+      }
+      pages++;
+      var query = _client
+          .from(kEncryptedSyncTable)
+          .select()
+          .eq('user_id', userId);
+      if (since != null) {
+        query = query.gt('updated_at', since.toUtc().toIso8601String());
+      }
+      if (lastId != null) query = query.gt('id', lastId);
+      // id is the table's globally unique UUID primary key. A server may cap
+      // below our requested limit, so only an empty page proves exhaustion.
+      final rows = await query
+          .order('id', ascending: true)
+          .limit(_pullPageSize)
+          .timeout(_pullPageTimeout);
+      checkCurrent?.call();
+      if (rows.isEmpty) break;
+
+      for (final raw in rows) {
+        checkCurrent?.call();
+        final row = Map<String, dynamic>.from(raw as Map);
+        if (row['user_id'] != userId) {
+          throw const EncryptedSyncPageException(
+            'unexpected encrypted sync row owner',
+          );
+        }
+        final id = row['id'];
+        if (id is! String ||
+            id.trim().isEmpty ||
+            (lastId != null && id.compareTo(lastId) <= 0)) {
+          throw const EncryptedSyncPageException(
+            'missing or non-advancing encrypted sync row ID',
+          );
+        }
+        // Even an undecryptable row must advance the pagination cursor.
+        lastId = id;
+        try {
+          final record = await EncryptedSyncRowCodec.fromRow(
             row: row,
             keyResolver: keyResolver,
-          ),
-        );
-        checkCurrent?.call();
-      } on EncryptedSyncRowException catch (e) {
-        // A key resolver may wrap cancellation as a row error. Do not turn an
-        // expired operation into a partial-success pull or continue its rows.
-        checkCurrent?.call();
-        failedRowIds.add(row['id']?.toString() ?? '<unknown>');
-        if (kDebugMode) {
-          debugPrint('[EncryptedSync] skipped undecryptable row: $e');
+          );
+          checkCurrent?.call();
+          records.add(record);
+        } on EncryptedSyncRowException catch (e) {
+          // A key resolver may wrap cancellation as a row error. Do not turn an
+          // expired operation into a partial-success pull or continue its rows.
+          checkCurrent?.call();
+          failedRowIds.add(id);
+          if (kDebugMode) {
+            debugPrint('[EncryptedSync] skipped undecryptable row: $e');
+          }
         }
       }
     }

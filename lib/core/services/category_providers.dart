@@ -202,7 +202,9 @@ class TrackerEntryWriter {
       deviceId: deviceId,
       isDeleted: false,
     );
-    await HiveService.writeTrackerEntry(entry.id, entry.toMap());
+    await HiveService.writeTrackerEntry(
+      entry.id, entry.toMap(), pendingSync: true, locallyCreated: true,
+    );
     await SyncService.scheduleSync();
     return entry.id;
   }
@@ -240,7 +242,7 @@ class TrackerEntryWriter {
       deviceId: deviceId,
       isDeleted: false,
     );
-    await HiveService.writeTrackerEntry(id, updated.toMap());
+    await HiveService.writeTrackerEntry(id, updated.toMap(), pendingSync: true);
     await SyncService.scheduleSync();
   }
 
@@ -310,7 +312,9 @@ class TrackerEntryWriter {
         deviceId: deviceId,
         isDeleted: false,
       );
-      await HiveService.writeTrackerEntry(restored.id, restored.toMap());
+      await HiveService.writeTrackerEntry(
+        restored.id, restored.toMap(), pendingSync: true, locallyCreated: true,
+      );
       lease.checkCurrent();
       return restored.id;
     });
@@ -338,7 +342,9 @@ class TrackerEntryWriter {
       deviceId: deviceId,
       isDeleted: true,
     );
-    await HiveService.writeTrackerEntry(entry.id, updated.toMap());
+    await HiveService.writeTrackerEntry(
+      entry.id, updated.toMap(), pendingSync: true,
+    );
     await SyncService.scheduleSync();
   }
 }

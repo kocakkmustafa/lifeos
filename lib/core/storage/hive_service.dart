@@ -956,10 +956,32 @@ class HiveService {
 
   static Future<void> writeTrackerEntry(
     String id,
-    Map<String, dynamic> data,
-  ) async {
+    Map<String, dynamic> data, {
+    bool? pendingSync,
+    bool? locallyCreated,
+    bool? createAttempted,
+  }) async {
     _checkNotErased(id, trackerId: data['trackerId'] ?? data['categoryId']);
-    await _entriesBox.put(_scopedKey(_scope(), id), data);
+    // The intent and content share one durable Hive write. A wall-clock sync
+    // timestamp cannot acknowledge a manual edit made during an HTTP await.
+    // This local-only field is not part of TrackerEntryDto's remote payload.
+    final stored = Map<String, dynamic>.from(data)
+      ..remove('localSyncPending')
+      ..remove('localSyncCreated')
+      ..remove('localSyncCreateAttempted');
+    final current = readEntry(id);
+    if (pendingSync ?? current?['localSyncPending'] == true) {
+      stored['localSyncPending'] = true;
+      // Editing a legacy row does not authorize recreating an absent remote
+      // row. Only an actual create/restore records that upload intent.
+      if (locallyCreated ?? current?['localSyncCreated'] == true) {
+        stored['localSyncCreated'] = true;
+        if (createAttempted ?? current?['localSyncCreateAttempted'] == true) {
+          stored['localSyncCreateAttempted'] = true;
+        }
+      }
+    }
+    await _entriesBox.put(_scopedKey(_scope(), id), stored);
     _notifyDataChanged();
   }
 
@@ -1718,7 +1740,12 @@ class HiveService {
     final schemaVersion = readSchemaVersion();
     final exportedAt = DateTime.now().toIso8601String();
     final categories = readTrackers();
-    final entries = readTrackerEntries();
+    final entries = readTrackerEntries().map((entry) {
+      return Map<String, dynamic>.from(entry)
+        ..remove('localSyncPending')
+        ..remove('localSyncCreated')
+        ..remove('localSyncCreateAttempted');
+    }).toList();
     final plans = readTrackerPlans();
     // v2 L-089: yedek artık GERÇEK günlüğü taşıyor (`journal_entries`).
     // Eski 'notes' bölümü legacy kutuyla birlikte söküldü; eski yedeklerin
