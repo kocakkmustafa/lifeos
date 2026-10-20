@@ -161,6 +161,7 @@ void main() {
       final service = _ObservedEntries(hive, drift);
       await _mount(tester, service);
       final context = tester.element(find.byType(FinanceQuickEntryScreen));
+      final router = GoRouter.of(context);
       final invalid = AppLocalizations.of(
         context,
       )!.financeEntryInvalidAmountSnack;
@@ -210,6 +211,51 @@ void main() {
       expect(hive.single.amount, corrected);
       expect(drift.single.amount, corrected);
       expect(hive.single.id, drift.single.id);
+      // Observe the real product navigation after its one successful save.
+      // A fixed pump budget is not proof that the themed route has disposed.
+      final allEntryScreens = find.byType(
+        FinanceQuickEntryScreen,
+        skipOffstage: false,
+      );
+      final destination = find.text('Synthetic finance destination');
+      const navigationFrame = Duration(milliseconds: 50);
+      const maximumNavigationFrames = 20; // At most 1s; never pumpAndSettle.
+      for (var i = 0; i < maximumNavigationFrames; i++) {
+        final arrived =
+            router.routerDelegate.currentConfiguration.uri.path == '/finance';
+        final removed = !context.mounted && allEntryScreens.evaluate().isEmpty;
+        final visible = destination.hitTestable().evaluate().isNotEmpty;
+        if (arrived && removed && visible) {
+          break;
+        }
+        await tester.pump(navigationFrame);
+      }
+      final path = router.routerDelegate.currentConfiguration.uri.path;
+      final navigationState =
+          'uri=$path, entryMounted=${context.mounted}, '
+          'entryInstances=${allEntryScreens.evaluate().length}, '
+          'visibleDestination=${destination.hitTestable().evaluate().length}';
+      expect(
+        path,
+        '/finance',
+        reason: 'The real save must navigate to finance. $navigationState',
+      );
+      expect(
+        context.mounted,
+        isFalse,
+        reason: 'The saved entry element must unmount. $navigationState',
+      );
+      expect(
+        allEntryScreens,
+        findsNothing,
+        reason: 'Offstage entry instances must also be gone. $navigationState',
+      );
+      expect(
+        destination.hitTestable(),
+        findsOneWidget,
+        reason:
+            'The existing routed destination must be visible. $navigationState',
+      );
       expect(find.byType(FinanceQuickEntryScreen), findsNothing);
       expect(tester.takeException(), isNull);
     },
