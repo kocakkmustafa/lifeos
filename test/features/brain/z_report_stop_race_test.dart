@@ -173,13 +173,17 @@ Future<_Fixture> _mount(WidgetTester tester, [_Fixture? configured]) async {
 Future<void> _push(WidgetTester tester, _Fixture fixture) async {
   fixture.returned = false;
   unawaited(
-    fixture.navigator.currentState!.push<void>(
-      MaterialPageRoute<void>(
-        builder: (_) => ZReportScreen(
-          createVoiceRecordingService: () => fixture.speech,
-        ),
-      ),
-    ).then<void>((_) { fixture.returned = true; }),
+    fixture.navigator.currentState!
+        .push<void>(
+          MaterialPageRoute<void>(
+            builder: (_) => ZReportScreen(
+              createVoiceRecordingService: () => fixture.speech,
+            ),
+          ),
+        )
+        .then<void>((_) {
+          fixture.returned = true;
+        }),
   );
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 500));
@@ -198,7 +202,10 @@ Future<void> _stop(WidgetTester tester, _Fixture fixture) async {
   await _pump(tester);
   expect(_button(fixture.labels.brainZReportStartRecording), findsOneWidget);
   expect(fixture.speech.stopCalls, greaterThanOrEqualTo(1));
-  expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, _draft);
+  expect(
+    tester.widget<TextField>(find.byType(TextField)).controller!.text,
+    _draft,
+  );
   expect(tester.takeException(), isNull);
 }
 
@@ -245,13 +252,21 @@ void main() {
       _releaseOld(fixture, stage);
       await _pump(tester);
       expect(fixture.speech.localeIds, isEmpty);
-      expect(fixture.speech.initializations, hasLength(stage == 'model' ? 0 : 1));
+      expect(
+        fixture.speech.initializations,
+        hasLength(stage == 'model' ? 0 : 1),
+      );
       expect(fixture.audio.recording, isFalse);
-      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, _draft);
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        _draft,
+      );
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('old $stage cannot borrow a later recording attempt', (tester) async {
+    testWidgets('old $stage cannot borrow a later recording attempt', (
+      tester,
+    ) async {
       final fixture = await _mount(tester);
       await _holdAt(tester, fixture, stage);
       await _stop(tester, fixture);
@@ -271,7 +286,9 @@ void main() {
       await _stop(tester, fixture);
     });
 
-    testWidgets('route pop while $stage is held retires the old start', (tester) async {
+    testWidgets('route pop while $stage is held retires the old start', (
+      tester,
+    ) async {
       final fixture = await _mount(tester);
       await _holdAt(tester, fixture, stage);
       await _close(tester, fixture);
@@ -284,65 +301,89 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('Brain session revocation while $stage is held blocks the old start', (tester) async {
-      final fixture = await _mount(tester);
-      await _holdAt(tester, fixture, stage);
-      await fixture.container.read(brainSessionProvider.notifier).erase();
-      await _pump(tester);
-      _releaseOld(fixture, stage);
-      await _pump(tester);
-      expect(fixture.speech.localeIds, isEmpty);
-      expect(find.text(_draft), findsNothing);
-      expect(tester.takeException(), isNull);
-    });
+    testWidgets(
+      'Brain session revocation while $stage is held blocks the old start',
+      (tester) async {
+        final fixture = await _mount(tester);
+        await _holdAt(tester, fixture, stage);
+        await fixture.container.read(brainSessionProvider.notifier).erase();
+        await _pump(tester);
+        _releaseOld(fixture, stage);
+        await _pump(tester);
+        expect(fixture.speech.localeIds, isEmpty);
+        expect(find.text(_draft), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
   }
 
-  testWidgets('two real start callbacks before audio reply launch capture once', (tester) async {
-    final configured = _Fixture();
-    configured.audio.startReply = Completer<void>();
-    final fixture = await _mount(tester, configured);
-    final callback = tester.widget<LifeButton>(
-      _button(fixture.labels.brainZReportStartRecording),
-    ).onPressed!;
-    // Deliberately reuse the real pre-frame callback to reproduce double taps.
-    callback();
-    callback();
-    await _pump(tester);
-    expect(fixture.audio.startCalls, 1);
-    expect(fixture.ai.models, isEmpty);
-    expect(tester.widget<LifeButton>(_button(fixture.labels.brainZReportStartRecording)).onPressed, isNull);
-    expect(find.text(fixture.labels.brainZReportRecordingPulse), findsNothing);
-    fixture.audio.startReply!.complete();
-    await _pump(tester);
-    expect(fixture.ai.models, hasLength(1));
-    fixture.ai.models[0].complete(_nativeModel);
-    await _pump(tester);
-    await _stop(tester, fixture);
-  });
-
-  for (final cleanupFails in [false, true]) {
-    testWidgets('route pop before audio start reply contains cleanup failure=$cleanupFails', (tester) async {
+  testWidgets(
+    'two real start callbacks before audio reply launch capture once',
+    (tester) async {
       final configured = _Fixture();
       configured.audio.startReply = Completer<void>();
-      if (cleanupFails) configured.audio.stopError = StateError('SYNTHETIC_CLEANUP_FAILURE');
       final fixture = await _mount(tester, configured);
-      await _start(tester, fixture);
+      final callback = tester
+          .widget<LifeButton>(
+            _button(fixture.labels.brainZReportStartRecording),
+          )
+          .onPressed!;
+      // Deliberately reuse the real pre-frame callback to reproduce double taps.
+      callback();
+      callback();
+      await _pump(tester);
       expect(fixture.audio.startCalls, 1);
-      await _close(tester, fixture);
+      expect(fixture.ai.models, isEmpty);
+      expect(
+        tester
+            .widget<LifeButton>(
+              _button(fixture.labels.brainZReportStartRecording),
+            )
+            .onPressed,
+        isNull,
+      );
+      expect(
+        find.text(fixture.labels.brainZReportRecordingPulse),
+        findsNothing,
+      );
       fixture.audio.startReply!.complete();
       await _pump(tester);
-      expect(fixture.ai.models, isEmpty);
-      expect(fixture.speech.initializations, isEmpty);
-      expect(fixture.speech.localeIds, isEmpty);
-      expect(fixture.audio.stopCalls, greaterThanOrEqualTo(1));
-      // The error case intentionally leaves the fake recording. Contained
-      // callbacks/errors are not a claim that real native cleanup succeeded.
-      expect(fixture.audio.recording, cleanupFails);
-      expect(tester.takeException(), isNull);
-    });
+      expect(fixture.ai.models, hasLength(1));
+      fixture.ai.models[0].complete(_nativeModel);
+      await _pump(tester);
+      await _stop(tester, fixture);
+    },
+  );
+
+  for (final cleanupFails in [false, true]) {
+    testWidgets(
+      'route pop before audio start reply contains cleanup failure=$cleanupFails',
+      (tester) async {
+        final configured = _Fixture();
+        configured.audio.startReply = Completer<void>();
+        if (cleanupFails)
+          configured.audio.stopError = StateError('SYNTHETIC_CLEANUP_FAILURE');
+        final fixture = await _mount(tester, configured);
+        await _start(tester, fixture);
+        expect(fixture.audio.startCalls, 1);
+        await _close(tester, fixture);
+        fixture.audio.startReply!.complete();
+        await _pump(tester);
+        expect(fixture.ai.models, isEmpty);
+        expect(fixture.speech.initializations, isEmpty);
+        expect(fixture.speech.localeIds, isEmpty);
+        expect(fixture.audio.stopCalls, greaterThanOrEqualTo(1));
+        // The error case intentionally leaves the fake recording. Contained
+        // callbacks/errors are not a claim that real native cleanup succeeded.
+        expect(fixture.audio.recording, cleanupFails);
+        expect(tester.takeException(), isNull);
+      },
+    );
   }
 
-  testWidgets('audio start error releases the gate for an actual UI retry', (tester) async {
+  testWidgets('audio start error releases the gate for an actual UI retry', (
+    tester,
+  ) async {
     final configured = _Fixture();
     configured.audio.startError = StateError('SYNTHETIC_START_FAILURE');
     final fixture = await _mount(tester, configured);
@@ -350,7 +391,14 @@ void main() {
     expect(fixture.audio.startCalls, 1);
     expect(fixture.ai.models, isEmpty);
     expect(find.text(fixture.labels.brainZReportMicFailed), findsOneWidget);
-    expect(tester.widget<LifeButton>(_button(fixture.labels.brainZReportStartRecording)).onPressed, isNotNull);
+    expect(
+      tester
+          .widget<LifeButton>(
+            _button(fixture.labels.brainZReportStartRecording),
+          )
+          .onPressed,
+      isNotNull,
+    );
     fixture.audio.startError = null;
     await _start(tester, fixture);
     expect(fixture.audio.startCalls, 2);
@@ -360,57 +408,73 @@ void main() {
     await _stop(tester, fixture);
   });
 
-  testWidgets('new screen waits until the old pending audio start and cleanup settle', (tester) async {
-    final configured = _Fixture();
-    configured.audio.startReply = Completer<void>();
-    configured.audio.stopReply = Completer<void>();
-    final fixture = await _mount(tester, configured);
-    await _start(tester, fixture);
-    await _close(tester, fixture);
-    await _push(tester, fixture);
-    await _start(tester, fixture);
-    expect(fixture.audio.startCalls, 1);
-    fixture.audio.startReply!.complete();
-    await _pump(tester);
-    expect(fixture.audio.stopCalls, 1);
-    await _start(tester, fixture);
-    expect(fixture.audio.startCalls, 1, reason: 'Cleanup still owns the shared handle.');
-    fixture.audio.stopReply!.complete();
-    await _pump(tester);
-    fixture.audio.startReply = null;
-    fixture.audio.stopReply = null;
-    await tester.enterText(find.byType(TextField), _draft);
-    await _start(tester, fixture);
-    expect(fixture.audio.startCalls, 2);
-    expect(fixture.audio.recording, isTrue);
-    expect(fixture.audio.stopCalls, 1, reason: 'Old cleanup cannot stop the new owner.');
-    expect(fixture.ai.models, hasLength(1));
-    fixture.ai.models.single.complete(_nativeModel);
-    await _pump(tester);
-    await _stop(tester, fixture);
-    expect(fixture.audio.stopCalls, 2);
-  });
+  testWidgets(
+    'new screen waits until the old pending audio start and cleanup settle',
+    (tester) async {
+      final configured = _Fixture();
+      configured.audio.startReply = Completer<void>();
+      configured.audio.stopReply = Completer<void>();
+      final fixture = await _mount(tester, configured);
+      await _start(tester, fixture);
+      await _close(tester, fixture);
+      await _push(tester, fixture);
+      await _start(tester, fixture);
+      expect(fixture.audio.startCalls, 1);
+      fixture.audio.startReply!.complete();
+      await _pump(tester);
+      expect(fixture.audio.stopCalls, 1);
+      await _start(tester, fixture);
+      expect(
+        fixture.audio.startCalls,
+        1,
+        reason: 'Cleanup still owns the shared handle.',
+      );
+      fixture.audio.stopReply!.complete();
+      await _pump(tester);
+      fixture.audio.startReply = null;
+      fixture.audio.stopReply = null;
+      await tester.enterText(find.byType(TextField), _draft);
+      await _start(tester, fixture);
+      expect(fixture.audio.startCalls, 2);
+      expect(fixture.audio.recording, isTrue);
+      expect(
+        fixture.audio.stopCalls,
+        1,
+        reason: 'Old cleanup cannot stop the new owner.',
+      );
+      expect(fixture.ai.models, hasLength(1));
+      fixture.ai.models.single.complete(_nativeModel);
+      await _pump(tester);
+      await _stop(tester, fixture);
+      expect(fixture.audio.stopCalls, 2);
+    },
+  );
 
-  testWidgets('failed old cleanup retains ownership instead of stopping or starting a new owner', (tester) async {
-    final configured = _Fixture();
-    configured.audio.startReply = Completer<void>();
-    configured.audio.stopError = StateError('SYNTHETIC_UNCERTAIN_CAPTURE');
-    final fixture = await _mount(tester, configured);
-    await _start(tester, fixture);
-    await _close(tester, fixture);
-    fixture.audio.startReply!.complete();
-    await _pump(tester);
-    expect(fixture.audio.recording, isTrue);
-    await _push(tester, fixture);
-    await _start(tester, fixture);
-    expect(fixture.audio.startCalls, 1);
-    expect(fixture.audio.stopCalls, 1);
-    expect(fixture.ai.models, isEmpty);
-    expect(fixture.speech.localeIds, isEmpty);
-    expect(tester.takeException(), isNull);
-  });
+  testWidgets(
+    'failed old cleanup retains ownership instead of stopping or starting a new owner',
+    (tester) async {
+      final configured = _Fixture();
+      configured.audio.startReply = Completer<void>();
+      configured.audio.stopError = StateError('SYNTHETIC_UNCERTAIN_CAPTURE');
+      final fixture = await _mount(tester, configured);
+      await _start(tester, fixture);
+      await _close(tester, fixture);
+      fixture.audio.startReply!.complete();
+      await _pump(tester);
+      expect(fixture.audio.recording, isTrue);
+      await _push(tester, fixture);
+      await _start(tester, fixture);
+      expect(fixture.audio.startCalls, 1);
+      expect(fixture.audio.stopCalls, 1);
+      expect(fixture.ai.models, isEmpty);
+      expect(fixture.speech.localeIds, isEmpty);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('route pop during user stop reuses the same pending audio stop', (tester) async {
+  testWidgets('route pop during user stop reuses the same pending audio stop', (
+    tester,
+  ) async {
     final fixture = await _mount(tester);
     await _start(tester, fixture);
     fixture.ai.models.single.complete(_nativeModel);
@@ -428,16 +492,19 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('current non-native model initializes and starts the real screen fallback path', (tester) async {
-    final fixture = await _mount(tester);
-    await _start(tester, fixture);
-    fixture.ai.models.single.complete(AiModelInfo.none);
-    await _pump(tester);
-    expect(fixture.speech.initializations, hasLength(1));
-    fixture.speech.initializations.single.complete(true);
-    await _pump(tester);
-    expect(fixture.speech.localeIds, ['en']);
-    await _stop(tester, fixture);
-    expect(fixture.ai.transcribeCalls, 0);
-  });
+  testWidgets(
+    'current non-native model initializes and starts the real screen fallback path',
+    (tester) async {
+      final fixture = await _mount(tester);
+      await _start(tester, fixture);
+      fixture.ai.models.single.complete(AiModelInfo.none);
+      await _pump(tester);
+      expect(fixture.speech.initializations, hasLength(1));
+      fixture.speech.initializations.single.complete(true);
+      await _pump(tester);
+      expect(fixture.speech.localeIds, ['en']);
+      await _stop(tester, fixture);
+      expect(fixture.ai.transcribeCalls, 0);
+    },
+  );
 }

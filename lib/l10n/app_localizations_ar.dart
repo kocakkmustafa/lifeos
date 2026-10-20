@@ -1,0 +1,12571 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Arabic (`ar`).
+class AppLocalizationsAr extends AppLocalizations {
+  AppLocalizationsAr([String locale = 'ar']) : super(locale);
+
+  @override
+  String get bloodCatalogRangeTitle => 'حول هذه النطاقات';
+
+  @override
+  String get bloodCatalogRangeBody =>
+      'هذه نطاقات مرجعية من الكتالوج، وليست من تقرير مختبرك. تحقّق من الوحدات والنطاق المرجعي في تقريرك نفسه.';
+
+  @override
+  String get bloodCatalogReviewTitle => 'راجع نتائجك';
+
+  @override
+  String get bloodCatalogReviewBody =>
+      'لا تكفي نتيجة داخل هذه النطاقات أو خارجها، بمفردها، لتشخيص حالة مرضية أو استبعادها. ناقش نتائجك مع مختص مؤهل في الرعاية الصحية.';
+
+  @override
+  String get bloodCatalogUrgentNotice =>
+      'لا تقيّم هذه الشاشة الحالات الطارئة. اطلب رعاية طبية عاجلة عند ظهور أعراض طارئة.';
+
+  @override
+  String get lifeGratitudeGuidance =>
+      'يمكنك ترك السطور فارغة. احفظ عندما تكون مستعدًا.';
+
+  @override
+  String get lifeBreathingGuidance =>
+      'اختر إيقاعًا واتبع المؤقت. يمكنك الإيقاف المؤقت في أي وقت.';
+
+  @override
+  String get settingsMentorSampleLabel => 'مثال على الأسلوب';
+
+  @override
+  String get settingsMentorCalmSample1 =>
+      'اختر خطوة صغيرة تشعر أنها ممكنة اليوم.';
+
+  @override
+  String get settingsMentorCalmSample2 => 'يمكنك تعديل خطتك دون التخلّي عنها.';
+
+  @override
+  String get settingsMentorToughSample1 =>
+      'اختر خطوتك التالية وحدّد وقت تنفيذها.';
+
+  @override
+  String get settingsMentorToughSample2 =>
+      'اجعل الخطة محدّدة: ماذا ستفعل، ومتى وأين؟';
+
+  @override
+  String get settingsMentorStoicSample1 =>
+      'ركّز على ما يمكنك التأثير فيه اليوم.';
+
+  @override
+  String get settingsMentorStoicSample2 =>
+      'عُد إلى الخطوة التالية التي تقع ضمن قدرتك على التحكم.';
+
+  @override
+  String get settingsMemoryCategoryEmpty =>
+      'لا توجد ملاحظات محفوظة في هذه الفئة بعد.';
+
+  @override
+  String get settingsMemoryEmpty =>
+      'لا توجد ملاحظات محفوظة بعد. أضف ملاحظة أعلاه لتتذكّر تفضيلًا أو تفصيلًا.';
+
+  @override
+  String get settingsMemoryExamples =>
+      'مثال: «أفضّل التمرين صباحًا» أو «أدرس بصورة أفضل في غرفة هادئة».';
+
+  @override
+  String settingsMemoryAddedOn(String date) {
+    return 'أُضيف في $date';
+  }
+
+  @override
+  String todaySleepComputationExplanation(
+    String wakeTime,
+    String bedTime,
+    String tibMinutes,
+    String tibHours,
+    String solMinutes,
+    String wasoMinutes,
+    String tstMinutes,
+    String tstHours,
+    String efficiencyPercent,
+  ) {
+    return 'مقاييس النوم — طريقة الحساب\n\n1) الوقت في السرير (TIB)\n   = وقت الاستيقاظ − وقت النوم\n   = $wakeTime − $bedTime\n   = $tibMinutes دقيقة  ($tibHours ساعة)\n\n2) إجمالي وقت النوم (TST)\n   = TIB − SOL − WASO\n   = $tibMinutes − $solMinutes − $wasoMinutes\n   = $tstMinutes دقيقة  ($tstHours ساعة)\n\n3) كفاءة النوم (SE%)\n   = (TST / TIB) × 100\n   = ($tstMinutes / $tibMinutes) × 100\n   = $efficiencyPercent%\n\nالتعريفات\n  SOL  = مدة الاستغراق في النوم\n  WASO = وقت اليقظة بعد بدء النوم (مدة الاستيقاظ ليلًا)\n\nالمرجع: Buysse et al. PSQI 1989; AASM Standards\n';
+  }
+
+  @override
+  String get routinesSuggestMindHeadline => '07:00 — جرّب بداية اليوم';
+
+  @override
+  String get routinesSuggestMindRationale => 'جرّب وقتًا هادئًا يناسب صباحك.';
+
+  @override
+  String get routinesSuggestSleepHeadline => '22:00 — قبل موعد النوم بساعة';
+
+  @override
+  String get routinesSuggestSleepRationale =>
+      'اختر وقتًا ثابتًا قبل النوم يناسبك.';
+
+  @override
+  String get routinesSuggestMovementHeadline => '17:30 — آخر فترة بعد الظهر';
+
+  @override
+  String get routinesSuggestMovementRationale =>
+      'جرّب هذا الوقت وعدّله بحسب جدولك.';
+
+  @override
+  String get routinesSuggestNutritionHeadline => '08:00 — اربطها بوجبة الإفطار';
+
+  @override
+  String get routinesSuggestNutritionRationale =>
+      'اجعل الإفطار تذكيرًا بروتينك.';
+
+  @override
+  String get routinesSuggestFocusHeadline => '09:30 — فترة تركيز صباحية';
+
+  @override
+  String get routinesSuggestFocusRationale => 'خصّص فترة تركيز تناسب يومك.';
+
+  @override
+  String get routinesSuggestFinanceWeeklyHeadline =>
+      'الأحد 20:00 — مراجعة أسبوعية';
+
+  @override
+  String get routinesSuggestFinanceWeeklyRationale =>
+      'خصّص موعدًا أسبوعيًا لمراجعة شؤونك المالية.';
+
+  @override
+  String get routinesSuggestHealthFallbackHeadline => 'جرّب 07:30';
+
+  @override
+  String get routinesSuggestHealthFallbackRationale =>
+      'اختر وقتًا منتظمًا يناسب يومك.';
+
+  @override
+  String get routinesSuggestFinanceFallbackHeadline => 'فكّر في مراجعة أسبوعية';
+
+  @override
+  String get routinesSuggestFinanceFallbackRationale =>
+      'جرّب جدولًا أسبوعيًا وعدّله عند الحاجة.';
+
+  @override
+  String get routinesSuggestEducationFallbackHeadline =>
+      '09:00 — فترة تركيز صباحية';
+
+  @override
+  String get routinesSuggestEducationFallbackRationale =>
+      'اختر وقتًا للدراسة يناسب جدولك.';
+
+  @override
+  String get financeMerchantLabel => 'المتجر';
+
+  @override
+  String get lifeJournalTemplatesSub => 'الامتنان، الرواقية، صفحات الصباح';
+
+  @override
+  String get brainInsightsRecordedData => 'البيانات المسجّلة';
+
+  @override
+  String get nightThemeSystem => 'النظام';
+
+  @override
+  String get nightThemeLight => 'فاتح';
+
+  @override
+  String get nightThemeDark => 'داكن';
+
+  @override
+  String get nightThemeHelp => 'يتبع خيار النظام مظهر جهازك.';
+
+  @override
+  String get health => 'الصحة';
+
+  @override
+  String get finance => 'المال';
+
+  @override
+  String get education => 'التعليم';
+
+  @override
+  String get life => 'الحياة';
+
+  @override
+  String get profile => 'الملف الشخصي';
+
+  @override
+  String get steps => 'الخطوات';
+
+  @override
+  String get sleep => 'النوم';
+
+  @override
+  String get heartRate => 'معدل ضربات القلب';
+
+  @override
+  String get weight => 'الوزن';
+
+  @override
+  String get budget => 'الميزانية';
+
+  @override
+  String get goals => 'الأهداف';
+
+  @override
+  String get journal => 'اليوميات';
+
+  @override
+  String get vehicle => 'المركبة';
+
+  @override
+  String get today => 'اليوم';
+
+  @override
+  String get save => 'حفظ';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get delete => 'حذف';
+
+  @override
+  String get edit => 'تعديل';
+
+  @override
+  String get add => 'إضافة';
+
+  @override
+  String get search => 'بحث';
+
+  @override
+  String get loading => 'جارٍ التحميل...';
+
+  @override
+  String get error => 'خطأ';
+
+  @override
+  String get success => 'تم بنجاح';
+
+  @override
+  String get retry => 'إعادة المحاولة';
+
+  @override
+  String get version => 'الإصدار';
+
+  @override
+  String get calories => 'السعرات الحرارية';
+
+  @override
+  String get protein => 'البروتين';
+
+  @override
+  String get carbs => 'الكربوهيدرات';
+
+  @override
+  String get fat => 'الدهون';
+
+  @override
+  String get fiber => 'الألياف';
+
+  @override
+  String get water => 'الماء';
+
+  @override
+  String get medicalDisclaimerTitle => 'إخلاء مسؤولية طبية';
+
+  @override
+  String get medicalDisclaimerBody =>
+      'LifeOS أداة صُمّمت لمساعدتك على تتبّع مقاييس صحتك الشخصية. وهي غير مخصّصة للتشخيص أو العلاج أو تقديم المشورة الطبية. لا تُغني بيانات التطبيق ورؤاه عن مختص مؤهل في الرعاية الصحية.\n\nلا تتخذ قرارات صحية اعتمادًا على بيانات LifeOS وحدها. استشر مقدم رعاية صحية مرخّصًا قبل تغيير أي دواء أو علاج أو بدء نظام جديد.\n\nفي حالة الطوارئ، اتصل فورًا برقم الطوارئ المحلي.\n\nباستخدام LifeOS، فإنك تقبل إخلاء المسؤولية هذا.';
+
+  @override
+  String get medicalDisclaimerAcceptCheckbox =>
+      'قرأت إخلاء المسؤولية هذا وأوافق عليه';
+
+  @override
+  String get medicalDisclaimerAcceptButton => 'متابعة';
+
+  @override
+  String get medicalDisclaimerCloseButton => 'إغلاق';
+
+  @override
+  String get close => 'إغلاق';
+
+  @override
+  String get restorePurchases => 'استعادة';
+
+  @override
+  String get restoreCompleted =>
+      'طُلبت الاستعادة. يظهر الوصول بعد التحقّق من الشراء. إذا لم يتغيّر شيء، تحقّق من الحساب المستخدم في متجرك.';
+
+  @override
+  String get subscriptionActivated => 'أصبح اشتراكك نشطًا الآن.';
+
+  @override
+  String get addVehicle => 'إضافة مركبة';
+
+  @override
+  String get invalidNumber => 'يرجى إدخال رقم صالح';
+
+  @override
+  String get biologicalAge => 'العمر البيولوجي';
+
+  @override
+  String get brainTopBarLabel => 'العقل';
+
+  @override
+  String get brainCrossPatternsHero => 'أنماط مترابطة.';
+
+  @override
+  String brainInsightsLoadError(Object error) {
+    return 'تعذّر تحميل الرؤى: $error';
+  }
+
+  @override
+  String get brainAskSectionLabel => 'اسأل العقل';
+
+  @override
+  String get brainAskHelper =>
+      'اطرح سؤالًا يستند إلى بيانات حياتك، مثل: «ماذا أفعل في الأيام التي أنام فيها بصورة أفضل؟»';
+
+  @override
+  String get brainAskThinking => 'العقل يفكّر…';
+
+  @override
+  String get brainAskButton => 'اسأل العقل';
+
+  @override
+  String get brainDisclaimerShort =>
+      'الاقتراحات للمعلومات فقط؛ وليست نصائح تشخيصية أو استثمارية.';
+
+  @override
+  String get brainInsightsEmpty =>
+      'لا توجد أنماط بعد. يحتاج التحليل إلى بيانات متداخلة لخمسة أيام على الأقل؛ مثل المزاج والنوم في الأيام نفسها. لا نضمن ظهور نمط حتى مع توافر بيانات كافية.';
+
+  @override
+  String get brainInsightsEmptyCta => 'ابدأ بقالب';
+
+  @override
+  String get brainInsightActionCta => 'حوّل هذا إلى روتين';
+
+  @override
+  String brainInsightsSummary(Object total, Object strong) {
+    return 'رصدتُ $total علاقة — منها $strong إشارة قوية. أيّها تريد استكشافها؟';
+  }
+
+  @override
+  String brainFilterAll(Object count) {
+    return 'الكل · $count';
+  }
+
+  @override
+  String brainFilterStrong(Object count) {
+    return 'قوية · $count';
+  }
+
+  @override
+  String get brainNoStrongInFilter => 'لا توجد أنماط قوية ضمن هذا المرشح.';
+
+  @override
+  String get brainCorrelationFootnote =>
+      'الأنماط ارتباطات. قوة ≥ 0.85 قوية · 0.60–0.85 محتملة · خمسة أيام مشتركة على الأقل. ولا تعني السببية؛ بل إشارات تتحرّك معًا.';
+
+  @override
+  String brainInsightSentencePositive(Object a, Object b) {
+    return 'كلما ارتفع «$a»، مال «$b» إلى الارتفاع أيضًا.';
+  }
+
+  @override
+  String brainInsightSentenceNegative(Object a, Object b) {
+    return 'كلما ارتفع «$a»، مال «$b» إلى الانخفاض.';
+  }
+
+  @override
+  String get brainVerdictStrong => 'قوي';
+
+  @override
+  String get brainVerdictCandidate => 'محتمل';
+
+  @override
+  String brainInsightDetailStats(Object n, Object r) {
+    return 'قيس خلال $n يومًا مشتركًا (r = $r).';
+  }
+
+  @override
+  String brainInsightDetailRange(Object start, Object end) {
+    return 'الفترة: $start – $end';
+  }
+
+  @override
+  String get brainInsightNotCausation =>
+      'ارتباط وليس سببية — إشارة تستحق المتابعة، وليست تشخيصًا.';
+
+  @override
+  String get brainStreakForgivenessNote =>
+      'تفويت يوم لا يفسد العادة؛ تشير الأبحاث إلى أن تفويت مرة واحدة لا يعيدك إلى البداية. تابع من حيث توقفت.';
+
+  @override
+  String get reengageChannelName => 'تذكيرات لطيفة';
+
+  @override
+  String get reengageChannelDesc =>
+      'دعوة نادرة ولطيفة لمراجعة ما تعلّمه توأمك — دون إلحاح.';
+
+  @override
+  String get earlyWindowTitle => 'الأسبوع الثاني — المنعطف الأصعب';
+
+  @override
+  String get earlyWindowBody =>
+      'تستقر العادات خلال نحو 66 يومًا في المتوسط، وغالبًا ما يتعثر الناس في الأسبوعين الثاني والثالث. تفويت يوم لا يمحو تقدمك؛ يكفي الاستمرار بخطوات صغيرة.';
+
+  @override
+  String get reengageTitle => 'أسبوع هادئ — لا بأس بذلك';
+
+  @override
+  String get reengageBody =>
+      'تكفي دقيقتان للاطّلاع على ما تعلّمه توأمك عنك. لا حاجة إلى تسجيل بيانات.';
+
+  @override
+  String get routinesTodayCompleteAction => 'إكمال';
+
+  @override
+  String get routinesSkipToday => 'تخطَّ اليوم عن قصد';
+
+  @override
+  String get routinesSkipTodaySub =>
+      'لا يضر ذلك بسلسلة الاستمرار أو قوتها؛ فهو اختيار وليس تفويتًا.';
+
+  @override
+  String routinesTodaySkippedSnack(Object name) {
+    return 'تم تخطّي $name اليوم — سلسلة استمرارك محفوظة.';
+  }
+
+  @override
+  String get todayFreshStartKicker => 'بداية جديدة';
+
+  @override
+  String get todayFreshStartWeek => 'أسبوع جديد — فرصة مناسبة لبدء خطوة صغيرة.';
+
+  @override
+  String get todayFreshStartMonth => 'شهر جديد — فرصة مناسبة لبدء خطوة صغيرة.';
+
+  @override
+  String get todayFreshStartCta => 'تصفّح البرامج';
+
+  @override
+  String get todayFreshStartDismiss => 'ليس اليوم';
+
+  @override
+  String get routinesStrengthLabel => 'قوة العادة';
+
+  @override
+  String get routinesStrengthHint =>
+      'للأيام الأخيرة وزن أكبر؛ التفويت يضعفها قليلًا ولا يعيدها إلى الصفر.';
+
+  @override
+  String get settingsRowYourDataTitle => 'حول بياناتك';
+
+  @override
+  String get settingsRowYourDataSub =>
+      'مكان حفظها، وما يراه الذكاء الاصطناعي، وما تتم مزامنته';
+
+  @override
+  String get yourDataTitle => 'بياناتك';
+
+  @override
+  String get yourDataHero => 'تسجيل محلي. مزامنة سحابية اختيارية.';
+
+  @override
+  String get yourDataWhereTitle => 'مكان الحفظ';
+
+  @override
+  String get yourDataWhereBody =>
+      'يحتفظ LifeOS بالسجلات على هذا الجهاز. إذا فعّلت المزامنة السحابية، تُرسَل أيضًا سجلات المتتبّعات المدعومة إلى حسابك. تختلف حماية التخزين بحسب المنصة ونوع التخزين.';
+
+  @override
+  String get yourDataAiTitle => 'ما يراه الذكاء الاصطناعي';
+
+  @override
+  String get yourDataAiBody =>
+      'يتلقى الذكاء الاصطناعي عبر الإنترنت النص الظاهر فقط، بعد موافقة منفصلة لكل طلب، مع تاريخ مرجعي محلي عند الحاجة. توضّح شاشة الموافقة اسم المزوّد والنموذج. لا يُرفق سجلّك المحفوظ أو صورك أو صوتك تلقائيًا. يعمل التسجيل اليدوي دون اتصال ودون ذكاء اصطناعي.';
+
+  @override
+  String get yourDataSyncTitle => 'ما تتم مزامنته — عند تفعيلك له فقط';
+
+  @override
+  String get yourDataSyncBody =>
+      'تظل المزامنة السحابية معطّلة حتى تفعّلها لحساب مسجّل الدخول. تشمل المتتبّعات والسجلات المدعومة، وليست نسخة احتياطية كاملة لكل الأقسام. راجع تفاصيل الخصوصية قبل تفعيل المزامنة أو مصادر البيانات الخارجية.';
+
+  @override
+  String get yourDataProofTitle => 'تحقّق بنفسك';
+
+  @override
+  String get yourDataProofBody =>
+      'يعمل التسجيل اليدوي والرؤى المحلية المتاحة دون اتصال. يحتاج الذكاء الاصطناعي الاختياري عبر الإنترنت إلى اتصال وخدمة متاحة وموافقتك على النص المحدّد في كل طلب. المزامنة السحابية خيار منفصل؛ ويظل الإدخال اليدوي متاحًا عند تعذّر الذكاء الاصطناعي.';
+
+  @override
+  String get yourDataYoursTitle => 'بياناتك لك ويمكنك أخذها';
+
+  @override
+  String get yourDataBackupCta => 'انسخ بياناتك احتياطيًا';
+
+  @override
+  String get yourDataPolicyCta => 'سياسة الخصوصية';
+
+  @override
+  String get todayCaptureHint => 'اكتب مثلًا: «قهوة 45، ماء 500، نمت 8 ساعات»';
+
+  @override
+  String todayCaptureSaved(Object count) {
+    return 'عدد السجلات المحفوظة: $count';
+  }
+
+  @override
+  String get captureSheetTitle => 'هذا ما فهمته';
+
+  @override
+  String get captureSheetUnknown => 'لم يُفهم — لن يُحفَظ';
+
+  @override
+  String get captureSheetUnknownLabel => 'لم يُفهم';
+
+  @override
+  String get captureSheetLowConfidence => 'تحقّق من هذا';
+
+  @override
+  String captureSheetApply(Object count) {
+    return 'إضافة $count من السجلات';
+  }
+
+  @override
+  String get captureSheetCancel => 'إلغاء';
+
+  @override
+  String get captureTypeExpense => 'مصروف';
+
+  @override
+  String get captureTypeIncome => 'دخل';
+
+  @override
+  String get captureTypeWater => 'الماء';
+
+  @override
+  String get captureTypeSleep => 'النوم';
+
+  @override
+  String get captureTypeCaffeine => 'الكافيين';
+
+  @override
+  String get captureTypeWorkout => 'التمرين';
+
+  @override
+  String get captureTypeSteps => 'الخطوات';
+
+  @override
+  String get captureTypeMood => 'المزاج';
+
+  @override
+  String get financeDueTitle => 'مستحق الآن';
+
+  @override
+  String get financeDueConfirm => 'تسجيله';
+
+  @override
+  String get financeDueSkip => 'تخطّي';
+
+  @override
+  String financeDueLoggedSnack(Object title) {
+    return 'تم تسجيل $title';
+  }
+
+  @override
+  String financeSubsYearlyTotal(Object amount) {
+    return '≈ $amount / سنة';
+  }
+
+  @override
+  String get financeSubsDueBadge => 'مستحق الآن';
+
+  @override
+  String get financeSubKindSubscription => 'اشتراك';
+
+  @override
+  String get financeSubKindBill => 'فاتورة';
+
+  @override
+  String get financeSubKindRent => 'إيجار';
+
+  @override
+  String get financeSubKindSalary => 'راتب';
+
+  @override
+  String get financeSubsFieldNextCharge => 'تاريخ الاستحقاق التالي (اختياري)';
+
+  @override
+  String get financeBudgetMethodFlat => 'حرّة';
+
+  @override
+  String get financeBudgetMethod503020 => '50/30/20';
+
+  @override
+  String get financeBudgetMethodZeroBased => 'الميزانية الصفرية';
+
+  @override
+  String financeBudgetUnassigned(Object amount) {
+    return 'غير مخصّص: $amount';
+  }
+
+  @override
+  String financeBudgetOverAssigned(Object amount) {
+    return 'تخصيص زائد: $amount';
+  }
+
+  @override
+  String get financeBudgetAllAssigned => 'لكل وحدة مالية مهمّة.';
+
+  @override
+  String get financeBudgetNoIncomeNote =>
+      'لم يُسجّل دخل هذا الشهر؛ لذلك لا يمكن اشتقاق الأهداف، ولا نختلقها.';
+
+  @override
+  String get financeBudgetApply503020 => 'تطبيق استنادًا إلى الدخل الفعلي';
+
+  @override
+  String get financeBudget503020Applied =>
+      'تم تحديد 3 مخصّصات من الدخل الفعلي لهذا الشهر';
+
+  @override
+  String get financeBudgetCatNeeds => 'الاحتياجات';
+
+  @override
+  String get financeBudgetCatWants => 'الرغبات';
+
+  @override
+  String get financeBudgetCatSavings => 'المدّخرات';
+
+  @override
+  String get financeReflectTitle => 'تأمل أسبوعي';
+
+  @override
+  String financeReflectObservation(Object amount, Object category) {
+    return 'أنفقت هذا الأسبوع $amount — وتصدّرت فئة $category.';
+  }
+
+  @override
+  String get financeReflectQuestion =>
+      'ما الذي شعرت أنه مناسب، وما الذي كان بدافع العادة؟ دون أحكام؛ مجرّد ملاحظة.';
+
+  @override
+  String get financeReflectCta => 'اكتب ملاحظة';
+
+  @override
+  String get financeReflectJournalTitle => 'تأمل مالي أسبوعي';
+
+  @override
+  String get financeReflectSaved => 'حُفظ في يومياتك';
+
+  @override
+  String get financeDueNotifTitle => 'حان موعد عنصر متكرّر';
+
+  @override
+  String get financeDueNotifBody =>
+      'أكّده أو تخطّه من شاشة المال — لا يُسجّل شيء دون موافقتك.';
+
+  @override
+  String get financeReflectNotifTitle => 'تأمل مالي لدقيقتين';
+
+  @override
+  String get financeReflectNotifBody =>
+      'يقترب الأسبوع من نهايته — ألقِ نظرة سريعة على أوجه الإنفاق.';
+
+  @override
+  String get brainInsightHideWrong => 'غير صحيح · إخفاء';
+
+  @override
+  String get brainMiniChartInsufficient => 'بيانات غير كافية';
+
+  @override
+  String get brainAskFieldHint => 'اطرح سؤالًا على عقلك…';
+
+  @override
+  String get brainAnswerNeedsModel =>
+      'الذكاء الاصطناعي غير متاح. تظل بياناتك المحفوظة والأنماط المحلية متاحة.';
+
+  @override
+  String get brainAnswerRoleTag => 'العقل';
+
+  @override
+  String brainAnswerGroundedCells(Object count) {
+    return 'استنادًا إلى $count من الخلايا — من بياناتك وحدها.';
+  }
+
+  @override
+  String get brainSettingsTopBar => 'إعدادات العقل';
+
+  @override
+  String get brainSettingsSubtitle =>
+      'أدِر إتاحة العقل والتخزين المحلي وخيارات الخصوصية.';
+
+  @override
+  String get brainSettingsPrivacySection => '🔒 الخصوصية';
+
+  @override
+  String get brainSettingsAiModelSection => '🧩 حالة نموذج الذكاء الاصطناعي';
+
+  @override
+  String brainSettingsModelReadError(Object error) {
+    return 'تعذّرت قراءة حالة النموذج: $error';
+  }
+
+  @override
+  String get brainSettingsPreparing => 'جارٍ التحضير…';
+
+  @override
+  String get brainSettingsDownloadAi => 'تنزيل ذكاء العقل الاصطناعي';
+
+  @override
+  String get brainModelDownloadConfirmTitle =>
+      'هل تريد تنزيل نموذج الذكاء الاصطناعي؟';
+
+  @override
+  String get brainModelDownloadConfirmBody =>
+      'حجم نموذج الذكاء الاصطناعي على الجهاز كبير (نحو 2.4 غيغابايت). يُنصح باستخدام Wi-Fi؛ فقد تُفرض رسوم على بيانات الهاتف. التنزيل اختياري: تعمل بقية ميزات LifeOS دونه، ولا تغادر بياناتك الجهاز مطلقًا.';
+
+  @override
+  String get brainModelDownloadConfirmCta => 'تنزيل';
+
+  @override
+  String get brainSettingsCycleSection => '🩸 تتبّع الحيض / الدورة';
+
+  @override
+  String get brainSettingsCycleDesc =>
+      'تبقى البيانات بالكامل على جهازك. عند التفعيل، تظهر بطاقة الدورة في شاشة اليوم، وتُضاف معلومات مراحلها إلى الرؤى مع المزاج والنوم.';
+
+  @override
+  String get brainSettingsOpenCycleTracking => 'تفعيل تتبّع الدورة';
+
+  @override
+  String get brainSettingsCycleCardOpened =>
+      'تم تفعيل بطاقة الدورة في شاشة اليوم.';
+
+  @override
+  String get brainSettingsStatsSection => '📊 إحصاءات العقل';
+
+  @override
+  String get brainSettingsReportDesc =>
+      'هل لاحظت إجابة غير صحيحة أو غير مناسبة من الذكاء الاصطناعي على الجهاز؟ أبلغ عنها — يظل بلاغك خاصًا على هذا الجهاز.';
+
+  @override
+  String get aiReportTitle => 'الإبلاغ عن إجابة ذكاء اصطناعي';
+
+  @override
+  String get aiReportSubtitle =>
+      'أبلغ عن مخرجات ذكاء اصطناعي غير دقيقة أو غير مناسبة. يُحتفَظ ببلاغك على هذا الجهاز فقط.';
+
+  @override
+  String get aiReportReasonInaccurate => 'غير دقيق';
+
+  @override
+  String get aiReportReasonInappropriate => 'غير مناسب';
+
+  @override
+  String get aiReportReasonUnhelpful => 'غير مفيد';
+
+  @override
+  String get aiReportReasonOther => 'أخرى';
+
+  @override
+  String get aiReportNoteHint => 'إضافة تفاصيل (اختياري)';
+
+  @override
+  String get aiReportSubmit => 'إرسال البلاغ';
+
+  @override
+  String get aiReportSaved => 'شكرًا — حُفظ بلاغك على هذا الجهاز.';
+
+  @override
+  String brainSettingsCellCountReadError(Object error) {
+    return 'تعذّرت قراءة عدد الخلايا: $error';
+  }
+
+  @override
+  String get brainSettingsResetSection => '🗑 إعادة ضبط العقل';
+
+  @override
+  String get brainSettingsResetDesc =>
+      'يحذف نهائيًا جميع خلايا المعرفة في عقلك. لا يمكن التراجع عن ذلك — توخَّ الحذر.';
+
+  @override
+  String get brainSettingsResetting => 'جارٍ إعادة الضبط…';
+
+  @override
+  String get brainSettingsResetButton => 'إعادة ضبط العقل';
+
+  @override
+  String get brainSettingsDisclaimerPlain =>
+      'يبقى عقلك على هذا الجهاز. الاقتراحات معلوماتية، وليست نصائح طبية أو استثمارية.';
+
+  @override
+  String get brainSettingsDisclaimer =>
+      'تستخدم اقتراحات العقل المعلومات المتاحة في التطبيق. وهي للمعلومات فقط، وليست نصائح تشخيصية أو استثمارية.';
+
+  @override
+  String get brainSettingsPrivacyCard =>
+      'تُخزّن سجلات العقل على هذا الجهاز. تظهر حالة التخزين هنا، مع تحذير إذا كانت السجلات مؤقتة. يرسل الذكاء الاصطناعي الاختياري عبر الإنترنت النص الذي توافق عليه لكل طلب فقط؛ والمزامنة السحابية ومصادر البيانات الخارجية خيارات منفصلة.';
+
+  @override
+  String get brainStorageFallbackWarning =>
+      'تعذّر فتح قاعدة بيانات العقل المشفّرة على هذا الجهاز؛ لذلك يعمل العقل في ذاكرة مؤقتة: كل ما يُكتب خلال هذه الجلسة لن يُحفَظ وسيُفقَد عند إغلاق التطبيق. غالبًا ما تحل إعادة تشغيل التطبيق المشكلة.';
+
+  @override
+  String get brainSettingsModelNotDownloaded =>
+      'لم يُنزَّل عقل الذكاء الاصطناعي بعد. بعد تنزيله، ينظّم أيامك تلقائيًا ويمكنك طرح أسئلة شخصية عليه. وحتى ذلك الحين، يستخرج العقل الأنماط من المعلومات التي تدخلها يدويًا فقط.';
+
+  @override
+  String get brainSettingsModelLabel => 'النموذج';
+
+  @override
+  String get brainSettingsTierLabel => 'المستوى';
+
+  @override
+  String get brainSettingsStatusLabel => 'الحالة';
+
+  @override
+  String get brainSettingsStatusLoaded => 'محمّل في الذاكرة';
+
+  @override
+  String get brainSettingsStatusDownloaded => 'تم تنزيله';
+
+  @override
+  String get brainSettingsStatusNotDownloaded => 'لم يُنزَّل';
+
+  @override
+  String get brainSettingsCapabilitiesLabel => 'القدرات';
+
+  @override
+  String get brainTierBasic => 'أساسي (نص فقط)';
+
+  @override
+  String get brainTierStandard => 'قياسي (نص + RAG)';
+
+  @override
+  String get brainTierFull => 'كامل (متعدد الوسائط)';
+
+  @override
+  String get brainTierNone => 'لا شيء';
+
+  @override
+  String get brainCapabilityGenerate => 'توليد النصوص';
+
+  @override
+  String get brainCapabilityEmbed => 'البحث الدلالي';
+
+  @override
+  String get brainCapabilityFunctionCall => 'استخراج منظّم';
+
+  @override
+  String get brainCapabilityTranscribe => 'تحويل الكلام إلى نص';
+
+  @override
+  String get brainCapabilityVision => 'فهم الصور';
+
+  @override
+  String get brainSettingsCellCountEmpty =>
+      'لا توجد خلايا معرفة في عقلك بعد. زوّده بمعلومات من «إعداد العقل» أو عالج يومك باستخدام «Z-Report».';
+
+  @override
+  String brainSettingsCellCount(Object count) {
+    return 'عدد خلايا المعرفة في عقلك: $count.';
+  }
+
+  @override
+  String get brainSettingsDownloadSnack =>
+      'جارٍ تنزيل/تحميل نموذج الذكاء الاصطناعي… النموذج الأول كبير (نحو 2.4 غيغابايت) — يُنصح باستخدام Wi-Fi. تتحدّث الحالة عند اكتماله.';
+
+  @override
+  String get brainSettingsDownloadSuccess =>
+      'عقل الذكاء الاصطناعي جاهز ✅ — ستُولَّد الاقتراحات الآن على الجهاز.';
+
+  @override
+  String get brainSettingsDownloadFailed =>
+      'تعذّر تحميل النموذج. تحقّق من الذاكرة المتاحة على الجهاز. تتطلّب التنزيلات الجديدة اتصالًا بالشبكة وموافقة على التنزيل وبيانات اعتماد Hugging Face متحقّقًا منها. يمكنك المحاولة مجددًا.';
+
+  @override
+  String get brainSettingsResetDone => 'تمت إعادة ضبط عقلك.';
+
+  @override
+  String get brainSettingsResetDialogBody =>
+      'ستُحذف نهائيًا جميع خلايا المعرفة في عقلك (الملف الصحي والأهداف والأيام المعالَجة والأنماط المستخرَجة).';
+
+  @override
+  String get brainSettingsResetIrreversible =>
+      'لا يمكن التراجع عن هذا الإجراء.';
+
+  @override
+  String get brainSettingsCancel => 'إلغاء';
+
+  @override
+  String get brainSetupTopBar => 'إعداد العقل';
+
+  @override
+  String get brainSetupTitle => 'زوّد عقلك بالمعلومات';
+
+  @override
+  String get brainSetupSubtitle =>
+      'تبقى المعلومات التي تقدمها على جهازك وتبني عقلك الشخصي. لا يُرسَل أيّ منها إلى السحابة — شارك القدر الذي تريده؛ فكل ذلك اختياري.';
+
+  @override
+  String get privacyHook3 =>
+      'يحتاج الذكاء الاصطناعي الاختياري عبر الإنترنت إلى اتصال وموافقتك على النص المحدّد لكل طلب. توضّح الموافقة اسم المزوّد والنموذج. يعمل الإدخال اليدوي دون ذكاء اصطناعي.';
+
+  @override
+  String get brainSetupHealthSection => '🩺 الملف الصحي';
+
+  @override
+  String get brainSetupHealthDesc =>
+      'ليأخذ العقل سياقك في الحسبان عند اقتراحاته — ما تضيفه ليس تشخيصًا، بل سياق فقط.';
+
+  @override
+  String get brainSetupDiseasesLabel => 'الحالات الصحية';
+
+  @override
+  String get brainSetupDiseasesHint => 'مثل السكري من النوع الثاني';
+
+  @override
+  String get brainSetupAllergiesLabel => 'الحساسية';
+
+  @override
+  String get brainSetupAllergiesHint => 'مثل الفول السوداني وحبوب اللقاح';
+
+  @override
+  String get brainSetupMedicationsLabel => 'الأدوية';
+
+  @override
+  String get brainSetupMedicationsHint => 'مثل الميتفورمين';
+
+  @override
+  String get brainSetupSupplementsLabel => 'المكمّلات';
+
+  @override
+  String get brainSetupSupplementsHint => 'مثل فيتامين D وأوميغا-3';
+
+  @override
+  String get brainSetupCurrentSelfSection => '🪞 شخصيتي الحالية';
+
+  @override
+  String get brainSetupCurrentSelfHint => 'كيف تصف نفسك الآن؟';
+
+  @override
+  String get brainSetupDreamSelfSection => '✨ شخصيتي المنشودة';
+
+  @override
+  String get brainSetupDreamSelfHint => 'من تريد أن تصبح؟';
+
+  @override
+  String get brainSetupGoalsSection => '🎯 الأهداف';
+
+  @override
+  String get brainSetupGoalsDesc => 'يمكن أن تكون ملموسة أو معنوية.';
+
+  @override
+  String get brainSetupGoalsLabel => 'أهدافك';
+
+  @override
+  String get brainSetupGoalsHint => 'ركض ماراثون / تقليل وقت الشاشة…';
+
+  @override
+  String get brainSetupSeeding => 'جارٍ بناء العقل…';
+
+  @override
+  String get brainSetupBuildButton => 'بناء عقلي';
+
+  @override
+  String get brainSetupSkipButton => 'التخطّي الآن';
+
+  @override
+  String get brainSetupNeedAtLeastOne =>
+      'أضف معلومة واحدة على الأقل لبناء عقلك (حالة صحية، أو هدف، أو «شخصيتي الحالية»).';
+
+  @override
+  String brainSetupBuiltSnack(Object count) {
+    return 'تم بناء عقلك باستخدام $count من المعلومات.';
+  }
+
+  @override
+  String brainSetupResultSuccess(Object count) {
+    return 'تم بناء عقلك باستخدام $count من المعلومات. وهو جاهز الآن لفهم أيامك من بياناتك وحدها.';
+  }
+
+  @override
+  String get brainSetupResultEmpty =>
+      'لم نعثر على معلومات لإضافتها إلى العقل. املأ الحقول وحاول مجددًا إن أردت.';
+
+  @override
+  String get brainSetupResultRoleTag => 'العقل · تم بناؤه';
+
+  @override
+  String get brainSetupDisclaimer =>
+      'تبقى المعلومات التي تقدمها على جهازك. الاقتراحات للمعلومات فقط؛ وليست نصائح تشخيصية أو استثمارية.';
+
+  @override
+  String get brainSetupAddButton => 'إضافة';
+
+  @override
+  String get brainZReportMicFailed =>
+      'تعذّر تشغيل الميكروفون — لم يبدأ التسجيل ولم يُلتقَط أي شيء. تحقّق من إذن الميكروفون، أو اكتب تفاصيل يومك أدناه.';
+
+  @override
+  String get brainZReportPhotoPrompt =>
+      'صِف الطعام والشراب الظاهرَين في هذه الصورة، مع تقدير تقريبي لحجم الحصص. أجب بجملة قصيرة واحدة. إن لم تكن متأكدًا، فاذكر ذلك بدل التخمين.';
+
+  @override
+  String get brainZReportPhotosPartlyAnalyzed =>
+      'تعذّر تحليل بعض الصور فاستُبعِدت. تحقّق من النص أعلاه قبل المعالجة.';
+
+  @override
+  String get brainZReportPhotosNotAnalyzed =>
+      'تعذّر تحليل صورك: الذكاء الاصطناعي على الجهاز غير جاهز (أو لا يستطيع هذا النموذج قراءة الصور). لم تُضَف إلى تقرير اليوم.';
+
+  @override
+  String get brainZReportTopBar => 'Z-Report';
+
+  @override
+  String get brainZReportTitle => 'أدخل يومك في معرفة العقل';
+
+  @override
+  String get brainZReportSubtitle =>
+      'في المساء، صِف يومك ببضع جمل — يتعلّم العقل من بياناتك وحدها، مع الحفاظ على خصوصيتها على جهازك.';
+
+  @override
+  String get brainZReportVoiceSection => '🎙 تقرير صوتي';
+
+  @override
+  String get brainZReportVoiceDesc =>
+      'ابدأ التسجيل، وتحدّث عن يومك، ثم أوقفه. بعد تحويل الصوت إلى نص، يمكنك تعديل النص أدناه — أو كتابته بنفسك.';
+
+  @override
+  String get brainZReportFoodSection => '🍽 صورة طعام';
+
+  @override
+  String get brainZReportFoodDesc =>
+      'صوّر وجباتك — عندما يصبح الذكاء الاصطناعي جاهزًا، يحلّل كل صورة تلقائيًا (نوع الطعام + حجم الحصة).';
+
+  @override
+  String get brainZReportTakePhoto => 'التقاط صورة';
+
+  @override
+  String get brainZReportPickGallery => 'اختيار من المعرض';
+
+  @override
+  String get brainZReportAutoAnalyzed =>
+      'تُحلَّل تلقائيًا عندما يصبح الذكاء الاصطناعي جاهزًا.';
+
+  @override
+  String get brainZReportProcessSection => '📝 معالجة اليوم';
+
+  @override
+  String get brainZReportProcessing => 'العقل يعالج البيانات…';
+
+  @override
+  String get brainZReportEmptyNote =>
+      'للمعالجة، صِف يومك أولًا ببضع جمل أو أضف صورة طعام.';
+
+  @override
+  String get brainZReportNoMetrics =>
+      'لم يُستخرَج شيء قابل للقياس من هذا التقرير بعد. بعد تنزيل عقل الذكاء الاصطناعي، ينظّم يومك تلقائيًا.';
+
+  @override
+  String brainZReportResultProcessed(Object count) {
+    return 'عدد القياسات التي أُدخلت إلى العقل: $count. أصبح يومك جزءًا من أنماطك العابرة للمجالات.';
+  }
+
+  @override
+  String get brainZReportResultRoleTag => 'العقل · تمت المعالجة';
+
+  @override
+  String brainZReportNeedsConfirmation(Object metrics) {
+    return 'هذه المقاييس تنتظر التأكيد (لاحتمال احتسابها مرتين): $metrics.';
+  }
+
+  @override
+  String get brainZReportTranscriptHint =>
+      'ماذا فعلت اليوم؟ مثلًا: «شربت لترَين من الماء، ومشيت 8,000 خطوة، ومشيت 30 دقيقة مساءً…»';
+
+  @override
+  String get brainZReportTranscribing => 'جارٍ تحويل الصوت إلى نص…';
+
+  @override
+  String get brainZReportStopRecording => 'إيقاف التسجيل';
+
+  @override
+  String get brainZReportStartRecording => 'بدء التسجيل';
+
+  @override
+  String get brainZReportRecordingPulse => 'جارٍ التسجيل';
+
+  @override
+  String get brainZReportDisclaimer =>
+      'الاقتراحات للمعلومات فقط؛ وليست نصائح تشخيصية أو استثمارية.';
+
+  @override
+  String get brainCycleOptInQuestion => 'هل تريدين تتبّع الحيض / الدورة؟';
+
+  @override
+  String get brainCycleOptInPrivacy =>
+      'تبقى البيانات بالكامل على جهازك ولا تغادره مطلقًا. يمكنك تعطيل التتبّع وحذف جميع البيانات في أي وقت.';
+
+  @override
+  String get brainCycleOptInYes => 'نعم، إعدادها';
+
+  @override
+  String get brainCycleOptInNo => 'لا';
+
+  @override
+  String get brainCycleOptInSkip => 'التخطّي الآن';
+
+  @override
+  String get brainCycleSetupTitle => 'إعداد الدورة';
+
+  @override
+  String get brainCycleAvgLength => 'متوسط طول الدورة';
+
+  @override
+  String get brainCycleLastPeriodStart => 'بداية آخر حيض';
+
+  @override
+  String get brainCycleRegularityLabel => 'الانتظام';
+
+  @override
+  String get brainCycleStatusOptional => 'الحالة (اختياري)';
+
+  @override
+  String get brainCycleClear => 'مسح';
+
+  @override
+  String get brainCycleSaving => 'جارٍ الحفظ…';
+
+  @override
+  String get brainCycleSave => 'حفظ';
+
+  @override
+  String brainCycleStepperDays(Object value) {
+    return '$value يومًا';
+  }
+
+  @override
+  String get brainCycleChange => 'تغيير';
+
+  @override
+  String get brainCycleTodaysPhase => 'مرحلة اليوم';
+
+  @override
+  String get brainCycleEdit => 'تعديل';
+
+  @override
+  String get brainCycleLengthRow => 'طول الدورة';
+
+  @override
+  String brainCycleLengthDaysValue(Object count) {
+    return '$count يومًا';
+  }
+
+  @override
+  String get brainCycleStatusRow => 'الحالة';
+
+  @override
+  String get brainCycleRegularityRegular => 'منتظمة';
+
+  @override
+  String get brainCycleRegularityIrregular => 'غير منتظمة';
+
+  @override
+  String get brainCycleStatusPregnancy => 'الحمل';
+
+  @override
+  String get brainCycleStatusBreastfeeding => 'الرضاعة الطبيعية';
+
+  @override
+  String get brainCycleStatusBirthControl => 'وسائل منع الحمل';
+
+  @override
+  String get brainCycleStatusPerimenopause => 'مرحلة ما قبل انقطاع الطمث';
+
+  @override
+  String get brainCycleSyncAction => 'التحديث من البيانات الصحية';
+
+  @override
+  String get brainCycleSyncDialogTitle => 'هل تريدين تحديث تاريخ مرجع الدورة؟';
+
+  @override
+  String brainCycleSyncDialogBody(String date) {
+    return 'تُظهر بياناتك الصحية أن بداية آخر حيض كانت في $date. هل تريدين اعتماد هذا التاريخ مرجعًا للدورة؟';
+  }
+
+  @override
+  String get brainCycleSyncDialogConfirm => 'تحديث';
+
+  @override
+  String get brainCycleSyncDialogCancel => 'إلغاء';
+
+  @override
+  String get brainCycleSyncNoData => 'لم يُعثَر على سجل حيض في بياناتك الصحية.';
+
+  @override
+  String get brainCycleSyncDenied =>
+      'رُفض الإذن. فعّلي الوصول في إعدادات الصحة للمزامنة.';
+
+  @override
+  String get brainCycleSyncPrivacyNote =>
+      'تُقرأ مباشرة من Apple Health / Health Connect. لا يغادر شيء جهازك.';
+
+  @override
+  String get brainMoodErrorRead =>
+      'تعذّرت القراءة الآن. بياناتك محفوظة بأمان على جهازك.';
+
+  @override
+  String get brainMoodRetry => 'المحاولة مجددًا';
+
+  @override
+  String get brainMoodTodayLabel => 'اليوم';
+
+  @override
+  String get brainMoodEditLink => 'تعديل';
+
+  @override
+  String get brainMoodRow => 'مزاجك';
+
+  @override
+  String get brainEnergyRow => 'الطاقة';
+
+  @override
+  String get brainMoodFormTitle => 'كيف حالك اليوم؟';
+
+  @override
+  String get brainMoodLabel => 'المزاج';
+
+  @override
+  String get brainMoodFactorsLabel => 'العوامل المؤثرة';
+
+  @override
+  String get brainMoodFactorsHide => 'إخفاء';
+
+  @override
+  String get brainMoodFactorsAdd => 'إضافة';
+
+  @override
+  String get brainMoodSaving => 'جارٍ الحفظ…';
+
+  @override
+  String get brainMoodSave => 'حفظ';
+
+  @override
+  String get brainMoodHistoryDisconnected =>
+      'تعذّر الاتصال. بياناتك محفوظة بأمان على جهازك.';
+
+  @override
+  String get brainMoodHistoryEmpty => 'لا توجد سجلات مزاج بعد. أضف سجلك الأول.';
+
+  @override
+  String get brainMoodHistoryLast30 => 'آخر 30 يومًا';
+
+  @override
+  String get brainMoodHistorySubtitle =>
+      'مزاجك يومًا بيوم. القيمة الأعلى تعني مزاجًا أفضل.';
+
+  @override
+  String get brainMoodHistoryRecentEntries => 'السجلات الأخيرة';
+
+  @override
+  String brainMoodHistoryEntryValue(Object mood, Object energy) {
+    return '$mood · الطاقة $energy/5';
+  }
+
+  @override
+  String get brainStreakCurrent => 'سلسلة الاستمرار الحالية';
+
+  @override
+  String get brainStreakLongest => 'الأطول';
+
+  @override
+  String brainStreakRestart(Object days) {
+    return 'ابدأ من جديد — أفضل سلسلة لك كانت $days يومًا 💪';
+  }
+
+  @override
+  String get brainStreakOneDay => 'يوم واحد';
+
+  @override
+  String brainStreakDays(Object count) {
+    return '$count يومًا';
+  }
+
+  @override
+  String get brainStreakFreezeActive => 'التجميد مفعّل — سلسلة استمرارك محمية';
+
+  @override
+  String get brainStreakHeatmapEmpty => 'لا توجد بيانات بعد. أكمل يومك الأول.';
+
+  @override
+  String get brainStreakLegendCompleted => 'مكتمل';
+
+  @override
+  String get brainStreakLegendSkipped => 'تم تخطّيه';
+
+  @override
+  String get brainStreakLegendMissed => 'فائت';
+
+  @override
+  String get brainStreakBadgeDay => 'أيام';
+
+  @override
+  String get brainDomainAddAction => '+ إضافة';
+
+  @override
+  String get brainDomainTodayLabel => 'اليوم';
+
+  @override
+  String get brainDomainDailySummaryEmpty =>
+      'لا يوجد ملخّص لليوم بعد. يكتمل تدريجيًا خلال اليوم.';
+
+  @override
+  String get educationAreaTitle => 'المجالات · التعليم';
+
+  @override
+  String get educationPillToday => 'اليوم';
+
+  @override
+  String get educationPillCourses => 'الدورات';
+
+  @override
+  String get educationPillBooks => 'الكتب';
+
+  @override
+  String get educationCoursesEmpty => 'لم تضف أي دورات بعد.';
+
+  @override
+  String get educationBooksEmpty => 'لم تضف أي كتب بعد.';
+
+  @override
+  String get lifeDailySummaryTitle => 'الملخّص اليومي';
+
+  @override
+  String get domainContentEmptyDefault => 'لا توجد بيانات بعد. أضف سجلك الأول.';
+
+  @override
+  String get healthRoleCoach => 'المدرّب';
+
+  @override
+  String get brainMetricWater => 'الماء';
+
+  @override
+  String get brainMetricSleep => 'النوم';
+
+  @override
+  String get brainMetricSteps => 'الخطوات';
+
+  @override
+  String get brainMetricMood => 'المزاج';
+
+  @override
+  String get brainMetricWorkout => 'حصة تمرين';
+
+  @override
+  String get brainMetricWeight => 'الوزن';
+
+  @override
+  String get brainMetricCaffeine => 'الكافيين';
+
+  @override
+  String get brainMetricScreenTime => 'وقت الشاشة';
+
+  @override
+  String get brainMetricMeditation => 'التأمل';
+
+  @override
+  String get brainMetricReading => 'القراءة';
+
+  @override
+  String get brainMetricGratitude => 'الامتنان';
+
+  @override
+  String get brainMetricEnergy => 'الطاقة';
+
+  @override
+  String get brainMetricCyclePhase => 'مرحلة الدورة';
+
+  @override
+  String get educationPillPomodoro => 'بومودورو';
+
+  @override
+  String get educationPillPlan => 'الخطة';
+
+  @override
+  String get educationPillReview => 'المراجعة';
+
+  @override
+  String get educationAddTaskTemplateChip => 'إضافة مهمة / قالب';
+
+  @override
+  String get educationHubSheetTitle => 'التعليم · إضافة مهمة / قالب';
+
+  @override
+  String get educationHubSheetSubtitle =>
+      'مهمة سريعة أو قالب جاهز أو أدوات متقدمة.';
+
+  @override
+  String get educationSectionQuickAdd => 'إضافة سريعة';
+
+  @override
+  String get educationHubNewTaskTitle => 'مهمة جديدة';
+
+  @override
+  String get educationHubNewTaskSub => 'إضافة دورة أو كتاب أو واجب';
+
+  @override
+  String get educationHubNewBookTitle => 'كتاب جديد';
+
+  @override
+  String get educationHubNewBookSub => 'إضافة إلى قائمة القراءة';
+
+  @override
+  String get educationSectionStudyTemplates => 'قوالب الدراسة';
+
+  @override
+  String get educationHubPomodoroVariantsTitle => 'أنواع بومودورو';
+
+  @override
+  String get educationHubPomodoroVariantsSub =>
+      'التقليدي 25/5، و52/17، و90 دقيقة · خمسة أنواع';
+
+  @override
+  String get educationHubStudyTechniquesTitle => 'تقنيات الدراسة';
+
+  @override
+  String get educationHubStudyTechniquesSub =>
+      'التكرار المتباعد، الاسترجاع النشط، فاينمان';
+
+  @override
+  String get educationSectionAdvancedTools => 'أدوات متقدمة';
+
+  @override
+  String get educationHubWeeklyPlanningTitle => 'التخطيط الأسبوعي';
+
+  @override
+  String get educationHubWeeklyPlanningSub =>
+      'أهداف الدراسة الأسبوعية بحسب الدورة';
+
+  @override
+  String get educationHubWeeklyReviewTitle => 'المراجعة الأسبوعية';
+
+  @override
+  String get educationHubWeeklyReviewSub =>
+      'قارن وقت الدراسة المسجّل بخطتك الأسبوعية';
+
+  @override
+  String get educationHubRoutineTemplatesTitle => 'قوالب الروتين';
+
+  @override
+  String get educationHubRoutineTemplatesSub => 'فترات الدراسة الصباحية';
+
+  @override
+  String get educationHubHistoryTitle => 'السجل';
+
+  @override
+  String get educationHubHistorySub => 'سجل الدراسة المسجّل';
+
+  @override
+  String get educationHeroThisWeek => 'هذا الأسبوع';
+
+  @override
+  String get educationHeroStudyLabel => 'دراسة';
+
+  @override
+  String get educationPomodoroAppBar => 'التعليم · بومودورو';
+
+  @override
+  String educationPomodoroSessionHeadline(Object session, Object minutes) {
+    return 'الجلسة $session · تبقّى $minutes دقيقة.';
+  }
+
+  @override
+  String get educationPomodoroFocusMode => 'وضع التركيز';
+
+  @override
+  String get educationPomodoroShortBreak => 'استراحة قصيرة';
+
+  @override
+  String get educationPomodoroLongBreak => 'استراحة طويلة';
+
+  @override
+  String get educationPomodoroPause => 'إيقاف مؤقت';
+
+  @override
+  String get educationPomodoroResume => 'استئناف';
+
+  @override
+  String get educationPomodoroBreak => 'استراحة';
+
+  @override
+  String get educationPomodoroReset => 'إعادة ضبط';
+
+  @override
+  String get educationPomodoroTodaySessions => 'سجلات الدراسة اليوم';
+
+  @override
+  String get educationPomodoroTodayTotalFocus => 'وقت الدراسة اليوم';
+
+  @override
+  String get educationHistoryAppBar => 'التعليم · السجل';
+
+  @override
+  String get educationHistoryStudyHistory => 'سجل الدراسة';
+
+  @override
+  String get educationHistorySubtitle => 'الاستمرارية والأسابيع الأخيرة.';
+
+  @override
+  String get educationHistoryEmpty =>
+      'لم يُسجّل وقت دراسة بعد. ستبني جلسات بومودورو المكتملة وسجلات الدراسة التي تدخلها سجلك هنا.';
+
+  @override
+  String get educationHistoryRecentWeeks => 'الأسابيع الأخيرة';
+
+  @override
+  String get educationHistoryThisWeek => 'هذا الأسبوع';
+
+  @override
+  String get educationHistoryLastWeek => 'الأسبوع الماضي';
+
+  @override
+  String get educationHistoryTwoWeeksAgo => 'قبل أسبوعين';
+
+  @override
+  String get educationHistoryThreeWeeksAgo => 'قبل ثلاثة أسابيع';
+
+  @override
+  String get educationHistoryConsistencyHeatmap => 'خريطة الاستمرارية الحرارية';
+
+  @override
+  String get educationHistoryLast90Days => 'آخر 90 يومًا';
+
+  @override
+  String get educationRoutineEditorAppBar => 'التعليم · تعديل الجدول';
+
+  @override
+  String get educationRoutineEditorNoBlocks => 'لا توجد فترات لهذا اليوم';
+
+  @override
+  String get educationRoutineEditorAddBlock => 'إضافة فترة';
+
+  @override
+  String get educationRoutineEditorNewBlock => 'فترة جديدة';
+
+  @override
+  String get educationRoutineEditorAddStudyBlock => 'إضافة فترة دراسة';
+
+  @override
+  String get educationRoutineEditorTitleHint =>
+      'العنوان (مثل الدراسة الصباحية)';
+
+  @override
+  String educationRoutineEditorStartTime(Object time) {
+    return 'البداية: $time';
+  }
+
+  @override
+  String educationRoutineEditorEndTime(Object time) {
+    return 'النهاية: $time';
+  }
+
+  @override
+  String get educationRoutineEditorSubjectOptional => 'المادة (اختياري)';
+
+  @override
+  String get educationTaskDetailTitleFallback => 'مهمة';
+
+  @override
+  String get educationTaskDetailNotFound => 'لم يُعثَر على المهمة.';
+
+  @override
+  String get educationTaskDetailNoEstimate => 'لا يوجد تقدير';
+
+  @override
+  String get educationTaskDetailCompleted => 'مكتملة';
+
+  @override
+  String get educationTaskDetailInProgress => 'قيد التنفيذ';
+
+  @override
+  String educationTaskDetailMinutesWorkedToday(Object minutes) {
+    return 'درست اليوم $minutes دقيقة';
+  }
+
+  @override
+  String get educationTaskDetailProgress => 'التقدّم';
+
+  @override
+  String get educationTaskDetailAddSession => 'إضافة جلسة دراسة';
+
+  @override
+  String get educationTaskDetailMinutesHint => 'دقائق';
+
+  @override
+  String get educationTaskDetailAddSessionButton => 'إضافة جلسة';
+
+  @override
+  String get educationTaskDetailMarkCompleted => 'وضع علامة «مكتملة»';
+
+  @override
+  String get educationTaskDetailTaskCompleted => 'اكتملت المهمة';
+
+  @override
+  String get educationTaskDetailTodayActivity => 'نشاط اليوم';
+
+  @override
+  String educationTaskDetailHistoryProgress(Object percent, Object minutes) {
+    return '$percent% · تمت الدراسة لمدة $minutes دقيقة';
+  }
+
+  @override
+  String educationTaskDetailSnackSaved(Object minutes, Object percent) {
+    return '$minutes دقيقة · تم حفظ $percent%';
+  }
+
+  @override
+  String get educationTrackerDetailAppBarFallback => 'التعليم · المتتبّع';
+
+  @override
+  String get educationTrackerDetailNotFound => 'لم يُعثَر على المتتبّع.';
+
+  @override
+  String get educationTrackerDetailCurrentProgress => 'التقدّم الحالي';
+
+  @override
+  String get educationTrackerDetailThisWeek => 'هذا الأسبوع';
+
+  @override
+  String educationTrackerDetailBehindByMinutes(Object minutes) {
+    return 'أقل من الهدف بـ $minutes دقيقة';
+  }
+
+  @override
+  String get educationTrackerDetailOnPlan => 'وفق الخطة';
+
+  @override
+  String get educationTrackerDetailGoals => 'الأهداف';
+
+  @override
+  String get educationTrackerDetailWeeklyGoal => 'الهدف الأسبوعي';
+
+  @override
+  String get educationTrackerDetailMonthlyGoal => 'الهدف الشهري';
+
+  @override
+  String get educationTrackerDetailDeadline => 'الموعد النهائي';
+
+  @override
+  String get educationTrackerDetailHealthScore => 'درجة حالة المتتبّع';
+
+  @override
+  String educationTrackerDetailScore(Object score) {
+    return 'الدرجة: $score/100';
+  }
+
+  @override
+  String get educationTrackerDetailHealthAllGreat => '• كل شيء يبدو رائعًا!';
+
+  @override
+  String get educationTrackerDetailHealthLockedScore => 'الدرجة: 85/100';
+
+  @override
+  String get educationTrackerDetailHealthLockedReason => '• تسجيل منتظم...';
+
+  @override
+  String get educationTrackerDetailForecast => 'توقّع طويل الأمد';
+
+  @override
+  String get educationTrackerDetailForecastLocked =>
+      'بوتيرتك الحالية (متوسط 140 دقيقة أسبوعيًا)، ستصل إلى نحو 78% من هدفك السنوي.';
+
+  @override
+  String get educationTrackerDetailAdaptiveSuggestion => 'اقتراح هدف متكيّف';
+
+  @override
+  String educationTrackerDetailCrushingGoal(Object percent) {
+    return 'تتجاوز هدفك الأسبوعي بقوة ($percent%)! هل نرفعه بنسبة 10%؟';
+  }
+
+  @override
+  String get educationTrackerDetailApply => 'تطبيق';
+
+  @override
+  String get educationTrackerDetailAddToTomorrow =>
+      'إضافة إلى خطة الغد (+30 دقيقة)';
+
+  @override
+  String get educationTrackerDetailAddToWeeklyPackage =>
+      'إضافة إلى الحزمة الأسبوعية';
+
+  @override
+  String get educationWeeklyReviewAppBar => 'التعليم · المراجعة الأسبوعية';
+
+  @override
+  String get educationWeeklyReviewExporting => 'جارٍ تصدير التقرير...';
+
+  @override
+  String educationWeeklyReviewError(Object error) {
+    return 'خطأ: $error';
+  }
+
+  @override
+  String get educationWeeklyReviewThisWeek => 'هذا الأسبوع';
+
+  @override
+  String get educationWeeklyReviewSubtitle => 'أداؤك الأسبوعي.';
+
+  @override
+  String get educationWeeklyReviewWeeklyPerformance => 'الأداء الأسبوعي';
+
+  @override
+  String educationWeeklyReviewStudyTotal(Object hours) {
+    return 'تمت دراسة $hours';
+  }
+
+  @override
+  String educationWeeklyReviewGoalsCompleted(Object score) {
+    return 'أكملت $score% من أهدافك هذا الأسبوع.';
+  }
+
+  @override
+  String get educationWeeklyReviewBySubject => 'بحسب المادة';
+
+  @override
+  String get educationWeeklyReviewAiCoachTag =>
+      'مدرّب الذكاء الاصطناعي · الأسبوع المقبل';
+
+  @override
+  String get educationWeeklyReviewAutoAdjustGoals => 'ضبط الأهداف تلقائيًا';
+
+  @override
+  String get educationAnalyticsAppBar => 'التعليم · التحليلات';
+
+  @override
+  String get educationAnalyticsSubtitle => 'خريطة أيامك الثلاثين.';
+
+  @override
+  String get educationAnalyticsKpiTotalHours => 'إجمالي الساعات';
+
+  @override
+  String get educationAnalyticsKpiActiveDays => 'الأيام النشطة';
+
+  @override
+  String get educationAnalyticsKpiStreak => 'سلسلة الاستمرار';
+
+  @override
+  String get educationAnalyticsKpiFocusPercent => 'نسبة التركيز';
+
+  @override
+  String get educationAnalyticsDailyHours => 'آخر 30 يومًا · الساعات اليومية';
+
+  @override
+  String get educationAnalyticsLegendLow => 'منخفض';
+
+  @override
+  String get educationAnalyticsLegendHigh => 'مرتفع';
+
+  @override
+  String get educationAnalyticsLegendToday => 'اليوم';
+
+  @override
+  String get educationAnalyticsFocusByHour => 'شدة التركيز بحسب الساعة';
+
+  @override
+  String get educationAnalyticsSubjectDistribution => 'توزيع المواد';
+
+  @override
+  String get educationAnalyticsFootnote =>
+      'تأخذ نسبة التركيز في الحسبان المقاطعات واستخدام الهاتف أثناء بومودورو. تعتمد شدة كل ساعة على آخر 90 يومًا المتحرّكة.';
+
+  @override
+  String get educationWeeklyPlanAppBar => 'التعليم · الخطة الأسبوعية';
+
+  @override
+  String get educationWeeklyPlanGoalLabel => 'الهدف الأسبوعي';
+
+  @override
+  String get educationWeeklyPlanSetGoal => 'حدّد هدفك.';
+
+  @override
+  String get educationWeeklyPlanTotalHours => 'إجمالي الساعات الأسبوعية';
+
+  @override
+  String get educationWeeklyPlanAllocate => 'تخصيص الوقت';
+
+  @override
+  String get educationWeeklyPlanDistribute =>
+      'وزّع ساعات هدفك على الدورات النشطة.';
+
+  @override
+  String get educationWeeklyPlanNoCourses => 'لا توجد دورات للتخطيط.';
+
+  @override
+  String get educationWeeklyPlanSave => 'حفظ الخطة الأسبوعية';
+
+  @override
+  String get educationWeeklyPlanSaved => 'تم حفظ الخطة!';
+
+  @override
+  String get financePillToday => 'اليوم';
+
+  @override
+  String get financePillPortfolio => 'المحفظة';
+
+  @override
+  String get financePillBudget => 'الميزانية';
+
+  @override
+  String get financePillGoals => 'الأهداف';
+
+  @override
+  String get financePillSubscriptions => 'الاشتراكات';
+
+  @override
+  String get financePillNews => 'الأخبار';
+
+  @override
+  String get financeTopBarHome => 'المجالات · المال';
+
+  @override
+  String get financeTopBarPortfolio => 'المال · المحفظة';
+
+  @override
+  String get financeTopBarBudget => 'المال · الميزانية';
+
+  @override
+  String get financeTopBarGoals => 'المال · الأهداف';
+
+  @override
+  String get financeTopBarNews => 'المال · الأخبار';
+
+  @override
+  String get financeTopBarNewEntry => 'المال · معاملة جديدة';
+
+  @override
+  String get financeRoleTagFinance => 'المال';
+
+  @override
+  String get financeRoleTagPlanner => 'المخطّط';
+
+  @override
+  String get financeRoleTagGuide => 'الدليل';
+
+  @override
+  String get financeRoleTagCommentator => 'المحلّل';
+
+  @override
+  String get financeAddTransactionTemplateChip => 'إضافة معاملة / قالب';
+
+  @override
+  String get financeHubSheetTitle => 'المال · إضافة معاملة / قالب';
+
+  @override
+  String get financeHubSheetSubtitle =>
+      'معاملة سريعة أو قالب مالي جاهز أو إدارة.';
+
+  @override
+  String get financeSectionQuickTransaction => 'معاملة سريعة';
+
+  @override
+  String get financeHubQuickEntryTitle => 'إدخال معاملة سريع';
+
+  @override
+  String get financeHubQuickEntrySub => 'دخل أو مصروف أو تحويل · في نموذج واحد';
+
+  @override
+  String get financeSectionFinanceTemplates => 'قوالب مالية';
+
+  @override
+  String get financeHubBudgetSystemsTitle => 'أنظمة الميزانية';
+
+  @override
+  String get financeHubBudgetSystemsSub =>
+      '50/30/20، والميزانية الصفرية، والمظاريف · أربعة أنظمة';
+
+  @override
+  String get financeHubInvestmentStrategiesTitle => 'استراتيجيات الاستثمار';
+
+  @override
+  String get financeHubInvestmentStrategiesSub =>
+      'DCA، ومحفظة الصناديق الثلاثة، و60/40، وجميع الأحوال، وFIRE';
+
+  @override
+  String get financeHubDebtPlansTitle => 'خطط سداد الديون';
+
+  @override
+  String get financeHubDebtPlansSub =>
+      'كرة الثلج، الانهيار الجليدي، توحيد الديون';
+
+  @override
+  String get financeSectionManagement => 'الإدارة';
+
+  @override
+  String get financeHubPortfolioMgmtTitle => 'إدارة المحفظة';
+
+  @override
+  String get financeHubPortfolioMgmtSub => 'توزيع الأصول';
+
+  @override
+  String get financeHubBudgetSub => 'حدود الفئات';
+
+  @override
+  String get financeHubGoalsSub => 'صندوق الطوارئ، المنزل، العطلة';
+
+  @override
+  String get financeHubSubscriptionsSub => 'عرض النشطة وغير المستخدمة';
+
+  @override
+  String get financeHubNewsSub => 'السوق والمحفظة';
+
+  @override
+  String get financeHubRulesTitle => 'قواعد التصنيف التلقائي';
+
+  @override
+  String get financeHubRulesSub => 'المتجر ← الفئة';
+
+  @override
+  String get financeHeroNetWorthLabel => 'صافي الثروة';
+
+  @override
+  String get financeEntryAddIncomeTitle => 'إضافة دخل';
+
+  @override
+  String get financeEntryAddExpenseTitle => 'إضافة مصروف';
+
+  @override
+  String get financeEntryAddSavingsTitle => 'إضافة ادخار';
+
+  @override
+  String get financeEntryDefaultTitle => 'المال';
+
+  @override
+  String get financeEntryNounIncome => 'دخل';
+
+  @override
+  String get financeEntryNounExpense => 'مصروف';
+
+  @override
+  String get financeEntryNounSavings => 'المدّخرات';
+
+  @override
+  String get financeEntryNounRecord => 'تسجيل';
+
+  @override
+  String get financeEntryTodaysTotal => 'إجمالي اليوم';
+
+  @override
+  String get financeEntryAmountLabel => 'المبلغ';
+
+  @override
+  String get financeEntryCategoryLabel => 'الفئة';
+
+  @override
+  String get financeEntryTargetInvestmentLabel => 'الاستثمار المستهدف';
+
+  @override
+  String get financeEntryNoteHint => 'ملاحظة (اختياري)';
+
+  @override
+  String financeEntrySaveButton(Object noun) {
+    return 'حفظ $noun';
+  }
+
+  @override
+  String financeEntryTodaysRecords(Object noun) {
+    return 'سجلات $noun اليوم';
+  }
+
+  @override
+  String get financeEntryInvalidAmountSnack => 'أدخل مبلغًا صالحًا';
+
+  @override
+  String get financeQuickSaveButton => 'حفظ المعاملة';
+
+  @override
+  String get financeQuickSegmentExpense => 'مصروف';
+
+  @override
+  String get financeQuickSegmentIncome => 'دخل';
+
+  @override
+  String get financeQuickSegmentTransfer => 'تحويل';
+
+  @override
+  String get financeQuickFieldDescription => 'الوصف';
+
+  @override
+  String get financeQuickFieldDate => 'التاريخ';
+
+  @override
+  String get financeQuickFieldAccount => 'الحساب';
+
+  @override
+  String get financeQuickFieldTag => 'وسم';
+
+  @override
+  String get financeQuickAddTagPlaceholder => '+ إضافة وسم';
+
+  @override
+  String get financeQuickCategoryLabel => 'الفئة';
+
+  @override
+  String get financeCategoryGroceries => 'البقالة';
+
+  @override
+  String get financeCategoryFood => 'الطعام';
+
+  @override
+  String get financeCategoryTransport => 'النقل';
+
+  @override
+  String get financeCategoryBills => 'الفواتير';
+
+  @override
+  String get financeCategoryHealth => 'الصحة';
+
+  @override
+  String get financeCategoryEntertainment => 'الترفيه';
+
+  @override
+  String get financeCategoryEducation => 'التعليم';
+
+  @override
+  String get financeCategoryOther => 'أخرى';
+
+  @override
+  String get financeQuickAiCategorized => 'صنّفتها ضمن فئة «البقالة».';
+
+  @override
+  String get financeQuickAiCategorizedDetail =>
+      'الموقع + المبلغ + الوقت ← تطابقت مع نمط التسوّق في Migros. غيّرها أدناه إن كانت غير صحيحة.';
+
+  @override
+  String get financeBudgetSectionCategories => 'الفئات';
+
+  @override
+  String get financeBudgetSectionFixedExpenses => 'المصروفات الثابتة (تلقائية)';
+
+  @override
+  String get financeRulesBackLabel => 'المال';
+
+  @override
+  String get financeRulesNewRuleLink => '+ قاعدة جديدة';
+
+  @override
+  String get financeRulesHeroTitle => 'قواعد التصنيف\nالتلقائي.';
+
+  @override
+  String financeRulesActiveCountLabel(Object count) {
+    return 'قواعد التصنيف التلقائي · $count نشطة';
+  }
+
+  @override
+  String get financeRulesHeroSubtitle =>
+      '«عند وصول معاملة، تُفحَص هذه القواعد بالترتيب؛ وتُسنَد أول فئة مطابقة».';
+
+  @override
+  String get financeRulesStatActive => 'قواعد نشطة';
+
+  @override
+  String get financeRulesStatTotal => 'إجمالي القواعد';
+
+  @override
+  String get financeRulesStatAccuracy => 'معدل الدقة';
+
+  @override
+  String financeRulesDeletedSnack(Object name) {
+    return 'تم حذف القاعدة «$name»';
+  }
+
+  @override
+  String get financeRulesFooterNote =>
+      'تُنفَّذ القواعد بالترتيب؛ ويُعتمَد التطابق الأول. تُصنَّف المعاملات الجديدة تلقائيًا، ويمكنك دائمًا تغيير الفئة يدويًا.';
+
+  @override
+  String get financeRulesDismissDelete => 'حذف';
+
+  @override
+  String financeRulesPriorityLabel(Object priority) {
+    return 'الأولوية $priority';
+  }
+
+  @override
+  String get financeRulesEmptyState =>
+      '«لا توجد قواعد بعد. أضف قاعدة لتُصنَّف المعاملات المستقبلية تلقائيًا».';
+
+  @override
+  String get financeRulesCreateFirstButton => '+ إنشاء أول قاعدة';
+
+  @override
+  String get financeRulesEditorTitle => 'قاعدة جديدة.';
+
+  @override
+  String get financeRulesEditorSubtitle =>
+      '«اكتب شرطًا واختر الفئة المستهدفة. سأختبره على أول معاملة».';
+
+  @override
+  String get financeRulesEditorIfLabel => 'إذا';
+
+  @override
+  String get financeRulesFieldDescription => 'الوصف';
+
+  @override
+  String get financeRulesFieldAmount => 'المبلغ';
+
+  @override
+  String get financeRulesFieldAccount => 'الحساب';
+
+  @override
+  String get financeRulesContainsLabel => 'يحتوي على';
+
+  @override
+  String get financeRulesValueHint => 'ستاربكس، مقهى';
+
+  @override
+  String get financeRulesAssignCategoryLabel => 'تعيين الفئة';
+
+  @override
+  String get financeRulesCategoryHint => 'المقاهي';
+
+  @override
+  String get financeRulesApplyNote =>
+      '«من الآن فصاعدًا، ستُصنَّف المعاملات المطابقة لهذه القاعدة تلقائيًا عند إضافتها. تحتفظ المعاملات الحالية بفئاتها الموجودة».';
+
+  @override
+  String get financeRulesCancelButton => 'إلغاء';
+
+  @override
+  String get financeRulesSaveButton => 'حفظ القاعدة';
+
+  @override
+  String get financeGoalsSectionActive => 'الأهداف النشطة';
+
+  @override
+  String get financeGoalsSectionCompleted => 'مكتملة';
+
+  @override
+  String get financeGoalsHeaderLabel => 'إجمالي التقدّم نحو الأهداف';
+
+  @override
+  String get financeNewsSectionMarketSummary => 'ملخّص السوق';
+
+  @override
+  String get financeNewsHeroTitle => 'عناوين اليوم.';
+
+  @override
+  String get financeNewsEmptyState => 'لا توجد أخبار.';
+
+  @override
+  String financeNewsErrorPrefix(Object error) {
+    return 'خطأ: $error';
+  }
+
+  @override
+  String get financeNewsSentimentPositive => 'صعودي';
+
+  @override
+  String get financeNewsSentimentNegative => 'هبوطي';
+
+  @override
+  String get financeNewsSentimentNeutral => 'محايد';
+
+  @override
+  String get financePortfolioSectionAllocation => 'التوزيع';
+
+  @override
+  String get financePortfolioSectionHoldings => 'الأصول المملوكة';
+
+  @override
+  String get financePortfolioSectionMonthlySummary => 'الملخّص الشهري';
+
+  @override
+  String get financePortfolioNetWorthLabel => 'صافي الثروة';
+
+  @override
+  String get financePortfolioLast30Days => 'آخر 30 يومًا';
+
+  @override
+  String get financeSubsBackLabel => 'المال';
+
+  @override
+  String get financeSubsAddButton => '+ إضافة اشتراك';
+
+  @override
+  String get financeSubsCancelBothLink => 'إلغاء كليهما ←';
+
+  @override
+  String get financeSubsFooterNote =>
+      'تُحسب بيانات الاستخدام من كشوفك المصرفية المحفوظة ومعدل فتحك للتطبيق.';
+
+  @override
+  String get financeSubsUnusedBadge => 'غير مستخدم';
+
+  @override
+  String get healthTopBarLabel => 'المجالات · الصحة';
+
+  @override
+  String get healthPillToday => 'اليوم';
+
+  @override
+  String get healthPillTraining => 'التدريب';
+
+  @override
+  String get healthPillNutrition => 'التغذية';
+
+  @override
+  String get healthPillSleep => 'النوم';
+
+  @override
+  String get healthPillStress => 'التوتر';
+
+  @override
+  String get healthPillMedication => 'الأدوية';
+
+  @override
+  String get healthPillMeasurement => 'القياسات';
+
+  @override
+  String get healthPillBloodwork => 'التحاليل المخبرية';
+
+  @override
+  String get healthAddRoutineLog => 'إضافة روتين / سجل';
+
+  @override
+  String get healthStressNowLevel => 'مستوى التوتر الحالي';
+
+  @override
+  String get healthStressCalm => 'هادئ';
+
+  @override
+  String get healthStressVeryHigh => 'مرتفع جدًا';
+
+  @override
+  String get healthStressSaveNow => 'تسجيل الآن';
+
+  @override
+  String get healthLast24Hours => 'آخر 24 ساعة';
+
+  @override
+  String get healthStressLevelLabel => 'مستوى التوتر';
+
+  @override
+  String healthStressSavedSnack(Object level) {
+    return 'تم حفظ مستوى التوتر $level/10';
+  }
+
+  @override
+  String get healthNewMeasurement => 'قياس جديد';
+
+  @override
+  String get healthMeasurementType => 'نوع القياس';
+
+  @override
+  String get healthMeasureWeight => 'الوزن (كغ)';
+
+  @override
+  String get healthMeasureBodyFat => 'دهون الجسم (%)';
+
+  @override
+  String get healthMeasureWaist => 'الخصر (سم)';
+
+  @override
+  String get healthMeasureHip => 'الورك (سم)';
+
+  @override
+  String get healthMeasureChest => 'الصدر (سم)';
+
+  @override
+  String get healthMeasureArm => 'الذراع (سم)';
+
+  @override
+  String get healthValueLabel => 'القيمة';
+
+  @override
+  String get healthValueHintExample => 'مثل 75.5';
+
+  @override
+  String get healthSaveButton => 'حفظ';
+
+  @override
+  String get healthRecentMeasurements => 'القياسات الأخيرة';
+
+  @override
+  String healthMeasurementSavedSnack(Object type, Object value) {
+    return 'تم حفظ $type: $value';
+  }
+
+  @override
+  String get healthHubSheetTitle => 'الصحة · إضافة روتين / سجل';
+
+  @override
+  String get healthHubSheetSubtitle =>
+      'اختر سجلًا سريعًا أو قالبًا جاهزًا أو مركز الإدارة.';
+
+  @override
+  String get healthQuickLog => 'تسجيل سريع';
+
+  @override
+  String get healthAddActivity => 'إضافة نشاط';
+
+  @override
+  String get healthAddActivitySub => 'تمرين أو وجبة أو قياس — في نموذج واحد';
+
+  @override
+  String get healthReadyTemplates => 'قوالب جاهزة';
+
+  @override
+  String get healthWorkoutPrograms => 'برامج التمرين';
+
+  @override
+  String get healthWorkoutProgramsSub =>
+      'StrongLifts، وPPL، وCouch to 5K · ثمانية برامج';
+
+  @override
+  String get healthNutritionPlans => 'خطط التغذية';
+
+  @override
+  String get healthNutritionPlansSub =>
+      'المتوسطية، والكيتو، والصيام المتقطع، وخفض/زيادة الوزن · تسع خطط';
+
+  @override
+  String get healthHubMedsTitle => 'الأدوية';
+
+  @override
+  String get healthHubMedsSub => 'تتبّع ما تتناوله ومتى تتناوله';
+
+  @override
+  String get healthHubStretchTitle => 'برنامج الإطالة';
+
+  @override
+  String get healthHubStretchSub => 'روتين للحركة، خطوة بخطوة';
+
+  @override
+  String get healthSupplementStacks => 'مجموعات المكمّلات';
+
+  @override
+  String get healthSupplementStacksSub =>
+      'الصباح، والمساء، وقبل التمرين · ثماني مجموعات';
+
+  @override
+  String get healthManagement => 'الإدارة';
+
+  @override
+  String get healthTrainingManagementMenu => 'إدارة التدريب';
+
+  @override
+  String get healthTrainingManagementMenuSub => 'الخطة والمجموعات والتقدّم';
+
+  @override
+  String get healthNutritionManagementMenu => 'إدارة التغذية';
+
+  @override
+  String get healthNutritionManagementMenuSub =>
+      'هدف المغذّيات الكبرى وقالب الوجبة';
+
+  @override
+  String get healthMedsSupplementMenu => 'الأدوية والمكمّلات';
+
+  @override
+  String get healthMedsSupplementMenuSub => 'النظام الحالي';
+
+  @override
+  String get healthRoutinesMenu => 'الروتينات';
+
+  @override
+  String get healthRoutinesMenuSub => 'بروتوكول الصباح/المساء';
+
+  @override
+  String get healthTimelineMenu => 'الخط الزمني للصحة';
+
+  @override
+  String get healthTimelineMenuSub => 'الأحداث والمحطات';
+
+  @override
+  String get healthRecoveryMenu => 'تحليل التعافي';
+
+  @override
+  String get healthRecoveryMenuSub => 'HRV، والنوم، وحِمل التوتر';
+
+  @override
+  String get healthStressAnalyticsMenu => 'تحليلات التوتر';
+
+  @override
+  String get healthStressAnalyticsMenuSub => 'NASA-TLX، والتكرار';
+
+  @override
+  String get healthPss10Menu => 'مقياس PSS-10';
+
+  @override
+  String get healthPss10MenuSub => 'عشرة أسئلة · التوتر المُدرَك';
+
+  @override
+  String get healthIntegrationsMenu => 'تكاملات الصحة';
+
+  @override
+  String get healthIntegrationsMenuSub => 'Apple Health / Watch / Fit';
+
+  @override
+  String get healthAnalyticsMenuSub => 'الارتباطات ورؤى الأداء والنقص';
+
+  @override
+  String get healthBiologyMenu => 'الأحياء والمؤشرات الحيوية';
+
+  @override
+  String get healthBiologyMenuSub =>
+      'اتجاهات المؤشرات الحيوية وتحاليل الدم والمغذّيات';
+
+  @override
+  String get healthBodyMenu => 'قياسات الجسم';
+
+  @override
+  String get healthBodyMenuSub => 'الخصر والوركان والصدر والذراع';
+
+  @override
+  String get healthBloodworkMenu => 'التحاليل المخبرية';
+
+  @override
+  String get healthBloodworkMenuSub => 'المؤشرات والنطاقات المرجعية والاتجاهات';
+
+  @override
+  String get healthWellnessScoreMenu => 'درجة العافية';
+
+  @override
+  String get healthWellnessScoreMenuSub => 'الاستعداد اليومي وتفصيل المجالات';
+
+  @override
+  String get healthReadinessLabel => 'الاستعداد';
+
+  @override
+  String get healthMetricMovement => 'الحركة';
+
+  @override
+  String healthErrorWithDetail(Object error) {
+    return 'خطأ: $error';
+  }
+
+  @override
+  String get healthBiologyVitalsHeader => 'الأحياء والمؤشرات الحيوية';
+
+  @override
+  String get healthVitalTrendsTitle => 'اتجاهات المؤشرات الحيوية والتحليل.';
+
+  @override
+  String get healthVitalTrendsHeader => 'اتجاهات المؤشرات الحيوية';
+
+  @override
+  String get healthBloodPanelHeader => 'تحليل الدم';
+
+  @override
+  String get healthLastBloodPanel => 'أحدث تحليل دم';
+
+  @override
+  String get healthStatusNormal => 'طبيعي';
+
+  @override
+  String get healthNutrientPanelHeader => 'تحليل المغذّيات';
+
+  @override
+  String get healthStatusLow => 'منخفض';
+
+  @override
+  String get healthRecordsHeader => 'السجلات الصحية';
+
+  @override
+  String get healthAllergies => 'الحساسية';
+
+  @override
+  String get healthNotRecorded => 'غير مسجّل';
+
+  @override
+  String get healthVitalHeartRate => 'معدل ضربات القلب';
+
+  @override
+  String get healthVitalBloodOxygen => 'أكسجين الدم';
+
+  @override
+  String get healthVitalBodyTemp => 'درجة حرارة الجسم';
+
+  @override
+  String get healthVitalBloodGlucose => 'سكر الدم';
+
+  @override
+  String get healthBodyTopBarLabel => 'الصحة · الجسم';
+
+  @override
+  String get healthBodyTrackingTitle => 'تتبّع الجسم.';
+
+  @override
+  String get healthWeightTrend90d => 'اتجاه الوزن · 90 يومًا';
+
+  @override
+  String get healthLast5Measurements => 'آخر خمسة قياسات';
+
+  @override
+  String get healthNewMeasurementButton => '+ قياس جديد';
+
+  @override
+  String get healthFromSmartScale => 'الاستيراد من ميزان ذكي';
+
+  @override
+  String get healthNutritionTopBarLabel => 'الصحة · التغذية';
+
+  @override
+  String get healthDailyNutritionHeader => 'التغذية اليومية';
+
+  @override
+  String get healthTodaysBalanceTitle => 'توازن اليوم.';
+
+  @override
+  String get healthMealTimelineHeader => 'الخط الزمني للوجبات';
+
+  @override
+  String get healthLowProteinWarning =>
+      'كمية البروتين المتناوَلة منخفضة — يمكنك التفكير في مخفوق بروتين.';
+
+  @override
+  String get healthMacroCalories => 'السعرات الحرارية';
+
+  @override
+  String get healthMacroProtein => 'البروتين';
+
+  @override
+  String get healthMacroCarbs => 'الكربوهيدرات';
+
+  @override
+  String get healthMacroFat => 'الدهون';
+
+  @override
+  String get healthTrainingTopBarLabel => 'الصحة · التدريب';
+
+  @override
+  String get healthFitnessBodyHeader => 'اللياقة والجسم';
+
+  @override
+  String get healthTrainingFormTitle => 'التدريب واللياقة.';
+
+  @override
+  String get healthWeeklyProgressHeader => 'التقدّم الأسبوعي';
+
+  @override
+  String get healthSparklineSoon => 'رسم اتجاه مصغّر (قريبًا)';
+
+  @override
+  String get healthTrainingProgramHeader => 'برنامج التدريب';
+
+  @override
+  String get healthNoPlan => 'لا توجد خطة';
+
+  @override
+  String healthActiveMinutes(Object minutes) {
+    return 'دقائق النشاط: $minutes';
+  }
+
+  @override
+  String get healthBodyCompositionHeader => 'تركيب الجسم';
+
+  @override
+  String get healthNoDataYet => 'لا توجد بيانات بعد.';
+
+  @override
+  String get healthStatWeight => 'الوزن';
+
+  @override
+  String get healthStatFat => 'الدهون';
+
+  @override
+  String get healthStatMuscle => 'العضلات';
+
+  @override
+  String get healthWellnessTopBarLabel => 'الصحة · درجة العافية';
+
+  @override
+  String get healthWellnessScoreTitle => 'درجة العافية';
+
+  @override
+  String get healthDailyReadinessSubtitle => 'الاستعداد اليومي';
+
+  @override
+  String get healthTotalWellness => 'العافية الإجمالية';
+
+  @override
+  String healthLowConfidenceWarning(Object percent) {
+    return 'ثقة منخفضة ($percent%). بعض البيانات مفقود (النوم أو HRV أو النشاط).';
+  }
+
+  @override
+  String get healthDomainDistribution => 'تفصيل المجالات';
+
+  @override
+  String healthScoreWindow(Object start, Object end) {
+    return 'آخر سبعة أيام · $start – $end';
+  }
+
+  @override
+  String healthScoreConfidencePct(Object percent) {
+    return 'الثقة $percent%';
+  }
+
+  @override
+  String get healthScoreLoadError => 'يتعذّر حساب الدرجة الآن.';
+
+  @override
+  String get healthDimFitness => 'اللياقة';
+
+  @override
+  String get healthDimStrength => 'القوة';
+
+  @override
+  String get healthDimSleep => 'النوم';
+
+  @override
+  String get healthDimNutrition => 'التغذية';
+
+  @override
+  String get healthDimStress => 'التوتر';
+
+  @override
+  String get healthDimCardio => 'صحة القلب والأيض';
+
+  @override
+  String get healthHowTitle => 'كيفية حساب هذه الدرجة';
+
+  @override
+  String get healthHowShrinkage =>
+      'يُحدَّد لكل مجال مستوى ثقة بحسب مقدار البيانات التي سجّلتها. تُقرَّب المجالات منخفضة الثقة من الدرجة المحايدة 70 ويُمنَح لها وزن أقل؛ فلا توحي البيانات الشحيحة بدرجة قوية زائفة.';
+
+  @override
+  String healthHowWeightConf(Object weight, Object confidence) {
+    return 'الوزن النسبي $weight% · الثقة $confidence%';
+  }
+
+  @override
+  String healthHowExcludedNoData(Object dim) {
+    return '$dim: غير مشمول — لا توجد بيانات كافية بعد';
+  }
+
+  @override
+  String healthHowStrain(Object delta) {
+    return 'تعديل إجهاد الجسم: $delta';
+  }
+
+  @override
+  String healthHowAutonomic(Object delta) {
+    return 'تعديل توازن التعافي: $delta';
+  }
+
+  @override
+  String healthHowDataQuality(Object active, Object total, Object percent) {
+    return 'تتوافر بيانات كافية في $active من $total مجالًا · متوسط الثقة $percent%';
+  }
+
+  @override
+  String get healthFactors => 'العوامل';
+
+  @override
+  String get healthSuggestion => 'اقتراح';
+
+  @override
+  String get healthMedicalDisclaimer => 'للمعلومات فقط؛ وليس مشورة طبية.';
+
+  @override
+  String get healthMedTopBarLabel => 'الصحة · الأدوية';
+
+  @override
+  String get healthMedSupplementHeader => 'الأدوية والمكمّلات';
+
+  @override
+  String get healthTodaysScheduleTitle => 'جدول اليوم.';
+
+  @override
+  String get healthTodaysScheduleHeader => 'جدول اليوم';
+
+  @override
+  String get healthNoMedsToday => 'لا توجد أدوية مجدولة اليوم.';
+
+  @override
+  String get healthInteractionWarning => 'تحذير من تداخل دوائي';
+
+  @override
+  String get healthInteractionWarningBody =>
+      'قد يتداخل المغنيسيوم مع المضادات الحيوية إذا أُخذا بفاصل أقل من ساعتين.';
+
+  @override
+  String get healthSupplementStackHeader => 'مجموعة المكمّلات';
+
+  @override
+  String healthMedSaveFailedSnack(Object error) {
+    return 'تعذّر حفظ الدواء: $error';
+  }
+
+  @override
+  String get healthVitalsTopBarLabel => 'الصحة · المؤشرات الحيوية';
+
+  @override
+  String get healthVitalSignalsTitle => 'الإشارات الحيوية.';
+
+  @override
+  String get healthBloodworkTopBarLabel =>
+      'الصحة · الأحياء · التحاليل المخبرية';
+
+  @override
+  String get healthAllMarkersTitle => 'جميع المؤشرات.';
+
+  @override
+  String healthMarkersOutOfRangeMeta(Object count) {
+    return '$count من المؤشرات · ثلاثة خارج النطاق';
+  }
+
+  @override
+  String get healthAddPanelButton => '+ إضافة تحليل';
+
+  @override
+  String get healthDownloadPdf => 'تنزيل بصيغة PDF';
+
+  @override
+  String get healthShareWithDoctor => 'المشاركة مع الطبيب';
+
+  @override
+  String get healthBloodworkFooterHelp =>
+      'اسحب ملفات تحاليل PDF وأفلتها أو التقط صورة — يستخرج الذكاء الاصطناعي المؤشرات تلقائيًا. تُوحَّد النطاقات المرجعية بحسب المختبر.';
+
+  @override
+  String get healthBloodworkEntryTitle => 'سجل جديد';
+
+  @override
+  String get healthMarkerLabel => 'المؤشر';
+
+  @override
+  String get healthNoteOptionalHint => 'ملاحظة (اختياري)';
+
+  @override
+  String healthMarkerSavedSnack(Object marker) {
+    return 'تم حفظ $marker';
+  }
+
+  @override
+  String get healthMarkerSearchHint => 'البحث عن مؤشر…';
+
+  @override
+  String get healthStatusOutOfOptimal => 'خارج النطاق الأمثل';
+
+  @override
+  String get healthMarkerNotFound => 'لم يُعثَر على المؤشر';
+
+  @override
+  String get healthEnterNewValue => 'إدخال قيمة جديدة';
+
+  @override
+  String get healthReferenceRange => 'النطاق المرجعي';
+
+  @override
+  String get healthStatusOptimal => 'أمثل';
+
+  @override
+  String get healthStatusBorderlineLong => 'حدّي';
+
+  @override
+  String get healthStatusHigh => 'مرتفع';
+
+  @override
+  String get healthWhenLow => 'عند الانخفاض';
+
+  @override
+  String get healthWhenHigh => 'عند الارتفاع';
+
+  @override
+  String get healthImpactDisclaimer =>
+      'ارتباطات محتملة وليست تشخيصًا — ناقش أي نتيجة مع مختص صحي.';
+
+  @override
+  String get bloodTrendTitle => 'الاتجاه';
+
+  @override
+  String get bloodTrendSingle =>
+      'تحتاج إلى تحليلين على الأقل لرؤية الاتجاه؛ سيظهر المنحنى هنا بعد تحليلك التالي.';
+
+  @override
+  String get bloodTrendLatest => 'الأحدث';
+
+  @override
+  String get bloodTrendPrevious => 'السابق';
+
+  @override
+  String get bloodTrendRising => 'يرتفع';
+
+  @override
+  String get bloodTrendFalling => 'ينخفض';
+
+  @override
+  String get bloodTrendStable => 'مستقر';
+
+  @override
+  String get bloodConsultPersistent =>
+      'ظهرت هذه القيمة خارج النطاق المرجعي في آخر تحليلين لك. يمكنك التفكير في مناقشتها مع مختص في الرعاية الصحية.';
+
+  @override
+  String get bloodConsultSevere =>
+      'هذه القيمة بعيدة عن النطاق المرجعي. يمكنك التفكير في مناقشتها مع مختص في الرعاية الصحية.';
+
+  @override
+  String get bloodConsultDisclaimer =>
+      'لا يشخّص LifeOS الحالات؛ فهذا ملخّص لبياناتك فقط. ناقش القرارات مع طبيبك.';
+
+  @override
+  String get healthTrainingManagementTitle => 'إدارة التدريب';
+
+  @override
+  String get healthAddProgram => 'إضافة برنامج';
+
+  @override
+  String get healthMedsManagementTitle => 'الأدوية والمكمّلات';
+
+  @override
+  String get healthNutritionLabTitle => 'مختبر التغذية';
+
+  @override
+  String get healthRoutinesManagementTitle => 'الروتينات اليومية والأسبوعية';
+
+  @override
+  String get healthPss10ScreenTitle => 'تقييم PSS-10';
+
+  @override
+  String get healthTimelineScreenTitle => 'الخط الزمني للصحة';
+
+  @override
+  String get healthConnectScreenTitle => 'تكاملات الصحة';
+
+  @override
+  String get healthAnalyticsScreenTitle => 'تحليلات الصحة';
+
+  @override
+  String homeTopBarAreas(Object date) {
+    return 'خمسة مجالات · $date';
+  }
+
+  @override
+  String get homeDomainHealth => 'الصحة';
+
+  @override
+  String get homeDomainFinance => 'المال';
+
+  @override
+  String get homeDomainEducation => 'التعليم';
+
+  @override
+  String get homeDomainLife => 'الحياة';
+
+  @override
+  String get homeDomainVehicle => 'المركبة';
+
+  @override
+  String homeVehicleWithName(Object name) {
+    return 'المركبة · $name';
+  }
+
+  @override
+  String get homeVehicleNoneAdded => 'لم تُضَف مركبة';
+
+  @override
+  String homeVehicleService(Object date) {
+    return 'الصيانة $date';
+  }
+
+  @override
+  String homeMetricSleep(Object hours) {
+    return 'النوم $hours ساعة';
+  }
+
+  @override
+  String homeMetricStreak(Object days) {
+    return 'سلسلة استمرار $days يومًا';
+  }
+
+  @override
+  String homeMetricMinutesToday(Object minutes) {
+    return '$minutes دقيقة اليوم';
+  }
+
+  @override
+  String homeMetricTasks(Object completed, Object total) {
+    return '$completed/$total من المهام';
+  }
+
+  @override
+  String homeMetricAlignment(Object score) {
+    return 'التوافق $score/10';
+  }
+
+  @override
+  String homeMetricHabits(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عادة',
+      many: '$count عادة',
+      few: '$count عادات',
+      two: 'عادتان',
+      one: 'عادة واحدة',
+      zero: 'لا عادات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTopBarHome => 'المجالات · الحياة';
+
+  @override
+  String get lifeTopBarHabits => 'الحياة · العادات';
+
+  @override
+  String get lifeTopBarQuarterlyPlan => 'الحياة · الخطة الفصلية';
+
+  @override
+  String get lifeTopBarGoals => 'الحياة · الأهداف';
+
+  @override
+  String get lifeTopBarCharacter => 'الحياة · الشخصية';
+
+  @override
+  String get lifeTopBarMeditation => 'الحياة · التأمل';
+
+  @override
+  String get lifeTopBarBreathing => 'الحياة · التنفّس';
+
+  @override
+  String get lifeTopBarVision => 'الحياة · الرؤية';
+
+  @override
+  String get lifeTopBarLifestyle => 'الحياة · نمط الحياة';
+
+  @override
+  String get lifeTopBarFreedom => 'الحياة · محاكي الاستقلال المالي';
+
+  @override
+  String get lifeTopBarGratitude => 'الحياة · الامتنان';
+
+  @override
+  String get lifeCenterScreenTitle => 'مركز الحياة';
+
+  @override
+  String get lifePillToday => 'اليوم';
+
+  @override
+  String get lifePillGoals => 'الأهداف';
+
+  @override
+  String get lifePillAlignment => 'التوافق';
+
+  @override
+  String get lifePillCharacter => 'الشخصية';
+
+  @override
+  String get lifePillVision => 'الرؤية';
+
+  @override
+  String get lifeRoleTagPsychologist => 'الأخصائي النفسي';
+
+  @override
+  String get lifeAddLife => 'إضافة إلى الحياة';
+
+  @override
+  String get lifeHeroAlignmentThisMonth => 'التوافق هذا الشهر';
+
+  @override
+  String get lifeTodayAlignmentQuestion =>
+      'إلى أي مدى اتفقت أفعالك مع قيمك اليوم؟';
+
+  @override
+  String get lifeTodayHabits => 'عادات اليوم';
+
+  @override
+  String get lifeTodayJournal => 'يوميات اليوم';
+
+  @override
+  String get lifeHabitsLoading => 'جارٍ تحميل العادات…';
+
+  @override
+  String get lifeNoHabitsYet => 'لا توجد عادات بعد.';
+
+  @override
+  String get lifeAddHabit => 'إضافة عادة';
+
+  @override
+  String get lifeGoalsLoading => 'جارٍ تحميل الأهداف…';
+
+  @override
+  String get lifeNoActiveQuarterlyPlan => 'لا توجد خطة فصلية نشطة.';
+
+  @override
+  String get lifeCreateQuarterlyPlanCta => 'إنشاء خطة فصلية';
+
+  @override
+  String get lifeGoalTotal => 'الإجمالي';
+
+  @override
+  String lifeGoalsSummary(int goalCount, String average, int week) {
+    String _temp0 = intl.Intl.pluralLogic(
+      goalCount,
+      locale: localeName,
+      other: '$goalCount هدف · المتوسط $average · الأسبوع $week/12',
+      many: '$goalCount هدفًا · المتوسط $average · الأسبوع $week/12',
+      few: '$goalCount أهداف · المتوسط $average · الأسبوع $week/12',
+      two: 'هدفان · المتوسط $average · الأسبوع $week/12',
+      one: 'هدف واحد · المتوسط $average · الأسبوع $week/12',
+      zero: 'لا أهداف · المتوسط $average · الأسبوع $week/12',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeThisQuarter => 'هذا الفصل';
+
+  @override
+  String get lifeMonthlyAlignmentTrend => 'اتجاه التوافق الشهري';
+
+  @override
+  String get lifeTrendThisWeek => 'هذا الأسبوع';
+
+  @override
+  String get lifeTrendAverage => 'المتوسط';
+
+  @override
+  String get lifeTrendLastWeek => 'الأسبوع الماضي';
+
+  @override
+  String get lifeTrendTwoWeeksAgo => 'قبل أسبوعين';
+
+  @override
+  String get lifeTrendThreeWeeksAgo => 'قبل ثلاثة أسابيع';
+
+  @override
+  String get lifeTrendMonthly => 'شهري';
+
+  @override
+  String get lifeTrendRising => 'يرتفع';
+
+  @override
+  String get lifeTrendFalling => 'ينخفض';
+
+  @override
+  String get lifeTrendNotEnoughData => 'لا توجد بيانات كافية بعد';
+
+  @override
+  String get lifeCharacterEmptyMessage =>
+      'ستظهر سمات شخصيتك هنا عند توافر بيانات كافية عن اليوميات والعادات.';
+
+  @override
+  String get lifeOpenCharacterFarm => 'فتح مزرعة الشخصية';
+
+  @override
+  String get lifeVisionEmptyMessage =>
+      'لم تكتب رؤيتك للعشر سنوات المقبلة بعد. صِف هنا المستقبل الذي تريده لكل مجال من حياتك.';
+
+  @override
+  String get lifeOpenVisionNotebook => 'فتح دفتر الرؤية';
+
+  @override
+  String get lifeJournalHint => 'بماذا تفكّر اليوم؟';
+
+  @override
+  String get lifeSaveArrow => 'حفظ ←';
+
+  @override
+  String get lifeJournalDefaultTitle => 'اليوميات';
+
+  @override
+  String get lifeJournalSaved => 'تم حفظ اليوميات';
+
+  @override
+  String get lifeHubTitle => 'الحياة · إضافة';
+
+  @override
+  String get lifeHubSubtitle => 'أهداف وقوالب وأدوات — في قائمة واحدة.';
+
+  @override
+  String get lifeHubSectionGoalMgmt => 'الأهداف والإدارة';
+
+  @override
+  String get lifeHubNewGoal => 'هدف جديد';
+
+  @override
+  String get lifeHubNewGoalSub => 'إنشاء هدف وفق SMART';
+
+  @override
+  String get lifeHubQuarterlyPlan => 'الخطة الفصلية';
+
+  @override
+  String get lifeHubQuarterlyPlanSub => '12 أسبوعًا · رؤية ← مهمة';
+
+  @override
+  String get lifeHubHabits => 'العادات';
+
+  @override
+  String get lifeHubHabitsSub => 'التتبّع والتقدّم';
+
+  @override
+  String get lifeHubLifeCenter => 'مركز الحياة';
+
+  @override
+  String get lifeHubLifeCenterSub =>
+      'سجّل ما كان مهمًا اليوم — فهو يدعم درجة توافقك';
+
+  @override
+  String get todayQuickChipLifeCenter => '+ مركز الحياة';
+
+  @override
+  String get lifeHubLifestyle => 'نمط الحياة';
+
+  @override
+  String get lifeHubLifestyleSub =>
+      'أفلام ومسلسلات وكتب وألعاب مستخرَجة من يومياتك';
+
+  @override
+  String get lifeHubTemplates => 'متصفّح القوالب';
+
+  @override
+  String get lifeHubTemplatesSub => 'برامج جاهزة لجميع المجالات';
+
+  @override
+  String get lifeHubSectionTemplates => 'قوالب الحياة';
+
+  @override
+  String get lifeHubHabitFrameworks => 'أُطر بناء العادات';
+
+  @override
+  String get lifeHubMeditationPrograms => 'برامج التأمل';
+
+  @override
+  String get lifeHubBreathingExercises => 'تمارين التنفّس';
+
+  @override
+  String get lifeHubGratitudeJournalTemplate => 'الامتنان واليوميات';
+
+  @override
+  String get lifeHubGoalFrameworks => 'أُطر الأهداف';
+
+  @override
+  String get lifeHubSectionTools => 'أدوات الحياة';
+
+  @override
+  String get lifeHubProjects => 'المشاريع';
+
+  @override
+  String get lifeHubProjectsSub => 'مشاريع الفصل النشطة';
+
+  @override
+  String get lifeHubCharacterFarm => 'مزرعة الشخصية';
+
+  @override
+  String get lifeHubCharacterFarmSub => 'ست سمات · عادات طويلة الأمد';
+
+  @override
+  String get lifeHubVisionNotebook => 'دفتر الرؤية';
+
+  @override
+  String get lifeHubVisionNotebookSub => 'أحلام لسنة/ثلاث/خمس/عشر سنوات';
+
+  @override
+  String get lifeHubFreedomSimulator => 'محاكي الاستقلال المالي';
+
+  @override
+  String get lifeHubFreedomSimulatorSub =>
+      'الدخل السلبي مقابل مدة تغطية النفقات';
+
+  @override
+  String get lifeHubLifeJournal => 'يوميات الحياة';
+
+  @override
+  String get lifeHubLifeJournalSub => 'شعور اللحظة والتأمل اليومي';
+
+  @override
+  String get lifeHubBreathingSub => 'شاشة الممارسة';
+
+  @override
+  String get lifeHubGratitudeJournal => 'يوميات الامتنان';
+
+  @override
+  String get lifeHubGratitudeJournalSub => 'ثلاثة عناصر · طقس مسائي';
+
+  @override
+  String get lifeHubMeditationProgramsSub => 'ستة برامج · من 7 إلى 30 يومًا';
+
+  @override
+  String get lifeHabitsTitle => 'العادات';
+
+  @override
+  String get lifeHabitsEmptyTitle => 'لم تُضَف عادات بعد';
+
+  @override
+  String get lifeHabitsEmptyHint => 'اضغط الزر + أدناه للبدء';
+
+  @override
+  String get lifeHabitsAllDone => 'رائع! أنجزت جميع العادات!';
+
+  @override
+  String get lifeHabitsKeepGoing => 'واصل، فقد أوشكت على الانتهاء!';
+
+  @override
+  String get lifeHabitChained => 'مترابطة';
+
+  @override
+  String get lifeNewHabit => 'عادة جديدة';
+
+  @override
+  String get lifeHabitNameHint => 'اسم العادة...';
+
+  @override
+  String get lifeChooseIcon => 'اختيار أيقونة';
+
+  @override
+  String get lifeFrequency => 'التكرار';
+
+  @override
+  String get lifeFreqDaily => 'كل يوم';
+
+  @override
+  String get lifeFreqWeekdays => 'أيام العمل';
+
+  @override
+  String get lifeFreqWeekends => 'عطلة نهاية الأسبوع';
+
+  @override
+  String get lifeFreqCustom => 'مخصّص';
+
+  @override
+  String get lifeFreqFlexible => 'مرن';
+
+  @override
+  String get lifeWeeklyTargetLabel => 'أيام في الأسبوع';
+
+  @override
+  String get lifeWeeklyTargetHint =>
+      'تفويت يوم لن يفسد شيئًا؛ فالمهم هو حصيلة الأسبوع.';
+
+  @override
+  String lifeWeeklyProgress(Object done, Object target) {
+    return '$done/$target هذا الأسبوع';
+  }
+
+  @override
+  String get lifeAddHabitButton => 'إضافة عادة';
+
+  @override
+  String get lifeQpEmptyTitle => 'لا توجد خطة فصلية نشطة';
+
+  @override
+  String get lifeQpEmptyBody =>
+      'أنشئ خطة لمدة 12 أسبوعًا\nووجّه طاقتك إلى ما يهمك.';
+
+  @override
+  String get lifeQpCreateButton => 'إنشاء خطة فصلية';
+
+  @override
+  String get lifeQpNotStarted => 'لم تبدأ الخطة بعد';
+
+  @override
+  String get lifeQpCompleted => 'اكتملت الخطة';
+
+  @override
+  String get lifeQpVision => 'الرؤية';
+
+  @override
+  String get lifeQpVisionPlaceholder => 'اضغط لكتابة رؤيتك لهذا الفصل...';
+
+  @override
+  String get lifeQpAddFirstGoal =>
+      'اضغط الزر + لإضافة هدفك الأول (حتى أربعة أهداف)';
+
+  @override
+  String get lifeQpTimelineTitle => 'خط زمني من 12 أسبوعًا';
+
+  @override
+  String get lifeQpVisionStatementTitle => 'بيان الرؤية';
+
+  @override
+  String get lifeQpVisionHint => 'ما الذي تريد أن يتمحور حوله هذا الفصل؟';
+
+  @override
+  String get lifeSave => 'حفظ';
+
+  @override
+  String get lifeNewGoalTitle => 'هدف جديد';
+
+  @override
+  String get lifeEditGoalTitle => 'تعديل الهدف';
+
+  @override
+  String get lifeGoalName => 'اسم الهدف';
+
+  @override
+  String get lifeDescriptionOptional => 'الوصف (اختياري)';
+
+  @override
+  String get lifeModule => 'الوحدة الوظيفية';
+
+  @override
+  String get lifeTargetValue => 'القيمة المستهدفة';
+
+  @override
+  String get lifeUnit => 'وحدة القياس';
+
+  @override
+  String get lifeCurrentValue => 'القيمة الحالية';
+
+  @override
+  String get lifePriorityRange => 'الأولوية (1–4)';
+
+  @override
+  String get lifeAdd => 'إضافة';
+
+  @override
+  String get lifeUpdate => 'تحديث';
+
+  @override
+  String get lifeModuleHealth => 'الصحة';
+
+  @override
+  String get lifeModuleEducation => 'التعليم';
+
+  @override
+  String get lifeModuleFinance => 'المال';
+
+  @override
+  String get lifeModuleLife => 'الحياة';
+
+  @override
+  String get lifeDeleteGoalTitle => 'حذف الهدف';
+
+  @override
+  String get lifeCancel => 'إلغاء';
+
+  @override
+  String get lifeDelete => 'حذف';
+
+  @override
+  String get lifeDeletePlanTitle => 'حذف الخطة';
+
+  @override
+  String get lifeDeletePlanConfirm => 'هل تريد بالتأكيد حذف هذه الخطة الفصلية؟';
+
+  @override
+  String get lifeCenterDailyAlignment => 'التوافق اليومي';
+
+  @override
+  String get lifeCenterScoreEducation => 'التعليم';
+
+  @override
+  String get lifeCenterScoreHealth => 'الصحة';
+
+  @override
+  String get lifeCenterScoreFinance => 'المال';
+
+  @override
+  String get lifeCenterScoreLifeCenter => 'مركز الحياة';
+
+  @override
+  String get lifeCenterScoreSleep => 'النوم';
+
+  @override
+  String get lifeCenterLongTermQuestion =>
+      'ماذا فعلت اليوم من أجل أهدافك طويلة الأمد؟';
+
+  @override
+  String get lifeCenterEntryHint =>
+      'مثلًا: درست ساعتين للامتحان، وأرسلت ثلاثة طلبات توظيف...';
+
+  @override
+  String get lifeCenterCategory => 'الفئة';
+
+  @override
+  String get lifeCenterAddEntry => 'إضافة سجل';
+
+  @override
+  String get lifeCenterNoEntries => 'لا توجد سجلات بعد. تأمل تقدّمك.';
+
+  @override
+  String get lifeCenterEmptyEntryWarning => 'اكتب شيئًا عن تقدّمك';
+
+  @override
+  String get lifeGoalCreateTitle => 'إنشاء هدف';
+
+  @override
+  String get lifeGoalCreateSubtitle => 'حدّد هدفًا وفق SMART';
+
+  @override
+  String get lifeGoalInfoSection => 'تفاصيل الهدف';
+
+  @override
+  String get lifeGoalFieldTitle => 'العنوان';
+
+  @override
+  String get lifeGoalTitleHint => 'اسم هدفك';
+
+  @override
+  String get lifeGoalFieldDescription => 'الوصف';
+
+  @override
+  String get lifeGoalDescriptionHint => 'صِف هدفك بالتفصيل';
+
+  @override
+  String get lifeGoalCategory => 'الفئة';
+
+  @override
+  String get lifeGoalCatHealth => 'الصحة';
+
+  @override
+  String get lifeGoalCatFinance => 'المال';
+
+  @override
+  String get lifeGoalCatEducation => 'التعليم';
+
+  @override
+  String get lifeGoalCatCareer => 'المسيرة المهنية';
+
+  @override
+  String get lifeGoalCatRelationships => 'العلاقات';
+
+  @override
+  String get lifeGoalCatPersonalGrowth => 'النمو الشخصي';
+
+  @override
+  String get lifeGoalTermType => 'نوع المدة';
+
+  @override
+  String get lifeGoalTermShort => 'قصيرة الأمد';
+
+  @override
+  String get lifeGoalTermShortRange => 'من شهر إلى ثلاثة أشهر';
+
+  @override
+  String get lifeGoalTermMedium => 'متوسطة الأمد';
+
+  @override
+  String get lifeGoalTermMediumRange => 'من 3 إلى 12 شهرًا';
+
+  @override
+  String get lifeGoalTermLong => 'طويلة الأمد';
+
+  @override
+  String get lifeGoalTermLongRange => 'من سنة إلى خمس سنوات';
+
+  @override
+  String get lifeGoalMeasurable => 'هدف قابل للقياس';
+
+  @override
+  String get lifeGoalTargetValue => 'القيمة المستهدفة';
+
+  @override
+  String get lifeGoalUnit => 'وحدة القياس';
+
+  @override
+  String get lifeGoalUnitHint => 'كم، \$، كتب...';
+
+  @override
+  String get lifeGoalDeadline => 'الموعد النهائي';
+
+  @override
+  String get lifeGoalPickDate => 'اختيار تاريخ...';
+
+  @override
+  String get lifeGoalMilestones => 'المحطات';
+
+  @override
+  String get lifeGoalAddMilestone => 'إضافة محطة';
+
+  @override
+  String get lifeGoalPriority => 'الأولوية';
+
+  @override
+  String get lifeGoalPriorityLow => 'منخفض';
+
+  @override
+  String get lifeGoalPriorityMedium => 'متوسطة';
+
+  @override
+  String get lifeGoalPriorityHigh => 'مرتفع';
+
+  @override
+  String get lifeGoalPriorityCritical => 'حرجة';
+
+  @override
+  String get lifeGoalCreateButton => 'إنشاء هدف';
+
+  @override
+  String get lifeGoalActiveGoals => 'الأهداف النشطة';
+
+  @override
+  String get lifeMilestoneDialogTitle => 'محطة';
+
+  @override
+  String get lifeMilestoneNameHint => 'اسم الهدف الفرعي';
+
+  @override
+  String get lifeMilestoneDateOptional => 'اختيار تاريخ (اختياري)';
+
+  @override
+  String get lifeGoalEmptyTitleWarning => 'يرجى إدخال عنوان للهدف';
+
+  @override
+  String get lifeGoalCreated => 'تم إنشاء الهدف';
+
+  @override
+  String get lifeLifestyleHubTitle => 'مركز نمط الحياة';
+
+  @override
+  String get lifeLifestyleTabWatch => 'المشاهدة';
+
+  @override
+  String get lifeLifestyleTabLibrary => 'المكتبة';
+
+  @override
+  String get lifeLifestyleTabPlay => 'الألعاب';
+
+  @override
+  String get lifeLifestyleAddComingSoon => 'قريبًا: إضافة نشاط';
+
+  @override
+  String get lifeLifestyleEmptyWatch => 'لا توجد أفلام أو مسلسلات بعد';
+
+  @override
+  String get lifeLifestyleEmptyRead => 'لا توجد كتب بعد';
+
+  @override
+  String get lifeLifestyleEmptyPlay => 'لا توجد ألعاب أو هوايات بعد';
+
+  @override
+  String get lifeMeditationTitle => 'برامج التأمل';
+
+  @override
+  String get lifeMeditationSubtitle =>
+      'ممارسات موجّهة من المستوى المبتدئ إلى المتقدم';
+
+  @override
+  String get lifeMeditationSessions => 'الجلسات';
+
+  @override
+  String get lifeMeditationStart => 'بدء البرنامج';
+
+  @override
+  String get lifeBreathingTitle => 'مؤقت التنفّس.';
+
+  @override
+  String get lifeBreathingPhaseInhale => 'شهيق';
+
+  @override
+  String get lifeBreathingPhaseHold => 'حبس النفس';
+
+  @override
+  String get lifeBreathingPhaseExhale => 'زفير';
+
+  @override
+  String get lifeBreathingRhythm => 'الإيقاع';
+
+  @override
+  String get lifeBreathingPatternBox => 'مربّع';
+
+  @override
+  String get lifeBreathingPatternCalm => 'هدوء';
+
+  @override
+  String get lifeBreathingPatternBalance => 'توازن';
+
+  @override
+  String get lifeBreathingPatternLong => 'طويل';
+
+  @override
+  String get lifeBreathingPause => 'إيقاف مؤقت';
+
+  @override
+  String get lifeBreathingResume => 'استئناف';
+
+  @override
+  String get lifeCharacterTitle => 'مزرعة الشخصية.';
+
+  @override
+  String get lifeCharacterAvgLast30d => 'المتوسط · آخر 30 يومًا';
+
+  @override
+  String get lifeCharacterFooter =>
+      'تُحسب درجات السمات تلقائيًا من ارتباط بيانات اليوميات والعادات والمال والمزاج. لا يمكن تعديلها يدويًا؛ فهي تتغيّر مع ممارستك للحياة.';
+
+  @override
+  String get lifeFreedomTitle => 'كم تبقّى حتى الاستقلال المالي؟';
+
+  @override
+  String get lifeFreedomNetWorth => 'صافي الثروة';
+
+  @override
+  String get lifeFreedomPassiveIncome => 'الدخل السلبي';
+
+  @override
+  String get lifeFreedomPassiveIncomeDelta => '/ شهر · توزيعات أرباح + فوائد';
+
+  @override
+  String get lifeFreedomMonthlySpendLabel => 'ما تريد إنفاقه شهريًا';
+
+  @override
+  String get lifeFreedomAssumptions => 'الافتراضات';
+
+  @override
+  String get lifeFreedomAssumptionMonthlyDca => 'استثمار دوري شهري (DCA)';
+
+  @override
+  String get lifeFreedomAssumptionExpectedReturn => 'العائد السنوي المتوقع';
+
+  @override
+  String get lifeFreedomAssumptionInflation => 'التضخّم';
+
+  @override
+  String get lifeFreedomAssumptionSafeWithdrawal => 'معدل السحب الآمن';
+
+  @override
+  String get lifeFreedomAssumptionTargetCapital => 'رأس المال المستهدف';
+
+  @override
+  String get lifeFreedomDisclaimer =>
+      'هذا تقدير وليس نصيحة استثمارية. يمكنك ضبط النموذج من خلال الافتراضات.';
+
+  @override
+  String get lifeGratitudeTitle => 'امتنان اليوم.';
+
+  @override
+  String get lifeGratitudePrompt => '«ثلاثة أشياء لهذا اليوم...»';
+
+  @override
+  String get lifeGratitudeHint1 => 'الشيء الأول...';
+
+  @override
+  String get lifeGratitudeHint2 => 'الشيء الثاني...';
+
+  @override
+  String get lifeGratitudeHint3 => 'الشيء الثالث...';
+
+  @override
+  String get lifeGratitudeSkip => 'تخطّي';
+
+  @override
+  String get lifeGratitudeSaved => 'تم حفظ امتنان اليوم.';
+
+  @override
+  String get lifeGratitudeLast7DaysPattern => 'نمط الأيام السبعة الماضية';
+
+  @override
+  String get lifeVisionYear1 => 'بعد سنة من الآن.';
+
+  @override
+  String get lifeVisionYear3 => 'بعد ثلاث سنوات من الآن.';
+
+  @override
+  String get lifeVisionYear5 => 'بعد خمس سنوات من الآن.';
+
+  @override
+  String get lifeVisionYear10 => 'بعد عشر سنوات من الآن.';
+
+  @override
+  String get lifeVisionEdit => 'تعديل';
+
+  @override
+  String get lifeVisionChipFamily => '+ الأسرة';
+
+  @override
+  String get lifeVisionChipPlace => '+ المكان';
+
+  @override
+  String get lifeVisionChipWork => '+ العمل';
+
+  @override
+  String get lifeVisionChipHabit => '+ عادة';
+
+  @override
+  String get lifeVisionChipRelationship => '+ علاقة';
+
+  @override
+  String get lifeVisionFooter =>
+      'تدعم رؤيتك أهدافك ولوحة التوافق. عرض توافق الأهداف ←';
+
+  @override
+  String get lifeProjectDetailHeader => 'تفاصيل المشروع';
+
+  @override
+  String get lifeProjectStatus => 'الحالة';
+
+  @override
+  String get lifeProjectCompleted => 'مكتملة';
+
+  @override
+  String get lifeProjectInProgress => 'قيد التنفيذ';
+
+  @override
+  String get lifeProjectMilestones => 'المحطات';
+
+  @override
+  String get lifeProjectRequiredResources => 'الموارد المطلوبة';
+
+  @override
+  String get miscVehicleTopBarLabel => 'المجالات · المركبة';
+
+  @override
+  String get miscVehicleHubChip => '+ وقود / صيانة / قالب';
+
+  @override
+  String get miscVehiclePillToday => 'اليوم';
+
+  @override
+  String get miscVehiclePillService => 'الصيانة';
+
+  @override
+  String get miscVehiclePillInsurance => 'التأمين';
+
+  @override
+  String get miscVehiclePillFuel => 'الوقود';
+
+  @override
+  String get miscVehiclePillCost => 'التكلفة';
+
+  @override
+  String get miscVehiclePillVehicles => 'المركبات';
+
+  @override
+  String get miscVehicleHubSheetTitle => 'المركبة · إضافة';
+
+  @override
+  String get miscVehicleHubSheetSubtitle =>
+      'أضف وقودًا أو صيانة أو مصروفًا أو قالب صيانة.';
+
+  @override
+  String get miscVehicleSectionQuickAdd => 'إضافة سريعة';
+
+  @override
+  String get miscVehicleQuickFuelTitle => 'تعبئة الوقود';
+
+  @override
+  String get miscVehicleQuickFuelSub => 'اللترات والسعر والمحطة';
+
+  @override
+  String get miscVehicleQuickServiceTitle => 'سجل صيانة';
+
+  @override
+  String get miscVehicleQuickServiceSub => 'الزيت والمرشح والقطع';
+
+  @override
+  String get miscVehicleQuickExpenseTitle => 'مصروف';
+
+  @override
+  String get miscVehicleQuickExpenseSub => 'مواقف السيارات والرسوم والتأمين';
+
+  @override
+  String get miscVehicleSectionTemplates => 'قوالب الصيانة';
+
+  @override
+  String get miscVehicleTplScheduleTitle => 'جدول الصيانة';
+
+  @override
+  String get miscVehicleTplScheduleSub => '10K/20K/40K/60K كم · قياسي';
+
+  @override
+  String get miscVehicleTplByFuelTitle => 'بحسب نوع الوقود';
+
+  @override
+  String get miscVehicleTplByFuelSub =>
+      'مخصّص للبنزين والديزل والهجين/الكهربائي';
+
+  @override
+  String get miscVehicleTplSeasonalTitle => 'الاستعداد الموسمي';
+
+  @override
+  String get miscVehicleTplSeasonalSub => 'الشتاء (أكتوبر) · الصيف (مارس)';
+
+  @override
+  String get miscVehicleKpiConsumption => 'الاستهلاك';
+
+  @override
+  String get miscVehicleKpiConsumptionSub => 'متوسط آخر 30 يومًا';
+
+  @override
+  String get miscVehicleKpiThisMonth => 'هذا الشهر';
+
+  @override
+  String get miscVehicleKpiMonthly => 'شهري';
+
+  @override
+  String get miscVehicleKpiMonthlySub => 'وقود + صيانة';
+
+  @override
+  String get miscProgramsTopBarLabel => 'البرامج';
+
+  @override
+  String get miscProgramsHeroSubtitle =>
+      'بنية تمتد لعدة أيام وتطوّر تدريجي. تغيير أعمق بكثير من عادة منفردة.';
+
+  @override
+  String get miscSectionActive => 'نشط';
+
+  @override
+  String get miscProgramUnknown => 'غير معروف';
+
+  @override
+  String get miscProgramsSectionLibrary => 'المكتبة';
+
+  @override
+  String miscProgramDayCounter(Object currentDay, Object total) {
+    return 'اليوم $currentDay / $total';
+  }
+
+  @override
+  String miscProgramDurationDays(Object days) {
+    return '$days يومًا';
+  }
+
+  @override
+  String get miscProgramCtaActive => 'نشط';
+
+  @override
+  String get miscProgramStart => 'بدء البرنامج';
+
+  @override
+  String miscProgramStartedSnack(Object name) {
+    return '✓ بدأتَ برنامج «$name»';
+  }
+
+  @override
+  String miscLoadFailed(Object error) {
+    return 'تعذّر التحميل: $error';
+  }
+
+  @override
+  String get miscProgramDetailTopBarLabel => 'البرنامج';
+
+  @override
+  String miscProgramDayProgressPill(
+    Object currentDay,
+    Object completed,
+    Object total,
+  ) {
+    return 'اليوم $currentDay · $completed/$total';
+  }
+
+  @override
+  String miscProgramResumedSnack(Object name) {
+    return 'تم استئناف «$name»';
+  }
+
+  @override
+  String miscProgramDayDoneWithRoutines(Object day, Object count) {
+    return '✓ اكتمل اليوم $day · أُضيفت $count من الروتينات الجديدة';
+  }
+
+  @override
+  String miscProgramDayDone(Object day) {
+    return '✓ اكتمل اليوم $day';
+  }
+
+  @override
+  String miscProgramRestartedSnack(Object name) {
+    return 'أُعيد بدء «$name»';
+  }
+
+  @override
+  String miscProgramStartedSnackDetail(Object name) {
+    return '✓ بدأتَ برنامج «$name»';
+  }
+
+  @override
+  String get miscProgramStartButton => 'بدء البرنامج';
+
+  @override
+  String get miscProgramSectionDays => 'الأيام';
+
+  @override
+  String get miscProgramPauseButton => 'إيقاف البرنامج مؤقتًا';
+
+  @override
+  String miscProgramPausedSnack(Object name) {
+    return 'أُوقف «$name» مؤقتًا — استأنفه متى شئت';
+  }
+
+  @override
+  String get miscProgramAbandonTitle => 'هل تريد إنهاء البرنامج؟';
+
+  @override
+  String miscProgramAbandonBody(Object name) {
+    return 'سيتوقف «$name». يُحفَظ تقدّمك ويمكنك البدء من جديد في أي وقت.';
+  }
+
+  @override
+  String get miscCancel => 'إلغاء';
+
+  @override
+  String get miscProgramAbandonConfirm => 'إنهاء';
+
+  @override
+  String miscProgramStoppedSnack(Object name) {
+    return 'تم إيقاف «$name»';
+  }
+
+  @override
+  String get miscProgramAbandonFooter => 'إنهاء البرنامج';
+
+  @override
+  String miscProgramDayLabel(Object day) {
+    return 'اليوم $day';
+  }
+
+  @override
+  String get miscProgramPausedBadge => 'متوقف مؤقتًا';
+
+  @override
+  String miscProgramPausedBannerBody(Object name) {
+    return 'برنامج «$name» متوقف مؤقتًا حاليًا. استأنفه متى شئت؛ ستتابع من اليوم الذي توقفت عنده دون فقدان أيام.';
+  }
+
+  @override
+  String get miscProgramResumeButton => 'استئناف';
+
+  @override
+  String miscProgramTodayDayBadge(Object day) {
+    return 'اليوم — اليوم $day';
+  }
+
+  @override
+  String get miscProgramTodayDone => 'اكتمل اليوم ✓';
+
+  @override
+  String get miscProgramCompleteToday => 'إكمال اليوم';
+
+  @override
+  String get miscProgramFinishedBadge => 'مكتملة';
+
+  @override
+  String miscProgramDaysCompleted(Object days) {
+    return 'أيام مكتملة: $days 🎉';
+  }
+
+  @override
+  String get miscProgramCreateOwnRoutine =>
+      'أنشئ روتينك الخاص باستخدام المنشئ الذكي';
+
+  @override
+  String get miscProgramRestartButton => 'إعادة بدء البرنامج';
+
+  @override
+  String miscProgramWeeklyLetterBadge(Object week) {
+    return 'الأسبوع $week · رسالتك';
+  }
+
+  @override
+  String get miscProgramLetterPreparing => 'جارٍ تحضير رسالتك…';
+
+  @override
+  String get miscZRaporuTopBarLabel => 'الحياة · Z-Report';
+
+  @override
+  String miscZRaporuReportCount(Object count) {
+    return 'عدد التقارير: $count';
+  }
+
+  @override
+  String get miscZRaporuTitle => 'تقرير Z-Report اليومي';
+
+  @override
+  String get miscZRaporuSubtitle => 'لخّص يومك في خمس دقائق';
+
+  @override
+  String get miscZRaporuMicroTip =>
+      'عزّز انتظام تقارير Z-Report اليومية! أرسلت أربعة تقارير خلال الأيام السبعة الماضية.';
+
+  @override
+  String get miscZRaporuRecording => 'جارٍ التسجيل...';
+
+  @override
+  String get miscZRaporuTapToSpeak => 'اضغط للتحدث';
+
+  @override
+  String get miscZRaporuTextHint => 'أو اكتب هنا...';
+
+  @override
+  String get miscZRaporuExtractFields => 'الحقول المراد استخراجها';
+
+  @override
+  String get miscZRaporuModuleHealth => 'الصحة';
+
+  @override
+  String get miscZRaporuModuleFinance => 'المال';
+
+  @override
+  String get miscZRaporuModuleEducation => 'التعليم';
+
+  @override
+  String get miscZRaporuModuleLife => 'الحياة';
+
+  @override
+  String get miscZRaporuSubmit => 'إرسال تقريري';
+
+  @override
+  String get miscZRaporuExtractedData => 'البيانات المستخرَجة';
+
+  @override
+  String get miscZRaporuPreviousReports => 'التقارير السابقة';
+
+  @override
+  String miscZRaporuDataExtractedCount(Object count) {
+    return 'عدد نقاط البيانات المستخرَجة: $count';
+  }
+
+  @override
+  String get miscZRaporuEnterTextOrRecord => 'يرجى إدخال نص أو تسجيل صوت';
+
+  @override
+  String get miscZRaporuProcessing => 'جارٍ معالجة التقرير...';
+
+  @override
+  String get miscPaywallDisclaimerHeader => 'الإفصاح';
+
+  @override
+  String get miscPaywallDisclaimerBody =>
+      'يتجدّد الاشتراك تلقائيًا في نهاية كل فترة؛ ويمكنك إلغاؤه في أي وقت. تُحصَّل الدفعة عبر App Store / Google Play.';
+
+  @override
+  String get miscPaywallRightOfWithdrawal => 'حق العدول';
+
+  @override
+  String get miscPaywallTermsOfUse => 'شروط الاستخدام';
+
+  @override
+  String get miscPaywallPrivacyNotice => 'إشعار الخصوصية';
+
+  @override
+  String get miscPaywallFree => 'مجاني';
+
+  @override
+  String get miscPaywallProductUnavailable =>
+      'يتعذّر جلب المنتج المحدّد من المتجر الآن. يرجى المحاولة مجددًا بعد بضع ثوانٍ.';
+
+  @override
+  String get miscPaywallPurchasePending =>
+      'عملية شرائك تنتظر الموافقة. سنُخطرك بعد تأكيدها.';
+
+  @override
+  String miscPaywallRestoreFailed(Object error) {
+    return 'فشلت الاستعادة: $error';
+  }
+
+  @override
+  String miscPaywallPurchaseFailed(Object error) {
+    return 'فشل الشراء: $error';
+  }
+
+  @override
+  String miscPaywallLockedTitle(Object domain) {
+    return '$domain ميزة ضمن Premium';
+  }
+
+  @override
+  String get miscPaywallLockedBody =>
+      'ابدأ اشتراكك لفتح جميع المجالات والوصول إلى التحليلات المتقدمة.';
+
+  @override
+  String get miscPaywallUpgrade => 'ترقية';
+
+  @override
+  String get miscWeeklyTopBarLabel => 'الحياة · التأمل الذاتي';
+
+  @override
+  String get miscWeeklyTitle => 'Z-Report';
+
+  @override
+  String get miscWeeklySectionEssence => 'خلاصة هذا الأسبوع';
+
+  @override
+  String get miscWeeklyAiRoleTag => 'تأمل ذاتي · ذكاء اصطناعي';
+
+  @override
+  String get miscWeeklySectionRetreat => 'تأمل أسبوعي';
+
+  @override
+  String get miscErrorStateTitle => 'حدث خطأ ما';
+
+  @override
+  String get onboardingConsentDialogTitle => 'التأكيدات النهائية';
+
+  @override
+  String get onboardingConsentIntro =>
+      'قبل بدء استخدام LifeOS، نحتاج إلى التأكيدات التالية:';
+
+  @override
+  String get onboardingConsentPrivacyTitle =>
+      'قرأت سياسة الخصوصية وأوافق عليها';
+
+  @override
+  String get onboardingConsentPrivacyLink => 'قراءة سياسة الخصوصية';
+
+  @override
+  String get onboardingConsentTermsTitle => 'أوافق على شروط الاستخدام';
+
+  @override
+  String get onboardingConsentTermsLink => 'قراءة الشروط';
+
+  @override
+  String get onboardingConsentAiTitle =>
+      'تفعيل ميزات الذكاء الاصطناعي (تُرسَل الاستعلامات إلى Google Gemini)';
+
+  @override
+  String get onboardingConsentAiHint =>
+      'لا تُستخدم بياناتك السابقة لتدريب الذكاء الاصطناعي. يمكنك تعطيل ذلك لاحقًا من أنا ← الخصوصية.';
+
+  @override
+  String get onboardingConsentSyncTitle => 'المزامنة السحابية (اختياري)';
+
+  @override
+  String get onboardingConsentSyncHint =>
+      'للمزامنة بين الأجهزة. اتركها معطّلة إن كنت تفضّل ذلك.';
+
+  @override
+  String get onboardingConsentCancelButton => 'إلغاء';
+
+  @override
+  String get onboardingConsentConfirmButton => 'تأكيد وبدء';
+
+  @override
+  String get onboardingRecoTopBar => 'مقترح لك';
+
+  @override
+  String get onboardingRecoTitle => 'من أين نبدأ؟';
+
+  @override
+  String get onboardingRecoSubtitle =>
+      'اختر مجالًا؛ وسأقترح مجموعة بداية تستند إلى أدلة علمية.';
+
+  @override
+  String get onboardingRecoFocusSleep => 'نوم أفضل';
+
+  @override
+  String get onboardingRecoFocusFitness => 'الحركة';
+
+  @override
+  String get onboardingRecoFocusMind => 'العقل / التوتر';
+
+  @override
+  String get onboardingRecoFocusLearning => 'التعلّم / التركيز';
+
+  @override
+  String get onboardingRecoFocusNutrition => 'التغذية';
+
+  @override
+  String get onboardingRecoFocusNewHabit => 'عادة جديدة';
+
+  @override
+  String get onboardingRecoSeededNote =>
+      'اختيرت استنادًا إلى إجاباتك عند الإعداد — غيّرها إن أردت.';
+
+  @override
+  String get onboardingRecoDailyTimeLabel => 'الوقت اليومي';
+
+  @override
+  String get onboardingRecoTimeLow => 'خفيف · خمس دقائق';
+
+  @override
+  String get onboardingRecoTimeMedium => 'متوسط · 15 دقيقة';
+
+  @override
+  String get onboardingRecoTimeHigh => 'وفير · 45 دقيقة';
+
+  @override
+  String get onboardingRecoStructureTitle => 'أريد برنامجًا موجّهًا';
+
+  @override
+  String get onboardingRecoStructureSubtitle =>
+      'يضيف مسارًا تدريجيًا يمتد لعدة أيام.';
+
+  @override
+  String get onboardingRecoForYouLabel => 'لك';
+
+  @override
+  String get onboardingRecoProgramLabel => 'البرنامج';
+
+  @override
+  String get onboardingRecoProgramSubtitle => 'مسار موجّه';
+
+  @override
+  String get onboardingRecoRoutinesLabel => 'الروتينات';
+
+  @override
+  String get onboardingRecoAddAllButton => 'إضافة الكل';
+
+  @override
+  String get onboardingRecoSkip => 'التخطّي الآن';
+
+  @override
+  String get onboardingPersonaHeaderLabel => 'اختيار الهوية';
+
+  @override
+  String get onboardingPersonaTitle => 'من أنت؟';
+
+  @override
+  String get onboardingPersonaSubtitle =>
+      'يُشكّل اختيارك LifeOS حولك؛ فتتكيّف لوحات المعلومات والأهداف الافتراضية واقتراحات الذكاء الاصطناعي وفقًا له.';
+
+  @override
+  String get onboardingPersonaConfirmEmpty => 'اختر هوية';
+
+  @override
+  String get onboardingPersonaConfirmSelected => 'تأكيد هويتي ←';
+
+  @override
+  String get onboardingPersonaAthleteTitle => 'رياضي';
+
+  @override
+  String get onboardingPersonaAthleteTagline => 'الأداء والتعافي والتدريب';
+
+  @override
+  String get onboardingPersonaProfessionalTitle => 'مهني';
+
+  @override
+  String get onboardingPersonaProfessionalTagline =>
+      'الإنتاجية والمال والتوازن';
+
+  @override
+  String get onboardingPersonaStudentTitle => 'طالب';
+
+  @override
+  String get onboardingPersonaStudentTagline =>
+      'الدراسة والبطاقات التعليمية والتركيز';
+
+  @override
+  String get onboardingPersonaParentTitle => 'والد / والدة';
+
+  @override
+  String get onboardingPersonaParentTagline => 'الأسرة والروتين والتخطيط';
+
+  @override
+  String get onboardingPersonaRetireeTitle => 'متقاعد';
+
+  @override
+  String get onboardingPersonaRetireeTagline =>
+      'الصحة والتواصل الاجتماعي والهوايات';
+
+  @override
+  String get onboardingPersonaEntrepreneurTitle => 'رائد أعمال';
+
+  @override
+  String get onboardingPersonaEntrepreneurTagline => 'OKRs، والمقاييس، والنمو';
+
+  @override
+  String get onboardingPersonaCustomTitle => 'مخصّص';
+
+  @override
+  String get onboardingPersonaCustomTagline =>
+      'كل لوحات المعلومات مفعّلة؛ أعدّها بنفسك';
+
+  @override
+  String get onboardingHealthAppBarTitle => 'الملف الصحي';
+
+  @override
+  String get onboardingHealthStep1Title => 'معلومات أساسية';
+
+  @override
+  String get onboardingHealthStep1Desc => 'نحتاج إليها لحساب BMR وTDEE بدقة.';
+
+  @override
+  String get onboardingHealthFillAllError => 'يرجى ملء جميع الحقول';
+
+  @override
+  String get onboardingHealthGenderMale => 'ذكر';
+
+  @override
+  String get onboardingHealthGenderFemale => 'أنثى';
+
+  @override
+  String get onboardingHealthFieldAge => 'العمر';
+
+  @override
+  String get onboardingHealthFieldHeight => 'الطول';
+
+  @override
+  String get onboardingHealthFieldWeight => 'الوزن';
+
+  @override
+  String get onboardingHealthStep2Title => 'التاريخ الطبي';
+
+  @override
+  String get onboardingHealthStep2Desc =>
+      'هل لديك حالات صحية أو حساسية أو أدوية حالية؟';
+
+  @override
+  String get onboardingHealthAddMedicalItem => 'إضافة معلومة طبية (اختياري)';
+
+  @override
+  String get onboardingHealthStep3Title => 'الهدف الأساسي';
+
+  @override
+  String get onboardingHealthStep3Desc => 'ما الذي تحاول تحقيقه؟';
+
+  @override
+  String get onboardingHealthGoalCut => 'خسارة الدهون';
+
+  @override
+  String get onboardingHealthGoalBulk => 'زيادة الكتلة';
+
+  @override
+  String get onboardingHealthGoalMaintain => 'الحفاظ على الوزن';
+
+  @override
+  String get onboardingHealthGoalRecomp => 'إعادة تركيب الجسم';
+
+  @override
+  String get onboardingHealthStep4Title => 'مستوى النشاط';
+
+  @override
+  String get onboardingHealthStep4Desc => 'ما متوسط مستوى نشاطك؟';
+
+  @override
+  String get onboardingHealthActivitySedentary => 'قليل الحركة (1.2)';
+
+  @override
+  String get onboardingHealthActivityLight => 'خفيف (1.375)';
+
+  @override
+  String get onboardingHealthActivityModerate => 'متوسط (1.55)';
+
+  @override
+  String get onboardingHealthActivityActive => 'نشط (1.725)';
+
+  @override
+  String get onboardingHealthStep5Title => 'التفضيل الغذائي';
+
+  @override
+  String get onboardingHealthStep5Desc => 'كيف تفضّل توزيع المغذّيات الكبرى؟';
+
+  @override
+  String get onboardingHealthDietBalanced => 'متوازن';
+
+  @override
+  String get onboardingHealthDietHighProtein => 'عالي البروتين';
+
+  @override
+  String get onboardingHealthDietLowCarb => 'منخفض الكربوهيدرات';
+
+  @override
+  String get onboardingHealthStep6Title => 'بنية التمرين';
+
+  @override
+  String get onboardingHealthStep6Desc => 'حدّد توزيع تمارينك الأسبوعي.';
+
+  @override
+  String get onboardingHealthStep6Placeholder =>
+      'مسودة توزيع التمارين... اضغط «التالي» حاليًا.';
+
+  @override
+  String get onboardingHealthStep7Title => 'منشئ التمارين';
+
+  @override
+  String get onboardingHealthStep7Desc => 'اختر تمارينك لكل يوم.';
+
+  @override
+  String get onboardingHealthStep7Placeholder =>
+      'ابنِ روتينك... اضغط «التالي» للانتقال إلى تمارين القلب';
+
+  @override
+  String get onboardingHealthStep8Title => 'هدف تمارين القلب';
+
+  @override
+  String get onboardingHealthStep8Desc => 'الدقائق المستهدفة أسبوعيًا.';
+
+  @override
+  String get onboardingHealthFieldMinPerWeek => 'دقائق / أسبوع';
+
+  @override
+  String get onboardingHealthStep9Title => 'هدف الماء';
+
+  @override
+  String get onboardingHealthStep9Desc => 'نوصي بـ 35 مل لكل كغ من وزن الجسم.';
+
+  @override
+  String get onboardingHealthFieldMlPerDay => 'مل / يوم';
+
+  @override
+  String get onboardingHealthStep10Title => 'هدف النوم';
+
+  @override
+  String get onboardingHealthStep10Desc =>
+      'استهدف النوم من 7 إلى 9 ساعات كل ليلة.';
+
+  @override
+  String get onboardingHealthFieldHours => 'ساعات';
+
+  @override
+  String get onboardingHealthStep11Title => 'المراجعة وبناء المحرك';
+
+  @override
+  String get onboardingHealthStep11Desc => 'هذه هي القيم الأساسية المحسوبة لك.';
+
+  @override
+  String get onboardingHealthSummaryGoal => 'الهدف';
+
+  @override
+  String get onboardingHealthSummaryTargetCalories => 'السعرات المستهدفة';
+
+  @override
+  String get onboardingHealthSummaryProtein => 'البروتين';
+
+  @override
+  String get onboardingHealthSummaryFat => 'الدهون';
+
+  @override
+  String get onboardingHealthSummaryCarbs => 'الكربوهيدرات';
+
+  @override
+  String get onboardingHealthSubmitBuilding => 'جارٍ البناء...';
+
+  @override
+  String get onboardingHealthSubmitButton => 'إكمال الإعداد';
+
+  @override
+  String get onboardingWizardBack => 'رجوع';
+
+  @override
+  String get onboardingFinanceAppBarTitle => 'إعداد الشؤون المالية';
+
+  @override
+  String get onboardingFinanceSkip => 'تخطّي';
+
+  @override
+  String get onboardingFinanceStep1Title => 'نوع الدخل';
+
+  @override
+  String get onboardingFinanceStep1Subtitle => 'كيف تحصل على دخلك الأساسي؟';
+
+  @override
+  String get onboardingFinanceIncomeSalary => 'راتب';
+
+  @override
+  String get onboardingFinanceIncomeSelfEmployed => 'عمل حر';
+
+  @override
+  String get onboardingFinanceIncomeMixed => 'مختلط';
+
+  @override
+  String get onboardingFinancePayFreqLabel => 'دورية استلام الدخل';
+
+  @override
+  String get onboardingFinancePayWeekly => 'أسبوعي';
+
+  @override
+  String get onboardingFinancePayBiweekly => 'كل أسبوعين';
+
+  @override
+  String get onboardingFinancePayMonthly => 'شهري';
+
+  @override
+  String get onboardingFinanceStep2Title => 'الأرقام الشهرية';
+
+  @override
+  String get onboardingFinanceStep2Subtitle =>
+      'أدخل المبالغ الشهرية التقريبية.';
+
+  @override
+  String get onboardingFinanceFieldMonthlyIncome => 'الدخل الشهري';
+
+  @override
+  String get onboardingFinanceFieldMonthlyFixedExpense =>
+      'المصروفات الشهرية الثابتة';
+
+  @override
+  String get onboardingFinanceDailyNetBudget => 'صافي الميزانية اليومية';
+
+  @override
+  String get onboardingFinanceStep3Title => 'الالتزامات';
+
+  @override
+  String get onboardingFinanceStep3Subtitle =>
+      'هل لديك ديون قائمة أو التزامات مستمرة؟';
+
+  @override
+  String get onboardingFinanceDebtNo => 'دون ديون';
+
+  @override
+  String get onboardingFinanceDebtYes => 'لديّ ديون';
+
+  @override
+  String get onboardingFinanceObligationLabel => 'مستوى الالتزامات';
+
+  @override
+  String get onboardingFinanceLevelLow => 'منخفض';
+
+  @override
+  String get onboardingFinanceLevelMedium => 'متوسطة';
+
+  @override
+  String get onboardingFinanceLevelHigh => 'مرتفع';
+
+  @override
+  String get onboardingFinanceStep4Title => 'ملف المخاطر';
+
+  @override
+  String get onboardingFinanceStep4Subtitle =>
+      'ما مدى ارتياحك لتحمّل مخاطر الاستثمار؟';
+
+  @override
+  String get onboardingFinanceRiskConservative => 'محافظ';
+
+  @override
+  String get onboardingFinanceRiskBalanced => 'متوازن';
+
+  @override
+  String get onboardingFinanceRiskAggressive => 'عالي المخاطر';
+
+  @override
+  String get onboardingFinanceHorizonLabel => 'أفق الاستثمار';
+
+  @override
+  String get onboardingFinanceHorizonShort => 'قصير (أقل من سنتين)';
+
+  @override
+  String get onboardingFinanceHorizonMedium => 'متوسط (من سنتين إلى خمس سنوات)';
+
+  @override
+  String get onboardingFinanceHorizonLong => 'طويل (خمس سنوات فأكثر)';
+
+  @override
+  String get onboardingFinanceStep5Title => 'المحفظة';
+
+  @override
+  String get onboardingFinanceStep5Subtitle =>
+      'أضف أصولك الحالية إن أردت. يمكنك تخطّي هذه الخطوة.';
+
+  @override
+  String get onboardingFinanceAddAsset => 'إضافة أصل';
+
+  @override
+  String get onboardingFinanceStep6Title => 'أهداف الادخار';
+
+  @override
+  String get onboardingFinanceStep6Subtitle => 'حدّد أهدافك المالية.';
+
+  @override
+  String get onboardingFinanceSavingsRate => 'معدل الادخار';
+
+  @override
+  String get onboardingFinanceEmergencyFund => 'صندوق الطوارئ';
+
+  @override
+  String get onboardingFinanceMonthlySavings => 'الادخار الشهري';
+
+  @override
+  String get onboardingFinanceEmergencyFundTarget => 'هدف صندوق الطوارئ';
+
+  @override
+  String get onboardingFinanceStep7Title => 'المراجعة والإنشاء';
+
+  @override
+  String get onboardingFinanceStep7Subtitle => 'بيئتك المالية جاهزة.';
+
+  @override
+  String get onboardingFinanceSubmitButton => 'إنهاء الإعداد';
+
+  @override
+  String get onboardingFinanceSummaryIncomeType => 'نوع الدخل';
+
+  @override
+  String get onboardingFinanceSummaryPayFreq => 'دورية استلام الدخل';
+
+  @override
+  String get onboardingFinanceSummaryFixedExpense => 'المصروفات الثابتة';
+
+  @override
+  String get onboardingFinanceSummaryRiskProfile => 'ملف المخاطر';
+
+  @override
+  String get onboardingFinanceSummaryHorizon => 'الأفق الزمني';
+
+  @override
+  String get onboardingFinanceSummaryAssets => 'الأصول';
+
+  @override
+  String get onboardingFinanceSummaryTargetSavings => 'الادخار المستهدف';
+
+  @override
+  String get onboardingFinanceAddAssetDialogTitle => 'إضافة أصل';
+
+  @override
+  String get onboardingFinanceAssetFieldType => 'النوع';
+
+  @override
+  String get onboardingFinanceAssetFieldName => 'الاسم (اختياري)';
+
+  @override
+  String get onboardingFinanceDialogCancel => 'إلغاء';
+
+  @override
+  String get onboardingFinanceDialogAdd => 'إضافة';
+
+  @override
+  String get routinesTopBarTitle => 'روتيناتي';
+
+  @override
+  String get routinesNewFab => 'روتين جديد';
+
+  @override
+  String get routinesModuleAll => 'الكل';
+
+  @override
+  String get routinesModuleHealth => 'الصحة';
+
+  @override
+  String get routinesModuleLife => 'الحياة';
+
+  @override
+  String get routinesModuleEducation => 'التعليم';
+
+  @override
+  String get routinesModuleFinance => 'المال';
+
+  @override
+  String get routinesActiveHeading => 'الروتينات النشطة';
+
+  @override
+  String get routinesSearchHint => 'البحث في الروتينات…';
+
+  @override
+  String get routinesNoFilterMatch => 'لا توجد روتينات تطابق المرشحات';
+
+  @override
+  String get routinesEmptyTitle => 'ليس لديك أي روتين بعد';
+
+  @override
+  String get routinesEmptySubtitle =>
+      'اختر روتينًا من مكتبة القوالب أو أنشئ روتينك من البداية.';
+
+  @override
+  String get routinesBrowseTemplates => 'تصفّح القوالب';
+
+  @override
+  String get routinesDeleteDialogTitle => 'هل تريد حذف الروتين؟';
+
+  @override
+  String get routinesCancel => 'إلغاء';
+
+  @override
+  String get routinesDelete => 'حذف';
+
+  @override
+  String get routinesGentleStreakTooltip =>
+      'سلسلة مرنة: يُسمَح بتخطّي مرة واحدة';
+
+  @override
+  String get routinesCompleteTodayTooltip => 'إكمال اليوم';
+
+  @override
+  String get routinesDetailTopBarTitle => 'روتين';
+
+  @override
+  String get routinesPillCritical => 'حرجة';
+
+  @override
+  String get routinesPillGentleStreak => 'سلسلة استمرار مرنة';
+
+  @override
+  String get routinesPillStrictStreak => 'سلسلة استمرار صارمة';
+
+  @override
+  String get routinesHeatmapSectionLabel => 'آخر 12 أسبوعًا';
+
+  @override
+  String get routinesConsistencySectionLabel => 'الاستمرارية · متوسط سبعة أيام';
+
+  @override
+  String get routinesEditButton => 'تعديل';
+
+  @override
+  String get routinesCompleteTodayButton => 'إكمال اليوم';
+
+  @override
+  String get routinesDeleteRoutineButton => 'حذف الروتين';
+
+  @override
+  String get routinesTemplateSourceLabel => 'مصدر القالب';
+
+  @override
+  String get routinesIdentityLabel => 'الهوية · السبب';
+
+  @override
+  String get routinesNotesLabel => 'الملاحظات';
+
+  @override
+  String get routinesConsistencyChartEmpty =>
+      'سيظهر منحنى استمراريتك هنا بعد إكمال بضعة أيام.';
+
+  @override
+  String get routinesBuilderEditTopBar => 'تعديل';
+
+  @override
+  String get routinesBuilderNewTopBar => 'روتين جديد';
+
+  @override
+  String get routinesBuilderEditHeading => 'تعديل الروتين';
+
+  @override
+  String get routinesBuilderNewHeading => 'روتين من البداية';
+
+  @override
+  String get routinesBuilderEditSubtitle =>
+      'حدّث حقول هذا الروتين. يُحفَظ ما أنجزته سابقًا.';
+
+  @override
+  String get routinesBuilderNewSubtitle =>
+      'أضف روتينك الخاص بدل قالب. كل شيء في شاشة واحدة.';
+
+  @override
+  String get routinesBuilderNameLabel => 'الاسم';
+
+  @override
+  String get routinesBuilderNameHint => 'مثل تأمل صباحي لعشر دقائق';
+
+  @override
+  String get routinesBuilderIdentityLabel => 'الهوية · السبب (اختياري)';
+
+  @override
+  String get routinesBuilderIdentityHelp =>
+      'أيّ شخص يجعلك هذا الروتين؟ العادات المرتبطة بالهوية تدوم أطول.';
+
+  @override
+  String get routinesBuilderIdentityHint =>
+      'مثل: أريد أن أكون شخصًا صحيًا ومنضبطًا';
+
+  @override
+  String get routinesBuilderTrackTypeLabel => 'كيف تتتبّعه؟';
+
+  @override
+  String get routinesKindCheckbox => 'علامة إنجاز';
+
+  @override
+  String get routinesKindQuantity => 'عدد';
+
+  @override
+  String get routinesKindDuration => 'المدة (دقائق)';
+
+  @override
+  String get routinesKindTargetByDate => 'بحسب التاريخ';
+
+  @override
+  String get routinesKindAvoid => 'إنهاء';
+
+  @override
+  String get routinesHealthSourceSteps => 'الخطوات';
+
+  @override
+  String get routinesHealthSourceSleep => 'النوم';
+
+  @override
+  String get routinesHealthSourceWorkout => 'حصة تمرين';
+
+  @override
+  String get routinesModuleLifeChip => 'الحياة';
+
+  @override
+  String get routinesWeekdayMon => 'الإثنين';
+
+  @override
+  String get routinesWeekdayTue => 'الثلاثاء';
+
+  @override
+  String get routinesWeekdayWed => 'الأربعاء';
+
+  @override
+  String get routinesWeekdayThu => 'الخميس';
+
+  @override
+  String get routinesWeekdayFri => 'الجمعة';
+
+  @override
+  String get routinesWeekdaySat => 'السبت';
+
+  @override
+  String get routinesWeekdaySun => 'الأحد';
+
+  @override
+  String get routinesBuilderNotFoundSnack => 'لم يُعثَر على الروتين';
+
+  @override
+  String get routinesBuilderNameRequiredSnack => 'يحتاج الروتين إلى اسم';
+
+  @override
+  String get routinesBuilderPickDaySnack => 'اختر يومًا واحدًا على الأقل';
+
+  @override
+  String get routinesAvoidExplainer =>
+      'روتين الإقلاع: تتجنّب شيئًا لا تريد فعله (الكحول أو الشاشة أو التدخين…). ضع علامة لكل يوم خالٍ منه؛ فتحسب سلسلة الاستمرار «الأيام الخالية».';
+
+  @override
+  String get routinesTargetHint3 => 'الهدف (مثل 3)';
+
+  @override
+  String get routinesUnitHintGlass => 'الوحدة (مثل كوب)';
+
+  @override
+  String get routinesDurationHint20 => 'المدة بالدقائق (مثل 20)';
+
+  @override
+  String get routinesTargetHint5 => 'الهدف (مثل 5)';
+
+  @override
+  String get routinesUnitHintKg => 'الوحدة (مثل كغ)';
+
+  @override
+  String get routinesPickEndDate => 'اختيار تاريخ الانتهاء';
+
+  @override
+  String get routinesHealthAutoLabel => 'الإكمال التلقائي من الصحة (اختياري)';
+
+  @override
+  String get routinesHealthStepsExplainer =>
+      'يضع Apple Health / Health Connect علامة إكمال هذا الروتين تلقائيًا عندما تتجاوز خطواتك اليومية 7,000. يُطلَب الإذن على الجهاز.';
+
+  @override
+  String get routinesHealthSleepExplainer =>
+      'يكتمل هذا الروتين تلقائيًا عندما تتجاوز مدة نومك ليلًا ست ساعات (360 دقيقة). يُطلَب الإذن على الجهاز.';
+
+  @override
+  String get routinesHealthWorkoutExplainer =>
+      'يكتمل هذا الروتين تلقائيًا عند تسجيل تمرين في ذلك اليوم. يُطلَب الإذن على الجهاز.';
+
+  @override
+  String get routinesAreaLabel => 'أي مجال؟';
+
+  @override
+  String get routinesFrequencyLabel => 'التكرار';
+
+  @override
+  String get routinesFreqDailySegment => 'كل يوم';
+
+  @override
+  String get routinesFreqSpecificDaysSegment => 'أيام محدّدة';
+
+  @override
+  String get routinesDescriptionLabel => 'الوصف (اختياري)';
+
+  @override
+  String get routinesDescriptionHint => 'مثل: كل يوم بعد الاستيقاظ مباشرة';
+
+  @override
+  String get routinesReminderLabel => 'تذكير';
+
+  @override
+  String get routinesReminderNone => 'لا يوجد تذكير (إضافة تذكير)';
+
+  @override
+  String routinesReminderSuggestion(Object time) {
+    return 'تسجّل عادةً في نحو $time';
+  }
+
+  @override
+  String get routinesReminderUseSuggestion => 'استخدام';
+
+  @override
+  String get routinesReminderComingSoon =>
+      'سيُضاف نظام الإشعارات في تحديث مستقبلي؛ ويُحفَظ الخيار فقط حاليًا.';
+
+  @override
+  String get routinesCriticalLabel => 'روتين بالغ الأهمية';
+
+  @override
+  String get routinesCriticalSub =>
+      'يمنح تخطّي هذا الروتين اليومَ درجة «نصف مكتمل»';
+
+  @override
+  String get routinesGentleStreakLabel => 'سلسلة استمرار مرنة';
+
+  @override
+  String get routinesGentleStreakSub =>
+      'عند التفعيل: يُسمَح بتخطّي مرة واحدة. عند التعطيل: صارم؛ يعيد تفويت مرة واحدة سلسلة الاستمرار إلى الصفر.';
+
+  @override
+  String get routinesSaveChangesButton => 'حفظ التغييرات';
+
+  @override
+  String get routinesSaveRoutineButton => 'حفظ الروتين';
+
+  @override
+  String get routinesNotifTrackerComingSoon =>
+      'ستُضاف الإشعارات وربط المتتبّعات في تحديث مستقبلي.';
+
+  @override
+  String get routinesInsightsTopBar => 'الرؤى';
+
+  @override
+  String get routinesInsightsEmpty =>
+      'لا توجد روتينات بعد. ستظهر الرؤى هنا بعد إضافة بضعة روتينات وإكمالها.';
+
+  @override
+  String get routinesInsightsHeading => 'رؤى الروتينات';
+
+  @override
+  String get routinesStatActive => 'الروتينات النشطة';
+
+  @override
+  String get routinesStatTotalCompletions => 'إجمالي مرات الإكمال';
+
+  @override
+  String get routinesStatLast30 => 'آخر 30 يومًا';
+
+  @override
+  String get routinesStatConsistency => 'الاستمرارية';
+
+  @override
+  String get routinesInsightMostConsistent => 'الأكثر انتظامًا';
+
+  @override
+  String get routinesInsightStrongestWeekday => 'يومك الأقوى';
+
+  @override
+  String get routinesModuleBreakdownLabel => 'التفصيل بحسب الوحدة';
+
+  @override
+  String get routinesHealthSectionLabel => 'الصحة';
+
+  @override
+  String get routinesHealthSyncDescription =>
+      'يقرأ بيانات الخطوات والنوم والتمارين من Apple Health / Health Connect ويكمل الروتينات المطابقة تلقائيًا. يُطلَب الإذن على الجهاز.';
+
+  @override
+  String get routinesHealthSyncFailed =>
+      'تعذّرت قراءة البيانات الصحية — يلزم إذن على الجهاز.';
+
+  @override
+  String get routinesHealthSyncNoMatch =>
+      'لم يُعثَر على بيانات صحية مطابقة للإكمال.';
+
+  @override
+  String get routinesHealthSyncBusy => 'جارٍ المزامنة…';
+
+  @override
+  String get routinesHealthSyncButton => 'المزامنة مع البيانات الصحية';
+
+  @override
+  String get routinesValueCheckInEnterValue => 'أدخل قيمة اليوم';
+
+  @override
+  String get routinesValueCheckInValueHint => 'القيمة';
+
+  @override
+  String get routinesValueCheckInNoteHint => 'ملاحظة (اختياري)';
+
+  @override
+  String get routinesValueCheckInInvalidNumber => 'أدخل رقمًا صالحًا';
+
+  @override
+  String get routinesValueCheckInCancel => 'إلغاء';
+
+  @override
+  String get routinesSaveButton => 'حفظ';
+
+  @override
+  String get routinesTodaySectionLabel => 'روتيناتي';
+
+  @override
+  String get routinesTodaySeeAll => 'عرض الكل';
+
+  @override
+  String get routinesTodayEmptyTitle => 'ليس لديك أي روتين بعد';
+
+  @override
+  String get routinesTodayEmptySubtitle =>
+      'اختر من مكتبة القوالب أو أنشئ روتينك الخاص';
+
+  @override
+  String get routinesTodayGentleStreakTooltip => 'سلسلة استمرار مرنة';
+
+  @override
+  String get routinesTodayCompleteTooltip => 'إكمال';
+
+  @override
+  String get routinesMonthJan => 'يناير';
+
+  @override
+  String get routinesMonthFeb => 'فبراير';
+
+  @override
+  String get routinesMonthMar => 'مارس';
+
+  @override
+  String get routinesMonthApr => 'أبريل';
+
+  @override
+  String get routinesMonthMay => 'مايو';
+
+  @override
+  String get routinesMonthJun => 'يونيو';
+
+  @override
+  String get routinesMonthJul => 'يوليو';
+
+  @override
+  String get routinesMonthAug => 'أغسطس';
+
+  @override
+  String get routinesMonthSep => 'سبتمبر';
+
+  @override
+  String get routinesMonthOct => 'أكتوبر';
+
+  @override
+  String get routinesMonthNov => 'نوفمبر';
+
+  @override
+  String get routinesMonthDec => 'ديسمبر';
+
+  @override
+  String get settingsTopBarTitle => 'الإعدادات';
+
+  @override
+  String get settingsHeroTitle => 'أنا.';
+
+  @override
+  String get settingsSectionProfile => 'الملف الشخصي';
+
+  @override
+  String get settingsRowIdentityTitle => 'هويتك';
+
+  @override
+  String get settingsRowIdentitySub => 'قياسات الجسم والأهداف وموعد النوم';
+
+  @override
+  String get settingsRowArchivedCategoriesTitle => 'الفئات المؤرشفة';
+
+  @override
+  String get settingsRowArchivedCategoriesSub => 'اعرض ما أرشفته واستعِده';
+
+  @override
+  String get settingsRowMentorPersonaTitle => 'شخصية المرشد';
+
+  @override
+  String get settingsRowMentorPersonaSub => 'اختر نبرة تدريب الذكاء الاصطناعي';
+
+  @override
+  String get settingsRowAiMemoryTitle => 'ذاكرة الذكاء الاصطناعي';
+
+  @override
+  String get settingsRowAiMemorySub =>
+      'المعلومات التي يتذكّرها الذكاء الاصطناعي عنك';
+
+  @override
+  String get settingsRowRoutinesTitle => 'روتيناتي';
+
+  @override
+  String get settingsRowRoutinesSub => 'اعرض الروتينات النشطة وأكملها وعدّلها';
+
+  @override
+  String get settingsRowInsightsTitle => 'الرؤى';
+
+  @override
+  String get settingsRowInsightsSub =>
+      'الاستمرارية والروتين الأكثر ثباتًا والتفصيل بحسب الوحدة';
+
+  @override
+  String get settingsRowBrainSetupTitle => 'إعداد العقل';
+
+  @override
+  String get settingsRowBrainSetupSub =>
+      'زوّد العقل بملفك الصحي وشخصيتك الحالية والمنشودة وأهدافك';
+
+  @override
+  String get settingsRowBrainInsightsTitle => 'رؤى العقل';
+
+  @override
+  String get settingsRowBrainInsightsSub =>
+      'أنماط عابرة للمجالات وطرح أسئلة شخصية على العقل';
+
+  @override
+  String get settingsRowZReportTitle => 'Z-Report (يومي)';
+
+  @override
+  String get settingsRowZReportSub =>
+      'سجّل يومك في العقل كل مساء بالصوت أو النص';
+
+  @override
+  String get settingsRowBrainSettingsTitle => 'إعدادات العقل';
+
+  @override
+  String get settingsRowBrainSettingsSub =>
+      'حالة النموذج وتنزيله والخصوصية وإعادة ضبط العقل';
+
+  @override
+  String get settingsRowProgramsTitle => 'البرامج';
+
+  @override
+  String get settingsRowProgramsSub =>
+      'برامج متعددة الأيام — مثل إعادة ضبط الصباح خلال 21 يومًا';
+
+  @override
+  String get settingsRowHouseholdTitle => 'الأسرة المنزلية';
+
+  @override
+  String get settingsRowHouseholdSub => 'مشاركة البيانات مع الأسرة / الشريك';
+
+  @override
+  String get settingsSectionFinance => 'المال';
+
+  @override
+  String get settingsRowCategoryRulesTitle => 'قواعد التصنيف التلقائي';
+
+  @override
+  String get settingsRowCategoryRulesSub => 'إسناد المتجر إلى الفئة';
+
+  @override
+  String get settingsRowSubscriptionsTitle => 'الاشتراكات';
+
+  @override
+  String get settingsRowSubscriptionsSub =>
+      'تتبّع الاشتراكات النشطة وغير المستخدمة';
+
+  @override
+  String get settingsSectionAccount => 'الحساب';
+
+  @override
+  String get settingsRowSignInTitle => 'تسجيل الدخول / إنشاء حساب';
+
+  @override
+  String get settingsRowSignInSub => 'للمزامنة السحابية';
+
+  @override
+  String get settingsRowSignOutTitle => 'تسجيل الخروج';
+
+  @override
+  String get settingsRowSignOutSub => 'تتوقف المزامنة السحابية على هذا الجهاز';
+
+  @override
+  String get settingsSignOutDialogTitle => 'هل تريد تسجيل الخروج؟';
+
+  @override
+  String get settingsSignOutDialogBody =>
+      'تبقى بياناتك المحلية على هذا الجهاز. تتوقف المزامنة السحابية مؤقتًا حتى تسجّل الدخول مجددًا.';
+
+  @override
+  String get settingsSignedOutSnack => 'تم تسجيل الخروج.';
+
+  @override
+  String get settingsSignedOutRemoteUnconfirmedSnack =>
+      'تم تسجيل الخروج على هذا الجهاز. تعذّر تأكيد إبطال جلسة الخادم.';
+
+  @override
+  String get settingsSignOutProviderBlockedSnack =>
+      'تعذّر حذف بيانات اعتماد المزوّد. حاول تسجيل الخروج مجددًا.';
+
+  @override
+  String settingsSignOutFailedSnack(Object error) {
+    return 'فشل تسجيل الخروج: $error';
+  }
+
+  @override
+  String get settingsRowPlansTitle => 'الخطط / الترقية';
+
+  @override
+  String get settingsRowPlansSub => 'مجاني / Premium — خيارات المتجر';
+
+  @override
+  String get settingsSectionData => 'البيانات';
+
+  @override
+  String get settingsRowCategoriesTitle => 'الفئات';
+
+  @override
+  String get settingsRowCategoriesSub => 'فئات التتبّع النشطة والمؤرشفة';
+
+  @override
+  String get settingsRowTrackersTitle => 'متتبّعات مخصّصة';
+
+  @override
+  String get settingsRowTrackersSub => 'تتبّع ما تشاء بمقاييسك اليومية الخاصة';
+
+  @override
+  String get settingsRowTemplateLibraryTitle => 'مكتبة القوالب';
+
+  @override
+  String get settingsRowTemplateLibrarySub =>
+      'أكثر من 60 خطة جاهزة · التدريب والتغذية والمال والعادات';
+
+  @override
+  String get settingsRowSyncNowTitle => 'المزامنة الآن';
+
+  @override
+  String get settingsRowSyncNowSub => 'مزامنة يدوية مع السحابة';
+
+  @override
+  String get settingsSyncStartedSnack => 'بدأت المزامنة.';
+
+  @override
+  String get settingsSyncDoneSnack => 'اكتملت المزامنة — بياناتك محدّثة.';
+
+  @override
+  String settingsSyncFailedSnack(Object error) {
+    return 'فشلت المزامنة: $error';
+  }
+
+  @override
+  String get settingsRowExportTitle => 'تصدير';
+
+  @override
+  String get settingsRowExportSub => 'تنزيل JSON / CSV';
+
+  @override
+  String get settingsRowDoctorReportTitle => 'تقرير الطبيب (PDF)';
+
+  @override
+  String get settingsRowDoctorReportSub =>
+      'شارك ملخّصًا واضحًا لبياناتك الصحية';
+
+  @override
+  String get doctorReportPeriodTitle => 'فترة التقرير';
+
+  @override
+  String get doctorReportPeriod7 => 'آخر سبعة أيام';
+
+  @override
+  String get doctorReportPeriod30 => 'آخر 30 يومًا';
+
+  @override
+  String get doctorReportPeriod90 => 'آخر 90 يومًا';
+
+  @override
+  String get doctorReportNote =>
+      'يُنشأ ملف PDF باللغة الإنجليزية لتسهيل مشاركته مع المختصين الصحيين. لا تغادر بياناتك جهازك إلا إذا اخترت مشاركتها.';
+
+  @override
+  String get doctorReportGenerate => 'إنشاء ومشاركة';
+
+  @override
+  String doctorReportFailed(Object error) {
+    return 'تعذّر إنشاء التقرير: $error';
+  }
+
+  @override
+  String get settingsRowBackupTitle => 'نسخة احتياطية';
+
+  @override
+  String get settingsRowBackupSub => 'نسخة احتياطية محلية جزئية';
+
+  @override
+  String get settingsRowArchiveTitle => 'الأرشيف';
+
+  @override
+  String get settingsRowArchiveSub => 'جميع التقارير الشهرية';
+
+  @override
+  String get settingsSectionDiagnostics => 'التشخيصات';
+
+  @override
+  String get settingsRowDiagnosticsTitle => 'التشخيصات';
+
+  @override
+  String get settingsRowDiagnosticsSub => 'سجلات حالة التطبيق وتقارير الأعطال';
+
+  @override
+  String get settingsRowHealthLogsTitle => 'سجلات الحالة';
+
+  @override
+  String get settingsRowHealthLogsSub => 'سجل تفصيلي لحالة التطبيق';
+
+  @override
+  String get settingsRowPrivacyTitle => 'الخصوصية';
+
+  @override
+  String get settingsRowPrivacySub =>
+      'التحكم في البيانات وتقارير الأعطال الاختيارية';
+
+  @override
+  String get settingsRowPrivacyPolicyTitle => 'سياسة الخصوصية';
+
+  @override
+  String get settingsRowPrivacyPolicySub => 'استخدام البيانات وGDPR وKVKK';
+
+  @override
+  String get settingsRowTermsTitle => 'شروط الاستخدام';
+
+  @override
+  String get settingsRowTermsSub => 'شروط الخدمة وقواعد الاشتراك';
+
+  @override
+  String get settingsSectionAccountActions => 'إجراءات الحساب';
+
+  @override
+  String get settingsRowDeleteAccountTitle => 'حذف حسابي نهائيًا';
+
+  @override
+  String get settingsRowDeleteAccountSub =>
+      'يطلب الحذف عبر الإنترنت ويمسح البيانات المشمولة على هذا الجهاز.';
+
+  @override
+  String get settingsAppFooter =>
+      'LifeOS · نظام تشغيل شخصي للحياة، يعمل محليًا أولًا.';
+
+  @override
+  String get settingsDeleteDialogTitle => 'حذف الحساب';
+
+  @override
+  String get settingsDeleteConfirmWord => 'DELETE';
+
+  @override
+  String get settingsDeleteDialogIntro => 'إذا حذفت حسابك، سيحدث ما يلي:';
+
+  @override
+  String get settingsDeleteDialogBulletData =>
+      '• يطلب التطبيق حذف حسابك عبر الإنترنت وسجلاتك المتزامنة، ويمسح بيانات الجهاز المشمولة. إذا تعذّر تأكيد الحذف عبر الإنترنت، سترى تحذيرًا منفصلًا.';
+
+  @override
+  String get settingsDeleteDialogBulletSubscription =>
+      '• إذا كان لديك اشتراك نشط، فعليك إلغاؤه أيضًا بشكل منفصل في App Store/Play.';
+
+  @override
+  String get settingsDeleteDialogBulletIrreversible =>
+      '• لا يمكن التراجع عن هذا الإجراء.';
+
+  @override
+  String get settingsDeleteConfirmPrompt => 'للتأكيد، اكتب «DELETE» أدناه:';
+
+  @override
+  String get settingsCancelButton => 'إلغاء';
+
+  @override
+  String get settingsDeleteAccountButton => 'حذف حسابي';
+
+  @override
+  String get settingsRemoteDeletionUnconfirmedTitle =>
+      'لم يُؤكَّد حذف الحساب عبر الإنترنت';
+
+  @override
+  String get settingsRemoteDeletionUnconfirmedBody =>
+      'تم مسح البيانات على هذا الجهاز. تعذّر تأكيد حذف حسابك عبر الإنترنت وبياناتك السحابية؛ وقد تكون ما زالت موجودة. سجّل الدخول مجددًا لطلب الحذف، أو تواصل مع الدعم باستخدام التفاصيل الواردة في سياسة الخصوصية.';
+
+  @override
+  String get settingsAccountDeletedSnack =>
+      'تم حذف حسابك. جارٍ تسجيل الخروج...';
+
+  @override
+  String settingsAccountDeleteFailedSnack(Object error) {
+    return 'تعذّر حذف الحساب: $error';
+  }
+
+  @override
+  String get settingsHouseholdCreateDialogTitle => 'إنشاء أسرة منزلية';
+
+  @override
+  String get settingsHouseholdCreateDialogHint => 'المنزل';
+
+  @override
+  String get settingsHouseholdJoinDialogTitle => 'الانضمام برمز';
+
+  @override
+  String get settingsHouseholdJoinedSnack => 'انضممت إلى الأسرة المنزلية.';
+
+  @override
+  String get settingsHouseholdOfflineSnack =>
+      'لمشاركة أسرة منزلية، أنشئ حسابًا أولًا — الإعدادات ← الحساب.';
+
+  @override
+  String get settingsDialogDismissButton => 'إغلاق';
+
+  @override
+  String get settingsDialogConfirmButton => 'حسنًا';
+
+  @override
+  String get settingsHouseholdEmptyHero => 'الأسرة المنزلية.';
+
+  @override
+  String get settingsHouseholdEmptyLabel => 'لا توجد أسرة منزلية بعد';
+
+  @override
+  String get settingsHouseholdEmptyQuote =>
+      '«أنشئ أسرة منزلية؛ ليستطيع شريكك أو طفلك أو ضيفك مشاركتك المجالات التي تختارها».';
+
+  @override
+  String get settingsHouseholdCreateButton => 'إنشاء أسرة منزلية';
+
+  @override
+  String get settingsHouseholdJoinButton => 'الانضمام برمز';
+
+  @override
+  String settingsHouseholdDetailHero(Object name) {
+    return 'الأسرة المنزلية: $name.';
+  }
+
+  @override
+  String settingsHouseholdMembersShares(Object count) {
+    return '$count من الأعضاء · خمس مشاركات';
+  }
+
+  @override
+  String get settingsHouseholdFooterPreview =>
+      'حُفظت اختياراتك، لكن لا تُشارَك أي بيانات بعد؛ فالمشاركة بين الأعضاء غير مفعّلة. عند إطلاقها، ستُعرَض لك بدقة البيانات التي ستصبح مرئية قبل أن يغادر أي شيء جهازك.';
+
+  @override
+  String get settingsHouseholdUnavailable =>
+      'الأسرة المنزلية المشتركة غير متاحة الآن؛ فلا يستطيع هذا الجهاز الوصول إلى خدمتها. لم يُحفَظ أو يُشارَك شيء. بياناتك الخاصة لم تتغيّر.';
+
+  @override
+  String get settingsHouseholdFooter =>
+      'المشاركة فورية؛ يظهر السجل الذي يضيفه عضو فورًا للجميع. يستطيع المالك دائمًا الوصول إلى جميع البيانات.';
+
+  @override
+  String get settingsHouseholdSelf => 'أنت';
+
+  @override
+  String get settingsHouseholdRoleOwnerQuoted => '«مالك»';
+
+  @override
+  String settingsHouseholdMemberSince(Object date) {
+    return 'عضو\n$date';
+  }
+
+  @override
+  String settingsHouseholdRoleQuoted(Object role) {
+    return '«$role»';
+  }
+
+  @override
+  String get settingsHouseholdRoleOwner => 'مالك';
+
+  @override
+  String get settingsHouseholdRolePartner => 'شريك';
+
+  @override
+  String get settingsHouseholdRoleGuest => 'ضيف';
+
+  @override
+  String get settingsHouseholdShareLevelFull => 'وصول كامل';
+
+  @override
+  String get settingsHouseholdShareLevelReadOnly => 'للقراءة فقط';
+
+  @override
+  String get settingsHouseholdShareNotShared => 'غير مشارَك';
+
+  @override
+  String get settingsDomainFinance => 'المال';
+
+  @override
+  String get settingsDomainLife => 'الحياة';
+
+  @override
+  String get settingsDomainHealth => 'الصحة';
+
+  @override
+  String get settingsDomainVehicle => 'المركبة';
+
+  @override
+  String get settingsDomainCalendar => 'التقويم';
+
+  @override
+  String get settingsDomainEducation => 'التعليم';
+
+  @override
+  String get settingsHouseholdGenerateInviteLoading => 'جارٍ إنشاء رمز الدعوة…';
+
+  @override
+  String get settingsHouseholdGenerateInvite => 'إنشاء رمز دعوة';
+
+  @override
+  String get settingsHouseholdInviteHintQuote =>
+      '«الرمز صالح لمدة 72 ساعة. لا يرى العضو الجديد إلا ما تسمح له به».';
+
+  @override
+  String get settingsHouseholdShareCodeQuote =>
+      '«شارك هذا الرمز؛ فهو صالح حتى ينضم شخص واحد».';
+
+  @override
+  String get settingsHouseholdCodeValid72h => 'صالح لمدة 72 ساعة';
+
+  @override
+  String get settingsHouseholdCopyButton => 'نسخ';
+
+  @override
+  String get settingsHouseholdShareButton => 'مشاركة';
+
+  @override
+  String get settingsMemoryHero => 'ما يتذكّره الذكاء الاصطناعي.';
+
+  @override
+  String settingsMemoryFactsCount(Object count) {
+    return 'عدد المعلومات المحفوظة: $count';
+  }
+
+  @override
+  String get settingsMemoryComposerHint => 'إضافة معلومة جديدة...';
+
+  @override
+  String get settingsMemorySaveUnconfirmed =>
+      'تعذّر تأكيد الحفظ. لم نمسح ما أدخلته.';
+
+  @override
+  String get settingsMemoryDeleteUnconfirmed => 'تعذّر تأكيد الحذف.';
+
+  @override
+  String get settingsMemoryAddPreviewAi =>
+      'سأصنّف هذه المعلومة على جهازك وأحفظ الملاحظة مع درجة الثقة الناتجة.';
+
+  @override
+  String get settingsMemoryAddPreviewNoAi =>
+      'الذكاء الاصطناعي على الجهاز غير جاهز. سأحفظ النص كما كتبته، دون فئة.';
+
+  @override
+  String settingsMemoryFilterAll(Object count) {
+    return 'الكل · $count';
+  }
+
+  @override
+  String settingsMemoryFilterHealth(Object count) {
+    return 'الصحة · $count';
+  }
+
+  @override
+  String settingsMemoryFilterFinance(Object count) {
+    return 'المال · $count';
+  }
+
+  @override
+  String settingsMemoryFilterEducation(Object count) {
+    return 'التعليم · $count';
+  }
+
+  @override
+  String settingsMemoryFilterLife(Object count) {
+    return 'الحياة · $count';
+  }
+
+  @override
+  String settingsMemoryFilterVehicle(Object count) {
+    return 'المركبة · $count';
+  }
+
+  @override
+  String get settingsMemoryFooter =>
+      'هذه ملاحظاتك المحفوظة. يمكنك إضافتها أو حذفها هنا.';
+
+  @override
+  String get settingsMentorSaveButton => 'اختيار أسلوب';
+
+  @override
+  String get settingsMentorSectionLabel => 'شخصية المرشد';
+
+  @override
+  String get settingsMentorIntroQuote =>
+      'اختر نبرة. توضّح الأمثلة أدناه كل أسلوب.';
+
+  @override
+  String get settingsMentorPersonaCalmName => 'المدرّب الهادئ';
+
+  @override
+  String get settingsMentorPersonaToughName => 'المدرّب الحازم';
+
+  @override
+  String get settingsMentorPersonaStoicName => 'الحكيم الرواقي';
+
+  @override
+  String get settingsMentorFooter =>
+      'اضغط أسلوبًا لاختياره. يمكنك تغيير اختيارك هنا.';
+
+  @override
+  String get settingsProfileAppBarTitle => 'الملف الشخصي';
+
+  @override
+  String get settingsProfileSectionPersonal => 'المعلومات الشخصية';
+
+  @override
+  String get settingsProfileFieldFullName => 'الاسم الكامل';
+
+  @override
+  String get settingsProfileFieldEmail => 'البريد الإلكتروني';
+
+  @override
+  String get settingsProfileFieldBirthDate => 'تاريخ الميلاد';
+
+  @override
+  String get settingsProfileFieldGender => 'الجنس';
+
+  @override
+  String get settingsProfileFieldHeight => 'الطول (سم)';
+
+  @override
+  String get settingsProfileFieldWeight => 'الوزن (كغ)';
+
+  @override
+  String get settingsProfileGenderMale => 'ذكر';
+
+  @override
+  String get settingsProfileGenderFemale => 'أنثى';
+
+  @override
+  String get settingsProfileGenderOther => 'أخرى';
+
+  @override
+  String get settingsProfileFieldBloodType => 'فصيلة الدم';
+
+  @override
+  String get settingsProfileFieldChronicDiseases => 'الحالات المزمنة';
+
+  @override
+  String get settingsProfileFieldAllergies => 'الحساسية';
+
+  @override
+  String get settingsProfileAllergiesHint => 'افصل بينها بفواصل';
+
+  @override
+  String get settingsProfileSectionGoals => 'الأهداف';
+
+  @override
+  String get settingsProfileGoalDailyCalories => 'السعرات اليومية';
+
+  @override
+  String get settingsProfileGoalDailyWater => 'الماء اليومي';
+
+  @override
+  String get settingsProfileGoalSleep => 'هدف النوم';
+
+  @override
+  String get settingsProfileGoalWeeklyExercise => 'التمرين الأسبوعي';
+
+  @override
+  String get settingsProfileGoalMonthlySavings => 'الادخار الشهري';
+
+  @override
+  String get settingsProfileGoalYearlyReading => 'القراءة السنوية';
+
+  @override
+  String get settingsProfileUnitHours => 'ساعات';
+
+  @override
+  String get settingsProfileUnitDays => 'أيام';
+
+  @override
+  String get settingsProfileUnitBooks => 'كتب';
+
+  @override
+  String get settingsProfileSectionPreferences => 'التفضيلات';
+
+  @override
+  String get settingsProfileFieldLanguage => 'اللغة';
+
+  @override
+  String get settingsProfileFieldTheme => 'المظهر';
+
+  @override
+  String get settingsProfileUpdateButton => 'تحديث الملف الشخصي';
+
+  @override
+  String get settingsProfileUpdatedSnack => 'تم تحديث الملف الشخصي';
+
+  @override
+  String get todayDomainFinance => 'المال';
+
+  @override
+  String get todayDomainEducation => 'التعليم';
+
+  @override
+  String get todayDomainLife => 'الحياة';
+
+  @override
+  String get todayDomainVehicle => 'المركبة';
+
+  @override
+  String get todayGreetingMorning => 'صباح الخير';
+
+  @override
+  String get todayGreetingAfternoon => 'نهارك سعيد';
+
+  @override
+  String get todayGreetingEvening => 'مساء الخير';
+
+  @override
+  String get todayGreetingNight => 'تصبح على خير';
+
+  @override
+  String todayStreakDays(Object days) {
+    return '$days يومًا';
+  }
+
+  @override
+  String get todaySectionQuickAdd => 'إضافة سريعة';
+
+  @override
+  String get todayQuickChipWeight => '+ وزن';
+
+  @override
+  String get todayQuickChipMeal => '+ وجبة';
+
+  @override
+  String get todayQuickChipTransaction => '+ معاملة';
+
+  @override
+  String get todayQuickChipPomodoro => '+ بومودورو';
+
+  @override
+  String get todayQuickChipMood => '+ مزاج';
+
+  @override
+  String get todayQuickChipKm => '+ كم';
+
+  @override
+  String get todaySectionJournal => 'اليوميات';
+
+  @override
+  String get todayJournalHint => 'بماذا تفكّر اليوم؟';
+
+  @override
+  String get todayJournalSave => 'حفظ ←';
+
+  @override
+  String get todayJournalDefaultTitle => 'اليوميات';
+
+  @override
+  String get todayMonthJanuary => 'يناير';
+
+  @override
+  String get todayMonthFebruary => 'فبراير';
+
+  @override
+  String get todayMonthMarch => 'مارس';
+
+  @override
+  String get todayMonthApril => 'أبريل';
+
+  @override
+  String get todayMonthMay => 'مايو';
+
+  @override
+  String get todayMonthJune => 'يونيو';
+
+  @override
+  String get todayMonthJuly => 'يوليو';
+
+  @override
+  String get todayMonthAugust => 'أغسطس';
+
+  @override
+  String get todayMonthSeptember => 'سبتمبر';
+
+  @override
+  String get todayMonthOctober => 'أكتوبر';
+
+  @override
+  String get todayMonthNovember => 'نوفمبر';
+
+  @override
+  String get todayMonthDecember => 'ديسمبر';
+
+  @override
+  String get todayWeekdayMonday => 'الإثنين';
+
+  @override
+  String get todayWeekdayTuesday => 'الثلاثاء';
+
+  @override
+  String get todayWeekdayWednesday => 'الأربعاء';
+
+  @override
+  String get todayWeekdayThursday => 'الخميس';
+
+  @override
+  String get todayWeekdayFriday => 'الجمعة';
+
+  @override
+  String get todayWeekdaySaturday => 'السبت';
+
+  @override
+  String get todayWeekdaySunday => 'الأحد';
+
+  @override
+  String get todayWeekdayShortMon => 'الإثنين';
+
+  @override
+  String get todayWeekdayShortTue => 'الثلاثاء';
+
+  @override
+  String get todayWeekdayShortWed => 'الأربعاء';
+
+  @override
+  String get todayWeekdayShortThu => 'الخميس';
+
+  @override
+  String get todayWeekdayShortFri => 'الجمعة';
+
+  @override
+  String get todayWeekdayShortSat => 'السبت';
+
+  @override
+  String get todayWeekdayShortSun => 'الأحد';
+
+  @override
+  String get todayTabToday => 'اليوم';
+
+  @override
+  String get todayTabAreas => 'المجالات';
+
+  @override
+  String get todayTabInsights => 'الرؤى';
+
+  @override
+  String get todayTabMe => 'أنا';
+
+  @override
+  String get todayHowComputedHeader => 'كيفية الحساب';
+
+  @override
+  String get todaySleepTitle => 'النوم';
+
+  @override
+  String get todaySleepManualEntryHeader => 'إدخال النوم يدويًا';
+
+  @override
+  String get todaySleepBedtime => 'موعد النوم';
+
+  @override
+  String get todaySleepWaketime => 'وقت الاستيقاظ';
+
+  @override
+  String get todaySleepSol => 'الاستغراق في النوم (SOL)';
+
+  @override
+  String get todaySleepWaso => 'الاستيقاظ الليلي (WASO)';
+
+  @override
+  String todayMinutesShort(Object count) {
+    return '$count دقيقة';
+  }
+
+  @override
+  String get todaySleepSave => 'حفظ بيانات النوم';
+
+  @override
+  String get todaySaved => 'تم الحفظ';
+
+  @override
+  String get todaySectionLast7Days => 'آخر سبعة أيام';
+
+  @override
+  String get todayStressTitle => 'التوتر';
+
+  @override
+  String get todayStressFactorBreakdownHeader => 'تفصيل العوامل';
+
+  @override
+  String get todayStressManualInputsHeader => 'مدخلات يدوية (اختياري)';
+
+  @override
+  String get todayStressInputRmssd => 'HRV RMSSD (ملّي ثانية)';
+
+  @override
+  String get todayStressInputRestingHr => 'النبض في الراحة (نبضة/دقيقة)';
+
+  @override
+  String get todayStressInputNasaTlx => 'NASA-TLX (0–100)';
+
+  @override
+  String get todayStressSave => 'حفظ درجة التوتر';
+
+  @override
+  String get todayStressFactorDefaultSuffix => ' (افتراضي)';
+
+  @override
+  String get todayDietTitle => 'التغذية';
+
+  @override
+  String todayDietRemainingKcal(Object kcal) {
+    return 'المتبقّي $kcal سعرة حرارية';
+  }
+
+  @override
+  String get todayDietCustomFoodHeader => 'إضافة طعام مخصّص';
+
+  @override
+  String get todayDietFoodNameHint => 'اسم الطعام';
+
+  @override
+  String get todayAddButton => 'إضافة';
+
+  @override
+  String get todayHydrationGoalTitle => 'هدف الماء اليومي';
+
+  @override
+  String get todayHydrationTitle => 'الترطيب';
+
+  @override
+  String get todaySectionQuickAddShort => 'إضافة سريعة';
+
+  @override
+  String get todayHydrationCustomMlHint => 'كمية مخصّصة بالمل';
+
+  @override
+  String get todayHydrationTodaysLogHeader => 'سجل اليوم';
+
+  @override
+  String todayHydrationRecordCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سجل',
+      many: '$count سجلًا',
+      few: '$count سجلات',
+      two: 'سجلان',
+      one: 'سجل واحد',
+      zero: 'لا سجلات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get todayHydrationEmpty => 'لا توجد سجلات بعد.';
+
+  @override
+  String get todayMedsTitle => 'الأدوية والمكمّلات';
+
+  @override
+  String todayMedsTakenCount(Object taken, Object total) {
+    return 'تم تناول $taken / $total';
+  }
+
+  @override
+  String todayMedsRemainingCount(Object count) {
+    return 'المتبقّي: $count';
+  }
+
+  @override
+  String get todayMedsGroupMeds => 'الأدوية';
+
+  @override
+  String get todayMedsGroupSupplements => 'المكمّلات';
+
+  @override
+  String todayMedsMissingHeader(Object count) {
+    return 'ما فات اليوم ($count)';
+  }
+
+  @override
+  String get todayMedsTaken => 'تم تناوله';
+
+  @override
+  String get todayMedsTapToTake => 'اضغط لتسجيل التناول';
+
+  @override
+  String get todayMoodTitle => 'تتبّع المزاج';
+
+  @override
+  String get todayMoodEnergyLevel => 'مستوى الطاقة';
+
+  @override
+  String get todayMoodAnxietyLevel => 'مستوى القلق';
+
+  @override
+  String get todayMoodEmotionsHeader => 'المشاعر';
+
+  @override
+  String get todayMoodStressTriggersHeader => 'مسبّبات التوتر';
+
+  @override
+  String get todayMoodGratitudeHeader => 'ما الذي تشعر بالامتنان له اليوم؟';
+
+  @override
+  String get todayMoodGratitudeHint => 'ملاحظة امتنانك...';
+
+  @override
+  String get todayMoodJournalNoteHeader => 'ملاحظة يومية';
+
+  @override
+  String get todayMoodJournalNoteHint => 'كيف كان يومك...';
+
+  @override
+  String get todayMoodSelectorHeader => 'كيف تشعر اليوم؟';
+
+  @override
+  String get todayMoodLabelVeryBad => 'سيئ جدًا';
+
+  @override
+  String get todayMoodLabelBad => 'سيئ';
+
+  @override
+  String get todayMoodLabelNormal => 'طبيعي';
+
+  @override
+  String get todayMoodLabelGood => 'جيد';
+
+  @override
+  String get todayMoodLabelVeryGood => 'جيد جدًا';
+
+  @override
+  String get todayMoodSavedSnack => 'تم حفظ مزاجك';
+
+  @override
+  String get todaySaveButton => 'حفظ';
+
+  @override
+  String get todayCardioTitle => 'تمارين القلب';
+
+  @override
+  String get todayCardioCustomMinutesHint => 'دقائق مخصّصة';
+
+  @override
+  String get todaySaveButtonAlt => 'حفظ';
+
+  @override
+  String get todayWorkoutTitle => 'حصة تمرين';
+
+  @override
+  String get todayWorkoutRestDay => 'يوم راحة — لا يوجد تمرين.';
+
+  @override
+  String todayWorkoutSetsCompleted(Object done, Object total) {
+    return 'اكتملت $done/$total من المجموعات';
+  }
+
+  @override
+  String todayWorkoutSetLabel(Object number) {
+    return 'المجموعة $number';
+  }
+
+  @override
+  String todayWorkoutRepsLabel(Object count) {
+    return 'التكرارات: $count';
+  }
+
+  @override
+  String get todayStretchTitle => 'الإطالة وتحسين الحركة';
+
+  @override
+  String get todayLifestyleTitle => 'يوميات نمط الحياة';
+
+  @override
+  String get todayLifestyleCaffeine => 'الكافيين';
+
+  @override
+  String get todayLifestyleCaffeineSub => 'أكواب اليوم';
+
+  @override
+  String get todayLifestyleAlcohol => 'الكحول';
+
+  @override
+  String get todayLifestyleAlcoholSub => 'وحدات اليوم';
+
+  @override
+  String get todayLifestyleScreenTime => 'وقت الشاشة';
+
+  @override
+  String get todayLifestyleOutdoorTime => 'الوقت في الهواء الطلق';
+
+  @override
+  String get todayLifestyleSocial => 'التفاعل الاجتماعي';
+
+  @override
+  String get todayLifestyleSocialSub => 'تواصل ذو معنى';
+
+  @override
+  String get todayLifestyleStressLevel => 'مستوى التوتر';
+
+  @override
+  String get todayLifestyleStressCalm => 'هادئ';
+
+  @override
+  String get todayLifestyleStressMax => 'الحد الأقصى';
+
+  @override
+  String get todayLifestyleNotes => 'ملاحظات';
+
+  @override
+  String get todayLifestyleNotesHint => 'أي شيء لافت اليوم...';
+
+  @override
+  String get todayLifestyleSave => 'حفظ اليوميات';
+
+  @override
+  String get todayLifestyleSavedSnack => 'تم حفظ يوميات نمط الحياة';
+
+  @override
+  String authResetLinkSent(Object email) {
+    return 'أُرسل رابط إعادة الضبط إلى $email';
+  }
+
+  @override
+  String authResetFailed(Object error) {
+    return 'تعذّر إرسال رابط إعادة الضبط: $error';
+  }
+
+  @override
+  String categoriesValueWithUnit(Object unit) {
+    return 'القيمة ($unit)';
+  }
+
+  @override
+  String educationTrackerTitle(Object title) {
+    return 'التعليم · $title';
+  }
+
+  @override
+  String financeBudgetOverLimit(Object percent) {
+    return '$percent% · تم تجاوز الحد';
+  }
+
+  @override
+  String lifeDashboardGoalsStreak(num habitCount, Object streak) {
+    String _temp0 = intl.Intl.pluralLogic(
+      habitCount,
+      locale: localeName,
+      other: '$habitCount عادة نشطة · سلسلة استمرار $streak يومًا',
+      many: '$habitCount عادة نشطة · سلسلة استمرار $streak يومًا',
+      few: '$habitCount عادات نشطة · سلسلة استمرار $streak يومًا',
+      two: 'عادتان نشطتان · سلسلة استمرار $streak يومًا',
+      one: 'عادة واحدة نشطة · سلسلة استمرار $streak يومًا',
+      zero: 'لا عادات نشطة · سلسلة استمرار $streak يومًا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeHabitsTodayCompleted(Object completed, Object total) {
+    return 'اكتمل اليوم $completed/$total';
+  }
+
+  @override
+  String lifeQpWeeksLeft(Object weeks) {
+    return 'أسابيع متبقية: $weeks';
+  }
+
+  @override
+  String lifeQpPriority(Object priority) {
+    return 'الأولوية $priority';
+  }
+
+  @override
+  String lifeQpDeleteGoalConfirm(Object title) {
+    return 'هل تريد بالتأكيد حذف الهدف «$title»؟';
+  }
+
+  @override
+  String lifeBreathingRhythmCycle(Object rhythm, Object cycle, Object total) {
+    return '$rhythm · الدورة $cycle/$total';
+  }
+
+  @override
+  String lifeBreathingCyclesHeartbeat(Object cycle, Object total) {
+    return 'الدورة $cycle/$total';
+  }
+
+  @override
+  String lifeFreedomAgeQuote(Object age) {
+    return '«بوتيرتك الحالية — أي بالاستثمار الدوري الفصلي ومعدل ادخار 38% — تصل إلى الاستقلال المالي في عمر $age».';
+  }
+
+  @override
+  String lifeFreedomYearsSwr(Object years) {
+    return 'خلال $years سنة · معدل سحب آمن 4%';
+  }
+
+  @override
+  String lifeMeditationProgramStarted(Object title) {
+    return 'بدأ برنامج $title';
+  }
+
+  @override
+  String lifeProjectTitle(Object title) {
+    return 'الحياة · $title';
+  }
+
+  @override
+  String lifeVisionReadQuote(Object count) {
+    return '«كتبتَ هذا في ديسمبر 2025 وقرأته ثلاث مرات خلال الأشهر الأربعة الماضية. ما زال عدد الفقرات دون تغيير: $count».';
+  }
+
+  @override
+  String lifeCenterTodayEntries(Object count) {
+    return 'سجلات اليوم ($count)';
+  }
+
+  @override
+  String logEditValueUnitRecords(Object value, Object unit, Object count) {
+    return '$value $unit • عدد السجلات: $count';
+  }
+
+  @override
+  String logEditRecordsCount(Object count) {
+    return 'عدد السجلات: $count';
+  }
+
+  @override
+  String logEditValueLabel(Object value, Object unit) {
+    return 'القيمة: $value $unit';
+  }
+
+  @override
+  String onboardingItemsCount(Object count) {
+    return 'عدد العناصر: $count';
+  }
+
+  @override
+  String onboardingSetupFailedRetry(Object error) {
+    return 'فشل الإعداد: $error. حاول مجددًا.';
+  }
+
+  @override
+  String onboardingSetupFailed(Object error) {
+    return 'فشل الإعداد: $error';
+  }
+
+  @override
+  String programsDurationDays(Object days) {
+    return '$days يومًا';
+  }
+
+  @override
+  String programsGraduationSummary(
+    Object programName,
+    Object completed,
+    Object total,
+    Object consistency,
+    Object missedSuffix,
+  ) {
+    return 'اكتمل مسارك في «$programName». أنجزت $completed/$total يومًا (انتظام $consistency%)$missedSuffix.';
+  }
+
+  @override
+  String programsGraduationMissedSuffix(Object missedDays) {
+    return ' · أيام فائتة: $missedDays';
+  }
+
+  @override
+  String programsWeeklyLetterHigh(Object week, Object days, Object program) {
+    return 'انتهى الأسبوع $week وأنجزت المهمة في كل يوم تقريبًا ($days/7). بدأتَ تعتاد إيقاع «$program»؛ ولا تنسَ كم كان ما أنجزته هذا الأسبوع صعبًا سابقًا. ربما بدا بعيدًا الأسبوع الماضي، لكنه يتحوّل الآن إلى عادة. هذه وتيرة رائعة.';
+  }
+
+  @override
+  String programsWeeklyLetterMid(Object week, Object days) {
+    return 'اتخذت الخطوة في $days/7 من أيام الأسبوع $week. يتكيّف جسمك وعقلك؛ لقد تجاوزت النصف، وهذه وتيرة قابلة للاستمرار. ما القاسم المشترك بين الأيام التي لم تتعثر فيها؟ حاول الحفاظ على تلك البيئة الأسبوع المقبل.';
+  }
+
+  @override
+  String programsWeeklyLetterLow(Object week, Object days) {
+    return '$days/7 في الأسبوع $week. هذا ليس قليلًا؛ فهو أفضل من الصفر. لا تقسُ على نفسك بسبب الأيام الفائتة؛ فالمشكلة ليست الكسل، بل غياب محفّز أو زيادة الصعوبة. صغّر خطوة واحدة: جرّب مثلًا ثلاث دقائق بدل عشر. ابدأ الأسبوع المقبل.';
+  }
+
+  @override
+  String programsWeeklyLetterZero(Object week) {
+    return 'انتهى الأسبوع $week. لم تترسّخ العادة بعد، ولا بأس بذلك. يتعثر معظم الناس في البداية ثم ينهضون ويحاولون مجددًا. البرنامج لا يضغط عليك؛ يمكنك البدء من اليوم الأول متى شئت. ما الذي كان ينقص هذا الأسبوع؟ أصلحه ثم عُد إلى البرنامج.';
+  }
+
+  @override
+  String routinesEveryDayAt(Object time) {
+    return 'كل يوم في $time';
+  }
+
+  @override
+  String routinesInsightTopRoutine(Object name, Object count) {
+    return '$name · $count مرة خلال آخر 30 يومًا';
+  }
+
+  @override
+  String routinesHealthSyncCompleted(Object count) {
+    return '✓ الروتينات المكتملة من البيانات الصحية: $count.';
+  }
+
+  @override
+  String routinesCompletedToday(Object name) {
+    return '✓ اكتمل «$name» لهذا اليوم';
+  }
+
+  @override
+  String routinesCountRegistered(Object total) {
+    return 'عدد الروتينات المحفوظة: $total';
+  }
+
+  @override
+  String routinesCountFromTemplate(Object base) {
+    return '$base · من قالب أو من البداية';
+  }
+
+  @override
+  String routinesCountShown(Object base, Object shown) {
+    return '$base · المعروض $shown';
+  }
+
+  @override
+  String routinesDeleteConfirm(Object name) {
+    return 'سيُحذف «$name». لا يمكن التراجع عن هذا الإجراء.';
+  }
+
+  @override
+  String routinesReminderAt(Object time) {
+    return 'تذكير $time';
+  }
+
+  @override
+  String routinesUpdatedSnack(Object name) {
+    return '✓ تم تحديث «$name»';
+  }
+
+  @override
+  String routinesCreatedSnack(Object name) {
+    return '✓ تم إنشاء الروتين «$name»';
+  }
+
+  @override
+  String routinesEndDate(Object day, Object month, Object year) {
+    return 'ينتهي: $day.$month.$year';
+  }
+
+  @override
+  String routinesValueCheckInTarget(Object target) {
+    return 'الهدف: $target · ماذا فعلت اليوم؟';
+  }
+
+  @override
+  String templatesExpertDesignsTagline(Object count) {
+    return '$count من تصاميم الخبراء · اختر ← خصّص ← استخدم';
+  }
+
+  @override
+  String templatesCount(Object count) {
+    return 'عدد القوالب: $count';
+  }
+
+  @override
+  String templatesStepsCount(Object count) {
+    return 'عدد الخطوات: $count';
+  }
+
+  @override
+  String templatesDomainTitle(Object domain) {
+    return '$domain · قالب';
+  }
+
+  @override
+  String templatesItemsCount(Object count) {
+    return 'عدد العناصر: $count';
+  }
+
+  @override
+  String templatesCustomizeSoon(Object title) {
+    return 'تخصيص «$title» قريبًا';
+  }
+
+  @override
+  String templatesNoResults(Object query) {
+    return 'لا توجد نتائج لـ «$query»';
+  }
+
+  @override
+  String get authErrorEmailPasswordRequired =>
+      '«البريد الإلكتروني وكلمة المرور مطلوبان».';
+
+  @override
+  String get authErrorPasswordPolicy =>
+      '«كلمة المرور لا تستوفي متطلبات الأمان».';
+
+  @override
+  String get authConfirmEmailNotice =>
+      '«تحقّق من بريدك الإلكتروني لتأكيد حسابك».';
+
+  @override
+  String get authErrorCredentialsMismatch =>
+      '«البريد الإلكتروني أو كلمة المرور غير مطابق. هل تريد المحاولة مجددًا؟»';
+
+  @override
+  String get authForgotPasswordTitle => 'إعادة ضبط كلمة المرور';
+
+  @override
+  String get authForgotPasswordBody =>
+      'سيُرسَل رابط إعادة الضبط إلى عنوان بريدك الإلكتروني.';
+
+  @override
+  String get authEmailHint => 'البريد الإلكتروني';
+
+  @override
+  String get authCancel => 'إلغاء';
+
+  @override
+  String get authSend => 'إرسال';
+
+  @override
+  String get authErrorValidEmailRequired => '«يلزم بريد إلكتروني صالح».';
+
+  @override
+  String get authWelcomeTitle => 'مرحبًا بك في\nLifeOS.';
+
+  @override
+  String get authWelcomeSubtitle => '«بياناتك ملكك».';
+
+  @override
+  String get authEmailLabel => 'البريد الإلكتروني';
+
+  @override
+  String get authEmailSampleHint => 'name@example.com';
+
+  @override
+  String get authPasswordLabel => 'كلمة المرور';
+
+  @override
+  String get authForgotPasswordLink => 'نسيت كلمة المرور';
+
+  @override
+  String get authPasswordMinHint => 'ثمانية محارف على الأقل';
+
+  @override
+  String get authErrorLabel => 'خطأ';
+
+  @override
+  String get authCreateAccount => 'إنشاء حساب';
+
+  @override
+  String get authSignIn => 'تسجيل الدخول';
+
+  @override
+  String get authLegalPrefix => 'بالمتابعة، فإنك توافق على ';
+
+  @override
+  String get authTermsOfUse => 'شروط الاستخدام';
+
+  @override
+  String get authLegalAnd => ' و';
+
+  @override
+  String get authPrivacyPolicy => 'سياسة الخصوصية';
+
+  @override
+  String get authLegalSuffix => '.';
+
+  @override
+  String get authSignInTab => 'تسجيل الدخول';
+
+  @override
+  String get authSignUpTab => 'إنشاء حساب';
+
+  @override
+  String get routinesDeleteConfirmTitle => 'هل تريد حذف الروتين؟';
+
+  @override
+  String get routinesDeleteCancel => 'إلغاء';
+
+  @override
+  String get routinesDeleteConfirmButton => 'حذف';
+
+  @override
+  String routinesCompletedSnack(Object name) {
+    return '✓ اكتمل «$name» اليوم';
+  }
+
+  @override
+  String routinesDeletedSnack(Object name) {
+    return 'تم حذف «$name»';
+  }
+
+  @override
+  String routinesTodayCompletedSnack(Object name) {
+    return '✓ اكتمل «$name»';
+  }
+
+  @override
+  String get routineReminderChannelName => 'تذكيرات الروتينات';
+
+  @override
+  String get routineReminderChannelDesc => 'تذكيرات يومية بروتيناتك';
+
+  @override
+  String get routineReminderBodyCalm =>
+      'تذكير لطيف: روتينك بانتظارك — متى كنت مستعدًا.';
+
+  @override
+  String get routineReminderBodyTough => 'لا أعذار. أنجز روتين اليوم — الآن.';
+
+  @override
+  String get routineReminderBodyStoic =>
+      'هذا الروتين ضمن قدرتك على التحكم؛ اعتنِ به.';
+
+  @override
+  String get routineReminderActionDone => 'تم';
+
+  @override
+  String get logEditTopBarLabel => 'السجل · تعديل';
+
+  @override
+  String get logEditTitle => 'تفقّد يومي';
+
+  @override
+  String get logEditSearchHint => 'البحث عن فئة';
+
+  @override
+  String get logEditNoValueYet => 'لا توجد قيمة بعد';
+
+  @override
+  String get logEditNoRecordsYet => 'لا توجد سجلات بعد';
+
+  @override
+  String get logEditSaveButton => 'حفظ';
+
+  @override
+  String get logEditCancelButton => 'إلغاء';
+
+  @override
+  String get logEditTextLabel => 'نص';
+
+  @override
+  String get lifeMilestoneCancelButton => 'إلغاء';
+
+  @override
+  String get lifeMilestoneAddButton => 'إضافة';
+
+  @override
+  String get healthBodyLastMeasurementMeta => 'آخر قياس · هذا الصباح 07:14';
+
+  @override
+  String get healthVitalsLastUpdatedMeta => 'آخر تحديث · 04:18 · APPLE WATCH';
+
+  @override
+  String get healthBloodworkValueLabel => 'القيمة';
+
+  @override
+  String get healthBloodworkSaveButton => 'حفظ';
+
+  @override
+  String get financeBudgetMonthHeader => 'هذا الشهر · أبريل';
+
+  @override
+  String get financeSubsRoleTagFinance => 'المال';
+
+  @override
+  String get financeSubsSectionActive => 'نشط · 5';
+
+  @override
+  String get financeSubsSectionUnused => 'غير مستخدم · 2';
+
+  @override
+  String get onboardingFlowLifeAppBarTitle => 'إعداد الحياة';
+
+  @override
+  String get onboardingFlowSkip => 'تخطّي';
+
+  @override
+  String get onboardingFlowNext => 'التالي';
+
+  @override
+  String get onboardingFlowBuilding => 'جارٍ البناء...';
+
+  @override
+  String get onboardingFlowLifeIdentityTitle => 'من تريد أن تكون؟';
+
+  @override
+  String get onboardingFlowLifeIdentitySubtitle =>
+      'صِف الشخص الذي تسعى إلى أن تصبحه.';
+
+  @override
+  String get onboardingFlowLifeIdentityHint =>
+      'مثل مبدع منضبط ومستقل ماليًا يعيش وفق اختياراته.';
+
+  @override
+  String get onboardingFlowLifeIdentityTagsLabel => 'وسوم الهوية';
+
+  @override
+  String get onboardingFlowLifeDomainTitle => 'أولويات الحياة';
+
+  @override
+  String get onboardingFlowLifeDomainSubtitle =>
+      'قيّم أهمية كل مجال في حياتك (1–5).';
+
+  @override
+  String get onboardingFlowLifeDomainHealth => 'الصحة';
+
+  @override
+  String get onboardingFlowLifeDomainFinance => 'المال';
+
+  @override
+  String get onboardingFlowLifeDomainEducation => 'التعليم';
+
+  @override
+  String get onboardingFlowLifeDomainRelationships => 'العلاقات';
+
+  @override
+  String get onboardingFlowLifeDomainMindset => 'العقلية';
+
+  @override
+  String get onboardingFlowLifeDomainFreedom => 'الاستقلال';
+
+  @override
+  String get onboardingFlowLifeVisionTitle => 'الرؤية طويلة الأمد';
+
+  @override
+  String get onboardingFlowLifeVisionSubtitle =>
+      'أضف أهدافًا لآفاق زمنية مختلفة.';
+
+  @override
+  String get onboardingFlowLifeAddGoal => 'إضافة هدف';
+
+  @override
+  String get onboardingFlowLifeGoalHorizonLabel => 'الأفق الزمني';
+
+  @override
+  String get onboardingFlowLifeGoalTitleLabel => 'العنوان';
+
+  @override
+  String get onboardingFlowLifeGoalTargetLabel => 'هدف قابل للقياس';
+
+  @override
+  String get onboardingFlowLifeGoalTargetHint => 'مثل صافي ثروة 100 ألف دولار';
+
+  @override
+  String get onboardingFlowCancel => 'إلغاء';
+
+  @override
+  String get onboardingFlowAdd => 'إضافة';
+
+  @override
+  String get onboardingFlowLifeDirectionTitle => 'الاتجاه الاستراتيجي';
+
+  @override
+  String get onboardingFlowLifeDirectionSubtitle =>
+      'ما الذي يوجّه قراراتك هذا العام؟';
+
+  @override
+  String get onboardingFlowLifePrimaryFocusLabel =>
+      'محور التركيز الأساسي هذا العام';
+
+  @override
+  String get onboardingFlowLifePrimaryFocusHint =>
+      'مثل بناء الاستقلال المالي من خلال شركتي الناشئة';
+
+  @override
+  String get onboardingFlowLifeChangeLabel => 'ما الذي يجب أن يتغيّر';
+
+  @override
+  String get onboardingFlowLifeChangeHint =>
+      'مثل التوقّف عن تأجيل جلسات العمل العميق';
+
+  @override
+  String get onboardingFlowLifeAlignmentTitle => 'قاعدة التوافق';
+
+  @override
+  String get onboardingFlowLifeAlignmentSubtitle =>
+      'متى يُحتسَب اليوم متوافقًا مع أهدافك؟';
+
+  @override
+  String get onboardingFlowLifeAlignmentMinTask =>
+      'إكمال مهمة أساسية واحدة على الأقل';
+
+  @override
+  String get onboardingFlowLifeAlignmentProductiveHours =>
+      'تسجيل ثلاث ساعات إنتاجية فأكثر';
+
+  @override
+  String get onboardingFlowLifeAlignmentFollowRoutine => 'اتباع روتيني اليومي';
+
+  @override
+  String get onboardingFlowLifeAlignmentCustom => 'قاعدة مخصّصة';
+
+  @override
+  String get onboardingFlowLifeFinishButton => 'إنهاء إعداد الحياة';
+
+  @override
+  String get onboardingFlowEducationAppBarTitle => 'إعداد التعليم';
+
+  @override
+  String get onboardingFlowEducationFocusTitle => 'التركيز الحالي';
+
+  @override
+  String get onboardingFlowEducationFocusSubtitle =>
+      'ما هدفك التعليمي أو المهني الأساسي الآن؟';
+
+  @override
+  String get onboardingFlowEducationFocusUniversity => 'الجامعة';
+
+  @override
+  String get onboardingFlowEducationFocusExam => 'امتحان';
+
+  @override
+  String get onboardingFlowEducationFocusCareerSwitch => 'تغيير المسار المهني';
+
+  @override
+  String get onboardingFlowEducationFocusSkillBuilding => 'بناء المهارات';
+
+  @override
+  String get onboardingFlowEducationInterestTagsLabel => 'وسوم الاهتمامات';
+
+  @override
+  String get onboardingFlowEducationWeeklyTarget => 'الهدف الأسبوعي';
+
+  @override
+  String get onboardingFlowEducationItemsTitle => 'موضوعات الدراسة';
+
+  @override
+  String get onboardingFlowEducationItemsSubtitle =>
+      'أضف الدورات أو الكتب أو المشاريع التي تعمل عليها حاليًا.';
+
+  @override
+  String get onboardingFlowEducationAddItem => 'إضافة موضوع';
+
+  @override
+  String get onboardingFlowEducationAddItemHint =>
+      'مثل التفاضل والتكامل 101، أو معسكر Python';
+
+  @override
+  String get onboardingFlowEducationAvailabilityTitle =>
+      'الوقت المتاح أسبوعيًا';
+
+  @override
+  String get onboardingFlowEducationAvailabilitySubtitle =>
+      'ما الأيام المتاحة لك للدراسة؟';
+
+  @override
+  String get onboardingFlowDayMonday => 'الإثنين';
+
+  @override
+  String get onboardingFlowDayTuesday => 'الثلاثاء';
+
+  @override
+  String get onboardingFlowDayWednesday => 'الأربعاء';
+
+  @override
+  String get onboardingFlowDayThursday => 'الخميس';
+
+  @override
+  String get onboardingFlowDayFriday => 'الجمعة';
+
+  @override
+  String get onboardingFlowDaySaturday => 'السبت';
+
+  @override
+  String get onboardingFlowDaySunday => 'الأحد';
+
+  @override
+  String get onboardingFlowEducationScheduleTitle => 'منشئ الجدول';
+
+  @override
+  String get onboardingFlowEducationScheduleSubtitle =>
+      'وزّعنا دقائقك الأسبوعية بالتساوي. عدّلها عند الحاجة.';
+
+  @override
+  String get onboardingFlowEducationScheduleEmpty => 'لم يُنشأ جدول بعد.';
+
+  @override
+  String get onboardingFlowEducationReviewTitle => 'المراجعة والإنشاء';
+
+  @override
+  String get onboardingFlowEducationReviewSubtitle =>
+      'بيئة التعلّم الخاصة بك جاهزة.';
+
+  @override
+  String get onboardingFlowEducationReviewFocusLabel => 'التركيز';
+
+  @override
+  String get onboardingFlowEducationReviewActiveItems => 'الموضوعات النشطة';
+
+  @override
+  String get onboardingFlowEducationFinishButton => 'إنهاء الإعداد';
+
+  @override
+  String get onboardingFlowFinanceAssetValueLabel => 'القيمة الحالية (\$)';
+
+  @override
+  String get templatesLibraryTitle => 'مكتبة القوالب';
+
+  @override
+  String templatesLibraryDomainHeader(Object domain) {
+    return 'القوالب · $domain';
+  }
+
+  @override
+  String get templatesScratchRoutine => 'روتين من البداية';
+
+  @override
+  String get templatesReadyHeading => 'قوالب جاهزة';
+
+  @override
+  String get templatesRecommendCta =>
+      'لا تعرف من أين تبدأ؟ دعني أقترح نقطة بداية تستند إلى أدلة علمية.';
+
+  @override
+  String get templatesSearchHint => 'البحث في القوالب...';
+
+  @override
+  String get templatesDomainAll => 'الكل';
+
+  @override
+  String get templatesNoMatch => 'لا توجد قوالب مطابقة';
+
+  @override
+  String get templatesNotFoundTitle => 'لم يُعثَر على القالب';
+
+  @override
+  String get templatesNotFoundHeading => 'هذا القالب غير موجود';
+
+  @override
+  String templatesIdLabel(Object id) {
+    return 'المعرّف: $id';
+  }
+
+  @override
+  String get templatesSectionDescription => 'الوصف';
+
+  @override
+  String get templatesSectionWhy => 'لماذا هذا؟';
+
+  @override
+  String get templatesSectionContents => 'المحتويات';
+
+  @override
+  String get templatesSectionEvidence => 'الأساس العلمي';
+
+  @override
+  String get templatesUseCta => 'استخدام هذا القالب';
+
+  @override
+  String get templatesCustomizeFirst => 'التخصيص أولًا';
+
+  @override
+  String get templatesStartStepByStep => 'البدء خطوة بخطوة';
+
+  @override
+  String templatesSaveFailed(Object error) {
+    return 'تعذّر حفظ الروتين: $error';
+  }
+
+  @override
+  String templatesAddedToList(Object title) {
+    return '✓ أُضيف «$title» إلى قائمة روتيناتك';
+  }
+
+  @override
+  String get templatesPlayerTitle => 'خطوة بخطوة';
+
+  @override
+  String get templatesNoSteps => 'لا توجد خطوات في هذا القالب';
+
+  @override
+  String templatesPlayerProgress(Object title, Object current, Object total) {
+    return '$title · $current/$total';
+  }
+
+  @override
+  String templatesStepNumber(Object number) {
+    return 'الخطوة $number';
+  }
+
+  @override
+  String get templatesBack => 'رجوع';
+
+  @override
+  String get templatesFinishAddRoutine => 'إنهاء وإضافة إلى الروتين';
+
+  @override
+  String get templatesNextStep => 'الخطوة التالية';
+
+  @override
+  String templatesAddFailed(Object error) {
+    return 'تعذّرت الإضافة: $error';
+  }
+
+  @override
+  String get templatesUniversalTitle => 'المكتبة';
+
+  @override
+  String get templatesUniversalSearchHint =>
+      'ابحث في القوالب والتحاليل والبروتوكولات…';
+
+  @override
+  String get templatesUniversalEmptyCategory => 'لا يوجد محتوى في هذه الفئة';
+
+  @override
+  String get categoriesTitle => 'الفئات';
+
+  @override
+  String get categoriesArchive => 'الأرشيف';
+
+  @override
+  String get categoriesEmptyTitle => 'لا توجد فئات بعد';
+
+  @override
+  String get categoriesEmptyMessage => 'أضف فئتك الأولى للبدء.';
+
+  @override
+  String get categoriesSearchHint => 'البحث في الفئات';
+
+  @override
+  String get categoriesNoMatchTitle => 'لا توجد مطابقة';
+
+  @override
+  String get categoriesNoMatchMessage => 'جرّب بحثًا مختلفًا.';
+
+  @override
+  String get categoriesInactive => 'غير نشط';
+
+  @override
+  String get categoriesBuiltIn => 'مدمج';
+
+  @override
+  String get categoriesUnarchived => 'أُزيلت الفئة من الأرشيف';
+
+  @override
+  String get categoriesArchived => 'تمت أرشفة الفئة';
+
+  @override
+  String get categoriesActionFailed => 'فشل الإجراء';
+
+  @override
+  String get categoriesLoadFailedTitle => 'تعذّر تحميل الفئات';
+
+  @override
+  String get categoriesTryAgain => 'يرجى المحاولة مجددًا.';
+
+  @override
+  String get categoriesNewCategory => 'فئة جديدة';
+
+  @override
+  String get categoriesFieldTitle => 'العنوان';
+
+  @override
+  String get categoriesFieldType => 'النوع';
+
+  @override
+  String get categoriesTypeBoolean => 'منطقي (منجز / غير منجز)';
+
+  @override
+  String get categoriesTypeNumeric => 'عددي (كغ، دقيقة، ₺، عدد)';
+
+  @override
+  String get categoriesTypeText => 'نص';
+
+  @override
+  String get categoriesTypeScale => 'مقياس (1–10، 0–5)';
+
+  @override
+  String get categoriesFieldUnit => 'وحدة القياس';
+
+  @override
+  String get categoriesFieldMin => 'الحد الأدنى';
+
+  @override
+  String get categoriesFieldMax => 'الحد الأقصى';
+
+  @override
+  String get categoriesFieldColor => 'اللون';
+
+  @override
+  String get categoriesFieldIcon => 'الأيقونة';
+
+  @override
+  String get categoriesCancel => 'إلغاء';
+
+  @override
+  String get categoriesCreate => 'إنشاء';
+
+  @override
+  String get categoriesNameRequired => 'الاسم مطلوب';
+
+  @override
+  String get categoriesNameTaken => 'الاسم مستخدم بالفعل';
+
+  @override
+  String get categoriesCreated => 'تم إنشاء الفئة';
+
+  @override
+  String get categoriesCreateFailed => 'تعذّر إنشاء الفئة';
+
+  @override
+  String get categoriesTypeShortBoolean => 'منطقي';
+
+  @override
+  String get categoriesTypeShortScale => 'مقياس';
+
+  @override
+  String get categoriesTypeShortNumeric => 'عددي';
+
+  @override
+  String get categoriesDetailFallback => 'الفئة';
+
+  @override
+  String get categoriesNotFound => 'لم يُعثَر على الفئة';
+
+  @override
+  String categoriesDetailHeader(Object title) {
+    return 'الفئة · $title';
+  }
+
+  @override
+  String get categoriesSectionDetails => 'التفاصيل';
+
+  @override
+  String get categoriesActive => 'نشط';
+
+  @override
+  String get categoriesSave => 'حفظ';
+
+  @override
+  String get categoriesSectionLogs => 'سجلات الإدخال';
+
+  @override
+  String get categoriesNoEntries => 'لا توجد سجلات بعد.';
+
+  @override
+  String get categoriesSectionPlans => 'الخطط';
+
+  @override
+  String get categoriesAddPlan => 'إضافة خطة';
+
+  @override
+  String get categoriesNoPlans => 'لا توجد خطط بعد.';
+
+  @override
+  String get categoriesYes => 'نعم';
+
+  @override
+  String get categoriesNo => 'لا';
+
+  @override
+  String categoriesSourceLabel(Object source) {
+    return 'المصدر: $source';
+  }
+
+  @override
+  String get categoriesFilterAll => 'الكل';
+
+  @override
+  String get categoriesCadenceDaily => 'يومي';
+
+  @override
+  String get categoriesCadenceWeekly => 'أسبوعي';
+
+  @override
+  String get categoriesCadenceMonthly => 'شهري';
+
+  @override
+  String get categoriesCadenceYearly => 'سنوي';
+
+  @override
+  String get categoriesFilterWithNotes => 'مع ملاحظات';
+
+  @override
+  String get categoriesFilterRecent => 'الأحدث';
+
+  @override
+  String get categoriesFilter7d => '7 أيام';
+
+  @override
+  String get categoriesFilter30d => '30 يومًا';
+
+  @override
+  String get categoriesFilter90d => '90 يومًا';
+
+  @override
+  String get categoriesSummaryCount => 'السجلات';
+
+  @override
+  String get categoriesSummaryTotal => 'الإجمالي';
+
+  @override
+  String get categoriesSummaryAvg => 'المتوسط';
+
+  @override
+  String get categoriesNewEntry => 'سجل جديد';
+
+  @override
+  String get categoriesEditEntry => 'تعديل السجل';
+
+  @override
+  String get categoriesPickDate => 'اختيار التاريخ';
+
+  @override
+  String get categoriesCompleted => 'مكتملة';
+
+  @override
+  String get categoriesFieldNote => 'ملاحظة';
+
+  @override
+  String get categoriesFieldSource => 'المصدر';
+
+  @override
+  String get categoriesDeleteConfirmTitle => 'هل تريد حذف الفئة؟';
+
+  @override
+  String get categoriesDeleteConfirmBody =>
+      'ستُحذف جميع السجلات ضمن هذه الفئة.';
+
+  @override
+  String get categoriesDelete => 'حذف';
+
+  @override
+  String get categoriesNewPlan => 'خطة جديدة';
+
+  @override
+  String get categoriesEditPlan => 'تعديل الخطة';
+
+  @override
+  String get categoriesFieldCadence => 'التكرار';
+
+  @override
+  String get categoriesFieldDetailOptional => 'التفاصيل (اختياري)';
+
+  @override
+  String get categoriesDeletePlanTitle => 'هل تريد حذف الخطة؟';
+
+  @override
+  String get categoriesDeletePlanBody => 'ستُحذف هذه الخطة نهائيًا.';
+
+  @override
+  String onboardingStepOf(Object step, Object total) {
+    return 'الخطوة $step من $total';
+  }
+
+  @override
+  String get onboardingBack => 'رجوع';
+
+  @override
+  String get onboardingContinue => 'متابعة';
+
+  @override
+  String get onboardingInitialize => 'تهيئة LifeOS';
+
+  @override
+  String get onboardingOptionalSuffix => '(اختياري)';
+
+  @override
+  String get onboardingStepActorTitle => 'الشخص';
+
+  @override
+  String get onboardingStepActorSubtitle =>
+      'قياساتك الحيوية هي الأساس لكل مقياس يحسبه LifeOS.';
+
+  @override
+  String get onboardingGenderLabel => 'الجنس';
+
+  @override
+  String get onboardingGenderMale => 'ذكر';
+
+  @override
+  String get onboardingGenderFemale => 'أنثى';
+
+  @override
+  String get onboardingAgeLabel => 'العمر';
+
+  @override
+  String get onboardingUnitYears => 'سنوات';
+
+  @override
+  String get onboardingHeightLabel => 'الطول';
+
+  @override
+  String get onboardingUnitCm => 'سم';
+
+  @override
+  String get onboardingUnitFt => 'قدم';
+
+  @override
+  String get onboardingWeightLabel => 'الوزن';
+
+  @override
+  String get onboardingUnitKg => 'كغ';
+
+  @override
+  String get onboardingUnitLb => 'رطل';
+
+  @override
+  String get onboardingStepEngineTitle => 'المحرك';
+
+  @override
+  String get onboardingStepEngineSubtitle =>
+      'الحالات الصحية الحالية والأدوية والمكمّلات — تُستخدَم لجعل نصائح الذكاء الاصطناعي آمنة ومناسبة لك.';
+
+  @override
+  String get onboardingConditionsLabel => 'الحالات الطبية';
+
+  @override
+  String get onboardingConditionsHint => 'مثل الربو وارتفاع ضغط الدم';
+
+  @override
+  String get onboardingMedicationsLabel => 'الأدوية الحالية';
+
+  @override
+  String get onboardingMedicationNamePlaceholder => 'اسم الدواء';
+
+  @override
+  String get onboardingMedicationDosePlaceholder => 'الجرعة (مثل 10 ملغ)';
+
+  @override
+  String get onboardingMedicationFreqPlaceholder => 'التكرار (مثل مرة يوميًا)';
+
+  @override
+  String get onboardingSupplementsLabel => 'المكمّلات';
+
+  @override
+  String get onboardingSupplementNamePlaceholder => 'اسم المكمّل';
+
+  @override
+  String get onboardingSupplementDosePlaceholder =>
+      'الجرعة (مثل 1000 وحدة دولية)';
+
+  @override
+  String get onboardingSupplementFreqPlaceholder => 'التكرار (مثل يوميًا)';
+
+  @override
+  String get onboardingAllergiesLabel => 'الحساسية';
+
+  @override
+  String get onboardingAllergiesHint => 'مثل الفول السوداني والبنسلين';
+
+  @override
+  String get onboardingStepMotionTitle => 'الحركة';
+
+  @override
+  String get onboardingStepMotionSubtitle =>
+      'حدّد مستوى نشاطك الأساسي والأيام التي تتمرّن فيها بانتظام.';
+
+  @override
+  String get onboardingActivityLevelLabel => 'مستوى النشاط';
+
+  @override
+  String get onboardingActivitySedentary => 'قليل الحركة';
+
+  @override
+  String get onboardingActivitySedentaryDesc => 'عمل مكتبي وجلوس معظم الوقت.';
+
+  @override
+  String get onboardingActivityLight => 'نشاط خفيف';
+
+  @override
+  String get onboardingActivityLightDesc =>
+      'من جلسة إلى ثلاث جلسات خفيفة أسبوعيًا.';
+
+  @override
+  String get onboardingActivityModerate => 'نشاط متوسط';
+
+  @override
+  String get onboardingActivityModerateDesc =>
+      'من ثلاث إلى خمس جلسات متوسطة أسبوعيًا.';
+
+  @override
+  String get onboardingActivityVery => 'نشاط مرتفع';
+
+  @override
+  String get onboardingActivityVeryDesc => 'ست جلسات مكثفة أسبوعيًا فأكثر.';
+
+  @override
+  String get onboardingActivitySuper => 'نشاط مرتفع جدًا';
+
+  @override
+  String get onboardingActivitySuperDesc => 'رياضي / عمل بدني.';
+
+  @override
+  String get onboardingWorkoutDaysLabel => 'أيام التمرين';
+
+  @override
+  String get onboardingDayMon => 'اثن';
+
+  @override
+  String get onboardingDayTue => 'ثلا';
+
+  @override
+  String get onboardingDayWed => 'أرب';
+
+  @override
+  String get onboardingDayThu => 'خمي';
+
+  @override
+  String get onboardingDayFri => 'جمع';
+
+  @override
+  String get onboardingDaySat => 'سبت';
+
+  @override
+  String get onboardingDaySun => 'أحد';
+
+  @override
+  String get onboardingStepRechargeTitle => 'إعادة الشحن';
+
+  @override
+  String get onboardingStepRechargeSubtitle =>
+      'النوم الجيد أساس جميع المقاييس الأخرى.';
+
+  @override
+  String get onboardingSleepTargetLabel => 'مدة النوم المستهدفة';
+
+  @override
+  String get onboardingUnitHours => 'ساعة';
+
+  @override
+  String get onboardingScheduleLabel => 'الجدول';
+
+  @override
+  String get onboardingBedtimeLabel => 'موعد النوم';
+
+  @override
+  String get onboardingWakeUpLabel => 'الاستيقاظ';
+
+  @override
+  String get onboardingStepNorthStarTitle => 'البوصلة';
+
+  @override
+  String get onboardingStepNorthStarSubtitle => 'اختر اتجاهك؛ وسنحسب الباقي.';
+
+  @override
+  String get onboardingGoalLose => 'خسارة';
+
+  @override
+  String get onboardingGoalLoseDesc =>
+      'عجز مستمر في السعرات مع الحفاظ على الكتلة الخالية من الدهون.';
+
+  @override
+  String get onboardingGoalMaintain => 'الحفاظ على الوزن';
+
+  @override
+  String get onboardingGoalMaintainDesc =>
+      'وزن ثابت مع التركيز على الأداء والتعافي.';
+
+  @override
+  String get onboardingGoalGain => 'زيادة';
+
+  @override
+  String get onboardingGoalGainDesc => 'فائض يهدف إلى تضخّم العضلات.';
+
+  @override
+  String get onboardingDailyFuelLabel => 'وقودك اليومي';
+
+  @override
+  String onboardingDailyCalories(Object calories) {
+    return '$calories سعرة حرارية';
+  }
+
+  @override
+  String get onboardingBmrLabel => 'BMR';
+
+  @override
+  String get onboardingTdeeLabel => 'TDEE';
+
+  @override
+  String get onboardingProteinLabel => 'البروتين';
+
+  @override
+  String onboardingProteinGrams(Object grams) {
+    return '$grams غ';
+  }
+
+  @override
+  String get resetPasswordTitle => 'تعيين كلمة مرور جديدة';
+
+  @override
+  String get resetPasswordBody => 'أدخل كلمة مرور جديدة لحسابك.';
+
+  @override
+  String get resetPasswordSubmit => 'تحديث كلمة المرور';
+
+  @override
+  String get resetPasswordSuccess => 'تم تحديث كلمة مرورك.';
+
+  @override
+  String get resetPasswordFailed =>
+      'تعذّر تحديث كلمة المرور. يرجى المحاولة مجددًا.';
+
+  @override
+  String get authErrorOffline => 'أنت غير متصل. تحقّق من اتصالك وحاول مجددًا.';
+
+  @override
+  String get authErrorRateLimited =>
+      'محاولات كثيرة. انتظر قليلًا وحاول مجددًا.';
+
+  @override
+  String get authErrorEmailUnconfirmed =>
+      'أكّد بريدك الإلكتروني قبل تسجيل الدخول.';
+
+  @override
+  String get authErrorRecoveryExpired =>
+      'انتهت صلاحية رابط إعادة الضبط أو استُخدم بالفعل. اطلب رابطًا جديدًا.';
+
+  @override
+  String get authErrorSessionExpired => 'انتهت جلستك. سجّل الدخول مجددًا.';
+
+  @override
+  String get authErrorSessionChanged =>
+      'تغيّرت جلستك. افتح رابط إعادة ضبط جديدًا للمتابعة.';
+
+  @override
+  String get authErrorUnavailable => 'تعذّر إكمال هذا الطلب. حاول مجددًا.';
+
+  @override
+  String get onb2HeroTitle => 'ذكاء اصطناعي يرى حياتك كاملة.';
+
+  @override
+  String get onb2HeroQuote => 'تسجيل محلي. مزامنة سحابية اختيارية.';
+
+  @override
+  String get onb2Proof1T => 'سجلات محلية';
+
+  @override
+  String get onb2Proof1D =>
+      'احتفظ بسجلاتك اليومية على جهازك. المزامنة السحابية اختيارية.';
+
+  @override
+  String get onb2Proof2T => 'دون حساب';
+
+  @override
+  String get onb2Proof2D => 'دون بريد إلكتروني. استخدام كامل من اللحظة الأولى.';
+
+  @override
+  String get onb2Proof3T => 'ذكاء اصطناعي بموافقتك';
+
+  @override
+  String get onb2Proof3D =>
+      'عند إتاحة الذكاء الاصطناعي عبر الإنترنت، راجع النص المحدّد واسم المزوّد قبل الإرسال.';
+
+  @override
+  String get onb2Disclaimer =>
+      'LifeOS ليس تطبيقًا طبيًا؛ ولا يشخّص أو يعالج. الأنماط المعروضة ارتباطات وليست علاقات سببية.';
+
+  @override
+  String get onb2DisclaimerAck => 'فهمت';
+
+  @override
+  String get onb2Start => 'البدء';
+
+  @override
+  String get onboardingPhoneEnough =>
+      'لا تحتاج إلى ساعة ذكية؛ يعمل LifeOS بالكامل ببيانات هاتفك وما تسجّله يدويًا.';
+
+  @override
+  String get onboardingAhaExampleTag => 'مثال على الرؤى';
+
+  @override
+  String get onboardingAhaExampleInsight =>
+      'في الأسابيع التي يقل نومك فيها عن ست ساعات، يرتفع إنفاقك بنسبة 23%.';
+
+  @override
+  String get onboardingAhaExampleSubtitle =>
+      'يبحث LifeOS عن علاقات في البيانات التي تختار تسجيلها. هذا مثال توضيحي وليس تنبؤًا؛ ويتوقف العثور على نمط على توافر بيانات متداخلة كافية، ولا نضمن ظهوره.';
+
+  @override
+  String get onb2IntentTitle => 'ما الذي ترغب في تحسينه أكثر الآن؟';
+
+  @override
+  String get onb2IntentSub =>
+      'اختر مجالًا واحدًا؛ فمنه يبدأ توأمك. يمكنك تغييره لاحقًا دائمًا.';
+
+  @override
+  String get onb2IntentSleep => 'نوم أفضل';
+
+  @override
+  String get onb2IntentSleepD => 'الإيقاع والراحة';
+
+  @override
+  String get onb2IntentEnergy => 'طاقة أكبر';
+
+  @override
+  String get onb2IntentEnergyD => 'الحركة والتغذية';
+
+  @override
+  String get onb2IntentMoney => 'التحكّم في المال';
+
+  @override
+  String get onb2IntentMoneyD => 'الميزانية والادخار';
+
+  @override
+  String get onb2IntentFocus => 'التركيز والتعلّم';
+
+  @override
+  String get onb2IntentFocusD => 'العمل العميق';
+
+  @override
+  String get onb2IntentHabit => 'الانتظام في العادات';
+
+  @override
+  String get onb2IntentHabitD => 'الروتين وسلسلة الاستمرار';
+
+  @override
+  String get onb2IntentBalance => 'التوازن العام';
+
+  @override
+  String get onb2IntentBalanceD => 'قليل من كل شيء';
+
+  @override
+  String get onb2SkipForNow => 'التخطّي الآن';
+
+  @override
+  String get onb2Continue => 'متابعة';
+
+  @override
+  String get onb2ContextTitle => 'بضعة أسئلة خفيفة.';
+
+  @override
+  String get onb2ContextSub =>
+      'المعلومات الحساسة كالأدوية والقياسات الحيوية تأتي لاحقًا، عند استخدام الميزة للمرة الأولى.';
+
+  @override
+  String get onb2BedtimeQ => 'متى تخلد إلى النوم عادةً؟';
+
+  @override
+  String get onb2BedBefore22 => 'قبل 22:00';
+
+  @override
+  String get onb2BedAfter01 => 'بعد 01:00';
+
+  @override
+  String get onb2WakeQ => 'موعد الاستيقاظ المستهدف؟';
+
+  @override
+  String get onb2WakeVariable => 'متغيّر';
+
+  @override
+  String get onb2SleepTargetLabel => 'النوم المستهدف';
+
+  @override
+  String get onb2SkipStep => 'تخطّي';
+
+  @override
+  String get onb2TwinForming => 'يتكوّن توأمك.';
+
+  @override
+  String get onb2TwinFormingSub => 'نبني بداية واقعية من اختياراتك.';
+
+  @override
+  String get onb2SeedRoutineSub => 'ثلاث خطوات · يوميًا';
+
+  @override
+  String get onb2SeedTrackingT => 'التتبّع جاهز';
+
+  @override
+  String get onb2SeedTrackingD => 'الإضافة السريعة والإدخال اليدوي';
+
+  @override
+  String get onb2SeedInsightT => 'هدف الرؤية الأولى';
+
+  @override
+  String get onb2SeedInsightD => 'نمطك الأول بعد خمسة أيام من البيانات';
+
+  @override
+  String get onb2Ready => 'جاهز';
+
+  @override
+  String get onb2RoutineSleep => 'التهدئة المسائية';
+
+  @override
+  String get onb2RoutineEnergy => 'روتين الطاقة الصباحي';
+
+  @override
+  String get onb2RoutineMoney => 'سجل الإنفاق المسائي';
+
+  @override
+  String get onb2RoutineFocus => 'فترة تركيز عميق';
+
+  @override
+  String get onb2RoutineHabit => 'روتين يومي ثابت';
+
+  @override
+  String get onb2RoutineBalance => 'روتين التوازن المسائي';
+
+  @override
+  String get onb2FirstTouchTitle => 'لمسة واحدة لليوم.';
+
+  @override
+  String get onb2FirstTouchSub => 'سجّل الماء؛ فمن هنا يبدأ توأمك بالتعلّم.';
+
+  @override
+  String get onb2WaterCup => 'كوب ماء';
+
+  @override
+  String get onb2WaterHint => 'أضف ما تشربه · الهدف 2.5 لتر';
+
+  @override
+  String get onb2FirstLogCelebrate =>
+      'تُحفَظ الكمية التي اخترتها عند الضغط على «متابعة».';
+
+  @override
+  String get onb2WaterRecorded =>
+      'سُجّلت هذه الكمية. لن تضيفها المتابعة مرة أخرى.';
+
+  @override
+  String get onb2DoLater => 'سأفعل ذلك لاحقًا';
+
+  @override
+  String get onb2NotifTitle => 'هل تريد تذكيرًا بروتينك المسائي؟';
+
+  @override
+  String get onb2NotifSub =>
+      'بصوت مرشدك، مرة واحدة يوميًا كحد أقصى. عطّله في أي وقت.';
+
+  @override
+  String get onb2NotifPreviewApp => 'LifeOS · المرشد';
+
+  @override
+  String get onb2NotifPreviewBody =>
+      '«اقترب موعد التهدئة المسائية. هل أنت مستعد لإنهاء اليوم؟»';
+
+  @override
+  String get onb2NotifFootnote =>
+      'دون إزعاج. تذكير لطيف واحد في وقت روتينك فقط.';
+
+  @override
+  String get privacyHookPermissionMicro =>
+      'تُجدول التذكيرات على جهازك؛ ولا يغادره شيء يتعلق بها.';
+
+  @override
+  String get onb2NotifDecline => 'ليس الآن';
+
+  @override
+  String get onb2NotifAccept => 'ذكّرني';
+
+  @override
+  String get onb2PaywallTitle => 'تطبيق واحد للأمور الثلاثة؟';
+
+  @override
+  String get onb2PaywallSub =>
+      'الصحة والمال والتعلّم في مكان واحد. ابدأ بالخطة المجانية واستكشف خيارات Premium.';
+
+  @override
+  String get onb2FreeFeatures =>
+      'خمسة مجالات · إضافة سريعة · ملخّص أسبوعي · خمسة روتينات نشطة';
+
+  @override
+  String get onb2ProFeatures =>
+      'روتينات أكثر · ذكاء اصطناعي اختياري عبر الإنترنت عند إتاحته، بموافقة على نص كل طلب · أنماط عابرة للمجالات · ملخّصات شهرية';
+
+  @override
+  String get onb2ContinueFree => 'المتابعة مجانًا';
+
+  @override
+  String get onb2TryPro => 'استكشاف Premium';
+
+  @override
+  String get todayNowKickerRoutine => 'الآن · الروتين';
+
+  @override
+  String get todayNowKickerBreak => 'الآن · خذ نفسًا';
+
+  @override
+  String get todayNowKickerEvening => 'الآن · نهاية اليوم';
+
+  @override
+  String get todayNowMoodSub => 'تفقّد منتصف اليوم · عشر ثوانٍ';
+
+  @override
+  String get todayNowEveningTitle => 'احكِ يومك في خمس دقائق.';
+
+  @override
+  String get todayNowEveningSub => 'Z-Report · صوت أو نص';
+
+  @override
+  String get todayNowStartZ => 'بدء Z-Report';
+
+  @override
+  String get todayNowTomorrow => 'غدًا';
+
+  @override
+  String get todayNowComplete => 'إكمال';
+
+  @override
+  String get todayNowSnooze => 'لاحقًا';
+
+  @override
+  String get todayNowAllDone => 'أنجزت كل شيء لليوم — راقب النبض فقط.';
+
+  @override
+  String get todayNowTodayTag => 'اليوم';
+
+  @override
+  String get todaySectionPulse => 'نبض المجالات';
+
+  @override
+  String get todayArchiveRow => 'الأرشيف — الأيام السابقة';
+
+  @override
+  String get pw2Hero => 'الصحة والمال والتعلّم — توأم واحد.';
+
+  @override
+  String get pw2HeroSub =>
+      'تظل الخطة المجانية متاحة. يضيف Premium ميزات التحليل والاتصال.';
+
+  @override
+  String get pw2TableTitle => 'مقارنة واضحة';
+
+  @override
+  String get pw2RowDomains => 'تتبّع أساسي لخمسة مجالات';
+
+  @override
+  String get pw2RowQuickAdd => 'إضافة سريعة';
+
+  @override
+  String get pw2RowWeekly => 'ملخّص أسبوعي';
+
+  @override
+  String get pw2RowRoutines => 'الروتينات النشطة';
+
+  @override
+  String get pw2RowTrackers => 'متتبّعات مخصّصة';
+
+  @override
+  String get pw2RowAiJournal =>
+      'تحليل اختياري لليوميات بالذكاء الاصطناعي عبر الإنترنت، عند إتاحته';
+
+  @override
+  String get pw2RowCross => 'ارتباطات عابرة للمجالات';
+
+  @override
+  String get pw2RowHealth => 'HealthKit / Health Connect';
+
+  @override
+  String get pw2RowMonthly => 'ملخّص شهري';
+
+  @override
+  String get pw2RowVoiceZ => 'Z-Report صوتي';
+
+  @override
+  String get pw2RowAnalytics => 'تحليلات متقدمة';
+
+  @override
+  String get pw2RowSync => 'مزامنة المتتبّعات بين الأجهزة';
+
+  @override
+  String get pw2RowExport => 'تصدير البيانات';
+
+  @override
+  String get pw2TrialTitle => 'تجربة لمدة 14 يومًا · ما الذي يحدث ومتى';
+
+  @override
+  String get pw2TrialNoSurprise => 'دون مفاجآت. التواريخ واضحة.';
+
+  @override
+  String get pw2TrialN1T => 'اليوم · وصول كامل';
+
+  @override
+  String pw2TrialN1D(Object date) {
+    return '$date · جميع ميزات Pro';
+  }
+
+  @override
+  String get pw2TrialN2T => 'اليوم 12 · ما زالت مجانية';
+
+  @override
+  String pw2TrialN2D(Object date) {
+    return '$date · بقي يومان — ألغِ في أي وقت من المتجر';
+  }
+
+  @override
+  String get pw2TrialN3T => 'اليوم 14 · تبدأ الفوترة';
+
+  @override
+  String pw2TrialN3D(Object date) {
+    return '$date · يُحصّل المتجر الرسوم ما لم تُلغِ';
+  }
+
+  @override
+  String get pw2TrialCta => 'جرّب مجانًا لمدة 14 يومًا';
+
+  @override
+  String get pw2OfferConfirmationNote =>
+      'قبل التأكيد، يعرض المتجر السعر وشروط الفوترة وأي عرض متاح لك.';
+
+  @override
+  String get pw2GoPro => 'الترقية إلى Premium';
+
+  @override
+  String get pw2GoPlus => 'الترقية إلى Plus';
+
+  @override
+  String pw2PriceCaption(Object price) {
+    return '$price/شهر · يتجدّد تلقائيًا · الإلغاء في أي وقت';
+  }
+
+  @override
+  String pw2PriceCaptionYearly(Object price) {
+    return '$price/سنة · يتجدّد تلقائيًا · الإلغاء في أي وقت';
+  }
+
+  @override
+  String get pw2PeriodMonthly => 'شهري';
+
+  @override
+  String get pw2PeriodYearly => 'سنوي';
+
+  @override
+  String pw2YearlySavings(Object percent) {
+    return 'وفّر $percent%';
+  }
+
+  @override
+  String get pw2YearlyTrialNote =>
+      'تنطبق التجربة المجانية على الخطط الشهرية؛ وتبدأ الخطة السنوية فورًا.';
+
+  @override
+  String get pw2NoTrialNote =>
+      'لا تتوافر تجربة لهذا المنتج؛ لكن الخطة المجانية كاملة وغير محدودة دائمًا. جرّبها أولًا إن أردت.';
+
+  @override
+  String get pw2StoreFailMsg =>
+      'تعذّر الوصول إلى المتجر. لم تُحمَّل الأسعار؛ تحقّق من اتصالك.';
+
+  @override
+  String get pw2CtaWaitsPrice => 'يتفعّل بعد تحميل السعر';
+
+  @override
+  String get pw2FreeWorks =>
+      'تعمل الخطة المجانية دائمًا بكامل ميزاتها، إلى الأبد؛ حتى إذا تعذّر تحميل الأسعار.';
+
+  @override
+  String get pw2FreePrice => '₺0';
+
+  @override
+  String get privacyHook5 =>
+      'لا تفعّل خطتك المزامنة السحابية. تُدار الاتصالات الاختيارية بشكل منفصل في إعداداتك.';
+
+  @override
+  String get paywallFreeTierPromise =>
+      'لن تُسحَب منك الخطة المجانية؛ ما هو مجاني اليوم يبقى مجانيًا.';
+
+  @override
+  String get twinStateEmpty =>
+      'ما زلنا في بداية التعارف. سأصبح أدقّ كلما زوّدتني بالمعلومات.';
+
+  @override
+  String get twinStateSparse => 'بدأتُ أتشكّل — بضعة أيام أخرى.';
+
+  @override
+  String get twinStateRich => 'أعرفك جيدًا الآن. هل تريد أن تسأل عن شيء؟';
+
+  @override
+  String get twinStateDormant => 'أنا هنا وسأنتظر. عُد عندما تكون مستعدًا.';
+
+  @override
+  String get twinLabel => 'توأمك';
+
+  @override
+  String get healthConnectTitle => 'اربط بياناتك الصحية';
+
+  @override
+  String healthConnectBody(String source) {
+    return 'اقرأ ما تسمح به من بيانات الخطوات والنوم والنبض والتمارين من $source. تتحكّم في الوصول من إعدادات الصحة على جهازك.';
+  }
+
+  @override
+  String get healthConnectCta => 'ربط';
+
+  @override
+  String get healthConnectConnected => 'متصل';
+
+  @override
+  String get healthConnectAppleRequestCompleted => 'اكتمل طلب الوصول';
+
+  @override
+  String get healthConnectAppleReadAccessHint =>
+      'أدِر صلاحية القراءة في Apple Health. لا يستطيع LifeOS التحقّق من أنواع البيانات التي سمحت بها.';
+
+  @override
+  String get healthConnectSyncNow => 'المزامنة الآن';
+
+  @override
+  String get healthConnectSyncing => 'جارٍ المزامنة…';
+
+  @override
+  String healthConnectStepsToday(String steps) {
+    return 'خطوات اليوم: $steps';
+  }
+
+  @override
+  String get healthConnectDenied =>
+      'يلزم إذن — فعّل الوصول إلى البيانات الصحية في الإعدادات.';
+
+  @override
+  String get healthPhoneEnough =>
+      'لا تملك جهازًا قابلًا للارتداء؟ يعمل LifeOS بالكامل بهاتفك وحده.';
+
+  @override
+  String get privacyHook2 =>
+      'تتبّع الصحة والعادات والروتينات في مكان واحد. الوصول إلى البيانات الصحية والمزامنة السحابية اختياريان؛ وتعتمد الميزات المتاحة على جهازك والأذونات.';
+
+  @override
+  String get healthSourceApple => 'Apple Health';
+
+  @override
+  String get healthSourceAndroid => 'Health Connect';
+
+  @override
+  String get routinesTodayHealthTrackedTooltip =>
+      'اكتمل تلقائيًا من بياناتك الصحية';
+
+  @override
+  String get healthCoachEmpty => 'يبدأ مدرّبك بالتحدث هنا مع تسجيلك للبيانات.';
+
+  @override
+  String get healthReadinessEmptyHint =>
+      'اربط Apple Health أو أضف سجلًا؛ فتُبنى هنا درجة استعدادك ومقاييسك من بياناتك الحقيقية.';
+
+  @override
+  String get healthEmptyToday =>
+      'لا توجد سجلات اليوم. تظهر سجلات يومك هنا كلما أضفتها.';
+
+  @override
+  String get healthEmptyWorkout => 'لم تُسجَّل تمارين بعد.';
+
+  @override
+  String get healthEmptyNutrition => 'لم تُسجَّل وجبات بعد.';
+
+  @override
+  String get healthEmptySleep => 'لم يُسجَّل نوم بعد.';
+
+  @override
+  String get healthEmptyMedication => 'لم تُسجَّل أدوية أو مكمّلات بعد.';
+
+  @override
+  String get healthEmptyBloodwork => 'لم تُسجَّل تحاليل مخبرية بعد.';
+
+  @override
+  String healthPillMinutesKcal(Object kcal, Object minutes) {
+    return '$minutes دقيقة · $kcal سعرة حرارية';
+  }
+
+  @override
+  String healthPillMacros(Object c, Object f, Object p) {
+    return 'بروتين $p · كربوهيدرات $c · دهون $f';
+  }
+
+  @override
+  String healthPillSleepDuration(Object hours, Object minutes) {
+    return 'نوم $hours ساعة و$minutes دقيقة';
+  }
+
+  @override
+  String get healthHubWorkoutLogTitle => 'تسجيل تمرين';
+
+  @override
+  String get healthHubWorkoutLogSub =>
+      'جلسة قوة أو تمارين قلب مع المدة والسعرات';
+
+  @override
+  String get healthHubNutritionLogTitle => 'تسجيل وجبة';
+
+  @override
+  String get healthHubNutritionLogSub =>
+      'وجبة مع السعرات والمغذّيات الكبرى — دون تقديرات';
+
+  @override
+  String get healthEmptyMeasurementHistory => 'لم تُسجَّل قياسات بعد.';
+
+  @override
+  String get healthEmptyLogCta => 'إضافة سجل';
+
+  @override
+  String get chronicTitle => 'تتبّع الحالات المزمنة';
+
+  @override
+  String get chronicIntro =>
+      'لمن يتتبّع الأدوية أو القياسات أو التحاليل بانتظام — كل شيء في مكان واحد.';
+
+  @override
+  String chronicMedsCount(String count) {
+    return 'الأدوية الحالية: $count';
+  }
+
+  @override
+  String get chronicEmptyMeds => 'لا توجد أدوية حالية بعد. اضغط لإضافة دواء.';
+
+  @override
+  String chronicMeasurementsLast(String date) {
+    return 'آخر قياس: $date';
+  }
+
+  @override
+  String get chronicEmptyMeasurements =>
+      'لم تُسجَّل قياسات بعد. اضغط لإضافة قياس.';
+
+  @override
+  String chronicBloodworkSummary(String count, String date) {
+    return 'التحاليل المسجّلة: $count · الأحدث: $date';
+  }
+
+  @override
+  String get chronicEmptyBloodwork =>
+      'لم تُسجَّل تحاليل مخبرية بعد. اضغط لإضافة أول تحليل.';
+
+  @override
+  String get healthChronicRowTitle => 'تتبّع الحالات المزمنة';
+
+  @override
+  String get healthChronicRowSub =>
+      'تتبّع أدويتك وقياساتك وتحاليلك في مكان واحد';
+
+  @override
+  String get educationMentorEmpty => 'يبدأ مرشدك بالتحدث هنا مع تسجيل دراستك.';
+
+  @override
+  String get educationMentorRoleTag => 'المرشد';
+
+  @override
+  String get educationHeroEmptyHint =>
+      'يُبنى إجمالي الأسبوع والتفصيل اليومي هنا مع تسجيل وقت الدراسة.';
+
+  @override
+  String get educationEmptyToday => 'لم تُسجَّل دراسة اليوم.';
+
+  @override
+  String get educationEmptyCourses => 'لم تضف أي دورات بعد.';
+
+  @override
+  String get educationEmptyBooks => 'لم تضف أي كتب بعد.';
+
+  @override
+  String get educationEmptyPomodoro => 'لا توجد جلسات بومودورو بعد.';
+
+  @override
+  String get educationEmptyPlan => 'لا توجد خطة أسبوعية بعد.';
+
+  @override
+  String get educationEmptyReview =>
+      'تحتاج المراجعة إلى بيانات دراسة لبضعة أيام على الأقل.';
+
+  @override
+  String get educationEmptyAddCta => 'إضافة مهمة / قالب';
+
+  @override
+  String get miscVehicleEmpty =>
+      'لم تضف مركبة بعد. أضف واحدة لتتبّع الوقود والصيانة والتكاليف في مكان واحد.';
+
+  @override
+  String get miscVehicleEmptyCta => 'إضافة مركبة';
+
+  @override
+  String get healthBloodworkEmpty =>
+      'لم تُضَف تحاليل مخبرية بعد. عند إدخال نتائجك، تظهر هنا المؤشرات والنطاقات المرجعية والاتجاهات.';
+
+  @override
+  String get healthVitalsEmptyMessage =>
+      'ستظهر مؤشراتك الحيوية هنا بعد ربط Apple Health أو Health Connect، أو مع تسجيل البيانات.';
+
+  @override
+  String get healthBodyMeasurementsEmpty =>
+      'لا توجد قياسات جسم بعد. بعد تسجيل قياسك الأول، تظهر هنا اتجاهات الوزن والخصر ودهون الجسم والعضلات.';
+
+  @override
+  String get weeklyEssenceEmpty =>
+      'لا توجد بيانات كافية للملخّص الأسبوعي بعد. مع تتبّع المزاج والتركيز والعادات، تظهر خلاصة أسبوعك هنا.';
+
+  @override
+  String get weeklyReflectionEmpty =>
+      'لا يوجد تأمل ذاتي بعد. يظهر ملخّص أسبوعي هنا بعد تراكم سجلات يوميات كافية.';
+
+  @override
+  String get mealBreakfast => 'الإفطار';
+
+  @override
+  String get mealLunch => 'الغداء';
+
+  @override
+  String get mealDinner => 'العشاء';
+
+  @override
+  String get mealSnack => 'وجبة خفيفة';
+
+  @override
+  String get mealPreWorkout => 'قبل التمرين';
+
+  @override
+  String get mealPostWorkout => 'بعد التمرين';
+
+  @override
+  String get healthLogWorkoutTitle => 'تسجيل تمرين';
+
+  @override
+  String get healthLogCardioTitle => 'تسجيل تمارين قلب';
+
+  @override
+  String get healthLogMealTitle => 'تسجيل وجبة';
+
+  @override
+  String get healthLogVitalTitle => 'تسجيل قياس';
+
+  @override
+  String get healthLogSheetSubtitle =>
+      'يُحفَظ ما تدخله فقط؛ ولا تُقدَّر أي قيم.';
+
+  @override
+  String get healthFieldName => 'الاسم (اختياري)';
+
+  @override
+  String get healthFieldDurationMin => 'المدة (دقائق)';
+
+  @override
+  String get healthFieldCaloriesKcal => 'السعرات (سعرة حرارية)';
+
+  @override
+  String get healthFieldActivityName => 'النشاط';
+
+  @override
+  String get healthFieldDistanceKm => 'المسافة (كم، اختياري)';
+
+  @override
+  String get healthFieldProteinG => 'البروتين (غ)';
+
+  @override
+  String get healthFieldCarbsG => 'الكربوهيدرات (غ)';
+
+  @override
+  String get healthFieldFatG => 'الدهون (غ)';
+
+  @override
+  String get healthFieldValue => 'القيمة';
+
+  @override
+  String get healthLogSave => 'حفظ';
+
+  @override
+  String get healthLogPositiveNumber => 'أدخل رقمًا أكبر من صفر';
+
+  @override
+  String get healthLogSavedSnack => 'تم الحفظ';
+
+  @override
+  String get healthLogFailedSnack =>
+      'تعذّر الحفظ — لم يُكتَب شيء. حاول مجددًا.';
+
+  @override
+  String get commonNotSavedSnack =>
+      'تعذّر التطبيق — لم يتغيّر شيء. حاول مجددًا.';
+
+  @override
+  String get healthVitalRestingHr => 'معدل ضربات القلب في الراحة';
+
+  @override
+  String get healthVitalSystolic => 'الضغط الانقباضي';
+
+  @override
+  String get healthVitalDiastolic => 'الضغط الانبساطي';
+
+  @override
+  String get healthTrainingTypeHiit => 'HIIT';
+
+  @override
+  String get healthTrainingTypeMobility => 'تحسين الحركة';
+
+  @override
+  String get healthTrainingTypeOther => 'أخرى';
+
+  @override
+  String healthTrainingSessionsCount(int count, int minutes) {
+    return 'عدد الجلسات: $count · $minutes دقيقة';
+  }
+
+  @override
+  String get healthBodyCompAllMeasurements => 'جميع القياسات';
+
+  @override
+  String healthBodyCompLatest(String date) {
+    return 'الأحدث: $date';
+  }
+
+  @override
+  String get healthStatWaist => 'الخصر';
+
+  @override
+  String healthMealsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count وجبة',
+      many: '$count وجبة',
+      few: '$count وجبات',
+      two: 'وجبتان',
+      one: 'وجبة واحدة',
+      zero: 'لا وجبات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weeklyRangeLabel(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String get weeklyPrevWeek => 'الأسبوع السابق';
+
+  @override
+  String get weeklyNextWeek => 'الأسبوع التالي';
+
+  @override
+  String get weeklyMetricSleep => 'متوسط النوم';
+
+  @override
+  String get weeklyMetricWater => 'الماء';
+
+  @override
+  String get weeklyMetricFocus => 'وقت التركيز';
+
+  @override
+  String get monthlySummarySection => 'ملخّص الشهر';
+
+  @override
+  String get weeklyMetricHabits => 'العادات';
+
+  @override
+  String weeklyValueCompletions(int count) {
+    return 'مرات الإكمال: $count';
+  }
+
+  @override
+  String get weeklyMetricRoutines => 'إكمال الروتين';
+
+  @override
+  String get weeklyMetricAlignment => 'التوافق';
+
+  @override
+  String get weeklyMetricJournal => 'سجلات اليوميات';
+
+  @override
+  String weeklyValueHours(String hours) {
+    return '$hours س';
+  }
+
+  @override
+  String weeklyValueLiters(String liters) {
+    return '$liters لتر';
+  }
+
+  @override
+  String weeklyValuePercent(int pct) {
+    return '$pct%';
+  }
+
+  @override
+  String weeklyValueScore(int score) {
+    return '$score/100';
+  }
+
+  @override
+  String weeklyInsightRange(String start, String end) {
+    return 'من الملاحظات بين $start و$end';
+  }
+
+  @override
+  String get lifeFreedomEmptyMessage =>
+      'يستند محاكي الاستقلال المالي إلى بيانات صافي ثروتك وادخارك الفعلية. أضف أصولك ومدّخراتك الشهرية في قسم المال؛ وسترى هنا موعد وصولك إلى الاستقلال المالي.';
+
+  @override
+  String get lifeProjectMilestonesEmpty =>
+      'لا توجد محطات بعد. عدّل هذا المشروع لإضافة أهدافك.';
+
+  @override
+  String get lifeProjectResourcesEmpty =>
+      'لا توجد موارد بعد. أضف للمشروع موارد كالميزانية والوقت.';
+
+  @override
+  String lifeProjectDeadline(String date) {
+    return 'الموعد النهائي: $date';
+  }
+
+  @override
+  String get alignSuggestPushTask => 'أنجز مهمة أساسية واحدة.';
+
+  @override
+  String get alignSuggestFixPhysical => 'حسّن روتينك البدني.';
+
+  @override
+  String get alignSuggestControlSpending => 'تحكّم في إنفاقك.';
+
+  @override
+  String get alignSuggestLogGoals => 'سجّل شيئًا يخدم أهدافك طويلة الأمد.';
+
+  @override
+  String get alignSuggestImproveSleep => 'حسّن جودة نومك.';
+
+  @override
+  String get alignSuggestSolidDiscipline => 'انضباط قوي اليوم.';
+
+  @override
+  String get alignSuggestStartLogging =>
+      'سجّل شيئًا واحدًا اليوم؛ فتبدأ درجتك مما تسجّله فعليًا.';
+
+  @override
+  String get alignNoDataYet => 'لا توجد بيانات بعد';
+
+  @override
+  String lifeAlignmentScaleCaption(String score) {
+    return '1 — بعيد عن المسار · 10 — متوافق تمامًا · اليوم $score';
+  }
+
+  @override
+  String get profileChronicDiabetes => 'السكري';
+
+  @override
+  String get profileChronicHypertension => 'ارتفاع ضغط الدم';
+
+  @override
+  String get profileChronicAsthma => 'الربو';
+
+  @override
+  String get profileChronicHeart => 'حالة قلبية';
+
+  @override
+  String get profileChronicThyroid => 'الغدة الدرقية';
+
+  @override
+  String get profileChronicOther => 'أخرى';
+
+  @override
+  String get profileFieldSelectPlaceholder => 'اختيار...';
+
+  @override
+  String get backupTitle => 'النسخ الاحتياطي والاستعادة';
+
+  @override
+  String get backupLoadingTitle => 'جارٍ التحميل';
+
+  @override
+  String get backupLoadingMessage => 'جارٍ تحضير أدوات النسخ الاحتياطي...';
+
+  @override
+  String get backupToolsUnavailable => 'أدوات النسخ الاحتياطي غير متاحة';
+
+  @override
+  String get backupSectionBackup => 'نسخة احتياطية';
+
+  @override
+  String get backupPartialScopeNotice =>
+      'يشمل فقط فئات المتتبّعات وسجلاتها وخططها واليوميات وسجلات الحذف. لا يشمل قواعد بيانات الوحدات أو بيانات التطبيق الأخرى. هذه ليست نسخة احتياطية كاملة من LifeOS.';
+
+  @override
+  String get backupLocalFileNotice =>
+      'ملف JSON المُصدَّر غير مشفّر. يُحفَظ داخل LifeOS على هذا الجهاز؛ ولا تشارك هذه الشاشة الملفات أو تنقلها إلى iCloud أو Google Drive. قد يؤدي إلغاء تثبيت التطبيق أو فقدان الجهاز إلى إزالة هذه النسخة.';
+
+  @override
+  String get backupExportToFile => 'تصدير نسخة احتياطية إلى ملف';
+
+  @override
+  String backupExportedTo(String path) {
+    return 'تم التصدير إلى $path';
+  }
+
+  @override
+  String backupLastExport(String path) {
+    return 'آخر تصدير: $path';
+  }
+
+  @override
+  String backupExportedAt(String dateTime) {
+    return 'وقت التصدير: $dateTime';
+  }
+
+  @override
+  String get backupSectionRestore => 'استعادة';
+
+  @override
+  String get backupRestoreMode => 'وضع الاستعادة';
+
+  @override
+  String get backupModeReplace => 'استبدال';
+
+  @override
+  String get backupModeMerge => 'دمج';
+
+  @override
+  String get backupMergeComingSoon => 'الدمج قريبًا.';
+
+  @override
+  String get backupFilePickerUnsupported => 'منتقي الملفات غير مدعوم بعد';
+
+  @override
+  String get backupChooseFile => 'اختيار ملف النسخة الاحتياطية';
+
+  @override
+  String get backupPasteFilePath => 'لصق مسار الملف';
+
+  @override
+  String get backupLoadPreview => 'تحميل المعاينة';
+
+  @override
+  String get backupReplaceWarning =>
+      'سيؤدي الاستبدال إلى الكتابة فوق البيانات المحلية.';
+
+  @override
+  String get backupRestoreButton => 'استعادة النسخة الاحتياطية';
+
+  @override
+  String get backupPreviewTitle => 'معاينة';
+
+  @override
+  String backupPreviewSchema(String version) {
+    return 'المخطّط: $version';
+  }
+
+  @override
+  String backupPreviewExportedAt(String date) {
+    return 'وقت التصدير: $date';
+  }
+
+  @override
+  String backupPreviewCategories(int count) {
+    return 'الفئات: $count';
+  }
+
+  @override
+  String backupPreviewEntries(int count) {
+    return 'السجلات: $count';
+  }
+
+  @override
+  String backupPreviewPlans(int count) {
+    return 'الخطط: $count';
+  }
+
+  @override
+  String backupPreviewNotes(int count) {
+    return 'سجلات اليوميات: $count';
+  }
+
+  @override
+  String backupPreviewSkippedInvalid(int count) {
+    return 'المدخلات غير الصالحة المتخطّاة: $count';
+  }
+
+  @override
+  String get backupRestoreDialogTitle => 'هل تريد استعادة النسخة الاحتياطية؟';
+
+  @override
+  String get backupRestoreDialogBody =>
+      'سيستبدل هذا البيانات المحلية. تأكّد من وجود نسخة احتياطية آمنة.';
+
+  @override
+  String get backupCancel => 'إلغاء';
+
+  @override
+  String get backupRestoreConfirm => 'استعادة';
+
+  @override
+  String get backupRestoreCompleted => 'اكتملت الاستعادة';
+
+  @override
+  String get privacyTitle => 'الخصوصية والبيانات';
+
+  @override
+  String get privacyYourDataTitle => 'بياناتك';
+
+  @override
+  String get privacyYourDataBody1 =>
+      'يخزّن LifeOS بياناتك على جهازك بشكل أساسي.';
+
+  @override
+  String get privacyYourDataBody2 =>
+      'تُحفَظ السجلات والفئات والخطط والملاحظات محليًا باستخدام مساحة تخزين التطبيق.';
+
+  @override
+  String get privacyYourDataBody3 =>
+      'قد ترسل المزامنة الاختيارية والذكاء الاصطناعي عبر الإنترنت ومصادر البيانات الخارجية وتقارير الأعطال بيانات إلى مزوّديها وفق إعداداتها أو موافقاتها الخاصة.';
+
+  @override
+  String get privacySyncTitle => 'المزامنة (اختياري)';
+
+  @override
+  String get privacySyncBody1 =>
+      'إذا فعّلت المزامنة السحابية لحساب مسجّل الدخول، تُنسَخ المتتبّعات والسجلات المدعومة إلى ذلك الحساب.';
+
+  @override
+  String get privacySyncBody2 =>
+      'المزامنة ليست نسخة احتياطية كاملة. قد تستبدل التحديثات أو عمليات الحذف السجلات عبر الأجهزة.';
+
+  @override
+  String get privacySyncBody3 => 'يمكنك استخدام LifeOS دون تفعيل المزامنة.';
+
+  @override
+  String get privacyBackupTitle => 'النسخ الاحتياطي والتصدير';
+
+  @override
+  String get privacyBackupBody1 =>
+      'تُصدّر أدوات النسخ الاحتياطي البيانات المدعومة الموضّحة في شاشة النسخ الاحتياطي.';
+
+  @override
+  String get privacyBackupBody2 =>
+      'توضّح شاشة النسخ الاحتياطي نطاقها وموقع الملف المحفوظ. الملفات المُصدَّرة منفصلة عن المزامنة السحابية.';
+
+  @override
+  String get privacyBackupBody3 =>
+      'قد تحتوي الملفات المُصدَّرة على معلومات حساسة.';
+
+  @override
+  String get privacyLogsTitle => 'السجلات والتشخيصات';
+
+  @override
+  String get privacyLogsBody1 =>
+      'يحتفظ LifeOS بسجلات تقنية على جهازك للمساعدة في تشخيص المشكلات.';
+
+  @override
+  String get privacyLogsBody2 =>
+      'تفاصيل السجل المحلي وإرسال تقارير الأعطال إعدادان منفصلان.';
+
+  @override
+  String get privacyDiagnosticsLogsLabel => 'سجلات التشخيص';
+
+  @override
+  String get privacyVerbosityQuiet => 'مقتضب';
+
+  @override
+  String get privacyVerbosityNormal => 'طبيعي';
+
+  @override
+  String get privacyVerbosityVerbose => 'تفصيلي';
+
+  @override
+  String get privacyVerbosityHelp =>
+      'يسجّل الوضع المقتضب التحذيرات والأخطاء فقط. يضيف الوضع التفصيلي معلومات أكثر للدعم.';
+
+  @override
+  String get privacyCrashReportsTitle => 'تقارير الأعطال';
+
+  @override
+  String get privacyCrashReportsBody =>
+      'تظل تقارير الأعطال معطّلة حتى تفعّلها صراحةً. تُزال حقول المستخدم والبريد الإلكتروني قبل الإرسال؛ وقد يبقى سياق الخطأ التقني. يمكنك تعطيلها مجددًا.';
+
+  @override
+  String get privacyCrashReportsToggle => 'إرسال تقارير أعطال اختيارية';
+
+  @override
+  String get privacyControlTitle => 'تحكّمك';
+
+  @override
+  String get privacyControlBody1 => 'احذف البيانات أو أرشفها في أي وقت';
+
+  @override
+  String get privacyControlBody2 => 'صدّر بياناتك أو استعِدها';
+
+  @override
+  String get privacyControlBody3 => 'تعطيل المزامنة';
+
+  @override
+  String get privacyControlBody4 => 'مسح السجلات';
+
+  @override
+  String get privacyPolicyTitle => 'سياسة الخصوصية';
+
+  @override
+  String get privacyPolicyButton => 'عرض سياسة الخصوصية';
+
+  @override
+  String get healthConnectAppleHealthDescription =>
+      'الربط بـ Apple Health لمزامنة البيانات تلقائيًا';
+
+  @override
+  String get healthConnectHealthConnectDescription =>
+      'الربط بـ Google Health Connect لمزامنة البيانات تلقائيًا';
+
+  @override
+  String healthConnectLastSync(String time) {
+    return 'آخر مزامنة: $time';
+  }
+
+  @override
+  String get healthConnectDataPermissions => 'أذونات البيانات';
+
+  @override
+  String healthConnectPermissionDenied(String metric) {
+    return 'رُفض الإذن لـ $metric';
+  }
+
+  @override
+  String get healthConnectConflictResolutionTitle => 'حل تعارض البيانات';
+
+  @override
+  String get healthConnectConflictResolutionDescription =>
+      'عند وجود بيانات يدوية وتلقائية للمقياس نفسه:';
+
+  @override
+  String get healthConnectPreferAutomaticLabel => 'تفضيل التلقائية (افتراضي)';
+
+  @override
+  String get healthConnectPreferAutomaticDescription =>
+      'يستخدم بيانات الجهاز القابل للارتداء/API. تُحفَظ المدخلات اليدوية كمرجع.';
+
+  @override
+  String get healthConnectPreferManualLabel => 'تفضيل اليدوية';
+
+  @override
+  String get healthConnectPreferManualDescription =>
+      'تتقدّم المدخلات اليدوية على البيانات التلقائية عند وجود النوعين.';
+
+  @override
+  String get healthConnectPrivacyNote =>
+      'تُخزَّن بياناتك الصحية محليًا على جهازك وتُشفَّر قبل أي مزامنة سحابية. لا نشارك بياناتك الصحية مع جهات خارجية مطلقًا.';
+
+  @override
+  String get healthConnectMetricSteps => 'الخطوات';
+
+  @override
+  String get healthConnectMetricWorkouts => 'التمارين';
+
+  @override
+  String get healthConnectMetricActiveMinutes => 'دقائق النشاط';
+
+  @override
+  String get healthConnectMetricSleepDuration => 'مدة النوم';
+
+  @override
+  String get healthConnectMetricSleepStages => 'مراحل النوم';
+
+  @override
+  String get healthConnectMetricRestingHeartRate =>
+      'معدل ضربات القلب في الراحة';
+
+  @override
+  String get healthConnectMetricHrv => 'HRV (RMSSD)';
+
+  @override
+  String get healthConnectMetricSpo2 => 'SpO2';
+
+  @override
+  String get healthConnectMetricBloodPressure => 'ضغط الدم';
+
+  @override
+  String get quickAddTitle => 'إضافة سريعة';
+
+  @override
+  String quickAddDateLabel(String date) {
+    return 'التاريخ: $date';
+  }
+
+  @override
+  String get quickAddEmptyTitle => 'لا توجد فئات مثبّتة';
+
+  @override
+  String get quickAddEmptyMessage => 'ثبّت فئات لاستخدام الإضافة السريعة.';
+
+  @override
+  String get quickAddAddAllFilled => 'إضافة جميع الحقول المعبّأة';
+
+  @override
+  String get quickAddNothingToAdd => 'لا يوجد ما يُضاف';
+
+  @override
+  String quickAddAddedEntries(int count) {
+    return 'السجلات المضافة: $count';
+  }
+
+  @override
+  String get quickAddInvalidNumber => 'رقم غير صالح';
+
+  @override
+  String get quickAddNoteTooltip => 'ملاحظة';
+
+  @override
+  String get quickAddDone => 'تم';
+
+  @override
+  String get quickAddTextLabel => 'نص';
+
+  @override
+  String get quickAddValueLabel => 'القيمة';
+
+  @override
+  String get quickAddNoteLabel => 'ملاحظة';
+
+  @override
+  String quickAddAddedSingle(String title) {
+    return 'أُضيف: $title';
+  }
+
+  @override
+  String get quickAddAddButton => 'إضافة';
+
+  @override
+  String get quickAddUndo => 'تراجع';
+
+  @override
+  String get quickAddUndone => 'تم التراجع';
+
+  @override
+  String get educationWeeklyReviewCoachEmpty =>
+      'مع تسجيل المزيد من الدراسة، سيبدأ مرشدك بتقديم اقتراحات شخصية تستند إلى هذه البيانات.';
+
+  @override
+  String get healthScoreEmptyMessage =>
+      'تُحسب درجة استعدادك من بياناتك الصحية الفعلية. اربط Apple Health أو سجّل النوم/النشاط/HRV؛ وستظهر درجتك هنا.';
+
+  @override
+  String get healthScoreEmptyCta => 'ربط البيانات الصحية';
+
+  @override
+  String get financeDeleteConfirmTitle => 'هل تريد الحذف؟';
+
+  @override
+  String get financeDeleteConfirmBody =>
+      'هل تريد بالتأكيد حذف هذا العنصر؟ لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get financeDeleteCancel => 'إلغاء';
+
+  @override
+  String get financeDeleteConfirm => 'حذف';
+
+  @override
+  String get healthStressHistoryEmpty => 'لا توجد سجلات توتر بعد';
+
+  @override
+  String get healthTrainingEmpty =>
+      'لا توجد برامج تدريب بعد. أضف برنامجك الأول للبدء.';
+
+  @override
+  String get healthTrainingNewProgram => 'برنامج جديد';
+
+  @override
+  String get healthTrainingEditProgram => 'تعديل البرنامج';
+
+  @override
+  String get healthTrainingProgramName => 'اسم البرنامج';
+
+  @override
+  String get healthTrainingTypeStrength => 'القوة';
+
+  @override
+  String get healthTrainingTypeCardio => 'تمارين القلب';
+
+  @override
+  String get healthTrainingTypeStretch => 'إطالة';
+
+  @override
+  String get healthTrainingTypeSport => 'رياضة';
+
+  @override
+  String get healthTrainingWeeklyFrequency => 'التكرار الأسبوعي';
+
+  @override
+  String get healthTrainingDurationMin => 'المدة (دقائق)';
+
+  @override
+  String get healthTrainingIntensityLow => 'منخفض';
+
+  @override
+  String get healthTrainingIntensityModerate => 'متوسط';
+
+  @override
+  String get healthTrainingIntensityHigh => 'مرتفع';
+
+  @override
+  String get healthTrainingNotes => 'ملاحظات';
+
+  @override
+  String get healthTrainingActive => 'نشط';
+
+  @override
+  String get healthTrainingCancel => 'إلغاء';
+
+  @override
+  String get healthTrainingSave => 'حفظ';
+
+  @override
+  String get healthTrainingUnnamed => 'بلا اسم';
+
+  @override
+  String get healthTrainingPerWeekShort => 'مرة/أسبوع';
+
+  @override
+  String get healthTrainingMinutesShort => 'دقيقة';
+
+  @override
+  String get healthNutritionEmpty =>
+      'لا توجد خطط تغذية بعد. أضف خطتك الأولى للبدء.';
+
+  @override
+  String get healthNutritionAddPlan => 'إضافة خطة';
+
+  @override
+  String get healthNutritionNewPlan => 'خطة جديدة';
+
+  @override
+  String get healthNutritionEditPlan => 'تعديل الخطة';
+
+  @override
+  String get healthNutritionPlanName => 'اسم الخطة';
+
+  @override
+  String get healthNutritionTypeDaily => 'يومي';
+
+  @override
+  String get healthNutritionTypeWeekly => 'أسبوعي';
+
+  @override
+  String get healthNutritionTargetCalories => 'السعرات المستهدفة';
+
+  @override
+  String get healthNutritionProteinG => 'البروتين (غ)';
+
+  @override
+  String get healthNutritionCarbsG => 'الكربوهيدرات (غ)';
+
+  @override
+  String get healthNutritionFatsG => 'الدهون (غ)';
+
+  @override
+  String get healthNutritionMealsPerDay => 'الوجبات يوميًا';
+
+  @override
+  String healthNutritionMealsCount(int count) {
+    return 'عدد الوجبات: $count';
+  }
+
+  @override
+  String get healthNutritionNotes => 'ملاحظات';
+
+  @override
+  String get healthNutritionActive => 'نشط';
+
+  @override
+  String get healthNutritionCancel => 'إلغاء';
+
+  @override
+  String get healthNutritionSave => 'حفظ';
+
+  @override
+  String get healthNutritionUnnamed => 'بلا اسم';
+
+  @override
+  String get healthNutritionKcalShort => 'سعرة حرارية';
+
+  @override
+  String get healthMedsEmpty =>
+      'لا توجد أدوية أو مكمّلات بعد. أضف العنصر الأول للبدء.';
+
+  @override
+  String get healthMedsAddItem => 'إضافة دواء / مكمّل';
+
+  @override
+  String get healthMedsNewItem => 'عنصر جديد';
+
+  @override
+  String get healthMedsEditItem => 'تعديل العنصر';
+
+  @override
+  String get healthMedsName => 'الاسم';
+
+  @override
+  String get healthMedsTypeMedication => 'الأدوية';
+
+  @override
+  String get healthMedsTypeSupplement => 'مكمّل';
+
+  @override
+  String get healthMedsDose => 'الجرعة';
+
+  @override
+  String get healthMedsFrequencyDaily => 'يومي';
+
+  @override
+  String get healthMedsFrequencyWeekly => 'أسبوعي';
+
+  @override
+  String get healthMedsNotes => 'ملاحظات';
+
+  @override
+  String get healthMedsActive => 'نشط';
+
+  @override
+  String get healthMedsCancel => 'إلغاء';
+
+  @override
+  String get healthMedsSave => 'حفظ';
+
+  @override
+  String get healthMedsUnnamed => 'بلا اسم';
+
+  @override
+  String get healthRoutineEmpty =>
+      'لا توجد روتينات بعد. أضف روتينك الأول للبدء.';
+
+  @override
+  String get healthRoutineAddRoutine => 'إضافة روتين';
+
+  @override
+  String get healthRoutineNewRoutine => 'روتين جديد';
+
+  @override
+  String get healthRoutineEditRoutine => 'تعديل الروتين';
+
+  @override
+  String get healthRoutineName => 'اسم الروتين';
+
+  @override
+  String get healthRoutineTypeDaily => 'يومي';
+
+  @override
+  String get healthRoutineTypeWeekly => 'أسبوعي';
+
+  @override
+  String get healthRoutineCategoryHealth => 'الصحة';
+
+  @override
+  String get healthRoutineCategoryMindset => 'العقلية';
+
+  @override
+  String get healthRoutineCategoryMobility => 'تحسين الحركة';
+
+  @override
+  String get healthRoutineCategoryRecovery => 'التعافي';
+
+  @override
+  String get healthRoutineNotes => 'ملاحظات';
+
+  @override
+  String get healthRoutineReminder => 'تذكير';
+
+  @override
+  String get healthRoutineActive => 'نشط';
+
+  @override
+  String get healthRoutineCancel => 'إلغاء';
+
+  @override
+  String get healthRoutineSave => 'حفظ';
+
+  @override
+  String get healthRoutineUnnamed => 'بلا اسم';
+
+  @override
+  String get healthRecoveryScreenTitle => 'مركز التعافي';
+
+  @override
+  String get healthRecoveryLogTooltip => 'تسجيل بيانات النوم';
+
+  @override
+  String get healthRecoveryAasmDisclaimer =>
+      'تستند درجة النوم إلى توصيات AASM. يستخدم HRV والنبض في الراحة اتجاهات خطك الأساسي الشخصي، وليس عتبات عامة.';
+
+  @override
+  String get healthRecoveryEmpty =>
+      'لا توجد بيانات تعافٍ بعد. سجّل النوم أو HRV أو النبض لرؤية رؤى التعافي.';
+
+  @override
+  String get healthRecoveryEmptyCta => 'تسجيل بيانات النوم';
+
+  @override
+  String get healthRecoverySleepError => 'خطأ في تحميل بيانات النوم';
+
+  @override
+  String get healthRecoverySleepDurationTitle => 'مدة النوم';
+
+  @override
+  String healthRecoverySevenDayAvg(String hours) {
+    return 'متوسط سبعة أيام: $hours ساعة';
+  }
+
+  @override
+  String get healthRecoveryMeetsAasm => 'يستوفي توصيات AASM';
+
+  @override
+  String get healthRecoveryBelowAasm => 'أقل من توصيات AASM (سبع ساعات فأكثر)';
+
+  @override
+  String get healthRecoverySleepDebtTitle => 'دين النوم (سبعة أيام)';
+
+  @override
+  String healthRecoverySleepDebtValue(String hours) {
+    return 'أقل من هدف AASM بـ $hours ساعة';
+  }
+
+  @override
+  String get healthRecoveryHrvTitle => 'الخط الأساسي لـ HRV (RMSSD)';
+
+  @override
+  String get healthRecoveryHrvNote =>
+      'خط أساسي شخصي لمدة 21 يومًا. لا تُطبَّق عتبات عامة.';
+
+  @override
+  String get healthRecoveryRhrTitle =>
+      'الخط الأساسي لمعدل ضربات القلب في الراحة';
+
+  @override
+  String get healthRecoveryRhrNote =>
+      'قد يشير ارتفاع النبض في الراحة فوق خطك الأساسي الشخصي إلى تعافٍ غير مكتمل.';
+
+  @override
+  String get healthRecoveryUnitMs => 'ملّي ثانية';
+
+  @override
+  String get healthRecoveryUnitBpm => 'نبضة/دقيقة';
+
+  @override
+  String healthRecoveryCurrentValue(String value, String unit) {
+    return 'الحالي: $value $unit';
+  }
+
+  @override
+  String healthRecoveryBaselineValue(String value, String unit) {
+    return 'الخط الأساسي: $value $unit';
+  }
+
+  @override
+  String get healthRecoveryReadinessTitle => 'درجة الاستعداد';
+
+  @override
+  String get healthStressScreenTitle => 'التوتر والعقل';
+
+  @override
+  String get healthStressLogTooltip => 'تسجيل بيانات التوتر';
+
+  @override
+  String get healthStressPss10Title => 'تقييم التوتر PSS-10';
+
+  @override
+  String healthStressPss10LatestScore(int score) {
+    return 'أحدث درجة: $score/40';
+  }
+
+  @override
+  String get healthStressPss10InterpretLow => 'توتر مُدرَك منخفض';
+
+  @override
+  String get healthStressPss10InterpretModerate => 'توتر مُدرَك متوسط';
+
+  @override
+  String get healthStressPss10InterpretHigh => 'توتر مُدرَك مرتفع';
+
+  @override
+  String healthStressPss10Completed(String date) {
+    return 'اكتمل: $date';
+  }
+
+  @override
+  String get healthStressPss10NotTaken =>
+      'لم تُكمل تقييم PSS-10 بعد. أكمله للحصول على درجة توتر دقيقة.';
+
+  @override
+  String get healthStressPss10Retake => 'إعادة تقييم PSS-10';
+
+  @override
+  String get healthStressPss10Take => 'إجراء PSS-10';
+
+  @override
+  String get healthStressPss10Citation =>
+      'PSS-10: مقياس متحقَّق منه للتوتر المُدرَك من عشرة بنود (Cohen et al., 1983)';
+
+  @override
+  String get healthStressDailyLogTitle => 'سجل التوتر اليومي';
+
+  @override
+  String healthStressDailySummary(int count, String average) {
+    return 'هذا الأسبوع: $count من السجلات، $average';
+  }
+
+  @override
+  String get healthStressDailyHint =>
+      'إدخال يومي سريع (0–10). يُستخدم عند عدم توافر PSS-10.';
+
+  @override
+  String get healthStressLogToday => 'تسجيل توتر اليوم';
+
+  @override
+  String get healthStressBreathworkTitle => 'التنفّس والتأمل';
+
+  @override
+  String healthStressBreathworkSessions(int count) {
+    return 'جلسات هذا الأسبوع: $count';
+  }
+
+  @override
+  String get healthStressBreathworkNote =>
+      'معدِّل سلوكي: يضيف حتى +5 إلى درجة التوتر (حد أقصى)';
+
+  @override
+  String get healthStressMoodTitle => 'المزاج والإدراك';
+
+  @override
+  String get healthStressMoodEmpty =>
+      'لا توجد سجلات مزاج في هذه الفترة. سجّل مزاجك من شاشة اليوم.';
+
+  @override
+  String get healthStressMoodSummaryTitle => 'ملخّص المزاج';
+
+  @override
+  String healthStressMoodCount(int count) {
+    return 'سجلات المزاج في هذه الفترة: $count';
+  }
+
+  @override
+  String get healthStressCorrelationTitle => 'رؤى الارتباطات';
+
+  @override
+  String get healthStressCorrelationEmpty =>
+      'ستظهر هنا ارتباطات التوتر والنوم وHRV عند توافر بيانات كافية.';
+
+  @override
+  String get healthStressCorrelationNote =>
+      'الارتباط لا يعني السببية. هذه أنماط ملاحَظة فقط.';
+
+  @override
+  String get healthPss10ResultTitle => 'درجتك في PSS-10';
+
+  @override
+  String get healthPss10InterpretLow => 'توتر مُدرَك منخفض';
+
+  @override
+  String get healthPss10InterpretModerate => 'توتر مُدرَك متوسط';
+
+  @override
+  String get healthPss10InterpretHigh => 'توتر مُدرَك مرتفع';
+
+  @override
+  String get healthPss10ResultDisclaimer =>
+      'تعكس هذه الدرجة توترك المُدرَك خلال الشهر الماضي. وهي ليست تشخيصًا سريريًا. إذا كنت تعاني توترًا كبيرًا، ففكّر في التحدث مع مختص في الرعاية الصحية.';
+
+  @override
+  String get healthPss10Done => 'تم';
+
+  @override
+  String get healthPss10Reference =>
+      'المرجع: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
+
+  @override
+  String get healthPss10Heading => 'مقياس التوتر المُدرَك (PSS-10)';
+
+  @override
+  String get healthPss10Instructions =>
+      'لكل سؤال، اختر مدى تكرار شعورك أو تفكيرك بالطريقة المذكورة خلال الشهر الماضي.';
+
+  @override
+  String get healthPss10ReverseScored => '(تصحيح معكوس)';
+
+  @override
+  String get healthPss10Submit => 'إرسال';
+
+  @override
+  String healthPss10AnsweredCount(int count) {
+    return 'تمت الإجابة عن $count/10';
+  }
+
+  @override
+  String get healthPss10OptionNever => 'أبدًا';
+
+  @override
+  String get healthPss10OptionAlmostNever => 'نادرًا جدًا';
+
+  @override
+  String get healthPss10OptionSometimes => 'أحيانًا';
+
+  @override
+  String get healthPss10OptionFairlyOften => 'كثيرًا نسبيًا';
+
+  @override
+  String get healthPss10OptionVeryOften => 'كثيرًا جدًا';
+
+  @override
+  String get healthPss10Question1 =>
+      'خلال الشهر الماضي، كم مرة انزعجت بسبب أمر حدث بصورة غير متوقعة؟';
+
+  @override
+  String get healthPss10Question2 =>
+      'خلال الشهر الماضي، كم مرة شعرت أنك غير قادر على التحكّم في الأمور المهمة في حياتك؟';
+
+  @override
+  String get healthPss10Question3 =>
+      'خلال الشهر الماضي، كم مرة شعرت بالعصبية والتوتر؟';
+
+  @override
+  String get healthPss10Question4 =>
+      'خلال الشهر الماضي، كم مرة شعرت بالثقة في قدرتك على التعامل مع مشكلاتك الشخصية؟';
+
+  @override
+  String get healthPss10Question5 =>
+      'خلال الشهر الماضي، كم مرة شعرت أن الأمور تسير كما تريد؟';
+
+  @override
+  String get healthPss10Question6 =>
+      'خلال الشهر الماضي، كم مرة وجدت أنك لا تستطيع التعامل مع جميع الأمور التي ينبغي عليك القيام بها؟';
+
+  @override
+  String get healthPss10Question7 =>
+      'خلال الشهر الماضي، كم مرة استطعت السيطرة على ما يثير انزعاجك في حياتك؟';
+
+  @override
+  String get healthPss10Question8 =>
+      'خلال الشهر الماضي، كم مرة شعرت أنك مسيطر على الأمور؟';
+
+  @override
+  String get healthPss10Question9 =>
+      'خلال الشهر الماضي، كم مرة غضبت بسبب أمور خارجة عن سيطرتك؟';
+
+  @override
+  String get healthPss10Question10 =>
+      'خلال الشهر الماضي، كم مرة شعرت أن الصعوبات تتراكم إلى حد لا تستطيع التغلب عليها؟';
+
+  @override
+  String get healthTimelineMilestonesHeading => 'المحطات الصحية';
+
+  @override
+  String get healthTimelineEmpty =>
+      'لا توجد محطات بعد. واصل التتبّع لبناء خطك الزمني الصحي.';
+
+  @override
+  String get healthTimelineLoadError => 'خطأ في تحميل الخط الزمني';
+
+  @override
+  String get healthTimelinePreventiveTitle => 'الفحوص الوقائية';
+
+  @override
+  String get healthTimelineDueOverdue => 'مستحقة / متأخرة';
+
+  @override
+  String get healthTimelineUpcoming => 'قادمة';
+
+  @override
+  String get healthTimelinePreventiveDisclaimer =>
+      'تذكيرات عامة للتوعية الصحية. استشر مقدم الرعاية الصحية للحصول على توصيات مخصّصة.';
+
+  @override
+  String get healthAnalyticsCorrelationTitle => 'مصفوفة الارتباطات';
+
+  @override
+  String get healthAnalyticsNeedsMoreData =>
+      'يحتاج التحليل إلى بيانات لبضعة أسابيع على الأقل';
+
+  @override
+  String get healthAnalyticsPerformanceTitle => 'تحليل الأداء';
+
+  @override
+  String get healthAnalyticsNoPerformanceIssues => 'لم تُرصَد مشكلات أداء';
+
+  @override
+  String get healthAnalyticsDeficiencyTitle => 'رصد النقص';
+
+  @override
+  String get healthAnalyticsNoDeficiencies => 'لم يُرصَد نقص';
+
+  @override
+  String get healthAnalyticsInjuryTitle => 'توقّع الإصابات';
+
+  @override
+  String get healthAnalyticsLoadError => 'تعذّر تحميل البيانات';
+
+  @override
+  String get healthFitnessLoadError => 'تعذّر تحميل البيانات';
+
+  @override
+  String get educationAnalyticsEmpty =>
+      'لا يوجد نشاط دراسي بعد. تظهر تحليلاتك هنا بعد إضافة مواد وتسجيل جلسات.';
+
+  @override
+  String get educationAnalyticsNoSubjects =>
+      'لا توجد دراسة مسجّلة في هذه الفترة.';
+
+  @override
+  String get educationAnalyticsError => 'تعذّر تحميل التحليلات.';
+
+  @override
+  String get educationAnalyticsUnitHours => 'س';
+
+  @override
+  String get educationAnalyticsUnitDays => 'أيام';
+
+  @override
+  String get trackersTitle => 'المتتبّعات';
+
+  @override
+  String get trackersAddTooltip => 'إضافة متتبّع';
+
+  @override
+  String get trackersSegmentActive => 'نشط';
+
+  @override
+  String get trackersSegmentArchived => 'مؤرشف';
+
+  @override
+  String get trackersEmptyActive => 'لا توجد متتبّعات بعد.';
+
+  @override
+  String get trackersEmptyArchived => 'لا توجد متتبّعات مؤرشفة.';
+
+  @override
+  String get trackersMenuEdit => 'تعديل';
+
+  @override
+  String get trackersMenuPin => 'تثبيت';
+
+  @override
+  String get trackersMenuUnpin => 'إلغاء التثبيت';
+
+  @override
+  String get trackersMenuMoveUp => 'نقل المثبّت إلى الأعلى';
+
+  @override
+  String get trackersMenuMoveDown => 'نقل المثبّت إلى الأسفل';
+
+  @override
+  String get trackersMenuArchive => 'الأرشيف';
+
+  @override
+  String get trackersMenuUnarchive => 'إزالة من الأرشيف';
+
+  @override
+  String get trackersMaxPinned => 'ستة عناصر مثبّتة كحد أقصى';
+
+  @override
+  String get trackersInvalidTarget => 'قيمة هدف غير صالحة';
+
+  @override
+  String get trackersSheetNewTitle => 'متتبّع جديد';
+
+  @override
+  String get trackersSheetEditTitle => 'تعديل المتتبّع';
+
+  @override
+  String get trackersFieldTitle => 'العنوان';
+
+  @override
+  String get trackersFieldValueType => 'نوع القيمة';
+
+  @override
+  String get trackersFieldUnit => 'الوحدة (اختياري)';
+
+  @override
+  String get trackersFieldEnableTarget => 'تفعيل الهدف';
+
+  @override
+  String get trackersFieldTargetValue => 'القيمة المستهدفة';
+
+  @override
+  String get trackersFieldTargetDirection => 'اتجاه الهدف';
+
+  @override
+  String get trackersFieldAggregation => 'التجميع';
+
+  @override
+  String get trackersFieldScaleMin => 'الحد الأدنى للمقياس';
+
+  @override
+  String get trackersFieldScaleMax => 'الحد الأقصى للمقياس';
+
+  @override
+  String get trackersFieldIcon => 'الأيقونة';
+
+  @override
+  String get trackersFieldColor => 'اللون';
+
+  @override
+  String get trackersDirectionAtLeast => 'على الأقل';
+
+  @override
+  String get trackersDirectionAtMost => 'على الأكثر';
+
+  @override
+  String get trackersDirectionExact => 'مطابق تمامًا';
+
+  @override
+  String get trackersAggregationSum => 'المجموع';
+
+  @override
+  String get trackersAggregationAverage => 'المتوسط';
+
+  @override
+  String get trackersAggregationLast => 'الأخير';
+
+  @override
+  String get trackersButtonCancel => 'إلغاء';
+
+  @override
+  String get trackersButtonSave => 'حفظ';
+
+  @override
+  String get trackersTypeBoolean => 'منطقي';
+
+  @override
+  String get trackersTypeText => 'نص';
+
+  @override
+  String get trackersTypeScale => 'مقياس';
+
+  @override
+  String get trackersTypeNumeric => 'عددي';
+
+  @override
+  String trackersTypeNumericWithUnit(String unit) {
+    return 'عددي ($unit)';
+  }
+
+  @override
+  String get trackersIconFitness => 'اللياقة';
+
+  @override
+  String get trackersIconFood => 'الطعام';
+
+  @override
+  String get trackersIconMoney => 'المال';
+
+  @override
+  String get trackersIconRead => 'قراءة';
+
+  @override
+  String get trackersIconMood => 'المزاج';
+
+  @override
+  String get trackersIconWater => 'الماء';
+
+  @override
+  String get trackersIconSleep => 'النوم';
+
+  @override
+  String get trackersIconCheck => 'علامة إنجاز';
+
+  @override
+  String get trackersIconStar => 'نجمة';
+
+  @override
+  String get trackersColorDefault => 'افتراضي';
+
+  @override
+  String get trackersColorBlue => 'أزرق';
+
+  @override
+  String get trackersColorGreen => 'أخضر';
+
+  @override
+  String get trackersColorOrange => 'برتقالي';
+
+  @override
+  String get trackersColorPurple => 'بنفسجي';
+
+  @override
+  String get trackersColorPink => 'وردي';
+
+  @override
+  String get trackersColorRed => 'أحمر';
+
+  @override
+  String get trackersColorTeal => 'أخضر مزرق';
+
+  @override
+  String get trackerDetailDeletedEntriesTitle => 'السجلات المحذوفة';
+
+  @override
+  String get trackerDetailDeletedEntriesEmpty =>
+      'لا توجد سجلات محذوفة لاستعادتها.';
+
+  @override
+  String get trackerDetailRestoreEntry => 'استعادة';
+
+  @override
+  String get trackerDetailRestoreExplanation =>
+      'تعيد الاستعادة القيمة والتاريخ والملاحظة نفسها إلى هذا المتتبّع.';
+
+  @override
+  String get trackerDetailTitle => 'متتبّع';
+
+  @override
+  String get trackerDetailNotFound => 'لم يُعثَر على المتتبّع';
+
+  @override
+  String get trackerDetailAddEntryTooltip => 'إضافة سجل';
+
+  @override
+  String get trackerDetailEmptyEntries => 'لا توجد سجلات بعد.';
+
+  @override
+  String get trackerDetailMenuEdit => 'تعديل';
+
+  @override
+  String get trackerDetailMenuDelete => 'حذف';
+
+  @override
+  String get trackerDetailDeleteDialogTitle => 'هل تريد حذف السجل؟';
+
+  @override
+  String get trackerDetailDeleteDialogBody => 'سيُزيل هذا السجل من متتبّعك.';
+
+  @override
+  String get trackerDetailButtonCancel => 'إلغاء';
+
+  @override
+  String get trackerDetailButtonDelete => 'حذف';
+
+  @override
+  String get trackerDetailButtonSave => 'حفظ';
+
+  @override
+  String get trackerDetailEntrySheetNewTitle => 'سجل جديد';
+
+  @override
+  String get trackerDetailEntrySheetEditTitle => 'تعديل السجل';
+
+  @override
+  String get trackerDetailPickDate => 'اختيار التاريخ';
+
+  @override
+  String get trackerDetailPickTime => 'اختيار الوقت';
+
+  @override
+  String get trackerDetailEntryDone => 'تم';
+
+  @override
+  String trackerDetailEntryValueWithUnit(String unit) {
+    return 'القيمة ($unit)';
+  }
+
+  @override
+  String get trackerDetailEntryFieldText => 'نص';
+
+  @override
+  String get trackerDetailEntryFieldValue => 'القيمة';
+
+  @override
+  String trackerDetailEntryFieldValueWithUnit(String unit) {
+    return 'القيمة ($unit)';
+  }
+
+  @override
+  String get trackerDetailEntryFieldNote => 'ملاحظة (اختياري)';
+
+  @override
+  String get trackerDetailValueDone => 'تم';
+
+  @override
+  String get trackerDetailValueNotDone => 'غير منجز';
+
+  @override
+  String get trackerDetailValueText => 'نص';
+
+  @override
+  String get trackerDetailTypeBoolean => 'منطقي';
+
+  @override
+  String get trackerDetailTypeText => 'نص';
+
+  @override
+  String get trackerDetailTypeScale => 'مقياس';
+
+  @override
+  String get trackerDetailTypeNumeric => 'عددي';
+
+  @override
+  String trackerDetailTypeNumericWithUnit(String unit) {
+    return 'عددي ($unit)';
+  }
+
+  @override
+  String get archiveTitle => 'مركز الأرشيف';
+
+  @override
+  String get archiveActionCancel => 'إلغاء';
+
+  @override
+  String get archiveActionSelect => 'اختيار';
+
+  @override
+  String get archiveSearchLabel => 'البحث في الفئات المؤرشفة';
+
+  @override
+  String get archiveEmptyTitle => 'لا توجد فئات مؤرشفة';
+
+  @override
+  String get archiveEmptyMessage => 'ستظهر الفئات المؤرشفة هنا.';
+
+  @override
+  String archiveArchivedOn(String date) {
+    return 'مؤرشف في $date';
+  }
+
+  @override
+  String get archiveMenuUnarchive => 'إزالة من الأرشيف';
+
+  @override
+  String get archiveMenuDeletePermanently => 'حذف نهائي';
+
+  @override
+  String archiveSelectedCount(int count) {
+    return 'المحدّد: $count';
+  }
+
+  @override
+  String get archiveBulkDelete => 'حذف';
+
+  @override
+  String archiveBulkUnarchive(int count) {
+    return 'إزالة من الأرشيف ($count)';
+  }
+
+  @override
+  String archiveUnarchiveOneTitle(String title) {
+    return 'هل تريد إزالة «$title» من الأرشيف؟';
+  }
+
+  @override
+  String get archiveUnarchiveManyTitle =>
+      'هل تريد إزالة الفئات المحدّدة من الأرشيف؟';
+
+  @override
+  String get archiveDialogCancel => 'إلغاء';
+
+  @override
+  String get archiveDialogUnarchive => 'إزالة من الأرشيف';
+
+  @override
+  String get archiveDialogDeletePermanently => 'حذف نهائي';
+
+  @override
+  String archiveDeleteOneTitle(String title) {
+    return 'هل تريد حذف «$title» نهائيًا؟';
+  }
+
+  @override
+  String get archiveDeleteOneBody =>
+      'لا يمكن التراجع عن هذا الإجراء. سيُحذف هذا المتتبّع وسجلاته وخططه. يتطلّب الحذف السحابي اتصالًا ويظل معلّقًا حتى تأكيده.';
+
+  @override
+  String archiveDeleteManyTitle(int count) {
+    return 'هل تريد حذف $count من الفئات نهائيًا؟';
+  }
+
+  @override
+  String get archiveDeleteManyBody =>
+      'لا يمكن التراجع عن هذا الإجراء. ستُحذف هذه المتتبّعات وسجلاتها وخططها. يتطلّب الحذف السحابي اتصالًا ويظل معلّقًا حتى تأكيده.';
+
+  @override
+  String get archiveRemotePending =>
+      'لم يُؤكَّد الحذف السحابي بعد. اتصل بالإنترنت وأعِد المحاولة.';
+
+  @override
+  String get archiveDeletedLocally =>
+      'حُذف من هذا الجهاز. الحذف السحابي معلّق.';
+
+  @override
+  String get archiveRemoteConfirmed => 'تم تأكيد الحذف السحابي.';
+
+  @override
+  String get archiveSelectionChanged =>
+      'تغيّر الأرشيف. راجع اختيارك وحاول مجددًا.';
+
+  @override
+  String get archiveSnackRestored => 'تمت الاستعادة';
+
+  @override
+  String get archiveSnackDeleted => 'حُذف نهائيًا';
+
+  @override
+  String archiveSnackDeletedMany(int count) {
+    return 'الفئات المحذوفة نهائيًا: $count';
+  }
+
+  @override
+  String get archiveDateToday => 'اليوم';
+
+  @override
+  String get archiveDateYesterday => 'أمس';
+
+  @override
+  String archiveDateDaysAgo(int count) {
+    return 'قبل $count يومًا';
+  }
+
+  @override
+  String archiveDateOn(int year, int month, int day) {
+    return 'في $month/$day/$year';
+  }
+
+  @override
+  String get exportTitle => 'تصدير';
+
+  @override
+  String get exportSectionFormat => 'الصيغة';
+
+  @override
+  String get exportSectionCategory => 'الفئة';
+
+  @override
+  String get exportSectionDateRange => 'النطاق الزمني';
+
+  @override
+  String get exportSectionPreview => 'معاينة';
+
+  @override
+  String get exportAllCategories => 'جميع الفئات';
+
+  @override
+  String exportCategoryArchivedSuffix(String title) {
+    return '$title (مؤرشف)';
+  }
+
+  @override
+  String get exportFieldCategory => 'الفئة';
+
+  @override
+  String get exportIncludeArchived => 'تضمين الفئات المؤرشفة';
+
+  @override
+  String get exportRangeCustom => 'مخصّص';
+
+  @override
+  String exportPreviewWillExport(int count) {
+    return 'سيُصدَّر $count من السجلات';
+  }
+
+  @override
+  String exportPreviewSkipped(int count) {
+    return 'المدخلات غير الصالحة المتخطّاة: $count';
+  }
+
+  @override
+  String exportPreviewRange(String start, String end) {
+    return 'النطاق: $start ← $end';
+  }
+
+  @override
+  String exportPreviewCategory(String label) {
+    return 'الفئة: $label';
+  }
+
+  @override
+  String get exportButtonExport => 'تصدير إلى ملف';
+
+  @override
+  String get exportButtonExporting => 'جارٍ التصدير...';
+
+  @override
+  String get exportLastPathTitle => 'مسار آخر تصدير';
+
+  @override
+  String get exportCopyPath => 'نسخ المسار';
+
+  @override
+  String get exportSnackPathCopied => 'تم نسخ المسار';
+
+  @override
+  String get exportErrorTitle => 'فشل التصدير';
+
+  @override
+  String get exportSnackFailed => 'فشل التصدير';
+
+  @override
+  String get exportSnackDone => 'تم التصدير';
+
+  @override
+  String get searchTitle => 'بحث';
+
+  @override
+  String searchTabEntries(int count) {
+    return 'السجلات ($count)';
+  }
+
+  @override
+  String searchTabCategories(int count) {
+    return 'الفئات ($count)';
+  }
+
+  @override
+  String get searchLoadingTitle => 'جارٍ التحميل';
+
+  @override
+  String get searchLoadingMessage => 'جارٍ تحضير البحث…';
+
+  @override
+  String get searchTypeToSearchTitle => 'اكتب للبحث';
+
+  @override
+  String get searchEntriesHint =>
+      'ابحث في السجلات بحسب الملاحظة أو القيمة أو الفئة.';
+
+  @override
+  String get searchCategoriesHint => 'ابحث في الفئات بحسب العنوان.';
+
+  @override
+  String get searchNoResultsTitle => 'لا توجد نتائج';
+
+  @override
+  String get searchNoResultsMessage => 'جرّب بحثًا آخر.';
+
+  @override
+  String searchShowingLatest(int count) {
+    return 'عرض آخر $count (حدّد البحث أكثر لرؤية المزيد)';
+  }
+
+  @override
+  String get searchFieldLabel => 'بحث';
+
+  @override
+  String get searchFilterAll => 'الكل';
+
+  @override
+  String get searchFilterCustom => 'مخصّص';
+
+  @override
+  String get searchIncludeArchived => 'تضمين المؤرشف';
+
+  @override
+  String get searchFieldCategory => 'الفئة';
+
+  @override
+  String get searchAllCategories => 'جميع الفئات';
+
+  @override
+  String get searchCategoryArchived => 'مؤرشف';
+
+  @override
+  String get searchCategoryActive => 'نشط';
+
+  @override
+  String get searchErrorTitle => 'فشل تحميل البحث';
+
+  @override
+  String get healthLogsTitle => 'سجلات الحالة';
+
+  @override
+  String get healthLogsLoadingTitle => 'جارٍ تحميل السجلات';
+
+  @override
+  String get healthLogsLoadingMessage => 'جارٍ جلب سجلات الحالة الأخيرة...';
+
+  @override
+  String get healthLogsErrorTitle => 'فشل تحميل السجلات';
+
+  @override
+  String get healthLogsRetry => 'إعادة المحاولة';
+
+  @override
+  String get healthLogsFilterAll => 'الكل';
+
+  @override
+  String get healthLogsFilterError => 'خطأ';
+
+  @override
+  String get healthLogsFilterWarn => 'تحذير';
+
+  @override
+  String get healthLogsFilterInfo => 'معلومة';
+
+  @override
+  String get healthLogsCopy => 'نسخ';
+
+  @override
+  String get healthLogsExport => 'تصدير';
+
+  @override
+  String get healthLogsClear => 'مسح';
+
+  @override
+  String healthLogsShowingLatest(int count) {
+    return 'عرض آخر $count';
+  }
+
+  @override
+  String get healthLogsEmptyTitle => 'لا توجد سجلات بعد';
+
+  @override
+  String get healthLogsEmptyMessage => 'ستظهر سجلات الحالة هنا.';
+
+  @override
+  String get healthLogsEmptyFilterTitle => 'لا توجد سجلات لهذا المرشح';
+
+  @override
+  String get healthLogsEmptyFilterMessage => 'جرّب مرشحًا آخر.';
+
+  @override
+  String get healthLogsSnackCopied => 'تم النسخ';
+
+  @override
+  String get healthLogsExportUnsupported => 'التصدير غير مدعوم بعد';
+
+  @override
+  String healthLogsExportedTo(String path) {
+    return 'تم التصدير إلى $path';
+  }
+
+  @override
+  String get healthLogsExportFailed => 'فشل التصدير';
+
+  @override
+  String get healthLogsClearDialogTitle => 'هل تريد مسح جميع سجلات الحالة؟';
+
+  @override
+  String get healthLogsClearDialogBody =>
+      'سيؤدي هذا إلى إزالة جميع السجلات نهائيًا.';
+
+  @override
+  String get healthLogsDialogCancel => 'إلغاء';
+
+  @override
+  String get healthLogsDialogClear => 'مسح';
+
+  @override
+  String get healthLogsSnackCleared => 'تم مسح السجلات';
+
+  @override
+  String get calendarTitle => 'الأرشيف';
+
+  @override
+  String get calendarEmptyDay => 'لا توجد سجلات لهذا اليوم.';
+
+  @override
+  String get calendarUnknownLabel => 'غير معروف';
+
+  @override
+  String calendarKcal(int calories) {
+    return '$calories سعرة حرارية';
+  }
+
+  @override
+  String monthlyTitle(int year, String month) {
+    return 'شهري • $year-$month';
+  }
+
+  @override
+  String get monthlyPrevTooltip => 'السابق';
+
+  @override
+  String get monthlyNextTooltip => 'التالي';
+
+  @override
+  String monthlyBestStreak(int count) {
+    return 'أفضل سلسلة استمرار: $count';
+  }
+
+  @override
+  String get monthlyWeekdayMon => 'الإثنين';
+
+  @override
+  String get monthlyWeekdayTue => 'الثلاثاء';
+
+  @override
+  String get monthlyWeekdayWed => 'الأربعاء';
+
+  @override
+  String get monthlyWeekdayThu => 'الخميس';
+
+  @override
+  String get monthlyWeekdayFri => 'الجمعة';
+
+  @override
+  String get monthlyWeekdaySat => 'السبت';
+
+  @override
+  String get monthlyWeekdaySun => 'الأحد';
+
+  @override
+  String monthlyDayDone(int done, int total) {
+    return 'المنجز: $done/$total';
+  }
+
+  @override
+  String templatesMetaMarkerCount(int count) {
+    return 'عدد المؤشرات: $count';
+  }
+
+  @override
+  String templatesMetaMinutes(int minutes) {
+    return '$minutes د';
+  }
+
+  @override
+  String templatesMetaHours(int hours) {
+    return '$hours ساعة';
+  }
+
+  @override
+  String templatesMetaWeeks(int weeks) {
+    return '$weeks أسبوعًا';
+  }
+
+  @override
+  String templatesMetaDaysPerWeek(int days) {
+    return '$days يومًا / أسبوع';
+  }
+
+  @override
+  String get templatesMetaFastCycle => 'دورة سريعة';
+
+  @override
+  String get templatesMetaSustainable => 'قابل للاستمرار';
+
+  @override
+  String get templatesMetaLowCarbGrams => 'أقل من 100 غ كربوهيدرات';
+
+  @override
+  String get templatesMetaMinuteRange => '45–60 دقيقة';
+
+  @override
+  String get templatesMetaDaily => 'يومي';
+
+  @override
+  String get templatesDomainBloodwork => 'الدم';
+
+  @override
+  String get templatesDomainBreathing => 'التنفّس';
+
+  @override
+  String get templatesDomainRoutine => 'روتين';
+
+  @override
+  String get templatesDomainDiet => 'النظام الغذائي';
+
+  @override
+  String get templatesDomainWorkout => 'حصة تمرين';
+
+  @override
+  String get templatesDomainSleep => 'النوم';
+
+  @override
+  String get templatesBreathingBoxTitle => 'التنفّس المربّع';
+
+  @override
+  String get templatesBreathingBoxTagline => 'التوازن والتركيز';
+
+  @override
+  String get templatesBreathing478Title => 'تقنية 4-7-8';
+
+  @override
+  String get templatesBreathing478Tagline => 'الهدوء قبل النوم';
+
+  @override
+  String get templatesBreathingCoherentTitle => 'التنفّس المتناغم';
+
+  @override
+  String get templatesBreathingCoherentTagline => 'تباين معدل ضربات القلب';
+
+  @override
+  String get templatesBreathingTriangleTitle => 'التنفّس المثلث';
+
+  @override
+  String get templatesBreathingTriangleTagline => 'بداية بسيطة';
+
+  @override
+  String get templatesBreathingExtendedTitle => 'إطالة الزفير';
+
+  @override
+  String get templatesBreathingExtendedTagline => 'تنشيط الجهاز نظير الودي';
+
+  @override
+  String get templatesBreathingWimHofTitle => 'Wim Hof';
+
+  @override
+  String get templatesBreathingWimHofTagline => 'الطاقة والقدرة على التحمّل';
+
+  @override
+  String get templatesRoutineMorningTitle => 'روتين الصباح';
+
+  @override
+  String get templatesRoutineMorningTagline => 'بداية يوم مثالي';
+
+  @override
+  String get templatesRoutineEveningTitle => 'روتين المساء';
+
+  @override
+  String get templatesRoutineEveningTagline => 'الراحة والاستعداد';
+
+  @override
+  String get templatesRoutineDeepWorkTitle => 'فترة عمل عميق';
+
+  @override
+  String get templatesRoutineDeepWorkTagline => 'جلسة تركيز لمدة 90 دقيقة';
+
+  @override
+  String get templatesDietMediterraneanTitle => 'حمية البحر الأبيض المتوسط';
+
+  @override
+  String get templatesDietMediterraneanTagline => 'توازن طويل الأمد';
+
+  @override
+  String get templatesDietLowCarbTitle => 'منخفض الكربوهيدرات';
+
+  @override
+  String get templatesDietLowCarbTagline => 'التحكّم في سكر الدم';
+
+  @override
+  String get templatesDietFasting168Title => 'الصيام المتقطع 16/8';
+
+  @override
+  String get templatesDietFasting168Tagline => 'المرونة الأيضية';
+
+  @override
+  String get templatesWorkoutPplTitle => 'دفع / سحب / أرجل';
+
+  @override
+  String get templatesWorkoutPplTagline => 'تضخّم عضلي تقليدي';
+
+  @override
+  String get templatesWorkoutFullBodyTitle => 'الجسم بالكامل';
+
+  @override
+  String get templatesWorkoutFullBodyTagline => 'مستوى مبتدئ';
+
+  @override
+  String get templatesWorkoutZone2Title => 'تمارين القلب في المنطقة الثانية';
+
+  @override
+  String get templatesWorkoutZone2Tagline => 'قدرة الميتوكوندريا';
+
+  @override
+  String get templatesSleepHygieneTitle => 'بروتوكول عادات النوم الصحية';
+
+  @override
+  String get templatesSleepHygieneTagline => 'إعادة ضبط الإيقاع اليومي';
+
+  @override
+  String get templatesSleepBlueLightTitle => 'تقليل الضوء الأزرق';
+
+  @override
+  String get templatesSleepBlueLightTagline => 'حماية الميلاتونين';
+
+  @override
+  String get todayMoodTrendEmpty =>
+      'لا توجد سجلات مزاج بعد. ابدأ بتسجيل اليوم.';
+
+  @override
+  String get todayMoodSaveError => 'تعذّر الحفظ. يرجى المحاولة مجددًا.';
+
+  @override
+  String get todayMoodEmotionHappy => 'سعيد';
+
+  @override
+  String get todayMoodEmotionPeaceful => 'مطمئن';
+
+  @override
+  String get todayMoodEmotionMotivated => 'متحمّس';
+
+  @override
+  String get todayMoodEmotionWorried => 'قلق';
+
+  @override
+  String get todayMoodEmotionStressed => 'متوتر';
+
+  @override
+  String get todayMoodEmotionTired => 'متعب';
+
+  @override
+  String get todayMoodEmotionSad => 'حزين';
+
+  @override
+  String get todayMoodEmotionAngry => 'غاضب';
+
+  @override
+  String get todayMoodEmotionFocused => 'مركّز';
+
+  @override
+  String get todayMoodEmotionJoyful => 'مبتهج';
+
+  @override
+  String get todayMoodEmotionGrateful => 'ممتن';
+
+  @override
+  String get todayMoodEmotionAnxious => 'يشعر بالقلق';
+
+  @override
+  String get todayMoodTriggerWork => 'العمل';
+
+  @override
+  String get todayMoodTriggerFamily => 'الأسرة';
+
+  @override
+  String get todayMoodTriggerHealth => 'الصحة';
+
+  @override
+  String get todayMoodTriggerMoney => 'المال';
+
+  @override
+  String get todayMoodTriggerRelationship => 'العلاقة';
+
+  @override
+  String get todayMoodTriggerSleep => 'النوم';
+
+  @override
+  String get todayMoodTriggerOther => 'أخرى';
+
+  @override
+  String get lifeMeditationOutlineNote =>
+      'هذا مخطّط للبرنامج؛ اتبع الخطوات أعلاه وفق وتيرتك.';
+
+  @override
+  String get financePortfolioEmptyTitle => 'لم تضف أي أصول بعد.';
+
+  @override
+  String get financePortfolioEmptyBody =>
+      'أدخل القيمة الحالية لأصولك؛ ليظهر هنا صافي الثروة وتوزيع الأصول.';
+
+  @override
+  String get financePortfolioAddAssetButton => 'إضافة أصل';
+
+  @override
+  String get financePortfolioFormAddTitle => 'إضافة أصل';
+
+  @override
+  String get financePortfolioFormEditTitle => 'تعديل الأصل';
+
+  @override
+  String get financePortfolioFieldName => 'اسم الأصل';
+
+  @override
+  String get financePortfolioFieldType => 'النوع (مثل نقد أو ذهب أو صندوق)';
+
+  @override
+  String get financePortfolioFieldValue => 'القيمة الحالية';
+
+  @override
+  String get financeFormSaveButton => 'حفظ';
+
+  @override
+  String get financeFormDeleteButton => 'حذف';
+
+  @override
+  String get financeAssetTypeOther => 'أخرى';
+
+  @override
+  String get financeBudgetEmptyTitle => 'لم تضف أي ميزانيات بعد.';
+
+  @override
+  String get financeBudgetEmptyBody =>
+      'حدّد حدًا شهريًا لكل فئة؛ ويُحسب إنفاقك تلقائيًا من المعاملات الفعلية.';
+
+  @override
+  String get financeBudgetAddButton => 'إضافة ميزانية';
+
+  @override
+  String financeBudgetOfTotal(String total) {
+    return '/ $total من الميزانية';
+  }
+
+  @override
+  String financeBudgetConsumedPct(int percent) {
+    return 'استُخدم $percent%';
+  }
+
+  @override
+  String get financeBudgetFormAddTitle => 'إضافة ميزانية';
+
+  @override
+  String get financeBudgetFormEditTitle => 'تعديل الميزانية';
+
+  @override
+  String get financeBudgetFieldCategory => 'الفئة';
+
+  @override
+  String get financeBudgetFieldLimit => 'الحد الشهري';
+
+  @override
+  String get financeGoalsEmptyTitle => 'لم تضف أي أهداف بعد.';
+
+  @override
+  String get financeGoalsEmptyBody =>
+      'حدّد هدفًا للادخار؛ وسنتتبّع تقدّمك والموعد المتوقع لإنجازه.';
+
+  @override
+  String get financeGoalsAddButton => 'إضافة هدف';
+
+  @override
+  String financeGoalsActiveAverage(int count) {
+    return 'الأهداف النشطة: $count · المتوسط';
+  }
+
+  @override
+  String get financeGoalsEtaCompleted => 'مكتمل';
+
+  @override
+  String financeGoalsEtaMonths(int months, String amount) {
+    return 'نحو $months شهرًا · $amount/شهر';
+  }
+
+  @override
+  String get financeGoalsEtaNoContribution => 'لم تُحدَّد مساهمة شهرية';
+
+  @override
+  String get financeGoalsFormAddTitle => 'إضافة هدف';
+
+  @override
+  String get financeGoalsFormEditTitle => 'تعديل الهدف';
+
+  @override
+  String get financeGoalsFieldName => 'اسم الهدف';
+
+  @override
+  String get financeGoalsFieldTarget => 'المبلغ المستهدف';
+
+  @override
+  String get financeGoalsFieldCurrent => 'المبلغ الحالي';
+
+  @override
+  String get financeGoalsFieldMonthly => 'المساهمة الشهرية';
+
+  @override
+  String get financeSubsEmptyTitle => 'لم تضف أي اشتراكات بعد.';
+
+  @override
+  String get financeSubsEmptyBody =>
+      'أضف اشتراكاتك النشطة؛ لتطّلع على تكلفتها الشهرية الإجمالية في مكان واحد.';
+
+  @override
+  String get financeSubsAddSubscriptionButton => 'إضافة اشتراك';
+
+  @override
+  String financeSubsActiveCount(int count) {
+    return 'الاشتراكات النشطة: $count';
+  }
+
+  @override
+  String get financeSubsPerMonth => '/ شهر';
+
+  @override
+  String get financeSubsPerYear => '/ سنة';
+
+  @override
+  String get financeSubsFormAddTitle => 'إضافة اشتراك';
+
+  @override
+  String get financeSubsFormEditTitle => 'تعديل الاشتراك';
+
+  @override
+  String get financeSubsFieldName => 'الاسم';
+
+  @override
+  String get financeSubsFieldAmount => 'المبلغ';
+
+  @override
+  String get financeSubsFieldCategory => 'الفئة (مثل الترفيه)';
+
+  @override
+  String get financeSubsPeriodMonthly => 'شهري';
+
+  @override
+  String get financeSubsPeriodYearly => 'سنوي';
+
+  @override
+  String get diagnosticsTopBarLabel => 'الإعدادات · التشخيصات';
+
+  @override
+  String get diagnosticsTitle => 'التشخيصات';
+
+  @override
+  String get diagnosticsIntro =>
+      'يحتوي هذا الملف على معلومات تقنية وسجلات حديثة؛ ويُستخدم لاستكشاف المشكلات وإصلاحها.';
+
+  @override
+  String get diagnosticsGenerating => 'جارٍ الإنشاء...';
+
+  @override
+  String get diagnosticsGenerateExport => 'إنشاء وتصدير';
+
+  @override
+  String get diagnosticsExportFailed => 'فشل التصدير';
+
+  @override
+  String get diagnosticsExportSuccess => 'تم تصدير التشخيصات';
+
+  @override
+  String get diagnosticsLastGenerated => 'آخر إنشاء';
+
+  @override
+  String get diagnosticsCopyPath => 'نسخ المسار';
+
+  @override
+  String get diagnosticsPathCopied => 'تم نسخ المسار';
+
+  @override
+  String get settingsHouseholdBackToSettings => 'الإعدادات';
+
+  @override
+  String get settingsHouseholdCodeCopiedSnack => 'نُسخ الرمز إلى الحافظة';
+
+  @override
+  String get aiJournalTitle => 'إدخال سريع';
+
+  @override
+  String get aiJournalInstruction => 'أخبرني بما فعلته اليوم وسأسجّله لك.';
+
+  @override
+  String get aiJournalHint =>
+      'مثل: «تمرّنت 45 دقيقة، وأكلت سلطة دجاج بنحو 500 سعرة، وشربت لترَين من الماء، ودرست الرياضيات 30 دقيقة»';
+
+  @override
+  String get aiJournalSubmitButton => 'تحليل وتسجيل';
+
+  @override
+  String get aiJournalStatusAnalyzing => 'جارٍ التحليل…';
+
+  @override
+  String get aiJournalStatusApplying => 'جارٍ التطبيق…';
+
+  @override
+  String get aiJournalStatusCancelled => 'تم الإلغاء.';
+
+  @override
+  String get aiJournalNothingApplied =>
+      'تعذّر حفظ أي شيء؛ وما زال نصك هنا. حاول مجددًا أو سجّله يدويًا.';
+
+  @override
+  String aiJournalStatusApplied(int count) {
+    return 'الإجراءات المُطبَّقة: $count';
+  }
+
+  @override
+  String get aiJournalCloudDisabled =>
+      'الذكاء الاصطناعي غير مفعّل. يُحتفَظ بنصك؛ ويظل الإدخال اليدوي متاحًا.';
+
+  @override
+  String aiJournalStatusError(String error) {
+    return 'خطأ: $error';
+  }
+
+  @override
+  String routinesBuilderSaveFailedSnack(String error) {
+    return 'تعذّر الحفظ: $error';
+  }
+
+  @override
+  String get healthNoTrainingYet =>
+      'لم يُسجَّل تدريب بعد. استخدم زر الإضافة لتسجيل جلستك الأولى.';
+
+  @override
+  String get healthNoBodyDataYet => 'لا توجد بيانات لتركيب الجسم بعد.';
+
+  @override
+  String get healthNoNutritionYet =>
+      'لم تُسجَّل تغذية بعد. استخدم زر الإضافة لتسجيل وجبتك الأولى.';
+
+  @override
+  String get healthNoMealsLogged => 'لم تُسجَّل وجبات اليوم.';
+
+  @override
+  String get healthBiologyTopBarLabel => 'الصحة · الأحياء';
+
+  @override
+  String get healthNoVitalsYet =>
+      'لا توجد قياسات حيوية بعد. استخدم زر الإضافة لتسجيل قراءتك الأولى.';
+
+  @override
+  String get healthNoBloodPanelYet => 'لم يُسجَّل تحليل دم بعد.';
+
+  @override
+  String get healthNoNutrientPanelYet => 'لم يُسجَّل تحليل مغذّيات بعد.';
+
+  @override
+  String get healthSupplementStackTitle => 'مكمّلات اليوم';
+
+  @override
+  String get archivedCatsTitle => 'الفئات المؤرشفة';
+
+  @override
+  String get archivedCatsEmptyTitle => 'لا توجد عناوين مؤرشفة';
+
+  @override
+  String get archivedCatsEmptyMessage => 'أرشف فئة لتظهر هنا.';
+
+  @override
+  String get archivedCatsErrorTitle => 'فشل تحميل الفئات المؤرشفة';
+
+  @override
+  String get archivedCatsErrorMessage => 'يرجى المحاولة مجددًا.';
+
+  @override
+  String archivedCatsUnitLabel(String unit) {
+    return 'الوحدة: $unit';
+  }
+
+  @override
+  String get archivedCatsUnarchiveTooltip => 'إزالة من الأرشيف';
+
+  @override
+  String get archivedCatsUnarchivedSnack => 'أُزيلت الفئة من الأرشيف';
+
+  @override
+  String get archivedCatsActionFailedSnack => 'فشل الإجراء';
+
+  @override
+  String get archivedCatsTypeBoolean => 'منطقي';
+
+  @override
+  String get archivedCatsTypeText => 'نص';
+
+  @override
+  String get archivedCatsTypeScale => 'مقياس';
+
+  @override
+  String get archivedCatsTypeNumeric => 'عددي';
+
+  @override
+  String get sysRecoverySecurityWarning => 'تحذير أمني';
+
+  @override
+  String get sysRecoveryDbFailed => 'تعذّر فتح قاعدة البيانات.';
+
+  @override
+  String get sysRecoveryKeyAccessUnavailable =>
+      'لا يستطيع التطبيق الوصول إلى مفتاح أمان بياناتك الآن. أعِد المحاولة عند إتاحة التخزين الآمن، أو تواصل مع الدعم. إعادة ضبط البيانات المحلية لن تُعيد الوصول إلى المفتاح.';
+
+  @override
+  String get sysRecoveryRetry => 'المحاولة مجددًا';
+
+  @override
+  String get sysRecoveryResetLocalDestructive =>
+      'إعادة ضبط البيانات المحلية (إجراء مدمّر)';
+
+  @override
+  String get sysRecoveryResetTitle =>
+      'هل تريد إعادة ضبط جميع البيانات المحلية؟';
+
+  @override
+  String get sysRecoveryResetWarning =>
+      'سيحذف هذا نهائيًا جميع بياناتك الصحية والمالية والشخصية المحلية.';
+
+  @override
+  String get sysRecoveryResetIrreversible => 'لا يمكن التراجع عن هذا الإجراء.';
+
+  @override
+  String get sysRecoveryCancel => 'إلغاء';
+
+  @override
+  String get sysRecoveryResetEverything => 'إعادة ضبط كل شيء';
+
+  @override
+  String get sysRecoveryConfirmTitle => 'تأكيد إعادة الضبط';
+
+  @override
+  String sysRecoveryTypeToConfirm(String token) {
+    return 'يرجى كتابة «$token» للتأكيد:';
+  }
+
+  @override
+  String get sysRecoveryConfirm => 'تأكيد';
+
+  @override
+  String sysRecoveryResetFailed(String error) {
+    return 'فشلت إعادة الضبط: $error';
+  }
+
+  @override
+  String get safeRecoveryCriticalError => 'خطأ حرج';
+
+  @override
+  String get safeRecoveryHeadline => 'حدث خطأ ما.';
+
+  @override
+  String get safeRecoveryQuote =>
+      '«لا يستطيع LifeOS المتابعة بأمان. حاول إعادة تشغيل التطبيق».';
+
+  @override
+  String get safeRecoveryRestart => 'أعِد تشغيل التطبيق';
+
+  @override
+  String get safeRecoveryResetLocal => 'إعادة ضبط البيانات المحلية';
+
+  @override
+  String get safeRecoveryResetDialogTitle => 'هل تريد إعادة ضبط البيانات؟';
+
+  @override
+  String get safeRecoveryResetDialogBody =>
+      'ستُحذف جميع البيانات المحلية. لا يمكن التراجع عن هذا الإجراء.';
+
+  @override
+  String get safeRecoveryResetDialogCancel => 'إلغاء';
+
+  @override
+  String get safeRecoveryResetDialogConfirm => 'إعادة ضبط';
+
+  @override
+  String get backFabLabel => 'رجوع';
+
+  @override
+  String get dosedTagAdd => 'إضافة';
+
+  @override
+  String get aiConfirmReviewTitle => 'مراجعة نتائج الذكاء الاصطناعي';
+
+  @override
+  String get aiConfirmActionsTitle => 'تأكيد الإجراءات';
+
+  @override
+  String aiConfirmConfidence(int percent) {
+    return 'الثقة: $percent%';
+  }
+
+  @override
+  String get aiConfirmCancel => 'إلغاء';
+
+  @override
+  String aiConfirmApplyActions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تطبيق $count إجراء',
+      many: 'تطبيق $count إجراءً',
+      few: 'تطبيق $count إجراءات',
+      two: 'تطبيق إجراءين',
+      one: 'تطبيق إجراء واحد',
+      zero: 'تطبيق الإجراء',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeGoalActiveGoalsEmpty =>
+      'لا توجد أهداف نشطة بعد. أنشئ هدفك الأول أعلاه.';
+
+  @override
+  String get educationPomodoroFocusTip =>
+      'احمِ فترة تركيزك؛ تعامل مع أصعب مهامك في هذه الجلسة واترك المشتتات لوقت لاحق.';
+
+  @override
+  String get educationPomodoroFocusLabel => 'جلسة تركيز';
+
+  @override
+  String get educationPomodoroBreakLabel => 'استراحة';
+
+  @override
+  String get educationPomodoroSessionsEmpty => 'لا توجد سجلات دراسة اليوم.';
+
+  @override
+  String get educationPomodoroCourseLabel => 'المادة';
+
+  @override
+  String get educationPomodoroCoursePick => 'اختر مادة';
+
+  @override
+  String get educationPomodoroNoCourses =>
+      'أضف مادة أولًا ليُحفَظ وقت تركيزك ويظهر في التحليلات.';
+
+  @override
+  String get educationPomodoroAddCourse => 'إضافة مادة';
+
+  @override
+  String educationPomodoroUnsavedBlocks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تعذّر حفظ $count فترة تركيز مكتملة.',
+      many: 'تعذّر حفظ $count فترة تركيز مكتملة.',
+      few: 'تعذّر حفظ $count فترات تركيز مكتملة.',
+      two: 'تعذّر حفظ فترتَي تركيز مكتملتين.',
+      one: 'تعذّر حفظ فترة تركيز مكتملة واحدة.',
+      zero: 'لا توجد فترات تركيز مكتملة غير محفوظة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get educationPomodoroSavedToday => 'المحفوظ اليوم';
+
+  @override
+  String get educationPomodoroStatusDone => 'منجز';
+
+  @override
+  String educationPomodoroDurationMinutes(int minutes) {
+    return '$minutes د';
+  }
+
+  @override
+  String educationPomodoroDurationHoursMinutes(int hours, int minutes) {
+    return '$hours س و$minutes د';
+  }
+
+  @override
+  String get stressLevelOptimal => 'أمثل — مستعد';
+
+  @override
+  String get stressLevelLow => 'توتر منخفض';
+
+  @override
+  String get stressLevelModerate => 'حِمل متوسط';
+
+  @override
+  String get stressLevelHigh => 'إجهاد مرتفع';
+
+  @override
+  String get stressLevelOverreached => 'إجهاد يتجاوز القدرة';
+
+  @override
+  String get stressFactorHrv => 'HRV (RMSSD)';
+
+  @override
+  String get stressFactorRestingHr => 'النبض في الراحة';
+
+  @override
+  String get stressFactorSleepDebt => 'دين النوم';
+
+  @override
+  String get stressFactorTrainingLoad => 'الحِمل التدريبي';
+
+  @override
+  String get stressFactorNasaTlx => 'ذاتي (NASA-TLX)';
+
+  @override
+  String get recoveryLevelReady => 'جاهز';
+
+  @override
+  String get recoveryLevelModerate => 'متوسط';
+
+  @override
+  String get recoveryLevelFatigued => 'مرهق';
+
+  @override
+  String get recoveryLevelRest => 'راحة';
+
+  @override
+  String get recoveryRecHrvBelowBaseline =>
+      'HRV أقل من خطك الأساسي؛ فكّر في يوم خفيف';
+
+  @override
+  String get recoveryRecHrvSuppressed =>
+      'HRV منخفض بدرجة كبيرة؛ أعطِ الراحة الأولوية';
+
+  @override
+  String recoveryRecRestingHrElevated(int bpm) {
+    return 'النبض في الراحة مرتفع بمقدار $bpm نبضة/دقيقة';
+  }
+
+  @override
+  String recoveryRecLowSleep(String hours) {
+    return 'نمت $hours ساعة فقط الليلة الماضية';
+  }
+
+  @override
+  String recoveryRecSleepDebt(String hours) {
+    return 'دين نوم متراكم قدره $hours ساعة';
+  }
+
+  @override
+  String get recoveryRecHighTrainingLoad =>
+      'حِمل تدريبي مرتفع مؤخرًا؛ راقب التعافي';
+
+  @override
+  String get recoveryRecGood => 'يبدو التعافي جيدًا؛ وأنت مستعد للتدريب';
+
+  @override
+  String get financeTodayNoTransactions => 'لا توجد معاملات اليوم.';
+
+  @override
+  String get categoriesHeading => 'الفئات';
+
+  @override
+  String get brainMoodSaveFailed => 'تعذّر الحفظ. يرجى المحاولة مجددًا.';
+
+  @override
+  String get brainMoodScaleVeryBad => 'سيئ جدًا';
+
+  @override
+  String get brainMoodScaleBad => 'سيئ';
+
+  @override
+  String get brainMoodScaleOkay => 'مقبول';
+
+  @override
+  String get brainMoodScaleGood => 'جيد';
+
+  @override
+  String get brainMoodScaleVeryGood => 'جيد جدًا';
+
+  @override
+  String get brainEnergyScaleVeryLow => 'منخفض جدًا';
+
+  @override
+  String get brainEnergyScaleLow => 'منخفض';
+
+  @override
+  String get brainEnergyScaleMedium => 'متوسط';
+
+  @override
+  String get brainEnergyScaleHigh => 'مرتفع';
+
+  @override
+  String get brainEnergyScaleVeryHigh => 'مرتفع جدًا';
+
+  @override
+  String get brainCycleSaveFailed => 'تعذّر الحفظ. يرجى المحاولة مجددًا.';
+
+  @override
+  String get brainCyclePhaseBlurbMenstrual => 'بداية الدورة. امنحي نفسك مساحة.';
+
+  @override
+  String get brainCyclePhaseBlurbFollicular =>
+      'ترتفع الطاقة. وقت مناسب لأمور جديدة.';
+
+  @override
+  String get brainCyclePhaseBlurbOvulation => 'فترة ذروة الطاقة.';
+
+  @override
+  String get brainCyclePhaseBlurbLuteal => 'مرحلة تباطؤ. أعطي الراحة الأولوية.';
+
+  @override
+  String get brainCyclePhaseMenstrual => 'الحيض';
+
+  @override
+  String get brainCyclePhaseFollicular => 'المرحلة الجُريبية';
+
+  @override
+  String get brainCyclePhaseOvulation => 'الإباضة';
+
+  @override
+  String get brainCyclePhaseLuteal => 'المرحلة الأصفرية';
+
+  @override
+  String get onboardingRecoAddFailed => 'تعذّرت الإضافة. يرجى المحاولة مجددًا.';
+
+  @override
+  String onboardingRecoAddedWithProgram(int count) {
+    return '✓ أُضيفت $count من الروتينات وبرنامج واحد';
+  }
+
+  @override
+  String onboardingRecoAddedRoutinesOnly(int count) {
+    return '✓ أُضيفت $count من الروتينات';
+  }
+
+  @override
+  String get onboardingRecoProgramSleepReset7 => 'إعادة ضبط النوم في سبعة أيام';
+
+  @override
+  String get onboardingRecoProgramMorningReset21 =>
+      'إعادة ضبط الصباح في 21 يومًا';
+
+  @override
+  String get onboardingRecoProgramHabit66 => 'عادة جديدة في 66 يومًا';
+
+  @override
+  String get todayHydrationAddButton => 'إضافة';
+
+  @override
+  String get healthInsightSleepDebtTitle => 'دين النوم المتراكم';
+
+  @override
+  String healthInsightSleepDebtReason(String hours) {
+    return 'رُصد دين نوم قدره $hours ساعة خلال الأسبوع الماضي. توصي AASM بسبع ساعات أو أكثر كل ليلة.';
+  }
+
+  @override
+  String get healthInsightSleepDebtStep1 =>
+      'استهدف 30–60 دقيقة نوم إضافية في الليالي القليلة المقبلة';
+
+  @override
+  String get healthInsightSleepDebtStep2 => 'حافظ على جدول نوم ثابت';
+
+  @override
+  String get healthInsightSleepDebtStep3 =>
+      'قلّل وقت الشاشة خلال الساعة السابقة للنوم';
+
+  @override
+  String get healthInsightLoadSpikeTitle => 'ارتفاع مفاجئ في الحِمل التدريبي';
+
+  @override
+  String healthInsightLoadSpikeReason(int percent) {
+    return 'زاد حِملك التدريبي الأسبوعي بنسبة $percent% مقارنة بالأسبوع الماضي. قد تزيد الزيادة السريعة في الحِمل خطر الإصابة.';
+  }
+
+  @override
+  String get healthInsightLoadSpikeStep1 => 'فكّر في جلسة أخف أو يوم تعافٍ نشط';
+
+  @override
+  String get healthInsightLoadSpikeStep2 =>
+      'راقب التعب غير المعتاد أو انزعاج المفاصل';
+
+  @override
+  String get healthInsightLoadSpikeStep3 =>
+      'زِد الحِمل التدريبي تدريجيًا بنسبة 10–15% أسبوعيًا';
+
+  @override
+  String get healthInsightStressHighTitle => 'رُصد توتر مرتفع';
+
+  @override
+  String healthInsightStressHighReason(int score, String detail) {
+    return 'درجة توترك $score/100. $detail';
+  }
+
+  @override
+  String get healthInsightStressHighStep1 => 'جرّب تمرين تنفّس لخمس دقائق';
+
+  @override
+  String get healthInsightStressHighStep2 =>
+      'تمشَّ قليلًا في الهواء الطلق إن أمكن';
+
+  @override
+  String get healthInsightStressHighStep3 =>
+      'فكّر في تسجيل أسباب توترك لزيادة الوعي بها';
+
+  @override
+  String get healthInsightNutritionTitle => 'التغذية بعيدة عن الهدف';
+
+  @override
+  String healthInsightNutritionReason(int score) {
+    return 'درجة التزامك الغذائي $score/100.';
+  }
+
+  @override
+  String get healthInsightNutritionStep1 =>
+      'راجع أهداف السعرات والمغذّيات الكبرى';
+
+  @override
+  String get healthInsightNutritionStep2 =>
+      'خطّط وجبات اليومين أو الثلاثة المقبلة مسبقًا';
+
+  @override
+  String get healthInsightNutritionStep3 =>
+      'ركّز أولًا على البروتين إذا كان التتبّع صعبًا';
+
+  @override
+  String get healthInsightCardioTitle => 'مقاييس القلب والأيض';
+
+  @override
+  String healthInsightCardioReason(String detail) {
+    return 'بعض مؤشرات القلب والأيض خارج النطاق الطبيعي. $detail';
+  }
+
+  @override
+  String get healthInsightCardioStep1 =>
+      'ناقش هذه الاتجاهات مع مقدم الرعاية الصحية';
+
+  @override
+  String get healthInsightCardioStep2 => 'واصل المتابعة المنتظمة';
+
+  @override
+  String get healthInsightCardioDisclaimer =>
+      'هذا ليس تشخيصًا طبيًا. يرجى استشارة مختص في الرعاية الصحية للتفسير السريري.';
+
+  @override
+  String get healthInsightSystemStrainTitleHigh => 'إجهاد الجسم مرتفع';
+
+  @override
+  String get healthInsightSystemStrainTitleElevated => 'إجهاد الجسم متزايد';
+
+  @override
+  String healthInsightSystemStrainReason(int score, String factor) {
+    return 'درجة الإجهاد المركّبة: $score/100. $factor';
+  }
+
+  @override
+  String get healthInsightSystemStrainFallbackFactor =>
+      'رُصدت عدة إشارات للتوتر.';
+
+  @override
+  String get healthInsightSystemStrainStep1 =>
+      'أعطِ الأولوية للنوم ثماني ساعات أو أكثر الليلة';
+
+  @override
+  String get healthInsightSystemStrainStep2 => 'فكّر في يوم راحة أو تعافٍ نشط';
+
+  @override
+  String get healthInsightSystemStrainStep3 => 'قلّل تناول الكافيين والمنبّهات';
+
+  @override
+  String get healthInsightAutonomicTitle => 'نشاط الجهاز الودي مرتفع';
+
+  @override
+  String get healthInsightAutonomicStep1 =>
+      'مارس التنفّس العميق أو التنفّس المربّع (نمط 4-7-8)';
+
+  @override
+  String get healthInsightAutonomicStep2 => 'قلّل التدريب عالي الشدة مؤقتًا';
+
+  @override
+  String get healthInsightAutonomicStep3 =>
+      'ركّز على تنشيط الجهاز نظير الودي: المشي في الطبيعة والتأمل';
+
+  @override
+  String get healthInsightCardioRiskTitle => 'خطر القلب والأيض مرتفع';
+
+  @override
+  String healthInsightCardioRiskReason(int score, String factor) {
+    return 'درجة الخطر: $score/100. $factor';
+  }
+
+  @override
+  String get healthInsightCardioRiskFallbackFactor => 'حُدّدت عدة عوامل خطر.';
+
+  @override
+  String get healthInsightCardioRiskStep1 =>
+      'ناقش ملف المخاطر مع مقدم الرعاية الصحية';
+
+  @override
+  String get healthInsightCardioRiskStep2 =>
+      'ركّز على العوامل القابلة للتعديل: التمرين والغذاء وإدارة التوتر';
+
+  @override
+  String get healthInsightCrpSpikeTitle => 'رُصد ارتفاع مفاجئ في الالتهاب';
+
+  @override
+  String get healthInsightCrpSpikeStep1 => 'راقب الأعراض وسجّل أي مرض';
+
+  @override
+  String get healthInsightCrpSpikeStep2 => 'احرص على الراحة والتعافي الكافيين';
+
+  @override
+  String get healthInsightCrpSpikeStep3 =>
+      'فكّر في إعادة فحص CRP خلال أسبوعين إلى أربعة أسابيع';
+
+  @override
+  String healthInsightScreeningOverdueTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فحص مستحق',
+      many: '$count فحصًا مستحقًا',
+      few: '$count فحوص مستحقة',
+      two: 'فحصان مستحقان',
+      one: 'فحص واحد مستحق',
+      zero: 'لا فحوص مستحقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthInsightScreeningOverdueReason(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'لديك $count فحص وقائي قد يكون موعد جدولتها قد حان.',
+      many: 'لديك $count فحصًا وقائيًا قد يكون موعد جدولتها قد حان.',
+      few: 'لديك $count فحوص وقائية قد يكون موعد جدولتها قد حان.',
+      two: 'لديك فحصان وقائيان قد يكون موعد جدولتهما قد حان.',
+      one: 'لديك فحص وقائي واحد قد يكون موعد جدولته قد حان.',
+      zero: 'ليس لديك فحوص وقائية قد حان موعد جدولتها.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthInsightScreeningOverdueStep1 =>
+      'راجع جدول فحوصك في الخط الزمني للصحة';
+
+  @override
+  String get healthInsightScreeningOverdueStep2 =>
+      'حدّد مواعيد الفحوص المتأخرة مع مقدم الرعاية';
+
+  @override
+  String get healthInsightScreeningOverdueDisclaimer =>
+      'تذكيرات عامة للتوعية. يحدّد مقدم الرعاية جدول الفحوص الفعلي.';
+
+  @override
+  String healthInsightDimensionScoreReason(int score, String detail) {
+    return 'الدرجة: $score/100. $detail';
+  }
+
+  @override
+  String get healthInsightFitnessLowTitle => 'اللياقة تحتاج إلى اهتمام';
+
+  @override
+  String get healthInsightFitnessModerateTitle => 'يمكن تحسين اللياقة';
+
+  @override
+  String get healthInsightStrengthLowTitle => 'القوة تحتاج إلى اهتمام';
+
+  @override
+  String get healthInsightStrengthModerateTitle => 'يمكن تحسين القوة';
+
+  @override
+  String get healthInsightSleepLowTitle => 'النوم يحتاج إلى اهتمام';
+
+  @override
+  String get healthInsightSleepModerateTitle => 'يمكن تحسين النوم';
+
+  @override
+  String get healthInsightNutritionLowTitle => 'التغذية تحتاج إلى اهتمام';
+
+  @override
+  String get healthInsightNutritionModerateTitle => 'يمكن تحسين التغذية';
+
+  @override
+  String get healthInsightStressLowTitle => 'التوتر يحتاج إلى اهتمام';
+
+  @override
+  String get healthInsightStressModerateTitle => 'يمكن تحسين التوتر';
+
+  @override
+  String get healthInsightCardiometabolicLowTitle =>
+      'صحة القلب والأيض تحتاج إلى اهتمام';
+
+  @override
+  String get healthInsightCardiometabolicModerateTitle =>
+      'يمكن تحسين صحة القلب والأيض';
+
+  @override
+  String get healthInsightFitnessActionStep1 =>
+      'استهدف 150 دقيقة أو أكثر من النشاط المتوسط أسبوعيًا (WHO)';
+
+  @override
+  String get healthInsightFitnessActionStep2 =>
+      'ابدأ بجلسات مشي لعشر دقائق ثم زِدها تدريجيًا';
+
+  @override
+  String get healthInsightStrengthActionStep1 =>
+      'استهدف يومين أو أكثر من تمارين القوة أسبوعيًا (WHO)';
+
+  @override
+  String get healthInsightStrengthActionStep2 =>
+      'ركّز على الحركات المركّبة للمجموعات العضلية الكبرى';
+
+  @override
+  String get healthInsightSleepActionStep1 =>
+      'استهدف سبع ساعات أو أكثر كل ليلة (AASM)';
+
+  @override
+  String get healthInsightSleepActionStep2 => 'التزم بجدول نوم ثابت';
+
+  @override
+  String get healthInsightNutritionActionStep1 =>
+      'سجّل الوجبات بانتظام لتحسين التتبّع';
+
+  @override
+  String get healthInsightNutritionActionStep2 =>
+      'ركّز أولًا على بلوغ أهداف البروتين';
+
+  @override
+  String get healthInsightStressActionStep1 =>
+      'فكّر في إكمال PSS-10 لتقييم دقيق';
+
+  @override
+  String get healthInsightStressActionStep2 =>
+      'جرّب تمارين التنفّس أو التأمل لخمس دقائق يوميًا';
+
+  @override
+  String get healthInsightCardiometabolicActionStep1 =>
+      'واصل المتابعة المنتظمة';
+
+  @override
+  String get healthInsightCardiometabolicActionStep2 =>
+      'استشر مقدم الرعاية الصحية لتفسير النتائج';
+
+  @override
+  String get screeningAnnualCheckupTitle => 'الفحص الصحي السنوي';
+
+  @override
+  String get screeningAnnualCheckupRationale =>
+      'يُوصى به سنويًا لجميع البالغين.';
+
+  @override
+  String get screeningBloodPanelTitle => 'تحليل الدم السنوي';
+
+  @override
+  String get screeningBloodPanelRationale =>
+      'تحاليل دم شاملة سنوية لتتبّع الخط الأساسي.';
+
+  @override
+  String get screeningDentalTitle => 'فحص الأسنان';
+
+  @override
+  String get screeningDentalRationale => 'يُوصى به كل ستة أشهر لصحة الفم.';
+
+  @override
+  String get screeningEyeExamTitle => 'فحص العين';
+
+  @override
+  String get screeningEyeExamRationale => 'يُوصى بفحص العين كل سنة إلى سنتين.';
+
+  @override
+  String get screeningEyeExamRationaleSenior =>
+      'يُوصى بفحص العين سنويًا للبالغين بعمر 60 سنة فأكثر.';
+
+  @override
+  String get screeningBloodPressureTitle => 'قياس ضغط الدم';
+
+  @override
+  String get screeningBloodPressureRationale =>
+      'يُوصى بمتابعة ضغط الدم بانتظام لجميع البالغين.';
+
+  @override
+  String get screeningLipidPanelTitle => 'تحليل الدهون';
+
+  @override
+  String get screeningLipidPanelRationale =>
+      'فحص الدهون كل أربع إلى ست سنوات للبالغين دون 40 سنة.';
+
+  @override
+  String get screeningLipidPanelRationaleSenior =>
+      'يُوصى بفحص الدهون سنويًا للبالغين بعمر 40 سنة فأكثر.';
+
+  @override
+  String get screeningDiabetesTitle => 'فحص السكري (HbA1c/سكر صائم)';
+
+  @override
+  String get screeningDiabetesRationale =>
+      'يُوصى بفحص السكري كل ثلاث سنوات للبالغين بعمر 35 سنة فأكثر.';
+
+  @override
+  String get screeningColonTitle => 'فحص سرطان القولون والمستقيم';
+
+  @override
+  String get screeningColonRationale =>
+      'يُوصى ببدء فحص القولون والمستقيم عند عمر 45 سنة.';
+
+  @override
+  String get screeningSkinTitle => 'فحص سرطان الجلد';
+
+  @override
+  String get screeningSkinRationale => 'يُوصى بفحص الجلد سنويًا.';
+
+  @override
+  String get healthAnalyticsEmpty =>
+      'لا توجد بيانات صحية كافية للتحليلات بعد. عند بدء تسجيل النشاط والنوم والتغذية، تظهر الرؤى المخصّصة هنا.';
+
+  @override
+  String get genericError => 'حدث خطأ ما. يرجى المحاولة مجددًا.';
+
+  @override
+  String get paywallUpgradeCta => 'ترقية';
+
+  @override
+  String paywallFeaturePremiumLabel(String label) {
+    return '$label · Premium';
+  }
+
+  @override
+  String get paywallLabelMonthlySummary => 'الملخّص الشهري';
+
+  @override
+  String get paywallLabelHealthAnalytics => 'تحليلات الصحة';
+
+  @override
+  String get paywallLabelEducationAnalytics => 'تحليلات التعليم';
+
+  @override
+  String get appShellOfflineBanner => 'دون اتصال — تُحفَظ تغييراتك محليًا';
+
+  @override
+  String get paywallLabelAiJournal => 'يوميات الذكاء الاصطناعي';
+
+  @override
+  String get lifeJournalSaveFailed =>
+      'تعذّر الحفظ؛ وما زال نصك في الحقل. حاول مجددًا.';
+
+  @override
+  String get paywallLabelTrackers => 'المتتبّعات';
+
+  @override
+  String get paywallLabelCrossDomain => 'رؤى عابرة للمجالات';
+
+  @override
+  String get paywallLabelZReport => 'Z-Report';
+
+  @override
+  String unitMinutesShort(String value) {
+    return '$value د';
+  }
+
+  @override
+  String get unitHourShort => 'س';
+
+  @override
+  String unitMinutesRange(String logged, String target) {
+    return '$logged / $target د';
+  }
+
+  @override
+  String unitDaysShort(String value) {
+    return '$value يوم';
+  }
+
+  @override
+  String unitHoursMinutesShort(String hours, String minutes) {
+    return '$hours س و$minutes د';
+  }
+
+  @override
+  String get routineTypeAvoidLabel => 'إنهاء';
+
+  @override
+  String get bloodCategoryHematology => 'أمراض الدم';
+
+  @override
+  String get bloodCategoryMetabolic => 'الأيض';
+
+  @override
+  String get bloodCategoryLipid => 'الدهون';
+
+  @override
+  String get bloodCategoryLiver => 'الكبد';
+
+  @override
+  String get bloodCategoryKidney => 'الكلى';
+
+  @override
+  String get bloodCategoryThyroid => 'الغدة الدرقية';
+
+  @override
+  String get bloodCategoryHormone => 'الهرمونات';
+
+  @override
+  String get bloodCategoryVitamin => 'الفيتامينات';
+
+  @override
+  String get bloodCategoryMineral => 'المعادن';
+
+  @override
+  String get bloodCategoryInflammation => 'الالتهاب';
+
+  @override
+  String get bloodCategoryCardiac => 'القلب';
+
+  @override
+  String get meditationLevelBeginner => 'مبتدئ';
+
+  @override
+  String get meditationLevelIntermediate => 'متوسط';
+
+  @override
+  String get meditationLevelAdvanced => 'متقدم';
+
+  @override
+  String get meditationProg1Title => 'اليقظة الذهنية في سبعة أيام';
+
+  @override
+  String get meditationProg1Style => 'اليقظة الذهنية';
+
+  @override
+  String get meditationProg1Duration => 'سبعة أيام × عشر دقائق';
+
+  @override
+  String get meditationProg1Desc =>
+      'العودة إلى التنفّس، ومسح الجسم، والانتباه إلى اللحظة الحالية.';
+
+  @override
+  String get meditationProg1S1 => 'اليوم الأول — التنفّس فقط (عشر دقائق)';
+
+  @override
+  String get meditationProg1S2 => 'اليوم الثاني — مسح الجسم (عشر دقائق)';
+
+  @override
+  String get meditationProg1S3 => 'اليوم الثالث — مراقبة الأفكار (12 دقيقة)';
+
+  @override
+  String get meditationProg1S4 => 'اليوم الرابع — الوعي بالأصوات (عشر دقائق)';
+
+  @override
+  String get meditationProg1S5 =>
+      'اليوم الخامس — التأمل أثناء المشي (15 دقيقة)';
+
+  @override
+  String get meditationProg1S6 => 'اليوم السادس — الوعي المفتوح (15 دقيقة)';
+
+  @override
+  String get meditationProg1S7 => 'اليوم السابع — الامتنان والنية (12 دقيقة)';
+
+  @override
+  String get meditationProg2Title => 'ميتا (المحبّة واللطف)';
+
+  @override
+  String get meditationProg2Style => 'المحبّة واللطف';
+
+  @override
+  String get meditationProg2Duration => '14 يومًا × 12 دقيقة';
+
+  @override
+  String get meditationProg2Desc =>
+      'توجيه التعاطف إلى نفسك أولًا، ثم إلى أحبّائك، ثم إلى الجميع.';
+
+  @override
+  String get meditationProg2S1 => 'الأسبوع الأول — محبّة الذات';
+
+  @override
+  String get meditationProg2S2 =>
+      'الأسبوع الثاني — إلى الأحبّة والغرباء والجميع';
+
+  @override
+  String get meditationProg3Title => 'برنامج تمارين التنفّس';
+
+  @override
+  String get meditationProg3Style => 'براناياما';
+
+  @override
+  String get meditationProg3Duration => '21 يومًا × 15 دقيقة';
+
+  @override
+  String get meditationProg3Desc =>
+      'تقنيات 4-7-8، والتنفّس المربّع، والتنفّس بالتناوب بين فتحتي الأنف.';
+
+  @override
+  String get meditationProg3S1 => 'الأسبوع الأول — تنفّس 4-7-8';
+
+  @override
+  String get meditationProg3S2 => 'الأسبوع الثاني — التنفّس المربّع (4-4-4-4)';
+
+  @override
+  String get meditationProg3S3 =>
+      'الأسبوع الثالث — نادي شودهانا (بالتناوب بين فتحتي الأنف)';
+
+  @override
+  String get meditationProg4Title => 'تأمل النوم';
+
+  @override
+  String get meditationProg4Style => 'يوغا نيدرا';
+
+  @override
+  String get meditationProg4Duration => 'مرن × 20 دقيقة';
+
+  @override
+  String get meditationProg4Desc =>
+      'إرخاء الجسم بالكامل في السرير والاسترسال إلى النوم.';
+
+  @override
+  String get meditationProg4S1 => 'مسح الجسم (20 دقيقة)';
+
+  @override
+  String get meditationProg4S2 => 'دورة يوغا نيدرا (20 دقيقة)';
+
+  @override
+  String get meditationProg4S3 => 'العدّ والتنفس (15 دقيقة)';
+
+  @override
+  String get meditationProg5Title => 'بناء التركيز';
+
+  @override
+  String get meditationProg5Style => 'التركيز الذهني';
+
+  @override
+  String get meditationProg5Duration => '30 يومًا × 12 دقيقة';
+
+  @override
+  String get meditationProg5Desc =>
+      'التركيز على نقطة واحدة والحفاظ على الانتباه.';
+
+  @override
+  String get meditationProg5S1 => 'الأسبوع الأول — تأمل شعلة شمعة';
+
+  @override
+  String get meditationProg5S2 => 'الأسبوع الثاني — تكرار عبارة تأملية';
+
+  @override
+  String get meditationProg5S3 => 'الأسبوع الثالث — العدّ (1–10)';
+
+  @override
+  String get meditationProg5S4 => 'الأسبوع الرابع — الانتباه المفتوح';
+
+  @override
+  String get meditationProg6Title => 'فيباسانا (البصيرة)';
+
+  @override
+  String get meditationProg6Style => 'البصيرة';
+
+  @override
+  String get meditationProg6Duration => '60 يومًا × 30 دقيقة';
+
+  @override
+  String get meditationProg6Desc =>
+      'ملاحظة الطبيعة المتغيّرة للأفكار والمشاعر.';
+
+  @override
+  String get meditationProg6S1 => 'الشهر الأول — أنابانا (الوعي بالتنفّس)';
+
+  @override
+  String get meditationProg6S2 => 'الشهر الثاني — فيباسانا (الإحساس بالجسم)';
+
+  @override
+  String legalLastUpdated(String date) {
+    return 'آخر تحديث: $date';
+  }
+
+  @override
+  String get legalPrivacyTitle => 'سياسة الخصوصية';
+
+  @override
+  String get legalPrivacyUpdatedDate => '26 أغسطس 2026';
+
+  @override
+  String get legalPrivacyContact =>
+      'لطلبات حذف البيانات أو نقلها أو الاعتراض على معالجتها: support@yulalab.com — يُرَد خلال 30 يومًا بموجب GDPR/KVKK.';
+
+  @override
+  String get legalPrivacyS1Heading => '1. البيانات التي نجمعها';
+
+  @override
+  String get legalPrivacyS1P1 =>
+      'يعالج LifeOS بيانات الصحة والمال والتعليم والحياة على جهازك بشكل أساسي. إذا أنشأت حسابًا، يُخزَّن بريدك الإلكتروني وسجل المصادقة في Supabase. يستخدم التطبيق معرّف جهاز مولّدًا عشوائيًا لتمييز عمليات التثبيت وتعارضات المزامنة.';
+
+  @override
+  String get legalPrivacyS1P2 => 'البيانات التي قد تُجمَع:';
+
+  @override
+  String get legalPrivacyS1P3 =>
+      '• الحساب: البريد الإلكتروني وكلمة المرور المُجزّأة';
+
+  @override
+  String get legalPrivacyS1P4 =>
+      '• الصحة: سجلات النوم والتمارين والتغذية والأدوية والمؤشرات الحيوية (بما فيها البيانات المقروءة من Apple Health / Health Connect)';
+
+  @override
+  String get legalPrivacyS1P5 =>
+      '• المال: سجلات المعاملات والميزانيات والأهداف والاشتراكات';
+
+  @override
+  String get legalPrivacyS1P6 =>
+      '• الحياة: العادات واليوميات والامتنان والرؤية';
+
+  @override
+  String get legalPrivacyS1P7 =>
+      '• التشخيصات: تُرسَل تقارير أخطاء Sentry فقط إذا فعّلت تقارير الأعطال صراحةً. تُزال حقول المستخدم والبريد الإلكتروني قبل الإرسال؛ وقد يبقى سياق تقني للجهاز ونظام التشغيل والخطأ.';
+
+  @override
+  String get legalPrivacyS1P8 =>
+      '• الذكاء الاصطناعي: تتطلّب معالجة النصوص عبر الإنترنت موافقة منفصلة لكل طلب. تعرض الموافقة النص المحدّد وأي تاريخ مرجعي محلي والمزوّد والنموذج. الموافقة على المزامنة السحابية لا تسمح بمشاركة البيانات مع الذكاء الاصطناعي.';
+
+  @override
+  String get legalPrivacyS1P9 =>
+      '• المعرّف التقني: معرّف جهاز مولّد عشوائيًا، وإصدار التطبيق، ومعلومات حالة المزامنة';
+
+  @override
+  String get legalPrivacyS2Heading => '2. تخزين البيانات';
+
+  @override
+  String get legalPrivacyS2P1 =>
+      'يحتفظ LifeOS بالسجلات في مساحة تخزين التطبيق المحلية. تختلف الحماية بحسب المنصة ونوع التخزين؛ وتعرض إعدادات العقل حالة التخزين الحالية. تظل المزامنة السحابية الاختيارية معطّلة حتى تفعّلها.';
+
+  @override
+  String get legalPrivacyS2P2 =>
+      'إذا فعّلت المزامنة السحابية صراحةً، تُرسَل محتويات المتتبّعات المدعومة ومعرّف الجهاز والطوابع الزمنية إلى Supabase. يُقيَّد الوصول بهوية الحساب وأمان مستوى الصفوف؛ ولا يُقدَّم ضمان مطلق للوصول أو الإتاحة في نظام عبر الإنترنت.';
+
+  @override
+  String get legalPrivacyS3Heading => '3. خدمات الجهات الخارجية';
+
+  @override
+  String get legalPrivacyS3P1 =>
+      '• Supabase (الحساب والمزامنة الاختيارية): يعالج البريد الإلكتروني وسجلات المصادقة، إضافة إلى محتويات المتتبّعات المدعومة والحقول التقنية عند تفعيل المزامنة.';
+
+  @override
+  String get legalPrivacyS3P2 =>
+      '• الذكاء الاصطناعي عبر الإنترنت اختياري، ويتطلّب موافقة منفصلة على النص المحدّد لكل طلب. يعمل التسجيل اليدوي دون ذكاء اصطناعي.';
+
+  @override
+  String get legalPrivacyS3P3 =>
+      '• Sentry (تشخيصات اختيارية): قد يرسل أحداث الأخطاء والأداء فقط إذا فعّلت تقارير الأعطال صراحةً. تتبّع الجلسات التلقائي معطّل؛ وتُزال حقول المستخدم والبريد الإلكتروني، وقد يبقى السياق التقني.';
+
+  @override
+  String get legalPrivacyS3P4 =>
+      '• Apple App Store / Google Play Billing: إدارة الاشتراكات.';
+
+  @override
+  String get legalPrivacyS3P5 =>
+      '• Apple Health / Health Connect: قراءة فقط بإذنك.';
+
+  @override
+  String get legalPrivacyS4Heading => '4. استخدام البيانات للذكاء الاصطناعي';
+
+  @override
+  String get legalPrivacyS4P1 =>
+      'عند إتاحة الذكاء الاصطناعي عبر الإنترنت، يمر النص الموافق عليه عبر بوابة LifeOS الموثّقة إلى المزوّد المذكور في الموافقة. يُرسَل النص المحدّد والتاريخ المرجعي المطلوب فقط؛ ولا تُرفق السجلات المحفوظة أو الصوت أو الصور تلقائيًا. تحتفظ البوابة بمعرّفات الطلبات والحساب/الجلسة والطوابع الزمنية للحصة وعدادات الرموز والتكلفة لضبط الوصول والاستخدام؛ ولا تُخزَّن المطالبات الخام أو ردود النموذج في سجل الحصص. تخضع معالجة المزوّد لشروطه المعمول بها. لا يتطلّب التسجيل اليدوي المحلي ذكاءً اصطناعيًا أو مزامنة سحابية.';
+
+  @override
+  String get legalPrivacyS5Heading => '5. حقوقك بموجب GDPR / KVKK';
+
+  @override
+  String get legalPrivacyS5P1 => 'لديك الحقوق التالية بموجب GDPR وKVKK:';
+
+  @override
+  String get legalPrivacyS5P2 =>
+      '• الوصول إلى بياناتك وطلب نسخة منها (أنا ← تصدير)';
+
+  @override
+  String get legalPrivacyS5P3 => '• تصحيح بياناتك';
+
+  @override
+  String get legalPrivacyS5P4 =>
+      '• طلب حذف حسابك وبياناتك (الإعدادات ← إجراءات الحساب ← حذف حسابي نهائيًا، أو خطوات الحذف على الويب). لا تثبت النتيجة المحلية الحذف البعيد؛ انتظر تأكيدًا منفصلًا. قد يُحتفَظ بإيصالات الحذف وسجلات أخطاء الخدمة وسجلات الأمان أو التدقيق وسجل فوترة المتجر عند الضرورة التشغيلية أو القانونية.';
+
+  @override
+  String get legalPrivacyS5P5 => '• الاعتراض على المعالجة';
+
+  @override
+  String get legalPrivacyS5P6 => '• نقل بياناتك إلى خدمة أخرى (تصدير JSON)';
+
+  @override
+  String get legalPrivacyS6Heading => '6. خصوصية الأطفال';
+
+  @override
+  String get legalPrivacyS6P1 =>
+      'LifeOS غير مخصّص لمن تقل أعمارهم عن 13 سنة. يُنصح بموافقة الوالدين للاستخدام بين 13 و18 سنة.';
+
+  @override
+  String get legalPrivacyS7Heading => '7. التغييرات';
+
+  @override
+  String get legalPrivacyS7P1 =>
+      'عند تغيير هذه السياسة، سنرسل إشعارًا داخل التطبيق. وللتغييرات الجوهرية، سنطلب موافقتك مجددًا.';
+
+  @override
+  String get legalTermsTitle => 'شروط الخدمة';
+
+  @override
+  String get legalTermsUpdatedDate => '20 أكتوبر 2026';
+
+  @override
+  String get legalTermsContact =>
+      'للأسئلة القانونية والشكاوى: support@yulalab.com';
+
+  @override
+  String get legalTermsS1Heading => '1. وصف الخدمة';
+
+  @override
+  String get legalTermsS1P1 =>
+      'LifeOS نظام تشغيل شخصي للحياة يساعدك على تتبّع بيانات الصحة والمال والتعليم والحياة والمركبة في تطبيق واحد. وهو للمعلومات فقط؛ وليس مشورة طبية أو مالية أو قانونية.';
+
+  @override
+  String get legalTermsS2Heading => '2. مسؤولية الحساب';
+
+  @override
+  String get legalTermsS2P1 =>
+      'أنت مسؤول عن أمان حسابك وعن الحفاظ على سرية كلمة مرورك. أخطرنا بأسرع وقت ممكن إذا استُخدم حسابك دون إذن.';
+
+  @override
+  String get legalTermsS3Heading => '3. الاشتراكات والرسوم';
+
+  @override
+  String get legalTermsS3P1 =>
+      'ميزات LifeOS الأساسية مجانية. أسماء الخطط وفترات الفوترة والأسعار وإتاحة البيع هي بالضبط ما تعرضه واجهة الشراء المعتمدة في App Store أو Google Play وقت الشراء. قد يُعترَف أيضًا بالمشتريات السابقة للاستعادة أو الترحيل؛ وهذه الوثيقة ليست عرضًا لأي خطة محدّدة.';
+
+  @override
+  String get legalTermsS3P2 =>
+      'تتجدّد الاشتراكات تلقائيًا وفق السعر وفترة الفوترة وشروط التجديد التي يعرضها متجرك. أدِر التجديد أو ألغِه قبل موعد الفوترة التالي وفق شروط المتجر. لا يؤدي إلغاء تثبيت LifeOS أو حذف حسابك فيه إلى إلغاء اشتراك المتجر تلقائيًا.';
+
+  @override
+  String get legalTermsS3P3 =>
+      'استخدم المتجر الذي اشتريت منه لإدارة اشتراكك أو طلب استرداد المبلغ. Apple: https://support.apple.com/118428 و https://support.apple.com/118223 . Google Play: https://support.google.com/googleplay/answer/7018481 و https://support.google.com/googleplay/answer/2479637 . تختلف أهلية الاسترداد وقواعد الإلغاء بحسب البلد أو المنطقة. لا تتأثر حقوقك القانونية الإلزامية.';
+
+  @override
+  String get legalTermsS4Heading => '4. الاستخدامات المحظورة';
+
+  @override
+  String get legalTermsS4P1 => 'يُحظَر استخدام LifeOS فيما يلي:';
+
+  @override
+  String get legalTermsS4P2 => '• الأنشطة غير القانونية';
+
+  @override
+  String get legalTermsS4P3 =>
+      '• الوصول غير المصرّح به إلى بيانات مستخدمين آخرين';
+
+  @override
+  String get legalTermsS4P4 => '• الهندسة العكسية للخدمة';
+
+  @override
+  String get legalTermsS4P5 =>
+      '• الرسائل المزعجة وإنشاء الحسابات الوهمية واستخلاص البيانات آليًا';
+
+  @override
+  String get legalTermsS5Heading => '5. إخلاء المسؤولية الطبية / المالية';
+
+  @override
+  String get legalTermsS5P1 =>
+      'اقتراحات LifeOS الصحية ورؤى الذكاء الاصطناعي للمعلومات فقط. استشر طبيبك بشأن الحالات الطبية ومستشارًا ماليًا بشأن القرارات المالية.';
+
+  @override
+  String get legalTermsS6Heading => '6. حدود المسؤولية';
+
+  @override
+  String get legalTermsS6P1 =>
+      'يُقدَّم LifeOS «كما هو». لا نضمن تشغيله دون انقطاع أو أخطاء. لا نتحمّل مسؤولية فقدان البيانات أو الأضرار المباشرة أو غير المباشرة؛ ونوصي بالنسخ الاحتياطي المنتظم.';
+
+  @override
+  String get legalTermsS7Heading => '7. الإنهاء';
+
+  @override
+  String get legalTermsS7P1 =>
+      'إذا خالفت هذه الشروط، نحتفظ بحق تعليق حسابك أو إغلاقه. يمكنك أيضًا حذف حسابك في أي وقت (الإعدادات ← إجراءات الحساب ← حذف حسابي نهائيًا).';
+
+  @override
+  String get legalTermsS8Heading => '8. القانون الحاكم';
+
+  @override
+  String get legalTermsS8P1 =>
+      'تخضع هذه الشروط لقوانين جمهورية تركيا. وتختص محاكم إسطنبول بالنظر في المنازعات.';
+
+  @override
+  String get routerMissingDateParam => 'معامل التاريخ مفقود';
+
+  @override
+  String get routerMissingTrackerId => 'معرّف المتتبّع مفقود';
+
+  @override
+  String get routerMissingTaskId => 'معرّف المهمة مفقود';
+
+  @override
+  String get routerNotFoundTitle => 'الصفحة غير موجودة';
+
+  @override
+  String routerNotFoundMessage(String location) {
+    return 'تعذّر العثور على ما تبحث عنه.\n$location';
+  }
+
+  @override
+  String get routerNotFoundGoHomeButton => 'الانتقال إلى الرئيسية';
+
+  @override
+  String get homeDomainAssets => 'الأصول';
+
+  @override
+  String assetsHomeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count أصل',
+      many: '$count أصلًا',
+      few: '$count أصول',
+      two: 'أصلان',
+      one: 'أصل واحد',
+      zero: 'لا أصول',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assetsHomeDue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count موعد مستحق',
+      many: '$count موعدًا مستحقًا',
+      few: '$count مواعيد مستحقة',
+      two: 'موعدان مستحقان',
+      one: 'موعد واحد مستحق',
+      zero: 'لا مواعيد مستحقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assetsTitle => 'الأصول';
+
+  @override
+  String get assetsEmpty =>
+      'لا توجد أصول بعد. أضف أصلك الأول؛ مركبة أو جهازًا منزليًا أو أي شيء آخر تريد تتبّعه.';
+
+  @override
+  String get assetsEmptyCta => 'إضافة أصل';
+
+  @override
+  String get assetsKindVehicle => 'المركبة';
+
+  @override
+  String get assetsKindAppliance => 'جهاز منزلي';
+
+  @override
+  String get assetsKindElectronics => 'إلكترونيات';
+
+  @override
+  String get assetsKindOther => 'أخرى';
+
+  @override
+  String get assetsFuelGasoline => 'بنزين';
+
+  @override
+  String get assetsFuelDiesel => 'ديزل';
+
+  @override
+  String get assetsFuelHybrid => 'هجين';
+
+  @override
+  String get assetsFuelEv => 'كهربائي (EV)';
+
+  @override
+  String get assetsFuelLpg => 'غاز بترولي مسال (LPG)';
+
+  @override
+  String get assetsFuelOther => 'أخرى';
+
+  @override
+  String get assetsFieldName => 'الاسم';
+
+  @override
+  String get assetsFieldPurchaseDate => 'تاريخ الشراء (اختياري)';
+
+  @override
+  String get assetsFieldPurchaseCost => 'تكلفة الشراء (اختياري)';
+
+  @override
+  String get assetsFieldWarrantyUntil => 'الضمان حتى (اختياري)';
+
+  @override
+  String get assetsFieldInsuranceRenewal => 'تجديد التأمين (اختياري)';
+
+  @override
+  String get assetsFieldSerialNo => 'الرقم التسلسلي (اختياري)';
+
+  @override
+  String get assetsFieldMake => 'الشركة المصنّعة';
+
+  @override
+  String get assetsFieldModel => 'النموذج';
+
+  @override
+  String get assetsFieldModelYear => 'سنة الطراز';
+
+  @override
+  String get assetsFieldMileage => 'المسافة المقطوعة (كم)';
+
+  @override
+  String get assetsSectionVehicleDetails => 'تفاصيل المركبة';
+
+  @override
+  String get assetsSave => 'حفظ';
+
+  @override
+  String get assetsFormAddTitle => 'إضافة أصل';
+
+  @override
+  String get assetsFormEditTitle => 'تعديل الأصل';
+
+  @override
+  String get assetsValidationNameRequired => 'الاسم مطلوب';
+
+  @override
+  String get assetsEditButton => 'تعديل';
+
+  @override
+  String get assetsSectionReminders => 'التذكيرات';
+
+  @override
+  String get assetsSectionRecords => 'السجلات';
+
+  @override
+  String get assetsReminderKindOilChange => 'تغيير الزيت';
+
+  @override
+  String get assetsReminderKindInspection => 'الفحص';
+
+  @override
+  String get assetsReminderKindTireSeasonal => 'الإطارات الموسمية';
+
+  @override
+  String get assetsReminderKindBattery12v => 'بطارية 12 فولت';
+
+  @override
+  String get assetsReminderKindBrakeFluid => 'سائل الفرامل';
+
+  @override
+  String get assetsReminderKindService => 'الصيانة';
+
+  @override
+  String get assetsReminderKindCustom => 'تذكير';
+
+  @override
+  String get assetsReminderWarranty => 'انتهاء الضمان';
+
+  @override
+  String get assetsReminderInsurance => 'تجديد التأمين';
+
+  @override
+  String get assetsDueBadge => 'مستحق الآن';
+
+  @override
+  String assetsDueInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'خلال $days يوم',
+      many: 'خلال $days يومًا',
+      few: 'خلال $days أيام',
+      two: 'خلال يومين',
+      one: 'خلال يوم واحد',
+      zero: 'اليوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assetsKmRemaining(int km) {
+    String _temp0 = intl.Intl.pluralLogic(
+      km,
+      locale: localeName,
+      other: '$km كيلومتر متبقٍ',
+      many: '$km كيلومترًا متبقيًا',
+      few: '$km كيلومترات متبقية',
+      two: 'كيلومتران متبقيان',
+      one: 'كيلومتر واحد متبقٍ',
+      zero: 'لا كيلومترات متبقية',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assetsApplyTemplates => 'إعداد جدول الصيانة';
+
+  @override
+  String get assetsApplyTemplatesSub =>
+      'يضيف تذكيرات قياسية (تغيير الزيت والإطارات والفحص…) بحسب نوع وقود هذه المركبة.';
+
+  @override
+  String get assetsApplyTemplatesDone =>
+      'جُدولت تذكيرات الصيانة؛ وستظهر هنا مع اقتراب مواعيدها.';
+
+  @override
+  String get assetsRemindersEmpty => 'لا توجد تذكيرات بعد.';
+
+  @override
+  String get assetsRecordsEmpty => 'لا توجد سجلات بعد.';
+
+  @override
+  String get assetsRecordAdd => 'إضافة سجل';
+
+  @override
+  String get assetsRecordTypeService => 'الصيانة';
+
+  @override
+  String get assetsRecordTypeFuel => 'الوقود';
+
+  @override
+  String get assetsRecordTypeCharge => 'شحن';
+
+  @override
+  String get assetsRecordTypeInsurance => 'التأمين';
+
+  @override
+  String get assetsRecordTypeTax => 'ضريبة';
+
+  @override
+  String get assetsRecordTypeRepair => 'إصلاح';
+
+  @override
+  String get assetsRecordTypeInspection => 'الفحص';
+
+  @override
+  String get assetsRecordTypeOther => 'أخرى';
+
+  @override
+  String get assetsRecordFieldAmount => 'المبلغ (اختياري)';
+
+  @override
+  String get assetsRecordFieldDate => 'التاريخ';
+
+  @override
+  String get assetsRecordFieldOdometer => 'عداد المسافة (كم، اختياري)';
+
+  @override
+  String get assetsRecordFieldEnergy => 'الطاقة (كيلوواط ساعة، اختياري)';
+
+  @override
+  String get assetsRecordFieldNote => 'ملاحظة (اختياري)';
+
+  @override
+  String get assetsDeleteConfirmTitle => 'هل تريد حذف الأصل؟';
+
+  @override
+  String get assetsDeleteConfirmBody =>
+      'ستُحذف أيضًا سجلاته وتذكيراته. لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get assetsDeleteConfirmConfirm => 'حذف';
+
+  @override
+  String get assetsDeleteConfirmCancel => 'إلغاء';
+
+  @override
+  String get assetsRecordDeleteConfirmTitle => 'هل تريد حذف السجل؟';
+
+  @override
+  String get assetsRecordDeleteConfirmBody => 'لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get assetsMileageUpdate => 'تحديث المسافة المقطوعة';
+
+  @override
+  String get assetsMileageUpdateField => 'المسافة المقطوعة الحالية (كم)';
+
+  @override
+  String get assetsRecordFinanceToggle => 'تسجيله أيضًا كمصروف في قسم المال';
+
+  @override
+  String get assetsRecordFinanceSnack => 'أُضيف السجل · سُجّل في قسم المال';
+
+  @override
+  String get assetsRecordBridgedTag => 'في قسم المال';
+
+  @override
+  String get assetsDueNotifTitle => 'اقترب موعد مرتبط بأحد أصولك';
+
+  @override
+  String get assetsDueNotifBody =>
+      'راجع تذكيراته؛ فلا يُسجَّل شيء دون موافقتك.';
+
+  @override
+  String get importTitle => 'استيراد البيانات';
+
+  @override
+  String get importIntro =>
+      'بياناتك ملكك. أحضر ملفًا صدّرته من تطبيق آخر؛ وسترى كل صف وتوافق عليه قبل دخوله إلى LifeOS.';
+
+  @override
+  String get importSupportedFormats =>
+      'الصيغ المدعومة: Fuelio · Drivvo · Daylio · Loop Habit Tracker · CSV عام';
+
+  @override
+  String get importPickFile => 'اختيار ملف';
+
+  @override
+  String get importDrivvoUnsupported =>
+      'تعذّر التحقّق من نوع ملف Drivvo هذا؛ شاركه معنا لنضيف دعمه.';
+
+  @override
+  String get importGenericPreviewTitle => 'أول خمسة صفوف';
+
+  @override
+  String get importHasHeader => 'الصف الأول عنوان للأعمدة';
+
+  @override
+  String get importColumnDate => 'التاريخ *';
+
+  @override
+  String get importColumnAmount => 'المبلغ *';
+
+  @override
+  String get importColumnType => 'النوع';
+
+  @override
+  String get importColumnCategory => 'الفئة';
+
+  @override
+  String get importColumnNote => 'ملاحظة';
+
+  @override
+  String get importColumnNone => 'لا شيء';
+
+  @override
+  String importColumnGeneric(int index) {
+    return 'العمود $index';
+  }
+
+  @override
+  String get importPreviewButton => 'معاينة';
+
+  @override
+  String importPreviewCounts(int read, int errors) {
+    return 'الصفوف المقروءة: $read · الأخطاء: $errors';
+  }
+
+  @override
+  String importErrorLine(int line, String reason) {
+    return 'السطر $line: $reason';
+  }
+
+  @override
+  String get importReasonBadDate => 'تعذّرت قراءة التاريخ';
+
+  @override
+  String get importReasonBadNumber => 'تعذّرت قراءة الرقم';
+
+  @override
+  String get importReasonMissingField => 'حقل مطلوب مفقود';
+
+  @override
+  String get importReasonUnknownMood => 'تسمية مزاج غير معروفة';
+
+  @override
+  String get importReasonEmptyRow => 'صف فارغ';
+
+  @override
+  String get importReasonTooFewColumns => 'أعمدة غير كافية';
+
+  @override
+  String get importWarnMultiVehicle =>
+      'يحتوي هذا الملف على أكثر من مركبة؛ قُرئت سجلات المركبة الأولى فقط.';
+
+  @override
+  String importFormatDetected(String format) {
+    return 'الصيغة: $format';
+  }
+
+  @override
+  String get importFormatFuelio => 'Fuelio';
+
+  @override
+  String get importFormatDaylio => 'Daylio';
+
+  @override
+  String get importFormatLoopHabits => 'Loop Habit Tracker';
+
+  @override
+  String get importFormatGenericFinance => 'CSV عام';
+
+  @override
+  String get importFormatDrivvo => 'Drivvo';
+
+  @override
+  String get importTargetVehicleLabel => 'المركبة المستهدفة';
+
+  @override
+  String get importTargetVehicleMissing =>
+      'أضف مركبة في قسم الأصول أولًا؛ فصفوف الوقود والتكاليف تحتاج إلى هدف.';
+
+  @override
+  String get importTargetVehicleMissingCta => 'الانتقال إلى الأصول';
+
+  @override
+  String get importTargetHabitsTitle => 'مطابقة العادات';
+
+  @override
+  String get importSkipHabit => 'تخطّي';
+
+  @override
+  String get importIncludeDuplicates => 'إضافة الصفوف المكرّرة أيضًا';
+
+  @override
+  String get importIncludeDuplicatesWarn =>
+      'ستُكتَب الصفوف المكرّرة أيضًا؛ وقد تضخّم الإجماليات اليومية.';
+
+  @override
+  String importPlanSummary(int apply, int duplicate, int noTarget) {
+    return 'للكتابة: $apply · مكرّر: $duplicate · بلا هدف: $noTarget';
+  }
+
+  @override
+  String get importDecisionApply => 'تطبيق';
+
+  @override
+  String get importDecisionDuplicate => 'مكرّر';
+
+  @override
+  String get importDecisionNoTarget => 'بلا هدف';
+
+  @override
+  String get importApplyCta => 'استيراد';
+
+  @override
+  String get importResultTitle => 'اكتمل الاستيراد';
+
+  @override
+  String importResultSummary(int written, int duplicates, int noTarget) {
+    return 'كُتب $written · تُخطّي $duplicates من المكرّرات · تُخطّي $noTarget من الصفوف بلا هدف';
+  }
+
+  @override
+  String importResultByKind(String parts) {
+    return 'كُتب $parts';
+  }
+
+  @override
+  String get importKindFinanceExpense => 'مصروفات';
+
+  @override
+  String get importKindFinanceIncome => 'سجلات دخل';
+
+  @override
+  String get importKindMood => 'سجلات مزاج';
+
+  @override
+  String get importKindFuelRecord => 'سجلات وقود';
+
+  @override
+  String get importKindCostRecord => 'سجلات مصروفات';
+
+  @override
+  String get importKindHabitCheck => 'علامات إنجاز العادات';
+
+  @override
+  String get importDoneCta => 'تم';
+
+  @override
+  String get importRestartCta => 'استيراد ملف آخر';
+
+  @override
+  String get settingsRowImportTitle => 'استيراد البيانات';
+
+  @override
+  String get settingsRowImportSub =>
+      'استورد بيانات من Fuelio أو Daylio أو Loop أو ملف CSV';
+
+  @override
+  String get yourDataNoLockIn =>
+      'بياناتك ملكك: صدّرها في أي وقت أو استوردها من تطبيق آخر.';
+
+  @override
+  String get exportNoLockInIntro =>
+      'دون احتجاز للبيانات: كل ما تصدّره هنا يمكنك الاحتفاظ به.';
+
+  @override
+  String get importMoodMapTitle => 'طابق تسميات مزاجك';
+
+  @override
+  String get importMoodMapSub =>
+      'يستخدم هذا الملف تسميات مزاج مخصّصة لا نتعرّف عليها افتراضيًا. طابق كل تسمية مع مستوى أو تخطّها.';
+
+  @override
+  String get importMoodMapSkip => 'تخطّي';
+
+  @override
+  String get importMoodLevel1 => '1 سيئ للغاية';
+
+  @override
+  String get importMoodLevel2 => '2 سيئ';
+
+  @override
+  String get importMoodLevel3 => '3 عادي';
+
+  @override
+  String get importMoodLevel4 => '4 جيد';
+
+  @override
+  String get importMoodLevel5 => '5 رائع';
+
+  @override
+  String get importMoodMapContinue => 'متابعة';
+
+  @override
+  String get importDecimalSep => 'الفاصل العشري';
+
+  @override
+  String get importDecimalSepAuto => 'تلقائي';
+
+  @override
+  String get importDecimalSepDot => 'نقطة (1234.56)';
+
+  @override
+  String get importDecimalSepComma => 'فاصلة (1234,56)';
+
+  @override
+  String get importReasonAmbiguousNumber => 'رقم ملتبس — اختر فاصلًا عشريًا';
+
+  @override
+  String get importWarnMultiMood =>
+      'احتوت بعض الأيام على أكثر من سجل مزاج؛ فاحتُفظ بآخر سجل منها في الملف فقط.';
+
+  @override
+  String importErrorRead(String error) {
+    return 'تعذّرت قراءة الملف: $error';
+  }
+
+  @override
+  String get coursesTitle => 'الدورات';
+
+  @override
+  String get coursesEmpty =>
+      'لا توجد دورات بعد. أضف دورتك الأولى؛ مادة دراسية أو دورة عبر الإنترنت أو كتابًا تدرسه.';
+
+  @override
+  String get coursesEmptyCta => 'إضافة دورة';
+
+  @override
+  String get booksAddCta => 'إضافة كتاب';
+
+  @override
+  String get booksEditTitle => 'تعديل الكتاب';
+
+  @override
+  String get courseFormAddTitle => 'إضافة دورة';
+
+  @override
+  String get courseFormEditTitle => 'تعديل الدورة';
+
+  @override
+  String get courseFormFieldName => 'الاسم';
+
+  @override
+  String get courseFormFieldPlatform => 'المنصة (اختياري)';
+
+  @override
+  String get courseFormFieldStartDate => 'تاريخ البداية';
+
+  @override
+  String get courseFormFieldEndDate => 'تاريخ النهاية (اختياري)';
+
+  @override
+  String get courseFormFieldProgress => 'التقدّم (%)';
+
+  @override
+  String get courseFormFieldCertificateUrl => 'رابط الشهادة (اختياري)';
+
+  @override
+  String get courseFormSave => 'حفظ';
+
+  @override
+  String get courseFormValidationNameRequired => 'الاسم مطلوب';
+
+  @override
+  String get courseFormValidationCertificateUrl =>
+      'أدخل رابطًا صالحًا (يبدأ بـ http:// أو https://)';
+
+  @override
+  String get courseFormValidationEndDate =>
+      'لا يجوز أن يسبق تاريخ النهاية تاريخ البداية';
+
+  @override
+  String get courseTypeSchool => 'مدرسة';
+
+  @override
+  String get courseTypeOnline => 'عبر الإنترنت';
+
+  @override
+  String get courseTypeSelfStudy => 'تعلّم ذاتي';
+
+  @override
+  String get courseTypeBook => 'كتاب';
+
+  @override
+  String coursesProgressPct(int pct) {
+    return '$pct%';
+  }
+
+  @override
+  String get coursesCertificateOpen => 'فتح الشهادة';
+
+  @override
+  String get coursesDeleteConfirmTitle => 'هل تريد حذف الدورة؟';
+
+  @override
+  String get coursesDeleteConfirmBody => 'لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get coursesDeleteConfirmConfirm => 'حذف';
+
+  @override
+  String get coursesDeleteConfirmCancel => 'إلغاء';
+
+  @override
+  String get daySummaryPrefix => 'اليوم:';
+
+  @override
+  String daySummaryLessons(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count درس',
+      many: '$count درسًا',
+      few: '$count دروس',
+      two: 'درسان',
+      one: 'درس واحد',
+      zero: 'لا دروس',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daySummaryRoutines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count روتين',
+      many: '$count روتينًا',
+      few: '$count روتينات',
+      two: 'روتينان',
+      one: 'روتين واحد',
+      zero: 'لا روتينات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daySummaryWorkouts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تمرين',
+      many: '$count تمرينًا',
+      few: '$count تمارين',
+      two: 'تمرينان',
+      one: 'تمرين واحد',
+      zero: 'لا تمارين',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get entitlementRepairTitle => 'تعذّر تأكيد اشتراكك';
+
+  @override
+  String get entitlementRepairBody =>
+      'تعذّر التحقّق من هذا الاشتراك لحسابك. سجّل الدخول إلى حساب LifeOS الذي استخدمته للشراء وحاول مجددًا. إذا استمرت المشكلة، تواصل مع الدعم.';
+
+  @override
+  String get entitlementRepairAction => 'إعادة محاولة التحقّق';
+
+  @override
+  String get entitlementRepairBusy => 'جارٍ التحقّق…';
+
+  @override
+  String get providerKeysTitle => 'مفاتيح المزوّدين';
+
+  @override
+  String get providerKeysSubtitle => 'إدارة وصول المزوّد المحمي على الجهاز';
+
+  @override
+  String get providerStateNotConfigured => 'غير مُعَدّ';
+
+  @override
+  String get providerStateStoredUnverified => 'محفوظ دون تحقّق';
+
+  @override
+  String get providerStateActiveVerified => 'نشط ومتحقّق منه';
+
+  @override
+  String get providerStateAccessDisabled => 'الوصول معطّل';
+
+  @override
+  String get providerStateStorageUnavailable => 'التخزين غير متاح';
+
+  @override
+  String get providerKeyFieldLabel => 'مفتاح المزوّد';
+
+  @override
+  String get providerSaveUnverified => 'حفظ دون تحقّق';
+
+  @override
+  String get providerVerify => 'تحقّق';
+
+  @override
+  String get providerRemoveKey => 'إزالة المفتاح';
+
+  @override
+  String get providerKeyRemoved => 'أُزيل المفتاح';
+
+  @override
+  String get providerKeyRemovalIncomplete =>
+      'عُطّل وصول المزوّد؛ والإزالة الآمنة غير مكتملة';
+
+  @override
+  String get v6AppearanceTitle => 'المظهر';
+
+  @override
+  String get v6ReduceGlass => 'تقليل التأثير الزجاجي';
+
+  @override
+  String get v6ReduceGlassHelp => 'استخدم أسطحًا معتمة لتسهيل القراءة.';
+
+  @override
+  String get v6ReduceMotion => 'تقليل الحركة';
+
+  @override
+  String get v6AppearanceSaveFailed => 'تعذّر حفظ التفضيل. حاول مجددًا.';
+
+  @override
+  String get v6DailyFlow => 'المسار اليومي';
+
+  @override
+  String get v6Mood => 'المزاج';
+
+  @override
+  String v6OpenArea(String area) {
+    return 'أدوات $area';
+  }
+
+  @override
+  String v6AddRecord(String area) {
+    return 'إضافة سجل في $area';
+  }
+
+  @override
+  String get v6RecordsUnavailable => 'تعذّر تحميل السجلات';
+
+  @override
+  String get v6TodayRecords => 'سجلات اليوم';
+
+  @override
+  String get v6Pending => 'التذكيرات المستحقة';
+
+  @override
+  String get v6JournalFocus => 'إضافة ملاحظة';
+
+  @override
+  String get v6Tasks => 'المهام';
+
+  @override
+  String get v6Inventory => 'الموجودات';
+
+  @override
+  String get v6Study => 'الدراسة';
+
+  @override
+  String get v6NoRecords => 'لا توجد سجلات بعد';
+
+  @override
+  String get nightBootPreparing => 'جارٍ تحضير مساحة عملك…';
+
+  @override
+  String get nightBootMigrating => 'جارٍ تحديث البيانات المحلية…';
+
+  @override
+  String get nightBootMigrationHint => 'قد يستغرق هذا بضع ثوانٍ.';
+
+  @override
+  String get nightBootSecurity => 'جارٍ تحضير التخزين الآمن…';
+
+  @override
+  String get nightBootKeepOpen => 'يرجى إبقاء LifeOS مفتوحًا.';
+
+  @override
+  String get todayCaptureUncertain =>
+      'قد تكون بعض السجلات حُفظت. تحقّق منها قبل إدخال نص مصحّح. لن تُرسَل هذه المسودة مجددًا.';
+
+  @override
+  String get todayCaptureBeforeWriteError =>
+      'تعذّر فتح شاشة التأكيد. لم يُحفَظ شيء؛ ومسودتك جاهزة للمحاولة مجددًا.';
+
+  @override
+  String get brainZReportPreviewTitle => 'المراجعة قبل الحفظ';
+
+  @override
+  String get brainZReportPreviewBody =>
+      'لم يُحفَظ شيء. راجع المبالغ واختر القياسات الجديدة لحفظها. تظل القياسات الحالية وسجلات اليوم دون تغيير.';
+
+  @override
+  String get brainZReportAlreadyRecorded =>
+      'سُجّل قياس لهذا اليوم بالفعل. يُحفَظ كما هو ولن يُضاف مجددًا.';
+
+  @override
+  String get brainZReportRejected =>
+      'استُبعِدت بعض القياسات لوحدات غير مدعومة أو بيانات متعارضة. راجعها في السجل الأصلي.';
+
+  @override
+  String get brainZReportConfirmSelected => 'حفظ القياسات المحدّدة';
+
+  @override
+  String get brainZReportDiscardPreview => 'تجاهل المعاينة';
+
+  @override
+  String get brainZReportUndoSaved => 'التراجع عن هذا الحفظ';
+
+  @override
+  String get brainZReportUndoScope =>
+      'يمكنك التراجع عن هذا الحفظ ما دامت هذه الشاشة مفتوحة، بشرط ألا تكون السجلات قد تغيّرت.';
+
+  @override
+  String get brainZReportReviewFailed =>
+      'تعذّر إكمال الحفظ أو التراجع. حُفظت البيانات الحالية. راجع مجددًا؛ وإذا تغيّرت سجلات، فتحقّق منها في السجل الأصلي.';
+
+  @override
+  String get brainZReportSaveUndone =>
+      'تم التراجع عن هذا الحفظ. سجلاتك السابقة لم تتغيّر.';
+
+  @override
+  String get aiGatewayTitle => 'الذكاء الاصطناعي عبر الإنترنت';
+
+  @override
+  String get aiGatewayDescription =>
+      'يستخدم الذكاء الاصطناعي عبر الإنترنت موافقة منفصلة لكل نص. يتحكّم الخادم في الحدود اليومية والإتاحة. يعمل التسجيل اليدوي دون ذكاء اصطناعي. الذكاء الاصطناعي عبر الإنترنت غير متاح حاليًا.';
+
+  @override
+  String get aiGatewayUnavailable =>
+      'الذكاء الاصطناعي غير متاح أو تحتاج جلستك إلى معالجة. احتُفظ بنصك. يمكنك الإدخال يدويًا.';
+
+  @override
+  String get aiGatewayLimit =>
+      'بلغت الحد المسموح لاستخدام الذكاء الاصطناعي. احتُفظ بنصك. يظل الإدخال اليدوي متاحًا.';
+
+  @override
+  String get aiShareTitle => 'هل تريد مشاركة هذا النص مع الذكاء الاصطناعي؟';
+
+  @override
+  String aiShareBody(String provider, String model, int limit) {
+    return 'سيُرسَل هذا النص عبر LifeOS إلى $provider ($model). لن تُضاف سجلات محفوظة أخرى أو صوت أو صور. الحد اليومي: $limit من طلبات الذكاء الاصطناعي. المزامنة السحابية خيار منفصل. راجع النص أدناه قبل الإرسال.';
+  }
+
+  @override
+  String get aiShareSend => 'إرسال هذا النص';
+
+  @override
+  String get aiAnswerQuestionOnly =>
+      'استنادًا إلى سؤالك فقط. لم يُشارَك سجلّك المحفوظ.';
+
+  @override
+  String get aiGatewayReviewRequired =>
+      'نتيجة طلب الذكاء الاصطناعي السابق غير معروفة. احتُفظ بنصك. تواصل مع الدعم للمراجعة قبل إرسال طلبات أخرى. ما زال بإمكانك إضافة السجلات يدويًا.';
+
+  @override
+  String get aiGatewayNotRetryable =>
+      'نتيجة هذا النص السابقة غير معروفة؛ لذا لا يمكن إرساله مجددًا. احتُفظ بنصك. تواصل مع الدعم للمراجعة أو أضف السجل يدويًا.';
+
+  @override
+  String get supportSummaryTitle => 'ملخص للدعم';
+
+  @override
+  String get supportSummaryDescription =>
+      'راجع الملخص قبل نسخه. يتضمن إصدار التطبيق ورقم البنية، ونظام التشغيل، ووقت الإنشاء بتوقيت UTC، وإصدار مخطط البيانات، ورموز حالة المزامنة المحفوظة. تبقى القيم المفقودة غير معروفة. لا يتضمن السجلات أو المحتوى الشخصي. لا يُرسل أي شيء تلقائيًا.';
+
+  @override
+  String get supportSummaryGenerate => 'إنشاء ملخص';
+
+  @override
+  String get supportSummaryRefresh => 'تحديث الملخص';
+
+  @override
+  String get supportSummaryCopy => 'نسخ الملخص';
+
+  @override
+  String get supportSummaryCopied => 'تم نسخ الملخص';
+
+  @override
+  String get supportSummaryCopyFailed => 'تعذّر نسخ الملخص. حاول مرة أخرى.';
+
+  @override
+  String get supportSummaryGenerateFailed =>
+      'تعذّر إنشاء الملخص. حاول مرة أخرى.';
+
+  @override
+  String get legalPrivacyS4P2 =>
+      'قد يستخدم التدوين الصوتي وZ-Report خدمة التعرّف على الكلام في النظام. وقد يعالج مقدّم خدمة الكلام الصوت عبر الشبكة حسب الجهاز ونظام التشغيل والإعدادات. لا تتوفر ضمانات لإتاحة الخدمة أو اقتصار المعالجة على الجهاز. يمكنك اختيار كتابة النص بدلًا من ذلك.';
+}

@@ -8,7 +8,8 @@ import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/diagnostics/presentation/support_summary_controller.dart';
 
 /// Read-only local adapter. Does not build the detailed diagnostics bundle.
-final class HiveSupportSummaryMetadataSource implements SupportSummaryMetadataSource {
+final class HiveSupportSummaryMetadataSource
+    implements SupportSummaryMetadataSource {
   const HiveSupportSummaryMetadataSource();
 
   @override
@@ -23,9 +24,10 @@ final class HiveSupportSummaryMetadataSource implements SupportSummaryMetadataSo
   }
 }
 
-final supportSummaryMetadataSourceProvider = Provider<SupportSummaryMetadataSource>(
-  (ref) => const HiveSupportSummaryMetadataSource(),
-);
+final supportSummaryMetadataSourceProvider =
+    Provider<SupportSummaryMetadataSource>(
+      (ref) => const HiveSupportSummaryMetadataSource(),
+    );
 
 final supportSummaryClockProvider = Provider<DateTime Function()>(
   (ref) => DateTime.now,
@@ -45,15 +47,18 @@ final supportSummaryOsFamilyProvider = Provider<SupportOsFamily>((ref) {
 
 typedef SupportSummaryClipboardWriter = Future<void> Function(String text);
 
-final supportSummaryClipboardWriterProvider = Provider<SupportSummaryClipboardWriter>(
-  (ref) => (text) => Clipboard.setData(ClipboardData(text: text)),
-);
+final supportSummaryClipboardWriterProvider =
+    Provider<SupportSummaryClipboardWriter>(
+      (ref) =>
+          (text) => Clipboard.setData(ClipboardData(text: text)),
+    );
 
-final supportSummaryProvider = StateNotifierProvider<SupportSummaryController, SupportSummaryState>(
-  (ref) => SupportSummaryController(
-    read: () => ref.read(supportSummaryMetadataSourceProvider).read(),
-    osFamily: () => ref.read(supportSummaryOsFamilyProvider),
-    now: () => ref.read(supportSummaryClockProvider)(),
-    copy: (text) => ref.read(supportSummaryClipboardWriterProvider)(text),
-  ),
-);
+final supportSummaryProvider =
+    StateNotifierProvider<SupportSummaryController, SupportSummaryState>(
+      (ref) => SupportSummaryController(
+        read: () => ref.read(supportSummaryMetadataSourceProvider).read(),
+        osFamily: () => ref.read(supportSummaryOsFamilyProvider),
+        now: () => ref.read(supportSummaryClockProvider)(),
+        copy: (text) => ref.read(supportSummaryClipboardWriterProvider)(text),
+      ),
+    );

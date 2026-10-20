@@ -54,12 +54,17 @@ class HomeWidgetService {
       final active = await _routines.listActive();
       final done = await _routines.countCompletedOn(now);
       final planned = active.length;
-      final localeCode = storedOrDeviceLocale(PlatformDispatcher.instance.locales).toLanguageTag();
+      final localeCode = storedOrDeviceLocale(
+        PlatformDispatcher.instance.locales,
+      ).toLanguageTag();
 
       final summary = planned == 0
           ? widgetEmptyLine(localeCode)
           : widgetSummaryLine(
-              done: done, planned: planned, localeCode: localeCode);
+              done: done,
+              planned: planned,
+              localeCode: localeCode,
+            );
       final dateLabel = DateFormat.MMMd(localeCode).format(now);
 
       await HomeWidget.saveWidgetData<String>('summary', summary);

@@ -101,8 +101,15 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                     key: const ValueKey('paywall-close-button'),
                     tooltip: l10n.close,
                     onPressed: () => Navigator.of(context).maybePop(),
-                    constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                    icon: Icon(Icons.close, size: 18, color: LifePalette.of(context).inkTertiary),
+                    constraints: const BoxConstraints(
+                      minWidth: 48,
+                      minHeight: 48,
+                    ),
+                    icon: Icon(
+                      Icons.close,
+                      size: 18,
+                      color: LifePalette.of(context).inkTertiary,
+                    ),
                   ),
                   const Spacer(),
                   TextButton(
@@ -522,7 +529,9 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     } catch (_) {
       if (!mounted) return;
       final l10n = AppLocalizations.of(context)!;
-      setState(() => _errorMessage = l10n.miscPaywallRestoreFailed(l10n.genericError));
+      setState(
+        () => _errorMessage = l10n.miscPaywallRestoreFailed(l10n.genericError),
+      );
     } finally {
       if (mounted) setState(() => _isPurchasing = false);
     }

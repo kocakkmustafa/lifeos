@@ -36,7 +36,7 @@ void main() {
   late List<http.Request> requests;
   late int serverPageCap;
   late List<({String table, Map<String, String> query, List<String> ids})>
-      collectionPages;
+  collectionPages;
   Future<http.Response?> Function(http.Request)? intercept;
   final keyBytes = List.generate(32, (i) => (i * 7 + 3) % 256);
   final at = DateTime.utc(2026, 9, 13, 9);
@@ -238,7 +238,9 @@ void main() {
           expect(query['user_id'], startsWith('eq.'));
           expect(query['id'], startsWith('eq.'));
           expect(query['select'], 'id');
-          final replacement = Map<String, dynamic>.from(jsonDecode(r.body) as Map);
+          final replacement = Map<String, dynamic>.from(
+            jsonDecode(r.body) as Map,
+          );
           final matched = <Map<String, dynamic>>[];
           for (final row in tables[table]!) {
             var accepts = true;
@@ -249,8 +251,12 @@ void main() {
                 accepts = actual == null;
               } else if (filter.value.startsWith('eq.')) {
                 final expected = filter.value.substring(3);
-                accepts = actual != null &&
-                    (actual is num || actual is bool || actual is Map || actual is List
+                accepts =
+                    actual != null &&
+                    (actual is num ||
+                            actual is bool ||
+                            actual is Map ||
+                            actual is List
                         ? equals(jsonDecode(expected)).matches(actual, {})
                         : actual.toString() == expected);
               } else {
@@ -376,22 +382,33 @@ void main() {
 
         expect(await TrackerErasureService.synchronize(), isTrue);
         expect(TrackerErasureService.isPending, isFalse);
-        expect(HiveService.readTombstones().map((row) => row['id']).toSet(), ids);
+        expect(
+          HiveService.readTombstones().map((row) => row['id']).toSet(),
+          ids,
+        );
         for (final id in ids) {
           expect(HiveService.readEntry(id), isNull);
           expect(HiveService.readTombstone(id)?['permanent'], isTrue);
         }
-        expect(HiveService.readTombstone(
-            '50000000-0000-0000-0000-000000000006'), isNull);
+        expect(
+          HiveService.readTombstone('50000000-0000-0000-0000-000000000006'),
+          isNull,
+        );
 
-        final pages = collectionPages.where((page) =>
-            page.table == 'tracker_erasure_markers').toList();
-        final firstPass = pages.takeWhile((page) => page.ids.isNotEmpty).toList();
+        final pages = collectionPages
+            .where((page) => page.table == 'tracker_erasure_markers')
+            .toList();
+        final firstPass = pages
+            .takeWhile((page) => page.ids.isNotEmpty)
+            .toList();
         final observed = [for (final page in firstPass) ...page.ids];
         expect(observed, ids.toList()..sort());
         expect(observed.toSet().length, ids.length);
-        expect(pages[firstPass.length].ids, isEmpty,
-            reason: 'Only an empty page proves the first full pass ended');
+        expect(
+          pages[firstPass.length].ids,
+          isEmpty,
+          reason: 'Only an empty page proves the first full pass ended',
+        );
         expect(firstPass.length, (ids.length / cap).ceil());
         for (var index = 0; index < firstPass.length; index++) {
           final page = firstPass[index];
@@ -482,14 +499,16 @@ void main() {
       await HiveService.writeTracker(retained, {
         ...unrelated!,
         'title': 'synthetic unrelated edit',
-        'updatedAtEpochMs': at.add(const Duration(seconds: 1))
+        'updatedAtEpochMs': at
+            .add(const Duration(seconds: 1))
             .millisecondsSinceEpoch,
       });
       await SyncService.syncNow();
       expect(tables['trackers']!.single['title'], 'synthetic unrelated edit');
       expect(HiveService.readTracker(root), isNull);
       final uploaded = requests.where(
-        (r) => (r.method == 'POST' || r.method == 'PATCH') &&
+        (r) =>
+            (r.method == 'POST' || r.method == 'PATCH') &&
             r.url.pathSegments.last == 'trackers',
       );
       expect(

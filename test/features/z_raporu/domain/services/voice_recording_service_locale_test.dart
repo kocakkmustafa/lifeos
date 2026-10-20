@@ -129,7 +129,10 @@ void main() {
   test('SDK unavailable does not query locales or listen', () async {
     final speech = _Speech()..available = false;
     final service = _service(speech);
-    expect(await service.startListening(localeId: 'en'), SpeechListenResult.unavailable);
+    expect(
+      await service.startListening(localeId: 'en'),
+      SpeechListenResult.unavailable,
+    );
     expect(speech.localeCalls, 0);
     expect(speech.options, isEmpty);
   });
@@ -152,79 +155,133 @@ void main() {
     'ar': 'ar_SA',
   };
   for (final entry in selections.entries) {
-    test('${entry.key} wrapper forwards advertised ID through listenOptions', () async {
-      final speech = _Speech()
-        ..offered = selections.values.map((id) => LocaleName(id, 'Synthetic $id')).toList();
-      final service = _service(speech);
-      expect(await service.startListening(localeId: entry.key), SpeechListenResult.requested);
-      expect(speech.localeCalls, 1);
-      expect(speech.options.single.localeId, entry.value);
-      // Default recognition transport has not been silently changed by a
-      // locale patch. This assertion is NOT an offline/privacy guarantee.
-      expect(speech.options.single.onDevice, isFalse);
-      speech.emit(0, 'synthetic transcript ${entry.key}');
-      expect(await service.stopListening(), 'synthetic transcript ${entry.key}');
-      expect(speech.stopCalls, 1);
-    });
+    test(
+      '${entry.key} wrapper forwards advertised ID through listenOptions',
+      () async {
+        final speech = _Speech()
+          ..offered = selections.values
+              .map((id) => LocaleName(id, 'Synthetic $id'))
+              .toList();
+        final service = _service(speech);
+        expect(
+          await service.startListening(localeId: entry.key),
+          SpeechListenResult.requested,
+        );
+        expect(speech.localeCalls, 1);
+        expect(speech.options.single.localeId, entry.value);
+        // Default recognition transport has not been silently changed by a
+        // locale patch. This assertion is NOT an offline/privacy guarantee.
+        expect(speech.options.single.onDevice, isFalse);
+        speech.emit(0, 'synthetic transcript ${entry.key}');
+        expect(
+          await service.stopListening(),
+          'synthetic transcript ${entry.key}',
+        );
+        expect(speech.stopCalls, 1);
+      },
+    );
   }
 
-  test('exact advertised variant beats the first same-language variant', () async {
-    final speech = _Speech()..offered = [LocaleName('pt_PT', 'First'), LocaleName('pt_BR', 'Exact')];
-    final service = _service(speech);
-    expect(await service.startListening(localeId: 'pt-BR'), SpeechListenResult.requested);
-    expect(speech.options.single.localeId, 'pt_BR');
-    await service.cancel();
-  });
+  test(
+    'exact advertised variant beats the first same-language variant',
+    () async {
+      final speech = _Speech()
+        ..offered = [
+          LocaleName('pt_PT', 'First'),
+          LocaleName('pt_BR', 'Exact'),
+        ];
+      final service = _service(speech);
+      expect(
+        await service.startListening(localeId: 'pt-BR'),
+        SpeechListenResult.requested,
+      );
+      expect(speech.options.single.localeId, 'pt_BR');
+      await service.cancel();
+    },
+  );
 
-  test('unsupported language returns empty without injecting a prior transcript', () async {
-    final speech = _Speech()..offered = [LocaleName('tr_TR', 'Synthetic Turkish')];
-    final service = _service(speech);
-    expect(await service.startListening(localeId: 'tr'), SpeechListenResult.requested);
-    speech.emit(0, 'previous voice text');
-    expect(await service.stopListening(), 'previous voice text');
-    speech.offered = [LocaleName('en_US', 'Synthetic English')];
-    expect(await service.startListening(localeId: 'ja'), SpeechListenResult.unavailable);
-    final fallback = await service.stopListening();
-    expect(fallback, isEmpty);
-    expect(speech.options, hasLength(1));
-    expect(speech.stopCalls, 1);
-  });
+  test(
+    'unsupported language returns empty without injecting a prior transcript',
+    () async {
+      final speech = _Speech()
+        ..offered = [LocaleName('tr_TR', 'Synthetic Turkish')];
+      final service = _service(speech);
+      expect(
+        await service.startListening(localeId: 'tr'),
+        SpeechListenResult.requested,
+      );
+      speech.emit(0, 'previous voice text');
+      expect(await service.stopListening(), 'previous voice text');
+      speech.offered = [LocaleName('en_US', 'Synthetic English')];
+      expect(
+        await service.startListening(localeId: 'ja'),
+        SpeechListenResult.unavailable,
+      );
+      final fallback = await service.stopListening();
+      expect(fallback, isEmpty);
+      expect(speech.options, hasLength(1));
+      expect(speech.stopCalls, 1);
+    },
+  );
 
-  test('empty native locale list never invokes listen with a default', () async {
-    final speech = _Speech()..offered = [];
-    final service = _service(speech);
-    expect(await service.startListening(localeId: 'de'), SpeechListenResult.unavailable);
-    expect(speech.options, isEmpty);
-    expect(await service.stopListening(), isEmpty);
-  });
+  test(
+    'empty native locale list never invokes listen with a default',
+    () async {
+      final speech = _Speech()..offered = [];
+      final service = _service(speech);
+      expect(
+        await service.startListening(localeId: 'de'),
+        SpeechListenResult.unavailable,
+      );
+      expect(speech.options, isEmpty);
+      expect(await service.stopListening(), isEmpty);
+    },
+  );
 
   test('locale query exception is unavailable and never listens', () async {
-    final speech = _Speech()..localeError = StateError('synthetic provider failure');
+    final speech = _Speech()
+      ..localeError = StateError('synthetic provider failure');
     final service = _service(speech);
-    expect(await service.startListening(localeId: 'ar'), SpeechListenResult.unavailable);
+    expect(
+      await service.startListening(localeId: 'ar'),
+      SpeechListenResult.unavailable,
+    );
     expect(speech.options, isEmpty);
   });
 
-  test('awaited SDK listen error is contained and the request is cancelled', () async {
-    final speech = _Speech()..listenError = StateError('synthetic listen failure');
-    final service = _service(speech);
-    expect(await service.startListening(localeId: 'en'), SpeechListenResult.unavailable);
-    expect(speech.options, hasLength(1));
-    expect(speech.cancelCalls, 1);
-    expect(await service.stopListening(), isEmpty);
-  });
+  test(
+    'awaited SDK listen error is contained and the request is cancelled',
+    () async {
+      final speech = _Speech()
+        ..listenError = StateError('synthetic listen failure');
+      final service = _service(speech);
+      expect(
+        await service.startListening(localeId: 'en'),
+        SpeechListenResult.unavailable,
+      );
+      expect(speech.options, hasLength(1));
+      expect(speech.cancelCalls, 1);
+      expect(await service.stopListening(), isEmpty);
+    },
+  );
 
-  test('concurrent start does not query twice or replace the pending request', () async {
-    final speech = _Speech()..localeReply = Completer<List<LocaleName>>();
-    final service = _service(speech);
-    final first = service.startListening(localeId: 'en');
-    expect(await service.startListening(localeId: 'tr'), SpeechListenResult.unavailable);
-    expect(speech.localeCalls, 1);
-    speech.localeReply!.complete([LocaleName('en_US', 'Synthetic English')]);
-    expect(await first, SpeechListenResult.requested);
-    expect(speech.options.single.localeId, 'en_US');
-    await service.cancel();
-  });
+  test(
+    'concurrent start does not query twice or replace the pending request',
+    () async {
+      final speech = _Speech()..localeReply = Completer<List<LocaleName>>();
+      final service = _service(speech);
+      final first = service.startListening(localeId: 'en');
+      expect(
+        await service.startListening(localeId: 'tr'),
+        SpeechListenResult.unavailable,
+      );
+      expect(speech.localeCalls, 1);
+      speech.localeReply!.complete([LocaleName('en_US', 'Synthetic English')]);
+      expect(await first, SpeechListenResult.requested);
+      expect(speech.options.single.localeId, 'en_US');
+      await service.cancel();
+    },
+  );
 
   for (final action in ['stop', 'cancel', 'dispose']) {
     test('$action while locales are pending prevents a late listen', () async {
@@ -246,70 +303,91 @@ void main() {
     });
   }
 
-  test('stop while listen is pending cancels the late native request', () async {
-    final speech = _Speech()..listenReply = Completer<void>();
-    final service = _service(speech);
-    final start = service.startListening(localeId: 'en');
-    await speech.listenEntered.future;
-    expect(speech.options, hasLength(1));
-    expect(await service.stopListening(), isEmpty);
-    speech.listenReply!.complete();
-    expect(await start, SpeechListenResult.unavailable);
-    expect(speech.cancelCalls, 1);
-    expect(speech.listening, isFalse);
-  });
+  test(
+    'stop while listen is pending cancels the late native request',
+    () async {
+      final speech = _Speech()..listenReply = Completer<void>();
+      final service = _service(speech);
+      final start = service.startListening(localeId: 'en');
+      await speech.listenEntered.future;
+      expect(speech.options, hasLength(1));
+      expect(await service.stopListening(), isEmpty);
+      speech.listenReply!.complete();
+      expect(await start, SpeechListenResult.unavailable);
+      expect(speech.cancelCalls, 1);
+      expect(speech.listening, isFalse);
+    },
+  );
 
-  test('old-session results cannot replace text in a later locale session', () async {
-    final speech = _Speech();
-    final service = _service(speech);
-    await service.startListening(localeId: 'en');
-    await service.cancel();
-    speech.offered = [LocaleName('ja_JP', 'Synthetic Japanese')];
-    await service.startListening(localeId: 'ja');
-    speech.emit(1, 'current synthetic text');
-    speech.emit(0, 'stale synthetic text');
-    expect(await service.stopListening(), 'current synthetic text');
-  });
+  test(
+    'old-session results cannot replace text in a later locale session',
+    () async {
+      final speech = _Speech();
+      final service = _service(speech);
+      await service.startListening(localeId: 'en');
+      await service.cancel();
+      speech.offered = [LocaleName('ja_JP', 'Synthetic Japanese')];
+      await service.startListening(localeId: 'ja');
+      speech.emit(1, 'current synthetic text');
+      speech.emit(0, 'stale synthetic text');
+      expect(await service.stopListening(), 'current synthetic text');
+    },
+  );
 
-  test('final callback during SDK stop is included before retiring the session', () async {
-    final speech = _Speech()..finalWordsOnStop = 'final synthetic words';
-    final service = _service(speech);
-    await service.startListening(localeId: 'en');
-    speech.emit(0, 'partial synthetic words');
-    expect(await service.stopListening(), 'final synthetic words');
-    speech.emit(0, 'late retired words');
-    expect(await service.stopListening(), isEmpty);
-  });
+  test(
+    'final callback during SDK stop is included before retiring the session',
+    () async {
+      final speech = _Speech()..finalWordsOnStop = 'final synthetic words';
+      final service = _service(speech);
+      await service.startListening(localeId: 'en');
+      speech.emit(0, 'partial synthetic words');
+      expect(await service.stopListening(), 'final synthetic words');
+      speech.emit(0, 'late retired words');
+      expect(await service.stopListening(), isEmpty);
+    },
+  );
 
-  test('disposed service never starts a new query or accepts old results', () async {
-    final speech = _Speech();
-    final service = _service(speech);
-    await service.startListening(localeId: 'en');
-    await service.dispose();
-    speech.emit(0, 'late disposed text');
-    expect(await service.startListening(localeId: 'en'), SpeechListenResult.unavailable);
-    expect(await service.stopListening(), isEmpty);
-    expect(speech.localeCalls, 1);
-    expect(service.isListening, isFalse);
-    expect(service.isAvailable, isFalse);
-  });
+  test(
+    'disposed service never starts a new query or accepts old results',
+    () async {
+      final speech = _Speech();
+      final service = _service(speech);
+      await service.startListening(localeId: 'en');
+      await service.dispose();
+      speech.emit(0, 'late disposed text');
+      expect(
+        await service.startListening(localeId: 'en'),
+        SpeechListenResult.unavailable,
+      );
+      expect(await service.stopListening(), isEmpty);
+      expect(speech.localeCalls, 1);
+      expect(service.isListening, isFalse);
+      expect(service.isAvailable, isFalse);
+    },
+  );
 
-  test('dispose contains provider cancel failure without claiming native cancellation', () async {
-    final speech = _Speech();
-    final service = _service(speech);
-    await service.startListening(localeId: 'en');
-    expect(speech.listening, isTrue);
-    speech.cancelError = StateError('SYNTHETIC_PRIVATE_CANCEL_DIAGNOSTIC');
-    await expectLater(service.dispose(), completes);
-    expect(speech.cancelCalls, 1);
-    // The fake deliberately remains listening when cancellation throws. Local
-    // disposal and ignored callbacks must not be presented as native cleanup.
-    expect(speech.listening, isTrue);
-    speech.emit(0, 'late cleanup-failure text');
-    expect(await service.stopListening(), isEmpty);
-    expect(await service.startListening(localeId: 'en'), SpeechListenResult.unavailable);
-    expect(await service.initialize(), isFalse);
-    await expectLater(service.dispose(), completes);
-    expect(speech.cancelCalls, 1);
-  });
+  test(
+    'dispose contains provider cancel failure without claiming native cancellation',
+    () async {
+      final speech = _Speech();
+      final service = _service(speech);
+      await service.startListening(localeId: 'en');
+      expect(speech.listening, isTrue);
+      speech.cancelError = StateError('SYNTHETIC_PRIVATE_CANCEL_DIAGNOSTIC');
+      await expectLater(service.dispose(), completes);
+      expect(speech.cancelCalls, 1);
+      // The fake deliberately remains listening when cancellation throws. Local
+      // disposal and ignored callbacks must not be presented as native cleanup.
+      expect(speech.listening, isTrue);
+      speech.emit(0, 'late cleanup-failure text');
+      expect(await service.stopListening(), isEmpty);
+      expect(
+        await service.startListening(localeId: 'en'),
+        SpeechListenResult.unavailable,
+      );
+      expect(await service.initialize(), isFalse);
+      await expectLater(service.dispose(), completes);
+      expect(speech.cancelCalls, 1);
+    },
+  );
 }

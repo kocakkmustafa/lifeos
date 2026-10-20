@@ -20,7 +20,11 @@ double? parseFinanceAmount(String input, {required String locale}) {
   }
 
   var decimal = _commaDecimal.contains(language) ? ',' : '.';
-  var group = language == 'fr' ? '\u202f' : decimal == ',' ? '.' : ',';
+  var group = language == 'fr'
+      ? '\u202f'
+      : decimal == ','
+      ? '.'
+      : ',';
   if (language == 'fr') {
     text = text.replaceAll('\u00a0', '\u202f').replaceAll(' ', '\u202f');
   }
@@ -35,9 +39,13 @@ double? parseFinanceAmount(String input, {required String locale}) {
       } else if (code >= 0x6f0 && code <= 0x6f9) {
         families.add(2);
       }
-      normalized.writeCharCode(code >= 0x660 && code <= 0x669
-          ? code - 0x660 + 0x30
-          : code >= 0x6f0 && code <= 0x6f9 ? code - 0x6f0 + 0x30 : code);
+      normalized.writeCharCode(
+        code >= 0x660 && code <= 0x669
+            ? code - 0x660 + 0x30
+            : code >= 0x6f0 && code <= 0x6f9
+            ? code - 0x6f0 + 0x30
+            : code,
+      );
     }
     if (families.length > 1) return null;
     text = normalized.toString();

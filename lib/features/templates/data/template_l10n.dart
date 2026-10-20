@@ -53,7 +53,10 @@ class TemplateL10n {
     String fallback,
   ) {
     return resolveForLocale(
-      Localizations.localeOf(context), id, field, fallback,
+      Localizations.localeOf(context),
+      id,
+      field,
+      fallback,
     );
   }
 
@@ -84,8 +87,8 @@ class TemplateL10n {
   /// Convenience: localized duration (nullable passthrough).
   static String? duration(BuildContext context, PresetTemplate t) =>
       t.duration == null
-          ? null
-          : resolve(context, t.id, 'duration', t.duration!);
+      ? null
+      : resolve(context, t.id, 'duration', t.duration!);
 
   /// Localized [TemplateDomain] label.
   static String domainLabel(BuildContext context, TemplateDomain domain) =>
@@ -115,27 +118,39 @@ class TemplateL10n {
   static String evidenceLevelLabel(BuildContext context, EvidenceLevel level) =>
       evidenceLevelLabelForLocale(Localizations.localeOf(context), level);
 
-  static String evidenceLevelLabelForLocale(Locale locale, EvidenceLevel level) =>
-      _enumText(
-        locale,
-        '@enum.evidence.${level.name}',
-        _evidenceLevelEn['en']?[level] ?? level.label,
-        level.label,
-      );
+  static String evidenceLevelLabelForLocale(
+    Locale locale,
+    EvidenceLevel level,
+  ) => _enumText(
+    locale,
+    '@enum.evidence.${level.name}',
+    _evidenceLevelEn['en']?[level] ?? level.label,
+    level.label,
+  );
 
   /// Localized [EvidenceLevel] one-line description.
-  static String evidenceLevelDescription(BuildContext context, EvidenceLevel level) =>
+  static String evidenceLevelDescription(
+    BuildContext context,
+    EvidenceLevel level,
+  ) =>
       evidenceLevelDescriptionForLocale(Localizations.localeOf(context), level);
 
-  static String evidenceLevelDescriptionForLocale(Locale locale, EvidenceLevel level) =>
-      _enumText(
-        locale,
-        '@enum.evidenceDescription.${level.name}',
-        _evidenceLevelDescEn['en']?[level] ?? level.description,
-        level.description,
-      );
+  static String evidenceLevelDescriptionForLocale(
+    Locale locale,
+    EvidenceLevel level,
+  ) => _enumText(
+    locale,
+    '@enum.evidenceDescription.${level.name}',
+    _evidenceLevelDescEn['en']?[level] ?? level.description,
+    level.description,
+  );
 
-  static String _enumText(Locale locale, String key, String english, String raw) {
+  static String _enumText(
+    Locale locale,
+    String key,
+    String english,
+    String raw,
+  ) {
     final tag = AppLocale.tagOf(locale);
     if (tag == 'tr') return raw;
     return _catalogLocales[tag]?[key] ?? english;
@@ -188,8 +203,7 @@ class TemplateL10n {
           'Strongest evidence — statistical synthesis of many studies',
       EvidenceLevel.systematicReview:
           'Strong evidence — methodical review of the literature',
-      EvidenceLevel.rct:
-          'Randomized controlled trial — strong for causation',
+      EvidenceLevel.rct: 'Randomized controlled trial — strong for causation',
       EvidenceLevel.cohort:
           'Cohort / correlational — association exists, causation limited',
       EvidenceLevel.expertConsensus: 'Guideline or authority opinion',
@@ -201,9 +215,7 @@ class TemplateL10n {
   // ── Catalogue string overrides ───────────────────────────────────────
   // Existing English title/subtitle/duration fallback layer.
   // The six translated variants live in the generated _catalogLocales map.
-  static const Map<String, Map<String, String>> _byLang = {
-    'en': _en,
-  };
+  static const Map<String, Map<String, String>> _byLang = {'en': _en};
 
   static const Map<String, String> _en = {
     // ── Budget systems ──
@@ -583,12 +595,10 @@ class TemplateL10n {
     'daily_steps.subtitle': '7,000-10,000 steps · mortality reduction',
     'daily_steps.duration': 'Every day',
     'perimenopause_resistance.title': 'Resistance Training in Perimenopause',
-    'perimenopause_resistance.subtitle':
-        'Muscle + bone protection · 2-3×/week',
+    'perimenopause_resistance.subtitle': 'Muscle + bone protection · 2-3×/week',
     'perimenopause_resistance.duration': '2-3 × ≥48 weeks',
     'cycle_phase_strength.title': 'Cycle-Phase Strength (Exploratory)',
-    'cycle_phase_strength.subtitle':
-        'Debated · optional, a helper tool',
+    'cycle_phase_strength.subtitle': 'Debated · optional, a helper tool',
     'cycle_phase_strength.duration': 'Across the cycle (experimental)',
     'pms_aerobic.title': 'Aerobic Exercise for PMS',
     'pms_aerobic.subtitle': '3-5 days a week · 30 min',

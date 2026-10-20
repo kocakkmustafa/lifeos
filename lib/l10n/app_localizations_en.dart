@@ -298,7 +298,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get restorePurchases => 'Restore';
 
   @override
-  String get restoreCompleted => 'Restore completed.';
+  String get restoreCompleted =>
+      'Restore requested. Access appears after purchase verification. If nothing changes, check the account used in your store.';
 
   @override
   String get subscriptionActivated => 'Your subscription is now active.';
@@ -1109,7 +1110,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get brainZReportDisclaimer =>
-      'Captured data stays on your device. Suggestions are for information only; not diagnostic or investment advice.';
+      'Suggestions are for information only; not diagnostic or investment advice.';
 
   @override
   String get brainCycleOptInQuestion => 'Want to track your period / cycle?';
@@ -11568,7 +11569,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get legalTermsTitle => 'Terms of Service';
 
   @override
-  String get legalTermsUpdatedDate => '26 August 2026';
+  String get legalTermsUpdatedDate => '20 October 2026';
 
   @override
   String get legalTermsContact =>
@@ -11597,11 +11598,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalTermsS3P2 =>
-      'Subscriptions renew automatically through your App Store / Google Play account. Unless you cancel at least 24 hours before renewal, you will be charged for the next period.';
+      'Subscriptions renew automatically under the price, billing period and renewal terms shown by your store. Manage or cancel renewal before the next billing date according to that store’s terms. Uninstalling LifeOS or deleting your LifeOS account does not automatically cancel a store subscription.';
 
   @override
   String get legalTermsS3P3 =>
-      'Cancellation: you can cancel anytime via App Store → Settings → Subscriptions or Google Play → Subscriptions.';
+      'Use the store where you purchased to manage your subscription or request a refund. Apple: https://support.apple.com/118428 and https://support.apple.com/118223. Google Play: https://support.google.com/googleplay/answer/7018481 and https://support.google.com/googleplay/answer/2479637. Refund eligibility and cancellation rules vary by country or region. Your mandatory statutory rights remain unaffected.';
 
   @override
   String get legalTermsS4Heading => '4. Prohibited uses';
@@ -12515,4 +12516,35 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aiGatewayNotRetryable =>
       'The previous result for this text is unknown, so it cannot be sent again. Your text is kept. Contact support for a review or add the record manually.';
+
+  @override
+  String get supportSummaryTitle => 'Support summary';
+
+  @override
+  String get supportSummaryDescription =>
+      'Review the summary before copying. It includes app and build version, operating system, UTC generation time, data schema version and saved sync status codes. Missing values stay unknown. Logs and personal content are excluded. Nothing is sent automatically.';
+
+  @override
+  String get supportSummaryGenerate => 'Create summary';
+
+  @override
+  String get supportSummaryRefresh => 'Refresh summary';
+
+  @override
+  String get supportSummaryCopy => 'Copy summary';
+
+  @override
+  String get supportSummaryCopied => 'Summary copied';
+
+  @override
+  String get supportSummaryCopyFailed =>
+      'Couldn\'t copy the summary. Try again.';
+
+  @override
+  String get supportSummaryGenerateFailed =>
+      'Couldn\'t create the summary. Try again.';
+
+  @override
+  String get legalPrivacyS4P2 =>
+      'Voice journaling and Z-Report may use system speech recognition. Depending on your device, operating system and settings, the speech service provider may process audio over a network. Availability and processing entirely on your device are not guaranteed. You can choose to type instead.';
 }

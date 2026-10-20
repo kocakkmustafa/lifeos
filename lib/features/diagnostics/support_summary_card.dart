@@ -18,7 +18,10 @@ class SupportSummaryCard extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.supportSummaryTitle, style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              l10n.supportSummaryTitle,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: 8),
             Text(l10n.supportSummaryDescription),
             const SizedBox(height: 12),
@@ -26,10 +29,14 @@ class SupportSummaryCard extends ConsumerWidget {
               key: const ValueKey('support-summary-generate'),
               onPressed: state.isCopying
                   ? null
-                  : () => ref.read(supportSummaryProvider.notifier).generatePreview(),
-              child: Text(preview == null
-                  ? l10n.supportSummaryGenerate
-                  : l10n.supportSummaryRefresh),
+                  : () => ref
+                        .read(supportSummaryProvider.notifier)
+                        .generatePreview(),
+              child: Text(
+                preview == null
+                    ? l10n.supportSummaryGenerate
+                    : l10n.supportSummaryRefresh,
+              ),
             ),
             if (state.generationFailed) ...[
               const SizedBox(height: 8),
@@ -55,11 +62,15 @@ class SupportSummaryCard extends ConsumerWidget {
                             .read(supportSummaryProvider.notifier)
                             .copyPreview();
                         if (!context.mounted || copied == null) return;
-                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                          content: Text(copied
-                              ? l10n.supportSummaryCopied
-                              : l10n.supportSummaryCopyFailed),
-                        ));
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              copied
+                                  ? l10n.supportSummaryCopied
+                                  : l10n.supportSummaryCopyFailed,
+                            ),
+                          ),
+                        );
                       },
                 icon: const Icon(Icons.copy),
                 label: Text(l10n.supportSummaryCopy),

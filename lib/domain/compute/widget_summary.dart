@@ -30,10 +30,7 @@ const Map<String, _WidgetCopy> _widgetCopy = {
     summary: 'Aujourd’hui {done}/{planned} routines',
     empty: 'Aucune routine prévue aujourd’hui',
   ),
-  'ja': (
-    summary: '今日のルーティン {done}/{planned}',
-    empty: '今日のルーティンの予定はありません',
-  ),
+  'ja': (summary: '今日のルーティン {done}/{planned}', empty: '今日のルーティンの予定はありません'),
   'ar': (
     summary: 'روتينات اليوم {done}/{planned}',
     empty: 'لا توجد روتينات مخططة اليوم',

@@ -284,12 +284,20 @@ void main() {
     final decimal = localeFixture.decimal;
     final group = localeFixture.group;
     for (final kind in _Kind.values) {
-      testWidgets('$kind $locale real form survives file SQLite close/reopen', (tester) async {
+      testWidgets('$kind $locale real form survives file SQLite close/reopen', (
+        tester,
+      ) async {
         // Prepared UNRUN: root owns the runtime lease and report-owned TMPDIR.
         // This is unencrypted synthetic SQLite, not the production SQLCipher DB.
         final tempPath = Platform.environment['TMPDIR'];
-        expect(tempPath, isNotNull, reason: 'Root must set report-owned TMPDIR');
-        final reportRoot = Directory(_ownedReportRoot).resolveSymbolicLinksSync();
+        expect(
+          tempPath,
+          isNotNull,
+          reason: 'Root must set report-owned TMPDIR',
+        );
+        final reportRoot = Directory(
+          _ownedReportRoot,
+        ).resolveSymbolicLinksSync();
         final tempRoot = Directory(tempPath!).resolveSymbolicLinksSync();
         expect(tempRoot, startsWith('$reportRoot/'));
         final owned = Directory(tempRoot).createTempSync('finance-form-');
@@ -300,13 +308,18 @@ void main() {
           final repo = FinancePlanningRepository(connection);
           final l10n = await _mount(tester, kind, locale, repo);
           await _open(tester, kind, l10n);
-          await tester.enterText(_field(_nameLabel(kind, l10n)), 'Synthetic record');
+          await tester.enterText(
+            _field(_nameLabel(kind, l10n)),
+            'Synthetic record',
+          );
           await tester.enterText(
             _field(_amountLabel(kind, l10n)),
             localeFixture.sqliteAmountText,
           );
           await _save(tester, l10n);
-          final before = (await tester.runAsync(() => _storedRecord(repo, kind)))!;
+          final before = (await tester.runAsync(
+            () => _storedRecord(repo, kind),
+          ))!;
           expect(before.amount, 1500.5);
           expect(file.existsSync(), isTrue);
           await tester.pumpWidget(const SizedBox.shrink());
@@ -316,7 +329,9 @@ void main() {
 
           connection = AppDatabase.forTesting(NativeDatabase(file));
           final reopenRepo = FinancePlanningRepository(connection);
-          final reopened = (await tester.runAsync(() => _storedRecord(reopenRepo, kind)))!;
+          final reopened = (await tester.runAsync(
+            () => _storedRecord(reopenRepo, kind),
+          ))!;
           expect(reopened, before);
           expect(tester.takeException(), isNull);
           // Product export is deliberately not substituted by row.toJson here:

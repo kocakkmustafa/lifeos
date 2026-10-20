@@ -37,7 +37,9 @@ class PillNav extends StatelessWidget {
         children: List<Widget>.generate(items.length, (i) {
           final active = i == selectedIndex;
           return Padding(
-            padding: EdgeInsetsDirectional.only(end: i == items.length - 1 ? 0 : 6),
+            padding: EdgeInsetsDirectional.only(
+              end: i == items.length - 1 ? 0 : 6,
+            ),
             child: _PillButton(
               label: items[i],
               active: active,
@@ -55,7 +57,11 @@ class _PillButton extends StatelessWidget {
   final bool active;
   final VoidCallback onTap;
 
-  const _PillButton({required this.label, required this.active, required this.onTap});
+  const _PillButton({
+    required this.label,
+    required this.active,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -81,7 +87,9 @@ class _PillButton extends StatelessWidget {
                 label,
                 style: LifeType.body(context).copyWith(
                   fontSize: 13,
-                  color: active ? LifePalette.of(context).bgPrimary : LifePalette.of(context).inkSecondary,
+                  color: active
+                      ? LifePalette.of(context).bgPrimary
+                      : LifePalette.of(context).inkSecondary,
                   fontWeight: active ? FontWeight.w600 : FontWeight.w400,
                 ),
               ),
@@ -979,7 +987,10 @@ class LifeBottomTabBar extends StatelessWidget {
                       ? Duration.zero
                       : const Duration(milliseconds: 280),
                   curve: Curves.easeOutCubic,
-                  alignment: AlignmentDirectional(-1 + 2 * index / (items.length - 1), 0),
+                  alignment: AlignmentDirectional(
+                    -1 + 2 * index / (items.length - 1),
+                    0,
+                  ),
                   child: SizedBox(
                     width: constraints.maxWidth / items.length,
                     height: height,
@@ -1072,13 +1083,17 @@ class LifeTopBar extends StatelessWidget implements PreferredSizeWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          minHeight: math.max(54, MediaQuery.textScalerOf(context).scale(24) + 24),
+          minHeight: math.max(
+            54,
+            MediaQuery.textScalerOf(context).scale(24) + 24,
+          ),
         ),
         child: Row(
           children: [
             if (canPop) ...[
               IconButton(
-                tooltip: AppLocalizations.of(context)?.backFabLabel ??
+                tooltip:
+                    AppLocalizations.of(context)?.backFabLabel ??
                     MaterialLocalizations.of(context).backButtonTooltip,
                 onPressed: () => Navigator.of(context).maybePop(),
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),

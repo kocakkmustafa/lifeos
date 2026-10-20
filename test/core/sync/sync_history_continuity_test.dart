@@ -29,11 +29,12 @@ const _b = 'synthetic-account-b';
 const _tracker = '10000000-0000-4000-8000-000000000001';
 const _device = 'synthetic-device';
 const _internalFields = {
-  'localSyncPending', 'localSyncCreated', 'localSyncCreateAttempted',
+  'localSyncPending',
+  'localSyncCreated',
+  'localSyncCreateAttempted',
 };
 
-String _id(int n) =>
-    '20000000-0000-4000-8000-${n.toString().padLeft(12, '0')}';
+String _id(int n) => '20000000-0000-4000-8000-${n.toString().padLeft(12, '0')}';
 DateTime _day(DateTime value) => DateTime(value.year, value.month, value.day);
 
 Map<String, dynamic> _copy(Map<String, dynamic> row) =>
@@ -89,9 +90,16 @@ class _MemoryRest {
       request.url.pathSegments.last == 'tracker_entries' &&
       request.url.queryParameters['id'] == 'eq.$id';
 
-  http.Response _reply(http.Request request, Object? body, {int status = 200}) =>
-      http.Response(jsonEncode(body), status,
-          headers: {'content-type': 'application/json'}, request: request);
+  http.Response _reply(
+    http.Request request,
+    Object? body, {
+    int status = 200,
+  }) => http.Response(
+    jsonEncode(body),
+    status,
+    headers: {'content-type': 'application/json'},
+    request: request,
+  );
 
   bool _matches(Map<String, dynamic> row, Map<String, String> query) {
     const controls = {'select', 'order', 'limit', 'offset', 'on_conflict'};
@@ -114,8 +122,9 @@ class _MemoryRest {
       }
       int comparison;
       if (filter.key.endsWith('_at')) {
-        comparison = DateTime.parse(actual.toString())
-            .compareTo(DateTime.parse(text));
+        comparison = DateTime.parse(
+          actual.toString(),
+        ).compareTo(DateTime.parse(text));
       } else if (actual is num && expected is num) {
         comparison = actual.compareTo(expected);
       } else if (actual is Map || actual is List || actual is bool) {
@@ -137,18 +146,23 @@ class _MemoryRest {
   }
 
   List<Map<String, dynamic>> _project(
-      List<Map<String, dynamic>> rows, String? select) {
+    List<Map<String, dynamic>> rows,
+    String? select,
+  ) {
     if (select == null || select == '*') return rows.map(_copy).toList();
     final columns = select.split(',');
-    return rows.map((row) => {
-      for (final column in columns) column: row[column],
-    }).toList();
+    return rows
+        .map((row) => {for (final column in columns) column: row[column]})
+        .toList();
   }
 
   Future<http.Response> send(http.Request request) async {
     expect(request.url.scheme, 'https');
-    expect(request.url.host, _host,
-        reason: 'Every request must stay inside the injected MockClient');
+    expect(
+      request.url.host,
+      _host,
+      reason: 'Every request must stay inside the injected MockClient',
+    );
     requests.add(request);
     await beforeRequest?.call(request);
     final table = request.url.pathSegments.last;
@@ -156,21 +170,25 @@ class _MemoryRest {
       throw StateError('Unsupported fake endpoint: ${request.url.path}');
     }
     if (request.method == failMethod && table == failTable) {
-      return _reply(request, {'message': 'synthetic transport failure'},
-          status: 500);
+      return _reply(request, {
+        'message': 'synthetic transport failure',
+      }, status: 500);
     }
     final query = request.url.queryParameters;
     if (request.method == 'GET') {
       var rows = tables[table]!.values
-          .where((row) => _matches(row, query)).map(_copy).toList();
+          .where((row) => _matches(row, query))
+          .map(_copy)
+          .toList();
       final ordering = query['order'];
       if (ordering != null) {
         rows.sort((a, b) {
           for (final term in ordering.split(',')) {
             final parts = term.split('.');
             final column = parts.first;
-            var comparison = (a[column]?.toString() ?? '')
-                .compareTo(b[column]?.toString() ?? '');
+            var comparison = (a[column]?.toString() ?? '').compareTo(
+              b[column]?.toString() ?? '',
+            );
             if (parts.contains('desc')) comparison = -comparison;
             if (comparison != 0) return comparison;
           }
@@ -185,8 +203,10 @@ class _MemoryRest {
       final projected = _project(rows, query['select']);
       if ((request.headers['accept'] ?? '').contains('vnd.pgrst.object+json')) {
         if (projected.length > 1) {
-          return _reply(request, {'code': 'PGRST116', 'message': 'multiple rows'},
-              status: 406);
+          return _reply(request, {
+            'code': 'PGRST116',
+            'message': 'multiple rows',
+          }, status: 406);
         }
         return _reply(request, projected.isEmpty ? null : projected.single);
       }
@@ -195,23 +215,31 @@ class _MemoryRest {
     if (request.method == 'POST') {
       final decoded = jsonDecode(request.body);
       final rows = (decoded is List ? decoded : [decoded])
-          .map((raw) => Map<String, dynamic>.from(raw as Map)).toList();
-      final mayReplace = (request.headers['prefer'] ?? '')
-          .contains('resolution=merge-duplicates');
-      if (!mayReplace && rows.any((row) => tables[table]!.containsKey(row['id']))) {
-        return _reply(request, {'code': '23505', 'message': 'synthetic duplicate'},
-            status: 409);
+          .map((raw) => Map<String, dynamic>.from(raw as Map))
+          .toList();
+      final mayReplace = (request.headers['prefer'] ?? '').contains(
+        'resolution=merge-duplicates',
+      );
+      if (!mayReplace &&
+          rows.any((row) => tables[table]!.containsKey(row['id']))) {
+        return _reply(request, {
+          'code': '23505',
+          'message': 'synthetic duplicate',
+        }, status: 409);
       }
-      for (final row in rows) { put(table, row); }
+      for (final row in rows) {
+        put(table, row);
+      }
       writes.add((method: request.method, table: table, matched: rows.length));
-      if (table == 'tracker_entries' && rows.any((row) =>
-          row['id'] == commitThenDeleteAndLoseResponseFor)) {
+      if (table == 'tracker_entries' &&
+          rows.any((row) => row['id'] == commitThenDeleteAndLoseResponseFor)) {
         // Simulate an INSERT that committed, another device physically deleting
         // it, and the original writer receiving no successful acknowledgment.
         // A later absent GET cannot authorize recreating the same record ID.
         entries.remove(commitThenDeleteAndLoseResponseFor);
-        return _reply(request, {'message': 'synthetic lost insert response'},
-            status: 500);
+        return _reply(request, {
+          'message': 'synthetic lost insert response',
+        }, status: 500);
       }
       return _reply(request, _project(rows, query['select']));
     }
@@ -221,14 +249,26 @@ class _MemoryRest {
         throw StateError('Unbounded or ownerless fake mutation refused');
       }
       final matched = tables[table]!.values
-          .where((row) => _matches(row, query)).map(_copy).toList();
+          .where((row) => _matches(row, query))
+          .map(_copy)
+          .toList();
       if (request.method == 'PATCH') {
-        final replacement = Map<String, dynamic>.from(jsonDecode(request.body) as Map);
-        for (final row in matched) { put(table, {...row, ...replacement}); }
+        final replacement = Map<String, dynamic>.from(
+          jsonDecode(request.body) as Map,
+        );
+        for (final row in matched) {
+          put(table, {...row, ...replacement});
+        }
       } else {
-        for (final row in matched) { tables[table]!.remove(row['id']); }
+        for (final row in matched) {
+          tables[table]!.remove(row['id']);
+        }
       }
-      writes.add((method: request.method, table: table, matched: matched.length));
+      writes.add((
+        method: request.method,
+        table: table,
+        matched: matched.length,
+      ));
       return _reply(request, _project(matched, query['select']));
     }
     throw StateError('Unsupported fake method: ${request.method}');
@@ -250,20 +290,31 @@ void main() {
   Future<void> authAs(String id) async {
     String encode(Object value) =>
         base64Url.encode(utf8.encode(jsonEncode(value))).replaceAll('=', '');
-    final token = '${encode({'alg': 'HS256'})}.'
+    final token =
+        '${encode({'alg': 'HS256'})}.'
         '${encode({'sub': id, 'exp': DateTime.now().add(const Duration(hours: 2)).millisecondsSinceEpoch ~/ 1000})}.'
         'synthetic-signature';
-    await client.auth.recoverSession(jsonEncode(Session(
-      accessToken: token,
-      refreshToken: 'synthetic-refresh-$id',
-      tokenType: 'bearer',
-      user: User(id: id, appMetadata: const {}, userMetadata: const {},
-          aud: 'authenticated', createdAt: '2026-01-01T00:00:00Z'),
-    ).toJson()));
+    await client.auth.recoverSession(
+      jsonEncode(
+        Session(
+          accessToken: token,
+          refreshToken: 'synthetic-refresh-$id',
+          tokenType: 'bearer',
+          user: User(
+            id: id,
+            appMetadata: const {},
+            userMetadata: const {},
+            aud: 'authenticated',
+            createdAt: '2026-01-01T00:00:00Z',
+          ),
+        ).toJson(),
+      ),
+    );
     ScopeService.setCurrentUserId(id);
   }
 
-  Map<String, dynamic> remoteEntry(int n, {
+  Map<String, dynamic> remoteEntry(
+    int n, {
     DateTime? occurred,
     DateTime? updated,
     String user = _a,
@@ -273,18 +324,24 @@ void main() {
     final occurrence = occurred ?? _day(now);
     final version = updated ?? now.subtract(const Duration(minutes: 1));
     return {
-      'id': _id(n), 'user_id': user, 'tracker_id': _tracker,
+      'id': _id(n),
+      'user_id': user,
+      'tracker_id': _tracker,
       'occurred_at': occurrence.toIso8601String(),
       'entry_date': _day(occurrence).toIso8601String(),
-      'value_num': value ?? n.toDouble(), 'value_bool': null,
-      'value_text': null, 'note': note ?? 'synthetic record $n', 'meta': null,
+      'value_num': value ?? n.toDouble(),
+      'value_bool': null,
+      'value_text': null,
+      'note': note ?? 'synthetic record $n',
+      'meta': null,
       'device_id': _device,
       'created_at': version.toIso8601String(),
       'updated_at': version.toIso8601String(),
     };
   }
 
-  Future<void> seedLocal(int n, {
+  Future<void> seedLocal(
+    int n, {
     DateTime? occurred,
     DateTime? updated,
     bool pending = true,
@@ -292,31 +349,55 @@ void main() {
     double? value,
     String? note,
   }) async {
-    final entry = TrackerEntryDto.fromRow(remoteEntry(n,
-        occurred: occurred, updated: updated, value: value, note: note)).toLocal();
-    await HiveService.writeTrackerEntry(entry.id, entry.toMap(),
-        pendingSync: pending, locallyCreated: created);
+    final entry = TrackerEntryDto.fromRow(
+      remoteEntry(
+        n,
+        occurred: occurred,
+        updated: updated,
+        value: value,
+        note: note,
+      ),
+    ).toLocal();
+    await HiveService.writeTrackerEntry(
+      entry.id,
+      entry.toMap(),
+      pendingSync: pending,
+      locallyCreated: created,
+    );
   }
 
   Future<void> updateWithWriter(String id, {double value = 77}) async {
     final existing = TrackerEntry.fromMap(HiveService.readEntry(id)!);
-    await TrackerEntryWriter.updateEntry(id: id, trackerId: existing.trackerId,
-        occurredAt: existing.occurredAt, valueNum: value,
-        note: existing.note, meta: existing.meta,
-        createdAtEpochMs: existing.createdAtEpochMs);
+    await TrackerEntryWriter.updateEntry(
+      id: id,
+      trackerId: existing.trackerId,
+      occurredAt: existing.occurredAt,
+      valueNum: value,
+      note: existing.note,
+      meta: existing.meta,
+      createdAtEpochMs: existing.createdAtEpochMs,
+    );
     SyncService.stopBackground();
   }
 
-  Future<Map<String, dynamic>> encryptedRow(String type,
-      Map<String, dynamic> payload, {String author = 'author-device'}) async {
+  Future<Map<String, dynamic>> encryptedRow(
+    String type,
+    Map<String, dynamic> payload, {
+    String author = 'author-device',
+  }) async {
     return EncryptedSyncRowCodec.toRow(
       payload: payload,
       key: await SyncKeyService.getKeyForVersion(_a, 1),
       context: SyncRecordContext(
-        userId: _a, recordType: type, id: payload['id'] as String,
-        schemaVersion: 1, keyVersion: 1,
+        userId: _a,
+        recordType: type,
+        id: payload['id'] as String,
+        schemaVersion: 1,
+        keyVersion: 1,
         updatedAt: DateTime.fromMillisecondsSinceEpoch(
-            payload['updatedAtEpochMs'] as int, isUtc: true),
+          payload['updatedAtEpochMs'] as int,
+          isUtc: true,
+        ),
       ),
       deviceId: author,
     );
@@ -330,15 +411,21 @@ void main() {
   }
 
   Set<String> localIds() => HiveService.readTrackerEntries()
-      .map((row) => row['id'] as String).toSet();
+      .map((row) => row['id'] as String)
+      .toSet();
   String syncContext() => jsonEncode({
     'meta': HiveService.readScopedMeta(),
     'localEntryCount': localIds().length,
-    'recentRequests': rest.requests.reversed.take(6).map((request) => {
-      'method': request.method,
-      'path': request.url.path,
-      'query': request.url.queryParameters,
-    }).toList(),
+    'recentRequests': rest.requests.reversed
+        .take(6)
+        .map(
+          (request) => {
+            'method': request.method,
+            'path': request.url.path,
+            'query': request.url.queryParameters,
+          },
+        )
+        .toList(),
   });
   int cursor() => HiveService.readScopedMeta()['lastSyncAtEpochMs'] as int;
   Future<void> setCursor(int value) =>
@@ -349,15 +436,20 @@ void main() {
     final entries = (exported['data'] as Map)['entries'] as List;
     expect(entries.map((row) => (row as Map)['id']).toSet(), ids);
     for (final row in entries.cast<Map>()) {
-      expect(row.keys.toSet().intersection(_internalFields), isEmpty,
-          reason: 'Outbox metadata is local, not portable user content');
+      expect(
+        row.keys.toSet().intersection(_internalFields),
+        isEmpty,
+        reason: 'Outbox metadata is local, not portable user content',
+      );
     }
   }
 
   setUp(() async {
     now = DateTime.now();
     startedDay = _day(now);
-    directory = await Directory.systemTemp.createTemp('lifeos_history_continuity_');
+    directory = await Directory.systemTemp.createTemp(
+      'lifeos_history_continuity_',
+    );
     FlutterSecureStorage.setMockInitialValues({
       'lifeos_device_id': _device,
       'lifeos_sync_key_active_version_$_a': '1',
@@ -370,27 +462,37 @@ void main() {
     for (final id in [_a, _b, null]) {
       ScopeService.setCurrentUserId(id);
       await HiveService.updateScopedMeta({
-        'syncEnabled': true, 'syncStatus': 'idle',
-        'lastSyncAtEpochMs': 0, 'encryptedSyncEnabled': false,
+        'syncEnabled': true,
+        'syncStatus': 'idle',
+        'lastSyncAtEpochMs': 0,
+        'encryptedSyncEnabled': false,
       });
     }
     rest = _MemoryRest();
-    client = SupabaseClient('https://$_host', 'synthetic-publishable-key',
-        authOptions: const AuthClientOptions(autoRefreshToken: false),
-        httpClient: MockClient(rest.send));
+    client = SupabaseClient(
+      'https://$_host',
+      'synthetic-publishable-key',
+      authOptions: const AuthClientOptions(autoRefreshToken: false),
+      httpClient: MockClient(rest.send),
+    );
     await authAs(_a);
     SyncService.clientForTesting = client;
     callbacks = 0;
     SyncService.setOnDataChanged(onChanged);
     final tracker = TrackerDto.fromRow({
-      'id': _tracker, 'user_id': _a, 'title': 'Synthetic tracker',
-      'value_type': 'number', 'device_id': _device,
+      'id': _tracker,
+      'user_id': _a,
+      'title': 'Synthetic tracker',
+      'value_type': 'number',
+      'device_id': _device,
       'created_at': now.subtract(const Duration(minutes: 5)).toIso8601String(),
       'updated_at': now.subtract(const Duration(minutes: 5)).toIso8601String(),
     }).toLocal();
     await HiveService.writeTracker(_tracker, tracker.toMap());
-    rest.put('trackers', TrackerDto.toRow(userId: _a,
-        deviceId: _device, local: tracker));
+    rest.put(
+      'trackers',
+      TrackerDto.toRow(userId: _a, deviceId: _device, local: tracker),
+    );
   });
 
   tearDown(() async {
@@ -406,591 +508,835 @@ void main() {
     if (await directory.exists()) await directory.delete(recursive: true);
   });
 
-  test('P01 keeps 7/30/31/60/90 day history after sync, offline, reopen and export',
-      () async {
-    final ids = {for (final age in [7, 30, 31, 60, 90]) _id(age)};
-    for (final age in [7, 30, 31, 60, 90]) {
-      await seedLocal(age, occurred: _day(now.subtract(Duration(days: age))));
-    }
-    await SyncService.syncNow();
-    expect(HiveService.readScopedMeta()['syncStatus'], 'success',
-        reason: syncContext());
-    expect(localIds(), ids);
-    expect(rest.entries.keys.toSet(), ids);
-    expect(rest.requests.where((r) => r.method == 'DELETE'), isEmpty);
-    await expectExport(ids);
-    await SyncService.setEnabled(false);
-    final requests = rest.requests.length;
-    await SyncService.syncNow();
-    expect(rest.requests.length, requests);
-    await reopen();
-    expect(localIds(), ids);
-    await expectExport(ids);
-    expect(_day(DateTime.now()), startedDay,
-        reason: 'This real-clock regression must not cross local midnight');
-  });
+  test(
+    'P01 keeps 7/30/31/60/90 day history after sync, offline, reopen and export',
+    () async {
+      final ids = {
+        for (final age in [7, 30, 31, 60, 90]) _id(age),
+      };
+      for (final age in [7, 30, 31, 60, 90]) {
+        await seedLocal(age, occurred: _day(now.subtract(Duration(days: age))));
+      }
+      await SyncService.syncNow();
+      expect(
+        HiveService.readScopedMeta()['syncStatus'],
+        'success',
+        reason: syncContext(),
+      );
+      expect(localIds(), ids);
+      expect(rest.entries.keys.toSet(), ids);
+      expect(rest.requests.where((r) => r.method == 'DELETE'), isEmpty);
+      await expectExport(ids);
+      await SyncService.setEnabled(false);
+      final requests = rest.requests.length;
+      await SyncService.syncNow();
+      expect(rest.requests.length, requests);
+      await reopen();
+      expect(localIds(), ids);
+      await expectExport(ids);
+      expect(
+        _day(DateTime.now()),
+        startedDay,
+        reason: 'This real-clock regression must not cross local midnight',
+      );
+    },
+  );
 
-  test('P03 editing a 90 day event preserves its original occurrence and export',
-      () async {
-    final occurrence = _day(now.subtract(const Duration(days: 90)));
-    await seedLocal(90, occurred: occurrence);
-    await updateWithWriter(_id(90), value: 199);
-    await SyncService.syncNow();
-    expect(TrackerEntry.fromMap(HiveService.readEntry(_id(90))!).entryDate,
-        occurrence);
-    expect(rest.entries[_id(90)]!['value_num'], 199);
-    await reopen();
-    expect(HiveService.readEntry(_id(90))!['valueNum'], 199);
-    await expectExport({_id(90)});
-  });
+  test(
+    'P03 editing a 90 day event preserves its original occurrence and export',
+    () async {
+      final occurrence = _day(now.subtract(const Duration(days: 90)));
+      await seedLocal(90, occurred: occurrence);
+      await updateWithWriter(_id(90), value: 199);
+      await SyncService.syncNow();
+      expect(
+        TrackerEntry.fromMap(HiveService.readEntry(_id(90))!).entryDate,
+        occurrence,
+      );
+      expect(rest.entries[_id(90)]!['value_num'], 199);
+      await reopen();
+      expect(HiveService.readEntry(_id(90))!['valueNum'], 199);
+      await expectExport({_id(90)});
+    },
+  );
 
-  test('P04 disabled sync persists a pending actual-writer create across reopen',
-      () async {
-    await SyncService.setEnabled(false);
-    final id = await TrackerEntryWriter.addEntryWithId(trackerId: _tracker,
-        occurredAt: _day(now.subtract(const Duration(days: 60))), valueNum: 77);
-    SyncService.stopBackground();
-    expect(HiveService.readEntry(id)!['localSyncPending'], isTrue);
-    expect(HiveService.readEntry(id)!['localSyncCreated'], isTrue);
-    await SyncService.syncNow();
-    expect(rest.requests, isEmpty);
-    await reopen();
-    expect(HiveService.readEntry(id)!['localSyncPending'], isTrue);
-    await expectExport({id});
-    await SyncService.setEnabled(true);
-    await SyncService.syncNow();
-    expect(rest.entries.containsKey(id), isTrue);
-    expect(HiveService.readEntry(id)!['localSyncPending'], isNot(true));
-  });
+  test(
+    'P04 disabled sync persists a pending actual-writer create across reopen',
+    () async {
+      await SyncService.setEnabled(false);
+      final id = await TrackerEntryWriter.addEntryWithId(
+        trackerId: _tracker,
+        occurredAt: _day(now.subtract(const Duration(days: 60))),
+        valueNum: 77,
+      );
+      SyncService.stopBackground();
+      expect(HiveService.readEntry(id)!['localSyncPending'], isTrue);
+      expect(HiveService.readEntry(id)!['localSyncCreated'], isTrue);
+      await SyncService.syncNow();
+      expect(rest.requests, isEmpty);
+      await reopen();
+      expect(HiveService.readEntry(id)!['localSyncPending'], isTrue);
+      await expectExport({id});
+      await SyncService.setEnabled(true);
+      await SyncService.syncNow();
+      expect(rest.entries.containsKey(id), isTrue);
+      expect(HiveService.readEntry(id)!['localSyncPending'], isNot(true));
+    },
+  );
 
   for (final (count, cap) in [(5, 3), (1001, 1000)]) {
-    test('C02 retrieves all $count equal-time records with synthetic cap $cap',
-        () async {
-      rest.rowCap = cap;
-      final authored = now.subtract(const Duration(days: 90));
-      await setCursor(now.millisecondsSinceEpoch);
-      for (var n = 1; n <= count; n++) {
-        rest.put('tracker_entries', remoteEntry(n, updated: authored));
-      }
-      rest.put('tracker_entries', remoteEntry(count + 1, user: _b,
-          updated: authored));
-      await SyncService.syncNow();
-      expect(HiveService.readScopedMeta()['syncStatus'], 'success',
-        reason: syncContext());
-      expect(localIds(), {for (var n = 1; n <= count; n++) _id(n)});
-      final pages = rest.reads.where((read) =>
-          read.table == 'tracker_entries' &&
-          !(read.query['id'] ?? '').startsWith('eq.')).toList();
-      expect(pages.last.count, 0, reason: 'Only an empty page ends a full pass');
-      expect(pages.length, greaterThan(2));
-      for (final page in pages) {
-        expect(page.query['user_id'], 'eq.$_a');
-        expect(page.query['order'], 'id.asc.nullslast');
-        expect(page.query['limit'], '200');
-        expect(page.query.containsKey('updated_at'), isFalse);
-      }
-      if (cap == 3) expect(pages.first.count, 3);
-      // cap=1000 exceeds the client's requested 200. This is a mock contract,
-      // not a measurement of the production provider's configured row cap.
-      await SyncService.syncNow();
-      expect(localIds().length, count);
-      expect(rest.entries[_id(count + 1)]!['user_id'], _b);
-    }, timeout: const Timeout(Duration(minutes: 2)));
-  }
-
-  test('C06 old remote arrival after a completed collection appears next full run',
+    test(
+      'C02 retrieves all $count equal-time records with synthetic cap $cap',
       () async {
-    await seedLocal(100);
-    var inserted = false;
-    rest.beforeRequest = (request) async {
-      if (!inserted && request.method == 'POST' &&
-          request.url.pathSegments.last == 'tracker_entries') {
-        inserted = true;
-        rest.put('tracker_entries', remoteEntry(101,
-            updated: now.subtract(const Duration(days: 60))));
-      }
-    };
-    await SyncService.syncNow();
-    expect(inserted, isTrue);
-    expect(HiveService.readEntry(_id(101)), isNull);
-    await SyncService.syncNow();
-    expect(HiveService.readEntry(_id(101)), isNotNull);
-    expect(HiveService.readScopedMeta()['syncStatus'], 'success',
-        reason: syncContext());
-  });
-
-  test('C07 actual writer after push snapshot is acknowledged by a later retry pass',
-      () async {
-    await seedLocal(1);
-    String? lateId;
-    var pendingDuringFirstPass = false;
-    rest.beforeRequest = (request) async {
-      if (lateId == null && rest.isEntryLookup(request, _id(1))) {
-        lateId = await TrackerEntryWriter.addEntryWithId(trackerId: _tracker,
-            occurredAt: _day(now.subtract(const Duration(days: 60))),
-            valueNum: 77, note: 'synthetic write during GET');
-        SyncService.stopBackground();
-        pendingDuringFirstPass =
-            HiveService.readEntry(lateId!)!['localSyncPending'] == true &&
-            !rest.entries.containsKey(lateId);
-      }
-    };
-    await SyncService.syncNow();
-    expect(lateId, isNotNull);
-    expect(pendingDuringFirstPass, isTrue);
-    // syncNow includes one retry. Its later snapshot may already have sent
-    // the new row; requiring it to stay pending after this ACK is incorrect.
-    expect(rest.entries[lateId]!['value_num'], 77, reason: syncContext());
-    expect(HiveService.readEntry(lateId!)!['localSyncPending'], isNot(true));
-    rest.beforeRequest = null;
-    await reopen();
-    expect(HiveService.readEntry(lateId!)!['valueNum'], 77);
-    await SyncService.syncNow();
-    expect(rest.entries[lateId]!['value_num'], 77);
-    expect(HiveService.readEntry(lateId!)!['localSyncPending'], isNot(true));
-    await expectExport({_id(1), lateId!});
-  });
-
-  test('C07 late actual write stays pending through failed retry and disk reopen',
-      () async {
-    await seedLocal(1);
-    String? lateId;
-    rest.beforeRequest = (request) async {
-      if (lateId == null && rest.isEntryLookup(request, _id(1))) {
-        lateId = await TrackerEntryWriter.addEntryWithId(trackerId: _tracker,
-            occurredAt: _day(now.subtract(const Duration(days: 60))),
-            valueNum: 77, note: 'synthetic retry persistence');
-        SyncService.stopBackground();
-      }
-      if (lateId != null && request.method == 'POST' &&
-          request.url.pathSegments.last == 'tracker_entries') {
-        // The first captured row may commit. Fail the retry's read before
-        // it can consume the late row's durable create eligibility.
-        rest.failMethod = 'GET';
-        rest.failTable = 'trackers';
-      }
-    };
-    await SyncService.syncNow();
-    expect(lateId, isNotNull);
-    expect(rest.entries.containsKey(lateId), isFalse);
-    expect(HiveService.readEntry(lateId!)!['localSyncPending'], isTrue,
-        reason: syncContext());
-    expect(HiveService.readEntry(lateId!)!['localSyncCreated'], isTrue);
-    expect(HiveService.readEntry(lateId!)!['localSyncCreateAttempted'], isNot(true));
-    expect(HiveService.readScopedMeta()['syncStatus'], 'error');
-    rest.beforeRequest = null;
-    rest.failMethod = null;
-    rest.failTable = null;
-    await reopen();
-    expect(HiveService.readEntry(lateId!)!['localSyncPending'], isTrue);
-    expect(HiveService.readEntry(lateId!)!['localSyncCreated'], isTrue);
-    await SyncService.syncNow();
-    expect(rest.entries[lateId]!['value_num'], 77, reason: syncContext());
-    expect(HiveService.readEntry(lateId!)!['localSyncPending'], isNot(true));
-    await expectExport({_id(1), lateId!});
-  });
-
-  test('C09 completed wall-clock cursor never hides older or equal arrivals',
-      () async {
-    await SyncService.syncNow();
-    final completed = cursor();
-    for (final (n, delta) in [(120, -60000), (121, 0), (122, 1)]) {
-      rest.put('tracker_entries', remoteEntry(n,
-          updated: DateTime.fromMillisecondsSinceEpoch(completed + delta)));
-    }
-    await SyncService.syncNow();
-    expect(localIds(), {_id(120), _id(121), _id(122)}, reason: syncContext());
-    expect(HiveService.readScopedMeta()['syncStatus'], 'success',
-        reason: syncContext());
-  });
-
-  test('legacy absent content is neither silently deleted nor recreated', () async {
-    final old = now.subtract(const Duration(days: 90));
-    await seedLocal(130, occurred: _day(old), updated: old,
-        pending: false, created: false);
-    await setCursor(now.millisecondsSinceEpoch);
-    final original = _copy(HiveService.readEntry(_id(130))!);
-    await SyncService.syncNow();
-    expect(HiveService.readEntry(_id(130)), equals(original));
-    expect(rest.entries.containsKey(_id(130)), isFalse);
-    expect(HiveService.readScopedMeta()['syncStatus'], 'error');
-    await reopen();
-    expect(HiveService.readEntry(_id(130)), equals(original));
-    await expectExport({_id(130)});
-  });
-
-  for (final change in ['edit', 'delete']) {
-    test('same ID actual-writer $change during per-ID GET survives reconciliation',
-        () async {
-      await seedLocal(140);
-      var changed = false;
-      rest.beforeRequest = (request) async {
-        if (!changed && rest.isEntryLookup(request, _id(140))) {
-          changed = true;
-          if (change == 'edit') {
-            await updateWithWriter(_id(140), value: 991);
-          } else {
-            await TrackerEntryWriter.deleteEntry(_id(140));
-            SyncService.stopBackground();
-          }
+        rest.rowCap = cap;
+        final authored = now.subtract(const Duration(days: 90));
+        await setCursor(now.millisecondsSinceEpoch);
+        for (var n = 1; n <= count; n++) {
+          rest.put('tracker_entries', remoteEntry(n, updated: authored));
         }
-      };
-      await SyncService.syncNow();
-      expect(changed, isTrue);
-      rest.beforeRequest = null;
-      await SyncService.syncNow();
-      final local = HiveService.readEntry(_id(140))!;
-      if (change == 'edit') {
-        expect(local['valueNum'], 991);
-        expect(rest.entries[_id(140)]!['value_num'], 991);
-      } else {
-        expect(local['isDeleted'], isTrue);
-        expect(rest.entries.containsKey(_id(140)), isFalse);
-      }
-      expect(local['localSyncPending'], isNot(true));
-      await reopen();
-      expect(HiveService.readEntry(_id(140))!['isDeleted'], change == 'delete');
-      await expectExport({_id(140)});
-    });
+        rest.put(
+          'tracker_entries',
+          remoteEntry(count + 1, user: _b, updated: authored),
+        );
+        await SyncService.syncNow();
+        expect(
+          HiveService.readScopedMeta()['syncStatus'],
+          'success',
+          reason: syncContext(),
+        );
+        expect(localIds(), {for (var n = 1; n <= count; n++) _id(n)});
+        final pages = rest.reads
+            .where(
+              (read) =>
+                  read.table == 'tracker_entries' &&
+                  !(read.query['id'] ?? '').startsWith('eq.'),
+            )
+            .toList();
+        expect(
+          pages.last.count,
+          0,
+          reason: 'Only an empty page ends a full pass',
+        );
+        expect(pages.length, greaterThan(2));
+        for (final page in pages) {
+          expect(page.query['user_id'], 'eq.$_a');
+          expect(page.query['order'], 'id.asc.nullslast');
+          expect(page.query['limit'], '200');
+          expect(page.query.containsKey('updated_at'), isFalse);
+        }
+        if (cap == 3) expect(pages.first.count, 3);
+        // cap=1000 exceeds the client's requested 200. This is a mock contract,
+        // not a measurement of the production provider's configured row cap.
+        await SyncService.syncNow();
+        expect(localIds().length, count);
+        expect(rest.entries[_id(count + 1)]!['user_id'], _b);
+      },
+      timeout: const Timeout(Duration(minutes: 2)),
+    );
   }
 
-  for (final change in ['edit', 'delete']) {
-    test('same ID actual-writer $change during PATCH is not acknowledged as old row',
-        () async {
-      rest.put('tracker_entries', remoteEntry(150));
-      await seedLocal(150, pending: false, created: false);
-      await updateWithWriter(_id(150), value: 88);
-      var changed = false;
+  test(
+    'C06 old remote arrival after a completed collection appears next full run',
+    () async {
+      await seedLocal(100);
+      var inserted = false;
       rest.beforeRequest = (request) async {
-        if (!changed && request.method == 'PATCH' &&
+        if (!inserted &&
+            request.method == 'POST' &&
             request.url.pathSegments.last == 'tracker_entries') {
-          changed = true;
-          if (change == 'edit') {
-            await updateWithWriter(_id(150), value: 992);
-          } else {
-            await TrackerEntryWriter.deleteEntry(_id(150));
-            SyncService.stopBackground();
-          }
+          inserted = true;
+          rest.put(
+            'tracker_entries',
+            remoteEntry(101, updated: now.subtract(const Duration(days: 60))),
+          );
         }
       };
       await SyncService.syncNow();
-      expect(changed, isTrue);
-      rest.beforeRequest = null;
+      expect(inserted, isTrue);
+      expect(HiveService.readEntry(_id(101)), isNull);
       await SyncService.syncNow();
-      final local = HiveService.readEntry(_id(150))!;
-      if (change == 'edit') {
-        expect(local['valueNum'], 992);
-        expect(rest.entries[_id(150)]!['value_num'], 992);
-      } else {
-        expect(local['isDeleted'], isTrue);
-        expect(rest.entries.containsKey(_id(150)), isFalse);
+      expect(HiveService.readEntry(_id(101)), isNotNull);
+      expect(
+        HiveService.readScopedMeta()['syncStatus'],
+        'success',
+        reason: syncContext(),
+      );
+    },
+  );
+
+  test(
+    'C07 actual writer after push snapshot is acknowledged by a later retry pass',
+    () async {
+      await seedLocal(1);
+      String? lateId;
+      var pendingDuringFirstPass = false;
+      rest.beforeRequest = (request) async {
+        if (lateId == null && rest.isEntryLookup(request, _id(1))) {
+          lateId = await TrackerEntryWriter.addEntryWithId(
+            trackerId: _tracker,
+            occurredAt: _day(now.subtract(const Duration(days: 60))),
+            valueNum: 77,
+            note: 'synthetic write during GET',
+          );
+          SyncService.stopBackground();
+          pendingDuringFirstPass =
+              HiveService.readEntry(lateId!)!['localSyncPending'] == true &&
+              !rest.entries.containsKey(lateId);
+        }
+      };
+      await SyncService.syncNow();
+      expect(lateId, isNotNull);
+      expect(pendingDuringFirstPass, isTrue);
+      // syncNow includes one retry. Its later snapshot may already have sent
+      // the new row; requiring it to stay pending after this ACK is incorrect.
+      expect(rest.entries[lateId]!['value_num'], 77, reason: syncContext());
+      expect(HiveService.readEntry(lateId!)!['localSyncPending'], isNot(true));
+      rest.beforeRequest = null;
+      await reopen();
+      expect(HiveService.readEntry(lateId!)!['valueNum'], 77);
+      await SyncService.syncNow();
+      expect(rest.entries[lateId]!['value_num'], 77);
+      expect(HiveService.readEntry(lateId!)!['localSyncPending'], isNot(true));
+      await expectExport({_id(1), lateId!});
+    },
+  );
+
+  test(
+    'C07 late actual write stays pending through failed retry and disk reopen',
+    () async {
+      await seedLocal(1);
+      String? lateId;
+      rest.beforeRequest = (request) async {
+        if (lateId == null && rest.isEntryLookup(request, _id(1))) {
+          lateId = await TrackerEntryWriter.addEntryWithId(
+            trackerId: _tracker,
+            occurredAt: _day(now.subtract(const Duration(days: 60))),
+            valueNum: 77,
+            note: 'synthetic retry persistence',
+          );
+          SyncService.stopBackground();
+        }
+        if (lateId != null &&
+            request.method == 'POST' &&
+            request.url.pathSegments.last == 'tracker_entries') {
+          // The first captured row may commit. Fail the retry's read before
+          // it can consume the late row's durable create eligibility.
+          rest.failMethod = 'GET';
+          rest.failTable = 'trackers';
+        }
+      };
+      await SyncService.syncNow();
+      expect(lateId, isNotNull);
+      expect(rest.entries.containsKey(lateId), isFalse);
+      expect(
+        HiveService.readEntry(lateId!)!['localSyncPending'],
+        isTrue,
+        reason: syncContext(),
+      );
+      expect(HiveService.readEntry(lateId!)!['localSyncCreated'], isTrue);
+      expect(
+        HiveService.readEntry(lateId!)!['localSyncCreateAttempted'],
+        isNot(true),
+      );
+      expect(HiveService.readScopedMeta()['syncStatus'], 'error');
+      rest.beforeRequest = null;
+      rest.failMethod = null;
+      rest.failTable = null;
+      await reopen();
+      expect(HiveService.readEntry(lateId!)!['localSyncPending'], isTrue);
+      expect(HiveService.readEntry(lateId!)!['localSyncCreated'], isTrue);
+      await SyncService.syncNow();
+      expect(rest.entries[lateId]!['value_num'], 77, reason: syncContext());
+      expect(HiveService.readEntry(lateId!)!['localSyncPending'], isNot(true));
+      await expectExport({_id(1), lateId!});
+    },
+  );
+
+  test(
+    'C09 completed wall-clock cursor never hides older or equal arrivals',
+    () async {
+      await SyncService.syncNow();
+      final completed = cursor();
+      for (final (n, delta) in [(120, -60000), (121, 0), (122, 1)]) {
+        rest.put(
+          'tracker_entries',
+          remoteEntry(
+            n,
+            updated: DateTime.fromMillisecondsSinceEpoch(completed + delta),
+          ),
+        );
       }
-      expect(local['localSyncPending'], isNot(true));
-    });
+      await SyncService.syncNow();
+      expect(localIds(), {_id(120), _id(121), _id(122)}, reason: syncContext());
+      expect(
+        HiveService.readScopedMeta()['syncStatus'],
+        'success',
+        reason: syncContext(),
+      );
+    },
+  );
+
+  test(
+    'legacy absent content is neither silently deleted nor recreated',
+    () async {
+      final old = now.subtract(const Duration(days: 90));
+      await seedLocal(
+        130,
+        occurred: _day(old),
+        updated: old,
+        pending: false,
+        created: false,
+      );
+      await setCursor(now.millisecondsSinceEpoch);
+      final original = _copy(HiveService.readEntry(_id(130))!);
+      await SyncService.syncNow();
+      expect(HiveService.readEntry(_id(130)), equals(original));
+      expect(rest.entries.containsKey(_id(130)), isFalse);
+      expect(HiveService.readScopedMeta()['syncStatus'], 'error');
+      await reopen();
+      expect(HiveService.readEntry(_id(130)), equals(original));
+      await expectExport({_id(130)});
+    },
+  );
+
+  for (final change in ['edit', 'delete']) {
+    test(
+      'same ID actual-writer $change during per-ID GET survives reconciliation',
+      () async {
+        await seedLocal(140);
+        var changed = false;
+        rest.beforeRequest = (request) async {
+          if (!changed && rest.isEntryLookup(request, _id(140))) {
+            changed = true;
+            if (change == 'edit') {
+              await updateWithWriter(_id(140), value: 991);
+            } else {
+              await TrackerEntryWriter.deleteEntry(_id(140));
+              SyncService.stopBackground();
+            }
+          }
+        };
+        await SyncService.syncNow();
+        expect(changed, isTrue);
+        rest.beforeRequest = null;
+        await SyncService.syncNow();
+        final local = HiveService.readEntry(_id(140))!;
+        if (change == 'edit') {
+          expect(local['valueNum'], 991);
+          expect(rest.entries[_id(140)]!['value_num'], 991);
+        } else {
+          expect(local['isDeleted'], isTrue);
+          expect(rest.entries.containsKey(_id(140)), isFalse);
+        }
+        expect(local['localSyncPending'], isNot(true));
+        await reopen();
+        expect(
+          HiveService.readEntry(_id(140))!['isDeleted'],
+          change == 'delete',
+        );
+        await expectExport({_id(140)});
+      },
+    );
   }
 
-  test('full-row CAS preserves a remote same-time change after SELECT', () async {
-    final authored = now.subtract(const Duration(minutes: 1));
-    final initial = remoteEntry(160, updated: authored)
-      ..['meta'] = {'source': 'fixture', 'nested': {'a': 1, 'b': true}};
-    rest.put('tracker_entries', initial);
-    await HiveService.writeTrackerEntry(_id(160),
+  for (final change in ['edit', 'delete']) {
+    test(
+      'same ID actual-writer $change during PATCH is not acknowledged as old row',
+      () async {
+        rest.put('tracker_entries', remoteEntry(150));
+        await seedLocal(150, pending: false, created: false);
+        await updateWithWriter(_id(150), value: 88);
+        var changed = false;
+        rest.beforeRequest = (request) async {
+          if (!changed &&
+              request.method == 'PATCH' &&
+              request.url.pathSegments.last == 'tracker_entries') {
+            changed = true;
+            if (change == 'edit') {
+              await updateWithWriter(_id(150), value: 992);
+            } else {
+              await TrackerEntryWriter.deleteEntry(_id(150));
+              SyncService.stopBackground();
+            }
+          }
+        };
+        await SyncService.syncNow();
+        expect(changed, isTrue);
+        rest.beforeRequest = null;
+        await SyncService.syncNow();
+        final local = HiveService.readEntry(_id(150))!;
+        if (change == 'edit') {
+          expect(local['valueNum'], 992);
+          expect(rest.entries[_id(150)]!['value_num'], 992);
+        } else {
+          expect(local['isDeleted'], isTrue);
+          expect(rest.entries.containsKey(_id(150)), isFalse);
+        }
+        expect(local['localSyncPending'], isNot(true));
+      },
+    );
+  }
+
+  test(
+    'full-row CAS preserves a remote same-time change after SELECT',
+    () async {
+      final authored = now.subtract(const Duration(minutes: 1));
+      final initial = remoteEntry(160, updated: authored)
+        ..['meta'] = {
+          'source': 'fixture',
+          'nested': {'a': 1, 'b': true},
+        };
+      rest.put('tracker_entries', initial);
+      await HiveService.writeTrackerEntry(
+        _id(160),
         TrackerEntryDto.fromRow(initial).toLocal().toMap(),
-        pendingSync: false, locallyCreated: false);
-    await updateWithWriter(_id(160), value: 88);
-    var collided = false;
-    rest.beforeRequest = (request) async {
-      if (!collided && request.method == 'PATCH' &&
-          request.url.pathSegments.last == 'tracker_entries') {
-        collided = true;
-        // Preserve the observed author timestamp/device; version-only CAS
-        // would miss this changed content and incorrectly overwrite it.
-        final concurrent = _copy(rest.entries[_id(160)]!)
-          ..['meta'] = {'nested': {'b': true, 'a': 2}, 'source': 'fixture'};
-        rest.put('tracker_entries', concurrent);
-      }
-    };
-    await SyncService.syncNow();
-    expect(collided, isTrue);
-    expect(rest.writes.where((write) => write.method == 'PATCH' &&
-        write.table == 'tracker_entries' && write.matched == 0), isNotEmpty,
-        reason: 'The first stale full-row CAS must fail, even on timestamp tie');
-    // The later retry may legitimately resolve author versions. The required
-    // assertion is that the unobserved row was never blindly replaced.
-    expect(rest.requests.where((request) => request.method == 'PATCH' &&
-        request.url.pathSegments.last == 'tracker_entries').every((request) =>
-        request.url.queryParameters.containsKey('value_num') &&
-        request.url.queryParameters.containsKey('note') &&
-        request.url.queryParameters.containsKey('meta')), isTrue);
-    final firstPatch = rest.requests.firstWhere((request) =>
-        request.method == 'PATCH' &&
-        request.url.pathSegments.last == 'tracker_entries');
-    expect(firstPatch.url.queryParameters['meta'], startsWith('eq.{'),
-        reason: 'The real client must send JSON equality, not omit nested meta');
-  });
-
-  test('POST insert collision does not overwrite the newly observed remote row',
-      () async {
-    await seedLocal(170);
-    var collided = false;
-    rest.beforeRequest = (request) async {
-      if (!collided && request.method == 'POST' &&
-          request.url.pathSegments.last == 'tracker_entries') {
-        collided = true;
-        rest.put('tracker_entries', remoteEntry(170,
-            updated: now.add(const Duration(days: 1)), value: 999));
-      }
-    };
-    await SyncService.syncNow();
-    expect(collided, isTrue);
-    expect(rest.entries[_id(170)]!['value_num'], 999);
-    expect(HiveService.readEntry(_id(170))!['valueNum'], 999);
-  });
-
-  test('failed pull preserves pending outbound content through reopen and retry',
-      () async {
-    await seedLocal(180, occurred: _day(now.subtract(const Duration(days: 90))));
-    rest.failMethod = 'GET';
-    rest.failTable = 'trackers';
-    await SyncService.syncNow();
-    expect(HiveService.readScopedMeta()['syncStatus'], 'error');
-    expect(rest.entries.containsKey(_id(180)), isFalse);
-    expect(HiveService.readEntry(_id(180))!['localSyncPending'], isTrue);
-    await reopen();
-    expect(HiveService.readEntry(_id(180))!['localSyncCreated'], isTrue);
-    await expectExport({_id(180)});
-    rest.failMethod = null;
-    rest.failTable = null;
-    await SyncService.syncNow();
-    expect(rest.entries.containsKey(_id(180)), isTrue);
-    expect(HiveService.readEntry(_id(180))!['localSyncPending'], isNot(true));
-  });
-
-  test('uncertain INSERT followed by remote delete never recreates the same ID',
-      () async {
-    await seedLocal(181);
-    rest.commitThenDeleteAndLoseResponseFor = _id(181);
-    await SyncService.syncNow();
-    expect(HiveService.readScopedMeta()['syncStatus'], 'error');
-    expect(rest.entries.containsKey(_id(181)), isFalse);
-    final local = HiveService.readEntry(_id(181))!;
-    expect(local['valueNum'], 181);
-    expect(local['isDeleted'], isFalse);
-    expect(local['localSyncPending'], isTrue);
-    expect(local['localSyncCreateAttempted'], isTrue);
-    final inserts = rest.requests.where((request) => request.method == 'POST' &&
-        request.url.pathSegments.last == 'tracker_entries').length;
-    expect(inserts, 1, reason: 'The automatic retry must not reinsert after uncertainty');
-    await reopen();
-    expect(HiveService.readEntry(_id(181))!['localSyncCreateAttempted'], isTrue);
-    rest.commitThenDeleteAndLoseResponseFor = null;
-    await SyncService.syncNow();
-    expect(rest.requests.where((request) => request.method == 'POST' &&
-        request.url.pathSegments.last == 'tracker_entries').length, inserts);
-    expect(HiveService.readScopedMeta()['syncStatus'], 'error');
-    expect(rest.entries.containsKey(_id(181)), isFalse);
-    expect(HiveService.readEntry(_id(181))!['valueNum'], 181);
-    await expectExport({_id(181)});
-  });
-
-  test('failed conditional DELETE preserves a retryable explicit deletion',
-      () async {
-    rest.put('tracker_entries', remoteEntry(190));
-    await seedLocal(190, pending: false, created: false);
-    await TrackerEntryWriter.deleteEntry(_id(190));
-    SyncService.stopBackground();
-    rest.failMethod = 'DELETE';
-    rest.failTable = 'tracker_entries';
-    await SyncService.syncNow();
-    expect(HiveService.readScopedMeta()['syncStatus'], 'error');
-    expect(HiveService.readEntry(_id(190))!['isDeleted'], isTrue);
-    expect(HiveService.readEntry(_id(190))!['localSyncPending'], isTrue);
-    expect(rest.entries.containsKey(_id(190)), isTrue);
-    await reopen();
-    rest.failMethod = null;
-    rest.failTable = null;
-    await SyncService.syncNow();
-    expect(rest.entries.containsKey(_id(190)), isFalse);
-    expect(HiveService.readEntry(_id(190))!['isDeleted'], isTrue);
-    expect(HiveService.readEntry(_id(190))!['localSyncPending'], isNot(true));
-  });
-
-  test('local-only intent is absent from plain DTO and backup before upload',
-      () async {
-    await seedLocal(200);
-    final raw = HiveService.readEntry(_id(200))!;
-    expect(raw['localSyncPending'], isTrue);
-    final dto = TrackerEntryDto.toRow(userId: _a, deviceId: _device,
-        local: TrackerEntry.fromMap(raw));
-    expect(dto.keys.toSet().intersection(_internalFields), isEmpty);
-    expect(jsonEncode(dto), isNot(contains('localSync')));
-    await expectExport({_id(200)});
-    // An ordinary maintenance rewrite must preserve an existing outbox intent.
-    await HiveService.writeTrackerEntry(_id(200), {...raw, 'note': 'maintenance'});
-    expect(HiveService.readEntry(_id(200))!['localSyncPending'], isTrue);
-    expect(HiveService.readEntry(_id(200))!['localSyncCreated'], isTrue);
-  });
-
-  test('real encrypted push excludes local-only intent from decrypted payload',
-      () async {
-    await HiveService.updateScopedMeta({'encryptedSyncEnabled': true});
-    await seedLocal(210);
-    await SyncService.syncNow();
-    expect(HiveService.readScopedMeta()['syncStatus'], 'success',
-        reason: syncContext());
-    final row = rest.tables[kEncryptedSyncTable]![_id(210)];
-    expect(row, isNotNull);
-    final decoded = await EncryptedSyncRowCodec.fromRow(row: row!,
-        keyResolver: SyncKeyService.getKeyForVersion);
-    expect(decoded.payload['valueNum'], 210);
-    expect(decoded.payload.keys.toSet().intersection(_internalFields), isEmpty);
-    expect(jsonEncode(decoded.payload), isNot(contains('localSync')));
-    expect(rest.entries.containsKey(_id(210)), isFalse);
-    await expectExport({_id(210)});
-  });
-
-  test('two encrypted syncs retain historical tracker/entry/plan author identity',
-      () async {
-    await HiveService.updateScopedMeta({'encryptedSyncEnabled': true});
-    const author = 'author-device';
-    expect(author.compareTo(_device), lessThan(0),
-        reason: 'Republishing with this running device would change version order');
-    final authored = now.subtract(const Duration(days: 90));
-    final tracker = TrackerDto.fromRow({
-      'id': _id(300), 'user_id': _a, 'title': 'Historical remote tracker',
-      'value_type': 'number', 'device_id': author,
-      'created_at': authored.toIso8601String(),
-      'updated_at': authored.toIso8601String(),
-    }).toLocal();
-    // The encrypted tracker wire format excludes these device-local settings.
-    final trackerPayload = tracker.toMap()
-      ..remove('pinnedRank')..remove('targetValue')
-      ..remove('targetDirection')..remove('aggregation');
-    final entryRow = remoteEntry(301, updated: authored)
-      ..['tracker_id'] = tracker.id
-      ..['device_id'] = author;
-    final entry = TrackerEntryDto.fromRow(entryRow).toLocal();
-    final plan = TrackerPlan(id: _id(302), trackerId: tracker.id,
-        cadence: PlanCadence.weekly, title: 'Historical remote plan',
-        body: 'Synthetic historical body', deviceId: author,
-        createdAtEpochMs: authored.millisecondsSinceEpoch,
-        updatedAtEpochMs: authored.millisecondsSinceEpoch);
-    final payloads = <String, Map<String, dynamic>>{
-      tracker.id: trackerPayload, entry.id: entry.toMap(), plan.id: plan.toMap(),
-    };
-    final types = {tracker.id: 'tracker', entry.id: 'entry', plan.id: 'plan'};
-    final originals = <String, Map<String, dynamic>>{};
-    for (final id in payloads.keys) {
-      final row = await encryptedRow(types[id]!, payloads[id]!, author: author);
-      originals[id] = _copy(row);
-      rest.put(kEncryptedSyncTable, row);
-    }
-    await setCursor(now.millisecondsSinceEpoch);
-    expect(HiveService.readTracker(tracker.id), isNull);
-    expect(HiveService.readEntry(entry.id), isNull);
-    expect(HiveService.readTrackerPlan(plan.id), isNull);
-
-    for (var run = 0; run < 2; run++) {
+        pendingSync: false,
+        locallyCreated: false,
+      );
+      await updateWithWriter(_id(160), value: 88);
+      var collided = false;
+      rest.beforeRequest = (request) async {
+        if (!collided &&
+            request.method == 'PATCH' &&
+            request.url.pathSegments.last == 'tracker_entries') {
+          collided = true;
+          // Preserve the observed author timestamp/device; version-only CAS
+          // would miss this changed content and incorrectly overwrite it.
+          final concurrent = _copy(rest.entries[_id(160)]!)
+            ..['meta'] = {
+              'nested': {'b': true, 'a': 2},
+              'source': 'fixture',
+            };
+          rest.put('tracker_entries', concurrent);
+        }
+      };
       await SyncService.syncNow();
-      expect(HiveService.readScopedMeta()['syncStatus'], 'success',
-          reason: 'Unchanged historical authors must not produce false CAS skips');
-      expect(HiveService.readTracker(tracker.id)!['deviceId'], author);
-      expect(HiveService.readEntry(entry.id)!['deviceId'], author);
-      expect(HiveService.readTrackerPlan(plan.id)!['deviceId'], author,
-          reason: 'Full encrypted pull must hydrate a previously absent plan');
+      expect(collided, isTrue);
+      expect(
+        rest.writes.where(
+          (write) =>
+              write.method == 'PATCH' &&
+              write.table == 'tracker_entries' &&
+              write.matched == 0,
+        ),
+        isNotEmpty,
+        reason: 'The first stale full-row CAS must fail, even on timestamp tie',
+      );
+      // The later retry may legitimately resolve author versions. The required
+      // assertion is that the unobserved row was never blindly replaced.
+      expect(
+        rest.requests
+            .where(
+              (request) =>
+                  request.method == 'PATCH' &&
+                  request.url.pathSegments.last == 'tracker_entries',
+            )
+            .every(
+              (request) =>
+                  request.url.queryParameters.containsKey('value_num') &&
+                  request.url.queryParameters.containsKey('note') &&
+                  request.url.queryParameters.containsKey('meta'),
+            ),
+        isTrue,
+      );
+      final firstPatch = rest.requests.firstWhere(
+        (request) =>
+            request.method == 'PATCH' &&
+            request.url.pathSegments.last == 'tracker_entries',
+      );
+      expect(
+        firstPatch.url.queryParameters['meta'],
+        startsWith('eq.{'),
+        reason: 'The real client must send JSON equality, not omit nested meta',
+      );
+    },
+  );
+
+  test(
+    'POST insert collision does not overwrite the newly observed remote row',
+    () async {
+      await seedLocal(170);
+      var collided = false;
+      rest.beforeRequest = (request) async {
+        if (!collided &&
+            request.method == 'POST' &&
+            request.url.pathSegments.last == 'tracker_entries') {
+          collided = true;
+          rest.put(
+            'tracker_entries',
+            remoteEntry(
+              170,
+              updated: now.add(const Duration(days: 1)),
+              value: 999,
+            ),
+          );
+        }
+      };
+      await SyncService.syncNow();
+      expect(collided, isTrue);
+      expect(rest.entries[_id(170)]!['value_num'], 999);
+      expect(HiveService.readEntry(_id(170))!['valueNum'], 999);
+    },
+  );
+
+  test(
+    'failed pull preserves pending outbound content through reopen and retry',
+    () async {
+      await seedLocal(
+        180,
+        occurred: _day(now.subtract(const Duration(days: 90))),
+      );
+      rest.failMethod = 'GET';
+      rest.failTable = 'trackers';
+      await SyncService.syncNow();
+      expect(HiveService.readScopedMeta()['syncStatus'], 'error');
+      expect(rest.entries.containsKey(_id(180)), isFalse);
+      expect(HiveService.readEntry(_id(180))!['localSyncPending'], isTrue);
+      await reopen();
+      expect(HiveService.readEntry(_id(180))!['localSyncCreated'], isTrue);
+      await expectExport({_id(180)});
+      rest.failMethod = null;
+      rest.failTable = null;
+      await SyncService.syncNow();
+      expect(rest.entries.containsKey(_id(180)), isTrue);
+      expect(HiveService.readEntry(_id(180))!['localSyncPending'], isNot(true));
+    },
+  );
+
+  test(
+    'uncertain INSERT followed by remote delete never recreates the same ID',
+    () async {
+      await seedLocal(181);
+      rest.commitThenDeleteAndLoseResponseFor = _id(181);
+      await SyncService.syncNow();
+      expect(HiveService.readScopedMeta()['syncStatus'], 'error');
+      expect(rest.entries.containsKey(_id(181)), isFalse);
+      final local = HiveService.readEntry(_id(181))!;
+      expect(local['valueNum'], 181);
+      expect(local['isDeleted'], isFalse);
+      expect(local['localSyncPending'], isTrue);
+      expect(local['localSyncCreateAttempted'], isTrue);
+      final inserts = rest.requests
+          .where(
+            (request) =>
+                request.method == 'POST' &&
+                request.url.pathSegments.last == 'tracker_entries',
+          )
+          .length;
+      expect(
+        inserts,
+        1,
+        reason: 'The automatic retry must not reinsert after uncertainty',
+      );
+      await reopen();
+      expect(
+        HiveService.readEntry(_id(181))!['localSyncCreateAttempted'],
+        isTrue,
+      );
+      rest.commitThenDeleteAndLoseResponseFor = null;
+      await SyncService.syncNow();
+      expect(
+        rest.requests
+            .where(
+              (request) =>
+                  request.method == 'POST' &&
+                  request.url.pathSegments.last == 'tracker_entries',
+            )
+            .length,
+        inserts,
+      );
+      expect(HiveService.readScopedMeta()['syncStatus'], 'error');
+      expect(rest.entries.containsKey(_id(181)), isFalse);
+      expect(HiveService.readEntry(_id(181))!['valueNum'], 181);
+      await expectExport({_id(181)});
+    },
+  );
+
+  test(
+    'failed conditional DELETE preserves a retryable explicit deletion',
+    () async {
+      rest.put('tracker_entries', remoteEntry(190));
+      await seedLocal(190, pending: false, created: false);
+      await TrackerEntryWriter.deleteEntry(_id(190));
+      SyncService.stopBackground();
+      rest.failMethod = 'DELETE';
+      rest.failTable = 'tracker_entries';
+      await SyncService.syncNow();
+      expect(HiveService.readScopedMeta()['syncStatus'], 'error');
+      expect(HiveService.readEntry(_id(190))!['isDeleted'], isTrue);
+      expect(HiveService.readEntry(_id(190))!['localSyncPending'], isTrue);
+      expect(rest.entries.containsKey(_id(190)), isTrue);
+      await reopen();
+      rest.failMethod = null;
+      rest.failTable = null;
+      await SyncService.syncNow();
+      expect(rest.entries.containsKey(_id(190)), isFalse);
+      expect(HiveService.readEntry(_id(190))!['isDeleted'], isTrue);
+      expect(HiveService.readEntry(_id(190))!['localSyncPending'], isNot(true));
+    },
+  );
+
+  test(
+    'local-only intent is absent from plain DTO and backup before upload',
+    () async {
+      await seedLocal(200);
+      final raw = HiveService.readEntry(_id(200))!;
+      expect(raw['localSyncPending'], isTrue);
+      final dto = TrackerEntryDto.toRow(
+        userId: _a,
+        deviceId: _device,
+        local: TrackerEntry.fromMap(raw),
+      );
+      expect(dto.keys.toSet().intersection(_internalFields), isEmpty);
+      expect(jsonEncode(dto), isNot(contains('localSync')));
+      await expectExport({_id(200)});
+      // An ordinary maintenance rewrite must preserve an existing outbox intent.
+      await HiveService.writeTrackerEntry(_id(200), {
+        ...raw,
+        'note': 'maintenance',
+      });
+      expect(HiveService.readEntry(_id(200))!['localSyncPending'], isTrue);
+      expect(HiveService.readEntry(_id(200))!['localSyncCreated'], isTrue);
+    },
+  );
+
+  test(
+    'real encrypted push excludes local-only intent from decrypted payload',
+    () async {
+      await HiveService.updateScopedMeta({'encryptedSyncEnabled': true});
+      await seedLocal(210);
+      await SyncService.syncNow();
+      expect(
+        HiveService.readScopedMeta()['syncStatus'],
+        'success',
+        reason: syncContext(),
+      );
+      final row = rest.tables[kEncryptedSyncTable]![_id(210)];
+      expect(row, isNotNull);
+      final decoded = await EncryptedSyncRowCodec.fromRow(
+        row: row!,
+        keyResolver: SyncKeyService.getKeyForVersion,
+      );
+      expect(decoded.payload['valueNum'], 210);
+      expect(
+        decoded.payload.keys.toSet().intersection(_internalFields),
+        isEmpty,
+      );
+      expect(jsonEncode(decoded.payload), isNot(contains('localSync')));
+      expect(rest.entries.containsKey(_id(210)), isFalse);
+      await expectExport({_id(210)});
+    },
+  );
+
+  test(
+    'two encrypted syncs retain historical tracker/entry/plan author identity',
+    () async {
+      await HiveService.updateScopedMeta({'encryptedSyncEnabled': true});
+      const author = 'author-device';
+      expect(
+        author.compareTo(_device),
+        lessThan(0),
+        reason:
+            'Republishing with this running device would change version order',
+      );
+      final authored = now.subtract(const Duration(days: 90));
+      final tracker = TrackerDto.fromRow({
+        'id': _id(300),
+        'user_id': _a,
+        'title': 'Historical remote tracker',
+        'value_type': 'number',
+        'device_id': author,
+        'created_at': authored.toIso8601String(),
+        'updated_at': authored.toIso8601String(),
+      }).toLocal();
+      // The encrypted tracker wire format excludes these device-local settings.
+      final trackerPayload = tracker.toMap()
+        ..remove('pinnedRank')
+        ..remove('targetValue')
+        ..remove('targetDirection')
+        ..remove('aggregation');
+      final entryRow = remoteEntry(301, updated: authored)
+        ..['tracker_id'] = tracker.id
+        ..['device_id'] = author;
+      final entry = TrackerEntryDto.fromRow(entryRow).toLocal();
+      final plan = TrackerPlan(
+        id: _id(302),
+        trackerId: tracker.id,
+        cadence: PlanCadence.weekly,
+        title: 'Historical remote plan',
+        body: 'Synthetic historical body',
+        deviceId: author,
+        createdAtEpochMs: authored.millisecondsSinceEpoch,
+        updatedAtEpochMs: authored.millisecondsSinceEpoch,
+      );
+      final payloads = <String, Map<String, dynamic>>{
+        tracker.id: trackerPayload,
+        entry.id: entry.toMap(),
+        plan.id: plan.toMap(),
+      };
+      final types = {tracker.id: 'tracker', entry.id: 'entry', plan.id: 'plan'};
+      final originals = <String, Map<String, dynamic>>{};
       for (final id in payloads.keys) {
-        final stored = rest.tables[kEncryptedSyncTable]![id]!;
-        expect(stored, equals(originals[id]),
-            reason: 'A reading device must not republish unchanged author metadata');
-        final decoded = await EncryptedSyncRowCodec.fromRow(row: stored,
-            keyResolver: SyncKeyService.getKeyForVersion);
-        expect(decoded.meta.deviceId, author);
-        expect(decoded.payload, equals(payloads[id]));
-        expect(decoded.payload['deviceId'], author);
+        final row = await encryptedRow(
+          types[id]!,
+          payloads[id]!,
+          author: author,
+        );
+        originals[id] = _copy(row);
+        rest.put(kEncryptedSyncTable, row);
       }
-    }
-    expect(rest.requests.where((request) => request.method == 'PATCH' &&
-        request.url.pathSegments.last == kEncryptedSyncTable &&
-        payloads.keys.any((id) => request.url.queryParameters['id'] == 'eq.$id')),
-        isEmpty, reason: 'Unchanged imported history requires no replacement CAS');
-    expect(callbacks, 2);
-  });
+      await setCursor(now.millisecondsSinceEpoch);
+      expect(HiveService.readTracker(tracker.id), isNull);
+      expect(HiveService.readEntry(entry.id), isNull);
+      expect(HiveService.readTrackerPlan(plan.id), isNull);
 
-  test('unreadable encrypted row retains healthy progress but prevents success',
-      () async {
-    await HiveService.updateScopedMeta({'encryptedSyncEnabled': true});
-    rest.rowCap = 1;
-    final authored = now.subtract(const Duration(days: 90));
-    final healthyPayload = TrackerEntryDto.fromRow(
-        remoteEntry(310, updated: authored)..['device_id'] = 'author-device')
-        .toLocal().toMap();
-    final repairPayload = TrackerEntryDto.fromRow(
-        remoteEntry(311, updated: authored)..['device_id'] = 'author-device')
-        .toLocal().toMap();
-    rest.put(kEncryptedSyncTable, await encryptedRow('entry', healthyPayload));
-    final repaired = await encryptedRow('entry', repairPayload);
-    final unreadable = _copy(repaired)..['ciphertext_b64'] = 'not-base64***';
-    rest.put(kEncryptedSyncTable, unreadable);
-    final previous = now.millisecondsSinceEpoch;
-    await setCursor(previous);
-
-    await SyncService.syncNow();
-    expect(HiveService.readEntry(_id(310))!['valueNum'], 310,
-        reason: 'A bad envelope must not discard the successfully decrypted row');
-    expect(HiveService.readEntry(_id(311)), isNull);
-    expect(rest.tables[kEncryptedSyncTable]![_id(311)], equals(unreadable));
-    expect(HiveService.readScopedMeta()['syncStatus'], 'error',
-        reason: 'Partial encrypted read coverage must remain visible as incomplete');
-    expect(cursor(), previous);
-    expect(callbacks, 0);
-    await expectExport({_id(310)});
-
-    // Synthetic remote repair only: no provider or real encrypted account.
-    rest.put(kEncryptedSyncTable, repaired);
-    await SyncService.syncNow();
-    expect(HiveService.readScopedMeta()['syncStatus'], 'success',
-        reason: syncContext());
-    expect(HiveService.readEntry(_id(310))!['deviceId'], 'author-device');
-    expect(HiveService.readEntry(_id(311))!['valueNum'], 311);
-    expect(HiveService.readEntry(_id(311))!['deviceId'], 'author-device');
-    expect(callbacks, 1);
-    await expectExport({_id(310), _id(311)});
-  });
-
-  test('C14 late A response cannot acknowledge B or change B content/status',
-      () async {
-    ScopeService.setCurrentUserId(_b);
-    await seedLocal(220, occurred: _day(now.subtract(const Duration(days: 90))));
-    final bRows = _canonical(HiveService.readTrackerEntries());
-    final bMeta = _canonical(HiveService.readScopedMeta());
-    ScopeService.setCurrentUserId(_a);
-    await seedLocal(221);
-    final requested = Completer<void>();
-    final release = Completer<void>();
-    rest.beforeRequest = (request) async {
-      if (request.method == 'POST' &&
-          request.url.pathSegments.last == 'tracker_entries') {
-        if (!requested.isCompleted) requested.complete();
-        await release.future;
+      for (var run = 0; run < 2; run++) {
+        await SyncService.syncNow();
+        expect(
+          HiveService.readScopedMeta()['syncStatus'],
+          'success',
+          reason:
+              'Unchanged historical authors must not produce false CAS skips',
+        );
+        expect(HiveService.readTracker(tracker.id)!['deviceId'], author);
+        expect(HiveService.readEntry(entry.id)!['deviceId'], author);
+        expect(
+          HiveService.readTrackerPlan(plan.id)!['deviceId'],
+          author,
+          reason: 'Full encrypted pull must hydrate a previously absent plan',
+        );
+        for (final id in payloads.keys) {
+          final stored = rest.tables[kEncryptedSyncTable]![id]!;
+          expect(
+            stored,
+            equals(originals[id]),
+            reason:
+                'A reading device must not republish unchanged author metadata',
+          );
+          final decoded = await EncryptedSyncRowCodec.fromRow(
+            row: stored,
+            keyResolver: SyncKeyService.getKeyForVersion,
+          );
+          expect(decoded.meta.deviceId, author);
+          expect(decoded.payload, equals(payloads[id]));
+          expect(decoded.payload['deviceId'], author);
+        }
       }
-    };
-    final operation = SyncService.syncNow();
-    try {
-      await requested.future.timeout(const Duration(seconds: 5));
-      await authAs(_b);
-      final count = rest.requests.length;
-      release.complete();
-      await operation;
-      expect(_canonical(HiveService.readTrackerEntries()), bRows);
-      expect(_canonical(HiveService.readScopedMeta()), bMeta);
-      expect(rest.requests.length, count);
+      expect(
+        rest.requests.where(
+          (request) =>
+              request.method == 'PATCH' &&
+              request.url.pathSegments.last == kEncryptedSyncTable &&
+              payloads.keys.any(
+                (id) => request.url.queryParameters['id'] == 'eq.$id',
+              ),
+        ),
+        isEmpty,
+        reason: 'Unchanged imported history requires no replacement CAS',
+      );
+      expect(callbacks, 2);
+    },
+  );
+
+  test(
+    'unreadable encrypted row retains healthy progress but prevents success',
+    () async {
+      await HiveService.updateScopedMeta({'encryptedSyncEnabled': true});
+      rest.rowCap = 1;
+      final authored = now.subtract(const Duration(days: 90));
+      final healthyPayload = TrackerEntryDto.fromRow(
+        remoteEntry(310, updated: authored)..['device_id'] = 'author-device',
+      ).toLocal().toMap();
+      final repairPayload = TrackerEntryDto.fromRow(
+        remoteEntry(311, updated: authored)..['device_id'] = 'author-device',
+      ).toLocal().toMap();
+      rest.put(
+        kEncryptedSyncTable,
+        await encryptedRow('entry', healthyPayload),
+      );
+      final repaired = await encryptedRow('entry', repairPayload);
+      final unreadable = _copy(repaired)..['ciphertext_b64'] = 'not-base64***';
+      rest.put(kEncryptedSyncTable, unreadable);
+      final previous = now.millisecondsSinceEpoch;
+      await setCursor(previous);
+
+      await SyncService.syncNow();
+      expect(
+        HiveService.readEntry(_id(310))!['valueNum'],
+        310,
+        reason:
+            'A bad envelope must not discard the successfully decrypted row',
+      );
+      expect(HiveService.readEntry(_id(311)), isNull);
+      expect(rest.tables[kEncryptedSyncTable]![_id(311)], equals(unreadable));
+      expect(
+        HiveService.readScopedMeta()['syncStatus'],
+        'error',
+        reason:
+            'Partial encrypted read coverage must remain visible as incomplete',
+      );
+      expect(cursor(), previous);
       expect(callbacks, 0);
+      await expectExport({_id(310)});
+
+      // Synthetic remote repair only: no provider or real encrypted account.
+      rest.put(kEncryptedSyncTable, repaired);
+      await SyncService.syncNow();
+      expect(
+        HiveService.readScopedMeta()['syncStatus'],
+        'success',
+        reason: syncContext(),
+      );
+      expect(HiveService.readEntry(_id(310))!['deviceId'], 'author-device');
+      expect(HiveService.readEntry(_id(311))!['valueNum'], 311);
+      expect(HiveService.readEntry(_id(311))!['deviceId'], 'author-device');
+      expect(callbacks, 1);
+      await expectExport({_id(310), _id(311)});
+    },
+  );
+
+  test(
+    'C14 late A response cannot acknowledge B or change B content/status',
+    () async {
+      ScopeService.setCurrentUserId(_b);
+      await seedLocal(
+        220,
+        occurred: _day(now.subtract(const Duration(days: 90))),
+      );
+      final bRows = _canonical(HiveService.readTrackerEntries());
+      final bMeta = _canonical(HiveService.readScopedMeta());
       ScopeService.setCurrentUserId(_a);
-      expect(HiveService.readEntry(_id(221))!['localSyncPending'], isTrue,
-          reason: 'An obsolete A response cannot publish a local ack');
-    } finally {
-      if (!release.isCompleted) release.complete();
-      await operation;
-    }
-  });
+      await seedLocal(221);
+      final requested = Completer<void>();
+      final release = Completer<void>();
+      rest.beforeRequest = (request) async {
+        if (request.method == 'POST' &&
+            request.url.pathSegments.last == 'tracker_entries') {
+          if (!requested.isCompleted) requested.complete();
+          await release.future;
+        }
+      };
+      final operation = SyncService.syncNow();
+      try {
+        await requested.future.timeout(const Duration(seconds: 5));
+        await authAs(_b);
+        final count = rest.requests.length;
+        release.complete();
+        await operation;
+        expect(_canonical(HiveService.readTrackerEntries()), bRows);
+        expect(_canonical(HiveService.readScopedMeta()), bMeta);
+        expect(rest.requests.length, count);
+        expect(callbacks, 0);
+        ScopeService.setCurrentUserId(_a);
+        expect(
+          HiveService.readEntry(_id(221))!['localSyncPending'],
+          isTrue,
+          reason: 'An obsolete A response cannot publish a local ack',
+        );
+      } finally {
+        if (!release.isCompleted) release.complete();
+        await operation;
+      }
+    },
+  );
 }

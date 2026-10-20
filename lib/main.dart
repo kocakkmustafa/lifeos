@@ -236,11 +236,13 @@ Future<void> main() async {
     runApp(
       UncontrolledProviderScope(
         container: container,
-        child: Consumer(builder: (context, ref, _) => PrivateDataBoundary(
-          locale: ref.watch(localePreferencesProvider).locale,
-          themeMode: ref.watch(appearancePreferencesProvider).themeMode,
-          child: const LifeOSApp(),
-        )),
+        child: Consumer(
+          builder: (context, ref, _) => PrivateDataBoundary(
+            locale: ref.watch(localePreferencesProvider).locale,
+            themeMode: ref.watch(appearancePreferencesProvider).themeMode,
+            child: const LifeOSApp(),
+          ),
+        ),
       ),
     );
   }

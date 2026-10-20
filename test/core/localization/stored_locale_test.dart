@@ -13,20 +13,35 @@ import 'package:lifeos/core/storage/hive_service.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const cases = <({String name, List<Locale> preferred, Locale expected})>[
-    (name: 'unsupported first then French',
-     preferred: [Locale('zh'), Locale('fr')], expected: Locale('fr')),
-    (name: 'unsupported first then Portuguese region',
-     preferred: [Locale('zh'), Locale('pt', 'PT')], expected: Locale('pt', 'BR')),
-    (name: 'all unsupported',
-     preferred: [Locale('zh'), Locale('ko')], expected: Locale('en')),
+    (
+      name: 'unsupported first then French',
+      preferred: [Locale('zh'), Locale('fr')],
+      expected: Locale('fr'),
+    ),
+    (
+      name: 'unsupported first then Portuguese region',
+      preferred: [Locale('zh'), Locale('pt', 'PT')],
+      expected: Locale('pt', 'BR'),
+    ),
+    (
+      name: 'all unsupported',
+      preferred: [Locale('zh'), Locale('ko')],
+      expected: Locale('en'),
+    ),
   ];
 
   test('the UI resolver uses the full ordered locale list', () {
     for (final value in cases) {
-      expect(AppLocale.resolve(value.preferred, AppLocale.supported), value.expected,
-          reason: value.name);
+      expect(
+        AppLocale.resolve(value.preferred, AppLocale.supported),
+        value.expected,
+        reason: value.name,
+      );
     }
-    expect(AppLocale.resolve(const [], AppLocale.supported), const Locale('en'));
+    expect(
+      AppLocale.resolve(const [], AppLocale.supported),
+      const Locale('en'),
+    );
   });
 
   group('stored helper and actual temporary Hive metadata', () {
@@ -35,7 +50,9 @@ void main() {
     final cipher = HiveAesCipher(List<int>.generate(32, (index) => index));
 
     setUp(() async {
-      directory = await Directory.systemTemp.createTemp('lifeos_stored_locale_');
+      directory = await Directory.systemTemp.createTemp(
+        'lifeos_stored_locale_',
+      );
       previousUser = ScopeService.currentUserId();
       ScopeService.setCurrentUserId(null);
       await Hive.close();
@@ -50,46 +67,75 @@ void main() {
     });
 
     for (final value in cases) {
-      test('system selection: ${value.name} matches the UI resolver without metadata writes', () async {
-        await HiveService.initForTesting(directory.path, cipher: cipher);
-        const metadata = <String, dynamic>{'uiLocaleTag': null, 'schemaVersion': 9};
-        await HiveService.writeAppMeta(metadata);
-        expect(storedOrDeviceLocale(value.preferred), value.expected);
-        expect(storedOrDeviceLocale(value.preferred),
-            AppLocale.resolve(value.preferred, AppLocale.supported));
-        expect(HiveService.readAppMeta(), metadata);
-      });
+      test(
+        'system selection: ${value.name} matches the UI resolver without metadata writes',
+        () async {
+          await HiveService.initForTesting(directory.path, cipher: cipher);
+          const metadata = <String, dynamic>{
+            'uiLocaleTag': null,
+            'schemaVersion': 9,
+          };
+          await HiveService.writeAppMeta(metadata);
+          expect(storedOrDeviceLocale(value.preferred), value.expected);
+          expect(
+            storedOrDeviceLocale(value.preferred),
+            AppLocale.resolve(value.preferred, AppLocale.supported),
+          );
+          expect(HiveService.readAppMeta(), metadata);
+        },
+      );
     }
 
-    test('an explicit Arabic override precedes every device preference', () async {
-      await HiveService.initForTesting(directory.path, cipher: cipher);
-      const metadata = <String, dynamic>{'uiLocaleTag': 'ar', 'schemaVersion': 9};
-      await HiveService.writeAppMeta(metadata);
-      for (final value in cases) {
-        expect(storedOrDeviceLocale(value.preferred), const Locale('ar'));
-      }
-      expect(storedOrDeviceLocale(const []), const Locale('ar'));
-      expect(HiveService.readAppMeta(), metadata);
-    });
+    test(
+      'an explicit Arabic override precedes every device preference',
+      () async {
+        await HiveService.initForTesting(directory.path, cipher: cipher);
+        const metadata = <String, dynamic>{
+          'uiLocaleTag': 'ar',
+          'schemaVersion': 9,
+        };
+        await HiveService.writeAppMeta(metadata);
+        for (final value in cases) {
+          expect(storedOrDeviceLocale(value.preferred), const Locale('ar'));
+        }
+        expect(storedOrDeviceLocale(const []), const Locale('ar'));
+        expect(HiveService.readAppMeta(), metadata);
+      },
+    );
 
-    test('an unsupported stored tag falls through to the full device list', () async {
-      await HiveService.initForTesting(directory.path, cipher: cipher);
-      const metadata = <String, dynamic>{'uiLocaleTag': 'zh-Hans', 'schemaVersion': 9};
-      await HiveService.writeAppMeta(metadata);
-      expect(storedOrDeviceLocale(const [Locale('zh'), Locale('fr')]), const Locale('fr'));
-      expect(HiveService.readAppMeta(), metadata);
-    });
+    test(
+      'an unsupported stored tag falls through to the full device list',
+      () async {
+        await HiveService.initForTesting(directory.path, cipher: cipher);
+        const metadata = <String, dynamic>{
+          'uiLocaleTag': 'zh-Hans',
+          'schemaVersion': 9,
+        };
+        await HiveService.writeAppMeta(metadata);
+        expect(
+          storedOrDeviceLocale(const [Locale('zh'), Locale('fr')]),
+          const Locale('fr'),
+        );
+        expect(HiveService.readAppMeta(), metadata);
+      },
+    );
 
-    test('preboot context-free reads never initialize storage or persist system choice', () async {
-      expect(HiveService.isInitialized, isFalse);
-      for (final value in cases) {
-        expect(storedOrDeviceLocale(value.preferred), value.expected);
-      }
-      expect(storedOrDeviceLocale(const []), const Locale('en'));
-      expect(HiveService.isInitialized, isFalse);
-      expect(HiveService.readAppMeta(), isNull);
-      expect(await directory.list().toList(), isEmpty,
-          reason: 'The helper must not open Hive boxes on its own.');
-    });
+    test(
+      'preboot context-free reads never initialize storage or persist system choice',
+      () async {
+        expect(HiveService.isInitialized, isFalse);
+        for (final value in cases) {
+          expect(storedOrDeviceLocale(value.preferred), value.expected);
+        }
+        expect(storedOrDeviceLocale(const []), const Locale('en'));
+        expect(HiveService.isInitialized, isFalse);
+        expect(HiveService.readAppMeta(), isNull);
+        expect(
+          await directory.list().toList(),
+          isEmpty,
+          reason: 'The helper must not open Hive boxes on its own.',
+        );
+      },
+    );
   });
 }

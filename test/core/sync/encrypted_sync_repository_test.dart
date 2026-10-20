@@ -80,14 +80,18 @@ void main() {
         final after = parameters['id']?.substring(3);
         final sinceRaw = parameters['updated_at']?.substring(3);
         final since = sinceRaw == null ? null : DateTime.parse(sinceRaw);
-        final matching = remote.where((row) {
-          return row['user_id'] == user &&
-              (after == null || (row['id'] as String).compareTo(after) > 0) &&
-              (since == null ||
-                  DateTime.parse(row['updated_at'] as String).isAfter(since));
-        }).toList()..sort(
-          (a, b) => (a['id'] as String).compareTo(b['id'] as String),
-        );
+        final matching =
+            remote.where((row) {
+              return row['user_id'] == user &&
+                  (after == null ||
+                      (row['id'] as String).compareTo(after) > 0) &&
+                  (since == null ||
+                      DateTime.parse(
+                        row['updated_at'] as String,
+                      ).isAfter(since));
+            }).toList()..sort(
+              (a, b) => (a['id'] as String).compareTo(b['id'] as String),
+            );
         return matching.take(serverCap).toList();
       };
       client = SupabaseClient(
@@ -196,10 +200,9 @@ void main() {
       }
       remote[1].remove('nonce_b64');
 
-      final result = await EncryptedSyncRepository(client).pullAll(
-        userId: 'user-1',
-        keyResolver: (_, _) async => key,
-      );
+      final result = await EncryptedSyncRepository(
+        client,
+      ).pullAll(userId: 'user-1', keyResolver: (_, _) async => key);
 
       expect(result.records.map((row) => row.meta.id), [idAt(1), idAt(3)]);
       expect(result.failedRowIds, [idAt(2)]);
@@ -220,33 +223,46 @@ void main() {
     });
 
     for (final owner in <Object?>['other-user', null, 42]) {
-      test('unexpected row owner $owner aborts before key resolution', () async {
-        final key = await newKey();
-        final row = await encryptedRow(1, key);
-        var keyLookups = 0;
-        respond = (_) async => [<String, dynamic>{...row, 'user_id': owner}];
+      test(
+        'unexpected row owner $owner aborts before key resolution',
+        () async {
+          final key = await newKey();
+          final row = await encryptedRow(1, key);
+          var keyLookups = 0;
+          respond = (_) async => [
+            <String, dynamic>{...row, 'user_id': owner},
+          ];
 
-        await expectLater(
-          EncryptedSyncRepository(client).pullAll(
-            userId: 'user-1',
-            keyResolver: (_, _) async {
-              keyLookups++;
-              return key;
-            },
-          ),
-          throwsA(isA<EncryptedSyncPageException>()),
-        );
-        expect(keyLookups, 0);
-        expect(requests, hasLength(1));
-      });
+          await expectLater(
+            EncryptedSyncRepository(client).pullAll(
+              userId: 'user-1',
+              keyResolver: (_, _) async {
+                keyLookups++;
+                return key;
+              },
+            ),
+            throwsA(isA<EncryptedSyncPageException>()),
+          );
+          expect(keyLookups, 0);
+          expect(requests, hasLength(1));
+        },
+      );
     }
 
     final invalidPages = <String, List<Map<String, dynamic>>>{
       'missing ID': [<String, dynamic>{}],
-      'null ID': [<String, dynamic>{'id': null}],
-      'non-string ID': [<String, dynamic>{'id': 1}],
-      'empty ID': [<String, dynamic>{'id': ''}],
-      'whitespace ID': [<String, dynamic>{'id': '   '}],
+      'null ID': [
+        <String, dynamic>{'id': null},
+      ],
+      'non-string ID': [
+        <String, dynamic>{'id': 1},
+      ],
+      'empty ID': [
+        <String, dynamic>{'id': ''},
+      ],
+      'whitespace ID': [
+        <String, dynamic>{'id': '   '},
+      ],
       'duplicate IDs': [
         <String, dynamic>{'id': 'b'},
         <String, dynamic>{'id': 'b'},
@@ -264,10 +280,9 @@ void main() {
         ];
 
         await expectLater(
-          EncryptedSyncRepository(client).pullAll(
-            userId: 'user-1',
-            keyResolver: (_, _) => newKey(),
-          ),
+          EncryptedSyncRepository(
+            client,
+          ).pullAll(userId: 'user-1', keyResolver: (_, _) => newKey()),
           throwsA(isA<EncryptedSyncPageException>()),
         );
         expect(requests, hasLength(1));
@@ -275,22 +290,24 @@ void main() {
     }
 
     for (final nextId in [1, 2]) {
-      test('page boundary ID $nextId must advance beyond the prior page', () async {
-        final key = await newKey();
-        final first = await encryptedRow(2, key);
-        final next = await encryptedRow(nextId, key);
-        respond = (_) async => requests.length == 1 ? [first] : [next];
+      test(
+        'page boundary ID $nextId must advance beyond the prior page',
+        () async {
+          final key = await newKey();
+          final first = await encryptedRow(2, key);
+          final next = await encryptedRow(nextId, key);
+          respond = (_) async => requests.length == 1 ? [first] : [next];
 
-        await expectLater(
-          EncryptedSyncRepository(client).pullAll(
-            userId: 'user-1',
-            keyResolver: (_, _) async => key,
-          ),
-          throwsA(isA<EncryptedSyncPageException>()),
-        );
-        expect(requests, hasLength(2));
-        expect(requests.last.url.queryParameters['id'], 'gt.${idAt(2)}');
-      });
+          await expectLater(
+            EncryptedSyncRepository(
+              client,
+            ).pullAll(userId: 'user-1', keyResolver: (_, _) async => key),
+            throwsA(isA<EncryptedSyncPageException>()),
+          );
+          expect(requests, hasLength(2));
+          expect(requests.last.url.queryParameters['id'], 'gt.${idAt(2)}');
+        },
+      );
     }
 
     test('expired lifetime before the first page sends no request', () async {
@@ -304,34 +321,37 @@ void main() {
       expect(requests, isEmpty);
     });
 
-    test('lifetime is checked after awaiting a page and before decode', () async {
-      final key = await newKey();
-      final row = await encryptedRow(1, key);
-      var current = true;
-      var keyLookups = 0;
-      respond = (_) async {
-        current = false;
-        return [row];
-      };
+    test(
+      'lifetime is checked after awaiting a page and before decode',
+      () async {
+        final key = await newKey();
+        final row = await encryptedRow(1, key);
+        var current = true;
+        var keyLookups = 0;
+        respond = (_) async {
+          current = false;
+          return [row];
+        };
 
-      await expectLater(
-        EncryptedSyncRepository(
-          client,
-          checkCurrent: () {
-            if (!current) throw StateError('owner changed');
-          },
-        ).pullAll(
-          userId: 'user-1',
-          keyResolver: (_, _) async {
-            keyLookups++;
-            return key;
-          },
-        ),
-        throwsStateError,
-      );
-      expect(keyLookups, 0);
-      expect(requests, hasLength(1));
-    });
+        await expectLater(
+          EncryptedSyncRepository(
+            client,
+            checkCurrent: () {
+              if (!current) throw StateError('owner changed');
+            },
+          ).pullAll(
+            userId: 'user-1',
+            keyResolver: (_, _) async {
+              keyLookups++;
+              return key;
+            },
+          ),
+          throwsStateError,
+        );
+        expect(keyLookups, 0);
+        expect(requests, hasLength(1));
+      },
+    );
 
     for (final resolverFails in [false, true]) {
       test('lifetime change during decode cannot become partial success '
@@ -433,8 +453,15 @@ void main() {
         deviceId: 'device-a',
       );
       expect(row.keys.toSet(), {
-        'id', 'user_id', 'record_type', 'schema_version', 'key_version',
-        'nonce_b64', 'ciphertext_b64', 'content_hash', 'device_id',
+        'id',
+        'user_id',
+        'record_type',
+        'schema_version',
+        'key_version',
+        'nonce_b64',
+        'ciphertext_b64',
+        'content_hash',
+        'device_id',
         'updated_at',
       });
       expect(row['id'], 'entry-1');
@@ -449,12 +476,25 @@ void main() {
       expect(row['content_hash'], SyncEnvelope.hashPayload(payload));
     });
 
-    test('two calls for the same payload produce different ciphertext (fresh nonce)', () async {
-      final key = await newKey();
-      final a = await EncryptedSyncRowCodec.toRow(payload: payload, key: key, context: ctx(), deviceId: 'd');
-      final b = await EncryptedSyncRowCodec.toRow(payload: payload, key: key, context: ctx(), deviceId: 'd');
-      expect(a['ciphertext_b64'], isNot(equals(b['ciphertext_b64'])));
-    });
+    test(
+      'two calls for the same payload produce different ciphertext (fresh nonce)',
+      () async {
+        final key = await newKey();
+        final a = await EncryptedSyncRowCodec.toRow(
+          payload: payload,
+          key: key,
+          context: ctx(),
+          deviceId: 'd',
+        );
+        final b = await EncryptedSyncRowCodec.toRow(
+          payload: payload,
+          key: key,
+          context: ctx(),
+          deviceId: 'd',
+        );
+        expect(a['ciphertext_b64'], isNot(equals(b['ciphertext_b64'])));
+      },
+    );
   });
 
   group('EncryptedSyncRowCodec.fromRow round-trip', () {
@@ -499,87 +539,99 @@ void main() {
       expect(decrypted.meta.deletedAt, DateTime.utc(2026, 8, 19, 13, 0, 0));
     });
 
-    test('asks the key resolver for the ROW\'s own key_version, not a fixed one', () async {
-      final keyV1 = await newKey();
-      final keyV2 = await newKey();
-      final row = await EncryptedSyncRowCodec.toRow(
-        payload: payload,
-        key: keyV2,
-        context: ctx(keyVersion: 2),
-        deviceId: 'device-a',
-      );
+    test(
+      'asks the key resolver for the ROW\'s own key_version, not a fixed one',
+      () async {
+        final keyV1 = await newKey();
+        final keyV2 = await newKey();
+        final row = await EncryptedSyncRowCodec.toRow(
+          payload: payload,
+          key: keyV2,
+          context: ctx(keyVersion: 2),
+          deviceId: 'device-a',
+        );
 
-      int? requestedVersion;
-      final decrypted = await EncryptedSyncRowCodec.fromRow(
-        row: row,
-        keyResolver: (userId, version) async {
-          requestedVersion = version;
-          return version == 2 ? keyV2 : keyV1;
-        },
-      );
+        int? requestedVersion;
+        final decrypted = await EncryptedSyncRowCodec.fromRow(
+          row: row,
+          keyResolver: (userId, version) async {
+            requestedVersion = version;
+            return version == 2 ? keyV2 : keyV1;
+          },
+        );
 
-      expect(requestedVersion, 2);
-      expect(decrypted.payload, equals(payload));
-    });
+        expect(requestedVersion, 2);
+        expect(decrypted.payload, equals(payload));
+      },
+    );
   });
 
   group('EncryptedSyncRowCodec.fromRow failure handling', () {
-    test('throws EncryptedSyncRowException for a corrupted row instead of crashing', () async {
-      final key = await newKey();
-      final row = await EncryptedSyncRowCodec.toRow(
-        payload: payload,
-        key: key,
-        context: ctx(),
-        deviceId: 'device-a',
-      );
-      row['ciphertext_b64'] = 'corrupted-not-matching-tag==';
+    test(
+      'throws EncryptedSyncRowException for a corrupted row instead of crashing',
+      () async {
+        final key = await newKey();
+        final row = await EncryptedSyncRowCodec.toRow(
+          payload: payload,
+          key: key,
+          context: ctx(),
+          deviceId: 'device-a',
+        );
+        row['ciphertext_b64'] = 'corrupted-not-matching-tag==';
 
-      expect(
-        () => EncryptedSyncRowCodec.fromRow(
-          row: row,
-          keyResolver: (userId, version) async => key,
-        ),
-        throwsA(isA<EncryptedSyncRowException>()),
-      );
-    });
+        expect(
+          () => EncryptedSyncRowCodec.fromRow(
+            row: row,
+            keyResolver: (userId, version) async => key,
+          ),
+          throwsA(isA<EncryptedSyncRowException>()),
+        );
+      },
+    );
 
-    test('throws when the key resolver cannot supply a key for this row\'s version', () async {
-      final key = await newKey();
-      final row = await EncryptedSyncRowCodec.toRow(
-        payload: payload,
-        key: key,
-        context: ctx(),
-        deviceId: 'device-a',
-      );
+    test(
+      'throws when the key resolver cannot supply a key for this row\'s version',
+      () async {
+        final key = await newKey();
+        final row = await EncryptedSyncRowCodec.toRow(
+          payload: payload,
+          key: key,
+          context: ctx(),
+          deviceId: 'device-a',
+        );
 
-      expect(
-        () => EncryptedSyncRowCodec.fromRow(
-          row: row,
-          keyResolver: (userId, version) async {
-            throw StateError('no key for version $version');
-          },
-        ),
-        throwsA(isA<EncryptedSyncRowException>()),
-      );
-    });
+        expect(
+          () => EncryptedSyncRowCodec.fromRow(
+            row: row,
+            keyResolver: (userId, version) async {
+              throw StateError('no key for version $version');
+            },
+          ),
+          throwsA(isA<EncryptedSyncRowException>()),
+        );
+      },
+    );
 
-    test('throws a clear error when a required column is missing from the row', () async {
-      final key = await newKey();
-      final row = await EncryptedSyncRowCodec.toRow(
-        payload: payload,
-        key: key,
-        context: ctx(),
-        deviceId: 'device-a',
-      );
-      row.remove('nonce_b64');
+    test(
+      'throws a clear error when a required column is missing from the row',
+      () async {
+        final key = await newKey();
+        final row = await EncryptedSyncRowCodec.toRow(
+          payload: payload,
+          key: key,
+          context: ctx(),
+          deviceId: 'device-a',
+        );
+        row.remove('nonce_b64');
 
-      expect(
-        () => EncryptedSyncRowCodec.fromRow(
-          row: row,
-          keyResolver: (userId, version) async => key,
-        ),
-        throwsA(isA<EncryptedSyncRowException>()),
-      );
-    });
+        expect(
+          () => EncryptedSyncRowCodec.fromRow(
+            row: row,
+            keyResolver: (userId, version) async => key,
+          ),
+          throwsA(isA<EncryptedSyncRowException>()),
+        );
+      },
+    );
   });
 }

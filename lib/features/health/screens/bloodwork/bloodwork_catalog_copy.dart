@@ -14,14 +14,11 @@ typedef BloodPanelCopy = ({
   CatalogText description,
 });
 
-String _text(
-  CatalogText copy,
-  AppLocalizations l10n, {
-  required String key,
-}) {
+String _text(CatalogText copy, AppLocalizations l10n, {required String key}) {
   // The explicit caller key identifies the marker/panel and field. Equal
   // display strings or equal en/tr tuples must never select another entry.
-  final locale = AppLocale.fromStoredTag(l10n.localeName) ??
+  final locale =
+      AppLocale.fromStoredTag(l10n.localeName) ??
       Locale(l10n.localeName.split(RegExp('[-_]')).first.toLowerCase());
   final tag = AppLocale.tagOf(locale);
   if (tag == 'tr') return copy.tr;

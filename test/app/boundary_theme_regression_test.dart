@@ -25,7 +25,10 @@ void main() {
           ),
           child: PrivateDataBoundary(
             themeMode: incomingMode,
-            child: const Text('private-draft', textDirection: TextDirection.ltr),
+            child: const Text(
+              'private-draft',
+              textDirection: TextDirection.ltr,
+            ),
           ),
         );
         await tester.pumpWidget(tree());
@@ -51,12 +54,17 @@ void main() {
           final scaffold = tester.element(find.byType(Scaffold));
           expect(Theme.of(scaffold).brightness, expected);
           expect(LifePalette.of(scaffold).highContrast, isTrue);
-          expect(tester.widget<MaterialApp>(find.byType(MaterialApp))
-              .themeAnimationDuration, Duration.zero);
+          expect(
+            tester
+                .widget<MaterialApp>(find.byType(MaterialApp))
+                .themeAnimationDuration,
+            Duration.zero,
+          );
           expect(tester.takeException(), isNull);
         }
-        AccountErasureUi.state.value =
-            const AccountErasureUiState(generation: 1);
+        AccountErasureUi.state.value = const AccountErasureUiState(
+          generation: 1,
+        );
         await tester.pump();
         expect(find.text('private-draft'), findsOneWidget);
         // Existing erasure tests must additionally retain closeForErasure's

@@ -165,7 +165,10 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
             valueListenable: GlobalErrorNotifier.isFatalError,
             builder: (context, isFatal, child) {
               if (isFatal) {
-                return SafeRecoveryScreen(themeMode: appearance.themeMode, locale: locale);
+                return SafeRecoveryScreen(
+                  themeMode: appearance.themeMode,
+                  locale: locale,
+                );
               }
 
               // Keep OS accessibility above MaterialApp's theme selection.

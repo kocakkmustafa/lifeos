@@ -29,7 +29,9 @@ class _LanguageControlsState extends ConsumerState<LanguageControls> {
     });
     if (!saved) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.v6AppearanceSaveFailed)),
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.v6AppearanceSaveFailed),
+        ),
       );
     }
   }
@@ -39,7 +41,9 @@ class _LanguageControlsState extends ConsumerState<LanguageControls> {
     final prefs = ref.watch(localePreferencesProvider);
     final l10n = AppLocalizations.of(context)!;
     return DropdownButtonFormField<String>(
-      key: ValueKey('${prefs.locale?.toLanguageTag() ?? 'system'}:$_fieldRevision'),
+      key: ValueKey(
+        '${prefs.locale?.toLanguageTag() ?? 'system'}:$_fieldRevision',
+      ),
       initialValue: prefs.locale?.toLanguageTag() ?? 'system',
       isExpanded: true,
       decoration: InputDecoration(labelText: l10n.settingsProfileFieldLanguage),
@@ -48,7 +52,12 @@ class _LanguageControlsState extends ConsumerState<LanguageControls> {
         for (final entry in AppLocale.names.entries)
           DropdownMenuItem(
             value: entry.key,
-            child: Text(entry.value, textDirection: entry.key == 'ar' ? TextDirection.rtl : TextDirection.ltr),
+            child: Text(
+              entry.value,
+              textDirection: entry.key == 'ar'
+                  ? TextDirection.rtl
+                  : TextDirection.ltr,
+            ),
           ),
       ],
       onChanged: !_saving && prefs.isLoaded ? _select : null,

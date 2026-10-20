@@ -87,7 +87,8 @@ class NoOpRoutineNotificationService implements RoutineNotificationService {
       return false;
     }
     _log.info(
-        'schedule(${routine.id}) — would fire daily at $t (no-op until faz 1.1.2)');
+      'schedule(${routine.id}) — would fire daily at $t (no-op until faz 1.1.2)',
+    );
     return false;
   }
 
@@ -109,9 +110,9 @@ class NoOpRoutineNotificationService implements RoutineNotificationService {
 
   @override
   Future<void> rehydrateAll() async {
-    final rows = await (_db.select(_db.routines)
-          ..where((r) => r.deletedAt.isNull()))
-        .get();
+    final rows = await (_db.select(
+      _db.routines,
+    )..where((r) => r.deletedAt.isNull())).get();
     int withReminder = 0;
     for (final row in rows) {
       final r = RoutineMapper.fromData(row);
@@ -122,7 +123,8 @@ class NoOpRoutineNotificationService implements RoutineNotificationService {
       }
     }
     _log.info(
-        'rehydrateAll — ${rows.length} routines scanned, $withReminder with reminders');
+      'rehydrateAll — ${rows.length} routines scanned, $withReminder with reminders',
+    );
   }
 
   static String? _extractReminderTime(String metadataJson) {
@@ -141,8 +143,7 @@ class NoOpRoutineNotificationService implements RoutineNotificationService {
 /// repeating daily notification for every routine that has a
 /// `metadata.reminderTime`. Handles permission, channel registration,
 /// and rehydration on app boot.
-class AwesomeRoutineNotificationService
-    implements RoutineNotificationService {
+class AwesomeRoutineNotificationService implements RoutineNotificationService {
   AwesomeRoutineNotificationService(this._db);
 
   final AppDatabase _db;
@@ -168,10 +169,11 @@ class AwesomeRoutineNotificationService
   static const _assetDueNotifId = 900005;
 
   /// Context-free copy follows the stored UI override, then the device.
-  static AppLocalizations _l10n() => lookupAppLocalizations(AppLocale.resolve(
-    [storedOrDeviceLocale(PlatformDispatcher.instance.locales)],
-    AppLocalizations.supportedLocales,
-  ));
+  static AppLocalizations _l10n() => lookupAppLocalizations(
+    AppLocale.resolve([
+      storedOrDeviceLocale(PlatformDispatcher.instance.locales),
+    ], AppLocalizations.supportedLocales),
+  );
 
   /// Faz 1.8: hatırlatma gövdesi mentor personasının sesinden gelir —
   /// bildirim "sistemden" değil karakterden gelince ton suçlamasız
@@ -310,9 +312,9 @@ class AwesomeRoutineNotificationService
       return;
     }
 
-    final rows = await (_db.select(_db.routines)
-          ..where((r) => r.deletedAt.isNull()))
-        .get();
+    final rows = await (_db.select(
+      _db.routines,
+    )..where((r) => r.deletedAt.isNull())).get();
     int scheduled = 0;
     for (final row in rows) {
       final r = RoutineMapper.fromData(row);
@@ -327,14 +329,15 @@ class AwesomeRoutineNotificationService
     // ileri kur (aktivite sürdükçe hiç ateşlenmez; pasiflikte 7. günde
     // "geçmişine bak" der — tekrar-logla baskısı değil).
     try {
-      final lastRow = await (_db.select(_db.routineLogs)
-            ..orderBy([(l) => OrderingTerm.desc(l.date)])
-            ..limit(1))
-          .getSingleOrNull();
-      final last =
-          lastRow == null ? null : DateTime.tryParse(lastRow.date);
+      final lastRow =
+          await (_db.select(_db.routineLogs)
+                ..orderBy([(l) => OrderingTerm.desc(l.date)])
+                ..limit(1))
+              .getSingleOrNull();
+      final last = lastRow == null ? null : DateTime.tryParse(lastRow.date);
       await scheduleReengagement(
-          reengagementFireTime(now: DateTime.now(), lastLogDate: last));
+        reengagementFireTime(now: DateTime.now(), lastLogDate: last),
+      );
     } catch (e) {
       _log.fine('reengagement scheduling skipped: $e');
     }
@@ -342,10 +345,13 @@ class AwesomeRoutineNotificationService
     // v2 L2.6: ilk-66-gün penceresi — onboarding'den 14 gün sonra tek
     // seferlik affedici dokunuş (an geçmişse hiç kurulmaz).
     try {
-      final ob = await (_db.select(_db.onboardingStates)..limit(1))
-          .getSingleOrNull();
+      final ob = await (_db.select(
+        _db.onboardingStates,
+      )..limit(1)).getSingleOrNull();
       final touchAt = earlyWindowTouchTime(
-          now: DateTime.now(), onboardingCompletedAt: ob?.completedAt);
+        now: DateTime.now(),
+        onboardingCompletedAt: ob?.completedAt,
+      );
       if (touchAt != null) {
         final l10n = _l10n();
         await _armOneOff(
@@ -364,10 +370,11 @@ class AwesomeRoutineNotificationService
     // Hub'daki "vadesi gelenler" kartı asıl yüzeydir; bu nazik bir yedek.
     // Onay yine kullanıcıda (bildirim hiçbir şey kaydetmez).
     try {
-      final subs = await (_db.select(_db.subscriptions)
-            ..where((t) => t.deletedAt.isNull())
-            ..where((t) => t.nextChargeDate.isNotNull()))
-          .get();
+      final subs =
+          await (_db.select(_db.subscriptions)
+                ..where((t) => t.deletedAt.isNull())
+                ..where((t) => t.nextChargeDate.isNotNull()))
+              .get();
       DateTime? earliest;
       for (final s in subs) {
         final d = DateTime.tryParse(s.nextChargeDate!);
@@ -417,17 +424,18 @@ class AwesomeRoutineNotificationService
         if (earliest == null || d.isBefore(earliest!)) earliest = d;
       }
 
-      final reminders = await (_db.select(_db.assetReminders)
-            ..where((t) => t.deletedAt.isNull())
-            ..where((t) => t.dueDate.isNotNull()))
-          .get();
+      final reminders =
+          await (_db.select(_db.assetReminders)
+                ..where((t) => t.deletedAt.isNull())
+                ..where((t) => t.dueDate.isNotNull()))
+              .get();
       for (final r in reminders) {
         consider(r.dueDate);
       }
 
-      final assets = await (_db.select(_db.physicalAssets)
-            ..where((t) => t.deletedAt.isNull()))
-          .get();
+      final assets = await (_db.select(
+        _db.physicalAssets,
+      )..where((t) => t.deletedAt.isNull())).get();
       for (final a in assets) {
         consider(a.warrantyUntil);
         consider(a.insuranceRenewal);
@@ -449,14 +457,13 @@ class AwesomeRoutineNotificationService
   }
 
   @override
-  Future<void> scheduleReengagement(DateTime at) =>
-      _armOneOff(
-        id: _reengageNotifId,
-        title: _l10n().reengageTitle,
-        body: _l10n().reengageBody,
-        at: at,
-        label: 'reengagement',
-      );
+  Future<void> scheduleReengagement(DateTime at) => _armOneOff(
+    id: _reengageNotifId,
+    title: _l10n().reengageTitle,
+    body: _l10n().reengageBody,
+    at: at,
+    label: 'reengagement',
+  );
 
   @override
   Future<void> cancelAll() async {
@@ -523,8 +530,9 @@ class AwesomeRoutineNotificationService
 
 /// Production override target. Returns the awesome_notifications impl;
 /// tests can override to a no-op via Riverpod's `overrideWithProvider`.
-final routineNotificationServiceProvider =
-    Provider<RoutineNotificationService>((ref) {
-  final db = ref.watch(appDatabaseProvider);
-  return AwesomeRoutineNotificationService(db);
-});
+final routineNotificationServiceProvider = Provider<RoutineNotificationService>(
+  (ref) {
+    final db = ref.watch(appDatabaseProvider);
+    return AwesomeRoutineNotificationService(db);
+  },
+);

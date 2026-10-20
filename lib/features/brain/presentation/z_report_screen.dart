@@ -51,7 +51,9 @@ class ZReportScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BrainPrivacyBoundary(
-    child: _ZReportBody(createVoiceRecordingService: createVoiceRecordingService),
+    child: _ZReportBody(
+      createVoiceRecordingService: createVoiceRecordingService,
+    ),
   );
 }
 
@@ -236,8 +238,7 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
   bool _attemptIsCurrent(int attempt) =>
       brainIsCurrent && attempt == _recordingAttempt;
 
-  bool _mayStartSpeech(int attempt) =>
-      _attemptIsCurrent(attempt) && _recording;
+  bool _mayStartSpeech(int attempt) => _attemptIsCurrent(attempt) && _recording;
 
   Future<String?> _stopOwnedAudio(_ZReportAudioLease lease) {
     if (!identical(_audioOwners[lease.audio], lease)) {
@@ -277,9 +278,11 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
       return;
     }
     final appLanguageTag = _recording
-        ? (_recordingLanguageTag ?? Localizations.localeOf(context).toLanguageTag())
+        ? (_recordingLanguageTag ??
+              Localizations.localeOf(context).toLanguageTag())
         : Localizations.localeOf(context).toLanguageTag();
-    final audio = _recordingAudioLease?.audio ?? ref.read(audioCaptureServiceProvider);
+    final audio =
+        _recordingAudioLease?.audio ?? ref.read(audioCaptureServiceProvider);
     if (_recording) {
       final attempt = ++_recordingAttempt; // Invalidate start before any await.
       setState(() {
@@ -402,7 +405,12 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
 
   // ── Günü işle ──────────────────────────────────────────────────────
   Future<void> _ingest() async {
-    if (_ingesting || _startingRecording || _recording || _transcribing || !brainIsCurrent) return;
+    if (_ingesting ||
+        _startingRecording ||
+        _recording ||
+        _transcribing ||
+        !brainIsCurrent)
+      return;
     if (_result != null) _reviewOwner?.discardZReport(_result!);
     final transcript = _transcriptCtrl.text.trim();
     final photoPrompt = AppLocalizations.of(context)!.brainZReportPhotoPrompt;
@@ -591,7 +599,10 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
           _RecordControl(
             recording: _recording,
             transcribing: _transcribing,
-            onTap: !_startingRecording && !_ingesting && (_recording || !_transcribing)
+            onTap:
+                !_startingRecording &&
+                    !_ingesting &&
+                    (_recording || !_transcribing)
                 ? _toggleRecording
                 : null,
           ),
@@ -710,7 +721,11 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
                   ? AppLocalizations.of(context)!.brainZReportProcessing
                   : AppLocalizations.of(context)!.brainZReportTitle,
               icon: Icons.auto_awesome,
-              onPressed: _ingesting || _startingRecording || _recording || _transcribing
+              onPressed:
+                  _ingesting ||
+                      _startingRecording ||
+                      _recording ||
+                      _transcribing
                   ? null
                   : _ingest,
             ),

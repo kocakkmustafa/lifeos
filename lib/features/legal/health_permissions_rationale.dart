@@ -16,7 +16,7 @@ class HealthPermissionsRationaleApp extends StatelessWidget {
     debugShowCheckedModeBanner: false,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocale.supported,
-      localeListResolutionCallback: AppLocale.resolve,
+    localeListResolutionCallback: AppLocale.resolve,
     theme: buildAppTheme(),
     darkTheme: buildAppTheme(brightness: Brightness.dark),
     highContrastTheme: buildAppTheme(highContrast: true),

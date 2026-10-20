@@ -33,29 +33,59 @@ String _argument(_Field field) => switch (field) {
 
 String _existingId(_Field field) => switch (field) {
   _Field.budgetLimit => 'budget-original',
-  _Field.goalTarget || _Field.goalCurrent || _Field.goalContribution => 'goal-original',
-  _Field.assetQuantity || _Field.assetAvgPrice || _Field.assetOverride => 'asset-original',
+  _Field.goalTarget ||
+  _Field.goalCurrent ||
+  _Field.goalContribution => 'goal-original',
+  _Field.assetQuantity ||
+  _Field.assetAvgPrice ||
+  _Field.assetOverride => 'asset-original',
   _Field.subscriptionAmount => 'subscription-original',
 };
 
-Future<void> _write(FinancePlanningRepository repo, _Field field,
-    String id, double value) => switch (field) {
-  _Field.budgetLimit => repo.upsertBudget(id: id, category: 'Changed budget',
-      monthlyLimit: value, currency: 'EUR'),
-  _Field.goalTarget || _Field.goalCurrent || _Field.goalContribution => repo.upsertGoal(
-      id: id, name: 'Changed goal',
-      targetAmount: field == _Field.goalTarget ? value : 100.25,
-      currentAmount: field == _Field.goalCurrent ? value : 10.5,
-      monthlyContribution: field == _Field.goalContribution ? value : 2.125,
-      targetDate: '2027-01-31', currency: 'TRY'),
-  _Field.assetQuantity || _Field.assetAvgPrice || _Field.assetOverride => repo.upsertAsset(
-      id: id, assetName: 'Changed asset', assetType: 'cash',
-      quantity: field == _Field.assetQuantity ? value : 2.5,
-      avgPrice: field == _Field.assetAvgPrice ? value : 11.75,
-      currentValueOverride: field == _Field.assetOverride ? value : 30.5),
-  _Field.subscriptionAmount => repo.upsertSubscription(id: id, title: 'Changed recurring',
-      amount: value, period: 'quarterly', category: 'Bills',
-      nextChargeDate: '2027-02-01', currency: 'JPY', kind: 'bill', txType: 'income'),
+Future<void> _write(
+  FinancePlanningRepository repo,
+  _Field field,
+  String id,
+  double value,
+) => switch (field) {
+  _Field.budgetLimit => repo.upsertBudget(
+    id: id,
+    category: 'Changed budget',
+    monthlyLimit: value,
+    currency: 'EUR',
+  ),
+  _Field.goalTarget ||
+  _Field.goalCurrent ||
+  _Field.goalContribution => repo.upsertGoal(
+    id: id,
+    name: 'Changed goal',
+    targetAmount: field == _Field.goalTarget ? value : 100.25,
+    currentAmount: field == _Field.goalCurrent ? value : 10.5,
+    monthlyContribution: field == _Field.goalContribution ? value : 2.125,
+    targetDate: '2027-01-31',
+    currency: 'TRY',
+  ),
+  _Field.assetQuantity ||
+  _Field.assetAvgPrice ||
+  _Field.assetOverride => repo.upsertAsset(
+    id: id,
+    assetName: 'Changed asset',
+    assetType: 'cash',
+    quantity: field == _Field.assetQuantity ? value : 2.5,
+    avgPrice: field == _Field.assetAvgPrice ? value : 11.75,
+    currentValueOverride: field == _Field.assetOverride ? value : 30.5,
+  ),
+  _Field.subscriptionAmount => repo.upsertSubscription(
+    id: id,
+    title: 'Changed recurring',
+    amount: value,
+    period: 'quarterly',
+    category: 'Bills',
+    nextChargeDate: '2027-02-01',
+    currency: 'JPY',
+    kind: 'bill',
+    txType: 'income',
+  ),
 };
 
 class _SqlProbe extends QueryInterceptor {
@@ -65,7 +95,10 @@ class _SqlProbe extends QueryInterceptor {
 
   @override
   Future<List<Map<String, Object?>>> runSelect(
-      QueryExecutor executor, String statement, List<Object?> args) async {
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) async {
     calls.add('SELECT $statement');
     final gate = holdBudgetRead;
     if (gate != null && statement.toLowerCase().contains('finance_budgets')) {
@@ -77,45 +110,80 @@ class _SqlProbe extends QueryInterceptor {
   }
 
   @override
-  Future<int> runInsert(QueryExecutor executor, String statement, List<Object?> args) {
+  Future<int> runInsert(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) {
     calls.add('INSERT $statement');
     return super.runInsert(executor, statement, args);
   }
 
   @override
-  Future<int> runUpdate(QueryExecutor executor, String statement, List<Object?> args) {
+  Future<int> runUpdate(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) {
     calls.add('UPDATE $statement');
     return super.runUpdate(executor, statement, args);
   }
 
   @override
-  Future<int> runDelete(QueryExecutor executor, String statement, List<Object?> args) {
+  Future<int> runDelete(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) {
     calls.add('DELETE $statement');
     return super.runDelete(executor, statement, args);
   }
 
   @override
-  Future<void> runCustom(QueryExecutor executor, String statement, List<Object?> args) {
+  Future<void> runCustom(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) {
     calls.add('CUSTOM $statement');
     return super.runCustom(executor, statement, args);
   }
 
   @override
-  Future<void> runBatched(QueryExecutor executor, BatchedStatements statements) {
+  Future<void> runBatched(
+    QueryExecutor executor,
+    BatchedStatements statements,
+  ) {
     calls.add('BATCH');
     return super.runBatched(executor, statements);
   }
 }
 
 Future<Map<String, Object?>> _snapshot(AppDatabase db) async => {
-  'budgets': [for (final row in await (db.select(db.financeBudgets)
-      ..orderBy([(table) => OrderingTerm.asc(table.id)])).get()) row.toJson()],
-  'goals': [for (final row in await (db.select(db.financeGoals)
-      ..orderBy([(table) => OrderingTerm.asc(table.id)])).get()) row.toJson()],
-  'assets': [for (final row in await (db.select(db.assets)
-      ..orderBy([(table) => OrderingTerm.asc(table.id)])).get()) row.toJson()],
-  'subscriptions': [for (final row in await (db.select(db.subscriptions)
-      ..orderBy([(table) => OrderingTerm.asc(table.id)])).get()) row.toJson()],
+  'budgets': [
+    for (final row in await (db.select(
+      db.financeBudgets,
+    )..orderBy([(table) => OrderingTerm.asc(table.id)])).get())
+      row.toJson(),
+  ],
+  'goals': [
+    for (final row in await (db.select(
+      db.financeGoals,
+    )..orderBy([(table) => OrderingTerm.asc(table.id)])).get())
+      row.toJson(),
+  ],
+  'assets': [
+    for (final row in await (db.select(
+      db.assets,
+    )..orderBy([(table) => OrderingTerm.asc(table.id)])).get())
+      row.toJson(),
+  ],
+  'subscriptions': [
+    for (final row in await (db.select(
+      db.subscriptions,
+    )..orderBy([(table) => OrderingTerm.asc(table.id)])).get())
+      row.toJson(),
+  ],
 };
 
 void main() {
@@ -129,19 +197,46 @@ void main() {
     repo = FinancePlanningRepository(db);
     // Open/migrate the real embedded database before counting guard queries.
     await db.customSelect('SELECT 1').get();
-    await repo.upsertBudget(id: 'budget-original', category: 'Preserved budget',
-        monthlyLimit: 10.25, currency: 'TRY');
-    await repo.upsertGoal(id: 'goal-original', name: 'Preserved goal', targetAmount: 100,
-        currentAmount: 15, monthlyContribution: 3.5, targetDate: '2028-12-31', currency: 'EUR');
-    await repo.upsertAsset(id: 'asset-original', assetName: 'Preserved asset',
-        assetType: 'gold', quantity: 2, avgPrice: 25, currentValueOverride: 55);
-    await repo.upsertSubscription(id: 'subscription-original', title: 'Preserved recurring',
-        amount: 12.5, period: 'yearly', category: 'Original category',
-        nextChargeDate: '2028-01-15', currency: 'USD', kind: 'rent', txType: 'expense');
+    await repo.upsertBudget(
+      id: 'budget-original',
+      category: 'Preserved budget',
+      monthlyLimit: 10.25,
+      currency: 'TRY',
+    );
+    await repo.upsertGoal(
+      id: 'goal-original',
+      name: 'Preserved goal',
+      targetAmount: 100,
+      currentAmount: 15,
+      monthlyContribution: 3.5,
+      targetDate: '2028-12-31',
+      currency: 'EUR',
+    );
+    await repo.upsertAsset(
+      id: 'asset-original',
+      assetName: 'Preserved asset',
+      assetType: 'gold',
+      quantity: 2,
+      avgPrice: 25,
+      currentValueOverride: 55,
+    );
+    await repo.upsertSubscription(
+      id: 'subscription-original',
+      title: 'Preserved recurring',
+      amount: 12.5,
+      period: 'yearly',
+      category: 'Original category',
+      nextChargeDate: '2028-01-15',
+      currency: 'USD',
+      kind: 'rent',
+      txType: 'expense',
+    );
     probe.calls.clear();
   });
 
-  tearDown(() async { await db.close(); });
+  tearDown(() async {
+    await db.close();
+  });
 
   final invalids = <({String label, double value})>[
     (label: 'NaN', value: double.nan),
@@ -151,70 +246,156 @@ void main() {
   for (final field in _Field.values) {
     for (final invalid in invalids) {
       for (final replace in [false, true]) {
-        test('${field.name} ${invalid.label} rejects ${replace ? 'replace' : 'insert'} before DB and preserves prior rows', () async {
-          final before = await _snapshot(db);
-          probe.calls.clear();
-          await expectLater(
-            _write(repo, field, replace ? _existingId(field) : 'new-${field.name}', invalid.value),
-            throwsA(isA<ArgumentError>().having((error) => error.name, 'argument', _argument(field))),
-          );
-          expect(probe.calls, isEmpty, reason: 'Reject at the repository boundary, not via SQLite errors.');
-          expect(await _snapshot(db), before,
-              reason: 'Every column, including metadata and unrelated rows, must remain unchanged.');
-        });
+        test(
+          '${field.name} ${invalid.label} rejects ${replace ? 'replace' : 'insert'} before DB and preserves prior rows',
+          () async {
+            final before = await _snapshot(db);
+            probe.calls.clear();
+            await expectLater(
+              _write(
+                repo,
+                field,
+                replace ? _existingId(field) : 'new-${field.name}',
+                invalid.value,
+              ),
+              throwsA(
+                isA<ArgumentError>().having(
+                  (error) => error.name,
+                  'argument',
+                  _argument(field),
+                ),
+              ),
+            );
+            expect(
+              probe.calls,
+              isEmpty,
+              reason:
+                  'Reject at the repository boundary, not via SQLite errors.',
+            );
+            expect(
+              await _snapshot(db),
+              before,
+              reason:
+                  'Every column, including metadata and unrelated rows, must remain unchanged.',
+            );
+          },
+        );
       }
     }
   }
 
   for (final value in [0.0, -12.345, 12.345, 1e308]) {
-    test('all finite input fields keep the existing zero/negative/precision contract for $value', () async {
-      await repo.upsertBudget(id: 'budget-original', category: 'Finite budget', monthlyLimit: value, currency: 'EUR');
-      await repo.upsertGoal(id: 'goal-original', name: 'Finite goal', targetAmount: value,
-          currentAmount: value, monthlyContribution: value, targetDate: null, currency: 'TRY');
-      await repo.upsertAsset(id: 'asset-original', assetName: 'Finite asset', assetType: 'cash',
-          quantity: value, avgPrice: value, currentValueOverride: value);
-      await repo.upsertSubscription(id: 'subscription-original', title: 'Finite recurring', amount: value,
-          currency: 'JPY', period: 'quarterly', kind: 'salary', txType: 'income');
-      final budget = (await repo.getBudgets()).single;
-      final goal = (await repo.getGoals()).single;
-      final asset = (await repo.getAssets()).single;
-      final subscription = (await repo.getSubscriptions()).single;
-      expect(budget.monthlyLimit, value);
-      expect(budget.currency, 'EUR');
-      expect(goal.targetAmount, value);
-      expect(goal.currentAmount, value);
-      expect(goal.monthlyContribution, value);
-      expect(goal.currency, 'TRY');
-      expect(goal.targetDate, isNull);
-      expect(asset.quantity, value);
-      expect(asset.avgPrice, value);
-      expect(asset.currentValueOverride, value);
-      expect(subscription.amount, value);
-      expect(subscription.currency, 'JPY');
-      expect(subscription.period, 'quarterly');
-      expect(subscription.kind, 'salary');
-      expect(subscription.txType, 'income');
-    });
+    test(
+      'all finite input fields keep the existing zero/negative/precision contract for $value',
+      () async {
+        await repo.upsertBudget(
+          id: 'budget-original',
+          category: 'Finite budget',
+          monthlyLimit: value,
+          currency: 'EUR',
+        );
+        await repo.upsertGoal(
+          id: 'goal-original',
+          name: 'Finite goal',
+          targetAmount: value,
+          currentAmount: value,
+          monthlyContribution: value,
+          targetDate: null,
+          currency: 'TRY',
+        );
+        await repo.upsertAsset(
+          id: 'asset-original',
+          assetName: 'Finite asset',
+          assetType: 'cash',
+          quantity: value,
+          avgPrice: value,
+          currentValueOverride: value,
+        );
+        await repo.upsertSubscription(
+          id: 'subscription-original',
+          title: 'Finite recurring',
+          amount: value,
+          currency: 'JPY',
+          period: 'quarterly',
+          kind: 'salary',
+          txType: 'income',
+        );
+        final budget = (await repo.getBudgets()).single;
+        final goal = (await repo.getGoals()).single;
+        final asset = (await repo.getAssets()).single;
+        final subscription = (await repo.getSubscriptions()).single;
+        expect(budget.monthlyLimit, value);
+        expect(budget.currency, 'EUR');
+        expect(goal.targetAmount, value);
+        expect(goal.currentAmount, value);
+        expect(goal.monthlyContribution, value);
+        expect(goal.currency, 'TRY');
+        expect(goal.targetDate, isNull);
+        expect(asset.quantity, value);
+        expect(asset.avgPrice, value);
+        expect(asset.currentValueOverride, value);
+        expect(subscription.amount, value);
+        expect(subscription.currency, 'JPY');
+        expect(subscription.period, 'quarterly');
+        expect(subscription.kind, 'salary');
+        expect(subscription.txType, 'income');
+      },
+    );
   }
 
-  test('nullable asset override remains nullable on both insert and replace', () async {
-    await repo.upsertAsset(id: 'null-override', assetName: 'Nullable', assetType: 'cash',
-        quantity: -2.5, avgPrice: 1.125, currentValueOverride: null);
-    var row = await (db.select(db.assets)..where((table) => table.id.equals('null-override'))).getSingle();
-    expect(row.currentValueOverride, isNull);
-    expect(row.quantity, -2.5);
-    expect(row.avgPrice, 1.125);
-    await repo.upsertAsset(id: 'null-override', assetName: 'Nullable', assetType: 'cash', currentValueOverride: 0);
-    await repo.upsertAsset(id: 'null-override', assetName: 'Nullable', assetType: 'cash', currentValueOverride: null);
-    row = await (db.select(db.assets)..where((table) => table.id.equals('null-override'))).getSingle();
-    expect(row.currentValueOverride, isNull);
-  });
+  test(
+    'nullable asset override remains nullable on both insert and replace',
+    () async {
+      await repo.upsertAsset(
+        id: 'null-override',
+        assetName: 'Nullable',
+        assetType: 'cash',
+        quantity: -2.5,
+        avgPrice: 1.125,
+        currentValueOverride: null,
+      );
+      var row = await (db.select(
+        db.assets,
+      )..where((table) => table.id.equals('null-override'))).getSingle();
+      expect(row.currentValueOverride, isNull);
+      expect(row.quantity, -2.5);
+      expect(row.avgPrice, 1.125);
+      await repo.upsertAsset(
+        id: 'null-override',
+        assetName: 'Nullable',
+        assetType: 'cash',
+        currentValueOverride: 0,
+      );
+      await repo.upsertAsset(
+        id: 'null-override',
+        assetName: 'Nullable',
+        assetType: 'cash',
+        currentValueOverride: null,
+      );
+      row = await (db.select(
+        db.assets,
+      )..where((table) => table.id.equals('null-override'))).getSingle();
+      expect(row.currentValueOverride, isNull);
+    },
+  );
 
   test('omitted optional finite fields keep their original defaults', () async {
-    await repo.upsertGoal(id: 'default-goal', name: 'Defaults', targetAmount: 1);
-    await repo.upsertAsset(id: 'default-asset', assetName: 'Defaults', assetType: 'cash');
-    final goal = await (db.select(db.financeGoals)..where((table) => table.id.equals('default-goal'))).getSingle();
-    final asset = await (db.select(db.assets)..where((table) => table.id.equals('default-asset'))).getSingle();
+    await repo.upsertGoal(
+      id: 'default-goal',
+      name: 'Defaults',
+      targetAmount: 1,
+    );
+    await repo.upsertAsset(
+      id: 'default-asset',
+      assetName: 'Defaults',
+      assetType: 'cash',
+    );
+    final goal = await (db.select(
+      db.financeGoals,
+    )..where((table) => table.id.equals('default-goal'))).getSingle();
+    final asset = await (db.select(
+      db.assets,
+    )..where((table) => table.id.equals('default-asset'))).getSingle();
     expect(goal.currentAmount, 0);
     expect(goal.monthlyContribution, 0);
     expect(goal.currency, 'USD');
@@ -224,48 +405,93 @@ void main() {
   });
 
   for (final invalid in invalids) {
-    test('bad-last budget target ${invalid.label} prevents every prefix read/write', () async {
-      final before = await _snapshot(db);
-      probe.calls.clear();
-      await expectLater(repo.applyBudgetTargets([
-        ('Preserved budget', 99.125),
-        ('Would otherwise be inserted', 7.5),
-        ('Invalid last target', invalid.value),
-      ]), throwsA(isA<ArgumentError>()));
-      expect(probe.calls, isEmpty,
-          reason: 'Validate ALL limits before getBudgets and before replacing/inserting a prefix.');
-      expect(await _snapshot(db), before);
-    });
+    test(
+      'bad-last budget target ${invalid.label} prevents every prefix read/write',
+      () async {
+        final before = await _snapshot(db);
+        probe.calls.clear();
+        await expectLater(
+          repo.applyBudgetTargets([
+            ('Preserved budget', 99.125),
+            ('Would otherwise be inserted', 7.5),
+            ('Invalid last target', invalid.value),
+          ]),
+          throwsA(isA<ArgumentError>()),
+        );
+        expect(
+          probe.calls,
+          isEmpty,
+          reason:
+              'Validate ALL limits before getBudgets and before replacing/inserting a prefix.',
+        );
+        expect(await _snapshot(db), before);
+      },
+    );
   }
 
-  test('finite budget targets still update by category and retain existing currency', () async {
-    await repo.applyBudgetTargets([('Preserved budget', -5.125), ('New finite category', 0)]);
-    final budgets = await repo.getBudgets();
-    final old = budgets.singleWhere((row) => row.category == 'Preserved budget');
-    final added = budgets.singleWhere((row) => row.category == 'New finite category');
-    expect(old.id, 'budget-original');
-    expect(old.monthlyLimit, -5.125);
-    expect(old.currency, 'TRY');
-    expect(added.monthlyLimit, 0);
-    expect(added.currency, 'USD');
-  });
+  test(
+    'finite budget targets still update by category and retain existing currency',
+    () async {
+      await repo.applyBudgetTargets([
+        ('Preserved budget', -5.125),
+        ('New finite category', 0),
+      ]);
+      final budgets = await repo.getBudgets();
+      final old = budgets.singleWhere(
+        (row) => row.category == 'Preserved budget',
+      );
+      final added = budgets.singleWhere(
+        (row) => row.category == 'New finite category',
+      );
+      expect(old.id, 'budget-original');
+      expect(old.monthlyLimit, -5.125);
+      expect(old.currency, 'TRY');
+      expect(added.monthlyLimit, 0);
+      expect(added.currency, 'USD');
+    },
+  );
 
-  test('caller mutation during the first budget read cannot bypass the validated target snapshot', () async {
-    final targets = <(String, double)>[('Preserved budget', 8.125), ('Snapshot target', 9.5)];
-    final gate = Completer<void>();
-    probe.holdBudgetRead = gate;
-    probe.budgetReadEntered = Completer<void>();
-    final applying = repo.applyBudgetTargets(targets);
-    await probe.budgetReadEntered!.future;
-    targets[1] = ('Unexpected mutated target', double.infinity);
-    targets.add(('Unexpected appended target', 123));
-    gate.complete();
-    await applying;
-    final budgets = await repo.getBudgets();
-    expect(budgets.map((row) => row.category), containsAll(['Preserved budget', 'Snapshot target']));
-    expect(budgets.map((row) => row.category), isNot(contains('Unexpected mutated target')));
-    expect(budgets.map((row) => row.category), isNot(contains('Unexpected appended target')));
-    expect(budgets.singleWhere((row) => row.category == 'Preserved budget').monthlyLimit, 8.125);
-    expect(budgets.singleWhere((row) => row.category == 'Snapshot target').monthlyLimit, 9.5);
-  });
+  test(
+    'caller mutation during the first budget read cannot bypass the validated target snapshot',
+    () async {
+      final targets = <(String, double)>[
+        ('Preserved budget', 8.125),
+        ('Snapshot target', 9.5),
+      ];
+      final gate = Completer<void>();
+      probe.holdBudgetRead = gate;
+      probe.budgetReadEntered = Completer<void>();
+      final applying = repo.applyBudgetTargets(targets);
+      await probe.budgetReadEntered!.future;
+      targets[1] = ('Unexpected mutated target', double.infinity);
+      targets.add(('Unexpected appended target', 123));
+      gate.complete();
+      await applying;
+      final budgets = await repo.getBudgets();
+      expect(
+        budgets.map((row) => row.category),
+        containsAll(['Preserved budget', 'Snapshot target']),
+      );
+      expect(
+        budgets.map((row) => row.category),
+        isNot(contains('Unexpected mutated target')),
+      );
+      expect(
+        budgets.map((row) => row.category),
+        isNot(contains('Unexpected appended target')),
+      );
+      expect(
+        budgets
+            .singleWhere((row) => row.category == 'Preserved budget')
+            .monthlyLimit,
+        8.125,
+      );
+      expect(
+        budgets
+            .singleWhere((row) => row.category == 'Snapshot target')
+            .monthlyLimit,
+        9.5,
+      );
+    },
+  );
 }

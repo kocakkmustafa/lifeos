@@ -282,7 +282,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get medicalDisclaimerBody =>
-      'LifeOS, kişisel sağlık metriklerini takip etmen için tasarlanmış bir araçtır. Uygulama; tanı koymak, hastalık tedavi etmek veya tıbbi öneri sunmak için tasarlanmamıştır. Uygulamadaki veriler ve içgörüler, bir hekimin yerine geçmez.\n\nSağlığınla ilgili bir kararı yalnızca LifeOS verisine dayanarak alma. Herhangi bir semptom, ilaç veya tedavi konusunda mutlaka yetkili bir sağlık uzmanıyla görüş.\n\nAcil bir durumda 112\'yi ara.\n\nLifeOS kullanımı, bu sorumluluk reddini kabul ettiğin anlamına gelir.';
+      'LifeOS, kişisel sağlık metriklerini takip etmen için tasarlanmış bir araçtır. Uygulama; tanı koymak, hastalık tedavi etmek veya tıbbi öneri sunmak için tasarlanmamıştır. Uygulamadaki veriler ve içgörüler, bir hekimin yerine geçmez.\n\nSağlığınla ilgili bir kararı yalnızca LifeOS verisine dayanarak alma. Herhangi bir semptom, ilaç veya tedavi konusunda mutlaka yetkili bir sağlık uzmanıyla görüş.\n\nAcil bir durumda bulunduğun bölgenin acil yardım numarasını hemen ara.\n\nLifeOS kullanımı, bu sorumluluk reddini kabul ettiğin anlamına gelir.';
 
   @override
   String get medicalDisclaimerAcceptCheckbox => 'Okudum ve kabul ediyorum';
@@ -300,7 +300,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get restorePurchases => 'Geri Yükle';
 
   @override
-  String get restoreCompleted => 'Geri yükleme tamamlandı.';
+  String get restoreCompleted =>
+      'Geri yükleme istendi. Erişim, satın alma doğrulandıktan sonra görünür. Bir değişiklik olmazsa mağazada kullandığınız hesabı kontrol edin.';
 
   @override
   String get subscriptionActivated => 'Aboneliğin başarıyla aktifleşti.';
@@ -1110,7 +1111,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get brainZReportDisclaimer =>
-      'Yakalanan veriler cihazında kalır. Öneriler bilgilendirme amaçlıdır; teşhis/yatırım tavsiyesi değildir.';
+      'Öneriler bilgilendirme amaçlıdır; teşhis/yatırım tavsiyesi değildir.';
 
   @override
   String get brainCycleOptInQuestion => 'Regl / döngü takip etmek ister misin?';
@@ -11105,7 +11106,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get screeningEyeExamRationaleSenior =>
-      '60 yaş üstü yetişkinler için yıllık göz muayenesi önerilir.';
+      '60 yaş ve üzeri yetişkinler için yıllık göz muayenesi önerilir.';
 
   @override
   String get screeningBloodPressureTitle => 'Tansiyon Ölçümü';
@@ -11123,14 +11124,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get screeningLipidPanelRationaleSenior =>
-      '40 yaş üstü yetişkinler için yıllık lipit testi önerilir.';
+      '40 yaş ve üzeri yetişkinler için yıllık lipit testi önerilir.';
 
   @override
   String get screeningDiabetesTitle => 'Diyabet Taraması (HbA1c/Açlık Glukozu)';
 
   @override
   String get screeningDiabetesRationale =>
-      '35 yaş üstü yetişkinler için 3 yılda bir diyabet taraması önerilir.';
+      '35 yaş ve üzeri yetişkinler için 3 yılda bir diyabet taraması önerilir.';
 
   @override
   String get screeningColonTitle => 'Kolorektal Kanser Taraması';
@@ -11534,7 +11535,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get legalTermsTitle => 'Kullanım Koşulları';
 
   @override
-  String get legalTermsUpdatedDate => '26 Ağustos 2026';
+  String get legalTermsUpdatedDate => '20 Ekim 2026';
 
   @override
   String get legalTermsContact =>
@@ -11563,11 +11564,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get legalTermsS3P2 =>
-      'Abonelik App Store / Google Play hesabından otomatik yenilenir. Yenilemeden 24 saat önceye kadar iptal etmezsen sonraki dönem ücretlendirilirsin.';
+      'Abonelikler, mağazanızın gösterdiği fiyat, faturalama dönemi ve yenileme koşullarına göre otomatik yenilenir. Yenilemeyi mağazanızın koşullarına göre bir sonraki faturalama tarihinden önce yönetin veya iptal edin. LifeOS uygulamasını kaldırmak ya da LifeOS hesabınızı silmek, mağaza aboneliğini otomatik olarak iptal etmez.';
 
   @override
   String get legalTermsS3P3 =>
-      'İptal: App Store → Settings → Subscriptions veya Google Play → Subscriptions üzerinden istediğin zaman iptal edebilirsin.';
+      'Aboneliğinizi yönetmek veya iade istemek için satın aldığınız mağazayı kullanın. Apple: https://support.apple.com/118428 ve https://support.apple.com/118223. Google Play: https://support.google.com/googleplay/answer/7018481 ve https://support.google.com/googleplay/answer/2479637. İade uygunluğu ve iptal kuralları ülkeye veya bölgeye göre değişir. Emredici yasal haklarınız saklıdır.';
 
   @override
   String get legalTermsS4Heading => '4. Yasak kullanımlar';
@@ -12476,4 +12477,34 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get aiGatewayNotRetryable =>
       'Bu metnin önceki işlem sonucu bilinmediği için yeniden gönderilemez. Metniniz korundu. İnceleme için destekle iletişime geçin veya manuel kayıt ekleyin.';
+
+  @override
+  String get supportSummaryTitle => 'Destek özeti';
+
+  @override
+  String get supportSummaryDescription =>
+      'Kopyalamadan önce özeti incele. Yalnız uygulama ve derleme sürümü, işletim sistemi, UTC üretim zamanı, veri şeması sürümü ve kaydedilmiş senkronizasyon durum kodları bulunur. Eksik değerler bilinmiyor olarak kalır. Loglar ve kişisel içerik eklenmez. Hiçbir şey otomatik gönderilmez.';
+
+  @override
+  String get supportSummaryGenerate => 'Özet oluştur';
+
+  @override
+  String get supportSummaryRefresh => 'Özeti yenile';
+
+  @override
+  String get supportSummaryCopy => 'Özeti kopyala';
+
+  @override
+  String get supportSummaryCopied => 'Özet kopyalandı';
+
+  @override
+  String get supportSummaryCopyFailed => 'Özet kopyalanamadı. Tekrar dene.';
+
+  @override
+  String get supportSummaryGenerateFailed =>
+      'Özet oluşturulamadı. Tekrar dene.';
+
+  @override
+  String get legalPrivacyS4P2 =>
+      'Sesli günlük ve Z-Report, sistemin konuşma tanıma hizmetini kullanabilir. Cihazına, işletim sistemine ve ayarlarına göre ses, konuşma hizmeti sağlayıcısı tarafından ağ üzerinden işlenebilir. Kullanılabilirlik ve işlemenin tamamen cihazında yapılması garanti değildir. Bunun yerine elle yazmayı seçebilirsin.';
 }

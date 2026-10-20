@@ -48,11 +48,10 @@ class AppLocale {
     _ => null,
   };
 
-  static Locale resolve(
-    List<Locale>? preferred,
-    Iterable<Locale> available,
-  ) {
-    final shipped = {for (final locale in available) locale.toLanguageTag(): locale};
+  static Locale resolve(List<Locale>? preferred, Iterable<Locale> available) {
+    final shipped = {
+      for (final locale in available) locale.toLanguageTag(): locale,
+    };
     for (final locale in preferred ?? const <Locale>[]) {
       final tag = variantFor(locale)?.toLanguageTag();
       if (shipped.containsKey(tag)) return shipped[tag]!;

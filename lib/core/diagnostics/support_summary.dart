@@ -1,6 +1,15 @@
 import 'dart:convert';
 
-enum SupportOsFamily { android, ios, macos, windows, linux, fuchsia, web, unknown }
+enum SupportOsFamily {
+  android,
+  ios,
+  macos,
+  windows,
+  linux,
+  fuchsia,
+  web,
+  unknown,
+}
 
 enum SupportSyncStatus {
   disabled('disabled'),
@@ -112,7 +121,9 @@ SupportSummary buildSupportSummary({
 
 String? _appVersion(Object? value) {
   if (value is! String || value.length > 11) return null;
-  final format = RegExp(r'^(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})$');
+  final format = RegExp(
+    r'^(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})$',
+  );
   final match = format.firstMatch(value);
   return match != null && match.end == value.length ? value : null;
 }

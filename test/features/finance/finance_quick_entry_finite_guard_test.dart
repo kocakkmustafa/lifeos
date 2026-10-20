@@ -15,10 +15,14 @@ import 'package:lifeos/l10n/app_localizations.dart';
 
 class _ObservedEntries extends FinanceEntryService {
   _ObservedEntries(List<DailyFinanceEntry> hive, List<FinanceTransaction> drift)
-      : super(
-          (entry) async { hive.add(entry); },
-          (transaction) async { drift.add(transaction); },
-        );
+    : super(
+        (entry) async {
+          hive.add(entry);
+        },
+        (transaction) async {
+          drift.add(transaction);
+        },
+      );
   var recordCalls = 0;
 
   @override
@@ -31,8 +35,14 @@ class _ObservedEntries extends FinanceEntryService {
     DateTime? date,
   }) {
     recordCalls++;
-    return super.record(type: type, amount: amount, category: category,
-        note: note, targetAssetId: targetAssetId, date: date);
+    return super.record(
+      type: type,
+      amount: amount,
+      category: category,
+      note: note,
+      targetAssetId: targetAssetId,
+      date: date,
+    );
   }
 }
 
@@ -41,24 +51,38 @@ Future<void> _mount(WidgetTester tester, _ObservedEntries service) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
-  final router = GoRouter(initialLocation: '/finance/quick-entry', routes: [
-    GoRoute(path: '/finance', builder: (_, _) => const Scaffold(body: Text('Synthetic finance destination'))),
-    GoRoute(path: '/finance/quick-entry', builder: (_, _) => const FinanceQuickEntryScreen()),
-  ]);
-  addTearDown(router.dispose);
-  await tester.pumpWidget(ProviderScope(
-    overrides: [
-      currencySymbolProvider.overrideWith((_) async => r'$'),
-      financeEntryServiceProvider.overrideWithValue(service),
-      todayTransactionsProvider.overrideWith((_) async => const <FinanceTransactionData>[]),
+  final router = GoRouter(
+    initialLocation: '/finance/quick-entry',
+    routes: [
+      GoRoute(
+        path: '/finance',
+        builder: (_, _) =>
+            const Scaffold(body: Text('Synthetic finance destination')),
+      ),
+      GoRoute(
+        path: '/finance/quick-entry',
+        builder: (_, _) => const FinanceQuickEntryScreen(),
+      ),
     ],
-    child: MaterialApp.router(
-      locale: const Locale('en'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      routerConfig: router,
+  );
+  addTearDown(router.dispose);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        currencySymbolProvider.overrideWith((_) async => r'$'),
+        financeEntryServiceProvider.overrideWithValue(service),
+        todayTransactionsProvider.overrideWith(
+          (_) async => const <FinanceTransactionData>[],
+        ),
+      ],
+      child: MaterialApp.router(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
     ),
-  ));
+  );
   await tester.pump(const Duration(milliseconds: 50));
 }
 
@@ -84,74 +108,100 @@ Future<void> _save(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('overflowing real keypad draft is rejected before record and becomes saveable after correction', (tester) async {
-    final hive = <DailyFinanceEntry>[];
-    final drift = <FinanceTransaction>[];
-    final service = _ObservedEntries(hive, drift);
-    await _mount(tester, service);
-    final context = tester.element(find.byType(FinanceQuickEntryScreen));
-    final invalid = AppLocalizations.of(context)!.financeEntryInvalidAmountSnack;
-    final overflow = List<String>.filled(310, '9').join();
-    expect(double.tryParse('$overflow.0'), double.infinity,
-        reason: 'The fixture must reach the nonfinite parse boundary.');
-    for (var i = 0; i < overflow.length; i++) {
-      await _key(tester, '9');
-    }
-    expect(find.text(overflow), findsOneWidget);
-    await _save(tester);
-    expect(find.widgetWithText(SnackBar, invalid), findsOneWidget);
-    expect(find.byType(FinanceQuickEntryScreen), findsOneWidget);
-    expect(find.text(overflow), findsOneWidget, reason: 'Invalid draft stays editable.');
-    expect(service.recordCalls, 0, reason: 'UI must reject before reaching the service.');
-    expect(hive, isEmpty);
-    expect(drift, isEmpty);
+  testWidgets(
+    'overflowing real keypad draft is rejected before record and becomes saveable after correction',
+    (tester) async {
+      final hive = <DailyFinanceEntry>[];
+      final drift = <FinanceTransaction>[];
+      final service = _ObservedEntries(hive, drift);
+      await _mount(tester, service);
+      final context = tester.element(find.byType(FinanceQuickEntryScreen));
+      final invalid = AppLocalizations.of(
+        context,
+      )!.financeEntryInvalidAmountSnack;
+      final overflow = List<String>.filled(310, '9').join();
+      expect(
+        double.tryParse('$overflow.0'),
+        double.infinity,
+        reason: 'The fixture must reach the nonfinite parse boundary.',
+      );
+      for (var i = 0; i < overflow.length; i++) {
+        await _key(tester, '9');
+      }
+      expect(find.text(overflow), findsOneWidget);
+      await _save(tester);
+      expect(find.widgetWithText(SnackBar, invalid), findsOneWidget);
+      expect(find.byType(FinanceQuickEntryScreen), findsOneWidget);
+      expect(
+        find.text(overflow),
+        findsOneWidget,
+        reason: 'Invalid draft stays editable.',
+      );
+      expect(
+        service.recordCalls,
+        0,
+        reason: 'UI must reject before reaching the service.',
+      );
+      expect(hive, isEmpty);
+      expect(drift, isEmpty);
 
-    // No new arbitrary length/maximum rule: two real backspaces turn 310
-    // nines into a finite 308-digit value, which the prior contract permits.
-    await _key(tester, '⌫');
-    await _key(tester, '⌫');
-    final corrected = double.parse('${List<String>.filled(308, '9').join()}.0');
-    expect(corrected.isFinite, isTrue);
-    await _save(tester);
-    expect(service.recordCalls, 1);
-    expect(hive.single.amount, corrected);
-    expect(drift.single.amount, corrected);
-    expect(hive.single.id, drift.single.id);
-    expect(find.byType(FinanceQuickEntryScreen), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
+      // No new arbitrary length/maximum rule: two real backspaces turn 310
+      // nines into a finite 308-digit value, which the prior contract permits.
+      await _key(tester, '⌫');
+      await _key(tester, '⌫');
+      final corrected = double.parse(
+        '${List<String>.filled(308, '9').join()}.0',
+      );
+      expect(corrected.isFinite, isTrue);
+      await _save(tester);
+      expect(service.recordCalls, 1);
+      expect(hive.single.amount, corrected);
+      expect(drift.single.amount, corrected);
+      expect(hive.single.id, drift.single.id);
+      expect(find.byType(FinanceQuickEntryScreen), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('empty zero keypad draft retains the existing rejection before record', (tester) async {
-    final hive = <DailyFinanceEntry>[];
-    final drift = <FinanceTransaction>[];
-    final service = _ObservedEntries(hive, drift);
-    await _mount(tester, service);
-    final context = tester.element(find.byType(FinanceQuickEntryScreen));
-    final invalid = AppLocalizations.of(context)!.financeEntryInvalidAmountSnack;
-    await _save(tester);
-    expect(find.widgetWithText(SnackBar, invalid), findsOneWidget);
-    expect(service.recordCalls, 0);
-    expect(hive, isEmpty);
-    expect(drift, isEmpty);
-    expect(tester.takeException(), isNull);
-  });
+  testWidgets(
+    'empty zero keypad draft retains the existing rejection before record',
+    (tester) async {
+      final hive = <DailyFinanceEntry>[];
+      final drift = <FinanceTransaction>[];
+      final service = _ObservedEntries(hive, drift);
+      await _mount(tester, service);
+      final context = tester.element(find.byType(FinanceQuickEntryScreen));
+      final invalid = AppLocalizations.of(
+        context,
+      )!.financeEntryInvalidAmountSnack;
+      await _save(tester);
+      expect(find.widgetWithText(SnackBar, invalid), findsOneWidget);
+      expect(service.recordCalls, 0);
+      expect(hive, isEmpty);
+      expect(drift, isEmpty);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('finite keypad amount keeps its existing two-decimal and currency display contract', (tester) async {
-    final hive = <DailyFinanceEntry>[];
-    final drift = <FinanceTransaction>[];
-    final service = _ObservedEntries(hive, drift);
-    await _mount(tester, service);
-    expect(find.text(r'$'), findsWidgets);
-    for (final digit in ['1', '2', '.', '3', '4', '5']) {
-      await _key(tester, digit);
-    }
-    // The existing keypad ignores a third fractional digit; this guard does
-    // not introduce rounding, locale reparsing or currency conversion.
-    await _save(tester);
-    expect(service.recordCalls, 1);
-    expect(hive.single.amount, 12.34);
-    expect(drift.single.amount, 12.34);
-    expect(hive.single.id, drift.single.id);
-    expect(tester.takeException(), isNull);
-  });
+  testWidgets(
+    'finite keypad amount keeps its existing two-decimal and currency display contract',
+    (tester) async {
+      final hive = <DailyFinanceEntry>[];
+      final drift = <FinanceTransaction>[];
+      final service = _ObservedEntries(hive, drift);
+      await _mount(tester, service);
+      expect(find.text(r'$'), findsWidgets);
+      for (final digit in ['1', '2', '.', '3', '4', '5']) {
+        await _key(tester, digit);
+      }
+      // The existing keypad ignores a third fractional digit; this guard does
+      // not introduce rounding, locale reparsing or currency conversion.
+      await _save(tester);
+      expect(service.recordCalls, 1);
+      expect(hive.single.amount, 12.34);
+      expect(drift.single.amount, 12.34);
+      expect(hive.single.id, drift.single.id);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

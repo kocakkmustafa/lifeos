@@ -5,7 +5,13 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'app_localizations_ar.dart';
+import 'app_localizations_de.dart';
 import 'app_localizations_en.dart';
+import 'app_localizations_es.dart';
+import 'app_localizations_fr.dart';
+import 'app_localizations_ja.dart';
+import 'app_localizations_pt.dart';
 import 'app_localizations_tr.dart';
 
 // ignore_for_file: type=lint
@@ -94,7 +100,15 @@ abstract class AppLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
+    Locale('de'),
     Locale('en'),
+    Locale('es'),
+    Locale('es', '419'),
+    Locale('fr'),
+    Locale('ja'),
+    Locale('pt'),
+    Locale('pt', 'BR'),
     Locale('tr'),
   ];
 
@@ -603,7 +617,7 @@ abstract class AppLocalizations {
   /// No description provided for @restoreCompleted.
   ///
   /// In en, this message translates to:
-  /// **'Restore completed.'**
+  /// **'Restore requested. Access appears after purchase verification. If nothing changes, check the account used in your store.'**
   String get restoreCompleted;
 
   /// No description provided for @subscriptionActivated.
@@ -2007,7 +2021,7 @@ abstract class AppLocalizations {
   /// No description provided for @brainZReportDisclaimer.
   ///
   /// In en, this message translates to:
-  /// **'Captured data stays on your device. Suggestions are for information only; not diagnostic or investment advice.'**
+  /// **'Suggestions are for information only; not diagnostic or investment advice.'**
   String get brainZReportDisclaimer;
 
   /// No description provided for @brainCycleOptInQuestion.
@@ -20761,7 +20775,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalTermsUpdatedDate.
   ///
   /// In en, this message translates to:
-  /// **'26 August 2026'**
+  /// **'20 October 2026'**
   String get legalTermsUpdatedDate;
 
   /// No description provided for @legalTermsContact.
@@ -20809,13 +20823,13 @@ abstract class AppLocalizations {
   /// No description provided for @legalTermsS3P2.
   ///
   /// In en, this message translates to:
-  /// **'Subscriptions renew automatically through your App Store / Google Play account. Unless you cancel at least 24 hours before renewal, you will be charged for the next period.'**
+  /// **'Subscriptions renew automatically under the price, billing period and renewal terms shown by your store. Manage or cancel renewal before the next billing date according to that store’s terms. Uninstalling LifeOS or deleting your LifeOS account does not automatically cancel a store subscription.'**
   String get legalTermsS3P2;
 
   /// No description provided for @legalTermsS3P3.
   ///
   /// In en, this message translates to:
-  /// **'Cancellation: you can cancel anytime via App Store → Settings → Subscriptions or Google Play → Subscriptions.'**
+  /// **'Use the store where you purchased to manage your subscription or request a refund. Apple: https://support.apple.com/118428 and https://support.apple.com/118223. Google Play: https://support.google.com/googleplay/answer/7018481 and https://support.google.com/googleplay/answer/2479637. Refund eligibility and cancellation rules vary by country or region. Your mandatory statutory rights remain unaffected.'**
   String get legalTermsS3P3;
 
   /// No description provided for @legalTermsS4Heading.
@@ -22395,6 +22409,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The previous result for this text is unknown, so it cannot be sent again. Your text is kept. Contact support for a review or add the record manually.'**
   String get aiGatewayNotRetryable;
+
+  /// No description provided for @supportSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Support summary'**
+  String get supportSummaryTitle;
+
+  /// No description provided for @supportSummaryDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the summary before copying. It includes app and build version, operating system, UTC generation time, data schema version and saved sync status codes. Missing values stay unknown. Logs and personal content are excluded. Nothing is sent automatically.'**
+  String get supportSummaryDescription;
+
+  /// No description provided for @supportSummaryGenerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create summary'**
+  String get supportSummaryGenerate;
+
+  /// No description provided for @supportSummaryRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh summary'**
+  String get supportSummaryRefresh;
+
+  /// No description provided for @supportSummaryCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy summary'**
+  String get supportSummaryCopy;
+
+  /// No description provided for @supportSummaryCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary copied'**
+  String get supportSummaryCopied;
+
+  /// No description provided for @supportSummaryCopyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t copy the summary. Try again.'**
+  String get supportSummaryCopyFailed;
+
+  /// No description provided for @supportSummaryGenerateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t create the summary. Try again.'**
+  String get supportSummaryGenerateFailed;
+
+  /// No description provided for @legalPrivacyS4P2.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice journaling and Z-Report may use system speech recognition. Depending on your device, operating system and settings, the speech service provider may process audio over a network. Availability and processing entirely on your device are not guaranteed. You can choose to type instead.'**
+  String get legalPrivacyS4P2;
 }
 
 class _AppLocalizationsDelegate
@@ -22407,18 +22475,58 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'tr'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'ar',
+    'de',
+    'en',
+    'es',
+    'fr',
+    'ja',
+    'pt',
+    'tr',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when language+country codes are specified.
+  switch (locale.languageCode) {
+    case 'es':
+      {
+        switch (locale.countryCode) {
+          case '419':
+            return AppLocalizationsEs419();
+        }
+        break;
+      }
+    case 'pt':
+      {
+        switch (locale.countryCode) {
+          case 'BR':
+            return AppLocalizationsPtBr();
+        }
+        break;
+      }
+  }
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'ar':
+      return AppLocalizationsAr();
+    case 'de':
+      return AppLocalizationsDe();
     case 'en':
       return AppLocalizationsEn();
+    case 'es':
+      return AppLocalizationsEs();
+    case 'fr':
+      return AppLocalizationsFr();
+    case 'ja':
+      return AppLocalizationsJa();
+    case 'pt':
+      return AppLocalizationsPt();
     case 'tr':
       return AppLocalizationsTr();
   }

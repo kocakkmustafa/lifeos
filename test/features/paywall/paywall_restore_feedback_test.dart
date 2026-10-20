@@ -186,9 +186,9 @@ class _Fixture {
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(
-          textScaler: TextScaler.linear(scale),
-        ),
+        data: MediaQuery.of(
+          context,
+        ).copyWith(textScaler: TextScaler.linear(scale)),
         child: child!,
       ),
       home: Scaffold(
@@ -241,7 +241,10 @@ Future<_Fixture> _mount(
   expect(fixture.labels.localeName, localeCase.localeName);
   expect(Localizations.localeOf(context), localeCase.locale);
   expect(Directionality.of(context), localeCase.direction);
-  expect(MediaQuery.textScalerOf(context).scale(10), closeTo(10 * scale, 0.001));
+  expect(
+    MediaQuery.textScalerOf(context).scale(10),
+    closeTo(10 * scale, 0.001),
+  );
   expect(fixture.labels.close, localeCase.close);
   expect(fixture.navigatorKey.currentState!.canPop(), isTrue);
   expect(fixture.returnedToOrigin, isFalse);
@@ -287,10 +290,12 @@ Future<void> _semanticsTap(WidgetTester tester, SemanticsNode node) async {
 }
 
 Future<void> _reveal(WidgetTester tester, Finder target) async {
-  final scrollable = find.descendant(
-    of: find.byType(PaywallScreen),
-    matching: find.byType(Scrollable),
-  ).first;
+  final scrollable = find
+      .descendant(
+        of: find.byType(PaywallScreen),
+        matching: find.byType(Scrollable),
+      )
+      .first;
   // A prior assertion may have scrolled beyond a lazily built target. Start
   // at the beginning so this helper works in both directions across cases.
   tester.state<ScrollableState>(scrollable).position.jumpTo(0);
@@ -306,16 +311,19 @@ Future<void> _expectPurchaseUnavailable(
   _Fixture fixture,
 ) async {
   await _reveal(tester, find.byKey(_purchaseKey));
-  expect(tester.widget<FilledButton>(find.byKey(_purchaseKey)).onPressed, isNull);
-  _expectButton(
-    _buttonNode(tester, fixture.labels.pw2GoPro),
-    enabled: false,
+  expect(
+    tester.widget<FilledButton>(find.byKey(_purchaseKey)).onPressed,
+    isNull,
   );
+  _expectButton(_buttonNode(tester, fixture.labels.pw2GoPro), enabled: false);
   fixture.service.expectNoOtherServiceCalls();
 }
 
 void _expectSensitiveMarkerAbsent(WidgetTester tester) {
-  expect(find.textContaining(_sensitiveMarker, findRichText: true), findsNothing);
+  expect(
+    find.textContaining(_sensitiveMarker, findRichText: true),
+    findsNothing,
+  );
   for (final node in _accessibleNodes(tester)) {
     final data = node.getSemanticsData();
     expect(data.label, isNot(contains(_sensitiveMarker)));
@@ -377,7 +385,10 @@ void main() {
       await tester.pump();
       expect(fixture.service.requests, hasLength(1));
       expect(fixture.service.requests.single.isCompleted, isFalse);
-      expect(tester.widget<TextButton>(_restoreButton(fixture)).onPressed, isNull);
+      expect(
+        tester.widget<TextButton>(_restoreButton(fixture)).onPressed,
+        isNull,
+      );
       _expectButton(
         _buttonNode(tester, fixture.labels.restorePurchases),
         enabled: false,
@@ -392,7 +403,10 @@ void main() {
       fixture.service.requests.single.complete();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 250));
-      expect(tester.widget<TextButton>(_restoreButton(fixture)).onPressed, isNotNull);
+      expect(
+        tester.widget<TextButton>(_restoreButton(fixture)).onPressed,
+        isNotNull,
+      );
       _expectButton(
         _buttonNode(tester, fixture.labels.restorePurchases),
         enabled: true,
@@ -426,45 +440,55 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('$language error is generic, excludes private text and retries', (
-      tester,
-    ) async {
-      final fixture = await _mount(tester, localeCase);
-      await tester.tap(_restoreButton(fixture));
-      await tester.pump();
-      expect(fixture.service.requests, hasLength(1));
-      fixture.service.requests.single.completeError(
-        StateError('$_sensitiveMarker receipt/token diagnostic'),
-      );
-      await tester.pump();
-      final safeError = fixture.labels.miscPaywallRestoreFailed(
-        fixture.labels.genericError,
-      );
-      await _reveal(tester, find.text(safeError));
-      expect(find.text(safeError), findsOneWidget);
-      expect(find.byType(SnackBar), findsNothing);
-      _expectSensitiveMarkerAbsent(tester);
-      _expectNoSuccessClaim(tester, fixture);
-      _expectButton(
-        _buttonNode(tester, fixture.labels.restorePurchases),
-        enabled: true,
-      );
-      await tester.tap(_restoreButton(fixture));
-      await tester.pump();
-      expect(fixture.service.requests, hasLength(2));
-      expect(find.text(safeError), findsNothing);
-      expect(tester.widget<TextButton>(_restoreButton(fixture)).onPressed, isNull);
-      fixture.service.requests[1].complete();
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 250));
-      expect(find.text(localeCase.requestedCopy).hitTestable(), findsOneWidget);
-      expect(tester.widget<TextButton>(_restoreButton(fixture)).onPressed, isNotNull);
-      _expectSensitiveMarkerAbsent(tester);
-      _expectNoSuccessClaim(tester, fixture);
-      await _expectPurchaseUnavailable(tester, fixture);
-      fixture.service.expectNoOtherServiceCalls();
-      expect(tester.takeException(), isNull);
-    });
+    testWidgets(
+      '$language error is generic, excludes private text and retries',
+      (tester) async {
+        final fixture = await _mount(tester, localeCase);
+        await tester.tap(_restoreButton(fixture));
+        await tester.pump();
+        expect(fixture.service.requests, hasLength(1));
+        fixture.service.requests.single.completeError(
+          StateError('$_sensitiveMarker receipt/token diagnostic'),
+        );
+        await tester.pump();
+        final safeError = fixture.labels.miscPaywallRestoreFailed(
+          fixture.labels.genericError,
+        );
+        await _reveal(tester, find.text(safeError));
+        expect(find.text(safeError), findsOneWidget);
+        expect(find.byType(SnackBar), findsNothing);
+        _expectSensitiveMarkerAbsent(tester);
+        _expectNoSuccessClaim(tester, fixture);
+        _expectButton(
+          _buttonNode(tester, fixture.labels.restorePurchases),
+          enabled: true,
+        );
+        await tester.tap(_restoreButton(fixture));
+        await tester.pump();
+        expect(fixture.service.requests, hasLength(2));
+        expect(find.text(safeError), findsNothing);
+        expect(
+          tester.widget<TextButton>(_restoreButton(fixture)).onPressed,
+          isNull,
+        );
+        fixture.service.requests[1].complete();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 250));
+        expect(
+          find.text(localeCase.requestedCopy).hitTestable(),
+          findsOneWidget,
+        );
+        expect(
+          tester.widget<TextButton>(_restoreButton(fixture)).onPressed,
+          isNotNull,
+        );
+        _expectSensitiveMarkerAbsent(tester);
+        _expectNoSuccessClaim(tester, fixture);
+        await _expectPurchaseUnavailable(tester, fixture);
+        fixture.service.expectNoOtherServiceCalls();
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     for (final failsLate in [false, true]) {
       final outcome = failsLate ? 'failure' : 'success';
@@ -477,10 +501,7 @@ void main() {
         expect(fixture.service.requests, hasLength(1));
         expect(fixture.service.requests.single.isCompleted, isFalse);
         _expectCloseTarget(tester, fixture);
-        await _semanticsTap(
-          tester,
-          _buttonNode(tester, localeCase.close),
-        );
+        await _semanticsTap(tester, _buttonNode(tester, localeCase.close));
         _expectReturned(tester, fixture);
         if (failsLate) {
           fixture.service.requests.single.completeError(
@@ -495,7 +516,11 @@ void main() {
         expect(find.byType(SnackBar), findsNothing);
         expect(find.text(localeCase.requestedCopy), findsNothing);
         expect(
-          find.text(fixture.labels.miscPaywallRestoreFailed(fixture.labels.genericError)),
+          find.text(
+            fixture.labels.miscPaywallRestoreFailed(
+              fixture.labels.genericError,
+            ),
+          ),
           findsNothing,
         );
         _expectSensitiveMarkerAbsent(tester);

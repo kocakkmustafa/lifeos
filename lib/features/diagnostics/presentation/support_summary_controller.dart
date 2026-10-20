@@ -16,7 +16,8 @@ final class SupportSummaryState {
 
 /// Production controller. Construction/preview never invoke clipboard writes.
 /// The UI alone invokes copyPreview after an explicit tap on Copy summary.
-final class SupportSummaryController extends StateNotifier<SupportSummaryState> {
+final class SupportSummaryController
+    extends StateNotifier<SupportSummaryState> {
   SupportSummaryController({
     required SupportSummaryFields Function() read,
     required SupportOsFamily Function() osFamily,
