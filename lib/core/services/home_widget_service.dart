@@ -1,3 +1,4 @@
+import 'package:lifeos/core/localization/stored_locale.dart';
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
@@ -53,13 +54,13 @@ class HomeWidgetService {
       final active = await _routines.listActive();
       final done = await _routines.countCompletedOn(now);
       final planned = active.length;
-      final localeCode = PlatformDispatcher.instance.locale.languageCode;
+      final localeCode = storedOrDeviceLocale(PlatformDispatcher.instance.locales).toLanguageTag();
 
       final summary = planned == 0
           ? widgetEmptyLine(localeCode)
           : widgetSummaryLine(
               done: done, planned: planned, localeCode: localeCode);
-      final dateLabel = DateFormat('dd.MM').format(now);
+      final dateLabel = DateFormat.MMMd(localeCode).format(now);
 
       await HomeWidget.saveWidgetData<String>('summary', summary);
       await HomeWidget.saveWidgetData<String>('date', dateLabel);

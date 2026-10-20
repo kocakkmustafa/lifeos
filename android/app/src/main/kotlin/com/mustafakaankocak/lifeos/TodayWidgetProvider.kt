@@ -14,8 +14,8 @@ import java.util.Locale
  * Veri Flutter tarafından `home_widget` paketi üzerinden SharedPreferences'a
  * yazılır (bkz. `lib/core/services/home_widget_service.dart`): `summary`
  * (örn. "Bugün 3/5 rutin") ve `date` (örn. "24.07"). Bu sınıf yalnız o
- * veriyi okuyup RemoteViews'a basar — hesaplama/lokalize metin üretimi hep
- * Dart tarafında (`lib/domain/compute/widget_summary.dart`).
+ * veriyi okuyup RemoteViews'a basar. Normal özet Dart'ta üretilir; yalnız
+ * paylaşılan özet yokken aşağıdaki yedek metin OS dilini kullanır.
  *
  * `summary` verisi henüz hiç yazılmadıysa (widget uygulama hiç açılmadan
  * ana ekrana eklendiyse) yedek metin cihazın sistem diline göre seçilir —
@@ -31,10 +31,18 @@ class TodayWidgetProvider : HomeWidgetProvider() {
         appWidgetIds: IntArray,
         widgetData: SharedPreferences,
     ) {
-        val fallbackSummary = if (Locale.getDefault().language == "tr") {
-            "Bugün planlı rutin yok"
-        } else {
-            "No routines planned today"
+        // OS-process fallback only; an existing shared summary is unchanged.
+        // Flutter locale overrides refresh the snapshot through the app.
+        val fallbackSummary = when (Locale.getDefault().language) {
+            "tr" -> "Bugün planlı rutin yok"
+            "en" -> "No routines planned today"
+            "es" -> "No hay rutinas planeadas para hoy"
+            "pt" -> "Nenhuma rotina planejada hoje"
+            "de" -> "Heute keine Routinen geplant"
+            "fr" -> "Aucune routine prévue aujourd’hui"
+            "ja" -> "今日のルーティンの予定はありません"
+            "ar" -> "لا توجد روتينات مخططة اليوم"
+            else -> "No routines planned today"
         }
 
         appWidgetIds.forEach { widgetId ->

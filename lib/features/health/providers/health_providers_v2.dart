@@ -1,4 +1,7 @@
-import 'dart:ui' show Locale, PlatformDispatcher;
+import 'package:lifeos/core/localization/app_locale.dart';
+import 'package:lifeos/core/localization/locale_preferences.dart';
+import 'package:lifeos/core/localization/stored_locale.dart';
+import 'dart:ui' show PlatformDispatcher;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -35,20 +38,13 @@ import 'package:lifeos/features/health/domain/services/impact_estimator/impact_e
 
 // ─── Context-free localization ───────────────────────────────────────────────
 
-/// Resolves [AppLocalizations] without a [BuildContext].
-///
-/// Health insight/screening services run outside the widget tree (inside
-/// providers), so there is no context. The app follows the system locale, so we
-/// resolve the platform locale to one of the supported locales and fall back to
-/// English when there is no match. Established pattern (see
-/// RoutineNotificationService).
-AppLocalizations _l10nForSystemLocale() {
-  final sys = PlatformDispatcher.instance.locale;
-  final match = AppLocalizations.supportedLocales.firstWhere(
-    (l) => l.languageCode == sys.languageCode,
-    orElse: () => const Locale('en'),
-  );
-  return lookupAppLocalizations(match);
+/// Providers rebuild localized insight copy when the UI preference changes.
+AppLocalizations _l10nForCurrentLocale(Ref ref) {
+  final preferred = ref.watch(localePreferencesProvider).locale ??
+      storedOrDeviceLocale(PlatformDispatcher.instance.locales);
+  return lookupAppLocalizations(AppLocale.resolve(
+    [preferred], AppLocalizations.supportedLocales,
+  ));
 }
 
 // ─── Health Dashboard (ViewModel) ──────────────────────────────────────────────
@@ -611,7 +607,7 @@ final impactEstimations7DayProvider =
 // ─── Evidence-Based Insights ─────────────────────────────────────────────────
 
 final healthInsightsProvider = FutureProvider<List<HealthInsight>>((ref) async {
-  final l10n = _l10nForSystemLocale();
+  final l10n = _l10nForCurrentLocale(ref);
   final healthScore = await ref.watch(evidenceBasedHealthScoreProvider.future);
   final sleepDurations = await ref.watch(sleepDurationsProvider.future);
   final sleepDebt = SleepScoreService.computeSleepDebt(sleepDurations);
@@ -897,7 +893,7 @@ final preventiveRemindersProvider = Provider<List<PreventiveReminder>>((ref) {
   final profile = ref.watch(_healthUserProfileProvider).value;
   if (profile == null) return const [];
   return PreventiveScreeningService.generateReminders(
-    l10n: _l10nForSystemLocale(),
+    l10n: _l10nForCurrentLocale(ref),
     age: profile.age,
   );
 });

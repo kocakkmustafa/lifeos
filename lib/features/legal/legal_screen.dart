@@ -126,7 +126,7 @@ LegalDoc privacyDocument(AppLocalizations l10n) => LegalDoc(
     ),
     LegalSection(
       heading: l10n.legalPrivacyS4Heading,
-      paragraphs: [l10n.legalPrivacyS4P1],
+      paragraphs: [l10n.legalPrivacyS4P1, l10n.legalPrivacyS4P2],
     ),
     LegalSection(
       heading: l10n.legalPrivacyS5Heading,

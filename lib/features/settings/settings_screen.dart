@@ -1,3 +1,4 @@
+import 'package:lifeos/features/settings/language_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -59,6 +60,8 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: 10),
           Text(l10n.v6AppearanceTitle, style: LifeType.sectionLabel(context)),
           const SizedBox(height: 10),
+          const LanguageControls(),
+          const SizedBox(height: 16),
           const AppearanceControls(),
           const SizedBox(height: 16),
           // LIFEOS-P0-05: the production consumer of isEntitlementVerified.

@@ -5,6 +5,7 @@
 
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/shared/design/aurora_glass.dart';
@@ -36,7 +37,7 @@ class PillNav extends StatelessWidget {
         children: List<Widget>.generate(items.length, (i) {
           final active = i == selectedIndex;
           return Padding(
-            padding: EdgeInsets.only(right: i == items.length - 1 ? 0 : 6),
+            padding: EdgeInsetsDirectional.only(end: i == items.length - 1 ? 0 : 6),
             child: _PillButton(
               label: items[i],
               active: active,
@@ -54,36 +55,42 @@ class _PillButton extends StatelessWidget {
   final bool active;
   final VoidCallback onTap;
 
-  const _PillButton({
-    required this.label,
-    required this.active,
-    required this.onTap,
-  });
+  const _PillButton({required this.label, required this.active, required this.onTap});
 
   @override
-  Widget build(BuildContext context) {
-    return Material(
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    selected: active,
+    label: label,
+    onTap: onTap,
+    excludeSemantics: true,
+    child: Material(
       color: active ? LifePalette.of(context).inkPrimary : Colors.transparent,
       borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
       child: InkWell(
         borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Text(
-            label,
-            style: LifeType.body(context).copyWith(
-              fontSize: 13,
-              color: active
-                  ? LifePalette.of(context).bgPrimary
-                  : LifePalette.of(context).inkSecondary,
-              fontWeight: active ? FontWeight.w600 : FontWeight.w400,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Text(
+                label,
+                style: LifeType.body(context).copyWith(
+                  fontSize: 13,
+                  color: active ? LifePalette.of(context).bgPrimary : LifePalette.of(context).inkSecondary,
+                  fontWeight: active ? FontWeight.w600 : FontWeight.w400,
+                ),
+              ),
             ),
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
 }
 
 // ── SyncBadge ──────────────────────────────────────────────────────
@@ -972,7 +979,7 @@ class LifeBottomTabBar extends StatelessWidget {
                       ? Duration.zero
                       : const Duration(milliseconds: 280),
                   curve: Curves.easeOutCubic,
-                  alignment: Alignment(-1 + 2 * index / (items.length - 1), 0),
+                  alignment: AlignmentDirectional(-1 + 2 * index / (items.length - 1), 0),
                   child: SizedBox(
                     width: constraints.maxWidth / items.length,
                     height: height,
@@ -1070,19 +1077,15 @@ class LifeTopBar extends StatelessWidget implements PreferredSizeWidget {
         child: Row(
           children: [
             if (canPop) ...[
-              InkWell(
-                onTap: () => Navigator.of(context).maybePop(),
-                borderRadius: BorderRadius.circular(20),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 4,
-                    vertical: 6,
-                  ),
-                  child: Icon(
-                    Icons.arrow_back_ios_new,
-                    size: 16,
-                    color: LifePalette.of(context).inkPrimary,
-                  ),
+              IconButton(
+                tooltip: AppLocalizations.of(context)?.backFabLabel ??
+                    MaterialLocalizations.of(context).backButtonTooltip,
+                onPressed: () => Navigator.of(context).maybePop(),
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                icon: Icon(
+                  Icons.arrow_back_ios_new,
+                  size: 16,
+                  color: LifePalette.of(context).inkPrimary,
                 ),
               ),
               const SizedBox(width: 8),

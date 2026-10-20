@@ -82,9 +82,9 @@ void main() {
   }
 
   test('an unshipped locale is not guessed', () {
-    expect(parseFinanceAmount('1.50', locale: 'fr'), isNull);
+    expect(parseFinanceAmount('1.50', locale: 'ru'), isNull);
     expect(
-      () => formatFinanceAmountInput(1.5, locale: 'fr'),
+      () => formatFinanceAmountInput(1.5, locale: 'ru'),
       throwsArgumentError,
     );
   });

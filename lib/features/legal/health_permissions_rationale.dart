@@ -1,3 +1,4 @@
+import 'package:lifeos/core/localization/app_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -14,7 +15,8 @@ class HealthPermissionsRationaleApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
     debugShowCheckedModeBanner: false,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
+    supportedLocales: AppLocale.supported,
+      localeListResolutionCallback: AppLocale.resolve,
     theme: buildAppTheme(),
     darkTheme: buildAppTheme(brightness: Brightness.dark),
     highContrastTheme: buildAppTheme(highContrast: true),

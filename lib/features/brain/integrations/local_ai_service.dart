@@ -86,8 +86,10 @@ abstract class LocalAiService {
     Map<String, Object?> jsonSchema,
   );
 
-  /// Ses → metin. Birincil yol platform STT (cihazda, ücretsiz, Türkçe);
-  /// uzun rapor Gemma 4 native ses.
+  /// Audio -> text for a capable local model. Optional [locale] is a BCP47
+  /// language hint (callers pass the app's Locale.toLanguageTag()); it is not
+  /// an OS recognizer locale ID or proof of per-language model capability.
+  /// Platform speech recognition belongs to VoiceRecordingService separately.
   Future<String> transcribe(String audioPath, {String locale = 'tr-TR'});
 
   /// Yemek fotoğrafı → SADECE 'yemek-sınıfı + porsiyon-kategorisi' (kaba,

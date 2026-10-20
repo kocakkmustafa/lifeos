@@ -1,5 +1,7 @@
+import 'package:lifeos/core/localization/app_locale.dart';
+import 'package:lifeos/core/localization/stored_locale.dart';
 import 'dart:convert';
-import 'dart:ui' show Color, Locale, PlatformDispatcher;
+import 'dart:ui' show Color, PlatformDispatcher;
 
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:drift/drift.dart' show OrderingTerm;
@@ -165,18 +167,11 @@ class AwesomeRoutineNotificationService
   /// sigorta tarihi sabahı).
   static const _assetDueNotifId = 900005;
 
-  /// Bildirim copy'si için l10n. Uygulama sistem dilini takip eder ve bu
-  /// serviste BuildContext yok → sistem locale'ini desteklenen 10 dile
-  /// çözüp `lookupAppLocalizations` kullanırız (eşleşme yoksa İngilizce).
-  /// Eski hâli hardcoded Türkçeydi — diğer 9 locale için i18n hatasıydı.
-  static AppLocalizations _l10n() {
-    final sys = PlatformDispatcher.instance.locale;
-    final match = AppLocalizations.supportedLocales.firstWhere(
-      (l) => l.languageCode == sys.languageCode,
-      orElse: () => const Locale('en'),
-    );
-    return lookupAppLocalizations(match);
-  }
+  /// Context-free copy follows the stored UI override, then the device.
+  static AppLocalizations _l10n() => lookupAppLocalizations(AppLocale.resolve(
+    [storedOrDeviceLocale(PlatformDispatcher.instance.locales)],
+    AppLocalizations.supportedLocales,
+  ));
 
   /// Faz 1.8: hatırlatma gövdesi mentor personasının sesinden gelir —
   /// bildirim "sistemden" değil karakterden gelince ton suçlamasız

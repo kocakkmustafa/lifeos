@@ -1,5 +1,6 @@
 arb-dir: lib/l10n
-# Release ships only complete English and Turkish translations. Unsupported
-# device languages fall back to English; do not add partial locale ARBs here.
+# Eight product variants are declared by AppLocale.supported. The es/pt base
+# ARBs are exact derived internal fallbacks required by Flutter gen-l10n.
+# Regional variants retain es-419/pt-BR in Intl and in the product language list.
 template-arb-file: app_en.arb
 output-localization-file: app_localizations.dart

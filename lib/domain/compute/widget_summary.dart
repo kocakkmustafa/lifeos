@@ -1,36 +1,69 @@
-/// v2 L9.2 — Android ana ekran widget'ının özet satırını üreten SAF Dart
-/// katmanı. Widget native (Kotlin RemoteViews) render edildiği için Flutter
-/// `AppLocalizations`'a erişemez; bu yüzden metin burada, Dart tarafında,
-/// sistem diline göre üretilip `HomeWidgetService` aracılığıyla native'e
-/// data olarak geçirilir (bkz. `lib/core/services/home_widget_service.dart`).
-///
-/// Yalnız TR/EN ayrımı yapılır — desteklenen diğer 8 dil (LifeOS toplam
-/// 10 dil destekler) EN'e düşer; widget metni bir özet satırı olduğundan
-/// bu basitleştirme kabul edilebilir (tam i18n paritesi Flutter tarafının
-/// sorumluluğunda kalır).
+/// Context-free copy sent to the native home-screen widget.
+/// This pure Dart domain module does not import Flutter/AppLocalizations.
+/// Locale selection (stored override/device) belongs to the service caller.
 library;
 
-/// "Bugün 3/5 rutin" / "Today 3/5 routines" biçiminde tek satırlık özet.
-///
-/// [done] bugün tamamlanan (DISTINCT) rutin sayısı, [planned] bugün için
-/// gösterilen aktif rutin sayısı. [localeCode] `Localizations.localeOf`'un
-/// `languageCode`'u ile aynı formatta beklenir ('tr', 'en', 'de', ...).
+typedef _WidgetCopy = ({String summary, String empty});
+
+const Map<String, _WidgetCopy> _widgetCopy = {
+  'tr': (
+    summary: 'Bugün {done}/{planned} rutin',
+    empty: 'Bugün planlı rutin yok',
+  ),
+  'en': (
+    summary: 'Today {done}/{planned} routines',
+    empty: 'No routines planned today',
+  ),
+  'es-419': (
+    summary: 'Hoy {done}/{planned} rutinas',
+    empty: 'No hay rutinas planeadas para hoy',
+  ),
+  'pt-BR': (
+    summary: 'Hoje {done}/{planned} rotinas',
+    empty: 'Nenhuma rotina planejada hoje',
+  ),
+  'de': (
+    summary: 'Heute {done}/{planned} Routinen',
+    empty: 'Heute keine Routinen geplant',
+  ),
+  'fr': (
+    summary: 'Aujourd’hui {done}/{planned} routines',
+    empty: 'Aucune routine prévue aujourd’hui',
+  ),
+  'ja': (
+    summary: '今日のルーティン {done}/{planned}',
+    empty: '今日のルーティンの予定はありません',
+  ),
+  'ar': (
+    summary: 'روتينات اليوم {done}/{planned}',
+    empty: 'لا توجد روتينات مخططة اليوم',
+  ),
+};
+
+/// Normalize the approved variants without introducing a Flutter dependency.
+/// Bare/device Spanish and Portuguese use the shipped es-419 and pt-BR copy.
+String _widgetTag(String localeCode) =>
+    switch (localeCode.replaceAll('_', '-').split('-').first.toLowerCase()) {
+      'tr' => 'tr',
+      'es' => 'es-419',
+      'pt' => 'pt-BR',
+      'de' => 'de',
+      'fr' => 'fr',
+      'ja' => 'ja',
+      'ar' => 'ar',
+      _ => 'en',
+    };
+
+/// [done]/[planned] keep the existing numeric representation. [localeCode]
+/// accepts a language code or BCP47/underscore tag supplied by the caller.
 String widgetSummaryLine({
   required int done,
   required int planned,
   required String localeCode,
-}) {
-  if (localeCode == 'tr') {
-    return 'Bugün $done/$planned rutin';
-  }
-  return 'Today $done/$planned routines';
-}
+}) => _widgetCopy[_widgetTag(localeCode)]!.summary
+    .replaceAll('{done}', done.toString())
+    .replaceAll('{planned}', planned.toString());
 
-/// Bugün için planlı rutin yoksa (yeni kullanıcı / boş liste) gösterilen
-/// nazik boş-durum satırı.
-String widgetEmptyLine(String localeCode) {
-  if (localeCode == 'tr') {
-    return 'Bugün planlı rutin yok';
-  }
-  return 'No routines planned today';
-}
+/// Copy only: native rendering and widget timeline acceptance are separate.
+String widgetEmptyLine(String localeCode) =>
+    _widgetCopy[_widgetTag(localeCode)]!.empty;

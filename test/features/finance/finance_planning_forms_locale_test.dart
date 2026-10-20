@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lifeos/core/localization/app_locale.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/features/finance/data/finance_prefs_store.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
@@ -13,6 +14,8 @@ import 'package:lifeos/features/finance/screens/goals_screen.dart';
 import 'package:lifeos/features/finance/screens/portfolio_screen.dart';
 import 'package:lifeos/features/finance/screens/subscriptions_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+
+import 'support/finance_locale_fixtures.dart';
 
 enum _Kind { budget, goal, asset, subscription }
 
@@ -134,6 +137,8 @@ Future<AppLocalizations> _mount(
   FinancePlanningRepository repo, {
   bool editing = false,
 }) async {
+  final localeFixture = financeLocaleFixture(locale);
+  final requestedLocale = localeFixture.requireShippedLocale();
   tester.view.physicalSize = const Size(1000, 2400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -209,7 +214,8 @@ Future<AppLocalizations> _mount(
         ),
       ],
       child: MaterialApp.router(
-        locale: Locale(locale),
+        locale: requestedLocale,
+        localeListResolutionCallback: AppLocale.resolve,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         routerConfig: router,
@@ -217,9 +223,10 @@ Future<AppLocalizations> _mount(
     ),
   );
   await _flush(tester);
-  return AppLocalizations.of(
-    tester.element(find.byType(_screen(kind).runtimeType)),
-  )!;
+  final context = tester.element(find.byType(_screen(kind).runtimeType));
+  final l10n = AppLocalizations.of(context)!;
+  localeFixture.expectActive(context, l10n);
+  return l10n;
 }
 
 Future<void> _open(
@@ -268,13 +275,14 @@ Future<({String id, double amount})> _storedRecord(
 
 const _ownedReportRoot =
     '/Users/mustafakaankocak/Developer/YULAlab-AI/ventures/lifeos/workspace/'
-    'first-fix-package-2026-10-19';
+    'implementation-02-2026-10-19/prepared/finance-forms-locales';
 const _fileSqliteEnabled = bool.fromEnvironment('LIFEOS_FINANCE_FILE_SQLITE');
 
 void main() {
-  for (final locale in ['en', 'tr']) {
-    final decimal = locale == 'tr' ? ',' : '.';
-    final group = locale == 'tr' ? '.' : ',';
+  for (final localeFixture in financeLocaleFixtures) {
+    final locale = localeFixture.tag;
+    final decimal = localeFixture.decimal;
+    final group = localeFixture.group;
     for (final kind in _Kind.values) {
       testWidgets('$kind $locale real form survives file SQLite close/reopen', (tester) async {
         // Prepared UNRUN: root owns the runtime lease and report-owned TMPDIR.
@@ -295,7 +303,7 @@ void main() {
           await tester.enterText(_field(_nameLabel(kind, l10n)), 'Synthetic record');
           await tester.enterText(
             _field(_amountLabel(kind, l10n)),
-            '1${group}500${decimal}50',
+            localeFixture.sqliteAmountText,
           );
           await _save(tester, l10n);
           final before = (await tester.runAsync(() => _storedRecord(repo, kind)))!;
@@ -321,10 +329,7 @@ void main() {
         }
       }, skip: !_fileSqliteEnabled);
 
-      for (final fixture in [
-        (text: '1${decimal}50', amount: 1.5),
-        (text: '1${group}500${decimal}50', amount: 1500.5),
-      ]) {
+      for (final fixture in localeFixture.acceptedAmounts) {
         testWidgets(
           '$kind $locale real form submits ${fixture.text} unchanged',
           (tester) async {
@@ -342,11 +347,11 @@ void main() {
             if (kind == _Kind.goal) {
               await tester.enterText(
                 _field(l10n.financeGoalsFieldCurrent),
-                '1${decimal}50',
+                fixture.current,
               );
               await tester.enterText(
                 _field(l10n.financeGoalsFieldMonthly),
-                '10${decimal}25',
+                fixture.monthly,
               );
             }
             await _save(tester, l10n);
@@ -379,6 +384,7 @@ void main() {
             '',
             '1${group}50',
             '1${decimal}500${group}50',
+            ...localeFixture.rejectedLocaleAmounts,
             'NaN',
             'Infinity',
             '-1',

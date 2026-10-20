@@ -20,5 +20,10 @@ jobs:
       - name: Run architecture purity check
         run: bash tool/architecture_check.sh
 
-      - name: Run honesty check
-        run: bash tool/honesty_check.sh
+      - name: Run honesty and legal page parity checks
+        run: |
+          bash tool/honesty_check.sh
+          # Use the runner's existing Node only. No setup/install/download fallback.
+          command -v node >/dev/null || { echo "Node is required for legal parity" >&2; exit 1; }
+          node -e "if (Number(process.versions.node.split('.')[0]) < 18) { console.error('Node >=18 is required'); process.exit(1); }"
+          node --test tool/legal_site_parity.test.mjs tool/startup_measurement_contract.test.mjs

@@ -94,18 +94,15 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
           children: [
             // Top bar: close · restore
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 12, 4),
+              padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 12, 4),
               child: Row(
                 children: [
-                  GestureDetector(
-                    onTap: () => Navigator.of(context).maybePop(),
-                    child: Text(
-                      '✕',
-                      style: LifeType.body(context).copyWith(
-                        fontSize: 18,
-                        color: LifePalette.of(context).inkTertiary,
-                      ),
-                    ),
+                  IconButton(
+                    key: const ValueKey('paywall-close-button'),
+                    tooltip: l10n.close,
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                    icon: Icon(Icons.close, size: 18, color: LifePalette.of(context).inkTertiary),
                   ),
                   const Spacer(),
                   TextButton(
@@ -139,10 +136,10 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                   ),
                   const SizedBox(height: 10),
                   Container(
-                    padding: const EdgeInsets.only(left: 12),
+                    padding: const EdgeInsetsDirectional.only(start: 12),
                     decoration: BoxDecoration(
-                      border: Border(
-                        left: BorderSide(
+                      border: BorderDirectional(
+                        start: BorderSide(
                           color: LifePalette.of(context).accent,
                           width: 2,
                         ),
@@ -322,10 +319,10 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
         _StoreFailBlock(l10n: l10n, onRetry: _retryProducts)
       else
         Container(
-          padding: const EdgeInsets.only(left: 12),
+          padding: const EdgeInsetsDirectional.only(start: 12),
           decoration: BoxDecoration(
-            border: Border(
-              left: BorderSide(color: LifePalette.of(context).line, width: 2),
+            border: BorderDirectional(
+              start: BorderSide(color: LifePalette.of(context).line, width: 2),
             ),
           ),
           child: Text(
@@ -520,10 +517,12 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(l10n.restoreCompleted)));
-    } catch (e) {
+      // The copy describes only the restore request. Draining delivered store
+      // events does not establish a verified receipt or completed entitlement.
+    } catch (_) {
       if (!mounted) return;
       final l10n = AppLocalizations.of(context)!;
-      setState(() => _errorMessage = l10n.miscPaywallRestoreFailed(e));
+      setState(() => _errorMessage = l10n.miscPaywallRestoreFailed(l10n.genericError));
     } finally {
       if (mounted) setState(() => _isPurchasing = false);
     }

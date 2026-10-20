@@ -11,8 +11,8 @@
 //  Veri kaynağı: Flutter tarafı `home_widget` paketiyle App Group üzerinden
 //  paylaşılan UserDefaults'a `summary` (örn. "Bugün 3/5 rutin") ve `date`
 //  (örn. "24.07") yazar — bkz. lib/core/services/home_widget_service.dart.
-//  Metin hesaplama/lokalize üretimi HEP Dart tarafında
-//  (lib/domain/compute/widget_summary.dart); bu dosya yalnız okuyup gösterir.
+//  Normal shared summary is produced by Dart. Only the missing-snapshot
+//  fallback and gallery metadata below use the widget process's OS language.
 //
 //  App Group kimliği Android tarafındaki `home_widget` varsayılan deseniyle
 //  aynı isimlendirme kuralına uyar: "group.<bundle id>".
@@ -29,9 +29,34 @@ private let lifeOSWidgetGroupId = "group.com.mustafakaankocak.lifeos"
 /// `summary` App Group'ta henüz hiç yazılmadıysa (widget uygulama hiç
 /// açılmadan ana ekrana eklendiyse) gösterilen yedek metin — cihazın sistem
 /// diline göre seçilir, TR-dışı bir cihazda sabit Türkçe göstermemek için.
+// OS/widget-process fallback only. An already shared summary is used as-is;
+// a Flutter UI override and App Group refresh are handled by the app owner.
+private func nativeWidgetCopy() -> (empty: String, name: String, description: String) {
+    let language = Locale.current.language.languageCode?.identifier ?? "en"
+    switch language {
+    case "tr":
+        return ("Bugün planlı rutin yok", "LifeOS Bugün", "Bugünün rutin özetini ana ekranda gösterir.")
+    case "en":
+        return ("No routines planned today", "LifeOS Today", "Show today’s routine summary on your Home Screen.")
+    case "es":
+        return ("No hay rutinas planeadas para hoy", "LifeOS Hoy", "Muestra el resumen de tus rutinas de hoy en la pantalla de inicio.")
+    case "pt":
+        return ("Nenhuma rotina planejada hoje", "LifeOS Hoje", "Mostra o resumo das rotinas de hoje na tela inicial.")
+    case "de":
+        return ("Heute keine Routinen geplant", "LifeOS Heute", "Zeigt die heutige Routinenübersicht auf dem Home-Bildschirm.")
+    case "fr":
+        return ("Aucune routine prévue aujourd’hui", "LifeOS Aujourd’hui", "Affiche le résumé des routines du jour sur l’écran d’accueil.")
+    case "ja":
+        return ("今日のルーティンの予定はありません", "LifeOS 今日", "今日のルーティンの概要をホーム画面に表示します。")
+    case "ar":
+        return ("لا توجد روتينات مخططة اليوم", "LifeOS اليوم", "يعرض ملخص روتينات اليوم على الشاشة الرئيسية.")
+    default:
+        return ("No routines planned today", "LifeOS Today", "Show today’s routine summary on your Home Screen.")
+    }
+}
+
 private func fallbackSummary() -> String {
-    let isTurkish = Locale.current.language.languageCode?.identifier == "tr"
-    return isTurkish ? "Bugün planlı rutin yok" : "No routines planned today"
+    nativeWidgetCopy().empty
 }
 
 struct LifeOSTodayEntry: TimelineEntry {
@@ -101,8 +126,8 @@ struct LifeOSTodayWidget: Widget {
         StaticConfiguration(kind: kind, provider: LifeOSTodayProvider()) { entry in
             LifeOSTodayWidgetEntryView(entry: entry)
         }
-        .configurationDisplayName("LifeOS Bugün")
-        .description("Bugünün rutin özetini ana ekranda gösterir.")
+        .configurationDisplayName(Text(verbatim: nativeWidgetCopy().name))
+        .description(Text(verbatim: nativeWidgetCopy().description))
         .supportedFamilies([.systemSmall])
     }
 }
@@ -110,7 +135,7 @@ struct LifeOSTodayWidget: Widget {
 struct LifeOSTodayWidget_Previews: PreviewProvider {
     static var previews: some View {
         LifeOSTodayWidgetEntryView(
-            entry: LifeOSTodayEntry(date: Date(), summary: "Bugün 3/5 rutin", dateLabel: "24.07")
+            entry: LifeOSTodayEntry(date: Date(), summary: fallbackSummary(), dateLabel: "")
         )
         .previewContext(WidgetPreviewContext(family: .systemSmall))
     }

@@ -1,3 +1,4 @@
+import 'package:lifeos/core/localization/app_locale.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:lifeos/core/storage/account_erasure_ui.dart';
@@ -8,9 +9,15 @@ import 'package:lifeos/shared/design/app_theme.dart';
 /// Composition-root boundary for private widget state, including navigator
 /// overlays and TextEditingControllers outside Riverpod.
 class PrivateDataBoundary extends StatefulWidget {
-  const PrivateDataBoundary({super.key, required this.child, this.locale});
+  const PrivateDataBoundary({
+    super.key,
+    required this.child,
+    this.locale,
+    this.themeMode = ThemeMode.system,
+  });
   final Widget child;
   final Locale? locale;
+  final ThemeMode themeMode;
 
   @override
   State<PrivateDataBoundary> createState() => _PrivateDataBoundaryState();
@@ -19,6 +26,7 @@ class PrivateDataBoundary extends StatefulWidget {
 class _PrivateDataBoundaryState extends State<PrivateDataBoundary>
     implements PrivateDataResource {
   bool _retrying = false;
+  ThemeMode? _lastVisibleThemeMode;
   int _detachedGeneration = -1;
   final _detachments = <int, Completer<void>>{};
 
@@ -62,6 +70,7 @@ class _PrivateDataBoundaryState extends State<PrivateDataBoundary>
     valueListenable: AccountErasureUi.state,
     builder: (context, state, _) {
       if (!state.busy && !state.failed && !state.remoteDeletionUnconfirmed) {
+        _lastVisibleThemeMode = widget.themeMode;
         return KeyedSubtree(
           key: ValueKey(state.generation),
           child: widget.child,
@@ -75,10 +84,21 @@ class _PrivateDataBoundaryState extends State<PrivateDataBoundary>
       return MaterialApp(
         debugShowCheckedModeBanner: false,
         locale: widget.locale,
+        localeListResolutionCallback: AppLocale.resolve,
+        // Keep only the last visible enum while private providers are erased.
+        // New normal content adopts the fresh preference after the shell exits.
+        themeMode: _lastVisibleThemeMode ?? widget.themeMode,
         theme: buildAppTheme(),
         darkTheme: buildAppTheme(brightness: Brightness.dark),
+        highContrastTheme: buildAppTheme(highContrast: true),
+        highContrastDarkTheme: buildAppTheme(
+          brightness: Brightness.dark,
+          highContrast: true,
+        ),
+        // The erasure shell needs no animated theme transition.
+        themeAnimationDuration: Duration.zero,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
+        supportedLocales: AppLocale.supported,
         home: Scaffold(
           body: SafeArea(
             child: Builder(

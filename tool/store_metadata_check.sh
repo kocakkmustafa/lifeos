@@ -95,9 +95,9 @@ validators = {
     'ascAppId': lambda value: isinstance(value, str) and value.isdigit(),
     'primaryLocale': lambda value: isinstance(value, str) and
         re.fullmatch(r'[a-z]{2}', value),
-    'completeLocales': lambda value: isinstance(value, list) and
-        all(isinstance(locale, str) and re.fullmatch(r'[a-z]{2}', locale)
-            for locale in value),
+    'completeLocales': lambda value: isinstance(value, list) and bool(value) and
+        all(isinstance(locale, str) and re.fullmatch(r'[a-z]{2}(?:-(?:[A-Z]{2}|[0-9]{3}))?', locale)
+            for locale in value) and len(value) == len(set(value)),
     'urls': lambda value: isinstance(value, list) and value and
         all(isinstance(url, str) and re.match(r'https://', url)
             for url in value),
@@ -160,11 +160,11 @@ validators = {
     'primaryLocale': lambda value: isinstance(value, str) and
         re.fullmatch(r'[a-z]{2}', value),
     'storeLocalizations': lambda value: isinstance(value, list) and
-        all(isinstance(locale, str) and re.fullmatch(r'[a-z]{2}', locale)
+        all(isinstance(locale, str) and re.fullmatch(r'[a-z]{2}(?:-(?:[A-Z]{2}|[0-9]{3}))?', locale)
             for locale in value),
-    'completeLocales': lambda value: isinstance(value, list) and
-        all(isinstance(locale, str) and re.fullmatch(r'[a-z]{2}', locale)
-            for locale in value),
+    'completeLocales': lambda value: isinstance(value, list) and bool(value) and
+        all(isinstance(locale, str) and re.fullmatch(r'[a-z]{2}(?:-(?:[A-Z]{2}|[0-9]{3}))?', locale)
+            for locale in value) and len(value) == len(set(value)),
     'urls': lambda value: isinstance(value, list) and value and
         all(isinstance(url, str) and re.match(r'https://', url)
             for url in value),
@@ -251,7 +251,7 @@ if not isinstance(build, str) or not re.fullmatch(r'[0-9]+', build):
     raise SystemExit(1)
 android_locales = claims.get('androidStoreLocalizations')
 if not isinstance(android_locales, list) or not all(
-    isinstance(locale, str) and re.fullmatch(r'[a-z]{2}', locale)
+    isinstance(locale, str) and re.fullmatch(r'[a-z]{2}(?:-(?:[A-Z]{2}|[0-9]{3}))?', locale)
     for locale in android_locales
 ):
     print('androidStoreLocalizations is missing or invalid')
@@ -459,104 +459,227 @@ python3 - "$CLAIMS" "$SEALED_READBACK" <<'PY' || FAIL=1
 import glob, io, json, os, plistlib, re, sys
 claims = json.load(open(sys.argv[1]))
 sealed_readback = sys.argv[2] == '1'
-threshold = claims['localeCompleteThreshold']
 complete_claimed = set(claims['completeLocales'])
+# This map is the canonical file/tag boundary, not a store-publication claim.
+arb_tags = {'en': 'en', 'tr': 'tr', 'es_419': 'es-419', 'pt_BR': 'pt-BR',
+            'de': 'de', 'fr': 'fr', 'ja': 'ja', 'ar': 'ar', 'es': 'es', 'pt': 'pt'}
+alias_targets = {'es': 'es-419', 'pt': 'pt-BR'}
+approved_product = set(arb_tags.values()) - set(alias_targets)
+if complete_claimed - approved_product:
+    print('product completeLocales contains unsupported/generated-only tags')
+    raise SystemExit(1)
 base = json.load(io.open('lib/l10n/app_en.arb', encoding='utf-8'))
 bkeys = {k for k in base if not k.startswith('@')}
-shipped, failures = {}, []
+shipped, failures, arb_contents = {}, [], {}
+
+# Parse braces and ICU branches, without treating translated branch text as
+# argument names. Runtime ICU/gen-l10n acceptance remains a separate gate.
+def icu_contract(text):
+    args, controls = set(), {}
+    def ws(i):
+        while i < len(text) and text[i].isspace(): i += 1
+        return i
+    def message(i, nested=False):
+        while i < len(text):
+            if text[i] == '}':
+                if not nested: raise ValueError('unexpected closing brace')
+                return i + 1
+            if text[i] != '{': i += 1; continue
+            i = argument(i + 1)
+        if nested: raise ValueError('unclosed ICU branch')
+        return i
+    def argument(i):
+        i = ws(i)
+        match = re.match(r'[A-Za-z_][A-Za-z0-9_]*', text[i:])
+        if not match: raise ValueError('invalid argument name')
+        name = match.group(); args.add(name); i = ws(i + len(name))
+        if i >= len(text): raise ValueError('unclosed argument')
+        if text[i] == '}': return i + 1
+        if text[i] != ',': raise ValueError('expected argument comma')
+        i = ws(i + 1); match = re.match(r'[A-Za-z]+', text[i:])
+        if not match: raise ValueError('invalid argument type')
+        kind = match.group(); i = ws(i + len(kind))
+        if kind not in ('plural', 'select', 'selectordinal'):
+            if kind not in ('number', 'date', 'time'):
+                raise ValueError('unsupported ICU argument type')
+            close = text.find('}', i)
+            if close < 0 or '{' in text[i:close]: raise ValueError('bad format')
+            return close + 1
+        if i >= len(text) or text[i] != ',': raise ValueError('missing ICU body')
+        i = ws(i + 1); categories = set()
+        offset = re.match(r'offset:\s*\d+', text[i:])
+        if offset: i = ws(i + len(offset.group()))
+        while i < len(text) and text[i] != '}':
+            match = re.match(r'(?:=\d+|[A-Za-z][A-Za-z0-9_]*)', text[i:])
+            if not match: raise ValueError('invalid ICU selector')
+            selector = match.group(); i = ws(i + len(selector))
+            if selector in categories: raise ValueError('duplicate ICU selector')
+            if kind != 'select' and not (selector.startswith('=') or selector in
+                    {'zero', 'one', 'two', 'few', 'many', 'other'}):
+                raise ValueError('invalid plural category')
+            categories.add(selector)
+            if i >= len(text) or text[i] != '{': raise ValueError('missing ICU branch')
+            i = ws(message(i + 1, True))
+        if i >= len(text) or 'other' not in categories:
+            raise ValueError('unclosed ICU or missing other')
+        if name in controls and controls[name] != (kind, categories):
+            raise ValueError('inconsistent repeated ICU control')
+        controls[name] = (kind, categories)
+        return i + 1
+    message(0)
+    return args, controls
+
+# Narrow compatibility for existing Turkish grammar, not a waiver for new keys.
+tr_legacy_plural = {
+    'homeMetricHabits', 'lifeGoalsSummary', 'todayHydrationRecordCount',
+    'lifeDashboardGoalsStreak', 'healthMealsCount', 'aiConfirmApplyActions',
+    'educationPomodoroUnsavedBlocks', 'healthInsightScreeningOverdueTitle',
+    'healthInsightScreeningOverdueReason', 'assetsHomeCount', 'assetsHomeDue',
+    'assetsDueInDays', 'assetsKmRemaining', 'daySummaryLessons',
+    'daySummaryRoutines', 'daySummaryWorkouts',
+}
+base_contracts = {}
+for key in sorted(bkeys):
+    try: base_contracts[key] = icu_contract(base[key])
+    except (TypeError, ValueError) as error:
+        failures.append(f'en {key}: invalid ICU: {error}')
+
 for f in sorted(glob.glob('lib/l10n/app_*.arb')):
-    loc = os.path.basename(f)[4:-4]
+    suffix = os.path.basename(f)[4:-4]
+    loc = arb_tags.get(suffix)
+    if loc is None:
+        failures.append(f'non-canonical or unsupported ARB filename: {os.path.basename(f)}')
+        continue
     d = json.load(io.open(f, encoding='utf-8'))
     k = {x for x in d if not x.startswith('@')}
-    shipped[loc] = 100 * len(k & bkeys) // max(1, len(bkeys))
-for loc in sorted(complete_claimed):
-    if loc not in shipped:
-        failures.append(f'{loc} is claimed complete but ships no ARB file')
-    elif shipped[loc] < threshold:
-        failures.append(
-            f'{loc} is claimed complete but is {shipped[loc]}% translated')
-for loc, pct in sorted(shipped.items()):
-    if pct >= threshold and loc not in complete_claimed:
-        failures.append(
-            f'{loc} is {pct}% translated but the listing does not claim it — '
-            'a finished language nobody is told about')
-partial = {l: p for l, p in shipped.items() if p < threshold}
-if partial and not claims.get('partialLocalesDisclosed'):
-    failures.append(
-        'these locales ship partially translated and the listing does not say '
-        'so: ' + ', '.join(f'{l} {p}%' for l, p in sorted(partial.items())) +
-        '. The app advertises them to the OS, so users see a mixture of their '
-        'language and English.')
+    arb_contents[loc] = d
+    if loc not in alias_targets:
+        shipped[loc] = 100 * len(k & bkeys) // max(1, len(bkeys))
+    if k != bkeys:
+        failures.append(f'{loc} ARB key parity failed: missing={sorted(bkeys-k)}, extra={sorted(k-bkeys)}')
+    if str(d.get('@@locale', '')).replace('_', '-') != loc:
+        failures.append(f'{loc} ARB @@locale does not match its canonical filename')
+    for key in sorted(k & bkeys):
+        if not isinstance(d[key], str) or not d[key].strip():
+            failures.append(f'{loc} {key}: empty/non-string translation'); continue
+        try:
+            names, controls = icu_contract(d[key])
+            base_names, base_controls = base_contracts[key]
+            if names != base_names: raise ValueError('argument names differ')
+            for name, (kind, selectors) in base_controls.items():
+                actual = controls.get(name)
+                legacy_plural = (loc == 'tr' and key in tr_legacy_plural
+                                 and kind == 'plural')
+                required = selectors - {'one', '=1'} if legacy_plural else selectors
+                if actual is None:
+                    if not (legacy_plural and required == {'other'}):
+                        raise ValueError(f'ICU control/category lost: {name}')
+                elif actual[0] != kind or not required <= actual[1]:
+                    raise ValueError(f'ICU control/category lost: {name}')
+                if kind == 'select' and actual is not None and actual[1] != selectors:
+                    raise ValueError(f'select alternatives changed: {name}')
+            for name, (kind, _) in controls.items():
+                if name not in base_controls or base_controls[name][0] != kind:
+                    raise ValueError(f'unexpected ICU control: {name}')
+            meta = d.get('@' + key, {})
+            base_meta = base.get('@' + key, {})
+            if not isinstance(meta, dict): raise ValueError('metadata is not an object')
+            source_defs = base_meta.get('placeholders', {})
+            local_defs = meta.get('placeholders', source_defs)
+            if not isinstance(local_defs, dict) or set(local_defs) != set(source_defs):
+                raise ValueError('placeholder metadata names differ')
+            for name, definition in source_defs.items():
+                inferred = 'num' if base_controls.get(name, ('',))[0] in ('plural', 'selectordinal') else 'String'
+                def signature(value):
+                    if not isinstance(value, dict): raise ValueError('invalid placeholder metadata')
+                    return (value.get('type', inferred), value.get('format'),
+                            value.get('optionalParameters'), value.get('isCustomDateFormat'))
+                if signature(local_defs[name]) != signature(definition):
+                    raise ValueError(f'placeholder metadata contract differs: {name}')
+        except (KeyError, TypeError, ValueError) as error:
+            failures.append(f'{loc} {key}: ICU/metadata contract: {error}')
 
+expected_aliases = {alias for alias, target in alias_targets.items()
+                    if target in complete_claimed}
+actual_aliases = set(arb_contents) & set(alias_targets)
+if actual_aliases != expected_aliases:
+    failures.append('generated-only ARB aliases differ: ' + str(sorted(actual_aliases)))
+for alias in sorted(actual_aliases):
+    target = alias_targets[alias]
+    # The sole allowed difference is @@locale. IDs, messages and metadata all
+    # derive byte-for-value from the regional translation, never a new language.
+    without_locale = lambda data: {k: v for k, v in data.items() if k != '@@locale'}
+    if target not in arb_contents or without_locale(arb_contents[alias]) != without_locale(arb_contents[target]):
+        failures.append(f'generated alias {alias} differs from {target} content/metadata')
 with open('ios/Runner/Info.plist', 'rb') as f:
-    bundle_locales = set(plistlib.load(f).get('CFBundleLocalizations', []))
+    declared_bundle = plistlib.load(f).get('CFBundleLocalizations', [])
+bundle_locales = set(declared_bundle)
+if len(bundle_locales) != len(declared_bundle): failures.append('duplicate bundle locale')
 
-generated = io.open(
-    'lib/l10n/app_localizations.dart', encoding='utf-8').read()
-supported_match = re.search(
-    r'static const List<Locale> supportedLocales\s*=\s*<Locale>\[(.*?)\];',
-    generated,
-    re.S,
-)
-if not supported_match:
-    failures.append(
-        'could not parse AppLocalizations.supportedLocales from generated Dart')
-    runtime_locales = set()
-else:
-    runtime_locales = set(re.findall(
-        r"Locale\('([^']+)'\)", supported_match.group(1)))
+def parse_locales(source, field):
+    pattern = rf'static const (?:List<Locale> )?{field}\s*=\s*<Locale>\[(.*?)\];'
+    supported_match = re.search(pattern, source, re.S)
+    result = set()
+    if not supported_match:
+        failures.append('could not parse ' + field + ' Locale list'); return result
+    body = re.sub(r'//[^\n]*', '', supported_match.group(1))
+    expressions = re.findall(r'Locale(?:\.fromSubtags)?\([^)]*\)', body)
+    remaining = re.sub(r'Locale(?:\.fromSubtags)?\([^)]*\)', '', body)
+    if remaining.strip(' ,\r\n\t'): failures.append('unsupported Locale expression')
+    for expression in expressions:
+        simple = re.fullmatch(r"Locale\(\s*'([a-z]{2})'\s*(?:,\s*'([A-Z]{2}|[0-9]{3})'\s*)?,?\)", expression)
+        named = re.fullmatch(r"Locale\.fromSubtags\(\s*languageCode:\s*'([a-z]{2})'\s*,\s*countryCode:\s*'([A-Z]{2}|[0-9]{3})'\s*,?\s*\)", expression)
+        match = simple or named
+        if not match:
+            failures.append('unsupported Locale expression: ' + expression); continue
+        tag = '-'.join(x for x in match.groups() if x)
+        if tag in result: failures.append('duplicate Locale: ' + tag)
+        result.add(tag)
+    return result
 
-local_contracts = {
-    'ARB files': set(shipped),
-    'AppLocalizations.supportedLocales': runtime_locales,
-    'Info.plist CFBundleLocalizations': bundle_locales,
-}
+generated = io.open('lib/l10n/app_localizations.dart', encoding='utf-8').read()
+generated_locales = parse_locales(generated, 'supportedLocales')
+expected_generated = complete_claimed | expected_aliases
+if generated_locales != expected_generated:
+    failures.append(f'generated AppLocalizations.supportedLocales={sorted(generated_locales)} != product+aliases={sorted(expected_generated)}')
+product = io.open('lib/core/localization/app_locale.dart', encoding='utf-8').read()
+runtime_locales = parse_locales(product, 'supported')
+application = io.open('lib/app/app.dart', encoding='utf-8').read()
+if not re.search(r'supportedLocales:\s*AppLocale\.supported\b', application):
+    failures.append('MaterialApp must expose AppLocale.supported, not generated aliases')
+if not re.search(r'localeListResolutionCallback:\s*AppLocale\.resolve\b', application):
+    failures.append('MaterialApp must resolve base es/pt through AppLocale.resolve')
+local_contracts = {'product ARB files': set(shipped),
+    'AppLocale.supported': runtime_locales,
+    'Info.plist CFBundleLocalizations': bundle_locales}
 for label, locales in local_contracts.items():
     if locales != complete_claimed:
-        failures.append(
-            f'{label}={sorted(locales)} != '
-            f'completeLocales={sorted(complete_claimed)}')
+        failures.append(f'{label}={sorted(locales)} != completeLocales={sorted(complete_claimed)}')
+print('   generated-only aliases=' + str(sorted(expected_aliases)) +
+      '; generated locales=' + str(sorted(generated_locales)))
 
 store_localizations = set(claims.get('storeLocalizations', []))
 android_store_localizations = set(claims.get('androidStoreLocalizations', []))
 if sealed_readback:
-    missing_from_store = complete_claimed - store_localizations
-    unexpected_in_store = store_localizations - complete_claimed
-    if missing_from_store:
-        failures.append(
-            'missing from sealed ASC storeLocalizations: ' +
-            str(sorted(missing_from_store)))
-    if unexpected_in_store:
-        failures.append(
-            'sealed ASC storeLocalizations absent from completeLocales: ' +
-            str(sorted(unexpected_in_store)))
-
-    missing_from_android_store = complete_claimed - android_store_localizations
-    unexpected_in_android_store = android_store_localizations - complete_claimed
-    if missing_from_android_store:
-        failures.append(
-            'missing from Android storeLocalizations: ' +
-            str(sorted(missing_from_android_store)))
-    if unexpected_in_android_store:
-        failures.append(
-            'Android storeLocalizations absent from completeLocales: ' +
-            str(sorted(unexpected_in_android_store)))
+    for label, locales in [('sealed ASC storeLocalizations', store_localizations),
+                          ('Android storeLocalizations', android_store_localizations)]:
+        if complete_claimed - locales:
+            failures.append('missing from ' + label + ': ' + str(sorted(complete_claimed-locales)))
+        if locales - complete_claimed:
+            failures.append(label + ' absent from completeLocales: ' + str(sorted(locales-complete_claimed)))
 
 native_android_locales = set()
 for directory in glob.glob('android/app/src/main/res/values-*'):
     qualifier = os.path.basename(directory)[len('values-'):]
-    simple = re.fullmatch(r'([a-z]{2})(?:-r[A-Z]{2})?', qualifier)
-    bcp47 = re.fullmatch(r'b\+([a-z]{2})(?:\+.*)?', qualifier)
+    simple = re.fullmatch(r'([a-z]{2})(?:-r([A-Z]{2}|[0-9]{3}))?', qualifier)
+    bcp47 = re.fullmatch(r'b\+([a-z]{2})(?:\+([A-Z]{2}|[0-9]{3}))?', qualifier)
     match = simple or bcp47
-    if match:
-        native_android_locales.add(match.group(1))
+    if match: native_android_locales.add('-'.join(x for x in match.groups() if x))
 unsupported_native = native_android_locales - complete_claimed
 if unsupported_native:
-    failures.append(
-        'Android native resource locales absent from completeLocales: ' +
-        str(sorted(unsupported_native)))
-
-print('   locale completeness: ' +
+    failures.append('Android native resource locales absent from completeLocales: ' + str(sorted(unsupported_native)))
+# Key coverage is a structural guard, never linguistic, visual or store acceptance.
+print('   locale key coverage (not linguistic acceptance): ' +
       ', '.join(f'{l} {p}%' for l, p in sorted(shipped.items())))
 print('   local locale contract: ' + '; '.join(
     f'{label}={sorted(locales)}'

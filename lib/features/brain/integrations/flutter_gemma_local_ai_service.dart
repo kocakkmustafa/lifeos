@@ -820,8 +820,9 @@ class FlutterGemmaLocalAiService
 
   @override
   Future<String> transcribe(String audioPath, {String locale = 'tr-TR'}) async {
-    // Birincil yol = platform STT (üst katman: speech_to_text, cihazda/ücretsiz/
-    // Türkçe). Bu motor yalnızca Gemma 3n/4 NATIVE ses desteği varsa devreye girer.
+    // This local-model path requires actual audio/transcribe capabilities.
+    // The optional BCP47 locale is only a prompt hint; native recognizer
+    // availability and per-language recognition quality are separate concerns.
     if (!await isAvailable()) return '';
     final model = _inferenceModel;
     if (model == null) return '';

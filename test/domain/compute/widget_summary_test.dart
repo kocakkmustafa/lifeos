@@ -1,7 +1,7 @@
 // v2 L9.2 — ana ekran widget özet satırının SAF Dart üretimi. Widget native
 // (Kotlin RemoteViews) render edildiği için AppLocalizations kullanılamaz;
-// bu testler TR/EN metninin doğru üretildiğini ve desteklenmeyen dillerin
-// EN'e düştüğünü kilitler.
+// Bu testler mevcut TR/EN biçimini ve desteklenmeyen dilin EN fallback
+// davranışını korur. Altı yeni dilin kontratı ayrı aday testtedir.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/domain/compute/widget_summary.dart';
 
@@ -21,9 +21,9 @@ void main() {
       );
     });
 
-    test('desteklenmeyen dil (de) EN\'e düşer', () {
+    test('desteklenmeyen dil (zh) EN\'e düşer', () {
       expect(
-        widgetSummaryLine(done: 2, planned: 4, localeCode: 'de'),
+        widgetSummaryLine(done: 2, planned: 4, localeCode: 'zh'),
         'Today 2/4 routines',
       );
     });
@@ -52,8 +52,8 @@ void main() {
       expect(widgetEmptyLine('en'), 'No routines planned today');
     });
 
-    test('desteklenmeyen dil (ja) EN\'e düşer', () {
-      expect(widgetEmptyLine('ja'), 'No routines planned today');
+    test('desteklenmeyen dil (zh) EN\'e düşer', () {
+      expect(widgetEmptyLine('zh'), 'No routines planned today');
     });
   });
 }

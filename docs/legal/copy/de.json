@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "locale": "de",
+  "direction": "ltr",
+  "deletion": {
+    "inapp-title": "1. Löschen in der App (empfohlen)",
+    "inapp-intro": "Du kannst direkt in der App die Löschung deines Kontos und der Daten auf diesem Gerät anfordern:",
+    "inapp-path": "<strong>Einstellungen → KONTOAKTIONEN → Mein Konto dauerhaft löschen</strong>",
+    "confirmation": "Wenn du das Bestätigungswort eingibst, sendet die App die Anfrage zur serverseitigen Kontolöschung und versucht, die lokalen Daten auf diesem Gerät zu löschen – unabhängig vom Ergebnis der Netzwerkverbindung.",
+    "remote-result": "Wenn die serverseitige Löschung erfolgreich ist, werden dein Supabase-Konto und deine synchronisierten Nutzerdaten gelöscht. Schlägt sie fehl, wird die lokale Löschung trotzdem fortgesetzt. Die App kann ein Protokoll des Löschvorgangs und Fehlerinformationen erstellen; automatische Wiederholungsversuche sind jedoch nicht garantiert. Die Löschbestätigung auf diesem Gerät allein ist kein unabhängiger Nachweis dafür, dass auch dein Cloud-Konto gelöscht wurde.",
+    "without-title": "2. Löschung ohne die App anfordern",
+    "email-request": "Wenn du die App deinstalliert hast oder nicht darauf zugreifen kannst, schreibe von deiner registrierten E-Mail-Adresse an <a href=\"mailto:support@yulalab.com?subject=Account%20Deletion%20Request\">support@yulalab.com</a> mit dem Betreff „Account Deletion Request“. Nutze denselben manuellen Weg, wenn die serverseitige Löschung fehlgeschlagen zu sein scheint oder du den Status deines Cloud-Kontos überprüfen möchtest. Nach der Identitätsprüfung wird deine Anfrage innerhalb der geltenden gesetzlichen Frist gemäß KVKK/GDPR bearbeitet. Betrachte die Löschung erst als abgeschlossen, wenn dies gesondert bestätigt wurde.",
+    "scope-title": "3. Was wird gelöscht?",
+    "account-data": "<strong>Konto:</strong> E-Mail-Adresse und Authentifizierungsdatensätze (Supabase)",
+    "cloud-data": "<strong>Cloud-Daten:</strong> synchronisierte Tracking- und Tagesaufzeichnungen sowie Backups",
+    "device-data": "<strong>Gerätedaten:</strong> Bei der Löschung in der App wird auch die lokale verschlüsselte Datenbank gelöscht.",
+    "retention": "Das Protokoll des Löschvorgangs, das der sicheren und wiederholbaren Bearbeitung der Löschanfrage dient, sowie Dienstfehlerprotokolle und Sicherheits- oder Audit-Protokolle können aufbewahrt werden, solange betriebliche oder gesetzliche Anforderungen bestehen. Für diese Aufzeichnungen wird keine feste Löschfrist zugesagt. Kauf-, Rechnungs- und Abonnementverläufe können von Apple oder Google nach deren eigenen Aufbewahrungsrichtlinien und gesetzlichen Pflichten verwaltet werden.",
+    "billing-title": "4. Wichtig: Abonnements",
+    "billing-notice": "Das Löschen deines Kontos <strong>kündigt ein Abonnement im App Store / Google Play nicht automatisch</strong>. Kündige dein Abonnement separat, um Verlängerungen zu stoppen:",
+    "ios-cancel": "<strong>iOS:</strong> Einstellungen → Deine Apple-ID → Abonnements",
+    "android-cancel": "<strong>Android:</strong> <a href=\"https://play.google.com/store/account/subscriptions\">play.google.com/store/account/subscriptions</a>"
+  },
+  "labels": {
+    "legal-information": "Rechtliche Informationen",
+    "page-title": "Konto und Daten löschen",
+    "language-navigation": "Sprache",
+    "language-name": "Deutsch",
+    "legal-navigation": "Rechtliche Dokumente",
+    "privacy-policy": "Datenschutzerklärung",
+    "terms-of-service": "Nutzungsbedingungen",
+    "contact": "Kontakt:",
+    "home": "Startseite",
+    "web-deletion-steps": "Web-Löschanleitung"
+  },
+  "links": {
+    "support-email": "mailto:support@yulalab.com",
+    "deletion-request-email": "mailto:support@yulalab.com?subject=Account%20Deletion%20Request",
+    "android-subscriptions": "https://play.google.com/store/account/subscriptions",
+    "privacy-policy": "index.html#privacy-en",
+    "terms-of-service": "terms.html#terms-en"
+  }
+}

@@ -14,8 +14,14 @@
 	<!-- Store-visible language list — keep in sync with lib/l10n/app_*.arb. -->
 	<key>CFBundleLocalizations</key>
 	<array>
-		<string>en</string>
 		<string>tr</string>
+		<string>en</string>
+		<string>es-419</string>
+		<string>pt-BR</string>
+		<string>de</string>
+		<string>fr</string>
+		<string>ja</string>
+		<string>ar</string>
 	</array>
 	<!-- Supabase auth deep links (password recovery e-postası buraya döner):
 	     io.supabase.lifeos://reset-password -->

@@ -1,5 +1,10 @@
+import 'package:flutter/widgets.dart' show Locale;
+
+import 'package:lifeos/core/localization/app_locale.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog.dart';
+
+part 'bloodwork_locales.g.dart';
 
 typedef CatalogText = ({String en, String tr});
 typedef BloodMarkerCopy = ({CatalogText name, CatalogText description});
@@ -9,10 +14,19 @@ typedef BloodPanelCopy = ({
   CatalogText description,
 });
 
-String _text(CatalogText copy, AppLocalizations l10n) =>
-    l10n.localeName.split(RegExp('[-_]')).first.toLowerCase() == 'tr'
-    ? copy.tr
-    : copy.en;
+String _text(
+  CatalogText copy,
+  AppLocalizations l10n, {
+  required String key,
+}) {
+  // The explicit caller key identifies the marker/panel and field. Equal
+  // display strings or equal en/tr tuples must never select another entry.
+  final locale = AppLocale.fromStoredTag(l10n.localeName) ??
+      Locale(l10n.localeName.split(RegExp('[-_]')).first.toLowerCase());
+  final tag = AppLocale.tagOf(locale);
+  if (tag == 'tr') return copy.tr;
+  return _bloodworkLocales[tag]?[key] ?? copy.en;
+}
 
 /// Search only: Turkish dotted/dotless I must also match upper-case queries.
 /// Never use this normalized text as a display label or persistence key.
@@ -422,30 +436,35 @@ const bloodPanelCopy = <String, BloodPanelCopy>{
 extension BloodMarkerLocalizedCopy on BloodMarker {
   String nameOf(AppLocalizations l10n) {
     final copy = bloodMarkerCopy[id];
-    return copy == null ? name : _text(copy.name, l10n);
+    return copy == null ? name : _text(copy.name, l10n, key: 'marker.$id.name');
   }
 
   String descriptionOf(AppLocalizations l10n) {
     final copy = bloodMarkerCopy[id];
-    return copy == null ? description : _text(copy.description, l10n);
+    return copy == null
+        ? description
+        : _text(copy.description, l10n, key: 'marker.$id.description');
   }
 }
 
 extension BloodPanelLocalizedCopy on BloodPanel {
   String nameOf(AppLocalizations l10n) {
     final copy = bloodPanelCopy[id];
-    return copy == null ? name : _text(copy.name, l10n);
+    return copy == null ? name : _text(copy.name, l10n, key: 'panel.$id.name');
   }
 
   String taglineOf(AppLocalizations l10n) {
     final copy = bloodPanelCopy[id];
-    return copy == null
-        ? tagline
-        : '${l10n.templatesMetaMarkerCount(markerIds.length)} · ${_text(copy.topic, l10n)}';
+    if (copy == null) return tagline;
+    final count = l10n.templatesMetaMarkerCount(markerIds.length);
+    final topic = _text(copy.topic, l10n, key: 'panel.$id.topic');
+    return '$count · $topic';
   }
 
   String descriptionOf(AppLocalizations l10n) {
     final copy = bloodPanelCopy[id];
-    return copy == null ? description : _text(copy.description, l10n);
+    return copy == null
+        ? description
+        : _text(copy.description, l10n, key: 'panel.$id.description');
   }
 }

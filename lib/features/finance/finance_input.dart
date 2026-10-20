@@ -1,12 +1,15 @@
 /// Parses an amount using the active, shipped UI locale, without guessing a
 /// different locale or dropping separators from an otherwise invalid number.
 ///
-/// English accepts `1,500.50`; Turkish accepts `1.500,50`. Grouping is optional,
+/// The eight approved languages use their own decimal/group separators.
+/// French accepts narrow/no-break and ordinary grouping spaces explicitly;
+/// Arabic accepts Latin or Arabic separators and either Arabic digit family,
+/// while rejecting mixed digit families or separator systems. Grouping is optional,
 /// but every group after the first must contain exactly three digits. Scientific
 /// notation, currency symbols and non-finite values are not form input formats.
 double? parseFinanceAmount(String input, {required String locale}) {
   final language = locale.toLowerCase().split(RegExp('[-_]')).first;
-  if (language != 'en' && language != 'tr') return null;
+  if (!_financeLanguages.contains(language)) return null;
 
   var text = input.trim();
   if (text.isEmpty) return null;
@@ -16,8 +19,33 @@ double? parseFinanceAmount(String input, {required String locale}) {
     text = text.substring(1);
   }
 
-  final decimal = language == 'tr' ? ',' : '.';
-  final group = language == 'tr' ? '.' : ',';
+  var decimal = _commaDecimal.contains(language) ? ',' : '.';
+  var group = language == 'fr' ? '\u202f' : decimal == ',' ? '.' : ',';
+  if (language == 'fr') {
+    text = text.replaceAll('\u00a0', '\u202f').replaceAll(' ', '\u202f');
+  }
+  if (language == 'ar') {
+    final families = <int>{};
+    final normalized = StringBuffer();
+    for (final code in text.runes) {
+      if (code >= 0x30 && code <= 0x39) {
+        families.add(0);
+      } else if (code >= 0x660 && code <= 0x669) {
+        families.add(1);
+      } else if (code >= 0x6f0 && code <= 0x6f9) {
+        families.add(2);
+      }
+      normalized.writeCharCode(code >= 0x660 && code <= 0x669
+          ? code - 0x660 + 0x30
+          : code >= 0x6f0 && code <= 0x6f9 ? code - 0x6f0 + 0x30 : code);
+    }
+    if (families.length > 1) return null;
+    text = normalized.toString();
+    if (text.contains('\u066b') || text.contains('\u066c')) {
+      decimal = '\u066b';
+      group = '\u066c';
+    }
+  }
   final parts = text.split(decimal);
   if (parts.length > 2) return null;
   // A leading decimal separator is explicit in the selected locale: .5 / ,5.
@@ -47,7 +75,7 @@ double? parseFinanceAmount(String input, {required String locale}) {
 /// This is intentionally separate from rounded, grouped summary presentation.
 String formatFinanceAmountInput(double amount, {required String locale}) {
   final language = locale.toLowerCase().split(RegExp('[-_]')).first;
-  if (language != 'en' && language != 'tr') {
+  if (!_financeLanguages.contains(language)) {
     throw ArgumentError.value(
       locale,
       'locale',
@@ -79,7 +107,7 @@ String formatFinanceAmountInput(double amount, {required String locale}) {
       text = text.substring(0, text.length - 2);
     }
   }
-  return language == 'tr' ? text.replaceAll('.', ',') : text;
+  return _commaDecimal.contains(language) ? text.replaceAll('.', ',') : text;
 }
 
 /// A field validator shares exactly the parser used by the submit callback.
@@ -96,3 +124,6 @@ String? financeAmountValidationError(
   }
   return null;
 }
+
+const _financeLanguages = {'tr', 'en', 'es', 'pt', 'de', 'fr', 'ja', 'ar'};
+const _commaDecimal = {'tr', 'pt', 'de', 'fr'};

@@ -1,3 +1,4 @@
+import 'package:lifeos/core/localization/app_locale.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -12,11 +13,13 @@ import 'package:lifeos/shared/design/aurora_glass.dart';
 /// is flipped. Keeps an independent localized, themed recovery shell.
 class SafeRecoveryScreen extends StatefulWidget {
   final ThemeMode themeMode;
+  final Locale? locale;
   @visibleForTesting
   final VoidCallback? onExit;
   const SafeRecoveryScreen({
     super.key,
     this.themeMode = ThemeMode.system,
+    this.locale,
     this.onExit,
   });
 
@@ -32,11 +35,13 @@ class _SafeRecoveryScreenState extends State<SafeRecoveryScreen> {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      locale: widget.locale,
+      localeListResolutionCallback: AppLocale.resolve,
       // This is a last-resort shell rendered INSTEAD of the main app
       // (see app.dart fatal-error branch), so it must carry its own
       // localization delegates for `AppLocalizations.of` to resolve.
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+      supportedLocales: AppLocale.supported,
       themeMode: widget.themeMode,
       theme: buildAppTheme(),
       darkTheme: buildAppTheme(brightness: Brightness.dark),

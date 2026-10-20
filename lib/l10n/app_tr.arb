@@ -17,7 +17,13 @@
   "settingsMemoryEmpty": "Henüz kayıtlı not yok. Bir tercihi veya ayrıntıyı hatırlamak için yukarıdan not ekle.",
   "settingsMemoryExamples": "Örnek: “Sabah egzersizini tercih ederim” veya “En iyi sessiz bir odada çalışırım”.",
   "settingsMemoryAddedOn": "Eklenme: {date}",
-  "@settingsMemoryAddedOn": {"placeholders": {"date": {"type": "String"}}},
+  "@settingsMemoryAddedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "todaySleepComputationExplanation": "UYKU ÖLÇÜMLERİ — NASIL HESAPLANIYOR\n\n1) Yatakta Geçen Süre (TIB)\n   = Kalkış saati − Yatış saati\n   = {wakeTime} − {bedTime}\n   = {tibMinutes} dk  ({tibHours}sa)\n\n2) Toplam Uyku Süresi (TST)\n   = TIB − SOL − WASO\n   = {tibMinutes} − {solMinutes} − {wasoMinutes}\n   = {tstMinutes} dk  ({tstHours}sa)\n\n3) Uyku Verimliliği (SE%)\n   = (TST / TIB) × 100\n   = ({tstMinutes} / {tibMinutes}) × 100\n   = {efficiencyPercent}%\n\nTanımlar\n  SOL  = Uykuya dalma gecikmesi (uykuya dalmak için geçen süre)\n  WASO = Uyku başladıktan sonraki uyanıklık (gece boyunca uyanık kalınan süre)\n\nRef: Buysse et al. PSQI 1989; AASM Standards\n",
   "@todaySleepComputationExplanation": {
     "placeholders": {
@@ -108,13 +114,13 @@
   "fiber": "Lif",
   "water": "Su",
   "medicalDisclaimerTitle": "Tıbbi Sorumluluk Reddi",
-  "medicalDisclaimerBody": "LifeOS, kişisel sağlık metriklerini takip etmen için tasarlanmış bir araçtır. Uygulama; tanı koymak, hastalık tedavi etmek veya tıbbi öneri sunmak için tasarlanmamıştır. Uygulamadaki veriler ve içgörüler, bir hekimin yerine geçmez.\n\nSağlığınla ilgili bir kararı yalnızca LifeOS verisine dayanarak alma. Herhangi bir semptom, ilaç veya tedavi konusunda mutlaka yetkili bir sağlık uzmanıyla görüş.\n\nAcil bir durumda 112'yi ara.\n\nLifeOS kullanımı, bu sorumluluk reddini kabul ettiğin anlamına gelir.",
+  "medicalDisclaimerBody": "LifeOS, kişisel sağlık metriklerini takip etmen için tasarlanmış bir araçtır. Uygulama; tanı koymak, hastalık tedavi etmek veya tıbbi öneri sunmak için tasarlanmamıştır. Uygulamadaki veriler ve içgörüler, bir hekimin yerine geçmez.\n\nSağlığınla ilgili bir kararı yalnızca LifeOS verisine dayanarak alma. Herhangi bir semptom, ilaç veya tedavi konusunda mutlaka yetkili bir sağlık uzmanıyla görüş.\n\nAcil bir durumda bulunduğun bölgenin acil yardım numarasını hemen ara.\n\nLifeOS kullanımı, bu sorumluluk reddini kabul ettiğin anlamına gelir.",
   "medicalDisclaimerAcceptCheckbox": "Okudum ve kabul ediyorum",
   "medicalDisclaimerAcceptButton": "Devam et",
   "medicalDisclaimerCloseButton": "Kapat",
   "close": "Kapat",
   "restorePurchases": "Geri Yükle",
-  "restoreCompleted": "Geri yükleme tamamlandı.",
+  "restoreCompleted": "Geri yükleme istendi. Erişim, satın alma doğrulandıktan sonra görünür. Bir değişiklik olmazsa mağazada kullandığınız hesabı kontrol edin.",
   "subscriptionActivated": "Aboneliğin başarıyla aktifleşti.",
   "addVehicle": "Araç Ekle",
   "invalidNumber": "Lütfen geçerli bir sayı gir",
@@ -474,7 +480,7 @@
   "brainZReportStopRecording": "Kaydı durdur",
   "brainZReportStartRecording": "Kaydı başlat",
   "brainZReportRecordingPulse": "Kaydediliyor",
-  "brainZReportDisclaimer": "Yakalanan veriler cihazında kalır. Öneriler bilgilendirme amaçlıdır; teşhis/yatırım tavsiyesi değildir.",
+  "brainZReportDisclaimer": "Öneriler bilgilendirme amaçlıdır; teşhis/yatırım tavsiyesi değildir.",
   "brainCycleOptInQuestion": "Regl / döngü takip etmek ister misin?",
   "brainCycleOptInPrivacy": "Tamamen cihazında kalır, dışarı çıkmaz. İstediğin an kapatır ve tüm veriyi silebilirsin.",
   "brainCycleOptInYes": "Evet, kur",
@@ -5040,14 +5046,14 @@
   "screeningDentalRationale": "Ağız sağlığı için 6 ayda bir önerilir.",
   "screeningEyeExamTitle": "Göz Muayenesi",
   "screeningEyeExamRationale": "Göz muayeneleri 1-2 yılda bir önerilir.",
-  "screeningEyeExamRationaleSenior": "60 yaş üstü yetişkinler için yıllık göz muayenesi önerilir.",
+  "screeningEyeExamRationaleSenior": "60 yaş ve üzeri yetişkinler için yıllık göz muayenesi önerilir.",
   "screeningBloodPressureTitle": "Tansiyon Ölçümü",
   "screeningBloodPressureRationale": "Tüm yetişkinler için düzenli tansiyon takibi önerilir.",
   "screeningLipidPanelTitle": "Lipit Paneli",
   "screeningLipidPanelRationale": "40 yaş altı yetişkinler için 4-6 yılda bir lipit taraması.",
-  "screeningLipidPanelRationaleSenior": "40 yaş üstü yetişkinler için yıllık lipit testi önerilir.",
+  "screeningLipidPanelRationaleSenior": "40 yaş ve üzeri yetişkinler için yıllık lipit testi önerilir.",
   "screeningDiabetesTitle": "Diyabet Taraması (HbA1c/Açlık Glukozu)",
-  "screeningDiabetesRationale": "35 yaş üstü yetişkinler için 3 yılda bir diyabet taraması önerilir.",
+  "screeningDiabetesRationale": "35 yaş ve üzeri yetişkinler için 3 yılda bir diyabet taraması önerilir.",
   "screeningColonTitle": "Kolorektal Kanser Taraması",
   "screeningColonRationale": "Kolorektal tarama 45 yaşından itibaren önerilir.",
   "screeningSkinTitle": "Cilt Kanseri Taraması",
@@ -5215,7 +5221,7 @@
   "legalPrivacyS7Heading": "7. Değişiklikler",
   "legalPrivacyS7P1": "Bu politika değiştirildiğinde uygulama içi bildirim göndereceğiz. Önemli değişikliklerde tekrar onay isteyeceğiz.",
   "legalTermsTitle": "Kullanım Koşulları",
-  "legalTermsUpdatedDate": "26 Ağustos 2026",
+  "legalTermsUpdatedDate": "20 Ekim 2026",
   "legalTermsContact": "Hukuki sorular ve şikayetler için: support@yulalab.com",
   "legalTermsS1Heading": "1. Hizmet tanımı",
   "legalTermsS1P1": "LifeOS, kullanıcının sağlık, finans, eğitim, yaşam ve araç verilerini tek bir uygulamada takip etmesine yardım eden kişisel yaşam işletim sistemidir. Bilgi amaçlıdır — tıbbi, finansal veya hukuki tavsiye DEĞİLDİR.",
@@ -5223,8 +5229,8 @@
   "legalTermsS2P1": "Hesap güvenliğin senin sorumluluğundadır. Şifrenin gizliliğini sen korursun. Hesabın izinsiz kullanıldığında en kısa sürede bize bildirim ver.",
   "legalTermsS3Heading": "3. Abonelik ve ücretler",
   "legalTermsS3P1": "LifeOS temel özellikleri ücretsizdir. Kullanılabilir plan adları, dönemler, fiyatlar ve satış uygunluğu yalnız satın alma anındaki imzalı App Store veya Google Play satın alma yüzeyinde gösterildiği kadardır. Eski satın alımlar geri yükleme veya geçiş için ayrıca tanınabilir; bu belge belirli bir plan teklifi değildir.",
-  "legalTermsS3P2": "Abonelik App Store / Google Play hesabından otomatik yenilenir. Yenilemeden 24 saat önceye kadar iptal etmezsen sonraki dönem ücretlendirilirsin.",
-  "legalTermsS3P3": "İptal: App Store → Settings → Subscriptions veya Google Play → Subscriptions üzerinden istediğin zaman iptal edebilirsin.",
+  "legalTermsS3P2": "Abonelikler, mağazanızın gösterdiği fiyat, faturalama dönemi ve yenileme koşullarına göre otomatik yenilenir. Yenilemeyi mağazanızın koşullarına göre bir sonraki faturalama tarihinden önce yönetin veya iptal edin. LifeOS uygulamasını kaldırmak ya da LifeOS hesabınızı silmek, mağaza aboneliğini otomatik olarak iptal etmez.",
+  "legalTermsS3P3": "Aboneliğinizi yönetmek veya iade istemek için satın aldığınız mağazayı kullanın. Apple: https://support.apple.com/118428 ve https://support.apple.com/118223. Google Play: https://support.google.com/googleplay/answer/7018481 ve https://support.google.com/googleplay/answer/2479637. İade uygunluğu ve iptal kuralları ülkeye veya bölgeye göre değişir. Emredici yasal haklarınız saklıdır.",
   "legalTermsS4Heading": "4. Yasak kullanımlar",
   "legalTermsS4P1": "LifeOS'i şu amaçlarla kullanmak yasaktır:",
   "legalTermsS4P2": "• Yasa dışı faaliyetler",
@@ -5589,9 +5595,21 @@
   "v6DailyFlow": "Günün akışı",
   "v6Mood": "Ruh hâli",
   "v6OpenArea": "{area} araçları",
-  "@v6OpenArea": {"placeholders": {"area": {"type": "String"}}},
+  "@v6OpenArea": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
   "v6AddRecord": "{area} kaydı ekle",
-  "@v6AddRecord": {"placeholders": {"area": {"type": "String"}}},
+  "@v6AddRecord": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
   "v6RecordsUnavailable": "Kayıtlar yüklenemedi",
   "v6TodayRecords": "Bugünün kayıtları",
   "v6Pending": "Vadesi gelenler",
@@ -5626,5 +5644,14 @@
   "aiShareSend": "Bu metni gönder",
   "aiAnswerQuestionOnly": "Yalnız sorunuza dayanır. Kayıtlı geçmişiniz paylaşılmadı.",
   "aiGatewayReviewRequired": "Önceki AI işleminin sonucu bilinmiyor. Metniniz korundu. Yeni AI isteği göndermeden önce inceleme için destekle iletişime geçin. Manuel kayıt ekleyebilirsiniz.",
-  "aiGatewayNotRetryable": "Bu metnin önceki işlem sonucu bilinmediği için yeniden gönderilemez. Metniniz korundu. İnceleme için destekle iletişime geçin veya manuel kayıt ekleyin."
+  "aiGatewayNotRetryable": "Bu metnin önceki işlem sonucu bilinmediği için yeniden gönderilemez. Metniniz korundu. İnceleme için destekle iletişime geçin veya manuel kayıt ekleyin.",
+  "supportSummaryTitle": "Destek özeti",
+  "supportSummaryDescription": "Kopyalamadan önce özeti incele. Yalnız uygulama ve derleme sürümü, işletim sistemi, UTC üretim zamanı, veri şeması sürümü ve kaydedilmiş senkronizasyon durum kodları bulunur. Eksik değerler bilinmiyor olarak kalır. Loglar ve kişisel içerik eklenmez. Hiçbir şey otomatik gönderilmez.",
+  "supportSummaryGenerate": "Özet oluştur",
+  "supportSummaryRefresh": "Özeti yenile",
+  "supportSummaryCopy": "Özeti kopyala",
+  "supportSummaryCopied": "Özet kopyalandı",
+  "supportSummaryCopyFailed": "Özet kopyalanamadı. Tekrar dene.",
+  "supportSummaryGenerateFailed": "Özet oluşturulamadı. Tekrar dene.",
+  "legalPrivacyS4P2": "Sesli günlük ve Z-Report, sistemin konuşma tanıma hizmetini kullanabilir. Cihazına, işletim sistemine ve ayarlarına göre ses, konuşma hizmeti sağlayıcısı tarafından ağ üzerinden işlenebilir. Kullanılabilirlik ve işlemenin tamamen cihazında yapılması garanti değildir. Bunun yerine elle yazmayı seçebilirsin."
 }

@@ -1,6 +1,7 @@
 import 'package:lifeos/core/services/ai_gateway.dart';
 import 'package:lifeos/shared/widgets/ai_text_sharing.dart';
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -26,9 +27,11 @@ import 'package:lifeos/shared/design/tokens.dart';
 ///     Durunca [LocalAiService.transcribe] transkripti DÜZENLENEBİLİR bir
 ///     TextField'a düşürür. Gemma native ses yoksa/boş dönerse (örn.
 ///     `standard` profilde — yalnız `full`/E4B native ses destekler), kayıtla
-///     PARALEL dinleyen cihaz-içi [VoiceRecordingService] (`speech_to_text`)
+///     PARALEL dinleyen platform [VoiceRecordingService] (`speech_to_text`)
 ///     yedeğine düşer; o da boşsa mevcut metin korunur, kullanıcı elle yazar.
-///     Her iki yol da cihaz-içi — bulut yok.
+///     LocalAi and OS speech recognition are separate capabilities. OS speech
+///     processing/network availability depends on the device and provider;
+///     a locale match alone does not establish offline or language support.
 ///  2. **Yemek fotoğrafı** — çek/galeriden seç ([photoCaptureServiceProvider]),
 ///     küçük önizleme(ler). [LocalAiService.describeImage] stub'da boş → "AI
 ///     hazır olunca otomatik analiz" notu.
@@ -41,18 +44,33 @@ import 'package:lifeos/shared/design/tokens.dart';
 /// domain/data mantığına DOKUNMAZ — yalnız facade'i (brainServiceProvider)
 /// ve yakalama soyutlamalarını kullanır.
 class ZReportScreen extends StatelessWidget {
-  const ZReportScreen({super.key});
+  const ZReportScreen({super.key, this.createVoiceRecordingService});
+
+  /// Optional construction seam; each private subtree owns its service.
+  final VoiceRecordingService Function()? createVoiceRecordingService;
 
   @override
-  Widget build(BuildContext context) =>
-      const BrainPrivacyBoundary(child: _ZReportBody());
+  Widget build(BuildContext context) => BrainPrivacyBoundary(
+    child: _ZReportBody(createVoiceRecordingService: createVoiceRecordingService),
+  );
 }
 
 class _ZReportBody extends ConsumerStatefulWidget {
-  const _ZReportBody();
+  const _ZReportBody({this.createVoiceRecordingService});
+
+  final VoiceRecordingService Function()? createVoiceRecordingService;
 
   @override
   ConsumerState<_ZReportBody> createState() => _ZReportScreenState();
+}
+
+// A lease is local to ZReport consumers of this exact capture handle. Keep it
+// through a pending start and reuse one stop Future; late cleanup must never
+// stop a newer screen's recording. Native stop failures retain ownership.
+class _ZReportAudioLease {
+  _ZReportAudioLease(this.audio);
+  final AudioCaptureService audio;
+  Future<String?>? stopping;
 }
 
 class _ZReportScreenState extends ConsumerState<_ZReportBody>
@@ -66,16 +84,6 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
   /// çok-modlu değil). Ekran bunu açıkça söyler — sessizce yutmaz.
   bool _photosNotAnalyzed = false;
 
-  /// Konuşma tanıma için BCP-47 etiketi (`tr` → `tr-TR`). Uygulamanın aktif
-  /// dilinden türetilir; eskiden her yerde 'tr-TR' sabitti.
-  static String _sttLocaleFor(BuildContext context) {
-    final l = Localizations.localeOf(context);
-    final country = (l.countryCode ?? '').isNotEmpty
-        ? l.countryCode!
-        : l.languageCode.toUpperCase();
-    return '${l.languageCode}-$country';
-  }
-
   /// Mikrofon açılamadı (izin yok / plugin yok) — kayıt göstergesi YANMAZ ve
   /// kullanıcıya elle yazabileceği söylenir.
   bool _micFailed = false;
@@ -88,13 +96,21 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
   /// sessizce yutulmamalı.
   bool _photosPartlyFailed = false;
 
-  /// Cihaz-içi `speech_to_text` yedeği — [LocalAiService.transcribe] (Gemma
+  /// Platform `speech_to_text` yedeği — [LocalAiService.transcribe] (Gemma
   /// native ses) boş dönerse (örn. `standard` profilde native ses yok)
   /// devreye girer. Kayıtla PARALEL dinler; kendi try/catch'iyle sessizce
   /// düşer, hiçbir yolu bloklamaz.
-  final VoiceRecordingService _sttFallback = VoiceRecordingService();
+  late final VoiceRecordingService _sttFallback =
+      widget.createVoiceRecordingService?.call() ?? VoiceRecordingService();
 
+  int _recordingAttempt = 0;
+  bool _startingRecording = false;
+  static final Expando<_ZReportAudioLease> _audioOwners =
+      Expando<_ZReportAudioLease>('z-report-audio-owner');
+  _ZReportAudioLease? _recordingAudioLease;
   bool _recording = false;
+  // Keep the capture's language stable if the UI locale changes mid-recording.
+  String? _recordingLanguageTag;
   bool _transcribing = false;
   bool _ingesting = false;
 
@@ -198,72 +214,125 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
 
   @override
   void dispose() {
+    final startPending = _startingRecording;
+    _recordingAttempt++; // Revoke delayed audio/model/permission continuations.
+    _startingRecording = false;
+    _recording = false;
+    _recordingLanguageTag = null;
+    final lease = _recordingAudioLease;
+    _recordingAudioLease = null;
+    // A pending start owns cleanup after its Future settles. Releasing early
+    // would let another screen start before the old microphone request ends.
+    if (lease != null && !startPending) {
+      unawaited(_stopAudioBestEffort(lease));
+    }
     if (_result != null) _reviewOwner?.discardZReport(_result!);
     _transcriptCtrl.dispose();
-    _sttFallback.dispose();
+    unawaited(_sttFallback.dispose());
     super.dispose();
   }
 
   // ── Sesli rapor ────────────────────────────────────────────────────
+  bool _attemptIsCurrent(int attempt) =>
+      brainIsCurrent && attempt == _recordingAttempt;
+
+  bool _mayStartSpeech(int attempt) =>
+      _attemptIsCurrent(attempt) && _recording;
+
+  Future<String?> _stopOwnedAudio(_ZReportAudioLease lease) {
+    if (!identical(_audioOwners[lease.audio], lease)) {
+      return Future<String?>.value(null);
+    }
+    return lease.stopping ??= _performOwnedAudioStop(lease);
+  }
+
+  Future<String?> _performOwnedAudioStop(_ZReportAudioLease lease) async {
+    final path = await lease.audio.stop();
+    if (identical(_audioOwners[lease.audio], lease)) {
+      _audioOwners[lease.audio] = null;
+    }
+    if (identical(_recordingAudioLease, lease)) _recordingAudioLease = null;
+    return path;
+  }
+
+  Future<void> _stopAudioBestEffort(_ZReportAudioLease lease) async {
+    try {
+      await _stopOwnedAudio(lease);
+    } catch (_) {
+      // Keep the lease on failure: a new screen must not reuse uncertain
+      // capture ownership. Physical cancellation is not proven. No raw log.
+    }
+  }
+
+  Future<String> _stopSpeechBestEffort() async {
+    try {
+      return await _sttFallback.stopListening();
+    } catch (_) {
+      return '';
+    }
+  }
+
   Future<void> _toggleRecording() async {
-    if (!brainIsCurrent || _ingesting) return;
-    final sttLocale = _sttLocaleFor(context);
-    final audio = ref.read(audioCaptureServiceProvider);
+    if (!brainIsCurrent || _ingesting || _transcribing || _startingRecording) {
+      return;
+    }
+    final appLanguageTag = _recording
+        ? (_recordingLanguageTag ?? Localizations.localeOf(context).toLanguageTag())
+        : Localizations.localeOf(context).toLanguageTag();
+    final audio = _recordingAudioLease?.audio ?? ref.read(audioCaptureServiceProvider);
     if (_recording) {
-      // Durdur → ses yolu → transkribe.
+      final attempt = ++_recordingAttempt; // Invalidate start before any await.
       setState(() {
         _recording = false;
+        _recordingLanguageTag = null;
         _transcribing = true;
       });
+      // Invalidate the speech wrapper immediately, even if audio.stop is slow.
+      // The helper handles rejection now, before this Future is awaited below.
+      final stoppedSpeech = _stopSpeechBestEffort();
       String? path;
       try {
-        path = await audio.stop();
+        path = await _stopOwnedAudio(_recordingAudioLease!);
       } catch (_) {
-        path = null;
+        path = null; // Retain uncertain ownership; no native success claim.
       }
-      if (!brainIsCurrent) return;
-      // Paralel dinleyen STT yedeğini de durdur (başlatılabildiyse).
-      String fallbackText = '';
-      try {
-        fallbackText = await _sttFallback.stopListening();
-      } catch (_) {
-        fallbackText = '';
-      }
-      if (!brainIsCurrent) return;
+      if (!_attemptIsCurrent(attempt)) return;
+      final fallbackText = await stoppedSpeech;
+      if (!_attemptIsCurrent(attempt)) return;
       String text = '';
       if (path != null && path.isNotEmpty) {
         try {
-          // v2 L12.2 — locale VERİLMİYORDU, imza varsayılanı 'tr-TR' idi:
-          // 10 dil yayınlayan uygulamada Türkçe olmayan 9 dildeki Pro
-          // abonesi boş/bozuk transkript alıyordu.
+          // A BCP47 model hint; independent of native recognizer capability.
           text = await ref
               .read(localAiServiceProvider)
-              .transcribe(path, locale: sttLocale);
+              .transcribe(path, locale: appLanguageTag);
         } catch (_) {
           text = '';
         }
       }
-      // Gemma native ses yoksa/boşsa (örn. `standard` profil) cihaz-içi
-      // speech_to_text yedeğine düş — kullanıcı yine de metin görsün.
       if (text.trim().isEmpty && fallbackText.trim().isNotEmpty) {
         text = fallbackText;
       }
-      if (!brainIsCurrent) return;
+      if (!_attemptIsCurrent(attempt)) return;
       setState(() {
         _transcribing = false;
-        // İkisi de boş döndüyse mevcut metni koru, üzerine yazma — asla
-        // metin uydurma (dürüst boş durum).
         if (text.trim().isNotEmpty) {
           final existing = _transcriptCtrl.text.trim();
           _transcriptCtrl.text = existing.isEmpty ? text : '$existing\n$text';
         }
       });
     } else {
-      // v2 L12.2 — gösterge KOŞULSUZ yanıyordu: izin reddedilse ya da plugin
-      // patlasa bile kırmızı nabız + "Kaydediliyor" görünüyordu. Kullanıcı
-      // gününü baştan sona anlatıp durduruyor, hiçbir şey kaydedilmemiş
-      // oluyor ve bunu ASLA öğrenmiyordu. Artık mikrofon gerçekten açıldıysa
-      // yanar; açılmadıysa kullanıcıya söylenir.
+      if (_audioOwners[audio] != null) {
+        setState(() => _micFailed = true);
+        return;
+      }
+      final lease = _ZReportAudioLease(audio);
+      _audioOwners[audio] = lease;
+      _recordingAudioLease = lease;
+      final attempt = ++_recordingAttempt;
+      // Set the gate synchronously: two callbacks before the next frame must
+      // not both enter audio.start while its permission/start Future is held.
+      setState(() => _startingRecording = true);
       var micStarted = false;
       try {
         await audio.start();
@@ -271,31 +340,41 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
       } catch (_) {
         micStarted = false;
       }
-      if (!brainIsCurrent) return;
+      if (!_attemptIsCurrent(attempt)) {
+        // The captured handle can finish starting after this screen is gone.
+        // Stop is best-effort, not evidence of successful native cancellation.
+        await _stopAudioBestEffort(lease);
+        return;
+      }
       if (!micStarted) {
-        setState(() => _micFailed = true);
+        await _stopAudioBestEffort(lease);
+        if (!_attemptIsCurrent(attempt)) return;
+        setState(() {
+          _startingRecording = false;
+          _micFailed = true;
+        });
         return;
       }
       setState(() {
+        _startingRecording = false;
         _micFailed = false;
         _recording = true;
+        _recordingLanguageTag = appLanguageTag;
       });
-      // STT yedeğini yalnız Gemma native ses YOKKEN (standard/basic profil)
-      // ARKA PLANDA başlat. `full`/E4B'de native ses zaten çalışır; aynı
-      // mikrofonu iki motorla paylaşıp o (çalışan) yolu bozmayalım.
       try {
         final activeModel = await ref
             .read(localAiServiceProvider)
             .activeModel();
-        if (!brainIsCurrent) return;
+        if (!_mayStartSpeech(attempt)) return;
         if (!activeModel.capabilities.contains(AiCapability.transcribe)) {
-          if (await _sttFallback.initialize()) {
-            if (!brainIsCurrent) return;
-            _sttFallback.startListening(localeId: sttLocale);
+          final initialized = await _sttFallback.initialize();
+          if (!_mayStartSpeech(attempt)) return;
+          if (initialized) {
+            await _sttFallback.startListening(localeId: appLanguageTag);
           }
         }
       } catch (_) {
-        // İzin/plugin yoksa sessizce yut — kullanıcı elle yazabilir.
+        // Manual entry survives provider/model failures; no native guarantee.
       }
     }
   }
@@ -323,7 +402,7 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
 
   // ── Günü işle ──────────────────────────────────────────────────────
   Future<void> _ingest() async {
-    if (_ingesting || _recording || _transcribing || !brainIsCurrent) return;
+    if (_ingesting || _startingRecording || _recording || _transcribing || !brainIsCurrent) return;
     if (_result != null) _reviewOwner?.discardZReport(_result!);
     final transcript = _transcriptCtrl.text.trim();
     final photoPrompt = AppLocalizations.of(context)!.brainZReportPhotoPrompt;
@@ -504,10 +583,15 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
             style: LifeType.caption(context),
           ),
           const SizedBox(height: LifeTokens.space3),
+          Text(
+            AppLocalizations.of(context)!.legalPrivacyS4P2,
+            style: LifeType.caption(context),
+          ),
+          const SizedBox(height: LifeTokens.space3),
           _RecordControl(
             recording: _recording,
             transcribing: _transcribing,
-            onTap: !_ingesting && (_recording || !_transcribing)
+            onTap: !_startingRecording && !_ingesting && (_recording || !_transcribing)
                 ? _toggleRecording
                 : null,
           ),
@@ -626,7 +710,7 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
                   ? AppLocalizations.of(context)!.brainZReportProcessing
                   : AppLocalizations.of(context)!.brainZReportTitle,
               icon: Icons.auto_awesome,
-              onPressed: _ingesting || _recording || _transcribing
+              onPressed: _ingesting || _startingRecording || _recording || _transcribing
                   ? null
                   : _ingest,
             ),

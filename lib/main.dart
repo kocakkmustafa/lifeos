@@ -1,3 +1,5 @@
+import 'package:lifeos/core/localization/locale_preferences.dart';
+import 'package:lifeos/features/settings/appearance_preferences.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -43,8 +45,6 @@ void healthPermissionsRationale() {
   runApp(const HealthPermissionsRationaleApp());
 }
 
-final kAppLaunchTime = DateTime.now();
-
 /// Sentry DSN injected at build time via `--dart-define=SENTRY_DSN=<dsn>`.
 /// Empty string disables Sentry — used in CI / local dev so we don't pollute
 /// the production project with synthetic errors.
@@ -61,6 +61,9 @@ const String _kBuildEnv = String.fromEnvironment(
 );
 
 Future<void> main() async {
+  // Main-entry to this runApp boundary only: not OS launch, presented frame
+  // or a usable screen. Keep elapsed time independent of wall-clock changes.
+  final bootstrapClock = Stopwatch()..start();
   StartupTracker.start(); // T0
 
   AppHealthLogger? Function()? currentLogger;
@@ -224,18 +227,20 @@ Future<void> main() async {
         ? null
         : container.read(appHealthLoggerProvider);
 
-    final initDuration = DateTime.now()
-        .difference(kAppLaunchTime)
-        .inMilliseconds;
+    final initDuration = bootstrapClock.elapsedMilliseconds;
     container
         .read(performanceLoggerProvider.notifier)
-        .logDuration('Cold Start (runApp)', initDuration);
+        .logDuration('Bootstrap before runApp', initDuration);
 
-    StartupTracker.mark('T4: runApp called');
+    StartupTracker.mark('T4: before runApp');
     runApp(
       UncontrolledProviderScope(
         container: container,
-        child: const PrivateDataBoundary(child: LifeOSApp()),
+        child: Consumer(builder: (context, ref, _) => PrivateDataBoundary(
+          locale: ref.watch(localePreferencesProvider).locale,
+          themeMode: ref.watch(appearancePreferencesProvider).themeMode,
+          child: const LifeOSApp(),
+        )),
       ),
     );
   }

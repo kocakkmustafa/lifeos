@@ -1,3 +1,4 @@
+import 'package:lifeos/core/localization/locale_preferences.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -59,6 +60,9 @@ class _BootScreenState extends ConsumerState<BootScreen> {
           .read(appearancePreferencesProvider.notifier)
           .hydrateFromStorage()) {
         throw StateError('Appearance preferences could not be loaded.');
+      }
+      if (!ref.read(localePreferencesProvider.notifier).hydrateFromStorage()) {
+        throw StateError('Locale preferences could not be loaded.');
       }
       // LIFEOS-P0-05: move a pre-scoping entitlement into the account scope.
       // HERE, not in LifeOSApp.initState, because this is the first point at
@@ -124,7 +128,9 @@ class _BootScreenState extends ConsumerState<BootScreen> {
       if (!_didRefreshRouter) {
         _didRefreshRouter = true;
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          StartupTracker.mark('T5: first frame rendered');
+          // A post-frame callback after DB success, before router refresh.
+          // It is not the first presented application frame or useful-task time.
+          StartupTracker.mark('T5: DB-ready post-frame callback');
           StartupTracker.report();
           // Re-evaluate router redirect now that Hive is initialized
           if (mounted) {

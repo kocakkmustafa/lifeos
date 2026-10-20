@@ -176,9 +176,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
                       height: 90,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        gradient: LinearGradient(
-                          colors: LifePalette.of(context).primaryGradient,
-                        ),
+                        color: LifePalette.of(context).accent,
                         border: Border.all(
                           color: LifePalette.of(
                             context,
@@ -404,9 +402,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: LifePalette.of(context).primaryGradient,
-                    ),
+                    color: LifePalette.of(context).accent,
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: [
                       BoxShadow(

@@ -19,6 +19,12 @@ class FinancePlanningRepository {
   final AppDatabase _db;
   final _uuid = const Uuid();
 
+  static void _requireFinite(double value, String name) {
+    if (!value.isFinite) {
+      throw ArgumentError.value(value, name, 'Value must be finite.');
+    }
+  }
+
   // ── Budgets ──────────────────────────────────────────────
   Future<List<FinanceBudgetData>> getBudgets() {
     return (_db.select(_db.financeBudgets)
@@ -33,6 +39,7 @@ class FinancePlanningRepository {
     required double monthlyLimit,
     String currency = 'USD',
   }) async {
+    _requireFinite(monthlyLimit, 'monthlyLimit');
     final now = DateTime.now().toUtc();
     await _db.into(_db.financeBudgets).insert(
           FinanceBudgetsCompanion.insert(
@@ -50,8 +57,14 @@ class FinancePlanningRepository {
   /// v2 L4.4 — verilen (kategori, limit) hedeflerini kurar; aynı adlı satır
   /// varsa limitini GÜNCELLER (çoğaltmaz). 50/30/20 uygula-akışı kullanır.
   Future<void> applyBudgetTargets(List<(String, double)> targets) async {
+    // Snapshot and validate every limit before the first DB read or write.
+    // Later caller mutation must not bypass preflight after getBudgets awaits.
+    final validatedTargets = List<(String, double)>.unmodifiable(targets);
+    for (var i = 0; i < validatedTargets.length; i++) {
+      _requireFinite(validatedTargets[i].$2, 'targets[$i].monthlyLimit');
+    }
     final existing = await getBudgets();
-    for (final (cat, limit) in targets) {
+    for (final (cat, limit) in validatedTargets) {
       FinanceBudgetData? match;
       for (final b in existing) {
         if (b.category == cat) {
@@ -91,6 +104,9 @@ class FinancePlanningRepository {
     String? targetDate,
     String currency = 'USD',
   }) async {
+    _requireFinite(targetAmount, 'targetAmount');
+    _requireFinite(currentAmount, 'currentAmount');
+    _requireFinite(monthlyContribution, 'monthlyContribution');
     final now = DateTime.now().toUtc();
     await _db.into(_db.financeGoals).insert(
           FinanceGoalsCompanion.insert(
@@ -130,6 +146,11 @@ class FinancePlanningRepository {
     double avgPrice = 0,
     double? currentValueOverride,
   }) async {
+    _requireFinite(quantity, 'quantity');
+    _requireFinite(avgPrice, 'avgPrice');
+    if (currentValueOverride != null) {
+      _requireFinite(currentValueOverride, 'currentValueOverride');
+    }
     final now = DateTime.now().toUtc();
     await _db.into(_db.assets).insert(
           AssetsCompanion.insert(
@@ -170,6 +191,7 @@ class FinancePlanningRepository {
     String kind = 'subscription',
     String txType = 'expense',
   }) async {
+    _requireFinite(amount, 'amount');
     final now = DateTime.now().toUtc();
     await _db.into(_db.subscriptions).insert(
           SubscriptionsCompanion.insert(

@@ -36,8 +36,14 @@
   },
   "localeCompleteThreshold": 100,
   "completeLocales": [
+    "tr",
     "en",
-    "tr"
+    "es-419",
+    "pt-BR",
+    "de",
+    "fr",
+    "ja",
+    "ar"
   ],
   "partialLocalesDisclosed": true,
   "_partialLocalesNote": [

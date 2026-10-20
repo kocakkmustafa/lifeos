@@ -1,26 +1,42 @@
 // LIFEOS-P0-06 — one locale promise, measured at every local boundary.
 //
-// AppLocalizations controls the runtime picker, ARB files control generated
-// translations, CFBundleLocalizations controls what the iOS binary advertises,
-// and completeLocales is the reviewed product-language claim. A release is not
-// locally store-truthful unless all four sets are identical.
+// AppLocale exposes eight product choices. AppLocalizations has those eight
+// plus the es/pt aliases required by gen-l10n. Alias ARB content/metadata must
+// exactly derive from es-419/pt-BR; plist/completeLocales expose only the eight
+// product locales. Structural parity is not linguistic or store acceptance.
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/core/localization/app_locale.dart';
 
-Set<String> _runtimeLocales() => AppLocalizations.supportedLocales
-    .map((locale) => locale.languageCode)
+Set<String> _runtimeLocales() => AppLocale.supported
+    .map((locale) => locale.toLanguageTag())
     .toSet();
+
+Set<String> _generatedLocales() => AppLocalizations.supportedLocales
+    .map((locale) => locale.toLanguageTag()).toSet();
+
+const _approvedLocales = <String>{
+  'tr', 'en', 'es-419', 'pt-BR', 'de', 'fr', 'ja', 'ar',
+};
 
 Set<String> _arbLocales() => Directory('lib/l10n')
     .listSync()
     .whereType<File>()
     .map((file) => file.uri.pathSegments.last)
-    .where((name) => RegExp(r'^app_[a-z]{2}\.arb$').hasMatch(name))
-    .map((name) => name.substring(4, name.length - 4))
+    .where((name) => name.startsWith('app_') && name.endsWith('.arb'))
+    .map((name) {
+      final match = RegExp(
+        r'^app_([a-z]{2})(?:_([A-Z]{2}|[0-9]{3}))?\.arb$',
+      ).firstMatch(name);
+      expect(match, isNotNull, reason: 'Non-canonical ARB filename: $name');
+      return [match!.group(1)!, if (match.group(2) != null) match.group(2)!]
+          .join('-');
+    })
+    .where((tag) => tag != 'es' && tag != 'pt')
     .toSet();
 
 Set<String> _bundleLocales() {
@@ -83,6 +99,8 @@ Map<String, dynamic> _sealedClaims({
     'buildNumber': buildNumber,
     'storeLocalizations': storeLocalizations,
     'androidStoreLocalizations': androidStoreLocalizations,
+    // A synthetic en/tr binary, independent of the eight-language app tree.
+    'completeLocales': ['en', 'tr'],
     'readback': <String, dynamic>{
       'source': 'app-store-connect-signed-in-readback',
       'observedAtUtc': (observedAt ?? DateTime.now().toUtc()).toIso8601String(),
@@ -108,6 +126,7 @@ Map<String, dynamic> _receiptForClaims(
 
 Directory _checkerFixture(
   Map<String, dynamic> claims, {
+  Set<String> locales = const {'en', 'tr'},
   bool createReceipt = true,
   String? receiptSha256,
   Map<String, dynamic> receiptOverrides = const {},
@@ -123,19 +142,58 @@ Directory _checkerFixture(
     'ios/Runner/Info.plist',
     'android/app/build.gradle.kts',
     'lib/l10n/app_localizations.dart',
+    'lib/core/localization/app_locale.dart',
+    'lib/app/app.dart',
     'lib/core/services/subscription_service.dart',
     'lib/features/paywall/paywall_screen.dart',
     'docs/store/review-notes-template.md',
   ];
-  final arbFiles = Directory(
-    'lib/l10n',
-  ).listSync().whereType<File>().where((file) => file.path.endsWith('.arb'));
-
+  final generatedLocales = <String>{
+    ...locales,
+    if (locales.contains('es-419')) 'es',
+    if (locales.contains('pt-BR')) 'pt',
+  };
+  final arbFiles = generatedLocales.map(
+    (tag) => File('lib/l10n/app_${tag.replaceAll('-', '_')}.arb'),
+  );
   for (final source in <File>[...requiredFiles.map(File.new), ...arbFiles]) {
     final destination = File('${root.path}/${source.path}');
     destination.parent.createSync(recursive: true);
     source.copySync(destination.path);
   }
+  // Seal fixtures describe their own synthetic binary. Do not derive them from
+  // the current app's supportedLocales or silently change the historical seal.
+  final generated = File('${root.path}/lib/l10n/app_localizations.dart');
+  String constructors(Set<String> tags) => tags.map((tag) {
+    final parts = tag.split('-');
+    return parts.length == 1
+        ? "    Locale('${parts[0]}'),"
+        : "    Locale('${parts[0]}', '${parts[1]}'),";
+  }).join('\n');
+  final localeConstructors = constructors(generatedLocales);
+  final productLocaleFile = File('${root.path}/lib/core/localization/app_locale.dart');
+  productLocaleFile.writeAsStringSync(productLocaleFile.readAsStringSync().replaceFirst(
+    RegExp(r'static const supported\s*=\s*<Locale>\[[\s\S]*?\];'),
+    'static const supported = <Locale>[\n${constructors(locales)}\n];',
+  ));
+  generated.writeAsStringSync(
+    generated.readAsStringSync().replaceFirst(
+      RegExp(
+        r'static const List<Locale> supportedLocales\s*=\s*<Locale>\[[\s\S]*?\];',
+      ),
+      'static const List<Locale> supportedLocales = <Locale>[\n'
+      '$localeConstructors\n  ];',
+    ),
+  );
+  final plist = File('${root.path}/ios/Runner/Info.plist');
+  plist.writeAsStringSync(
+    plist.readAsStringSync().replaceFirst(
+      RegExp(r'<key>CFBundleLocalizations</key>\s*<array>[\s\S]*?</array>'),
+      '<key>CFBundleLocalizations</key><array>'
+      '${locales.map((tag) => '<string>$tag</string>').join()}'
+      '</array>',
+    ),
+  );
   final fixturePubspec = File('${root.path}/pubspec.yaml');
   final pubspecSource = fixturePubspec.readAsStringSync();
   final versionLine = RegExp(r'^version:[^\r\n]*', multiLine: true);
@@ -180,8 +238,10 @@ Directory _localCheckerFixture({
   bool includeTarget = true,
   Object? target = _fixtureLocalTarget,
 }) {
-  final root = _checkerFixture(_sealedClaims());
-  final claims = _storeClaims()..remove('localReleaseTarget');
+  final root = _checkerFixture(_sealedClaims(), locales: _approvedLocales);
+  final claims = _storeClaims()
+    ..remove('localReleaseTarget')
+    ..['completeLocales'] = _approvedLocales.toList();
   if (includeTarget) claims['localReleaseTarget'] = target;
   File('${root.path}/tool/store_claims.json')
     ..parent.createSync(recursive: true)
@@ -223,12 +283,13 @@ Object? _canonicalJson(Object? value) {
 }
 
 void main() {
-  const expected = {'en', 'tr'};
+  const expected = _approvedLocales;
 
-  test('runtime, ARB and reviewed product claim are exactly en and tr', () {
+  test('runtime, canonical ARB and local product claim preserve eight tags', () {
     expect(_runtimeLocales(), expected);
     expect(_arbLocales(), expected);
     expect(_completeClaimLocales(), expected);
+    expect(_generatedLocales(), {...expected, 'es', 'pt'});
   });
 
   test('iOS bundle advertises exactly the runtime locale set', () {
@@ -446,14 +507,58 @@ void main() {
     );
   });
 
+  test('checker rejects ARB key, argument, metadata and ICU drift', () async {
+    final cases = <(String, void Function(Map<String, dynamic>), String)>[
+      ('key', (arb) => arb['fixtureUnexpectedKey'] = 'extra', 'ARB key parity failed'),
+      ('argument', (arb) => arb['homeMetricHabits'] = 'no argument', 'argument names differ'),
+      ('metadata', (arb) => arb['@homeMetricHabits'] = {
+        'placeholders': {'count': {'type': 'String'}},
+      }, 'placeholder metadata contract differs'),
+      ('ICU', (arb) => arb['homeMetricHabits'] =
+          '{count, plural, one{one}}', 'missing other'),
+    ];
+    for (final (label, mutate, expectedError) in cases) {
+      final fixture = _checkerFixture(_sealedClaims());
+      final arb = File('${fixture.path}/lib/l10n/app_tr.arb');
+      final content = jsonDecode(arb.readAsStringSync()) as Map<String, dynamic>;
+      mutate(content);
+      arb.writeAsStringSync(jsonEncode(content));
+      final result = await _runChecker(fixture);
+      expect(result.exitCode, isNonZero, reason: label);
+      expect(_output(result), contains(expectedError));
+      expect(_output(result), isNot(contains('UNEXPECTED_TEST_NETWORK_ACCESS')));
+    }
+  });
+
+  test('local fixture preserves regional tags and rejects language collapse', () async {
+    final fixture = _localCheckerFixture();
+    final positive = await _runChecker(fixture, explicitClaims: false);
+    expect(positive.exitCode, 0, reason: _output(positive));
+    expect(_output(positive), contains('es-419'));
+    expect(_output(positive), contains('pt-BR'));
+    final generated = File('${fixture.path}/lib/l10n/app_localizations.dart');
+    generated.writeAsStringSync(generated.readAsStringSync()
+        .replaceFirst("Locale('es', '419')", "Locale('es')"));
+    final collapsed = await _runChecker(fixture, explicitClaims: false);
+    expect(collapsed.exitCode, isNonZero);
+    expect(_output(collapsed), contains('generated AppLocalizations.supportedLocales='));
+    expect(_output(collapsed), contains('!= product+aliases='));
+  });
+
   test('frozen historical claims are not mistaken for current readback', () {
     final claims = _storeClaims();
     expect(claims['version'], '1.6.0');
     expect(_storeLocalizations(), {'tr'});
     expect(claims.containsKey('readback'), isFalse);
-    final historical = <String, dynamic>{...claims}
+    // Preserve the original live snapshot hash. Current local languages and
+    // later dated draft observations are separate evidence, not live updates.
+    final historical = <String, dynamic>{
+      ...claims,
+      'completeLocales': const ['en', 'tr'],
+    }
       ..remove('localReleaseTarget')
-      ..remove('_draftVersionUrlReadback');
+      ..remove('_draftVersionUrlReadback')
+      ..remove('_draftBuildReadback20261017');
     final historicalHash = sha256
         .convert(utf8.encode(jsonEncode(_canonicalJson(historical))))
         .toString();
@@ -625,7 +730,7 @@ void main() {
         _output(result),
         contains('historical ASC snapshot is not current store proof'),
       );
-      expect(_output(result), contains("completeLocales=['en', 'tr']"));
+      expect(_output(result), contains("completeLocales=['ar', 'de', 'en', 'es-419', 'fr', 'ja', 'pt-BR', 'tr']"));
       expect(_output(result), contains('canonical local release claim'));
       expect(_output(result), isNot(contains('matches the sealed listing')));
     },

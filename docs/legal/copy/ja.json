@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "locale": "ja",
+  "direction": "ltr",
+  "deletion": {
+    "inapp-title": "1. アプリ内で削除する（推奨）",
+    "inapp-intro": "アプリから直接、アカウントとこの端末内のデータの削除をリクエストできます。",
+    "inapp-path": "<strong>設定 → アカウント操作 → アカウントを完全に削除</strong>",
+    "confirmation": "確認用の言葉を入力すると、アプリはサーバー側のアカウント削除リクエストを送信し、通信結果にかかわらず、この端末のローカルデータの消去を試みます。",
+    "remote-result": "サーバー側の削除に成功すると、Supabaseアカウントと同期済みのユーザーデータが削除されます。サーバー側の削除に失敗した場合も、端末内の消去処理は続行されます。アプリは削除処理の記録とエラー情報を作成することがありますが、自動的に再試行される保証はありません。この端末での削除確認だけを、クラウド上のアカウントも削除されたことを示す独立した証拠とみなさないでください。",
+    "without-title": "2. アプリを使わずに削除を依頼する",
+    "email-request": "アプリをアンインストールした場合やアクセスできない場合は、登録済みのメールアドレスから<a href=\"mailto:support@yulalab.com?subject=Account%20Deletion%20Request\">support@yulalab.com</a>宛てに、件名を「Account Deletion Request」としてメールを送信してください。サーバー側の削除に失敗したと思われる場合や、クラウド上のアカウントの状態を確認したい場合も、同じ手動の方法でお問い合わせください。本人確認後、リクエストはKVKK/GDPRに基づく適用法令上の期間内に処理されます。完了が別途確認されるまでは、削除が完了したと判断しないでください。",
+    "scope-title": "3. 削除されるもの",
+    "account-data": "<strong>アカウント：</strong>メールアドレスと認証記録（Supabase）",
+    "cloud-data": "<strong>クラウドデータ：</strong>同期済みのトラッカー記録と日々の記録、バックアップ",
+    "device-data": "<strong>端末内のデータ：</strong>アプリ内で削除すると、ローカルの暗号化データベースも消去されます。",
+    "retention": "削除リクエストを安全かつ繰り返し可能な形で処理するための削除処理記録、サービスのエラーログ、セキュリティ・監査記録は、運用上または法令上の必要性が続く間、保持されることがあります。これらの記録について、一定の期間内に削除することは約束されていません。購入、請求書、サブスクリプションの履歴は、AppleまたはGoogleがそれぞれの保持方針と法的義務に基づいて管理する場合があります。",
+    "billing-title": "4. 重要：サブスクリプション",
+    "billing-notice": "アカウントを削除しても、App Store / Google Playのサブスクリプションは<strong>自動的には解約されません</strong>。更新を停止するには、サブスクリプションを別途解約してください。",
+    "ios-cancel": "<strong>iOS：</strong>設定 → 自分のApple ID → サブスクリプション",
+    "android-cancel": "<strong>Android:</strong> <a href=\"https://play.google.com/store/account/subscriptions\">play.google.com/store/account/subscriptions</a>"
+  },
+  "labels": {
+    "legal-information": "法的情報",
+    "page-title": "アカウントとデータの削除",
+    "language-navigation": "言語",
+    "language-name": "日本語",
+    "legal-navigation": "法的文書",
+    "privacy-policy": "プライバシーポリシー",
+    "terms-of-service": "利用規約",
+    "contact": "お問い合わせ：",
+    "home": "ホーム",
+    "web-deletion-steps": "ウェブ上の削除手順"
+  },
+  "links": {
+    "support-email": "mailto:support@yulalab.com",
+    "deletion-request-email": "mailto:support@yulalab.com?subject=Account%20Deletion%20Request",
+    "android-subscriptions": "https://play.google.com/store/account/subscriptions",
+    "privacy-policy": "index.html#privacy-en",
+    "terms-of-service": "terms.html#terms-en"
+  }
+}

@@ -2,6 +2,7 @@ library;
 
 import 'package:flutter/widgets.dart';
 
+import 'package:lifeos/core/localization/app_locale.dart';
 import 'package:lifeos/features/templates/models/preset_template.dart';
 
 part 'template_l10n_en_habit.dart';
@@ -12,6 +13,7 @@ part 'template_l10n_en_nutrition.dart';
 part 'template_l10n_en_mindfulness.dart';
 part 'template_l10n_en_misc.dart';
 part 'template_l10n_en_study.dart';
+part 'template_locales.g.dart';
 
 /// Render-time localization layer for the preset-template catalogue.
 ///
@@ -19,12 +21,13 @@ part 'template_l10n_en_study.dart';
 /// `const` data with Turkish strings and therefore has no [BuildContext] at
 /// construction time. Rather than thread l10n through ~3000 catalogue strings
 /// (which would also make the ARB files unwieldy), this resolver maps a
-/// `(languageCode, "<id>.<field>")` pair to a localized string at render time.
+/// `(localeTag, "<id>.<field>")` pair to a localized string at render time.
 ///
 /// Contract:
-///  * If a translation exists for the active locale it is returned.
-///  * Otherwise the raw (Turkish) catalogue value passed as [fallback] is
-///    returned, so the branch always compiles and always renders something.
+///  * Turkish uses the authored raw [fallback].
+///  * The six additional variants use their generated catalogue maps.
+///  * Missing fields use the existing English title/content layers, then raw
+///    fallback. Translation completeness is checked before map generation.
 ///
 /// This makes localization additive and incremental: new languages/fields can
 /// be filled in over time without touching the catalogue or the render sites.
@@ -36,10 +39,9 @@ part 'template_l10n_en_study.dart';
 ///  * `<id>.citation.<index>.finding`
 ///  * `<id>.evidence.caveat`, `<id>.evidence.safety`
 ///
-/// Coverage: English (`en`) is populated for all of the above. The other 8 AI
-/// languages (de/es/fr/ja/ko/pt/ru/ar) intentionally fall back to English for
-/// these long-form catalogue strings (USER decision = EN-fallback, pending
-/// native review) — they are NOT mistranslated by machine here.
+/// Approved variants: tr, en, es-419, pt-BR, de, fr, ja and ar. The existing
+/// English map/parts and raw Turkish catalogue remain the source layers.
+/// Generated copy does not establish clinical, legal or native-render approval.
 class TemplateL10n {
   const TemplateL10n._();
 
@@ -50,15 +52,25 @@ class TemplateL10n {
     String field,
     String fallback,
   ) {
-    final lang = Localizations.localeOf(context).languageCode;
-    // Turkish is the authored template language → always use the raw value.
-    if (lang == 'tr') return fallback;
+    return resolveForLocale(
+      Localizations.localeOf(context), id, field, fallback,
+    );
+  }
+
+  /// Context-free lookup using the same locale contract as the UI wrapper.
+  static String resolveForLocale(
+    Locale locale,
+    String id,
+    String field,
+    String fallback,
+  ) {
+    final tag = AppLocale.tagOf(locale);
+    if (tag == 'tr') return fallback;
     final key = '$id.$field';
-    // Language-specific override (currently only `en` carries title/subtitle/
-    // duration); then the shared English content layer (description, rationale,
-    // items, evidence) which all non-tr locales fall back to per USER decision;
-    // then the raw Turkish value as a last resort.
-    return _byLang[lang]?[key] ?? _enContent[key] ?? fallback;
+    return _catalogLocales[tag]?[key] ??
+        _byLang['en']?[key] ??
+        _enContent[key] ??
+        fallback;
   }
 
   /// Convenience: localized title.
@@ -76,44 +88,60 @@ class TemplateL10n {
           : resolve(context, t.id, 'duration', t.duration!);
 
   /// Localized [TemplateDomain] label.
-  static String domainLabel(BuildContext context, TemplateDomain domain) {
-    final lang = Localizations.localeOf(context).languageCode;
-    return _domainEn[lang] == null
-        ? domain.label
-        : (_domainEn[lang]![domain] ?? domain.label);
-  }
+  static String domainLabel(BuildContext context, TemplateDomain domain) =>
+      domainLabelForLocale(Localizations.localeOf(context), domain);
+
+  static String domainLabelForLocale(Locale locale, TemplateDomain domain) =>
+      _enumText(
+        locale,
+        '@enum.domain.${domain.name}',
+        _domainEn['en']?[domain] ?? domain.label,
+        domain.label,
+      );
 
   /// Localized [TemplateDifficulty] label.
-  static String difficultyLabel(
-      BuildContext context, TemplateDifficulty d) {
-    final lang = Localizations.localeOf(context).languageCode;
-    return _difficultyEn[lang] == null
-        ? d.label
-        : (_difficultyEn[lang]![d] ?? d.label);
-  }
+  static String difficultyLabel(BuildContext context, TemplateDifficulty d) =>
+      difficultyLabelForLocale(Localizations.localeOf(context), d);
+
+  static String difficultyLabelForLocale(Locale locale, TemplateDifficulty d) =>
+      _enumText(
+        locale,
+        '@enum.difficulty.${d.name}',
+        _difficultyEn['en']?[d] ?? d.label,
+        d.label,
+      );
 
   /// Localized [EvidenceLevel] label.
-  static String evidenceLevelLabel(
-      BuildContext context, EvidenceLevel level) {
-    final lang = Localizations.localeOf(context).languageCode;
-    return _evidenceLevelEn[lang] == null
-        ? level.label
-        : (_evidenceLevelEn[lang]![level] ?? level.label);
+  static String evidenceLevelLabel(BuildContext context, EvidenceLevel level) =>
+      evidenceLevelLabelForLocale(Localizations.localeOf(context), level);
+
+  static String evidenceLevelLabelForLocale(Locale locale, EvidenceLevel level) =>
+      _enumText(
+        locale,
+        '@enum.evidence.${level.name}',
+        _evidenceLevelEn['en']?[level] ?? level.label,
+        level.label,
+      );
+
+  /// Localized [EvidenceLevel] one-line description.
+  static String evidenceLevelDescription(BuildContext context, EvidenceLevel level) =>
+      evidenceLevelDescriptionForLocale(Localizations.localeOf(context), level);
+
+  static String evidenceLevelDescriptionForLocale(Locale locale, EvidenceLevel level) =>
+      _enumText(
+        locale,
+        '@enum.evidenceDescription.${level.name}',
+        _evidenceLevelDescEn['en']?[level] ?? level.description,
+        level.description,
+      );
+
+  static String _enumText(Locale locale, String key, String english, String raw) {
+    final tag = AppLocale.tagOf(locale);
+    if (tag == 'tr') return raw;
+    return _catalogLocales[tag]?[key] ?? english;
   }
 
-  /// Localized [EvidenceLevel] one-line description (shown under the badge).
-  static String evidenceLevelDescription(
-      BuildContext context, EvidenceLevel level) {
-    final lang = Localizations.localeOf(context).languageCode;
-    return _evidenceLevelDescEn[lang] == null
-        ? level.description
-        : (_evidenceLevelDescEn[lang]![level] ?? level.description);
-  }
-
-  // ── Enum labels ──────────────────────────────────────────────────────
-  // For non-tr locales we currently provide English; other AI languages fall
-  // back to English-equivalent only if added here, else to the Turkish label.
-
+  // Existing English enum copy remains unchanged.
   static const Map<String, Map<TemplateDomain, String>> _domainEn = {
     'en': {
       TemplateDomain.workout: 'Workout',
@@ -171,10 +199,8 @@ class TemplateL10n {
   };
 
   // ── Catalogue string overrides ───────────────────────────────────────
-  // Keyed by language code → "<id>.<field>". Only English is populated for
-  // now (title/subtitle/duration — the high-visibility, scannable fields).
-  // Descriptions, rationales and per-item content fall back to Turkish and
-  // are tracked as native-review-bekliyor.
+  // Existing English title/subtitle/duration fallback layer.
+  // The six translated variants live in the generated _catalogLocales map.
   static const Map<String, Map<String, String>> _byLang = {
     'en': _en,
   };
@@ -573,7 +599,7 @@ class TemplateL10n {
   // Long-form catalogue strings (description, rationale, per-item name/detail/
   // note, citation findings, evidence caveat/safety) in natural English.
   // Citation `source` (author/year/journal) is intentionally kept verbatim and
-  // is NOT keyed here. All non-tr locales fall back to this layer.
+  // is NOT keyed here. Missing translated fields fall back to this layer.
   // Populated domain-by-domain; each domain is analyze-verified.
   static const Map<String, String> _enContent = {
     ..._enContentHabit,

@@ -1,3 +1,5 @@
+import 'package:lifeos/core/localization/app_locale.dart';
+import 'package:lifeos/core/localization/locale_preferences.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -147,9 +149,15 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
   }
 
   @override
+  void didChangeLocales(List<Locale>? locales) {
+    ref.read(localePreferencesProvider.notifier).refreshDeviceLocale();
+  }
+
+  @override
   Widget build(BuildContext context) {
     _scheduleAuthFeedback();
     final appearance = ref.watch(appearancePreferencesProvider);
+    final locale = ref.watch(localePreferencesProvider).locale;
     return AppearanceScope(
       child: Builder(
         builder: (context) {
@@ -157,13 +165,15 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
             valueListenable: GlobalErrorNotifier.isFatalError,
             builder: (context, isFatal, child) {
               if (isFatal) {
-                return SafeRecoveryScreen(themeMode: appearance.themeMode);
+                return SafeRecoveryScreen(themeMode: appearance.themeMode, locale: locale);
               }
 
               // Keep OS accessibility above MaterialApp's theme selection.
               // Theme changes preserve the existing router and provider container.
               return MaterialApp.router(
                 title: 'LifeOS',
+                locale: locale,
+                localeListResolutionCallback: AppLocale.resolve,
                 debugShowCheckedModeBanner: false,
                 scaffoldMessengerKey: _authMessengerKey,
                 routerConfig: router,
@@ -179,7 +189,7 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
                     ? Duration.zero
                     : const Duration(milliseconds: 180),
                 localizationsDelegates: AppLocalizations.localizationsDelegates,
-                supportedLocales: AppLocalizations.supportedLocales,
+                supportedLocales: AppLocale.supported,
                 builder: (context, child) {
                   Intl.defaultLocale = Localizations.localeOf(
                     context,
