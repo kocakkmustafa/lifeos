@@ -1,8 +1,8 @@
 // LIFEOS-P0-06 — one locale promise, measured at every local boundary.
 //
-// AppLocale exposes eight product choices. AppLocalizations has those eight
-// plus the es/pt aliases required by gen-l10n. Alias ARB content/metadata must
-// exactly derive from es-419/pt-BR; plist/completeLocales expose only the eight
+// AppLocale exposes fourteen product choices. AppLocalizations adds the
+// es/pt/zh aliases required by gen-l10n. Alias ARB content/metadata must exactly
+// derive from es-419/pt-BR/zh-Hans; plist/completeLocales expose only the fourteen
 // product locales. Structural parity is not linguistic or store acceptance.
 import 'dart:convert';
 import 'dart:io';
@@ -28,6 +28,12 @@ const _approvedLocales = <String>{
   'fr',
   'ja',
   'ar',
+  'it',
+  'ko',
+  'id',
+  'pl',
+  'hi',
+  'zh-Hans',
 };
 
 Set<String> _arbLocales() => Directory('lib/l10n')
@@ -37,15 +43,16 @@ Set<String> _arbLocales() => Directory('lib/l10n')
     .where((name) => name.startsWith('app_') && name.endsWith('.arb'))
     .map((name) {
       final match = RegExp(
-        r'^app_([a-z]{2})(?:_([A-Z]{2}|[0-9]{3}))?\.arb$',
+        r'^app_([a-z]{2})(?:_([A-Z][a-z]{3}))?(?:_([A-Z]{2}|[0-9]{3}))?\.arb$',
       ).firstMatch(name);
       expect(match, isNotNull, reason: 'Non-canonical ARB filename: $name');
       return [
         match!.group(1)!,
         if (match.group(2) != null) match.group(2)!,
+        if (match.group(3) != null) match.group(3)!,
       ].join('-');
     })
-    .where((tag) => tag != 'es' && tag != 'pt')
+    .where((tag) => tag != 'es' && tag != 'pt' && tag != 'zh')
     .toSet();
 
 Set<String> _bundleLocales() {
@@ -161,6 +168,7 @@ Directory _checkerFixture(
     ...locales,
     if (locales.contains('es-419')) 'es',
     if (locales.contains('pt-BR')) 'pt',
+    if (locales.contains('zh-Hans')) 'zh',
   };
   final arbFiles = generatedLocales.map(
     (tag) => File('lib/l10n/app_${tag.replaceAll('-', '_')}.arb'),
@@ -176,6 +184,9 @@ Directory _checkerFixture(
   String constructors(Set<String> tags) => tags
       .map((tag) {
         final parts = tag.split('-');
+        if (parts.length == 2 && parts[1] == 'Hans') {
+          return "    Locale.fromSubtags(languageCode: '${parts[0]}', scriptCode: 'Hans'),";
+        }
         return parts.length == 1
             ? "    Locale('${parts[0]}'),"
             : "    Locale('${parts[0]}', '${parts[1]}'),";
@@ -301,12 +312,12 @@ void main() {
   const expected = _approvedLocales;
 
   test(
-    'runtime, canonical ARB and local product claim preserve eight tags',
+    'runtime, canonical ARB and local product claim preserve fourteen tags',
     () {
       expect(_runtimeLocales(), expected);
       expect(_arbLocales(), expected);
       expect(_completeClaimLocales(), expected);
-      expect(_generatedLocales(), {...expected, 'es', 'pt'});
+      expect(_generatedLocales(), {...expected, 'es', 'pt', 'zh'});
     },
   );
 
@@ -783,7 +794,7 @@ void main() {
       expect(
         _output(result),
         contains(
-          "completeLocales=['ar', 'de', 'en', 'es-419', 'fr', 'ja', 'pt-BR', 'tr']",
+          "completeLocales=['ar', 'de', 'en', 'es-419', 'fr', 'hi', 'id', 'it', 'ja', 'ko', 'pl', 'pt-BR', 'tr', 'zh-Hans']",
         ),
       );
       expect(_output(result), contains('canonical local release claim'));

@@ -1,11 +1,11 @@
-/// Validated questionnaire result storage.
+/// Questionnaire result storage.
 library;
 
 /// PSS-10 (Perceived Stress Scale) result.
 ///
-/// The PSS-10 is a validated 10-item instrument measuring perceived stress.
+/// Stores ten self-reported perceived-stress responses for personal tracking.
 /// Items are rated 0-4. Items 4,5,7,8 (0-indexed: 3,4,6,7) are reverse-scored.
-/// Total range: 0-40. Lower = less perceived stress.
+/// Total range: 0-40. The app does not assign clinical score categories.
 ///
 /// Reference: Cohen, S., Kamarck, T., & Mermelstein, R. (1983).
 class PSS10Result {
@@ -34,13 +34,6 @@ class PSS10Result {
       }
     }
     return total;
-  }
-
-  /// Interpret PSS-10 total score.
-  static String interpret(int total) {
-    if (total <= 13) return 'Low perceived stress';
-    if (total <= 26) return 'Moderate perceived stress';
-    return 'High perceived stress';
   }
 
   Map<String, dynamic> toJson() => {

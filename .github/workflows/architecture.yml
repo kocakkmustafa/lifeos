@@ -27,3 +27,10 @@ jobs:
           command -v node >/dev/null || { echo "Node is required for legal parity" >&2; exit 1; }
           node -e "if (Number(process.versions.node.split('.')[0]) < 18) { console.error('Node >=18 is required'); process.exit(1); }"
           node --test tool/legal_site_parity.test.mjs tool/startup_measurement_contract.test.mjs
+
+      - name: Validate ordinary catalogue generation
+        run: |
+          # Python standard library only; never installs packages or runs an SDK.
+          command -v python3 >/dev/null || { echo "Python3 is required for catalogue parity" >&2; exit 1; }
+          python3 tool/tests/test_generate_catalog_locales.py
+          python3 tool/generate_catalog_locales.py --app-root . --check

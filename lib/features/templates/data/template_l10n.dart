@@ -25,7 +25,7 @@ part 'template_locales.g.dart';
 ///
 /// Contract:
 ///  * Turkish uses the authored raw [fallback].
-///  * The six additional variants use their generated catalogue maps.
+///  * The twelve additional variants use their generated catalogue maps.
 ///  * Missing fields use the existing English title/content layers, then raw
 ///    fallback. Translation completeness is checked before map generation.
 ///
@@ -39,7 +39,8 @@ part 'template_locales.g.dart';
 ///  * `<id>.citation.<index>.finding`
 ///  * `<id>.evidence.caveat`, `<id>.evidence.safety`
 ///
-/// Approved variants: tr, en, es-419, pt-BR, de, fr, ja and ar. The existing
+/// Approved variants: tr, en, es-419, pt-BR, de, fr, ja, ar, it, ko, id,
+/// pl, hi and zh-Hans. The existing
 /// English map/parts and raw Turkish catalogue remain the source layers.
 /// Generated copy does not establish clinical, legal or native-render approval.
 class TemplateL10n {

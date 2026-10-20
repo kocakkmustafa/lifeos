@@ -83,9 +83,8 @@ class FinanceTemplates {
         'Aylık gelirin son kuruşuna kadar bir kategori atanır. Gelir − '
         'giderler = 0. Hiçbir para "boşta" olmaz.',
     rationale:
-        'You Need A Budget (YNAB) felsefesi: para her kategoride spesifik '
-        'amacı olunca harcama disiplini kendiliğinden gelir. "Sürpriz" '
-        'giderler ortadan kalkar.',
+        'You Need A Budget (YNAB) felsefesi: her kategoriye bir amaç atamak harcama disiplinini '
+        'destekleyebilir. Beklenmedik giderler yine de ortaya çıkabilir.',
     icon: Icons.account_balance_wallet_outlined,
     domain: TemplateDomain.budget,
     difficulty: TemplateDifficulty.advanced,
@@ -153,9 +152,8 @@ class FinanceTemplates {
         'Her kategori için ayrı zarf/hesap. Ayın başında nakit/kart ayır. '
         'Zarf bitince o kategoride harcama dur.',
     rationale:
-        'Davranışsal ekonomi: nakit "ağrı"sı kart\'tan 2× fazla. Fiziksel '
-        'sınır = harcamaya psikolojik bariyer. Banka kartlı zarf '
-        'sistemiyle dijital de yapılabilir.',
+        'Ayrı zarflar veya hesaplar kategori sınırlarını daha görünür kılabilir. Harcama '
+        'üzerindeki etki değişir; dijital bir zarf sistemi de kullanılabilir.',
     icon: Icons.mail_outline,
     domain: TemplateDomain.budget,
     difficulty: TemplateDifficulty.beginner,
@@ -209,12 +207,12 @@ class FinanceTemplates {
     title: 'Pay Yourself First',
     subtitle: 'David Bach · otomatik tasarruf',
     description:
-        'Maaş gelir gelmez ilk önce tasarruf hesabına %20 otomatik gönder. '
-        'Kalanla yaşa. Otomasyon = irade sorunu yok.',
+        'Maaş gelir gelmez ilk önce tasarruf hesabına %20 otomatik gönder. Kalanla yaşa. '
+        'Otomasyon düzenli tasarrufu destekleyebilir; harcama tercihleri yine de önemlidir.',
     rationale:
-        'The Automatic Millionaire (David Bach): "Görmediğin parayı '
-        'harcamazsın." Otomatik transfer = davranış değişikliği gerekmiyor. '
-        '20 yılda komplike yatırım stratejilerinden daha iyi sonuç verir.',
+        'The Automatic Millionaire (David Bach): "Görmediğin parayı harcamazsın." Otomatik '
+        'transferler düzenli tasarrufu destekleyebilir; diğer yatırım yaklaşımlarından daha iyi '
+        'getiri sağlamayı garanti etmez.',
     icon: Icons.savings_outlined,
     domain: TemplateDomain.budget,
     difficulty: TemplateDifficulty.beginner,
@@ -285,9 +283,9 @@ class FinanceTemplates {
         'Belirli bir miktarı düzenli aralıklarla (aylık) endeks fonu satın '
         'al. Piyasa zirve mi dip mi düşünme. Otomatik.',
     rationale:
-        'Vanguard araştırması: piyasayı zamanlamaya çalışan yatırımcılar '
-        'piyasa getirisinin %50\'sini kaybeder. DCA emotional decision\'ı '
-        'eler. 20+ yıl pozitif beklenti.',
+        'Düzenli alımlar tutarlı bir yatırım alışkanlığını destekleyebilir ve tekrar tekrar '
+        'zamanlama kararı verme ihtiyacını azaltabilir. 20+ yıldaki getiriler belirsizdir ve '
+        'zarar olasılığı sürer.',
     icon: Icons.show_chart_outlined,
     domain: TemplateDomain.investment,
     difficulty: TemplateDifficulty.beginner,
@@ -345,12 +343,12 @@ class FinanceTemplates {
     title: 'Three-Fund Portfolio',
     subtitle: 'Bogleheads · 3 fon ile tam diversifikasyon',
     description:
-        '%60 yerli endeks + %30 yabancı endeks + %10 tahvil. 3 ETF/fon '
-        'ile tüm dünya pazarlarına maruz kalırsın.',
+        '%60 yerli endeks + %30 yabancı endeks + %10 tahvil. Bu 3 ETF/fon seçilen piyasalara '
+        'erişim sağlar; kapsam seçilen fonlara bağlıdır.',
     rationale:
-        'Taylor Larimore (Bogleheads kurucusu): basitlik > karmaşıklık. '
-        'Aktif fonların %85\'i pasif endeksleri yenemiyor (SPIVA raporu). '
-        '3 fon yeterli, fee minimum.',
+        'Bogleheads üç fon yaklaşımı sadeliği ve düşük maliyeti vurgular. 3 fonun uygun kapsam '
+        'sağlayıp sağlamadığı ve ücretleri, seçilen fonlara ve yatırımcının koşullarına bağlıdır; '
+        'daha iyi getiri garanti değildir.',
     icon: Icons.donut_small_outlined,
     domain: TemplateDomain.investment,
     difficulty: TemplateDifficulty.intermediate,
@@ -408,9 +406,9 @@ class FinanceTemplates {
         '%60 hisse senedi + %40 tahvil. Markowitz Modern Portfolio Theory\'sinin '
         'temeli. Risk/getiri dengesi orta seviye.',
     rationale:
-        '50+ yıl test edildi. Düşüş dönemlerinde tahvil hisseyi dengeler. '
-        'Emekliliğe yakın yatırımcılar için klasik. Genç yatırımcılara '
-        '%80/%20 önerilir.',
+        'Uzun süredir kullanılan bir dağılım çerçevesidir. Hisse ve tahvil birlikte düşebilir; bu '
+        'dağılım her düşüşte koruma sağlamaz. Uygunluğu yatırımcının koşullarına bağlıdır; '
+        '%80/%20 başka bir örnektir, her genç yatırımcı için öneri değildir.',
     icon: Icons.scale_outlined,
     domain: TemplateDomain.investment,
     difficulty: TemplateDifficulty.intermediate,
@@ -464,13 +462,13 @@ class FinanceTemplates {
     title: 'All Weather (Ray Dalio)',
     subtitle: 'Bridgewater · her piyasa için',
     description:
-        '%30 hisse + %40 uzun vadeli tahvil + %15 orta vadeli tahvil + '
-        '%7.5 altın + %7.5 emtia. Enflasyon, deflasyon, büyüme, durgunluk '
-        'her senaryoda korumalı.',
+        'Örnek dağılım: %30 hisse + %40 uzun vadeli tahvil + %15 orta vadeli tahvil + %7.5 altın '
+        '+ %7.5 emtia. Enflasyon, deflasyon, büyüme ve durgunluk koşullarında çeşitlendirmeyi '
+        'amaçlar. Çeşitlendirme kayıpları önlemez veya her senaryoda koruma garantisi vermez.',
     rationale:
-        'Ray Dalio (Bridgewater - dünyanın en büyük hedge fund\'ı): hiçbir '
-        'tek varlık her piyasada iyi performans göstermez. Risk parite '
-        'yaklaşımı. Volatilite düşük, tutarlı.',
+        'Farklı varlıklar piyasa koşullarına farklı tepkiler verir. Bu sabit dağılım örneği, '
+        'düşük oynaklık veya tutarlı getiri garantisi değildir; korelasyonlar, faiz oranları ve '
+        'ücretler önemlidir.',
     icon: Icons.cloud_outlined,
     domain: TemplateDomain.investment,
     difficulty: TemplateDifficulty.advanced,
@@ -527,9 +525,8 @@ class FinanceTemplates {
         'En küçük borçtan başla, hızlıca kapat. Sonra bir sonrakine '
         'odaklan. Faiz oranını değil, miktarı dikkate al.',
     rationale:
-        'Matematiksel olarak optimum değil ama davranışsal en başarılı. '
-        'Hızlı küçük zaferler dopamine sistemini aktive eder, motivasyon '
-        'yüksek kalır. Ramsey: %78 tamamlama oranı.',
+        'Küçük borçların kapanması ilerleme hissi sağlayabilir ve motivasyonu destekleyebilir. Bu '
+        'yaklaşım daha hızlı borç bitişini veya daha düşük toplam faizi garanti etmez.',
     icon: Icons.ac_unit_outlined,
     domain: TemplateDomain.debt,
     difficulty: TemplateDifficulty.beginner,
@@ -566,7 +563,7 @@ class FinanceTemplates {
       ),
       TemplateItem(
         name: '4. Borçsuz ol',
-        detail: 'Genelde 18-36 ayda',
+        detail: 'Süre; borç tutarlarına, faize, ücretlere ve ödemelere bağlıdır.',
       ),
     ],
   );
@@ -576,12 +573,12 @@ class FinanceTemplates {
     title: 'Avalanche (Çığ)',
     subtitle: 'Matematiksel optimum',
     description:
-        'En yüksek FAİZLİ borçtan başla. Snowball gibi ama miktar yerine '
-        'faiz oranı baz alınır. Daha az toplam faiz öder.',
+        'En yüksek FAİZLİ borçtan başla. Snowball gibi ama tutara göre değil faiz oranına göre. '
+        'Toplam faiz; borç tutarlarına, oranlara, ücretlere ve ödemelere bağlıdır.',
     rationale:
-        'Math\'in dediği: en pahalı borcu önce kapat. 5 yıllık kredi '
-        'kartı %25 vs 1 yıl kredisi %10 → kart önce. Snowball\'dan %5-15 '
-        'daha az toplam faiz.',
+        'Matematiksel yaklaşım: en pahalı borcu önce kapat. 5 yıllık kredi kartı %25 vs 1 yıl '
+        'kredisi %10 → kart önce. Faiz tasarrufu borç tutarlarına, oranlara, ücretlere ve '
+        'ödemelere bağlıdır.',
     icon: Icons.trending_down_outlined,
     domain: TemplateDomain.debt,
     difficulty: TemplateDifficulty.intermediate,
@@ -622,12 +619,13 @@ class FinanceTemplates {
     title: 'Borç Birleştirme',
     subtitle: 'Düşük faizli tek kredi',
     description:
-        'Birden fazla yüksek faizli borcu, tek bir düşük faizli krediye '
-        'çevir. Tek ödeme, daha düşük faiz, daha kısa süre.',
+        'Birden fazla borç tek kredide birleştirilebilir. Oran, vade, ücretler ve toplam geri '
+        'ödeme teklife bağlıdır; daha düşük aylık taksit her zaman daha düşük toplam maliyet '
+        'anlamına gelmez.',
     rationale:
-        'Birden fazla %25 kart borcunu %12-15\'lik ihtiyaç kredisine '
-        'çevirmek ciddi tasarruf. Tek ödeme = kaçırma riski düşer. '
-        'Tehlike: yeni borç almak.',
+        'Örnekteki %25 yerine %12-15 gibi daha düşük bir oran faizi azaltabilir; toplam geri '
+        'ödeme vade ve ücretlere bağlıdır. Tek ödeme takibi kolaylaştırabilir; yeni borç alma '
+        'riski sürer.',
     icon: Icons.merge_outlined,
     domain: TemplateDomain.debt,
     difficulty: TemplateDifficulty.intermediate,
@@ -694,9 +692,10 @@ class FinanceTemplates {
     title: 'FIRE 25× Kuralı',
     subtitle: 'Trinity Study · 4% withdrawal',
     description:
-        'Yıllık giderinin 25 katı = finansal özgürlük. ₺120k/yıl '
-        'harcıyorsan ₺3M\'na ihtiyacın var. %4 yıllık çekim ile portföy '
-        'sonsuza tükenmiyor.',
+        '25× kuralı planlama için pratik bir yaklaşımdır: yıllık giderlerini 25 ile çarp. Örneğin '
+        '₺120.000/yıl gider, ₺3.000.000 portföye karşılık gelir. Yıllık %4 çekimin sürmesi '
+        'garanti değildir; sonuçlar yatırım süresine, getirilere, enflasyona, vergilere ve '
+        'harcamalara bağlıdır.',
     rationale:
         'Trinity Study (1998): %4 çekim oranı 30 yıl boyunca %95 başarı '
         'göstermiş. Mr. Money Mustache 30\'larda emekli oldu bu kuralla. '
@@ -748,7 +747,8 @@ class FinanceTemplates {
       ),
       TemplateItem(
         name: 'Tasarruf oranı',
-        detail: '%50+ tasarruf = 15 yılda FIRE',
+        detail: 'Daha yüksek tasarruf oranı hedefe ulaşma süresini kısaltabilir; süre, harcamalara ve '
+        'yatırım getirilerine bağlıdır.',
       ),
       TemplateItem(
         name: 'Yatırım',
@@ -762,12 +762,12 @@ class FinanceTemplates {
     title: 'Lean FIRE',
     subtitle: 'Minimalizm · daha az gerekli',
     description:
-        'Yıllık ₺50-100k\'lık minimalist hayat tarzı + 25× kuralı. '
-        '₺1.5M-₺2.5M ile finansal özgürlük. Daha hızlı ulaş.',
+        'Yıllık ₺50-100k düzeyinde minimalist yaşam ve planlama örneği olarak 25× kuralı. '
+        'Finansal özgürlük veya daha hızlı bir sonuç garanti değildir.',
     rationale:
-        'Az tüket = daha hızlı FIRE. Mr. Money Mustache: ortalama tüketim '
-        'modelinin yarısıyla 10-15 yılda emekli olunabilir. Sade hayat '
-        'mutluluğu artırır (UCLA happiness research).',
+        'Planlanan harcamanın azalması portföy hedefini küçültebilir. 10-15 yıllık emeklilik '
+        'süresi örnektir, kesin değildir; sonuçlar harcamaya, tasarrufa ve belirsiz getirilere '
+        'bağlıdır.',
     icon: Icons.eco_outlined,
     domain: TemplateDomain.investment,
     difficulty: TemplateDifficulty.expert,
@@ -810,12 +810,13 @@ class FinanceTemplates {
     title: 'Coast FIRE',
     subtitle: '"Yeterli yatırım" sonra rahatla',
     description:
-        'Genç yaşta agresif yatırım yap → 50-65\'te kendi kendine büyüsün. '
-        'Şimdi çok harcayabilirsin, sadece tasarruf yapma.',
+        'Coast FIRE bir planlama çerçevesidir: erken yatırım birikimi oluşturup büyümesinin '
+        'ilerideki emeklilik hedefini destekleyip destekleyemeyeceğini değerlendirirsin. 50-65 '
+        'yaşlarında büyüme garanti değildir; ek tasarruf yine de gerekebilir.',
     rationale:
-        'Bileşik getiri sihri: 25 yaşında ₺200k yatırıp bir daha eklemezsen, '
-        '%7 reel getiriyle 65\'te ₺1.5M olur. Erken birikim = sonraki '
-        'yıllar serbest harcama.',
+        '25 yaşında yatırılan ₺200k\'nın 65 yaşına kadar büyümesi örneği %7 reel getiri varsayar. '
+        'Bu getiri ve gelecekteki değer garanti değildir; erken birikim tasarruf ve harcamaları '
+        'gözden geçirme ihtiyacını ortadan kaldırmaz.',
     icon: Icons.umbrella_outlined,
     domain: TemplateDomain.investment,
     difficulty: TemplateDifficulty.intermediate,
@@ -853,15 +854,16 @@ class FinanceTemplates {
       ),
       TemplateItem(
         name: 'Coast formülü',
-        detail: 'Şimdiki para × (1.07)^yıl = Hedef',
+        detail: '%7 getiri varsayımıyla örnek: şimdiki para × (1.07)^yıl = hedef. Gerçek getiriler '
+        'değişir.',
       ),
       TemplateItem(
         name: 'Sonra rahatla',
-        detail: 'Sadece günlük gideri karşıla',
+        detail: 'Güncel giderlerini ve ek tasarruf gerekip gerekmediğini gözden geçir.',
       ),
       TemplateItem(
-        name: 'Emeklilik garanti',
-        detail: 'Yatırımlar otomatik büyür',
+        name: 'Emeklilik varsayımlarını gözden geçir',
+        detail: 'Getiriler değişebilir; büyüme garanti değildir.',
       ),
     ],
   );
@@ -871,12 +873,12 @@ class FinanceTemplates {
     title: 'Barista FIRE',
     subtitle: 'Yarı emekli · part-time iş',
     description:
-        'Yatırımlar giderin yarısını karşılıyor, kalanı part-time iş '
-        '(barista, freelance). Tam emekli değil ama kurumsal işten çık.',
+        'Örnek hedef: yatırımlar giderlerin yarısını, yarı zamanlı çalışma kalanını karşılar. '
+        'Yatırım geliri ve iş bulma garanti değildir; bu bir planlama çerçevesidir, kesin bir '
+        'emeklilik sonucu değildir.',
     rationale:
-        'Full FIRE çok uzun sürer. Yarı yolda part-time iş = sosyal '
-        'bağlantı + sağlık sigortası + ek gelir. Stresli kurumsal işten '
-        'çıkma + tutku işi geçişi.',
+        'Yarı zamanlı çalışma gelir ve sosyal iletişim sağlayabilir. Sağlık sigortası olanakları '
+        'işe ve yerel kurallara bağlıdır; kurumsal işten ayrılma sonucu kesin değildir.',
     icon: Icons.coffee_outlined,
     domain: TemplateDomain.investment,
     difficulty: TemplateDifficulty.intermediate,
@@ -920,7 +922,7 @@ class FinanceTemplates {
       ),
       TemplateItem(
         name: 'Part-time iş',
-        detail: 'Kalanı + sigorta + sosyal',
+        detail: 'Kalanı + sosyal iletişim; sigorta işe ve yerel kurallara bağlıdır.',
       ),
       TemplateItem(
         name: 'Stres azalır',
@@ -1003,9 +1005,9 @@ class FinanceTemplates {
         'koyduysam önce bakiyemi açıp kontrol ederim" veya "Online sepette 1 '
         'gece beklerim". Kuralı kendi dilinle yaz, görünür yere koy.',
     rationale:
-        '29 çalışmalı meta-analiz: finansal öz-denetim stratejileri harcamayı '
-        'azaltır/birikimi artırır (d=0.57, orta etki). Üstelik kişinin KENDİ '
-        'ürettiği kurallar, uzman kurallarından daha etkili (sahiplenme etkisi).',
+        '29 çalışmalı bir meta-analiz, finansal öz-denetim stratejileriyle harcamada azalma veya '
+        'tasarrufta artış bildirdi (d=0.57). Kişinin kendi ürettiği kuralların daha iyi '
+        'işlediğine dair kanıt sınırlıdır; günlük bütçedeki etkiler değişir.',
     icon: Icons.edit_note_outlined,
     domain: TemplateDomain.budget,
     difficulty: TemplateDifficulty.beginner,
@@ -1036,7 +1038,8 @@ class FinanceTemplates {
       TemplateItem(
         name: 'Kuralı kendin yaz',
         detail: 'Kendi dilinle, somut eşik',
-        note: 'Sahiplenme etkisi: kendi kuralın daha çok işe yarar.',
+        note: 'Kendi sözlerinle yazdığın bir kuralı kullanmak daha kolay olabilir; daha iyi işleyeceği '
+        'garanti değildir.',
       ),
       TemplateItem(name: 'Görünür yere koy', detail: 'Telefon/kart/cüzdan'),
       TemplateItem(name: 'Harcama anında uygula', detail: 'O an dur ve kontrol et'),

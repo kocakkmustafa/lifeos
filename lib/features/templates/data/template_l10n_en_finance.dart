@@ -30,9 +30,8 @@ const Map<String, String> _enContentFinance = {
       'Every cent of monthly income is assigned to a category. Income − expenses '
           '= 0. No money is left "idle".',
   'zero_based.rationale':
-      'You Need A Budget (YNAB) philosophy: when money has a specific purpose in '
-          'each category, spending discipline comes naturally. "Surprise" expenses '
-          'disappear.',
+      'You Need A Budget (YNAB) philosophy: assigning each category a purpose can support '
+          'spending discipline. Unexpected expenses can still arise.',
   'zero_based.item.0.name': '1. Write down all income',
   'zero_based.item.0.detail': 'Salary + side income',
   'zero_based.item.1.name': '2. Fixed expenses',
@@ -60,9 +59,8 @@ const Map<String, String> _enContentFinance = {
           'allocate cash/card. When the envelope is empty, spending in that category '
           'stops.',
   'envelope.rationale':
-      'Behavioral economics: the "pain" of cash is 2× that of a card. A physical '
-          'limit = a psychological barrier to spending. It can be done digitally too, '
-          'with a debit-card envelope system.',
+      'Separate envelopes or accounts can make category limits more visible. The effect on '
+          'spending varies; a digital envelope system can also be used.',
   'envelope.item.0.name': '📩 Groceries',
   'envelope.item.0.detail': '₺2,500 — cash/card at the start of the month',
   'envelope.item.1.name': '📩 Entertainment',
@@ -87,12 +85,12 @@ const Map<String, String> _enContentFinance = {
 
   // ── pay_yourself_first ──
   'pay_yourself_first.description':
-      'As soon as your salary arrives, automatically send 20% to a savings account '
-          'first. Live on the rest. Automation = no willpower problem.',
+      'As soon as your salary arrives, automatically send 20% to a savings account first. Live '
+          'on the rest. Automation can support regular saving; spending choices still matter.',
   'pay_yourself_first.rationale':
-      'The Automatic Millionaire (David Bach): "You don\'t spend money you never '
-          'see." An automatic transfer = no behavior change needed. Over 20 years it '
-          'beats complicated investment strategies.',
+      'The Automatic Millionaire (David Bach): "You don\'t spend money you never see." Automatic '
+          'transfers can support regular saving; they do not guarantee better returns than other '
+          'investment approaches.',
   'pay_yourself_first.item.0.name': '1. When the salary lands',
   'pay_yourself_first.item.0.detail': 'Automatic 20% to the savings account',
   'pay_yourself_first.item.0.note': 'Set up an automatic bank transfer.',
@@ -116,9 +114,8 @@ const Map<String, String> _enContentFinance = {
       'Buy an index fund with a fixed amount at regular intervals (monthly). Don\'t '
           'wonder whether the market is at a peak or a trough. Automatic.',
   'dca.rationale':
-      'Vanguard research: investors who try to time the market lose 50% of the '
-          'market return. DCA eliminates the emotional decision. A positive expectation '
-          'over 20+ years.',
+      'Regular purchases can support a consistent investing habit and reduce repeated timing '
+          'decisions. Returns over 20+ years are uncertain, and losses remain possible.',
   'dca.item.0.name': 'Set a monthly amount',
   'dca.item.0.detail': '₺500-₺5,000 (10-25% of income)',
   'dca.item.1.name': 'Pick an index fund',
@@ -140,12 +137,12 @@ const Map<String, String> _enContentFinance = {
 
   // ── three_fund ──
   'three_fund.description':
-      '60% domestic index + 30% foreign index + 10% bonds. With 3 ETFs/funds you '
-          'get exposure to all world markets.',
+      '60% domestic index + 30% foreign index + 10% bonds. These 3 ETFs/funds provide exposure '
+          'to their selected markets; coverage depends on the funds chosen.',
   'three_fund.rationale':
-      'Taylor Larimore (Bogleheads founder): simplicity > complexity. 85% of active '
-          'funds fail to beat passive indexes (SPIVA report). 3 funds are enough, fees '
-          'minimal.',
+      'The Bogleheads three-fund approach emphasizes simplicity and low costs. Whether 3 funds '
+          'provide suitable coverage, and their fees, depends on the funds chosen and the '
+          'investor\'s circumstances; better returns are not guaranteed.',
   'three_fund.item.0.name': '60% Domestic',
   'three_fund.item.0.detail': 'A BIST 100 index fund',
   'three_fund.item.1.name': '30% Foreign',
@@ -168,8 +165,9 @@ const Map<String, String> _enContentFinance = {
       '60% stocks + 40% bonds. The foundation of Markowitz\'s Modern Portfolio '
           'Theory. A medium-level risk/return balance.',
   '60_40.rationale':
-      'Tested for 50+ years. In downturns, bonds balance stocks. A classic for '
-          'investors close to retirement. 80/20 is recommended for younger investors.',
+      'A long-used allocation framework. Stocks and bonds can fall together, so this mix does '
+          'not protect against every downturn. Suitability depends on the investor\'s circumstances; '
+          '80/20 is another example, not a recommendation for every younger investor.',
   '60_40.item.0.name': '60% Stocks',
   '60_40.item.0.detail': 'An index fund (BIST + global)',
   '60_40.item.1.name': '40% Bonds',
@@ -189,13 +187,14 @@ const Map<String, String> _enContentFinance = {
 
   // ── all_weather ──
   'all_weather.description':
-      '30% stocks + 40% long-term bonds + 15% intermediate bonds + 7.5% gold + 7.5% '
-          'commodities. Protected in every scenario: inflation, deflation, growth, '
-          'recession.',
+      'Illustrative allocation: 30% stocks + 40% long-term bonds + 15% intermediate bonds + '
+          '7.5% gold + 7.5% commodities. It aims to diversify across inflation, deflation, growth '
+          'and recession. Diversification does not prevent losses or guarantee protection in every '
+          'scenario.',
   'all_weather.rationale':
-      'Ray Dalio (Bridgewater - the world\'s largest hedge fund): no single asset '
-          'performs well in every market. A risk-parity approach. Low volatility, '
-          'consistent.',
+      'Different assets respond differently to market conditions. This fixed-allocation '
+          'illustration is not a guarantee of low volatility or consistent returns; correlations, '
+          'interest rates and fees matter.',
   'all_weather.item.0.name': '30% Stocks',
   'all_weather.item.0.detail': 'Index funds',
   'all_weather.item.1.name': '40% Long-term bonds',
@@ -220,9 +219,8 @@ const Map<String, String> _enContentFinance = {
       'Start with the smallest debt and close it quickly. Then focus on the next. '
           'Consider the amount, not the interest rate.',
   'snowball.rationale':
-      'Not mathematically optimal but behaviorally the most successful. Quick small '
-          'wins activate the dopamine system, keeping motivation high. Ramsey: a 78% '
-          'completion rate.',
+      'Paying off smaller debts can provide a sense of progress and support motivation. This '
+          'approach does not guarantee faster payoff or lower total interest.',
   'snowball.item.0.name': '1. List all debts',
   'snowball.item.0.detail': 'Amount + interest rate + minimum payment',
   'snowball.item.1.name': '2. Focus on the smallest debt',
@@ -231,7 +229,7 @@ const Map<String, String> _enContentFinance = {
   'snowball.item.2.detail': 'Add the previous debt\'s payment',
   'snowball.item.2.note': 'The snowball effect — it grows over time.',
   'snowball.item.3.name': '4. Be debt-free',
-  'snowball.item.3.detail': 'Usually in 18-36 months',
+  'snowball.item.3.detail': 'The timeline depends on balances, interest, fees and repayments.',
   'snowball.citation.0.finding':
       'A field study + 3 experiments: concentrating payments on a single account (smallest balance) significantly increased motivation.',
   'snowball.evidence.caveat':
@@ -239,12 +237,12 @@ const Map<String, String> _enContentFinance = {
 
   // ── avalanche ──
   'avalanche.description':
-      'Start with the highest-INTEREST debt. Like snowball, but based on the '
-          'interest rate rather than the amount. You pay less total interest.',
+      'Start with the highest-INTEREST debt. Like snowball, but based on the interest rate '
+          'rather than the amount. Total interest depends on balances, rates, fees and repayments.',
   'avalanche.rationale':
-      'What the math says: close the most expensive debt first. A 5-year credit card '
-          'at 25% vs a 1-year loan at 10% → the card first. 5-15% less total interest '
-          'than snowball.',
+      'What the math says: close the most expensive debt first. A 5-year credit card at 25% vs '
+          'a 1-year loan at 10% → the card first. The interest saving depends on balances, rates, '
+          'fees and repayments.',
   'avalanche.item.0.name': '1. Sort debts by interest',
   'avalanche.item.0.detail': 'Highest interest at the top',
   'avalanche.item.1.name': '2. Attack the highest-interest one',
@@ -258,11 +256,12 @@ const Map<String, String> _enContentFinance = {
 
   // ── consolidation ──
   'consolidation.description':
-      'Turn multiple high-interest debts into a single low-interest loan. One '
-          'payment, lower interest, a shorter term.',
+      'Multiple debts may be combined into one loan. The rate, term, fees and total repayment '
+          'depend on the offer; lower monthly payments do not necessarily mean lower total cost.',
   'consolidation.rationale':
-      'Turning several 25% card debts into a 12-15% personal loan is a serious '
-          'saving. One payment = lower risk of missing. The danger: taking on new debt.',
+      'A lower rate, such as an illustrative reduction from 25% to 12-15%, may reduce interest, '
+          'but term and fees affect total repayment. One payment may simplify tracking; taking on '
+          'new debt remains a risk.',
   'consolidation.item.0.name': '1. Total all your debt',
   'consolidation.item.0.detail': 'Cards + loans + payments',
   'consolidation.item.1.name': '2. Research a low-interest loan',
@@ -283,9 +282,10 @@ const Map<String, String> _enContentFinance = {
 
   // ── fire_25x ──
   'fire_25x.description':
-      '25 times your annual expenses = financial independence. If you spend '
-          '₺120k/year you need ₺3M. With a 4% annual withdrawal the portfolio does not '
-          'deplete forever.',
+      'The 25× rule is a planning heuristic: multiply annual expenses by 25. For example, '
+          '₺120,000/year corresponds to a ₺3,000,000 portfolio. A 4% annual withdrawal is not '
+          'guaranteed to last; outcomes depend on the investment horizon, returns, inflation, taxes '
+          'and spending.',
   'fire_25x.rationale':
       'The Trinity Study (1998): a 4% withdrawal rate showed 95% success over 30 '
           'years. Mr. Money Mustache retired in his 30s with this rule. Account for the '
@@ -295,7 +295,8 @@ const Map<String, String> _enContentFinance = {
   'fire_25x.item.1.name': 'Multiply by 25',
   'fire_25x.item.1.detail': 'Target portfolio size',
   'fire_25x.item.2.name': 'Savings rate',
-  'fire_25x.item.2.detail': '50%+ savings = FIRE in 15 years',
+  'fire_25x.item.2.detail': 'A higher savings rate can reduce the time to the target; the timeline depends on '
+          'spending and investment returns.',
   'fire_25x.item.3.name': 'Investing',
   'fire_25x.item.3.detail': 'Index funds (DCA)',
   'fire_25x.citation.0.finding':
@@ -311,12 +312,12 @@ const Map<String, String> _enContentFinance = {
 
   // ── lean_fire ──
   'lean_fire.description':
-      'A minimalist lifestyle of ₺50-100k/year + the 25× rule. Financial '
-          'independence with ₺1.5M-₺2.5M. Reach it faster.',
+      'A minimalist lifestyle of ₺50-100k/year with the 25× rule as a planning illustration. '
+          'Financial independence and a faster result are not guaranteed.',
   'lean_fire.rationale':
-      'Consume less = reach FIRE faster. Mr. Money Mustache: you can retire in 10-15 '
-          'years on half the average consumption model. A simple life increases '
-          'happiness (UCLA happiness research).',
+      'Lower planned spending can reduce the portfolio target. A 10-15-year retirement '
+          'timetable is illustrative, not assured; outcomes depend on spending, saving and '
+          'uncertain returns.',
   'lean_fire.item.0.name': 'Annual expenses',
   'lean_fire.item.0.detail': '₺50-100k',
   'lean_fire.item.1.name': 'Target portfolio',
@@ -336,20 +337,22 @@ const Map<String, String> _enContentFinance = {
 
   // ── coast_fire ──
   'coast_fire.description':
-      'Invest aggressively at a young age → let it grow by itself by 50-65. You can '
-          'spend a lot now, just don\'t keep saving.',
+      'Coast FIRE is a planning framework: build investments early, then assess whether their '
+          'growth could support a later retirement target. Growth by ages 50-65 is not guaranteed; '
+          'further saving may still be needed.',
   'coast_fire.rationale':
-      'The magic of compound returns: if you invest ₺200k at age 25 and never add '
-          'more, at a 7% real return it becomes ₺1.5M by 65. Early accumulation = free '
-          'spending in later years.',
+      'The example of ₺200k invested at age 25 until 65 assumes a 7% real return. That return '
+          'and the future value are not guaranteed; early accumulation does not remove the need to '
+          'review saving and spending.',
   'coast_fire.item.0.name': 'Intense investing',
   'coast_fire.item.0.detail': '5-10 years aggressive',
   'coast_fire.item.1.name': 'The coast formula',
-  'coast_fire.item.1.detail': 'Current money × (1.07)^years = Target',
+  'coast_fire.item.1.detail': 'Illustration with an assumed 7% return: current money × (1.07)^years = target. Actual '
+          'returns vary.',
   'coast_fire.item.2.name': 'Then relax',
-  'coast_fire.item.2.detail': 'Just cover daily expenses',
-  'coast_fire.item.3.name': 'Retirement guaranteed',
-  'coast_fire.item.3.detail': 'Investments grow automatically',
+  'coast_fire.item.2.detail': 'Review ongoing expenses and whether further saving is needed.',
+  'coast_fire.item.3.name': 'Review retirement assumptions',
+  'coast_fire.item.3.detail': 'Returns can vary; growth is not guaranteed.',
   'coast_fire.citation.0.finding':
       '125 years, 23 countries: ~5.2% real return for world equities — the popular 7% (US) assumption is optimistic/biased.',
   'coast_fire.citation.1.finding':
@@ -361,16 +364,16 @@ const Map<String, String> _enContentFinance = {
 
   // ── barista_fire ──
   'barista_fire.description':
-      'Investments cover half your expenses, the rest comes from part-time work '
-          '(barista, freelance). Not fully retired but out of the corporate job.',
+      'Illustrative goal: investments cover half of expenses and part-time work covers the '
+          'rest. Investment income and employment are not guaranteed; this is a planning framework, '
+          'not an assured retirement outcome.',
   'barista_fire.rationale':
-      'Full FIRE takes too long. Part-time work halfway there = social connection + '
-          'health insurance + extra income. Leaving a stressful corporate job + a '
-          'transition to a passion job.',
+      'Part-time work may provide income and social contact. Health-insurance benefits depend '
+          'on the job and local rules; a transition away from a corporate job is not assured.',
   'barista_fire.item.0.name': 'Investments = half your expenses',
   'barista_fire.item.0.detail': '12.5× annual expenses',
   'barista_fire.item.1.name': 'Part-time work',
-  'barista_fire.item.1.detail': 'The rest + insurance + social',
+  'barista_fire.item.1.detail': 'The rest + social contact; insurance depends on the job and local rules.',
   'barista_fire.item.2.name': 'Stress falls',
   'barista_fire.item.2.detail': 'No full-retirement pressure',
   'barista_fire.citation.0.finding':
@@ -414,13 +417,12 @@ const Map<String, String> _enContentFinance = {
           'in the cart, I first open and check my balance" or "I wait 1 night with an '
           'online cart." Write the rule in your own words and put it somewhere visible.',
   'self_spending_rule.rationale':
-      'A 29-study meta-analysis: financial self-control strategies reduce spending/'
-          'increase saving (d=0.57, a moderate effect). What\'s more, rules a person '
-          'generates THEMSELVES are more effective than expert rules (an ownership '
-          'effect).',
+      'A 29-study meta-analysis reported reduced spending or increased saving with financial '
+          'self-control strategies (d=0.57). Evidence that self-generated rules work better is '
+          'limited; effects in everyday budgets vary.',
   'self_spending_rule.item.0.name': 'Write the rule yourself',
   'self_spending_rule.item.0.detail': 'In your own words, a concrete threshold',
-  'self_spending_rule.item.0.note': 'Ownership effect: your own rule works better.',
+  'self_spending_rule.item.0.note': 'A rule in your own words may be easier to use; it is not guaranteed to work better.',
   'self_spending_rule.item.1.name': 'Put it somewhere visible',
   'self_spending_rule.item.1.detail': 'Phone/card/wallet',
   'self_spending_rule.item.2.name': 'Apply it at the moment of spending',

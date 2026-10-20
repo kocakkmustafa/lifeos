@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "locale": "ko",
+  "direction": "ltr",
+  "deletion": {
+    "inapp-title": "1. 앱 내 삭제(권장)",
+    "inapp-intro": "앱에서 바로 계정과 이 기기의 데이터를 삭제하는 요청을 시작할 수 있습니다:",
+    "inapp-path": "<strong>설정 → 계정 작업 → 내 계정 영구 삭제</strong>",
+    "confirmation": "확인 단어를 입력하면 앱은 원격 계정 삭제 요청을 보내고, 네트워크 결과와 관계없이 이 기기의 로컬 데이터 삭제를 시도합니다.",
+    "remote-result": "원격 삭제가 성공하면 Supabase 계정과 동기화된 사용자 데이터가 삭제됩니다. 원격 삭제가 실패해도 로컬 삭제는 계속됩니다. 앱이 삭제 확인 기록과 오류 정보를 생성할 수 있으나 자동 재시도는 보장되지 않습니다. 이 기기의 삭제 완료 안내만으로 클라우드 계정도 삭제되었다는 별도의 증거로 간주하지 마세요.",
+    "without-title": "2. 앱 없이 삭제 요청하기",
+    "email-request": "앱을 삭제했거나 앱에 접근할 수 없다면, 등록한 이메일 주소에서 제목을 \"Account Deletion Request\"로 하여 <a href=\"mailto:support@yulalab.com?subject=Account%20Deletion%20Request\">support@yulalab.com</a>으로 이메일을 보내세요. 원격 삭제가 실패한 것으로 보이거나 클라우드 계정의 상태를 확인하고 싶을 때도 같은 수동 절차를 이용하세요. 본인 확인 후 KVKK/GDPR에 따른 적용 법정 기간 내에 요청이 처리됩니다. 완료가 별도로 확인되기 전에는 삭제가 끝난 것으로 간주하지 마세요.",
+    "scope-title": "3. 무엇이 삭제되나요?",
+    "account-data": "<strong>계정:</strong> 이메일 및 인증 기록(Supabase)",
+    "cloud-data": "<strong>클라우드 데이터:</strong> 동기화된 트래커 및 일일 기록, 백업",
+    "device-data": "<strong>기기 데이터:</strong> 앱 내 삭제를 실행하면 로컬 암호화 데이터베이스도 비워집니다.",
+    "retention": "삭제 요청을 안전하고 반복 가능하게 처리하기 위해 생성된 삭제 확인 기록, 서비스 오류 로그, 보안·감사 기록은 운영상 또는 법적 필요가 지속되는 동안 보관될 수 있습니다. 이러한 기록에 대해 고정된 삭제 기한을 약속하지 않습니다. 구매, 청구서 및 구독 내역은 Apple 또는 Google이 각자의 보관 정책과 법적 의무에 따라 관리할 수 있습니다.",
+    "billing-title": "4. 중요: 구독",
+    "billing-notice": "계정을 삭제해도 App Store / Google Play 구독이 <strong>자동으로 취소되지는 않습니다</strong>. 갱신을 중지하려면 구독을 별도로 취소하세요:",
+    "ios-cancel": "<strong>iOS:</strong> 설정 → Apple ID → 구독",
+    "android-cancel": "<strong>Android:</strong> <a href=\"https://play.google.com/store/account/subscriptions\">play.google.com/store/account/subscriptions</a>"
+  },
+  "labels": {
+    "legal-information": "법적 정보",
+    "page-title": "계정 및 데이터 삭제",
+    "language-navigation": "언어",
+    "language-name": "한국어",
+    "legal-navigation": "법률 문서",
+    "privacy-policy": "개인정보 처리방침",
+    "terms-of-service": "이용약관",
+    "contact": "문의:",
+    "home": "홈",
+    "web-deletion-steps": "웹 삭제 절차"
+  },
+  "links": {
+    "support-email": "mailto:support@yulalab.com",
+    "deletion-request-email": "mailto:support@yulalab.com?subject=Account%20Deletion%20Request",
+    "android-subscriptions": "https://play.google.com/store/account/subscriptions",
+    "privacy-policy": "index.html#privacy-en",
+    "terms-of-service": "terms.html#terms-en"
+  }
+}

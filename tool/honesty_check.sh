@@ -127,7 +127,9 @@ done
 # Gerçek marka adları demo verisi olarak ekran kodunda ASLA gömülü olmamalı;
 # gerekiyorsa l10n + kullanıcı verisinden gelir.
 echo "Checking screens for hardcoded demo/brand content..."
-BRANDS='Migros|Akmerkez|Garanti · Bonus|Yapı Kredi|İş Bankası|Ziraat|Starbucks|Trendyol|Getir'
+# Match complete names: Turkish "Getiriler" means returns, not the Getir brand.
+# ripgrep's Unicode word boundaries still detect each standalone brand name.
+BRANDS='\b(Migros|Akmerkez|Garanti · Bonus|Yapı Kredi|İş Bankası|Ziraat|Starbucks|Trendyol|Getir)\b'
 brand_hits=$(rg -n -g 'lib/features/**/*.dart' -g '!*_test.dart' \
     "'[^']*(${BRANDS})[^']*'" lib 2>/dev/null | wc -l | tr -d ' ')
 if [ "${brand_hits}" -ne 0 ]; then

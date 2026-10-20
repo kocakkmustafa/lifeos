@@ -2,18 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/features/health/presentation/pss10_collection_policy.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
 import 'package:lifeos/features/health/providers/health_viewmodels_provider.dart';
 import 'package:lifeos/features/health/presentation/widgets/shared/glass_health_card.dart';
-
-/// Localized PSS-10 interpretation band, mirroring the thresholds in
-/// [PSS10Result.interpret] (<=13 low, <=26 moderate, else high).
-String _pss10Interpretation(AppLocalizations l10n, int total) {
-  if (total <= 13) return l10n.healthStressPss10InterpretLow;
-  if (total <= 26) return l10n.healthStressPss10InterpretModerate;
-  return l10n.healthStressPss10InterpretHigh;
-}
 
 /// Stress & Mind Center detail screen.
 /// Shows PSS-10 questionnaire, daily stress log, breathwork tracking,
@@ -24,6 +17,7 @@ class StressMindScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
+    final collectionEnabled = ref.watch(pss10CollectionEnabledProvider);
     final vm = ref.watch(stressAnalyticsVMProvider);
     final moodAsync = ref.watch(moodRecordsProvider);
 
@@ -82,15 +76,10 @@ class StressMindScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      _pss10Interpretation(l10n, vm.pss10!.totalScore),
+                      l10n.healthPss10ResultDisclaimer,
                       style: TextStyle(
-                        color: vm.pss10!.totalScore <= 13
-                            ? LifePalette.of(context).success
-                            : vm.pss10!.totalScore <= 26
-                            ? LifePalette.of(context).warning
-                            : LifePalette.of(context).danger,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
+                        color: LifePalette.of(context).inkSecondary,
+                        fontSize: 12,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -105,7 +94,9 @@ class StressMindScreen extends ConsumerWidget {
                     ),
                   ] else
                     Text(
-                      l10n.healthStressPss10NotTaken,
+                      collectionEnabled
+                          ? l10n.healthStressPss10NotTaken
+                          : l10n.healthPss10CollectionPaused,
                       style: TextStyle(
                         color: LifePalette.of(context).inkSecondary,
                         fontSize: 12,
@@ -115,7 +106,9 @@ class StressMindScreen extends ConsumerWidget {
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton.icon(
-                      onPressed: () => _navigateToPSS10(context),
+                      onPressed: collectionEnabled
+                          ? () => _navigateToPSS10(context)
+                          : null,
                       icon: const Icon(Icons.edit_note, size: 18),
                       label: Text(
                         vm.pss10 != null
@@ -131,6 +124,10 @@ class StressMindScreen extends ConsumerWidget {
                       ),
                     ),
                   ),
+                  if (!collectionEnabled && vm.pss10 != null) ...[
+                    const SizedBox(height: 6),
+                    Text(l10n.healthPss10CollectionPaused),
+                  ],
                   const SizedBox(height: 6),
                   Text(
                     l10n.healthStressPss10Citation,

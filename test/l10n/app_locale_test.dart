@@ -6,7 +6,7 @@ import 'package:lifeos/core/localization/app_locale.dart';
 
 void main() {
   test(
-    'the shipped locale catalog has eight canonical tags and native names',
+    'the shipped locale catalog has fourteen canonical tags and native names',
     () {
       expect(AppLocale.supported.map((locale) => locale.toLanguageTag()), [
         'tr',
@@ -17,10 +17,16 @@ void main() {
         'fr',
         'ja',
         'ar',
+        'it',
+        'ko',
+        'id',
+        'pl',
+        'hi',
+        'zh-Hans',
       ]);
       expect(AppLocale.names.keys, AppLocale.supported.map(AppLocale.tagOf));
       expect(AppLocale.names.values, everyElement(isNot(isEmpty)));
-      expect(AppLocale.supported.toSet(), hasLength(8));
+      expect(AppLocale.supported.toSet(), hasLength(14));
     },
   );
 
@@ -38,6 +44,13 @@ void main() {
         'fr': Locale('fr'),
         'JA': Locale('ja'),
         'ar': Locale('ar'),
+        'IT': Locale('it'),
+        'KO': Locale('ko'),
+        'ID': Locale('id'),
+        'PL': Locale('pl'),
+        'HI': Locale('hi'),
+        'zh_Hans': Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
+        'ZH-hAnS': Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
       };
       for (final entry in aliases.entries) {
         expect(
@@ -65,7 +78,11 @@ void main() {
         'pt',
         'pt-PT',
         'en-US',
-        'zh-Hans',
+        'zh',
+        'zh-CN',
+        'zh-Hant',
+        'zh-TW',
+        'ru',
       ]) {
         expect(
           AppLocale.fromStoredTag(tag),
@@ -88,6 +105,15 @@ void main() {
         const Locale('fr', 'CA'): const Locale('fr'),
         const Locale('ja', 'JP'): const Locale('ja'),
         const Locale('ar', 'EG'): const Locale('ar'),
+        const Locale('it', 'IT'): const Locale('it'),
+        const Locale('ko', 'KR'): const Locale('ko'),
+        const Locale('id', 'ID'): const Locale('id'),
+        const Locale('pl', 'PL'): const Locale('pl'),
+        const Locale('hi', 'IN'): const Locale('hi'),
+        const Locale('zh', 'CN'): const Locale.fromSubtags(
+          languageCode: 'zh',
+          scriptCode: 'Hans',
+        ),
       };
       for (final entry in cases.entries) {
         expect(AppLocale.variantFor(entry.key), entry.value);
@@ -96,10 +122,36 @@ void main() {
     },
   );
 
+  test('Simplified device preferences retain Hans and Traditional falls through', () {
+    const hans = Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans');
+    for (final locale in const [
+      hans,
+      Locale('zh'),
+      Locale('zh', 'CN'),
+      Locale('zh', 'SG'),
+      Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans', countryCode: 'CN'),
+    ]) {
+      expect(AppLocale.variantFor(locale), hans);
+      expect(AppLocale.resolve([locale], AppLocale.supported), hans);
+      expect(AppLocale.tagOf(locale), 'zh-Hans');
+    }
+    for (final locale in const [
+      Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
+      Locale('zh', 'TW'),
+      Locale('zh', 'HK'),
+      Locale('zh', 'MO'),
+      Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Latn'),
+    ]) {
+      expect(AppLocale.variantFor(locale), isNull);
+      expect(AppLocale.resolve([locale, const Locale('fr')], AppLocale.supported), const Locale('fr'));
+      expect(AppLocale.resolve([locale], AppLocale.supported), const Locale('en'));
+    }
+  });
+
   test('resolution follows the first supported preferred device language', () {
     expect(
       AppLocale.resolve(const [
-        Locale('zh'),
+        Locale('ru'),
         Locale('pt', 'PT'),
         Locale('fr'),
       ], AppLocale.supported),
@@ -155,7 +207,7 @@ void main() {
       for (final preferred in <List<Locale>?>[
         null,
         const [],
-        const [Locale('zh')],
+        const [Locale('ru')],
       ]) {
         expect(
           AppLocale.resolve(preferred, AppLocale.supported),
@@ -172,7 +224,7 @@ void main() {
       // empty available iterable is outside this resolver's declared use.
       expect(
         AppLocale.resolve(
-          const [Locale('zh')],
+          const [Locale('ru')],
           const [Locale('fr'), Locale('de')],
         ),
         const Locale('fr'),

@@ -1228,7 +1228,7 @@
   "healthMedsManagementTitle": "Medikamente und Nahrungsergänzung",
   "healthNutritionLabTitle": "Ernährungslabor",
   "healthRoutinesManagementTitle": "Tägliche und wöchentliche Routinen",
-  "healthPss10ScreenTitle": "PSS-10-Befragung",
+  "healthPss10ScreenTitle": "PSS-10-Fragebogen",
   "healthTimelineScreenTitle": "Gesundheitsverlauf",
   "healthConnectScreenTitle": "Gesundheitsintegrationen",
   "healthAnalyticsScreenTitle": "Gesundheitsauswertung",
@@ -4014,7 +4014,7 @@
   "healthRecoveryReadinessTitle": "Bereitschaftswert",
   "healthStressScreenTitle": "Stress und Geist",
   "healthStressLogTooltip": "Stressdaten erfassen",
-  "healthStressPss10Title": "PSS-10-Stressbefragung",
+  "healthStressPss10Title": "PSS-10-Fragebogen zum wahrgenommenen Stress",
   "healthStressPss10LatestScore": "Letzter Wert: {score}/40",
   "@healthStressPss10LatestScore": {
     "placeholders": {
@@ -4034,10 +4034,10 @@
       }
     }
   },
-  "healthStressPss10NotTaken": "Noch keine PSS-10-Befragung abgeschlossen. Schließe sie für eine genaue Stressbewertung ab.",
+  "healthStressPss10NotTaken": "Noch kein PSS-10-Fragebogen erfasst. Du kannst ihn nutzen, um deinen wahrgenommenen Stress im Zeitverlauf zu verfolgen.",
   "healthStressPss10Retake": "PSS-10 wiederholen",
   "healthStressPss10Take": "PSS-10 ausfüllen",
-  "healthStressPss10Citation": "PSS-10: Validierte Skala mit 10 Fragen zu wahrgenommenem Stress (Cohen et al., 1983)",
+  "healthStressPss10Citation": "PSS-10 erfasst den selbst berichteten wahrgenommenen Stress. Er liefert weder eine Diagnose noch Grenzwerte für die Punktzahl.",
   "healthStressDailyLogTitle": "Tägliches Stressprotokoll",
   "healthStressDailySummary": "Diese Woche: {count} Einträge, {average}",
   "@healthStressDailySummary": {
@@ -5141,7 +5141,7 @@
   "healthInsightSleepActionStep2": "Halte regelmäßige Schlafzeiten ein",
   "healthInsightNutritionActionStep1": "Erfasse Mahlzeiten regelmäßig für eine bessere Übersicht",
   "healthInsightNutritionActionStep2": "Konzentriere dich zuerst auf das Erreichen deiner Eiweißziele",
-  "healthInsightStressActionStep1": "Erwäge PSS-10 für eine genaue Einschätzung",
+  "healthInsightStressActionStep1": "Sieh dir deine letzten Stressaufzeichnungen an",
   "healthInsightStressActionStep2": "Versuche täglich 5 Min. Atemübungen oder Meditation",
   "healthInsightCardiometabolicActionStep1": "Beobachte die Werte weiter regelmäßig",
   "healthInsightCardiometabolicActionStep2": "Wende dich zur Einordnung an eine medizinische Fachperson",
@@ -5785,5 +5785,6 @@
   "supportSummaryCopied": "Zusammenfassung kopiert",
   "supportSummaryCopyFailed": "Die Zusammenfassung konnte nicht kopiert werden. Versuche es erneut.",
   "supportSummaryGenerateFailed": "Die Zusammenfassung konnte nicht erstellt werden. Versuche es erneut.",
-  "legalPrivacyS4P2": "Das Sprachtagebuch und Z-Report können die Spracherkennung des Betriebssystems nutzen. Je nach Gerät, Betriebssystem und Einstellungen kann der Anbieter des Spracherkennungsdienstes Audio über ein Netzwerk verarbeiten. Verfügbarkeit und Verarbeitung ausschließlich auf deinem Gerät sind nicht garantiert. Du kannst stattdessen Text eingeben."
+  "legalPrivacyS4P2": "Das Sprachtagebuch und Z-Report können die Spracherkennung des Betriebssystems nutzen. Je nach Gerät, Betriebssystem und Einstellungen kann der Anbieter des Spracherkennungsdienstes Audio über ein Netzwerk verarbeiten. Verfügbarkeit und Verarbeitung ausschließlich auf deinem Gerät sind nicht garantiert. Du kannst stattdessen Text eingeben.",
+  "healthPss10CollectionPaused": "Neue PSS-10-Fragebögen sind vorübergehend nicht verfügbar, während die Nutzungsrechte und Sprachfassungen geprüft werden. Vorhandene Einträge bleiben unverändert. Die übrigen Funktionen zur Erfassung von Stress bleiben verfügbar."
 }

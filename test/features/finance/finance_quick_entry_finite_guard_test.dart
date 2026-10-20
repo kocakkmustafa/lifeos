@@ -100,7 +100,9 @@ Future<void> _key(WidgetTester tester, String label) async {
 Future<void> _save(WidgetTester tester) async {
   final context = tester.element(find.byType(FinanceQuickEntryScreen));
   final label = AppLocalizations.of(context)!.financeQuickSaveButton;
-  await tester.tap(find.text(label));
+  final button = find.text(label);
+  expect(button.hitTestable(), findsOneWidget);
+  await tester.tap(button);
   // The real screen has a perpetual blinking cursor; do not pumpAndSettle.
   for (var i = 0; i < 6; i++) {
     await tester.pump(const Duration(milliseconds: 50));
@@ -144,6 +146,16 @@ void main() {
       );
       expect(hive, isEmpty);
       expect(drift, isEmpty);
+
+      // The visible floating error snackbar temporarily covers the bottom
+      // save action. Wait for its real duration and exit animation before
+      // retrying; do not invoke callbacks or suppress missed-tap warnings.
+      final errorSnack = tester.widget<SnackBar>(
+        find.widgetWithText(SnackBar, invalid),
+      );
+      await tester.pump(errorSnack.duration);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byType(SnackBar), findsNothing);
 
       // No new arbitrary length/maximum rule: two real backspaces turn 310
       // nines into a finite 308-digit value, which the prior contract permits.

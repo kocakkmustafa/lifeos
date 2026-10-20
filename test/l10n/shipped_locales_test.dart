@@ -16,6 +16,12 @@ const _approved = <String>{
   'fr',
   'ja',
   'ar',
+  'it',
+  'ko',
+  'id',
+  'pl',
+  'hi',
+  'zh-Hans',
 };
 
 String _arbPath(String tag) => 'lib/l10n/app_${tag.replaceAll('-', '_')}.arb';
@@ -56,15 +62,16 @@ Map<String, Object?> _signature(
 }
 
 void main() {
-  test('runtime preserves exactly eight approved full locale tags', () {
+  test('runtime preserves exactly fourteen product full locale tags', () {
     final tags = AppLocale.supported
         .map((locale) => locale.toLanguageTag())
         .toList();
     expect(tags.toSet(), _approved);
     expect(tags, hasLength(_approved.length), reason: 'No duplicate locales.');
-    expect(tags, containsAll(['es-419', 'pt-BR']));
+    expect(tags, containsAll(['es-419', 'pt-BR', 'zh-Hans']));
     expect(tags, isNot(contains('es')));
     expect(tags, isNot(contains('pt')));
+    expect(tags, isNot(contains('zh')));
   });
 
   test('every shipped ARB has exact key parity and nonempty content', () {
@@ -87,7 +94,7 @@ void main() {
   });
 
   test(
-    'canonical ARB files match ten generated locales, not eight product choices',
+    'canonical ARB files match seventeen generated locales and fourteen product choices',
     () {
       final filenames = Directory('lib/l10n')
           .listSync()
@@ -95,7 +102,7 @@ void main() {
           .map((file) => file.uri.pathSegments.last)
           .where((name) => name.startsWith('app_') && name.endsWith('.arb'))
           .toSet();
-      final generated = {..._approved, 'es', 'pt'};
+      final generated = {..._approved, 'es', 'pt', 'zh'};
       final expected = generated
           .map((tag) => _arbPath(tag).split('/').last)
           .toSet();
@@ -109,13 +116,13 @@ void main() {
         filenames,
         expected,
         reason:
-            'Only exact es/pt generation aliases may accompany the eight product locales.',
+            'Only exact es/pt/zh generation aliases may accompany the fourteen product locales.',
       );
     },
   );
 
   test('generation aliases exactly derive from their approved regional ARBs', () {
-    for (final pair in const {'es': 'es-419', 'pt': 'pt-BR'}.entries) {
+    for (final pair in const {'es': 'es-419', 'pt': 'pt-BR', 'zh': 'zh-Hans'}.entries) {
       final alias = _arb(pair.key);
       final regional = _arb(pair.value);
       expect(alias['@@locale'], pair.key);
@@ -168,5 +175,60 @@ void main() {
     // Full ICU syntax, required other/select branches and category retention
     // are exercised by the real checker in bundle_locale_contract_test.dart.
     // gen-l10n and real locale rendering still need separate SDK acceptance.
+  });
+
+  test('Hindi real generated getters preserve literal 0/1/2/5 copy without fallback', () async {
+    final locale = AppLocale.fromStoredTag('hi');
+    expect(locale, isNotNull);
+    final l10n = await AppLocalizations.delegate.load(locale!);
+    expect(l10n.localeName.replaceAll('_', '-'), 'hi');
+    // Frozen authored HI + independently reviewed string cases are the golden
+    // source. They are not substituted for these real generated getter calls.
+    const samples = <({int count, String habits, String hydration, String goals, String streak, String unsaved})>[
+      (
+        count: 0,
+        habits: '0 आदत',
+        hydration: '0 रिकॉर्ड',
+        goals: '0 लक्ष्य · औसत AVG · सप्ताह 7/12',
+        streak: '0 आदत सक्रिय · STREAK दिनों का सिलसिला',
+        unsaved: '0 पूरा किया गया एकाग्रता खंड सहेजा नहीं जा सका।',
+      ),
+      (
+        count: 1,
+        habits: '1 आदत',
+        hydration: '1 रिकॉर्ड',
+        goals: '1 लक्ष्य · औसत AVG · सप्ताह 7/12',
+        streak: '1 आदत सक्रिय · STREAK दिनों का सिलसिला',
+        unsaved: '1 पूरा किया गया एकाग्रता खंड सहेजा नहीं जा सका।',
+      ),
+      (
+        count: 2,
+        habits: '2 आदतें',
+        hydration: '2 रिकॉर्ड',
+        goals: '2 लक्ष्य · औसत AVG · सप्ताह 7/12',
+        streak: '2 आदतें सक्रिय · STREAK दिनों का सिलसिला',
+        unsaved: '2 पूरे किए गए एकाग्रता खंड सहेजे नहीं जा सके।',
+      ),
+      (
+        count: 5,
+        habits: '5 आदतें',
+        hydration: '5 रिकॉर्ड',
+        goals: '5 लक्ष्य · औसत AVG · सप्ताह 7/12',
+        streak: '5 आदतें सक्रिय · STREAK दिनों का सिलसिला',
+        unsaved: '5 पूरे किए गए एकाग्रता खंड सहेजे नहीं जा सके।',
+      ),
+    ];
+    for (final sample in samples) {
+      expect(l10n.homeMetricHabits(sample.count), sample.habits,
+          reason: 'homeMetricHabits/${sample.count}');
+      expect(l10n.todayHydrationRecordCount(sample.count), sample.hydration,
+          reason: 'todayHydrationRecordCount/${sample.count}');
+      expect(l10n.lifeGoalsSummary(sample.count, 'AVG', 7), sample.goals,
+          reason: 'lifeGoalsSummary/${sample.count}');
+      expect(l10n.lifeDashboardGoalsStreak(sample.count, 'STREAK'), sample.streak,
+          reason: 'lifeDashboardGoalsStreak/${sample.count}');
+      expect(l10n.educationPomodoroUnsavedBlocks(sample.count), sample.unsaved,
+          reason: 'educationPomodoroUnsavedBlocks/${sample.count}');
+    }
   });
 }

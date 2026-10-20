@@ -15,18 +15,28 @@ void main() {
   const cases = <({String name, List<Locale> preferred, Locale expected})>[
     (
       name: 'unsupported first then French',
-      preferred: [Locale('zh'), Locale('fr')],
+      preferred: [Locale('ru'), Locale('fr')],
       expected: Locale('fr'),
     ),
     (
       name: 'unsupported first then Portuguese region',
-      preferred: [Locale('zh'), Locale('pt', 'PT')],
+      preferred: [Locale('ru'), Locale('pt', 'PT')],
       expected: Locale('pt', 'BR'),
     ),
     (
       name: 'all unsupported',
-      preferred: [Locale('zh'), Locale('ko')],
+      preferred: [Locale('ru'), Locale('uk')],
       expected: Locale('en'),
+    ),
+    (
+      name: 'plain device Chinese uses Simplified script',
+      preferred: [Locale('zh'), Locale('fr')],
+      expected: Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
+    ),
+    (
+      name: 'Traditional Chinese falls through to Hindi',
+      preferred: [Locale('zh', 'TW'), Locale('hi')],
+      expected: Locale('hi'),
     ),
   ];
 
@@ -103,17 +113,32 @@ void main() {
       },
     );
 
+    test('an explicit Simplified stored tag retains script before device preferences', () async {
+      await HiveService.initForTesting(directory.path, cipher: cipher);
+      const metadata = <String, dynamic>{
+        'uiLocaleTag': 'ZH_hAnS',
+        'schemaVersion': 9,
+      };
+      await HiveService.writeAppMeta(metadata);
+      const hans = Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans');
+      for (final value in cases) {
+        expect(storedOrDeviceLocale(value.preferred), hans);
+      }
+      expect(storedOrDeviceLocale(const []), hans);
+      expect(HiveService.readAppMeta(), metadata);
+    });
+
     test(
       'an unsupported stored tag falls through to the full device list',
       () async {
         await HiveService.initForTesting(directory.path, cipher: cipher);
         const metadata = <String, dynamic>{
-          'uiLocaleTag': 'zh-Hans',
+          'uiLocaleTag': 'zh',
           'schemaVersion': 9,
         };
         await HiveService.writeAppMeta(metadata);
         expect(
-          storedOrDeviceLocale(const [Locale('zh'), Locale('fr')]),
+          storedOrDeviceLocale(const [Locale('ru'), Locale('fr')]),
           const Locale('fr'),
         );
         expect(HiveService.readAppMeta(), metadata);

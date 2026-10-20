@@ -1,9 +1,11 @@
 // Prepared candidate: copy to test/features/paywall only during integration.
-// UNRUN: no Flutter/Dart SDK, formatter, device, store or provider was invoked.
+// Follow-up candidate: original U02 host72FAIL is preserved in the receipt.
+// This correction is UNRUN; no SDK/formatter/device/store/provider was invoked.
 //
-// Designed cases: 8 locales x 5 restore/lifetime cases = 40; 8 locales x
-// 2 widths x 2 text scales = 32 layout/accessibility/real-pop cases; total 72.
-// Prerequisites: 03-shared-controls.patch, all eight generated localizations,
+// Designed only: 14 locales x 5 restore/lifetime cases = 70; 14 locales x
+// 2 widths x 2 text scales = 56 layout/accessibility/real-pop cases; total 126.
+// The 54 extra new6 cases have not run; prior current8 U02 had72FAIL.
+// Prerequisites: 03-shared-controls.patch, all seventeen generated locale outputs,
 // and the approved restoreCompleted supplements (including the TR overlay).
 //
 // The real PaywallScreen and showPaywall route are used. Only the service
@@ -121,6 +123,48 @@ const _locales = <_LocaleCase>[
         'إذا لم يتغيّر شيء، تحقّق من الحساب المستخدم في متجرك.',
     'اكتملت الاستعادة.',
   ),
+  _LocaleCase(
+    Locale('it'),
+    'it',
+    'Chiudi',
+    'Ripristino richiesto. L\'accesso sarà disponibile dopo la verifica dell\'acquisto. Se non cambia nulla, controlla l\'account utilizzato nello store.',
+    'Ripristino completato.',
+  ),
+  _LocaleCase(
+    Locale('ko'),
+    'ko',
+    '닫기',
+    '복원을 요청했습니다. 구매 확인이 완료되면 이용 권한이 표시됩니다. 변경 사항이 없으면 스토어에서 사용한 계정을 확인하세요.',
+    '복원이 완료되었습니다.',
+  ),
+  _LocaleCase(
+    Locale('id'),
+    'id',
+    'Tutup',
+    'Pemulihan diminta. Akses akan muncul setelah pembelian diverifikasi. Jika tidak ada perubahan, periksa akun yang digunakan di toko aplikasi Anda.',
+    'Pemulihan selesai.',
+  ),
+  _LocaleCase(
+    Locale('pl'),
+    'pl',
+    'Zamknij',
+    'Zlecono przywrócenie zakupów. Dostęp pojawi się po weryfikacji zakupu. Jeśli nic się nie zmieni, sprawdź konto używane w sklepie.',
+    'Przywracanie zakończone.',
+  ),
+  _LocaleCase(
+    Locale('hi'),
+    'hi',
+    'बंद करें',
+    'बहाली का अनुरोध भेज दिया गया है। खरीद की पुष्टि होने के बाद पहुँच दिखाई देगी। कोई बदलाव न दिखे तो स्टोर में इस्तेमाल किया गया खाता जाँचें।',
+    'बहाली पूरी हुई।',
+  ),
+  _LocaleCase(
+    Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
+    'zh_Hans',
+    '关闭',
+    '已请求恢复购买。购买验证完成后，将显示相应访问权限。如果没有变化，请检查你在商店中使用的账户。',
+    '恢复已完成。',
+  ),
 ];
 
 class _ControlledSubscription extends Fake implements SubscriptionService {
@@ -221,8 +265,8 @@ Future<_Fixture> _mount(
   double width = 900,
   double scale = 1,
 }) async {
-  final semantics = tester.ensureSemantics();
-  addTearDown(semantics.dispose);
+  // testWidgets explicitly owns semanticsEnabled:true; an extra manual handle
+  // scheduled with addTearDown would outlive the framework's verification.
   tester.view.physicalSize = Size(width, 2400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -248,6 +292,7 @@ Future<_Fixture> _mount(
   expect(fixture.labels.close, localeCase.close);
   expect(fixture.navigatorKey.currentState!.canPop(), isTrue);
   expect(fixture.returnedToOrigin, isFalse);
+  _expectTopBarBounds(tester, fixture);
   expect(tester.takeException(), isNull);
   return fixture;
 }
@@ -261,7 +306,9 @@ List<SemanticsNode> _accessibleNodes(WidgetTester tester) =>
 SemanticsNode _buttonNode(WidgetTester tester, String label) {
   final matches = _accessibleNodes(tester).where((node) {
     final data = node.getSemanticsData();
-    return data.label == label && data.flagsCollection.isButton;
+    return (data.label == label || data.tooltip == label) &&
+        data.flagsCollection.isButton &&
+        !data.flagsCollection.isHidden;
   }).toList();
   expect(matches, hasLength(1), reason: 'Expected one button named "$label".');
   return matches.single;
@@ -336,6 +383,22 @@ void _expectNoSuccessClaim(WidgetTester tester, _Fixture fixture) {
   expect(find.text(fixture.labels.subscriptionActivated), findsNothing);
 }
 
+void _expectTopBarBounds(WidgetTester tester, _Fixture fixture) {
+  final bar = find.ancestor(
+    of: find.byKey(_closeKey),
+    matching: find.byType(Row),
+  ).first;
+  final renderFlex = tester.renderObject<RenderFlex>(bar);
+  final bounds = tester.getRect(bar);
+  final restore = tester.getRect(_restoreButton(fixture));
+  final diagnostic = 'Paywall top-bar RenderFlex: ${renderFlex.toStringDeep()}';
+  expect(restore.left, greaterThanOrEqualTo(bounds.left - 0.001),
+      reason: diagnostic);
+  expect(restore.right, lessThanOrEqualTo(bounds.right + 0.001),
+      reason: diagnostic);
+  expect(_restoreButton(fixture).hitTestable(), findsOneWidget);
+}
+
 void _expectCloseTarget(WidgetTester tester, _Fixture fixture) {
   final close = find.byKey(_closeKey);
   expect(close.hitTestable(), findsOneWidget);
@@ -348,8 +411,11 @@ void _expectCloseTarget(WidgetTester tester, _Fixture fixture) {
   expect(target.right, lessThanOrEqualTo(tester.view.physicalSize.width));
   final node = _buttonNode(tester, fixture.localeCase.close);
   _expectButton(node, enabled: true);
+  // IconButton's actual Tooltip feeds SemanticsData.tooltip (not label).
+  expect(node.getSemanticsData().tooltip, fixture.localeCase.close);
   expect(node.rect.width, greaterThanOrEqualTo(48));
   expect(node.rect.height, greaterThanOrEqualTo(48));
+  _expectTopBarBounds(tester, fixture);
   final restore = tester.getRect(_restoreButton(fixture));
   expect(target.overlaps(restore), isFalse);
   if (fixture.localeCase.direction == TextDirection.rtl) {
@@ -413,7 +479,7 @@ void main() {
       );
       fixture.service.expectNoOtherServiceCalls();
       expect(tester.takeException(), isNull);
-    });
+    }, semanticsEnabled: true);
 
     testWidgets('$language callback without receipt reports only requested', (
       tester,
@@ -438,7 +504,7 @@ void main() {
       await _expectPurchaseUnavailable(tester, fixture);
       fixture.service.expectNoOtherServiceCalls();
       expect(tester.takeException(), isNull);
-    });
+    }, semanticsEnabled: true);
 
     testWidgets(
       '$language error is generic, excludes private text and retries',
@@ -488,6 +554,7 @@ void main() {
         fixture.service.expectNoOtherServiceCalls();
         expect(tester.takeException(), isNull);
       },
+      semanticsEnabled: true,
     );
 
     for (final failsLate in [false, true]) {
@@ -525,7 +592,7 @@ void main() {
         );
         _expectSensitiveMarkerAbsent(tester);
         _expectNoSuccessClaim(tester, fixture);
-      });
+      }, semanticsEnabled: true);
     }
 
     for (final width in [320.0, 1024.0]) {
@@ -561,6 +628,7 @@ void main() {
             _expectReturned(tester, fixture);
             expect(fixture.service.requests, isEmpty);
           },
+          semanticsEnabled: true,
         );
       }
     }

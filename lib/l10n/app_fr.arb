@@ -4014,7 +4014,7 @@
   "healthRecoveryReadinessTitle": "Score de disponibilité",
   "healthStressScreenTitle": "Stress et esprit",
   "healthStressLogTooltip": "Enregistrer le stress",
-  "healthStressPss10Title": "Questionnaire de stress PSS-10",
+  "healthStressPss10Title": "Questionnaire PSS-10 sur le stress perçu",
   "healthStressPss10LatestScore": "Dernier score : {score}/40",
   "@healthStressPss10LatestScore": {
     "placeholders": {
@@ -4034,10 +4034,10 @@
       }
     }
   },
-  "healthStressPss10NotTaken": "Aucun questionnaire PSS-10 terminé. Remplissez-le pour affiner le score de stress.",
+  "healthStressPss10NotTaken": "Aucun questionnaire PSS-10 n’a encore été enregistré. Vous pouvez l’utiliser pour suivre votre stress perçu dans le temps.",
   "healthStressPss10Retake": "Repasser le PSS-10",
   "healthStressPss10Take": "Passer le PSS-10",
-  "healthStressPss10Citation": "PSS-10 : échelle de stress perçu validée en 10 questions (Cohen et al., 1983)",
+  "healthStressPss10Citation": "Le PSS-10 mesure le stress perçu déclaré par la personne. Il ne fournit ni diagnostic ni seuils de score.",
   "healthStressDailyLogTitle": "Journal quotidien du stress",
   "healthStressDailySummary": "Cette semaine : {count} entrées, {average}",
   "@healthStressDailySummary": {
@@ -5141,7 +5141,7 @@
   "healthInsightSleepActionStep2": "Gardez des horaires de sommeil réguliers",
   "healthInsightNutritionActionStep1": "Enregistrez vos repas régulièrement pour améliorer le suivi",
   "healthInsightNutritionActionStep2": "Concentrez-vous d’abord sur vos objectifs de protéines",
-  "healthInsightStressActionStep1": "Envisagez de remplir le PSS-10 pour une évaluation précise",
+  "healthInsightStressActionStep1": "Consultez vos relevés récents de stress.",
   "healthInsightStressActionStep2": "Essayez la respiration ou la méditation 5 min par jour",
   "healthInsightCardiometabolicActionStep1": "Poursuivez un suivi régulier",
   "healthInsightCardiometabolicActionStep2": "Consultez un professionnel de santé pour l’interprétation",
@@ -5785,5 +5785,6 @@
   "supportSummaryCopied": "Résumé copié",
   "supportSummaryCopyFailed": "Impossible de copier le résumé. Réessayez.",
   "supportSummaryGenerateFailed": "Impossible de créer le résumé. Réessayez.",
-  "legalPrivacyS4P2": "Le journal vocal et Z-Report peuvent utiliser la reconnaissance vocale du système. Selon votre appareil, votre système d’exploitation et vos réglages, le fournisseur du service vocal peut traiter l’audio via un réseau. La disponibilité et le traitement entièrement sur l’appareil ne sont pas garantis. Vous pouvez choisir de saisir le texte à la place."
+  "legalPrivacyS4P2": "Le journal vocal et Z-Report peuvent utiliser la reconnaissance vocale du système. Selon votre appareil, votre système d’exploitation et vos réglages, le fournisseur du service vocal peut traiter l’audio via un réseau. La disponibilité et le traitement entièrement sur l’appareil ne sont pas garantis. Vous pouvez choisir de saisir le texte à la place.",
+  "healthPss10CollectionPaused": "Les nouveaux questionnaires PSS-10 sont temporairement indisponibles pendant l’examen des autorisations d’utilisation et des versions linguistiques. Les enregistrements existants restent inchangés. Les autres fonctions de suivi du stress restent disponibles."
 }

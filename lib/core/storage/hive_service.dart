@@ -1993,6 +1993,8 @@ class HiveService {
     } catch (_) {
       lease.checkCurrent();
       await _logHealth('warn', 'backup_restore_safety_export_failed');
+      // Preserve the current data when its recovery copy could not be written.
+      rethrow;
     }
     lease.checkCurrent();
 

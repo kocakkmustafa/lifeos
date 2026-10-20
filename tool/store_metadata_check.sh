@@ -96,7 +96,7 @@ validators = {
     'primaryLocale': lambda value: isinstance(value, str) and
         re.fullmatch(r'[a-z]{2}', value),
     'completeLocales': lambda value: isinstance(value, list) and bool(value) and
-        all(isinstance(locale, str) and re.fullmatch(r'[a-z]{2}(?:-(?:[A-Z]{2}|[0-9]{3}))?', locale)
+        all(isinstance(locale, str) and re.fullmatch(r'[a-z]{2}(?:-[A-Z][a-z]{3})?(?:-(?:[A-Z]{2}|[0-9]{3}))?', locale)
             for locale in value) and len(value) == len(set(value)),
     'urls': lambda value: isinstance(value, list) and value and
         all(isinstance(url, str) and re.match(r'https://', url)
@@ -160,10 +160,10 @@ validators = {
     'primaryLocale': lambda value: isinstance(value, str) and
         re.fullmatch(r'[a-z]{2}', value),
     'storeLocalizations': lambda value: isinstance(value, list) and
-        all(isinstance(locale, str) and re.fullmatch(r'[a-z]{2}(?:-(?:[A-Z]{2}|[0-9]{3}))?', locale)
+        all(isinstance(locale, str) and re.fullmatch(r'[a-z]{2}(?:-[A-Z][a-z]{3})?(?:-(?:[A-Z]{2}|[0-9]{3}))?', locale)
             for locale in value),
     'completeLocales': lambda value: isinstance(value, list) and bool(value) and
-        all(isinstance(locale, str) and re.fullmatch(r'[a-z]{2}(?:-(?:[A-Z]{2}|[0-9]{3}))?', locale)
+        all(isinstance(locale, str) and re.fullmatch(r'[a-z]{2}(?:-[A-Z][a-z]{3})?(?:-(?:[A-Z]{2}|[0-9]{3}))?', locale)
             for locale in value) and len(value) == len(set(value)),
     'urls': lambda value: isinstance(value, list) and value and
         all(isinstance(url, str) and re.match(r'https://', url)
@@ -251,7 +251,7 @@ if not isinstance(build, str) or not re.fullmatch(r'[0-9]+', build):
     raise SystemExit(1)
 android_locales = claims.get('androidStoreLocalizations')
 if not isinstance(android_locales, list) or not all(
-    isinstance(locale, str) and re.fullmatch(r'[a-z]{2}(?:-(?:[A-Z]{2}|[0-9]{3}))?', locale)
+    isinstance(locale, str) and re.fullmatch(r'[a-z]{2}(?:-[A-Z][a-z]{3})?(?:-(?:[A-Z]{2}|[0-9]{3}))?', locale)
     for locale in android_locales
 ):
     print('androidStoreLocalizations is missing or invalid')
@@ -462,8 +462,10 @@ sealed_readback = sys.argv[2] == '1'
 complete_claimed = set(claims['completeLocales'])
 # This map is the canonical file/tag boundary, not a store-publication claim.
 arb_tags = {'en': 'en', 'tr': 'tr', 'es_419': 'es-419', 'pt_BR': 'pt-BR',
-            'de': 'de', 'fr': 'fr', 'ja': 'ja', 'ar': 'ar', 'es': 'es', 'pt': 'pt'}
-alias_targets = {'es': 'es-419', 'pt': 'pt-BR'}
+            'de': 'de', 'fr': 'fr', 'ja': 'ja', 'ar': 'ar',
+            'it': 'it', 'ko': 'ko', 'id': 'id', 'pl': 'pl', 'hi': 'hi',
+            'zh_Hans': 'zh-Hans', 'es': 'es', 'pt': 'pt', 'zh': 'zh'}
+alias_targets = {'es': 'es-419', 'pt': 'pt-BR', 'zh': 'zh-Hans'}
 approved_product = set(arb_tags.values()) - set(alias_targets)
 if complete_claimed - approved_product:
     print('product completeLocales contains unsupported/generated-only tags')
@@ -628,11 +630,25 @@ def parse_locales(source, field):
     if remaining.strip(' ,\r\n\t'): failures.append('unsupported Locale expression')
     for expression in expressions:
         simple = re.fullmatch(r"Locale\(\s*'([a-z]{2})'\s*(?:,\s*'([A-Z]{2}|[0-9]{3})'\s*)?,?\)", expression)
-        named = re.fullmatch(r"Locale\.fromSubtags\(\s*languageCode:\s*'([a-z]{2})'\s*,\s*countryCode:\s*'([A-Z]{2}|[0-9]{3})'\s*,?\s*\)", expression)
-        match = simple or named
-        if not match:
+        named = re.fullmatch(r"Locale\.fromSubtags\((.*?)\)", expression, re.S)
+        if simple:
+            tag = '-'.join(x for x in simple.groups() if x)
+        elif named:
+            fields, tail = {}, named.group(1).strip()
+            while tail:
+                pair = re.match(r"(languageCode|scriptCode|countryCode)\s*:\s*'([A-Za-z0-9]+)'\s*(?:,\s*|$)", tail)
+                if not pair or pair.group(1) in fields:
+                    fields = {}; break
+                fields[pair.group(1)] = pair.group(2)
+                tail = tail[pair.end():]
+            valid = re.fullmatch('[a-z]{2}', fields.get('languageCode', ''))
+            valid = valid and ('scriptCode' not in fields or re.fullmatch('[A-Z][a-z]{3}', fields['scriptCode']))
+            valid = valid and ('countryCode' not in fields or re.fullmatch('[A-Z]{2}|[0-9]{3}', fields['countryCode']))
+            if not valid:
+                failures.append('unsupported Locale expression: ' + expression); continue
+            tag = '-'.join(fields[key] for key in ('languageCode', 'scriptCode', 'countryCode') if key in fields)
+        else:
             failures.append('unsupported Locale expression: ' + expression); continue
-        tag = '-'.join(x for x in match.groups() if x)
         if tag in result: failures.append('duplicate Locale: ' + tag)
         result.add(tag)
     return result
@@ -672,7 +688,7 @@ native_android_locales = set()
 for directory in glob.glob('android/app/src/main/res/values-*'):
     qualifier = os.path.basename(directory)[len('values-'):]
     simple = re.fullmatch(r'([a-z]{2})(?:-r([A-Z]{2}|[0-9]{3}))?', qualifier)
-    bcp47 = re.fullmatch(r'b\+([a-z]{2})(?:\+([A-Z]{2}|[0-9]{3}))?', qualifier)
+    bcp47 = re.fullmatch(r'b\+([a-z]{2})(?:\+([A-Z][a-z]{3}))?(?:\+([A-Z]{2}|[0-9]{3}))?', qualifier)
     match = simple or bcp47
     if match: native_android_locales.add('-'.join(x for x in match.groups() if x))
 unsupported_native = native_android_locales - complete_claimed

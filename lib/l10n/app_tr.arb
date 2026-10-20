@@ -1221,7 +1221,7 @@
   "healthMedsManagementTitle": "İlaç & Supplement",
   "healthNutritionLabTitle": "Beslenme Laboratuvarı",
   "healthRoutinesManagementTitle": "Günlük & Haftalık Rutinler",
-  "healthPss10ScreenTitle": "PSS-10 Değerlendirmesi",
+  "healthPss10ScreenTitle": "PSS-10 anketi",
   "healthTimelineScreenTitle": "Sağlık Zaman Çizelgesi",
   "healthConnectScreenTitle": "Sağlık Entegrasyonları",
   "healthAnalyticsScreenTitle": "Sağlık Analitiği",
@@ -3914,7 +3914,7 @@
   "healthRecoveryReadinessTitle": "Hazırlık Puanı",
   "healthStressScreenTitle": "Stres & Zihin",
   "healthStressLogTooltip": "Stres verisi gir",
-  "healthStressPss10Title": "PSS-10 Stres Değerlendirmesi",
+  "healthStressPss10Title": "PSS-10 algılanan stres anketi",
   "healthStressPss10LatestScore": "Son Puan: {score}/40",
   "@healthStressPss10LatestScore": {
     "placeholders": {
@@ -3934,10 +3934,10 @@
       }
     }
   },
-  "healthStressPss10NotTaken": "Henüz PSS-10 değerlendirmesi yapılmadı. Doğru stres puanlaması için tamamlayın.",
+  "healthStressPss10NotTaken": "Henüz bir PSS-10 anketi kaydedilmedi. Algılanan stresinizin zaman içindeki değişimini izlemek için kullanabilirsiniz.",
   "healthStressPss10Retake": "PSS-10'u Tekrar Yap",
   "healthStressPss10Take": "PSS-10'u Yap",
-  "healthStressPss10Citation": "PSS-10: Doğrulanmış 10 maddelik algılanan stres ölçeği (Cohen ve diğ., 1983)",
+  "healthStressPss10Citation": "PSS-10, kişinin bildirdiği algılanan stresi ölçer. Tanı veya puan eşikleri sunmaz.",
   "healthStressDailyLogTitle": "Günlük Stres Kaydı",
   "healthStressDailySummary": "Bu hafta: {count} kayıt, {average}",
   "@healthStressDailySummary": {
@@ -5034,7 +5034,7 @@
   "healthInsightSleepActionStep2": "Tutarlı bir uyku programı tutun",
   "healthInsightNutritionActionStep1": "Daha iyi takip için öğünleri tutarlı şekilde kaydedin",
   "healthInsightNutritionActionStep2": "Önce protein hedeflerine ulaşmaya odaklanın",
-  "healthInsightStressActionStep1": "Doğru değerlendirme için PSS-10'u tamamlamayı düşünün",
+  "healthInsightStressActionStep1": "Son stres kayıtlarınızı gözden geçirin",
   "healthInsightStressActionStep2": "Her gün 5 dakika nefes çalışması veya meditasyon deneyin",
   "healthInsightCardiometabolicActionStep1": "Düzenli takibi sürdürün",
   "healthInsightCardiometabolicActionStep2": "Yorum için sağlık uzmanınıza danışın",
@@ -5653,5 +5653,6 @@
   "supportSummaryCopied": "Özet kopyalandı",
   "supportSummaryCopyFailed": "Özet kopyalanamadı. Tekrar dene.",
   "supportSummaryGenerateFailed": "Özet oluşturulamadı. Tekrar dene.",
-  "legalPrivacyS4P2": "Sesli günlük ve Z-Report, sistemin konuşma tanıma hizmetini kullanabilir. Cihazına, işletim sistemine ve ayarlarına göre ses, konuşma hizmeti sağlayıcısı tarafından ağ üzerinden işlenebilir. Kullanılabilirlik ve işlemenin tamamen cihazında yapılması garanti değildir. Bunun yerine elle yazmayı seçebilirsin."
+  "legalPrivacyS4P2": "Sesli günlük ve Z-Report, sistemin konuşma tanıma hizmetini kullanabilir. Cihazına, işletim sistemine ve ayarlarına göre ses, konuşma hizmeti sağlayıcısı tarafından ağ üzerinden işlenebilir. Kullanılabilirlik ve işlemenin tamamen cihazında yapılması garanti değildir. Bunun yerine elle yazmayı seçebilirsin.",
+  "healthPss10CollectionPaused": "Kullanım izinleri ve dil uyarlamaları incelenirken yeni PSS-10 anketleri geçici olarak kullanılamıyor. Mevcut kayıtlar değişmedi. Diğer stres takibi özelliklerini kullanmaya devam edebilirsin."
 }

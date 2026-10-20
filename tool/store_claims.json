@@ -43,7 +43,13 @@
     "de",
     "fr",
     "ja",
-    "ar"
+    "ar",
+    "it",
+    "ko",
+    "id",
+    "pl",
+    "hi",
+    "zh-Hans"
   ],
   "partialLocalesDisclosed": true,
   "_partialLocalesNote": [

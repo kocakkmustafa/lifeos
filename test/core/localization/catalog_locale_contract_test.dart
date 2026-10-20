@@ -1,6 +1,6 @@
 // PREPARED / UNRUN. Ordinary catalog lookup tests, not native/RTL/clinical acceptance.
 // Copy to test/core/localization/catalog_locale_contract_test.dart only after
-// AppLocale, both generated parts and twelve canonical locale JSONs integrate.
+// AppLocale, both generated parts and twenty-four canonical locale JSONs integrate.
 import 'dart:convert';
 import 'dart:io';
 
@@ -21,6 +21,12 @@ const _variants = <String, Locale>{
   'fr': Locale('fr'),
   'ja': Locale('ja'),
   'ar': Locale('ar'),
+  'it': Locale('it'),
+  'ko': Locale('ko'),
+  'id': Locale('id'),
+  'pl': Locale('pl'),
+  'hi': Locale('hi'),
+  'zh_Hans': Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
 };
 
 Map<String, String> _read(String path) =>
@@ -66,7 +72,7 @@ const _englishEnums = <String, String>{
       'Limited, indirect or mechanistic evidence — approach with caution',
 };
 
-// Golden copy from the approved supplements; does not prove native rendering.
+// Golden copy from authored supplements; does not prove native rendering.
 const _widgetExpected = <String, ({String summary, String empty})>{
   'tr': (
     summary: 'Bugün {done}/{planned} rutin',
@@ -96,6 +102,30 @@ const _widgetExpected = <String, ({String summary, String empty})>{
   'ar': (
     summary: 'روتينات اليوم {done}/{planned}',
     empty: 'لا توجد روتينات مخططة اليوم',
+  ),
+  'it': (
+    summary: 'Oggi {done}/{planned} routine',
+    empty: 'Nessuna routine prevista oggi',
+  ),
+  'ko': (
+    summary: '오늘 루틴 {done}/{planned}개',
+    empty: '오늘 계획된 루틴이 없습니다',
+  ),
+  'id': (
+    summary: 'Hari ini {done}/{planned} rutinitas',
+    empty: 'Tidak ada rutinitas direncanakan hari ini',
+  ),
+  'pl': (
+    summary: 'Dzisiaj {done}/{planned} rutyn',
+    empty: 'Na dziś nie zaplanowano rutyn',
+  ),
+  'hi': (
+    summary: 'आज {done}/{planned} दिनचर्याएँ',
+    empty: 'आज कोई दिनचर्या तय नहीं है',
+  ),
+  'zh-Hans': (
+    summary: '今日例行事项 {done}/{planned}',
+    empty: '今天没有计划中的例行事项',
   ),
 };
 
@@ -159,7 +189,7 @@ void main() {
       );
       expect(expected, hasLength(119));
       // The EN class is deliberately a localeName carrier for this isolated
-      // data-copy test. This does NOT test the six generated ARB subclasses.
+      // data-copy test. This does NOT test the generated ARB subclasses.
       final l10n = AppLocalizationsEn(variant.key);
       final visited = <String>{};
       for (final marker in kBloodMarkers) {
@@ -257,7 +287,7 @@ void main() {
     }
   });
 
-  test('home-widget summary/empty golden copy across eight locales', () {
+  test('home-widget summary/empty golden copy across fourteen locales', () {
     for (final expected in _widgetExpected.entries) {
       for (final done in [0, 3, 5]) {
         expect(

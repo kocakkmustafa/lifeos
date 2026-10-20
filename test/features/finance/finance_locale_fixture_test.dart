@@ -9,7 +9,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   for (final fixture in financeLocaleFixtures) {
     test(
-      '${fixture.tag} fixture loads its real region catalog and substitutes placeholders',
+      '${fixture.tag} fixture loads its real canonical catalog and substitutes placeholders',
       () async {
         final locale = fixture.requireShippedLocale();
         final l10n = await AppLocalizations.delegate.load(locale);
@@ -36,10 +36,13 @@ void main() {
         ('ES-419', 'es-419'),
         ('pt_BR', 'pt-BR'),
         ('PT-br', 'pt-BR'),
+        ('zh_Hans', 'zh-Hans'),
+        ('ZH-hAnS', 'zh-Hans'),
       ]) {
         expect(AppLocale.fromStoredTag(stored)?.toLanguageTag(), expected);
       }
-      expect(AppLocale.fromStoredTag('ko'), isNull);
+      expect(AppLocale.fromStoredTag('ru'), isNull);
+      expect(AppLocale.fromStoredTag('zh'), isNull);
     },
   );
 
@@ -64,13 +67,13 @@ void main() {
       );
       expect(
         AppLocale.resolve(const [
-          Locale('ko'),
+          Locale('ru'),
           Locale('fr'),
         ], available).toLanguageTag(),
         'fr',
       );
       expect(
-        AppLocale.resolve(const [Locale('ko')], available).toLanguageTag(),
+        AppLocale.resolve(const [Locale('ru')], available).toLanguageTag(),
         'en',
       );
     },

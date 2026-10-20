@@ -14,6 +14,12 @@ class AppLocale {
     Locale('fr'),
     Locale('ja'),
     Locale('ar'),
+    Locale('it'),
+    Locale('ko'),
+    Locale('id'),
+    Locale('pl'),
+    Locale('hi'),
+    Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
   ];
 
   static const names = <String, String>{
@@ -25,6 +31,12 @@ class AppLocale {
     'fr': 'Français',
     'ja': '日本語',
     'ar': 'العربية',
+    'it': 'Italiano',
+    'ko': '한국어',
+    'id': 'Bahasa Indonesia',
+    'pl': 'Polski',
+    'hi': 'हिन्दी',
+    'zh-Hans': '简体中文',
   };
 
   static Locale? fromStoredTag(Object? tag) {
@@ -36,7 +48,20 @@ class AppLocale {
     return null;
   }
 
-  static Locale? variantFor(Locale locale) => switch (locale.languageCode) {
+  static Locale? variantFor(Locale locale) {
+    if (locale.languageCode == 'zh') {
+      final script = locale.scriptCode?.toLowerCase();
+      final country = locale.countryCode?.toUpperCase();
+      // Only Simplified Chinese is a product variant. A Traditional preference
+      // must not accidentally be advertised as a shipped Traditional catalog.
+      if (script == 'hant' ||
+          (script == null && const {'TW', 'HK', 'MO'}.contains(country))) {
+        return null;
+      }
+      if (script != null && script != 'hans') return null;
+      return const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans');
+    }
+    return switch (locale.languageCode) {
     'tr' => const Locale('tr'),
     'en' => const Locale('en'),
     'es' => const Locale('es', '419'),
@@ -45,13 +70,20 @@ class AppLocale {
     'fr' => const Locale('fr'),
     'ja' => const Locale('ja'),
     'ar' => const Locale('ar'),
+    'it' => const Locale('it'),
+    'ko' => const Locale('ko'),
+    'id' => const Locale('id'),
+    'pl' => const Locale('pl'),
+    'hi' => const Locale('hi'),
     _ => null,
-  };
-
-  static Locale resolve(List<Locale>? preferred, Iterable<Locale> available) {
-    final shipped = {
-      for (final locale in available) locale.toLanguageTag(): locale,
     };
+  }
+
+  static Locale resolve(
+    List<Locale>? preferred,
+    Iterable<Locale> available,
+  ) {
+    final shipped = {for (final locale in available) locale.toLanguageTag(): locale};
     for (final locale in preferred ?? const <Locale>[]) {
       final tag = variantFor(locale)?.toLanguageTag();
       if (shipped.containsKey(tag)) return shipped[tag]!;

@@ -32,18 +32,8 @@ class TodayWidgetProvider : HomeWidgetProvider() {
         widgetData: SharedPreferences,
     ) {
         // OS-process fallback only; an existing shared summary is unchanged.
-        // Flutter locale overrides refresh the snapshot through the app.
-        val fallbackSummary = when (Locale.getDefault().language) {
-            "tr" -> "Bugün planlı rutin yok"
-            "en" -> "No routines planned today"
-            "es" -> "No hay rutinas planeadas para hoy"
-            "pt" -> "Nenhuma rotina planejada hoje"
-            "de" -> "Heute keine Routinen geplant"
-            "fr" -> "Aucune routine prévue aujourd’hui"
-            "ja" -> "今日のルーティンの予定はありません"
-            "ar" -> "لا توجد روتينات مخططة اليوم"
-            else -> "No routines planned today"
-        }
+        // Flutter overrides are not read here; snapshot refresh remains the responsibility of the app owner.
+        val fallbackSummary = nativeFallbackSummary(context)
 
         appWidgetIds.forEach { widgetId ->
             val views = RemoteViews(context.packageName, R.layout.lifeos_today_widget).apply {
@@ -59,6 +49,71 @@ class TodayWidgetProvider : HomeWidgetProvider() {
             }
 
             appWidgetManager.updateAppWidget(widgetId, views)
+        }
+    }
+
+    private fun supportedNativeWidgetTag(identifier: String): String? {
+        val tokens = identifier.replace('_', '-').lowercase(Locale.ROOT).split('-')
+        val language = tokens.firstOrNull() ?: return null
+        val subtags = tokens.drop(1).takeWhile { it.length > 1 }
+        if (language == "zh") {
+            val script = subtags.firstOrNull { it.length == 4 && it.all { c -> c.isLetter() } }
+            val region = subtags.firstOrNull {
+                (it.length == 2 && it.all { c -> c.isLetter() }) ||
+                    (it.length == 3 && it.all { c -> c.isDigit() })
+            }
+            if (script == "hant" || (script == null && region in setOf("tw", "hk", "mo"))) {
+                return null
+            }
+            if (script != null && script != "hans") return null
+            return "zh-Hans"
+        }
+        return when (language) {
+            "tr" -> "tr"
+            "en" -> "en"
+            "es" -> "es-419"
+            "pt" -> "pt-BR"
+            "de" -> "de"
+            "fr" -> "fr"
+            "ja" -> "ja"
+            "ar" -> "ar"
+            "it" -> "it"
+            "ko" -> "ko"
+            "id" -> "id"
+            "pl" -> "pl"
+            "hi" -> "hi"
+            else -> null
+        }
+    }
+
+    // OS preference order only. Existing SharedPreferences text remains unchanged;
+    // an app UI override must refresh its own snapshot through the Dart owner.
+    private fun nativeFallbackSummary(context: Context): String {
+        val preferences = context.resources.configuration.locales
+        var selectedTag = "en"
+        for (index in 0 until preferences.size()) {
+            val tag = supportedNativeWidgetTag(preferences[index].toLanguageTag())
+            if (tag != null) {
+                selectedTag = tag
+                break
+            }
+        }
+        return when (selectedTag) {
+            "tr" -> "Bugün planlı rutin yok"
+            "en" -> "No routines planned today"
+            "es-419" -> "No hay rutinas planeadas para hoy"
+            "pt-BR" -> "Nenhuma rotina planejada hoje"
+            "de" -> "Heute keine Routinen geplant"
+            "fr" -> "Aucune routine prévue aujourd’hui"
+            "ja" -> "今日のルーティンの予定はありません"
+            "ar" -> "لا توجد روتينات مخططة اليوم"
+            "it" -> "Nessuna routine prevista oggi"
+            "ko" -> "오늘 계획된 루틴이 없습니다"
+            "id" -> "Tidak ada rutinitas direncanakan hari ini"
+            "pl" -> "Na dziś nie zaplanowano rutyn"
+            "hi" -> "आज कोई दिनचर्या तय नहीं है"
+            "zh-Hans" -> "今天没有计划中的例行事项"
+            else -> "No routines planned today"
         }
     }
 }

@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "locale": "pl",
+  "direction": "ltr",
+  "deletion": {
+    "inapp-title": "1. Usunięcie w aplikacji (zalecane)",
+    "inapp-intro": "Żądanie usunięcia konta i danych na tym urządzeniu możesz rozpocząć bezpośrednio w aplikacji:",
+    "inapp-path": "<strong>Ustawienia → DZIAŁANIA NA KONCIE → Trwale usuń moje konto</strong>",
+    "confirmation": "Po wpisaniu słowa potwierdzenia aplikacja wysyła żądanie zdalnego usunięcia konta i próbuje usunąć dane lokalne na tym urządzeniu niezależnie od wyniku połączenia sieciowego.",
+    "remote-result": "Jeśli zdalne usunięcie się powiedzie, Twoje konto Supabase i zsynchronizowane dane użytkownika zostaną usunięte. Jeśli zdalne usunięcie się nie powiedzie, czyszczenie danych lokalnych będzie kontynuowane; aplikacja może utworzyć potwierdzenie usunięcia i informacje o błędzie, ale automatyczne ponowienia nie są gwarantowane. Nie traktuj samego potwierdzenia usunięcia na tym urządzeniu jako niezależnego dowodu, że usunięto również Twoje konto w chmurze.",
+    "without-title": "2. Żądanie usunięcia bez aplikacji",
+    "email-request": "Jeśli aplikacja została odinstalowana lub nie masz do niej dostępu, wyślij wiadomość na <a href=\"mailto:support@yulalab.com?subject=Account%20Deletion%20Request\">support@yulalab.com</a> ze swojego zarejestrowanego adresu e-mail, wpisując temat „Account Deletion Request”. Skorzystaj z tej samej ręcznej ścieżki, jeśli zdalne usunięcie wygląda na nieudane lub chcesz sprawdzić stan konta w chmurze. Po weryfikacji tożsamości Twoje żądanie zostanie przetworzone w obowiązującym terminie prawnym zgodnie z KVKK/GDPR; nie uznawaj usunięcia za zakończone do czasu osobnego potwierdzenia jego wykonania.",
+    "scope-title": "3. Co jest usuwane?",
+    "account-data": "<strong>Konto:</strong> adres e-mail i zapisy uwierzytelniania (Supabase)",
+    "cloud-data": "<strong>Dane w chmurze:</strong> zsynchronizowane dane modułów śledzenia i zapisy dzienne, kopie zapasowe",
+    "device-data": "<strong>Dane na urządzeniu:</strong> podczas usuwania w aplikacji czyszczona jest również lokalna zaszyfrowana baza danych.",
+    "retention": "Potwierdzenie usunięcia tworzone w celu bezpiecznej i powtarzalnej obsługi żądania, logi błędów usługi oraz zapisy bezpieczeństwa lub audytu mogą być przechowywane tak długo, jak utrzymują się wymogi operacyjne lub prawne. Dla tych zapisów nie obiecuje się stałego terminu usunięcia. Historia zakupów, faktur i subskrypcji może być zarządzana przez Apple lub Google zgodnie z ich własnymi zasadami przechowywania i obowiązkami prawnymi.",
+    "billing-title": "4. Ważne: subskrypcje",
+    "billing-notice": "Usunięcie konta <strong>nie anuluje automatycznie</strong> subskrypcji App Store / Google Play. Aby zatrzymać odnowienia, anuluj subskrypcję osobno:",
+    "ios-cancel": "<strong>iOS:</strong> Ustawienia → Twoje Apple ID → Subskrypcje",
+    "android-cancel": "<strong>Android:</strong> <a href=\"https://play.google.com/store/account/subscriptions\">play.google.com/store/account/subscriptions</a>"
+  },
+  "labels": {
+    "legal-information": "Informacje prawne",
+    "page-title": "Usunięcie konta i danych",
+    "language-navigation": "Język",
+    "language-name": "Polski",
+    "legal-navigation": "Dokumenty prawne",
+    "privacy-policy": "Polityka prywatności",
+    "terms-of-service": "Warunki korzystania z usługi",
+    "contact": "Kontakt:",
+    "home": "Strona główna",
+    "web-deletion-steps": "kroki usunięcia przez stronę"
+  },
+  "links": {
+    "support-email": "mailto:support@yulalab.com",
+    "deletion-request-email": "mailto:support@yulalab.com?subject=Account%20Deletion%20Request",
+    "android-subscriptions": "https://play.google.com/store/account/subscriptions",
+    "privacy-policy": "index.html#privacy-pl",
+    "terms-of-service": "terms.html#terms-pl"
+  }
+}

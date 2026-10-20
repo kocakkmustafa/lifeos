@@ -20,13 +20,26 @@ double? parseFinanceAmount(String input, {required String locale}) {
   }
 
   var decimal = _commaDecimal.contains(language) ? ',' : '.';
-  var group = language == 'fr'
-      ? '\u202f'
-      : decimal == ','
-      ? '.'
-      : ',';
-  if (language == 'fr') {
-    text = text.replaceAll('\u00a0', '\u202f').replaceAll(' ', '\u202f');
+  var group = switch (language) {
+    'fr' => '\u202f',
+    'pl' => '\u00a0',
+    _ => decimal == ',' ? '.' : ',',
+  };
+  if (language == 'fr' || language == 'pl') {
+    text = text.replaceAll('\u00a0', group)
+        .replaceAll('\u202f', group).replaceAll(' ', group);
+  }
+  if (language == 'hi') {
+    final families = <int>{};
+    final normalized = StringBuffer();
+    for (final code in text.runes) {
+      if (code >= 0x30 && code <= 0x39) families.add(0);
+      if (code >= 0x966 && code <= 0x96f) families.add(1);
+      normalized.writeCharCode(code >= 0x966 && code <= 0x96f
+          ? code - 0x966 + 0x30 : code);
+    }
+    if (families.length > 1) return null;
+    text = normalized.toString();
   }
   if (language == 'ar') {
     final families = <int>{};
@@ -39,13 +52,9 @@ double? parseFinanceAmount(String input, {required String locale}) {
       } else if (code >= 0x6f0 && code <= 0x6f9) {
         families.add(2);
       }
-      normalized.writeCharCode(
-        code >= 0x660 && code <= 0x669
-            ? code - 0x660 + 0x30
-            : code >= 0x6f0 && code <= 0x6f9
-            ? code - 0x6f0 + 0x30
-            : code,
-      );
+      normalized.writeCharCode(code >= 0x660 && code <= 0x669
+          ? code - 0x660 + 0x30
+          : code >= 0x6f0 && code <= 0x6f9 ? code - 0x6f0 + 0x30 : code);
     }
     if (families.length > 1) return null;
     text = normalized.toString();
@@ -59,7 +68,9 @@ double? parseFinanceAmount(String input, {required String locale}) {
   // A leading decimal separator is explicit in the selected locale: .5 / ,5.
   final integer = parts.first.isEmpty && parts.length == 2 ? '0' : parts.first;
   final groupedInteger = RegExp(
-    '^\\d{1,3}(?:${RegExp.escape(group)}\\d{3})+\$',
+    language == 'hi'
+        ? '^\\d{1,2}(?:,\\d{2})*,\\d{3}\$'
+        : '^\\d{1,3}(?:${RegExp.escape(group)}\\d{3})+\$',
   );
   if (!RegExp(r'^\d+$').hasMatch(integer) &&
       !groupedInteger.hasMatch(integer)) {
@@ -133,5 +144,5 @@ String? financeAmountValidationError(
   return null;
 }
 
-const _financeLanguages = {'tr', 'en', 'es', 'pt', 'de', 'fr', 'ja', 'ar'};
-const _commaDecimal = {'tr', 'pt', 'de', 'fr'};
+const _financeLanguages = {'tr', 'en', 'es', 'pt', 'de', 'fr', 'ja', 'ar', 'it', 'ko', 'id', 'pl', 'hi', 'zh'};
+const _commaDecimal = {'tr', 'pt', 'de', 'fr', 'it', 'id', 'pl'};

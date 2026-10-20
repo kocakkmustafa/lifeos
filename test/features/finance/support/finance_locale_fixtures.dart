@@ -103,6 +103,25 @@ class FinanceLocaleFixture {
         monthly: '10,25',
       ),
     ],
+    if (tag == 'pl') ...[
+      const FinanceAmountFixture(
+        '1 500,50', 1500.5, current: '1,50', monthly: '10,25',
+      ),
+      const FinanceAmountFixture(
+        '1\u202f500,50', 1500.5, current: '1,50', monthly: '10,25',
+      ),
+    ],
+    if (tag == 'hi') ...[
+      const FinanceAmountFixture(
+        '१,५००.५०', 1500.5, current: '१.५०', monthly: '१०.२५',
+      ),
+      const FinanceAmountFixture(
+        '12,34,567.50', 1234567.5, current: '1.50', monthly: '10.25',
+      ),
+      const FinanceAmountFixture(
+        '१२,३४,५६७.५०', 1234567.5, current: '१.५०', monthly: '१०.२५',
+      ),
+    ],
     if (tag == 'ar') ...[
       const FinanceAmountFixture(
         '١٬٥٠٠٫٥٠',
@@ -145,6 +164,13 @@ class FinanceLocaleFixture {
       '١۲',
       '١٬٥٠',
       '\u061c-١٫٥',
+    ],
+    if (tag == 'pl') ...[
+      '1.500,50', '1,500.50', '1 50,00', '1\u00a0\u00a0500,50', '1\t500,50',
+    ],
+    if (tag == 'hi') ...[
+      '1२', '१2', '1,२३,४५६.७८', '123,456.78', '1,234,567.89',
+      '12,345,67.89', '1.23.456,78',
     ],
     if (tag == 'en') ...['١٫٥٠', '۱٫۵۰', '١,٥٠٠.٥٠'],
   ];
@@ -206,6 +232,48 @@ const financeLocaleFixtures = <FinanceLocaleFixture>[
     group: ',',
     saveLabel: 'حفظ',
     invalidAmount: 'أدخل مبلغًا صالحًا',
+  ),
+  FinanceLocaleFixture(
+    tag: 'it',
+    decimal: ',',
+    group: '.',
+    saveLabel: 'Salva',
+    invalidAmount: 'Inserisci un importo valido',
+  ),
+  FinanceLocaleFixture(
+    tag: 'ko',
+    decimal: '.',
+    group: ',',
+    saveLabel: '저장',
+    invalidAmount: '올바른 금액을 입력하세요',
+  ),
+  FinanceLocaleFixture(
+    tag: 'id',
+    decimal: ',',
+    group: '.',
+    saveLabel: 'Simpan',
+    invalidAmount: 'Masukkan jumlah yang valid',
+  ),
+  FinanceLocaleFixture(
+    tag: 'pl',
+    decimal: ',',
+    group: '\u00a0',
+    saveLabel: 'Zapisz',
+    invalidAmount: 'Wpisz prawidłową kwotę',
+  ),
+  FinanceLocaleFixture(
+    tag: 'hi',
+    decimal: '.',
+    group: ',',
+    saveLabel: 'सहेजें',
+    invalidAmount: 'मान्य राशि दर्ज करें',
+  ),
+  FinanceLocaleFixture(
+    tag: 'zh-Hans',
+    decimal: '.',
+    group: ',',
+    saveLabel: '保存',
+    invalidAmount: '请输入有效金额',
   ),
 ];
 

@@ -162,7 +162,7 @@
     }
   },
   "brainNoStrongInFilter": "Nenhum padrão forte neste filtro.",
-  "brainCorrelationFootnote": "Os padrões são correlações. Força ≥ 0.85: forte · 0.60–0.85: possível · pelo menos 5 dias em comum. Não implicam causalidade — são sinais que variam juntos.",
+  "brainCorrelationFootnote": "Os padrões são correlações. Força ≥ 0,85: forte · 0,60–0,85: possível · pelo menos 5 dias em comum. Não implicam causalidade — são sinais que variam juntos.",
   "brainInsightSentencePositive": "Quando \"{a}\" aumenta, \"{b}\" também tende a aumentar.",
   "@brainInsightSentencePositive": {
     "placeholders": {
@@ -343,7 +343,7 @@
   "brainSettingsPreparing": "Preparando…",
   "brainSettingsDownloadAi": "Baixar a IA do Brain",
   "brainModelDownloadConfirmTitle": "Baixar o modelo de IA?",
-  "brainModelDownloadConfirmBody": "O modelo de IA no dispositivo é um download grande (~2.4 GB). Recomendamos Wi-Fi — o uso de dados móveis pode gerar cobranças. É opcional: todo o restante do LifeOS funciona sem ele, e seus dados nunca saem do dispositivo.",
+  "brainModelDownloadConfirmBody": "O modelo de IA no dispositivo é um download grande (~2,4 GB). Recomendamos Wi-Fi — o uso de dados móveis pode gerar cobranças. É opcional: todo o restante do LifeOS funciona sem ele, e seus dados nunca saem do dispositivo.",
   "brainModelDownloadConfirmCta": "Baixar",
   "brainSettingsCycleSection": "🩸 ACOMPANHAMENTO MENSTRUAL / DO CICLO",
   "brainSettingsCycleDesc": "Fica inteiramente no seu dispositivo. Se você ativar, um cartão do ciclo aparecerá na tela Hoje; as informações da fase serão incluídas nas análises junto com humor e sono.",
@@ -401,7 +401,7 @@
       "count": {}
     }
   },
-  "brainSettingsDownloadSnack": "Baixando/carregando o modelo de IA… O primeiro modelo é grande (~2.4GB) — recomendamos Wi-Fi. O status será atualizado ao concluir.",
+  "brainSettingsDownloadSnack": "Baixando/carregando o modelo de IA… O primeiro modelo é grande (~2,4GB) — recomendamos Wi-Fi. O status será atualizado ao concluir.",
   "brainSettingsDownloadSuccess": "IA do Brain pronta ✅ — as sugestões agora serão geradas no dispositivo.",
   "brainSettingsDownloadFailed": "Não foi possível carregar o modelo. Verifique a memória disponível no dispositivo. Novos downloads precisam de conexão, consentimento para baixar e uma credencial verificada do Hugging Face. Você pode tentar novamente.",
   "brainSettingsResetDone": "Seu Brain foi redefinido.",
@@ -985,7 +985,7 @@
   "healthMeasureChest": "Peito (cm)",
   "healthMeasureArm": "Braço (cm)",
   "healthValueLabel": "Valor",
-  "healthValueHintExample": "Ex.: 75.5",
+  "healthValueHintExample": "Ex.: 75,5",
   "healthSaveButton": "Salvar",
   "healthRecentMeasurements": "MEDIÇÕES RECENTES",
   "healthMeasurementSavedSnack": "{type}: {value} salvo",
@@ -1228,7 +1228,7 @@
   "healthMedsManagementTitle": "Medicamentos e suplementos",
   "healthNutritionLabTitle": "Laboratório de nutrição",
   "healthRoutinesManagementTitle": "Rotinas diárias e semanais",
-  "healthPss10ScreenTitle": "Avaliação PSS-10",
+  "healthPss10ScreenTitle": "Questionário PSS-10",
   "healthTimelineScreenTitle": "Linha do tempo da saúde",
   "healthConnectScreenTitle": "Integrações de saúde",
   "healthAnalyticsScreenTitle": "Análises de saúde",
@@ -1860,10 +1860,10 @@
   "onboardingHealthGoalRecomp": "Recomposição",
   "onboardingHealthStep4Title": "Nível de atividade",
   "onboardingHealthStep4Desc": "Qual é seu nível médio de atividade?",
-  "onboardingHealthActivitySedentary": "Sedentário (1.2)",
-  "onboardingHealthActivityLight": "Leve (1.375)",
-  "onboardingHealthActivityModerate": "Moderado (1.55)",
-  "onboardingHealthActivityActive": "Ativo (1.725)",
+  "onboardingHealthActivitySedentary": "Sedentário (1,2)",
+  "onboardingHealthActivityLight": "Leve (1,375)",
+  "onboardingHealthActivityModerate": "Moderado (1,55)",
+  "onboardingHealthActivityActive": "Ativo (1,725)",
   "onboardingHealthStep5Title": "Preferência alimentar",
   "onboardingHealthStep5Desc": "Como você prefere distribuir seus macronutrientes?",
   "onboardingHealthDietBalanced": "Equilibrado",
@@ -3302,7 +3302,7 @@
   "onb2FirstTouchTitle": "Um toque para hoje.",
   "onb2FirstTouchSub": "Registre sua água — é aqui que seu gêmeo começa a aprender.",
   "onb2WaterCup": "Um copo de água",
-  "onb2WaterHint": "Preencha ao beber · meta de 2.5 L",
+  "onb2WaterHint": "Preencha ao beber · meta de 2,5 L",
   "onb2FirstLogCelebrate": "A quantidade selecionada é salva ao tocar em Continuar.",
   "onb2WaterRecorded": "Esta quantidade já foi registrada. Continuar não vai adicioná-la novamente.",
   "onb2DoLater": "Vou fazer depois",
@@ -4014,7 +4014,7 @@
   "healthRecoveryReadinessTitle": "Pontuação de prontidão",
   "healthStressScreenTitle": "Estresse e mente",
   "healthStressLogTooltip": "Registrar dados de estresse",
-  "healthStressPss10Title": "Avaliação de estresse PSS-10",
+  "healthStressPss10Title": "Questionário de estresse percebido PSS-10",
   "healthStressPss10LatestScore": "Pontuação mais recente: {score}/40",
   "@healthStressPss10LatestScore": {
     "placeholders": {
@@ -4034,10 +4034,10 @@
       }
     }
   },
-  "healthStressPss10NotTaken": "Nenhuma avaliação PSS-10 concluída ainda. Conclua para uma pontuação precisa de estresse.",
+  "healthStressPss10NotTaken": "Nenhum questionário PSS-10 registrado ainda. Você pode usá-lo para acompanhar o estresse percebido ao longo do tempo.",
   "healthStressPss10Retake": "Refazer PSS-10",
   "healthStressPss10Take": "Responder PSS-10",
-  "healthStressPss10Citation": "PSS-10: escala validada de estresse percebido com 10 itens (Cohen et al., 1983)",
+  "healthStressPss10Citation": "O PSS-10 mede o estresse percebido relatado pela própria pessoa. Não fornece diagnóstico nem pontos de corte para a pontuação.",
   "healthStressDailyLogTitle": "Registro diário de estresse",
   "healthStressDailySummary": "Nesta semana: {count} registros, {average}",
   "@healthStressDailySummary": {
@@ -5141,7 +5141,7 @@
   "healthInsightSleepActionStep2": "Mantenha horários consistentes de sono",
   "healthInsightNutritionActionStep1": "Registre refeições com constância para acompanhar melhor",
   "healthInsightNutritionActionStep2": "Priorize atingir as metas de proteína",
-  "healthInsightStressActionStep1": "Considere responder o PSS-10 para uma avaliação precisa",
+  "healthInsightStressActionStep1": "Revise seus registros recentes de estresse",
   "healthInsightStressActionStep2": "Experimente respiração ou meditação por 5 min diariamente",
   "healthInsightCardiometabolicActionStep1": "Continue o acompanhamento regular",
   "healthInsightCardiometabolicActionStep2": "Consulte um profissional de saúde para interpretação",
@@ -5785,5 +5785,6 @@
   "supportSummaryCopied": "Resumo copiado",
   "supportSummaryCopyFailed": "Não foi possível copiar o resumo. Tente novamente.",
   "supportSummaryGenerateFailed": "Não foi possível criar o resumo. Tente novamente.",
-  "legalPrivacyS4P2": "O diário por voz e o Z-Report podem usar o reconhecimento de fala do sistema. Dependendo do dispositivo, do sistema operacional e das configurações, o provedor do serviço de fala pode processar o áudio pela rede. A disponibilidade e o processamento inteiramente no dispositivo não são garantidos. Você pode optar por digitar."
+  "legalPrivacyS4P2": "O diário por voz e o Z-Report podem usar o reconhecimento de fala do sistema. Dependendo do dispositivo, do sistema operacional e das configurações, o provedor do serviço de fala pode processar o áudio pela rede. A disponibilidade e o processamento inteiramente no dispositivo não são garantidos. Você pode optar por digitar.",
+  "healthPss10CollectionPaused": "Novos questionários PSS-10 estão temporariamente indisponíveis enquanto as permissões de uso e as versões em cada idioma são revisadas. Os registros existentes permanecem inalterados. Outras formas de acompanhar o estresse continuam disponíveis."
 }

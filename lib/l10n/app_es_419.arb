@@ -1228,7 +1228,7 @@
   "healthMedsManagementTitle": "Medicamentos y suplementos",
   "healthNutritionLabTitle": "Laboratorio de nutrición",
   "healthRoutinesManagementTitle": "Rutinas diarias y semanales",
-  "healthPss10ScreenTitle": "Evaluación PSS-10",
+  "healthPss10ScreenTitle": "Cuestionario PSS-10",
   "healthTimelineScreenTitle": "Cronología de salud",
   "healthConnectScreenTitle": "Integraciones de salud",
   "healthAnalyticsScreenTitle": "Análisis de salud",
@@ -4014,7 +4014,7 @@
   "healthRecoveryReadinessTitle": "Puntuación de preparación",
   "healthStressScreenTitle": "Estrés y mente",
   "healthStressLogTooltip": "Registrar datos de estrés",
-  "healthStressPss10Title": "Evaluación de estrés PSS-10",
+  "healthStressPss10Title": "Cuestionario PSS-10 de estrés percibido",
   "healthStressPss10LatestScore": "Última puntuación: {score}/40",
   "@healthStressPss10LatestScore": {
     "placeholders": {
@@ -4034,10 +4034,10 @@
       }
     }
   },
-  "healthStressPss10NotTaken": "Aún no completaste una evaluación PSS-10. Complétala para una puntuación precisa de estrés.",
+  "healthStressPss10NotTaken": "Aún no se ha registrado ningún cuestionario PSS-10. Puedes usarlo para dar seguimiento al estrés percibido a lo largo del tiempo.",
   "healthStressPss10Retake": "Repetir PSS-10",
   "healthStressPss10Take": "Realizar PSS-10",
-  "healthStressPss10Citation": "PSS-10: escala validada de estrés percibido de 10 ítems (Cohen et al., 1983)",
+  "healthStressPss10Citation": "El PSS-10 mide el estrés percibido que la persona reporta. No proporciona un diagnóstico ni puntos de corte para las puntuaciones.",
   "healthStressDailyLogTitle": "Registro diario de estrés",
   "healthStressDailySummary": "Esta semana: {count} registros, {average}",
   "@healthStressDailySummary": {
@@ -5141,7 +5141,7 @@
   "healthInsightSleepActionStep2": "Mantén un horario de sueño constante",
   "healthInsightNutritionActionStep1": "Registra tus comidas con constancia para un mejor seguimiento",
   "healthInsightNutritionActionStep2": "Prioriza cumplir los objetivos de proteínas",
-  "healthInsightStressActionStep1": "Considera completar PSS-10 para una evaluación precisa",
+  "healthInsightStressActionStep1": "Revisa tus registros recientes de estrés",
   "healthInsightStressActionStep2": "Prueba ejercicios de respiración o meditación 5 min al día",
   "healthInsightCardiometabolicActionStep1": "Mantén el seguimiento periódico",
   "healthInsightCardiometabolicActionStep2": "Consulta a un profesional de la salud para la interpretación",
@@ -5785,5 +5785,6 @@
   "supportSummaryCopied": "Resumen copiado",
   "supportSummaryCopyFailed": "No se pudo copiar el resumen. Inténtalo de nuevo.",
   "supportSummaryGenerateFailed": "No se pudo crear el resumen. Inténtalo de nuevo.",
-  "legalPrivacyS4P2": "El diario por voz y Z-Report pueden usar el reconocimiento de voz del sistema. Según tu dispositivo, sistema operativo y configuración, el proveedor del servicio de voz puede procesar el audio a través de una red. No se garantizan la disponibilidad ni el procesamiento exclusivo en tu dispositivo. Puedes elegir escribir en su lugar."
+  "legalPrivacyS4P2": "El diario por voz y Z-Report pueden usar el reconocimiento de voz del sistema. Según tu dispositivo, sistema operativo y configuración, el proveedor del servicio de voz puede procesar el audio a través de una red. No se garantizan la disponibilidad ni el procesamiento exclusivo en tu dispositivo. Puedes elegir escribir en su lugar.",
+  "healthPss10CollectionPaused": "Los nuevos cuestionarios PSS-10 no están disponibles temporalmente mientras se revisan los permisos de uso del cuestionario y las versiones en cada idioma. Los registros existentes no han cambiado. El resto del seguimiento del estrés sigue disponible."
 }

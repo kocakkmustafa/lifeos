@@ -1,0 +1,7 @@
+"NSLocalNetworkUsageDescription" = "LifeOS korzysta z dostępu do sieci lokalnej, aby łączyć się z opcjonalnymi usługami wnioskowania AI skonfigurowanymi na Twoim urządzeniu lub w sieci lokalnej. To uprawnienie jest opcjonalne.";
+"NSCameraUsageDescription" = "LifeOS używa aparatu do analizy zdjęć posiłków i dołączania obrazów do wpisów w dzienniku. To uprawnienie jest opcjonalne.";
+"NSMicrophoneUsageDescription" = "LifeOS używa mikrofonu do dziennika głosowego i wieczornego Z-Report. Rozpoznawanie mowy może korzystać z usług udostępnianych przez urządzenie i system operacyjny. To uprawnienie jest opcjonalne.";
+"NSPhotoLibraryUsageDescription" = "LifeOS umożliwia wybieranie zdjęć posiłków do wpisów w dzienniku i śledzenia zdrowia. To uprawnienie jest opcjonalne.";
+"NSSpeechRecognitionUsageDescription" = "LifeOS używa systemowego rozpoznawania mowy do transkrypcji nagrań dziennika głosowego i Z-Report. Dostępność i przetwarzanie zależą od urządzenia oraz ustawień systemu operacyjnego. To uprawnienie jest opcjonalne.";
+"NSHealthShareUsageDescription" = "LifeOS odczytuje dane o krokach, tętnie i zmienności rytmu serca, śnie, treningach, masie ciała i natlenieniu krwi, aby tworzyć podsumowania zdrowia. Twoje dane pozostają zaszyfrowane na urządzeniu.";
+"NSHealthUpdateUsageDescription" = "LifeOS tylko odczytuje dane z Apple Health, aby tworzyć podsumowania — nie zapisuje tam żadnych danych. Ten opis jest wymagany, ponieważ używana przez aplikację platforma zdrowotna zawiera także interfejsy API zapisu.";

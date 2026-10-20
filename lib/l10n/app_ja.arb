@@ -1228,7 +1228,7 @@
   "healthMedsManagementTitle": "薬とサプリメント",
   "healthNutritionLabTitle": "栄養ラボ",
   "healthRoutinesManagementTitle": "毎日・毎週のルーティン",
-  "healthPss10ScreenTitle": "PSS-10チェック",
+  "healthPss10ScreenTitle": "PSS-10質問票",
   "healthTimelineScreenTitle": "健康のタイムライン",
   "healthConnectScreenTitle": "ヘルスケア連携",
   "healthAnalyticsScreenTitle": "健康の分析",
@@ -4014,7 +4014,7 @@
   "healthRecoveryReadinessTitle": "コンディションスコア",
   "healthStressScreenTitle": "ストレスと心",
   "healthStressLogTooltip": "ストレスデータを記録",
-  "healthStressPss10Title": "PSS-10ストレスチェック",
+  "healthStressPss10Title": "PSS-10 ストレスの感じ方に関する質問票",
   "healthStressPss10LatestScore": "最新のスコア：{score}/40",
   "@healthStressPss10LatestScore": {
     "placeholders": {
@@ -4034,10 +4034,10 @@
       }
     }
   },
-  "healthStressPss10NotTaken": "PSS-10チェックはまだ完了していません。正確なストレススコアのため、回答してください。",
+  "healthStressPss10NotTaken": "PSS-10質問票の記録はまだありません。ストレスの感じ方が時間とともにどう変わるかを記録するために使えます。",
   "healthStressPss10Retake": "PSS-10に再回答",
   "healthStressPss10Take": "PSS-10に回答",
-  "healthStressPss10Citation": "PSS-10：妥当性が検証された、自覚的ストレスに関する10項目の尺度（Cohen et al., 1983）",
+  "healthStressPss10Citation": "PSS-10は、自己申告によるストレスの感じ方を測ります。診断やスコアの判定基準値を示すものではありません。",
   "healthStressDailyLogTitle": "毎日のストレス記録",
   "healthStressDailySummary": "今週：記録{count}件、{average}",
   "@healthStressDailySummary": {
@@ -5141,7 +5141,7 @@
   "healthInsightSleepActionStep2": "一定の睡眠スケジュールを保ちましょう",
   "healthInsightNutritionActionStep1": "食事を継続的に記録し、把握しやすくしましょう",
   "healthInsightNutritionActionStep2": "まず、たんぱく質の目標達成を重視しましょう",
-  "healthInsightStressActionStep1": "より正確な評価のため、PSS-10への回答を検討しましょう",
+  "healthInsightStressActionStep1": "最近のストレス記録を確認しましょう",
   "healthInsightStressActionStep2": "毎日5分、呼吸法や瞑想を試しましょう",
   "healthInsightCardiometabolicActionStep1": "定期的な確認を続けましょう",
   "healthInsightCardiometabolicActionStep2": "解釈は医療従事者に相談しましょう",
@@ -5785,5 +5785,6 @@
   "supportSummaryCopied": "概要をコピーしました",
   "supportSummaryCopyFailed": "概要をコピーできませんでした。もう一度お試しください。",
   "supportSummaryGenerateFailed": "概要を作成できませんでした。もう一度お試しください。",
-  "legalPrivacyS4P2": "音声日記とZ-Reportでは、システムの音声認識を使用する場合があります。お使いの端末、OS、設定によっては、音声サービスの提供元がネットワーク経由で音声を処理する場合があります。利用可能性や端末内だけでの処理は保証されません。代わりにテキストを手入力することもできます。"
+  "legalPrivacyS4P2": "音声日記とZ-Reportでは、システムの音声認識を使用する場合があります。お使いの端末、OS、設定によっては、音声サービスの提供元がネットワーク経由で音声を処理する場合があります。利用可能性や端末内だけでの処理は保証されません。代わりにテキストを手入力することもできます。",
+  "healthPss10CollectionPaused": "尺度の利用許諾と各言語版を確認している間、PSS-10の新しいアンケートは一時的に利用できません。既存の記録に変更はありません。その他のストレス記録機能は引き続き利用できます。"
 }

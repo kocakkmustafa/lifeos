@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/features/health/presentation/pss10_collection_policy.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/features/health/domain/entities/questionnaire.dart';
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
@@ -51,14 +52,6 @@ String _pss10OptionText(AppLocalizations l10n, int optIdx) {
   }
 }
 
-/// Localized interpretation band for a PSS-10 total, mirroring the thresholds
-/// in [PSS10Result.interpret] (<=13 low, <=26 moderate, else high).
-String _pss10Interpretation(AppLocalizations l10n, int total) {
-  if (total <= 13) return l10n.healthPss10InterpretLow;
-  if (total <= 26) return l10n.healthPss10InterpretModerate;
-  return l10n.healthPss10InterpretHigh;
-}
-
 /// PSS-10 Questionnaire screen.
 ///
 /// Implements the full 10-item Perceived Stress Scale with proper
@@ -80,7 +73,7 @@ class _PSS10ScreenState extends ConsumerState<PSS10Screen> {
   bool get _allAnswered => _responses.every((r) => r != null);
 
   void _submit() {
-    if (!_allAnswered) return;
+    if (!ref.read(pss10CollectionEnabledProvider) || !_allAnswered) return;
     final total = PSS10Result.computeTotal(_responses.cast<int>());
     final result = PSS10Result(
       id: const Uuid().v4(),
@@ -116,18 +109,38 @@ class _PSS10ScreenState extends ConsumerState<PSS10Screen> {
           size: 18,
         ),
       ),
-      body: _submitted ? _buildResult() : _buildQuestionnaire(),
+      body: !ref.watch(pss10CollectionEnabledProvider)
+          ? _buildCollectionPaused()
+          : _submitted ? _buildResult() : _buildQuestionnaire(),
+    );
+  }
+
+  Widget _buildCollectionPaused() {
+    final l10n = AppLocalizations.of(context)!;
+    final previous = ref.watch(latestPSS10Provider);
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.healthPss10CollectionPaused),
+          if (previous != null) ...[
+            const SizedBox(height: 12),
+            Text(l10n.healthStressPss10LatestScore(previous.totalScore)),
+            Text(l10n.healthStressPss10Completed(
+              '${previous.date.day}/${previous.date.month}/${previous.date.year}',
+            )),
+          ],
+          const SizedBox(height: 12),
+          Text(l10n.healthPss10ResultDisclaimer),
+        ],
+      ),
     );
   }
 
   Widget _buildResult() {
     final l10n = AppLocalizations.of(context)!;
-    final interpretation = _pss10Interpretation(l10n, _total!);
-    final color = _total! <= 13
-        ? LifePalette.of(context).success
-        : _total! <= 26
-        ? LifePalette.of(context).warning
-        : LifePalette.of(context).danger;
+    final color = LifePalette.of(context).accent;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
@@ -137,8 +150,8 @@ class _PSS10ScreenState extends ConsumerState<PSS10Screen> {
             child: Column(
               children: [
                 Icon(
-                  Icons.check_circle,
-                  color: LifePalette.of(context).success,
+                  Icons.assignment_turned_in_outlined,
+                  color: color,
                   size: 48,
                 ),
                 const SizedBox(height: 12),
@@ -156,15 +169,6 @@ class _PSS10ScreenState extends ConsumerState<PSS10Screen> {
                     color: color,
                     fontSize: 48,
                     fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  interpretation,
-                  style: TextStyle(
-                    color: color,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(height: 16),

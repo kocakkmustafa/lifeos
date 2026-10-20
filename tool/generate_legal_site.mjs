@@ -12,6 +12,12 @@ export const LOCALES = Object.freeze([
   {tag: 'fr', arb: 'fr', dir: 'ltr'},
   {tag: 'ja', arb: 'ja', dir: 'ltr'},
   {tag: 'ar', arb: 'ar', dir: 'rtl'},
+  {tag: 'it', arb: 'it', dir: 'ltr'},
+  {tag: 'ko', arb: 'ko', dir: 'ltr'},
+  {tag: 'id', arb: 'id', dir: 'ltr'},
+  {tag: 'pl', arb: 'pl', dir: 'ltr'},
+  {tag: 'hi', arb: 'hi', dir: 'ltr'},
+  {tag: 'zh-Hans', arb: 'zh_Hans', dir: 'ltr'},
 ]);
 export const DELETION_IDS = Object.freeze([
   'inapp-title', 'inapp-intro', 'inapp-path', 'confirmation', 'remote-result',

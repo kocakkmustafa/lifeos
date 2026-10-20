@@ -30,17 +30,59 @@ private let lifeOSWidgetGroupId = "group.com.mustafakaankocak.lifeos"
 /// açılmadan ana ekrana eklendiyse) gösterilen yedek metin — cihazın sistem
 /// diline göre seçilir, TR-dışı bir cihazda sabit Türkçe göstermemek için.
 // OS/widget-process fallback only. An already shared summary is used as-is;
-// a Flutter UI override and App Group refresh are handled by the app owner.
-private func nativeWidgetCopy() -> (empty: String, name: String, description: String) {
-    let language = Locale.current.language.languageCode?.identifier ?? "en"
+// this fallback does not read a Flutter override or refresh a shared snapshot.
+// Match the prepared AppLocale.variantFor policy. This chooses copy only;
+// it does not establish recognition capability or refresh a shared snapshot.
+private func supportedNativeWidgetTag(_ identifier: String) -> String? {
+    let tokens = identifier.replacingOccurrences(of: "_", with: "-")
+        .lowercased().split(separator: "-").map(String.init)
+    guard let language = tokens.first else { return nil }
+    // BCP47 extensions begin with a singleton; do not read their values as script/region.
+    let subtags = Array(tokens.dropFirst().prefix { $0.count > 1 })
+    if language == "zh" {
+        let script = subtags.first { $0.count == 4 && $0.allSatisfy({ $0.isLetter }) }
+        let region = subtags.first { ($0.count == 2 && $0.allSatisfy({ $0.isLetter })) ||
+            ($0.count == 3 && $0.allSatisfy({ $0.isNumber })) }
+        if script == "hant" || (script == nil && ["tw", "hk", "mo"].contains(region ?? "")) {
+            return nil
+        }
+        if let script = script, script != "hans" { return nil }
+        return "zh-Hans"
+    }
     switch language {
+    case "tr": return "tr"
+    case "en": return "en"
+    case "es": return "es-419"
+    case "pt": return "pt-BR"
+    case "de": return "de"
+    case "fr": return "fr"
+    case "ja": return "ja"
+    case "ar": return "ar"
+    case "it": return "it"
+    case "ko": return "ko"
+    case "id": return "id"
+    case "pl": return "pl"
+    case "hi": return "hi"
+    default: return nil
+    }
+}
+
+private func preferredNativeWidgetTag() -> String {
+    for identifier in Locale.preferredLanguages {
+        if let tag = supportedNativeWidgetTag(identifier) { return tag }
+    }
+    return "en"
+}
+
+private func nativeWidgetCopy() -> (empty: String, name: String, description: String) {
+    switch preferredNativeWidgetTag() {
     case "tr":
         return ("Bugün planlı rutin yok", "LifeOS Bugün", "Bugünün rutin özetini ana ekranda gösterir.")
     case "en":
         return ("No routines planned today", "LifeOS Today", "Show today’s routine summary on your Home Screen.")
-    case "es":
+    case "es-419":
         return ("No hay rutinas planeadas para hoy", "LifeOS Hoy", "Muestra el resumen de tus rutinas de hoy en la pantalla de inicio.")
-    case "pt":
+    case "pt-BR":
         return ("Nenhuma rotina planejada hoje", "LifeOS Hoje", "Mostra o resumo das rotinas de hoje na tela inicial.")
     case "de":
         return ("Heute keine Routinen geplant", "LifeOS Heute", "Zeigt die heutige Routinenübersicht auf dem Home-Bildschirm.")
@@ -50,6 +92,18 @@ private func nativeWidgetCopy() -> (empty: String, name: String, description: St
         return ("今日のルーティンの予定はありません", "LifeOS 今日", "今日のルーティンの概要をホーム画面に表示します。")
     case "ar":
         return ("لا توجد روتينات مخططة اليوم", "LifeOS اليوم", "يعرض ملخص روتينات اليوم على الشاشة الرئيسية.")
+    case "it":
+        return ("Nessuna routine prevista oggi", "LifeOS Oggi", "Mostra il riepilogo delle routine di oggi sulla schermata Home.")
+    case "ko":
+        return ("오늘 계획된 루틴이 없습니다", "LifeOS 오늘", "홈 화면에 오늘의 루틴 요약을 표시합니다.")
+    case "id":
+        return ("Tidak ada rutinitas direncanakan hari ini", "LifeOS Hari Ini", "Tampilkan ringkasan rutinitas hari ini di Layar Utama Anda.")
+    case "pl":
+        return ("Na dziś nie zaplanowano rutyn", "LifeOS Dzisiaj", "Wyświetl dzisiejsze podsumowanie rutyn na ekranie początkowym.")
+    case "hi":
+        return ("आज कोई दिनचर्या तय नहीं है", "LifeOS आज", "होम स्क्रीन पर आज की दिनचर्या का सारांश देखें।")
+    case "zh-Hans":
+        return ("今天没有计划中的例行事项", "LifeOS 今日", "在主屏幕上显示今天的例行事项摘要。")
     default:
         return ("No routines planned today", "LifeOS Today", "Show today’s routine summary on your Home Screen.")
     }

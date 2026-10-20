@@ -15,7 +15,11 @@ String? resolveSpeechLocale(
   final language = requested.split('-').first;
   for (final id in available) {
     final candidate = _comparableTag(id);
-    if (candidate != null && candidate.split('-').first == language) return id;
+    if (candidate == null || candidate.split('-').first != language) continue;
+    // Only Simplified Chinese is shipped. Never reinterpret a Hans request
+    // as Traditional Chinese because it happened to be first in locales().
+    if (language == 'zh' && !_sameChineseScript(requested, candidate)) continue;
+    return id;
   }
   return null;
 }
@@ -28,4 +32,18 @@ String? _comparableTag(String value) {
     return null;
   }
   return tag.toLowerCase();
+}
+
+String? _chineseScript(String tag) {
+  final parts = tag.split('-');
+  if (parts.contains('hans')) return 'hans';
+  if (parts.contains('hant')) return 'hant';
+  if (parts.any(const {'tw', 'hk', 'mo'}.contains)) return 'hant';
+  if (parts.any(const {'cn', 'sg'}.contains)) return 'hans';
+  return null; // An ambiguous native ID is not an advertised script capability.
+}
+
+bool _sameChineseScript(String requested, String candidate) {
+  final requestedScript = _chineseScript(requested);
+  return requestedScript != null && requestedScript == _chineseScript(candidate);
 }

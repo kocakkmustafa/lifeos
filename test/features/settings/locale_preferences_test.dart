@@ -1,5 +1,5 @@
 // Integration candidate: copy into test/core/localization only after the
-// prepared locale modules and all eight gen-l10n outputs are installed.
+// prepared locale modules and all seventeen gen-l10n locale outputs are installed.
 // No Dart/Flutter execution was performed while authoring this file.
 // Injected persist failures test controller/UI behavior, not a real Hive
 // backend's RAM-before-durable or cross-writer failure atomicity. File tests
@@ -441,7 +441,7 @@ void main() {
       () async {
         await open();
         const meta = {
-          'uiLocaleTag': 'zh-Hans',
+          'uiLocaleTag': 'zh',
           'schemaVersion': 9,
           'reduceMotion': true,
         };
@@ -498,7 +498,7 @@ void main() {
           storedOrDeviceLocale(const [Locale('es', 'ES')]),
           const Locale('es', '419'),
         );
-        expect(storedOrDeviceLocale(const [Locale('zh')]), const Locale('en'));
+        expect(storedOrDeviceLocale(const [Locale('ru')]), const Locale('en'));
         expect(HiveService.isInitialized, isFalse);
         expect(HiveService.readAppMeta(), isNull);
       },
@@ -531,7 +531,7 @@ void main() {
           expect(
             AppLocalizations.supportedLocales,
             contains(locale),
-            reason: 'Run only after all eight gen-l10n outputs are installed.',
+            reason: 'Run only after all seventeen gen-l10n locale outputs are installed.',
           );
           final dropdown = tester.widget<DropdownButton<String>>(
             find.descendant(

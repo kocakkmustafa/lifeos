@@ -1228,7 +1228,7 @@
   "healthMedsManagementTitle": "الأدوية والمكمّلات",
   "healthNutritionLabTitle": "مختبر التغذية",
   "healthRoutinesManagementTitle": "الروتينات اليومية والأسبوعية",
-  "healthPss10ScreenTitle": "تقييم PSS-10",
+  "healthPss10ScreenTitle": "استبيان PSS-10",
   "healthTimelineScreenTitle": "الخط الزمني للصحة",
   "healthConnectScreenTitle": "تكاملات الصحة",
   "healthAnalyticsScreenTitle": "تحليلات الصحة",
@@ -4014,7 +4014,7 @@
   "healthRecoveryReadinessTitle": "درجة الاستعداد",
   "healthStressScreenTitle": "التوتر والعقل",
   "healthStressLogTooltip": "تسجيل بيانات التوتر",
-  "healthStressPss10Title": "تقييم التوتر PSS-10",
+  "healthStressPss10Title": "استبيان PSS-10 للضغط النفسي المُدرَك",
   "healthStressPss10LatestScore": "أحدث درجة: {score}/40",
   "@healthStressPss10LatestScore": {
     "placeholders": {
@@ -4034,10 +4034,10 @@
       }
     }
   },
-  "healthStressPss10NotTaken": "لم تُكمل تقييم PSS-10 بعد. أكمله للحصول على درجة توتر دقيقة.",
+  "healthStressPss10NotTaken": "لم يُسجَّل أي استبيان PSS-10 بعد. يمكنك استخدامه لتتبّع الضغط النفسي المُدرَك بمرور الوقت.",
   "healthStressPss10Retake": "إعادة تقييم PSS-10",
   "healthStressPss10Take": "إجراء PSS-10",
-  "healthStressPss10Citation": "PSS-10: مقياس متحقَّق منه للتوتر المُدرَك من عشرة بنود (Cohen et al., 1983)",
+  "healthStressPss10Citation": "يقيس PSS-10 الضغط النفسي المُدرَك وفق التقييم الذاتي. ولا يقدّم تشخيصًا أو حدودًا فاصلة للدرجات.",
   "healthStressDailyLogTitle": "سجل التوتر اليومي",
   "healthStressDailySummary": "هذا الأسبوع: {count} من السجلات، {average}",
   "@healthStressDailySummary": {
@@ -5141,7 +5141,7 @@
   "healthInsightSleepActionStep2": "التزم بجدول نوم ثابت",
   "healthInsightNutritionActionStep1": "سجّل الوجبات بانتظام لتحسين التتبّع",
   "healthInsightNutritionActionStep2": "ركّز أولًا على بلوغ أهداف البروتين",
-  "healthInsightStressActionStep1": "فكّر في إكمال PSS-10 لتقييم دقيق",
+  "healthInsightStressActionStep1": "راجع سجلات الضغط النفسي الأخيرة لديك",
   "healthInsightStressActionStep2": "جرّب تمارين التنفّس أو التأمل لخمس دقائق يوميًا",
   "healthInsightCardiometabolicActionStep1": "واصل المتابعة المنتظمة",
   "healthInsightCardiometabolicActionStep2": "استشر مقدم الرعاية الصحية لتفسير النتائج",
@@ -5785,5 +5785,6 @@
   "supportSummaryCopied": "تم نسخ الملخص",
   "supportSummaryCopyFailed": "تعذّر نسخ الملخص. حاول مرة أخرى.",
   "supportSummaryGenerateFailed": "تعذّر إنشاء الملخص. حاول مرة أخرى.",
-  "legalPrivacyS4P2": "قد يستخدم التدوين الصوتي وZ-Report خدمة التعرّف على الكلام في النظام. وقد يعالج مقدّم خدمة الكلام الصوت عبر الشبكة حسب الجهاز ونظام التشغيل والإعدادات. لا تتوفر ضمانات لإتاحة الخدمة أو اقتصار المعالجة على الجهاز. يمكنك اختيار كتابة النص بدلًا من ذلك."
+  "legalPrivacyS4P2": "قد يستخدم التدوين الصوتي وZ-Report خدمة التعرّف على الكلام في النظام. وقد يعالج مقدّم خدمة الكلام الصوت عبر الشبكة حسب الجهاز ونظام التشغيل والإعدادات. لا تتوفر ضمانات لإتاحة الخدمة أو اقتصار المعالجة على الجهاز. يمكنك اختيار كتابة النص بدلًا من ذلك.",
+  "healthPss10CollectionPaused": "الاستبيانات الجديدة لمقياس PSS-10 غير متاحة مؤقتًا ريثما تُراجَع حقوق استخدامه وإصداراته اللغوية. السجلات الحالية لم تتغيّر. وتظل ميزات تتبّع التوتر الأخرى متاحة."
 }

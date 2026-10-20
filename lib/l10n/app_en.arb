@@ -1228,7 +1228,7 @@
   "healthMedsManagementTitle": "Medication & Supplements",
   "healthNutritionLabTitle": "Nutrition Lab",
   "healthRoutinesManagementTitle": "Daily & Weekly Routines",
-  "healthPss10ScreenTitle": "PSS-10 Assessment",
+  "healthPss10ScreenTitle": "PSS-10 questionnaire",
   "healthTimelineScreenTitle": "Health Timeline",
   "healthConnectScreenTitle": "Health Integrations",
   "healthAnalyticsScreenTitle": "Health Analytics",
@@ -4014,7 +4014,7 @@
   "healthRecoveryReadinessTitle": "Readiness Score",
   "healthStressScreenTitle": "Stress & Mind",
   "healthStressLogTooltip": "Log stress data",
-  "healthStressPss10Title": "PSS-10 Stress Assessment",
+  "healthStressPss10Title": "PSS-10 perceived stress questionnaire",
   "healthStressPss10LatestScore": "Latest Score: {score}/40",
   "@healthStressPss10LatestScore": {
     "placeholders": {
@@ -4034,10 +4034,10 @@
       }
     }
   },
-  "healthStressPss10NotTaken": "No PSS-10 assessment completed yet. Complete it for accurate stress scoring.",
+  "healthStressPss10NotTaken": "No PSS-10 questionnaire recorded yet. You can use it to track perceived stress over time.",
   "healthStressPss10Retake": "Retake PSS-10",
   "healthStressPss10Take": "Take PSS-10",
-  "healthStressPss10Citation": "PSS-10: Validated 10-item perceived stress scale (Cohen et al., 1983)",
+  "healthStressPss10Citation": "PSS-10 measures self-reported perceived stress. It does not provide a diagnosis or score cutoffs.",
   "healthStressDailyLogTitle": "Daily Stress Log",
   "healthStressDailySummary": "This week: {count} entries, {average}",
   "@healthStressDailySummary": {
@@ -5141,7 +5141,7 @@
   "healthInsightSleepActionStep2": "Keep a consistent sleep schedule",
   "healthInsightNutritionActionStep1": "Log meals consistently for better tracking",
   "healthInsightNutritionActionStep2": "Focus on hitting protein targets first",
-  "healthInsightStressActionStep1": "Consider completing PSS-10 for accurate assessment",
+  "healthInsightStressActionStep1": "Review your recent stress records",
   "healthInsightStressActionStep2": "Try breathwork or meditation for 5 min daily",
   "healthInsightCardiometabolicActionStep1": "Continue regular monitoring",
   "healthInsightCardiometabolicActionStep2": "Consult healthcare provider for interpretation",
@@ -5785,5 +5785,9 @@
   "supportSummaryCopied": "Summary copied",
   "supportSummaryCopyFailed": "Couldn't copy the summary. Try again.",
   "supportSummaryGenerateFailed": "Couldn't create the summary. Try again.",
-  "legalPrivacyS4P2": "Voice journaling and Z-Report may use system speech recognition. Depending on your device, operating system and settings, the speech service provider may process audio over a network. Availability and processing entirely on your device are not guaranteed. You can choose to type instead."
+  "legalPrivacyS4P2": "Voice journaling and Z-Report may use system speech recognition. Depending on your device, operating system and settings, the speech service provider may process audio over a network. Availability and processing entirely on your device are not guaranteed. You can choose to type instead.",
+  "healthPss10CollectionPaused": "New PSS-10 questionnaires are temporarily unavailable while usage permissions and language versions are reviewed. Existing records are unchanged. Other stress tracking remains available.",
+  "@healthPss10CollectionPaused": {
+    "description": "Temporary pause of new PSS-10 questionnaires. Existing records and other stress tracking remain available. Does not claim that usage or translation rights have been resolved."
+  }
 }

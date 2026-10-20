@@ -132,7 +132,7 @@ class ExplanationBuilder {
           break;
         case HealthDimension.stress:
           actions.add(
-              'Consider breathwork or meditation; complete PSS-10 for tracking');
+              'Consider breathwork or meditation; review your daily stress records');
           break;
         case HealthDimension.cardiometabolic:
           actions

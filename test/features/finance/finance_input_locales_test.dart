@@ -13,6 +13,12 @@ void main() {
     ('fr', ',', '\u202f'),
     ('ja', '.', ','),
     ('ar', '.', ','),
+    ('it', ',', '.'),
+    ('ko', '.', ','),
+    ('id', ',', '.'),
+    ('pl', ',', '\u00a0'),
+    ('hi', '.', ','),
+    ('zh-Hans', '.', ','),
   ]) {
     test('$locale preserves decimals and validates grouping', () {
       expect(parseFinanceAmount('1${decimal}50', locale: locale), 1.5);
@@ -55,7 +61,7 @@ void main() {
           reason: input,
         );
       }
-      if (locale != 'fr') {
+      if (locale != 'fr' && locale != 'pl') {
         expect(parseFinanceAmount('1 500', locale: locale), isNull);
       }
     });
@@ -100,18 +106,20 @@ void main() {
   });
 
   test(
-    'French permits defined grouping spaces but never removes arbitrary whitespace',
+    'French and Polish permit defined grouping spaces but never remove arbitrary whitespace',
     () {
-      for (final space in [' ', '\u00a0', '\u202f']) {
-        expect(parseFinanceAmount('1${space}500,50', locale: 'fr'), 1500.5);
-        expect(parseFinanceAmount('1${space}50', locale: 'fr'), isNull);
-        expect(
-          parseFinanceAmount('1$space${space}500,50', locale: 'fr'),
-          isNull,
-        );
+      for (final locale in ['fr', 'pl']) {
+        for (final space in [' ', '\u00a0', '\u202f']) {
+          expect(parseFinanceAmount('1${space}500,50', locale: locale), 1500.5);
+          expect(parseFinanceAmount('1${space}50', locale: locale), isNull);
+          expect(
+            parseFinanceAmount('1$space${space}500,50', locale: locale),
+            isNull,
+          );
+        }
+        expect(parseFinanceAmount('1.500,50', locale: locale), isNull);
+        expect(parseFinanceAmount('1,500.50', locale: locale), isNull);
       }
-      expect(parseFinanceAmount('1.500,50', locale: 'fr'), isNull);
-      expect(parseFinanceAmount('1,500.50', locale: 'fr'), isNull);
     },
   );
 

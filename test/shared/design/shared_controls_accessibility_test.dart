@@ -6,6 +6,23 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 
+// testWidgets owns and disposes its explicitly enabled semantics handle.
+// A long pill can be wider than the scroll viewport: tap a real, visible part
+// of its InkWell instead of the off-screen center of the full text paragraph.
+Future<void> _tapVisiblePill(WidgetTester tester, Finder text) async {
+  await tester.ensureVisible(text);
+  await tester.pump();
+  final control = find.ancestor(of: text, matching: find.byType(InkWell)).first;
+  final target = tester.getRect(control);
+  final viewport = tester.getRect(find.byType(SingleChildScrollView));
+  final visible = target.intersect(viewport);
+  expect(target.width, greaterThanOrEqualTo(48));
+  expect(target.height, greaterThanOrEqualTo(48));
+  expect(visible.width, greaterThanOrEqualTo(48));
+  expect(visible.height, greaterThanOrEqualTo(48));
+  await tester.tapAt(visible.center);
+}
+
 void main() {
   for (final direction in TextDirection.values) {
     for (final width in [320.0, 1024.0]) {
@@ -13,8 +30,6 @@ void main() {
         testWidgets(
           'PillNav $direction width $width scale $scale has selected labels and full targets',
           (tester) async {
-            final semantics = tester.ensureSemantics();
-            addTearDown(semantics.dispose);
             tester.view.physicalSize = Size(width, 1000);
             tester.view.devicePixelRatio = 1;
             addTearDown(tester.view.reset);
@@ -77,15 +92,13 @@ void main() {
             await tester.pump();
             expect(selected, 1);
             expect(activations, [1]);
-            await tester.ensureVisible(find.text('First'));
-            await tester.tap(find.text('First'));
+            await _tapVisiblePill(tester, find.text('First'));
             await tester.pump();
             expect(selected, 0);
             final secondText = find.text(
               'Longer second choice / الخيار الثاني الطويل',
             );
-            await tester.ensureVisible(secondText);
-            await tester.tap(secondText);
+            await _tapVisiblePill(tester, secondText);
             await tester.pump();
             expect(selected, 1);
             expect(
@@ -103,6 +116,7 @@ void main() {
             );
             expect(tester.takeException(), isNull);
           },
+          semanticsEnabled: true,
         );
       }
     }
@@ -110,8 +124,6 @@ void main() {
     testWidgets(
       'LifeTopBar $direction exposes localized48dp back and returns to source route',
       (tester) async {
-        final semantics = tester.ensureSemantics();
-        addTearDown(semantics.dispose);
         final navigator = GlobalKey<NavigatorState>();
         await tester.pumpWidget(
           MaterialApp(
@@ -149,6 +161,7 @@ void main() {
         expect(find.text('Detail route'), findsNothing);
         expect(tester.takeException(), isNull);
       },
+      semanticsEnabled: true,
     );
   }
 }
