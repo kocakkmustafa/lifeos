@@ -331,6 +331,15 @@ void main() {
 
   Set<String> localIds() => HiveService.readTrackerEntries()
       .map((row) => row['id'] as String).toSet();
+  String syncContext() => jsonEncode({
+    'meta': HiveService.readScopedMeta(),
+    'localEntryCount': localIds().length,
+    'recentRequests': rest.requests.reversed.take(6).map((request) => {
+      'method': request.method,
+      'path': request.url.path,
+      'query': request.url.queryParameters,
+    }).toList(),
+  });
   int cursor() => HiveService.readScopedMeta()['lastSyncAtEpochMs'] as int;
   Future<void> setCursor(int value) =>
       HiveService.updateScopedMeta({'lastSyncAtEpochMs': value});
@@ -404,7 +413,8 @@ void main() {
       await seedLocal(age, occurred: _day(now.subtract(Duration(days: age))));
     }
     await SyncService.syncNow();
-    expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+    expect(HiveService.readScopedMeta()['syncStatus'], 'success',
+        reason: syncContext());
     expect(localIds(), ids);
     expect(rest.entries.keys.toSet(), ids);
     expect(rest.requests.where((r) => r.method == 'DELETE'), isEmpty);
@@ -465,7 +475,8 @@ void main() {
       rest.put('tracker_entries', remoteEntry(count + 1, user: _b,
           updated: authored));
       await SyncService.syncNow();
-      expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+      expect(HiveService.readScopedMeta()['syncStatus'], 'success',
+        reason: syncContext());
       expect(localIds(), {for (var n = 1; n <= count; n++) _id(n)});
       final pages = rest.reads.where((read) =>
           read.table == 'tracker_entries' &&
@@ -474,7 +485,7 @@ void main() {
       expect(pages.length, greaterThan(2));
       for (final page in pages) {
         expect(page.query['user_id'], 'eq.$_a');
-        expect(page.query['order'], 'id.asc');
+        expect(page.query['order'], 'id.asc.nullslast');
         expect(page.query['limit'], '200');
         expect(page.query.containsKey('updated_at'), isFalse);
       }
@@ -504,7 +515,8 @@ void main() {
     expect(HiveService.readEntry(_id(101)), isNull);
     await SyncService.syncNow();
     expect(HiveService.readEntry(_id(101)), isNotNull);
-    expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+    expect(HiveService.readScopedMeta()['syncStatus'], 'success',
+        reason: syncContext());
   });
 
   test('C07 actual writer after captured push snapshot uploads on a later run',
@@ -521,7 +533,8 @@ void main() {
     };
     await SyncService.syncNow();
     expect(lateId, isNotNull);
-    expect(HiveService.readEntry(lateId!)!['localSyncPending'], isTrue);
+    expect(HiveService.readEntry(lateId!)!['localSyncPending'], isTrue,
+        reason: syncContext());
     rest.beforeRequest = null;
     await reopen();
     expect(HiveService.readEntry(lateId!)!['localSyncCreated'], isTrue);
@@ -540,8 +553,9 @@ void main() {
           updated: DateTime.fromMillisecondsSinceEpoch(completed + delta)));
     }
     await SyncService.syncNow();
-    expect(localIds(), {_id(120), _id(121), _id(122)});
-    expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+    expect(localIds(), {_id(120), _id(121), _id(122)}, reason: syncContext());
+    expect(HiveService.readScopedMeta()['syncStatus'], 'success',
+        reason: syncContext());
   });
 
   test('legacy absent content is neither silently deleted nor recreated', () async {
@@ -776,7 +790,8 @@ void main() {
     await HiveService.updateScopedMeta({'encryptedSyncEnabled': true});
     await seedLocal(210);
     await SyncService.syncNow();
-    expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+    expect(HiveService.readScopedMeta()['syncStatus'], 'success',
+        reason: syncContext());
     final row = rest.tables[kEncryptedSyncTable]![_id(210)];
     expect(row, isNotNull);
     final decoded = await EncryptedSyncRowCodec.fromRow(row: row!,
@@ -887,7 +902,8 @@ void main() {
     // Synthetic remote repair only: no provider or real encrypted account.
     rest.put(kEncryptedSyncTable, repaired);
     await SyncService.syncNow();
-    expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+    expect(HiveService.readScopedMeta()['syncStatus'], 'success',
+        reason: syncContext());
     expect(HiveService.readEntry(_id(310))!['deviceId'], 'author-device');
     expect(HiveService.readEntry(_id(311))!['valueNum'], 311);
     expect(HiveService.readEntry(_id(311))!['deviceId'], 'author-device');

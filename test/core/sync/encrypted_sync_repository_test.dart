@@ -62,7 +62,7 @@ void main() {
       expect(request.method, 'GET');
       expect(request.url.path, '/rest/v1/$kEncryptedSyncTable');
       expect(request.url.queryParameters['user_id'], 'eq.user-1');
-      expect(request.url.queryParameters['order'], 'id.asc');
+      expect(request.url.queryParameters['order'], 'id.asc.nullslast');
       expect(request.url.queryParameters['limit'], '200');
       expect(
         request.url.queryParameters['updated_at'],
