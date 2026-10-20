@@ -63,11 +63,66 @@ Future<void> _mount(WidgetTester tester, LocaleController controller) async {
 }
 
 Future<void> _choose(WidgetTester tester, String label) async {
-  await tester.tap(find.byType(DropdownButtonFormField<String>));
+  final field = find.byType(DropdownButtonFormField<String>);
+  final dropdown = tester.widget<DropdownButton<String>>(
+    find.descendant(of: field, matching: find.byType(DropdownButton<String>)),
+  );
+  final items = dropdown.items!;
+  final matching = items.where((item) {
+    final child = item.child;
+    return child is Text && child.data == label;
+  }).toList();
+  expect(
+    matching,
+    hasLength(1),
+    reason: 'Choose an actual labelled menu item.',
+  );
+  final targetValue = matching.single.value;
+  final targetIndex = items.indexWhere((item) => item.value == targetValue);
+  final selectedIndex = items.indexWhere(
+    (item) => item.value == dropdown.value,
+  );
+  expect(targetValue, isNotNull);
+  expect(targetIndex, greaterThanOrEqualTo(0));
+  expect(selectedIndex, greaterThanOrEqualTo(0));
+
+  expect(field.hitTestable(), findsOneWidget);
+  await tester.tap(field.hitTestable());
   await tester.pumpAndSettle();
-  final item = find.text(label).last;
-  await tester.ensureVisible(item);
-  await tester.tap(item);
+  // The popup is a lazy ListView. A label below/above its cache need not exist
+  // yet, and the closed button's label must not be mistaken for a popup item.
+  final menu = find.byType(ListView);
+  expect(menu, findsOneWidget);
+  final scrollable = find.descendant(
+    of: menu,
+    matching: find.byType(Scrollable),
+  );
+  expect(scrollable, findsOneWidget);
+  final menuItem = find.descendant(
+    of: menu,
+    matching: find.byWidgetPredicate(
+      (widget) =>
+          widget is DropdownMenuItem<String> && widget.value == targetValue,
+    ),
+  );
+  // Tap the real action wrapper, not the item's inner label/alignment box.
+  final target = find.ancestor(
+    of: menuItem,
+    matching: find.descendant(of: menu, matching: find.byType(InkWell)),
+  );
+  await tester.scrollUntilVisible(
+    target.hitTestable(),
+    targetIndex < selectedIndex ? -160 : 160,
+    scrollable: scrollable,
+    maxScrolls: 12,
+  );
+  // scrollUntilVisible ends with ensureVisible; render the resulting scroll
+  // position before asking the real popup item to receive a pointer event.
+  await tester.pumpAndSettle();
+  expect(menuItem, findsOneWidget);
+  expect(target, findsOneWidget);
+  expect(target.hitTestable(), findsOneWidget);
+  await tester.tap(target.hitTestable());
   await tester.pumpAndSettle();
 }
 

@@ -109,6 +109,45 @@ Future<void> _save(WidgetTester tester) async {
   }
 }
 
+Future<void> _waitForErrorSnackBarTimeout(
+  WidgetTester tester,
+  Finder errorSnackFinder,
+) async {
+  final snack = tester.widget<SnackBar>(errorSnackFinder);
+  expect(
+    snack.persist,
+    isFalse,
+    reason: 'The real invalid-amount snackbar must dismiss naturally.',
+  );
+  expect(snack.animation, isNotNull);
+  final animation = snack.animation!;
+  const frame = Duration(milliseconds: 50);
+  const maximumFrames = 40; // Bounded 2s entrance and 2s exit windows.
+  for (var i = 0;
+      i < maximumFrames && animation.status != AnimationStatus.completed;
+      i++) {
+    await tester.pump(frame);
+  }
+  expect(
+    animation.status,
+    AnimationStatus.completed,
+    reason: 'ScaffoldMessenger starts the display timer after entrance.',
+  );
+  // Allow the completion-triggered messenger build to arm its display timer.
+  await tester.pump();
+  await tester.pump(snack.duration);
+  for (var i = 0;
+      i < maximumFrames && find.byType(SnackBar).evaluate().isNotEmpty;
+      i++) {
+    await tester.pump(frame);
+  }
+  expect(
+    find.byType(SnackBar),
+    findsNothing,
+    reason: 'Natural timeout and exit must uncover the real save target.',
+  );
+}
+
 void main() {
   testWidgets(
     'overflowing real keypad draft is rejected before record and becomes saveable after correction',
@@ -147,15 +186,12 @@ void main() {
       expect(hive, isEmpty);
       expect(drift, isEmpty);
 
-      // The visible floating error snackbar temporarily covers the bottom
-      // save action. Wait for its real duration and exit animation before
-      // retrying; do not invoke callbacks or suppress missed-tap warnings.
-      final errorSnack = tester.widget<SnackBar>(
+      // Wait for the actual entrance, display timeout and natural exit. The
+      // display timer starts after entrance completion, not at showSnackBar.
+      await _waitForErrorSnackBarTimeout(
+        tester,
         find.widgetWithText(SnackBar, invalid),
       );
-      await tester.pump(errorSnack.duration);
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.byType(SnackBar), findsNothing);
 
       // No new arbitrary length/maximum rule: two real backspaces turn 310
       // nines into a finite 308-digit value, which the prior contract permits.
