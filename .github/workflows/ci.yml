@@ -21,6 +21,15 @@ on:
         required: false
         default: 'false'
 
+permissions:
+  contents: read
+
+# Replace stale PR runs only. Release tags and manual runs have unique groups
+# and are never cancelled by a newer PR, tag, or manual invocation.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   analyze_test:
     name: Analyze + Test
@@ -55,7 +64,9 @@ jobs:
             'platforms;android-37.0' 'build-tools;37.0.0' \
             'ndk;30.0.16248370' 'cmake;3.22.1'
       - name: Flutter pub get
-        run: flutter pub get
+        run: |
+          flutter pub get --enforce-lockfile
+          git diff --exit-code -- pubspec.lock
       - name: Analyze
         run: flutter analyze --fatal-warnings --no-fatal-infos
       - name: Test
@@ -98,7 +109,9 @@ jobs:
             'platforms;android-37.0' 'build-tools;37.0.0' \
             'ndk;30.0.16248370' 'cmake;3.22.1'
       - name: Flutter pub get
-        run: flutter pub get
+        run: |
+          flutter pub get --enforce-lockfile
+          git diff --exit-code -- pubspec.lock
       - name: Build unsigned release smoke bundle (not for submission)
         env:
           LIFEOS_UNSIGNED_PREPARATION: '1'
@@ -118,6 +131,7 @@ jobs:
   macos_build:
     name: macOS release build
     runs-on: macos-latest
+    timeout-minutes: 60
     if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.build_apple == 'true')
     steps:
       - uses: actions/checkout@v7
@@ -126,7 +140,9 @@ jobs:
           flutter-version: '3.47.5'
           cache: true
       - name: Flutter pub get
-        run: flutter pub get
+        run: |
+          flutter pub get --enforce-lockfile
+          git diff --exit-code -- pubspec.lock
       - name: Build macOS
         run: flutter build macos --release
       - name: Upload macOS artifact
@@ -139,6 +155,7 @@ jobs:
   ios_release_smoke:
     name: iOS release smoke (no codesign)
     runs-on: macos-latest
+    timeout-minutes: 60
     needs: analyze_test
     if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.build_apple == 'true')
     steps:
@@ -148,6 +165,8 @@ jobs:
           flutter-version: '3.47.5'
           cache: true
       - name: Flutter pub get
-        run: flutter pub get
+        run: |
+          flutter pub get --enforce-lockfile
+          git diff --exit-code -- pubspec.lock
       - name: Build iOS (no codesign)
         run: flutter build ios --release --no-codesign
