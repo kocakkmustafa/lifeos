@@ -528,8 +528,33 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(StressFrontScreen), findsOneWidget);
       final l10n = _l10n(tester, StressFrontScreen);
-      final save = find.widgetWithText(ElevatedButton, l10n.todayStressSave);
-      await tester.ensureVisible(save);
+      final frontList = find.descendant(
+        of: find.byType(StressFrontScreen),
+        matching: find.byType(ListView),
+      );
+      expect(frontList, findsOneWidget);
+      final scrollable = find.descendant(
+        of: frontList,
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is Scrollable &&
+              widget.axisDirection == AxisDirection.down,
+        ),
+      );
+      expect(scrollable, findsOneWidget);
+      final save = find.descendant(
+        of: frontList,
+        matching: find.widgetWithText(ElevatedButton, l10n.todayStressSave),
+      );
+      await tester.scrollUntilVisible(
+        save.hitTestable(),
+        200,
+        scrollable: scrollable,
+        maxScrolls: 12,
+      );
+      await tester.pump();
+      expect(save, findsOneWidget);
+      expect(save.hitTestable(), findsOneWidget);
       expect(tester.widget<ElevatedButton>(save).onPressed, isNotNull);
       await tester.tap(save);
       await tester.pumpAndSettle();
