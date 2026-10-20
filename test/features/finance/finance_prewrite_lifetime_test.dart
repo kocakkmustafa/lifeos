@@ -114,22 +114,23 @@ Future<void> _mutate(
       await repo.deleteEntry('seed-entry');
       return;
     case _Mutation.saveAsset:
-      await repo.saveAsset(PortfolioAsset(
-        id: 'new-asset',
-        name: 'Synthetic new asset',
-        type: AssetType.gold,
-        currentValue: 25.5,
-        lastUpdated: DateTime(2000, 2, 2),
-      ));
+      await repo.saveAsset(
+        PortfolioAsset(
+          id: 'new-asset',
+          name: 'Synthetic new asset',
+          type: AssetType.gold,
+          currentValue: 25.5,
+          lastUpdated: DateTime(2000, 2, 2),
+        ),
+      );
       return;
     case _Mutation.increaseAssetValue:
       await repo.increaseAssetValue('seed-asset', 2.75);
       return;
     case _Mutation.saveSnapshot:
-      await repo.saveSnapshot(PortfolioSnapshot(
-        date: DateTime(2000, 2, 2),
-        totalValue: 77.75,
-      ));
+      await repo.saveSnapshot(
+        PortfolioSnapshot(date: DateTime(2000, 2, 2), totalValue: 77.75),
+      );
       return;
     case _Mutation.ensureYesterdaySnapshot:
       await repo.ensureYesterdaySnapshot();
@@ -189,9 +190,10 @@ void main() {
       result[name] = _clone(box.toMap());
     }
     final registry = Hive.box<dynamic>('box_cipher_registry');
-    expect({for (final name in _boxNames) name: registry.get(name)}, {
-      for (final name in _boxNames) name: true,
-    });
+    expect(
+      {for (final name in _boxNames) name: registry.get(name)},
+      {for (final name in _boxNames) name: true},
+    );
     await Hive.close();
     return result;
   }
@@ -208,10 +210,17 @@ void main() {
     // used to manufacture the awaited opening boundary.
     await EncryptedBoxOpener.registerExternallyEncrypted(_boxNames);
     for (final name in _boxNames) {
-      await Hive.openBox<Map>(name, encryptionCipher: cipher, crashRecovery: false);
+      await Hive.openBox<Map>(
+        name,
+        encryptionCipher: cipher,
+        crashRecovery: false,
+      );
     }
     final seedDate = DateTime(2000, 1, 2);
-    expect(_dayKey(seedDate), isNot(_dayKey(DateTime.now().subtract(const Duration(days: 1)))));
+    expect(
+      _dayKey(seedDate),
+      isNot(_dayKey(DateTime.now().subtract(const Duration(days: 1)))),
+    );
     final entry = DailyFinanceEntry(
       id: 'seed-entry',
       date: seedDate,
@@ -229,9 +238,15 @@ void main() {
       lastUpdated: seedDate,
     );
     final snapshot = PortfolioSnapshot(date: seedDate, totalValue: 11.25);
-    await Hive.box<Map>(FinanceRepository.entriesBoxName).put(entry.id, entry.toJson());
-    await Hive.box<Map>(FinanceRepository.assetsBoxName).put(asset.id, asset.toJson());
-    await Hive.box<Map>(FinanceRepository.snapshotsBoxName).put(_dayKey(seedDate), snapshot.toJson());
+    await Hive.box<Map>(
+      FinanceRepository.entriesBoxName,
+    ).put(entry.id, entry.toJson());
+    await Hive.box<Map>(
+      FinanceRepository.assetsBoxName,
+    ).put(asset.id, asset.toJson());
+    await Hive.box<Map>(
+      FinanceRepository.snapshotsBoxName,
+    ).put(_dayKey(seedDate), snapshot.toJson());
     for (final name in _boxNames) {
       await Hive.box<Map>(name).flush();
     }
@@ -255,117 +270,157 @@ void main() {
 
   for (final mutation in _Mutation.values) {
     for (final transition in _Transition.values) {
-      test('${mutation.name} ${transition.name}: stale key-await cancels without persistent mutation', () async {
-        final repo = FinanceRepository();
-        final boundary = _ServiceBoundary(repo);
-        final gate = holdFirstCipher();
-        final operation = observe(_mutate(mutation, repo, boundary));
-        await gate.entered.future.timeout(const Duration(seconds: 10));
-        _transition(transition);
-        gate.unblock();
-        final outcome = await operation.timeout(const Duration(seconds: 30));
-        final after = await closeAndReadRaw();
-        // Old code may throw cancellation AFTER its put/delete. The raw data
-        // comparison must be evaluated together with the error, after reopen.
-        expect({
-          'cancelled': outcome.error is BackupOperationCancelled,
-          'threeRawBoxes': after,
-          'driftBoundaryCalls': boundary.driftRows.length,
-        }, {
-          'cancelled': true,
-          'threeRawBoxes': before,
-          'driftBoundaryCalls': 0,
-        });
-      });
+      test(
+        '${mutation.name} ${transition.name}: stale key-await cancels without persistent mutation',
+        () async {
+          final repo = FinanceRepository();
+          final boundary = _ServiceBoundary(repo);
+          final gate = holdFirstCipher();
+          final operation = observe(_mutate(mutation, repo, boundary));
+          await gate.entered.future.timeout(const Duration(seconds: 10));
+          _transition(transition);
+          gate.unblock();
+          final outcome = await operation.timeout(const Duration(seconds: 30));
+          final after = await closeAndReadRaw();
+          // Old code may throw cancellation AFTER its put/delete. The raw data
+          // comparison must be evaluated together with the error, after reopen.
+          expect(
+            {
+              'cancelled': outcome.error is BackupOperationCancelled,
+              'threeRawBoxes': after,
+              'driftBoundaryCalls': boundary.driftRows.length,
+            },
+            {
+              'cancelled': true,
+              'threeRawBoxes': before,
+              'driftBoundaryCalls': 0,
+            },
+          );
+        },
+      );
     }
   }
 
-  test('same owner six mutators persist exact IDs and fields after encrypted close/reopen', () async {
-    final repo = FinanceRepository();
-    final boundary = _ServiceBoundary(repo);
-    await boundary.record();
-    final added = boundary.submittedEntry!;
-    expect(boundary.returnedId, added.id);
-    expect(added.amount, 12.5);
-    expect(added.type, FinanceEntryType.expense);
-    expect(boundary.driftRows, [{
-      'id': added.id,
-      'date': '2000-02-03',
-      'type': FinanceEntryType.expense,
-      'amount': 12.5,
-      'category': 'Synthetic category',
-      'note': 'Synthetic service entry',
-    }]);
-    await repo.deleteEntry('seed-entry');
-    final newAsset = PortfolioAsset(
-      id: 'new-asset',
-      name: 'Synthetic new asset',
-      type: AssetType.gold,
-      currentValue: 25.5,
-      lastUpdated: DateTime(2000, 2, 2),
-    );
-    await repo.saveAsset(newAsset);
-    final increaseStart = DateTime.now();
-    await repo.increaseAssetValue('seed-asset', 2.75);
-    final increaseEnd = DateTime.now();
-    final saved = PortfolioSnapshot(date: DateTime(2000, 2, 2), totalValue: 77.75);
-    await repo.saveSnapshot(saved);
-    final yesterdayStart = _dayKey(DateTime.now().subtract(const Duration(days: 1)));
-    await repo.ensureYesterdaySnapshot();
-    final yesterdayEnd = _dayKey(DateTime.now().subtract(const Duration(days: 1)));
-    final after = await closeAndReadRaw();
-    expect(after[FinanceRepository.entriesBoxName], {added.id: added.toJson()});
-    final assets = after[FinanceRepository.assetsBoxName] as Map;
-    expect(assets.keys.toSet(), {'seed-asset', 'new-asset'});
-    expect(assets['new-asset'], newAsset.toJson());
-    final updatedSeed = Map<String, dynamic>.from(assets['seed-asset'] as Map);
-    final updatedAt = DateTime.parse(updatedSeed.remove('lastUpdated') as String);
-    expect(updatedSeed, {
-      'id': 'seed-asset',
-      'name': 'Synthetic seed asset',
-      'type': AssetType.cash,
-      'currentValue': 14.0,
-    });
-    expect(updatedAt.isBefore(increaseStart), isFalse);
-    expect(updatedAt.isAfter(increaseEnd), isFalse);
-    final snapshots = after[FinanceRepository.snapshotsBoxName] as Map;
-    expect(snapshots.length, 3);
-    final seedKey = _dayKey(DateTime(2000, 1, 2));
-    final savedKey = _dayKey(saved.date);
-    expect(snapshots[seedKey], (before[FinanceRepository.snapshotsBoxName] as Map)[seedKey]);
-    expect(snapshots[savedKey], saved.toJson());
-    final yesterdayKey = snapshots.keys.singleWhere((key) => key != seedKey && key != savedKey) as String;
-    expect({yesterdayStart, yesterdayEnd}, contains(yesterdayKey));
-    expect(snapshots[yesterdayKey], {'date': yesterdayKey, 'totalValue': 39.5});
-  });
+  test(
+    'same owner six mutators persist exact IDs and fields after encrypted close/reopen',
+    () async {
+      final repo = FinanceRepository();
+      final boundary = _ServiceBoundary(repo);
+      await boundary.record();
+      final added = boundary.submittedEntry!;
+      expect(boundary.returnedId, added.id);
+      expect(added.amount, 12.5);
+      expect(added.type, FinanceEntryType.expense);
+      expect(boundary.driftRows, [
+        {
+          'id': added.id,
+          'date': '2000-02-03',
+          'type': FinanceEntryType.expense,
+          'amount': 12.5,
+          'category': 'Synthetic category',
+          'note': 'Synthetic service entry',
+        },
+      ]);
+      await repo.deleteEntry('seed-entry');
+      final newAsset = PortfolioAsset(
+        id: 'new-asset',
+        name: 'Synthetic new asset',
+        type: AssetType.gold,
+        currentValue: 25.5,
+        lastUpdated: DateTime(2000, 2, 2),
+      );
+      await repo.saveAsset(newAsset);
+      final increaseStart = DateTime.now();
+      await repo.increaseAssetValue('seed-asset', 2.75);
+      final increaseEnd = DateTime.now();
+      final saved = PortfolioSnapshot(
+        date: DateTime(2000, 2, 2),
+        totalValue: 77.75,
+      );
+      await repo.saveSnapshot(saved);
+      final yesterdayStart = _dayKey(
+        DateTime.now().subtract(const Duration(days: 1)),
+      );
+      await repo.ensureYesterdaySnapshot();
+      final yesterdayEnd = _dayKey(
+        DateTime.now().subtract(const Duration(days: 1)),
+      );
+      final after = await closeAndReadRaw();
+      expect(after[FinanceRepository.entriesBoxName], {
+        added.id: added.toJson(),
+      });
+      final assets = after[FinanceRepository.assetsBoxName] as Map;
+      expect(assets.keys.toSet(), {'seed-asset', 'new-asset'});
+      expect(assets['new-asset'], newAsset.toJson());
+      final updatedSeed = Map<String, dynamic>.from(
+        assets['seed-asset'] as Map,
+      );
+      final updatedAt = DateTime.parse(
+        updatedSeed.remove('lastUpdated') as String,
+      );
+      expect(updatedSeed, {
+        'id': 'seed-asset',
+        'name': 'Synthetic seed asset',
+        'type': AssetType.cash,
+        'currentValue': 14.0,
+      });
+      expect(updatedAt.isBefore(increaseStart), isFalse);
+      expect(updatedAt.isAfter(increaseEnd), isFalse);
+      final snapshots = after[FinanceRepository.snapshotsBoxName] as Map;
+      expect(snapshots.length, 3);
+      final seedKey = _dayKey(DateTime(2000, 1, 2));
+      final savedKey = _dayKey(saved.date);
+      expect(
+        snapshots[seedKey],
+        (before[FinanceRepository.snapshotsBoxName] as Map)[seedKey],
+      );
+      expect(snapshots[savedKey], saved.toJson());
+      final yesterdayKey =
+          snapshots.keys.singleWhere((key) => key != seedKey && key != savedKey)
+              as String;
+      expect({yesterdayStart, yesterdayEnd}, contains(yesterdayKey));
+      expect(snapshots[yesterdayKey], {
+        'date': yesterdayKey,
+        'totalValue': 39.5,
+      });
+    },
+  );
 
-  test('cancelled A cold-open leaves data unchanged and same repo accepts a new B operation', () async {
-    final repo = FinanceRepository();
-    final gate = holdFirstCipher();
-    final opening = observe(repo.ensureBoxOpen());
-    await gate.entered.future.timeout(const Duration(seconds: 10));
-    ScopeService.setCurrentUserId(_ownerB);
-    gate.unblock();
-    final outcome = await opening.timeout(const Duration(seconds: 30));
-    // Keep the same repo's open handles for the subsequent B operation.
-    final openRaw = <String, dynamic>{
-      for (final name in _boxNames) name: _clone(Hive.box<Map>(name).toMap()),
-    };
-    expect({'cancelled': outcome.error is BackupOperationCancelled, 'data': openRaw}, {
-      'cancelled': true, 'data': before,
-    });
-    final boundary = _ServiceBoundary(repo);
-    await boundary.record(note: 'Synthetic new B operation');
-    final added = boundary.submittedEntry!;
-    expect(boundary.returnedId, added.id);
-    expect(boundary.driftRows.single['id'], added.id);
-    expect(boundary.driftRows.single['amount'], 12.5);
-    final after = await closeAndReadRaw();
-    final expected = _clone(before);
-    (expected[FinanceRepository.entriesBoxName] as Map)[added.id] = added.toJson();
-    expect(after, expected);
-    expect(added.note, 'Synthetic new B operation');
-    expect(added.type, FinanceEntryType.expense);
-    expect(added.amount, 12.5);
-  });
+  test(
+    'cancelled A cold-open leaves data unchanged and same repo accepts a new B operation',
+    () async {
+      final repo = FinanceRepository();
+      final gate = holdFirstCipher();
+      final opening = observe(repo.ensureBoxOpen());
+      await gate.entered.future.timeout(const Duration(seconds: 10));
+      ScopeService.setCurrentUserId(_ownerB);
+      gate.unblock();
+      final outcome = await opening.timeout(const Duration(seconds: 30));
+      // Keep the same repo's open handles for the subsequent B operation.
+      final openRaw = <String, dynamic>{
+        for (final name in _boxNames) name: _clone(Hive.box<Map>(name).toMap()),
+      };
+      expect(
+        {
+          'cancelled': outcome.error is BackupOperationCancelled,
+          'data': openRaw,
+        },
+        {'cancelled': true, 'data': before},
+      );
+      final boundary = _ServiceBoundary(repo);
+      await boundary.record(note: 'Synthetic new B operation');
+      final added = boundary.submittedEntry!;
+      expect(boundary.returnedId, added.id);
+      expect(boundary.driftRows.single['id'], added.id);
+      expect(boundary.driftRows.single['amount'], 12.5);
+      final after = await closeAndReadRaw();
+      final expected = _clone(before);
+      (expected[FinanceRepository.entriesBoxName] as Map)[added.id] = added
+          .toJson();
+      expect(after, expected);
+      expect(added.note, 'Synthetic new B operation');
+      expect(added.type, FinanceEntryType.expense);
+      expect(added.amount, 12.5);
+    },
+  );
 }
