@@ -1,20 +1,37 @@
+-- LIFEOS-P0-04 — TRANSACTION-ONLY AUTHORIZATION POLICY/TRIGGER PROBE.
+-- LOCAL, synthetic, disposable target only. Never an existing user database.
+--
+-- Product ACL/Data API reachability is a DIFFERENT contract:
+-- supabase/tests/fresh_schema_grant_contract.sql checks the explicit migration
+-- with automatic public DML grants disabled and the ACL-neutral seed. Run that
+-- contract first; this probe cannot substitute for it or for HTTP/JWT tests.
+--
+-- The six named probe GRANTs below exist only inside BEGIN/ROLLBACK. They let
+-- dormant row policies and the SELECT-only subscription policy be exercised
+-- without adding client privileges to a product migration or the reset seed.
+-- Existing explicit grants on trackers, tracker_entries, encrypted_sync_records,
+-- user_categories and user_entries remain load-bearing; this file adds none
+-- for those tables. No anon, service_role, schema, view or default grants.
+--
+-- A forged tracker write may be rejected by the existing invoker trigger
+-- before RLS; this is a combined authorization barrier probe, not isolated
+-- attribution to the policy. SET ROLE + synthetic claims do not validate JWTs.
+--
 -- LIFEOS-P0-04 — RLS contract test (roadmap §9 LIFEOS-P0-04, item 2).
 --
--- Run with:  bash tool/rls_contract_check.sh
--- Requires a local stack (`supabase start` + `supabase db reset`).
+-- Future execution: standalone psql -X against an explicitly approved,
+-- existing disposable local target only. No target startup or discovery here.
 --
 -- WHAT THIS ASSERTS, and why each half is necessary:
 --
 --   NEGATIVE — a second, fully valid authenticated user cannot SELECT, UPDATE
 --   or DELETE another user's rows, and an unauthenticated caller sees nothing.
 --
---   POSITIVE — the owner CAN read their own row. This half is not decoration.
---   Without it the whole file passes when the tables are simply unreachable:
---   before supabase/seed.sql was added, `authenticated` held no DML at all
---   locally, so every negative assertion here would have succeeded with
---   "permission denied" and proven nothing about the policies (DEFTER L-147,
---   L-158). A security test that cannot tell "denied by policy" from "denied
---   by missing grant" is worse than no test, because it looks like coverage.
+--   POSITIVE — the owner CAN read under the declared probe ACLs. Every DML
+--   grant needed by a policy assertion is verified before switching roles.
+--   Missing grants must fail as a fixture prerequisite, never be swallowed as
+--   successful RLS denial. Historical seed parity masked the distinction
+--   (DEFTER L-147, L-158); real product ACLs now have their separate contract.
 --
 --   COVERAGE — every RLS-enabled public table with a user_id column must
 --   appear in the spec below or in the documented exclusion list. A table
@@ -36,6 +53,16 @@
 \set ON_ERROR_STOP on
 
 BEGIN;
+
+-- PROBE ACL SCOPE: transaction-local DDL, rolled back with synthetic rows.
+-- These are not shipped API grants. Never move them to seed/migrations, use
+-- GRANT ALL/ALL TABLES, or treat this file as a Data API surface acceptance.
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.ai_memory_facts TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.daily_snapshots TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.device_health_kit TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.weekly_insights TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.user_profiles TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.subscriptions TO authenticated;
 
 CREATE TEMP TABLE _spec (
   tbl          text PRIMARY KEY,
@@ -254,6 +281,19 @@ BEGIN
       missing;
   END IF;
 
+  -- PROBE POSITIVE PREREQUISITE: a 42501 below must not merely mean a
+  -- missing table grant. This checks all _spec tables, including the five
+  -- existing explicit-grant tables deliberately not granted by this probe.
+  SELECT string_agg(s.tbl, ', ' ORDER BY s.tbl) INTO missing
+  FROM _spec s
+  WHERE NOT (has_table_privilege('authenticated', 'public.' || s.tbl, 'SELECT')
+    AND has_table_privilege('authenticated', 'public.' || s.tbl, 'INSERT')
+    AND has_table_privilege('authenticated', 'public.' || s.tbl, 'UPDATE')
+    AND has_table_privilege('authenticated', 'public.' || s.tbl, 'DELETE'));
+  IF missing IS NOT NULL THEN
+    RAISE EXCEPTION 'authorization probe missing required table DML grants: %; do not widen product grants to fix this fixture', missing;
+  END IF;
+
   -- 1) FIXTURES ------------------------------------------------------------
   -- Cleared by EMAIL first, not just ON CONFLICT (id). auth.users has a unique
   -- partial index on email, so a leftover account with one of these addresses
@@ -287,8 +327,8 @@ BEGIN
   END LOOP;
 
   -- 2) POSITIVE CONTROL ----------------------------------------------------
-  -- Proves the tables are reachable at all, so the negatives below mean
-  -- "the policy denied it" rather than "nothing could get here".
+  -- Proves the named synthetic rows are readable under this transaction's
+  -- probe ACLs; it says nothing about shipped product table/column grants.
   SET LOCAL ROLE authenticated;
   PERFORM set_config('request.jwt.claims',
     json_build_object('sub', victim, 'role', 'authenticated')::text, true);
@@ -298,7 +338,7 @@ BEGIN
       INTO n;
     IF n < 1 THEN
       RAISE EXCEPTION
-        'POSITIVE CONTROL FAILED on %: the owner cannot read their own row. Every negative assertion in this file is therefore vacuous — this is almost always a missing GRANT, not a policy.',
+        'AUTHORIZATION PROBE POSITIVE FAILED on %: owner row is not readable under verified probe grants; inspect fixture/policy/trigger prerequisites, not product ACL expansion.',
         tbls[i];
     END IF;
   END LOOP;
@@ -406,7 +446,7 @@ BEGIN
   END LOOP;
   RESET ROLE;
 
-  RAISE NOTICE 'RLS CONTRACT PASSED — % tables covered, % excluded',
+  RAISE NOTICE 'AUTHORIZATION POLICY/TRIGGER PROBE PASSED — % tables covered, % excluded; product ACL and HTTP acceptance are separate',
     (SELECT count(*) FROM _spec), (SELECT count(*) FROM _excluded);
 END
 $contract$;
