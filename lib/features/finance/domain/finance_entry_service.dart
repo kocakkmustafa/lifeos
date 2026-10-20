@@ -54,6 +54,11 @@ class FinanceEntryService {
     }
 
     checkOwner();
+    // Reject invalid numeric payloads before either persistence callback.
+    // Finite zero/negative values keep this service's existing contract.
+    if (!amount.isFinite) {
+      throw ArgumentError.value(amount, 'amount', 'Amount must be finite.');
+    }
     final now = DateTime.now();
     final d = date ?? now;
     final day = DateTime(d.year, d.month, d.day);

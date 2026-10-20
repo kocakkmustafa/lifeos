@@ -503,7 +503,7 @@ class _FinanceQuickEntryScreenState
     final decimals = _decimal.isEmpty ? '0' : _decimal;
     final amount = double.tryParse('$_whole.$decimals') ?? 0;
 
-    if (amount <= 0) {
+    if (!amount.isFinite || amount <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
