@@ -37,18 +37,18 @@ class PSS10Result {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'date': date.toIso8601String(),
-        'responses': responses,
-        'totalScore': totalScore,
-      };
+    'id': id,
+    'date': date.toIso8601String(),
+    'responses': responses,
+    'totalScore': totalScore,
+  };
 
   factory PSS10Result.fromJson(Map<String, dynamic> json) => PSS10Result(
-        id: json['id'] as String,
-        date: DateTime.parse(json['date'] as String),
-        responses: List<int>.from(json['responses'] ?? []),
-        totalScore: (json['totalScore'] as num).toInt(),
-      );
+    id: json['id'] as String,
+    date: DateTime.parse(json['date'] as String),
+    responses: List<int>.from(json['responses'] ?? []),
+    totalScore: (json['totalScore'] as num).toInt(),
+  );
 }
 
 /// The 10 PSS-10 question texts for UI rendering.
@@ -102,18 +102,20 @@ class PSQIResult {
   bool get isGoodSleepQuality => globalScore <= 5;
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'date': date.toIso8601String(),
-        'globalScore': globalScore,
-        'componentScores': componentScores,
-      };
+    'id': id,
+    'date': date.toIso8601String(),
+    'globalScore': globalScore,
+    'componentScores': componentScores,
+  };
 
   factory PSQIResult.fromJson(Map<String, dynamic> json) => PSQIResult(
-        id: json['id'] as String,
-        date: DateTime.parse(json['date'] as String),
-        globalScore: (json['globalScore'] as num).toInt(),
-        componentScores: (json['componentScores'] as Map?)
-                ?.map((k, v) => MapEntry(k as String, (v as num).toInt())) ??
-            {},
-      );
+    id: json['id'] as String,
+    date: DateTime.parse(json['date'] as String),
+    globalScore: (json['globalScore'] as num).toInt(),
+    componentScores:
+        (json['componentScores'] as Map?)?.map(
+          (k, v) => MapEntry(k as String, (v as num).toInt()),
+        ) ??
+        {},
+  );
 }

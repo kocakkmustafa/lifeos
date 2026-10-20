@@ -6,20 +6,22 @@ const Map<String, String> _enContentFinance = {
   // ── budget_50_30_20 ──
   'budget_50_30_20.description':
       '50% of income to needs (rent, bills, groceries), 30% to wants '
-          '(entertainment, dining, hobbies), 20% to savings + debt payoff. Simple '
-          'but effective.',
+      '(entertainment, dining, hobbies), 20% to savings + debt payoff. Simple '
+      'but effective.',
   'budget_50_30_20.rationale':
       'Elizabeth Warren\'s "All Your Worth": the most widely used budget rule. No '
-          'need to track specific categories — just 3 big buckets. Ideal to start with.',
+      'need to track specific categories — just 3 big buckets. Ideal to start with.',
   'budget_50_30_20.item.0.name': '50% Needs',
   'budget_50_30_20.item.0.detail': 'Rent, bills, groceries, transport',
   'budget_50_30_20.item.0.note': 'These are fixed/essential expenses.',
   'budget_50_30_20.item.1.name': '30% Wants',
   'budget_50_30_20.item.1.detail': 'Dining out, entertainment, subscriptions',
-  'budget_50_30_20.item.1.note': 'What makes life livable but is not essential.',
+  'budget_50_30_20.item.1.note':
+      'What makes life livable but is not essential.',
   'budget_50_30_20.item.2.name': '20% Savings + Debt',
   'budget_50_30_20.item.2.detail': 'Emergency fund → investing → debt payoff',
-  'budget_50_30_20.item.2.note': 'If you have high-interest debt, let savings of 50% go to debt.',
+  'budget_50_30_20.item.2.note':
+      'If you have high-interest debt, let savings of 50% go to debt.',
   'budget_50_30_20.citation.0.finding':
       'The rule was derived from an observational analysis of thousands of US bankruptcies: fixed costs exceeding ~50% are associated with financial failure.',
   'budget_50_30_20.evidence.caveat':
@@ -28,10 +30,10 @@ const Map<String, String> _enContentFinance = {
   // ── zero_based ──
   'zero_based.description':
       'Every cent of monthly income is assigned to a category. Income − expenses '
-          '= 0. No money is left "idle".',
+      '= 0. No money is left "idle".',
   'zero_based.rationale':
       'You Need A Budget (YNAB) philosophy: assigning each category a purpose can support '
-          'spending discipline. Unexpected expenses can still arise.',
+      'spending discipline. Unexpected expenses can still arise.',
   'zero_based.item.0.name': '1. Write down all income',
   'zero_based.item.0.detail': 'Salary + side income',
   'zero_based.item.1.name': '2. Fixed expenses',
@@ -39,7 +41,8 @@ const Map<String, String> _enContentFinance = {
   'zero_based.item.2.name': '3. Variable expenses',
   'zero_based.item.2.detail': 'Groceries, transport, entertainment — estimate',
   'zero_based.item.3.name': '4. Savings goals',
-  'zero_based.item.3.detail': 'Emergency fund, vacation, investing — a category',
+  'zero_based.item.3.detail':
+      'Emergency fund, vacation, investing — a category',
   'zero_based.item.4.name': '5. Total = Income',
   'zero_based.item.4.detail': 'Every cent must be assigned',
   'zero_based.citation.0.finding':
@@ -56,11 +59,11 @@ const Map<String, String> _enContentFinance = {
   // ── envelope ──
   'envelope.description':
       'A separate envelope/account for each category. At the start of the month, '
-          'allocate cash/card. When the envelope is empty, spending in that category '
-          'stops.',
+      'allocate cash/card. When the envelope is empty, spending in that category '
+      'stops.',
   'envelope.rationale':
       'Separate envelopes or accounts can make category limits more visible. The effect on '
-          'spending varies; a digital envelope system can also be used.',
+      'spending varies; a digital envelope system can also be used.',
   'envelope.item.0.name': '📩 Groceries',
   'envelope.item.0.detail': '₺2,500 — cash/card at the start of the month',
   'envelope.item.1.name': '📩 Entertainment',
@@ -86,18 +89,19 @@ const Map<String, String> _enContentFinance = {
   // ── pay_yourself_first ──
   'pay_yourself_first.description':
       'As soon as your salary arrives, automatically send 20% to a savings account first. Live '
-          'on the rest. Automation can support regular saving; spending choices still matter.',
+      'on the rest. Automation can support regular saving; spending choices still matter.',
   'pay_yourself_first.rationale':
       'The Automatic Millionaire (David Bach): "You don\'t spend money you never see." Automatic '
-          'transfers can support regular saving; they do not guarantee better returns than other '
-          'investment approaches.',
+      'transfers can support regular saving; they do not guarantee better returns than other '
+      'investment approaches.',
   'pay_yourself_first.item.0.name': '1. When the salary lands',
   'pay_yourself_first.item.0.detail': 'Automatic 20% to the savings account',
   'pay_yourself_first.item.0.note': 'Set up an automatic bank transfer.',
   'pay_yourself_first.item.1.name': '2. Emergency fund',
   'pay_yourself_first.item.1.detail': 'Until 6 months of expenses is reached',
   'pay_yourself_first.item.2.name': '3. Then investing',
-  'pay_yourself_first.item.2.detail': 'The same automatic transfer to an index fund',
+  'pay_yourself_first.item.2.detail':
+      'The same automatic transfer to an index fund',
   'pay_yourself_first.item.3.name': '4. Live on the rest',
   'pay_yourself_first.item.3.detail': 'Spend the remainder freely',
   'pay_yourself_first.citation.0.finding':
@@ -112,10 +116,10 @@ const Map<String, String> _enContentFinance = {
   // ── dca ──
   'dca.description':
       'Buy an index fund with a fixed amount at regular intervals (monthly). Don\'t '
-          'wonder whether the market is at a peak or a trough. Automatic.',
+      'wonder whether the market is at a peak or a trough. Automatic.',
   'dca.rationale':
       'Regular purchases can support a consistent investing habit and reduce repeated timing '
-          'decisions. Returns over 20+ years are uncertain, and losses remain possible.',
+      'decisions. Returns over 20+ years are uncertain, and losses remain possible.',
   'dca.item.0.name': 'Set a monthly amount',
   'dca.item.0.detail': '₺500-₺5,000 (10-25% of income)',
   'dca.item.1.name': 'Pick an index fund',
@@ -138,11 +142,11 @@ const Map<String, String> _enContentFinance = {
   // ── three_fund ──
   'three_fund.description':
       '60% domestic index + 30% foreign index + 10% bonds. These 3 ETFs/funds provide exposure '
-          'to their selected markets; coverage depends on the funds chosen.',
+      'to their selected markets; coverage depends on the funds chosen.',
   'three_fund.rationale':
       'The Bogleheads three-fund approach emphasizes simplicity and low costs. Whether 3 funds '
-          'provide suitable coverage, and their fees, depends on the funds chosen and the '
-          'investor\'s circumstances; better returns are not guaranteed.',
+      'provide suitable coverage, and their fees, depends on the funds chosen and the '
+      'investor\'s circumstances; better returns are not guaranteed.',
   'three_fund.item.0.name': '60% Domestic',
   'three_fund.item.0.detail': 'A BIST 100 index fund',
   'three_fund.item.1.name': '30% Foreign',
@@ -163,11 +167,11 @@ const Map<String, String> _enContentFinance = {
   // ── 60_40 ──
   '60_40.description':
       '60% stocks + 40% bonds. The foundation of Markowitz\'s Modern Portfolio '
-          'Theory. A medium-level risk/return balance.',
+      'Theory. A medium-level risk/return balance.',
   '60_40.rationale':
       'A long-used allocation framework. Stocks and bonds can fall together, so this mix does '
-          'not protect against every downturn. Suitability depends on the investor\'s circumstances; '
-          '80/20 is another example, not a recommendation for every younger investor.',
+      'not protect against every downturn. Suitability depends on the investor\'s circumstances; '
+      '80/20 is another example, not a recommendation for every younger investor.',
   '60_40.item.0.name': '60% Stocks',
   '60_40.item.0.detail': 'An index fund (BIST + global)',
   '60_40.item.1.name': '40% Bonds',
@@ -188,13 +192,13 @@ const Map<String, String> _enContentFinance = {
   // ── all_weather ──
   'all_weather.description':
       'Illustrative allocation: 30% stocks + 40% long-term bonds + 15% intermediate bonds + '
-          '7.5% gold + 7.5% commodities. It aims to diversify across inflation, deflation, growth '
-          'and recession. Diversification does not prevent losses or guarantee protection in every '
-          'scenario.',
+      '7.5% gold + 7.5% commodities. It aims to diversify across inflation, deflation, growth '
+      'and recession. Diversification does not prevent losses or guarantee protection in every '
+      'scenario.',
   'all_weather.rationale':
       'Different assets respond differently to market conditions. This fixed-allocation '
-          'illustration is not a guarantee of low volatility or consistent returns; correlations, '
-          'interest rates and fees matter.',
+      'illustration is not a guarantee of low volatility or consistent returns; correlations, '
+      'interest rates and fees matter.',
   'all_weather.item.0.name': '30% Stocks',
   'all_weather.item.0.detail': 'Index funds',
   'all_weather.item.1.name': '40% Long-term bonds',
@@ -217,10 +221,10 @@ const Map<String, String> _enContentFinance = {
   // ── snowball ──
   'snowball.description':
       'Start with the smallest debt and close it quickly. Then focus on the next. '
-          'Consider the amount, not the interest rate.',
+      'Consider the amount, not the interest rate.',
   'snowball.rationale':
       'Paying off smaller debts can provide a sense of progress and support motivation. This '
-          'approach does not guarantee faster payoff or lower total interest.',
+      'approach does not guarantee faster payoff or lower total interest.',
   'snowball.item.0.name': '1. List all debts',
   'snowball.item.0.detail': 'Amount + interest rate + minimum payment',
   'snowball.item.1.name': '2. Focus on the smallest debt',
@@ -229,7 +233,8 @@ const Map<String, String> _enContentFinance = {
   'snowball.item.2.detail': 'Add the previous debt\'s payment',
   'snowball.item.2.note': 'The snowball effect — it grows over time.',
   'snowball.item.3.name': '4. Be debt-free',
-  'snowball.item.3.detail': 'The timeline depends on balances, interest, fees and repayments.',
+  'snowball.item.3.detail':
+      'The timeline depends on balances, interest, fees and repayments.',
   'snowball.citation.0.finding':
       'A field study + 3 experiments: concentrating payments on a single account (smallest balance) significantly increased motivation.',
   'snowball.evidence.caveat':
@@ -238,11 +243,11 @@ const Map<String, String> _enContentFinance = {
   // ── avalanche ──
   'avalanche.description':
       'Start with the highest-INTEREST debt. Like snowball, but based on the interest rate '
-          'rather than the amount. Total interest depends on balances, rates, fees and repayments.',
+      'rather than the amount. Total interest depends on balances, rates, fees and repayments.',
   'avalanche.rationale':
       'What the math says: close the most expensive debt first. A 5-year credit card at 25% vs '
-          'a 1-year loan at 10% → the card first. The interest saving depends on balances, rates, '
-          'fees and repayments.',
+      'a 1-year loan at 10% → the card first. The interest saving depends on balances, rates, '
+      'fees and repayments.',
   'avalanche.item.0.name': '1. Sort debts by interest',
   'avalanche.item.0.detail': 'Highest interest at the top',
   'avalanche.item.1.name': '2. Attack the highest-interest one',
@@ -257,11 +262,11 @@ const Map<String, String> _enContentFinance = {
   // ── consolidation ──
   'consolidation.description':
       'Multiple debts may be combined into one loan. The rate, term, fees and total repayment '
-          'depend on the offer; lower monthly payments do not necessarily mean lower total cost.',
+      'depend on the offer; lower monthly payments do not necessarily mean lower total cost.',
   'consolidation.rationale':
       'A lower rate, such as an illustrative reduction from 25% to 12-15%, may reduce interest, '
-          'but term and fees affect total repayment. One payment may simplify tracking; taking on '
-          'new debt remains a risk.',
+      'but term and fees affect total repayment. One payment may simplify tracking; taking on '
+      'new debt remains a risk.',
   'consolidation.item.0.name': '1. Total all your debt',
   'consolidation.item.0.detail': 'Cards + loans + payments',
   'consolidation.item.1.name': '2. Research a low-interest loan',
@@ -270,7 +275,8 @@ const Map<String, String> _enContentFinance = {
   'consolidation.item.2.detail': 'With a single loan',
   'consolidation.item.3.name': '⚠️ Danger',
   'consolidation.item.3.detail': 'Don\'t open a new card!',
-  'consolidation.item.3.note': 'The most common mistake: ending up in the same place.',
+  'consolidation.item.3.note':
+      'The most common mistake: ending up in the same place.',
   'consolidation.citation.0.finding':
       'For those who consolidate, balances fall but, if behavior does not change, can return to the old level in ~18 months.',
   'consolidation.citation.1.finding':
@@ -283,20 +289,21 @@ const Map<String, String> _enContentFinance = {
   // ── fire_25x ──
   'fire_25x.description':
       'The 25× rule is a planning heuristic: multiply annual expenses by 25. For example, '
-          '₺120,000/year corresponds to a ₺3,000,000 portfolio. A 4% annual withdrawal is not '
-          'guaranteed to last; outcomes depend on the investment horizon, returns, inflation, taxes '
-          'and spending.',
+      '₺120,000/year corresponds to a ₺3,000,000 portfolio. A 4% annual withdrawal is not '
+      'guaranteed to last; outcomes depend on the investment horizon, returns, inflation, taxes '
+      'and spending.',
   'fire_25x.rationale':
       'The Trinity Study (1998): a 4% withdrawal rate showed 95% success over 30 '
-          'years. Mr. Money Mustache retired in his 30s with this rule. Account for the '
-          'tax impact.',
+      'years. Mr. Money Mustache retired in his 30s with this rule. Account for the '
+      'tax impact.',
   'fire_25x.item.0.name': 'Calculate your annual expenses',
   'fire_25x.item.0.detail': 'Monthly expenses × 12',
   'fire_25x.item.1.name': 'Multiply by 25',
   'fire_25x.item.1.detail': 'Target portfolio size',
   'fire_25x.item.2.name': 'Savings rate',
-  'fire_25x.item.2.detail': 'A higher savings rate can reduce the time to the target; the timeline depends on '
-          'spending and investment returns.',
+  'fire_25x.item.2.detail':
+      'A higher savings rate can reduce the time to the target; the timeline depends on '
+      'spending and investment returns.',
   'fire_25x.item.3.name': 'Investing',
   'fire_25x.item.3.detail': 'Index funds (DCA)',
   'fire_25x.citation.0.finding':
@@ -313,11 +320,11 @@ const Map<String, String> _enContentFinance = {
   // ── lean_fire ──
   'lean_fire.description':
       'A minimalist lifestyle of ₺50-100k/year with the 25× rule as a planning illustration. '
-          'Financial independence and a faster result are not guaranteed.',
+      'Financial independence and a faster result are not guaranteed.',
   'lean_fire.rationale':
       'Lower planned spending can reduce the portfolio target. A 10-15-year retirement '
-          'timetable is illustrative, not assured; outcomes depend on spending, saving and '
-          'uncertain returns.',
+      'timetable is illustrative, not assured; outcomes depend on spending, saving and '
+      'uncertain returns.',
   'lean_fire.item.0.name': 'Annual expenses',
   'lean_fire.item.0.detail': '₺50-100k',
   'lean_fire.item.1.name': 'Target portfolio',
@@ -338,19 +345,21 @@ const Map<String, String> _enContentFinance = {
   // ── coast_fire ──
   'coast_fire.description':
       'Coast FIRE is a planning framework: build investments early, then assess whether their '
-          'growth could support a later retirement target. Growth by ages 50-65 is not guaranteed; '
-          'further saving may still be needed.',
+      'growth could support a later retirement target. Growth by ages 50-65 is not guaranteed; '
+      'further saving may still be needed.',
   'coast_fire.rationale':
       'The example of ₺200k invested at age 25 until 65 assumes a 7% real return. That return '
-          'and the future value are not guaranteed; early accumulation does not remove the need to '
-          'review saving and spending.',
+      'and the future value are not guaranteed; early accumulation does not remove the need to '
+      'review saving and spending.',
   'coast_fire.item.0.name': 'Intense investing',
   'coast_fire.item.0.detail': '5-10 years aggressive',
   'coast_fire.item.1.name': 'The coast formula',
-  'coast_fire.item.1.detail': 'Illustration with an assumed 7% return: current money × (1.07)^years = target. Actual '
-          'returns vary.',
+  'coast_fire.item.1.detail':
+      'Illustration with an assumed 7% return: current money × (1.07)^years = target. Actual '
+      'returns vary.',
   'coast_fire.item.2.name': 'Then relax',
-  'coast_fire.item.2.detail': 'Review ongoing expenses and whether further saving is needed.',
+  'coast_fire.item.2.detail':
+      'Review ongoing expenses and whether further saving is needed.',
   'coast_fire.item.3.name': 'Review retirement assumptions',
   'coast_fire.item.3.detail': 'Returns can vary; growth is not guaranteed.',
   'coast_fire.citation.0.finding':
@@ -365,15 +374,16 @@ const Map<String, String> _enContentFinance = {
   // ── barista_fire ──
   'barista_fire.description':
       'Illustrative goal: investments cover half of expenses and part-time work covers the '
-          'rest. Investment income and employment are not guaranteed; this is a planning framework, '
-          'not an assured retirement outcome.',
+      'rest. Investment income and employment are not guaranteed; this is a planning framework, '
+      'not an assured retirement outcome.',
   'barista_fire.rationale':
       'Part-time work may provide income and social contact. Health-insurance benefits depend '
-          'on the job and local rules; a transition away from a corporate job is not assured.',
+      'on the job and local rules; a transition away from a corporate job is not assured.',
   'barista_fire.item.0.name': 'Investments = half your expenses',
   'barista_fire.item.0.detail': '12.5× annual expenses',
   'barista_fire.item.1.name': 'Part-time work',
-  'barista_fire.item.1.detail': 'The rest + social contact; insurance depends on the job and local rules.',
+  'barista_fire.item.1.detail':
+      'The rest + social contact; insurance depends on the job and local rules.',
   'barista_fire.item.2.name': 'Stress falls',
   'barista_fire.item.2.detail': 'No full-retirement pressure',
   'barista_fire.citation.0.finding':
@@ -390,15 +400,17 @@ const Map<String, String> _enContentFinance = {
   // ── savings_reminder ──
   'savings_reminder.description':
       'Set a fixed weekly reminder: recall that week\'s savings GOAL by name (e.g. '
-          '"vacation", "emergency fund") and, if possible, make a small transfer right '
-          'then. Use a reminder that includes the goal\'s NAME, not a generic "save".',
+      '"vacation", "emergency fund") and, if possible, make a small transfer right '
+      'then. Use a reminder that includes the goal\'s NAME, not a generic "save".',
   'savings_reminder.rationale':
       'In multi-bank field experiments, goal-specific reminders were ~twice as '
-          'effective as generic ones; the mechanism is "top-of-mind" awareness. The '
-          'goal\'s name keeps attention alive.',
+      'effective as generic ones; the mechanism is "top-of-mind" awareness. The '
+      'goal\'s name keeps attention alive.',
   'savings_reminder.item.0.name': 'Write the goal by name',
-  'savings_reminder.item.0.detail': '"Vacation", "emergency fund" — a concrete name',
-  'savings_reminder.item.0.note': 'Not a generic "save" — the goal\'s name keeps attention alive.',
+  'savings_reminder.item.0.detail':
+      '"Vacation", "emergency fund" — a concrete name',
+  'savings_reminder.item.0.note':
+      'Not a generic "save" — the goal\'s name keeps attention alive.',
   'savings_reminder.item.1.name': 'A fixed weekly reminder',
   'savings_reminder.item.1.detail': 'Same day/time',
   'savings_reminder.item.2.name': 'A small transfer right then',
@@ -413,16 +425,17 @@ const Map<String, String> _enContentFinance = {
   // ── self_spending_rule ──
   'self_spending_rule.description':
       'Instead of memorizing an expert\'s rule, GENERATE your own spending-brake rule '
-          'and apply it at the moment of spending. E.g.: "If I put a want over 500 TL '
-          'in the cart, I first open and check my balance" or "I wait 1 night with an '
-          'online cart." Write the rule in your own words and put it somewhere visible.',
+      'and apply it at the moment of spending. E.g.: "If I put a want over 500 TL '
+      'in the cart, I first open and check my balance" or "I wait 1 night with an '
+      'online cart." Write the rule in your own words and put it somewhere visible.',
   'self_spending_rule.rationale':
       'A 29-study meta-analysis reported reduced spending or increased saving with financial '
-          'self-control strategies (d=0.57). Evidence that self-generated rules work better is '
-          'limited; effects in everyday budgets vary.',
+      'self-control strategies (d=0.57). Evidence that self-generated rules work better is '
+      'limited; effects in everyday budgets vary.',
   'self_spending_rule.item.0.name': 'Write the rule yourself',
   'self_spending_rule.item.0.detail': 'In your own words, a concrete threshold',
-  'self_spending_rule.item.0.note': 'A rule in your own words may be easier to use; it is not guaranteed to work better.',
+  'self_spending_rule.item.0.note':
+      'A rule in your own words may be easier to use; it is not guaranteed to work better.',
   'self_spending_rule.item.1.name': 'Put it somewhere visible',
   'self_spending_rule.item.1.detail': 'Phone/card/wallet',
   'self_spending_rule.item.2.name': 'Apply it at the moment of spending',
@@ -437,18 +450,19 @@ const Map<String, String> _enContentFinance = {
   // ── earmark_partition ──
   'earmark_partition.description':
       'LABEL your savings by goal and SEPARATE them physically/mentally: instead of '
-          'one general account, put them in a named separate account/envelope and keep '
-          'a visual reminder of the goal with the money. If possible, split the savings '
-          'into two parts.',
+      'one general account, put them in a named separate account/envelope and keep '
+      'a visual reminder of the goal with the money. If possible, split the savings '
+      'into two parts.',
   'earmark_partition.rationale':
       'An India field RCT: those who labeled their savings and split them into two '
-          'envelopes saved on average ~72% more than with a single envelope. The '
-          'mechanism is mental accounting + a partial barrier to spending (partitioning).',
+      'envelopes saved on average ~72% more than with a single envelope. The '
+      'mechanism is mental accounting + a partial barrier to spending (partitioning).',
   'earmark_partition.item.0.name': 'Name it by goal',
   'earmark_partition.item.0.detail': 'A separate account/envelope',
   'earmark_partition.item.1.name': 'Split in two',
   'earmark_partition.item.1.detail': 'One "untouchable", one flexible',
-  'earmark_partition.item.1.note': 'Splitting adds a psychological barrier to spending.',
+  'earmark_partition.item.1.note':
+      'Splitting adds a psychological barrier to spending.',
   'earmark_partition.item.2.name': 'Add a visual reminder',
   'earmark_partition.item.2.detail': 'A goal label/photo',
   'earmark_partition.citation.0.finding':
@@ -461,15 +475,16 @@ const Map<String, String> _enContentFinance = {
   // ── shopping_list_first ──
   'shopping_list_first.description':
       'BEFORE shopping (groceries, an online cart), make a list of what you will buy '
-          'and buy only what is on the list. Create the list in a calm moment before '
-          'the moment of purchase; set unplanned items aside in a "later" box.',
+      'and buy only what is on the list. Create the list in a calm moment before '
+      'the moment of purchase; set unplanned items aside in a "later" box.',
   'shopping_list_first.rationale':
       'An online grocery experiment: making a list in advance reduced average '
-          'spending and unplanned purchases. A list turns shopping into a concrete '
-          'action plan (an implementation intention), reducing in-the-moment distraction.',
+      'spending and unplanned purchases. A list turns shopping into a concrete '
+      'action plan (an implementation intention), reducing in-the-moment distraction.',
   'shopping_list_first.item.0.name': 'Make the list in advance',
   'shopping_list_first.item.0.detail': 'In a calm moment, before shopping',
-  'shopping_list_first.item.0.note': 'Not when hungry/tired — with a clear head.',
+  'shopping_list_first.item.0.note':
+      'Not when hungry/tired — with a clear head.',
   'shopping_list_first.item.1.name': 'Buy only what\'s on the list',
   'shopping_list_first.item.1.detail': 'Deviation = stop',
   'shopping_list_first.item.2.name': 'Put unplanned items in "later"',
@@ -484,19 +499,20 @@ const Map<String, String> _enContentFinance = {
   // ── subscription_audit ──
   'subscription_audit.description':
       'Once a month, list all recurring payments (streaming, apps, memberships), '
-          'mark the ones you actually used in the last 30 days, and cancel the ones you '
-          'did not. If possible, turn off auto-renewal.',
+      'mark the ones you actually used in the last 30 days, and cancel the ones you '
+      'did not. If possible, turn off auto-renewal.',
   'subscription_audit.rationale':
       'Large payment-card data: cancellation friction/inertia roughly doubles '
-          'merchant revenue — meaning most people pay for a subscription they no longer '
-          'value purely out of inertia. A periodic active review cuts this leak.',
+      'merchant revenue — meaning most people pay for a subscription they no longer '
+      'value purely out of inertia. A periodic active review cuts this leak.',
   'subscription_audit.item.0.name': 'List recurring payments',
   'subscription_audit.item.0.detail': 'All in one place',
   'subscription_audit.item.1.name': 'Mark what you used in the last 30 days',
   'subscription_audit.item.1.detail': 'Real usage',
   'subscription_audit.item.2.name': 'Cancel what you didn\'t use',
   'subscription_audit.item.2.detail': 'Turn off auto-renewal',
-  'subscription_audit.item.2.note': 'Inertia is the most expensive subscription trap.',
+  'subscription_audit.item.2.note':
+      'Inertia is the most expensive subscription trap.',
   'subscription_audit.citation.0.finding':
       'A payment-card network natural experiment: cancellation inertia raises merchant revenue ~2×; a card change/active renewal makes cancellations jump.',
   'subscription_audit.citation.1.finding':
@@ -507,18 +523,19 @@ const Map<String, String> _enContentFinance = {
   // ── expense_journal ──
   'expense_journal.description':
       'Log your spending MANUALLY in a journal (don\'t fully trust an app that '
-          'auto-categorizes): each day or at the moment of spending, briefly record the '
-          'amount and what it was for. The aim is not perfect accounting but keeping '
-          'spending-awareness alive; look at the records for 1-2 min once a week.',
+      'auto-categorizes): each day or at the moment of spending, briefly record the '
+      'amount and what it was for. The aim is not perfect accounting but keeping '
+      'spending-awareness alive; look at the records for 1-2 min once a week.',
   'expense_journal.rationale':
       'A rural Bangladesh RCT (n=2,364): keeping a financial journal improved '
-          'savings and debt management as effectively as formal financial-literacy '
-          'training. Manual/active logging increases attention and self-awareness.',
+      'savings and debt management as effectively as formal financial-literacy '
+      'training. Manual/active logging increases attention and self-awareness.',
   'expense_journal.item.0.name': 'Write at the moment of spending',
   'expense_journal.item.0.detail': 'Amount + what it was for',
   'expense_journal.item.1.name': 'Keep it simple',
   'expense_journal.item.1.detail': 'Not perfect accounting',
-  'expense_journal.item.1.note': 'The aim is awareness; too much detail tires you.',
+  'expense_journal.item.1.note':
+      'The aim is awareness; too much detail tires you.',
   'expense_journal.item.2.name': 'Look once a week',
   'expense_journal.item.2.detail': 'Review for 1-2 min',
   'expense_journal.citation.0.finding':

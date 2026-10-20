@@ -105,21 +105,36 @@ class FinanceLocaleFixture {
     ],
     if (tag == 'pl') ...[
       const FinanceAmountFixture(
-        '1 500,50', 1500.5, current: '1,50', monthly: '10,25',
+        '1 500,50',
+        1500.5,
+        current: '1,50',
+        monthly: '10,25',
       ),
       const FinanceAmountFixture(
-        '1\u202f500,50', 1500.5, current: '1,50', monthly: '10,25',
+        '1\u202f500,50',
+        1500.5,
+        current: '1,50',
+        monthly: '10,25',
       ),
     ],
     if (tag == 'hi') ...[
       const FinanceAmountFixture(
-        '१,५००.५०', 1500.5, current: '१.५०', monthly: '१०.२५',
+        '१,५००.५०',
+        1500.5,
+        current: '१.५०',
+        monthly: '१०.२५',
       ),
       const FinanceAmountFixture(
-        '12,34,567.50', 1234567.5, current: '1.50', monthly: '10.25',
+        '12,34,567.50',
+        1234567.5,
+        current: '1.50',
+        monthly: '10.25',
       ),
       const FinanceAmountFixture(
-        '१२,३४,५६७.५०', 1234567.5, current: '१.५०', monthly: '१०.२५',
+        '१२,३४,५६७.५०',
+        1234567.5,
+        current: '१.५०',
+        monthly: '१०.२५',
       ),
     ],
     if (tag == 'ar') ...[
@@ -166,11 +181,20 @@ class FinanceLocaleFixture {
       '\u061c-١٫٥',
     ],
     if (tag == 'pl') ...[
-      '1.500,50', '1,500.50', '1 50,00', '1\u00a0\u00a0500,50', '1\t500,50',
+      '1.500,50',
+      '1,500.50',
+      '1 50,00',
+      '1\u00a0\u00a0500,50',
+      '1\t500,50',
     ],
     if (tag == 'hi') ...[
-      '1२', '१2', '1,२३,४५६.७८', '123,456.78', '1,234,567.89',
-      '12,345,67.89', '1.23.456,78',
+      '1२',
+      '१2',
+      '1,२३,४५६.७८',
+      '123,456.78',
+      '1,234,567.89',
+      '12,345,67.89',
+      '1.23.456,78',
     ],
     if (tag == 'en') ...['١٫٥٠', '۱٫۵۰', '١,٥٠٠.٥٠'],
   ];

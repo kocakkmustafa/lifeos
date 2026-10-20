@@ -1,0 +1,12598 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Hindi (`hi`).
+class AppLocalizationsHi extends AppLocalizations {
+  AppLocalizationsHi([String locale = 'hi']) : super(locale);
+
+  @override
+  String get bloodCatalogRangeTitle => 'इन सीमाओं के बारे में';
+
+  @override
+  String get bloodCatalogRangeBody =>
+      'ये कैटलॉग की सीमाएँ हैं, आपकी प्रयोगशाला रिपोर्ट की सीमाएँ नहीं। अपनी रिपोर्ट में दी गई इकाइयाँ और संदर्भ अंतराल जाँचें।';
+
+  @override
+  String get bloodCatalogReviewTitle => 'अपने नतीजों की समीक्षा करें';
+
+  @override
+  String get bloodCatalogReviewBody =>
+      'इन सीमाओं के भीतर या बाहर का कोई मान अपने आप किसी बीमारी का निदान नहीं कर सकता, न ही उसकी संभावना को नकार सकता है। अपने नतीजों पर योग्य चिकित्सक से चर्चा करें।';
+
+  @override
+  String get bloodCatalogUrgentNotice =>
+      'यह स्क्रीन आपात स्थिति का आकलन नहीं करती। गंभीर और तत्काल ध्यान देने योग्य लक्षण हों तो तुरंत चिकित्सा सहायता लें।';
+
+  @override
+  String get lifeGratitudeGuidance =>
+      'आप पंक्तियाँ खाली छोड़ सकते हैं। तैयार होने पर सहेजें।';
+
+  @override
+  String get lifeBreathingGuidance =>
+      'एक लय चुनें और टाइमर का अनुसरण करें। आप किसी भी समय रोक सकते हैं।';
+
+  @override
+  String get settingsMentorSampleLabel => 'शैली का उदाहरण';
+
+  @override
+  String get settingsMentorCalmSample1 =>
+      'आज के लिए ऐसा एक छोटा कदम चुनें जो आपको संभव लगे।';
+
+  @override
+  String get settingsMentorCalmSample2 =>
+      'आप योजना छोड़े बिना उसमें बदलाव कर सकते हैं।';
+
+  @override
+  String get settingsMentorToughSample1 =>
+      'अपना अगला कदम चुनें और तय करें कि उसे कब करेंगे।';
+
+  @override
+  String get settingsMentorToughSample2 =>
+      'योजना स्पष्ट बनाएँ: क्या, कब और कहाँ?';
+
+  @override
+  String get settingsMentorStoicSample1 =>
+      'आज जिन बातों पर आपका असर पड़ सकता है, उन पर ध्यान दें।';
+
+  @override
+  String get settingsMentorStoicSample2 =>
+      'अपने नियंत्रण में आने वाले अगले कदम पर लौटें।';
+
+  @override
+  String get settingsMemoryCategoryEmpty =>
+      'इस श्रेणी में अभी कोई नोट नहीं सहेजा गया है।';
+
+  @override
+  String get settingsMemoryEmpty =>
+      'अभी कोई नोट सहेजा नहीं गया है। किसी पसंद या जानकारी को याद रखने के लिए ऊपर नोट जोड़ें।';
+
+  @override
+  String get settingsMemoryExamples =>
+      'उदाहरण: “मुझे सुबह व्यायाम करना पसंद है” या “मैं शांत कमरे में बेहतर पढ़ पाता हूँ”।';
+
+  @override
+  String settingsMemoryAddedOn(String date) {
+    return '$date को जोड़ा गया';
+  }
+
+  @override
+  String todaySleepComputationExplanation(
+    String wakeTime,
+    String bedTime,
+    String tibMinutes,
+    String tibHours,
+    String solMinutes,
+    String wasoMinutes,
+    String tstMinutes,
+    String tstHours,
+    String efficiencyPercent,
+  ) {
+    return 'नींद के माप — गणना कैसे होती है\n\n1) बिस्तर में बिताया समय (TIB)\n   = जागने का समय − सोने के लिए लेटने का समय\n   = $wakeTime − $bedTime\n   = $tibMinutes मिनट  ($tibHours घंटे)\n\n2) कुल नींद का समय (TST)\n   = TIB − SOL − WASO\n   = $tibMinutes − $solMinutes − $wasoMinutes\n   = $tstMinutes मिनट  ($tstHours घंटे)\n\n3) नींद की दक्षता (SE%)\n   = (TST / TIB) × 100\n   = ($tstMinutes / $tibMinutes) × 100\n   = $efficiencyPercent%\n\nपरिभाषाएँ\n  SOL  = नींद आने में लगने वाला समय\n  WASO = नींद आने के बाद रात में जागे रहने का समय\n\nसंदर्भ: Buysse et al. PSQI 1989; AASM Standards\n';
+  }
+
+  @override
+  String get routinesSuggestMindHeadline => '07:00 — दिन की शुरुआत में आज़माएँ';
+
+  @override
+  String get routinesSuggestMindRationale =>
+      'सुबह ऐसा शांत समय आज़माएँ जो आपके लिए सुविधाजनक हो।';
+
+  @override
+  String get routinesSuggestSleepHeadline => '22:00 — सोने से एक घंटा पहले';
+
+  @override
+  String get routinesSuggestSleepRationale =>
+      'सोने से पहले ऐसा नियमित समय चुनें जो आपको अनुकूल हो।';
+
+  @override
+  String get routinesSuggestMovementHeadline => '17:30 — शाम से कुछ पहले';
+
+  @override
+  String get routinesSuggestMovementRationale =>
+      'इस समय को आज़माएँ और अपने कार्यक्रम के अनुसार बदलें।';
+
+  @override
+  String get routinesSuggestNutritionHeadline => '08:00 — नाश्ते के साथ जोड़ें';
+
+  @override
+  String get routinesSuggestNutritionRationale =>
+      'अपनी दिनचर्या याद रखने के लिए नाश्ते को संकेत बनाएँ।';
+
+  @override
+  String get routinesSuggestFocusHeadline => '09:30 — सुबह का एकाग्रता सत्र';
+
+  @override
+  String get routinesSuggestFocusRationale =>
+      'अपने दिन के अनुसार एकाग्रता के लिए समय तय करें।';
+
+  @override
+  String get routinesSuggestFinanceWeeklyHeadline =>
+      'रविवार 20:00 — साप्ताहिक समीक्षा';
+
+  @override
+  String get routinesSuggestFinanceWeeklyRationale =>
+      'अपने पैसों की स्थिति की समीक्षा के लिए हर सप्ताह समय निकालें।';
+
+  @override
+  String get routinesSuggestHealthFallbackHeadline => '07:30 आज़माएँ';
+
+  @override
+  String get routinesSuggestHealthFallbackRationale =>
+      'ऐसा नियमित समय चुनें जो आपके दिन में सुविधाजनक हो।';
+
+  @override
+  String get routinesSuggestFinanceFallbackHeadline =>
+      'साप्ताहिक समीक्षा पर विचार करें';
+
+  @override
+  String get routinesSuggestFinanceFallbackRationale =>
+      'साप्ताहिक कार्यक्रम आज़माएँ और ज़रूरत के अनुसार बदलें।';
+
+  @override
+  String get routinesSuggestEducationFallbackHeadline =>
+      '09:00 — सुबह एकाग्रता का समय';
+
+  @override
+  String get routinesSuggestEducationFallbackRationale =>
+      'अपने कार्यक्रम के अनुकूल पढ़ाई का समय चुनें।';
+
+  @override
+  String get financeMerchantLabel => 'विक्रेता';
+
+  @override
+  String get lifeJournalTemplatesSub => 'कृतज्ञता, स्टोइक लेखन, सुबह के पन्ने';
+
+  @override
+  String get brainInsightsRecordedData => 'दर्ज किए गए डेटा';
+
+  @override
+  String get nightThemeSystem => 'सिस्टम';
+
+  @override
+  String get nightThemeLight => 'हल्का';
+
+  @override
+  String get nightThemeDark => 'गहरा';
+
+  @override
+  String get nightThemeHelp =>
+      'सिस्टम चुनने पर डिवाइस की दिखावट का अनुसरण होगा।';
+
+  @override
+  String get health => 'स्वास्थ्य';
+
+  @override
+  String get finance => 'वित्त';
+
+  @override
+  String get education => 'शिक्षा';
+
+  @override
+  String get life => 'जीवन';
+
+  @override
+  String get profile => 'प्रोफ़ाइल';
+
+  @override
+  String get steps => 'कदम';
+
+  @override
+  String get sleep => 'नींद';
+
+  @override
+  String get heartRate => 'हृदय गति';
+
+  @override
+  String get weight => 'वज़न';
+
+  @override
+  String get budget => 'बजट';
+
+  @override
+  String get goals => 'लक्ष्य';
+
+  @override
+  String get journal => 'डायरी';
+
+  @override
+  String get vehicle => 'वाहन';
+
+  @override
+  String get today => 'आज';
+
+  @override
+  String get save => 'सहेजें';
+
+  @override
+  String get cancel => 'रद्द करें';
+
+  @override
+  String get delete => 'मिटाएँ';
+
+  @override
+  String get edit => 'बदलें';
+
+  @override
+  String get add => 'जोड़ें';
+
+  @override
+  String get search => 'खोजें';
+
+  @override
+  String get loading => 'लोड हो रहा है...';
+
+  @override
+  String get error => 'त्रुटि';
+
+  @override
+  String get success => 'सफल';
+
+  @override
+  String get retry => 'फिर कोशिश करें';
+
+  @override
+  String get version => 'संस्करण';
+
+  @override
+  String get calories => 'कैलोरी';
+
+  @override
+  String get protein => 'प्रोटीन';
+
+  @override
+  String get carbs => 'कार्बोहाइड्रेट';
+
+  @override
+  String get fat => 'वसा';
+
+  @override
+  String get fiber => 'फ़ाइबर';
+
+  @override
+  String get water => 'पानी';
+
+  @override
+  String get medicalDisclaimerTitle => 'चिकित्सा संबंधी अस्वीकरण';
+
+  @override
+  String get medicalDisclaimerBody =>
+      'LifeOS आपके व्यक्तिगत स्वास्थ्य माप दर्ज करने में मदद करने वाला एक साधन है। इसका उद्देश्य निदान करना, इलाज करना या चिकित्सा सलाह देना नहीं है। ऐप के डेटा और विश्लेषण किसी योग्य स्वास्थ्य पेशेवर का विकल्प नहीं हैं।\n\nकेवल LifeOS के डेटा के आधार पर स्वास्थ्य संबंधी निर्णय न लें। कोई दवा या इलाज बदलने या नई स्वास्थ्य योजना शुरू करने से पहले लाइसेंस प्राप्त स्वास्थ्य सेवा प्रदाता से सलाह लें।\n\nआपात स्थिति में तुरंत अपने स्थानीय आपातकालीन नंबर पर कॉल करें।\n\nLifeOS का उपयोग करने का अर्थ है कि आप इस अस्वीकरण को स्वीकार करते हैं।';
+
+  @override
+  String get medicalDisclaimerAcceptCheckbox =>
+      'मैंने यह अस्वीकरण पढ़ लिया है और इसे स्वीकार करता/करती हूँ';
+
+  @override
+  String get medicalDisclaimerAcceptButton => 'जारी रखें';
+
+  @override
+  String get medicalDisclaimerCloseButton => 'बंद करें';
+
+  @override
+  String get close => 'बंद करें';
+
+  @override
+  String get restorePurchases => 'बहाल करें';
+
+  @override
+  String get restoreCompleted =>
+      'बहाली का अनुरोध भेज दिया गया है। खरीद की पुष्टि होने के बाद पहुँच दिखाई देगी। कोई बदलाव न दिखे तो स्टोर में इस्तेमाल किया गया खाता जाँचें।';
+
+  @override
+  String get subscriptionActivated => 'आपकी सदस्यता अब सक्रिय है।';
+
+  @override
+  String get addVehicle => 'वाहन जोड़ें';
+
+  @override
+  String get invalidNumber => 'कृपया मान्य संख्या दर्ज करें';
+
+  @override
+  String get biologicalAge => 'जैविक आयु';
+
+  @override
+  String get brainTopBarLabel => 'ब्रेन';
+
+  @override
+  String get brainCrossPatternsHero => 'अलग-अलग क्षेत्रों के पैटर्न।';
+
+  @override
+  String brainInsightsLoadError(Object error) {
+    return 'विश्लेषण लोड नहीं हो सका: $error';
+  }
+
+  @override
+  String get brainAskSectionLabel => 'ब्रेन से पूछें';
+
+  @override
+  String get brainAskHelper =>
+      'अपने जीवन के डेटा पर आधारित सवाल पूछें — जैसे, “जिन दिनों मेरी नींद सबसे अच्छी होती है, उन दिनों मैं क्या करता हूँ?”';
+
+  @override
+  String get brainAskThinking => 'ब्रेन सोच रहा है…';
+
+  @override
+  String get brainAskButton => 'ब्रेन से पूछें';
+
+  @override
+  String get brainDisclaimerShort =>
+      'सुझाव केवल जानकारी के लिए हैं; ये निदान या निवेश की सलाह नहीं हैं।';
+
+  @override
+  String get brainInsightsEmpty =>
+      'अभी कोई पैटर्न नहीं है। विश्लेषण के लिए कम से कम 5 दिनों का एक-दूसरे से जुड़ा डेटा चाहिए, जैसे उन्हीं दिनों की मनोदशा और नींद। पर्याप्त डेटा होने पर भी पैटर्न मिलना तय नहीं है।';
+
+  @override
+  String get brainInsightsEmptyCta => 'किसी टेम्पलेट से शुरू करें';
+
+  @override
+  String get brainInsightActionCta => 'इसे दिनचर्या बनाएँ';
+
+  @override
+  String brainInsightsSummary(Object total, Object strong) {
+    return 'मुझे $total संबंध मिले — इनमें $strong मज़बूत संकेत हैं। आप किसे देखना चाहते हैं?';
+  }
+
+  @override
+  String brainFilterAll(Object count) {
+    return 'सभी · $count';
+  }
+
+  @override
+  String brainFilterStrong(Object count) {
+    return 'मज़बूत · $count';
+  }
+
+  @override
+  String get brainNoStrongInFilter =>
+      'इस फ़िल्टर में कोई मज़बूत पैटर्न नहीं है।';
+
+  @override
+  String get brainCorrelationFootnote =>
+      'पैटर्न सहसंबंध हैं। मज़बूती ≥ 0.85: मज़बूत · 0.60–0.85: संभावित · कम से कम 5 साझा दिन। इनसे कारण और परिणाम साबित नहीं होते — ये साथ बदलने वाले संकेत हैं।';
+
+  @override
+  String brainInsightSentencePositive(Object a, Object b) {
+    return '“$a” बढ़ने पर “$b” भी बढ़ने की प्रवृत्ति दिखाता है।';
+  }
+
+  @override
+  String brainInsightSentenceNegative(Object a, Object b) {
+    return '“$a” बढ़ने पर “$b” घटने की प्रवृत्ति दिखाता है।';
+  }
+
+  @override
+  String get brainVerdictStrong => 'मज़बूत';
+
+  @override
+  String get brainVerdictCandidate => 'संभावित';
+
+  @override
+  String brainInsightDetailStats(Object n, Object r) {
+    return '$n साझा दिनों में मापा गया (r = $r)।';
+  }
+
+  @override
+  String brainInsightDetailRange(Object start, Object end) {
+    return 'अवधि: $start – $end';
+  }
+
+  @override
+  String get brainInsightNotCausation =>
+      'यह सहसंबंध है, कारण का प्रमाण नहीं — ध्यान देने योग्य संकेत है, निदान नहीं।';
+
+  @override
+  String get brainStreakForgivenessNote =>
+      'एक दिन छूटने से आदत नहीं टूटती — शोध के अनुसार एक बार चूकना आपको पीछे नहीं धकेलता। जहाँ रुके थे, वहीं से आगे बढ़ें।';
+
+  @override
+  String get reengageChannelName => 'हल्के-फुल्के हालचाल';
+
+  @override
+  String get reengageChannelDesc =>
+      'आपके डिजिटल साथी ने जो सीखा है, उसे देखने का कभी-कभार मिलने वाला सहज निमंत्रण — बार-बार की टोका-टाकी नहीं।';
+
+  @override
+  String get earlyWindowTitle => 'दूसरा सप्ताह — सबसे कठिन मोड़';
+
+  @override
+  String get earlyWindowBody =>
+      'आदतें जमने में औसतन लगभग 66 दिन लगते हैं और अक्सर दूसरे–तीसरे सप्ताह में लोग चूकते हैं। एक दिन छूटने से मेहनत बेकार नहीं होती — थोड़ी-थोड़ी निरंतरता काफ़ी है।';
+
+  @override
+  String get reengageTitle => 'शांत सप्ताह — कोई बात नहीं';
+
+  @override
+  String get reengageBody =>
+      'आपके डिजिटल साथी ने आपके बारे में क्या सीखा, यह देखने के लिए दो मिनट काफ़ी हैं। कुछ दर्ज करना ज़रूरी नहीं।';
+
+  @override
+  String get routinesTodayCompleteAction => 'पूरा करें';
+
+  @override
+  String get routinesSkipToday => 'आज जानबूझकर छोड़ें';
+
+  @override
+  String get routinesSkipTodaySub =>
+      'इससे आपका सिलसिला या आदत की मज़बूती प्रभावित नहीं होती — यह एक चुनाव है, चूक नहीं।';
+
+  @override
+  String routinesTodaySkippedSnack(Object name) {
+    return 'आज $name छोड़ा गया — आपका सिलसिला सुरक्षित है।';
+  }
+
+  @override
+  String get todayFreshStartKicker => 'नई शुरुआत';
+
+  @override
+  String get todayFreshStartWeek =>
+      'नया सप्ताह — कोई छोटा कदम शुरू करने का अच्छा समय।';
+
+  @override
+  String get todayFreshStartMonth =>
+      'नया महीना — कोई छोटा कदम शुरू करने का अच्छा समय।';
+
+  @override
+  String get todayFreshStartCta => 'कार्यक्रम देखें';
+
+  @override
+  String get todayFreshStartDismiss => 'आज नहीं';
+
+  @override
+  String get routinesStrengthLabel => 'आदत की मज़बूती';
+
+  @override
+  String get routinesStrengthHint =>
+      'हाल के दिनों का असर ज़्यादा होता है — चूक से कमी आती है, सब कुछ शून्य नहीं होता।';
+
+  @override
+  String get settingsRowYourDataTitle => 'आपके डेटा के बारे में';
+
+  @override
+  String get settingsRowYourDataSub =>
+      'यह कहाँ रहता है, AI क्या देखता है, क्या सिंक होता है';
+
+  @override
+  String get yourDataTitle => 'आपका डेटा';
+
+  @override
+  String get yourDataHero =>
+      'डिवाइस पर रिकॉर्ड दर्ज करना। वैकल्पिक क्लाउड सिंक।';
+
+  @override
+  String get yourDataWhereTitle => 'यह कहाँ रहता है';
+
+  @override
+  String get yourDataWhereBody =>
+      'LifeOS रिकॉर्ड इस डिवाइस पर रखता है। क्लाउड सिंक चालू करने पर समर्थित ट्रैकर रिकॉर्ड आपके खाते में भी भेजे जाते हैं। स्टोरेज की सुरक्षा प्लेटफ़ॉर्म और स्टोरेज के प्रकार पर निर्भर करती है।';
+
+  @override
+  String get yourDataAiTitle => 'AI क्या देखता है';
+
+  @override
+  String get yourDataAiBody =>
+      'ऑनलाइन AI को केवल वह पाठ मिलता है जो हर अनुरोध की अलग मंज़ूरी में दिखाया जाता है; ज़रूरत होने पर उसमें स्थानीय संदर्भ तारीख भी शामिल होती है। मंज़ूरी में प्रदाता और मॉडल का नाम दिया जाता है। आपका सहेजा इतिहास, तस्वीरें और ऑडियो अपने आप नहीं जोड़े जाते। AI के बिना हाथ से रिकॉर्ड दर्ज करना ऑफ़लाइन भी काम करता है।';
+
+  @override
+  String get yourDataSyncTitle => 'क्या सिंक होता है — केवल आपके चालू करने पर';
+
+  @override
+  String get yourDataSyncBody =>
+      'साइन इन किए गए खाते के लिए आपके चालू करने तक क्लाउड सिंक बंद रहता है। इसमें समर्थित ट्रैकर और प्रविष्टियाँ शामिल होती हैं; यह हर क्षेत्र का पूरा बैकअप नहीं है। सिंक या बाहरी डेटा स्रोत चालू करने से पहले गोपनीयता की जानकारी देखें।';
+
+  @override
+  String get yourDataProofTitle => 'खुद जाँचें';
+
+  @override
+  String get yourDataProofBody =>
+      'हाथ से रिकॉर्ड दर्ज करना और उपलब्ध स्थानीय विश्लेषण ऑफ़लाइन काम करते हैं। वैकल्पिक ऑनलाइन AI के लिए कनेक्शन, उपलब्ध सेवा और हर अनुरोध के ठीक उसी पाठ की आपकी मंज़ूरी चाहिए। क्लाउड सिंक अलग चुनाव है; AI उपलब्ध न होने पर भी हाथ से प्रविष्टि कर सकते हैं।';
+
+  @override
+  String get yourDataYoursTitle => 'डेटा आपका है, साथ ले जा सकते हैं';
+
+  @override
+  String get yourDataBackupCta => 'अपने डेटा का बैकअप लें';
+
+  @override
+  String get yourDataPolicyCta => 'गोपनीयता नीति';
+
+  @override
+  String get todayCaptureHint => 'लिखें: “कॉफ़ी 45, पानी 500, 8 घंटे सोया”';
+
+  @override
+  String todayCaptureSaved(Object count) {
+    return '$count प्रविष्टियाँ सहेजी गईं';
+  }
+
+  @override
+  String get captureSheetTitle => 'मैंने यह समझा';
+
+  @override
+  String get captureSheetUnknown => 'समझ नहीं आया — सहेजा नहीं जाएगा';
+
+  @override
+  String get captureSheetUnknownLabel => 'समझ नहीं आया';
+
+  @override
+  String get captureSheetLowConfidence => 'इसे जाँचें';
+
+  @override
+  String captureSheetApply(Object count) {
+    return '$count प्रविष्टियाँ जोड़ें';
+  }
+
+  @override
+  String get captureSheetCancel => 'रद्द करें';
+
+  @override
+  String get captureTypeExpense => 'खर्च';
+
+  @override
+  String get captureTypeIncome => 'आय';
+
+  @override
+  String get captureTypeWater => 'पानी';
+
+  @override
+  String get captureTypeSleep => 'नींद';
+
+  @override
+  String get captureTypeCaffeine => 'कैफ़ीन';
+
+  @override
+  String get captureTypeWorkout => 'व्यायाम';
+
+  @override
+  String get captureTypeSteps => 'कदम';
+
+  @override
+  String get captureTypeMood => 'मनोदशा';
+
+  @override
+  String get financeDueTitle => 'अभी देय';
+
+  @override
+  String get financeDueConfirm => 'दर्ज करें';
+
+  @override
+  String get financeDueSkip => 'छोड़ें';
+
+  @override
+  String financeDueLoggedSnack(Object title) {
+    return '$title दर्ज किया गया';
+  }
+
+  @override
+  String financeSubsYearlyTotal(Object amount) {
+    return '≈ $amount / वर्ष';
+  }
+
+  @override
+  String get financeSubsDueBadge => 'अभी देय';
+
+  @override
+  String get financeSubKindSubscription => 'सदस्यता';
+
+  @override
+  String get financeSubKindBill => 'बिल';
+
+  @override
+  String get financeSubKindRent => 'किराया';
+
+  @override
+  String get financeSubKindSalary => 'वेतन';
+
+  @override
+  String get financeSubsFieldNextCharge => 'अगली देय तारीख (वैकल्पिक)';
+
+  @override
+  String get financeBudgetMethodFlat => 'मनमुताबिक';
+
+  @override
+  String get financeBudgetMethod503020 => '50/30/20';
+
+  @override
+  String get financeBudgetMethodZeroBased => 'शून्य-आधारित';
+
+  @override
+  String financeBudgetUnassigned(Object amount) {
+    return 'बिना आवंटन: $amount';
+  }
+
+  @override
+  String financeBudgetOverAssigned(Object amount) {
+    return 'अतिरिक्त आवंटन: $amount';
+  }
+
+  @override
+  String get financeBudgetAllAssigned => 'हर इकाई के लिए काम तय है।';
+
+  @override
+  String get financeBudgetNoIncomeNote =>
+      'इस महीने कोई आय दर्ज नहीं है — इसलिए लक्ष्य नहीं निकाले जा सकते और हम मनमाने लक्ष्य नहीं बनाते।';
+
+  @override
+  String get financeBudgetApply503020 => 'असली आय के आधार पर लागू करें';
+
+  @override
+  String get financeBudget503020Applied =>
+      'इस महीने की असली आय से 3 लिफ़ाफ़े तय किए गए';
+
+  @override
+  String get financeBudgetCatNeeds => 'ज़रूरतें';
+
+  @override
+  String get financeBudgetCatWants => 'इच्छाएँ';
+
+  @override
+  String get financeBudgetCatSavings => 'बचत';
+
+  @override
+  String get financeReflectTitle => 'साप्ताहिक चिंतन';
+
+  @override
+  String financeReflectObservation(Object amount, Object category) {
+    return 'इस सप्ताह आपने $amount खर्च किए — सबसे ज़्यादा $category में।';
+  }
+
+  @override
+  String get financeReflectQuestion =>
+      'कौन-सा खर्च सही लगा और कौन-सा आदतन हुआ? कोई आलोचना नहीं — सिर्फ़ ध्यान देना है।';
+
+  @override
+  String get financeReflectCta => 'एक नोट लिखें';
+
+  @override
+  String get financeReflectJournalTitle => 'पैसों पर साप्ताहिक चिंतन';
+
+  @override
+  String get financeReflectSaved => 'आपकी डायरी में सहेजा गया';
+
+  @override
+  String get financeDueNotifTitle => 'एक नियमित मद देय है';
+
+  @override
+  String get financeDueNotifBody =>
+      'वित्त स्क्रीन पर इसकी पुष्टि करें या छोड़ें — आपकी अनुमति के बिना कुछ दर्ज नहीं होता।';
+
+  @override
+  String get financeReflectNotifTitle => 'पैसों पर 2 मिनट का चिंतन';
+
+  @override
+  String get financeReflectNotifBody =>
+      'सप्ताह खत्म हो रहा है — एक नज़र डालें कि पैसे कहाँ गए।';
+
+  @override
+  String get brainInsightHideWrong => 'गलत · छिपाएँ';
+
+  @override
+  String get brainMiniChartInsufficient => 'डेटा पर्याप्त नहीं है';
+
+  @override
+  String get brainAskFieldHint => 'अपने ब्रेन से कोई सवाल पूछें…';
+
+  @override
+  String get brainAnswerNeedsModel =>
+      'AI उपलब्ध नहीं है। आपका सहेजा डेटा और स्थानीय पैटर्न उपलब्ध हैं।';
+
+  @override
+  String get brainAnswerRoleTag => 'ब्रेन';
+
+  @override
+  String brainAnswerGroundedCells(Object count) {
+    return '$count सेल पर आधारित — केवल आपका डेटा।';
+  }
+
+  @override
+  String get brainSettingsTopBar => 'ब्रेन सेटिंग';
+
+  @override
+  String get brainSettingsSubtitle =>
+      'ब्रेन की उपलब्धता, स्थानीय स्टोरेज और गोपनीयता के विकल्प सँभालें।';
+
+  @override
+  String get brainSettingsPrivacySection => '🔒 गोपनीयता';
+
+  @override
+  String get brainSettingsAiModelSection => '🧩 AI मॉडल की स्थिति';
+
+  @override
+  String brainSettingsModelReadError(Object error) {
+    return 'मॉडल की स्थिति नहीं पढ़ी जा सकी: $error';
+  }
+
+  @override
+  String get brainSettingsPreparing => 'तैयार हो रहा है…';
+
+  @override
+  String get brainSettingsDownloadAi => 'ब्रेन AI डाउनलोड करें';
+
+  @override
+  String get brainModelDownloadConfirmTitle => 'AI मॉडल डाउनलोड करें?';
+
+  @override
+  String get brainModelDownloadConfirmBody =>
+      'डिवाइस पर चलने वाले AI मॉडल का डाउनलोड बड़ा है (~2.4 GB)। वाई-फ़ाई इस्तेमाल करने की सलाह है — मोबाइल डेटा पर शुल्क लग सकता है। यह वैकल्पिक है: इसके बिना भी LifeOS की बाकी सुविधाएँ काम करती हैं और आपका डेटा कभी डिवाइस से बाहर नहीं जाता।';
+
+  @override
+  String get brainModelDownloadConfirmCta => 'डाउनलोड करें';
+
+  @override
+  String get brainSettingsCycleSection => '🩸 मासिक धर्म / चक्र ट्रैकिंग';
+
+  @override
+  String get brainSettingsCycleDesc =>
+      'यह पूरी तरह आपके डिवाइस पर रहता है। इसे चालू करने पर आज की स्क्रीन पर चक्र कार्ड दिखेगा; चक्र के चरण की जानकारी मनोदशा और नींद के साथ आपके विश्लेषण में शामिल होगी।';
+
+  @override
+  String get brainSettingsOpenCycleTracking => 'चक्र ट्रैकिंग चालू करें';
+
+  @override
+  String get brainSettingsCycleCardOpened =>
+      'आज की स्क्रीन पर चक्र कार्ड चालू कर दिया गया है।';
+
+  @override
+  String get brainSettingsStatsSection => '📊 ब्रेन के आँकड़े';
+
+  @override
+  String get brainSettingsReportDesc =>
+      'डिवाइस पर चलने वाले AI का कोई जवाब गलत या अनुचित लगा? उसे चिह्नित करें — आपकी रिपोर्ट इसी डिवाइस पर निजी रहती है।';
+
+  @override
+  String get aiReportTitle => 'AI के जवाब की रिपोर्ट करें';
+
+  @override
+  String get aiReportSubtitle =>
+      'गलत या अनुचित AI आउटपुट को चिह्नित करें। आपकी रिपोर्ट केवल इसी डिवाइस पर रखी जाती है।';
+
+  @override
+  String get aiReportReasonInaccurate => 'गलत';
+
+  @override
+  String get aiReportReasonInappropriate => 'अनुचित';
+
+  @override
+  String get aiReportReasonUnhelpful => 'काम का नहीं';
+
+  @override
+  String get aiReportReasonOther => 'अन्य';
+
+  @override
+  String get aiReportNoteHint => 'जानकारी जोड़ें (वैकल्पिक)';
+
+  @override
+  String get aiReportSubmit => 'रिपोर्ट जमा करें';
+
+  @override
+  String get aiReportSaved =>
+      'धन्यवाद — आपकी रिपोर्ट इस डिवाइस पर सहेज दी गई है।';
+
+  @override
+  String brainSettingsCellCountReadError(Object error) {
+    return 'सेल की संख्या नहीं पढ़ी जा सकी: $error';
+  }
+
+  @override
+  String get brainSettingsResetSection => '🗑 ब्रेन रीसेट करें';
+
+  @override
+  String get brainSettingsResetDesc =>
+      'आपके ब्रेन के सभी जानकारी वाले सेल हमेशा के लिए मिटा देता है। इसे वापस नहीं किया जा सकता — सावधानी बरतें।';
+
+  @override
+  String get brainSettingsResetting => 'रीसेट हो रहा है…';
+
+  @override
+  String get brainSettingsResetButton => 'ब्रेन रीसेट करें';
+
+  @override
+  String get brainSettingsDisclaimerPlain =>
+      'आपका ब्रेन इसी डिवाइस पर रहता है। सुझाव केवल जानकारी के लिए हैं; ये चिकित्सा या निवेश की सलाह नहीं हैं।';
+
+  @override
+  String get brainSettingsDisclaimer =>
+      'ब्रेन के सुझाव ऐप में उपलब्ध जानकारी पर आधारित हैं। ये केवल जानकारी के लिए हैं, निदान या निवेश की सलाह नहीं।';
+
+  @override
+  String get brainSettingsPrivacyCard =>
+      'ब्रेन के रिकॉर्ड इस डिवाइस पर रखे जाते हैं। स्टोरेज की स्थिति यहाँ दिखाई जाती है, जिसमें रिकॉर्ड अस्थायी होने की चेतावनी भी शामिल है। वैकल्पिक ऑनलाइन AI को हर अनुरोध के लिए केवल आपका मंज़ूर किया पाठ भेजा जाता है; क्लाउड सिंक और बाहरी डेटा स्रोत अलग चुनाव हैं।';
+
+  @override
+  String get brainStorageFallbackWarning =>
+      'इस डिवाइस पर एन्क्रिप्टेड ब्रेन डेटाबेस खुल नहीं सका, इसलिए ब्रेन अस्थायी मेमोरी में चल रहा है: इस सत्र में लिखी गई कोई भी जानकारी सहेजी नहीं जाती और ऐप बंद करने पर मिट जाएगी। आम तौर पर ऐप फिर शुरू करने से यह ठीक हो जाता है।';
+
+  @override
+  String get brainSettingsModelNotDownloaded =>
+      'AI ब्रेन अभी डाउनलोड नहीं हुआ है। डाउनलोड करने के बाद यह आपके दिनों की जानकारी अपने आप व्यवस्थित करता है और आप ब्रेन से निजी सवाल पूछ सकते हैं। तब तक ब्रेन केवल आपके हाथ से दर्ज की गई जानकारी में पैटर्न ढूँढ़ता है।';
+
+  @override
+  String get brainSettingsModelLabel => 'मॉडल';
+
+  @override
+  String get brainSettingsTierLabel => 'स्तर';
+
+  @override
+  String get brainSettingsStatusLabel => 'स्थिति';
+
+  @override
+  String get brainSettingsStatusLoaded => 'लोड हो गया';
+
+  @override
+  String get brainSettingsStatusDownloaded => 'डाउनलोड हो गया';
+
+  @override
+  String get brainSettingsStatusNotDownloaded => 'डाउनलोड नहीं हुआ';
+
+  @override
+  String get brainSettingsCapabilitiesLabel => 'क्षमताएँ';
+
+  @override
+  String get brainTierBasic => 'बेसिक (केवल पाठ)';
+
+  @override
+  String get brainTierStandard => 'स्टैंडर्ड (पाठ + RAG)';
+
+  @override
+  String get brainTierFull => 'पूर्ण (मल्टीमोडल)';
+
+  @override
+  String get brainTierNone => 'कोई नहीं';
+
+  @override
+  String get brainCapabilityGenerate => 'पाठ तैयार करना';
+
+  @override
+  String get brainCapabilityEmbed => 'अर्थ के आधार पर खोज';
+
+  @override
+  String get brainCapabilityFunctionCall => 'संरचित जानकारी निकालना';
+
+  @override
+  String get brainCapabilityTranscribe => 'आवाज़ से पाठ';
+
+  @override
+  String get brainCapabilityVision => 'दृश्य जानकारी समझना';
+
+  @override
+  String get brainSettingsCellCountEmpty =>
+      'आपके ब्रेन में अभी कोई जानकारी वाला सेल नहीं है। “ब्रेन सेटअप” से जानकारी जोड़ें या “Z-Report” में अपने दिन को प्रोसेस करें।';
+
+  @override
+  String brainSettingsCellCount(Object count) {
+    return 'आपके ब्रेन में $count जानकारी वाले सेल हैं।';
+  }
+
+  @override
+  String get brainSettingsDownloadSnack =>
+      'AI मॉडल डाउनलोड/लोड हो रहा है… पहला मॉडल बड़ा है (~2.4GB) — वाई-फ़ाई इस्तेमाल करने की सलाह है। पूरा होने पर स्थिति अपडेट होगी।';
+
+  @override
+  String get brainSettingsDownloadSuccess =>
+      'AI ब्रेन तैयार है ✅ — अब सुझाव डिवाइस पर तैयार होंगे।';
+
+  @override
+  String get brainSettingsDownloadFailed =>
+      'मॉडल लोड नहीं हो सका। डिवाइस में उपलब्ध मेमोरी जाँचें। नए डाउनलोड के लिए नेटवर्क कनेक्शन, डाउनलोड की सहमति और सत्यापित Hugging Face क्रेडेंशियल चाहिए। आप फिर कोशिश कर सकते हैं।';
+
+  @override
+  String get brainSettingsResetDone => 'आपका ब्रेन रीसेट हो गया है।';
+
+  @override
+  String get brainSettingsResetDialogBody =>
+      'आपके ब्रेन के सभी जानकारी वाले सेल (स्वास्थ्य प्रोफ़ाइल, लक्ष्य, प्रोसेस किए गए दिन, निकाले गए पैटर्न) हमेशा के लिए मिटा दिए जाएँगे।';
+
+  @override
+  String get brainSettingsResetIrreversible =>
+      'इस कार्रवाई को वापस नहीं किया जा सकता।';
+
+  @override
+  String get brainSettingsCancel => 'रद्द करें';
+
+  @override
+  String get brainSetupTopBar => 'ब्रेन सेटअप';
+
+  @override
+  String get brainSetupTitle => 'अपने ब्रेन को शुरुआती जानकारी दें';
+
+  @override
+  String get brainSetupSubtitle =>
+      'आपकी दी गई जानकारी आपके डिवाइस पर रहती है और आपका निजी ब्रेन बनाती है। इसमें से कुछ भी क्लाउड पर नहीं भेजा जाता — जितना चाहें उतना बताएँ, सब कुछ वैकल्पिक है।';
+
+  @override
+  String get privacyHook3 =>
+      'वैकल्पिक ऑनलाइन AI के लिए कनेक्शन और हर अनुरोध के ठीक उसी पाठ की आपकी मंज़ूरी चाहिए। मंज़ूरी में प्रदाता और मॉडल का नाम दिया जाता है। हाथ से प्रविष्टियाँ AI के बिना भी काम करती हैं।';
+
+  @override
+  String get brainSetupHealthSection => '🩺 स्वास्थ्य प्रोफ़ाइल';
+
+  @override
+  String get brainSetupHealthDesc =>
+      'ताकि ब्रेन अपने सुझावों को सुरक्षित रख सके — आपकी जोड़ी जानकारी निदान नहीं, केवल संदर्भ है।';
+
+  @override
+  String get brainSetupDiseasesLabel => 'स्वास्थ्य स्थितियाँ';
+
+  @override
+  String get brainSetupDiseasesHint => 'जैसे टाइप 2 मधुमेह';
+
+  @override
+  String get brainSetupAllergiesLabel => 'एलर्जी';
+
+  @override
+  String get brainSetupAllergiesHint => 'जैसे मूँगफली, पराग';
+
+  @override
+  String get brainSetupMedicationsLabel => 'दवाएँ';
+
+  @override
+  String get brainSetupMedicationsHint => 'जैसे Metformin';
+
+  @override
+  String get brainSetupSupplementsLabel => 'पूरक आहार';
+
+  @override
+  String get brainSetupSupplementsHint => 'जैसे विटामिन D, ओमेगा-3';
+
+  @override
+  String get brainSetupCurrentSelfSection => '🪞 अभी का मैं';
+
+  @override
+  String get brainSetupCurrentSelfHint => 'इस समय आप खुद का वर्णन कैसे करेंगे?';
+
+  @override
+  String get brainSetupDreamSelfSection => '✨ वह मैं, जो बनना चाहता हूँ';
+
+  @override
+  String get brainSetupDreamSelfHint => 'आप कैसा व्यक्ति बनना चाहते हैं?';
+
+  @override
+  String get brainSetupGoalsSection => '🎯 लक्ष्य';
+
+  @override
+  String get brainSetupGoalsDesc => 'ठोस या अमूर्त, दोनों तरह के हो सकते हैं।';
+
+  @override
+  String get brainSetupGoalsLabel => 'आपके लक्ष्य';
+
+  @override
+  String get brainSetupGoalsHint => 'मैराथन दौड़ना / स्क्रीन पर कम समय…';
+
+  @override
+  String get brainSetupSeeding => 'ब्रेन तैयार हो रहा है…';
+
+  @override
+  String get brainSetupBuildButton => 'मेरा ब्रेन बनाएँ';
+
+  @override
+  String get brainSetupSkipButton => 'अभी छोड़ें';
+
+  @override
+  String get brainSetupNeedAtLeastOne =>
+      'अपना ब्रेन बनाने के लिए कम से कम एक जानकारी जोड़ें (स्वास्थ्य स्थिति, लक्ष्य या “अभी का मैं”)।';
+
+  @override
+  String brainSetupBuiltSnack(Object count) {
+    return '$count जानकारियों से आपका ब्रेन तैयार हुआ।';
+  }
+
+  @override
+  String brainSetupResultSuccess(Object count) {
+    return '$count जानकारियों से आपका ब्रेन तैयार हुआ। अब यह केवल आपके डेटा के आधार पर आपके दिनों को समझने के लिए तैयार है।';
+  }
+
+  @override
+  String get brainSetupResultEmpty =>
+      'ब्रेन में जोड़ने के लिए कोई जानकारी नहीं मिली। चाहें तो फ़ील्ड भरकर फिर कोशिश करें।';
+
+  @override
+  String get brainSetupResultRoleTag => 'ब्रेन · तैयार';
+
+  @override
+  String get brainSetupDisclaimer =>
+      'आपकी दी गई जानकारी आपके डिवाइस पर रहती है। सुझाव केवल जानकारी के लिए हैं; ये निदान या निवेश की सलाह नहीं हैं।';
+
+  @override
+  String get brainSetupAddButton => 'जोड़ें';
+
+  @override
+  String get brainZReportMicFailed =>
+      'माइक्रोफ़ोन शुरू नहीं हो सका — रिकॉर्डिंग शुरू नहीं हुई और कुछ भी रिकॉर्ड नहीं किया गया। माइक्रोफ़ोन की अनुमति जाँचें या नीचे अपने दिन के बारे में लिखें।';
+
+  @override
+  String get brainZReportPhotoPrompt =>
+      'इस तस्वीर में दिख रहे खाने और पेय का लगभग कितनी मात्रा है, इसके साथ वर्णन करें। एक छोटे वाक्य में जवाब दें। पक्का न हो तो अनुमान लगाने के बजाय ऐसा ही बताएँ।';
+
+  @override
+  String get brainZReportPhotosPartlyAnalyzed =>
+      'कुछ तस्वीरों का विश्लेषण नहीं हो सका और उन्हें शामिल नहीं किया गया। प्रोसेस करने से पहले ऊपर का पाठ जाँचें।';
+
+  @override
+  String get brainZReportPhotosNotAnalyzed =>
+      'आपकी तस्वीरों का विश्लेषण नहीं हो सका: डिवाइस पर चलने वाला AI तैयार नहीं है (या यह मॉडल तस्वीरें नहीं पढ़ सकता)। उन्हें आज की रिपोर्ट में नहीं जोड़ा गया।';
+
+  @override
+  String get brainZReportTopBar => 'Z-Report';
+
+  @override
+  String get brainZReportTitle => 'अपने दिन को ब्रेन में प्रोसेस करें';
+
+  @override
+  String get brainZReportSubtitle =>
+      'शाम को अपने दिन का वर्णन कुछ वाक्यों में करें — ब्रेन केवल आपके डेटा से सीखता है और यह आपके डिवाइस पर निजी रहता है।';
+
+  @override
+  String get brainZReportVoiceSection => '🎙 आवाज़ की रिपोर्ट';
+
+  @override
+  String get brainZReportVoiceDesc =>
+      'रिकॉर्डिंग शुरू करें, अपने दिन के बारे में बोलें और रोकें। पाठ में बदलने के बाद आप उसे नीचे संपादित कर सकते हैं — या खुद लिख सकते हैं।';
+
+  @override
+  String get brainZReportFoodSection => '🍽 खाने की तस्वीर';
+
+  @override
+  String get brainZReportFoodDesc =>
+      'अपने भोजन की तस्वीर लें — AI तैयार होने पर वह हर तस्वीर का अपने आप विश्लेषण करता है (खाने का प्रकार + मात्रा)।';
+
+  @override
+  String get brainZReportTakePhoto => 'तस्वीर लें';
+
+  @override
+  String get brainZReportPickGallery => 'गैलरी से चुनें';
+
+  @override
+  String get brainZReportAutoAnalyzed =>
+      'AI तैयार होने पर अपने आप विश्लेषण किया जाता है।';
+
+  @override
+  String get brainZReportProcessSection => '📝 दिन को प्रोसेस करें';
+
+  @override
+  String get brainZReportProcessing => 'ब्रेन प्रोसेस कर रहा है…';
+
+  @override
+  String get brainZReportEmptyNote =>
+      'प्रोसेस करने के लिए पहले अपने दिन के बारे में कुछ वाक्य लिखें या खाने की तस्वीर जोड़ें।';
+
+  @override
+  String get brainZReportNoMetrics =>
+      'इस रिपोर्ट से अभी कोई मापने योग्य जानकारी नहीं निकाली जा सकी। AI ब्रेन डाउनलोड होने पर यह आपके दिन की जानकारी अपने आप व्यवस्थित करता है।';
+
+  @override
+  String brainZReportResultProcessed(Object count) {
+    return '$count माप ब्रेन में प्रोसेस किए गए। आपका दिन अब अलग-अलग क्षेत्रों के पैटर्न का हिस्सा है।';
+  }
+
+  @override
+  String get brainZReportResultRoleTag => 'ब्रेन · प्रोसेस किया गया';
+
+  @override
+  String brainZReportNeedsConfirmation(Object metrics) {
+    return 'इन मापों की पुष्टि बाकी है (दोहरी गिनती संभव है): $metrics।';
+  }
+
+  @override
+  String get brainZReportTranscriptHint =>
+      'आज आपने क्या किया? जैसे “मैंने 2 लीटर पानी पिया, 8,000 कदम चला, शाम को 30 मिनट टहला…”';
+
+  @override
+  String get brainZReportTranscribing => 'आवाज़ को पाठ में बदला जा रहा है…';
+
+  @override
+  String get brainZReportStopRecording => 'रिकॉर्डिंग रोकें';
+
+  @override
+  String get brainZReportStartRecording => 'रिकॉर्डिंग शुरू करें';
+
+  @override
+  String get brainZReportRecordingPulse => 'रिकॉर्ड हो रहा है';
+
+  @override
+  String get brainZReportDisclaimer =>
+      'सुझाव केवल जानकारी के लिए हैं; ये निदान या निवेश की सलाह नहीं हैं।';
+
+  @override
+  String get brainCycleOptInQuestion =>
+      'क्या आप मासिक धर्म / चक्र ट्रैक करना चाहेंगे?';
+
+  @override
+  String get brainCycleOptInPrivacy =>
+      'यह पूरी तरह आपके डिवाइस पर रहता है और कभी बाहर नहीं जाता। आप इसे कभी भी बंद कर सकते हैं और सारा डेटा मिटा सकते हैं।';
+
+  @override
+  String get brainCycleOptInYes => 'हाँ, सेटअप करें';
+
+  @override
+  String get brainCycleOptInNo => 'नहीं';
+
+  @override
+  String get brainCycleOptInSkip => 'अभी छोड़ें';
+
+  @override
+  String get brainCycleSetupTitle => 'चक्र सेटअप';
+
+  @override
+  String get brainCycleAvgLength => 'चक्र की औसत अवधि';
+
+  @override
+  String get brainCycleLastPeriodStart => 'पिछले मासिक धर्म की शुरुआत';
+
+  @override
+  String get brainCycleRegularityLabel => 'नियमितता';
+
+  @override
+  String get brainCycleStatusOptional => 'स्थिति (वैकल्पिक)';
+
+  @override
+  String get brainCycleClear => 'साफ़ करें';
+
+  @override
+  String get brainCycleSaving => 'सहेजा जा रहा है…';
+
+  @override
+  String get brainCycleSave => 'सहेजें';
+
+  @override
+  String brainCycleStepperDays(Object value) {
+    return '$value दिन';
+  }
+
+  @override
+  String get brainCycleChange => 'बदलें';
+
+  @override
+  String get brainCycleTodaysPhase => 'आज का चरण';
+
+  @override
+  String get brainCycleEdit => 'बदलें';
+
+  @override
+  String get brainCycleLengthRow => 'चक्र की अवधि';
+
+  @override
+  String brainCycleLengthDaysValue(Object count) {
+    return '$count दिन';
+  }
+
+  @override
+  String get brainCycleStatusRow => 'स्थिति';
+
+  @override
+  String get brainCycleRegularityRegular => 'नियमित';
+
+  @override
+  String get brainCycleRegularityIrregular => 'अनियमित';
+
+  @override
+  String get brainCycleStatusPregnancy => 'गर्भावस्था';
+
+  @override
+  String get brainCycleStatusBreastfeeding => 'स्तनपान';
+
+  @override
+  String get brainCycleStatusBirthControl => 'गर्भनिरोध';
+
+  @override
+  String get brainCycleStatusPerimenopause =>
+      'रजोनिवृत्ति से पहले का संक्रमण काल';
+
+  @override
+  String get brainCycleSyncAction => 'स्वास्थ्य डेटा से अपडेट करें';
+
+  @override
+  String get brainCycleSyncDialogTitle => 'चक्र की आधार तारीख अपडेट करें?';
+
+  @override
+  String brainCycleSyncDialogBody(String date) {
+    return 'आपके स्वास्थ्य डेटा में पिछले मासिक धर्म की शुरुआत $date दिखाई गई है। चक्र की आधार तारीख इस तारीख से अपडेट करें?';
+  }
+
+  @override
+  String get brainCycleSyncDialogConfirm => 'अपडेट करें';
+
+  @override
+  String get brainCycleSyncDialogCancel => 'रद्द करें';
+
+  @override
+  String get brainCycleSyncNoData =>
+      'आपके स्वास्थ्य डेटा में मासिक धर्म का कोई रिकॉर्ड नहीं मिला।';
+
+  @override
+  String get brainCycleSyncDenied =>
+      'अनुमति नहीं मिली। सिंक करने के लिए स्वास्थ्य सेटिंग में पहुँच चालू करें।';
+
+  @override
+  String get brainCycleSyncPrivacyNote =>
+      'सीधे Apple Health / Health Connect से पढ़ता है। कुछ भी आपके डिवाइस से बाहर नहीं जाता।';
+
+  @override
+  String get brainMoodErrorRead =>
+      'अभी पढ़ा नहीं जा सका। आपका डेटा डिवाइस पर सुरक्षित है।';
+
+  @override
+  String get brainMoodRetry => 'फिर कोशिश करें';
+
+  @override
+  String get brainMoodTodayLabel => 'आज';
+
+  @override
+  String get brainMoodEditLink => 'बदलें';
+
+  @override
+  String get brainMoodRow => 'आपकी मनोदशा';
+
+  @override
+  String get brainEnergyRow => 'ऊर्जा';
+
+  @override
+  String get brainMoodFormTitle => 'आज आप कैसा महसूस कर रहे हैं?';
+
+  @override
+  String get brainMoodLabel => 'मनोदशा';
+
+  @override
+  String get brainMoodFactorsLabel => 'असर डालने वाले कारण';
+
+  @override
+  String get brainMoodFactorsHide => 'छिपाएँ';
+
+  @override
+  String get brainMoodFactorsAdd => 'जोड़ें';
+
+  @override
+  String get brainMoodSaving => 'सहेजा जा रहा है…';
+
+  @override
+  String get brainMoodSave => 'सहेजें';
+
+  @override
+  String get brainMoodHistoryDisconnected =>
+      'कनेक्ट नहीं हो सका। आपका डेटा डिवाइस पर सुरक्षित है।';
+
+  @override
+  String get brainMoodHistoryEmpty =>
+      'आपने अभी मनोदशा की कोई प्रविष्टि नहीं की है। अपनी पहली प्रविष्टि करें।';
+
+  @override
+  String get brainMoodHistoryLast30 => 'पिछले 30 दिन';
+
+  @override
+  String get brainMoodHistorySubtitle =>
+      'हर दिन आपकी मनोदशा। अधिक मान = बेहतर।';
+
+  @override
+  String get brainMoodHistoryRecentEntries => 'हाल की प्रविष्टियाँ';
+
+  @override
+  String brainMoodHistoryEntryValue(Object mood, Object energy) {
+    return '$mood · ऊर्जा $energy/5';
+  }
+
+  @override
+  String get brainStreakCurrent => 'मौजूदा सिलसिला';
+
+  @override
+  String get brainStreakLongest => 'सबसे लंबा';
+
+  @override
+  String brainStreakRestart(Object days) {
+    return 'फिर शुरू करें — आपका सबसे अच्छा सिलसिला $days दिन था 💪';
+  }
+
+  @override
+  String get brainStreakOneDay => '1 दिन';
+
+  @override
+  String brainStreakDays(Object count) {
+    return '$count दिन';
+  }
+
+  @override
+  String get brainStreakFreezeActive =>
+      'फ़्रीज़ चालू है — आपका सिलसिला सुरक्षित है';
+
+  @override
+  String get brainStreakHeatmapEmpty =>
+      'अभी डेटा नहीं है। अपना पहला दिन पूरा करें।';
+
+  @override
+  String get brainStreakLegendCompleted => 'पूरा किया गया';
+
+  @override
+  String get brainStreakLegendSkipped => 'छोड़ा गया';
+
+  @override
+  String get brainStreakLegendMissed => 'चूक गया';
+
+  @override
+  String get brainStreakBadgeDay => 'दिन';
+
+  @override
+  String get brainDomainAddAction => '+ जोड़ें';
+
+  @override
+  String get brainDomainTodayLabel => 'आज';
+
+  @override
+  String get brainDomainDailySummaryEmpty =>
+      'आज का सारांश अभी नहीं है। दिन के साथ-साथ इसमें जानकारी जुड़ती जाएगी।';
+
+  @override
+  String get educationAreaTitle => 'क्षेत्र · शिक्षा';
+
+  @override
+  String get educationPillToday => 'आज';
+
+  @override
+  String get educationPillCourses => 'पाठ्यक्रम';
+
+  @override
+  String get educationPillBooks => 'किताबें';
+
+  @override
+  String get educationCoursesEmpty => 'आपने अभी कोई पाठ्यक्रम नहीं जोड़ा है।';
+
+  @override
+  String get educationBooksEmpty => 'आपने अभी कोई किताब नहीं जोड़ी है।';
+
+  @override
+  String get lifeDailySummaryTitle => 'दैनिक सारांश';
+
+  @override
+  String get domainContentEmptyDefault =>
+      'अभी डेटा नहीं है। अपनी पहली प्रविष्टि करें।';
+
+  @override
+  String get healthRoleCoach => 'कोच';
+
+  @override
+  String get brainMetricWater => 'पानी';
+
+  @override
+  String get brainMetricSleep => 'नींद';
+
+  @override
+  String get brainMetricSteps => 'कदम';
+
+  @override
+  String get brainMetricMood => 'मनोदशा';
+
+  @override
+  String get brainMetricWorkout => 'व्यायाम';
+
+  @override
+  String get brainMetricWeight => 'वज़न';
+
+  @override
+  String get brainMetricCaffeine => 'कैफ़ीन';
+
+  @override
+  String get brainMetricScreenTime => 'स्क्रीन पर बिताया समय';
+
+  @override
+  String get brainMetricMeditation => 'ध्यान';
+
+  @override
+  String get brainMetricReading => 'पढ़ना';
+
+  @override
+  String get brainMetricGratitude => 'कृतज्ञता';
+
+  @override
+  String get brainMetricEnergy => 'ऊर्जा';
+
+  @override
+  String get brainMetricCyclePhase => 'चक्र का चरण';
+
+  @override
+  String get educationPillPomodoro => 'Pomodoro';
+
+  @override
+  String get educationPillPlan => 'योजना';
+
+  @override
+  String get educationPillReview => 'समीक्षा';
+
+  @override
+  String get educationAddTaskTemplateChip => 'काम / टेम्पलेट जोड़ें';
+
+  @override
+  String get educationHubSheetTitle => 'शिक्षा · काम / टेम्पलेट जोड़ें';
+
+  @override
+  String get educationHubSheetSubtitle =>
+      'तुरंत काम जोड़ें, तैयार टेम्पलेट चुनें या उन्नत साधन इस्तेमाल करें।';
+
+  @override
+  String get educationSectionQuickAdd => 'तुरंत जोड़ें';
+
+  @override
+  String get educationHubNewTaskTitle => 'नया काम';
+
+  @override
+  String get educationHubNewTaskSub => 'पाठ्यक्रम, किताब, असाइनमेंट जोड़ें';
+
+  @override
+  String get educationHubNewBookTitle => 'नई किताब';
+
+  @override
+  String get educationHubNewBookSub => 'पढ़ने की सूची में जोड़ें';
+
+  @override
+  String get educationSectionStudyTemplates => 'पढ़ाई के टेम्पलेट';
+
+  @override
+  String get educationHubPomodoroVariantsTitle => 'Pomodoro के रूप';
+
+  @override
+  String get educationHubPomodoroVariantsSub =>
+      'क्लासिक 25/5, 52/17, 90 मिनट · 5 रूप';
+
+  @override
+  String get educationHubStudyTechniquesTitle => 'पढ़ाई की तकनीकें';
+
+  @override
+  String get educationHubStudyTechniquesSub =>
+      'अंतराल पर दोहराना, सक्रिय स्मरण, Feynman';
+
+  @override
+  String get educationSectionAdvancedTools => 'उन्नत साधन';
+
+  @override
+  String get educationHubWeeklyPlanningTitle => 'साप्ताहिक योजना';
+
+  @override
+  String get educationHubWeeklyPlanningSub =>
+      'पाठ्यक्रम के अनुसार साप्ताहिक पढ़ाई के लक्ष्य';
+
+  @override
+  String get educationHubWeeklyReviewTitle => 'साप्ताहिक समीक्षा';
+
+  @override
+  String get educationHubWeeklyReviewSub =>
+      'दर्ज पढ़ाई के समय की अपनी साप्ताहिक योजना से तुलना करें';
+
+  @override
+  String get educationHubRoutineTemplatesTitle => 'दिनचर्या के टेम्पलेट';
+
+  @override
+  String get educationHubRoutineTemplatesSub => 'सुबह के पढ़ाई सत्र';
+
+  @override
+  String get educationHubHistoryTitle => 'इतिहास';
+
+  @override
+  String get educationHubHistorySub => 'दर्ज पढ़ाई का इतिहास';
+
+  @override
+  String get educationHeroThisWeek => 'इस सप्ताह';
+
+  @override
+  String get educationHeroStudyLabel => 'पढ़ाई की';
+
+  @override
+  String get educationPomodoroAppBar => 'शिक्षा · Pomodoro';
+
+  @override
+  String educationPomodoroSessionHeadline(Object session, Object minutes) {
+    return 'सत्र $session · $minutes मिनट बाकी।';
+  }
+
+  @override
+  String get educationPomodoroFocusMode => 'एकाग्रता मोड';
+
+  @override
+  String get educationPomodoroShortBreak => 'छोटा विराम';
+
+  @override
+  String get educationPomodoroLongBreak => 'लंबा विराम';
+
+  @override
+  String get educationPomodoroPause => 'रोकें';
+
+  @override
+  String get educationPomodoroResume => 'फिर शुरू करें';
+
+  @override
+  String get educationPomodoroBreak => 'विराम';
+
+  @override
+  String get educationPomodoroReset => 'रीसेट करें';
+
+  @override
+  String get educationPomodoroTodaySessions => 'आज के पढ़ाई रिकॉर्ड';
+
+  @override
+  String get educationPomodoroTodayTotalFocus => 'आज पढ़ाई का समय';
+
+  @override
+  String get educationHistoryAppBar => 'शिक्षा · इतिहास';
+
+  @override
+  String get educationHistoryStudyHistory => 'पढ़ाई का इतिहास';
+
+  @override
+  String get educationHistorySubtitle => 'निरंतरता और हाल के सप्ताह।';
+
+  @override
+  String get educationHistoryEmpty =>
+      'अभी पढ़ाई का समय दर्ज नहीं है। पूरे हुए Pomodoro सत्रों और आपके दर्ज किए पढ़ाई रिकॉर्ड से यहाँ इतिहास बनेगा।';
+
+  @override
+  String get educationHistoryRecentWeeks => 'हाल के सप्ताह';
+
+  @override
+  String get educationHistoryThisWeek => 'इस सप्ताह';
+
+  @override
+  String get educationHistoryLastWeek => 'पिछले सप्ताह';
+
+  @override
+  String get educationHistoryTwoWeeksAgo => '2 सप्ताह पहले';
+
+  @override
+  String get educationHistoryThreeWeeksAgo => '3 सप्ताह पहले';
+
+  @override
+  String get educationHistoryConsistencyHeatmap => 'निरंतरता का हीटमैप';
+
+  @override
+  String get educationHistoryLast90Days => 'पिछले 90 दिन';
+
+  @override
+  String get educationRoutineEditorAppBar => 'शिक्षा · समय-सारणी बदलें';
+
+  @override
+  String get educationRoutineEditorNoBlocks => 'इस दिन के लिए कोई सत्र नहीं है';
+
+  @override
+  String get educationRoutineEditorAddBlock => 'सत्र जोड़ें';
+
+  @override
+  String get educationRoutineEditorNewBlock => 'नया सत्र';
+
+  @override
+  String get educationRoutineEditorAddStudyBlock => 'पढ़ाई का सत्र जोड़ें';
+
+  @override
+  String get educationRoutineEditorTitleHint => 'शीर्षक (जैसे सुबह की पढ़ाई)';
+
+  @override
+  String educationRoutineEditorStartTime(Object time) {
+    return 'शुरुआत: $time';
+  }
+
+  @override
+  String educationRoutineEditorEndTime(Object time) {
+    return 'समाप्ति: $time';
+  }
+
+  @override
+  String get educationRoutineEditorSubjectOptional => 'विषय (वैकल्पिक)';
+
+  @override
+  String get educationTaskDetailTitleFallback => 'काम';
+
+  @override
+  String get educationTaskDetailNotFound => 'काम नहीं मिला।';
+
+  @override
+  String get educationTaskDetailNoEstimate => 'अनुमान नहीं है';
+
+  @override
+  String get educationTaskDetailCompleted => 'पूरा हुआ';
+
+  @override
+  String get educationTaskDetailInProgress => 'जारी है';
+
+  @override
+  String educationTaskDetailMinutesWorkedToday(Object minutes) {
+    return 'आज $minutes मिनट काम किया';
+  }
+
+  @override
+  String get educationTaskDetailProgress => 'प्रगति';
+
+  @override
+  String get educationTaskDetailAddSession => 'पढ़ाई का सत्र जोड़ें';
+
+  @override
+  String get educationTaskDetailMinutesHint => 'मिनट';
+
+  @override
+  String get educationTaskDetailAddSessionButton => 'सत्र जोड़ें';
+
+  @override
+  String get educationTaskDetailMarkCompleted => 'पूरा हुआ चिह्नित करें';
+
+  @override
+  String get educationTaskDetailTaskCompleted => 'काम पूरा हुआ';
+
+  @override
+  String get educationTaskDetailTodayActivity => 'आज की गतिविधि';
+
+  @override
+  String educationTaskDetailHistoryProgress(Object percent, Object minutes) {
+    return '$percent% · $minutes मिनट काम किया';
+  }
+
+  @override
+  String educationTaskDetailSnackSaved(Object minutes, Object percent) {
+    return '$minutes मिनट · $percent% सहेजा गया';
+  }
+
+  @override
+  String get educationTrackerDetailAppBarFallback => 'शिक्षा · ट्रैकर';
+
+  @override
+  String get educationTrackerDetailNotFound => 'ट्रैकर नहीं मिला।';
+
+  @override
+  String get educationTrackerDetailCurrentProgress => 'मौजूदा प्रगति';
+
+  @override
+  String get educationTrackerDetailThisWeek => 'इस सप्ताह';
+
+  @override
+  String educationTrackerDetailBehindByMinutes(Object minutes) {
+    return 'लक्ष्य से $minutes मिनट पीछे';
+  }
+
+  @override
+  String get educationTrackerDetailOnPlan => 'योजना के अनुसार';
+
+  @override
+  String get educationTrackerDetailGoals => 'लक्ष्य';
+
+  @override
+  String get educationTrackerDetailWeeklyGoal => 'साप्ताहिक लक्ष्य';
+
+  @override
+  String get educationTrackerDetailMonthlyGoal => 'मासिक लक्ष्य';
+
+  @override
+  String get educationTrackerDetailDeadline => 'अंतिम तारीख';
+
+  @override
+  String get educationTrackerDetailHealthScore => 'ट्रैकर स्थिति का स्कोर';
+
+  @override
+  String educationTrackerDetailScore(Object score) {
+    return 'स्कोर: $score/100';
+  }
+
+  @override
+  String get educationTrackerDetailHealthAllGreat =>
+      '• सब कुछ बढ़िया दिख रहा है!';
+
+  @override
+  String get educationTrackerDetailHealthLockedScore => 'स्कोर: 85/100';
+
+  @override
+  String get educationTrackerDetailHealthLockedReason => '• नियमित रिकॉर्ड...';
+
+  @override
+  String get educationTrackerDetailForecast => 'लंबी अवधि का अनुमान';
+
+  @override
+  String get educationTrackerDetailForecastLocked =>
+      'आपकी मौजूदा रफ़्तार (औसतन 140 मिनट/सप्ताह) से आप अपने सालाना लक्ष्य का लगभग 78% पूरा करेंगे।';
+
+  @override
+  String get educationTrackerDetailAdaptiveSuggestion =>
+      'आपके अनुसार लक्ष्य का सुझाव';
+
+  @override
+  String educationTrackerDetailCrushingGoal(Object percent) {
+    return 'आप अपने साप्ताहिक लक्ष्य से बहुत आगे हैं ($percent%)! क्या इसे 10% बढ़ाएँ?';
+  }
+
+  @override
+  String get educationTrackerDetailApply => 'लागू करें';
+
+  @override
+  String get educationTrackerDetailAddToTomorrow =>
+      'कल की योजना में जोड़ें (+30 मिनट)';
+
+  @override
+  String get educationTrackerDetailAddToWeeklyPackage =>
+      'साप्ताहिक पैकेज में जोड़ें';
+
+  @override
+  String get educationWeeklyReviewAppBar => 'शिक्षा · साप्ताहिक समीक्षा';
+
+  @override
+  String get educationWeeklyReviewExporting => 'रिपोर्ट एक्सपोर्ट हो रही है...';
+
+  @override
+  String educationWeeklyReviewError(Object error) {
+    return 'त्रुटि: $error';
+  }
+
+  @override
+  String get educationWeeklyReviewThisWeek => 'इस सप्ताह';
+
+  @override
+  String get educationWeeklyReviewSubtitle => 'आपका साप्ताहिक प्रदर्शन।';
+
+  @override
+  String get educationWeeklyReviewWeeklyPerformance => 'साप्ताहिक प्रदर्शन';
+
+  @override
+  String educationWeeklyReviewStudyTotal(Object hours) {
+    return '$hours पढ़ाई की';
+  }
+
+  @override
+  String educationWeeklyReviewGoalsCompleted(Object score) {
+    return 'इस सप्ताह आपने अपने $score% लक्ष्य पूरे किए।';
+  }
+
+  @override
+  String get educationWeeklyReviewBySubject => 'विषय के अनुसार';
+
+  @override
+  String get educationWeeklyReviewAiCoachTag => 'AI कोच · अगला सप्ताह';
+
+  @override
+  String get educationWeeklyReviewAutoAdjustGoals =>
+      'लक्ष्य अपने आप समायोजित करें';
+
+  @override
+  String get educationAnalyticsAppBar => 'शिक्षा · विश्लेषण';
+
+  @override
+  String get educationAnalyticsSubtitle => 'आपके 30 दिनों का नक्शा।';
+
+  @override
+  String get educationAnalyticsKpiTotalHours => 'कुल घंटे';
+
+  @override
+  String get educationAnalyticsKpiActiveDays => 'सक्रिय दिन';
+
+  @override
+  String get educationAnalyticsKpiStreak => 'सिलसिला';
+
+  @override
+  String get educationAnalyticsKpiFocusPercent => 'एकाग्रता %';
+
+  @override
+  String get educationAnalyticsDailyHours => 'पिछले 30 दिन · रोज़ के घंटे';
+
+  @override
+  String get educationAnalyticsLegendLow => 'कम';
+
+  @override
+  String get educationAnalyticsLegendHigh => 'ज़्यादा';
+
+  @override
+  String get educationAnalyticsLegendToday => 'आज';
+
+  @override
+  String get educationAnalyticsFocusByHour =>
+      'घंटे के अनुसार एकाग्रता की तीव्रता';
+
+  @override
+  String get educationAnalyticsSubjectDistribution =>
+      'विषयों में समय का बँटवारा';
+
+  @override
+  String get educationAnalyticsFootnote =>
+      'एकाग्रता % में Pomodoro के दौरान आए व्यवधान और फ़ोन का इस्तेमाल गिना जाता है। घंटे की तीव्रता पिछले 90 दिनों की चलती अवधि पर आधारित है।';
+
+  @override
+  String get educationWeeklyPlanAppBar => 'शिक्षा · साप्ताहिक योजना';
+
+  @override
+  String get educationWeeklyPlanGoalLabel => 'साप्ताहिक लक्ष्य';
+
+  @override
+  String get educationWeeklyPlanSetGoal => 'अपना लक्ष्य तय करें।';
+
+  @override
+  String get educationWeeklyPlanTotalHours => 'सप्ताह के कुल घंटे';
+
+  @override
+  String get educationWeeklyPlanAllocate => 'समय बाँटें';
+
+  @override
+  String get educationWeeklyPlanDistribute =>
+      'अपने लक्ष्य के घंटों को सक्रिय पाठ्यक्रमों में बाँटें।';
+
+  @override
+  String get educationWeeklyPlanNoCourses =>
+      'योजना बनाने के लिए कोई पाठ्यक्रम नहीं है।';
+
+  @override
+  String get educationWeeklyPlanSave => 'साप्ताहिक योजना सहेजें';
+
+  @override
+  String get educationWeeklyPlanSaved => 'योजना सहेजी गई!';
+
+  @override
+  String get financePillToday => 'आज';
+
+  @override
+  String get financePillPortfolio => 'पोर्टफ़ोलियो';
+
+  @override
+  String get financePillBudget => 'बजट';
+
+  @override
+  String get financePillGoals => 'लक्ष्य';
+
+  @override
+  String get financePillSubscriptions => 'सदस्यताएँ';
+
+  @override
+  String get financePillNews => 'समाचार';
+
+  @override
+  String get financeTopBarHome => 'क्षेत्र · वित्त';
+
+  @override
+  String get financeTopBarPortfolio => 'वित्त · पोर्टफ़ोलियो';
+
+  @override
+  String get financeTopBarBudget => 'वित्त · बजट';
+
+  @override
+  String get financeTopBarGoals => 'वित्त · लक्ष्य';
+
+  @override
+  String get financeTopBarNews => 'वित्त · समाचार';
+
+  @override
+  String get financeTopBarNewEntry => 'वित्त · नया लेन-देन';
+
+  @override
+  String get financeRoleTagFinance => 'वित्त';
+
+  @override
+  String get financeRoleTagPlanner => 'योजनाकार';
+
+  @override
+  String get financeRoleTagGuide => 'मार्गदर्शक';
+
+  @override
+  String get financeRoleTagCommentator => 'विश्लेषक';
+
+  @override
+  String get financeAddTransactionTemplateChip => 'लेन-देन / टेम्पलेट जोड़ें';
+
+  @override
+  String get financeHubSheetTitle => 'वित्त · लेन-देन / टेम्पलेट जोड़ें';
+
+  @override
+  String get financeHubSheetSubtitle =>
+      'तुरंत लेन-देन जोड़ें, तैयार वित्तीय टेम्पलेट चुनें या प्रबंधन करें।';
+
+  @override
+  String get financeSectionQuickTransaction => 'तुरंत लेन-देन';
+
+  @override
+  String get financeHubQuickEntryTitle => 'तुरंत लेन-देन दर्ज करें';
+
+  @override
+  String get financeHubQuickEntrySub =>
+      'आय, खर्च, ट्रांसफ़र · एक ही फ़ॉर्म में';
+
+  @override
+  String get financeSectionFinanceTemplates => 'वित्त के टेम्पलेट';
+
+  @override
+  String get financeHubBudgetSystemsTitle => 'बजट प्रणालियाँ';
+
+  @override
+  String get financeHubBudgetSystemsSub =>
+      '50/30/20, शून्य-आधारित, लिफ़ाफ़ा · 4 प्रणालियाँ';
+
+  @override
+  String get financeHubInvestmentStrategiesTitle => 'निवेश की रणनीतियाँ';
+
+  @override
+  String get financeHubInvestmentStrategiesSub =>
+      'DCA, तीन-फ़ंड, 60/40, All Weather, FIRE';
+
+  @override
+  String get financeHubDebtPlansTitle => 'कर्ज़ चुकाने की योजनाएँ';
+
+  @override
+  String get financeHubDebtPlansSub => 'स्नोबॉल, अवलांच, ऋण समेकन';
+
+  @override
+  String get financeSectionManagement => 'प्रबंधन';
+
+  @override
+  String get financeHubPortfolioMgmtTitle => 'पोर्टफ़ोलियो प्रबंधन';
+
+  @override
+  String get financeHubPortfolioMgmtSub => 'संपत्ति का आवंटन';
+
+  @override
+  String get financeHubBudgetSub => 'श्रेणियों की सीमाएँ';
+
+  @override
+  String get financeHubGoalsSub => 'आपातकालीन निधि, घर, छुट्टी';
+
+  @override
+  String get financeHubSubscriptionsSub =>
+      'सक्रिय और इस्तेमाल न होने वाली सदस्यताएँ देखें';
+
+  @override
+  String get financeHubNewsSub => 'बाज़ार + पोर्टफ़ोलियो';
+
+  @override
+  String get financeHubRulesTitle => 'अपने आप श्रेणी तय करने के नियम';
+
+  @override
+  String get financeHubRulesSub => 'विक्रेता → श्रेणी';
+
+  @override
+  String get financeHeroNetWorthLabel => 'शुद्ध संपत्ति';
+
+  @override
+  String get financeEntryAddIncomeTitle => 'आय जोड़ें';
+
+  @override
+  String get financeEntryAddExpenseTitle => 'खर्च जोड़ें';
+
+  @override
+  String get financeEntryAddSavingsTitle => 'बचत जोड़ें';
+
+  @override
+  String get financeEntryDefaultTitle => 'वित्त';
+
+  @override
+  String get financeEntryNounIncome => 'आय';
+
+  @override
+  String get financeEntryNounExpense => 'खर्च';
+
+  @override
+  String get financeEntryNounSavings => 'बचत';
+
+  @override
+  String get financeEntryNounRecord => 'रिकॉर्ड';
+
+  @override
+  String get financeEntryTodaysTotal => 'आज का कुल';
+
+  @override
+  String get financeEntryAmountLabel => 'राशि';
+
+  @override
+  String get financeEntryCategoryLabel => 'श्रेणी';
+
+  @override
+  String get financeEntryTargetInvestmentLabel => 'लक्षित निवेश';
+
+  @override
+  String get financeEntryNoteHint => 'नोट (वैकल्पिक)';
+
+  @override
+  String financeEntrySaveButton(Object noun) {
+    return '$noun सहेजें';
+  }
+
+  @override
+  String financeEntryTodaysRecords(Object noun) {
+    return 'आज के $noun रिकॉर्ड';
+  }
+
+  @override
+  String get financeEntryInvalidAmountSnack => 'मान्य राशि दर्ज करें';
+
+  @override
+  String get financeQuickSaveButton => 'लेन-देन सहेजें';
+
+  @override
+  String get financeQuickSegmentExpense => 'खर्च';
+
+  @override
+  String get financeQuickSegmentIncome => 'आय';
+
+  @override
+  String get financeQuickSegmentTransfer => 'ट्रांसफ़र';
+
+  @override
+  String get financeQuickFieldDescription => 'विवरण';
+
+  @override
+  String get financeQuickFieldDate => 'तारीख';
+
+  @override
+  String get financeQuickFieldAccount => 'खाता';
+
+  @override
+  String get financeQuickFieldTag => 'टैग';
+
+  @override
+  String get financeQuickAddTagPlaceholder => '+ टैग जोड़ें';
+
+  @override
+  String get financeQuickCategoryLabel => 'श्रेणी';
+
+  @override
+  String get financeCategoryGroceries => 'किराने का सामान';
+
+  @override
+  String get financeCategoryFood => 'खाना';
+
+  @override
+  String get financeCategoryTransport => 'आवागमन';
+
+  @override
+  String get financeCategoryBills => 'बिल';
+
+  @override
+  String get financeCategoryHealth => 'स्वास्थ्य';
+
+  @override
+  String get financeCategoryEntertainment => 'मनोरंजन';
+
+  @override
+  String get financeCategoryEducation => 'शिक्षा';
+
+  @override
+  String get financeCategoryOther => 'अन्य';
+
+  @override
+  String get financeQuickAiCategorized =>
+      'मैंने इसे “किराने का सामान” श्रेणी में रखा।';
+
+  @override
+  String get financeQuickAiCategorizedDetail =>
+      'स्थान + राशि + समय → Migros के किराने वाले पैटर्न से मेल मिला। गलत हो तो नीचे बदलें।';
+
+  @override
+  String get financeBudgetSectionCategories => 'श्रेणियाँ';
+
+  @override
+  String get financeBudgetSectionFixedExpenses => 'नियत खर्च (अपने आप)';
+
+  @override
+  String get financeRulesBackLabel => 'वित्त';
+
+  @override
+  String get financeRulesNewRuleLink => '+ नया नियम';
+
+  @override
+  String get financeRulesHeroTitle => 'अपने आप श्रेणी तय करने के\nनियम।';
+
+  @override
+  String financeRulesActiveCountLabel(Object count) {
+    return 'श्रेणी तय करने के नियम · $count सक्रिय';
+  }
+
+  @override
+  String get financeRulesHeroSubtitle =>
+      '“लेन-देन आने पर इन नियमों को क्रम से जाँचा जाता है; पहली मेल खाने वाली श्रेणी दी जाती है।”';
+
+  @override
+  String get financeRulesStatActive => 'सक्रिय नियम';
+
+  @override
+  String get financeRulesStatTotal => 'कुल नियम';
+
+  @override
+  String get financeRulesStatAccuracy => 'सटीकता दर';
+
+  @override
+  String financeRulesDeletedSnack(Object name) {
+    return 'नियम “$name” मिटा दिया गया';
+  }
+
+  @override
+  String get financeRulesFooterNote =>
+      'नियम क्रम से चलते हैं — पहला मेल लागू होता है। नए लेन-देन की श्रेणी अपने आप तय होती है; आप हमेशा हाथ से श्रेणी बदल सकते हैं।';
+
+  @override
+  String get financeRulesDismissDelete => 'मिटाएँ';
+
+  @override
+  String financeRulesPriorityLabel(Object priority) {
+    return 'प्राथमिकता $priority';
+  }
+
+  @override
+  String get financeRulesEmptyState =>
+      '“अभी कोई नियम नहीं है। एक नियम जोड़ें ताकि आगे के लेन-देन की श्रेणी अपने आप तय हो।”';
+
+  @override
+  String get financeRulesCreateFirstButton => '+ पहला नियम बनाएँ';
+
+  @override
+  String get financeRulesEditorTitle => 'नया नियम।';
+
+  @override
+  String get financeRulesEditorSubtitle =>
+      '“एक शर्त लिखें और लक्ष्य श्रेणी चुनें। मैं इसे पहले लेन-देन पर जाँचूँगा।”';
+
+  @override
+  String get financeRulesEditorIfLabel => 'अगर';
+
+  @override
+  String get financeRulesFieldDescription => 'विवरण';
+
+  @override
+  String get financeRulesFieldAmount => 'राशि';
+
+  @override
+  String get financeRulesFieldAccount => 'खाता';
+
+  @override
+  String get financeRulesContainsLabel => 'शामिल है';
+
+  @override
+  String get financeRulesValueHint => 'starbucks, कॉफ़ी शॉप';
+
+  @override
+  String get financeRulesAssignCategoryLabel => 'श्रेणी तय करें';
+
+  @override
+  String get financeRulesCategoryHint => 'कैफ़े';
+
+  @override
+  String get financeRulesApplyNote =>
+      '“अब से इस नियम से मेल खाने वाले लेन-देन को जोड़ते ही उनकी श्रेणी अपने आप तय होगी। पहले के लेन-देन की मौजूदा श्रेणी नहीं बदलेगी।”';
+
+  @override
+  String get financeRulesCancelButton => 'रद्द करें';
+
+  @override
+  String get financeRulesSaveButton => 'नियम सहेजें';
+
+  @override
+  String get financeGoalsSectionActive => 'सक्रिय लक्ष्य';
+
+  @override
+  String get financeGoalsSectionCompleted => 'पूरे हुए';
+
+  @override
+  String get financeGoalsHeaderLabel => 'लक्ष्यों की कुल प्रगति';
+
+  @override
+  String get financeNewsSectionMarketSummary => 'बाज़ार का सारांश';
+
+  @override
+  String get financeNewsHeroTitle => 'आज की सुर्खियाँ।';
+
+  @override
+  String get financeNewsEmptyState => 'कोई समाचार नहीं है।';
+
+  @override
+  String financeNewsErrorPrefix(Object error) {
+    return 'त्रुटि: $error';
+  }
+
+  @override
+  String get financeNewsSentimentPositive => 'तेज़ी का रुख';
+
+  @override
+  String get financeNewsSentimentNegative => 'मंदी का रुख';
+
+  @override
+  String get financeNewsSentimentNeutral => 'तटस्थ';
+
+  @override
+  String get financePortfolioSectionAllocation => 'आवंटन';
+
+  @override
+  String get financePortfolioSectionHoldings => 'निवेश';
+
+  @override
+  String get financePortfolioSectionMonthlySummary => 'मासिक सारांश';
+
+  @override
+  String get financePortfolioNetWorthLabel => 'शुद्ध संपत्ति';
+
+  @override
+  String get financePortfolioLast30Days => 'पिछले 30 दिन';
+
+  @override
+  String get financeSubsBackLabel => 'वित्त';
+
+  @override
+  String get financeSubsAddButton => '+ सदस्यता जोड़ें';
+
+  @override
+  String get financeSubsCancelBothLink => 'दोनों रद्द करें →';
+
+  @override
+  String get financeSubsFooterNote =>
+      'इस्तेमाल का डेटा आपके सहेजे बैंक विवरणों और आप ऐप कितनी बार खोलते हैं, उसके आधार पर निकाला जाता है।';
+
+  @override
+  String get financeSubsUnusedBadge => 'इस्तेमाल नहीं हुई';
+
+  @override
+  String get healthTopBarLabel => 'क्षेत्र · स्वास्थ्य';
+
+  @override
+  String get healthPillToday => 'आज';
+
+  @override
+  String get healthPillTraining => 'प्रशिक्षण';
+
+  @override
+  String get healthPillNutrition => 'पोषण';
+
+  @override
+  String get healthPillSleep => 'नींद';
+
+  @override
+  String get healthPillStress => 'तनाव';
+
+  @override
+  String get healthPillMedication => 'दवा';
+
+  @override
+  String get healthPillMeasurement => 'माप';
+
+  @override
+  String get healthPillBloodwork => 'रक्त जाँच';
+
+  @override
+  String get healthAddRoutineLog => 'दिनचर्या / रिकॉर्ड जोड़ें';
+
+  @override
+  String get healthStressNowLevel => 'तनाव का मौजूदा स्तर';
+
+  @override
+  String get healthStressCalm => 'शांत';
+
+  @override
+  String get healthStressVeryHigh => 'बहुत ज़्यादा';
+
+  @override
+  String get healthStressSaveNow => 'अभी दर्ज करें';
+
+  @override
+  String get healthLast24Hours => 'पिछले 24 घंटे';
+
+  @override
+  String get healthStressLevelLabel => 'तनाव का स्तर';
+
+  @override
+  String healthStressSavedSnack(Object level) {
+    return 'तनाव $level/10 सहेजा गया';
+  }
+
+  @override
+  String get healthNewMeasurement => 'नया माप';
+
+  @override
+  String get healthMeasurementType => 'माप का प्रकार';
+
+  @override
+  String get healthMeasureWeight => 'वज़न (kg)';
+
+  @override
+  String get healthMeasureBodyFat => 'शरीर की चर्बी (%)';
+
+  @override
+  String get healthMeasureWaist => 'कमर (cm)';
+
+  @override
+  String get healthMeasureHip => 'कूल्हे (cm)';
+
+  @override
+  String get healthMeasureChest => 'छाती (cm)';
+
+  @override
+  String get healthMeasureArm => 'बाँह (cm)';
+
+  @override
+  String get healthValueLabel => 'मान';
+
+  @override
+  String get healthValueHintExample => 'जैसे 75.5';
+
+  @override
+  String get healthSaveButton => 'सहेजें';
+
+  @override
+  String get healthRecentMeasurements => 'हाल के माप';
+
+  @override
+  String healthMeasurementSavedSnack(Object type, Object value) {
+    return '$type: $value सहेजा गया';
+  }
+
+  @override
+  String get healthHubSheetTitle => 'स्वास्थ्य · दिनचर्या / रिकॉर्ड जोड़ें';
+
+  @override
+  String get healthHubSheetSubtitle =>
+      'तुरंत रिकॉर्ड, तैयार टेम्पलेट या प्रबंधन केंद्र चुनें।';
+
+  @override
+  String get healthQuickLog => 'तुरंत रिकॉर्ड';
+
+  @override
+  String get healthAddActivity => 'गतिविधि जोड़ें';
+
+  @override
+  String get healthAddActivitySub => 'व्यायाम, भोजन, माप — एक ही फ़ॉर्म में';
+
+  @override
+  String get healthReadyTemplates => 'तैयार टेम्पलेट';
+
+  @override
+  String get healthWorkoutPrograms => 'व्यायाम कार्यक्रम';
+
+  @override
+  String get healthWorkoutProgramsSub =>
+      'StrongLifts, PPL, Couch to 5K · 8 कार्यक्रम';
+
+  @override
+  String get healthNutritionPlans => 'पोषण योजनाएँ';
+
+  @override
+  String get healthNutritionPlansSub =>
+      'भूमध्यसागरीय, कीटो, IF, कट/बल्क · 9 योजनाएँ';
+
+  @override
+  String get healthHubMedsTitle => 'दवाएँ';
+
+  @override
+  String get healthHubMedsSub => 'क्या और कब लेते हैं, उसे दर्ज करें';
+
+  @override
+  String get healthHubStretchTitle => 'स्ट्रेचिंग कार्यक्रम';
+
+  @override
+  String get healthHubStretchSub => 'गतिशीलता की दिनचर्या, कदम-दर-कदम';
+
+  @override
+  String get healthSupplementStacks => 'पूरक आहार के समूह';
+
+  @override
+  String get healthSupplementStacksSub => 'सुबह, शाम, व्यायाम से पहले · 8 समूह';
+
+  @override
+  String get healthManagement => 'प्रबंधन';
+
+  @override
+  String get healthTrainingManagementMenu => 'प्रशिक्षण प्रबंधन';
+
+  @override
+  String get healthTrainingManagementMenuSub => 'योजना, सेट, प्रगति';
+
+  @override
+  String get healthNutritionManagementMenu => 'पोषण प्रबंधन';
+
+  @override
+  String get healthNutritionManagementMenuSub =>
+      'मैक्रो लक्ष्य, भोजन का टेम्पलेट';
+
+  @override
+  String get healthMedsSupplementMenu => 'दवाएँ और पूरक आहार';
+
+  @override
+  String get healthMedsSupplementMenuSub => 'मौजूदा सेवन योजना';
+
+  @override
+  String get healthRoutinesMenu => 'दिनचर्याएँ';
+
+  @override
+  String get healthRoutinesMenuSub => 'सुबह/शाम की योजना';
+
+  @override
+  String get healthTimelineMenu => 'स्वास्थ्य का समयक्रम';
+
+  @override
+  String get healthTimelineMenuSub => 'घटनाएँ, उपलब्धियाँ';
+
+  @override
+  String get healthRecoveryMenu => 'रिकवरी का विश्लेषण';
+
+  @override
+  String get healthRecoveryMenuSub => 'HRV, नींद, तनाव का भार';
+
+  @override
+  String get healthStressAnalyticsMenu => 'तनाव का विश्लेषण';
+
+  @override
+  String get healthStressAnalyticsMenuSub => 'NASA-TLX, आवृत्ति';
+
+  @override
+  String get healthPss10Menu => 'PSS-10 मापनी';
+
+  @override
+  String get healthPss10MenuSub => '10 सवाल · महसूस किया गया तनाव';
+
+  @override
+  String get healthIntegrationsMenu => 'स्वास्थ्य इंटीग्रेशन';
+
+  @override
+  String get healthIntegrationsMenuSub => 'Apple Health / Watch / Fit';
+
+  @override
+  String get healthAnalyticsMenuSub =>
+      'सहसंबंध, प्रदर्शन और कमी संबंधी विश्लेषण';
+
+  @override
+  String get healthBiologyMenu => 'जैविक और महत्वपूर्ण शारीरिक माप';
+
+  @override
+  String get healthBiologyMenuSub =>
+      'महत्वपूर्ण मापों के रुझान, रक्त और पोषक तत्वों के पैनल';
+
+  @override
+  String get healthBodyMenu => 'शरीर के माप';
+
+  @override
+  String get healthBodyMenuSub => 'कमर, कूल्हे, छाती और बाँह';
+
+  @override
+  String get healthBloodworkMenu => 'रक्त जाँच';
+
+  @override
+  String get healthBloodworkMenuSub => 'संकेतक, संदर्भ सीमाएँ और रुझान';
+
+  @override
+  String get healthWellnessScoreMenu => 'सेहत का स्कोर';
+
+  @override
+  String get healthWellnessScoreMenuSub =>
+      'रोज़ की तत्परता और क्षेत्रवार विवरण';
+
+  @override
+  String get healthReadinessLabel => 'तत्परता';
+
+  @override
+  String get healthMetricMovement => 'गतिविधि';
+
+  @override
+  String healthErrorWithDetail(Object error) {
+    return 'त्रुटि: $error';
+  }
+
+  @override
+  String get healthBiologyVitalsHeader => 'जैविक और महत्वपूर्ण शारीरिक माप';
+
+  @override
+  String get healthVitalTrendsTitle => 'महत्वपूर्ण मापों के रुझान और पैनल।';
+
+  @override
+  String get healthVitalTrendsHeader => 'महत्वपूर्ण शारीरिक मापों के रुझान';
+
+  @override
+  String get healthBloodPanelHeader => 'रक्त जाँच पैनल';
+
+  @override
+  String get healthLastBloodPanel => 'सबसे हाल का रक्त जाँच पैनल';
+
+  @override
+  String get healthStatusNormal => 'सामान्य';
+
+  @override
+  String get healthNutrientPanelHeader => 'पोषक तत्वों का पैनल';
+
+  @override
+  String get healthStatusLow => 'कम';
+
+  @override
+  String get healthRecordsHeader => 'स्वास्थ्य रिकॉर्ड';
+
+  @override
+  String get healthAllergies => 'एलर्जी';
+
+  @override
+  String get healthNotRecorded => 'दर्ज नहीं है';
+
+  @override
+  String get healthVitalHeartRate => 'हृदय गति';
+
+  @override
+  String get healthVitalBloodOxygen => 'रक्त में ऑक्सीजन';
+
+  @override
+  String get healthVitalBodyTemp => 'शरीर का तापमान';
+
+  @override
+  String get healthVitalBloodGlucose => 'रक्त शर्करा';
+
+  @override
+  String get healthBodyTopBarLabel => 'स्वास्थ्य · शरीर';
+
+  @override
+  String get healthBodyTrackingTitle => 'शरीर के मापों की ट्रैकिंग।';
+
+  @override
+  String get healthWeightTrend90d => 'वज़न का रुझान · 90 दिन';
+
+  @override
+  String get healthLast5Measurements => 'पिछले 5 माप';
+
+  @override
+  String get healthNewMeasurementButton => '+ नया माप';
+
+  @override
+  String get healthFromSmartScale => 'स्मार्ट तराज़ू से लें';
+
+  @override
+  String get healthNutritionTopBarLabel => 'स्वास्थ्य · पोषण';
+
+  @override
+  String get healthDailyNutritionHeader => 'दैनिक पोषण';
+
+  @override
+  String get healthTodaysBalanceTitle => 'आज का संतुलन।';
+
+  @override
+  String get healthMealTimelineHeader => 'भोजन का समयक्रम';
+
+  @override
+  String get healthLowProteinWarning =>
+      'प्रोटीन का सेवन कम है — आप प्रोटीन शेक पर विचार कर सकते हैं।';
+
+  @override
+  String get healthMacroCalories => 'कैलोरी';
+
+  @override
+  String get healthMacroProtein => 'प्रोटीन';
+
+  @override
+  String get healthMacroCarbs => 'कार्बोहाइड्रेट';
+
+  @override
+  String get healthMacroFat => 'वसा';
+
+  @override
+  String get healthTrainingTopBarLabel => 'स्वास्थ्य · प्रशिक्षण';
+
+  @override
+  String get healthFitnessBodyHeader => 'फ़िटनेस और शरीर';
+
+  @override
+  String get healthTrainingFormTitle => 'प्रशिक्षण और फ़िटनेस।';
+
+  @override
+  String get healthWeeklyProgressHeader => 'साप्ताहिक प्रगति';
+
+  @override
+  String get healthSparklineSoon => 'स्पार्कलाइन (जल्द)';
+
+  @override
+  String get healthTrainingProgramHeader => 'प्रशिक्षण कार्यक्रम';
+
+  @override
+  String get healthNoPlan => 'कोई योजना नहीं';
+
+  @override
+  String healthActiveMinutes(Object minutes) {
+    return '$minutes सक्रिय मिनट';
+  }
+
+  @override
+  String get healthBodyCompositionHeader => 'शरीर की संरचना';
+
+  @override
+  String get healthNoDataYet => 'अभी डेटा नहीं है।';
+
+  @override
+  String get healthStatWeight => 'वज़न';
+
+  @override
+  String get healthStatFat => 'वसा';
+
+  @override
+  String get healthStatMuscle => 'मांसपेशियाँ';
+
+  @override
+  String get healthWellnessTopBarLabel => 'स्वास्थ्य · सेहत का स्कोर';
+
+  @override
+  String get healthWellnessScoreTitle => 'सेहत का स्कोर';
+
+  @override
+  String get healthDailyReadinessSubtitle => 'रोज़ की तत्परता';
+
+  @override
+  String get healthTotalWellness => 'कुल सेहत';
+
+  @override
+  String healthLowConfidenceWarning(Object percent) {
+    return 'भरोसे का स्तर कम है ($percent%)। कुछ डेटा उपलब्ध नहीं है (नींद, HRV या गतिविधि)।';
+  }
+
+  @override
+  String get healthDomainDistribution => 'क्षेत्रवार विवरण';
+
+  @override
+  String healthScoreWindow(Object start, Object end) {
+    return 'पिछले 7 दिन · $start – $end';
+  }
+
+  @override
+  String healthScoreConfidencePct(Object percent) {
+    return 'भरोसे का स्तर $percent%';
+  }
+
+  @override
+  String get healthScoreLoadError => 'अभी स्कोर की गणना नहीं हो सकती।';
+
+  @override
+  String get healthDimFitness => 'फ़िटनेस';
+
+  @override
+  String get healthDimStrength => 'ताकत';
+
+  @override
+  String get healthDimSleep => 'नींद';
+
+  @override
+  String get healthDimNutrition => 'पोषण';
+
+  @override
+  String get healthDimStress => 'तनाव';
+
+  @override
+  String get healthDimCardio => 'हृदय और चयापचय संबंधी';
+
+  @override
+  String get healthHowTitle => 'इस स्कोर की गणना कैसे होती है';
+
+  @override
+  String get healthHowShrinkage =>
+      'हर क्षेत्र को आपके दर्ज किए डेटा की मात्रा के अनुसार भरोसे का स्तर मिलता है। कम भरोसे वाले क्षेत्रों को तटस्थ 70 की ओर समायोजित किया जाता है और उनका भार कम रहता है — कम डेटा से झूठा मज़बूत स्कोर नहीं बन सकता।';
+
+  @override
+  String healthHowWeightConf(Object weight, Object confidence) {
+    return 'भार $weight% · भरोसे का स्तर $confidence%';
+  }
+
+  @override
+  String healthHowExcludedNoData(Object dim) {
+    return '$dim: शामिल नहीं — अभी पर्याप्त डेटा नहीं है';
+  }
+
+  @override
+  String healthHowStrain(Object delta) {
+    return 'सिस्टम पर भार का समायोजन: $delta';
+  }
+
+  @override
+  String healthHowAutonomic(Object delta) {
+    return 'रिकवरी संतुलन का समायोजन: $delta';
+  }
+
+  @override
+  String healthHowDataQuality(Object active, Object total, Object percent) {
+    return '$total में से $active क्षेत्रों में पर्याप्त डेटा है · औसत भरोसे का स्तर $percent%';
+  }
+
+  @override
+  String get healthFactors => 'कारक';
+
+  @override
+  String get healthSuggestion => 'सुझाव';
+
+  @override
+  String get healthMedicalDisclaimer =>
+      'केवल जानकारी के लिए; चिकित्सा सलाह नहीं।';
+
+  @override
+  String get healthMedTopBarLabel => 'स्वास्थ्य · दवाएँ';
+
+  @override
+  String get healthMedSupplementHeader => 'दवाएँ और पूरक आहार';
+
+  @override
+  String get healthTodaysScheduleTitle => 'आज का कार्यक्रम।';
+
+  @override
+  String get healthTodaysScheduleHeader => 'आज का कार्यक्रम';
+
+  @override
+  String get healthNoMedsToday => 'आज के लिए कोई दवा निर्धारित नहीं है।';
+
+  @override
+  String get healthInteractionWarning => 'परस्पर प्रभाव की चेतावनी';
+
+  @override
+  String get healthInteractionWarningBody =>
+      '2 घंटे के अंतर के भीतर लेने पर मैग्नीशियम और एंटीबायोटिक एक-दूसरे को प्रभावित कर सकते हैं।';
+
+  @override
+  String get healthSupplementStackHeader => 'पूरक आहार का समूह';
+
+  @override
+  String healthMedSaveFailedSnack(Object error) {
+    return 'दवा सहेजी नहीं जा सकी: $error';
+  }
+
+  @override
+  String get healthVitalsTopBarLabel => 'स्वास्थ्य · महत्वपूर्ण शारीरिक माप';
+
+  @override
+  String get healthVitalSignalsTitle => 'महत्वपूर्ण शारीरिक संकेत।';
+
+  @override
+  String get healthBloodworkTopBarLabel => 'स्वास्थ्य · जैविक माप · रक्त जाँच';
+
+  @override
+  String get healthAllMarkersTitle => 'सभी संकेतक।';
+
+  @override
+  String healthMarkersOutOfRangeMeta(Object count) {
+    return '$count संकेतक · 3 सीमा से बाहर';
+  }
+
+  @override
+  String get healthAddPanelButton => '+ पैनल जोड़ें';
+
+  @override
+  String get healthDownloadPdf => 'PDF के रूप में डाउनलोड करें';
+
+  @override
+  String get healthShareWithDoctor => 'डॉक्टर के साथ साझा करें';
+
+  @override
+  String get healthBloodworkFooterHelp =>
+      'पैनल की PDF खींचकर छोड़ें या तस्वीर लें — AI संकेतक अपने आप निकालता है। संदर्भ सीमाएँ हर प्रयोगशाला के अनुसार सामान्यीकृत होती हैं।';
+
+  @override
+  String get healthBloodworkEntryTitle => 'नई प्रविष्टि';
+
+  @override
+  String get healthMarkerLabel => 'संकेतक';
+
+  @override
+  String get healthNoteOptionalHint => 'नोट (वैकल्पिक)';
+
+  @override
+  String healthMarkerSavedSnack(Object marker) {
+    return '$marker सहेजा गया';
+  }
+
+  @override
+  String get healthMarkerSearchHint => 'संकेतक खोजें…';
+
+  @override
+  String get healthStatusOutOfOptimal => 'इष्टतम सीमा से बाहर';
+
+  @override
+  String get healthMarkerNotFound => 'संकेतक नहीं मिला';
+
+  @override
+  String get healthEnterNewValue => 'नया मान दर्ज करें';
+
+  @override
+  String get healthReferenceRange => 'संदर्भ सीमा';
+
+  @override
+  String get healthStatusOptimal => 'इष्टतम';
+
+  @override
+  String get healthStatusBorderlineLong => 'सीमा के करीब';
+
+  @override
+  String get healthStatusHigh => 'ज़्यादा';
+
+  @override
+  String get healthWhenLow => 'कम होने पर';
+
+  @override
+  String get healthWhenHigh => 'ज़्यादा होने पर';
+
+  @override
+  String get healthImpactDisclaimer =>
+      'ये संभावित संबंध हैं, निदान नहीं — किसी भी नतीजे पर चिकित्सक से चर्चा करें।';
+
+  @override
+  String get bloodTrendTitle => 'रुझान';
+
+  @override
+  String get bloodTrendSingle =>
+      'रुझान देखने के लिए कम से कम दो जाँचें चाहिए — आपकी अगली जाँच के बाद यहाँ ग्राफ़ दिखेगा।';
+
+  @override
+  String get bloodTrendLatest => 'सबसे हाल का';
+
+  @override
+  String get bloodTrendPrevious => 'पिछला';
+
+  @override
+  String get bloodTrendRising => 'बढ़ रहा है';
+
+  @override
+  String get bloodTrendFalling => 'घट रहा है';
+
+  @override
+  String get bloodTrendStable => 'स्थिर';
+
+  @override
+  String get bloodConsultPersistent =>
+      'पिछली दो जाँचों में यह मान संदर्भ सीमा से बाहर रहा है। आप किसी स्वास्थ्य पेशेवर से बात करने पर विचार कर सकते हैं।';
+
+  @override
+  String get bloodConsultSevere =>
+      'यह मान संदर्भ सीमा से काफ़ी बाहर है। आप किसी स्वास्थ्य पेशेवर से बात करने पर विचार कर सकते हैं।';
+
+  @override
+  String get bloodConsultDisclaimer =>
+      'LifeOS निदान नहीं करता; यह केवल आपके अपने डेटा का सारांश है। निर्णयों के बारे में अपने डॉक्टर से बात करें।';
+
+  @override
+  String get healthTrainingManagementTitle => 'प्रशिक्षण प्रबंधन';
+
+  @override
+  String get healthAddProgram => 'कार्यक्रम जोड़ें';
+
+  @override
+  String get healthMedsManagementTitle => 'दवाएँ और पूरक आहार';
+
+  @override
+  String get healthNutritionLabTitle => 'पोषण प्रयोगशाला';
+
+  @override
+  String get healthRoutinesManagementTitle => 'दैनिक और साप्ताहिक दिनचर्याएँ';
+
+  @override
+  String get healthPss10ScreenTitle => 'PSS-10 प्रश्नावली';
+
+  @override
+  String get healthTimelineScreenTitle => 'स्वास्थ्य का समयक्रम';
+
+  @override
+  String get healthConnectScreenTitle => 'स्वास्थ्य इंटीग्रेशन';
+
+  @override
+  String get healthAnalyticsScreenTitle => 'स्वास्थ्य विश्लेषण';
+
+  @override
+  String homeTopBarAreas(Object date) {
+    return '5 क्षेत्र · $date';
+  }
+
+  @override
+  String get homeDomainHealth => 'स्वास्थ्य';
+
+  @override
+  String get homeDomainFinance => 'वित्त';
+
+  @override
+  String get homeDomainEducation => 'शिक्षा';
+
+  @override
+  String get homeDomainLife => 'जीवन';
+
+  @override
+  String get homeDomainVehicle => 'वाहन';
+
+  @override
+  String homeVehicleWithName(Object name) {
+    return 'वाहन · $name';
+  }
+
+  @override
+  String get homeVehicleNoneAdded => 'कोई वाहन नहीं जोड़ा गया';
+
+  @override
+  String homeVehicleService(Object date) {
+    return 'सर्विस $date';
+  }
+
+  @override
+  String homeMetricSleep(Object hours) {
+    return '$hours घंटे नींद';
+  }
+
+  @override
+  String homeMetricStreak(Object days) {
+    return '$days दिनों का सिलसिला';
+  }
+
+  @override
+  String homeMetricMinutesToday(Object minutes) {
+    return 'आज $minutes मिनट';
+  }
+
+  @override
+  String homeMetricTasks(Object completed, Object total) {
+    return '$completed/$total काम';
+  }
+
+  @override
+  String homeMetricAlignment(Object score) {
+    return 'तालमेल $score/10';
+  }
+
+  @override
+  String homeMetricHabits(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count आदतें',
+      one: '$count आदत',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTopBarHome => 'क्षेत्र · जीवन';
+
+  @override
+  String get lifeTopBarHabits => 'जीवन · आदतें';
+
+  @override
+  String get lifeTopBarQuarterlyPlan => 'जीवन · तिमाही योजना';
+
+  @override
+  String get lifeTopBarGoals => 'जीवन · लक्ष्य';
+
+  @override
+  String get lifeTopBarCharacter => 'जीवन · चरित्र';
+
+  @override
+  String get lifeTopBarMeditation => 'जीवन · ध्यान';
+
+  @override
+  String get lifeTopBarBreathing => 'जीवन · साँस के अभ्यास';
+
+  @override
+  String get lifeTopBarVision => 'जीवन · दूरदृष्टि';
+
+  @override
+  String get lifeTopBarLifestyle => 'जीवन · जीवनशैली';
+
+  @override
+  String get lifeTopBarFreedom => 'जीवन · स्वतंत्रता सिम्युलेटर';
+
+  @override
+  String get lifeTopBarGratitude => 'जीवन · कृतज्ञता';
+
+  @override
+  String get lifeCenterScreenTitle => 'जीवन केंद्र';
+
+  @override
+  String get lifePillToday => 'आज';
+
+  @override
+  String get lifePillGoals => 'लक्ष्य';
+
+  @override
+  String get lifePillAlignment => 'तालमेल';
+
+  @override
+  String get lifePillCharacter => 'चरित्र';
+
+  @override
+  String get lifePillVision => 'दूरदृष्टि';
+
+  @override
+  String get lifeRoleTagPsychologist => 'मनोवैज्ञानिक';
+
+  @override
+  String get lifeAddLife => 'जीवन संबंधी जानकारी जोड़ें';
+
+  @override
+  String get lifeHeroAlignmentThisMonth => 'इस महीने का तालमेल';
+
+  @override
+  String get lifeTodayAlignmentQuestion =>
+      'आज आपके काम आपके मूल्यों से कितने मेल खाते थे?';
+
+  @override
+  String get lifeTodayHabits => 'आज की आदतें';
+
+  @override
+  String get lifeTodayJournal => 'आज की डायरी';
+
+  @override
+  String get lifeHabitsLoading => 'आदतें लोड हो रही हैं…';
+
+  @override
+  String get lifeNoHabitsYet => 'अभी कोई आदत नहीं है।';
+
+  @override
+  String get lifeAddHabit => 'आदत जोड़ें';
+
+  @override
+  String get lifeGoalsLoading => 'लक्ष्य लोड हो रहे हैं…';
+
+  @override
+  String get lifeNoActiveQuarterlyPlan => 'कोई सक्रिय तिमाही योजना नहीं है।';
+
+  @override
+  String get lifeCreateQuarterlyPlanCta => 'तिमाही योजना बनाएँ';
+
+  @override
+  String get lifeGoalTotal => 'कुल';
+
+  @override
+  String lifeGoalsSummary(int goalCount, String average, int week) {
+    String _temp0 = intl.Intl.pluralLogic(
+      goalCount,
+      locale: localeName,
+      other: '$goalCount लक्ष्य · औसत $average · सप्ताह $week/12',
+      one: '$goalCount लक्ष्य · औसत $average · सप्ताह $week/12',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeThisQuarter => 'इस तिमाही';
+
+  @override
+  String get lifeMonthlyAlignmentTrend => 'मासिक तालमेल का रुझान';
+
+  @override
+  String get lifeTrendThisWeek => 'इस सप्ताह';
+
+  @override
+  String get lifeTrendAverage => 'औसत';
+
+  @override
+  String get lifeTrendLastWeek => 'पिछला सप्ताह';
+
+  @override
+  String get lifeTrendTwoWeeksAgo => '2 सप्ताह पहले';
+
+  @override
+  String get lifeTrendThreeWeeksAgo => '3 सप्ताह पहले';
+
+  @override
+  String get lifeTrendMonthly => 'मासिक';
+
+  @override
+  String get lifeTrendRising => 'बढ़ रहा है';
+
+  @override
+  String get lifeTrendFalling => 'घट रहा है';
+
+  @override
+  String get lifeTrendNotEnoughData => 'अभी डेटा पर्याप्त नहीं है';
+
+  @override
+  String get lifeCharacterEmptyMessage =>
+      'डायरी और आदतों का पर्याप्त डेटा होने पर आपके चरित्र के गुण यहाँ दिखेंगे।';
+
+  @override
+  String get lifeOpenCharacterFarm => 'चरित्र की बगिया खोलें';
+
+  @override
+  String get lifeVisionEmptyMessage =>
+      'आपने अभी अपनी 10 साल की दूरदृष्टि नहीं लिखी है। जीवन के हर क्षेत्र में अपना मनचाहा भविष्य यहाँ बताएँ।';
+
+  @override
+  String get lifeOpenVisionNotebook => 'दूरदृष्टि की नोटबुक खोलें';
+
+  @override
+  String get lifeJournalHint => 'आज आपके मन में क्या है?';
+
+  @override
+  String get lifeSaveArrow => 'सहेजें →';
+
+  @override
+  String get lifeJournalDefaultTitle => 'डायरी';
+
+  @override
+  String get lifeJournalSaved => 'डायरी सहेजी गई';
+
+  @override
+  String get lifeHubTitle => 'जीवन · जोड़ें';
+
+  @override
+  String get lifeHubSubtitle => 'लक्ष्य, टेम्पलेट, साधन — सब एक मेन्यू में।';
+
+  @override
+  String get lifeHubSectionGoalMgmt => 'लक्ष्य और प्रबंधन';
+
+  @override
+  String get lifeHubNewGoal => 'नया लक्ष्य';
+
+  @override
+  String get lifeHubNewGoalSub => 'SMART लक्ष्य बनाएँ';
+
+  @override
+  String get lifeHubQuarterlyPlan => 'तिमाही योजना';
+
+  @override
+  String get lifeHubQuarterlyPlanSub => '12 सप्ताह · दूरदृष्टि → काम';
+
+  @override
+  String get lifeHubHabits => 'आदतें';
+
+  @override
+  String get lifeHubHabitsSub => 'ट्रैकिंग + प्रगति';
+
+  @override
+  String get lifeHubLifeCenter => 'जीवन केंद्र';
+
+  @override
+  String get lifeHubLifeCenterSub =>
+      'आज जो महत्वपूर्ण था, उसे दर्ज करें — इससे आपके तालमेल का स्कोर बनता है';
+
+  @override
+  String get todayQuickChipLifeCenter => '+ जीवन केंद्र';
+
+  @override
+  String get lifeHubLifestyle => 'जीवनशैली';
+
+  @override
+  String get lifeHubLifestyleSub =>
+      'आपकी डायरी से ली गई फ़िल्में, सीरीज़, किताबें और गेम';
+
+  @override
+  String get lifeHubTemplates => 'टेम्पलेट ब्राउज़र';
+
+  @override
+  String get lifeHubTemplatesSub => 'हर क्षेत्र के लिए तैयार कार्यक्रम';
+
+  @override
+  String get lifeHubSectionTemplates => 'जीवन के टेम्पलेट';
+
+  @override
+  String get lifeHubHabitFrameworks => 'आदतों की रूपरेखाएँ';
+
+  @override
+  String get lifeHubMeditationPrograms => 'ध्यान कार्यक्रम';
+
+  @override
+  String get lifeHubBreathingExercises => 'साँस के अभ्यास';
+
+  @override
+  String get lifeHubGratitudeJournalTemplate => 'कृतज्ञता और डायरी';
+
+  @override
+  String get lifeHubGoalFrameworks => 'लक्ष्यों की रूपरेखाएँ';
+
+  @override
+  String get lifeHubSectionTools => 'जीवन के साधन';
+
+  @override
+  String get lifeHubProjects => 'परियोजनाएँ';
+
+  @override
+  String get lifeHubProjectsSub => 'तिमाही की सक्रिय परियोजनाएँ';
+
+  @override
+  String get lifeHubCharacterFarm => 'चरित्र की बगिया';
+
+  @override
+  String get lifeHubCharacterFarmSub => '6 गुण · लंबे समय की आदतें';
+
+  @override
+  String get lifeHubVisionNotebook => 'दूरदृष्टि की नोटबुक';
+
+  @override
+  String get lifeHubVisionNotebookSub => '1/3/5/10 साल के सपने';
+
+  @override
+  String get lifeHubFreedomSimulator => 'स्वतंत्रता सिम्युलेटर';
+
+  @override
+  String get lifeHubFreedomSimulatorSub =>
+      'निष्क्रिय आय बनाम खर्च पूरे होने की अवधि';
+
+  @override
+  String get lifeHubLifeJournal => 'जीवन डायरी';
+
+  @override
+  String get lifeHubLifeJournalSub => 'उस पल की भावना + दिन पर चिंतन';
+
+  @override
+  String get lifeHubBreathingSub => 'अभ्यास स्क्रीन';
+
+  @override
+  String get lifeHubGratitudeJournal => 'कृतज्ञता डायरी';
+
+  @override
+  String get lifeHubGratitudeJournalSub => '3 बातें · शाम की आदत';
+
+  @override
+  String get lifeHubMeditationProgramsSub => '6 कार्यक्रम · 7–30 दिन';
+
+  @override
+  String get lifeHabitsTitle => 'आदतें';
+
+  @override
+  String get lifeHabitsEmptyTitle => 'अभी कोई आदत नहीं जोड़ी गई है';
+
+  @override
+  String get lifeHabitsEmptyHint => 'शुरू करने के लिए नीचे + बटन पर टैप करें';
+
+  @override
+  String get lifeHabitsAllDone => 'बहुत अच्छे! सभी आदतें पूरी हुईं!';
+
+  @override
+  String get lifeHabitsKeepGoing => 'जारी रखें, आप बस पहुँचने वाले हैं!';
+
+  @override
+  String get lifeHabitChained => 'दूसरी आदत से जुड़ी';
+
+  @override
+  String get lifeNewHabit => 'नई आदत';
+
+  @override
+  String get lifeHabitNameHint => 'आदत का नाम...';
+
+  @override
+  String get lifeChooseIcon => 'आइकन चुनें';
+
+  @override
+  String get lifeFrequency => 'आवृत्ति';
+
+  @override
+  String get lifeFreqDaily => 'हर दिन';
+
+  @override
+  String get lifeFreqWeekdays => 'सप्ताह के कार्यदिवस';
+
+  @override
+  String get lifeFreqWeekends => 'सप्ताहांत';
+
+  @override
+  String get lifeFreqCustom => 'मनमुताबिक';
+
+  @override
+  String get lifeFreqFlexible => 'लचीली';
+
+  @override
+  String get lifeWeeklyTargetLabel => 'प्रति सप्ताह दिन';
+
+  @override
+  String get lifeWeeklyTargetHint =>
+      'एक दिन छूटने से कुछ नहीं टूटेगा — केवल पूरे सप्ताह की गिनती होती है।';
+
+  @override
+  String lifeWeeklyProgress(Object done, Object target) {
+    return 'इस सप्ताह $done/$target';
+  }
+
+  @override
+  String get lifeAddHabitButton => 'आदत जोड़ें';
+
+  @override
+  String get lifeQpEmptyTitle => 'कोई सक्रिय तिमाही योजना नहीं है';
+
+  @override
+  String get lifeQpEmptyBody =>
+      '12 सप्ताह की योजना बनाएँ और\nअपनी ऊर्जा महत्वपूर्ण बातों पर लगाएँ।';
+
+  @override
+  String get lifeQpCreateButton => 'तिमाही योजना बनाएँ';
+
+  @override
+  String get lifeQpNotStarted => 'योजना अभी शुरू नहीं हुई है';
+
+  @override
+  String get lifeQpCompleted => 'योजना पूरी हुई';
+
+  @override
+  String get lifeQpVision => 'दूरदृष्टि';
+
+  @override
+  String get lifeQpVisionPlaceholder =>
+      'अपनी तिमाही की दूरदृष्टि लिखने के लिए टैप करें...';
+
+  @override
+  String get lifeQpAddFirstGoal =>
+      'अपना पहला लक्ष्य जोड़ने के लिए + बटन पर टैप करें (अधिकतम 4)';
+
+  @override
+  String get lifeQpTimelineTitle => '12 सप्ताह का समयक्रम';
+
+  @override
+  String get lifeQpVisionStatementTitle => 'दूरदृष्टि का वक्तव्य';
+
+  @override
+  String get lifeQpVisionHint =>
+      'इस तिमाही में आप किस बात पर ध्यान देना चाहते हैं?';
+
+  @override
+  String get lifeSave => 'सहेजें';
+
+  @override
+  String get lifeNewGoalTitle => 'नया लक्ष्य';
+
+  @override
+  String get lifeEditGoalTitle => 'लक्ष्य बदलें';
+
+  @override
+  String get lifeGoalName => 'लक्ष्य का नाम';
+
+  @override
+  String get lifeDescriptionOptional => 'विवरण (वैकल्पिक)';
+
+  @override
+  String get lifeModule => 'मॉड्यूल';
+
+  @override
+  String get lifeTargetValue => 'लक्षित मान';
+
+  @override
+  String get lifeUnit => 'इकाई';
+
+  @override
+  String get lifeCurrentValue => 'मौजूदा मान';
+
+  @override
+  String get lifePriorityRange => 'प्राथमिकता (1-4)';
+
+  @override
+  String get lifeAdd => 'जोड़ें';
+
+  @override
+  String get lifeUpdate => 'अपडेट करें';
+
+  @override
+  String get lifeModuleHealth => 'स्वास्थ्य';
+
+  @override
+  String get lifeModuleEducation => 'शिक्षा';
+
+  @override
+  String get lifeModuleFinance => 'वित्त';
+
+  @override
+  String get lifeModuleLife => 'जीवन';
+
+  @override
+  String get lifeDeleteGoalTitle => 'लक्ष्य मिटाएँ';
+
+  @override
+  String get lifeCancel => 'रद्द करें';
+
+  @override
+  String get lifeDelete => 'मिटाएँ';
+
+  @override
+  String get lifeDeletePlanTitle => 'योजना मिटाएँ';
+
+  @override
+  String get lifeDeletePlanConfirm =>
+      'क्या आप वाकई यह तिमाही योजना मिटाना चाहते हैं?';
+
+  @override
+  String get lifeCenterDailyAlignment => 'रोज़ का तालमेल';
+
+  @override
+  String get lifeCenterScoreEducation => 'शिक्षा';
+
+  @override
+  String get lifeCenterScoreHealth => 'स्वास्थ्य';
+
+  @override
+  String get lifeCenterScoreFinance => 'वित्त';
+
+  @override
+  String get lifeCenterScoreLifeCenter => 'जीवन केंद्र';
+
+  @override
+  String get lifeCenterScoreSleep => 'नींद';
+
+  @override
+  String get lifeCenterLongTermQuestion =>
+      'आज आपने अपने लंबे समय के लक्ष्यों के लिए क्या किया?';
+
+  @override
+  String get lifeCenterEntryHint =>
+      'जैसे परीक्षा के लिए 2 घंटे पढ़ा, नौकरी के लिए 3 आवेदन भेजे...';
+
+  @override
+  String get lifeCenterCategory => 'श्रेणी';
+
+  @override
+  String get lifeCenterAddEntry => 'प्रविष्टि जोड़ें';
+
+  @override
+  String get lifeCenterNoEntries =>
+      'अभी कोई प्रविष्टि नहीं है। अपनी प्रगति पर विचार करें।';
+
+  @override
+  String get lifeCenterEmptyEntryWarning => 'अपनी प्रगति के बारे में कुछ लिखें';
+
+  @override
+  String get lifeGoalCreateTitle => 'लक्ष्य बनाएँ';
+
+  @override
+  String get lifeGoalCreateSubtitle => 'SMART लक्ष्य तय करें';
+
+  @override
+  String get lifeGoalInfoSection => 'लक्ष्य का विवरण';
+
+  @override
+  String get lifeGoalFieldTitle => 'शीर्षक';
+
+  @override
+  String get lifeGoalTitleHint => 'आपके लक्ष्य का नाम';
+
+  @override
+  String get lifeGoalFieldDescription => 'विवरण';
+
+  @override
+  String get lifeGoalDescriptionHint => 'अपने लक्ष्य का विस्तार से वर्णन करें';
+
+  @override
+  String get lifeGoalCategory => 'श्रेणी';
+
+  @override
+  String get lifeGoalCatHealth => 'स्वास्थ्य';
+
+  @override
+  String get lifeGoalCatFinance => 'वित्त';
+
+  @override
+  String get lifeGoalCatEducation => 'शिक्षा';
+
+  @override
+  String get lifeGoalCatCareer => 'करियर';
+
+  @override
+  String get lifeGoalCatRelationships => 'रिश्ते';
+
+  @override
+  String get lifeGoalCatPersonalGrowth => 'व्यक्तिगत विकास';
+
+  @override
+  String get lifeGoalTermType => 'अवधि का प्रकार';
+
+  @override
+  String get lifeGoalTermShort => 'छोटी अवधि';
+
+  @override
+  String get lifeGoalTermShortRange => '1-3 महीने';
+
+  @override
+  String get lifeGoalTermMedium => 'मध्यम अवधि';
+
+  @override
+  String get lifeGoalTermMediumRange => '3-12 महीने';
+
+  @override
+  String get lifeGoalTermLong => 'लंबी अवधि';
+
+  @override
+  String get lifeGoalTermLongRange => '1-5 वर्ष';
+
+  @override
+  String get lifeGoalMeasurable => 'मापने योग्य लक्ष्य';
+
+  @override
+  String get lifeGoalTargetValue => 'लक्षित मान';
+
+  @override
+  String get lifeGoalUnit => 'इकाई';
+
+  @override
+  String get lifeGoalUnitHint => 'km, \$, किताबें...';
+
+  @override
+  String get lifeGoalDeadline => 'अंतिम तारीख';
+
+  @override
+  String get lifeGoalPickDate => 'तारीख चुनें...';
+
+  @override
+  String get lifeGoalMilestones => 'पड़ाव';
+
+  @override
+  String get lifeGoalAddMilestone => 'पड़ाव जोड़ें';
+
+  @override
+  String get lifeGoalPriority => 'प्राथमिकता';
+
+  @override
+  String get lifeGoalPriorityLow => 'कम';
+
+  @override
+  String get lifeGoalPriorityMedium => 'मध्यम';
+
+  @override
+  String get lifeGoalPriorityHigh => 'ज़्यादा';
+
+  @override
+  String get lifeGoalPriorityCritical => 'अत्यंत महत्वपूर्ण';
+
+  @override
+  String get lifeGoalCreateButton => 'लक्ष्य बनाएँ';
+
+  @override
+  String get lifeGoalActiveGoals => 'सक्रिय लक्ष्य';
+
+  @override
+  String get lifeMilestoneDialogTitle => 'पड़ाव';
+
+  @override
+  String get lifeMilestoneNameHint => 'उप-लक्ष्य का नाम';
+
+  @override
+  String get lifeMilestoneDateOptional => 'तारीख चुनें (वैकल्पिक)';
+
+  @override
+  String get lifeGoalEmptyTitleWarning => 'कृपया लक्ष्य का शीर्षक दर्ज करें';
+
+  @override
+  String get lifeGoalCreated => 'लक्ष्य बनाया गया';
+
+  @override
+  String get lifeLifestyleHubTitle => 'जीवनशैली केंद्र';
+
+  @override
+  String get lifeLifestyleTabWatch => 'देखना';
+
+  @override
+  String get lifeLifestyleTabLibrary => 'लाइब्रेरी';
+
+  @override
+  String get lifeLifestyleTabPlay => 'गेम';
+
+  @override
+  String get lifeLifestyleAddComingSoon => 'जल्द आ रहा है: गतिविधि जोड़ें';
+
+  @override
+  String get lifeLifestyleEmptyWatch => 'अभी कोई फ़िल्म या शो नहीं है';
+
+  @override
+  String get lifeLifestyleEmptyRead => 'अभी कोई किताब नहीं है';
+
+  @override
+  String get lifeLifestyleEmptyPlay => 'अभी कोई गेम या शौक नहीं है';
+
+  @override
+  String get lifeMeditationTitle => 'ध्यान कार्यक्रम';
+
+  @override
+  String get lifeMeditationSubtitle =>
+      'शुरुआती से उन्नत स्तर तक मार्गदर्शित अभ्यास';
+
+  @override
+  String get lifeMeditationSessions => 'सत्र';
+
+  @override
+  String get lifeMeditationStart => 'कार्यक्रम शुरू करें';
+
+  @override
+  String get lifeBreathingTitle => 'साँस का टाइमर।';
+
+  @override
+  String get lifeBreathingPhaseInhale => 'साँस लें';
+
+  @override
+  String get lifeBreathingPhaseHold => 'रोकें';
+
+  @override
+  String get lifeBreathingPhaseExhale => 'साँस छोड़ें';
+
+  @override
+  String get lifeBreathingRhythm => 'लय';
+
+  @override
+  String get lifeBreathingPatternBox => 'बॉक्स';
+
+  @override
+  String get lifeBreathingPatternCalm => 'शांत';
+
+  @override
+  String get lifeBreathingPatternBalance => 'संतुलन';
+
+  @override
+  String get lifeBreathingPatternLong => 'लंबी';
+
+  @override
+  String get lifeBreathingPause => 'रोकें';
+
+  @override
+  String get lifeBreathingResume => 'फिर शुरू करें';
+
+  @override
+  String get lifeCharacterTitle => 'चरित्र की बगिया।';
+
+  @override
+  String get lifeCharacterAvgLast30d => 'औसत · पिछले 30 दिन';
+
+  @override
+  String get lifeCharacterFooter =>
+      'चरित्र गुणों के स्कोर डायरी, आदतों, वित्त और मनोदशा के डेटा के सहसंबंध से अपने आप निकलते हैं। इन्हें हाथ से नहीं बदला जा सकता — ये आपके जीने के तरीके से बदलते हैं।';
+
+  @override
+  String get lifeFreedomTitle => 'स्वतंत्रता कितनी दूर है?';
+
+  @override
+  String get lifeFreedomNetWorth => 'शुद्ध संपत्ति';
+
+  @override
+  String get lifeFreedomPassiveIncome => 'निष्क्रिय आय';
+
+  @override
+  String get lifeFreedomPassiveIncomeDelta => '/ माह · लाभांश + ब्याज';
+
+  @override
+  String get lifeFreedomMonthlySpendLabel =>
+      'आप हर महीने कितना खर्च करना चाहते हैं';
+
+  @override
+  String get lifeFreedomAssumptions => 'मान्यताएँ';
+
+  @override
+  String get lifeFreedomAssumptionMonthlyDca => 'मासिक DCA';
+
+  @override
+  String get lifeFreedomAssumptionExpectedReturn => 'अपेक्षित सालाना प्रतिफल';
+
+  @override
+  String get lifeFreedomAssumptionInflation => 'महँगाई';
+
+  @override
+  String get lifeFreedomAssumptionSafeWithdrawal => 'सुरक्षित निकासी';
+
+  @override
+  String get lifeFreedomAssumptionTargetCapital => 'लक्षित पूँजी';
+
+  @override
+  String get lifeFreedomDisclaimer =>
+      'यह अनुमान है, निवेश की सलाह नहीं। आप मान्यताओं में बदलाव करके मॉडल समायोजित कर सकते हैं।';
+
+  @override
+  String get lifeGratitudeTitle => 'आज की कृतज्ञता।';
+
+  @override
+  String get lifeGratitudePrompt => '“आज की 3 बातें...”';
+
+  @override
+  String get lifeGratitudeHint1 => 'पहली बात...';
+
+  @override
+  String get lifeGratitudeHint2 => 'दूसरी बात...';
+
+  @override
+  String get lifeGratitudeHint3 => 'तीसरी बात...';
+
+  @override
+  String get lifeGratitudeSkip => 'छोड़ें';
+
+  @override
+  String get lifeGratitudeSaved => 'आज की कृतज्ञता सहेजी गई।';
+
+  @override
+  String get lifeGratitudeLast7DaysPattern => 'पिछले 7 दिनों का पैटर्न';
+
+  @override
+  String get lifeVisionYear1 => 'आज से 1 साल बाद।';
+
+  @override
+  String get lifeVisionYear3 => 'आज से 3 साल बाद।';
+
+  @override
+  String get lifeVisionYear5 => 'आज से 5 साल बाद।';
+
+  @override
+  String get lifeVisionYear10 => 'आज से 10 साल बाद।';
+
+  @override
+  String get lifeVisionEdit => 'बदलें';
+
+  @override
+  String get lifeVisionChipFamily => '+ परिवार';
+
+  @override
+  String get lifeVisionChipPlace => '+ जगह';
+
+  @override
+  String get lifeVisionChipWork => '+ काम';
+
+  @override
+  String get lifeVisionChipHabit => '+ आदत';
+
+  @override
+  String get lifeVisionChipRelationship => '+ रिश्ता';
+
+  @override
+  String get lifeVisionFooter =>
+      'आपकी दूरदृष्टि आपके लक्ष्यों और तालमेल पैनल का आधार बनती है। लक्ष्यों का तालमेल देखें →';
+
+  @override
+  String get lifeProjectDetailHeader => 'परियोजना का विवरण';
+
+  @override
+  String get lifeProjectStatus => 'स्थिति';
+
+  @override
+  String get lifeProjectCompleted => 'पूरा हुआ';
+
+  @override
+  String get lifeProjectInProgress => 'जारी है';
+
+  @override
+  String get lifeProjectMilestones => 'पड़ाव';
+
+  @override
+  String get lifeProjectRequiredResources => 'ज़रूरी संसाधन';
+
+  @override
+  String get miscVehicleTopBarLabel => 'क्षेत्र · वाहन';
+
+  @override
+  String get miscVehicleHubChip => '+ ईंधन / सर्विस / टेम्पलेट';
+
+  @override
+  String get miscVehiclePillToday => 'आज';
+
+  @override
+  String get miscVehiclePillService => 'सर्विस';
+
+  @override
+  String get miscVehiclePillInsurance => 'बीमा';
+
+  @override
+  String get miscVehiclePillFuel => 'ईंधन';
+
+  @override
+  String get miscVehiclePillCost => 'लागत';
+
+  @override
+  String get miscVehiclePillVehicles => 'वाहन';
+
+  @override
+  String get miscVehicleHubSheetTitle => 'वाहन · जोड़ें';
+
+  @override
+  String get miscVehicleHubSheetSubtitle =>
+      'ईंधन, सर्विस, खर्च या रखरखाव का टेम्पलेट जोड़ें।';
+
+  @override
+  String get miscVehicleSectionQuickAdd => 'तुरंत जोड़ें';
+
+  @override
+  String get miscVehicleQuickFuelTitle => 'ईंधन भरवाना';
+
+  @override
+  String get miscVehicleQuickFuelSub => 'लीटर, कीमत, पंप';
+
+  @override
+  String get miscVehicleQuickServiceTitle => 'सर्विस रिकॉर्ड';
+
+  @override
+  String get miscVehicleQuickServiceSub => 'तेल, फ़िल्टर, पुर्ज़े';
+
+  @override
+  String get miscVehicleQuickExpenseTitle => 'खर्च';
+
+  @override
+  String get miscVehicleQuickExpenseSub => 'पार्किंग, टोल, बीमा';
+
+  @override
+  String get miscVehicleSectionTemplates => 'रखरखाव के टेम्पलेट';
+
+  @override
+  String get miscVehicleTplScheduleTitle => 'सर्विस का कार्यक्रम';
+
+  @override
+  String get miscVehicleTplScheduleSub => '10K/20K/40K/60K km · मानक';
+
+  @override
+  String get miscVehicleTplByFuelTitle => 'ईंधन के प्रकार के अनुसार';
+
+  @override
+  String get miscVehicleTplByFuelSub =>
+      'पेट्रोल, डीज़ल, हाइब्रिड/EV के लिए अलग';
+
+  @override
+  String get miscVehicleTplSeasonalTitle => 'मौसम की तैयारी';
+
+  @override
+  String get miscVehicleTplSeasonalSub => 'सर्दी (अक्टूबर) · गर्मी (मार्च)';
+
+  @override
+  String get miscVehicleKpiConsumption => 'खपत';
+
+  @override
+  String get miscVehicleKpiConsumptionSub => 'पिछले 30 दिनों का औसत';
+
+  @override
+  String get miscVehicleKpiThisMonth => 'इस महीने';
+
+  @override
+  String get miscVehicleKpiMonthly => 'मासिक';
+
+  @override
+  String get miscVehicleKpiMonthlySub => 'ईंधन + सर्विस';
+
+  @override
+  String get miscProgramsTopBarLabel => 'कार्यक्रम';
+
+  @override
+  String get miscProgramsHeroSubtitle =>
+      'कई दिनों की रूपरेखा, धीरे-धीरे बदलाव। किसी एक आदत से कहीं गहरा परिवर्तन।';
+
+  @override
+  String get miscSectionActive => 'सक्रिय';
+
+  @override
+  String get miscProgramUnknown => 'अज्ञात';
+
+  @override
+  String get miscProgramsSectionLibrary => 'लाइब्रेरी';
+
+  @override
+  String miscProgramDayCounter(Object currentDay, Object total) {
+    return 'दिन $currentDay / $total';
+  }
+
+  @override
+  String miscProgramDurationDays(Object days) {
+    return '$days दिन';
+  }
+
+  @override
+  String get miscProgramCtaActive => 'सक्रिय';
+
+  @override
+  String get miscProgramStart => 'कार्यक्रम शुरू करें';
+
+  @override
+  String miscProgramStartedSnack(Object name) {
+    return '✓ आपने “$name” कार्यक्रम शुरू किया';
+  }
+
+  @override
+  String miscLoadFailed(Object error) {
+    return 'लोड नहीं हो सका: $error';
+  }
+
+  @override
+  String get miscProgramDetailTopBarLabel => 'कार्यक्रम';
+
+  @override
+  String miscProgramDayProgressPill(
+    Object currentDay,
+    Object completed,
+    Object total,
+  ) {
+    return 'दिन $currentDay · $completed/$total';
+  }
+
+  @override
+  String miscProgramResumedSnack(Object name) {
+    return '“$name” फिर शुरू किया गया';
+  }
+
+  @override
+  String miscProgramDayDoneWithRoutines(Object day, Object count) {
+    return '✓ दिन $day पूरा हुआ · $count नई दिनचर्याएँ जोड़ी गईं';
+  }
+
+  @override
+  String miscProgramDayDone(Object day) {
+    return '✓ दिन $day पूरा हुआ';
+  }
+
+  @override
+  String miscProgramRestartedSnack(Object name) {
+    return '“$name” दोबारा शुरू किया गया';
+  }
+
+  @override
+  String miscProgramStartedSnackDetail(Object name) {
+    return '✓ आपने “$name” कार्यक्रम शुरू किया';
+  }
+
+  @override
+  String get miscProgramStartButton => 'कार्यक्रम शुरू करें';
+
+  @override
+  String get miscProgramSectionDays => 'दिन';
+
+  @override
+  String get miscProgramPauseButton => 'कार्यक्रम रोकें';
+
+  @override
+  String miscProgramPausedSnack(Object name) {
+    return '“$name” रोक दिया गया — जब चाहें फिर जारी रखें';
+  }
+
+  @override
+  String get miscProgramAbandonTitle => 'कार्यक्रम छोड़ें?';
+
+  @override
+  String miscProgramAbandonBody(Object name) {
+    return '“$name” रोक दिया जाएगा। आपकी प्रगति सहेजी जाती है और आप इसे कभी भी दोबारा शुरू कर सकते हैं।';
+  }
+
+  @override
+  String get miscCancel => 'रद्द करें';
+
+  @override
+  String get miscProgramAbandonConfirm => 'छोड़ें';
+
+  @override
+  String miscProgramStoppedSnack(Object name) {
+    return '“$name” रोक दिया गया';
+  }
+
+  @override
+  String get miscProgramAbandonFooter => 'कार्यक्रम छोड़ें';
+
+  @override
+  String miscProgramDayLabel(Object day) {
+    return 'दिन $day';
+  }
+
+  @override
+  String get miscProgramPausedBadge => 'रुका हुआ';
+
+  @override
+  String miscProgramPausedBannerBody(Object name) {
+    return '“$name” अभी रुका हुआ है। जब चाहें फिर जारी रखें — आप उसी दिन से आगे बढ़ेंगे जहाँ रुके थे, कोई दिन नहीं खोएगा।';
+  }
+
+  @override
+  String get miscProgramResumeButton => 'फिर शुरू करें';
+
+  @override
+  String miscProgramTodayDayBadge(Object day) {
+    return 'आज — दिन $day';
+  }
+
+  @override
+  String get miscProgramTodayDone => 'आज पूरा हुआ ✓';
+
+  @override
+  String get miscProgramCompleteToday => 'आज का दिन पूरा करें';
+
+  @override
+  String get miscProgramFinishedBadge => 'पूरे हुए';
+
+  @override
+  String miscProgramDaysCompleted(Object days) {
+    return '$days दिन पूरे हुए 🎉';
+  }
+
+  @override
+  String get miscProgramCreateOwnRoutine =>
+      'Smart Builder में अपनी दिनचर्या बनाएँ';
+
+  @override
+  String get miscProgramRestartButton => 'कार्यक्रम दोबारा शुरू करें';
+
+  @override
+  String miscProgramWeeklyLetterBadge(Object week) {
+    return 'सप्ताह $week · आपका पत्र';
+  }
+
+  @override
+  String get miscProgramLetterPreparing => 'आपका पत्र तैयार हो रहा है…';
+
+  @override
+  String get miscZRaporuTopBarLabel => 'जीवन · Z-Report';
+
+  @override
+  String miscZRaporuReportCount(Object count) {
+    return '$count रिपोर्ट';
+  }
+
+  @override
+  String get miscZRaporuTitle => 'दैनिक Z-Report';
+
+  @override
+  String get miscZRaporuSubtitle => '5 मिनट में अपने दिन का सार लिखें';
+
+  @override
+  String get miscZRaporuMicroTip =>
+      'अपनी दैनिक Z-Report की नियमितता बढ़ाएँ! आपने पिछले 7 दिनों में 4 रिपोर्ट भेजी हैं।';
+
+  @override
+  String get miscZRaporuRecording => 'रिकॉर्ड हो रहा है...';
+
+  @override
+  String get miscZRaporuTapToSpeak => 'बोलने के लिए टैप करें';
+
+  @override
+  String get miscZRaporuTextHint => 'या यहाँ लिखें...';
+
+  @override
+  String get miscZRaporuExtractFields => 'निकाली जाने वाली जानकारी के फ़ील्ड';
+
+  @override
+  String get miscZRaporuModuleHealth => 'स्वास्थ्य';
+
+  @override
+  String get miscZRaporuModuleFinance => 'वित्त';
+
+  @override
+  String get miscZRaporuModuleEducation => 'शिक्षा';
+
+  @override
+  String get miscZRaporuModuleLife => 'जीवन';
+
+  @override
+  String get miscZRaporuSubmit => 'मेरी रिपोर्ट जमा करें';
+
+  @override
+  String get miscZRaporuExtractedData => 'निकाला गया डेटा';
+
+  @override
+  String get miscZRaporuPreviousReports => 'पिछली रिपोर्ट';
+
+  @override
+  String miscZRaporuDataExtractedCount(Object count) {
+    return '$count डेटा बिंदु निकाले गए';
+  }
+
+  @override
+  String get miscZRaporuEnterTextOrRecord =>
+      'कृपया पाठ दर्ज करें या रिकॉर्ड करें';
+
+  @override
+  String get miscZRaporuProcessing => 'रिपोर्ट प्रोसेस हो रही है...';
+
+  @override
+  String get miscPaywallDisclaimerHeader => 'जानकारी';
+
+  @override
+  String get miscPaywallDisclaimerBody =>
+      'हर अवधि के अंत में सदस्यता अपने आप नवीनीकृत होती है; आप कभी भी रद्द कर सकते हैं। भुगतान App Store / Google Play से लिया जाता है। ';
+
+  @override
+  String get miscPaywallRightOfWithdrawal => 'अनुबंध से हटने का अधिकार';
+
+  @override
+  String get miscPaywallTermsOfUse => 'उपयोग की शर्तें';
+
+  @override
+  String get miscPaywallPrivacyNotice => 'गोपनीयता सूचना';
+
+  @override
+  String get miscPaywallFree => 'मुफ़्त';
+
+  @override
+  String get miscPaywallProductUnavailable =>
+      'चुना हुआ उत्पाद अभी स्टोर से नहीं मिल पा रहा है। कृपया कुछ सेकंड बाद फिर कोशिश करें।';
+
+  @override
+  String get miscPaywallPurchasePending =>
+      'आपकी खरीद की मंज़ूरी बाकी है। पुष्टि होने पर आपको सूचित किया जाएगा।';
+
+  @override
+  String miscPaywallRestoreFailed(Object error) {
+    return 'बहाली विफल रही: $error';
+  }
+
+  @override
+  String miscPaywallPurchaseFailed(Object error) {
+    return 'खरीद विफल रही: $error';
+  }
+
+  @override
+  String miscPaywallLockedTitle(Object domain) {
+    return '$domain एक Premium सुविधा है';
+  }
+
+  @override
+  String get miscPaywallLockedBody =>
+      'सभी क्षेत्रों को खोलने और उन्नत विश्लेषण इस्तेमाल करने के लिए सदस्यता शुरू करें।';
+
+  @override
+  String get miscPaywallUpgrade => 'अपग्रेड करें';
+
+  @override
+  String get miscWeeklyTopBarLabel => 'जीवन · चिंतन';
+
+  @override
+  String get miscWeeklyTitle => 'Z-Report';
+
+  @override
+  String get miscWeeklySectionEssence => 'इस सप्ताह का सार';
+
+  @override
+  String get miscWeeklyAiRoleTag => 'चिंतन · AI';
+
+  @override
+  String get miscWeeklySectionRetreat => 'साप्ताहिक चिंतन';
+
+  @override
+  String get miscErrorStateTitle => 'कुछ गड़बड़ हुई';
+
+  @override
+  String get onboardingConsentDialogTitle => 'आखिरी पुष्टियाँ';
+
+  @override
+  String get onboardingConsentIntro =>
+      'LifeOS शुरू करने से पहले हमें ये पुष्टियाँ चाहिए:';
+
+  @override
+  String get onboardingConsentPrivacyTitle =>
+      'मैंने गोपनीयता नीति पढ़ ली है और इसे स्वीकार करता/करती हूँ';
+
+  @override
+  String get onboardingConsentPrivacyLink => 'गोपनीयता नीति पढ़ें';
+
+  @override
+  String get onboardingConsentTermsTitle =>
+      'मैं उपयोग की शर्तें स्वीकार करता/करती हूँ';
+
+  @override
+  String get onboardingConsentTermsLink => 'शर्तें पढ़ें';
+
+  @override
+  String get onboardingConsentAiTitle =>
+      'AI सुविधाएँ चालू करें (सवाल Google Gemini को भेजे जाते हैं)';
+
+  @override
+  String get onboardingConsentAiHint =>
+      'आपके पिछले डेटा का इस्तेमाल AI को प्रशिक्षित करने में नहीं होता। आप बाद में मैं → गोपनीयता से इसे बंद कर सकते हैं।';
+
+  @override
+  String get onboardingConsentSyncTitle => 'क्लाउड सिंक (वैकल्पिक)';
+
+  @override
+  String get onboardingConsentSyncHint =>
+      'अलग-अलग डिवाइस के बीच सिंक करने के लिए। चाहें तो इसे बंद रखें।';
+
+  @override
+  String get onboardingConsentCancelButton => 'रद्द करें';
+
+  @override
+  String get onboardingConsentConfirmButton => 'पुष्टि करें और शुरू करें';
+
+  @override
+  String get onboardingRecoTopBar => 'आपके लिए सुझाया गया';
+
+  @override
+  String get onboardingRecoTitle => 'कहाँ से शुरू करें?';
+
+  @override
+  String get onboardingRecoSubtitle =>
+      'एक क्षेत्र चुनें — मैं वैज्ञानिक आधार वाला शुरुआती समूह सुझाऊँगा।';
+
+  @override
+  String get onboardingRecoFocusSleep => 'बेहतर नींद';
+
+  @override
+  String get onboardingRecoFocusFitness => 'गतिविधि';
+
+  @override
+  String get onboardingRecoFocusMind => 'मन / तनाव';
+
+  @override
+  String get onboardingRecoFocusLearning => 'सीखना / एकाग्रता';
+
+  @override
+  String get onboardingRecoFocusNutrition => 'पोषण';
+
+  @override
+  String get onboardingRecoFocusNewHabit => 'नई आदत';
+
+  @override
+  String get onboardingRecoSeededNote =>
+      'शुरुआती सवालों के आपके जवाबों से चुना गया — चाहें तो बदलें।';
+
+  @override
+  String get onboardingRecoDailyTimeLabel => 'रोज़ का समय';
+
+  @override
+  String get onboardingRecoTimeLow => 'थोड़ा · 5 मिनट';
+
+  @override
+  String get onboardingRecoTimeMedium => 'मध्यम · 15 मिनट';
+
+  @override
+  String get onboardingRecoTimeHigh => 'भरपूर · 45 मिनट';
+
+  @override
+  String get onboardingRecoStructureTitle => 'मुझे मार्गदर्शित कार्यक्रम चाहिए';
+
+  @override
+  String get onboardingRecoStructureSubtitle =>
+      'कई दिनों की कदम-दर-कदम यात्रा जोड़ता है।';
+
+  @override
+  String get onboardingRecoForYouLabel => 'आपके लिए';
+
+  @override
+  String get onboardingRecoProgramLabel => 'कार्यक्रम';
+
+  @override
+  String get onboardingRecoProgramSubtitle => 'मार्गदर्शित यात्रा';
+
+  @override
+  String get onboardingRecoRoutinesLabel => 'दिनचर्याएँ';
+
+  @override
+  String get onboardingRecoAddAllButton => 'सभी जोड़ें';
+
+  @override
+  String get onboardingRecoSkip => 'अभी छोड़ें';
+
+  @override
+  String get onboardingPersonaHeaderLabel => 'पहचान का चुनाव';
+
+  @override
+  String get onboardingPersonaTitle => 'आप कौन हैं?';
+
+  @override
+  String get onboardingPersonaSubtitle =>
+      'आपके चुनाव से LifeOS आपके अनुसार बनता है — डैशबोर्ड, शुरुआती लक्ष्य और AI के सुझाव उसी के हिसाब से ढलते हैं।';
+
+  @override
+  String get onboardingPersonaConfirmEmpty => 'एक पहचान चुनें';
+
+  @override
+  String get onboardingPersonaConfirmSelected => 'मेरी पहचान की पुष्टि करें →';
+
+  @override
+  String get onboardingPersonaAthleteTitle => 'खिलाड़ी';
+
+  @override
+  String get onboardingPersonaAthleteTagline => 'प्रदर्शन, रिकवरी, प्रशिक्षण';
+
+  @override
+  String get onboardingPersonaProfessionalTitle => 'पेशेवर';
+
+  @override
+  String get onboardingPersonaProfessionalTagline => 'उत्पादकता, वित्त, संतुलन';
+
+  @override
+  String get onboardingPersonaStudentTitle => 'विद्यार्थी';
+
+  @override
+  String get onboardingPersonaStudentTagline => 'पढ़ाई, फ़्लैशकार्ड, एकाग्रता';
+
+  @override
+  String get onboardingPersonaParentTitle => 'अभिभावक';
+
+  @override
+  String get onboardingPersonaParentTagline => 'परिवार, दिनचर्या, योजना';
+
+  @override
+  String get onboardingPersonaRetireeTitle => 'सेवानिवृत्त';
+
+  @override
+  String get onboardingPersonaRetireeTagline => 'स्वास्थ्य, सामाजिक जीवन, शौक';
+
+  @override
+  String get onboardingPersonaEntrepreneurTitle => 'उद्यमी';
+
+  @override
+  String get onboardingPersonaEntrepreneurTagline => 'OKR, माप, विकास';
+
+  @override
+  String get onboardingPersonaCustomTitle => 'मनमुताबिक';
+
+  @override
+  String get onboardingPersonaCustomTagline =>
+      'सभी डैशबोर्ड चालू, खुद सेटअप करें';
+
+  @override
+  String get onboardingHealthAppBarTitle => 'स्वास्थ्य प्रोफ़ाइल';
+
+  @override
+  String get onboardingHealthStep1Title => 'बुनियादी जानकारी';
+
+  @override
+  String get onboardingHealthStep1Desc =>
+      'आपके BMR और TDEE की सटीक गणना के लिए ये जानकारी चाहिए।';
+
+  @override
+  String get onboardingHealthFillAllError => 'कृपया सभी फ़ील्ड भरें';
+
+  @override
+  String get onboardingHealthGenderMale => 'पुरुष';
+
+  @override
+  String get onboardingHealthGenderFemale => 'महिला';
+
+  @override
+  String get onboardingHealthFieldAge => 'उम्र';
+
+  @override
+  String get onboardingHealthFieldHeight => 'कद';
+
+  @override
+  String get onboardingHealthFieldWeight => 'वज़न';
+
+  @override
+  String get onboardingHealthStep2Title => 'चिकित्सा इतिहास';
+
+  @override
+  String get onboardingHealthStep2Desc =>
+      'कोई मौजूदा स्वास्थ्य स्थिति, एलर्जी या दवा?';
+
+  @override
+  String get onboardingHealthAddMedicalItem =>
+      'चिकित्सा संबंधी जानकारी जोड़ें (वैकल्पिक)';
+
+  @override
+  String get onboardingHealthStep3Title => 'मुख्य लक्ष्य';
+
+  @override
+  String get onboardingHealthStep3Desc => 'आप क्या हासिल करना चाहते हैं?';
+
+  @override
+  String get onboardingHealthGoalCut => 'शरीर की चर्बी घटाना';
+
+  @override
+  String get onboardingHealthGoalBulk => 'शरीर का वज़न बढ़ाना';
+
+  @override
+  String get onboardingHealthGoalMaintain => 'बनाए रखना';
+
+  @override
+  String get onboardingHealthGoalRecomp => 'चर्बी घटाना और मांसपेशियाँ बढ़ाना';
+
+  @override
+  String get onboardingHealthStep4Title => 'गतिविधि का स्तर';
+
+  @override
+  String get onboardingHealthStep4Desc => 'औसतन आप कितने सक्रिय रहते हैं?';
+
+  @override
+  String get onboardingHealthActivitySedentary => 'कम गतिविधि (1.2)';
+
+  @override
+  String get onboardingHealthActivityLight => 'हल्की गतिविधि (1.375)';
+
+  @override
+  String get onboardingHealthActivityModerate => 'मध्यम गतिविधि (1.55)';
+
+  @override
+  String get onboardingHealthActivityActive => 'सक्रिय (1.725)';
+
+  @override
+  String get onboardingHealthStep5Title => 'खानपान की पसंद';
+
+  @override
+  String get onboardingHealthStep5Desc =>
+      'आप अपने मैक्रोपोषक तत्वों का बँटवारा कैसे पसंद करते हैं?';
+
+  @override
+  String get onboardingHealthDietBalanced => 'संतुलित';
+
+  @override
+  String get onboardingHealthDietHighProtein => 'अधिक प्रोटीन';
+
+  @override
+  String get onboardingHealthDietLowCarb => 'कम कार्बोहाइड्रेट';
+
+  @override
+  String get onboardingHealthStep6Title => 'व्यायाम की रूपरेखा';
+
+  @override
+  String get onboardingHealthStep6Desc =>
+      'सप्ताह में अलग-अलग व्यायाम का बँटवारा तय करें।';
+
+  @override
+  String get onboardingHealthStep6Placeholder =>
+      'व्यायाम विभाजन का मसौदा... अभी आगे पर टैप करें।';
+
+  @override
+  String get onboardingHealthStep7Title => 'व्यायाम बनाने का साधन';
+
+  @override
+  String get onboardingHealthStep7Desc => 'हर दिन के लिए अपने व्यायाम चुनें।';
+
+  @override
+  String get onboardingHealthStep7Placeholder =>
+      'अपनी दिनचर्या बनाएँ... कार्डियो पर जाने के लिए आगे पर टैप करें';
+
+  @override
+  String get onboardingHealthStep8Title => 'कार्डियो लक्ष्य';
+
+  @override
+  String get onboardingHealthStep8Desc => 'सप्ताह के लक्ष्य मिनट।';
+
+  @override
+  String get onboardingHealthFieldMinPerWeek => 'मिनट / सप्ताह';
+
+  @override
+  String get onboardingHealthStep9Title => 'पानी का लक्ष्य';
+
+  @override
+  String get onboardingHealthStep9Desc =>
+      'हम शरीर के हर kg वज़न के लिए 35 ml की सलाह देते हैं।';
+
+  @override
+  String get onboardingHealthFieldMlPerDay => 'ml / दिन';
+
+  @override
+  String get onboardingHealthStep10Title => 'नींद का लक्ष्य';
+
+  @override
+  String get onboardingHealthStep10Desc => 'हर रात 7–9 घंटे का लक्ष्य रखें।';
+
+  @override
+  String get onboardingHealthFieldHours => 'घंटे';
+
+  @override
+  String get onboardingHealthStep11Title => 'समीक्षा करें और योजना बनाएँ';
+
+  @override
+  String get onboardingHealthStep11Desc =>
+      'ये आपके गणना किए गए शुरुआती मान हैं।';
+
+  @override
+  String get onboardingHealthSummaryGoal => 'लक्ष्य';
+
+  @override
+  String get onboardingHealthSummaryTargetCalories => 'लक्षित कैलोरी';
+
+  @override
+  String get onboardingHealthSummaryProtein => 'प्रोटीन';
+
+  @override
+  String get onboardingHealthSummaryFat => 'वसा';
+
+  @override
+  String get onboardingHealthSummaryCarbs => 'कार्बोहाइड्रेट';
+
+  @override
+  String get onboardingHealthSubmitBuilding => 'तैयार हो रहा है...';
+
+  @override
+  String get onboardingHealthSubmitButton => 'सेटअप पूरा करें';
+
+  @override
+  String get onboardingWizardBack => 'पीछे';
+
+  @override
+  String get onboardingFinanceAppBarTitle => 'वित्त का सेटअप';
+
+  @override
+  String get onboardingFinanceSkip => 'छोड़ें';
+
+  @override
+  String get onboardingFinanceStep1Title => 'आय का प्रकार';
+
+  @override
+  String get onboardingFinanceStep1Subtitle => 'आपकी मुख्य आय कैसे होती है?';
+
+  @override
+  String get onboardingFinanceIncomeSalary => 'वेतन';
+
+  @override
+  String get onboardingFinanceIncomeSelfEmployed => 'स्वरोज़गार';
+
+  @override
+  String get onboardingFinanceIncomeMixed => 'मिश्रित';
+
+  @override
+  String get onboardingFinancePayFreqLabel => 'भुगतान की आवृत्ति';
+
+  @override
+  String get onboardingFinancePayWeekly => 'साप्ताहिक';
+
+  @override
+  String get onboardingFinancePayBiweekly => 'हर दो सप्ताह में';
+
+  @override
+  String get onboardingFinancePayMonthly => 'मासिक';
+
+  @override
+  String get onboardingFinanceStep2Title => 'मासिक आँकड़े';
+
+  @override
+  String get onboardingFinanceStep2Subtitle =>
+      'अपनी मासिक राशियों का अनुमान दर्ज करें।';
+
+  @override
+  String get onboardingFinanceFieldMonthlyIncome => 'मासिक आय';
+
+  @override
+  String get onboardingFinanceFieldMonthlyFixedExpense => 'मासिक नियत खर्च';
+
+  @override
+  String get onboardingFinanceDailyNetBudget => 'रोज़ का शुद्ध बजट';
+
+  @override
+  String get onboardingFinanceStep3Title => 'देय ज़िम्मेदारियाँ';
+
+  @override
+  String get onboardingFinanceStep3Subtitle =>
+      'क्या आपके ऊपर कोई कर्ज़ या नियमित देय ज़िम्मेदारी है?';
+
+  @override
+  String get onboardingFinanceDebtNo => 'कोई कर्ज़ नहीं';
+
+  @override
+  String get onboardingFinanceDebtYes => 'कर्ज़ है';
+
+  @override
+  String get onboardingFinanceObligationLabel => 'देय ज़िम्मेदारियों का स्तर';
+
+  @override
+  String get onboardingFinanceLevelLow => 'कम';
+
+  @override
+  String get onboardingFinanceLevelMedium => 'मध्यम';
+
+  @override
+  String get onboardingFinanceLevelHigh => 'ज़्यादा';
+
+  @override
+  String get onboardingFinanceStep4Title => 'जोखिम प्रोफ़ाइल';
+
+  @override
+  String get onboardingFinanceStep4Subtitle =>
+      'निवेश में जोखिम लेने को लेकर आप कितने सहज हैं?';
+
+  @override
+  String get onboardingFinanceRiskConservative => 'सावधानी वाला';
+
+  @override
+  String get onboardingFinanceRiskBalanced => 'संतुलित';
+
+  @override
+  String get onboardingFinanceRiskAggressive => 'अधिक जोखिम वाला';
+
+  @override
+  String get onboardingFinanceHorizonLabel => 'निवेश की अवधि';
+
+  @override
+  String get onboardingFinanceHorizonShort => 'छोटी (< 2 वर्ष)';
+
+  @override
+  String get onboardingFinanceHorizonMedium => 'मध्यम (2–5 वर्ष)';
+
+  @override
+  String get onboardingFinanceHorizonLong => 'लंबी (5+ वर्ष)';
+
+  @override
+  String get onboardingFinanceStep5Title => 'पोर्टफ़ोलियो';
+
+  @override
+  String get onboardingFinanceStep5Subtitle =>
+      'चाहें तो अपनी मौजूदा संपत्तियाँ जोड़ें। आप यह चरण छोड़ सकते हैं।';
+
+  @override
+  String get onboardingFinanceAddAsset => 'संपत्ति जोड़ें';
+
+  @override
+  String get onboardingFinanceStep6Title => 'बचत के लक्ष्य';
+
+  @override
+  String get onboardingFinanceStep6Subtitle => 'अपने वित्तीय लक्ष्य तय करें।';
+
+  @override
+  String get onboardingFinanceSavingsRate => 'बचत की दर';
+
+  @override
+  String get onboardingFinanceEmergencyFund => 'आपातकालीन निधि';
+
+  @override
+  String get onboardingFinanceMonthlySavings => 'मासिक बचत';
+
+  @override
+  String get onboardingFinanceEmergencyFundTarget => 'आपातकालीन निधि का लक्ष्य';
+
+  @override
+  String get onboardingFinanceStep7Title => 'समीक्षा करें और बनाएँ';
+
+  @override
+  String get onboardingFinanceStep7Subtitle => 'आपका वित्तीय परिवेश तैयार है।';
+
+  @override
+  String get onboardingFinanceSubmitButton => 'सेटअप पूरा करें';
+
+  @override
+  String get onboardingFinanceSummaryIncomeType => 'आय का प्रकार';
+
+  @override
+  String get onboardingFinanceSummaryPayFreq => 'भुगतान की आवृत्ति';
+
+  @override
+  String get onboardingFinanceSummaryFixedExpense => 'नियत खर्च';
+
+  @override
+  String get onboardingFinanceSummaryRiskProfile => 'जोखिम प्रोफ़ाइल';
+
+  @override
+  String get onboardingFinanceSummaryHorizon => 'समयावधि';
+
+  @override
+  String get onboardingFinanceSummaryAssets => 'संपत्तियाँ';
+
+  @override
+  String get onboardingFinanceSummaryTargetSavings => 'लक्षित बचत';
+
+  @override
+  String get onboardingFinanceAddAssetDialogTitle => 'संपत्ति जोड़ें';
+
+  @override
+  String get onboardingFinanceAssetFieldType => 'प्रकार';
+
+  @override
+  String get onboardingFinanceAssetFieldName => 'नाम (वैकल्पिक)';
+
+  @override
+  String get onboardingFinanceDialogCancel => 'रद्द करें';
+
+  @override
+  String get onboardingFinanceDialogAdd => 'जोड़ें';
+
+  @override
+  String get routinesTopBarTitle => 'मेरी दिनचर्याएँ';
+
+  @override
+  String get routinesNewFab => 'नई दिनचर्या';
+
+  @override
+  String get routinesModuleAll => 'सभी';
+
+  @override
+  String get routinesModuleHealth => 'स्वास्थ्य';
+
+  @override
+  String get routinesModuleLife => 'जीवन';
+
+  @override
+  String get routinesModuleEducation => 'शिक्षा';
+
+  @override
+  String get routinesModuleFinance => 'वित्त';
+
+  @override
+  String get routinesActiveHeading => 'सक्रिय दिनचर्याएँ';
+
+  @override
+  String get routinesSearchHint => 'दिनचर्याएँ खोजें…';
+
+  @override
+  String get routinesNoFilterMatch => 'फ़िल्टर से कोई दिनचर्या मेल नहीं खाती';
+
+  @override
+  String get routinesEmptyTitle => 'आपकी अभी कोई दिनचर्या नहीं है';
+
+  @override
+  String get routinesEmptySubtitle =>
+      'टेम्पलेट लाइब्रेरी से चुनें या शुरुआत से अपनी दिनचर्या बनाएँ।';
+
+  @override
+  String get routinesBrowseTemplates => 'टेम्पलेट देखें';
+
+  @override
+  String get routinesDeleteDialogTitle => 'दिनचर्या मिटाएँ?';
+
+  @override
+  String get routinesCancel => 'रद्द करें';
+
+  @override
+  String get routinesDelete => 'मिटाएँ';
+
+  @override
+  String get routinesGentleStreakTooltip =>
+      'लचीला सिलसिला: 1 बार छोड़ सकते हैं';
+
+  @override
+  String get routinesCompleteTodayTooltip => 'आज का दिन पूरा करें';
+
+  @override
+  String get routinesDetailTopBarTitle => 'दिनचर्या';
+
+  @override
+  String get routinesPillCritical => 'अत्यंत महत्वपूर्ण';
+
+  @override
+  String get routinesPillGentleStreak => 'लचीला सिलसिला';
+
+  @override
+  String get routinesPillStrictStreak => 'सख्त सिलसिला';
+
+  @override
+  String get routinesHeatmapSectionLabel => 'पिछले 12 सप्ताह';
+
+  @override
+  String get routinesConsistencySectionLabel => 'निरंतरता · 7 दिनों का औसत';
+
+  @override
+  String get routinesEditButton => 'बदलें';
+
+  @override
+  String get routinesCompleteTodayButton => 'आज का दिन पूरा करें';
+
+  @override
+  String get routinesDeleteRoutineButton => 'दिनचर्या मिटाएँ';
+
+  @override
+  String get routinesTemplateSourceLabel => 'टेम्पलेट का स्रोत';
+
+  @override
+  String get routinesIdentityLabel => 'पहचान · क्यों';
+
+  @override
+  String get routinesNotesLabel => 'नोट';
+
+  @override
+  String get routinesConsistencyChartEmpty =>
+      'कुछ दिन पूरे करने पर आपकी निरंतरता का ग्राफ़ यहाँ दिखेगा।';
+
+  @override
+  String get routinesBuilderEditTopBar => 'बदलें';
+
+  @override
+  String get routinesBuilderNewTopBar => 'नई दिनचर्या';
+
+  @override
+  String get routinesBuilderEditHeading => 'दिनचर्या बदलें';
+
+  @override
+  String get routinesBuilderNewHeading => 'शुरुआत से दिनचर्या';
+
+  @override
+  String get routinesBuilderEditSubtitle =>
+      'इस दिनचर्या के फ़ील्ड अपडेट करें। पिछले पूरे किए दिन सुरक्षित रहते हैं।';
+
+  @override
+  String get routinesBuilderNewSubtitle =>
+      'टेम्पलेट की जगह अपनी दिनचर्या जोड़ें। सब एक स्क्रीन पर।';
+
+  @override
+  String get routinesBuilderNameLabel => 'नाम';
+
+  @override
+  String get routinesBuilderNameHint => 'जैसे सुबह 10 मिनट ध्यान';
+
+  @override
+  String get routinesBuilderIdentityLabel => 'पहचान · क्यों (वैकल्पिक)';
+
+  @override
+  String get routinesBuilderIdentityHelp =>
+      'यह दिनचर्या आपको कैसा व्यक्ति बनाती है? पहचान पर आधारित आदतें ज़्यादा समय टिकती हैं।';
+
+  @override
+  String get routinesBuilderIdentityHint =>
+      'जैसे मैं स्वस्थ और अनुशासित व्यक्ति बनना चाहता हूँ';
+
+  @override
+  String get routinesBuilderTrackTypeLabel => 'आप इसे कैसे ट्रैक करते हैं?';
+
+  @override
+  String get routinesKindCheckbox => 'चेक करें';
+
+  @override
+  String get routinesKindQuantity => 'गिनती';
+
+  @override
+  String get routinesKindDuration => 'अवधि (मिनट)';
+
+  @override
+  String get routinesKindTargetByDate => 'तारीख के अनुसार';
+
+  @override
+  String get routinesKindAvoid => 'छोड़ें';
+
+  @override
+  String get routinesHealthSourceSteps => 'कदम';
+
+  @override
+  String get routinesHealthSourceSleep => 'नींद';
+
+  @override
+  String get routinesHealthSourceWorkout => 'व्यायाम';
+
+  @override
+  String get routinesModuleLifeChip => 'जीवन';
+
+  @override
+  String get routinesWeekdayMon => 'सोम';
+
+  @override
+  String get routinesWeekdayTue => 'मंगल';
+
+  @override
+  String get routinesWeekdayWed => 'बुध';
+
+  @override
+  String get routinesWeekdayThu => 'गुरु';
+
+  @override
+  String get routinesWeekdayFri => 'शुक्र';
+
+  @override
+  String get routinesWeekdaySat => 'शनि';
+
+  @override
+  String get routinesWeekdaySun => 'रवि';
+
+  @override
+  String get routinesBuilderNotFoundSnack => 'दिनचर्या नहीं मिली';
+
+  @override
+  String get routinesBuilderNameRequiredSnack => 'दिनचर्या का नाम ज़रूरी है';
+
+  @override
+  String get routinesBuilderPickDaySnack => 'कम से कम एक दिन चुनें';
+
+  @override
+  String get routinesAvoidExplainer =>
+      'छोड़ने की दिनचर्या: आप किसी ऐसे काम से बचते हैं जो नहीं करना चाहते (शराब, स्क्रीन, धूम्रपान…)। हर परहेज़ वाला दिन चिह्नित करें — आपका सिलसिला “परहेज़ वाले दिनों” की गिनती करता है।';
+
+  @override
+  String get routinesTargetHint3 => 'लक्ष्य (जैसे 3)';
+
+  @override
+  String get routinesUnitHintGlass => 'इकाई (जैसे गिलास)';
+
+  @override
+  String get routinesDurationHint20 => 'मिनटों में अवधि (जैसे 20)';
+
+  @override
+  String get routinesTargetHint5 => 'लक्ष्य (जैसे 5)';
+
+  @override
+  String get routinesUnitHintKg => 'इकाई (जैसे kg)';
+
+  @override
+  String get routinesPickEndDate => 'समाप्ति की तारीख चुनें';
+
+  @override
+  String get routinesHealthAutoLabel =>
+      'स्वास्थ्य डेटा से अपने आप पूरा करें (वैकल्पिक)';
+
+  @override
+  String get routinesHealthStepsExplainer =>
+      'रोज़ के कदम 7,000 से अधिक होते ही Apple Health / Health Connect इस दिनचर्या को अपने आप पूरा चिह्नित करता है। अनुमति डिवाइस पर माँगी जाती है।';
+
+  @override
+  String get routinesHealthSleepExplainer =>
+      'रात की नींद 6 घंटे (360 मिनट) से अधिक होते ही यह दिनचर्या अपने आप पूरी होती है। अनुमति डिवाइस पर माँगी जाती है।';
+
+  @override
+  String get routinesHealthWorkoutExplainer =>
+      'उस दिन व्यायाम का रिकॉर्ड मिलने पर यह दिनचर्या अपने आप पूरी होती है। अनुमति डिवाइस पर माँगी जाती है।';
+
+  @override
+  String get routinesAreaLabel => 'कौन-सा क्षेत्र?';
+
+  @override
+  String get routinesFrequencyLabel => 'आवृत्ति';
+
+  @override
+  String get routinesFreqDailySegment => 'हर दिन';
+
+  @override
+  String get routinesFreqSpecificDaysSegment => 'चुने हुए दिन';
+
+  @override
+  String get routinesDescriptionLabel => 'विवरण (वैकल्पिक)';
+
+  @override
+  String get routinesDescriptionHint => 'जैसे हर दिन जागने के तुरंत बाद';
+
+  @override
+  String get routinesReminderLabel => 'याद दिलाना';
+
+  @override
+  String get routinesReminderNone => 'कोई रिमाइंडर नहीं (जोड़ें)';
+
+  @override
+  String routinesReminderSuggestion(Object time) {
+    return 'आप आम तौर पर $time के आसपास दर्ज करते हैं';
+  }
+
+  @override
+  String get routinesReminderUseSuggestion => 'इस्तेमाल करें';
+
+  @override
+  String get routinesReminderComingSoon =>
+      'सूचना प्रणाली आने वाले अपडेट में आएगी; अभी इसे केवल सहेजा जाता है।';
+
+  @override
+  String get routinesCriticalLabel => 'अत्यंत महत्वपूर्ण दिनचर्या';
+
+  @override
+  String get routinesCriticalSub =>
+      'इस दिनचर्या को छोड़ने पर दिन को “आधा पूरा” स्कोर मिलता है';
+
+  @override
+  String get routinesGentleStreakLabel => 'लचीला सिलसिला';
+
+  @override
+  String get routinesGentleStreakSub =>
+      'चालू: 1 बार छोड़ सकते हैं। बंद: सख्त — एक चूक से सिलसिला रीसेट हो जाता है।';
+
+  @override
+  String get routinesSaveChangesButton => 'बदलाव सहेजें';
+
+  @override
+  String get routinesSaveRoutineButton => 'दिनचर्या सहेजें';
+
+  @override
+  String get routinesNotifTrackerComingSoon =>
+      'सूचनाएँ और ट्रैकर से जोड़ना आने वाले अपडेट में उपलब्ध होगा।';
+
+  @override
+  String get routinesInsightsTopBar => 'विश्लेषण';
+
+  @override
+  String get routinesInsightsEmpty =>
+      'अभी कोई दिनचर्या नहीं है। कुछ दिनचर्याएँ जोड़ने और पूरी करने पर आपके विश्लेषण यहाँ दिखेंगे।';
+
+  @override
+  String get routinesInsightsHeading => 'दिनचर्या का विश्लेषण';
+
+  @override
+  String get routinesStatActive => 'सक्रिय दिनचर्याएँ';
+
+  @override
+  String get routinesStatTotalCompletions => 'कुल बार पूरा किया';
+
+  @override
+  String get routinesStatLast30 => 'पिछले 30 दिन';
+
+  @override
+  String get routinesStatConsistency => 'निरंतरता';
+
+  @override
+  String get routinesInsightMostConsistent => 'सबसे नियमित';
+
+  @override
+  String get routinesInsightStrongestWeekday => 'आपका सबसे मज़बूत दिन';
+
+  @override
+  String get routinesModuleBreakdownLabel => 'मॉड्यूल के अनुसार विवरण';
+
+  @override
+  String get routinesHealthSectionLabel => 'स्वास्थ्य';
+
+  @override
+  String get routinesHealthSyncDescription =>
+      'Apple Health / Health Connect से कदम, नींद और व्यायाम का डेटा पढ़कर मेल खाने वाली दिनचर्याएँ अपने आप पूरी करता है। अनुमति डिवाइस पर माँगी जाती है।';
+
+  @override
+  String get routinesHealthSyncFailed =>
+      'स्वास्थ्य डेटा नहीं पढ़ा जा सका — डिवाइस पर अनुमति चाहिए।';
+
+  @override
+  String get routinesHealthSyncNoMatch =>
+      'पूरा करने के लिए मेल खाता स्वास्थ्य डेटा नहीं मिला।';
+
+  @override
+  String get routinesHealthSyncBusy => 'सिंक हो रहा है…';
+
+  @override
+  String get routinesHealthSyncButton => 'स्वास्थ्य डेटा से सिंक करें';
+
+  @override
+  String get routinesValueCheckInEnterValue => 'आज का मान दर्ज करें';
+
+  @override
+  String get routinesValueCheckInValueHint => 'मान';
+
+  @override
+  String get routinesValueCheckInNoteHint => 'नोट (वैकल्पिक)';
+
+  @override
+  String get routinesValueCheckInInvalidNumber => 'मान्य संख्या दर्ज करें';
+
+  @override
+  String get routinesValueCheckInCancel => 'रद्द करें';
+
+  @override
+  String get routinesSaveButton => 'सहेजें';
+
+  @override
+  String get routinesTodaySectionLabel => 'मेरी दिनचर्याएँ';
+
+  @override
+  String get routinesTodaySeeAll => 'सभी देखें';
+
+  @override
+  String get routinesTodayEmptyTitle => 'आपकी अभी कोई दिनचर्या नहीं है';
+
+  @override
+  String get routinesTodayEmptySubtitle =>
+      'टेम्पलेट लाइब्रेरी से चुनें या अपनी दिनचर्या बनाएँ';
+
+  @override
+  String get routinesTodayGentleStreakTooltip => 'लचीला सिलसिला';
+
+  @override
+  String get routinesTodayCompleteTooltip => 'पूरा करें';
+
+  @override
+  String get routinesMonthJan => 'जन.';
+
+  @override
+  String get routinesMonthFeb => 'फ़र.';
+
+  @override
+  String get routinesMonthMar => 'मार्च';
+
+  @override
+  String get routinesMonthApr => 'अप्रै.';
+
+  @override
+  String get routinesMonthMay => 'मई';
+
+  @override
+  String get routinesMonthJun => 'जून';
+
+  @override
+  String get routinesMonthJul => 'जुल.';
+
+  @override
+  String get routinesMonthAug => 'अग.';
+
+  @override
+  String get routinesMonthSep => 'सितं.';
+
+  @override
+  String get routinesMonthOct => 'अक्टू.';
+
+  @override
+  String get routinesMonthNov => 'नवं.';
+
+  @override
+  String get routinesMonthDec => 'दिसं.';
+
+  @override
+  String get settingsTopBarTitle => 'सेटिंग';
+
+  @override
+  String get settingsHeroTitle => 'मैं।';
+
+  @override
+  String get settingsSectionProfile => 'प्रोफ़ाइल';
+
+  @override
+  String get settingsRowIdentityTitle => 'आपकी पहचान';
+
+  @override
+  String get settingsRowIdentitySub => 'शारीरिक माप, लक्ष्य, सोने का समय';
+
+  @override
+  String get settingsRowArchivedCategoriesTitle => 'संग्रहित श्रेणियाँ';
+
+  @override
+  String get settingsRowArchivedCategoriesSub =>
+      'संग्रहित की गई चीज़ें देखें और बहाल करें';
+
+  @override
+  String get settingsRowMentorPersonaTitle => 'मार्गदर्शक का व्यक्तित्व';
+
+  @override
+  String get settingsRowMentorPersonaSub => 'AI कोच की बातचीत का लहजा चुनें';
+
+  @override
+  String get settingsRowAiMemoryTitle => 'AI की याददाश्त';
+
+  @override
+  String get settingsRowAiMemorySub =>
+      'AI को आपके बारे में याद रहने वाली बातें';
+
+  @override
+  String get settingsRowRoutinesTitle => 'मेरी दिनचर्याएँ';
+
+  @override
+  String get settingsRowRoutinesSub =>
+      'सक्रिय दिनचर्याएँ देखें, पूरी करें और बदलें';
+
+  @override
+  String get settingsRowInsightsTitle => 'विश्लेषण';
+
+  @override
+  String get settingsRowInsightsSub =>
+      'निरंतरता, सबसे नियमित दिनचर्या, मॉड्यूल के अनुसार विवरण';
+
+  @override
+  String get settingsRowBrainSetupTitle => 'ब्रेन सेटअप';
+
+  @override
+  String get settingsRowBrainSetupSub =>
+      'स्वास्थ्य प्रोफ़ाइल + मौजूदा/मनचाहा व्यक्तित्व + लक्ष्यों से ब्रेन को शुरुआती जानकारी दें';
+
+  @override
+  String get settingsRowBrainInsightsTitle => 'ब्रेन का विश्लेषण';
+
+  @override
+  String get settingsRowBrainInsightsSub =>
+      'अलग-अलग क्षेत्रों के पैटर्न + ब्रेन से निजी सवाल पूछें';
+
+  @override
+  String get settingsRowZReportTitle => 'Z-Report (दैनिक)';
+
+  @override
+  String get settingsRowZReportSub =>
+      'हर शाम आवाज़ या पाठ से अपना दिन ब्रेन में दर्ज करें';
+
+  @override
+  String get settingsRowBrainSettingsTitle => 'ब्रेन सेटिंग';
+
+  @override
+  String get settingsRowBrainSettingsSub =>
+      'मॉडल की स्थिति + डाउनलोड + गोपनीयता + ब्रेन रीसेट';
+
+  @override
+  String get settingsRowProgramsTitle => 'कार्यक्रम';
+
+  @override
+  String get settingsRowProgramsSub =>
+      'कई दिनों के कार्यक्रम — 21 दिनों में सुबह की नई शुरुआत आदि।';
+
+  @override
+  String get settingsRowHouseholdTitle => 'घर-परिवार';
+
+  @override
+  String get settingsRowHouseholdSub => 'परिवार / साथी के साथ डेटा साझा करें';
+
+  @override
+  String get settingsSectionFinance => 'वित्त';
+
+  @override
+  String get settingsRowCategoryRulesTitle => 'अपने आप श्रेणी तय करने के नियम';
+
+  @override
+  String get settingsRowCategoryRulesSub => 'विक्रेता → श्रेणी तय करना';
+
+  @override
+  String get settingsRowSubscriptionsTitle => 'सदस्यताएँ';
+
+  @override
+  String get settingsRowSubscriptionsSub =>
+      'सक्रिय और इस्तेमाल न होने वाली सदस्यताएँ ट्रैक करें';
+
+  @override
+  String get settingsSectionAccount => 'खाता';
+
+  @override
+  String get settingsRowSignInTitle => 'साइन इन / साइन अप';
+
+  @override
+  String get settingsRowSignInSub => 'क्लाउड सिंक के लिए';
+
+  @override
+  String get settingsRowSignOutTitle => 'साइन आउट';
+
+  @override
+  String get settingsRowSignOutSub => 'इस डिवाइस पर क्लाउड सिंक रुक जाएगा';
+
+  @override
+  String get settingsSignOutDialogTitle => 'साइन आउट करें?';
+
+  @override
+  String get settingsSignOutDialogBody =>
+      'आपका स्थानीय डेटा इस डिवाइस पर रहता है। दोबारा साइन इन करने तक क्लाउड सिंक रुकता है।';
+
+  @override
+  String get settingsSignedOutSnack => 'साइन आउट हो गया।';
+
+  @override
+  String get settingsSignedOutRemoteUnconfirmedSnack =>
+      'इस डिवाइस पर साइन आउट हो गया। सर्वर का सत्र रद्द होने की पुष्टि नहीं हो सकी।';
+
+  @override
+  String get settingsSignOutProviderBlockedSnack =>
+      'प्रदाता के क्रेडेंशियल हटाए नहीं जा सके। फिर साइन आउट करने की कोशिश करें।';
+
+  @override
+  String settingsSignOutFailedSnack(Object error) {
+    return 'साइन आउट विफल रहा: $error';
+  }
+
+  @override
+  String get settingsRowPlansTitle => 'योजनाएँ / अपग्रेड';
+
+  @override
+  String get settingsRowPlansSub => 'मुफ़्त / Premium — स्टोर के विकल्प';
+
+  @override
+  String get settingsSectionData => 'डेटा';
+
+  @override
+  String get settingsRowCategoriesTitle => 'श्रेणियाँ';
+
+  @override
+  String get settingsRowCategoriesSub =>
+      'सक्रिय और संग्रहित ट्रैकिंग श्रेणियाँ';
+
+  @override
+  String get settingsRowTrackersTitle => 'मनमुताबिक ट्रैकर';
+
+  @override
+  String get settingsRowTrackersSub =>
+      'अपने रोज़ के मापों से कुछ भी ट्रैक करें';
+
+  @override
+  String get settingsRowTemplateLibraryTitle => 'टेम्पलेट लाइब्रेरी';
+
+  @override
+  String get settingsRowTemplateLibrarySub =>
+      '60+ तैयार योजनाएँ · प्रशिक्षण, पोषण, वित्त, आदतें';
+
+  @override
+  String get settingsRowSyncNowTitle => 'अभी सिंक करें';
+
+  @override
+  String get settingsRowSyncNowSub => 'क्लाउड के साथ हाथ से सिंक करें';
+
+  @override
+  String get settingsSyncStartedSnack => 'सिंक शुरू हुआ।';
+
+  @override
+  String get settingsSyncDoneSnack => 'सिंक पूरा हुआ — आपका डेटा अद्यतित है।';
+
+  @override
+  String settingsSyncFailedSnack(Object error) {
+    return 'सिंक विफल रहा: $error';
+  }
+
+  @override
+  String get settingsRowExportTitle => 'एक्सपोर्ट करें';
+
+  @override
+  String get settingsRowExportSub => 'JSON / CSV डाउनलोड करें';
+
+  @override
+  String get settingsRowDoctorReportTitle => 'डॉक्टर के लिए रिपोर्ट (PDF)';
+
+  @override
+  String get settingsRowDoctorReportSub =>
+      'अपने स्वास्थ्य डेटा का स्पष्ट सारांश साझा करें';
+
+  @override
+  String get doctorReportPeriodTitle => 'रिपोर्ट की अवधि';
+
+  @override
+  String get doctorReportPeriod7 => 'पिछले 7 दिन';
+
+  @override
+  String get doctorReportPeriod30 => 'पिछले 30 दिन';
+
+  @override
+  String get doctorReportPeriod90 => 'पिछले 90 दिन';
+
+  @override
+  String get doctorReportNote =>
+      'चिकित्सकों के साथ आसानी से साझा करने के लिए PDF अंग्रेज़ी में बनती है। आपके साझा करने का चुनाव करने तक कुछ भी डिवाइस से बाहर नहीं जाता।';
+
+  @override
+  String get doctorReportGenerate => 'बनाएँ और साझा करें';
+
+  @override
+  String doctorReportFailed(Object error) {
+    return 'रिपोर्ट नहीं बनाई जा सकी: $error';
+  }
+
+  @override
+  String get settingsRowBackupTitle => 'बैकअप';
+
+  @override
+  String get settingsRowBackupSub => 'स्थानीय आंशिक बैकअप';
+
+  @override
+  String get settingsRowArchiveTitle => 'संग्रह';
+
+  @override
+  String get settingsRowArchiveSub => 'सभी मासिक रिपोर्ट';
+
+  @override
+  String get settingsSectionDiagnostics => 'तकनीकी जाँच';
+
+  @override
+  String get settingsRowDiagnosticsTitle => 'तकनीकी जाँच';
+
+  @override
+  String get settingsRowDiagnosticsSub => 'ऐप की स्थिति के लॉग, क्रैश रिपोर्ट';
+
+  @override
+  String get settingsRowHealthLogsTitle => 'ऐप की स्थिति के लॉग';
+
+  @override
+  String get settingsRowHealthLogsSub => 'ऐप की स्थिति की विस्तृत डायरी';
+
+  @override
+  String get settingsRowPrivacyTitle => 'गोपनीयता';
+
+  @override
+  String get settingsRowPrivacySub =>
+      'डेटा के नियंत्रण और वैकल्पिक क्रैश रिपोर्ट';
+
+  @override
+  String get settingsRowPrivacyPolicyTitle => 'गोपनीयता नीति';
+
+  @override
+  String get settingsRowPrivacyPolicySub => 'डेटा का इस्तेमाल, GDPR, KVKK';
+
+  @override
+  String get settingsRowTermsTitle => 'उपयोग की शर्तें';
+
+  @override
+  String get settingsRowTermsSub => 'सेवा की शर्तें, सदस्यता के नियम';
+
+  @override
+  String get settingsSectionAccountActions => 'खाते से जुड़ी कार्रवाइयाँ';
+
+  @override
+  String get settingsRowDeleteAccountTitle => 'मेरा खाता हमेशा के लिए मिटाएँ';
+
+  @override
+  String get settingsRowDeleteAccountSub =>
+      'ऑनलाइन मिटाने का अनुरोध भेजता है और इस डिवाइस पर दायरे में आने वाला डेटा साफ़ करता है।';
+
+  @override
+  String get settingsAppFooter =>
+      'LifeOS · ऑफ़लाइन-प्रथम व्यक्तिगत जीवन संचालन प्रणाली।';
+
+  @override
+  String get settingsDeleteDialogTitle => 'खाता मिटाएँ';
+
+  @override
+  String get settingsDeleteConfirmWord => 'DELETE';
+
+  @override
+  String get settingsDeleteDialogIntro => 'खाता मिटाने पर यह होगा:';
+
+  @override
+  String get settingsDeleteDialogBulletData =>
+      '• ऐप आपके ऑनलाइन खाते और सिंक किए रिकॉर्ड मिटाने का अनुरोध भेजता है और दायरे में आने वाला डिवाइस डेटा साफ़ करता है। ऑनलाइन मिटाने की पुष्टि न होने पर आपको अलग चेतावनी दिखेगी।';
+
+  @override
+  String get settingsDeleteDialogBulletSubscription =>
+      '• आपकी सक्रिय सदस्यता हो तो उसे App Store/Play में अलग से रद्द करना होगा।';
+
+  @override
+  String get settingsDeleteDialogBulletIrreversible =>
+      '• इस कार्रवाई को वापस नहीं किया जा सकता।';
+
+  @override
+  String get settingsDeleteConfirmPrompt =>
+      'पुष्टि करने के लिए नीचे “DELETE” लिखें:';
+
+  @override
+  String get settingsCancelButton => 'रद्द करें';
+
+  @override
+  String get settingsDeleteAccountButton => 'मेरा खाता मिटाएँ';
+
+  @override
+  String get settingsRemoteDeletionUnconfirmedTitle =>
+      'ऑनलाइन खाता मिटने की पुष्टि नहीं हुई';
+
+  @override
+  String get settingsRemoteDeletionUnconfirmedBody =>
+      'इस डिवाइस का डेटा साफ़ कर दिया गया है। आपके ऑनलाइन खाते और क्लाउड डेटा के मिटने की पुष्टि नहीं हो सकी; वे अभी भी मौजूद हो सकते हैं। मिटाने का अनुरोध भेजने के लिए फिर साइन इन करें या गोपनीयता नीति में दिए विवरण से सहायता से संपर्क करें।';
+
+  @override
+  String get settingsAccountDeletedSnack =>
+      'आपका खाता मिटा दिया गया है। साइन आउट हो रहा है...';
+
+  @override
+  String settingsAccountDeleteFailedSnack(Object error) {
+    return 'खाता नहीं मिटाया जा सका: $error';
+  }
+
+  @override
+  String get settingsHouseholdCreateDialogTitle => 'घर-परिवार बनाएँ';
+
+  @override
+  String get settingsHouseholdCreateDialogHint => 'घर';
+
+  @override
+  String get settingsHouseholdJoinDialogTitle => 'कोड से जुड़ें';
+
+  @override
+  String get settingsHouseholdJoinedSnack => 'आप घर-परिवार से जुड़ गए।';
+
+  @override
+  String get settingsHouseholdOfflineSnack =>
+      'घर-परिवार साझा करने के लिए पहले खाता बनाएँ — सेटिंग → खाता।';
+
+  @override
+  String get settingsDialogDismissButton => 'बंद करें';
+
+  @override
+  String get settingsDialogConfirmButton => 'ठीक है';
+
+  @override
+  String get settingsHouseholdEmptyHero => 'घर-परिवार।';
+
+  @override
+  String get settingsHouseholdEmptyLabel => 'अभी कोई घर-परिवार नहीं है';
+
+  @override
+  String get settingsHouseholdEmptyQuote =>
+      '“घर-परिवार बनाएँ — आपका साथी, बच्चा या मेहमान आपके चुने क्षेत्रों को आपके साथ साझा कर सकता है।”';
+
+  @override
+  String get settingsHouseholdCreateButton => 'घर-परिवार बनाएँ';
+
+  @override
+  String get settingsHouseholdJoinButton => 'कोड से जुड़ें';
+
+  @override
+  String settingsHouseholdDetailHero(Object name) {
+    return 'घर-परिवार: $name।';
+  }
+
+  @override
+  String settingsHouseholdMembersShares(Object count) {
+    return '$count सदस्य · 5 साझाकरण';
+  }
+
+  @override
+  String get settingsHouseholdFooterPreview =>
+      'आपके चुनाव सहेज दिए गए हैं, लेकिन अभी कुछ साझा नहीं हुआ: सदस्यों के बीच साझाकरण चालू नहीं है। शुरू होने पर डिवाइस से कुछ बाहर जाने से पहले आपको साफ़ बताया जाएगा कि क्या दिखाई देगा।';
+
+  @override
+  String get settingsHouseholdUnavailable =>
+      'साझा घर-परिवार अभी उपलब्ध नहीं है: यह डिवाइस घर-परिवार सेवा से कनेक्ट नहीं हो पा रहा है। कुछ भी सहेजा या साझा नहीं किया गया। आपका अपना डेटा नहीं बदला है।';
+
+  @override
+  String get settingsHouseholdFooter =>
+      'साझाकरण तुरंत होता है; एक सदस्य का दर्ज किया रिकॉर्ड सभी को तुरंत दिखता है। मालिक हमेशा सभी डेटा देख सकता है।';
+
+  @override
+  String get settingsHouseholdSelf => 'आप';
+
+  @override
+  String get settingsHouseholdRoleOwnerQuoted => '“मालिक”';
+
+  @override
+  String settingsHouseholdMemberSince(Object date) {
+    return 'सदस्य\n$date';
+  }
+
+  @override
+  String settingsHouseholdRoleQuoted(Object role) {
+    return '“$role”';
+  }
+
+  @override
+  String get settingsHouseholdRoleOwner => 'मालिक';
+
+  @override
+  String get settingsHouseholdRolePartner => 'साथी';
+
+  @override
+  String get settingsHouseholdRoleGuest => 'मेहमान';
+
+  @override
+  String get settingsHouseholdShareLevelFull => 'पूरी पहुँच';
+
+  @override
+  String get settingsHouseholdShareLevelReadOnly => 'केवल पढ़ने की पहुँच';
+
+  @override
+  String get settingsHouseholdShareNotShared => 'साझा नहीं है';
+
+  @override
+  String get settingsDomainFinance => 'वित्त';
+
+  @override
+  String get settingsDomainLife => 'जीवन';
+
+  @override
+  String get settingsDomainHealth => 'स्वास्थ्य';
+
+  @override
+  String get settingsDomainVehicle => 'वाहन';
+
+  @override
+  String get settingsDomainCalendar => 'कैलेंडर';
+
+  @override
+  String get settingsDomainEducation => 'शिक्षा';
+
+  @override
+  String get settingsHouseholdGenerateInviteLoading =>
+      'निमंत्रण कोड बन रहा है…';
+
+  @override
+  String get settingsHouseholdGenerateInvite => 'निमंत्रण कोड बनाएँ';
+
+  @override
+  String get settingsHouseholdInviteHintQuote =>
+      '“कोड 72 घंटे तक मान्य है। नया सदस्य केवल आपकी दी गई अनुमतियाँ देखता है।”';
+
+  @override
+  String get settingsHouseholdShareCodeQuote =>
+      '“यह कोड साझा करें — एक व्यक्ति के जुड़ने तक मान्य है।”';
+
+  @override
+  String get settingsHouseholdCodeValid72h => '72 घंटे तक मान्य';
+
+  @override
+  String get settingsHouseholdCopyButton => 'कॉपी करें';
+
+  @override
+  String get settingsHouseholdShareButton => 'साझा करें';
+
+  @override
+  String get settingsMemoryHero => 'AI को क्या याद रहता है।';
+
+  @override
+  String settingsMemoryFactsCount(Object count) {
+    return '$count बातें सहेजी गईं';
+  }
+
+  @override
+  String get settingsMemoryComposerHint => 'नई बात जोड़ें...';
+
+  @override
+  String get settingsMemorySaveUnconfirmed =>
+      'सहेजे जाने की पुष्टि नहीं हो सकी। आपका लिखा पाठ हटाया नहीं गया है।';
+
+  @override
+  String get settingsMemoryDeleteUnconfirmed =>
+      'मिटाए जाने की पुष्टि नहीं हो सकी।';
+
+  @override
+  String get settingsMemoryAddPreviewAi =>
+      'मैं इसे आपके डिवाइस पर श्रेणी में रखूँगा और प्राप्त भरोसे के स्कोर के साथ नोट सहेजूँगा।';
+
+  @override
+  String get settingsMemoryAddPreviewNoAi =>
+      'डिवाइस पर चलने वाला AI तैयार नहीं है। मैं इसे आपके लिखे अनुसार, बिना श्रेणी के सहेजूँगा।';
+
+  @override
+  String settingsMemoryFilterAll(Object count) {
+    return 'सभी · $count';
+  }
+
+  @override
+  String settingsMemoryFilterHealth(Object count) {
+    return 'स्वास्थ्य · $count';
+  }
+
+  @override
+  String settingsMemoryFilterFinance(Object count) {
+    return 'वित्त · $count';
+  }
+
+  @override
+  String settingsMemoryFilterEducation(Object count) {
+    return 'शिक्षा · $count';
+  }
+
+  @override
+  String settingsMemoryFilterLife(Object count) {
+    return 'जीवन · $count';
+  }
+
+  @override
+  String settingsMemoryFilterVehicle(Object count) {
+    return 'वाहन · $count';
+  }
+
+  @override
+  String get settingsMemoryFooter =>
+      'ये आपके सहेजे नोट हैं। आप यहाँ इन्हें जोड़ या हटा सकते हैं।';
+
+  @override
+  String get settingsMentorSaveButton => 'शैली चुनें';
+
+  @override
+  String get settingsMentorSectionLabel => 'मार्गदर्शक का व्यक्तित्व';
+
+  @override
+  String get settingsMentorIntroQuote =>
+      'लहजा चुनें। नीचे हर शैली के उदाहरण दिए गए हैं।';
+
+  @override
+  String get settingsMentorPersonaCalmName => 'शांत कोच';
+
+  @override
+  String get settingsMentorPersonaToughName => 'सख्त कोच';
+
+  @override
+  String get settingsMentorPersonaStoicName => 'स्टोइक ज्ञानी';
+
+  @override
+  String get settingsMentorFooter =>
+      'चुनने के लिए किसी शैली पर टैप करें। आप अपना चुनाव यहाँ बदल सकते हैं।';
+
+  @override
+  String get settingsProfileAppBarTitle => 'प्रोफ़ाइल';
+
+  @override
+  String get settingsProfileSectionPersonal => 'व्यक्तिगत जानकारी';
+
+  @override
+  String get settingsProfileFieldFullName => 'पूरा नाम';
+
+  @override
+  String get settingsProfileFieldEmail => 'ईमेल';
+
+  @override
+  String get settingsProfileFieldBirthDate => 'जन्म की तारीख';
+
+  @override
+  String get settingsProfileFieldGender => 'लिंग';
+
+  @override
+  String get settingsProfileFieldHeight => 'कद (cm)';
+
+  @override
+  String get settingsProfileFieldWeight => 'वज़न (kg)';
+
+  @override
+  String get settingsProfileGenderMale => 'पुरुष';
+
+  @override
+  String get settingsProfileGenderFemale => 'महिला';
+
+  @override
+  String get settingsProfileGenderOther => 'अन्य';
+
+  @override
+  String get settingsProfileFieldBloodType => 'रक्त समूह';
+
+  @override
+  String get settingsProfileFieldChronicDiseases =>
+      'पुरानी स्वास्थ्य स्थितियाँ';
+
+  @override
+  String get settingsProfileFieldAllergies => 'एलर्जी';
+
+  @override
+  String get settingsProfileAllergiesHint => 'कॉमा से अलग करें';
+
+  @override
+  String get settingsProfileSectionGoals => 'लक्ष्य';
+
+  @override
+  String get settingsProfileGoalDailyCalories => 'रोज़ की कैलोरी';
+
+  @override
+  String get settingsProfileGoalDailyWater => 'रोज़ का पानी';
+
+  @override
+  String get settingsProfileGoalSleep => 'नींद का लक्ष्य';
+
+  @override
+  String get settingsProfileGoalWeeklyExercise => 'साप्ताहिक व्यायाम';
+
+  @override
+  String get settingsProfileGoalMonthlySavings => 'मासिक बचत';
+
+  @override
+  String get settingsProfileGoalYearlyReading => 'सालाना पढ़ना';
+
+  @override
+  String get settingsProfileUnitHours => 'घंटे';
+
+  @override
+  String get settingsProfileUnitDays => 'दिन';
+
+  @override
+  String get settingsProfileUnitBooks => 'किताबें';
+
+  @override
+  String get settingsProfileSectionPreferences => 'पसंद';
+
+  @override
+  String get settingsProfileFieldLanguage => 'भाषा';
+
+  @override
+  String get settingsProfileFieldTheme => 'थीम';
+
+  @override
+  String get settingsProfileUpdateButton => 'प्रोफ़ाइल अपडेट करें';
+
+  @override
+  String get settingsProfileUpdatedSnack => 'प्रोफ़ाइल अपडेट हुई';
+
+  @override
+  String get todayDomainFinance => 'वित्त';
+
+  @override
+  String get todayDomainEducation => 'शिक्षा';
+
+  @override
+  String get todayDomainLife => 'जीवन';
+
+  @override
+  String get todayDomainVehicle => 'वाहन';
+
+  @override
+  String get todayGreetingMorning => 'सुप्रभात';
+
+  @override
+  String get todayGreetingAfternoon => 'शुभ दोपहर';
+
+  @override
+  String get todayGreetingEvening => 'शुभ संध्या';
+
+  @override
+  String get todayGreetingNight => 'शुभ रात्रि';
+
+  @override
+  String todayStreakDays(Object days) {
+    return '$days दिन';
+  }
+
+  @override
+  String get todaySectionQuickAdd => 'तुरंत जोड़ें';
+
+  @override
+  String get todayQuickChipWeight => '+ वज़न';
+
+  @override
+  String get todayQuickChipMeal => '+ भोजन';
+
+  @override
+  String get todayQuickChipTransaction => '+ लेन-देन';
+
+  @override
+  String get todayQuickChipPomodoro => '+ Pomodoro';
+
+  @override
+  String get todayQuickChipMood => '+ मनोदशा';
+
+  @override
+  String get todayQuickChipKm => '+ km';
+
+  @override
+  String get todaySectionJournal => 'डायरी';
+
+  @override
+  String get todayJournalHint => 'आज आपके मन में क्या है?';
+
+  @override
+  String get todayJournalSave => 'सहेजें →';
+
+  @override
+  String get todayJournalDefaultTitle => 'डायरी';
+
+  @override
+  String get todayMonthJanuary => 'जनवरी';
+
+  @override
+  String get todayMonthFebruary => 'फ़रवरी';
+
+  @override
+  String get todayMonthMarch => 'मार्च';
+
+  @override
+  String get todayMonthApril => 'अप्रैल';
+
+  @override
+  String get todayMonthMay => 'मई';
+
+  @override
+  String get todayMonthJune => 'जून';
+
+  @override
+  String get todayMonthJuly => 'जुलाई';
+
+  @override
+  String get todayMonthAugust => 'अगस्त';
+
+  @override
+  String get todayMonthSeptember => 'सितंबर';
+
+  @override
+  String get todayMonthOctober => 'अक्टूबर';
+
+  @override
+  String get todayMonthNovember => 'नवंबर';
+
+  @override
+  String get todayMonthDecember => 'दिसंबर';
+
+  @override
+  String get todayWeekdayMonday => 'सोमवार';
+
+  @override
+  String get todayWeekdayTuesday => 'मंगलवार';
+
+  @override
+  String get todayWeekdayWednesday => 'बुधवार';
+
+  @override
+  String get todayWeekdayThursday => 'गुरुवार';
+
+  @override
+  String get todayWeekdayFriday => 'शुक्रवार';
+
+  @override
+  String get todayWeekdaySaturday => 'शनिवार';
+
+  @override
+  String get todayWeekdaySunday => 'रविवार';
+
+  @override
+  String get todayWeekdayShortMon => 'सोम';
+
+  @override
+  String get todayWeekdayShortTue => 'मंगल';
+
+  @override
+  String get todayWeekdayShortWed => 'बुध';
+
+  @override
+  String get todayWeekdayShortThu => 'गुरु';
+
+  @override
+  String get todayWeekdayShortFri => 'शुक्र';
+
+  @override
+  String get todayWeekdayShortSat => 'शनि';
+
+  @override
+  String get todayWeekdayShortSun => 'रवि';
+
+  @override
+  String get todayTabToday => 'आज';
+
+  @override
+  String get todayTabAreas => 'क्षेत्र';
+
+  @override
+  String get todayTabInsights => 'विश्लेषण';
+
+  @override
+  String get todayTabMe => 'मैं';
+
+  @override
+  String get todayHowComputedHeader => 'गणना कैसे होती है';
+
+  @override
+  String get todaySleepTitle => 'नींद';
+
+  @override
+  String get todaySleepManualEntryHeader => 'नींद हाथ से दर्ज करें';
+
+  @override
+  String get todaySleepBedtime => 'सोने के लिए लेटने का समय';
+
+  @override
+  String get todaySleepWaketime => 'जागने का समय';
+
+  @override
+  String get todaySleepSol => 'नींद आने का समय (SOL)';
+
+  @override
+  String get todaySleepWaso => 'रात में जागना (WASO)';
+
+  @override
+  String todayMinutesShort(Object count) {
+    return '$count मिनट';
+  }
+
+  @override
+  String get todaySleepSave => 'नींद का डेटा सहेजें';
+
+  @override
+  String get todaySaved => 'सहेजा गया';
+
+  @override
+  String get todaySectionLast7Days => 'पिछले 7 दिन';
+
+  @override
+  String get todayStressTitle => 'तनाव';
+
+  @override
+  String get todayStressFactorBreakdownHeader => 'कारकों का विवरण';
+
+  @override
+  String get todayStressManualInputsHeader => 'हाथ से दर्ज जानकारी (वैकल्पिक)';
+
+  @override
+  String get todayStressInputRmssd => 'HRV RMSSD (ms)';
+
+  @override
+  String get todayStressInputRestingHr => 'आराम के समय हृदय गति (bpm)';
+
+  @override
+  String get todayStressInputNasaTlx => 'NASA-TLX (0-100)';
+
+  @override
+  String get todayStressSave => 'तनाव का स्कोर सहेजें';
+
+  @override
+  String get todayStressFactorDefaultSuffix => ' (डिफ़ॉल्ट)';
+
+  @override
+  String get todayDietTitle => 'पोषण';
+
+  @override
+  String todayDietRemainingKcal(Object kcal) {
+    return '$kcal kcal बाकी';
+  }
+
+  @override
+  String get todayDietCustomFoodHeader => 'मनमुताबिक भोजन जोड़ें';
+
+  @override
+  String get todayDietFoodNameHint => 'खाने का नाम';
+
+  @override
+  String get todayAddButton => 'जोड़ें';
+
+  @override
+  String get todayHydrationGoalTitle => 'रोज़ के पानी का लक्ष्य';
+
+  @override
+  String get todayHydrationTitle => 'पानी का सेवन';
+
+  @override
+  String get todaySectionQuickAddShort => 'तुरंत जोड़ें';
+
+  @override
+  String get todayHydrationCustomMlHint => 'मनचाही ml मात्रा';
+
+  @override
+  String get todayHydrationTodaysLogHeader => 'आज के रिकॉर्ड';
+
+  @override
+  String todayHydrationRecordCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रिकॉर्ड',
+      one: '$count रिकॉर्ड',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get todayHydrationEmpty => 'अभी कोई रिकॉर्ड नहीं है।';
+
+  @override
+  String get todayMedsTitle => 'दवाएँ और पूरक आहार';
+
+  @override
+  String todayMedsTakenCount(Object taken, Object total) {
+    return '$taken / $total ली गईं';
+  }
+
+  @override
+  String todayMedsRemainingCount(Object count) {
+    return '$count बाकी';
+  }
+
+  @override
+  String get todayMedsGroupMeds => 'दवाएँ';
+
+  @override
+  String get todayMedsGroupSupplements => 'पूरक आहार';
+
+  @override
+  String todayMedsMissingHeader(Object count) {
+    return 'आज छूटी हुई ($count)';
+  }
+
+  @override
+  String get todayMedsTaken => 'ली गई';
+
+  @override
+  String get todayMedsTapToTake => 'लेने के लिए टैप करें';
+
+  @override
+  String get todayMoodTitle => 'मनोदशा की ट्रैकिंग';
+
+  @override
+  String get todayMoodEnergyLevel => 'ऊर्जा का स्तर';
+
+  @override
+  String get todayMoodAnxietyLevel => 'बेचैनी का स्तर';
+
+  @override
+  String get todayMoodEmotionsHeader => 'भावनाएँ';
+
+  @override
+  String get todayMoodStressTriggersHeader => 'तनाव बढ़ाने वाले कारण';
+
+  @override
+  String get todayMoodGratitudeHeader => 'आज आप किन बातों के लिए आभारी हैं?';
+
+  @override
+  String get todayMoodGratitudeHint => 'कृतज्ञता का आपका नोट...';
+
+  @override
+  String get todayMoodJournalNoteHeader => 'डायरी का नोट';
+
+  @override
+  String get todayMoodJournalNoteHint => 'आपका दिन कैसा था...';
+
+  @override
+  String get todayMoodSelectorHeader => 'आज आप कैसा महसूस कर रहे हैं?';
+
+  @override
+  String get todayMoodLabelVeryBad => 'बहुत बुरा';
+
+  @override
+  String get todayMoodLabelBad => 'बुरा';
+
+  @override
+  String get todayMoodLabelNormal => 'सामान्य';
+
+  @override
+  String get todayMoodLabelGood => 'अच्छा';
+
+  @override
+  String get todayMoodLabelVeryGood => 'बहुत अच्छा';
+
+  @override
+  String get todayMoodSavedSnack => 'आपकी मनोदशा सहेज दी गई है';
+
+  @override
+  String get todaySaveButton => 'सहेजें';
+
+  @override
+  String get todayCardioTitle => 'कार्डियो';
+
+  @override
+  String get todayCardioCustomMinutesHint => 'मनचाहे मिनट';
+
+  @override
+  String get todaySaveButtonAlt => 'सहेजें';
+
+  @override
+  String get todayWorkoutTitle => 'व्यायाम';
+
+  @override
+  String get todayWorkoutRestDay => 'आराम का दिन — कोई व्यायाम नहीं।';
+
+  @override
+  String todayWorkoutSetsCompleted(Object done, Object total) {
+    return '$done/$total सेट पूरे हुए';
+  }
+
+  @override
+  String todayWorkoutSetLabel(Object number) {
+    return 'सेट $number';
+  }
+
+  @override
+  String todayWorkoutRepsLabel(Object count) {
+    return '$count बार';
+  }
+
+  @override
+  String get todayStretchTitle => 'स्ट्रेचिंग और गतिशीलता';
+
+  @override
+  String get todayLifestyleTitle => 'जीवनशैली की डायरी';
+
+  @override
+  String get todayLifestyleCaffeine => 'कैफ़ीन';
+
+  @override
+  String get todayLifestyleCaffeineSub => 'आज के कप';
+
+  @override
+  String get todayLifestyleAlcohol => 'शराब';
+
+  @override
+  String get todayLifestyleAlcoholSub => 'आज की इकाइयाँ';
+
+  @override
+  String get todayLifestyleScreenTime => 'स्क्रीन पर बिताया समय';
+
+  @override
+  String get todayLifestyleOutdoorTime => 'बाहर बिताया समय';
+
+  @override
+  String get todayLifestyleSocial => 'लोगों से मेलजोल';
+
+  @override
+  String get todayLifestyleSocialSub => 'सार्थक संबंध';
+
+  @override
+  String get todayLifestyleStressLevel => 'तनाव का स्तर';
+
+  @override
+  String get todayLifestyleStressCalm => 'शांत';
+
+  @override
+  String get todayLifestyleStressMax => 'अधिकतम';
+
+  @override
+  String get todayLifestyleNotes => 'नोट';
+
+  @override
+  String get todayLifestyleNotesHint => 'आज की कोई खास बात...';
+
+  @override
+  String get todayLifestyleSave => 'डायरी सहेजें';
+
+  @override
+  String get todayLifestyleSavedSnack => 'जीवनशैली की डायरी सहेजी गई';
+
+  @override
+  String authResetLinkSent(Object email) {
+    return 'रीसेट लिंक $email पर भेज दिया गया';
+  }
+
+  @override
+  String authResetFailed(Object error) {
+    return 'रीसेट लिंक नहीं भेजा जा सका: $error';
+  }
+
+  @override
+  String categoriesValueWithUnit(Object unit) {
+    return 'मान ($unit)';
+  }
+
+  @override
+  String educationTrackerTitle(Object title) {
+    return 'शिक्षा · $title';
+  }
+
+  @override
+  String financeBudgetOverLimit(Object percent) {
+    return '$percent% · सीमा पार हुई';
+  }
+
+  @override
+  String lifeDashboardGoalsStreak(num habitCount, Object streak) {
+    String _temp0 = intl.Intl.pluralLogic(
+      habitCount,
+      locale: localeName,
+      other: '$habitCount आदतें सक्रिय · $streak दिनों का सिलसिला',
+      one: '$habitCount आदत सक्रिय · $streak दिनों का सिलसिला',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeHabitsTodayCompleted(Object completed, Object total) {
+    return 'आज $completed/$total पूरे हुए';
+  }
+
+  @override
+  String lifeQpWeeksLeft(Object weeks) {
+    return '$weeks सप्ताह बाकी';
+  }
+
+  @override
+  String lifeQpPriority(Object priority) {
+    return 'प्राथमिकता $priority';
+  }
+
+  @override
+  String lifeQpDeleteGoalConfirm(Object title) {
+    return 'क्या आप वाकई “$title” लक्ष्य मिटाना चाहते हैं?';
+  }
+
+  @override
+  String lifeBreathingRhythmCycle(Object rhythm, Object cycle, Object total) {
+    return '$rhythm · चक्र $cycle/$total';
+  }
+
+  @override
+  String lifeBreathingCyclesHeartbeat(Object cycle, Object total) {
+    return 'चक्र $cycle/$total';
+  }
+
+  @override
+  String lifeFreedomAgeQuote(Object age) {
+    return '“आपकी मौजूदा रफ़्तार — यानी तिमाही DCA, 38% बचत — से आप $age की उम्र में स्वतंत्र हो जाएँगे।”';
+  }
+
+  @override
+  String lifeFreedomYearsSwr(Object years) {
+    return '$years वर्ष में · 4% सुरक्षित निकासी दर';
+  }
+
+  @override
+  String lifeMeditationProgramStarted(Object title) {
+    return '$title कार्यक्रम शुरू हुआ';
+  }
+
+  @override
+  String lifeProjectTitle(Object title) {
+    return 'जीवन · $title';
+  }
+
+  @override
+  String lifeVisionReadQuote(Object count) {
+    return '“आपने इसे दिसंबर 2025 में लिखा और पिछले 4 महीनों में 3 बार पढ़ा। $count अनुच्छेद अभी भी नहीं बदले हैं।”';
+  }
+
+  @override
+  String lifeCenterTodayEntries(Object count) {
+    return 'आज की प्रविष्टियाँ ($count)';
+  }
+
+  @override
+  String logEditValueUnitRecords(Object value, Object unit, Object count) {
+    return '$value $unit • $count रिकॉर्ड';
+  }
+
+  @override
+  String logEditRecordsCount(Object count) {
+    return '$count रिकॉर्ड';
+  }
+
+  @override
+  String logEditValueLabel(Object value, Object unit) {
+    return 'मान: $value $unit';
+  }
+
+  @override
+  String onboardingItemsCount(Object count) {
+    return '$count मदें';
+  }
+
+  @override
+  String onboardingSetupFailedRetry(Object error) {
+    return 'सेटअप विफल रहा: $error। फिर कोशिश करें।';
+  }
+
+  @override
+  String onboardingSetupFailed(Object error) {
+    return 'सेटअप विफल रहा: $error';
+  }
+
+  @override
+  String programsDurationDays(Object days) {
+    return '$days दिन';
+  }
+
+  @override
+  String programsGraduationSummary(
+    Object programName,
+    Object completed,
+    Object total,
+    Object consistency,
+    Object missedSuffix,
+  ) {
+    return 'आपकी “$programName” यात्रा पूरी हुई। आपने $completed/$total दिन पूरे किए ($consistency% निरंतरता)$missedSuffix।';
+  }
+
+  @override
+  String programsGraduationMissedSuffix(Object missedDays) {
+    return ' · $missedDays दिन छूटे';
+  }
+
+  @override
+  String programsWeeklyLetterHigh(Object week, Object days, Object program) {
+    return 'सप्ताह $week पूरा हो गया और आपने लगभग हर दिन पूरा किया ($days/7)। आप “$program” की लय में ढल रहे हैं — याद रखें कि इस सप्ताह जिस काम को आपने छोड़ दिया, वह पहले कितना मुश्किल लगता था। पिछले सप्ताह यह दूर लग सकता था; अब यह आदत बन रहा है। यह रफ़्तार बहुत अच्छी है।';
+  }
+
+  @override
+  String programsWeeklyLetterMid(Object week, Object days) {
+    return 'सप्ताह $week में आपने $days/7 दिन कदम बढ़ाया। शरीर और मन ढल रहे हैं — आप आधे से आगे हैं और यह रफ़्तार बनाए रखी जा सकती है। जिन दिनों आप नहीं चूके, उनमें क्या समान था? अगले सप्ताह वैसा ही माहौल बनाए रखने की कोशिश करें।';
+  }
+
+  @override
+  String programsWeeklyLetterLow(Object week, Object days) {
+    return 'सप्ताह $week में $days/7। यह कम नहीं है — शून्य से बेहतर है। छूटे दिनों के लिए खुद को दोष न दें; वजह आलस नहीं, संकेत की कमी या बहुत ज़्यादा कठिनाई है। एक कदम छोटा करें: जैसे 10 की जगह 3 मिनट आज़माएँ। अगले सप्ताह शुरू करें।';
+  }
+
+  @override
+  String programsWeeklyLetterZero(Object week) {
+    return 'सप्ताह $week पूरा हुआ। अभी यह आदत नहीं बन पाई और कोई बात नहीं। शुरुआत में ज़्यादातर लोग गिरते हैं, उठते हैं और फिर कोशिश करते हैं। कार्यक्रम आपको बाँधकर नहीं रखता — जब चाहें दिन 1 से शुरू कर सकते हैं। इस सप्ताह क्या कमी थी? उसे ठीक करें और कार्यक्रम पर लौटें।';
+  }
+
+  @override
+  String routinesEveryDayAt(Object time) {
+    return 'हर दिन $time पर';
+  }
+
+  @override
+  String routinesInsightTopRoutine(Object name, Object count) {
+    return '$name · पिछले 30 दिनों में $count बार';
+  }
+
+  @override
+  String routinesHealthSyncCompleted(Object count) {
+    return '✓ स्वास्थ्य डेटा से $count दिनचर्याएँ पूरी हुईं।';
+  }
+
+  @override
+  String routinesCompletedToday(Object name) {
+    return '✓ आज के लिए “$name” पूरी हुई';
+  }
+
+  @override
+  String routinesCountRegistered(Object total) {
+    return '$total दिनचर्याएँ सहेजी गईं';
+  }
+
+  @override
+  String routinesCountFromTemplate(Object base) {
+    return '$base · टेम्पलेट से या शुरुआत से';
+  }
+
+  @override
+  String routinesCountShown(Object base, Object shown) {
+    return '$base · $shown दिखाई गईं';
+  }
+
+  @override
+  String routinesDeleteConfirm(Object name) {
+    return '“$name” मिटा दी जाएगी। इस कार्रवाई को वापस नहीं किया जा सकता।';
+  }
+
+  @override
+  String routinesReminderAt(Object time) {
+    return 'रिमाइंडर $time';
+  }
+
+  @override
+  String routinesUpdatedSnack(Object name) {
+    return '✓ “$name” अपडेट हुई';
+  }
+
+  @override
+  String routinesCreatedSnack(Object name) {
+    return '✓ दिनचर्या “$name” बनाई गई';
+  }
+
+  @override
+  String routinesEndDate(Object day, Object month, Object year) {
+    return 'समाप्ति: $day.$month.$year';
+  }
+
+  @override
+  String routinesValueCheckInTarget(Object target) {
+    return 'लक्ष्य: $target · आज आपने क्या किया?';
+  }
+
+  @override
+  String templatesExpertDesignsTagline(Object count) {
+    return '$count विशेषज्ञ डिज़ाइन · चुनें → अपने अनुसार बदलें → इस्तेमाल करें';
+  }
+
+  @override
+  String templatesCount(Object count) {
+    return '$count टेम्पलेट';
+  }
+
+  @override
+  String templatesStepsCount(Object count) {
+    return '$count चरण';
+  }
+
+  @override
+  String templatesDomainTitle(Object domain) {
+    return '$domain · टेम्पलेट';
+  }
+
+  @override
+  String templatesItemsCount(Object count) {
+    return '$count मदें';
+  }
+
+  @override
+  String templatesCustomizeSoon(Object title) {
+    return '“$title” को मनमुताबिक बदलना जल्द उपलब्ध होगा';
+  }
+
+  @override
+  String templatesNoResults(Object query) {
+    return '“$query” के लिए कोई नतीजा नहीं मिला';
+  }
+
+  @override
+  String get authErrorEmailPasswordRequired => '“ईमेल और पासवर्ड ज़रूरी हैं।”';
+
+  @override
+  String get authErrorPasswordPolicy =>
+      '“पासवर्ड सुरक्षा की शर्तों को पूरा नहीं करता।”';
+
+  @override
+  String get authConfirmEmailNotice =>
+      '“अपना ईमेल देखें — खाते की पुष्टि करें।”';
+
+  @override
+  String get authErrorCredentialsMismatch =>
+      '“ईमेल या पासवर्ड मेल नहीं खाता। फिर कोशिश करें?”';
+
+  @override
+  String get authForgotPasswordTitle => 'पासवर्ड रीसेट करें';
+
+  @override
+  String get authForgotPasswordBody =>
+      'आपके ईमेल पते पर रीसेट लिंक भेजा जाएगा।';
+
+  @override
+  String get authEmailHint => 'ईमेल';
+
+  @override
+  String get authCancel => 'रद्द करें';
+
+  @override
+  String get authSend => 'भेजें';
+
+  @override
+  String get authErrorValidEmailRequired => '“मान्य ईमेल ज़रूरी है।”';
+
+  @override
+  String get authWelcomeTitle => 'LifeOS में\nआपका स्वागत है।';
+
+  @override
+  String get authWelcomeSubtitle => '“आपका डेटा आपका है।”';
+
+  @override
+  String get authEmailLabel => 'ईमेल';
+
+  @override
+  String get authEmailSampleHint => 'name@example.com';
+
+  @override
+  String get authPasswordLabel => 'पासवर्ड';
+
+  @override
+  String get authForgotPasswordLink => 'पासवर्ड भूल गया/गई';
+
+  @override
+  String get authPasswordMinHint => 'कम से कम 8 अक्षर';
+
+  @override
+  String get authErrorLabel => 'त्रुटि';
+
+  @override
+  String get authCreateAccount => 'खाता बनाएँ';
+
+  @override
+  String get authSignIn => 'साइन इन करें';
+
+  @override
+  String get authLegalPrefix => 'जारी रखने पर आप स्वीकार करते हैं: ';
+
+  @override
+  String get authTermsOfUse => 'उपयोग की शर्तें';
+
+  @override
+  String get authLegalAnd => ' और ';
+
+  @override
+  String get authPrivacyPolicy => 'गोपनीयता नीति';
+
+  @override
+  String get authLegalSuffix => '।';
+
+  @override
+  String get authSignInTab => 'साइन इन करें';
+
+  @override
+  String get authSignUpTab => 'साइन अप';
+
+  @override
+  String get routinesDeleteConfirmTitle => 'दिनचर्या मिटाएँ?';
+
+  @override
+  String get routinesDeleteCancel => 'रद्द करें';
+
+  @override
+  String get routinesDeleteConfirmButton => 'मिटाएँ';
+
+  @override
+  String routinesCompletedSnack(Object name) {
+    return '✓ “$name” आज पूरी हुई';
+  }
+
+  @override
+  String routinesDeletedSnack(Object name) {
+    return '“$name” मिटा दी गई';
+  }
+
+  @override
+  String routinesTodayCompletedSnack(Object name) {
+    return '✓ “$name” पूरी हुई';
+  }
+
+  @override
+  String get routineReminderChannelName => 'दिनचर्या के रिमाइंडर';
+
+  @override
+  String get routineReminderChannelDesc =>
+      'आपकी दिनचर्याओं के लिए रोज़ के रिमाइंडर';
+
+  @override
+  String get routineReminderBodyCalm =>
+      'एक हल्की याद: आपकी दिनचर्या इंतज़ार कर रही है — जब भी आप तैयार हों।';
+
+  @override
+  String get routineReminderBodyTough =>
+      'कोई बहाना नहीं। आज की दिनचर्या अभी पूरी करें।';
+
+  @override
+  String get routineReminderBodyStoic =>
+      'आपके नियंत्रण में क्या है: यह दिनचर्या। इस पर ध्यान दें।';
+
+  @override
+  String get routineReminderActionDone => 'पूरा';
+
+  @override
+  String get logEditTopBarLabel => 'रिकॉर्ड · बदलें';
+
+  @override
+  String get logEditTitle => 'रोज़ की प्रविष्टि';
+
+  @override
+  String get logEditSearchHint => 'श्रेणी खोजें';
+
+  @override
+  String get logEditNoValueYet => 'अभी कोई मान नहीं है';
+
+  @override
+  String get logEditNoRecordsYet => 'अभी कोई रिकॉर्ड नहीं है';
+
+  @override
+  String get logEditSaveButton => 'सहेजें';
+
+  @override
+  String get logEditCancelButton => 'रद्द करें';
+
+  @override
+  String get logEditTextLabel => 'पाठ';
+
+  @override
+  String get lifeMilestoneCancelButton => 'रद्द करें';
+
+  @override
+  String get lifeMilestoneAddButton => 'जोड़ें';
+
+  @override
+  String get healthBodyLastMeasurementMeta => 'पिछला माप · आज सुबह 07:14';
+
+  @override
+  String get healthVitalsLastUpdatedMeta => 'आखिरी अपडेट · 04:18 · APPLE WATCH';
+
+  @override
+  String get healthBloodworkValueLabel => 'मान';
+
+  @override
+  String get healthBloodworkSaveButton => 'सहेजें';
+
+  @override
+  String get financeBudgetMonthHeader => 'इस महीने · अप्रैल';
+
+  @override
+  String get financeSubsRoleTagFinance => 'वित्त';
+
+  @override
+  String get financeSubsSectionActive => 'सक्रिय · 5';
+
+  @override
+  String get financeSubsSectionUnused => 'इस्तेमाल नहीं हुई · 2';
+
+  @override
+  String get onboardingFlowLifeAppBarTitle => 'जीवन का सेटअप';
+
+  @override
+  String get onboardingFlowSkip => 'छोड़ें';
+
+  @override
+  String get onboardingFlowNext => 'आगे';
+
+  @override
+  String get onboardingFlowBuilding => 'तैयार हो रहा है...';
+
+  @override
+  String get onboardingFlowLifeIdentityTitle =>
+      'आप कैसा व्यक्ति बनना चाहते हैं?';
+
+  @override
+  String get onboardingFlowLifeIdentitySubtitle =>
+      'उस व्यक्ति का वर्णन करें जो आप बनने की कोशिश कर रहे हैं।';
+
+  @override
+  String get onboardingFlowLifeIdentityHint =>
+      'जैसे एक अनुशासित, आर्थिक रूप से स्वतंत्र रचनाकार, जो अपनी शर्तों पर जीता है।';
+
+  @override
+  String get onboardingFlowLifeIdentityTagsLabel => 'पहचान के टैग';
+
+  @override
+  String get onboardingFlowLifeDomainTitle => 'जीवन की प्राथमिकताएँ';
+
+  @override
+  String get onboardingFlowLifeDomainSubtitle =>
+      'अपने जीवन में हर क्षेत्र का महत्व आँकें (1–5)।';
+
+  @override
+  String get onboardingFlowLifeDomainHealth => 'स्वास्थ्य';
+
+  @override
+  String get onboardingFlowLifeDomainFinance => 'वित्त';
+
+  @override
+  String get onboardingFlowLifeDomainEducation => 'शिक्षा';
+
+  @override
+  String get onboardingFlowLifeDomainRelationships => 'रिश्ते';
+
+  @override
+  String get onboardingFlowLifeDomainMindset => 'सोचने का नज़रिया';
+
+  @override
+  String get onboardingFlowLifeDomainFreedom => 'स्वतंत्रता';
+
+  @override
+  String get onboardingFlowLifeVisionTitle => 'लंबी अवधि की दूरदृष्टि';
+
+  @override
+  String get onboardingFlowLifeVisionSubtitle =>
+      'अलग-अलग समयावधियों के लक्ष्य जोड़ें।';
+
+  @override
+  String get onboardingFlowLifeAddGoal => 'लक्ष्य जोड़ें';
+
+  @override
+  String get onboardingFlowLifeGoalHorizonLabel => 'समयावधि';
+
+  @override
+  String get onboardingFlowLifeGoalTitleLabel => 'शीर्षक';
+
+  @override
+  String get onboardingFlowLifeGoalTargetLabel => 'मापने योग्य लक्ष्य';
+
+  @override
+  String get onboardingFlowLifeGoalTargetHint => 'जैसे \$100k की शुद्ध संपत्ति';
+
+  @override
+  String get onboardingFlowCancel => 'रद्द करें';
+
+  @override
+  String get onboardingFlowAdd => 'जोड़ें';
+
+  @override
+  String get onboardingFlowLifeDirectionTitle => 'रणनीतिक दिशा';
+
+  @override
+  String get onboardingFlowLifeDirectionSubtitle =>
+      'इस वर्ष आपके फैसलों को क्या दिशा दे रहा है?';
+
+  @override
+  String get onboardingFlowLifePrimaryFocusLabel => 'इस वर्ष का मुख्य ध्यान';
+
+  @override
+  String get onboardingFlowLifePrimaryFocusHint =>
+      'जैसे अपने स्टार्टअप से आर्थिक स्वतंत्रता बनाना';
+
+  @override
+  String get onboardingFlowLifeChangeLabel => 'क्या बदलना ज़रूरी है';
+
+  @override
+  String get onboardingFlowLifeChangeHint =>
+      'जैसे गहन काम के सत्र टालना बंद करना';
+
+  @override
+  String get onboardingFlowLifeAlignmentTitle => 'तालमेल का नियम';
+
+  @override
+  String get onboardingFlowLifeAlignmentSubtitle =>
+      'किस स्थिति में दिन को आपके लक्ष्यों के अनुकूल माना जाए?';
+
+  @override
+  String get onboardingFlowLifeAlignmentMinTask =>
+      'कम से कम 1 अत्यंत महत्वपूर्ण काम पूरा करें';
+
+  @override
+  String get onboardingFlowLifeAlignmentProductiveHours =>
+      '3+ उत्पादक घंटे दर्ज करें';
+
+  @override
+  String get onboardingFlowLifeAlignmentFollowRoutine =>
+      'अपनी रोज़ की दिनचर्या का पालन करें';
+
+  @override
+  String get onboardingFlowLifeAlignmentCustom => 'मनमुताबिक नियम';
+
+  @override
+  String get onboardingFlowLifeFinishButton => 'जीवन का सेटअप पूरा करें';
+
+  @override
+  String get onboardingFlowEducationAppBarTitle => 'शिक्षा का सेटअप';
+
+  @override
+  String get onboardingFlowEducationFocusTitle => 'मौजूदा ध्यान';
+
+  @override
+  String get onboardingFlowEducationFocusSubtitle =>
+      'इस समय आपकी पढ़ाई या करियर का मुख्य लक्ष्य क्या है?';
+
+  @override
+  String get onboardingFlowEducationFocusUniversity => 'विश्वविद्यालय';
+
+  @override
+  String get onboardingFlowEducationFocusExam => 'परीक्षा';
+
+  @override
+  String get onboardingFlowEducationFocusCareerSwitch => 'करियर बदलना';
+
+  @override
+  String get onboardingFlowEducationFocusSkillBuilding => 'कौशल बढ़ाना';
+
+  @override
+  String get onboardingFlowEducationInterestTagsLabel => 'रुचि के टैग';
+
+  @override
+  String get onboardingFlowEducationWeeklyTarget => 'साप्ताहिक लक्ष्य';
+
+  @override
+  String get onboardingFlowEducationItemsTitle => 'पढ़ाई के विषय';
+
+  @override
+  String get onboardingFlowEducationItemsSubtitle =>
+      'वे पाठ्यक्रम, किताबें या परियोजनाएँ जोड़ें जिन पर आप अभी काम कर रहे हैं।';
+
+  @override
+  String get onboardingFlowEducationAddItem => 'विषय जोड़ें';
+
+  @override
+  String get onboardingFlowEducationAddItemHint =>
+      'जैसे Calculus 101, Python Bootcamp';
+
+  @override
+  String get onboardingFlowEducationAvailabilityTitle =>
+      'सप्ताह में उपलब्ध समय';
+
+  @override
+  String get onboardingFlowEducationAvailabilitySubtitle =>
+      'आप किन दिनों पढ़ाई के लिए उपलब्ध हैं?';
+
+  @override
+  String get onboardingFlowDayMonday => 'सोमवार';
+
+  @override
+  String get onboardingFlowDayTuesday => 'मंगलवार';
+
+  @override
+  String get onboardingFlowDayWednesday => 'बुधवार';
+
+  @override
+  String get onboardingFlowDayThursday => 'गुरुवार';
+
+  @override
+  String get onboardingFlowDayFriday => 'शुक्रवार';
+
+  @override
+  String get onboardingFlowDaySaturday => 'शनिवार';
+
+  @override
+  String get onboardingFlowDaySunday => 'रविवार';
+
+  @override
+  String get onboardingFlowEducationScheduleTitle => 'समय-सारणी बनाने का साधन';
+
+  @override
+  String get onboardingFlowEducationScheduleSubtitle =>
+      'हमने आपके साप्ताहिक मिनट बराबर बाँट दिए हैं। ज़रूरत हो तो बदलें।';
+
+  @override
+  String get onboardingFlowEducationScheduleEmpty =>
+      'अभी समय-सारणी नहीं बनी है।';
+
+  @override
+  String get onboardingFlowEducationReviewTitle => 'समीक्षा करें और बनाएँ';
+
+  @override
+  String get onboardingFlowEducationReviewSubtitle =>
+      'आपका सीखने का परिवेश तैयार है।';
+
+  @override
+  String get onboardingFlowEducationReviewFocusLabel => 'ध्यान';
+
+  @override
+  String get onboardingFlowEducationReviewActiveItems => 'सक्रिय विषय';
+
+  @override
+  String get onboardingFlowEducationFinishButton => 'सेटअप पूरा करें';
+
+  @override
+  String get onboardingFlowFinanceAssetValueLabel => 'मौजूदा मान (\$)';
+
+  @override
+  String get templatesLibraryTitle => 'टेम्पलेट लाइब्रेरी';
+
+  @override
+  String templatesLibraryDomainHeader(Object domain) {
+    return 'टेम्पलेट · $domain';
+  }
+
+  @override
+  String get templatesScratchRoutine => 'शुरुआत से दिनचर्या';
+
+  @override
+  String get templatesReadyHeading => 'तैयार टेम्पलेट';
+
+  @override
+  String get templatesRecommendCta =>
+      'कहाँ से शुरू करें, तय नहीं कर पा रहे? मुझे वैज्ञानिक आधार वाला शुरुआती विकल्प सुझाने दें।';
+
+  @override
+  String get templatesSearchHint => 'टेम्पलेट खोजें...';
+
+  @override
+  String get templatesDomainAll => 'सभी';
+
+  @override
+  String get templatesNoMatch => 'कोई मेल खाता टेम्पलेट नहीं है';
+
+  @override
+  String get templatesNotFoundTitle => 'टेम्पलेट नहीं मिला';
+
+  @override
+  String get templatesNotFoundHeading => 'यह टेम्पलेट मौजूद नहीं है';
+
+  @override
+  String templatesIdLabel(Object id) {
+    return 'ID: $id';
+  }
+
+  @override
+  String get templatesSectionDescription => 'विवरण';
+
+  @override
+  String get templatesSectionWhy => 'यही क्यों?';
+
+  @override
+  String get templatesSectionContents => 'सामग्री';
+
+  @override
+  String get templatesSectionEvidence => 'वैज्ञानिक आधार';
+
+  @override
+  String get templatesUseCta => 'यह टेम्पलेट इस्तेमाल करें';
+
+  @override
+  String get templatesCustomizeFirst => 'पहले अपने अनुसार बदलें';
+
+  @override
+  String get templatesStartStepByStep => 'कदम-दर-कदम शुरू करें';
+
+  @override
+  String templatesSaveFailed(Object error) {
+    return 'दिनचर्या सहेजी नहीं जा सकी: $error';
+  }
+
+  @override
+  String templatesAddedToList(Object title) {
+    return '✓ “$title” आपकी दिनचर्या सूची में जोड़ा गया';
+  }
+
+  @override
+  String get templatesPlayerTitle => 'कदम-दर-कदम';
+
+  @override
+  String get templatesNoSteps => 'इस टेम्पलेट में कोई चरण नहीं है';
+
+  @override
+  String templatesPlayerProgress(Object title, Object current, Object total) {
+    return '$title · $current/$total';
+  }
+
+  @override
+  String templatesStepNumber(Object number) {
+    return 'चरण $number';
+  }
+
+  @override
+  String get templatesBack => 'पीछे';
+
+  @override
+  String get templatesFinishAddRoutine => 'पूरा करें और दिनचर्या में जोड़ें';
+
+  @override
+  String get templatesNextStep => 'अगला चरण';
+
+  @override
+  String templatesAddFailed(Object error) {
+    return 'जोड़ा नहीं जा सका: $error';
+  }
+
+  @override
+  String get templatesUniversalTitle => 'लाइब्रेरी';
+
+  @override
+  String get templatesUniversalSearchHint => 'टेम्पलेट, पैनल, प्रोटोकॉल खोजें…';
+
+  @override
+  String get templatesUniversalEmptyCategory =>
+      'इस श्रेणी में कोई सामग्री नहीं है';
+
+  @override
+  String get categoriesTitle => 'श्रेणियाँ';
+
+  @override
+  String get categoriesArchive => 'संग्रह';
+
+  @override
+  String get categoriesEmptyTitle => 'अभी कोई श्रेणी नहीं है';
+
+  @override
+  String get categoriesEmptyMessage =>
+      'शुरू करने के लिए अपनी पहली श्रेणी जोड़ें।';
+
+  @override
+  String get categoriesSearchHint => 'श्रेणियाँ खोजें';
+
+  @override
+  String get categoriesNoMatchTitle => 'कोई मेल नहीं';
+
+  @override
+  String get categoriesNoMatchMessage => 'किसी और तरह खोजें।';
+
+  @override
+  String get categoriesInactive => 'निष्क्रिय';
+
+  @override
+  String get categoriesBuiltIn => 'पहले से शामिल';
+
+  @override
+  String get categoriesUnarchived => 'श्रेणी संग्रह से बहाल हुई';
+
+  @override
+  String get categoriesArchived => 'श्रेणी संग्रहित हुई';
+
+  @override
+  String get categoriesActionFailed => 'कार्रवाई विफल रही';
+
+  @override
+  String get categoriesLoadFailedTitle => 'श्रेणियाँ लोड नहीं हो सकीं';
+
+  @override
+  String get categoriesTryAgain => 'कृपया फिर कोशिश करें।';
+
+  @override
+  String get categoriesNewCategory => 'नई श्रेणी';
+
+  @override
+  String get categoriesFieldTitle => 'शीर्षक';
+
+  @override
+  String get categoriesFieldType => 'प्रकार';
+
+  @override
+  String get categoriesTypeBoolean => 'बूलियन (हुआ / नहीं हुआ)';
+
+  @override
+  String get categoriesTypeNumeric => 'संख्या (kg, min, ₺, गिनती)';
+
+  @override
+  String get categoriesTypeText => 'पाठ';
+
+  @override
+  String get categoriesTypeScale => 'मापनी (1-10, 0-5)';
+
+  @override
+  String get categoriesFieldUnit => 'इकाई';
+
+  @override
+  String get categoriesFieldMin => 'न्यूनतम';
+
+  @override
+  String get categoriesFieldMax => 'अधिकतम';
+
+  @override
+  String get categoriesFieldColor => 'रंग';
+
+  @override
+  String get categoriesFieldIcon => 'आइकन';
+
+  @override
+  String get categoriesCancel => 'रद्द करें';
+
+  @override
+  String get categoriesCreate => 'बनाएँ';
+
+  @override
+  String get categoriesNameRequired => 'नाम ज़रूरी है';
+
+  @override
+  String get categoriesNameTaken => 'नाम पहले से इस्तेमाल हो रहा है';
+
+  @override
+  String get categoriesCreated => 'श्रेणी बनाई गई';
+
+  @override
+  String get categoriesCreateFailed => 'श्रेणी नहीं बनाई जा सकी';
+
+  @override
+  String get categoriesTypeShortBoolean => 'बूलियन';
+
+  @override
+  String get categoriesTypeShortScale => 'मापनी';
+
+  @override
+  String get categoriesTypeShortNumeric => 'संख्या';
+
+  @override
+  String get categoriesDetailFallback => 'श्रेणी';
+
+  @override
+  String get categoriesNotFound => 'श्रेणी नहीं मिली';
+
+  @override
+  String categoriesDetailHeader(Object title) {
+    return 'श्रेणी · $title';
+  }
+
+  @override
+  String get categoriesSectionDetails => 'विवरण';
+
+  @override
+  String get categoriesActive => 'सक्रिय';
+
+  @override
+  String get categoriesSave => 'सहेजें';
+
+  @override
+  String get categoriesSectionLogs => 'रिकॉर्ड प्रविष्टियाँ';
+
+  @override
+  String get categoriesNoEntries => 'अभी कोई प्रविष्टि नहीं है।';
+
+  @override
+  String get categoriesSectionPlans => 'योजनाएँ';
+
+  @override
+  String get categoriesAddPlan => 'योजना जोड़ें';
+
+  @override
+  String get categoriesNoPlans => 'अभी कोई योजना नहीं है।';
+
+  @override
+  String get categoriesYes => 'हाँ';
+
+  @override
+  String get categoriesNo => 'नहीं';
+
+  @override
+  String categoriesSourceLabel(Object source) {
+    return 'स्रोत: $source';
+  }
+
+  @override
+  String get categoriesFilterAll => 'सभी';
+
+  @override
+  String get categoriesCadenceDaily => 'दैनिक';
+
+  @override
+  String get categoriesCadenceWeekly => 'साप्ताहिक';
+
+  @override
+  String get categoriesCadenceMonthly => 'मासिक';
+
+  @override
+  String get categoriesCadenceYearly => 'सालाना';
+
+  @override
+  String get categoriesFilterWithNotes => 'नोट के साथ';
+
+  @override
+  String get categoriesFilterRecent => 'हाल की';
+
+  @override
+  String get categoriesFilter7d => '7 दिन';
+
+  @override
+  String get categoriesFilter30d => '30 दिन';
+
+  @override
+  String get categoriesFilter90d => '90 दिन';
+
+  @override
+  String get categoriesSummaryCount => 'प्रविष्टियाँ';
+
+  @override
+  String get categoriesSummaryTotal => 'कुल';
+
+  @override
+  String get categoriesSummaryAvg => 'औसत';
+
+  @override
+  String get categoriesNewEntry => 'नई प्रविष्टि';
+
+  @override
+  String get categoriesEditEntry => 'प्रविष्टि बदलें';
+
+  @override
+  String get categoriesPickDate => 'तारीख चुनें';
+
+  @override
+  String get categoriesCompleted => 'पूरा हुआ';
+
+  @override
+  String get categoriesFieldNote => 'नोट';
+
+  @override
+  String get categoriesFieldSource => 'स्रोत';
+
+  @override
+  String get categoriesDeleteConfirmTitle => 'श्रेणी मिटाएँ?';
+
+  @override
+  String get categoriesDeleteConfirmBody =>
+      'इस श्रेणी की सभी प्रविष्टियाँ मिटा दी जाएँगी।';
+
+  @override
+  String get categoriesDelete => 'मिटाएँ';
+
+  @override
+  String get categoriesNewPlan => 'नई योजना';
+
+  @override
+  String get categoriesEditPlan => 'योजना बदलें';
+
+  @override
+  String get categoriesFieldCadence => 'आवृत्ति';
+
+  @override
+  String get categoriesFieldDetailOptional => 'विवरण (वैकल्पिक)';
+
+  @override
+  String get categoriesDeletePlanTitle => 'योजना मिटाएँ?';
+
+  @override
+  String get categoriesDeletePlanBody => 'यह योजना हमेशा के लिए मिटा दी जाएगी।';
+
+  @override
+  String onboardingStepOf(Object step, Object total) {
+    return 'चरण $step, कुल $total';
+  }
+
+  @override
+  String get onboardingBack => 'पीछे';
+
+  @override
+  String get onboardingContinue => 'जारी रखें';
+
+  @override
+  String get onboardingInitialize => 'LifeOS शुरू करें';
+
+  @override
+  String get onboardingOptionalSuffix => '(वैकल्पिक)';
+
+  @override
+  String get onboardingStepActorTitle => 'मुख्य किरदार';
+
+  @override
+  String get onboardingStepActorSubtitle =>
+      'आपके शारीरिक माप LifeOS की हर गणना का आधार हैं।';
+
+  @override
+  String get onboardingGenderLabel => 'लिंग';
+
+  @override
+  String get onboardingGenderMale => 'पुरुष';
+
+  @override
+  String get onboardingGenderFemale => 'महिला';
+
+  @override
+  String get onboardingAgeLabel => 'उम्र';
+
+  @override
+  String get onboardingUnitYears => 'वर्ष';
+
+  @override
+  String get onboardingHeightLabel => 'कद';
+
+  @override
+  String get onboardingUnitCm => 'cm';
+
+  @override
+  String get onboardingUnitFt => 'ft';
+
+  @override
+  String get onboardingWeightLabel => 'वज़न';
+
+  @override
+  String get onboardingUnitKg => 'kg';
+
+  @override
+  String get onboardingUnitLb => 'lb';
+
+  @override
+  String get onboardingStepEngineTitle => 'इंजन';
+
+  @override
+  String get onboardingStepEngineSubtitle =>
+      'मौजूदा स्वास्थ्य स्थितियाँ, दवाएँ और पूरक आहार — AI की सलाह को सुरक्षित और आपके अनुकूल रखने के लिए इस्तेमाल होते हैं।';
+
+  @override
+  String get onboardingConditionsLabel => 'स्वास्थ्य स्थितियाँ';
+
+  @override
+  String get onboardingConditionsHint => 'जैसे दमा, उच्च रक्तचाप';
+
+  @override
+  String get onboardingMedicationsLabel => 'अभी ली जा रही दवाएँ';
+
+  @override
+  String get onboardingMedicationNamePlaceholder => 'दवा का नाम';
+
+  @override
+  String get onboardingMedicationDosePlaceholder => 'खुराक (जैसे 10 mg)';
+
+  @override
+  String get onboardingMedicationFreqPlaceholder => 'आवृत्ति (जैसे 1×/दिन)';
+
+  @override
+  String get onboardingSupplementsLabel => 'पूरक आहार';
+
+  @override
+  String get onboardingSupplementNamePlaceholder => 'पूरक आहार का नाम';
+
+  @override
+  String get onboardingSupplementDosePlaceholder => 'खुराक (जैसे 1000 IU)';
+
+  @override
+  String get onboardingSupplementFreqPlaceholder => 'आवृत्ति (जैसे रोज़)';
+
+  @override
+  String get onboardingAllergiesLabel => 'एलर्जी';
+
+  @override
+  String get onboardingAllergiesHint => 'जैसे मूँगफली, penicillin';
+
+  @override
+  String get onboardingStepMotionTitle => 'गतिविधि';
+
+  @override
+  String get onboardingStepMotionSubtitle =>
+      'अपनी गतिविधि का शुरुआती स्तर और वे दिन तय करें जिनमें आप नियमित व्यायाम करते हैं।';
+
+  @override
+  String get onboardingActivityLevelLabel => 'गतिविधि का स्तर';
+
+  @override
+  String get onboardingActivitySedentary => 'बहुत कम सक्रिय';
+
+  @override
+  String get onboardingActivitySedentaryDesc =>
+      'डेस्क का काम, ज़्यादातर बैठना।';
+
+  @override
+  String get onboardingActivityLight => 'थोड़ा सक्रिय';
+
+  @override
+  String get onboardingActivityLightDesc => 'प्रति सप्ताह 1–3 हल्के सत्र।';
+
+  @override
+  String get onboardingActivityModerate => 'मध्यम सक्रिय';
+
+  @override
+  String get onboardingActivityModerateDesc => 'प्रति सप्ताह 3–5 मध्यम सत्र।';
+
+  @override
+  String get onboardingActivityVery => 'बहुत सक्रिय';
+
+  @override
+  String get onboardingActivityVeryDesc => 'प्रति सप्ताह 6+ तीव्र सत्र।';
+
+  @override
+  String get onboardingActivitySuper => 'अत्यधिक सक्रिय';
+
+  @override
+  String get onboardingActivitySuperDesc => 'खिलाड़ी / शारीरिक मेहनत वाला काम।';
+
+  @override
+  String get onboardingWorkoutDaysLabel => 'व्यायाम के दिन';
+
+  @override
+  String get onboardingDayMon => 'सो';
+
+  @override
+  String get onboardingDayTue => 'मं';
+
+  @override
+  String get onboardingDayWed => 'बु';
+
+  @override
+  String get onboardingDayThu => 'गु';
+
+  @override
+  String get onboardingDayFri => 'शु';
+
+  @override
+  String get onboardingDaySat => 'श';
+
+  @override
+  String get onboardingDaySun => 'र';
+
+  @override
+  String get onboardingStepRechargeTitle => 'नई ऊर्जा';
+
+  @override
+  String get onboardingStepRechargeSubtitle =>
+      'अच्छी नींद बाकी सभी मापों की नींव है।';
+
+  @override
+  String get onboardingSleepTargetLabel => 'नींद की लक्षित अवधि';
+
+  @override
+  String get onboardingUnitHours => 'घंटे';
+
+  @override
+  String get onboardingScheduleLabel => 'समय-सारणी';
+
+  @override
+  String get onboardingBedtimeLabel => 'सोने के लिए लेटने का समय';
+
+  @override
+  String get onboardingWakeUpLabel => 'जागना';
+
+  @override
+  String get onboardingStepNorthStarTitle => 'ध्रुव तारा';
+
+  @override
+  String get onboardingStepNorthStarSubtitle =>
+      'अपनी दिशा चुनें। बाकी गणना हम करेंगे।';
+
+  @override
+  String get onboardingGoalLose => 'घटाएँ';
+
+  @override
+  String get onboardingGoalLoseDesc =>
+      'बिना चर्बी वाले शारीरिक ऊतक को बनाए रखते हुए लगातार कैलोरी की कमी।';
+
+  @override
+  String get onboardingGoalMaintain => 'बनाए रखना';
+
+  @override
+  String get onboardingGoalMaintainDesc =>
+      'स्थिर वज़न, प्रदर्शन और रिकवरी पर ध्यान।';
+
+  @override
+  String get onboardingGoalGain => 'बढ़ाएँ';
+
+  @override
+  String get onboardingGoalGainDesc =>
+      'मांसपेशियों की वृद्धि के लिए अतिरिक्त कैलोरी।';
+
+  @override
+  String get onboardingDailyFuelLabel => 'आपकी रोज़ की ऊर्जा';
+
+  @override
+  String onboardingDailyCalories(Object calories) {
+    return '$calories kcal';
+  }
+
+  @override
+  String get onboardingBmrLabel => 'BMR';
+
+  @override
+  String get onboardingTdeeLabel => 'TDEE';
+
+  @override
+  String get onboardingProteinLabel => 'प्रोटीन';
+
+  @override
+  String onboardingProteinGrams(Object grams) {
+    return '$grams g';
+  }
+
+  @override
+  String get resetPasswordTitle => 'नया पासवर्ड तय करें';
+
+  @override
+  String get resetPasswordBody => 'अपने खाते के लिए नया पासवर्ड दर्ज करें।';
+
+  @override
+  String get resetPasswordSubmit => 'पासवर्ड अपडेट करें';
+
+  @override
+  String get resetPasswordSuccess => 'आपका पासवर्ड अपडेट हो गया है।';
+
+  @override
+  String get resetPasswordFailed =>
+      'पासवर्ड अपडेट नहीं हो सका। कृपया फिर कोशिश करें।';
+
+  @override
+  String get authErrorOffline =>
+      'आप ऑफ़लाइन हैं। कनेक्शन जाँचें और फिर कोशिश करें।';
+
+  @override
+  String get authErrorRateLimited =>
+      'बहुत ज़्यादा कोशिशें हुई हैं। थोड़ा रुककर फिर कोशिश करें।';
+
+  @override
+  String get authErrorEmailUnconfirmed =>
+      'साइन इन करने से पहले अपने ईमेल की पुष्टि करें।';
+
+  @override
+  String get authErrorRecoveryExpired =>
+      'यह रीसेट लिंक समाप्त हो गया है या पहले इस्तेमाल हो चुका है। नया लिंक माँगें।';
+
+  @override
+  String get authErrorSessionExpired =>
+      'आपका सत्र समाप्त हो गया है। फिर साइन इन करें।';
+
+  @override
+  String get authErrorSessionChanged =>
+      'आपका सत्र बदल गया है। जारी रखने के लिए नया रीसेट लिंक खोलें।';
+
+  @override
+  String get authErrorUnavailable =>
+      'यह अनुरोध पूरा नहीं हो सका। फिर कोशिश करें।';
+
+  @override
+  String get onb2HeroTitle => 'ऐसा AI जो आपका पूरा जीवन देखता है।';
+
+  @override
+  String get onb2HeroQuote =>
+      'डिवाइस पर रिकॉर्ड दर्ज करना। वैकल्पिक क्लाउड सिंक।';
+
+  @override
+  String get onb2Proof1T => 'स्थानीय रिकॉर्ड';
+
+  @override
+  String get onb2Proof1D =>
+      'रोज़ के रिकॉर्ड अपने डिवाइस पर रखें। क्लाउड सिंक वैकल्पिक है।';
+
+  @override
+  String get onb2Proof2T => 'खाता ज़रूरी नहीं';
+
+  @override
+  String get onb2Proof2D => 'ईमेल नहीं। पहले ही पल से पूरा इस्तेमाल।';
+
+  @override
+  String get onb2Proof3T => 'आपकी मंज़ूरी से AI';
+
+  @override
+  String get onb2Proof3D =>
+      'ऑनलाइन AI उपलब्ध होने पर भेजने से पहले ठीक वही पाठ और प्रदाता का नाम देखें।';
+
+  @override
+  String get onb2Disclaimer =>
+      'LifeOS कोई चिकित्सा ऐप नहीं है; यह निदान या इलाज नहीं करता। दिखाए गए पैटर्न सहसंबंध हैं, कारण का प्रमाण नहीं।';
+
+  @override
+  String get onb2DisclaimerAck => 'समझ गया/गई';
+
+  @override
+  String get onb2Start => 'शुरू करें';
+
+  @override
+  String get onboardingPhoneEnough =>
+      'स्मार्टवॉच ज़रूरी नहीं है — LifeOS आपके फ़ोन के डेटा और हाथ से दर्ज जानकारी से पूरी तरह काम करता है।';
+
+  @override
+  String get onboardingAhaExampleTag => 'विश्लेषण का उदाहरण';
+
+  @override
+  String get onboardingAhaExampleInsight =>
+      'जिन सप्ताहों में आपकी नींद 6 घंटे से कम होती है, आपका खर्च 23% बढ़ता है।';
+
+  @override
+  String get onboardingAhaExampleSubtitle =>
+      'LifeOS आपके चुने हुए दर्ज डेटा में संबंध ढूँढ़ता है। यह केवल समझाने का उदाहरण है, भविष्यवाणी नहीं; पैटर्न मिलने के लिए पर्याप्त साझा डेटा चाहिए और इसकी गारंटी नहीं है।';
+
+  @override
+  String get onb2IntentTitle => 'अभी आप सबसे ज़्यादा क्या सुधारना चाहते हैं?';
+
+  @override
+  String get onb2IntentSub =>
+      'एक चुनें — आपका डिजिटल साथी यहाँ से शुरू करेगा। इसे बाद में कभी भी बदल सकते हैं।';
+
+  @override
+  String get onb2IntentSleep => 'बेहतर नींद';
+
+  @override
+  String get onb2IntentSleepD => 'लय + आराम';
+
+  @override
+  String get onb2IntentEnergy => 'ज़्यादा ऊर्जा';
+
+  @override
+  String get onb2IntentEnergyD => 'गतिविधि + पोषण';
+
+  @override
+  String get onb2IntentMoney => 'पैसों पर नियंत्रण';
+
+  @override
+  String get onb2IntentMoneyD => 'बजट + बचत';
+
+  @override
+  String get onb2IntentFocus => 'एकाग्रता और सीखना';
+
+  @override
+  String get onb2IntentFocusD => 'गहन काम';
+
+  @override
+  String get onb2IntentHabit => 'आदतों में निरंतरता';
+
+  @override
+  String get onb2IntentHabitD => 'दिनचर्या + सिलसिला';
+
+  @override
+  String get onb2IntentBalance => 'कुल संतुलन';
+
+  @override
+  String get onb2IntentBalanceD => 'हर चीज़ का थोड़ा हिस्सा';
+
+  @override
+  String get onb2SkipForNow => 'अभी छोड़ें';
+
+  @override
+  String get onb2Continue => 'जारी रखें';
+
+  @override
+  String get onb2ContextTitle => 'कुछ आसान सवाल।';
+
+  @override
+  String get onb2ContextSub =>
+      'दवाओं और शारीरिक मापों जैसी विस्तृत जानकारी बाद में आएगी — जब आप पहली बार वह सुविधा इस्तेमाल करेंगे।';
+
+  @override
+  String get onb2BedtimeQ => 'आप आम तौर पर कब सोने के लिए लेटते हैं?';
+
+  @override
+  String get onb2BedBefore22 => '22:00 से पहले';
+
+  @override
+  String get onb2BedAfter01 => '01:00 के बाद';
+
+  @override
+  String get onb2WakeQ => 'जागने के समय का लक्ष्य?';
+
+  @override
+  String get onb2WakeVariable => 'बदलता रहता है';
+
+  @override
+  String get onb2SleepTargetLabel => 'नींद का लक्ष्य';
+
+  @override
+  String get onb2SkipStep => 'छोड़ें';
+
+  @override
+  String get onb2TwinForming => 'आपका डिजिटल साथी बन रहा है।';
+
+  @override
+  String get onb2TwinFormingSub =>
+      'आपके चुनावों से एक असली शुरुआत तैयार हो रही है।';
+
+  @override
+  String get onb2SeedRoutineSub => '3 चरण · रोज़';
+
+  @override
+  String get onb2SeedTrackingT => 'ट्रैकिंग तैयार है';
+
+  @override
+  String get onb2SeedTrackingD => 'तुरंत जोड़ना और हाथ से प्रविष्टियाँ';
+
+  @override
+  String get onb2SeedInsightT => 'पहले विश्लेषण का लक्ष्य';
+
+  @override
+  String get onb2SeedInsightD => '5 दिनों के डेटा से आपका पहला पैटर्न';
+
+  @override
+  String get onb2Ready => 'तैयार';
+
+  @override
+  String get onb2RoutineSleep => 'शाम को शांत होना';
+
+  @override
+  String get onb2RoutineEnergy => 'सुबह की ऊर्जा वाली दिनचर्या';
+
+  @override
+  String get onb2RoutineMoney => 'शाम का खर्च रिकॉर्ड';
+
+  @override
+  String get onb2RoutineFocus => 'गहरी एकाग्रता का सत्र';
+
+  @override
+  String get onb2RoutineHabit => 'रोज़ की आधार दिनचर्या';
+
+  @override
+  String get onb2RoutineBalance => 'शाम की संतुलन दिनचर्या';
+
+  @override
+  String get onb2FirstTouchTitle => 'आज के लिए एक टैप।';
+
+  @override
+  String get onb2FirstTouchSub =>
+      'अपना पानी दर्ज करें — यहीं से आपका डिजिटल साथी सीखना शुरू करता है।';
+
+  @override
+  String get onb2WaterCup => 'एक गिलास पानी';
+
+  @override
+  String get onb2WaterHint => 'पीते जाएँ, भरते जाएँ · लक्ष्य 2.5 L';
+
+  @override
+  String get onb2FirstLogCelebrate =>
+      'जारी रखें पर टैप करने पर आपकी चुनी मात्रा सहेजी जाती है।';
+
+  @override
+  String get onb2WaterRecorded =>
+      'यह मात्रा दर्ज हो चुकी है। जारी रखने से यह दोबारा नहीं जुड़ती।';
+
+  @override
+  String get onb2DoLater => 'बाद में करूँगा/करूँगी';
+
+  @override
+  String get onb2NotifTitle => 'शाम की दिनचर्या के लिए याद दिलाएँ?';
+
+  @override
+  String get onb2NotifSub =>
+      'आपके मार्गदर्शक के लहजे में, दिन में अधिकतम 1 बार। कभी भी बंद करें।';
+
+  @override
+  String get onb2NotifPreviewApp => 'LifeOS · मार्गदर्शक';
+
+  @override
+  String get onb2NotifPreviewBody =>
+      '“शाम को शांत होने का समय आने वाला है। दिन पूरा करने के लिए तैयार हैं?”';
+
+  @override
+  String get onb2NotifFootnote =>
+      'कोई स्पैम नहीं। केवल दिनचर्या के समय एक हल्की याद।';
+
+  @override
+  String get privacyHookPermissionMicro =>
+      'रिमाइंडर आपके डिवाइस पर तय किए जाते हैं — उनकी कोई जानकारी बाहर नहीं जाती।';
+
+  @override
+  String get onb2NotifDecline => 'अभी नहीं';
+
+  @override
+  String get onb2NotifAccept => 'मुझे याद दिलाएँ';
+
+  @override
+  String get onb2PaywallTitle => 'तीनों के लिए एक ऐप?';
+
+  @override
+  String get onb2PaywallSub =>
+      'स्वास्थ्य, पैसा और सीखना एक जगह। मुफ़्त योजना से शुरू करें और Premium के विकल्प देखें।';
+
+  @override
+  String get onb2FreeFeatures =>
+      '5 क्षेत्र · तुरंत जोड़ना · साप्ताहिक सारांश · 5 सक्रिय दिनचर्याएँ';
+
+  @override
+  String get onb2ProFeatures =>
+      'ज़्यादा दिनचर्याएँ · उपलब्ध होने पर वैकल्पिक ऑनलाइन AI, हर अनुरोध के पाठ की मंज़ूरी के साथ · अलग-अलग क्षेत्रों के पैटर्न · मासिक सारांश';
+
+  @override
+  String get onb2ContinueFree => 'मुफ़्त योजना के साथ जारी रखें';
+
+  @override
+  String get onb2TryPro => 'Premium देखें';
+
+  @override
+  String get todayNowKickerRoutine => 'अभी · दिनचर्या';
+
+  @override
+  String get todayNowKickerBreak => 'अभी · ज़रा साँस लें';
+
+  @override
+  String get todayNowKickerEvening => 'अभी · दिन का अंत';
+
+  @override
+  String get todayNowMoodSub => 'दोपहर का हालचाल · 10 सेकंड';
+
+  @override
+  String get todayNowEveningTitle => '5 मिनट में अपने दिन के बारे में बताएँ।';
+
+  @override
+  String get todayNowEveningSub => 'Z-Report · आवाज़ या पाठ';
+
+  @override
+  String get todayNowStartZ => 'Z-Report शुरू करें';
+
+  @override
+  String get todayNowTomorrow => 'कल';
+
+  @override
+  String get todayNowComplete => 'पूरा करें';
+
+  @override
+  String get todayNowSnooze => 'बाद में';
+
+  @override
+  String get todayNowAllDone => 'आज का सब पूरा है — बस गतिविधि पर नज़र रखें।';
+
+  @override
+  String get todayNowTodayTag => 'आज';
+
+  @override
+  String get todaySectionPulse => 'क्षेत्रों की गतिविधि';
+
+  @override
+  String get todayArchiveRow => 'संग्रह — पिछले दिन';
+
+  @override
+  String get pw2Hero => 'स्वास्थ्य, पैसा और सीखना — एक डिजिटल साथी।';
+
+  @override
+  String get pw2HeroSub =>
+      'मुफ़्त योजना उपलब्ध रहती है। Premium विश्लेषण और कनेक्शन की सुविधाएँ जोड़ता है।';
+
+  @override
+  String get pw2TableTitle => 'स्पष्ट तुलना';
+
+  @override
+  String get pw2RowDomains => '5 क्षेत्रों की बुनियादी ट्रैकिंग';
+
+  @override
+  String get pw2RowQuickAdd => 'तुरंत जोड़ें';
+
+  @override
+  String get pw2RowWeekly => 'साप्ताहिक सारांश';
+
+  @override
+  String get pw2RowRoutines => 'सक्रिय दिनचर्याएँ';
+
+  @override
+  String get pw2RowTrackers => 'मनमुताबिक ट्रैकर';
+
+  @override
+  String get pw2RowAiJournal =>
+      'उपलब्ध होने पर वैकल्पिक ऑनलाइन AI से डायरी का विश्लेषण';
+
+  @override
+  String get pw2RowCross => 'अलग-अलग क्षेत्रों के सहसंबंध';
+
+  @override
+  String get pw2RowHealth => 'HealthKit / Health Connect';
+
+  @override
+  String get pw2RowMonthly => 'मासिक सारांश';
+
+  @override
+  String get pw2RowVoiceZ => 'आवाज़ की Z-Report';
+
+  @override
+  String get pw2RowAnalytics => 'उन्नत विश्लेषण';
+
+  @override
+  String get pw2RowSync => 'अलग-अलग डिवाइस पर ट्रैकर सिंक';
+
+  @override
+  String get pw2RowExport => 'डेटा एक्सपोर्ट';
+
+  @override
+  String get pw2TrialTitle => '14 दिनों का ट्रायल · कब क्या होता है';
+
+  @override
+  String get pw2TrialNoSurprise =>
+      'कोई चौंकाने वाली बात नहीं। तारीखें स्पष्ट हैं।';
+
+  @override
+  String get pw2TrialN1T => 'आज · पूरी पहुँच';
+
+  @override
+  String pw2TrialN1D(Object date) {
+    return '$date · सभी Pro सुविधाएँ';
+  }
+
+  @override
+  String get pw2TrialN2T => 'दिन 12 · अभी भी मुफ़्त';
+
+  @override
+  String pw2TrialN2D(Object date) {
+    return '$date · 2 दिन बाकी — स्टोर में कभी भी रद्द करें';
+  }
+
+  @override
+  String get pw2TrialN3T => 'दिन 14 · भुगतान शुरू';
+
+  @override
+  String pw2TrialN3D(Object date) {
+    return '$date · रद्द नहीं करने पर स्टोर शुल्क लेगा';
+  }
+
+  @override
+  String get pw2TrialCta => '14 दिन मुफ़्त आज़माएँ';
+
+  @override
+  String get pw2OfferConfirmationNote =>
+      'आपकी पुष्टि से पहले स्टोर कीमत, भुगतान की शर्तें और आपके लिए उपलब्ध कोई भी ऑफ़र दिखाता है।';
+
+  @override
+  String get pw2GoPro => 'Premium लें';
+
+  @override
+  String get pw2GoPlus => 'Plus लें';
+
+  @override
+  String pw2PriceCaption(Object price) {
+    return '$price/माह · अपने आप नवीनीकरण · कभी भी रद्द करें';
+  }
+
+  @override
+  String pw2PriceCaptionYearly(Object price) {
+    return '$price/वर्ष · अपने आप नवीनीकरण · कभी भी रद्द करें';
+  }
+
+  @override
+  String get pw2PeriodMonthly => 'मासिक';
+
+  @override
+  String get pw2PeriodYearly => 'सालाना';
+
+  @override
+  String pw2YearlySavings(Object percent) {
+    return '$percent% बचाएँ';
+  }
+
+  @override
+  String get pw2YearlyTrialNote =>
+      'मुफ़्त ट्रायल मासिक योजनाओं पर लागू है — सालाना योजना तुरंत शुरू होती है।';
+
+  @override
+  String get pw2NoTrialNote =>
+      'इस उत्पाद पर ट्रायल नहीं है — लेकिन मुफ़्त योजना हमेशा पूर्ण और असीमित है। चाहें तो पहले उसे आज़माएँ।';
+
+  @override
+  String get pw2StoreFailMsg =>
+      'स्टोर से कनेक्ट नहीं हो सका। कीमतें लोड नहीं हुईं — कनेक्शन जाँचें।';
+
+  @override
+  String get pw2CtaWaitsPrice => 'कीमत लोड होने पर सक्रिय होता है';
+
+  @override
+  String get pw2FreeWorks =>
+      'कीमतें लोड न होने पर भी मुफ़्त योजना हमेशा पूरी तरह काम करती है।';
+
+  @override
+  String get pw2FreePrice => '₺0';
+
+  @override
+  String get privacyHook5 =>
+      'आपकी योजना क्लाउड सिंक चालू नहीं करती। वैकल्पिक कनेक्शन सेटिंग में अलग से सँभाले जाते हैं।';
+
+  @override
+  String get paywallFreeTierPromise =>
+      'मुफ़्त योजना आपसे कभी नहीं छीनी जाएगी — आज जो मुफ़्त है, वह मुफ़्त ही रहेगा।';
+
+  @override
+  String get twinStateEmpty =>
+      'अभी हमारी मुलाकात हुई है। जानकारी देने के साथ मैं बेहतर समझूँगा।';
+
+  @override
+  String get twinStateSparse => 'मैं आकार ले रहा हूँ — कुछ दिन और।';
+
+  @override
+  String get twinStateRich =>
+      'अब मैं आपको अच्छी तरह जानता हूँ। कुछ पूछना चाहेंगे?';
+
+  @override
+  String get twinStateDormant =>
+      'मैं यहीं हूँ, इंतज़ार करूँगा। तैयार हों तो लौटें।';
+
+  @override
+  String get twinLabel => 'आपका डिजिटल साथी';
+
+  @override
+  String get healthConnectTitle => 'अपना स्वास्थ्य डेटा जोड़ें';
+
+  @override
+  String healthConnectBody(String source) {
+    return '$source से केवल वे कदम, नींद, हृदय गति और व्यायाम पढ़ें जिनकी आप अनुमति दें। पहुँच आप डिवाइस की स्वास्थ्य सेटिंग में नियंत्रित करते हैं।';
+  }
+
+  @override
+  String get healthConnectCta => 'कनेक्ट करें';
+
+  @override
+  String get healthConnectConnected => 'कनेक्ट हो गया';
+
+  @override
+  String get healthConnectAppleRequestCompleted => 'पहुँच का अनुरोध पूरा हुआ';
+
+  @override
+  String get healthConnectAppleReadAccessHint =>
+      'पढ़ने की पहुँच Apple Health में सँभालें। LifeOS यह नहीं जाँच सकता कि आपने किन डेटा प्रकारों की अनुमति दी है।';
+
+  @override
+  String get healthConnectSyncNow => 'अभी सिंक करें';
+
+  @override
+  String get healthConnectSyncing => 'सिंक हो रहा है…';
+
+  @override
+  String healthConnectStepsToday(String steps) {
+    return 'आज $steps कदम';
+  }
+
+  @override
+  String get healthConnectDenied =>
+      'अनुमति चाहिए — सेटिंग में स्वास्थ्य डेटा की पहुँच चालू करें।';
+
+  @override
+  String get healthPhoneEnough =>
+      'पहनने वाला डिवाइस नहीं है? LifeOS केवल आपके फ़ोन से भी पूरी तरह काम करता है।';
+
+  @override
+  String get privacyHook2 =>
+      'स्वास्थ्य, आदतें और दिनचर्याएँ एक जगह ट्रैक करें। स्वास्थ्य डेटा की पहुँच और क्लाउड सिंक वैकल्पिक हैं; उपलब्ध सुविधाएँ आपके डिवाइस और अनुमतियों पर निर्भर करती हैं।';
+
+  @override
+  String get healthSourceApple => 'Apple Health';
+
+  @override
+  String get healthSourceAndroid => 'Health Connect';
+
+  @override
+  String get routinesTodayHealthTrackedTooltip =>
+      'आपके स्वास्थ्य डेटा से अपने आप पूरा हुआ';
+
+  @override
+  String get healthCoachEmpty =>
+      'डेटा दर्ज करने पर आपका कोच यहाँ सुझाव देना शुरू करता है।';
+
+  @override
+  String get healthReadinessEmptyHint =>
+      'Apple Health जोड़ें या रिकॉर्ड दर्ज करें — आपके असली डेटा से यहाँ तत्परता का स्कोर और माप बनेंगे।';
+
+  @override
+  String get healthEmptyToday =>
+      'आज कोई प्रविष्टि नहीं है। जोड़ने पर दिन के रिकॉर्ड यहाँ दिखेंगे।';
+
+  @override
+  String get healthEmptyWorkout => 'अभी कोई व्यायाम दर्ज नहीं है।';
+
+  @override
+  String get healthEmptyNutrition => 'अभी कोई भोजन दर्ज नहीं है।';
+
+  @override
+  String get healthEmptySleep => 'अभी नींद दर्ज नहीं है।';
+
+  @override
+  String get healthEmptyMedication => 'अभी कोई दवा या पूरक आहार दर्ज नहीं है।';
+
+  @override
+  String get healthEmptyBloodwork => 'अभी कोई रक्त जाँच दर्ज नहीं है।';
+
+  @override
+  String healthPillMinutesKcal(Object kcal, Object minutes) {
+    return '$minutes मिनट · $kcal kcal';
+  }
+
+  @override
+  String healthPillMacros(Object c, Object f, Object p) {
+    return 'P $p · C $c · F $f';
+  }
+
+  @override
+  String healthPillSleepDuration(Object hours, Object minutes) {
+    return '$hours घंटे $minutes मिनट नींद';
+  }
+
+  @override
+  String get healthHubWorkoutLogTitle => 'व्यायाम दर्ज करें';
+
+  @override
+  String get healthHubWorkoutLogSub =>
+      'अवधि और कैलोरी के साथ ताकत या कार्डियो का सत्र';
+
+  @override
+  String get healthHubNutritionLogTitle => 'भोजन दर्ज करें';
+
+  @override
+  String get healthHubNutritionLogSub =>
+      'कैलोरी और मैक्रो के साथ भोजन — कोई अनुमान नहीं लगाया जाता';
+
+  @override
+  String get healthEmptyMeasurementHistory => 'अभी कोई माप दर्ज नहीं है।';
+
+  @override
+  String get healthEmptyLogCta => 'रिकॉर्ड जोड़ें';
+
+  @override
+  String get chronicTitle => 'नियमित स्वास्थ्य ट्रैकिंग';
+
+  @override
+  String get chronicIntro =>
+      'दवा, माप या रक्त जाँच नियमित दर्ज करने वाले सभी लोगों के लिए — सब एक जगह।';
+
+  @override
+  String chronicMedsCount(String count) {
+    return 'सक्रिय दवाएँ: $count';
+  }
+
+  @override
+  String get chronicEmptyMeds =>
+      'अभी कोई सक्रिय दवा नहीं है। जोड़ने के लिए टैप करें।';
+
+  @override
+  String chronicMeasurementsLast(String date) {
+    return 'पिछला माप: $date';
+  }
+
+  @override
+  String get chronicEmptyMeasurements =>
+      'अभी कोई माप दर्ज नहीं है। जोड़ने के लिए टैप करें।';
+
+  @override
+  String chronicBloodworkSummary(String count, String date) {
+    return '$count पैनल दर्ज · आखिरी: $date';
+  }
+
+  @override
+  String get chronicEmptyBloodwork =>
+      'अभी कोई रक्त जाँच दर्ज नहीं है। पहला पैनल जोड़ने के लिए टैप करें।';
+
+  @override
+  String get healthChronicRowTitle => 'नियमित स्वास्थ्य ट्रैकिंग';
+
+  @override
+  String get healthChronicRowSub =>
+      'अपनी दवाएँ, माप और रक्त जाँच एक जगह ट्रैक करें';
+
+  @override
+  String get educationMentorEmpty =>
+      'पढ़ाई दर्ज करने पर आपका मार्गदर्शक यहाँ सुझाव देना शुरू करता है।';
+
+  @override
+  String get educationMentorRoleTag => 'मार्गदर्शक';
+
+  @override
+  String get educationHeroEmptyHint =>
+      'पढ़ाई का समय दर्ज करने पर साप्ताहिक कुल और रोज़ का विवरण यहाँ बनेगा।';
+
+  @override
+  String get educationEmptyToday => 'आज की पढ़ाई दर्ज नहीं है।';
+
+  @override
+  String get educationEmptyCourses => 'आपने अभी कोई पाठ्यक्रम नहीं जोड़ा है।';
+
+  @override
+  String get educationEmptyBooks => 'आपने अभी कोई किताब नहीं जोड़ी है।';
+
+  @override
+  String get educationEmptyPomodoro => 'अभी कोई pomodoro सत्र नहीं है।';
+
+  @override
+  String get educationEmptyPlan => 'अभी साप्ताहिक योजना नहीं है।';
+
+  @override
+  String get educationEmptyReview =>
+      'समीक्षा के लिए कम से कम कुछ दिनों का पढ़ाई डेटा चाहिए।';
+
+  @override
+  String get educationEmptyAddCta => 'काम / टेम्पलेट जोड़ें';
+
+  @override
+  String get miscVehicleEmpty =>
+      'आपने अभी कोई वाहन नहीं जोड़ा है। ईंधन, सर्विस और लागत एक जगह ट्रैक करने के लिए वाहन जोड़ें।';
+
+  @override
+  String get miscVehicleEmptyCta => 'वाहन जोड़ें';
+
+  @override
+  String get healthBloodworkEmpty =>
+      'अभी रक्त जाँच नहीं जोड़ी गई है। पैनल के नतीजे दर्ज करने पर संकेतक, संदर्भ सीमाएँ और रुझान यहाँ दिखेंगे।';
+
+  @override
+  String get healthVitalsEmptyMessage =>
+      'Apple Health या Health Connect जोड़ने या डेटा दर्ज करने पर महत्वपूर्ण शारीरिक माप यहाँ दिखेंगे।';
+
+  @override
+  String get healthBodyMeasurementsEmpty =>
+      'अभी शरीर के माप नहीं हैं। पहला माप दर्ज करने पर वज़न, कमर, चर्बी और मांसपेशियों के रुझान यहाँ दिखेंगे।';
+
+  @override
+  String get weeklyEssenceEmpty =>
+      'साप्ताहिक सारांश के लिए अभी पर्याप्त डेटा नहीं है। मनोदशा, एकाग्रता और आदतें दर्ज करने पर इस सप्ताह का सार यहाँ दिखेगा।';
+
+  @override
+  String get weeklyReflectionEmpty =>
+      'अभी कोई चिंतन नहीं है। डायरी में पर्याप्त प्रविष्टियाँ होने पर साप्ताहिक सारांश यहाँ दिखेगा।';
+
+  @override
+  String get mealBreakfast => 'नाश्ता';
+
+  @override
+  String get mealLunch => 'दोपहर का खाना';
+
+  @override
+  String get mealDinner => 'रात का खाना';
+
+  @override
+  String get mealSnack => 'हल्का नाश्ता';
+
+  @override
+  String get mealPreWorkout => 'व्यायाम से पहले';
+
+  @override
+  String get mealPostWorkout => 'व्यायाम के बाद';
+
+  @override
+  String get healthLogWorkoutTitle => 'व्यायाम दर्ज करें';
+
+  @override
+  String get healthLogCardioTitle => 'कार्डियो दर्ज करें';
+
+  @override
+  String get healthLogMealTitle => 'भोजन दर्ज करें';
+
+  @override
+  String get healthLogVitalTitle => 'माप दर्ज करें';
+
+  @override
+  String get healthLogSheetSubtitle =>
+      'केवल आपकी दर्ज जानकारी सहेजी जाती है — कोई अनुमान नहीं लगाया जाता।';
+
+  @override
+  String get healthFieldName => 'नाम (वैकल्पिक)';
+
+  @override
+  String get healthFieldDurationMin => 'अवधि (मिनट)';
+
+  @override
+  String get healthFieldCaloriesKcal => 'कैलोरी (kcal)';
+
+  @override
+  String get healthFieldActivityName => 'गतिविधि';
+
+  @override
+  String get healthFieldDistanceKm => 'दूरी (km, वैकल्पिक)';
+
+  @override
+  String get healthFieldProteinG => 'प्रोटीन (g)';
+
+  @override
+  String get healthFieldCarbsG => 'कार्बोहाइड्रेट (g)';
+
+  @override
+  String get healthFieldFatG => 'वसा (g)';
+
+  @override
+  String get healthFieldValue => 'मान';
+
+  @override
+  String get healthLogSave => 'सहेजें';
+
+  @override
+  String get healthLogPositiveNumber => '0 से बड़ी संख्या दर्ज करें';
+
+  @override
+  String get healthLogSavedSnack => 'सहेजा गया';
+
+  @override
+  String get healthLogFailedSnack =>
+      'सहेजा नहीं जा सका — कुछ भी दर्ज नहीं हुआ, फिर कोशिश करें।';
+
+  @override
+  String get commonNotSavedSnack =>
+      'लागू नहीं हो सका — कुछ नहीं बदला। फिर कोशिश करें।';
+
+  @override
+  String get healthVitalRestingHr => 'आराम के समय हृदय गति';
+
+  @override
+  String get healthVitalSystolic => 'सिस्टोलिक';
+
+  @override
+  String get healthVitalDiastolic => 'डायस्टोलिक';
+
+  @override
+  String get healthTrainingTypeHiit => 'HIIT';
+
+  @override
+  String get healthTrainingTypeMobility => 'गतिशीलता';
+
+  @override
+  String get healthTrainingTypeOther => 'अन्य';
+
+  @override
+  String healthTrainingSessionsCount(int count, int minutes) {
+    return '$count सत्र · $minutes मिनट';
+  }
+
+  @override
+  String get healthBodyCompAllMeasurements => 'सभी माप';
+
+  @override
+  String healthBodyCompLatest(String date) {
+    return 'सबसे हाल का: $date';
+  }
+
+  @override
+  String get healthStatWaist => 'कमर';
+
+  @override
+  String healthMealsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count भोजन',
+      one: '1 भोजन',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weeklyRangeLabel(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String get weeklyPrevWeek => 'पिछला सप्ताह';
+
+  @override
+  String get weeklyNextWeek => 'अगला सप्ताह';
+
+  @override
+  String get weeklyMetricSleep => 'औसत नींद';
+
+  @override
+  String get weeklyMetricWater => 'पानी';
+
+  @override
+  String get weeklyMetricFocus => 'एकाग्रता का समय';
+
+  @override
+  String get monthlySummarySection => 'महीने का सारांश';
+
+  @override
+  String get weeklyMetricHabits => 'आदतें';
+
+  @override
+  String weeklyValueCompletions(int count) {
+    return '$count बार पूरा किया';
+  }
+
+  @override
+  String get weeklyMetricRoutines => 'दिनचर्या पूरी करना';
+
+  @override
+  String get weeklyMetricAlignment => 'तालमेल';
+
+  @override
+  String get weeklyMetricJournal => 'डायरी की प्रविष्टियाँ';
+
+  @override
+  String weeklyValueHours(String hours) {
+    return '$hours घं.';
+  }
+
+  @override
+  String weeklyValueLiters(String liters) {
+    return '$liters L';
+  }
+
+  @override
+  String weeklyValuePercent(int pct) {
+    return '$pct%';
+  }
+
+  @override
+  String weeklyValueScore(int score) {
+    return '$score/100';
+  }
+
+  @override
+  String weeklyInsightRange(String start, String end) {
+    return '$start – $end के बीच के नोट से';
+  }
+
+  @override
+  String get lifeFreedomEmptyMessage =>
+      'स्वतंत्रता सिम्युलेटर आपकी असली शुद्ध संपत्ति और बचत के डेटा पर चलता है। वित्त में अपनी संपत्तियाँ और मासिक बचत जोड़ें; यहाँ दिखेगा कि आप आर्थिक स्वतंत्रता कब हासिल करेंगे।';
+
+  @override
+  String get lifeProjectMilestonesEmpty =>
+      'अभी कोई पड़ाव नहीं है। अपने लक्ष्य जोड़ने के लिए परियोजना बदलें।';
+
+  @override
+  String get lifeProjectResourcesEmpty =>
+      'अभी कोई संसाधन नहीं है। इस परियोजना के लिए बजट और समय जैसे संसाधन जोड़ें।';
+
+  @override
+  String lifeProjectDeadline(String date) {
+    return 'अंतिम तारीख: $date';
+  }
+
+  @override
+  String get alignSuggestPushTask => 'एक अत्यंत महत्वपूर्ण काम आगे बढ़ाएँ।';
+
+  @override
+  String get alignSuggestFixPhysical => 'अपनी शारीरिक दिनचर्या सुधारें।';
+
+  @override
+  String get alignSuggestControlSpending => 'अपने खर्च पर नियंत्रण रखें।';
+
+  @override
+  String get alignSuggestLogGoals =>
+      'अपने लंबे समय के लक्ष्यों के लिए कुछ दर्ज करें।';
+
+  @override
+  String get alignSuggestImproveSleep => 'अपनी नींद की गुणवत्ता सुधारें।';
+
+  @override
+  String get alignSuggestSolidDiscipline => 'आज अच्छा अनुशासन रहा।';
+
+  @override
+  String get alignSuggestStartLogging =>
+      'आज एक चीज़ दर्ज करें — आपका स्कोर आपके असली रिकॉर्ड से शुरू होता है।';
+
+  @override
+  String get alignNoDataYet => 'अभी डेटा नहीं है';
+
+  @override
+  String lifeAlignmentScaleCaption(String score) {
+    return '1 — दिशा से भटके · 10 — पूरी तरह अनुकूल · आज $score';
+  }
+
+  @override
+  String get profileChronicDiabetes => 'मधुमेह';
+
+  @override
+  String get profileChronicHypertension => 'उच्च रक्तचाप';
+
+  @override
+  String get profileChronicAsthma => 'दमा';
+
+  @override
+  String get profileChronicHeart => 'हृदय संबंधी स्थिति';
+
+  @override
+  String get profileChronicThyroid => 'थायरॉइड';
+
+  @override
+  String get profileChronicOther => 'अन्य';
+
+  @override
+  String get profileFieldSelectPlaceholder => 'चुनें...';
+
+  @override
+  String get backupTitle => 'बैकअप और बहाली';
+
+  @override
+  String get backupLoadingTitle => 'लोड हो रहा है';
+
+  @override
+  String get backupLoadingMessage => 'बैकअप के साधन तैयार हो रहे हैं...';
+
+  @override
+  String get backupToolsUnavailable => 'बैकअप के साधन उपलब्ध नहीं हैं';
+
+  @override
+  String get backupSectionBackup => 'बैकअप';
+
+  @override
+  String get backupPartialScopeNotice =>
+      'इसमें केवल ट्रैकर श्रेणियाँ, ट्रैकर प्रविष्टियाँ, ट्रैकर योजनाएँ, डायरी की प्रविष्टियाँ और मिटाने के रिकॉर्ड शामिल हैं। मॉड्यूल डेटाबेस और ऐप का अन्य डेटा शामिल नहीं है। यह LifeOS का पूरा बैकअप नहीं है।';
+
+  @override
+  String get backupLocalFileNotice =>
+      'एक्सपोर्ट की गई JSON फ़ाइल एन्क्रिप्टेड नहीं है। यह इस डिवाइस पर LifeOS के अंदर सहेजी जाती है; यह स्क्रीन फ़ाइल साझा नहीं करती और न iCloud या Google Drive में भेजती है। ऐप हटाने या डिवाइस खोने पर यह कॉपी मिट सकती है।';
+
+  @override
+  String get backupExportToFile => 'बैकअप फ़ाइल में एक्सपोर्ट करें';
+
+  @override
+  String backupExportedTo(String path) {
+    return '$path पर एक्सपोर्ट किया गया';
+  }
+
+  @override
+  String backupLastExport(String path) {
+    return 'आखिरी एक्सपोर्ट: $path';
+  }
+
+  @override
+  String backupExportedAt(String dateTime) {
+    return 'एक्सपोर्ट का समय: $dateTime';
+  }
+
+  @override
+  String get backupSectionRestore => 'बहाल करें';
+
+  @override
+  String get backupRestoreMode => 'बहाली का तरीका';
+
+  @override
+  String get backupModeReplace => 'बदलें';
+
+  @override
+  String get backupModeMerge => 'मिलाएँ';
+
+  @override
+  String get backupMergeComingSoon => 'मिलाने की सुविधा जल्द आएगी।';
+
+  @override
+  String get backupFilePickerUnsupported =>
+      'फ़ाइल चुनने की सुविधा अभी समर्थित नहीं है';
+
+  @override
+  String get backupChooseFile => 'बैकअप फ़ाइल चुनें';
+
+  @override
+  String get backupPasteFilePath => 'फ़ाइल का पथ पेस्ट करें';
+
+  @override
+  String get backupLoadPreview => 'प्रीव्यू लोड करें';
+
+  @override
+  String get backupReplaceWarning =>
+      'बदलने पर स्थानीय डेटा पर नया डेटा लिखा जाएगा।';
+
+  @override
+  String get backupRestoreButton => 'बैकअप बहाल करें';
+
+  @override
+  String get backupPreviewTitle => 'प्रीव्यू';
+
+  @override
+  String backupPreviewSchema(String version) {
+    return 'स्कीमा: $version';
+  }
+
+  @override
+  String backupPreviewExportedAt(String date) {
+    return 'एक्सपोर्ट की तारीख: $date';
+  }
+
+  @override
+  String backupPreviewCategories(int count) {
+    return 'श्रेणियाँ: $count';
+  }
+
+  @override
+  String backupPreviewEntries(int count) {
+    return 'प्रविष्टियाँ: $count';
+  }
+
+  @override
+  String backupPreviewPlans(int count) {
+    return 'योजनाएँ: $count';
+  }
+
+  @override
+  String backupPreviewNotes(int count) {
+    return 'डायरी की प्रविष्टियाँ: $count';
+  }
+
+  @override
+  String backupPreviewSkippedInvalid(int count) {
+    return 'अमान्य होने पर छोड़ी गईं: $count';
+  }
+
+  @override
+  String get backupRestoreDialogTitle => 'बैकअप बहाल करें?';
+
+  @override
+  String get backupRestoreDialogBody =>
+      'यह स्थानीय डेटा को बदल देगा। सुनिश्चित करें कि आपके पास सुरक्षित बैकअप है।';
+
+  @override
+  String get backupCancel => 'रद्द करें';
+
+  @override
+  String get backupRestoreConfirm => 'बहाल करें';
+
+  @override
+  String get backupRestoreCompleted => 'बहाली पूरी हुई';
+
+  @override
+  String get privacyTitle => 'गोपनीयता और डेटा';
+
+  @override
+  String get privacyYourDataTitle => 'आपका डेटा';
+
+  @override
+  String get privacyYourDataBody1 =>
+      'LifeOS आपका डेटा मुख्य रूप से आपके डिवाइस पर रखता है।';
+
+  @override
+  String get privacyYourDataBody2 =>
+      'प्रविष्टियाँ, श्रेणियाँ, योजनाएँ और नोट ऐप के स्टोरेज में स्थानीय रूप से सहेजे जाते हैं।';
+
+  @override
+  String get privacyYourDataBody3 =>
+      'वैकल्पिक सिंक, ऑनलाइन AI, बाहरी डेटा स्रोत और क्रैश रिपोर्ट अपनी सेटिंग या मंज़ूरियों के तहत संबंधित प्रदाताओं को डेटा भेज सकते हैं।';
+
+  @override
+  String get privacySyncTitle => 'सिंक (वैकल्पिक)';
+
+  @override
+  String get privacySyncBody1 =>
+      'साइन इन किए खाते के लिए क्लाउड सिंक चालू करने पर समर्थित ट्रैकर और प्रविष्टियाँ उस खाते में कॉपी होती हैं।';
+
+  @override
+  String get privacySyncBody2 =>
+      'सिंक पूरा बैकअप नहीं है। अपडेट या मिटाने से अलग-अलग डिवाइस पर रिकॉर्ड बदल सकते हैं।';
+
+  @override
+  String get privacySyncBody3 =>
+      'आप सिंक चालू किए बिना LifeOS इस्तेमाल कर सकते हैं।';
+
+  @override
+  String get privacyBackupTitle => 'बैकअप और एक्सपोर्ट';
+
+  @override
+  String get privacyBackupBody1 =>
+      'बैकअप के साधन बैकअप स्क्रीन पर दिखाया गया समर्थित डेटा एक्सपोर्ट करते हैं।';
+
+  @override
+  String get privacyBackupBody2 =>
+      'बैकअप स्क्रीन अपना दायरा और फ़ाइल सहेजने का स्थान दिखाती है। एक्सपोर्ट की गई फ़ाइलें क्लाउड सिंक से अलग हैं।';
+
+  @override
+  String get privacyBackupBody3 =>
+      'एक्सपोर्ट की गई फ़ाइलों में संवेदनशील जानकारी हो सकती है।';
+
+  @override
+  String get privacyLogsTitle => 'लॉग और तकनीकी जाँच';
+
+  @override
+  String get privacyLogsBody1 =>
+      'समस्याओं का पता लगाने में मदद के लिए LifeOS आपके डिवाइस पर तकनीकी लॉग रखता है।';
+
+  @override
+  String get privacyLogsBody2 =>
+      'स्थानीय लॉग का विवरण और क्रैश रिपोर्ट भेजना अलग-अलग सेटिंग हैं।';
+
+  @override
+  String get privacyDiagnosticsLogsLabel => 'तकनीकी जाँच के लॉग';
+
+  @override
+  String get privacyVerbosityQuiet => 'कम विवरण';
+
+  @override
+  String get privacyVerbosityNormal => 'सामान्य';
+
+  @override
+  String get privacyVerbosityVerbose => 'अधिक विवरण';
+
+  @override
+  String get privacyVerbosityHelp =>
+      'कम विवरण वाले लॉग में केवल चेतावनी और त्रुटियाँ होती हैं। अधिक विवरण में सहायता के लिए अतिरिक्त जानकारी जुड़ती है।';
+
+  @override
+  String get privacyCrashReportsTitle => 'क्रैश रिपोर्ट';
+
+  @override
+  String get privacyCrashReportsBody =>
+      'आपके स्पष्ट रूप से चालू करने तक क्रैश रिपोर्ट भेजना बंद रहता है। भेजने से पहले उपयोगकर्ता और ईमेल के फ़ील्ड हटाए जाते हैं; तकनीकी त्रुटि का संदर्भ रह सकता है। आप इसे फिर बंद कर सकते हैं।';
+
+  @override
+  String get privacyCrashReportsToggle => 'वैकल्पिक क्रैश रिपोर्ट भेजें';
+
+  @override
+  String get privacyControlTitle => 'आपका नियंत्रण';
+
+  @override
+  String get privacyControlBody1 => 'डेटा कभी भी मिटाएँ या संग्रहित करें';
+
+  @override
+  String get privacyControlBody2 => 'अपना डेटा एक्सपोर्ट या बहाल करें';
+
+  @override
+  String get privacyControlBody3 => 'सिंक बंद करें';
+
+  @override
+  String get privacyControlBody4 => 'लॉग साफ़ करें';
+
+  @override
+  String get privacyPolicyTitle => 'गोपनीयता नीति';
+
+  @override
+  String get privacyPolicyButton => 'गोपनीयता नीति देखें';
+
+  @override
+  String get healthConnectAppleHealthDescription =>
+      'डेटा अपने आप सिंक करने के लिए Apple Health से कनेक्ट करें';
+
+  @override
+  String get healthConnectHealthConnectDescription =>
+      'डेटा अपने आप सिंक करने के लिए Google Health Connect से कनेक्ट करें';
+
+  @override
+  String healthConnectLastSync(String time) {
+    return 'आखिरी सिंक: $time';
+  }
+
+  @override
+  String get healthConnectDataPermissions => 'डेटा की अनुमतियाँ';
+
+  @override
+  String healthConnectPermissionDenied(String metric) {
+    return '$metric के लिए अनुमति नहीं मिली';
+  }
+
+  @override
+  String get healthConnectConflictResolutionTitle => 'डेटा के टकराव का समाधान';
+
+  @override
+  String get healthConnectConflictResolutionDescription =>
+      'एक ही माप का हाथ से दर्ज और स्वचालित, दोनों डेटा मौजूद होने पर:';
+
+  @override
+  String get healthConnectPreferAutomaticLabel =>
+      'स्वचालित डेटा को प्राथमिकता (डिफ़ॉल्ट)';
+
+  @override
+  String get healthConnectPreferAutomaticDescription =>
+      'पहनने वाले डिवाइस/API का डेटा इस्तेमाल होता है। हाथ से की प्रविष्टियाँ संदर्भ के लिए रहती हैं।';
+
+  @override
+  String get healthConnectPreferManualLabel => 'हाथ से दर्ज डेटा को प्राथमिकता';
+
+  @override
+  String get healthConnectPreferManualDescription =>
+      'दोनों होने पर हाथ से दर्ज प्रविष्टियाँ स्वचालित डेटा की जगह लेती हैं।';
+
+  @override
+  String get healthConnectPrivacyNote =>
+      'आपका स्वास्थ्य डेटा डिवाइस पर स्थानीय रूप से रखा जाता है और किसी भी क्लाउड सिंक से पहले एन्क्रिप्ट किया जाता है। हम आपका स्वास्थ्य डेटा तीसरे पक्ष के साथ कभी साझा नहीं करते।';
+
+  @override
+  String get healthConnectMetricSteps => 'कदम';
+
+  @override
+  String get healthConnectMetricWorkouts => 'व्यायाम';
+
+  @override
+  String get healthConnectMetricActiveMinutes => 'सक्रिय मिनट';
+
+  @override
+  String get healthConnectMetricSleepDuration => 'नींद की अवधि';
+
+  @override
+  String get healthConnectMetricSleepStages => 'नींद के चरण';
+
+  @override
+  String get healthConnectMetricRestingHeartRate => 'आराम के समय हृदय गति';
+
+  @override
+  String get healthConnectMetricHrv => 'HRV (RMSSD)';
+
+  @override
+  String get healthConnectMetricSpo2 => 'SpO2';
+
+  @override
+  String get healthConnectMetricBloodPressure => 'रक्तचाप';
+
+  @override
+  String get quickAddTitle => 'तुरंत जोड़ें';
+
+  @override
+  String quickAddDateLabel(String date) {
+    return 'तारीख: $date';
+  }
+
+  @override
+  String get quickAddEmptyTitle => 'कोई पिन की हुई श्रेणी नहीं है';
+
+  @override
+  String get quickAddEmptyMessage =>
+      'तुरंत जोड़ें इस्तेमाल करने के लिए श्रेणियाँ पिन करें।';
+
+  @override
+  String get quickAddAddAllFilled => 'सभी भरी हुई प्रविष्टियाँ जोड़ें';
+
+  @override
+  String get quickAddNothingToAdd => 'जोड़ने के लिए कुछ नहीं है';
+
+  @override
+  String quickAddAddedEntries(int count) {
+    return '$count प्रविष्टियाँ जोड़ी गईं';
+  }
+
+  @override
+  String get quickAddInvalidNumber => 'अमान्य संख्या';
+
+  @override
+  String get quickAddNoteTooltip => 'नोट';
+
+  @override
+  String get quickAddDone => 'पूरा';
+
+  @override
+  String get quickAddTextLabel => 'पाठ';
+
+  @override
+  String get quickAddValueLabel => 'मान';
+
+  @override
+  String get quickAddNoteLabel => 'नोट';
+
+  @override
+  String quickAddAddedSingle(String title) {
+    return 'जोड़ा गया: $title';
+  }
+
+  @override
+  String get quickAddAddButton => 'जोड़ें';
+
+  @override
+  String get quickAddUndo => 'वापस करें';
+
+  @override
+  String get quickAddUndone => 'वापस किया गया';
+
+  @override
+  String get educationWeeklyReviewCoachEmpty =>
+      'आप जितनी पढ़ाई दर्ज करेंगे, आपका मार्गदर्शक उसी डेटा के आधार पर निजी सुझाव देना शुरू करेगा।';
+
+  @override
+  String get healthScoreEmptyMessage =>
+      'आपकी तत्परता का स्कोर असली स्वास्थ्य डेटा से निकलता है। Apple Health जोड़ें या नींद/गतिविधि/HRV दर्ज करें — स्कोर यहाँ दिखेगा।';
+
+  @override
+  String get healthScoreEmptyCta => 'स्वास्थ्य डेटा जोड़ें';
+
+  @override
+  String get financeDeleteConfirmTitle => 'मिटाएँ?';
+
+  @override
+  String get financeDeleteConfirmBody =>
+      'क्या आप वाकई यह मद मिटाना चाहते हैं? इसे वापस नहीं किया जा सकता।';
+
+  @override
+  String get financeDeleteCancel => 'रद्द करें';
+
+  @override
+  String get financeDeleteConfirm => 'मिटाएँ';
+
+  @override
+  String get healthStressHistoryEmpty => 'अभी तनाव की कोई प्रविष्टि नहीं है';
+
+  @override
+  String get healthTrainingEmpty =>
+      'अभी कोई प्रशिक्षण कार्यक्रम नहीं है। शुरू करने के लिए पहला कार्यक्रम जोड़ें।';
+
+  @override
+  String get healthTrainingNewProgram => 'नया कार्यक्रम';
+
+  @override
+  String get healthTrainingEditProgram => 'कार्यक्रम बदलें';
+
+  @override
+  String get healthTrainingProgramName => 'कार्यक्रम का नाम';
+
+  @override
+  String get healthTrainingTypeStrength => 'ताकत';
+
+  @override
+  String get healthTrainingTypeCardio => 'कार्डियो';
+
+  @override
+  String get healthTrainingTypeStretch => 'स्ट्रेचिंग';
+
+  @override
+  String get healthTrainingTypeSport => 'खेल';
+
+  @override
+  String get healthTrainingWeeklyFrequency => 'साप्ताहिक आवृत्ति';
+
+  @override
+  String get healthTrainingDurationMin => 'अवधि (मिनट)';
+
+  @override
+  String get healthTrainingIntensityLow => 'कम';
+
+  @override
+  String get healthTrainingIntensityModerate => 'मध्यम';
+
+  @override
+  String get healthTrainingIntensityHigh => 'ज़्यादा';
+
+  @override
+  String get healthTrainingNotes => 'नोट';
+
+  @override
+  String get healthTrainingActive => 'सक्रिय';
+
+  @override
+  String get healthTrainingCancel => 'रद्द करें';
+
+  @override
+  String get healthTrainingSave => 'सहेजें';
+
+  @override
+  String get healthTrainingUnnamed => 'बिना नाम';
+
+  @override
+  String get healthTrainingPerWeekShort => 'बार/सप्ताह';
+
+  @override
+  String get healthTrainingMinutesShort => 'मिनट';
+
+  @override
+  String get healthNutritionEmpty =>
+      'अभी कोई पोषण योजना नहीं है। शुरू करने के लिए पहली योजना जोड़ें।';
+
+  @override
+  String get healthNutritionAddPlan => 'योजना जोड़ें';
+
+  @override
+  String get healthNutritionNewPlan => 'नई योजना';
+
+  @override
+  String get healthNutritionEditPlan => 'योजना बदलें';
+
+  @override
+  String get healthNutritionPlanName => 'योजना का नाम';
+
+  @override
+  String get healthNutritionTypeDaily => 'दैनिक';
+
+  @override
+  String get healthNutritionTypeWeekly => 'साप्ताहिक';
+
+  @override
+  String get healthNutritionTargetCalories => 'लक्षित कैलोरी';
+
+  @override
+  String get healthNutritionProteinG => 'प्रोटीन (g)';
+
+  @override
+  String get healthNutritionCarbsG => 'कार्बोहाइड्रेट (g)';
+
+  @override
+  String get healthNutritionFatsG => 'वसा (g)';
+
+  @override
+  String get healthNutritionMealsPerDay => 'रोज़ के भोजन';
+
+  @override
+  String healthNutritionMealsCount(int count) {
+    return '$count भोजन';
+  }
+
+  @override
+  String get healthNutritionNotes => 'नोट';
+
+  @override
+  String get healthNutritionActive => 'सक्रिय';
+
+  @override
+  String get healthNutritionCancel => 'रद्द करें';
+
+  @override
+  String get healthNutritionSave => 'सहेजें';
+
+  @override
+  String get healthNutritionUnnamed => 'बिना नाम';
+
+  @override
+  String get healthNutritionKcalShort => 'kcal';
+
+  @override
+  String get healthMedsEmpty =>
+      'अभी कोई दवा या पूरक आहार नहीं है। शुरू करने के लिए पहला जोड़ें।';
+
+  @override
+  String get healthMedsAddItem => 'दवा / पूरक आहार जोड़ें';
+
+  @override
+  String get healthMedsNewItem => 'नई मद';
+
+  @override
+  String get healthMedsEditItem => 'मद बदलें';
+
+  @override
+  String get healthMedsName => 'नाम';
+
+  @override
+  String get healthMedsTypeMedication => 'दवा';
+
+  @override
+  String get healthMedsTypeSupplement => 'पूरक आहार';
+
+  @override
+  String get healthMedsDose => 'खुराक';
+
+  @override
+  String get healthMedsFrequencyDaily => 'दैनिक';
+
+  @override
+  String get healthMedsFrequencyWeekly => 'साप्ताहिक';
+
+  @override
+  String get healthMedsNotes => 'नोट';
+
+  @override
+  String get healthMedsActive => 'सक्रिय';
+
+  @override
+  String get healthMedsCancel => 'रद्द करें';
+
+  @override
+  String get healthMedsSave => 'सहेजें';
+
+  @override
+  String get healthMedsUnnamed => 'बिना नाम';
+
+  @override
+  String get healthRoutineEmpty =>
+      'अभी कोई दिनचर्या नहीं है। शुरू करने के लिए पहली दिनचर्या जोड़ें।';
+
+  @override
+  String get healthRoutineAddRoutine => 'दिनचर्या जोड़ें';
+
+  @override
+  String get healthRoutineNewRoutine => 'नई दिनचर्या';
+
+  @override
+  String get healthRoutineEditRoutine => 'दिनचर्या बदलें';
+
+  @override
+  String get healthRoutineName => 'दिनचर्या का नाम';
+
+  @override
+  String get healthRoutineTypeDaily => 'दैनिक';
+
+  @override
+  String get healthRoutineTypeWeekly => 'साप्ताहिक';
+
+  @override
+  String get healthRoutineCategoryHealth => 'स्वास्थ्य';
+
+  @override
+  String get healthRoutineCategoryMindset => 'सोचने का नज़रिया';
+
+  @override
+  String get healthRoutineCategoryMobility => 'गतिशीलता';
+
+  @override
+  String get healthRoutineCategoryRecovery => 'रिकवरी';
+
+  @override
+  String get healthRoutineNotes => 'नोट';
+
+  @override
+  String get healthRoutineReminder => 'याद दिलाना';
+
+  @override
+  String get healthRoutineActive => 'सक्रिय';
+
+  @override
+  String get healthRoutineCancel => 'रद्द करें';
+
+  @override
+  String get healthRoutineSave => 'सहेजें';
+
+  @override
+  String get healthRoutineUnnamed => 'बिना नाम';
+
+  @override
+  String get healthRecoveryScreenTitle => 'रिकवरी केंद्र';
+
+  @override
+  String get healthRecoveryLogTooltip => 'नींद का डेटा दर्ज करें';
+
+  @override
+  String get healthRecoveryAasmDisclaimer =>
+      'नींद का स्कोर AASM की सिफ़ारिशों पर आधारित है। HRV और आराम के समय हृदय गति के लिए व्यक्तिगत आधारभूत रुझान इस्तेमाल होते हैं, सब पर लागू सीमाएँ नहीं।';
+
+  @override
+  String get healthRecoveryEmpty =>
+      'अभी रिकवरी का डेटा नहीं है। रिकवरी का विश्लेषण देखने के लिए नींद, HRV या हृदय गति का डेटा दर्ज करें।';
+
+  @override
+  String get healthRecoveryEmptyCta => 'नींद का डेटा दर्ज करें';
+
+  @override
+  String get healthRecoverySleepError => 'नींद का डेटा लोड करने में त्रुटि';
+
+  @override
+  String get healthRecoverySleepDurationTitle => 'नींद की अवधि';
+
+  @override
+  String healthRecoverySevenDayAvg(String hours) {
+    return '7 दिनों का औसत: $hours घंटे';
+  }
+
+  @override
+  String get healthRecoveryMeetsAasm => 'AASM के अनुसार पर्याप्त';
+
+  @override
+  String get healthRecoveryBelowAasm => 'AASM से कम (7+ घंटे)';
+
+  @override
+  String get healthRecoverySleepDebtTitle => 'नींद की कमी (7 दिन)';
+
+  @override
+  String healthRecoverySleepDebtValue(String hours) {
+    return 'AASM लक्ष्य से $hours घंटे कम';
+  }
+
+  @override
+  String get healthRecoveryHrvTitle => 'HRV (RMSSD) का व्यक्तिगत आधार';
+
+  @override
+  String get healthRecoveryHrvNote =>
+      'व्यक्तिगत 21 दिनों का आधार। सब पर लागू सीमाएँ इस्तेमाल नहीं होतीं।';
+
+  @override
+  String get healthRecoveryRhrTitle => 'आराम के समय हृदय गति का व्यक्तिगत आधार';
+
+  @override
+  String get healthRecoveryRhrNote =>
+      'निजी सामान्य स्तर से अधिक RHR अधूरी रिकवरी का संकेत हो सकता है।';
+
+  @override
+  String get healthRecoveryUnitMs => 'ms';
+
+  @override
+  String get healthRecoveryUnitBpm => 'bpm';
+
+  @override
+  String healthRecoveryCurrentValue(String value, String unit) {
+    return 'वर्तमान: $value $unit';
+  }
+
+  @override
+  String healthRecoveryBaselineValue(String value, String unit) {
+    return 'सामान्य स्तर: $value $unit';
+  }
+
+  @override
+  String get healthRecoveryReadinessTitle => 'तत्परता स्कोर';
+
+  @override
+  String get healthStressScreenTitle => 'तनाव और मन';
+
+  @override
+  String get healthStressLogTooltip => 'तनाव का डेटा दर्ज करें';
+
+  @override
+  String get healthStressPss10Title => 'महसूस किए गए तनाव की PSS-10 प्रश्नावली';
+
+  @override
+  String healthStressPss10LatestScore(int score) {
+    return 'नवीनतम स्कोर: $score/40';
+  }
+
+  @override
+  String get healthStressPss10InterpretLow => 'कम महसूस किया गया तनाव';
+
+  @override
+  String get healthStressPss10InterpretModerate => 'मध्यम महसूस किया गया तनाव';
+
+  @override
+  String get healthStressPss10InterpretHigh => 'अधिक महसूस किया गया तनाव';
+
+  @override
+  String healthStressPss10Completed(String date) {
+    return 'पूरा हुआ: $date';
+  }
+
+  @override
+  String get healthStressPss10NotTaken =>
+      'अभी कोई PSS-10 प्रश्नावली दर्ज नहीं है। समय के साथ महसूस किए गए तनाव को ट्रैक करने के लिए इसे इस्तेमाल कर सकते हैं।';
+
+  @override
+  String get healthStressPss10Retake => 'PSS-10 दोबारा लें';
+
+  @override
+  String get healthStressPss10Take => 'PSS-10 लें';
+
+  @override
+  String get healthStressPss10Citation =>
+      'PSS-10 खुद बताए गए महसूस किए तनाव को मापता है। यह निदान या स्कोर की कटऑफ़ सीमा नहीं देता।';
+
+  @override
+  String get healthStressDailyLogTitle => 'रोज़ का तनाव रिकॉर्ड';
+
+  @override
+  String healthStressDailySummary(int count, String average) {
+    return 'इस सप्ताह: $count प्रविष्टियाँ, $average';
+  }
+
+  @override
+  String get healthStressDailyHint =>
+      'रोज़ का त्वरित इनपुट (0–10)। PSS-10 उपलब्ध न होने पर इस्तेमाल होता है।';
+
+  @override
+  String get healthStressLogToday => 'आज का तनाव दर्ज करें';
+
+  @override
+  String get healthStressBreathworkTitle => 'श्वसन अभ्यास और ध्यान';
+
+  @override
+  String healthStressBreathworkSessions(int count) {
+    return 'इस सप्ताह $count सत्र';
+  }
+
+  @override
+  String get healthStressBreathworkNote =>
+      'व्यवहार संबंधी समायोजन: तनाव स्कोर में अधिकतम +5 जोड़ता है (सीमा)';
+
+  @override
+  String get healthStressMoodTitle => 'मनोदशा और संज्ञान';
+
+  @override
+  String get healthStressMoodEmpty =>
+      'इस अवधि में मनोदशा की कोई प्रविष्टि नहीं है। आज स्क्रीन से अपनी मनोदशा दर्ज करें।';
+
+  @override
+  String get healthStressMoodSummaryTitle => 'मनोदशा का सारांश';
+
+  @override
+  String healthStressMoodCount(int count) {
+    return 'इस अवधि में मनोदशा की $count प्रविष्टियाँ';
+  }
+
+  @override
+  String get healthStressCorrelationTitle => 'सहसंबंध संबंधी जानकारी';
+
+  @override
+  String get healthStressCorrelationEmpty =>
+      'पर्याप्त डेटा उपलब्ध होने पर तनाव, नींद और HRV के बीच सहसंबंध यहाँ दिखेंगे।';
+
+  @override
+  String get healthStressCorrelationNote =>
+      'सहसंबंध का मतलब कारण होना नहीं है। ये केवल देखे गए पैटर्न हैं।';
+
+  @override
+  String get healthPss10ResultTitle => 'आपका PSS-10 स्कोर';
+
+  @override
+  String get healthPss10InterpretLow => 'कम महसूस किया गया तनाव';
+
+  @override
+  String get healthPss10InterpretModerate => 'मध्यम महसूस किया गया तनाव';
+
+  @override
+  String get healthPss10InterpretHigh => 'अधिक महसूस किया गया तनाव';
+
+  @override
+  String get healthPss10ResultDisclaimer =>
+      'यह स्कोर पिछले महीने आपके महसूस किए गए तनाव को दर्शाता है। यह चिकित्सकीय निदान नहीं है। यदि आप बहुत अधिक तनाव महसूस कर रहे हैं, तो किसी स्वास्थ्य पेशेवर से बात करने पर विचार करें।';
+
+  @override
+  String get healthPss10Done => 'पूरा';
+
+  @override
+  String get healthPss10Reference =>
+      'संदर्भ: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
+
+  @override
+  String get healthPss10Heading => 'महसूस किए गए तनाव का पैमाना (PSS-10)';
+
+  @override
+  String get healthPss10Instructions =>
+      'हर प्रश्न के लिए चुनें कि पिछले महीने आपने कितनी बार ऐसा महसूस किया या सोचा।';
+
+  @override
+  String get healthPss10ReverseScored => '(उलटी स्कोरिंग)';
+
+  @override
+  String get healthPss10Submit => 'जमा करें';
+
+  @override
+  String healthPss10AnsweredCount(int count) {
+    return '$count/10 उत्तर दिए गए';
+  }
+
+  @override
+  String get healthPss10OptionNever => 'कभी नहीं';
+
+  @override
+  String get healthPss10OptionAlmostNever => 'लगभग कभी नहीं';
+
+  @override
+  String get healthPss10OptionSometimes => 'कभी-कभी';
+
+  @override
+  String get healthPss10OptionFairlyOften => 'अक्सर';
+
+  @override
+  String get healthPss10OptionVeryOften => 'बहुत बार';
+
+  @override
+  String get healthPss10Question1 =>
+      'पिछले महीने, किसी अप्रत्याशित घटना के कारण आप कितनी बार परेशान हुए?';
+
+  @override
+  String get healthPss10Question2 =>
+      'पिछले महीने, आपको कितनी बार लगा कि आप अपने जीवन की महत्वपूर्ण चीज़ों को नियंत्रित नहीं कर पा रहे हैं?';
+
+  @override
+  String get healthPss10Question3 =>
+      'पिछले महीने, आपने कितनी बार घबराहट और तनाव महसूस किया?';
+
+  @override
+  String get healthPss10Question4 =>
+      'पिछले महीने, अपनी निजी समस्याएँ संभालने की क्षमता पर आपने कितनी बार भरोसा महसूस किया?';
+
+  @override
+  String get healthPss10Question5 =>
+      'पिछले महीने, आपको कितनी बार लगा कि चीज़ें आपके अनुकूल हो रही हैं?';
+
+  @override
+  String get healthPss10Question6 =>
+      'पिछले महीने, आपको कितनी बार लगा कि आपको जो कुछ करना था, वह सब आप संभाल नहीं पा रहे हैं?';
+
+  @override
+  String get healthPss10Question7 =>
+      'पिछले महीने, आप अपने जीवन की झुँझलाहटों को कितनी बार नियंत्रित कर पाए?';
+
+  @override
+  String get healthPss10Question8 =>
+      'पिछले महीने, आपको कितनी बार लगा कि स्थिति आपके नियंत्रण में है?';
+
+  @override
+  String get healthPss10Question9 =>
+      'पिछले महीने, अपने नियंत्रण से बाहर की चीज़ों के कारण आपको कितनी बार गुस्सा आया?';
+
+  @override
+  String get healthPss10Question10 =>
+      'पिछले महीने, आपको कितनी बार लगा कि मुश्किलें इतनी बढ़ती जा रही हैं कि आप उनसे पार नहीं पा सकते?';
+
+  @override
+  String get healthTimelineMilestonesHeading => 'स्वास्थ्य के महत्वपूर्ण पड़ाव';
+
+  @override
+  String get healthTimelineEmpty =>
+      'अभी कोई पड़ाव नहीं है। अपनी स्वास्थ्य समयरेखा बनाने के लिए ट्रैक करते रहें।';
+
+  @override
+  String get healthTimelineLoadError => 'समयरेखा लोड करने में त्रुटि';
+
+  @override
+  String get healthTimelinePreventiveTitle => 'निवारक जाँचें';
+
+  @override
+  String get healthTimelineDueOverdue => 'देय / समय से लंबित';
+
+  @override
+  String get healthTimelineUpcoming => 'आगामी';
+
+  @override
+  String get healthTimelinePreventiveDisclaimer =>
+      'सामान्य स्वास्थ्य जागरूकता के लिए अनुस्मारक। निजी सुझावों के लिए अपने स्वास्थ्य सेवा प्रदाता से सलाह लें।';
+
+  @override
+  String get healthAnalyticsCorrelationTitle => 'सहसंबंध मैट्रिक्स';
+
+  @override
+  String get healthAnalyticsNeedsMoreData =>
+      'विश्लेषण के लिए कम से कम कुछ सप्ताह का डेटा चाहिए';
+
+  @override
+  String get healthAnalyticsPerformanceTitle => 'प्रदर्शन विश्लेषण';
+
+  @override
+  String get healthAnalyticsNoPerformanceIssues =>
+      'प्रदर्शन संबंधी कोई समस्या नहीं मिली';
+
+  @override
+  String get healthAnalyticsDeficiencyTitle => 'कमी का पता लगाना';
+
+  @override
+  String get healthAnalyticsNoDeficiencies => 'कोई कमी नहीं मिली';
+
+  @override
+  String get healthAnalyticsInjuryTitle => 'चोट की संभावना का अनुमान';
+
+  @override
+  String get healthAnalyticsLoadError => 'डेटा लोड नहीं हो सका';
+
+  @override
+  String get healthFitnessLoadError => 'डेटा लोड नहीं हो सका';
+
+  @override
+  String get educationAnalyticsEmpty =>
+      'अभी पढ़ाई की कोई गतिविधि नहीं है। विषय जोड़ने और सत्र दर्ज करने के बाद विश्लेषण यहाँ दिखेगा।';
+
+  @override
+  String get educationAnalyticsNoSubjects =>
+      'इस अवधि में पढ़ाई का कोई रिकॉर्ड नहीं है।';
+
+  @override
+  String get educationAnalyticsError => 'विश्लेषण लोड नहीं हो सका।';
+
+  @override
+  String get educationAnalyticsUnitHours => 'घं.';
+
+  @override
+  String get educationAnalyticsUnitDays => 'दिन';
+
+  @override
+  String get trackersTitle => 'ट्रैकर';
+
+  @override
+  String get trackersAddTooltip => 'ट्रैकर जोड़ें';
+
+  @override
+  String get trackersSegmentActive => 'सक्रिय';
+
+  @override
+  String get trackersSegmentArchived => 'संग्रहीत';
+
+  @override
+  String get trackersEmptyActive => 'अभी कोई ट्रैकर नहीं है।';
+
+  @override
+  String get trackersEmptyArchived => 'कोई संग्रहीत ट्रैकर नहीं है।';
+
+  @override
+  String get trackersMenuEdit => 'बदलें';
+
+  @override
+  String get trackersMenuPin => 'पिन करें';
+
+  @override
+  String get trackersMenuUnpin => 'पिन हटाएँ';
+
+  @override
+  String get trackersMenuMoveUp => 'पिन किए गए को ऊपर ले जाएँ';
+
+  @override
+  String get trackersMenuMoveDown => 'पिन किए गए को नीचे ले जाएँ';
+
+  @override
+  String get trackersMenuArchive => 'संग्रह';
+
+  @override
+  String get trackersMenuUnarchive => 'संग्रह से निकालें';
+
+  @override
+  String get trackersMaxPinned => 'अधिकतम 6 पिन';
+
+  @override
+  String get trackersInvalidTarget => 'लक्ष्य का मान अमान्य है';
+
+  @override
+  String get trackersSheetNewTitle => 'नया ट्रैकर';
+
+  @override
+  String get trackersSheetEditTitle => 'ट्रैकर बदलें';
+
+  @override
+  String get trackersFieldTitle => 'शीर्षक';
+
+  @override
+  String get trackersFieldValueType => 'मान का प्रकार';
+
+  @override
+  String get trackersFieldUnit => 'इकाई (वैकल्पिक)';
+
+  @override
+  String get trackersFieldEnableTarget => 'लक्ष्य चालू करें';
+
+  @override
+  String get trackersFieldTargetValue => 'लक्ष्य का मान';
+
+  @override
+  String get trackersFieldTargetDirection => 'लक्ष्य की दिशा';
+
+  @override
+  String get trackersFieldAggregation => 'एकत्रीकरण';
+
+  @override
+  String get trackersFieldScaleMin => 'पैमाने का न्यूनतम मान';
+
+  @override
+  String get trackersFieldScaleMax => 'पैमाने का अधिकतम मान';
+
+  @override
+  String get trackersFieldIcon => 'आइकन';
+
+  @override
+  String get trackersFieldColor => 'रंग';
+
+  @override
+  String get trackersDirectionAtLeast => 'कम से कम';
+
+  @override
+  String get trackersDirectionAtMost => 'अधिकतम';
+
+  @override
+  String get trackersDirectionExact => 'बिल्कुल बराबर';
+
+  @override
+  String get trackersAggregationSum => 'योग';
+
+  @override
+  String get trackersAggregationAverage => 'औसत';
+
+  @override
+  String get trackersAggregationLast => 'अंतिम';
+
+  @override
+  String get trackersButtonCancel => 'रद्द करें';
+
+  @override
+  String get trackersButtonSave => 'सहेजें';
+
+  @override
+  String get trackersTypeBoolean => 'बूलियन';
+
+  @override
+  String get trackersTypeText => 'पाठ';
+
+  @override
+  String get trackersTypeScale => 'मापनी';
+
+  @override
+  String get trackersTypeNumeric => 'संख्या';
+
+  @override
+  String trackersTypeNumericWithUnit(String unit) {
+    return 'संख्यात्मक ($unit)';
+  }
+
+  @override
+  String get trackersIconFitness => 'फ़िटनेस';
+
+  @override
+  String get trackersIconFood => 'खाना';
+
+  @override
+  String get trackersIconMoney => 'पैसा';
+
+  @override
+  String get trackersIconRead => 'पढ़ना';
+
+  @override
+  String get trackersIconMood => 'मनोदशा';
+
+  @override
+  String get trackersIconWater => 'पानी';
+
+  @override
+  String get trackersIconSleep => 'नींद';
+
+  @override
+  String get trackersIconCheck => 'चेक करें';
+
+  @override
+  String get trackersIconStar => 'तारा';
+
+  @override
+  String get trackersColorDefault => 'डिफ़ॉल्ट';
+
+  @override
+  String get trackersColorBlue => 'नीला';
+
+  @override
+  String get trackersColorGreen => 'हरा';
+
+  @override
+  String get trackersColorOrange => 'नारंगी';
+
+  @override
+  String get trackersColorPurple => 'बैंगनी';
+
+  @override
+  String get trackersColorPink => 'गुलाबी';
+
+  @override
+  String get trackersColorRed => 'लाल';
+
+  @override
+  String get trackersColorTeal => 'हरित-नीला';
+
+  @override
+  String get trackerDetailDeletedEntriesTitle => 'मिटाई गई प्रविष्टियाँ';
+
+  @override
+  String get trackerDetailDeletedEntriesEmpty =>
+      'बहाल करने के लिए कोई मिटाई गई प्रविष्टि नहीं है।';
+
+  @override
+  String get trackerDetailRestoreEntry => 'बहाल करें';
+
+  @override
+  String get trackerDetailRestoreExplanation =>
+      'बहाल करने पर वही मान, तारीख और नोट इस ट्रैकर में वापस जुड़ जाते हैं।';
+
+  @override
+  String get trackerDetailTitle => 'ट्रैकर';
+
+  @override
+  String get trackerDetailNotFound => 'ट्रैकर नहीं मिला';
+
+  @override
+  String get trackerDetailAddEntryTooltip => 'प्रविष्टि जोड़ें';
+
+  @override
+  String get trackerDetailEmptyEntries => 'अभी कोई प्रविष्टि नहीं है।';
+
+  @override
+  String get trackerDetailMenuEdit => 'बदलें';
+
+  @override
+  String get trackerDetailMenuDelete => 'मिटाएँ';
+
+  @override
+  String get trackerDetailDeleteDialogTitle => 'प्रविष्टि मिटाएँ?';
+
+  @override
+  String get trackerDetailDeleteDialogBody =>
+      'इससे यह प्रविष्टि आपके ट्रैकर से हट जाएगी।';
+
+  @override
+  String get trackerDetailButtonCancel => 'रद्द करें';
+
+  @override
+  String get trackerDetailButtonDelete => 'मिटाएँ';
+
+  @override
+  String get trackerDetailButtonSave => 'सहेजें';
+
+  @override
+  String get trackerDetailEntrySheetNewTitle => 'नई प्रविष्टि';
+
+  @override
+  String get trackerDetailEntrySheetEditTitle => 'प्रविष्टि बदलें';
+
+  @override
+  String get trackerDetailPickDate => 'तारीख चुनें';
+
+  @override
+  String get trackerDetailPickTime => 'समय चुनें';
+
+  @override
+  String get trackerDetailEntryDone => 'पूरा';
+
+  @override
+  String trackerDetailEntryValueWithUnit(String unit) {
+    return 'मान ($unit)';
+  }
+
+  @override
+  String get trackerDetailEntryFieldText => 'पाठ';
+
+  @override
+  String get trackerDetailEntryFieldValue => 'मान';
+
+  @override
+  String trackerDetailEntryFieldValueWithUnit(String unit) {
+    return 'मान ($unit)';
+  }
+
+  @override
+  String get trackerDetailEntryFieldNote => 'नोट (वैकल्पिक)';
+
+  @override
+  String get trackerDetailValueDone => 'पूरा';
+
+  @override
+  String get trackerDetailValueNotDone => 'नहीं किया';
+
+  @override
+  String get trackerDetailValueText => 'पाठ';
+
+  @override
+  String get trackerDetailTypeBoolean => 'बूलियन';
+
+  @override
+  String get trackerDetailTypeText => 'पाठ';
+
+  @override
+  String get trackerDetailTypeScale => 'मापनी';
+
+  @override
+  String get trackerDetailTypeNumeric => 'संख्या';
+
+  @override
+  String trackerDetailTypeNumericWithUnit(String unit) {
+    return 'संख्यात्मक ($unit)';
+  }
+
+  @override
+  String get archiveTitle => 'संग्रह केंद्र';
+
+  @override
+  String get archiveActionCancel => 'रद्द करें';
+
+  @override
+  String get archiveActionSelect => 'चुनें';
+
+  @override
+  String get archiveSearchLabel => 'संग्रहीत श्रेणियाँ खोजें';
+
+  @override
+  String get archiveEmptyTitle => 'कोई संग्रहीत श्रेणी नहीं है';
+
+  @override
+  String get archiveEmptyMessage => 'संग्रहीत श्रेणियाँ यहाँ दिखेंगी।';
+
+  @override
+  String archiveArchivedOn(String date) {
+    return '$date को संग्रहीत किया गया';
+  }
+
+  @override
+  String get archiveMenuUnarchive => 'संग्रह से निकालें';
+
+  @override
+  String get archiveMenuDeletePermanently => 'स्थायी रूप से मिटाएँ';
+
+  @override
+  String archiveSelectedCount(int count) {
+    return 'चुने गए: $count';
+  }
+
+  @override
+  String get archiveBulkDelete => 'मिटाएँ';
+
+  @override
+  String archiveBulkUnarchive(int count) {
+    return 'संग्रह से निकालें ($count)';
+  }
+
+  @override
+  String archiveUnarchiveOneTitle(String title) {
+    return '\"$title\" को संग्रह से निकालें?';
+  }
+
+  @override
+  String get archiveUnarchiveManyTitle =>
+      'चुनी हुई श्रेणियों को संग्रह से निकालें?';
+
+  @override
+  String get archiveDialogCancel => 'रद्द करें';
+
+  @override
+  String get archiveDialogUnarchive => 'संग्रह से निकालें';
+
+  @override
+  String get archiveDialogDeletePermanently => 'स्थायी रूप से मिटाएँ';
+
+  @override
+  String archiveDeleteOneTitle(String title) {
+    return '\"$title\" को स्थायी रूप से मिटाएँ?';
+  }
+
+  @override
+  String get archiveDeleteOneBody =>
+      'यह कार्रवाई वापस नहीं ली जा सकती। यह ट्रैकर, इसकी प्रविष्टियाँ और योजनाएँ मिटा दी जाएँगी। क्लाउड से मिटाने के लिए कनेक्शन चाहिए और पुष्टि होने तक यह लंबित रहेगा।';
+
+  @override
+  String archiveDeleteManyTitle(int count) {
+    return '$count श्रेणियाँ स्थायी रूप से मिटाएँ?';
+  }
+
+  @override
+  String get archiveDeleteManyBody =>
+      'यह कार्रवाई वापस नहीं ली जा सकती। ये ट्रैकर, उनकी प्रविष्टियाँ और योजनाएँ मिटा दी जाएँगी। क्लाउड से मिटाने के लिए कनेक्शन चाहिए और पुष्टि होने तक यह लंबित रहेगा।';
+
+  @override
+  String get archiveRemotePending =>
+      'क्लाउड से मिटाने की अभी पुष्टि नहीं हुई है। इंटरनेट से जुड़कर फिर कोशिश करें।';
+
+  @override
+  String get archiveDeletedLocally =>
+      'इस डिवाइस से मिटा दिया गया। क्लाउड से मिटाना लंबित है।';
+
+  @override
+  String get archiveRemoteConfirmed => 'क्लाउड से मिटाने की पुष्टि हो गई।';
+
+  @override
+  String get archiveSelectionChanged =>
+      'संग्रह बदल गया है। अपना चयन जाँचकर फिर कोशिश करें।';
+
+  @override
+  String get archiveSnackRestored => 'बहाल किया गया';
+
+  @override
+  String get archiveSnackDeleted => 'स्थायी रूप से मिटाया गया';
+
+  @override
+  String archiveSnackDeletedMany(int count) {
+    return '$count श्रेणियाँ स्थायी रूप से मिटाई गईं';
+  }
+
+  @override
+  String get archiveDateToday => 'आज';
+
+  @override
+  String get archiveDateYesterday => 'कल';
+
+  @override
+  String archiveDateDaysAgo(int count) {
+    return '$count दिन पहले';
+  }
+
+  @override
+  String archiveDateOn(int year, int month, int day) {
+    return '$day/$month/$year को';
+  }
+
+  @override
+  String get exportTitle => 'एक्सपोर्ट करें';
+
+  @override
+  String get exportSectionFormat => 'फ़ॉर्मैट';
+
+  @override
+  String get exportSectionCategory => 'श्रेणी';
+
+  @override
+  String get exportSectionDateRange => 'तारीख की सीमा';
+
+  @override
+  String get exportSectionPreview => 'प्रीव्यू';
+
+  @override
+  String get exportAllCategories => 'सभी श्रेणियाँ';
+
+  @override
+  String exportCategoryArchivedSuffix(String title) {
+    return '$title (संग्रहीत)';
+  }
+
+  @override
+  String get exportFieldCategory => 'श्रेणी';
+
+  @override
+  String get exportIncludeArchived => 'संग्रहीत श्रेणियाँ शामिल करें';
+
+  @override
+  String get exportRangeCustom => 'मनमुताबिक';
+
+  @override
+  String exportPreviewWillExport(int count) {
+    return 'निर्यात होगा: $count प्रविष्टियाँ';
+  }
+
+  @override
+  String exportPreviewSkipped(int count) {
+    return 'अमान्य होने पर छोड़ी गईं: $count';
+  }
+
+  @override
+  String exportPreviewRange(String start, String end) {
+    return 'अवधि: $start → $end';
+  }
+
+  @override
+  String exportPreviewCategory(String label) {
+    return 'श्रेणी: $label';
+  }
+
+  @override
+  String get exportButtonExport => 'फ़ाइल में निर्यात करें';
+
+  @override
+  String get exportButtonExporting => 'निर्यात हो रहा है...';
+
+  @override
+  String get exportLastPathTitle => 'पिछले निर्यात का पथ';
+
+  @override
+  String get exportCopyPath => 'पथ कॉपी करें';
+
+  @override
+  String get exportSnackPathCopied => 'पथ कॉपी हो गया';
+
+  @override
+  String get exportErrorTitle => 'निर्यात विफल रहा';
+
+  @override
+  String get exportSnackFailed => 'निर्यात विफल रहा';
+
+  @override
+  String get exportSnackDone => 'निर्यात हो गया';
+
+  @override
+  String get searchTitle => 'खोजें';
+
+  @override
+  String searchTabEntries(int count) {
+    return 'प्रविष्टियाँ ($count)';
+  }
+
+  @override
+  String searchTabCategories(int count) {
+    return 'श्रेणियाँ ($count)';
+  }
+
+  @override
+  String get searchLoadingTitle => 'लोड हो रहा है';
+
+  @override
+  String get searchLoadingMessage => 'खोज तैयार हो रही है…';
+
+  @override
+  String get searchTypeToSearchTitle => 'खोजने के लिए लिखें';
+
+  @override
+  String get searchEntriesHint => 'नोट, मान या श्रेणी से प्रविष्टियाँ खोजें।';
+
+  @override
+  String get searchCategoriesHint => 'नाम से श्रेणियाँ खोजें।';
+
+  @override
+  String get searchNoResultsTitle => 'कोई नतीजा नहीं';
+
+  @override
+  String get searchNoResultsMessage => 'कुछ और खोजें।';
+
+  @override
+  String searchShowingLatest(int count) {
+    return 'नवीनतम $count दिखा रहे हैं (और देखने के लिए खोज सटीक करें)';
+  }
+
+  @override
+  String get searchFieldLabel => 'खोजें';
+
+  @override
+  String get searchFilterAll => 'सभी';
+
+  @override
+  String get searchFilterCustom => 'मनमुताबिक';
+
+  @override
+  String get searchIncludeArchived => 'संग्रहीत शामिल करें';
+
+  @override
+  String get searchFieldCategory => 'श्रेणी';
+
+  @override
+  String get searchAllCategories => 'सभी श्रेणियाँ';
+
+  @override
+  String get searchCategoryArchived => 'संग्रहीत';
+
+  @override
+  String get searchCategoryActive => 'सक्रिय';
+
+  @override
+  String get searchErrorTitle => 'खोज लोड नहीं हो सकी';
+
+  @override
+  String get healthLogsTitle => 'स्वास्थ्य लॉग';
+
+  @override
+  String get healthLogsLoadingTitle => 'लॉग लोड हो रहे हैं';
+
+  @override
+  String get healthLogsLoadingMessage =>
+      'हाल के स्वास्थ्य लॉग लाए जा रहे हैं...';
+
+  @override
+  String get healthLogsErrorTitle => 'लॉग लोड नहीं हो सके';
+
+  @override
+  String get healthLogsRetry => 'फिर कोशिश करें';
+
+  @override
+  String get healthLogsFilterAll => 'सभी';
+
+  @override
+  String get healthLogsFilterError => 'त्रुटि';
+
+  @override
+  String get healthLogsFilterWarn => 'चेतावनी';
+
+  @override
+  String get healthLogsFilterInfo => 'जानकारी';
+
+  @override
+  String get healthLogsCopy => 'कॉपी करें';
+
+  @override
+  String get healthLogsExport => 'एक्सपोर्ट करें';
+
+  @override
+  String get healthLogsClear => 'साफ़ करें';
+
+  @override
+  String healthLogsShowingLatest(int count) {
+    return 'नवीनतम $count दिखा रहे हैं';
+  }
+
+  @override
+  String get healthLogsEmptyTitle => 'अभी कोई लॉग नहीं है';
+
+  @override
+  String get healthLogsEmptyMessage => 'स्वास्थ्य लॉग यहाँ दिखेंगे।';
+
+  @override
+  String get healthLogsEmptyFilterTitle => 'इस फ़िल्टर के लिए कोई लॉग नहीं है';
+
+  @override
+  String get healthLogsEmptyFilterMessage => 'दूसरा फ़िल्टर आज़माएँ।';
+
+  @override
+  String get healthLogsSnackCopied => 'कॉपी हो गया';
+
+  @override
+  String get healthLogsExportUnsupported => 'निर्यात अभी समर्थित नहीं है';
+
+  @override
+  String healthLogsExportedTo(String path) {
+    return '$path पर एक्सपोर्ट किया गया';
+  }
+
+  @override
+  String get healthLogsExportFailed => 'निर्यात विफल रहा';
+
+  @override
+  String get healthLogsClearDialogTitle => 'सभी स्वास्थ्य लॉग साफ़ करें?';
+
+  @override
+  String get healthLogsClearDialogBody =>
+      'इससे सभी लॉग स्थायी रूप से हट जाएँगे।';
+
+  @override
+  String get healthLogsDialogCancel => 'रद्द करें';
+
+  @override
+  String get healthLogsDialogClear => 'साफ़ करें';
+
+  @override
+  String get healthLogsSnackCleared => 'लॉग साफ़ हो गए';
+
+  @override
+  String get calendarTitle => 'संग्रह';
+
+  @override
+  String get calendarEmptyDay => 'इस दिन की कोई प्रविष्टि नहीं है।';
+
+  @override
+  String get calendarUnknownLabel => 'अज्ञात';
+
+  @override
+  String calendarKcal(int calories) {
+    return '$calories kcal';
+  }
+
+  @override
+  String monthlyTitle(int year, String month) {
+    return 'मासिक • $year-$month';
+  }
+
+  @override
+  String get monthlyPrevTooltip => 'पिछला';
+
+  @override
+  String get monthlyNextTooltip => 'आगे';
+
+  @override
+  String monthlyBestStreak(int count) {
+    return 'सबसे लंबा सिलसिला: $count';
+  }
+
+  @override
+  String get monthlyWeekdayMon => 'सोम';
+
+  @override
+  String get monthlyWeekdayTue => 'मंगल';
+
+  @override
+  String get monthlyWeekdayWed => 'बुध';
+
+  @override
+  String get monthlyWeekdayThu => 'गुरु';
+
+  @override
+  String get monthlyWeekdayFri => 'शुक्र';
+
+  @override
+  String get monthlyWeekdaySat => 'शनि';
+
+  @override
+  String get monthlyWeekdaySun => 'रवि';
+
+  @override
+  String monthlyDayDone(int done, int total) {
+    return 'पूरा: $done/$total';
+  }
+
+  @override
+  String templatesMetaMarkerCount(int count) {
+    return '$count मार्कर';
+  }
+
+  @override
+  String templatesMetaMinutes(int minutes) {
+    return '$minutes मिनट';
+  }
+
+  @override
+  String templatesMetaHours(int hours) {
+    return '$hours घंटे';
+  }
+
+  @override
+  String templatesMetaWeeks(int weeks) {
+    return '$weeks सप्ताह';
+  }
+
+  @override
+  String templatesMetaDaysPerWeek(int days) {
+    return '$days दिन / सप्ताह';
+  }
+
+  @override
+  String get templatesMetaFastCycle => 'तेज़ चक्र';
+
+  @override
+  String get templatesMetaSustainable => 'लंबे समय तक अपनाने योग्य';
+
+  @override
+  String get templatesMetaLowCarbGrams => '< 100 g कार्बोहाइड्रेट';
+
+  @override
+  String get templatesMetaMinuteRange => '45–60 मिनट';
+
+  @override
+  String get templatesMetaDaily => 'दैनिक';
+
+  @override
+  String get templatesDomainBloodwork => 'रक्त';
+
+  @override
+  String get templatesDomainBreathing => 'श्वसन';
+
+  @override
+  String get templatesDomainRoutine => 'दिनचर्या';
+
+  @override
+  String get templatesDomainDiet => 'आहार';
+
+  @override
+  String get templatesDomainWorkout => 'व्यायाम';
+
+  @override
+  String get templatesDomainSleep => 'नींद';
+
+  @override
+  String get templatesBreathingBoxTitle => 'बॉक्स ब्रीदिंग';
+
+  @override
+  String get templatesBreathingBoxTagline => 'संतुलन और एकाग्रता';
+
+  @override
+  String get templatesBreathing478Title => '4-7-8 तकनीक';
+
+  @override
+  String get templatesBreathing478Tagline => 'सोने से पहले शांति';
+
+  @override
+  String get templatesBreathingCoherentTitle => 'लयबद्ध श्वसन';
+
+  @override
+  String get templatesBreathingCoherentTagline => 'हृदय गति परिवर्तनशीलता';
+
+  @override
+  String get templatesBreathingTriangleTitle => 'त्रिकोण श्वसन';
+
+  @override
+  String get templatesBreathingTriangleTagline => 'आसान शुरुआत';
+
+  @override
+  String get templatesBreathingExtendedTitle => 'लंबे समय तक साँस छोड़ना';
+
+  @override
+  String get templatesBreathingExtendedTagline => 'पैरासिम्पैथेटिक सक्रियण';
+
+  @override
+  String get templatesBreathingWimHofTitle => 'Wim Hof';
+
+  @override
+  String get templatesBreathingWimHofTagline => 'ऊर्जा और सहनक्षमता';
+
+  @override
+  String get templatesRoutineMorningTitle => 'सुबह की दिनचर्या';
+
+  @override
+  String get templatesRoutineMorningTagline => 'एक आदर्श दिन की शुरुआत';
+
+  @override
+  String get templatesRoutineEveningTitle => 'शाम की दिनचर्या';
+
+  @override
+  String get templatesRoutineEveningTagline => 'आराम और तैयारी';
+
+  @override
+  String get templatesRoutineDeepWorkTitle => 'गहन काम का समय';
+
+  @override
+  String get templatesRoutineDeepWorkTagline => '90 मिनट का एकाग्रता सत्र';
+
+  @override
+  String get templatesDietMediterraneanTitle => 'भूमध्यसागरीय आहार';
+
+  @override
+  String get templatesDietMediterraneanTagline => 'लंबे समय के लिए संतुलित';
+
+  @override
+  String get templatesDietLowCarbTitle => 'कम कार्बोहाइड्रेट';
+
+  @override
+  String get templatesDietLowCarbTagline => 'रक्त शर्करा नियंत्रण';
+
+  @override
+  String get templatesDietFasting168Title => 'आंतरायिक उपवास 16/8';
+
+  @override
+  String get templatesDietFasting168Tagline => 'चयापचय लचीलापन';
+
+  @override
+  String get templatesWorkoutPplTitle => 'पुश / पुल / पैर';
+
+  @override
+  String get templatesWorkoutPplTagline => 'पारंपरिक मांसपेशी वृद्धि';
+
+  @override
+  String get templatesWorkoutFullBodyTitle => 'पूरा शरीर';
+
+  @override
+  String get templatesWorkoutFullBodyTagline => 'शुरुआती स्तर';
+
+  @override
+  String get templatesWorkoutZone2Title => 'ज़ोन 2 कार्डियो';
+
+  @override
+  String get templatesWorkoutZone2Tagline => 'माइटोकॉन्ड्रिया की क्षमता';
+
+  @override
+  String get templatesSleepHygieneTitle => 'स्वस्थ नींद का प्रोटोकॉल';
+
+  @override
+  String get templatesSleepHygieneTagline => 'जैविक घड़ी को फिर व्यवस्थित करना';
+
+  @override
+  String get templatesSleepBlueLightTitle => 'नीली रोशनी कम करना';
+
+  @override
+  String get templatesSleepBlueLightTagline => 'मेलाटोनिन का संरक्षण';
+
+  @override
+  String get todayMoodTrendEmpty =>
+      'अभी मनोदशा की कोई प्रविष्टि नहीं है। आज की मनोदशा दर्ज करके शुरू करें।';
+
+  @override
+  String get todayMoodSaveError => 'सहेजा नहीं जा सका। कृपया फिर कोशिश करें।';
+
+  @override
+  String get todayMoodEmotionHappy => 'खुश';
+
+  @override
+  String get todayMoodEmotionPeaceful => 'शांत';
+
+  @override
+  String get todayMoodEmotionMotivated => 'प्रेरित';
+
+  @override
+  String get todayMoodEmotionWorried => 'चिंतित';
+
+  @override
+  String get todayMoodEmotionStressed => 'तनावग्रस्त';
+
+  @override
+  String get todayMoodEmotionTired => 'थका हुआ';
+
+  @override
+  String get todayMoodEmotionSad => 'उदास';
+
+  @override
+  String get todayMoodEmotionAngry => 'गुस्से में';
+
+  @override
+  String get todayMoodEmotionFocused => 'एकाग्र';
+
+  @override
+  String get todayMoodEmotionJoyful => 'आनंदित';
+
+  @override
+  String get todayMoodEmotionGrateful => 'आभारी';
+
+  @override
+  String get todayMoodEmotionAnxious => 'बेचैन';
+
+  @override
+  String get todayMoodTriggerWork => 'काम';
+
+  @override
+  String get todayMoodTriggerFamily => 'परिवार';
+
+  @override
+  String get todayMoodTriggerHealth => 'स्वास्थ्य';
+
+  @override
+  String get todayMoodTriggerMoney => 'पैसा';
+
+  @override
+  String get todayMoodTriggerRelationship => 'रिश्ता';
+
+  @override
+  String get todayMoodTriggerSleep => 'नींद';
+
+  @override
+  String get todayMoodTriggerOther => 'अन्य';
+
+  @override
+  String get lifeMeditationOutlineNote =>
+      'यह कार्यक्रम की रूपरेखा है — ऊपर दिए चरण अपनी गति से पूरे करें।';
+
+  @override
+  String get financePortfolioEmptyTitle =>
+      'आपने अभी कोई संपत्ति नहीं जोड़ी है।';
+
+  @override
+  String get financePortfolioEmptyBody =>
+      'अपनी संपत्तियों का वर्तमान मूल्य दर्ज करें; आपकी कुल संपत्ति और उसका आवंटन यहाँ दिखेगा।';
+
+  @override
+  String get financePortfolioAddAssetButton => 'संपत्ति जोड़ें';
+
+  @override
+  String get financePortfolioFormAddTitle => 'संपत्ति जोड़ें';
+
+  @override
+  String get financePortfolioFormEditTitle => 'संपत्ति बदलें';
+
+  @override
+  String get financePortfolioFieldName => 'संपत्ति का नाम';
+
+  @override
+  String get financePortfolioFieldType => 'प्रकार (जैसे नकद, सोना, फ़ंड)';
+
+  @override
+  String get financePortfolioFieldValue => 'वर्तमान मूल्य';
+
+  @override
+  String get financeFormSaveButton => 'सहेजें';
+
+  @override
+  String get financeFormDeleteButton => 'मिटाएँ';
+
+  @override
+  String get financeAssetTypeOther => 'अन्य';
+
+  @override
+  String get financeBudgetEmptyTitle => 'आपने अभी कोई बजट नहीं जोड़ा है।';
+
+  @override
+  String get financeBudgetEmptyBody =>
+      'हर श्रेणी के लिए मासिक सीमा तय करें; असली लेन-देन से आपके खर्च की गणना अपने आप होगी।';
+
+  @override
+  String get financeBudgetAddButton => 'बजट जोड़ें';
+
+  @override
+  String financeBudgetOfTotal(String total) {
+    return '/ $total बजट';
+  }
+
+  @override
+  String financeBudgetConsumedPct(int percent) {
+    return '$percent% इस्तेमाल हुआ';
+  }
+
+  @override
+  String get financeBudgetFormAddTitle => 'बजट जोड़ें';
+
+  @override
+  String get financeBudgetFormEditTitle => 'बजट बदलें';
+
+  @override
+  String get financeBudgetFieldCategory => 'श्रेणी';
+
+  @override
+  String get financeBudgetFieldLimit => 'मासिक सीमा';
+
+  @override
+  String get financeGoalsEmptyTitle => 'आपने अभी कोई लक्ष्य नहीं जोड़ा है।';
+
+  @override
+  String get financeGoalsEmptyBody =>
+      'बचत का लक्ष्य तय करें; हम आपकी प्रगति और पूरा होने के अनुमानित समय को ट्रैक करेंगे।';
+
+  @override
+  String get financeGoalsAddButton => 'लक्ष्य जोड़ें';
+
+  @override
+  String financeGoalsActiveAverage(int count) {
+    return '$count सक्रिय लक्ष्य · औसत';
+  }
+
+  @override
+  String get financeGoalsEtaCompleted => 'पूरा किया गया';
+
+  @override
+  String financeGoalsEtaMonths(int months, String amount) {
+    return '~$months महीने · $amount/महीना';
+  }
+
+  @override
+  String get financeGoalsEtaNoContribution => 'मासिक योगदान तय नहीं है';
+
+  @override
+  String get financeGoalsFormAddTitle => 'लक्ष्य जोड़ें';
+
+  @override
+  String get financeGoalsFormEditTitle => 'लक्ष्य बदलें';
+
+  @override
+  String get financeGoalsFieldName => 'लक्ष्य का नाम';
+
+  @override
+  String get financeGoalsFieldTarget => 'लक्ष्य राशि';
+
+  @override
+  String get financeGoalsFieldCurrent => 'वर्तमान राशि';
+
+  @override
+  String get financeGoalsFieldMonthly => 'मासिक योगदान';
+
+  @override
+  String get financeSubsEmptyTitle => 'आपने अभी कोई सदस्यता नहीं जोड़ी है।';
+
+  @override
+  String get financeSubsEmptyBody =>
+      'अपनी सक्रिय सदस्यताएँ जोड़ें; उनकी कुल मासिक लागत एक जगह देखें।';
+
+  @override
+  String get financeSubsAddSubscriptionButton => 'सदस्यता जोड़ें';
+
+  @override
+  String financeSubsActiveCount(int count) {
+    return '$count सक्रिय सदस्यताएँ';
+  }
+
+  @override
+  String get financeSubsPerMonth => '/ माह';
+
+  @override
+  String get financeSubsPerYear => '/ वर्ष';
+
+  @override
+  String get financeSubsFormAddTitle => 'सदस्यता जोड़ें';
+
+  @override
+  String get financeSubsFormEditTitle => 'सदस्यता बदलें';
+
+  @override
+  String get financeSubsFieldName => 'नाम';
+
+  @override
+  String get financeSubsFieldAmount => 'राशि';
+
+  @override
+  String get financeSubsFieldCategory => 'श्रेणी (जैसे मनोरंजन)';
+
+  @override
+  String get financeSubsPeriodMonthly => 'मासिक';
+
+  @override
+  String get financeSubsPeriodYearly => 'सालाना';
+
+  @override
+  String get diagnosticsTopBarLabel => 'सेटिंग · निदान';
+
+  @override
+  String get diagnosticsTitle => 'तकनीकी जाँच';
+
+  @override
+  String get diagnosticsIntro =>
+      'इस फ़ाइल में तकनीकी जानकारी और हाल के लॉग हैं; इसका इस्तेमाल समस्याएँ सुलझाने के लिए होता है।';
+
+  @override
+  String get diagnosticsGenerating => 'बनाया जा रहा है...';
+
+  @override
+  String get diagnosticsGenerateExport => 'बनाएँ और निर्यात करें';
+
+  @override
+  String get diagnosticsExportFailed => 'निर्यात विफल रहा';
+
+  @override
+  String get diagnosticsExportSuccess => 'निदान जानकारी निर्यात हो गई';
+
+  @override
+  String get diagnosticsLastGenerated => 'पिछली बार बनाया गया';
+
+  @override
+  String get diagnosticsCopyPath => 'पथ कॉपी करें';
+
+  @override
+  String get diagnosticsPathCopied => 'पथ कॉपी हो गया';
+
+  @override
+  String get settingsHouseholdBackToSettings => 'सेटिंग';
+
+  @override
+  String get settingsHouseholdCodeCopiedSnack =>
+      'कोड क्लिपबोर्ड में कॉपी हो गया';
+
+  @override
+  String get aiJournalTitle => 'त्वरित प्रविष्टि';
+
+  @override
+  String get aiJournalInstruction =>
+      'बताएँ कि आज आपने क्या किया और मैं उसे आपके लिए दर्ज कर दूँगा।';
+
+  @override
+  String get aiJournalHint =>
+      'जैसे \"45 मिनट व्यायाम किया, चिकन सलाद खाया ~500cal, 2L पानी पिया, 30 मिनट गणित पढ़ा\"';
+
+  @override
+  String get aiJournalSubmitButton => 'विश्लेषण करके दर्ज करें';
+
+  @override
+  String get aiJournalStatusAnalyzing => 'विश्लेषण हो रहा है…';
+
+  @override
+  String get aiJournalStatusApplying => 'लागू किया जा रहा है…';
+
+  @override
+  String get aiJournalStatusCancelled => 'रद्द किया गया।';
+
+  @override
+  String get aiJournalNothingApplied =>
+      'कुछ भी सहेजा नहीं जा सका — आपका लिखा हुआ अभी यहीं है। फिर कोशिश करें या खुद दर्ज करें।';
+
+  @override
+  String aiJournalStatusApplied(int count) {
+    return '$count कार्रवाइयाँ लागू की गईं';
+  }
+
+  @override
+  String get aiJournalCloudDisabled =>
+      'AI चालू नहीं है। आपका लिखा हुआ सुरक्षित है; खुद प्रविष्टि करना उपलब्ध है।';
+
+  @override
+  String aiJournalStatusError(String error) {
+    return 'त्रुटि: $error';
+  }
+
+  @override
+  String routinesBuilderSaveFailedSnack(String error) {
+    return 'सहेजा नहीं जा सका: $error';
+  }
+
+  @override
+  String get healthNoTrainingYet =>
+      'अभी कोई प्रशिक्षण दर्ज नहीं है। पहला सत्र दर्ज करने के लिए जोड़ें बटन इस्तेमाल करें।';
+
+  @override
+  String get healthNoBodyDataYet => 'अभी शरीर की संरचना का डेटा नहीं है।';
+
+  @override
+  String get healthNoNutritionYet =>
+      'अभी पोषण दर्ज नहीं है। पहला भोजन दर्ज करने के लिए जोड़ें बटन इस्तेमाल करें।';
+
+  @override
+  String get healthNoMealsLogged => 'आज कोई भोजन दर्ज नहीं है।';
+
+  @override
+  String get healthBiologyTopBarLabel => 'स्वास्थ्य · जीवविज्ञान';
+
+  @override
+  String get healthNoVitalsYet =>
+      'अभी कोई जीवन संकेत माप नहीं है। पहला माप दर्ज करने के लिए जोड़ें बटन इस्तेमाल करें।';
+
+  @override
+  String get healthNoBloodPanelYet => 'अभी कोई रक्त जाँच पैनल दर्ज नहीं है।';
+
+  @override
+  String get healthNoNutrientPanelYet =>
+      'अभी कोई पोषक तत्व जाँच पैनल दर्ज नहीं है।';
+
+  @override
+  String get healthSupplementStackTitle => 'आज के सप्लीमेंट';
+
+  @override
+  String get archivedCatsTitle => 'संग्रहीत श्रेणियाँ';
+
+  @override
+  String get archivedCatsEmptyTitle => 'कोई संग्रहीत शीर्षक नहीं है';
+
+  @override
+  String get archivedCatsEmptyMessage =>
+      'किसी श्रेणी को यहाँ देखने के लिए उसे संग्रहीत करें।';
+
+  @override
+  String get archivedCatsErrorTitle => 'संग्रहीत श्रेणियाँ लोड नहीं हो सकीं';
+
+  @override
+  String get archivedCatsErrorMessage => 'कृपया फिर कोशिश करें।';
+
+  @override
+  String archivedCatsUnitLabel(String unit) {
+    return 'इकाई: $unit';
+  }
+
+  @override
+  String get archivedCatsUnarchiveTooltip => 'संग्रह से निकालें';
+
+  @override
+  String get archivedCatsUnarchivedSnack => 'श्रेणी संग्रह से बहाल हुई';
+
+  @override
+  String get archivedCatsActionFailedSnack => 'कार्रवाई विफल रही';
+
+  @override
+  String get archivedCatsTypeBoolean => 'बूलियन';
+
+  @override
+  String get archivedCatsTypeText => 'पाठ';
+
+  @override
+  String get archivedCatsTypeScale => 'मापनी';
+
+  @override
+  String get archivedCatsTypeNumeric => 'संख्या';
+
+  @override
+  String get sysRecoverySecurityWarning => 'सुरक्षा चेतावनी';
+
+  @override
+  String get sysRecoveryDbFailed => 'डेटाबेस खोला नहीं जा सका।';
+
+  @override
+  String get sysRecoveryKeyAccessUnavailable =>
+      'ऐप अभी आपके डेटा की सुरक्षा कुंजी तक नहीं पहुँच पा रहा है। सुरक्षित स्टोरेज उपलब्ध होने पर फिर कोशिश करें या सहायता से संपर्क करें। स्थानीय डेटा रीसेट करने से कुंजी का एक्सेस वापस नहीं आएगा।';
+
+  @override
+  String get sysRecoveryRetry => 'फिर कोशिश करें';
+
+  @override
+  String get sysRecoveryResetLocalDestructive =>
+      'स्थानीय डेटा रीसेट करें (डेटा मिट जाएगा)';
+
+  @override
+  String get sysRecoveryResetTitle => 'सारा स्थानीय डेटा रीसेट करें?';
+
+  @override
+  String get sysRecoveryResetWarning =>
+      'इससे आपका सारा स्थानीय स्वास्थ्य, वित्तीय और निजी डेटा स्थायी रूप से मिट जाएगा।';
+
+  @override
+  String get sysRecoveryResetIrreversible =>
+      'यह कार्रवाई वापस नहीं ली जा सकती।';
+
+  @override
+  String get sysRecoveryCancel => 'रद्द करें';
+
+  @override
+  String get sysRecoveryResetEverything => 'सब कुछ रीसेट करें';
+
+  @override
+  String get sysRecoveryConfirmTitle => 'रीसेट की पुष्टि करें';
+
+  @override
+  String sysRecoveryTypeToConfirm(String token) {
+    return 'पुष्टि के लिए कृपया \"$token\" लिखें:';
+  }
+
+  @override
+  String get sysRecoveryConfirm => 'पुष्टि करें';
+
+  @override
+  String sysRecoveryResetFailed(String error) {
+    return 'रीसेट नहीं हो सका: $error';
+  }
+
+  @override
+  String get safeRecoveryCriticalError => 'गंभीर त्रुटि';
+
+  @override
+  String get safeRecoveryHeadline => 'कुछ गड़बड़ हो गई।';
+
+  @override
+  String get safeRecoveryQuote =>
+      '\"LifeOS सुरक्षित रूप से जारी नहीं रह सकता। ऐप फिर से शुरू करें।\"';
+
+  @override
+  String get safeRecoveryRestart => 'ऐप फिर से शुरू करें';
+
+  @override
+  String get safeRecoveryResetLocal => 'स्थानीय डेटा रीसेट करें';
+
+  @override
+  String get safeRecoveryResetDialogTitle => 'डेटा रीसेट करें?';
+
+  @override
+  String get safeRecoveryResetDialogBody =>
+      'सारा स्थानीय डेटा मिट जाएगा। यह कार्रवाई वापस नहीं ली जा सकती।';
+
+  @override
+  String get safeRecoveryResetDialogCancel => 'रद्द करें';
+
+  @override
+  String get safeRecoveryResetDialogConfirm => 'रीसेट करें';
+
+  @override
+  String get backFabLabel => 'पीछे';
+
+  @override
+  String get dosedTagAdd => 'जोड़ें';
+
+  @override
+  String get aiConfirmReviewTitle => 'AI के नतीजे जाँचें';
+
+  @override
+  String get aiConfirmActionsTitle => 'कार्रवाइयों की पुष्टि करें';
+
+  @override
+  String aiConfirmConfidence(int percent) {
+    return 'विश्वास स्तर: $percent%';
+  }
+
+  @override
+  String get aiConfirmCancel => 'रद्द करें';
+
+  @override
+  String aiConfirmApplyActions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count कार्रवाइयाँ लागू करें',
+      one: '$count कार्रवाई लागू करें',
+      zero: 'कार्रवाई लागू करें',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeGoalActiveGoalsEmpty =>
+      'अभी कोई सक्रिय लक्ष्य नहीं है। ऊपर अपना पहला लक्ष्य बनाएँ।';
+
+  @override
+  String get educationPomodoroFocusTip =>
+      'अपने एकाग्रता समय को बचाएँ — इस सत्र में सबसे कठिन काम करें और ध्यान भटकाने वाली चीज़ें बाद के लिए रखें।';
+
+  @override
+  String get educationPomodoroFocusLabel => 'एकाग्रता सत्र';
+
+  @override
+  String get educationPomodoroBreakLabel => 'विराम';
+
+  @override
+  String get educationPomodoroSessionsEmpty =>
+      'आज पढ़ाई का कोई रिकॉर्ड नहीं है।';
+
+  @override
+  String get educationPomodoroCourseLabel => 'विषय';
+
+  @override
+  String get educationPomodoroCoursePick => 'विषय चुनें';
+
+  @override
+  String get educationPomodoroNoCourses =>
+      'पहले विषय जोड़ें, ताकि आपका एकाग्रता समय सहेजा जाए और विश्लेषण में दिखे।';
+
+  @override
+  String get educationPomodoroAddCourse => 'विषय जोड़ें';
+
+  @override
+  String educationPomodoroUnsavedBlocks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count पूरे किए गए एकाग्रता खंड सहेजे नहीं जा सके।',
+      one: '$count पूरा किया गया एकाग्रता खंड सहेजा नहीं जा सका।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get educationPomodoroSavedToday => 'आज सहेजे गए';
+
+  @override
+  String get educationPomodoroStatusDone => 'पूरा';
+
+  @override
+  String educationPomodoroDurationMinutes(int minutes) {
+    return '$minutes मिनट';
+  }
+
+  @override
+  String educationPomodoroDurationHoursMinutes(int hours, int minutes) {
+    return '$hoursघं. $minutesमि.';
+  }
+
+  @override
+  String get stressLevelOptimal => 'अनुकूल – तैयार';
+
+  @override
+  String get stressLevelLow => 'कम तनाव';
+
+  @override
+  String get stressLevelModerate => 'मध्यम भार';
+
+  @override
+  String get stressLevelHigh => 'अधिक दबाव';
+
+  @override
+  String get stressLevelOverreached => 'क्षमता से अधिक दबाव';
+
+  @override
+  String get stressFactorHrv => 'HRV (RMSSD)';
+
+  @override
+  String get stressFactorRestingHr => 'आराम की हृदय गति';
+
+  @override
+  String get stressFactorSleepDebt => 'नींद की कमी';
+
+  @override
+  String get stressFactorTrainingLoad => 'प्रशिक्षण भार';
+
+  @override
+  String get stressFactorNasaTlx => 'व्यक्तिपरक (NASA-TLX)';
+
+  @override
+  String get recoveryLevelReady => 'तैयार';
+
+  @override
+  String get recoveryLevelModerate => 'मध्यम';
+
+  @override
+  String get recoveryLevelFatigued => 'थकानग्रस्त';
+
+  @override
+  String get recoveryLevelRest => 'आराम';
+
+  @override
+  String get recoveryRecHrvBelowBaseline =>
+      'HRV सामान्य स्तर से कम है, हल्का दिन रखने पर विचार करें';
+
+  @override
+  String get recoveryRecHrvSuppressed =>
+      'HRV बहुत कम है, आराम को प्राथमिकता दें';
+
+  @override
+  String recoveryRecRestingHrElevated(int bpm) {
+    return 'आराम की हृदय गति $bpm bpm बढ़ी है';
+  }
+
+  @override
+  String recoveryRecLowSleep(String hours) {
+    return 'कल रात केवल $hoursघं. नींद';
+  }
+
+  @override
+  String recoveryRecSleepDebt(String hours) {
+    return 'कुल $hoursघं. नींद की कमी';
+  }
+
+  @override
+  String get recoveryRecHighTrainingLoad =>
+      'हाल में प्रशिक्षण भार अधिक रहा है, रिकवरी पर नज़र रखें';
+
+  @override
+  String get recoveryRecGood =>
+      'रिकवरी अच्छी लग रही है, प्रशिक्षण के लिए तैयार';
+
+  @override
+  String get financeTodayNoTransactions => 'आज कोई लेन-देन नहीं है।';
+
+  @override
+  String get categoriesHeading => 'श्रेणियाँ';
+
+  @override
+  String get brainMoodSaveFailed => 'सहेजा नहीं जा सका। कृपया फिर कोशिश करें।';
+
+  @override
+  String get brainMoodScaleVeryBad => 'बहुत खराब';
+
+  @override
+  String get brainMoodScaleBad => 'खराब';
+
+  @override
+  String get brainMoodScaleOkay => 'ठीक';
+
+  @override
+  String get brainMoodScaleGood => 'अच्छा';
+
+  @override
+  String get brainMoodScaleVeryGood => 'बहुत अच्छा';
+
+  @override
+  String get brainEnergyScaleVeryLow => 'बहुत कम';
+
+  @override
+  String get brainEnergyScaleLow => 'कम';
+
+  @override
+  String get brainEnergyScaleMedium => 'मध्यम';
+
+  @override
+  String get brainEnergyScaleHigh => 'ज़्यादा';
+
+  @override
+  String get brainEnergyScaleVeryHigh => 'बहुत अधिक';
+
+  @override
+  String get brainCycleSaveFailed => 'सहेजा नहीं जा सका। कृपया फिर कोशिश करें।';
+
+  @override
+  String get brainCyclePhaseBlurbMenstrual => 'चक्र की शुरुआत। खुद को समय दें।';
+
+  @override
+  String get brainCyclePhaseBlurbFollicular =>
+      'ऊर्जा बढ़ती है। नई चीज़ों के लिए अच्छा समय।';
+
+  @override
+  String get brainCyclePhaseBlurbOvulation => 'ऊर्जा सबसे अधिक होने की अवधि।';
+
+  @override
+  String get brainCyclePhaseBlurbLuteal =>
+      'गति धीमी होने का चरण। आराम को प्राथमिकता दें।';
+
+  @override
+  String get brainCyclePhaseMenstrual => 'मासिक धर्म';
+
+  @override
+  String get brainCyclePhaseFollicular => 'फ़ॉलिक्युलर';
+
+  @override
+  String get brainCyclePhaseOvulation => 'अंडोत्सर्जन';
+
+  @override
+  String get brainCyclePhaseLuteal => 'ल्यूटियल';
+
+  @override
+  String get onboardingRecoAddFailed =>
+      'जोड़ा नहीं जा सका। कृपया फिर कोशिश करें।';
+
+  @override
+  String onboardingRecoAddedWithProgram(int count) {
+    return '✓ $count दिनचर्याएँ + 1 कार्यक्रम जोड़ा गया';
+  }
+
+  @override
+  String onboardingRecoAddedRoutinesOnly(int count) {
+    return '✓ $count दिनचर्याएँ जोड़ी गईं';
+  }
+
+  @override
+  String get onboardingRecoProgramSleepReset7 =>
+      '7 दिनों में नींद व्यवस्थित करें';
+
+  @override
+  String get onboardingRecoProgramMorningReset21 =>
+      '21 दिनों में सुबह की दिनचर्या व्यवस्थित करें';
+
+  @override
+  String get onboardingRecoProgramHabit66 => '66 दिनों में नई आदत';
+
+  @override
+  String get todayHydrationAddButton => 'जोड़ें';
+
+  @override
+  String get healthInsightSleepDebtTitle => 'नींद की जमा कमी';
+
+  @override
+  String healthInsightSleepDebtReason(String hours) {
+    return 'पिछले सप्ताह $hours घंटे की नींद की कमी मिली। AASM हर रात 7 या अधिक घंटे की सलाह देता है।';
+  }
+
+  @override
+  String get healthInsightSleepDebtStep1 =>
+      'अगली कुछ रातों में 30–60 मिनट अतिरिक्त नींद का लक्ष्य रखें';
+
+  @override
+  String get healthInsightSleepDebtStep2 => 'सोने-जागने का समय नियमित रखें';
+
+  @override
+  String get healthInsightSleepDebtStep3 =>
+      'सोने से 1 घंटा पहले स्क्रीन का इस्तेमाल सीमित करें';
+
+  @override
+  String get healthInsightLoadSpikeTitle => 'प्रशिक्षण भार में तेज़ बढ़ोतरी';
+
+  @override
+  String healthInsightLoadSpikeReason(int percent) {
+    return 'पिछले सप्ताह की तुलना में साप्ताहिक प्रशिक्षण भार $percent% बढ़ा। भार तेज़ी से बढ़ने पर चोट का जोखिम बढ़ सकता है।';
+  }
+
+  @override
+  String get healthInsightLoadSpikeStep1 =>
+      'हल्के सत्र या सक्रिय रिकवरी के दिन पर विचार करें';
+
+  @override
+  String get healthInsightLoadSpikeStep2 =>
+      'असामान्य थकान या जोड़ों की परेशानी पर नज़र रखें';
+
+  @override
+  String get healthInsightLoadSpikeStep3 =>
+      'प्रशिक्षण भार धीरे-धीरे प्रति सप्ताह 10–15% बढ़ाएँ';
+
+  @override
+  String get healthInsightStressHighTitle => 'बढ़ा हुआ तनाव मिला';
+
+  @override
+  String healthInsightStressHighReason(int score, String detail) {
+    return 'आपका तनाव स्कोर $score/100 है। $detail';
+  }
+
+  @override
+  String get healthInsightStressHighStep1 => '5 मिनट का श्वसन अभ्यास आज़माएँ';
+
+  @override
+  String get healthInsightStressHighStep2 => 'संभव हो तो बाहर थोड़ी देर टहलें';
+
+  @override
+  String get healthInsightStressHighStep3 =>
+      'जागरूकता के लिए तनाव के कारण दर्ज करने पर विचार करें';
+
+  @override
+  String get healthInsightNutritionTitle => 'पोषण लक्ष्य से दूर';
+
+  @override
+  String healthInsightNutritionReason(int score) {
+    return 'आपका पोषण अनुपालन स्कोर $score/100 है।';
+  }
+
+  @override
+  String get healthInsightNutritionStep1 =>
+      'अपने कैलोरी और मैक्रो लक्ष्य जाँचें';
+
+  @override
+  String get healthInsightNutritionStep2 =>
+      'अगले 2–3 दिनों के भोजन की योजना पहले बनाएँ';
+
+  @override
+  String get healthInsightNutritionStep3 =>
+      'ट्रैक करना मुश्किल हो तो पहले प्रोटीन के सेवन पर ध्यान दें';
+
+  @override
+  String get healthInsightCardioTitle => 'हृदय और चयापचय के माप';
+
+  @override
+  String healthInsightCardioReason(String detail) {
+    return 'कुछ हृदय और चयापचय संकेतक सामान्य सीमा से बाहर हैं। $detail';
+  }
+
+  @override
+  String get healthInsightCardioStep1 =>
+      'इन रुझानों पर अपने स्वास्थ्य सेवा प्रदाता से बात करें';
+
+  @override
+  String get healthInsightCardioStep2 => 'नियमित निगरानी जारी रखें';
+
+  @override
+  String get healthInsightCardioDisclaimer =>
+      'यह चिकित्सकीय निदान नहीं है। चिकित्सकीय व्याख्या के लिए स्वास्थ्य पेशेवर से सलाह लें।';
+
+  @override
+  String get healthInsightSystemStrainTitleHigh => 'शरीर पर अधिक दबाव';
+
+  @override
+  String get healthInsightSystemStrainTitleElevated => 'शरीर पर बढ़ा हुआ दबाव';
+
+  @override
+  String healthInsightSystemStrainReason(int score, String factor) {
+    return 'संयुक्त दबाव स्कोर: $score/100। $factor';
+  }
+
+  @override
+  String get healthInsightSystemStrainFallbackFactor =>
+      'तनाव के कई संकेत मिले।';
+
+  @override
+  String get healthInsightSystemStrainStep1 =>
+      'आज रात 8 या अधिक घंटे की नींद को प्राथमिकता दें';
+
+  @override
+  String get healthInsightSystemStrainStep2 =>
+      'आराम या सक्रिय रिकवरी का दिन रखने पर विचार करें';
+
+  @override
+  String get healthInsightSystemStrainStep3 =>
+      'कैफ़ीन और उत्तेजक पदार्थों का सेवन कम करें';
+
+  @override
+  String get healthInsightAutonomicTitle => 'सिम्पैथेटिक गतिविधि बढ़ी हुई है';
+
+  @override
+  String get healthInsightAutonomicStep1 =>
+      'गहरी साँस या बॉक्स ब्रीदिंग का अभ्यास करें (4-7-8 क्रम)';
+
+  @override
+  String get healthInsightAutonomicStep2 =>
+      'कुछ समय के लिए अधिक तीव्रता वाला प्रशिक्षण सीमित करें';
+
+  @override
+  String get healthInsightAutonomicStep3 =>
+      'पैरासिम्पैथेटिक सक्रियण पर ध्यान दें: प्रकृति में टहलना, ध्यान';
+
+  @override
+  String get healthInsightCardioRiskTitle =>
+      'हृदय और चयापचय का जोखिम बढ़ा हुआ है';
+
+  @override
+  String healthInsightCardioRiskReason(int score, String factor) {
+    return 'जोखिम स्कोर: $score/100। $factor';
+  }
+
+  @override
+  String get healthInsightCardioRiskFallbackFactor => 'जोखिम के कई कारक मिले।';
+
+  @override
+  String get healthInsightCardioRiskStep1 =>
+      'जोखिम की स्थिति पर अपने स्वास्थ्य सेवा प्रदाता से बात करें';
+
+  @override
+  String get healthInsightCardioRiskStep2 =>
+      'बदले जा सकने वाले कारकों पर ध्यान दें: व्यायाम, आहार, तनाव प्रबंधन';
+
+  @override
+  String get healthInsightCrpSpikeTitle => 'सूजन में तेज़ बढ़ोतरी मिली';
+
+  @override
+  String get healthInsightCrpSpikeStep1 =>
+      'लक्षणों पर नज़र रखें और किसी भी बीमारी को दर्ज करें';
+
+  @override
+  String get healthInsightCrpSpikeStep2 =>
+      'पर्याप्त आराम और रिकवरी सुनिश्चित करें';
+
+  @override
+  String get healthInsightCrpSpikeStep3 =>
+      '2–4 सप्ताह में दोबारा CRP जाँच पर विचार करें';
+
+  @override
+  String healthInsightScreeningOverdueTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count जाँचें देय हैं',
+      one: '1 जाँच देय है',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthInsightScreeningOverdueReason(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'आपकी $count निवारक जाँचों का समय तय करना देय हो सकता है।',
+      one: 'आपकी 1 निवारक जाँच का समय तय करना देय हो सकता है।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthInsightScreeningOverdueStep1 =>
+      'स्वास्थ्य समयरेखा में अपनी जाँचों का कार्यक्रम देखें';
+
+  @override
+  String get healthInsightScreeningOverdueStep2 =>
+      'लंबित जाँचों का समय अपने प्रदाता के साथ तय करें';
+
+  @override
+  String get healthInsightScreeningOverdueDisclaimer =>
+      'सामान्य जागरूकता के अनुस्मारक। जाँच का वास्तविक कार्यक्रम आपका प्रदाता तय करता है।';
+
+  @override
+  String healthInsightDimensionScoreReason(int score, String detail) {
+    return 'स्कोर: $score/100। $detail';
+  }
+
+  @override
+  String get healthInsightFitnessLowTitle => 'फ़िटनेस पर ध्यान चाहिए';
+
+  @override
+  String get healthInsightFitnessModerateTitle => 'फ़िटनेस बेहतर हो सकती है';
+
+  @override
+  String get healthInsightStrengthLowTitle => 'ताकत पर ध्यान चाहिए';
+
+  @override
+  String get healthInsightStrengthModerateTitle => 'ताकत बेहतर हो सकती है';
+
+  @override
+  String get healthInsightSleepLowTitle => 'नींद पर ध्यान चाहिए';
+
+  @override
+  String get healthInsightSleepModerateTitle => 'नींद बेहतर हो सकती है';
+
+  @override
+  String get healthInsightNutritionLowTitle => 'पोषण पर ध्यान चाहिए';
+
+  @override
+  String get healthInsightNutritionModerateTitle => 'पोषण बेहतर हो सकता है';
+
+  @override
+  String get healthInsightStressLowTitle => 'तनाव पर ध्यान चाहिए';
+
+  @override
+  String get healthInsightStressModerateTitle =>
+      'तनाव की स्थिति बेहतर हो सकती है';
+
+  @override
+  String get healthInsightCardiometabolicLowTitle =>
+      'हृदय और चयापचय पर ध्यान चाहिए';
+
+  @override
+  String get healthInsightCardiometabolicModerateTitle =>
+      'हृदय और चयापचय की स्थिति बेहतर हो सकती है';
+
+  @override
+  String get healthInsightFitnessActionStep1 =>
+      'प्रति सप्ताह 150 या अधिक मिनट मध्यम गतिविधि का लक्ष्य रखें (WHO)';
+
+  @override
+  String get healthInsightFitnessActionStep2 =>
+      '10 मिनट के पैदल सत्रों से शुरू करके धीरे-धीरे बढ़ाएँ';
+
+  @override
+  String get healthInsightStrengthActionStep1 =>
+      'प्रति सप्ताह 2 या अधिक दिन शक्ति प्रशिक्षण का लक्ष्य रखें (WHO)';
+
+  @override
+  String get healthInsightStrengthActionStep2 =>
+      'प्रमुख मांसपेशी समूहों के लिए कई जोड़ इस्तेमाल करने वाली गतिविधियों पर ध्यान दें';
+
+  @override
+  String get healthInsightSleepActionStep1 =>
+      'हर रात 7 या अधिक घंटे का लक्ष्य रखें (AASM)';
+
+  @override
+  String get healthInsightSleepActionStep2 => 'सोने-जागने का समय नियमित रखें';
+
+  @override
+  String get healthInsightNutritionActionStep1 =>
+      'बेहतर ट्रैकिंग के लिए भोजन नियमित रूप से दर्ज करें';
+
+  @override
+  String get healthInsightNutritionActionStep2 =>
+      'पहले प्रोटीन लक्ष्य पूरे करने पर ध्यान दें';
+
+  @override
+  String get healthInsightStressActionStep1 =>
+      'अपने हाल के तनाव रिकॉर्ड जाँचें';
+
+  @override
+  String get healthInsightStressActionStep2 =>
+      'हर दिन 5 मिनट श्वसन अभ्यास या ध्यान आज़माएँ';
+
+  @override
+  String get healthInsightCardiometabolicActionStep1 =>
+      'नियमित निगरानी जारी रखें';
+
+  @override
+  String get healthInsightCardiometabolicActionStep2 =>
+      'व्याख्या के लिए स्वास्थ्य सेवा प्रदाता से सलाह लें';
+
+  @override
+  String get screeningAnnualCheckupTitle => 'वार्षिक स्वास्थ्य जाँच';
+
+  @override
+  String get screeningAnnualCheckupRationale =>
+      'सभी वयस्कों के लिए हर साल सुझाई जाती है।';
+
+  @override
+  String get screeningBloodPanelTitle => 'वार्षिक रक्त जाँच पैनल';
+
+  @override
+  String get screeningBloodPanelRationale =>
+      'सामान्य स्तर ट्रैक करने के लिए हर साल व्यापक रक्त जाँच।';
+
+  @override
+  String get screeningDentalTitle => 'दाँतों की जाँच';
+
+  @override
+  String get screeningDentalRationale =>
+      'मुँह के स्वास्थ्य के लिए हर 6 महीने में सुझाई जाती है।';
+
+  @override
+  String get screeningEyeExamTitle => 'आँखों की जाँच';
+
+  @override
+  String get screeningEyeExamRationale =>
+      'हर 1–2 साल में आँखों की जाँच सुझाई जाती है।';
+
+  @override
+  String get screeningEyeExamRationaleSenior =>
+      '60 या अधिक उम्र के वयस्कों के लिए हर साल आँखों की जाँच सुझाई जाती है।';
+
+  @override
+  String get screeningBloodPressureTitle => 'रक्तचाप की जाँच';
+
+  @override
+  String get screeningBloodPressureRationale =>
+      'सभी वयस्कों के लिए नियमित BP निगरानी सुझाई जाती है।';
+
+  @override
+  String get screeningLipidPanelTitle => 'लिपिड पैनल';
+
+  @override
+  String get screeningLipidPanelRationale =>
+      '40 से कम उम्र के वयस्कों के लिए हर 4–6 साल में लिपिड जाँच।';
+
+  @override
+  String get screeningLipidPanelRationaleSenior =>
+      '40 या अधिक उम्र के वयस्कों के लिए हर साल लिपिड जाँच सुझाई जाती है।';
+
+  @override
+  String get screeningDiabetesTitle => 'मधुमेह जाँच (HbA1c/खाली पेट ग्लूकोज़)';
+
+  @override
+  String get screeningDiabetesRationale =>
+      '35 या अधिक उम्र के वयस्कों के लिए हर 3 साल में मधुमेह जाँच सुझाई जाती है।';
+
+  @override
+  String get screeningColonTitle => 'कोलोरेक्टल कैंसर जाँच';
+
+  @override
+  String get screeningColonRationale =>
+      '45 साल की उम्र से कोलोरेक्टल जाँच शुरू करने की सलाह दी जाती है।';
+
+  @override
+  String get screeningSkinTitle => 'त्वचा कैंसर जाँच';
+
+  @override
+  String get screeningSkinRationale => 'हर साल त्वचा की जाँच सुझाई जाती है।';
+
+  @override
+  String get healthAnalyticsEmpty =>
+      'विश्लेषण के लिए अभी पर्याप्त स्वास्थ्य डेटा नहीं है। गतिविधि, नींद और पोषण दर्ज करना शुरू करने पर निजी जानकारी यहाँ दिखेगी।';
+
+  @override
+  String get genericError => 'कुछ गड़बड़ हो गई। कृपया फिर कोशिश करें।';
+
+  @override
+  String get paywallUpgradeCta => 'अपग्रेड करें';
+
+  @override
+  String paywallFeaturePremiumLabel(String label) {
+    return '$label · Premium';
+  }
+
+  @override
+  String get paywallLabelMonthlySummary => 'मासिक सारांश';
+
+  @override
+  String get paywallLabelHealthAnalytics => 'स्वास्थ्य विश्लेषण';
+
+  @override
+  String get paywallLabelEducationAnalytics => 'शिक्षा विश्लेषण';
+
+  @override
+  String get appShellOfflineBanner =>
+      'ऑफ़लाइन — आपके बदलाव स्थानीय रूप से सहेजे जा रहे हैं';
+
+  @override
+  String get paywallLabelAiJournal => 'AI डायरी';
+
+  @override
+  String get lifeJournalSaveFailed =>
+      'सहेजा नहीं जा सका — आपका लिखा हुआ बॉक्स में मौजूद है, फिर कोशिश करें।';
+
+  @override
+  String get paywallLabelTrackers => 'ट्रैकर';
+
+  @override
+  String get paywallLabelCrossDomain => 'अलग-अलग क्षेत्रों की संयुक्त जानकारी';
+
+  @override
+  String get paywallLabelZReport => 'Z-Report';
+
+  @override
+  String unitMinutesShort(String value) {
+    return '$value मिनट';
+  }
+
+  @override
+  String get unitHourShort => 'घं.';
+
+  @override
+  String unitMinutesRange(String logged, String target) {
+    return '$logged / $target मिनट';
+  }
+
+  @override
+  String unitDaysShort(String value) {
+    return '$value दिन';
+  }
+
+  @override
+  String unitHoursMinutesShort(String hours, String minutes) {
+    return '$hoursघं. $minutesमि.';
+  }
+
+  @override
+  String get routineTypeAvoidLabel => 'छोड़ें';
+
+  @override
+  String get bloodCategoryHematology => 'रक्तविज्ञान';
+
+  @override
+  String get bloodCategoryMetabolic => 'चयापचय';
+
+  @override
+  String get bloodCategoryLipid => 'लिपिड';
+
+  @override
+  String get bloodCategoryLiver => 'यकृत';
+
+  @override
+  String get bloodCategoryKidney => 'गुर्दा';
+
+  @override
+  String get bloodCategoryThyroid => 'थायरॉइड';
+
+  @override
+  String get bloodCategoryHormone => 'हार्मोन';
+
+  @override
+  String get bloodCategoryVitamin => 'विटामिन';
+
+  @override
+  String get bloodCategoryMineral => 'खनिज';
+
+  @override
+  String get bloodCategoryInflammation => 'सूजन';
+
+  @override
+  String get bloodCategoryCardiac => 'हृदय';
+
+  @override
+  String get meditationLevelBeginner => 'शुरुआती';
+
+  @override
+  String get meditationLevelIntermediate => 'मध्यवर्ती';
+
+  @override
+  String get meditationLevelAdvanced => 'उन्नत';
+
+  @override
+  String get meditationProg1Title => '7 दिनों की सचेतनता';
+
+  @override
+  String get meditationProg1Style => 'सचेतनता';
+
+  @override
+  String get meditationProg1Duration => '7 दिन × 10 मिनट';
+
+  @override
+  String get meditationProg1Desc =>
+      'साँस पर लौटना, शरीर का अवलोकन और वर्तमान क्षण पर ध्यान देना।';
+
+  @override
+  String get meditationProg1S1 => 'दिन 1 — सिर्फ़ साँस लेना (10 मिनट)';
+
+  @override
+  String get meditationProg1S2 => 'दिन 2 — शरीर का अवलोकन (10 मिनट)';
+
+  @override
+  String get meditationProg1S3 => 'दिन 3 — विचारों का अवलोकन (12 मिनट)';
+
+  @override
+  String get meditationProg1S4 =>
+      'दिन 4 — ध्वनियों के प्रति जागरूकता (10 मिनट)';
+
+  @override
+  String get meditationProg1S5 => 'दिन 5 — चलते हुए ध्यान (15 मिनट)';
+
+  @override
+  String get meditationProg1S6 => 'दिन 6 — खुली जागरूकता (15 मिनट)';
+
+  @override
+  String get meditationProg1S7 => 'दिन 7 — कृतज्ञता + संकल्प (12 मिनट)';
+
+  @override
+  String get meditationProg2Title => 'मैत्री ध्यान (Metta)';
+
+  @override
+  String get meditationProg2Style => 'प्रेमपूर्ण करुणा';
+
+  @override
+  String get meditationProg2Duration => '14 दिन × 12 मिनट';
+
+  @override
+  String get meditationProg2Desc =>
+      'पहले अपने लिए, फिर प्रियजनों के लिए, फिर सभी के लिए करुणा भेजना।';
+
+  @override
+  String get meditationProg2S1 => 'सप्ताह 1 — अपने लिए प्रेम';
+
+  @override
+  String get meditationProg2S2 =>
+      'सप्ताह 2 — प्रियजनों, अजनबियों और सभी के लिए';
+
+  @override
+  String get meditationProg3Title => 'श्वसन अभ्यास कार्यक्रम';
+
+  @override
+  String get meditationProg3Style => 'प्राणायाम';
+
+  @override
+  String get meditationProg3Duration => '21 दिन × 15 मिनट';
+
+  @override
+  String get meditationProg3Desc =>
+      '4-7-8, बॉक्स ब्रीदिंग और बारी-बारी से नासिका से साँस लेने की तकनीकें।';
+
+  @override
+  String get meditationProg3S1 => 'सप्ताह 1 — 4-7-8 श्वसन';
+
+  @override
+  String get meditationProg3S2 => 'सप्ताह 2 — बॉक्स ब्रीदिंग (4-4-4-4)';
+
+  @override
+  String get meditationProg3S3 =>
+      'सप्ताह 3 — नाड़ी शोधन (बारी-बारी से नासिका से श्वसन)';
+
+  @override
+  String get meditationProg4Title => 'नींद के लिए ध्यान';
+
+  @override
+  String get meditationProg4Style => 'योग निद्रा';
+
+  @override
+  String get meditationProg4Duration => 'लचीला × 20 मिनट';
+
+  @override
+  String get meditationProg4Desc =>
+      'बिस्तर पर पूरे शरीर को आराम देना और नींद में उतरना।';
+
+  @override
+  String get meditationProg4S1 => 'शरीर का अवलोकन (20 मिनट)';
+
+  @override
+  String get meditationProg4S2 => 'योग निद्रा में ध्यान का क्रम (20 मिनट)';
+
+  @override
+  String get meditationProg4S3 => 'गिनती + साँस (15 मिनट)';
+
+  @override
+  String get meditationProg5Title => 'एकाग्रता बढ़ाना';
+
+  @override
+  String get meditationProg5Style => 'एकाग्रता';
+
+  @override
+  String get meditationProg5Duration => '30 दिन × 12 मिनट';
+
+  @override
+  String get meditationProg5Desc => 'एक बिंदु पर एकाग्रता और लगातार ध्यान।';
+
+  @override
+  String get meditationProg5S1 => 'सप्ताह 1 — मोमबत्ती की लौ को देखना';
+
+  @override
+  String get meditationProg5S2 => 'सप्ताह 2 — मंत्र दोहराना';
+
+  @override
+  String get meditationProg5S3 => 'सप्ताह 3 — गिनती (1–10)';
+
+  @override
+  String get meditationProg5S4 => 'सप्ताह 4 — खुला ध्यान';
+
+  @override
+  String get meditationProg6Title => 'विपश्यना (अंतर्दृष्टि)';
+
+  @override
+  String get meditationProg6Style => 'अंतर्दृष्टि';
+
+  @override
+  String get meditationProg6Duration => '60 दिन × 30 मिनट';
+
+  @override
+  String get meditationProg6Desc =>
+      'विचारों और भावनाओं की क्षणभंगुर प्रकृति का अवलोकन।';
+
+  @override
+  String get meditationProg6S1 => 'महीना 1 — आनापान (साँस की जागरूकता)';
+
+  @override
+  String get meditationProg6S2 => 'महीना 2 — विपश्यना (शारीरिक संवेदनाएँ)';
+
+  @override
+  String legalLastUpdated(String date) {
+    return 'पिछला अपडेट: $date';
+  }
+
+  @override
+  String get legalPrivacyTitle => 'गोपनीयता नीति';
+
+  @override
+  String get legalPrivacyUpdatedDate => '26 अगस्त 2026';
+
+  @override
+  String get legalPrivacyContact =>
+      'डेटा मिटाने, स्थानांतरित करने या आपत्ति संबंधी अनुरोधों के लिए: support@yulalab.com — GDPR/KVKK के तहत 30 दिनों में उत्तर दिया जाता है।';
+
+  @override
+  String get legalPrivacyS1Heading => '1. हम कौन-सा डेटा एकत्र करते हैं';
+
+  @override
+  String get legalPrivacyS1P1 =>
+      'LifeOS मुख्य रूप से आपके स्वास्थ्य, वित्त, शिक्षा और जीवन के डेटा को आपके डिवाइस पर संसाधित करता है। खाता बनाने पर आपका ईमेल पता और प्रमाणीकरण रिकॉर्ड Supabase में संग्रहीत होते हैं। इंस्टॉलेशन और सिंक टकरावों में अंतर करने के लिए ऐप एक बेतरतीब ढंग से बनाया गया डिवाइस पहचानकर्ता इस्तेमाल करता है।';
+
+  @override
+  String get legalPrivacyS1P2 => 'एकत्र किया जा सकने वाला डेटा:';
+
+  @override
+  String get legalPrivacyS1P3 => '• खाता: ईमेल, हैश किया गया पासवर्ड';
+
+  @override
+  String get legalPrivacyS1P4 =>
+      '• स्वास्थ्य: नींद, व्यायाम, पोषण, दवाओं और जीवन संकेतों के रिकॉर्ड (Apple Health / Health Connect से पढ़ा गया डेटा भी)';
+
+  @override
+  String get legalPrivacyS1P5 =>
+      '• वित्त: लेन-देन, बजट, लक्ष्य और सदस्यता रिकॉर्ड';
+
+  @override
+  String get legalPrivacyS1P6 =>
+      '• जीवन: आदतें, डायरी, कृतज्ञता, भविष्य की कल्पना';
+
+  @override
+  String get legalPrivacyS1P7 =>
+      '• निदान: Sentry त्रुटि रिपोर्ट केवल तभी भेजी जाती हैं जब आप स्पष्ट रूप से क्रैश रिपोर्टिंग चालू करते हैं। भेजने से पहले उपयोगकर्ता और ईमेल फ़ील्ड हटा दिए जाते हैं; डिवाइस, ऑपरेटिंग सिस्टम और त्रुटि का तकनीकी संदर्भ रह सकता है।';
+
+  @override
+  String get legalPrivacyS1P8 =>
+      '• AI: ऑनलाइन टेक्स्ट प्रोसेसिंग के हर अनुरोध के लिए अलग अनुमति चाहिए। अनुमति में चुना हुआ टेक्स्ट, कोई स्थानीय संदर्भ तारीख, प्रदाता और मॉडल दिखते हैं। क्लाउड सिंक की सहमति AI के साथ साझा करने की अनुमति नहीं देती।';
+
+  @override
+  String get legalPrivacyS1P9 =>
+      '• तकनीकी पहचानकर्ता: बेतरतीब ढंग से बनाया गया डिवाइस पहचानकर्ता, ऐप संस्करण और सिंक स्थिति की जानकारी';
+
+  @override
+  String get legalPrivacyS2Heading => '2. डेटा का भंडारण';
+
+  @override
+  String get legalPrivacyS2P1 =>
+      'LifeOS रिकॉर्ड को स्थानीय ऐप स्टोरेज में रखता है। सुरक्षा प्लेटफ़ॉर्म और स्टोरेज के प्रकार पर निर्भर करती है; ब्रेन सेटिंग में वर्तमान स्टोरेज स्थिति दिखती है। वैकल्पिक क्लाउड सिंक आपके चालू करने तक बंद रहता है।';
+
+  @override
+  String get legalPrivacyS2P2 =>
+      'स्पष्ट रूप से क्लाउड सिंक चालू करने पर समर्थित ट्रैकर सामग्री, डिवाइस पहचानकर्ता और टाइमस्टैम्प Supabase को भेजे जाते हैं। एक्सेस खाता पहचान और Row Level Security से सीमित है; किसी ऑनलाइन सिस्टम के लिए एक्सेस या उपलब्धता की पूर्ण गारंटी नहीं दी जाती।';
+
+  @override
+  String get legalPrivacyS3Heading => '3. तृतीय-पक्ष सेवाएँ';
+
+  @override
+  String get legalPrivacyS3P1 =>
+      '• Supabase (खाता + वैकल्पिक सिंक): ईमेल और प्रमाणीकरण रिकॉर्ड को संसाधित करता है; सिंक चालू होने पर समर्थित ट्रैकर सामग्री और तकनीकी सिंक फ़ील्ड भी।';
+
+  @override
+  String get legalPrivacyS3P2 =>
+      '• ऑनलाइन AI वैकल्पिक है और हर अनुरोध में ठीक उसी टेक्स्ट के लिए अलग अनुमति चाहिए। AI के बिना भी खुद रिकॉर्ड दर्ज किए जा सकते हैं।';
+
+  @override
+  String get legalPrivacyS3P3 =>
+      '• Sentry (वैकल्पिक निदान): केवल आपके स्पष्ट रूप से क्रैश रिपोर्टिंग चालू करने पर त्रुटि और प्रदर्शन इवेंट भेज सकता है। अपने आप सत्र ट्रैक करना बंद है; उपयोगकर्ता और ईमेल फ़ील्ड हटा दिए जाते हैं, जबकि तकनीकी संदर्भ रह सकता है।';
+
+  @override
+  String get legalPrivacyS3P4 =>
+      '• Apple App Store / Google Play Billing: सदस्यता प्रबंधन।';
+
+  @override
+  String get legalPrivacyS3P5 =>
+      '• Apple Health / Health Connect: केवल आपकी अनुमति से डेटा पढ़ते हैं।';
+
+  @override
+  String get legalPrivacyS4Heading => '4. AI द्वारा डेटा का इस्तेमाल';
+
+  @override
+  String get legalPrivacyS4P1 =>
+      'ऑनलाइन AI उपलब्ध होने पर अनुमोदित टेक्स्ट, प्रमाणित LifeOS गेटवे से अनुमति में बताए गए प्रदाता तक जाता है। केवल चुना हुआ टेक्स्ट और ज़रूरी संदर्भ तारीख भेजी जाती है; सहेजे हुए रिकॉर्ड, ऑडियो और फ़ोटो अपने आप नहीं जोड़े जाते। एक्सेस और उपयोग नियंत्रण के लिए गेटवे अनुरोध पहचानकर्ता, खाता/सत्र पहचानकर्ता, कोटा टाइमस्टैम्प और टोकन/लागत काउंटर रखता है; मूल प्रॉम्प्ट और मॉडल के जवाब उसके कोटा लेजर में संग्रहीत नहीं होते। प्रदाता की प्रोसेसिंग उसकी लागू शर्तों के अधीन है। स्थानीय रूप से खुद रिकॉर्ड दर्ज करने के लिए AI या क्लाउड सिंक ज़रूरी नहीं है।';
+
+  @override
+  String get legalPrivacyS5Heading => '5. आपके GDPR / KVKK अधिकार';
+
+  @override
+  String get legalPrivacyS5P1 => 'GDPR और KVKK के तहत आपको ये अधिकार हैं:';
+
+  @override
+  String get legalPrivacyS5P2 =>
+      '• अपना डेटा देखें और उसकी प्रति माँगें (मैं → निर्यात)';
+
+  @override
+  String get legalPrivacyS5P3 => '• अपना डेटा सुधारें';
+
+  @override
+  String get legalPrivacyS5P4 =>
+      '• अपना खाता और डेटा मिटाने का अनुरोध करें (सेटिंग → खाते से जुड़ी कार्रवाइयाँ → मेरा खाता हमेशा के लिए मिटाएँ या वेब पर दिए मिटाने के चरण)। स्थानीय नतीजा दूरस्थ रूप से मिटाने का प्रमाण नहीं है; अलग पुष्टि का इंतज़ार करें। संचालन या कानून की ज़रूरत के अनुसार मिटाने की रसीदें, सेवा त्रुटि लॉग, सुरक्षा या ऑडिट रिकॉर्ड और स्टोर बिलिंग इतिहास रखा जा सकता है।';
+
+  @override
+  String get legalPrivacyS5P5 => '• प्रोसेसिंग पर आपत्ति करें';
+
+  @override
+  String get legalPrivacyS5P6 =>
+      '• अपना डेटा दूसरी सेवा में ले जाएँ (JSON निर्यात)';
+
+  @override
+  String get legalPrivacyS6Heading => '6. बच्चों की गोपनीयता';
+
+  @override
+  String get legalPrivacyS6P1 =>
+      'LifeOS 13 साल से कम उम्र के उपयोगकर्ताओं के लिए नहीं है। 13 से 18 साल की उम्र में इस्तेमाल के लिए अभिभावक की सहमति सुझाई जाती है।';
+
+  @override
+  String get legalPrivacyS7Heading => '7. बदलाव';
+
+  @override
+  String get legalPrivacyS7P1 =>
+      'इस नीति में बदलाव होने पर हम ऐप में सूचना भेजेंगे। महत्वपूर्ण बदलावों के लिए हम आपकी सहमति फिर माँगेंगे।';
+
+  @override
+  String get legalTermsTitle => 'सेवा की शर्तें';
+
+  @override
+  String get legalTermsUpdatedDate => '20 अक्टूबर 2026';
+
+  @override
+  String get legalTermsContact =>
+      'कानूनी सवालों और शिकायतों के लिए: support@yulalab.com';
+
+  @override
+  String get legalTermsS1Heading => '1. सेवा का विवरण';
+
+  @override
+  String get legalTermsS1P1 =>
+      'LifeOS जीवन प्रबंधन का निजी सिस्टम है जो एक ऐप में आपके स्वास्थ्य, वित्त, शिक्षा, जीवन और वाहन के डेटा को ट्रैक करने में मदद करता है। यह केवल जानकारी के लिए है — यह चिकित्सा, वित्तीय या कानूनी सलाह नहीं है।';
+
+  @override
+  String get legalTermsS2Heading => '2. खाते की ज़िम्मेदारी';
+
+  @override
+  String get legalTermsS2P1 =>
+      'अपने खाते की सुरक्षा आपकी ज़िम्मेदारी है। अपना पासवर्ड गोपनीय रखें। खाते का बिना अनुमति इस्तेमाल होने पर हमें जल्द से जल्द बताएँ।';
+
+  @override
+  String get legalTermsS3Heading => '3. सदस्यताएँ और शुल्क';
+
+  @override
+  String get legalTermsS3P1 =>
+      'LifeOS की मुख्य सुविधाएँ मुफ़्त हैं। उपलब्ध योजनाओं के नाम, बिलिंग अवधि, कीमतें और बिक्री की उपलब्धता वही हैं जो खरीद के समय आधिकारिक App Store या Google Play खरीद स्क्रीन पर दिखाई जाती हैं। बहाली या माइग्रेशन के लिए पुरानी खरीद भी पहचानी जा सकती है; यह दस्तावेज़ किसी खास योजना का प्रस्ताव नहीं है।';
+
+  @override
+  String get legalTermsS3P2 =>
+      'आपके स्टोर में दिखाई गई कीमत, बिलिंग अवधि और नवीनीकरण की शर्तों के अनुसार सदस्यताएँ अपने आप नवीनीकृत होती हैं। अगली बिलिंग तारीख से पहले उसी स्टोर की शर्तों के अनुसार नवीनीकरण प्रबंधित या रद्द करें। LifeOS अनइंस्टॉल करने या अपना LifeOS खाता मिटाने से स्टोर की सदस्यता अपने आप रद्द नहीं होती।';
+
+  @override
+  String get legalTermsS3P3 =>
+      'सदस्यता प्रबंधित करने या रिफ़ंड माँगने के लिए वही स्टोर इस्तेमाल करें जहाँ खरीद की थी। Apple: https://support.apple.com/118428 और https://support.apple.com/118223। Google Play: https://support.google.com/googleplay/answer/7018481 और https://support.google.com/googleplay/answer/2479637। रिफ़ंड की पात्रता और रद्द करने के नियम देश या क्षेत्र के अनुसार अलग होते हैं। आपके अनिवार्य वैधानिक अधिकार प्रभावित नहीं होते।';
+
+  @override
+  String get legalTermsS4Heading => '4. निषिद्ध इस्तेमाल';
+
+  @override
+  String get legalTermsS4P1 => 'इन कामों के लिए LifeOS का इस्तेमाल निषिद्ध है:';
+
+  @override
+  String get legalTermsS4P2 => '• गैरकानूनी गतिविधियाँ';
+
+  @override
+  String get legalTermsS4P3 => '• दूसरे उपयोगकर्ताओं के डेटा तक अनधिकृत पहुँच';
+
+  @override
+  String get legalTermsS4P4 => '• सेवा की रिवर्स इंजीनियरिंग';
+
+  @override
+  String get legalTermsS4P5 =>
+      '• स्पैम, नकली खाते बनाना, स्वचालित डेटा स्क्रैपिंग';
+
+  @override
+  String get legalTermsS5Heading => '5. चिकित्सा / वित्तीय अस्वीकरण';
+
+  @override
+  String get legalTermsS5P1 =>
+      'LifeOS के स्वास्थ्य सुझाव और AI जानकारी केवल जानकारी देने के लिए हैं। स्वास्थ्य समस्याओं के लिए अपने डॉक्टर और वित्तीय निर्णयों के लिए वित्तीय सलाहकार से सलाह लें।';
+
+  @override
+  String get legalTermsS6Heading => '6. देयता की सीमा';
+
+  @override
+  String get legalTermsS6P1 =>
+      'LifeOS \"जैसा है\" के आधार पर उपलब्ध है। इसके बिना रुकावट या त्रुटि-मुक्त चलने की गारंटी नहीं है। डेटा खोने या प्रत्यक्ष अथवा अप्रत्यक्ष नुकसान के लिए हम देयता स्वीकार नहीं करते — नियमित बैकअप सुझाए जाते हैं।';
+
+  @override
+  String get legalTermsS7Heading => '7. समाप्ति';
+
+  @override
+  String get legalTermsS7P1 =>
+      'इन शर्तों का उल्लंघन करने पर हम आपका खाता निलंबित या बंद करने का अधिकार रखते हैं। आप भी कभी भी अपना खाता मिटा सकते हैं (सेटिंग → खाते से जुड़ी कार्रवाइयाँ → मेरा खाता हमेशा के लिए मिटाएँ)।';
+
+  @override
+  String get legalTermsS8Heading => '8. लागू कानून';
+
+  @override
+  String get legalTermsS8P1 =>
+      'ये शर्तें Türkiye गणराज्य के कानूनों के अधीन हैं। विवाद इस्तांबुल की अदालतों के अधिकार क्षेत्र में आते हैं।';
+
+  @override
+  String get routerMissingDateParam => 'तारीख का पैरामीटर मौजूद नहीं है';
+
+  @override
+  String get routerMissingTrackerId => 'ट्रैकर ID मौजूद नहीं है';
+
+  @override
+  String get routerMissingTaskId => 'काम की ID मौजूद नहीं है';
+
+  @override
+  String get routerNotFoundTitle => 'पेज नहीं मिला';
+
+  @override
+  String routerNotFoundMessage(String location) {
+    return 'आप जो खोज रहे थे, वह हमें नहीं मिला।\n$location';
+  }
+
+  @override
+  String get routerNotFoundGoHomeButton => 'होम पर जाएँ';
+
+  @override
+  String get homeDomainAssets => 'संपत्तियाँ';
+
+  @override
+  String assetsHomeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count संपत्तियाँ',
+      one: '1 संपत्ति',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assetsHomeDue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count देय',
+      one: '1 देय',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assetsTitle => 'संपत्तियाँ';
+
+  @override
+  String get assetsEmpty =>
+      'अभी कोई संपत्ति नहीं है। अपनी पहली संपत्ति जोड़ें — वाहन, उपकरण या कोई भी चीज़ जिसे आप ट्रैक करना चाहते हैं।';
+
+  @override
+  String get assetsEmptyCta => 'संपत्ति जोड़ें';
+
+  @override
+  String get assetsKindVehicle => 'वाहन';
+
+  @override
+  String get assetsKindAppliance => 'उपकरण';
+
+  @override
+  String get assetsKindElectronics => 'इलेक्ट्रॉनिक्स';
+
+  @override
+  String get assetsKindOther => 'अन्य';
+
+  @override
+  String get assetsFuelGasoline => 'पेट्रोल';
+
+  @override
+  String get assetsFuelDiesel => 'डीज़ल';
+
+  @override
+  String get assetsFuelHybrid => 'हाइब्रिड';
+
+  @override
+  String get assetsFuelEv => 'इलेक्ट्रिक (EV)';
+
+  @override
+  String get assetsFuelLpg => 'LPG';
+
+  @override
+  String get assetsFuelOther => 'अन्य';
+
+  @override
+  String get assetsFieldName => 'नाम';
+
+  @override
+  String get assetsFieldPurchaseDate => 'खरीद की तारीख (वैकल्पिक)';
+
+  @override
+  String get assetsFieldPurchaseCost => 'खरीद की लागत (वैकल्पिक)';
+
+  @override
+  String get assetsFieldWarrantyUntil => 'वारंटी की अंतिम तारीख (वैकल्पिक)';
+
+  @override
+  String get assetsFieldInsuranceRenewal => 'बीमा नवीनीकरण (वैकल्पिक)';
+
+  @override
+  String get assetsFieldSerialNo => 'सीरियल नंबर (वैकल्पिक)';
+
+  @override
+  String get assetsFieldMake => 'निर्माता';
+
+  @override
+  String get assetsFieldModel => 'मॉडल';
+
+  @override
+  String get assetsFieldModelYear => 'मॉडल वर्ष';
+
+  @override
+  String get assetsFieldMileage => 'चला हुआ फ़ासला (km)';
+
+  @override
+  String get assetsSectionVehicleDetails => 'वाहन का विवरण';
+
+  @override
+  String get assetsSave => 'सहेजें';
+
+  @override
+  String get assetsFormAddTitle => 'संपत्ति जोड़ें';
+
+  @override
+  String get assetsFormEditTitle => 'संपत्ति बदलें';
+
+  @override
+  String get assetsValidationNameRequired => 'नाम ज़रूरी है';
+
+  @override
+  String get assetsEditButton => 'बदलें';
+
+  @override
+  String get assetsSectionReminders => 'अनुस्मारक';
+
+  @override
+  String get assetsSectionRecords => 'रिकॉर्ड';
+
+  @override
+  String get assetsReminderKindOilChange => 'तेल बदलना';
+
+  @override
+  String get assetsReminderKindInspection => 'निरीक्षण';
+
+  @override
+  String get assetsReminderKindTireSeasonal => 'मौसमी टायर';
+
+  @override
+  String get assetsReminderKindBattery12v => '12V बैटरी';
+
+  @override
+  String get assetsReminderKindBrakeFluid => 'ब्रेक फ़्लूइड';
+
+  @override
+  String get assetsReminderKindService => 'सर्विस';
+
+  @override
+  String get assetsReminderKindCustom => 'याद दिलाना';
+
+  @override
+  String get assetsReminderWarranty => 'वारंटी समाप्त होने वाली है';
+
+  @override
+  String get assetsReminderInsurance => 'बीमा नवीनीकरण';
+
+  @override
+  String get assetsDueBadge => 'अभी देय';
+
+  @override
+  String assetsDueInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days दिन में',
+      one: '1 दिन में',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assetsKmRemaining(int km) {
+    String _temp0 = intl.Intl.pluralLogic(
+      km,
+      locale: localeName,
+      other: '$km km बाकी',
+      one: '1 km बाकी',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assetsApplyTemplates => 'रखरखाव का कार्यक्रम बनाएँ';
+
+  @override
+  String get assetsApplyTemplatesSub =>
+      'इस वाहन के ईंधन के प्रकार के आधार पर सामान्य अनुस्मारक जोड़ता है (तेल बदलना, टायर, निरीक्षण…)।';
+
+  @override
+  String get assetsApplyTemplatesDone =>
+      'रखरखाव अनुस्मारक तय हो गए — तारीख पास आने पर वे यहाँ दिखेंगे।';
+
+  @override
+  String get assetsRemindersEmpty => 'अभी कोई अनुस्मारक नहीं है।';
+
+  @override
+  String get assetsRecordsEmpty => 'अभी कोई रिकॉर्ड नहीं है।';
+
+  @override
+  String get assetsRecordAdd => 'रिकॉर्ड जोड़ें';
+
+  @override
+  String get assetsRecordTypeService => 'सर्विस';
+
+  @override
+  String get assetsRecordTypeFuel => 'ईंधन';
+
+  @override
+  String get assetsRecordTypeCharge => 'चार्ज';
+
+  @override
+  String get assetsRecordTypeInsurance => 'बीमा';
+
+  @override
+  String get assetsRecordTypeTax => 'कर';
+
+  @override
+  String get assetsRecordTypeRepair => 'मरम्मत';
+
+  @override
+  String get assetsRecordTypeInspection => 'निरीक्षण';
+
+  @override
+  String get assetsRecordTypeOther => 'अन्य';
+
+  @override
+  String get assetsRecordFieldAmount => 'राशि (वैकल्पिक)';
+
+  @override
+  String get assetsRecordFieldDate => 'तारीख';
+
+  @override
+  String get assetsRecordFieldOdometer => 'ओडोमीटर (km, वैकल्पिक)';
+
+  @override
+  String get assetsRecordFieldEnergy => 'ऊर्जा (kWh, वैकल्पिक)';
+
+  @override
+  String get assetsRecordFieldNote => 'नोट (वैकल्पिक)';
+
+  @override
+  String get assetsDeleteConfirmTitle => 'संपत्ति मिटाएँ?';
+
+  @override
+  String get assetsDeleteConfirmBody =>
+      'इसके रिकॉर्ड और अनुस्मारक भी मिट जाएँगे। यह वापस नहीं लिया जा सकता।';
+
+  @override
+  String get assetsDeleteConfirmConfirm => 'मिटाएँ';
+
+  @override
+  String get assetsDeleteConfirmCancel => 'रद्द करें';
+
+  @override
+  String get assetsRecordDeleteConfirmTitle => 'रिकॉर्ड मिटाएँ?';
+
+  @override
+  String get assetsRecordDeleteConfirmBody => 'यह वापस नहीं लिया जा सकता।';
+
+  @override
+  String get assetsMileageUpdate => 'चला हुआ फ़ासला अपडेट करें';
+
+  @override
+  String get assetsMileageUpdateField => 'वर्तमान चला हुआ फ़ासला (km)';
+
+  @override
+  String get assetsRecordFinanceToggle =>
+      'वित्त में भी खर्च के रूप में दर्ज करें';
+
+  @override
+  String get assetsRecordFinanceSnack =>
+      'रिकॉर्ड जुड़ गया · वित्त में दर्ज हो गया';
+
+  @override
+  String get assetsRecordBridgedTag => 'वित्त में';
+
+  @override
+  String get assetsDueNotifTitle => 'आपकी एक संपत्ति की तारीख पास आ रही है';
+
+  @override
+  String get assetsDueNotifBody =>
+      'उसके अनुस्मारक देखें — आपकी अनुमति के बिना कुछ दर्ज नहीं होता।';
+
+  @override
+  String get importTitle => 'डेटा आयात करें';
+
+  @override
+  String get importIntro =>
+      'आपका डेटा आपका है। किसी दूसरे ऐप से निर्यात की गई फ़ाइल लाएँ — LifeOS में कुछ भी जुड़ने से पहले आप हर पंक्ति देखेंगे और मंज़ूर करेंगे।';
+
+  @override
+  String get importSupportedFormats =>
+      'समर्थित फ़ॉर्मैट: Fuelio · Drivvo · Daylio · Loop Habit Tracker · सामान्य CSV';
+
+  @override
+  String get importPickFile => 'फ़ाइल चुनें';
+
+  @override
+  String get importDrivvoUnsupported =>
+      'हम इस Drivvo फ़ाइल के प्रकार की पुष्टि नहीं कर पाए — इसे हमारे साथ साझा करें, हम इसके लिए समर्थन जोड़ेंगे।';
+
+  @override
+  String get importGenericPreviewTitle => 'पहली 5 पंक्तियाँ';
+
+  @override
+  String get importHasHeader => 'पहली पंक्ति शीर्षक है';
+
+  @override
+  String get importColumnDate => 'तारीख *';
+
+  @override
+  String get importColumnAmount => 'राशि *';
+
+  @override
+  String get importColumnType => 'प्रकार';
+
+  @override
+  String get importColumnCategory => 'श्रेणी';
+
+  @override
+  String get importColumnNote => 'नोट';
+
+  @override
+  String get importColumnNone => 'कोई नहीं';
+
+  @override
+  String importColumnGeneric(int index) {
+    return 'कॉलम $index';
+  }
+
+  @override
+  String get importPreviewButton => 'प्रीव्यू';
+
+  @override
+  String importPreviewCounts(int read, int errors) {
+    return '$read पंक्तियाँ पढ़ीं · $errors त्रुटियाँ';
+  }
+
+  @override
+  String importErrorLine(int line, String reason) {
+    return 'पंक्ति $line: $reason';
+  }
+
+  @override
+  String get importReasonBadDate => 'तारीख पढ़ी नहीं जा सकी';
+
+  @override
+  String get importReasonBadNumber => 'संख्या पढ़ी नहीं जा सकी';
+
+  @override
+  String get importReasonMissingField => 'एक ज़रूरी फ़ील्ड मौजूद नहीं है';
+
+  @override
+  String get importReasonUnknownMood => 'मनोदशा का लेबल पहचाना नहीं गया';
+
+  @override
+  String get importReasonEmptyRow => 'खाली पंक्ति';
+
+  @override
+  String get importReasonTooFewColumns => 'पर्याप्त कॉलम नहीं हैं';
+
+  @override
+  String get importWarnMultiVehicle =>
+      'इस फ़ाइल में एक से अधिक वाहन हैं — केवल पहले वाहन के रिकॉर्ड पढ़े गए।';
+
+  @override
+  String importFormatDetected(String format) {
+    return 'फ़ॉर्मैट: $format';
+  }
+
+  @override
+  String get importFormatFuelio => 'Fuelio';
+
+  @override
+  String get importFormatDaylio => 'Daylio';
+
+  @override
+  String get importFormatLoopHabits => 'Loop Habit Tracker';
+
+  @override
+  String get importFormatGenericFinance => 'सामान्य CSV';
+
+  @override
+  String get importFormatDrivvo => 'Drivvo';
+
+  @override
+  String get importTargetVehicleLabel => 'लक्षित वाहन';
+
+  @override
+  String get importTargetVehicleMissing =>
+      'पहले संपत्तियों में वाहन जोड़ें — ईंधन और लागत वाली पंक्तियों के लिए लक्ष्य चाहिए।';
+
+  @override
+  String get importTargetVehicleMissingCta => 'संपत्तियों पर जाएँ';
+
+  @override
+  String get importTargetHabitsTitle => 'आदतों का मिलान';
+
+  @override
+  String get importSkipHabit => 'छोड़ें';
+
+  @override
+  String get importIncludeDuplicates => 'दोहराई गई पंक्तियाँ भी जोड़ें';
+
+  @override
+  String get importIncludeDuplicatesWarn =>
+      'दोहराई गई पंक्तियाँ भी लिखी जाएँगी — रोज़ के कुल मान बढ़ सकते हैं।';
+
+  @override
+  String importPlanSummary(int apply, int duplicate, int noTarget) {
+    return '$apply लिखनी हैं · $duplicate दोहराई गई · $noTarget बिना लक्ष्य';
+  }
+
+  @override
+  String get importDecisionApply => 'लागू करें';
+
+  @override
+  String get importDecisionDuplicate => 'दोहराई गई';
+
+  @override
+  String get importDecisionNoTarget => 'कोई लक्ष्य नहीं';
+
+  @override
+  String get importApplyCta => 'आयात करें';
+
+  @override
+  String get importResultTitle => 'आयात पूरा हुआ';
+
+  @override
+  String importResultSummary(int written, int duplicates, int noTarget) {
+    return '$written लिखीं · $duplicates दोहराई गई पंक्तियाँ छोड़ीं · $noTarget बिना लक्ष्य की पंक्तियाँ छोड़ीं';
+  }
+
+  @override
+  String importResultByKind(String parts) {
+    return '$parts लिखे गए';
+  }
+
+  @override
+  String get importKindFinanceExpense => 'खर्च';
+
+  @override
+  String get importKindFinanceIncome => 'आय की प्रविष्टियाँ';
+
+  @override
+  String get importKindMood => 'मनोदशा की प्रविष्टियाँ';
+
+  @override
+  String get importKindFuelRecord => 'ईंधन रिकॉर्ड';
+
+  @override
+  String get importKindCostRecord => 'खर्च रिकॉर्ड';
+
+  @override
+  String get importKindHabitCheck => 'आदत पूरी होने के रिकॉर्ड';
+
+  @override
+  String get importDoneCta => 'पूरा';
+
+  @override
+  String get importRestartCta => 'दूसरी फ़ाइल आयात करें';
+
+  @override
+  String get settingsRowImportTitle => 'डेटा आयात करें';
+
+  @override
+  String get settingsRowImportSub =>
+      'Fuelio, Daylio, Loop या CSV फ़ाइल से डेटा लाएँ';
+
+  @override
+  String get yourDataNoLockIn =>
+      'आपका डेटा आपका है: कभी भी निर्यात करें या किसी दूसरे ऐप से लाएँ।';
+
+  @override
+  String get exportNoLockInIntro =>
+      'कोई बंधन नहीं: यहाँ से निर्यात किया गया सब कुछ आप अपने पास रख सकते हैं।';
+
+  @override
+  String get importMoodMapTitle => 'अपनी मनोदशा के लेबल मिलाएँ';
+
+  @override
+  String get importMoodMapSub =>
+      'इस फ़ाइल में मनोदशा के ऐसे निजी लेबल हैं जिन्हें हम अपने आप नहीं पहचानते। हर एक को किसी स्तर से मिलाएँ या छोड़ दें।';
+
+  @override
+  String get importMoodMapSkip => 'छोड़ें';
+
+  @override
+  String get importMoodLevel1 => '1 बहुत खराब';
+
+  @override
+  String get importMoodLevel2 => '2 खराब';
+
+  @override
+  String get importMoodLevel3 => '3 सामान्य';
+
+  @override
+  String get importMoodLevel4 => '4 अच्छा';
+
+  @override
+  String get importMoodLevel5 => '5 शानदार';
+
+  @override
+  String get importMoodMapContinue => 'जारी रखें';
+
+  @override
+  String get importDecimalSep => 'दशमलव विभाजक';
+
+  @override
+  String get importDecimalSepAuto => 'स्वचालित';
+
+  @override
+  String get importDecimalSepDot => 'बिंदु (1234.56)';
+
+  @override
+  String get importDecimalSepComma => 'अल्पविराम (1234,56)';
+
+  @override
+  String get importReasonAmbiguousNumber =>
+      'संख्या अस्पष्ट है — दशमलव विभाजक चुनें';
+
+  @override
+  String get importWarnMultiMood =>
+      'कुछ दिनों में मनोदशा की एक से अधिक प्रविष्टियाँ थीं — फ़ाइल की केवल अंतिम प्रविष्टि रखी गई।';
+
+  @override
+  String importErrorRead(String error) {
+    return 'फ़ाइल पढ़ी नहीं जा सकी: $error';
+  }
+
+  @override
+  String get coursesTitle => 'पाठ्यक्रम';
+
+  @override
+  String get coursesEmpty =>
+      'अभी कोई पाठ्यक्रम नहीं है। अपना पहला जोड़ें — स्कूल, ऑनलाइन पाठ्यक्रम या वह किताब जिसे आप पढ़ रहे हैं।';
+
+  @override
+  String get coursesEmptyCta => 'पाठ्यक्रम जोड़ें';
+
+  @override
+  String get booksAddCta => 'किताब जोड़ें';
+
+  @override
+  String get booksEditTitle => 'किताब बदलें';
+
+  @override
+  String get courseFormAddTitle => 'पाठ्यक्रम जोड़ें';
+
+  @override
+  String get courseFormEditTitle => 'पाठ्यक्रम बदलें';
+
+  @override
+  String get courseFormFieldName => 'नाम';
+
+  @override
+  String get courseFormFieldPlatform => 'प्लेटफ़ॉर्म (वैकल्पिक)';
+
+  @override
+  String get courseFormFieldStartDate => 'शुरुआत की तारीख';
+
+  @override
+  String get courseFormFieldEndDate => 'समाप्ति की तारीख (वैकल्पिक)';
+
+  @override
+  String get courseFormFieldProgress => 'प्रगति (%)';
+
+  @override
+  String get courseFormFieldCertificateUrl => 'प्रमाणपत्र URL (वैकल्पिक)';
+
+  @override
+  String get courseFormSave => 'सहेजें';
+
+  @override
+  String get courseFormValidationNameRequired => 'नाम ज़रूरी है';
+
+  @override
+  String get courseFormValidationCertificateUrl =>
+      'सही लिंक दर्ज करें (http:// या https:// से शुरू होने वाला)';
+
+  @override
+  String get courseFormValidationEndDate =>
+      'समाप्ति की तारीख शुरुआत से पहले नहीं हो सकती';
+
+  @override
+  String get courseTypeSchool => 'स्कूल';
+
+  @override
+  String get courseTypeOnline => 'ऑनलाइन';
+
+  @override
+  String get courseTypeSelfStudy => 'स्वाध्याय';
+
+  @override
+  String get courseTypeBook => 'किताब';
+
+  @override
+  String coursesProgressPct(int pct) {
+    return '$pct%';
+  }
+
+  @override
+  String get coursesCertificateOpen => 'प्रमाणपत्र खोलें';
+
+  @override
+  String get coursesDeleteConfirmTitle => 'पाठ्यक्रम मिटाएँ?';
+
+  @override
+  String get coursesDeleteConfirmBody => 'यह वापस नहीं लिया जा सकता।';
+
+  @override
+  String get coursesDeleteConfirmConfirm => 'मिटाएँ';
+
+  @override
+  String get coursesDeleteConfirmCancel => 'रद्द करें';
+
+  @override
+  String get daySummaryPrefix => 'आज:';
+
+  @override
+  String daySummaryLessons(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count पाठ',
+      one: '1 पाठ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daySummaryRoutines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count दिनचर्याएँ',
+      one: '1 दिनचर्या',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daySummaryWorkouts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count व्यायाम',
+      one: '1 व्यायाम',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get entitlementRepairTitle => 'हम आपकी सदस्यता की पुष्टि नहीं कर पाए';
+
+  @override
+  String get entitlementRepairBody =>
+      'हम आपके खाते के लिए इस सदस्यता को सत्यापित नहीं कर पाए। खरीद के समय इस्तेमाल किए गए LifeOS खाते में साइन इन करके फिर कोशिश करें। समस्या बनी रहे तो सहायता से संपर्क करें।';
+
+  @override
+  String get entitlementRepairAction => 'सत्यापन फिर आज़माएँ';
+
+  @override
+  String get entitlementRepairBusy => 'सत्यापन हो रहा है…';
+
+  @override
+  String get providerKeysTitle => 'प्रदाता कुंजियाँ';
+
+  @override
+  String get providerKeysSubtitle =>
+      'डिवाइस पर सुरक्षित प्रदाता एक्सेस प्रबंधित करें';
+
+  @override
+  String get providerStateNotConfigured => 'कॉन्फ़िगर नहीं किया गया';
+
+  @override
+  String get providerStateStoredUnverified => 'बिना सत्यापन सहेजी गई';
+
+  @override
+  String get providerStateActiveVerified => 'सक्रिय और सत्यापित';
+
+  @override
+  String get providerStateAccessDisabled => 'एक्सेस बंद है';
+
+  @override
+  String get providerStateStorageUnavailable => 'स्टोरेज उपलब्ध नहीं है';
+
+  @override
+  String get providerKeyFieldLabel => 'प्रदाता कुंजी';
+
+  @override
+  String get providerSaveUnverified => 'बिना सत्यापन सहेजें';
+
+  @override
+  String get providerVerify => 'सत्यापित करें';
+
+  @override
+  String get providerRemoveKey => 'कुंजी हटाएँ';
+
+  @override
+  String get providerKeyRemoved => 'कुंजी हटा दी गई';
+
+  @override
+  String get providerKeyRemovalIncomplete =>
+      'प्रदाता एक्सेस बंद है; सुरक्षित रूप से हटाना अधूरा है';
+
+  @override
+  String get v6AppearanceTitle => 'दिखावट';
+
+  @override
+  String get v6ReduceGlass => 'पारदर्शिता कम करें';
+
+  @override
+  String get v6ReduceGlassHelp =>
+      'आसानी से पढ़ने के लिए अपारदर्शी सतहें इस्तेमाल करें।';
+
+  @override
+  String get v6ReduceMotion => 'गतिशील प्रभाव कम करें';
+
+  @override
+  String get v6AppearanceSaveFailed =>
+      'पसंद सहेजी नहीं जा सकी। फिर कोशिश करें।';
+
+  @override
+  String get v6DailyFlow => 'दैनिक प्रवाह';
+
+  @override
+  String get v6Mood => 'मनोदशा';
+
+  @override
+  String v6OpenArea(String area) {
+    return '$area के साधन';
+  }
+
+  @override
+  String v6AddRecord(String area) {
+    return '$area में रिकॉर्ड जोड़ें';
+  }
+
+  @override
+  String get v6RecordsUnavailable => 'रिकॉर्ड लोड नहीं हो सके';
+
+  @override
+  String get v6TodayRecords => 'आज के रिकॉर्ड';
+
+  @override
+  String get v6Pending => 'देय अनुस्मारक';
+
+  @override
+  String get v6JournalFocus => 'नोट जोड़ें';
+
+  @override
+  String get v6Tasks => 'काम';
+
+  @override
+  String get v6Inventory => 'सामान सूची';
+
+  @override
+  String get v6Study => 'पढ़ाई';
+
+  @override
+  String get v6NoRecords => 'अभी कोई रिकॉर्ड नहीं है';
+
+  @override
+  String get nightBootPreparing => 'आपका कार्यक्षेत्र तैयार हो रहा है…';
+
+  @override
+  String get nightBootMigrating => 'स्थानीय डेटा अपडेट हो रहा है…';
+
+  @override
+  String get nightBootMigrationHint => 'इसमें कुछ सेकंड लग सकते हैं।';
+
+  @override
+  String get nightBootSecurity => 'सुरक्षित स्टोरेज तैयार हो रहा है…';
+
+  @override
+  String get nightBootKeepOpen => 'कृपया LifeOS खुला रखें।';
+
+  @override
+  String get todayCaptureUncertain =>
+      'कुछ प्रविष्टियाँ सहेजी गई हो सकती हैं। सुधारी गई प्रविष्टि दर्ज करने से पहले अपने रिकॉर्ड जाँचें। यह मसौदा दोबारा नहीं भेजा जाएगा।';
+
+  @override
+  String get todayCaptureBeforeWriteError =>
+      'पुष्टि नहीं खुल सकी। कुछ भी सहेजा नहीं गया; आपका मसौदा फिर कोशिश करने के लिए तैयार है।';
+
+  @override
+  String get brainZReportPreviewTitle => 'सहेजने से पहले जाँचें';
+
+  @override
+  String get brainZReportPreviewBody =>
+      'कुछ भी सहेजा नहीं गया है। मात्राएँ जाँचें और सहेजने के लिए नए माप चुनें। पुराने माप और आज की प्रविष्टियाँ नहीं बदलेंगी।';
+
+  @override
+  String get brainZReportAlreadyRecorded =>
+      'इस दिन का माप पहले से दर्ज है। वह सुरक्षित रखा गया है और दोबारा नहीं जोड़ा जाएगा।';
+
+  @override
+  String get brainZReportRejected =>
+      'कुछ मापों की इकाइयाँ समर्थित नहीं हैं या डेटा में टकराव है, इसलिए उन्हें छोड़ दिया गया। मूल प्रविष्टि में उन्हें जाँचें।';
+
+  @override
+  String get brainZReportConfirmSelected => 'चुने गए माप सहेजें';
+
+  @override
+  String get brainZReportDiscardPreview => 'पूर्वावलोकन छोड़ें';
+
+  @override
+  String get brainZReportUndoSaved => 'यह सहेजना वापस लें';
+
+  @override
+  String get brainZReportUndoScope =>
+      'इस स्क्रीन के खुले रहने तक आप यह सहेजना वापस ले सकते हैं, बशर्ते रिकॉर्ड बदले न हों।';
+
+  @override
+  String get brainZReportReviewFailed =>
+      'सहेजना या वापस लेना पूरा नहीं हो सका। मौजूदा डेटा सुरक्षित रखा गया। फिर जाँचें; रिकॉर्ड बदले हों तो उनकी मूल प्रविष्टि में जाँचें।';
+
+  @override
+  String get brainZReportSaveUndone =>
+      'यह सहेजना वापस ले लिया गया। आपके पुराने रिकॉर्ड नहीं बदले।';
+
+  @override
+  String get aiGatewayTitle => 'ऑनलाइन AI';
+
+  @override
+  String get aiGatewayDescription =>
+      'ऑनलाइन AI में हर टेक्स्ट के लिए अलग अनुमति ली जाती है। रोज़ की सीमा और उपलब्धता सर्वर नियंत्रित करता है। AI के बिना भी खुद रिकॉर्ड दर्ज कर सकते हैं। ऑनलाइन AI अभी उपलब्ध नहीं है।';
+
+  @override
+  String get aiGatewayUnavailable =>
+      'AI उपलब्ध नहीं है या आपके सत्र पर ध्यान देने की ज़रूरत है। आपका लिखा हुआ रखा गया है। आप खुद प्रविष्टि कर सकते हैं।';
+
+  @override
+  String get aiGatewayLimit =>
+      'AI इस्तेमाल की सीमा पूरी हो गई। आपका लिखा हुआ रखा गया है। खुद प्रविष्टि करना उपलब्ध है।';
+
+  @override
+  String get aiShareTitle => 'यह टेक्स्ट AI के साथ साझा करें?';
+
+  @override
+  String aiShareBody(String provider, String model, int limit) {
+    return 'यह टेक्स्ट LifeOS के ज़रिए $provider ($model) को भेजा जाएगा। कोई अन्य सहेजा हुआ रिकॉर्ड, ऑडियो या फ़ोटो नहीं जोड़ा जाएगा। रोज़ की सीमा: $limit AI अनुरोध। क्लाउड सिंक अलग विकल्प है। भेजने से पहले नीचे दिया टेक्स्ट जाँचें।';
+  }
+
+  @override
+  String get aiShareSend => 'यह टेक्स्ट भेजें';
+
+  @override
+  String get aiAnswerQuestionOnly =>
+      'केवल आपके सवाल पर आधारित। आपका सहेजा हुआ इतिहास साझा नहीं किया गया।';
+
+  @override
+  String get aiGatewayReviewRequired =>
+      'पिछले AI नतीजे की स्थिति अज्ञात है। आपका लिखा हुआ रखा गया है। और AI अनुरोध भेजने से पहले समीक्षा के लिए सहायता से संपर्क करें। आप अभी भी खुद रिकॉर्ड जोड़ सकते हैं।';
+
+  @override
+  String get aiGatewayNotRetryable =>
+      'इस पाठ के पिछले नतीजे की स्थिति अज्ञात है, इसलिए इसे फिर नहीं भेजा जा सकता। आपका पाठ सुरक्षित रखा गया है। समीक्षा के लिए सहायता से संपर्क करें या रिकॉर्ड हाथ से जोड़ें।';
+
+  @override
+  String get supportSummaryTitle => 'सहायता सारांश';
+
+  @override
+  String get supportSummaryDescription =>
+      'कॉपी करने से पहले सारांश देखें। इसमें ऐप और बिल्ड का संस्करण, ऑपरेटिंग सिस्टम, बनने का UTC समय, डेटा स्कीमा का संस्करण और सहेजे सिंक स्थिति कोड शामिल हैं। जो मान उपलब्ध नहीं हैं, वे अज्ञात रहते हैं। लॉग और व्यक्तिगत सामग्री शामिल नहीं होती। कुछ भी अपने आप नहीं भेजा जाता।';
+
+  @override
+  String get supportSummaryGenerate => 'सारांश बनाएँ';
+
+  @override
+  String get supportSummaryRefresh => 'सारांश ताज़ा करें';
+
+  @override
+  String get supportSummaryCopy => 'सारांश कॉपी करें';
+
+  @override
+  String get supportSummaryCopied => 'सारांश कॉपी हुआ';
+
+  @override
+  String get supportSummaryCopyFailed =>
+      'सारांश कॉपी नहीं हो सका। फिर कोशिश करें।';
+
+  @override
+  String get supportSummaryGenerateFailed =>
+      'सारांश नहीं बनाया जा सका। फिर कोशिश करें।';
+
+  @override
+  String get legalPrivacyS4P2 =>
+      'आवाज़ की डायरी और Z-Report में सिस्टम की वाक् पहचान का इस्तेमाल हो सकता है। आपके डिवाइस, ऑपरेटिंग सिस्टम और सेटिंग के अनुसार वाक् सेवा प्रदाता नेटवर्क के ज़रिए ऑडियो प्रोसेस कर सकता है। सेवा की उपलब्धता और पूरी प्रोसेसिंग आपके डिवाइस पर ही होने की गारंटी नहीं है। आप इसकी जगह लिखना चुन सकते हैं।';
+
+  @override
+  String get healthPss10CollectionPaused =>
+      'इस्तेमाल की अनुमतियों और अलग-अलग भाषाओं के संस्करणों की समीक्षा के दौरान नई PSS-10 प्रश्नावलियाँ अस्थायी रूप से उपलब्ध नहीं हैं। मौजूदा रिकॉर्ड में कोई बदलाव नहीं हुआ है। तनाव पर नज़र रखने की अन्य सुविधाएँ उपलब्ध हैं।';
+}

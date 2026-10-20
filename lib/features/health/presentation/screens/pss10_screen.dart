@@ -111,7 +111,9 @@ class _PSS10ScreenState extends ConsumerState<PSS10Screen> {
       ),
       body: !ref.watch(pss10CollectionEnabledProvider)
           ? _buildCollectionPaused()
-          : _submitted ? _buildResult() : _buildQuestionnaire(),
+          : _submitted
+          ? _buildResult()
+          : _buildQuestionnaire(),
     );
   }
 
@@ -127,9 +129,11 @@ class _PSS10ScreenState extends ConsumerState<PSS10Screen> {
           if (previous != null) ...[
             const SizedBox(height: 12),
             Text(l10n.healthStressPss10LatestScore(previous.totalScore)),
-            Text(l10n.healthStressPss10Completed(
-              '${previous.date.day}/${previous.date.month}/${previous.date.year}',
-            )),
+            Text(
+              l10n.healthStressPss10Completed(
+                '${previous.date.day}/${previous.date.month}/${previous.date.year}',
+              ),
+            ),
           ],
           const SizedBox(height: 12),
           Text(l10n.healthPss10ResultDisclaimer),

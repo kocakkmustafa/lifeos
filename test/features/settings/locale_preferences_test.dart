@@ -531,7 +531,8 @@ void main() {
           expect(
             AppLocalizations.supportedLocales,
             contains(locale),
-            reason: 'Run only after all seventeen gen-l10n locale outputs are installed.',
+            reason:
+                'Run only after all seventeen gen-l10n locale outputs are installed.',
           );
           final dropdown = tester.widget<DropdownButton<String>>(
             find.descendant(

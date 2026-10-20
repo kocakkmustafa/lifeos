@@ -2841,7 +2841,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthRoutinesManagementTitle => 'Günlük & Haftalık Rutinler';
 
   @override
-  String get healthPss10ScreenTitle => 'PSS-10 Değerlendirmesi';
+  String get healthPss10ScreenTitle => 'PSS-10 anketi';
 
   @override
   String get healthTimelineScreenTitle => 'Sağlık Zaman Çizelgesi';
@@ -8981,7 +8981,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthStressLogTooltip => 'Stres verisi gir';
 
   @override
-  String get healthStressPss10Title => 'PSS-10 Stres Değerlendirmesi';
+  String get healthStressPss10Title => 'PSS-10 algılanan stres anketi';
 
   @override
   String healthStressPss10LatestScore(int score) {
@@ -9004,7 +9004,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get healthStressPss10NotTaken =>
-      'Henüz PSS-10 değerlendirmesi yapılmadı. Doğru stres puanlaması için tamamlayın.';
+      'Henüz bir PSS-10 anketi kaydedilmedi. Algılanan stresinizin zaman içindeki değişimini izlemek için kullanabilirsiniz.';
 
   @override
   String get healthStressPss10Retake => 'PSS-10\'u Tekrar Yap';
@@ -9014,7 +9014,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get healthStressPss10Citation =>
-      'PSS-10: Doğrulanmış 10 maddelik algılanan stres ölçeği (Cohen ve diğ., 1983)';
+      'PSS-10, kişinin bildirdiği algılanan stresi ölçer. Tanı veya puan eşikleri sunmaz.';
 
   @override
   String get healthStressDailyLogTitle => 'Günlük Stres Kaydı';
@@ -11062,7 +11062,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get healthInsightStressActionStep1 =>
-      'Doğru değerlendirme için PSS-10\'u tamamlamayı düşünün';
+      'Son stres kayıtlarınızı gözden geçirin';
 
   @override
   String get healthInsightStressActionStep2 =>
@@ -12507,4 +12507,8 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get legalPrivacyS4P2 =>
       'Sesli günlük ve Z-Report, sistemin konuşma tanıma hizmetini kullanabilir. Cihazına, işletim sistemine ve ayarlarına göre ses, konuşma hizmeti sağlayıcısı tarafından ağ üzerinden işlenebilir. Kullanılabilirlik ve işlemenin tamamen cihazında yapılması garanti değildir. Bunun yerine elle yazmayı seçebilirsin.';
+
+  @override
+  String get healthPss10CollectionPaused =>
+      'Kullanım izinleri ve dil uyarlamaları incelenirken yeni PSS-10 anketleri geçici olarak kullanılamıyor. Mevcut kayıtlar değişmedi. Diğer stres takibi özelliklerini kullanmaya devam edebilirsin.';
 }

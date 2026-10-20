@@ -2876,7 +2876,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get healthRoutinesManagementTitle => 'Rutinas diarias y semanales';
 
   @override
-  String get healthPss10ScreenTitle => 'Evaluación PSS-10';
+  String get healthPss10ScreenTitle => 'Cuestionario PSS-10';
 
   @override
   String get healthTimelineScreenTitle => 'Cronología de salud';
@@ -9097,7 +9097,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get healthStressLogTooltip => 'Registrar datos de estrés';
 
   @override
-  String get healthStressPss10Title => 'Evaluación de estrés PSS-10';
+  String get healthStressPss10Title =>
+      'Cuestionario PSS-10 de estrés percibido';
 
   @override
   String healthStressPss10LatestScore(int score) {
@@ -9120,7 +9121,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get healthStressPss10NotTaken =>
-      'Aún no completaste una evaluación PSS-10. Complétala para una puntuación precisa de estrés.';
+      'Aún no se ha registrado ningún cuestionario PSS-10. Puedes usarlo para dar seguimiento al estrés percibido a lo largo del tiempo.';
 
   @override
   String get healthStressPss10Retake => 'Repetir PSS-10';
@@ -9130,7 +9131,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get healthStressPss10Citation =>
-      'PSS-10: escala validada de estrés percibido de 10 ítems (Cohen et al., 1983)';
+      'El PSS-10 mide el estrés percibido que la persona reporta. No proporciona un diagnóstico ni puntos de corte para las puntuaciones.';
 
   @override
   String get healthStressDailyLogTitle => 'Registro diario de estrés';
@@ -11214,7 +11215,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get healthInsightStressActionStep1 =>
-      'Considera completar PSS-10 para una evaluación precisa';
+      'Revisa tus registros recientes de estrés';
 
   @override
   String get healthInsightStressActionStep2 =>
@@ -12675,6 +12676,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get legalPrivacyS4P2 =>
       'El diario por voz y Z-Report pueden usar el reconocimiento de voz del sistema. Según tu dispositivo, sistema operativo y configuración, el proveedor del servicio de voz puede procesar el audio a través de una red. No se garantizan la disponibilidad ni el procesamiento exclusivo en tu dispositivo. Puedes elegir escribir en su lugar.';
+
+  @override
+  String get healthPss10CollectionPaused =>
+      'Los nuevos cuestionarios PSS-10 no están disponibles temporalmente mientras se revisan los permisos de uso del cuestionario y las versiones en cada idioma. Los registros existentes no han cambiado. El resto del seguimiento del estrés sigue disponible.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -15549,7 +15554,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get healthRoutinesManagementTitle => 'Rutinas diarias y semanales';
 
   @override
-  String get healthPss10ScreenTitle => 'Evaluación PSS-10';
+  String get healthPss10ScreenTitle => 'Cuestionario PSS-10';
 
   @override
   String get healthTimelineScreenTitle => 'Cronología de salud';
@@ -21770,7 +21775,8 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get healthStressLogTooltip => 'Registrar datos de estrés';
 
   @override
-  String get healthStressPss10Title => 'Evaluación de estrés PSS-10';
+  String get healthStressPss10Title =>
+      'Cuestionario PSS-10 de estrés percibido';
 
   @override
   String healthStressPss10LatestScore(int score) {
@@ -21793,7 +21799,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get healthStressPss10NotTaken =>
-      'Aún no completaste una evaluación PSS-10. Complétala para una puntuación precisa de estrés.';
+      'Aún no se ha registrado ningún cuestionario PSS-10. Puedes usarlo para dar seguimiento al estrés percibido a lo largo del tiempo.';
 
   @override
   String get healthStressPss10Retake => 'Repetir PSS-10';
@@ -21803,7 +21809,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get healthStressPss10Citation =>
-      'PSS-10: escala validada de estrés percibido de 10 ítems (Cohen et al., 1983)';
+      'El PSS-10 mide el estrés percibido que la persona reporta. No proporciona un diagnóstico ni puntos de corte para las puntuaciones.';
 
   @override
   String get healthStressDailyLogTitle => 'Registro diario de estrés';
@@ -23887,7 +23893,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get healthInsightStressActionStep1 =>
-      'Considera completar PSS-10 para una evaluación precisa';
+      'Revisa tus registros recientes de estrés';
 
   @override
   String get healthInsightStressActionStep2 =>
@@ -25348,4 +25354,8 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get legalPrivacyS4P2 =>
       'El diario por voz y Z-Report pueden usar el reconocimiento de voz del sistema. Según tu dispositivo, sistema operativo y configuración, el proveedor del servicio de voz puede procesar el audio a través de una red. No se garantizan la disponibilidad ni el procesamiento exclusivo en tu dispositivo. Puedes elegir escribir en su lugar.';
+
+  @override
+  String get healthPss10CollectionPaused =>
+      'Los nuevos cuestionarios PSS-10 no están disponibles temporalmente mientras se revisan los permisos de uso del cuestionario y las versiones en cada idioma. Los registros existentes no han cambiado. El resto del seguimiento del estrés sigue disponible.';
 }

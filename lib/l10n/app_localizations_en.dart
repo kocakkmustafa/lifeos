@@ -2842,7 +2842,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get healthRoutinesManagementTitle => 'Daily & Weekly Routines';
 
   @override
-  String get healthPss10ScreenTitle => 'PSS-10 Assessment';
+  String get healthPss10ScreenTitle => 'PSS-10 questionnaire';
 
   @override
   String get healthTimelineScreenTitle => 'Health Timeline';
@@ -9004,7 +9004,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get healthStressLogTooltip => 'Log stress data';
 
   @override
-  String get healthStressPss10Title => 'PSS-10 Stress Assessment';
+  String get healthStressPss10Title => 'PSS-10 perceived stress questionnaire';
 
   @override
   String healthStressPss10LatestScore(int score) {
@@ -9027,7 +9027,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get healthStressPss10NotTaken =>
-      'No PSS-10 assessment completed yet. Complete it for accurate stress scoring.';
+      'No PSS-10 questionnaire recorded yet. You can use it to track perceived stress over time.';
 
   @override
   String get healthStressPss10Retake => 'Retake PSS-10';
@@ -9037,7 +9037,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get healthStressPss10Citation =>
-      'PSS-10: Validated 10-item perceived stress scale (Cohen et al., 1983)';
+      'PSS-10 measures self-reported perceived stress. It does not provide a diagnosis or score cutoffs.';
 
   @override
   String get healthStressDailyLogTitle => 'Daily Stress Log';
@@ -11095,7 +11095,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get healthInsightStressActionStep1 =>
-      'Consider completing PSS-10 for accurate assessment';
+      'Review your recent stress records';
 
   @override
   String get healthInsightStressActionStep2 =>
@@ -12547,4 +12547,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get legalPrivacyS4P2 =>
       'Voice journaling and Z-Report may use system speech recognition. Depending on your device, operating system and settings, the speech service provider may process audio over a network. Availability and processing entirely on your device are not guaranteed. You can choose to type instead.';
+
+  @override
+  String get healthPss10CollectionPaused =>
+      'New PSS-10 questionnaires are temporarily unavailable while usage permissions and language versions are reviewed. Existing records are unchanged. Other stress tracking remains available.';
 }

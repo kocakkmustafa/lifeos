@@ -2775,7 +2775,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get healthRoutinesManagementTitle => '毎日・毎週のルーティン';
 
   @override
-  String get healthPss10ScreenTitle => 'PSS-10チェック';
+  String get healthPss10ScreenTitle => 'PSS-10質問票';
 
   @override
   String get healthTimelineScreenTitle => '健康のタイムライン';
@@ -8766,7 +8766,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get healthStressLogTooltip => 'ストレスデータを記録';
 
   @override
-  String get healthStressPss10Title => 'PSS-10ストレスチェック';
+  String get healthStressPss10Title => 'PSS-10 ストレスの感じ方に関する質問票';
 
   @override
   String healthStressPss10LatestScore(int score) {
@@ -8789,7 +8789,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get healthStressPss10NotTaken =>
-      'PSS-10チェックはまだ完了していません。正確なストレススコアのため、回答してください。';
+      'PSS-10質問票の記録はまだありません。ストレスの感じ方が時間とともにどう変わるかを記録するために使えます。';
 
   @override
   String get healthStressPss10Retake => 'PSS-10に再回答';
@@ -8799,7 +8799,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get healthStressPss10Citation =>
-      'PSS-10：妥当性が検証された、自覚的ストレスに関する10項目の尺度（Cohen et al., 1983）';
+      'PSS-10は、自己申告によるストレスの感じ方を測ります。診断やスコアの判定基準値を示すものではありません。';
 
   @override
   String get healthStressDailyLogTitle => '毎日のストレス記録';
@@ -10781,7 +10781,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get healthInsightNutritionActionStep2 => 'まず、たんぱく質の目標達成を重視しましょう';
 
   @override
-  String get healthInsightStressActionStep1 => 'より正確な評価のため、PSS-10への回答を検討しましょう';
+  String get healthInsightStressActionStep1 => '最近のストレス記録を確認しましょう';
 
   @override
   String get healthInsightStressActionStep2 => '毎日5分、呼吸法や瞑想を試しましょう';
@@ -12184,4 +12184,8 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get legalPrivacyS4P2 =>
       '音声日記とZ-Reportでは、システムの音声認識を使用する場合があります。お使いの端末、OS、設定によっては、音声サービスの提供元がネットワーク経由で音声を処理する場合があります。利用可能性や端末内だけでの処理は保証されません。代わりにテキストを手入力することもできます。';
+
+  @override
+  String get healthPss10CollectionPaused =>
+      '尺度の利用許諾と各言語版を確認している間、PSS-10の新しいアンケートは一時的に利用できません。既存の記録に変更はありません。その他のストレス記録機能は引き続き利用できます。';
 }

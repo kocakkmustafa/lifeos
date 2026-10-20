@@ -10,9 +10,15 @@ import 'app_localizations_de.dart';
 import 'app_localizations_en.dart';
 import 'app_localizations_es.dart';
 import 'app_localizations_fr.dart';
+import 'app_localizations_hi.dart';
+import 'app_localizations_id.dart';
+import 'app_localizations_it.dart';
 import 'app_localizations_ja.dart';
+import 'app_localizations_ko.dart';
+import 'app_localizations_pl.dart';
 import 'app_localizations_pt.dart';
 import 'app_localizations_tr.dart';
+import 'app_localizations_zh.dart';
 
 // ignore_for_file: type=lint
 
@@ -106,10 +112,17 @@ abstract class AppLocalizations {
     Locale('es'),
     Locale('es', '419'),
     Locale('fr'),
+    Locale('hi'),
+    Locale('id'),
+    Locale('it'),
     Locale('ja'),
+    Locale('ko'),
+    Locale('pl'),
     Locale('pt'),
     Locale('pt', 'BR'),
     Locale('tr'),
+    Locale('zh'),
+    Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
   ];
 
   /// No description provided for @bloodCatalogRangeTitle.
@@ -5231,7 +5244,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthPss10ScreenTitle.
   ///
   /// In en, this message translates to:
-  /// **'PSS-10 Assessment'**
+  /// **'PSS-10 questionnaire'**
   String get healthPss10ScreenTitle;
 
   /// No description provided for @healthTimelineScreenTitle.
@@ -16293,7 +16306,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthStressPss10Title.
   ///
   /// In en, this message translates to:
-  /// **'PSS-10 Stress Assessment'**
+  /// **'PSS-10 perceived stress questionnaire'**
   String get healthStressPss10Title;
 
   /// No description provided for @healthStressPss10LatestScore.
@@ -16329,7 +16342,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthStressPss10NotTaken.
   ///
   /// In en, this message translates to:
-  /// **'No PSS-10 assessment completed yet. Complete it for accurate stress scoring.'**
+  /// **'No PSS-10 questionnaire recorded yet. You can use it to track perceived stress over time.'**
   String get healthStressPss10NotTaken;
 
   /// No description provided for @healthStressPss10Retake.
@@ -16347,7 +16360,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthStressPss10Citation.
   ///
   /// In en, this message translates to:
-  /// **'PSS-10: Validated 10-item perceived stress scale (Cohen et al., 1983)'**
+  /// **'PSS-10 measures self-reported perceived stress. It does not provide a diagnosis or score cutoffs.'**
   String get healthStressPss10Citation;
 
   /// No description provided for @healthStressDailyLogTitle.
@@ -19941,7 +19954,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthInsightStressActionStep1.
   ///
   /// In en, this message translates to:
-  /// **'Consider completing PSS-10 for accurate assessment'**
+  /// **'Review your recent stress records'**
   String get healthInsightStressActionStep1;
 
   /// No description provided for @healthInsightStressActionStep2.
@@ -22463,6 +22476,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Voice journaling and Z-Report may use system speech recognition. Depending on your device, operating system and settings, the speech service provider may process audio over a network. Availability and processing entirely on your device are not guaranteed. You can choose to type instead.'**
   String get legalPrivacyS4P2;
+
+  /// Temporary pause of new PSS-10 questionnaires. Existing records and other stress tracking remain available. Does not claim that usage or translation rights have been resolved.
+  ///
+  /// In en, this message translates to:
+  /// **'New PSS-10 questionnaires are temporarily unavailable while usage permissions and language versions are reviewed. Existing records are unchanged. Other stress tracking remains available.'**
+  String get healthPss10CollectionPaused;
 }
 
 class _AppLocalizationsDelegate
@@ -22481,9 +22500,15 @@ class _AppLocalizationsDelegate
     'en',
     'es',
     'fr',
+    'hi',
+    'id',
+    'it',
     'ja',
+    'ko',
+    'pl',
     'pt',
     'tr',
+    'zh',
   ].contains(locale.languageCode);
 
   @override
@@ -22491,6 +22516,18 @@ class _AppLocalizationsDelegate
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when language+script codes are specified.
+  switch (locale.languageCode) {
+    case 'zh':
+      {
+        switch (locale.scriptCode) {
+          case 'Hans':
+            return AppLocalizationsZhHans();
+        }
+        break;
+      }
+  }
+
   // Lookup logic when language+country codes are specified.
   switch (locale.languageCode) {
     case 'es':
@@ -22523,12 +22560,24 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
       return AppLocalizationsEs();
     case 'fr':
       return AppLocalizationsFr();
+    case 'hi':
+      return AppLocalizationsHi();
+    case 'id':
+      return AppLocalizationsId();
+    case 'it':
+      return AppLocalizationsIt();
     case 'ja':
       return AppLocalizationsJa();
+    case 'ko':
+      return AppLocalizationsKo();
+    case 'pl':
+      return AppLocalizationsPl();
     case 'pt':
       return AppLocalizationsPt();
     case 'tr':
       return AppLocalizationsTr();
+    case 'zh':
+      return AppLocalizationsZh();
   }
 
   throw FlutterError(

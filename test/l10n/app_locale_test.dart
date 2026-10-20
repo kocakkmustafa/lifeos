@@ -122,31 +122,44 @@ void main() {
     },
   );
 
-  test('Simplified device preferences retain Hans and Traditional falls through', () {
-    const hans = Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans');
-    for (final locale in const [
-      hans,
-      Locale('zh'),
-      Locale('zh', 'CN'),
-      Locale('zh', 'SG'),
-      Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans', countryCode: 'CN'),
-    ]) {
-      expect(AppLocale.variantFor(locale), hans);
-      expect(AppLocale.resolve([locale], AppLocale.supported), hans);
-      expect(AppLocale.tagOf(locale), 'zh-Hans');
-    }
-    for (final locale in const [
-      Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
-      Locale('zh', 'TW'),
-      Locale('zh', 'HK'),
-      Locale('zh', 'MO'),
-      Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Latn'),
-    ]) {
-      expect(AppLocale.variantFor(locale), isNull);
-      expect(AppLocale.resolve([locale, const Locale('fr')], AppLocale.supported), const Locale('fr'));
-      expect(AppLocale.resolve([locale], AppLocale.supported), const Locale('en'));
-    }
-  });
+  test(
+    'Simplified device preferences retain Hans and Traditional falls through',
+    () {
+      const hans = Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans');
+      for (final locale in const [
+        hans,
+        Locale('zh'),
+        Locale('zh', 'CN'),
+        Locale('zh', 'SG'),
+        Locale.fromSubtags(
+          languageCode: 'zh',
+          scriptCode: 'Hans',
+          countryCode: 'CN',
+        ),
+      ]) {
+        expect(AppLocale.variantFor(locale), hans);
+        expect(AppLocale.resolve([locale], AppLocale.supported), hans);
+        expect(AppLocale.tagOf(locale), 'zh-Hans');
+      }
+      for (final locale in const [
+        Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
+        Locale('zh', 'TW'),
+        Locale('zh', 'HK'),
+        Locale('zh', 'MO'),
+        Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Latn'),
+      ]) {
+        expect(AppLocale.variantFor(locale), isNull);
+        expect(
+          AppLocale.resolve([locale, const Locale('fr')], AppLocale.supported),
+          const Locale('fr'),
+        );
+        expect(
+          AppLocale.resolve([locale], AppLocale.supported),
+          const Locale('en'),
+        );
+      }
+    },
+  );
 
   test('resolution follows the first supported preferred device language', () {
     expect(

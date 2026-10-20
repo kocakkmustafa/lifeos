@@ -40,42 +40,47 @@ class StressScoreService {
     if (latestPSS != null) {
       // Preserve the existing app heuristic; it is not a clinical assessment.
       // Invert: PSS 0 → 100, PSS 40 → 0
-      score =
-          ((40 - latestPSS.totalScore) / 40.0 * 100).clamp(0, 100).toDouble();
+      score = ((40 - latestPSS.totalScore) / 40.0 * 100)
+          .clamp(0, 100)
+          .toDouble();
       confidence = 0.9; // Existing heuristic weight, not measured accuracy.
 
       explain.add('PSS-10 total: ${latestPSS.totalScore}/40 (self-report)');
 
       // If daily quick values also exist, use them to refine
       if (dailyQuickStressValues.isNotEmpty) {
-        final dailyAvg = dailyQuickStressValues.fold(0.0, (a, b) => a + b) /
+        final dailyAvg =
+            dailyQuickStressValues.fold(0.0, (a, b) => a + b) /
             dailyQuickStressValues.length;
         // Convert 0-10 scale to 0-100 (inverted)
-        final dailyScore =
-            ((10 - dailyAvg) / 10.0 * 100).clamp(0, 100).toDouble();
+        final dailyScore = ((10 - dailyAvg) / 10.0 * 100)
+            .clamp(0, 100)
+            .toDouble();
         // Blend: 70% PSS, 30% daily for recent context
         score = score * 0.7 + dailyScore * 0.3;
         explain.add(
-            'Daily stress avg: ${dailyAvg.toStringAsFixed(1)}/10 (blended with PSS)');
+          'Daily stress avg: ${dailyAvg.toStringAsFixed(1)}/10 (blended with PSS)',
+        );
       }
     } else if (dailyQuickStressValues.isNotEmpty) {
       // No PSS available; use daily quick input as fallback
-      final dailyAvg = dailyQuickStressValues.fold(0.0, (a, b) => a + b) /
+      final dailyAvg =
+          dailyQuickStressValues.fold(0.0, (a, b) => a + b) /
           dailyQuickStressValues.length;
       score = ((10 - dailyAvg) / 10.0 * 100).clamp(0, 100).toDouble();
       confidence = 0.5; // Single-item self-report, lower confidence
 
       explain.add(
-          'Daily stress avg: ${dailyAvg.toStringAsFixed(1)}/10 (no PSS-10 available)');
-      explain.add(
-          'Track self-reported stress with daily quick entries');
+        'Daily stress avg: ${dailyAvg.toStringAsFixed(1)}/10 (no PSS-10 available)',
+      );
+      explain.add('Track self-reported stress with daily quick entries');
     } else {
       return const SubScore(
         dimension: HealthDimension.stress,
         value: 50,
         confidence: 0,
         explain: [
-          'No stress data available. Log daily stress when you want to track it.'
+          'No stress data available. Log daily stress when you want to track it.',
         ],
         guidelineRef: 'PSS-10 (Cohen, Kamarck & Mermelstein, 1983)',
       );
@@ -86,7 +91,8 @@ class StressScoreService {
       final bonus = (breathworkSessionsThisWeek / 5.0 * 5).clamp(0.0, 5.0);
       score = (score + bonus).clamp(0, 100).toDouble();
       explain.add(
-          'Breathwork/meditation: $breathworkSessionsThisWeek sessions (+${bonus.toStringAsFixed(1)} behavioral bonus)');
+        'Breathwork/meditation: $breathworkSessionsThisWeek sessions (+${bonus.toStringAsFixed(1)} behavioral bonus)',
+      );
     }
 
     return SubScore(

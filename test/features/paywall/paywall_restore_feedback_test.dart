@@ -384,18 +384,23 @@ void _expectNoSuccessClaim(WidgetTester tester, _Fixture fixture) {
 }
 
 void _expectTopBarBounds(WidgetTester tester, _Fixture fixture) {
-  final bar = find.ancestor(
-    of: find.byKey(_closeKey),
-    matching: find.byType(Row),
-  ).first;
+  final bar = find
+      .ancestor(of: find.byKey(_closeKey), matching: find.byType(Row))
+      .first;
   final renderFlex = tester.renderObject<RenderFlex>(bar);
   final bounds = tester.getRect(bar);
   final restore = tester.getRect(_restoreButton(fixture));
   final diagnostic = 'Paywall top-bar RenderFlex: ${renderFlex.toStringDeep()}';
-  expect(restore.left, greaterThanOrEqualTo(bounds.left - 0.001),
-      reason: diagnostic);
-  expect(restore.right, lessThanOrEqualTo(bounds.right + 0.001),
-      reason: diagnostic);
+  expect(
+    restore.left,
+    greaterThanOrEqualTo(bounds.left - 0.001),
+    reason: diagnostic,
+  );
+  expect(
+    restore.right,
+    lessThanOrEqualTo(bounds.right + 0.001),
+    reason: diagnostic,
+  );
   expect(_restoreButton(fixture).hitTestable(), findsOneWidget);
 }
 

@@ -1,0 +1,24125 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Chinese (`zh`).
+class AppLocalizationsZh extends AppLocalizations {
+  AppLocalizationsZh([String locale = 'zh']) : super(locale);
+
+  @override
+  String get bloodCatalogRangeTitle => '关于这些参考范围';
+
+  @override
+  String get bloodCatalogRangeBody =>
+      '这些是目录中的参考范围，并非你的化验报告所列范围。请核对你本人报告上的单位和参考区间。';
+
+  @override
+  String get bloodCatalogReviewTitle => '查看你的结果';
+
+  @override
+  String get bloodCatalogReviewBody =>
+      '仅凭某个数值处于这些范围之内或之外，无法诊断或排除某种疾病。请与合格的临床医务人员讨论你的结果。';
+
+  @override
+  String get bloodCatalogUrgentNotice => '此页面不评估急症。如出现紧急症状，请及时寻求急诊医疗服务。';
+
+  @override
+  String get lifeGratitudeGuidance => '可以留空。准备好后再保存。';
+
+  @override
+  String get lifeBreathingGuidance => '选择一种节奏，跟随计时器练习。你可以随时暂停。';
+
+  @override
+  String get settingsMentorSampleLabel => '风格示例';
+
+  @override
+  String get settingsMentorCalmSample1 => '选择今天觉得能够做到的一小步。';
+
+  @override
+  String get settingsMentorCalmSample2 => '你可以调整计划，而不必放弃它。';
+
+  @override
+  String get settingsMentorToughSample1 => '选定下一步行动，并决定何时执行。';
+
+  @override
+  String get settingsMentorToughSample2 => '把计划说具体：做什么、何时做、在哪里做？';
+
+  @override
+  String get settingsMentorStoicSample1 => '专注于今天你能够影响的事情。';
+
+  @override
+  String get settingsMentorStoicSample2 => '回到你能掌控的下一步。';
+
+  @override
+  String get settingsMemoryCategoryEmpty => '此分类中尚未保存笔记。';
+
+  @override
+  String get settingsMemoryEmpty => '尚无已保存的笔记。在上方添加一条笔记，记住某个偏好或细节。';
+
+  @override
+  String get settingsMemoryExamples => '例如：“我喜欢早上锻炼”或“安静的房间最适合我学习”。';
+
+  @override
+  String settingsMemoryAddedOn(String date) {
+    return '添加于 $date';
+  }
+
+  @override
+  String todaySleepComputationExplanation(
+    String wakeTime,
+    String bedTime,
+    String tibMinutes,
+    String tibHours,
+    String solMinutes,
+    String wasoMinutes,
+    String tstMinutes,
+    String tstHours,
+    String efficiencyPercent,
+  ) {
+    return '睡眠指标——计算方式\n\n1) 卧床时间（TIB）\n   = 起床时间 − 上床时间\n   = $wakeTime − $bedTime\n   = $tibMinutes min  (${tibHours}h)\n\n2) 总睡眠时间（TST）\n   = TIB − SOL − WASO\n   = $tibMinutes − $solMinutes − $wasoMinutes\n   = $tstMinutes min  (${tstHours}h)\n\n3) 睡眠效率（SE%）\n   = (TST / TIB) × 100\n   = ($tstMinutes / $tibMinutes) × 100\n   = $efficiencyPercent%\n\n定义\n  SOL  = 入睡潜伏期（入睡所需时间）\n  WASO = 入睡后觉醒时间（夜间清醒的时间）\n\n参考：Buysse 等，PSQI 1989；AASM 标准\n';
+  }
+
+  @override
+  String get routinesSuggestMindHeadline => '07:00——试试一天刚开始的时候';
+
+  @override
+  String get routinesSuggestMindRationale => '试着选择适合你早晨安排的安静时段。';
+
+  @override
+  String get routinesSuggestSleepHeadline => '22:00——睡前一小时';
+
+  @override
+  String get routinesSuggestSleepRationale => '选择适合自己的固定睡前时段。';
+
+  @override
+  String get routinesSuggestMovementHeadline => '17:30——傍晚前';
+
+  @override
+  String get routinesSuggestMovementRationale => '试试这个时间，再根据你的日程调整。';
+
+  @override
+  String get routinesSuggestNutritionHeadline => '08:00——与早餐搭配';
+
+  @override
+  String get routinesSuggestNutritionRationale => '用早餐提醒自己完成例行事项。';
+
+  @override
+  String get routinesSuggestFocusHeadline => '09:30——上午专注时段';
+
+  @override
+  String get routinesSuggestFocusRationale => '预留一段适合当天安排的专注时间。';
+
+  @override
+  String get routinesSuggestFinanceWeeklyHeadline => '周日 20:00——每周回顾';
+
+  @override
+  String get routinesSuggestFinanceWeeklyRationale => '每周留出一段时间回顾财务状况。';
+
+  @override
+  String get routinesSuggestHealthFallbackHeadline => '试试 07:30';
+
+  @override
+  String get routinesSuggestHealthFallbackRationale => '选择适合每天安排的固定时间。';
+
+  @override
+  String get routinesSuggestFinanceFallbackHeadline => '考虑每周回顾一次';
+
+  @override
+  String get routinesSuggestFinanceFallbackRationale => '试着安排每周固定回顾，并按需调整。';
+
+  @override
+  String get routinesSuggestEducationFallbackHeadline => '09:00——上午专注窗口';
+
+  @override
+  String get routinesSuggestEducationFallbackRationale => '选择符合你日程的学习时间。';
+
+  @override
+  String get financeMerchantLabel => '商家';
+
+  @override
+  String get lifeJournalTemplatesSub => '感恩、斯多葛、晨间书写';
+
+  @override
+  String get brainInsightsRecordedData => '已记录数据';
+
+  @override
+  String get nightThemeSystem => '跟随系统';
+
+  @override
+  String get nightThemeLight => '浅色';
+
+  @override
+  String get nightThemeDark => '深色';
+
+  @override
+  String get nightThemeHelp => '跟随系统将使用设备的外观设置。';
+
+  @override
+  String get health => '健康';
+
+  @override
+  String get finance => '财务';
+
+  @override
+  String get education => '学习';
+
+  @override
+  String get life => '生活';
+
+  @override
+  String get profile => '个人资料';
+
+  @override
+  String get steps => '步数';
+
+  @override
+  String get sleep => '睡眠';
+
+  @override
+  String get heartRate => '心率';
+
+  @override
+  String get weight => '体重';
+
+  @override
+  String get budget => '预算';
+
+  @override
+  String get goals => '目标';
+
+  @override
+  String get journal => '日记';
+
+  @override
+  String get vehicle => '车辆';
+
+  @override
+  String get today => '今天';
+
+  @override
+  String get save => '保存';
+
+  @override
+  String get cancel => '取消';
+
+  @override
+  String get delete => '删除';
+
+  @override
+  String get edit => '编辑';
+
+  @override
+  String get add => '添加';
+
+  @override
+  String get search => '搜索';
+
+  @override
+  String get loading => '加载中…';
+
+  @override
+  String get error => '错误';
+
+  @override
+  String get success => '成功';
+
+  @override
+  String get retry => '重试';
+
+  @override
+  String get version => '版本';
+
+  @override
+  String get calories => '热量';
+
+  @override
+  String get protein => '蛋白质';
+
+  @override
+  String get carbs => '碳水化合物';
+
+  @override
+  String get fat => '脂肪';
+
+  @override
+  String get fiber => '膳食纤维';
+
+  @override
+  String get water => '饮水';
+
+  @override
+  String get medicalDisclaimerTitle => '医疗免责声明';
+
+  @override
+  String get medicalDisclaimerBody =>
+      'LifeOS 是帮助你记录个人健康指标的工具，不用于诊断、治疗或提供医疗建议。应用中的数据和洞察不能替代合格医疗专业人员的意见。\n\n请勿仅根据 LifeOS 数据作出健康决定。在调整任何药物、治疗或开始新的健康计划之前，请咨询持有执业资格的医疗服务人员。\n\n遇到紧急情况时，请立即拨打当地急救电话。\n\n使用 LifeOS 即表示你接受本免责声明。';
+
+  @override
+  String get medicalDisclaimerAcceptCheckbox => '我已阅读并接受本免责声明';
+
+  @override
+  String get medicalDisclaimerAcceptButton => '继续';
+
+  @override
+  String get medicalDisclaimerCloseButton => '关闭';
+
+  @override
+  String get close => '关闭';
+
+  @override
+  String get restorePurchases => '恢复';
+
+  @override
+  String get restoreCompleted =>
+      '已请求恢复购买。购买验证完成后，将显示相应访问权限。如果没有变化，请检查你在商店中使用的账户。';
+
+  @override
+  String get subscriptionActivated => '你的订阅现已生效。';
+
+  @override
+  String get addVehicle => '添加车辆';
+
+  @override
+  String get invalidNumber => '请输入有效数字';
+
+  @override
+  String get biologicalAge => '生物年龄';
+
+  @override
+  String get brainTopBarLabel => '大脑';
+
+  @override
+  String get brainCrossPatternsHero => '跨领域关联。';
+
+  @override
+  String brainInsightsLoadError(Object error) {
+    return '无法加载洞察：$error';
+  }
+
+  @override
+  String get brainAskSectionLabel => '询问大脑';
+
+  @override
+  String get brainAskHelper => '根据你自己的生活数据提问，例如：“睡得最好的那些天，我都做了些什么？”';
+
+  @override
+  String get brainAskThinking => '大脑正在思考…';
+
+  @override
+  String get brainAskButton => '询问大脑';
+
+  @override
+  String get brainDisclaimerShort => '建议仅供参考，不构成诊断或投资建议。';
+
+  @override
+  String get brainInsightsEmpty =>
+      '尚未发现模式。分析至少需要 5 天有重叠记录的数据，例如同一天的心情和睡眠。即使数据充足，也不保证一定能发现模式。';
+
+  @override
+  String get brainInsightsEmptyCta => '从模板开始';
+
+  @override
+  String get brainInsightActionCta => '将其设为例行事项';
+
+  @override
+  String brainInsightsSummary(Object total, Object strong) {
+    return '发现了 $total 个关联，其中 $strong 个为强信号。你想查看哪一个？';
+  }
+
+  @override
+  String brainFilterAll(Object count) {
+    return '全部 · $count';
+  }
+
+  @override
+  String brainFilterStrong(Object count) {
+    return '强信号 · $count';
+  }
+
+  @override
+  String get brainNoStrongInFilter => '此筛选条件下没有强模式。';
+
+  @override
+  String get brainCorrelationFootnote =>
+      '模式表示相关性。强度 ≥ 0.85 为强信号，0.60–0.85 为可能相关；至少需要 5 个共同记录日。这不意味着因果关系，只表示变化趋势相伴。';
+
+  @override
+  String brainInsightSentencePositive(Object a, Object b) {
+    return '“$a”升高时，“$b”也往往升高。';
+  }
+
+  @override
+  String brainInsightSentenceNegative(Object a, Object b) {
+    return '“$a”升高时，“$b”往往下降。';
+  }
+
+  @override
+  String get brainVerdictStrong => '强';
+
+  @override
+  String get brainVerdictCandidate => '可能相关';
+
+  @override
+  String brainInsightDetailStats(Object n, Object r) {
+    return '基于 $n 个共同记录日测量（r = $r）。';
+  }
+
+  @override
+  String brainInsightDetailRange(Object start, Object end) {
+    return '时间范围：$start – $end';
+  }
+
+  @override
+  String get brainInsightNotCausation => '这是相关性，而非因果关系——是值得观察的信号，不是诊断。';
+
+  @override
+  String get brainStreakForgivenessNote =>
+      '漏掉一天不会破坏习惯——研究表明，偶尔跳过一次不会让你前功尽弃。从上次停下的地方继续即可。';
+
+  @override
+  String get reengageChannelName => '温和问候';
+
+  @override
+  String get reengageChannelDesc => '偶尔温柔地邀请你回顾数字分身学到了什么，绝不催促。';
+
+  @override
+  String get earlyWindowTitle => '第二周——最容易遇到挑战的转折点';
+
+  @override
+  String get earlyWindowBody =>
+      '习惯形成平均约需 66 天，而第 2–3 周往往最容易中断。漏掉一天并不会推翻之前的努力，继续迈出小步就足够了。';
+
+  @override
+  String get reengageTitle => '安静的一周——没关系';
+
+  @override
+  String get reengageBody => '花两分钟看看数字分身了解到了什么，无需记录任何内容。';
+
+  @override
+  String get routinesTodayCompleteAction => '完成';
+
+  @override
+  String get routinesSkipToday => '今天主动跳过';
+
+  @override
+  String get routinesSkipTodaySub => '不会影响连续记录或习惯强度——这是选择，不是遗漏。';
+
+  @override
+  String routinesTodaySkippedSnack(Object name) {
+    return '今天已跳过 $name，连续记录不受影响。';
+  }
+
+  @override
+  String get todayFreshStartKicker => '全新开始';
+
+  @override
+  String get todayFreshStartWeek => '新的一周——适合从一件小事开始。';
+
+  @override
+  String get todayFreshStartMonth => '新的一月——适合从一件小事开始。';
+
+  @override
+  String get todayFreshStartCta => '浏览计划';
+
+  @override
+  String get todayFreshStartDismiss => '今天不了';
+
+  @override
+  String get routinesStrengthLabel => '习惯强度';
+
+  @override
+  String get routinesStrengthHint => '最近几天权重更高，漏掉一次会使强度下降，但不会归零。';
+
+  @override
+  String get settingsRowYourDataTitle => '关于你的数据';
+
+  @override
+  String get settingsRowYourDataSub => '存在哪里、AI 能看到什么、哪些内容会同步';
+
+  @override
+  String get yourDataTitle => '你的数据';
+
+  @override
+  String get yourDataHero => '本地记录，可选云端同步。';
+
+  @override
+  String get yourDataWhereTitle => '数据存储位置';
+
+  @override
+  String get yourDataWhereBody =>
+      'LifeOS 将记录保存在此设备上。开启云端同步后，受支持的跟踪记录也会发送到你的账户。存储保护取决于平台和存储类型。';
+
+  @override
+  String get yourDataAiTitle => 'AI 能看到什么';
+
+  @override
+  String get yourDataAiBody =>
+      '在线 AI 仅接收每次请求中单独确认页面所显示的文本，必要时包括本地参考日期。确认页面会注明服务提供商和模型。已保存的历史记录、照片和音频不会自动附加。无需 AI，也可离线手动记录。';
+
+  @override
+  String get yourDataSyncTitle => '同步哪些内容——仅在你开启后';
+
+  @override
+  String get yourDataSyncBody =>
+      '在你为已登录账户开启之前，云端同步保持关闭。同步涵盖受支持的跟踪项目及记录，并非所有区域的完整备份。开启同步或外部数据源前，请先查看隐私详情。';
+
+  @override
+  String get yourDataProofTitle => '亲自查看';
+
+  @override
+  String get yourDataProofBody =>
+      '手动记录和可用的本地洞察支持离线使用。可选在线 AI 需要网络连接、可用的服务，以及你对每次请求所发送的确切文本的确认。云端同步是另一项独立选择；AI 不可用时仍可手动输入。';
+
+  @override
+  String get yourDataYoursTitle => '数据可由你带走';
+
+  @override
+  String get yourDataBackupCta => '备份你的数据';
+
+  @override
+  String get yourDataPolicyCta => '隐私政策';
+
+  @override
+  String get todayCaptureHint => '输入示例：“咖啡 45，饮水 500，睡了 8 小时”';
+
+  @override
+  String todayCaptureSaved(Object count) {
+    return '已保存 $count 条记录';
+  }
+
+  @override
+  String get captureSheetTitle => '以下是我理解的内容';
+
+  @override
+  String get captureSheetUnknown => '未能理解，不会保存';
+
+  @override
+  String get captureSheetUnknownLabel => '未能理解';
+
+  @override
+  String get captureSheetLowConfidence => '请核对';
+
+  @override
+  String captureSheetApply(Object count) {
+    return '添加 $count 条记录';
+  }
+
+  @override
+  String get captureSheetCancel => '取消';
+
+  @override
+  String get captureTypeExpense => '支出';
+
+  @override
+  String get captureTypeIncome => '收入';
+
+  @override
+  String get captureTypeWater => '饮水';
+
+  @override
+  String get captureTypeSleep => '睡眠';
+
+  @override
+  String get captureTypeCaffeine => '咖啡因';
+
+  @override
+  String get captureTypeWorkout => '运动';
+
+  @override
+  String get captureTypeSteps => '步数';
+
+  @override
+  String get captureTypeMood => '心情';
+
+  @override
+  String get financeDueTitle => '当前到期';
+
+  @override
+  String get financeDueConfirm => '记录此项';
+
+  @override
+  String get financeDueSkip => '跳过';
+
+  @override
+  String financeDueLoggedSnack(Object title) {
+    return '已记录 $title';
+  }
+
+  @override
+  String financeSubsYearlyTotal(Object amount) {
+    return '≈ $amount / 年';
+  }
+
+  @override
+  String get financeSubsDueBadge => '当前到期';
+
+  @override
+  String get financeSubKindSubscription => '订阅';
+
+  @override
+  String get financeSubKindBill => '账单';
+
+  @override
+  String get financeSubKindRent => '房租';
+
+  @override
+  String get financeSubKindSalary => '工资';
+
+  @override
+  String get financeSubsFieldNextCharge => '下次到期日（可选）';
+
+  @override
+  String get financeBudgetMethodFlat => '自由设置';
+
+  @override
+  String get financeBudgetMethod503020 => '50/30/20';
+
+  @override
+  String get financeBudgetMethodZeroBased => '零基预算';
+
+  @override
+  String financeBudgetUnassigned(Object amount) {
+    return '未分配：$amount';
+  }
+
+  @override
+  String financeBudgetOverAssigned(Object amount) {
+    return '超额分配：$amount';
+  }
+
+  @override
+  String get financeBudgetAllAssigned => '每一笔金额都有用途。';
+
+  @override
+  String get financeBudgetNoIncomeNote => '本月尚无收入记录，无法推导目标，也不会凭空生成。';
+
+  @override
+  String get financeBudgetApply503020 => '根据实际收入应用';
+
+  @override
+  String get financeBudget503020Applied => '已根据本月实际收入设置 3 个预算信封';
+
+  @override
+  String get financeBudgetCatNeeds => '必需开支';
+
+  @override
+  String get financeBudgetCatWants => '可选开支';
+
+  @override
+  String get financeBudgetCatSavings => '储蓄';
+
+  @override
+  String get financeReflectTitle => '每周反思';
+
+  @override
+  String financeReflectObservation(Object amount, Object category) {
+    return '本周支出 $amount，其中 $category 最多。';
+  }
+
+  @override
+  String get financeReflectQuestion => '哪些支出让你觉得值得，哪些只是习惯？不作评判，只是留意。';
+
+  @override
+  String get financeReflectCta => '写一条笔记';
+
+  @override
+  String get financeReflectJournalTitle => '每周财务反思';
+
+  @override
+  String get financeReflectSaved => '已保存到日记';
+
+  @override
+  String get financeDueNotifTitle => '有一项周期收支已到期';
+
+  @override
+  String get financeDueNotifBody => '请在财务页面确认或跳过，未经你确认不会记录。';
+
+  @override
+  String get financeReflectNotifTitle => '两分钟财务反思';
+
+  @override
+  String get financeReflectNotifBody => '一周即将结束，简单回顾资金去向。';
+
+  @override
+  String get brainInsightHideWrong => '不正确 · 隐藏';
+
+  @override
+  String get brainMiniChartInsufficient => '数据不足';
+
+  @override
+  String get brainAskFieldHint => '向你的大脑提问…';
+
+  @override
+  String get brainAnswerNeedsModel => 'AI 暂不可用。你保存的数据和本地模式仍然可用。';
+
+  @override
+  String get brainAnswerRoleTag => '大脑';
+
+  @override
+  String brainAnswerGroundedCells(Object count) {
+    return '基于 $count 个知识单元，仅使用你的数据。';
+  }
+
+  @override
+  String get brainSettingsTopBar => '大脑设置';
+
+  @override
+  String get brainSettingsSubtitle => '管理大脑可用性、本地存储及隐私选项。';
+
+  @override
+  String get brainSettingsPrivacySection => '🔒 隐私';
+
+  @override
+  String get brainSettingsAiModelSection => '🧩 AI 模型状态';
+
+  @override
+  String brainSettingsModelReadError(Object error) {
+    return '无法读取模型状态：$error';
+  }
+
+  @override
+  String get brainSettingsPreparing => '准备中…';
+
+  @override
+  String get brainSettingsDownloadAi => '下载大脑 AI';
+
+  @override
+  String get brainModelDownloadConfirmTitle => '下载 AI 模型？';
+
+  @override
+  String get brainModelDownloadConfirmBody =>
+      '设备端 AI 模型下载体积较大（约 2.4 GB）。建议使用 Wi-Fi，蜂窝网络可能产生费用。此功能为可选项：不下载它也能使用 LifeOS 的其他功能，你的数据不会离开设备。';
+
+  @override
+  String get brainModelDownloadConfirmCta => '下载';
+
+  @override
+  String get brainSettingsCycleSection => '🩸 经期 / 月经周期跟踪';
+
+  @override
+  String get brainSettingsCycleDesc =>
+      '所有数据均保留在你的设备上。开启后，今天页面会显示周期卡片；周期阶段信息也会与心情、睡眠一起用于洞察。';
+
+  @override
+  String get brainSettingsOpenCycleTracking => '开启周期跟踪';
+
+  @override
+  String get brainSettingsCycleCardOpened => '已在今天页面启用周期卡片。';
+
+  @override
+  String get brainSettingsStatsSection => '📊 大脑统计';
+
+  @override
+  String get brainSettingsReportDesc =>
+      '发现设备端 AI 给出的内容有误或不恰当？可以标记，你的报告仅保存在此设备上。';
+
+  @override
+  String get aiReportTitle => '报告 AI 回应';
+
+  @override
+  String get aiReportSubtitle => '标记不准确或不恰当的 AI 输出。报告仅保存在此设备上。';
+
+  @override
+  String get aiReportReasonInaccurate => '不准确';
+
+  @override
+  String get aiReportReasonInappropriate => '不恰当';
+
+  @override
+  String get aiReportReasonUnhelpful => '没有帮助';
+
+  @override
+  String get aiReportReasonOther => '其他';
+
+  @override
+  String get aiReportNoteHint => '添加详情（可选）';
+
+  @override
+  String get aiReportSubmit => '提交报告';
+
+  @override
+  String get aiReportSaved => '谢谢，报告已保存在此设备上。';
+
+  @override
+  String brainSettingsCellCountReadError(Object error) {
+    return '无法读取知识单元数量：$error';
+  }
+
+  @override
+  String get brainSettingsResetSection => '🗑 重置大脑';
+
+  @override
+  String get brainSettingsResetDesc => '永久删除大脑中的全部知识单元。此操作无法撤销，请谨慎操作。';
+
+  @override
+  String get brainSettingsResetting => '重置中…';
+
+  @override
+  String get brainSettingsResetButton => '重置大脑';
+
+  @override
+  String get brainSettingsDisclaimerPlain => '你的大脑数据保留在此设备上。建议仅供参考，不构成医疗或投资建议。';
+
+  @override
+  String get brainSettingsDisclaimer => '大脑建议基于应用内可用的信息，仅供参考，不构成诊断或投资建议。';
+
+  @override
+  String get brainSettingsPrivacyCard =>
+      '大脑记录保存在此设备上。此处显示存储状态，包括记录为临时数据时的警告。可选在线 AI 仅发送你为每次请求确认的文本；云端同步和外部数据源是独立选项。';
+
+  @override
+  String get brainStorageFallbackWarning =>
+      '无法在此设备上打开加密的大脑数据库，因此大脑正在临时内存中运行：本次会话写入的任何内容均不会保存，关闭应用后将丢失。重启应用通常可以解决此问题。';
+
+  @override
+  String get brainSettingsModelNotDownloaded =>
+      '尚未下载 AI 大脑。下载后，它会自动整理你的日常数据，你也可以提出与自己有关的问题。在此之前，大脑只会从你手动输入的信息中寻找模式。';
+
+  @override
+  String get brainSettingsModelLabel => '模型';
+
+  @override
+  String get brainSettingsTierLabel => '级别';
+
+  @override
+  String get brainSettingsStatusLabel => '状态';
+
+  @override
+  String get brainSettingsStatusLoaded => '已加载';
+
+  @override
+  String get brainSettingsStatusDownloaded => '已下载';
+
+  @override
+  String get brainSettingsStatusNotDownloaded => '未下载';
+
+  @override
+  String get brainSettingsCapabilitiesLabel => '功能';
+
+  @override
+  String get brainTierBasic => '基础版（仅文本）';
+
+  @override
+  String get brainTierStandard => '标准版（文本 + RAG）';
+
+  @override
+  String get brainTierFull => '完整版（多模态）';
+
+  @override
+  String get brainTierNone => '无';
+
+  @override
+  String get brainCapabilityGenerate => '文本生成';
+
+  @override
+  String get brainCapabilityEmbed => '语义搜索';
+
+  @override
+  String get brainCapabilityFunctionCall => '结构化提取';
+
+  @override
+  String get brainCapabilityTranscribe => '语音转文字';
+
+  @override
+  String get brainCapabilityVision => '图像理解';
+
+  @override
+  String get brainSettingsCellCountEmpty =>
+      '大脑中尚无知识单元。可通过“大脑初始化”添加基础信息，或用“Z-Report”整理一天的记录。';
+
+  @override
+  String brainSettingsCellCount(Object count) {
+    return '你的大脑中有 $count 个知识单元。';
+  }
+
+  @override
+  String get brainSettingsDownloadSnack =>
+      '正在下载或加载 AI 模型…首个模型体积较大（约 2.4GB），建议使用 Wi-Fi。完成后状态将自动更新。';
+
+  @override
+  String get brainSettingsDownloadSuccess => 'AI 大脑已就绪 ✅，现在将在设备上生成建议。';
+
+  @override
+  String get brainSettingsDownloadFailed =>
+      '无法加载模型。请检查设备可用内存。新的模型下载需要网络连接、下载授权及已验证的 Hugging Face 凭据。你可以重试。';
+
+  @override
+  String get brainSettingsResetDone => '你的大脑已重置。';
+
+  @override
+  String get brainSettingsResetDialogBody =>
+      '大脑中的全部知识单元，包括健康资料、目标、已处理的日常记录及提取出的模式，都将被永久删除。';
+
+  @override
+  String get brainSettingsResetIrreversible => '此操作无法撤销。';
+
+  @override
+  String get brainSettingsCancel => '取消';
+
+  @override
+  String get brainSetupTopBar => '大脑初始化';
+
+  @override
+  String get brainSetupTitle => '为大脑添加基础信息';
+
+  @override
+  String get brainSetupSubtitle =>
+      '你提供的信息保留在自己的设备上，用于构建个人大脑，不会发送到云端。你可以自行决定分享多少，所有项目均为可选项。';
+
+  @override
+  String get privacyHook3 =>
+      '可选在线 AI 需要网络连接，以及你对每次请求所发送的确切文本的确认。确认页面会注明服务提供商和模型。无需 AI，也可手动记录。';
+
+  @override
+  String get brainSetupHealthSection => '🩺 健康资料';
+
+  @override
+  String get brainSetupHealthDesc => '帮助大脑在提出建议时注意安全；你添加的是背景信息，而非诊断。';
+
+  @override
+  String get brainSetupDiseasesLabel => '健康状况';
+
+  @override
+  String get brainSetupDiseasesHint => '例如：2 型糖尿病';
+
+  @override
+  String get brainSetupAllergiesLabel => '过敏';
+
+  @override
+  String get brainSetupAllergiesHint => '例如：花生、花粉';
+
+  @override
+  String get brainSetupMedicationsLabel => '药物';
+
+  @override
+  String get brainSetupMedicationsHint => '例如：二甲双胍';
+
+  @override
+  String get brainSetupSupplementsLabel => '补充剂';
+
+  @override
+  String get brainSetupSupplementsHint => '例如：维生素 D、omega-3';
+
+  @override
+  String get brainSetupCurrentSelfSection => '🪞 现在的我';
+
+  @override
+  String get brainSetupCurrentSelfHint => '你会如何描述现在的自己？';
+
+  @override
+  String get brainSetupDreamSelfSection => '✨ 理想中的我';
+
+  @override
+  String get brainSetupDreamSelfHint => '你希望成为怎样的人？';
+
+  @override
+  String get brainSetupGoalsSection => '🎯 目标';
+
+  @override
+  String get brainSetupGoalsDesc => '可以是具体的，也可以是抽象的。';
+
+  @override
+  String get brainSetupGoalsLabel => '你的目标';
+
+  @override
+  String get brainSetupGoalsHint => '跑马拉松 / 减少屏幕使用时间…';
+
+  @override
+  String get brainSetupSeeding => '正在构建大脑…';
+
+  @override
+  String get brainSetupBuildButton => '构建我的大脑';
+
+  @override
+  String get brainSetupSkipButton => '暂时跳过';
+
+  @override
+  String get brainSetupNeedAtLeastOne => '请至少添加一项信息来构建大脑，例如健康状况、目标或“现在的我”。';
+
+  @override
+  String brainSetupBuiltSnack(Object count) {
+    return '已用 $count 项信息构建你的大脑。';
+  }
+
+  @override
+  String brainSetupResultSuccess(Object count) {
+    return '已用 $count 项信息构建你的大脑。现在可以仅根据你自己的数据来理解你的日常记录。';
+  }
+
+  @override
+  String get brainSetupResultEmpty => '未找到可添加到大脑的信息。如有需要，请填写字段后重试。';
+
+  @override
+  String get brainSetupResultRoleTag => '大脑 · 已构建';
+
+  @override
+  String get brainSetupDisclaimer => '你提供的信息保留在设备上。建议仅供参考，不构成诊断或投资建议。';
+
+  @override
+  String get brainSetupAddButton => '添加';
+
+  @override
+  String get brainZReportMicFailed =>
+      '无法启动麦克风，录音未开始，也未采集任何内容。请检查麦克风权限，或直接在下方输入今天的情况。';
+
+  @override
+  String get brainZReportPhotoPrompt =>
+      '描述照片中的食物和饮品，并估计份量。请用一句简短的话回答。不确定时请明确说明，不要猜测。';
+
+  @override
+  String get brainZReportPhotosPartlyAnalyzed => '部分照片无法分析，已被排除。处理前请检查上方文本。';
+
+  @override
+  String get brainZReportPhotosNotAnalyzed =>
+      '无法分析照片：设备端 AI 尚未就绪，或此模型不支持读取图像。照片内容未加入今天的报告。';
+
+  @override
+  String get brainZReportTopBar => 'Z-Report';
+
+  @override
+  String get brainZReportTitle => '将一天的记录整理到大脑中';
+
+  @override
+  String get brainZReportSubtitle => '晚上用几句话描述你的一天。大脑仅从你自己的数据中学习，信息私密地保留在设备上。';
+
+  @override
+  String get brainZReportVoiceSection => '🎙 语音报告';
+
+  @override
+  String get brainZReportVoiceDesc =>
+      '开始录音，讲述你的一天，然后停止。转写完成后，你可以编辑下方文本，也可以自行输入。';
+
+  @override
+  String get brainZReportFoodSection => '🍽 餐食照片';
+
+  @override
+  String get brainZReportFoodDesc => '拍下餐食，AI 就绪后会自动分析每张照片中的食物类型及份量。';
+
+  @override
+  String get brainZReportTakePhoto => '拍照';
+
+  @override
+  String get brainZReportPickGallery => '从相册选择';
+
+  @override
+  String get brainZReportAutoAnalyzed => 'AI 就绪后自动分析。';
+
+  @override
+  String get brainZReportProcessSection => '📝 整理这一天';
+
+  @override
+  String get brainZReportProcessing => '大脑正在处理…';
+
+  @override
+  String get brainZReportEmptyNote => '请先用几句话描述你的一天，或添加餐食照片，然后再处理。';
+
+  @override
+  String get brainZReportNoMetrics =>
+      '尚未从此报告中提取到可衡量的数据。下载 AI 大脑后，它会自动整理你的日常记录。';
+
+  @override
+  String brainZReportResultProcessed(Object count) {
+    return '已将 $count 项测量数据整理到大脑中。这一天已纳入跨领域模式分析。';
+  }
+
+  @override
+  String get brainZReportResultRoleTag => '大脑 · 已处理';
+
+  @override
+  String brainZReportNeedsConfirmation(Object metrics) {
+    return '以下指标等待确认，可能存在重复计数：$metrics。';
+  }
+
+  @override
+  String get brainZReportTranscriptHint =>
+      '你今天做了什么？例如：“我喝了 2 升水，走了 8,000 步，晚上散步 30 分钟…”';
+
+  @override
+  String get brainZReportTranscribing => '转写中…';
+
+  @override
+  String get brainZReportStopRecording => '停止录音';
+
+  @override
+  String get brainZReportStartRecording => '开始录音';
+
+  @override
+  String get brainZReportRecordingPulse => '录音中';
+
+  @override
+  String get brainZReportDisclaimer => '建议仅供参考，不构成诊断或投资建议。';
+
+  @override
+  String get brainCycleOptInQuestion => '想跟踪经期或月经周期吗？';
+
+  @override
+  String get brainCycleOptInPrivacy => '数据完全保留在你的设备上，不会离开设备。你可以随时关闭此功能并删除全部数据。';
+
+  @override
+  String get brainCycleOptInYes => '是，开始设置';
+
+  @override
+  String get brainCycleOptInNo => '否';
+
+  @override
+  String get brainCycleOptInSkip => '暂时跳过';
+
+  @override
+  String get brainCycleSetupTitle => '周期设置';
+
+  @override
+  String get brainCycleAvgLength => '平均周期长度';
+
+  @override
+  String get brainCycleLastPeriodStart => '上次月经开始日期';
+
+  @override
+  String get brainCycleRegularityLabel => '规律性';
+
+  @override
+  String get brainCycleStatusOptional => '状态（可选）';
+
+  @override
+  String get brainCycleClear => '清除';
+
+  @override
+  String get brainCycleSaving => '保存中…';
+
+  @override
+  String get brainCycleSave => '保存';
+
+  @override
+  String brainCycleStepperDays(Object value) {
+    return '$value 天';
+  }
+
+  @override
+  String get brainCycleChange => '更改';
+
+  @override
+  String get brainCycleTodaysPhase => '今天所处阶段';
+
+  @override
+  String get brainCycleEdit => '编辑';
+
+  @override
+  String get brainCycleLengthRow => '周期长度';
+
+  @override
+  String brainCycleLengthDaysValue(Object count) {
+    return '$count 天';
+  }
+
+  @override
+  String get brainCycleStatusRow => '状态';
+
+  @override
+  String get brainCycleRegularityRegular => '规律';
+
+  @override
+  String get brainCycleRegularityIrregular => '不规律';
+
+  @override
+  String get brainCycleStatusPregnancy => '怀孕';
+
+  @override
+  String get brainCycleStatusBreastfeeding => '哺乳期';
+
+  @override
+  String get brainCycleStatusBirthControl => '避孕';
+
+  @override
+  String get brainCycleStatusPerimenopause => '围绝经期';
+
+  @override
+  String get brainCycleSyncAction => '从健康数据更新';
+
+  @override
+  String get brainCycleSyncDialogTitle => '更新周期起始日期？';
+
+  @override
+  String brainCycleSyncDialogBody(String date) {
+    return '健康数据显示上次月经开始日期为 $date。是否将周期起始日期更新为这一天？';
+  }
+
+  @override
+  String get brainCycleSyncDialogConfirm => '更新';
+
+  @override
+  String get brainCycleSyncDialogCancel => '取消';
+
+  @override
+  String get brainCycleSyncNoData => '健康数据中未找到月经记录。';
+
+  @override
+  String get brainCycleSyncDenied => '权限被拒绝。请在健康设置中允许访问，以便同步。';
+
+  @override
+  String get brainCycleSyncPrivacyNote =>
+      '直接读取 Apple Health / Health Connect，数据不会离开你的设备。';
+
+  @override
+  String get brainMoodErrorRead => '暂时无法读取。你的数据安全地保存在设备上。';
+
+  @override
+  String get brainMoodRetry => '再试一次';
+
+  @override
+  String get brainMoodTodayLabel => '今天';
+
+  @override
+  String get brainMoodEditLink => '编辑';
+
+  @override
+  String get brainMoodRow => '你的心情';
+
+  @override
+  String get brainEnergyRow => '精力';
+
+  @override
+  String get brainMoodFormTitle => '你今天感觉如何？';
+
+  @override
+  String get brainMoodLabel => '心情';
+
+  @override
+  String get brainMoodFactorsLabel => '影响因素';
+
+  @override
+  String get brainMoodFactorsHide => '隐藏';
+
+  @override
+  String get brainMoodFactorsAdd => '添加';
+
+  @override
+  String get brainMoodSaving => '保存中…';
+
+  @override
+  String get brainMoodSave => '保存';
+
+  @override
+  String get brainMoodHistoryDisconnected => '无法连接。你的数据安全地保存在设备上。';
+
+  @override
+  String get brainMoodHistoryEmpty => '尚无心情记录，来添加第一条吧。';
+
+  @override
+  String get brainMoodHistoryLast30 => '最近 30 天';
+
+  @override
+  String get brainMoodHistorySubtitle => '逐日查看心情，数值越高表示心情越好。';
+
+  @override
+  String get brainMoodHistoryRecentEntries => '最近记录';
+
+  @override
+  String brainMoodHistoryEntryValue(Object mood, Object energy) {
+    return '$mood · 精力 $energy/5';
+  }
+
+  @override
+  String get brainStreakCurrent => '当前连续记录';
+
+  @override
+  String get brainStreakLongest => '最长连续记录';
+
+  @override
+  String brainStreakRestart(Object days) {
+    return '重新开始吧，你的最佳纪录是 $days 天 💪';
+  }
+
+  @override
+  String get brainStreakOneDay => '1 天';
+
+  @override
+  String brainStreakDays(Object count) {
+    return '$count 天';
+  }
+
+  @override
+  String get brainStreakFreezeActive => '冻结保护已生效，连续记录受到保护';
+
+  @override
+  String get brainStreakHeatmapEmpty => '尚无数据。完成第一天的记录吧。';
+
+  @override
+  String get brainStreakLegendCompleted => '已完成';
+
+  @override
+  String get brainStreakLegendSkipped => '已跳过';
+
+  @override
+  String get brainStreakLegendMissed => '未完成';
+
+  @override
+  String get brainStreakBadgeDay => '天';
+
+  @override
+  String get brainDomainAddAction => '+ 添加';
+
+  @override
+  String get brainDomainTodayLabel => '今天';
+
+  @override
+  String get brainDomainDailySummaryEmpty => '今天尚无摘要，会随着一天的记录逐步补充。';
+
+  @override
+  String get educationAreaTitle => '领域 · 学习';
+
+  @override
+  String get educationPillToday => '今天';
+
+  @override
+  String get educationPillCourses => '课程';
+
+  @override
+  String get educationPillBooks => '书籍';
+
+  @override
+  String get educationCoursesEmpty => '你尚未添加课程。';
+
+  @override
+  String get educationBooksEmpty => '你尚未添加书籍。';
+
+  @override
+  String get lifeDailySummaryTitle => '每日摘要';
+
+  @override
+  String get domainContentEmptyDefault => '尚无数据，添加第一条记录吧。';
+
+  @override
+  String get healthRoleCoach => '教练';
+
+  @override
+  String get brainMetricWater => '饮水';
+
+  @override
+  String get brainMetricSleep => '睡眠';
+
+  @override
+  String get brainMetricSteps => '步数';
+
+  @override
+  String get brainMetricMood => '心情';
+
+  @override
+  String get brainMetricWorkout => '锻炼';
+
+  @override
+  String get brainMetricWeight => '体重';
+
+  @override
+  String get brainMetricCaffeine => '咖啡因';
+
+  @override
+  String get brainMetricScreenTime => '屏幕使用时间';
+
+  @override
+  String get brainMetricMeditation => '冥想';
+
+  @override
+  String get brainMetricReading => '阅读';
+
+  @override
+  String get brainMetricGratitude => '感恩';
+
+  @override
+  String get brainMetricEnergy => '精力';
+
+  @override
+  String get brainMetricCyclePhase => '周期阶段';
+
+  @override
+  String get educationPillPomodoro => '番茄钟';
+
+  @override
+  String get educationPillPlan => '计划';
+
+  @override
+  String get educationPillReview => '回顾';
+
+  @override
+  String get educationAddTaskTemplateChip => '添加任务 / 模板';
+
+  @override
+  String get educationHubSheetTitle => '学习 · 添加任务 / 模板';
+
+  @override
+  String get educationHubSheetSubtitle => '快速添加任务、使用现成模板，或打开高级工具。';
+
+  @override
+  String get educationSectionQuickAdd => '快速添加';
+
+  @override
+  String get educationHubNewTaskTitle => '新任务';
+
+  @override
+  String get educationHubNewTaskSub => '添加课程、书籍或作业';
+
+  @override
+  String get educationHubNewBookTitle => '新书籍';
+
+  @override
+  String get educationHubNewBookSub => '加入阅读清单';
+
+  @override
+  String get educationSectionStudyTemplates => '学习模板';
+
+  @override
+  String get educationHubPomodoroVariantsTitle => '番茄钟变体';
+
+  @override
+  String get educationHubPomodoroVariantsSub => '经典 25/5、52/17、90 分钟 · 5 种变体';
+
+  @override
+  String get educationHubStudyTechniquesTitle => '学习方法';
+
+  @override
+  String get educationHubStudyTechniquesSub => '间隔重复、主动回忆、费曼学习法';
+
+  @override
+  String get educationSectionAdvancedTools => '高级工具';
+
+  @override
+  String get educationHubWeeklyPlanningTitle => '每周规划';
+
+  @override
+  String get educationHubWeeklyPlanningSub => '按课程设置每周学习目标';
+
+  @override
+  String get educationHubWeeklyReviewTitle => '每周回顾';
+
+  @override
+  String get educationHubWeeklyReviewSub => '将已记录的学习时间与每周计划进行比较';
+
+  @override
+  String get educationHubRoutineTemplatesTitle => '例行事项模板';
+
+  @override
+  String get educationHubRoutineTemplatesSub => '晨间学习时段';
+
+  @override
+  String get educationHubHistoryTitle => '历史记录';
+
+  @override
+  String get educationHubHistorySub => '已记录的学习历史';
+
+  @override
+  String get educationHeroThisWeek => '本周';
+
+  @override
+  String get educationHeroStudyLabel => '已学习';
+
+  @override
+  String get educationPomodoroAppBar => '学习 · 番茄钟';
+
+  @override
+  String educationPomodoroSessionHeadline(Object session, Object minutes) {
+    return '第 $session 次专注，还剩 $minutes 分钟。';
+  }
+
+  @override
+  String get educationPomodoroFocusMode => '专注模式';
+
+  @override
+  String get educationPomodoroShortBreak => '短休息';
+
+  @override
+  String get educationPomodoroLongBreak => '长休息';
+
+  @override
+  String get educationPomodoroPause => '暂停';
+
+  @override
+  String get educationPomodoroResume => '继续';
+
+  @override
+  String get educationPomodoroBreak => '休息';
+
+  @override
+  String get educationPomodoroReset => '重置';
+
+  @override
+  String get educationPomodoroTodaySessions => '今天的学习记录';
+
+  @override
+  String get educationPomodoroTodayTotalFocus => '今天的学习时间';
+
+  @override
+  String get educationHistoryAppBar => '学习 · 历史记录';
+
+  @override
+  String get educationHistoryStudyHistory => '学习历史';
+
+  @override
+  String get educationHistorySubtitle => '查看持续性与最近几周的情况。';
+
+  @override
+  String get educationHistoryEmpty => '尚未记录学习时间。完成的番茄钟及你手动添加的学习记录，将构成这里的历史。';
+
+  @override
+  String get educationHistoryRecentWeeks => '最近几周';
+
+  @override
+  String get educationHistoryThisWeek => '本周';
+
+  @override
+  String get educationHistoryLastWeek => '上周';
+
+  @override
+  String get educationHistoryTwoWeeksAgo => '两周前';
+
+  @override
+  String get educationHistoryThreeWeeksAgo => '三周前';
+
+  @override
+  String get educationHistoryConsistencyHeatmap => '持续性热力图';
+
+  @override
+  String get educationHistoryLast90Days => '最近 90 天';
+
+  @override
+  String get educationRoutineEditorAppBar => '学习 · 编辑日程';
+
+  @override
+  String get educationRoutineEditorNoBlocks => '这一天没有安排时段';
+
+  @override
+  String get educationRoutineEditorAddBlock => '添加时段';
+
+  @override
+  String get educationRoutineEditorNewBlock => '新时段';
+
+  @override
+  String get educationRoutineEditorAddStudyBlock => '添加学习时段';
+
+  @override
+  String get educationRoutineEditorTitleHint => '标题（例如：晨间学习）';
+
+  @override
+  String educationRoutineEditorStartTime(Object time) {
+    return '开始：$time';
+  }
+
+  @override
+  String educationRoutineEditorEndTime(Object time) {
+    return '结束：$time';
+  }
+
+  @override
+  String get educationRoutineEditorSubjectOptional => '科目（可选）';
+
+  @override
+  String get educationTaskDetailTitleFallback => '任务';
+
+  @override
+  String get educationTaskDetailNotFound => '未找到任务。';
+
+  @override
+  String get educationTaskDetailNoEstimate => '无预估时间';
+
+  @override
+  String get educationTaskDetailCompleted => '已完成';
+
+  @override
+  String get educationTaskDetailInProgress => '进行中';
+
+  @override
+  String educationTaskDetailMinutesWorkedToday(Object minutes) {
+    return '今天已学习 $minutes min';
+  }
+
+  @override
+  String get educationTaskDetailProgress => '进度';
+
+  @override
+  String get educationTaskDetailAddSession => '添加学习时段记录';
+
+  @override
+  String get educationTaskDetailMinutesHint => '分钟';
+
+  @override
+  String get educationTaskDetailAddSessionButton => '添加记录';
+
+  @override
+  String get educationTaskDetailMarkCompleted => '标记为已完成';
+
+  @override
+  String get educationTaskDetailTaskCompleted => '任务已完成';
+
+  @override
+  String get educationTaskDetailTodayActivity => '今天的活动';
+
+  @override
+  String educationTaskDetailHistoryProgress(Object percent, Object minutes) {
+    return '$percent% · 已学习 $minutes min';
+  }
+
+  @override
+  String educationTaskDetailSnackSaved(Object minutes, Object percent) {
+    return '已保存 $minutes min · $percent%';
+  }
+
+  @override
+  String get educationTrackerDetailAppBarFallback => '学习 · 跟踪项目';
+
+  @override
+  String get educationTrackerDetailNotFound => '未找到跟踪项目。';
+
+  @override
+  String get educationTrackerDetailCurrentProgress => '当前进度';
+
+  @override
+  String get educationTrackerDetailThisWeek => '本周';
+
+  @override
+  String educationTrackerDetailBehindByMinutes(Object minutes) {
+    return '距离目标还差 $minutes 分钟';
+  }
+
+  @override
+  String get educationTrackerDetailOnPlan => '符合计划';
+
+  @override
+  String get educationTrackerDetailGoals => '目标';
+
+  @override
+  String get educationTrackerDetailWeeklyGoal => '每周目标';
+
+  @override
+  String get educationTrackerDetailMonthlyGoal => '每月目标';
+
+  @override
+  String get educationTrackerDetailDeadline => '截止日期';
+
+  @override
+  String get educationTrackerDetailHealthScore => '跟踪项目健康评分';
+
+  @override
+  String educationTrackerDetailScore(Object score) {
+    return '评分：$score/100';
+  }
+
+  @override
+  String get educationTrackerDetailHealthAllGreat => '• 一切看起来都很不错！';
+
+  @override
+  String get educationTrackerDetailHealthLockedScore => '评分：85/100';
+
+  @override
+  String get educationTrackerDetailHealthLockedReason => '• 持续记录中…';
+
+  @override
+  String get educationTrackerDetailForecast => '长期预测';
+
+  @override
+  String get educationTrackerDetailForecastLocked =>
+      '按当前进度（平均每周 140 min），你将完成年度目标的约 78%。';
+
+  @override
+  String get educationTrackerDetailAdaptiveSuggestion => '自适应目标建议';
+
+  @override
+  String educationTrackerDetailCrushingGoal(Object percent) {
+    return '你本周的目标完成得很出色（$percent%）！要提高 10% 吗？';
+  }
+
+  @override
+  String get educationTrackerDetailApply => '应用';
+
+  @override
+  String get educationTrackerDetailAddToTomorrow => '加入明天的计划（+30 min）';
+
+  @override
+  String get educationTrackerDetailAddToWeeklyPackage => '加入每周计划包';
+
+  @override
+  String get educationWeeklyReviewAppBar => '学习 · 每周回顾';
+
+  @override
+  String get educationWeeklyReviewExporting => '正在导出报告…';
+
+  @override
+  String educationWeeklyReviewError(Object error) {
+    return '错误：$error';
+  }
+
+  @override
+  String get educationWeeklyReviewThisWeek => '本周';
+
+  @override
+  String get educationWeeklyReviewSubtitle => '查看你的每周表现。';
+
+  @override
+  String get educationWeeklyReviewWeeklyPerformance => '每周表现';
+
+  @override
+  String educationWeeklyReviewStudyTotal(Object hours) {
+    return '已学习 $hours';
+  }
+
+  @override
+  String educationWeeklyReviewGoalsCompleted(Object score) {
+    return '本周你完成了 $score% 的目标。';
+  }
+
+  @override
+  String get educationWeeklyReviewBySubject => '按科目';
+
+  @override
+  String get educationWeeklyReviewAiCoachTag => 'AI 教练 · 下周';
+
+  @override
+  String get educationWeeklyReviewAutoAdjustGoals => '自动调整目标';
+
+  @override
+  String get educationAnalyticsAppBar => '学习 · 分析';
+
+  @override
+  String get educationAnalyticsSubtitle => '你的 30 天概览。';
+
+  @override
+  String get educationAnalyticsKpiTotalHours => '总小时数';
+
+  @override
+  String get educationAnalyticsKpiActiveDays => '活跃天数';
+
+  @override
+  String get educationAnalyticsKpiStreak => '连续记录';
+
+  @override
+  String get educationAnalyticsKpiFocusPercent => '专注 %';
+
+  @override
+  String get educationAnalyticsDailyHours => '最近 30 天 · 每日小时数';
+
+  @override
+  String get educationAnalyticsLegendLow => '低';
+
+  @override
+  String get educationAnalyticsLegendHigh => '高';
+
+  @override
+  String get educationAnalyticsLegendToday => '今天';
+
+  @override
+  String get educationAnalyticsFocusByHour => '各时段专注强度';
+
+  @override
+  String get educationAnalyticsSubjectDistribution => '科目分布';
+
+  @override
+  String get educationAnalyticsFootnote =>
+      '专注百分比会考虑番茄钟期间的中断和手机使用情况。各时段强度基于滚动 90 天的数据。';
+
+  @override
+  String get educationWeeklyPlanAppBar => '学习 · 每周计划';
+
+  @override
+  String get educationWeeklyPlanGoalLabel => '每周目标';
+
+  @override
+  String get educationWeeklyPlanSetGoal => '设置你的目标。';
+
+  @override
+  String get educationWeeklyPlanTotalHours => '每周总小时数';
+
+  @override
+  String get educationWeeklyPlanAllocate => '分配时间';
+
+  @override
+  String get educationWeeklyPlanDistribute => '将目标小时数分配到活跃课程中。';
+
+  @override
+  String get educationWeeklyPlanNoCourses => '没有可用于规划的课程。';
+
+  @override
+  String get educationWeeklyPlanSave => '保存每周计划';
+
+  @override
+  String get educationWeeklyPlanSaved => '计划已保存！';
+
+  @override
+  String get financePillToday => '今天';
+
+  @override
+  String get financePillPortfolio => '投资组合';
+
+  @override
+  String get financePillBudget => '预算';
+
+  @override
+  String get financePillGoals => '目标';
+
+  @override
+  String get financePillSubscriptions => '订阅';
+
+  @override
+  String get financePillNews => '新闻';
+
+  @override
+  String get financeTopBarHome => '领域 · 财务';
+
+  @override
+  String get financeTopBarPortfolio => '财务 · 投资组合';
+
+  @override
+  String get financeTopBarBudget => '财务 · 预算';
+
+  @override
+  String get financeTopBarGoals => '财务 · 目标';
+
+  @override
+  String get financeTopBarNews => '财务 · 新闻';
+
+  @override
+  String get financeTopBarNewEntry => '财务 · 新交易';
+
+  @override
+  String get financeRoleTagFinance => '财务';
+
+  @override
+  String get financeRoleTagPlanner => '规划助手';
+
+  @override
+  String get financeRoleTagGuide => '指南';
+
+  @override
+  String get financeRoleTagCommentator => '分析师';
+
+  @override
+  String get financeAddTransactionTemplateChip => '添加交易 / 模板';
+
+  @override
+  String get financeHubSheetTitle => '财务 · 添加交易 / 模板';
+
+  @override
+  String get financeHubSheetSubtitle => '快速记录交易、使用现成财务模板，或进入管理页面。';
+
+  @override
+  String get financeSectionQuickTransaction => '快速交易';
+
+  @override
+  String get financeHubQuickEntryTitle => '快速交易录入';
+
+  @override
+  String get financeHubQuickEntrySub => '收入、支出、转账，一张表单完成';
+
+  @override
+  String get financeSectionFinanceTemplates => '财务模板';
+
+  @override
+  String get financeHubBudgetSystemsTitle => '预算体系';
+
+  @override
+  String get financeHubBudgetSystemsSub => '50/30/20、零基预算、信封法 · 4 种体系';
+
+  @override
+  String get financeHubInvestmentStrategiesTitle => '投资策略';
+
+  @override
+  String get financeHubInvestmentStrategiesSub => 'DCA、三基金、60/40、全天候、FIRE';
+
+  @override
+  String get financeHubDebtPlansTitle => '还债计划';
+
+  @override
+  String get financeHubDebtPlansSub => '雪球法、雪崩法、债务整合';
+
+  @override
+  String get financeSectionManagement => '管理';
+
+  @override
+  String get financeHubPortfolioMgmtTitle => '投资组合管理';
+
+  @override
+  String get financeHubPortfolioMgmtSub => '资产配置';
+
+  @override
+  String get financeHubBudgetSub => '分类限额';
+
+  @override
+  String get financeHubGoalsSub => '应急储备、住房、旅行';
+
+  @override
+  String get financeHubSubscriptionsSub => '查看活跃与闲置订阅';
+
+  @override
+  String get financeHubNewsSub => '市场与投资组合';
+
+  @override
+  String get financeHubRulesTitle => '自动分类规则';
+
+  @override
+  String get financeHubRulesSub => '商家 → 分类';
+
+  @override
+  String get financeHeroNetWorthLabel => '净资产';
+
+  @override
+  String get financeEntryAddIncomeTitle => '添加收入';
+
+  @override
+  String get financeEntryAddExpenseTitle => '添加支出';
+
+  @override
+  String get financeEntryAddSavingsTitle => '添加储蓄';
+
+  @override
+  String get financeEntryDefaultTitle => '财务';
+
+  @override
+  String get financeEntryNounIncome => '收入';
+
+  @override
+  String get financeEntryNounExpense => '支出';
+
+  @override
+  String get financeEntryNounSavings => '储蓄';
+
+  @override
+  String get financeEntryNounRecord => '记录';
+
+  @override
+  String get financeEntryTodaysTotal => '今天的总额';
+
+  @override
+  String get financeEntryAmountLabel => '金额';
+
+  @override
+  String get financeEntryCategoryLabel => '分类';
+
+  @override
+  String get financeEntryTargetInvestmentLabel => '目标投资';
+
+  @override
+  String get financeEntryNoteHint => '备注（可选）';
+
+  @override
+  String financeEntrySaveButton(Object noun) {
+    return '保存$noun';
+  }
+
+  @override
+  String financeEntryTodaysRecords(Object noun) {
+    return '今天的$noun记录';
+  }
+
+  @override
+  String get financeEntryInvalidAmountSnack => '请输入有效金额';
+
+  @override
+  String get financeQuickSaveButton => '保存交易';
+
+  @override
+  String get financeQuickSegmentExpense => '支出';
+
+  @override
+  String get financeQuickSegmentIncome => '收入';
+
+  @override
+  String get financeQuickSegmentTransfer => '转账';
+
+  @override
+  String get financeQuickFieldDescription => '描述';
+
+  @override
+  String get financeQuickFieldDate => '日期';
+
+  @override
+  String get financeQuickFieldAccount => '账户';
+
+  @override
+  String get financeQuickFieldTag => '标签';
+
+  @override
+  String get financeQuickAddTagPlaceholder => '+ 添加标签';
+
+  @override
+  String get financeQuickCategoryLabel => '分类';
+
+  @override
+  String get financeCategoryGroceries => '日用杂货';
+
+  @override
+  String get financeCategoryFood => '食物';
+
+  @override
+  String get financeCategoryTransport => '交通';
+
+  @override
+  String get financeCategoryBills => '账单';
+
+  @override
+  String get financeCategoryHealth => '健康';
+
+  @override
+  String get financeCategoryEntertainment => '娱乐';
+
+  @override
+  String get financeCategoryEducation => '学习';
+
+  @override
+  String get financeCategoryOther => '其他';
+
+  @override
+  String get financeQuickAiCategorized => '已将其标记为“日用杂货”分类。';
+
+  @override
+  String get financeQuickAiCategorizedDetail =>
+      '位置 + 金额 + 时间 → 匹配到 Migros 杂货消费模式。如有误，请在下方更改。';
+
+  @override
+  String get financeBudgetSectionCategories => '分类';
+
+  @override
+  String get financeBudgetSectionFixedExpenses => '固定支出（自动）';
+
+  @override
+  String get financeRulesBackLabel => '财务';
+
+  @override
+  String get financeRulesNewRuleLink => '+ 新规则';
+
+  @override
+  String get financeRulesHeroTitle => '自动分类\n规则。';
+
+  @override
+  String financeRulesActiveCountLabel(Object count) {
+    return '自动分类规则 · $count 条生效';
+  }
+
+  @override
+  String get financeRulesHeroSubtitle => '“收到交易时，将依次检查这些规则，并采用首个匹配的分类。”';
+
+  @override
+  String get financeRulesStatActive => '生效规则';
+
+  @override
+  String get financeRulesStatTotal => '规则总数';
+
+  @override
+  String get financeRulesStatAccuracy => '准确率';
+
+  @override
+  String financeRulesDeletedSnack(Object name) {
+    return '已删除规则“$name”';
+  }
+
+  @override
+  String get financeRulesFooterNote => '规则按顺序执行，首个匹配项优先。新交易会自动分类，你随时可以手动更改分类。';
+
+  @override
+  String get financeRulesDismissDelete => '删除';
+
+  @override
+  String financeRulesPriorityLabel(Object priority) {
+    return '优先级 $priority';
+  }
+
+  @override
+  String get financeRulesEmptyState => '“尚无规则。添加一条规则，让之后的交易自动分类。”';
+
+  @override
+  String get financeRulesCreateFirstButton => '+ 创建第一条规则';
+
+  @override
+  String get financeRulesEditorTitle => '新规则。';
+
+  @override
+  String get financeRulesEditorSubtitle => '“填写条件，选择目标分类。我会在第一笔交易中测试它。”';
+
+  @override
+  String get financeRulesEditorIfLabel => '如果';
+
+  @override
+  String get financeRulesFieldDescription => '描述';
+
+  @override
+  String get financeRulesFieldAmount => '金额';
+
+  @override
+  String get financeRulesFieldAccount => '账户';
+
+  @override
+  String get financeRulesContainsLabel => '包含';
+
+  @override
+  String get financeRulesValueHint => 'Starbucks、咖啡店';
+
+  @override
+  String get financeRulesAssignCategoryLabel => '指定分类';
+
+  @override
+  String get financeRulesCategoryHint => '咖啡馆';
+
+  @override
+  String get financeRulesApplyNote =>
+      '“从现在起，添加符合此规则的交易时，系统会自动分类。已有交易将保留原来的分类。”';
+
+  @override
+  String get financeRulesCancelButton => '取消';
+
+  @override
+  String get financeRulesSaveButton => '保存规则';
+
+  @override
+  String get financeGoalsSectionActive => '进行中的目标';
+
+  @override
+  String get financeGoalsSectionCompleted => '已完成';
+
+  @override
+  String get financeGoalsHeaderLabel => '目标总体进度';
+
+  @override
+  String get financeNewsSectionMarketSummary => '市场摘要';
+
+  @override
+  String get financeNewsHeroTitle => '今日要闻。';
+
+  @override
+  String get financeNewsEmptyState => '暂无新闻。';
+
+  @override
+  String financeNewsErrorPrefix(Object error) {
+    return '错误：$error';
+  }
+
+  @override
+  String get financeNewsSentimentPositive => '看涨';
+
+  @override
+  String get financeNewsSentimentNegative => '看跌';
+
+  @override
+  String get financeNewsSentimentNeutral => '中性';
+
+  @override
+  String get financePortfolioSectionAllocation => '配置';
+
+  @override
+  String get financePortfolioSectionHoldings => '持仓';
+
+  @override
+  String get financePortfolioSectionMonthlySummary => '月度摘要';
+
+  @override
+  String get financePortfolioNetWorthLabel => '净资产';
+
+  @override
+  String get financePortfolioLast30Days => '最近 30 天';
+
+  @override
+  String get financeSubsBackLabel => '财务';
+
+  @override
+  String get financeSubsAddButton => '+ 添加订阅';
+
+  @override
+  String get financeSubsCancelBothLink => '取消两项 →';
+
+  @override
+  String get financeSubsFooterNote => '使用情况根据你保存的银行对账单及打开应用的频率计算。';
+
+  @override
+  String get financeSubsUnusedBadge => '未使用';
+
+  @override
+  String get healthTopBarLabel => '领域 · 健康';
+
+  @override
+  String get healthPillToday => '今天';
+
+  @override
+  String get healthPillTraining => '训练';
+
+  @override
+  String get healthPillNutrition => '营养';
+
+  @override
+  String get healthPillSleep => '睡眠';
+
+  @override
+  String get healthPillStress => '压力';
+
+  @override
+  String get healthPillMedication => '用药';
+
+  @override
+  String get healthPillMeasurement => '测量';
+
+  @override
+  String get healthPillBloodwork => '血液检查';
+
+  @override
+  String get healthAddRoutineLog => '添加例行事项 / 记录';
+
+  @override
+  String get healthStressNowLevel => '当前压力水平';
+
+  @override
+  String get healthStressCalm => '平静';
+
+  @override
+  String get healthStressVeryHigh => '很高';
+
+  @override
+  String get healthStressSaveNow => '立即记录';
+
+  @override
+  String get healthLast24Hours => '最近 24 小时';
+
+  @override
+  String get healthStressLevelLabel => '压力水平';
+
+  @override
+  String healthStressSavedSnack(Object level) {
+    return '已保存压力值 $level/10';
+  }
+
+  @override
+  String get healthNewMeasurement => '新测量';
+
+  @override
+  String get healthMeasurementType => '测量类型';
+
+  @override
+  String get healthMeasureWeight => '体重（kg）';
+
+  @override
+  String get healthMeasureBodyFat => '体脂（%）';
+
+  @override
+  String get healthMeasureWaist => '腰围（cm）';
+
+  @override
+  String get healthMeasureHip => '臀围（cm）';
+
+  @override
+  String get healthMeasureChest => '胸围（cm）';
+
+  @override
+  String get healthMeasureArm => '臂围（cm）';
+
+  @override
+  String get healthValueLabel => '数值';
+
+  @override
+  String get healthValueHintExample => '例如：75.5';
+
+  @override
+  String get healthSaveButton => '保存';
+
+  @override
+  String get healthRecentMeasurements => '最近测量';
+
+  @override
+  String healthMeasurementSavedSnack(Object type, Object value) {
+    return '已保存 $type：$value';
+  }
+
+  @override
+  String get healthHubSheetTitle => '健康 · 添加例行事项 / 记录';
+
+  @override
+  String get healthHubSheetSubtitle => '选择快速记录、现成模板或管理中心。';
+
+  @override
+  String get healthQuickLog => '快速记录';
+
+  @override
+  String get healthAddActivity => '添加活动';
+
+  @override
+  String get healthAddActivitySub => '训练、餐食、测量，一张表单完成';
+
+  @override
+  String get healthReadyTemplates => '现成模板';
+
+  @override
+  String get healthWorkoutPrograms => '训练计划';
+
+  @override
+  String get healthWorkoutProgramsSub => 'StrongLifts、PPL、Couch to 5K · 8 个计划';
+
+  @override
+  String get healthNutritionPlans => '营养计划';
+
+  @override
+  String get healthNutritionPlansSub => '地中海、生酮、间歇性禁食、减脂/增肌 · 9 个计划';
+
+  @override
+  String get healthHubMedsTitle => '药物';
+
+  @override
+  String get healthHubMedsSub => '记录服用了什么以及何时服用';
+
+  @override
+  String get healthHubStretchTitle => '拉伸计划';
+
+  @override
+  String get healthHubStretchSub => '循序渐进的活动度练习';
+
+  @override
+  String get healthSupplementStacks => '补充剂组合';
+
+  @override
+  String get healthSupplementStacksSub => '早晨、晚间、训练前 · 8 种组合';
+
+  @override
+  String get healthManagement => '管理';
+
+  @override
+  String get healthTrainingManagementMenu => '训练管理';
+
+  @override
+  String get healthTrainingManagementMenuSub => '计划、组数、进度';
+
+  @override
+  String get healthNutritionManagementMenu => '营养管理';
+
+  @override
+  String get healthNutritionManagementMenuSub => '宏量营养素目标、餐食模板';
+
+  @override
+  String get healthMedsSupplementMenu => '药物与补充剂';
+
+  @override
+  String get healthMedsSupplementMenuSub => '当前方案';
+
+  @override
+  String get healthRoutinesMenu => '例行事项';
+
+  @override
+  String get healthRoutinesMenuSub => '晨间 / 晚间方案';
+
+  @override
+  String get healthTimelineMenu => '健康时间线';
+
+  @override
+  String get healthTimelineMenuSub => '事件、里程碑';
+
+  @override
+  String get healthRecoveryMenu => '恢复分析';
+
+  @override
+  String get healthRecoveryMenuSub => 'HRV、睡眠、压力负荷';
+
+  @override
+  String get healthStressAnalyticsMenu => '压力分析';
+
+  @override
+  String get healthStressAnalyticsMenuSub => 'NASA-TLX、频率';
+
+  @override
+  String get healthPss10Menu => 'PSS-10 量表';
+
+  @override
+  String get healthPss10MenuSub => '10 个问题 · 感知压力';
+
+  @override
+  String get healthIntegrationsMenu => '健康集成';
+
+  @override
+  String get healthIntegrationsMenuSub => 'Apple Health / Watch / Fit';
+
+  @override
+  String get healthAnalyticsMenuSub => '相关性、表现与营养不足洞察';
+
+  @override
+  String get healthBiologyMenu => '生理与生命体征';
+
+  @override
+  String get healthBiologyMenuSub => '生命体征趋势、血液与营养指标组';
+
+  @override
+  String get healthBodyMenu => '身体围度';
+
+  @override
+  String get healthBodyMenuSub => '腰围、臀围、胸围与臂围';
+
+  @override
+  String get healthBloodworkMenu => '血液检查';
+
+  @override
+  String get healthBloodworkMenuSub => '指标、参考范围与趋势';
+
+  @override
+  String get healthWellnessScoreMenu => '健康状态评分';
+
+  @override
+  String get healthWellnessScoreMenuSub => '每日准备状态与各领域分项';
+
+  @override
+  String get healthReadinessLabel => '准备状态';
+
+  @override
+  String get healthMetricMovement => '活动';
+
+  @override
+  String healthErrorWithDetail(Object error) {
+    return '错误：$error';
+  }
+
+  @override
+  String get healthBiologyVitalsHeader => '生理与生命体征';
+
+  @override
+  String get healthVitalTrendsTitle => '生命体征趋势与指标组。';
+
+  @override
+  String get healthVitalTrendsHeader => '生命体征趋势';
+
+  @override
+  String get healthBloodPanelHeader => '血液指标组';
+
+  @override
+  String get healthLastBloodPanel => '最近一次血液检查';
+
+  @override
+  String get healthStatusNormal => '正常';
+
+  @override
+  String get healthNutrientPanelHeader => '营养指标组';
+
+  @override
+  String get healthStatusLow => '低';
+
+  @override
+  String get healthRecordsHeader => '健康记录';
+
+  @override
+  String get healthAllergies => '过敏';
+
+  @override
+  String get healthNotRecorded => '未记录';
+
+  @override
+  String get healthVitalHeartRate => '心率';
+
+  @override
+  String get healthVitalBloodOxygen => '血氧';
+
+  @override
+  String get healthVitalBodyTemp => '体温';
+
+  @override
+  String get healthVitalBloodGlucose => '血糖';
+
+  @override
+  String get healthBodyTopBarLabel => '健康 · 身体';
+
+  @override
+  String get healthBodyTrackingTitle => '身体跟踪。';
+
+  @override
+  String get healthWeightTrend90d => '体重趋势 · 90 天';
+
+  @override
+  String get healthLast5Measurements => '最近 5 次测量';
+
+  @override
+  String get healthNewMeasurementButton => '+ 新测量';
+
+  @override
+  String get healthFromSmartScale => '从智能体重秤获取';
+
+  @override
+  String get healthNutritionTopBarLabel => '健康 · 营养';
+
+  @override
+  String get healthDailyNutritionHeader => '每日营养';
+
+  @override
+  String get healthTodaysBalanceTitle => '今天的平衡。';
+
+  @override
+  String get healthMealTimelineHeader => '餐食时间线';
+
+  @override
+  String get healthLowProteinWarning => '蛋白质摄入偏低，可以考虑补充蛋白奶昔。';
+
+  @override
+  String get healthMacroCalories => '热量';
+
+  @override
+  String get healthMacroProtein => '蛋白质';
+
+  @override
+  String get healthMacroCarbs => '碳水';
+
+  @override
+  String get healthMacroFat => '脂肪';
+
+  @override
+  String get healthTrainingTopBarLabel => '健康 · 训练';
+
+  @override
+  String get healthFitnessBodyHeader => '体能与身体';
+
+  @override
+  String get healthTrainingFormTitle => '训练与体能。';
+
+  @override
+  String get healthWeeklyProgressHeader => '每周进度';
+
+  @override
+  String get healthSparklineSoon => '迷你趋势图（即将推出）';
+
+  @override
+  String get healthTrainingProgramHeader => '训练计划';
+
+  @override
+  String get healthNoPlan => '暂无计划';
+
+  @override
+  String healthActiveMinutes(Object minutes) {
+    return '活动 $minutes 分钟';
+  }
+
+  @override
+  String get healthBodyCompositionHeader => '身体成分';
+
+  @override
+  String get healthNoDataYet => '暂无数据。';
+
+  @override
+  String get healthStatWeight => '体重';
+
+  @override
+  String get healthStatFat => '脂肪';
+
+  @override
+  String get healthStatMuscle => '肌肉';
+
+  @override
+  String get healthWellnessTopBarLabel => '健康 · 健康状态评分';
+
+  @override
+  String get healthWellnessScoreTitle => '健康状态评分';
+
+  @override
+  String get healthDailyReadinessSubtitle => '每日准备状态';
+
+  @override
+  String get healthTotalWellness => '总体健康状态';
+
+  @override
+  String healthLowConfidenceWarning(Object percent) {
+    return '可信度较低（$percent%）。部分数据缺失，例如睡眠、HRV 或活动数据。';
+  }
+
+  @override
+  String get healthDomainDistribution => '领域分项';
+
+  @override
+  String healthScoreWindow(Object start, Object end) {
+    return '最近 7 天 · $start – $end';
+  }
+
+  @override
+  String healthScoreConfidencePct(Object percent) {
+    return '可信度 $percent%';
+  }
+
+  @override
+  String get healthScoreLoadError => '暂时无法计算评分。';
+
+  @override
+  String get healthDimFitness => '体能';
+
+  @override
+  String get healthDimStrength => '力量';
+
+  @override
+  String get healthDimSleep => '睡眠';
+
+  @override
+  String get healthDimNutrition => '营养';
+
+  @override
+  String get healthDimStress => '压力';
+
+  @override
+  String get healthDimCardio => '心血管代谢';
+
+  @override
+  String get healthHowTitle => '此评分如何计算';
+
+  @override
+  String get healthHowShrinkage =>
+      '每个领域的可信度由已记录的数据量决定。低可信度领域的得分会向中性值 70 收缩，并降低其权重，避免少量数据造成虚高评分。';
+
+  @override
+  String healthHowWeightConf(Object weight, Object confidence) {
+    return '权重 $weight% · 可信度 $confidence%';
+  }
+
+  @override
+  String healthHowExcludedNoData(Object dim) {
+    return '$dim：未纳入，数据尚不足';
+  }
+
+  @override
+  String healthHowStrain(Object delta) {
+    return '系统负荷调整：$delta';
+  }
+
+  @override
+  String healthHowAutonomic(Object delta) {
+    return '恢复平衡调整：$delta';
+  }
+
+  @override
+  String healthHowDataQuality(Object active, Object total, Object percent) {
+    return '$total 个领域中有 $active 个数据充足 · 平均可信度 $percent%';
+  }
+
+  @override
+  String get healthFactors => '影响因素';
+
+  @override
+  String get healthSuggestion => '建议';
+
+  @override
+  String get healthMedicalDisclaimer => '仅供参考，不构成医疗建议。';
+
+  @override
+  String get healthMedTopBarLabel => '健康 · 用药';
+
+  @override
+  String get healthMedSupplementHeader => '药物与补充剂';
+
+  @override
+  String get healthTodaysScheduleTitle => '今天的安排。';
+
+  @override
+  String get healthTodaysScheduleHeader => '今天的安排';
+
+  @override
+  String get healthNoMedsToday => '今天没有用药安排。';
+
+  @override
+  String get healthInteractionWarning => '相互作用警告';
+
+  @override
+  String get healthInteractionWarningBody => '镁与抗生素若在 2 小时内服用，可能发生相互作用。';
+
+  @override
+  String get healthSupplementStackHeader => '补充剂组合';
+
+  @override
+  String healthMedSaveFailedSnack(Object error) {
+    return '无法保存药物：$error';
+  }
+
+  @override
+  String get healthVitalsTopBarLabel => '健康 · 生命体征';
+
+  @override
+  String get healthVitalSignalsTitle => '生命体征。';
+
+  @override
+  String get healthBloodworkTopBarLabel => '健康 · 生理 · 血液检查';
+
+  @override
+  String get healthAllMarkersTitle => '全部指标。';
+
+  @override
+  String healthMarkersOutOfRangeMeta(Object count) {
+    return '$count 项指标 · 3 项超出范围';
+  }
+
+  @override
+  String get healthAddPanelButton => '+ 添加指标组';
+
+  @override
+  String get healthDownloadPdf => '下载为 PDF';
+
+  @override
+  String get healthShareWithDoctor => '与医生分享';
+
+  @override
+  String get healthBloodworkFooterHelp =>
+      '拖放检查报告 PDF 或拍照，AI 会自动提取指标。参考范围会按各实验室进行标准化。';
+
+  @override
+  String get healthBloodworkEntryTitle => '新记录';
+
+  @override
+  String get healthMarkerLabel => '指标';
+
+  @override
+  String get healthNoteOptionalHint => '备注（可选）';
+
+  @override
+  String healthMarkerSavedSnack(Object marker) {
+    return '已保存 $marker';
+  }
+
+  @override
+  String get healthMarkerSearchHint => '搜索指标…';
+
+  @override
+  String get healthStatusOutOfOptimal => '未处于最佳范围';
+
+  @override
+  String get healthMarkerNotFound => '未找到指标';
+
+  @override
+  String get healthEnterNewValue => '输入新数值';
+
+  @override
+  String get healthReferenceRange => '参考范围';
+
+  @override
+  String get healthStatusOptimal => '最佳';
+
+  @override
+  String get healthStatusBorderlineLong => '临界';
+
+  @override
+  String get healthStatusHigh => '高';
+
+  @override
+  String get healthWhenLow => '偏低时';
+
+  @override
+  String get healthWhenHigh => '偏高时';
+
+  @override
+  String get healthImpactDisclaimer => '仅为可能的关联，并非诊断。请与临床医务人员讨论任何结果。';
+
+  @override
+  String get bloodTrendTitle => '趋势';
+
+  @override
+  String get bloodTrendSingle => '至少需要两次检查才能查看趋势，下次检查后将在此显示曲线。';
+
+  @override
+  String get bloodTrendLatest => '最新';
+
+  @override
+  String get bloodTrendPrevious => '上一次';
+
+  @override
+  String get bloodTrendRising => '上升';
+
+  @override
+  String get bloodTrendFalling => '下降';
+
+  @override
+  String get bloodTrendStable => '稳定';
+
+  @override
+  String get bloodConsultPersistent => '最近两次检查中，此数值均超出参考范围。可以考虑咨询医疗专业人员。';
+
+  @override
+  String get bloodConsultSevere => '此数值明显超出参考范围。可以考虑咨询医疗专业人员。';
+
+  @override
+  String get bloodConsultDisclaimer => 'LifeOS 不作诊断，这只是你本人数据的摘要。有关决定请与你的医生讨论。';
+
+  @override
+  String get healthTrainingManagementTitle => '训练管理';
+
+  @override
+  String get healthAddProgram => '添加计划';
+
+  @override
+  String get healthMedsManagementTitle => '药物与补充剂';
+
+  @override
+  String get healthNutritionLabTitle => '营养实验室';
+
+  @override
+  String get healthRoutinesManagementTitle => '每日与每周例行事项';
+
+  @override
+  String get healthPss10ScreenTitle => 'PSS-10 问卷';
+
+  @override
+  String get healthTimelineScreenTitle => '健康时间线';
+
+  @override
+  String get healthConnectScreenTitle => '健康集成';
+
+  @override
+  String get healthAnalyticsScreenTitle => '健康分析';
+
+  @override
+  String homeTopBarAreas(Object date) {
+    return '5 个领域 · $date';
+  }
+
+  @override
+  String get homeDomainHealth => '健康';
+
+  @override
+  String get homeDomainFinance => '财务';
+
+  @override
+  String get homeDomainEducation => '学习';
+
+  @override
+  String get homeDomainLife => '生活';
+
+  @override
+  String get homeDomainVehicle => '车辆';
+
+  @override
+  String homeVehicleWithName(Object name) {
+    return '车辆 · $name';
+  }
+
+  @override
+  String get homeVehicleNoneAdded => '尚未添加车辆';
+
+  @override
+  String homeVehicleService(Object date) {
+    return '保养 $date';
+  }
+
+  @override
+  String homeMetricSleep(Object hours) {
+    return '睡眠 ${hours}h';
+  }
+
+  @override
+  String homeMetricStreak(Object days) {
+    return '连续 $days 天';
+  }
+
+  @override
+  String homeMetricMinutesToday(Object minutes) {
+    return '今天 $minutes min';
+  }
+
+  @override
+  String homeMetricTasks(Object completed, Object total) {
+    return '$completed/$total 项任务';
+  }
+
+  @override
+  String homeMetricAlignment(Object score) {
+    return '目标一致度 $score/10';
+  }
+
+  @override
+  String homeMetricHabits(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个习惯',
+      one: '1 个习惯',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTopBarHome => '领域 · 生活';
+
+  @override
+  String get lifeTopBarHabits => '生活 · 习惯';
+
+  @override
+  String get lifeTopBarQuarterlyPlan => '生活 · 季度计划';
+
+  @override
+  String get lifeTopBarGoals => '生活 · 目标';
+
+  @override
+  String get lifeTopBarCharacter => '生活 · 性格';
+
+  @override
+  String get lifeTopBarMeditation => '生活 · 冥想';
+
+  @override
+  String get lifeTopBarBreathing => '生活 · 呼吸';
+
+  @override
+  String get lifeTopBarVision => '生活 · 愿景';
+
+  @override
+  String get lifeTopBarLifestyle => '生活 · 生活方式';
+
+  @override
+  String get lifeTopBarFreedom => '生活 · 自由度模拟器';
+
+  @override
+  String get lifeTopBarGratitude => '生活 · 感恩';
+
+  @override
+  String get lifeCenterScreenTitle => '生活中心';
+
+  @override
+  String get lifePillToday => '今天';
+
+  @override
+  String get lifePillGoals => '目标';
+
+  @override
+  String get lifePillAlignment => '目标一致度';
+
+  @override
+  String get lifePillCharacter => '性格';
+
+  @override
+  String get lifePillVision => '愿景';
+
+  @override
+  String get lifeRoleTagPsychologist => '心理学家';
+
+  @override
+  String get lifeAddLife => '添加生活事项';
+
+  @override
+  String get lifeHeroAlignmentThisMonth => '本月目标一致度';
+
+  @override
+  String get lifeTodayAlignmentQuestion => '今天你的行动与你的价值观有多一致？';
+
+  @override
+  String get lifeTodayHabits => '今天的习惯';
+
+  @override
+  String get lifeTodayJournal => '今天的日记';
+
+  @override
+  String get lifeHabitsLoading => '正在加载习惯…';
+
+  @override
+  String get lifeNoHabitsYet => '尚无习惯。';
+
+  @override
+  String get lifeAddHabit => '添加习惯';
+
+  @override
+  String get lifeGoalsLoading => '正在加载目标…';
+
+  @override
+  String get lifeNoActiveQuarterlyPlan => '暂无进行中的季度计划。';
+
+  @override
+  String get lifeCreateQuarterlyPlanCta => '创建季度计划';
+
+  @override
+  String get lifeGoalTotal => '总计';
+
+  @override
+  String lifeGoalsSummary(int goalCount, String average, int week) {
+    String _temp0 = intl.Intl.pluralLogic(
+      goalCount,
+      locale: localeName,
+      other: '$goalCount 个目标 · 平均 $average · 第 $week/12 周',
+      one: '1 个目标 · 平均 $average · 第 $week/12 周',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeThisQuarter => '本季度';
+
+  @override
+  String get lifeMonthlyAlignmentTrend => '每月目标一致度趋势';
+
+  @override
+  String get lifeTrendThisWeek => '本周';
+
+  @override
+  String get lifeTrendAverage => '平均';
+
+  @override
+  String get lifeTrendLastWeek => '上周';
+
+  @override
+  String get lifeTrendTwoWeeksAgo => '两周前';
+
+  @override
+  String get lifeTrendThreeWeeksAgo => '三周前';
+
+  @override
+  String get lifeTrendMonthly => '每月';
+
+  @override
+  String get lifeTrendRising => '上升';
+
+  @override
+  String get lifeTrendFalling => '下降';
+
+  @override
+  String get lifeTrendNotEnoughData => '数据尚不足';
+
+  @override
+  String get lifeCharacterEmptyMessage => '积累足够的日记和习惯数据后，你的性格特征会显示在这里。';
+
+  @override
+  String get lifeOpenCharacterFarm => '打开性格农场';
+
+  @override
+  String get lifeVisionEmptyMessage => '你尚未写下十年愿景。可以在这里描述生活各个领域中你期望的未来。';
+
+  @override
+  String get lifeOpenVisionNotebook => '打开愿景笔记本';
+
+  @override
+  String get lifeJournalHint => '今天有什么心事？';
+
+  @override
+  String get lifeSaveArrow => '保存 →';
+
+  @override
+  String get lifeJournalDefaultTitle => '日记';
+
+  @override
+  String get lifeJournalSaved => '日记已保存';
+
+  @override
+  String get lifeHubTitle => '生活 · 添加';
+
+  @override
+  String get lifeHubSubtitle => '目标、模板、工具，尽在同一菜单。';
+
+  @override
+  String get lifeHubSectionGoalMgmt => '目标与管理';
+
+  @override
+  String get lifeHubNewGoal => '新目标';
+
+  @override
+  String get lifeHubNewGoalSub => '创建 SMART 目标';
+
+  @override
+  String get lifeHubQuarterlyPlan => '季度计划';
+
+  @override
+  String get lifeHubQuarterlyPlanSub => '12 周 · 愿景 → 任务';
+
+  @override
+  String get lifeHubHabits => '习惯';
+
+  @override
+  String get lifeHubHabitsSub => '跟踪与进度';
+
+  @override
+  String get lifeHubLifeCenter => '生活中心';
+
+  @override
+  String get lifeHubLifeCenterSub => '记录今天对你重要的事情，用于计算目标一致度评分';
+
+  @override
+  String get todayQuickChipLifeCenter => '+ 生活中心';
+
+  @override
+  String get lifeHubLifestyle => '生活方式';
+
+  @override
+  String get lifeHubLifestyleSub => '从日记中提取的电影、剧集、书籍和游戏';
+
+  @override
+  String get lifeHubTemplates => '模板浏览器';
+
+  @override
+  String get lifeHubTemplatesSub => '涵盖各领域的现成计划';
+
+  @override
+  String get lifeHubSectionTemplates => '生活模板';
+
+  @override
+  String get lifeHubHabitFrameworks => '习惯框架';
+
+  @override
+  String get lifeHubMeditationPrograms => '冥想计划';
+
+  @override
+  String get lifeHubBreathingExercises => '呼吸练习';
+
+  @override
+  String get lifeHubGratitudeJournalTemplate => '感恩与日记';
+
+  @override
+  String get lifeHubGoalFrameworks => '目标框架';
+
+  @override
+  String get lifeHubSectionTools => '生活工具';
+
+  @override
+  String get lifeHubProjects => '项目';
+
+  @override
+  String get lifeHubProjectsSub => '本季度进行中的项目';
+
+  @override
+  String get lifeHubCharacterFarm => '性格农场';
+
+  @override
+  String get lifeHubCharacterFarmSub => '6 种特征 · 长期习惯';
+
+  @override
+  String get lifeHubVisionNotebook => '愿景笔记本';
+
+  @override
+  String get lifeHubVisionNotebookSub => '1/3/5/10 年的梦想';
+
+  @override
+  String get lifeHubFreedomSimulator => '财务自由模拟器';
+
+  @override
+  String get lifeHubFreedomSimulatorSub => '被动收入与支出可支撑时长';
+
+  @override
+  String get lifeHubLifeJournal => '生活日记';
+
+  @override
+  String get lifeHubLifeJournalSub => '当下感受与每日反思';
+
+  @override
+  String get lifeHubBreathingSub => '练习页面';
+
+  @override
+  String get lifeHubGratitudeJournal => '感恩日记';
+
+  @override
+  String get lifeHubGratitudeJournalSub => '3 项 · 晚间仪式';
+
+  @override
+  String get lifeHubMeditationProgramsSub => '6 个计划 · 7–30 天';
+
+  @override
+  String get lifeHabitsTitle => '习惯';
+
+  @override
+  String get lifeHabitsEmptyTitle => '尚未添加习惯';
+
+  @override
+  String get lifeHabitsEmptyHint => '点击下方的 + 按钮开始';
+
+  @override
+  String get lifeHabitsAllDone => '太好了！所有习惯都已完成！';
+
+  @override
+  String get lifeHabitsKeepGoing => '继续加油，就快完成了！';
+
+  @override
+  String get lifeHabitChained => '已串联';
+
+  @override
+  String get lifeNewHabit => '新习惯';
+
+  @override
+  String get lifeHabitNameHint => '习惯名称…';
+
+  @override
+  String get lifeChooseIcon => '选择图标';
+
+  @override
+  String get lifeFrequency => '频率';
+
+  @override
+  String get lifeFreqDaily => '每天';
+
+  @override
+  String get lifeFreqWeekdays => '工作日';
+
+  @override
+  String get lifeFreqWeekends => '周末';
+
+  @override
+  String get lifeFreqCustom => '自定义';
+
+  @override
+  String get lifeFreqFlexible => '灵活';
+
+  @override
+  String get lifeWeeklyTargetLabel => '每周天数';
+
+  @override
+  String get lifeWeeklyTargetHint => '漏掉一天没关系，只按整周完成情况计算。';
+
+  @override
+  String lifeWeeklyProgress(Object done, Object target) {
+    return '本周 $done/$target';
+  }
+
+  @override
+  String get lifeAddHabitButton => '添加习惯';
+
+  @override
+  String get lifeQpEmptyTitle => '暂无进行中的季度计划';
+
+  @override
+  String get lifeQpEmptyBody => '创建一份 12 周计划，\n将精力投入真正重要的事情。';
+
+  @override
+  String get lifeQpCreateButton => '创建季度计划';
+
+  @override
+  String get lifeQpNotStarted => '计划尚未开始';
+
+  @override
+  String get lifeQpCompleted => '计划已完成';
+
+  @override
+  String get lifeQpVision => '愿景';
+
+  @override
+  String get lifeQpVisionPlaceholder => '点击填写季度愿景…';
+
+  @override
+  String get lifeQpAddFirstGoal => '点击 + 按钮添加第一个目标，最多可添加 4 个';
+
+  @override
+  String get lifeQpTimelineTitle => '12 周时间线';
+
+  @override
+  String get lifeQpVisionStatementTitle => '愿景陈述';
+
+  @override
+  String get lifeQpVisionHint => '你希望本季度围绕什么展开？';
+
+  @override
+  String get lifeSave => '保存';
+
+  @override
+  String get lifeNewGoalTitle => '新目标';
+
+  @override
+  String get lifeEditGoalTitle => '编辑目标';
+
+  @override
+  String get lifeGoalName => '目标名称';
+
+  @override
+  String get lifeDescriptionOptional => '描述（可选）';
+
+  @override
+  String get lifeModule => '模块';
+
+  @override
+  String get lifeTargetValue => '目标值';
+
+  @override
+  String get lifeUnit => '单位';
+
+  @override
+  String get lifeCurrentValue => '当前值';
+
+  @override
+  String get lifePriorityRange => '优先级（1-4）';
+
+  @override
+  String get lifeAdd => '添加';
+
+  @override
+  String get lifeUpdate => '更新';
+
+  @override
+  String get lifeModuleHealth => '健康';
+
+  @override
+  String get lifeModuleEducation => '学习';
+
+  @override
+  String get lifeModuleFinance => '财务';
+
+  @override
+  String get lifeModuleLife => '生活';
+
+  @override
+  String get lifeDeleteGoalTitle => '删除目标';
+
+  @override
+  String get lifeCancel => '取消';
+
+  @override
+  String get lifeDelete => '删除';
+
+  @override
+  String get lifeDeletePlanTitle => '删除计划';
+
+  @override
+  String get lifeDeletePlanConfirm => '确定要删除此季度计划吗？';
+
+  @override
+  String get lifeCenterDailyAlignment => '每日目标一致度';
+
+  @override
+  String get lifeCenterScoreEducation => '学习';
+
+  @override
+  String get lifeCenterScoreHealth => '健康';
+
+  @override
+  String get lifeCenterScoreFinance => '财务';
+
+  @override
+  String get lifeCenterScoreLifeCenter => '生活中心';
+
+  @override
+  String get lifeCenterScoreSleep => '睡眠';
+
+  @override
+  String get lifeCenterLongTermQuestion => '今天为长期目标做了些什么？';
+
+  @override
+  String get lifeCenterEntryHint => '例如：为考试学习 2 小时，投递 3 份求职申请…';
+
+  @override
+  String get lifeCenterCategory => '分类';
+
+  @override
+  String get lifeCenterAddEntry => '添加记录';
+
+  @override
+  String get lifeCenterNoEntries => '尚无记录，来回顾一下自己的进展吧。';
+
+  @override
+  String get lifeCenterEmptyEntryWarning => '写一点关于进展的内容';
+
+  @override
+  String get lifeGoalCreateTitle => '创建目标';
+
+  @override
+  String get lifeGoalCreateSubtitle => '定义 SMART 目标';
+
+  @override
+  String get lifeGoalInfoSection => '目标详情';
+
+  @override
+  String get lifeGoalFieldTitle => '标题';
+
+  @override
+  String get lifeGoalTitleHint => '你的目标名称';
+
+  @override
+  String get lifeGoalFieldDescription => '描述';
+
+  @override
+  String get lifeGoalDescriptionHint => '详细描述你的目标';
+
+  @override
+  String get lifeGoalCategory => '分类';
+
+  @override
+  String get lifeGoalCatHealth => '健康';
+
+  @override
+  String get lifeGoalCatFinance => '财务';
+
+  @override
+  String get lifeGoalCatEducation => '学习';
+
+  @override
+  String get lifeGoalCatCareer => '职业';
+
+  @override
+  String get lifeGoalCatRelationships => '人际关系';
+
+  @override
+  String get lifeGoalCatPersonalGrowth => '个人成长';
+
+  @override
+  String get lifeGoalTermType => '期限类型';
+
+  @override
+  String get lifeGoalTermShort => '短期';
+
+  @override
+  String get lifeGoalTermShortRange => '1-3 个月';
+
+  @override
+  String get lifeGoalTermMedium => '中期';
+
+  @override
+  String get lifeGoalTermMediumRange => '3-12 个月';
+
+  @override
+  String get lifeGoalTermLong => '长期';
+
+  @override
+  String get lifeGoalTermLongRange => '1-5 年';
+
+  @override
+  String get lifeGoalMeasurable => '可衡量的目标';
+
+  @override
+  String get lifeGoalTargetValue => '目标值';
+
+  @override
+  String get lifeGoalUnit => '单位';
+
+  @override
+  String get lifeGoalUnitHint => 'km、\$、本书…';
+
+  @override
+  String get lifeGoalDeadline => '截止日期';
+
+  @override
+  String get lifeGoalPickDate => '选择日期…';
+
+  @override
+  String get lifeGoalMilestones => '里程碑';
+
+  @override
+  String get lifeGoalAddMilestone => '添加里程碑';
+
+  @override
+  String get lifeGoalPriority => '优先级';
+
+  @override
+  String get lifeGoalPriorityLow => '低';
+
+  @override
+  String get lifeGoalPriorityMedium => '中等';
+
+  @override
+  String get lifeGoalPriorityHigh => '高';
+
+  @override
+  String get lifeGoalPriorityCritical => '关键';
+
+  @override
+  String get lifeGoalCreateButton => '创建目标';
+
+  @override
+  String get lifeGoalActiveGoals => '进行中的目标';
+
+  @override
+  String get lifeMilestoneDialogTitle => '里程碑';
+
+  @override
+  String get lifeMilestoneNameHint => '子目标名称';
+
+  @override
+  String get lifeMilestoneDateOptional => '选择日期（可选）';
+
+  @override
+  String get lifeGoalEmptyTitleWarning => '请输入目标标题';
+
+  @override
+  String get lifeGoalCreated => '目标已创建';
+
+  @override
+  String get lifeLifestyleHubTitle => '生活方式中心';
+
+  @override
+  String get lifeLifestyleTabWatch => '观影';
+
+  @override
+  String get lifeLifestyleTabLibrary => '书库';
+
+  @override
+  String get lifeLifestyleTabPlay => '游戏';
+
+  @override
+  String get lifeLifestyleAddComingSoon => '即将推出：添加活动';
+
+  @override
+  String get lifeLifestyleEmptyWatch => '尚无电影或剧集';
+
+  @override
+  String get lifeLifestyleEmptyRead => '尚无书籍';
+
+  @override
+  String get lifeLifestyleEmptyPlay => '尚无游戏或爱好';
+
+  @override
+  String get lifeMeditationTitle => '冥想计划';
+
+  @override
+  String get lifeMeditationSubtitle => '从入门到进阶的引导练习';
+
+  @override
+  String get lifeMeditationSessions => '练习次数';
+
+  @override
+  String get lifeMeditationStart => '开始计划';
+
+  @override
+  String get lifeBreathingTitle => '呼吸计时器。';
+
+  @override
+  String get lifeBreathingPhaseInhale => '吸气';
+
+  @override
+  String get lifeBreathingPhaseHold => '屏息';
+
+  @override
+  String get lifeBreathingPhaseExhale => '呼气';
+
+  @override
+  String get lifeBreathingRhythm => '节奏';
+
+  @override
+  String get lifeBreathingPatternBox => '方形呼吸';
+
+  @override
+  String get lifeBreathingPatternCalm => '平静';
+
+  @override
+  String get lifeBreathingPatternBalance => '平衡';
+
+  @override
+  String get lifeBreathingPatternLong => '延长';
+
+  @override
+  String get lifeBreathingPause => '暂停';
+
+  @override
+  String get lifeBreathingResume => '继续';
+
+  @override
+  String get lifeCharacterTitle => '性格农场。';
+
+  @override
+  String get lifeCharacterAvgLast30d => '平均 · 最近 30 天';
+
+  @override
+  String get lifeCharacterFooter =>
+      '性格评分根据日记、习惯、财务及心情数据的关联自动计算，无法手动编辑，而是随你的生活变化。';
+
+  @override
+  String get lifeFreedomTitle => '离财务自由还有多远？';
+
+  @override
+  String get lifeFreedomNetWorth => '净资产';
+
+  @override
+  String get lifeFreedomPassiveIncome => '被动收入';
+
+  @override
+  String get lifeFreedomPassiveIncomeDelta => '/ 月 · 股息 + 利息';
+
+  @override
+  String get lifeFreedomMonthlySpendLabel => '你希望每月支出的金额';
+
+  @override
+  String get lifeFreedomAssumptions => '假设条件';
+
+  @override
+  String get lifeFreedomAssumptionMonthlyDca => '每月 DCA';
+
+  @override
+  String get lifeFreedomAssumptionExpectedReturn => '预期年回报率';
+
+  @override
+  String get lifeFreedomAssumptionInflation => '通胀';
+
+  @override
+  String get lifeFreedomAssumptionSafeWithdrawal => '安全提取率';
+
+  @override
+  String get lifeFreedomAssumptionTargetCapital => '目标本金';
+
+  @override
+  String get lifeFreedomDisclaimer => '这只是估算，不构成投资建议。你可以通过调整假设条件来修改模型。';
+
+  @override
+  String get lifeGratitudeTitle => '今天的感恩。';
+
+  @override
+  String get lifeGratitudePrompt => '“今天值得感恩的 3 件事…”';
+
+  @override
+  String get lifeGratitudeHint1 => '第一件…';
+
+  @override
+  String get lifeGratitudeHint2 => '第二件…';
+
+  @override
+  String get lifeGratitudeHint3 => '第三件…';
+
+  @override
+  String get lifeGratitudeSkip => '跳过';
+
+  @override
+  String get lifeGratitudeSaved => '今天的感恩记录已保存。';
+
+  @override
+  String get lifeGratitudeLast7DaysPattern => '最近 7 天的模式';
+
+  @override
+  String get lifeVisionYear1 => '一年后。';
+
+  @override
+  String get lifeVisionYear3 => '三年后。';
+
+  @override
+  String get lifeVisionYear5 => '五年后。';
+
+  @override
+  String get lifeVisionYear10 => '十年后。';
+
+  @override
+  String get lifeVisionEdit => '编辑';
+
+  @override
+  String get lifeVisionChipFamily => '+ 家庭';
+
+  @override
+  String get lifeVisionChipPlace => '+ 地点';
+
+  @override
+  String get lifeVisionChipWork => '+ 工作';
+
+  @override
+  String get lifeVisionChipHabit => '+ 习惯';
+
+  @override
+  String get lifeVisionChipRelationship => '+ 关系';
+
+  @override
+  String get lifeVisionFooter => '愿景会用于你的目标和目标一致度面板。查看目标一致度 →';
+
+  @override
+  String get lifeProjectDetailHeader => '项目详情';
+
+  @override
+  String get lifeProjectStatus => '状态';
+
+  @override
+  String get lifeProjectCompleted => '已完成';
+
+  @override
+  String get lifeProjectInProgress => '进行中';
+
+  @override
+  String get lifeProjectMilestones => '里程碑';
+
+  @override
+  String get lifeProjectRequiredResources => '所需资源';
+
+  @override
+  String get miscVehicleTopBarLabel => '领域 · 车辆';
+
+  @override
+  String get miscVehicleHubChip => '+ 加油 / 保养 / 模板';
+
+  @override
+  String get miscVehiclePillToday => '今天';
+
+  @override
+  String get miscVehiclePillService => '保养';
+
+  @override
+  String get miscVehiclePillInsurance => '保险';
+
+  @override
+  String get miscVehiclePillFuel => '燃油';
+
+  @override
+  String get miscVehiclePillCost => '费用';
+
+  @override
+  String get miscVehiclePillVehicles => '车辆';
+
+  @override
+  String get miscVehicleHubSheetTitle => '车辆 · 添加';
+
+  @override
+  String get miscVehicleHubSheetSubtitle => '添加加油、保养、费用或保养模板。';
+
+  @override
+  String get miscVehicleSectionQuickAdd => '快速添加';
+
+  @override
+  String get miscVehicleQuickFuelTitle => '加油';
+
+  @override
+  String get miscVehicleQuickFuelSub => '升数、价格、加油站';
+
+  @override
+  String get miscVehicleQuickServiceTitle => '保养记录';
+
+  @override
+  String get miscVehicleQuickServiceSub => '机油、滤清器、零件';
+
+  @override
+  String get miscVehicleQuickExpenseTitle => '支出';
+
+  @override
+  String get miscVehicleQuickExpenseSub => '停车费、通行费、保险';
+
+  @override
+  String get miscVehicleSectionTemplates => '保养模板';
+
+  @override
+  String get miscVehicleTplScheduleTitle => '保养日程';
+
+  @override
+  String get miscVehicleTplScheduleSub => '10K/20K/40K/60K km · 标准';
+
+  @override
+  String get miscVehicleTplByFuelTitle => '按燃料类型';
+
+  @override
+  String get miscVehicleTplByFuelSub => '适用于汽油、柴油、混合动力 / 电动车';
+
+  @override
+  String get miscVehicleTplSeasonalTitle => '换季准备';
+
+  @override
+  String get miscVehicleTplSeasonalSub => '冬季（10 月）· 夏季（3 月）';
+
+  @override
+  String get miscVehicleKpiConsumption => '油耗';
+
+  @override
+  String get miscVehicleKpiConsumptionSub => '最近 30 天平均';
+
+  @override
+  String get miscVehicleKpiThisMonth => '本月';
+
+  @override
+  String get miscVehicleKpiMonthly => '每月';
+
+  @override
+  String get miscVehicleKpiMonthlySub => '燃油 + 保养';
+
+  @override
+  String get miscProgramsTopBarLabel => '计划';
+
+  @override
+  String get miscProgramsHeroSubtitle => '跨越多天的安排，循序渐进地改变，比单一习惯带来更深入的变化。';
+
+  @override
+  String get miscSectionActive => '进行中';
+
+  @override
+  String get miscProgramUnknown => '未知';
+
+  @override
+  String get miscProgramsSectionLibrary => '资料库';
+
+  @override
+  String miscProgramDayCounter(Object currentDay, Object total) {
+    return '第 $currentDay / $total 天';
+  }
+
+  @override
+  String miscProgramDurationDays(Object days) {
+    return '$days 天';
+  }
+
+  @override
+  String get miscProgramCtaActive => '进行中';
+
+  @override
+  String get miscProgramStart => '开始计划';
+
+  @override
+  String miscProgramStartedSnack(Object name) {
+    return '✓ 你已开始“$name”计划';
+  }
+
+  @override
+  String miscLoadFailed(Object error) {
+    return '加载失败：$error';
+  }
+
+  @override
+  String get miscProgramDetailTopBarLabel => '计划';
+
+  @override
+  String miscProgramDayProgressPill(
+    Object currentDay,
+    Object completed,
+    Object total,
+  ) {
+    return '第 $currentDay 天 · $completed/$total';
+  }
+
+  @override
+  String miscProgramResumedSnack(Object name) {
+    return '已继续“$name”';
+  }
+
+  @override
+  String miscProgramDayDoneWithRoutines(Object day, Object count) {
+    return '✓ 第 $day 天已完成 · 新增 $count 项例行事项';
+  }
+
+  @override
+  String miscProgramDayDone(Object day) {
+    return '✓ 第 $day 天已完成';
+  }
+
+  @override
+  String miscProgramRestartedSnack(Object name) {
+    return '已重新开始“$name”';
+  }
+
+  @override
+  String miscProgramStartedSnackDetail(Object name) {
+    return '✓ 你已开始“$name”计划';
+  }
+
+  @override
+  String get miscProgramStartButton => '开始计划';
+
+  @override
+  String get miscProgramSectionDays => '天数';
+
+  @override
+  String get miscProgramPauseButton => '暂停计划';
+
+  @override
+  String miscProgramPausedSnack(Object name) {
+    return '“$name”已暂停，随时可以继续';
+  }
+
+  @override
+  String get miscProgramAbandonTitle => '退出计划？';
+
+  @override
+  String miscProgramAbandonBody(Object name) {
+    return '“$name”将停止。进度会保存，你可以随时重新开始。';
+  }
+
+  @override
+  String get miscCancel => '取消';
+
+  @override
+  String get miscProgramAbandonConfirm => '退出';
+
+  @override
+  String miscProgramStoppedSnack(Object name) {
+    return '“$name”已停止';
+  }
+
+  @override
+  String get miscProgramAbandonFooter => '退出计划';
+
+  @override
+  String miscProgramDayLabel(Object day) {
+    return '第 $day 天';
+  }
+
+  @override
+  String get miscProgramPausedBadge => '已暂停';
+
+  @override
+  String miscProgramPausedBannerBody(Object name) {
+    return '“$name”目前已暂停。随时可以继续，从停下的那一天接着进行，不会丢失天数。';
+  }
+
+  @override
+  String get miscProgramResumeButton => '继续';
+
+  @override
+  String miscProgramTodayDayBadge(Object day) {
+    return '今天——第 $day 天';
+  }
+
+  @override
+  String get miscProgramTodayDone => '今天已完成 ✓';
+
+  @override
+  String get miscProgramCompleteToday => '完成今天的事项';
+
+  @override
+  String get miscProgramFinishedBadge => '已完成';
+
+  @override
+  String miscProgramDaysCompleted(Object days) {
+    return '已完成 $days 天 🎉';
+  }
+
+  @override
+  String get miscProgramCreateOwnRoutine => '在智能构建器中创建自己的例行事项';
+
+  @override
+  String get miscProgramRestartButton => '重新开始计划';
+
+  @override
+  String miscProgramWeeklyLetterBadge(Object week) {
+    return '第 $week 周 · 给你的信';
+  }
+
+  @override
+  String get miscProgramLetterPreparing => '正在准备给你的信…';
+
+  @override
+  String get miscZRaporuTopBarLabel => '生活 · Z-Report';
+
+  @override
+  String miscZRaporuReportCount(Object count) {
+    return '$count 份报告';
+  }
+
+  @override
+  String get miscZRaporuTitle => '每日 Z-Report';
+
+  @override
+  String get miscZRaporuSubtitle => '用 5 分钟总结你的一天';
+
+  @override
+  String get miscZRaporuMicroTip => '让每日 Z-Report 更连贯！最近 7 天你已提交 4 份报告。';
+
+  @override
+  String get miscZRaporuRecording => '录音中…';
+
+  @override
+  String get miscZRaporuTapToSpeak => '点击开始讲述';
+
+  @override
+  String get miscZRaporuTextHint => '也可以在此输入…';
+
+  @override
+  String get miscZRaporuExtractFields => '待提取字段';
+
+  @override
+  String get miscZRaporuModuleHealth => '健康';
+
+  @override
+  String get miscZRaporuModuleFinance => '财务';
+
+  @override
+  String get miscZRaporuModuleEducation => '学习';
+
+  @override
+  String get miscZRaporuModuleLife => '生活';
+
+  @override
+  String get miscZRaporuSubmit => '提交我的报告';
+
+  @override
+  String get miscZRaporuExtractedData => '已提取数据';
+
+  @override
+  String get miscZRaporuPreviousReports => '以往报告';
+
+  @override
+  String miscZRaporuDataExtractedCount(Object count) {
+    return '已提取 $count 项数据';
+  }
+
+  @override
+  String get miscZRaporuEnterTextOrRecord => '请输入文本或录音';
+
+  @override
+  String get miscZRaporuProcessing => '正在处理报告…';
+
+  @override
+  String get miscPaywallDisclaimerHeader => '说明';
+
+  @override
+  String get miscPaywallDisclaimerBody =>
+      '订阅将在每个周期结束时自动续订，你可以随时取消。付款通过 App Store / Google Play 收取。';
+
+  @override
+  String get miscPaywallRightOfWithdrawal => '撤销权';
+
+  @override
+  String get miscPaywallTermsOfUse => '使用条款';
+
+  @override
+  String get miscPaywallPrivacyNotice => '隐私说明';
+
+  @override
+  String get miscPaywallFree => '免费';
+
+  @override
+  String get miscPaywallProductUnavailable => '暂时无法从商店获取所选产品，请几秒后重试。';
+
+  @override
+  String get miscPaywallPurchasePending => '你的购买正在等待批准，确认后会通知你。';
+
+  @override
+  String miscPaywallRestoreFailed(Object error) {
+    return '恢复失败：$error';
+  }
+
+  @override
+  String miscPaywallPurchaseFailed(Object error) {
+    return '购买失败：$error';
+  }
+
+  @override
+  String miscPaywallLockedTitle(Object domain) {
+    return '$domain 是 Premium 功能';
+  }
+
+  @override
+  String get miscPaywallLockedBody => '开始订阅，解锁全部领域并使用高级分析功能。';
+
+  @override
+  String get miscPaywallUpgrade => '升级';
+
+  @override
+  String get miscWeeklyTopBarLabel => '生活 · 反思';
+
+  @override
+  String get miscWeeklyTitle => 'Z-Report';
+
+  @override
+  String get miscWeeklySectionEssence => '本周要点';
+
+  @override
+  String get miscWeeklyAiRoleTag => '反思 · AI';
+
+  @override
+  String get miscWeeklySectionRetreat => '每周反思';
+
+  @override
+  String get miscErrorStateTitle => '出现了问题';
+
+  @override
+  String get onboardingConsentDialogTitle => '最后确认';
+
+  @override
+  String get onboardingConsentIntro => '开始使用 LifeOS 前，我们需要你确认以下事项：';
+
+  @override
+  String get onboardingConsentPrivacyTitle => '我已阅读并接受隐私政策';
+
+  @override
+  String get onboardingConsentPrivacyLink => '阅读隐私政策';
+
+  @override
+  String get onboardingConsentTermsTitle => '我接受使用条款';
+
+  @override
+  String get onboardingConsentTermsLink => '阅读条款';
+
+  @override
+  String get onboardingConsentAiTitle => '启用 AI 功能（查询将发送至 Google Gemini）';
+
+  @override
+  String get onboardingConsentAiHint => '你的历史数据不会用于训练 AI。之后可在“我 → 隐私”中关闭。';
+
+  @override
+  String get onboardingConsentSyncTitle => '云同步（可选）';
+
+  @override
+  String get onboardingConsentSyncHint => '用于在设备间同步。如果你愿意，也可以保持关闭。';
+
+  @override
+  String get onboardingConsentCancelButton => '取消';
+
+  @override
+  String get onboardingConsentConfirmButton => '确认并开始';
+
+  @override
+  String get onboardingRecoTopBar => '为你推荐';
+
+  @override
+  String get onboardingRecoTitle => '从哪里开始？';
+
+  @override
+  String get onboardingRecoSubtitle => '选择一个领域，我会推荐有科学依据的入门组合。';
+
+  @override
+  String get onboardingRecoFocusSleep => '改善睡眠';
+
+  @override
+  String get onboardingRecoFocusFitness => '活动';
+
+  @override
+  String get onboardingRecoFocusMind => '心理 / 压力';
+
+  @override
+  String get onboardingRecoFocusLearning => '学习 / 专注';
+
+  @override
+  String get onboardingRecoFocusNutrition => '营养';
+
+  @override
+  String get onboardingRecoFocusNewHabit => '新习惯';
+
+  @override
+  String get onboardingRecoSeededNote => '根据你的入门问卷答案选定，可按需要更改。';
+
+  @override
+  String get onboardingRecoDailyTimeLabel => '每日用时';
+
+  @override
+  String get onboardingRecoTimeLow => '轻量 · 5 分钟';
+
+  @override
+  String get onboardingRecoTimeMedium => '适中 · 15 分钟';
+
+  @override
+  String get onboardingRecoTimeHigh => '充裕 · 45 分钟';
+
+  @override
+  String get onboardingRecoStructureTitle => '我想参加引导计划';
+
+  @override
+  String get onboardingRecoStructureSubtitle => '添加一个为期多天、循序渐进的旅程。';
+
+  @override
+  String get onboardingRecoForYouLabel => '为你精选';
+
+  @override
+  String get onboardingRecoProgramLabel => '计划';
+
+  @override
+  String get onboardingRecoProgramSubtitle => '引导旅程';
+
+  @override
+  String get onboardingRecoRoutinesLabel => '例行事项';
+
+  @override
+  String get onboardingRecoAddAllButton => '全部添加';
+
+  @override
+  String get onboardingRecoSkip => '暂时跳过';
+
+  @override
+  String get onboardingPersonaHeaderLabel => '身份选择';
+
+  @override
+  String get onboardingPersonaTitle => '你是谁？';
+
+  @override
+  String get onboardingPersonaSubtitle =>
+      '你的选择将帮助 LifeOS 围绕你进行设置，调整仪表盘、默认目标和 AI 建议。';
+
+  @override
+  String get onboardingPersonaConfirmEmpty => '选择身份';
+
+  @override
+  String get onboardingPersonaConfirmSelected => '确认我的身份 →';
+
+  @override
+  String get onboardingPersonaAthleteTitle => '运动员';
+
+  @override
+  String get onboardingPersonaAthleteTagline => '表现、恢复、训练';
+
+  @override
+  String get onboardingPersonaProfessionalTitle => '职场人士';
+
+  @override
+  String get onboardingPersonaProfessionalTagline => '效率、财务、平衡';
+
+  @override
+  String get onboardingPersonaStudentTitle => '学生';
+
+  @override
+  String get onboardingPersonaStudentTagline => '学习、记忆卡、专注';
+
+  @override
+  String get onboardingPersonaParentTitle => '家长';
+
+  @override
+  String get onboardingPersonaParentTagline => '家庭、例行事项、规划';
+
+  @override
+  String get onboardingPersonaRetireeTitle => '退休人士';
+
+  @override
+  String get onboardingPersonaRetireeTagline => '健康、社交、爱好';
+
+  @override
+  String get onboardingPersonaEntrepreneurTitle => '创业者';
+
+  @override
+  String get onboardingPersonaEntrepreneurTagline => 'OKR、指标、增长';
+
+  @override
+  String get onboardingPersonaCustomTitle => '自定义';
+
+  @override
+  String get onboardingPersonaCustomTagline => '启用全部仪表盘，自行设置';
+
+  @override
+  String get onboardingHealthAppBarTitle => '健康档案';
+
+  @override
+  String get onboardingHealthStep1Title => '基本信息';
+
+  @override
+  String get onboardingHealthStep1Desc => '我们需要这些信息来准确计算你的 BMR 和 TDEE。';
+
+  @override
+  String get onboardingHealthFillAllError => '请填写所有字段';
+
+  @override
+  String get onboardingHealthGenderMale => '男';
+
+  @override
+  String get onboardingHealthGenderFemale => '女';
+
+  @override
+  String get onboardingHealthFieldAge => '年龄';
+
+  @override
+  String get onboardingHealthFieldHeight => '身高';
+
+  @override
+  String get onboardingHealthFieldWeight => '体重';
+
+  @override
+  String get onboardingHealthStep2Title => '病史';
+
+  @override
+  String get onboardingHealthStep2Desc => '是否有现患疾病、过敏或正在使用的药物？';
+
+  @override
+  String get onboardingHealthAddMedicalItem => '添加医疗记录（可选）';
+
+  @override
+  String get onboardingHealthStep3Title => '主要目标';
+
+  @override
+  String get onboardingHealthStep3Desc => '你希望实现什么？';
+
+  @override
+  String get onboardingHealthGoalCut => '减脂';
+
+  @override
+  String get onboardingHealthGoalBulk => '增重';
+
+  @override
+  String get onboardingHealthGoalMaintain => '保持';
+
+  @override
+  String get onboardingHealthGoalRecomp => '体态重塑';
+
+  @override
+  String get onboardingHealthStep4Title => '活动水平';
+
+  @override
+  String get onboardingHealthStep4Desc => '你平时的活动量如何？';
+
+  @override
+  String get onboardingHealthActivitySedentary => '久坐（1.2）';
+
+  @override
+  String get onboardingHealthActivityLight => '轻度（1.375）';
+
+  @override
+  String get onboardingHealthActivityModerate => '中度（1.55）';
+
+  @override
+  String get onboardingHealthActivityActive => '活跃（1.725）';
+
+  @override
+  String get onboardingHealthStep5Title => '饮食偏好';
+
+  @override
+  String get onboardingHealthStep5Desc => '你希望如何分配宏量营养素？';
+
+  @override
+  String get onboardingHealthDietBalanced => '均衡';
+
+  @override
+  String get onboardingHealthDietHighProtein => '高蛋白';
+
+  @override
+  String get onboardingHealthDietLowCarb => '低碳水';
+
+  @override
+  String get onboardingHealthStep6Title => '训练安排';
+
+  @override
+  String get onboardingHealthStep6Desc => '确定每周的分化训练安排。';
+
+  @override
+  String get onboardingHealthStep6Placeholder => '训练安排草稿…暂时请点“下一步”。';
+
+  @override
+  String get onboardingHealthStep7Title => '动作构建器';
+
+  @override
+  String get onboardingHealthStep7Desc => '为每天选择训练动作。';
+
+  @override
+  String get onboardingHealthStep7Placeholder => '制定例行训练…点“下一步”继续设置有氧运动';
+
+  @override
+  String get onboardingHealthStep8Title => '有氧运动目标';
+
+  @override
+  String get onboardingHealthStep8Desc => '每周目标分钟数。';
+
+  @override
+  String get onboardingHealthFieldMinPerWeek => '分钟 / 周';
+
+  @override
+  String get onboardingHealthStep9Title => '饮水目标';
+
+  @override
+  String get onboardingHealthStep9Desc => '我们建议每公斤体重摄入 35 ml。';
+
+  @override
+  String get onboardingHealthFieldMlPerDay => 'ml / 天';
+
+  @override
+  String get onboardingHealthStep10Title => '睡眠目标';
+
+  @override
+  String get onboardingHealthStep10Desc => '争取每晚睡 7–9 小时。';
+
+  @override
+  String get onboardingHealthFieldHours => '小时';
+
+  @override
+  String get onboardingHealthStep11Title => '检查并构建引擎';
+
+  @override
+  String get onboardingHealthStep11Desc => '以下是计算出的基础数值。';
+
+  @override
+  String get onboardingHealthSummaryGoal => '目标';
+
+  @override
+  String get onboardingHealthSummaryTargetCalories => '目标热量';
+
+  @override
+  String get onboardingHealthSummaryProtein => '蛋白质';
+
+  @override
+  String get onboardingHealthSummaryFat => '脂肪';
+
+  @override
+  String get onboardingHealthSummaryCarbs => '碳水';
+
+  @override
+  String get onboardingHealthSubmitBuilding => '正在构建…';
+
+  @override
+  String get onboardingHealthSubmitButton => '完成设置';
+
+  @override
+  String get onboardingWizardBack => '返回';
+
+  @override
+  String get onboardingFinanceAppBarTitle => '财务设置';
+
+  @override
+  String get onboardingFinanceSkip => '跳过';
+
+  @override
+  String get onboardingFinanceStep1Title => '收入类型';
+
+  @override
+  String get onboardingFinanceStep1Subtitle => '你的主要收入来源是什么？';
+
+  @override
+  String get onboardingFinanceIncomeSalary => '工资';
+
+  @override
+  String get onboardingFinanceIncomeSelfEmployed => '自雇';
+
+  @override
+  String get onboardingFinanceIncomeMixed => '混合';
+
+  @override
+  String get onboardingFinancePayFreqLabel => '发薪频率';
+
+  @override
+  String get onboardingFinancePayWeekly => '每周';
+
+  @override
+  String get onboardingFinancePayBiweekly => '每两周';
+
+  @override
+  String get onboardingFinancePayMonthly => '每月';
+
+  @override
+  String get onboardingFinanceStep2Title => '月度金额';
+
+  @override
+  String get onboardingFinanceStep2Subtitle => '请输入每月的大致金额。';
+
+  @override
+  String get onboardingFinanceFieldMonthlyIncome => '月收入';
+
+  @override
+  String get onboardingFinanceFieldMonthlyFixedExpense => '每月固定支出';
+
+  @override
+  String get onboardingFinanceDailyNetBudget => '每日净预算';
+
+  @override
+  String get onboardingFinanceStep3Title => '财务义务';
+
+  @override
+  String get onboardingFinanceStep3Subtitle => '你是否有未偿债务或持续的财务义务？';
+
+  @override
+  String get onboardingFinanceDebtNo => '无债务';
+
+  @override
+  String get onboardingFinanceDebtYes => '有债务';
+
+  @override
+  String get onboardingFinanceObligationLabel => '义务水平';
+
+  @override
+  String get onboardingFinanceLevelLow => '低';
+
+  @override
+  String get onboardingFinanceLevelMedium => '中等';
+
+  @override
+  String get onboardingFinanceLevelHigh => '高';
+
+  @override
+  String get onboardingFinanceStep4Title => '风险偏好';
+
+  @override
+  String get onboardingFinanceStep4Subtitle => '你对投资风险的接受程度如何？';
+
+  @override
+  String get onboardingFinanceRiskConservative => '保守型';
+
+  @override
+  String get onboardingFinanceRiskBalanced => '均衡';
+
+  @override
+  String get onboardingFinanceRiskAggressive => '进取型';
+
+  @override
+  String get onboardingFinanceHorizonLabel => '投资期限';
+
+  @override
+  String get onboardingFinanceHorizonShort => '短期（少于 2 年）';
+
+  @override
+  String get onboardingFinanceHorizonMedium => '中期（2–5 年）';
+
+  @override
+  String get onboardingFinanceHorizonLong => '长期（5 年以上）';
+
+  @override
+  String get onboardingFinanceStep5Title => '投资组合';
+
+  @override
+  String get onboardingFinanceStep5Subtitle => '如有需要，可添加现有资产。此步骤可以跳过。';
+
+  @override
+  String get onboardingFinanceAddAsset => '添加资产';
+
+  @override
+  String get onboardingFinanceStep6Title => '储蓄目标';
+
+  @override
+  String get onboardingFinanceStep6Subtitle => '设定你的财务目标。';
+
+  @override
+  String get onboardingFinanceSavingsRate => '储蓄率';
+
+  @override
+  String get onboardingFinanceEmergencyFund => '应急基金';
+
+  @override
+  String get onboardingFinanceMonthlySavings => '每月储蓄';
+
+  @override
+  String get onboardingFinanceEmergencyFundTarget => '应急基金目标';
+
+  @override
+  String get onboardingFinanceStep7Title => '检查并创建';
+
+  @override
+  String get onboardingFinanceStep7Subtitle => '你的财务环境已准备就绪。';
+
+  @override
+  String get onboardingFinanceSubmitButton => '完成设置';
+
+  @override
+  String get onboardingFinanceSummaryIncomeType => '收入类型';
+
+  @override
+  String get onboardingFinanceSummaryPayFreq => '发薪频率';
+
+  @override
+  String get onboardingFinanceSummaryFixedExpense => '固定支出';
+
+  @override
+  String get onboardingFinanceSummaryRiskProfile => '风险偏好';
+
+  @override
+  String get onboardingFinanceSummaryHorizon => '期限';
+
+  @override
+  String get onboardingFinanceSummaryAssets => '资产';
+
+  @override
+  String get onboardingFinanceSummaryTargetSavings => '目标储蓄';
+
+  @override
+  String get onboardingFinanceAddAssetDialogTitle => '添加资产';
+
+  @override
+  String get onboardingFinanceAssetFieldType => '类型';
+
+  @override
+  String get onboardingFinanceAssetFieldName => '名称（可选）';
+
+  @override
+  String get onboardingFinanceDialogCancel => '取消';
+
+  @override
+  String get onboardingFinanceDialogAdd => '添加';
+
+  @override
+  String get routinesTopBarTitle => '我的例行事项';
+
+  @override
+  String get routinesNewFab => '新建例行事项';
+
+  @override
+  String get routinesModuleAll => '全部';
+
+  @override
+  String get routinesModuleHealth => '健康';
+
+  @override
+  String get routinesModuleLife => '生活';
+
+  @override
+  String get routinesModuleEducation => '学习';
+
+  @override
+  String get routinesModuleFinance => '财务';
+
+  @override
+  String get routinesActiveHeading => '进行中的例行事项';
+
+  @override
+  String get routinesSearchHint => '搜索例行事项…';
+
+  @override
+  String get routinesNoFilterMatch => '没有符合筛选条件的例行事项';
+
+  @override
+  String get routinesEmptyTitle => '你还没有例行事项';
+
+  @override
+  String get routinesEmptySubtitle => '从模板库中选择，或从零开始创建。';
+
+  @override
+  String get routinesBrowseTemplates => '浏览模板';
+
+  @override
+  String get routinesDeleteDialogTitle => '删除例行事项？';
+
+  @override
+  String get routinesCancel => '取消';
+
+  @override
+  String get routinesDelete => '删除';
+
+  @override
+  String get routinesGentleStreakTooltip => '宽松连续记录：允许跳过 1 次';
+
+  @override
+  String get routinesCompleteTodayTooltip => '完成今天的事项';
+
+  @override
+  String get routinesDetailTopBarTitle => '例行事项';
+
+  @override
+  String get routinesPillCritical => '关键';
+
+  @override
+  String get routinesPillGentleStreak => '宽松连续记录';
+
+  @override
+  String get routinesPillStrictStreak => '严格连续记录';
+
+  @override
+  String get routinesHeatmapSectionLabel => '最近 12 周';
+
+  @override
+  String get routinesConsistencySectionLabel => '坚持程度 · 7 天平均';
+
+  @override
+  String get routinesEditButton => '编辑';
+
+  @override
+  String get routinesCompleteTodayButton => '完成今天的事项';
+
+  @override
+  String get routinesDeleteRoutineButton => '删除例行事项';
+
+  @override
+  String get routinesTemplateSourceLabel => '模板来源';
+
+  @override
+  String get routinesIdentityLabel => '身份 · 动机';
+
+  @override
+  String get routinesNotesLabel => '备注';
+
+  @override
+  String get routinesConsistencyChartEmpty => '完成几天后，这里会显示你的坚持曲线。';
+
+  @override
+  String get routinesBuilderEditTopBar => '编辑';
+
+  @override
+  String get routinesBuilderNewTopBar => '新建例行事项';
+
+  @override
+  String get routinesBuilderEditHeading => '编辑例行事项';
+
+  @override
+  String get routinesBuilderNewHeading => '从零创建例行事项';
+
+  @override
+  String get routinesBuilderEditSubtitle => '更新此例行事项的字段。以往完成记录会保留。';
+
+  @override
+  String get routinesBuilderNewSubtitle => '不使用模板，添加自己的事项。所有设置都在同一屏幕。';
+
+  @override
+  String get routinesBuilderNameLabel => '名称';
+
+  @override
+  String get routinesBuilderNameHint => '例如：晨间冥想 10 分钟';
+
+  @override
+  String get routinesBuilderIdentityLabel => '身份 · 动机（可选）';
+
+  @override
+  String get routinesBuilderIdentityHelp => '这项例行事项会让你成为怎样的人？基于身份的习惯更容易持久。';
+
+  @override
+  String get routinesBuilderIdentityHint => '例如：我想成为健康、自律的人';
+
+  @override
+  String get routinesBuilderTrackTypeLabel => '如何记录？';
+
+  @override
+  String get routinesKindCheckbox => '勾选';
+
+  @override
+  String get routinesKindQuantity => '计数';
+
+  @override
+  String get routinesKindDuration => '时长（分钟）';
+
+  @override
+  String get routinesKindTargetByDate => '截止日期';
+
+  @override
+  String get routinesKindAvoid => '戒除';
+
+  @override
+  String get routinesHealthSourceSteps => '步数';
+
+  @override
+  String get routinesHealthSourceSleep => '睡眠';
+
+  @override
+  String get routinesHealthSourceWorkout => '锻炼';
+
+  @override
+  String get routinesModuleLifeChip => '生活';
+
+  @override
+  String get routinesWeekdayMon => '周一';
+
+  @override
+  String get routinesWeekdayTue => '周二';
+
+  @override
+  String get routinesWeekdayWed => '周三';
+
+  @override
+  String get routinesWeekdayThu => '周四';
+
+  @override
+  String get routinesWeekdayFri => '周五';
+
+  @override
+  String get routinesWeekdaySat => '周六';
+
+  @override
+  String get routinesWeekdaySun => '周日';
+
+  @override
+  String get routinesBuilderNotFoundSnack => '未找到例行事项';
+
+  @override
+  String get routinesBuilderNameRequiredSnack => '请为例行事项命名';
+
+  @override
+  String get routinesBuilderPickDaySnack => '请至少选择一天';
+
+  @override
+  String get routinesAvoidExplainer =>
+      '戒除类例行事项：避免不想做的事（饮酒、看屏幕、吸烟等）。每天未做时进行标记，连续记录会统计“未做天数”。';
+
+  @override
+  String get routinesTargetHint3 => '目标（例如：3）';
+
+  @override
+  String get routinesUnitHintGlass => '单位（例如：杯）';
+
+  @override
+  String get routinesDurationHint20 => '时长，单位为分钟（例如：20）';
+
+  @override
+  String get routinesTargetHint5 => '目标（例如：5）';
+
+  @override
+  String get routinesUnitHintKg => '单位（例如：kg）';
+
+  @override
+  String get routinesPickEndDate => '选择结束日期';
+
+  @override
+  String get routinesHealthAutoLabel => '根据健康数据自动完成（可选）';
+
+  @override
+  String get routinesHealthStepsExplainer =>
+      '每日步数超过 7,000 步时，Apple Health / Health Connect 会自动标记完成。将在设备上请求权限。';
+
+  @override
+  String get routinesHealthSleepExplainer =>
+      '夜间睡眠超过 6 小时（360 分钟）时，此事项会自动完成。将在设备上请求权限。';
+
+  @override
+  String get routinesHealthWorkoutExplainer => '当天有训练记录时，此事项会自动完成。将在设备上请求权限。';
+
+  @override
+  String get routinesAreaLabel => '哪个领域？';
+
+  @override
+  String get routinesFrequencyLabel => '频率';
+
+  @override
+  String get routinesFreqDailySegment => '每天';
+
+  @override
+  String get routinesFreqSpecificDaysSegment => '指定日期';
+
+  @override
+  String get routinesDescriptionLabel => '描述（可选）';
+
+  @override
+  String get routinesDescriptionHint => '例如：每天起床后立即进行';
+
+  @override
+  String get routinesReminderLabel => '提醒';
+
+  @override
+  String get routinesReminderNone => '无提醒（添加一个）';
+
+  @override
+  String routinesReminderSuggestion(Object time) {
+    return '你通常在 $time 左右记录';
+  }
+
+  @override
+  String get routinesReminderUseSuggestion => '使用';
+
+  @override
+  String get routinesReminderComingSoon => '通知系统将在后续更新中推出；目前仅保存设置。';
+
+  @override
+  String get routinesCriticalLabel => '关键例行事项';
+
+  @override
+  String get routinesCriticalSub => '跳过此事项会让当天获得“完成一半”的评分';
+
+  @override
+  String get routinesGentleStreakLabel => '宽松连续记录';
+
+  @override
+  String get routinesGentleStreakSub => '开启：允许跳过 1 次。关闭：严格模式，漏一次就会重置连续记录。';
+
+  @override
+  String get routinesSaveChangesButton => '保存更改';
+
+  @override
+  String get routinesSaveRoutineButton => '保存例行事项';
+
+  @override
+  String get routinesNotifTrackerComingSoon => '通知及追踪器关联功能将在后续更新中推出。';
+
+  @override
+  String get routinesInsightsTopBar => '洞察';
+
+  @override
+  String get routinesInsightsEmpty => '还没有例行事项。添加并完成几项后，这里会显示洞察。';
+
+  @override
+  String get routinesInsightsHeading => '例行事项洞察';
+
+  @override
+  String get routinesStatActive => '进行中的例行事项';
+
+  @override
+  String get routinesStatTotalCompletions => '完成总次数';
+
+  @override
+  String get routinesStatLast30 => '最近 30 天';
+
+  @override
+  String get routinesStatConsistency => '坚持程度';
+
+  @override
+  String get routinesInsightMostConsistent => '坚持最稳定的事项';
+
+  @override
+  String get routinesInsightStrongestWeekday => '表现最好的一天';
+
+  @override
+  String get routinesModuleBreakdownLabel => '模块分布';
+
+  @override
+  String get routinesHealthSectionLabel => '健康';
+
+  @override
+  String get routinesHealthSyncDescription =>
+      '从 Apple Health / Health Connect 读取步数、睡眠和训练数据，自动完成匹配的例行事项。将在设备上请求权限。';
+
+  @override
+  String get routinesHealthSyncFailed => '无法读取健康数据，需要在设备上授予权限。';
+
+  @override
+  String get routinesHealthSyncNoMatch => '未找到可用于完成事项的匹配健康数据。';
+
+  @override
+  String get routinesHealthSyncBusy => '正在同步…';
+
+  @override
+  String get routinesHealthSyncButton => '同步健康数据';
+
+  @override
+  String get routinesValueCheckInEnterValue => '输入今天的数值';
+
+  @override
+  String get routinesValueCheckInValueHint => '数值';
+
+  @override
+  String get routinesValueCheckInNoteHint => '备注（可选）';
+
+  @override
+  String get routinesValueCheckInInvalidNumber => '请输入有效数字';
+
+  @override
+  String get routinesValueCheckInCancel => '取消';
+
+  @override
+  String get routinesSaveButton => '保存';
+
+  @override
+  String get routinesTodaySectionLabel => '我的例行事项';
+
+  @override
+  String get routinesTodaySeeAll => '查看全部';
+
+  @override
+  String get routinesTodayEmptyTitle => '你还没有例行事项';
+
+  @override
+  String get routinesTodayEmptySubtitle => '从模板库中选择，或创建自己的例行事项';
+
+  @override
+  String get routinesTodayGentleStreakTooltip => '宽松连续记录';
+
+  @override
+  String get routinesTodayCompleteTooltip => '完成';
+
+  @override
+  String get routinesMonthJan => '1 月';
+
+  @override
+  String get routinesMonthFeb => '2 月';
+
+  @override
+  String get routinesMonthMar => '3 月';
+
+  @override
+  String get routinesMonthApr => '4 月';
+
+  @override
+  String get routinesMonthMay => '5 月';
+
+  @override
+  String get routinesMonthJun => '6 月';
+
+  @override
+  String get routinesMonthJul => '7 月';
+
+  @override
+  String get routinesMonthAug => '8 月';
+
+  @override
+  String get routinesMonthSep => '9 月';
+
+  @override
+  String get routinesMonthOct => '10 月';
+
+  @override
+  String get routinesMonthNov => '11 月';
+
+  @override
+  String get routinesMonthDec => '12 月';
+
+  @override
+  String get settingsTopBarTitle => '设置';
+
+  @override
+  String get settingsHeroTitle => '我。';
+
+  @override
+  String get settingsSectionProfile => '个人资料';
+
+  @override
+  String get settingsRowIdentityTitle => '你的身份';
+
+  @override
+  String get settingsRowIdentitySub => '身体指标、目标、睡眠时段';
+
+  @override
+  String get settingsRowArchivedCategoriesTitle => '已归档分类';
+
+  @override
+  String get settingsRowArchivedCategoriesSub => '查看并恢复已归档内容';
+
+  @override
+  String get settingsRowMentorPersonaTitle => '导师风格';
+
+  @override
+  String get settingsRowMentorPersonaSub => '选择 AI 指导的语气';
+
+  @override
+  String get settingsRowAiMemoryTitle => 'AI 记忆';
+
+  @override
+  String get settingsRowAiMemorySub => 'AI 记住的关于你的信息';
+
+  @override
+  String get settingsRowRoutinesTitle => '我的例行事项';
+
+  @override
+  String get settingsRowRoutinesSub => '查看、完成和编辑进行中的例行事项';
+
+  @override
+  String get settingsRowInsightsTitle => '洞察';
+
+  @override
+  String get settingsRowInsightsSub => '坚持程度、最稳定的事项、模块分布';
+
+  @override
+  String get settingsRowBrainSetupTitle => '大脑初始化';
+
+  @override
+  String get settingsRowBrainSetupSub => '将健康档案、当前与理想自我、目标导入大脑';
+
+  @override
+  String get settingsRowBrainInsightsTitle => '大脑洞察';
+
+  @override
+  String get settingsRowBrainInsightsSub => '跨领域关联，并向大脑提出个人问题';
+
+  @override
+  String get settingsRowZReportTitle => 'Z-Report（每日）';
+
+  @override
+  String get settingsRowZReportSub => '每晚用语音或文字将一天记录到大脑中';
+
+  @override
+  String get settingsRowBrainSettingsTitle => '大脑设置';
+
+  @override
+  String get settingsRowBrainSettingsSub => '模型状态、下载、隐私及重置大脑';
+
+  @override
+  String get settingsRowProgramsTitle => '计划';
+
+  @override
+  String get settingsRowProgramsSub => '多日计划，例如 21 天晨间重启';
+
+  @override
+  String get settingsRowHouseholdTitle => '家庭';
+
+  @override
+  String get settingsRowHouseholdSub => '与家人 / 伴侣共享数据';
+
+  @override
+  String get settingsSectionFinance => '财务';
+
+  @override
+  String get settingsRowCategoryRulesTitle => '自动分类规则';
+
+  @override
+  String get settingsRowCategoryRulesSub => '商家 → 分类分配';
+
+  @override
+  String get settingsRowSubscriptionsTitle => '订阅';
+
+  @override
+  String get settingsRowSubscriptionsSub => '追踪使用中及闲置的订阅';
+
+  @override
+  String get settingsSectionAccount => '账户';
+
+  @override
+  String get settingsRowSignInTitle => '登录 / 注册';
+
+  @override
+  String get settingsRowSignInSub => '用于云同步';
+
+  @override
+  String get settingsRowSignOutTitle => '退出登录';
+
+  @override
+  String get settingsRowSignOutSub => '此设备将停止云同步';
+
+  @override
+  String get settingsSignOutDialogTitle => '退出登录？';
+
+  @override
+  String get settingsSignOutDialogBody => '本地数据将保留在此设备上。再次登录前，云同步将暂停。';
+
+  @override
+  String get settingsSignedOutSnack => '已退出登录。';
+
+  @override
+  String get settingsSignedOutRemoteUnconfirmedSnack =>
+      '已在此设备上退出登录，但无法确认服务器会话已撤销。';
+
+  @override
+  String get settingsSignOutProviderBlockedSnack => '无法移除提供方凭证。请再次尝试退出登录。';
+
+  @override
+  String settingsSignOutFailedSnack(Object error) {
+    return '退出登录失败：$error';
+  }
+
+  @override
+  String get settingsRowPlansTitle => '方案 / 升级';
+
+  @override
+  String get settingsRowPlansSub => '免费版 / Premium · 商店选项';
+
+  @override
+  String get settingsSectionData => '数据';
+
+  @override
+  String get settingsRowCategoriesTitle => '分类';
+
+  @override
+  String get settingsRowCategoriesSub => '使用中及已归档的追踪分类';
+
+  @override
+  String get settingsRowTrackersTitle => '自定义追踪器';
+
+  @override
+  String get settingsRowTrackersSub => '用自己的每日指标追踪任何事项';
+
+  @override
+  String get settingsRowTemplateLibraryTitle => '模板库';
+
+  @override
+  String get settingsRowTemplateLibrarySub => '60 个以上现成计划 · 训练、饮食、财务、习惯';
+
+  @override
+  String get settingsRowSyncNowTitle => '立即同步';
+
+  @override
+  String get settingsRowSyncNowSub => '手动与云端同步';
+
+  @override
+  String get settingsSyncStartedSnack => '同步已开始。';
+
+  @override
+  String get settingsSyncDoneSnack => '同步完成，数据已更新。';
+
+  @override
+  String settingsSyncFailedSnack(Object error) {
+    return '同步失败：$error';
+  }
+
+  @override
+  String get settingsRowExportTitle => '导出';
+
+  @override
+  String get settingsRowExportSub => '下载 JSON / CSV';
+
+  @override
+  String get settingsRowDoctorReportTitle => '医生报告（PDF）';
+
+  @override
+  String get settingsRowDoctorReportSub => '分享简明的健康数据摘要';
+
+  @override
+  String get doctorReportPeriodTitle => '报告时间段';
+
+  @override
+  String get doctorReportPeriod7 => '最近 7 天';
+
+  @override
+  String get doctorReportPeriod30 => '最近 30 天';
+
+  @override
+  String get doctorReportPeriod90 => '最近 90 天';
+
+  @override
+  String get doctorReportNote => 'PDF 将以英语生成，方便与临床医生分享。除非你选择分享，否则数据不会离开设备。';
+
+  @override
+  String get doctorReportGenerate => '生成并分享';
+
+  @override
+  String doctorReportFailed(Object error) {
+    return '无法生成报告：$error';
+  }
+
+  @override
+  String get settingsRowBackupTitle => '备份';
+
+  @override
+  String get settingsRowBackupSub => '本地部分备份';
+
+  @override
+  String get settingsRowArchiveTitle => '归档';
+
+  @override
+  String get settingsRowArchiveSub => '全部月度报告';
+
+  @override
+  String get settingsSectionDiagnostics => '诊断';
+
+  @override
+  String get settingsRowDiagnosticsTitle => '诊断';
+
+  @override
+  String get settingsRowDiagnosticsSub => '应用运行日志、崩溃报告';
+
+  @override
+  String get settingsRowHealthLogsTitle => '运行健康日志';
+
+  @override
+  String get settingsRowHealthLogsSub => '详细的应用运行健康记录';
+
+  @override
+  String get settingsRowPrivacyTitle => '隐私';
+
+  @override
+  String get settingsRowPrivacySub => '数据控制及可选的崩溃报告';
+
+  @override
+  String get settingsRowPrivacyPolicyTitle => '隐私政策';
+
+  @override
+  String get settingsRowPrivacyPolicySub => '数据使用、GDPR、KVKK';
+
+  @override
+  String get settingsRowTermsTitle => '使用条款';
+
+  @override
+  String get settingsRowTermsSub => '服务条款、订阅规则';
+
+  @override
+  String get settingsSectionAccountActions => '账户操作';
+
+  @override
+  String get settingsRowDeleteAccountTitle => '永久删除我的账户';
+
+  @override
+  String get settingsRowDeleteAccountSub => '请求在线删除，并清除此设备上属于处理范围的数据。';
+
+  @override
+  String get settingsAppFooter => 'LifeOS · 离线优先的个人生活操作系统。';
+
+  @override
+  String get settingsDeleteDialogTitle => '删除账户';
+
+  @override
+  String get settingsDeleteConfirmWord => 'DELETE';
+
+  @override
+  String get settingsDeleteDialogIntro => '删除账户后，将发生以下情况：';
+
+  @override
+  String get settingsDeleteDialogBulletData =>
+      '• 应用将请求删除在线账户和已同步记录，并清除处理范围内的设备数据。如果无法确认在线删除，你会看到单独的警告。';
+
+  @override
+  String get settingsDeleteDialogBulletSubscription =>
+      '• 如果有有效订阅，你还必须单独在 App Store / Play 中取消订阅。';
+
+  @override
+  String get settingsDeleteDialogBulletIrreversible => '• 此操作无法撤销。';
+
+  @override
+  String get settingsDeleteConfirmPrompt => '请在下方输入“DELETE”以确认：';
+
+  @override
+  String get settingsCancelButton => '取消';
+
+  @override
+  String get settingsDeleteAccountButton => '删除我的账户';
+
+  @override
+  String get settingsRemoteDeletionUnconfirmedTitle => '尚未确认在线账户删除';
+
+  @override
+  String get settingsRemoteDeletionUnconfirmedBody =>
+      '此设备上的数据已清除。我们无法确认在线账户及云端数据已删除，它们可能仍然存在。请重新登录以请求删除，或通过隐私政策中的联系方式联系支持。';
+
+  @override
+  String get settingsAccountDeletedSnack => '你的账户已删除。正在退出登录…';
+
+  @override
+  String settingsAccountDeleteFailedSnack(Object error) {
+    return '无法删除账户：$error';
+  }
+
+  @override
+  String get settingsHouseholdCreateDialogTitle => '创建家庭';
+
+  @override
+  String get settingsHouseholdCreateDialogHint => '家';
+
+  @override
+  String get settingsHouseholdJoinDialogTitle => '通过代码加入';
+
+  @override
+  String get settingsHouseholdJoinedSnack => '你已加入家庭。';
+
+  @override
+  String get settingsHouseholdOfflineSnack => '如需共享家庭，请先创建账户：设置 → 账户。';
+
+  @override
+  String get settingsDialogDismissButton => '关闭';
+
+  @override
+  String get settingsDialogConfirmButton => '确定';
+
+  @override
+  String get settingsHouseholdEmptyHero => '家庭。';
+
+  @override
+  String get settingsHouseholdEmptyLabel => '尚未加入家庭';
+
+  @override
+  String get settingsHouseholdEmptyQuote => '“创建家庭，让伴侣、孩子或访客与你共享你所选的领域。”';
+
+  @override
+  String get settingsHouseholdCreateButton => '创建家庭';
+
+  @override
+  String get settingsHouseholdJoinButton => '通过代码加入';
+
+  @override
+  String settingsHouseholdDetailHero(Object name) {
+    return '家庭：$name。';
+  }
+
+  @override
+  String settingsHouseholdMembersShares(Object count) {
+    return '$count 位成员 · 5 项共享';
+  }
+
+  @override
+  String get settingsHouseholdFooterPreview =>
+      '你的选择已保存，但尚未共享任何内容：跨成员共享尚未启用。功能上线时，在任何内容离开设备前，会明确告知你哪些内容将变得可见。';
+
+  @override
+  String get settingsHouseholdUnavailable =>
+      '家庭共享目前不可用：此设备无法连接家庭服务。未保存或共享任何内容，你的个人数据未受影响。';
+
+  @override
+  String get settingsHouseholdFooter =>
+      '共享是实时的；一位成员创建的记录会立即向所有人显示。所有者始终可以访问全部数据。';
+
+  @override
+  String get settingsHouseholdSelf => '你';
+
+  @override
+  String get settingsHouseholdRoleOwnerQuoted => '“所有者”';
+
+  @override
+  String settingsHouseholdMemberSince(Object date) {
+    return '成员\n$date';
+  }
+
+  @override
+  String settingsHouseholdRoleQuoted(Object role) {
+    return '“$role”';
+  }
+
+  @override
+  String get settingsHouseholdRoleOwner => '所有者';
+
+  @override
+  String get settingsHouseholdRolePartner => '伴侣';
+
+  @override
+  String get settingsHouseholdRoleGuest => '访客';
+
+  @override
+  String get settingsHouseholdShareLevelFull => '完全访问';
+
+  @override
+  String get settingsHouseholdShareLevelReadOnly => '只读';
+
+  @override
+  String get settingsHouseholdShareNotShared => '不共享';
+
+  @override
+  String get settingsDomainFinance => '财务';
+
+  @override
+  String get settingsDomainLife => '生活';
+
+  @override
+  String get settingsDomainHealth => '健康';
+
+  @override
+  String get settingsDomainVehicle => '车辆';
+
+  @override
+  String get settingsDomainCalendar => '日历';
+
+  @override
+  String get settingsDomainEducation => '学习';
+
+  @override
+  String get settingsHouseholdGenerateInviteLoading => '正在生成邀请码…';
+
+  @override
+  String get settingsHouseholdGenerateInvite => '生成邀请码';
+
+  @override
+  String get settingsHouseholdInviteHintQuote =>
+      '“代码在 72 小时内有效。新成员只能看到你授权的内容。”';
+
+  @override
+  String get settingsHouseholdShareCodeQuote => '“分享此代码，有一人加入后即失效。”';
+
+  @override
+  String get settingsHouseholdCodeValid72h => '72 小时内有效';
+
+  @override
+  String get settingsHouseholdCopyButton => '复制';
+
+  @override
+  String get settingsHouseholdShareButton => '分享';
+
+  @override
+  String get settingsMemoryHero => 'AI 记住的信息。';
+
+  @override
+  String settingsMemoryFactsCount(Object count) {
+    return '已保存 $count 条信息';
+  }
+
+  @override
+  String get settingsMemoryComposerHint => '添加新信息…';
+
+  @override
+  String get settingsMemorySaveUnconfirmed => '无法确认保存是否成功。你的输入仍然保留。';
+
+  @override
+  String get settingsMemoryDeleteUnconfirmed => '无法确认删除是否成功。';
+
+  @override
+  String get settingsMemoryAddPreviewAi => '我会在设备上对此分类，并将备注与相应的置信度分数一起保存。';
+
+  @override
+  String get settingsMemoryAddPreviewNoAi => '设备端 AI 尚未就绪。我会按原文保存，不添加分类。';
+
+  @override
+  String settingsMemoryFilterAll(Object count) {
+    return '全部 · $count';
+  }
+
+  @override
+  String settingsMemoryFilterHealth(Object count) {
+    return '健康 · $count';
+  }
+
+  @override
+  String settingsMemoryFilterFinance(Object count) {
+    return '财务 · $count';
+  }
+
+  @override
+  String settingsMemoryFilterEducation(Object count) {
+    return '教育 · $count';
+  }
+
+  @override
+  String settingsMemoryFilterLife(Object count) {
+    return '生活 · $count';
+  }
+
+  @override
+  String settingsMemoryFilterVehicle(Object count) {
+    return '车辆 · $count';
+  }
+
+  @override
+  String get settingsMemoryFooter => '这里是你保存的备注，可在此添加或移除。';
+
+  @override
+  String get settingsMentorSaveButton => '选择风格';
+
+  @override
+  String get settingsMentorSectionLabel => '导师风格';
+
+  @override
+  String get settingsMentorIntroQuote => '选择一种语气。下方示例展示了各自的风格。';
+
+  @override
+  String get settingsMentorPersonaCalmName => '温和教练';
+
+  @override
+  String get settingsMentorPersonaToughName => '严格教练';
+
+  @override
+  String get settingsMentorPersonaStoicName => '斯多葛智者';
+
+  @override
+  String get settingsMentorFooter => '点按风格即可选择，可在此更改。';
+
+  @override
+  String get settingsProfileAppBarTitle => '个人资料';
+
+  @override
+  String get settingsProfileSectionPersonal => '个人信息';
+
+  @override
+  String get settingsProfileFieldFullName => '姓名';
+
+  @override
+  String get settingsProfileFieldEmail => '电子邮箱';
+
+  @override
+  String get settingsProfileFieldBirthDate => '出生日期';
+
+  @override
+  String get settingsProfileFieldGender => '性别';
+
+  @override
+  String get settingsProfileFieldHeight => '身高（cm）';
+
+  @override
+  String get settingsProfileFieldWeight => '体重（kg）';
+
+  @override
+  String get settingsProfileGenderMale => '男';
+
+  @override
+  String get settingsProfileGenderFemale => '女';
+
+  @override
+  String get settingsProfileGenderOther => '其他';
+
+  @override
+  String get settingsProfileFieldBloodType => '血型';
+
+  @override
+  String get settingsProfileFieldChronicDiseases => '慢性疾病';
+
+  @override
+  String get settingsProfileFieldAllergies => '过敏';
+
+  @override
+  String get settingsProfileAllergiesHint => '用逗号分隔';
+
+  @override
+  String get settingsProfileSectionGoals => '目标';
+
+  @override
+  String get settingsProfileGoalDailyCalories => '每日热量';
+
+  @override
+  String get settingsProfileGoalDailyWater => '每日饮水';
+
+  @override
+  String get settingsProfileGoalSleep => '睡眠目标';
+
+  @override
+  String get settingsProfileGoalWeeklyExercise => '每周运动';
+
+  @override
+  String get settingsProfileGoalMonthlySavings => '每月储蓄';
+
+  @override
+  String get settingsProfileGoalYearlyReading => '年度阅读';
+
+  @override
+  String get settingsProfileUnitHours => '小时';
+
+  @override
+  String get settingsProfileUnitDays => '天';
+
+  @override
+  String get settingsProfileUnitBooks => '本书';
+
+  @override
+  String get settingsProfileSectionPreferences => '偏好设置';
+
+  @override
+  String get settingsProfileFieldLanguage => '语言';
+
+  @override
+  String get settingsProfileFieldTheme => '主题';
+
+  @override
+  String get settingsProfileUpdateButton => '更新资料';
+
+  @override
+  String get settingsProfileUpdatedSnack => '资料已更新';
+
+  @override
+  String get todayDomainFinance => '财务';
+
+  @override
+  String get todayDomainEducation => '学习';
+
+  @override
+  String get todayDomainLife => '生活';
+
+  @override
+  String get todayDomainVehicle => '车辆';
+
+  @override
+  String get todayGreetingMorning => '早上好';
+
+  @override
+  String get todayGreetingAfternoon => '下午好';
+
+  @override
+  String get todayGreetingEvening => '晚上好';
+
+  @override
+  String get todayGreetingNight => '晚安';
+
+  @override
+  String todayStreakDays(Object days) {
+    return '$days 天';
+  }
+
+  @override
+  String get todaySectionQuickAdd => '快速添加';
+
+  @override
+  String get todayQuickChipWeight => '+ 体重';
+
+  @override
+  String get todayQuickChipMeal => '+ 餐食';
+
+  @override
+  String get todayQuickChipTransaction => '+ 交易';
+
+  @override
+  String get todayQuickChipPomodoro => '+ 番茄钟';
+
+  @override
+  String get todayQuickChipMood => '+ 心情';
+
+  @override
+  String get todayQuickChipKm => '+ km';
+
+  @override
+  String get todaySectionJournal => '日记';
+
+  @override
+  String get todayJournalHint => '今天有什么心事？';
+
+  @override
+  String get todayJournalSave => '保存 →';
+
+  @override
+  String get todayJournalDefaultTitle => '日记';
+
+  @override
+  String get todayMonthJanuary => '1 月';
+
+  @override
+  String get todayMonthFebruary => '2 月';
+
+  @override
+  String get todayMonthMarch => '3 月';
+
+  @override
+  String get todayMonthApril => '4 月';
+
+  @override
+  String get todayMonthMay => '5 月';
+
+  @override
+  String get todayMonthJune => '6 月';
+
+  @override
+  String get todayMonthJuly => '7 月';
+
+  @override
+  String get todayMonthAugust => '8 月';
+
+  @override
+  String get todayMonthSeptember => '9 月';
+
+  @override
+  String get todayMonthOctober => '10 月';
+
+  @override
+  String get todayMonthNovember => '11 月';
+
+  @override
+  String get todayMonthDecember => '12 月';
+
+  @override
+  String get todayWeekdayMonday => '星期一';
+
+  @override
+  String get todayWeekdayTuesday => '星期二';
+
+  @override
+  String get todayWeekdayWednesday => '星期三';
+
+  @override
+  String get todayWeekdayThursday => '星期四';
+
+  @override
+  String get todayWeekdayFriday => '星期五';
+
+  @override
+  String get todayWeekdaySaturday => '星期六';
+
+  @override
+  String get todayWeekdaySunday => '星期日';
+
+  @override
+  String get todayWeekdayShortMon => '周一';
+
+  @override
+  String get todayWeekdayShortTue => '周二';
+
+  @override
+  String get todayWeekdayShortWed => '周三';
+
+  @override
+  String get todayWeekdayShortThu => '周四';
+
+  @override
+  String get todayWeekdayShortFri => '周五';
+
+  @override
+  String get todayWeekdayShortSat => '周六';
+
+  @override
+  String get todayWeekdayShortSun => '周日';
+
+  @override
+  String get todayTabToday => '今天';
+
+  @override
+  String get todayTabAreas => '领域';
+
+  @override
+  String get todayTabInsights => '洞察';
+
+  @override
+  String get todayTabMe => '我';
+
+  @override
+  String get todayHowComputedHeader => '计算方式';
+
+  @override
+  String get todaySleepTitle => '睡眠';
+
+  @override
+  String get todaySleepManualEntryHeader => '手动记录睡眠';
+
+  @override
+  String get todaySleepBedtime => '就寝时间';
+
+  @override
+  String get todaySleepWaketime => '起床时间';
+
+  @override
+  String get todaySleepSol => '入睡潜伏期（SOL）';
+
+  @override
+  String get todaySleepWaso => '夜间清醒时间（WASO）';
+
+  @override
+  String todayMinutesShort(Object count) {
+    return '$count 分钟';
+  }
+
+  @override
+  String get todaySleepSave => '保存睡眠数据';
+
+  @override
+  String get todaySaved => '已保存';
+
+  @override
+  String get todaySectionLast7Days => '最近 7 天';
+
+  @override
+  String get todayStressTitle => '压力';
+
+  @override
+  String get todayStressFactorBreakdownHeader => '因素明细';
+
+  @override
+  String get todayStressManualInputsHeader => '手动输入（可选）';
+
+  @override
+  String get todayStressInputRmssd => 'HRV RMSSD（ms）';
+
+  @override
+  String get todayStressInputRestingHr => '静息心率（bpm）';
+
+  @override
+  String get todayStressInputNasaTlx => 'NASA-TLX（0–100）';
+
+  @override
+  String get todayStressSave => '保存压力评分';
+
+  @override
+  String get todayStressFactorDefaultSuffix => '（默认）';
+
+  @override
+  String get todayDietTitle => '营养';
+
+  @override
+  String todayDietRemainingKcal(Object kcal) {
+    return '还剩 $kcal kcal';
+  }
+
+  @override
+  String get todayDietCustomFoodHeader => '添加自定义食物';
+
+  @override
+  String get todayDietFoodNameHint => '食物名称';
+
+  @override
+  String get todayAddButton => '添加';
+
+  @override
+  String get todayHydrationGoalTitle => '每日饮水目标';
+
+  @override
+  String get todayHydrationTitle => '补水';
+
+  @override
+  String get todaySectionQuickAddShort => '快速添加';
+
+  @override
+  String get todayHydrationCustomMlHint => '自定义 ml';
+
+  @override
+  String get todayHydrationTodaysLogHeader => '今日记录';
+
+  @override
+  String todayHydrationRecordCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条记录',
+      one: '1 条记录',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get todayHydrationEmpty => '暂无记录。';
+
+  @override
+  String get todayMedsTitle => '药物与补充剂';
+
+  @override
+  String todayMedsTakenCount(Object taken, Object total) {
+    return '已服用 $taken / $total';
+  }
+
+  @override
+  String todayMedsRemainingCount(Object count) {
+    return '还剩 $count';
+  }
+
+  @override
+  String get todayMedsGroupMeds => '药物';
+
+  @override
+  String get todayMedsGroupSupplements => '补充剂';
+
+  @override
+  String todayMedsMissingHeader(Object count) {
+    return '今日漏服（$count）';
+  }
+
+  @override
+  String get todayMedsTaken => '已服用';
+
+  @override
+  String get todayMedsTapToTake => '点按以标记服用';
+
+  @override
+  String get todayMoodTitle => '心情追踪';
+
+  @override
+  String get todayMoodEnergyLevel => '精力水平';
+
+  @override
+  String get todayMoodAnxietyLevel => '焦虑程度';
+
+  @override
+  String get todayMoodEmotionsHeader => '情绪';
+
+  @override
+  String get todayMoodStressTriggersHeader => '压力诱因';
+
+  @override
+  String get todayMoodGratitudeHeader => '今天你感恩什么？';
+
+  @override
+  String get todayMoodGratitudeHint => '你的感恩笔记…';
+
+  @override
+  String get todayMoodJournalNoteHeader => '日记备注';
+
+  @override
+  String get todayMoodJournalNoteHint => '今天过得怎么样…';
+
+  @override
+  String get todayMoodSelectorHeader => '你今天感觉如何？';
+
+  @override
+  String get todayMoodLabelVeryBad => '很差';
+
+  @override
+  String get todayMoodLabelBad => '差';
+
+  @override
+  String get todayMoodLabelNormal => '正常';
+
+  @override
+  String get todayMoodLabelGood => '好';
+
+  @override
+  String get todayMoodLabelVeryGood => '很好';
+
+  @override
+  String get todayMoodSavedSnack => '心情已保存';
+
+  @override
+  String get todaySaveButton => '保存';
+
+  @override
+  String get todayCardioTitle => '有氧运动';
+
+  @override
+  String get todayCardioCustomMinutesHint => '自定义分钟数';
+
+  @override
+  String get todaySaveButtonAlt => '保存';
+
+  @override
+  String get todayWorkoutTitle => '锻炼';
+
+  @override
+  String get todayWorkoutRestDay => '休息日，无训练。';
+
+  @override
+  String todayWorkoutSetsCompleted(Object done, Object total) {
+    return '已完成 $done/$total 组';
+  }
+
+  @override
+  String todayWorkoutSetLabel(Object number) {
+    return '第 $number 组';
+  }
+
+  @override
+  String todayWorkoutRepsLabel(Object count) {
+    return '$count 次';
+  }
+
+  @override
+  String get todayStretchTitle => '拉伸与活动度';
+
+  @override
+  String get todayLifestyleTitle => '生活方式日记';
+
+  @override
+  String get todayLifestyleCaffeine => '咖啡因';
+
+  @override
+  String get todayLifestyleCaffeineSub => '今天的杯数';
+
+  @override
+  String get todayLifestyleAlcohol => '酒精';
+
+  @override
+  String get todayLifestyleAlcoholSub => '今天的单位数';
+
+  @override
+  String get todayLifestyleScreenTime => '屏幕时间';
+
+  @override
+  String get todayLifestyleOutdoorTime => '户外时间';
+
+  @override
+  String get todayLifestyleSocial => '社交互动';
+
+  @override
+  String get todayLifestyleSocialSub => '有意义的联系';
+
+  @override
+  String get todayLifestyleStressLevel => '压力水平';
+
+  @override
+  String get todayLifestyleStressCalm => '平静';
+
+  @override
+  String get todayLifestyleStressMax => '最高';
+
+  @override
+  String get todayLifestyleNotes => '备注';
+
+  @override
+  String get todayLifestyleNotesHint => '今天有什么值得记录的事…';
+
+  @override
+  String get todayLifestyleSave => '保存日记';
+
+  @override
+  String get todayLifestyleSavedSnack => '生活方式日记已保存';
+
+  @override
+  String authResetLinkSent(Object email) {
+    return '重置链接已发送至 $email';
+  }
+
+  @override
+  String authResetFailed(Object error) {
+    return '无法发送重置链接：$error';
+  }
+
+  @override
+  String categoriesValueWithUnit(Object unit) {
+    return '数值（$unit）';
+  }
+
+  @override
+  String educationTrackerTitle(Object title) {
+    return '教育 · $title';
+  }
+
+  @override
+  String financeBudgetOverLimit(Object percent) {
+    return '$percent% · 已超出限额';
+  }
+
+  @override
+  String lifeDashboardGoalsStreak(num habitCount, Object streak) {
+    String _temp0 = intl.Intl.pluralLogic(
+      habitCount,
+      locale: localeName,
+      other: '$habitCount 个习惯进行中 · 连续 $streak 天',
+      one: '1 个习惯进行中 · 连续 $streak 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeHabitsTodayCompleted(Object completed, Object total) {
+    return '今天已完成 $completed/$total';
+  }
+
+  @override
+  String lifeQpWeeksLeft(Object weeks) {
+    return '还剩 $weeks 周';
+  }
+
+  @override
+  String lifeQpPriority(Object priority) {
+    return '优先级 $priority';
+  }
+
+  @override
+  String lifeQpDeleteGoalConfirm(Object title) {
+    return '确定要删除目标“$title”吗？';
+  }
+
+  @override
+  String lifeBreathingRhythmCycle(Object rhythm, Object cycle, Object total) {
+    return '$rhythm · 第 $cycle/$total 轮';
+  }
+
+  @override
+  String lifeBreathingCyclesHeartbeat(Object cycle, Object total) {
+    return '第 $cycle/$total 轮';
+  }
+
+  @override
+  String lifeFreedomAgeQuote(Object age) {
+    return '“按照目前的进度，即每季度定投、储蓄率 38%，你将在 $age 岁实现财务自由。”';
+  }
+
+  @override
+  String lifeFreedomYearsSwr(Object years) {
+    return '$years 年后 · 4% 安全提取率';
+  }
+
+  @override
+  String lifeMeditationProgramStarted(Object title) {
+    return '已开始 $title 计划';
+  }
+
+  @override
+  String lifeProjectTitle(Object title) {
+    return '生活 · $title';
+  }
+
+  @override
+  String lifeVisionReadQuote(Object count) {
+    return '“你于 2025 年 12 月写下它，并在过去 4 个月里读了 3 次。仍有 $count 个段落未改动。”';
+  }
+
+  @override
+  String lifeCenterTodayEntries(Object count) {
+    return '今日记录（$count）';
+  }
+
+  @override
+  String logEditValueUnitRecords(Object value, Object unit, Object count) {
+    return '$value $unit • $count 条记录';
+  }
+
+  @override
+  String logEditRecordsCount(Object count) {
+    return '$count 条记录';
+  }
+
+  @override
+  String logEditValueLabel(Object value, Object unit) {
+    return '数值：$value $unit';
+  }
+
+  @override
+  String onboardingItemsCount(Object count) {
+    return '$count 项';
+  }
+
+  @override
+  String onboardingSetupFailedRetry(Object error) {
+    return '设置失败：$error。请重试。';
+  }
+
+  @override
+  String onboardingSetupFailed(Object error) {
+    return '设置失败：$error';
+  }
+
+  @override
+  String programsDurationDays(Object days) {
+    return '$days 天';
+  }
+
+  @override
+  String programsGraduationSummary(
+    Object programName,
+    Object completed,
+    Object total,
+    Object consistency,
+    Object missedSuffix,
+  ) {
+    return '你的“$programName”旅程已完成。你完成了 $completed/$total 天（坚持程度 $consistency%）$missedSuffix。';
+  }
+
+  @override
+  String programsGraduationMissedSuffix(Object missedDays) {
+    return ' · 你漏了 $missedDays 天';
+  }
+
+  @override
+  String programsWeeklyLetterHigh(Object week, Object days, Object program) {
+    return '第 $week 周结束了，你几乎每天都完成了（$days/7）。你正在适应“$program”的节奏，别忘了这周没做的那件事以前有多难。上周可能还觉得遥远，现在正在变成习惯。这样的节奏很棒。';
+  }
+
+  @override
+  String programsWeeklyLetterMid(Object week, Object days) {
+    return '第 $week 周，你在 $days/7 天迈出了这一步。身心正在适应，你已超过一半，这是可持续的频率。那些顺利坚持的日子有什么共同点？下周试着保留那样的环境。';
+  }
+
+  @override
+  String programsWeeklyLetterLow(Object week, Object days) {
+    return '第 $week 周完成了 $days/7 天。这并不少，总比零好。别因漏掉几天而责备自己，原因不是懒惰，而是缺少触发提示或难度过高。把一步缩小，例如用 3 分钟代替 10 分钟，下周重新开始。';
+  }
+
+  @override
+  String programsWeeklyLetterZero(Object week) {
+    return '第 $week 周结束了。目前还没养成习惯，没关系。大多数人开始时都会跌倒、站起来，再试一次。计划不会催你，随时可以从第 1 天开始。这周缺少什么？调整好再回来。';
+  }
+
+  @override
+  String routinesEveryDayAt(Object time) {
+    return '每天 $time';
+  }
+
+  @override
+  String routinesInsightTopRoutine(Object name, Object count) {
+    return '$name · 最近 30 天完成 $count 次';
+  }
+
+  @override
+  String routinesHealthSyncCompleted(Object count) {
+    return '✓ 已根据健康数据完成 $count 项例行事项。';
+  }
+
+  @override
+  String routinesCompletedToday(Object name) {
+    return '✓ 今天已完成“$name”';
+  }
+
+  @override
+  String routinesCountRegistered(Object total) {
+    return '已保存 $total 项例行事项';
+  }
+
+  @override
+  String routinesCountFromTemplate(Object base) {
+    return '$base · 来自模板或从零创建';
+  }
+
+  @override
+  String routinesCountShown(Object base, Object shown) {
+    return '$base · 显示 $shown 项';
+  }
+
+  @override
+  String routinesDeleteConfirm(Object name) {
+    return '“$name”将被删除，此操作无法撤销。';
+  }
+
+  @override
+  String routinesReminderAt(Object time) {
+    return '提醒 $time';
+  }
+
+  @override
+  String routinesUpdatedSnack(Object name) {
+    return '✓ “$name”已更新';
+  }
+
+  @override
+  String routinesCreatedSnack(Object name) {
+    return '✓ 已创建例行事项“$name”';
+  }
+
+  @override
+  String routinesEndDate(Object day, Object month, Object year) {
+    return '结束日期：$day.$month.$year';
+  }
+
+  @override
+  String routinesValueCheckInTarget(Object target) {
+    return '目标：$target · 你今天完成了多少？';
+  }
+
+  @override
+  String templatesExpertDesignsTagline(Object count) {
+    return '$count 个专业设计 · 选择 → 自定义 → 使用';
+  }
+
+  @override
+  String templatesCount(Object count) {
+    return '$count 个模板';
+  }
+
+  @override
+  String templatesStepsCount(Object count) {
+    return '$count 个步骤';
+  }
+
+  @override
+  String templatesDomainTitle(Object domain) {
+    return '$domain · 模板';
+  }
+
+  @override
+  String templatesItemsCount(Object count) {
+    return '$count 项';
+  }
+
+  @override
+  String templatesCustomizeSoon(Object title) {
+    return '“$title”的自定义功能即将推出';
+  }
+
+  @override
+  String templatesNoResults(Object query) {
+    return '未找到“$query”的结果';
+  }
+
+  @override
+  String get authErrorEmailPasswordRequired => '“请填写邮箱和密码。”';
+
+  @override
+  String get authErrorPasswordPolicy => '“密码不符合安全要求。”';
+
+  @override
+  String get authConfirmEmailNotice => '“请查收邮件并确认你的账户。”';
+
+  @override
+  String get authErrorCredentialsMismatch => '“邮箱或密码不匹配。要再试一次吗？”';
+
+  @override
+  String get authForgotPasswordTitle => '重置密码';
+
+  @override
+  String get authForgotPasswordBody => '重置链接将发送到你的邮箱。';
+
+  @override
+  String get authEmailHint => '电子邮箱';
+
+  @override
+  String get authCancel => '取消';
+
+  @override
+  String get authSend => '发送';
+
+  @override
+  String get authErrorValidEmailRequired => '“请输入有效邮箱。”';
+
+  @override
+  String get authWelcomeTitle => '欢迎使用\nLifeOS。';
+
+  @override
+  String get authWelcomeSubtitle => '“你的数据属于你。”';
+
+  @override
+  String get authEmailLabel => '电子邮箱';
+
+  @override
+  String get authEmailSampleHint => 'name@example.com';
+
+  @override
+  String get authPasswordLabel => '密码';
+
+  @override
+  String get authForgotPasswordLink => '忘记密码';
+
+  @override
+  String get authPasswordMinHint => '至少 8 个字符';
+
+  @override
+  String get authErrorLabel => '错误';
+
+  @override
+  String get authCreateAccount => '创建账户';
+
+  @override
+  String get authSignIn => '登录';
+
+  @override
+  String get authLegalPrefix => '继续即表示你接受';
+
+  @override
+  String get authTermsOfUse => '使用条款';
+
+  @override
+  String get authLegalAnd => '及';
+
+  @override
+  String get authPrivacyPolicy => '隐私政策';
+
+  @override
+  String get authLegalSuffix => '。';
+
+  @override
+  String get authSignInTab => '登录';
+
+  @override
+  String get authSignUpTab => '注册';
+
+  @override
+  String get routinesDeleteConfirmTitle => '删除例行事项？';
+
+  @override
+  String get routinesDeleteCancel => '取消';
+
+  @override
+  String get routinesDeleteConfirmButton => '删除';
+
+  @override
+  String routinesCompletedSnack(Object name) {
+    return '✓ 今天已完成“$name”';
+  }
+
+  @override
+  String routinesDeletedSnack(Object name) {
+    return '“$name”已删除';
+  }
+
+  @override
+  String routinesTodayCompletedSnack(Object name) {
+    return '✓ “$name”已完成';
+  }
+
+  @override
+  String get routineReminderChannelName => '例行事项提醒';
+
+  @override
+  String get routineReminderChannelDesc => '你的例行事项每日提醒';
+
+  @override
+  String get routineReminderBodyCalm => '温柔提醒：你的例行事项在等你，准备好时再开始。';
+
+  @override
+  String get routineReminderBodyTough => '别找借口。现在就完成今天的例行事项。';
+
+  @override
+  String get routineReminderBodyStoic => '你能掌控的事：这项例行事项。用心完成它。';
+
+  @override
+  String get routineReminderActionDone => '完成';
+
+  @override
+  String get logEditTopBarLabel => '记录 · 编辑';
+
+  @override
+  String get logEditTitle => '每日记录';
+
+  @override
+  String get logEditSearchHint => '搜索分类';
+
+  @override
+  String get logEditNoValueYet => '暂无数值';
+
+  @override
+  String get logEditNoRecordsYet => '暂无记录';
+
+  @override
+  String get logEditSaveButton => '保存';
+
+  @override
+  String get logEditCancelButton => '取消';
+
+  @override
+  String get logEditTextLabel => '文本';
+
+  @override
+  String get lifeMilestoneCancelButton => '取消';
+
+  @override
+  String get lifeMilestoneAddButton => '添加';
+
+  @override
+  String get healthBodyLastMeasurementMeta => '最近测量 · 今天早上 07:14';
+
+  @override
+  String get healthVitalsLastUpdatedMeta => '最近更新 · 04:18 · APPLE WATCH';
+
+  @override
+  String get healthBloodworkValueLabel => '数值';
+
+  @override
+  String get healthBloodworkSaveButton => '保存';
+
+  @override
+  String get financeBudgetMonthHeader => '本月 · 4 月';
+
+  @override
+  String get financeSubsRoleTagFinance => '财务';
+
+  @override
+  String get financeSubsSectionActive => '使用中 · 5';
+
+  @override
+  String get financeSubsSectionUnused => '未使用 · 2';
+
+  @override
+  String get onboardingFlowLifeAppBarTitle => '生活设置';
+
+  @override
+  String get onboardingFlowSkip => '跳过';
+
+  @override
+  String get onboardingFlowNext => '下一步';
+
+  @override
+  String get onboardingFlowBuilding => '正在构建…';
+
+  @override
+  String get onboardingFlowLifeIdentityTitle => '你想成为怎样的人？';
+
+  @override
+  String get onboardingFlowLifeIdentitySubtitle => '描述你努力想成为的那个人。';
+
+  @override
+  String get onboardingFlowLifeIdentityHint => '例如：一个自律、经济独立、按自己的方式生活的创作者。';
+
+  @override
+  String get onboardingFlowLifeIdentityTagsLabel => '身份标签';
+
+  @override
+  String get onboardingFlowLifeDomainTitle => '生活优先事项';
+
+  @override
+  String get onboardingFlowLifeDomainSubtitle => '评估各领域对你的重要程度（1–5）。';
+
+  @override
+  String get onboardingFlowLifeDomainHealth => '健康';
+
+  @override
+  String get onboardingFlowLifeDomainFinance => '财务';
+
+  @override
+  String get onboardingFlowLifeDomainEducation => '学习';
+
+  @override
+  String get onboardingFlowLifeDomainRelationships => '人际关系';
+
+  @override
+  String get onboardingFlowLifeDomainMindset => '心态';
+
+  @override
+  String get onboardingFlowLifeDomainFreedom => '自由';
+
+  @override
+  String get onboardingFlowLifeVisionTitle => '长期愿景';
+
+  @override
+  String get onboardingFlowLifeVisionSubtitle => '添加不同时间跨度的目标。';
+
+  @override
+  String get onboardingFlowLifeAddGoal => '添加目标';
+
+  @override
+  String get onboardingFlowLifeGoalHorizonLabel => '期限';
+
+  @override
+  String get onboardingFlowLifeGoalTitleLabel => '标题';
+
+  @override
+  String get onboardingFlowLifeGoalTargetLabel => '可衡量的目标';
+
+  @override
+  String get onboardingFlowLifeGoalTargetHint => '例如：净资产 10 万美元';
+
+  @override
+  String get onboardingFlowCancel => '取消';
+
+  @override
+  String get onboardingFlowAdd => '添加';
+
+  @override
+  String get onboardingFlowLifeDirectionTitle => '战略方向';
+
+  @override
+  String get onboardingFlowLifeDirectionSubtitle => '今年什么在引导你的决策？';
+
+  @override
+  String get onboardingFlowLifePrimaryFocusLabel => '今年的主要重点';
+
+  @override
+  String get onboardingFlowLifePrimaryFocusHint => '例如：通过创业实现经济独立';
+
+  @override
+  String get onboardingFlowLifeChangeLabel => '必须改变的事';
+
+  @override
+  String get onboardingFlowLifeChangeHint => '例如：不再拖延深度工作时段';
+
+  @override
+  String get onboardingFlowLifeAlignmentTitle => '目标一致度规则';
+
+  @override
+  String get onboardingFlowLifeAlignmentSubtitle => '什么样的一天才算与目标一致？';
+
+  @override
+  String get onboardingFlowLifeAlignmentMinTask => '至少完成 1 项关键任务';
+
+  @override
+  String get onboardingFlowLifeAlignmentProductiveHours => '记录 3 小时以上的高效工作';
+
+  @override
+  String get onboardingFlowLifeAlignmentFollowRoutine => '遵循每日例行安排';
+
+  @override
+  String get onboardingFlowLifeAlignmentCustom => '自定义规则';
+
+  @override
+  String get onboardingFlowLifeFinishButton => '完成生活设置';
+
+  @override
+  String get onboardingFlowEducationAppBarTitle => '教育设置';
+
+  @override
+  String get onboardingFlowEducationFocusTitle => '当前重点';
+
+  @override
+  String get onboardingFlowEducationFocusSubtitle => '你目前最主要的教育或职业目标是什么？';
+
+  @override
+  String get onboardingFlowEducationFocusUniversity => '大学';
+
+  @override
+  String get onboardingFlowEducationFocusExam => '考试';
+
+  @override
+  String get onboardingFlowEducationFocusCareerSwitch => '转行';
+
+  @override
+  String get onboardingFlowEducationFocusSkillBuilding => '技能培养';
+
+  @override
+  String get onboardingFlowEducationInterestTagsLabel => '兴趣标签';
+
+  @override
+  String get onboardingFlowEducationWeeklyTarget => '每周目标';
+
+  @override
+  String get onboardingFlowEducationItemsTitle => '学习主题';
+
+  @override
+  String get onboardingFlowEducationItemsSubtitle => '添加你正在学习的课程、阅读的书籍或进行的项目。';
+
+  @override
+  String get onboardingFlowEducationAddItem => '添加主题';
+
+  @override
+  String get onboardingFlowEducationAddItemHint => '例如：微积分 101、Python 训练营';
+
+  @override
+  String get onboardingFlowEducationAvailabilityTitle => '每周可用时间';
+
+  @override
+  String get onboardingFlowEducationAvailabilitySubtitle => '哪些天可以学习？';
+
+  @override
+  String get onboardingFlowDayMonday => '星期一';
+
+  @override
+  String get onboardingFlowDayTuesday => '星期二';
+
+  @override
+  String get onboardingFlowDayWednesday => '星期三';
+
+  @override
+  String get onboardingFlowDayThursday => '星期四';
+
+  @override
+  String get onboardingFlowDayFriday => '星期五';
+
+  @override
+  String get onboardingFlowDaySaturday => '星期六';
+
+  @override
+  String get onboardingFlowDaySunday => '星期日';
+
+  @override
+  String get onboardingFlowEducationScheduleTitle => '日程构建器';
+
+  @override
+  String get onboardingFlowEducationScheduleSubtitle => '我们已将每周分钟数平均分配，可按需要调整。';
+
+  @override
+  String get onboardingFlowEducationScheduleEmpty => '尚未创建日程。';
+
+  @override
+  String get onboardingFlowEducationReviewTitle => '检查并创建';
+
+  @override
+  String get onboardingFlowEducationReviewSubtitle => '你的学习环境已准备就绪。';
+
+  @override
+  String get onboardingFlowEducationReviewFocusLabel => '重点';
+
+  @override
+  String get onboardingFlowEducationReviewActiveItems => '进行中的主题';
+
+  @override
+  String get onboardingFlowEducationFinishButton => '完成设置';
+
+  @override
+  String get onboardingFlowFinanceAssetValueLabel => '当前价值（\$）';
+
+  @override
+  String get templatesLibraryTitle => '模板库';
+
+  @override
+  String templatesLibraryDomainHeader(Object domain) {
+    return '模板 · $domain';
+  }
+
+  @override
+  String get templatesScratchRoutine => '从零创建例行事项';
+
+  @override
+  String get templatesReadyHeading => '现成模板';
+
+  @override
+  String get templatesRecommendCta => '不知道从哪里开始？让我推荐一个有科学依据的起点。';
+
+  @override
+  String get templatesSearchHint => '搜索模板…';
+
+  @override
+  String get templatesDomainAll => '全部';
+
+  @override
+  String get templatesNoMatch => '没有匹配的模板';
+
+  @override
+  String get templatesNotFoundTitle => '未找到模板';
+
+  @override
+  String get templatesNotFoundHeading => '此模板不存在';
+
+  @override
+  String templatesIdLabel(Object id) {
+    return 'ID：$id';
+  }
+
+  @override
+  String get templatesSectionDescription => '说明';
+
+  @override
+  String get templatesSectionWhy => '为什么选它？';
+
+  @override
+  String get templatesSectionContents => '内容';
+
+  @override
+  String get templatesSectionEvidence => '科学依据';
+
+  @override
+  String get templatesUseCta => '使用此模板';
+
+  @override
+  String get templatesCustomizeFirst => '先自定义';
+
+  @override
+  String get templatesStartStepByStep => '逐步开始';
+
+  @override
+  String templatesSaveFailed(Object error) {
+    return '无法保存例行事项：$error';
+  }
+
+  @override
+  String templatesAddedToList(Object title) {
+    return '✓ “$title”已添加到例行事项列表';
+  }
+
+  @override
+  String get templatesPlayerTitle => '逐步进行';
+
+  @override
+  String get templatesNoSteps => '此模板没有步骤';
+
+  @override
+  String templatesPlayerProgress(Object title, Object current, Object total) {
+    return '$title · $current/$total';
+  }
+
+  @override
+  String templatesStepNumber(Object number) {
+    return '第 $number 步';
+  }
+
+  @override
+  String get templatesBack => '返回';
+
+  @override
+  String get templatesFinishAddRoutine => '完成并添加到例行事项';
+
+  @override
+  String get templatesNextStep => '下一步';
+
+  @override
+  String templatesAddFailed(Object error) {
+    return '无法添加：$error';
+  }
+
+  @override
+  String get templatesUniversalTitle => '书库';
+
+  @override
+  String get templatesUniversalSearchHint => '搜索模板、面板、方案…';
+
+  @override
+  String get templatesUniversalEmptyCategory => '此分类暂无内容';
+
+  @override
+  String get categoriesTitle => '分类';
+
+  @override
+  String get categoriesArchive => '归档';
+
+  @override
+  String get categoriesEmptyTitle => '暂无分类';
+
+  @override
+  String get categoriesEmptyMessage => '添加第一个分类以开始。';
+
+  @override
+  String get categoriesSearchHint => '搜索分类';
+
+  @override
+  String get categoriesNoMatchTitle => '没有匹配项';
+
+  @override
+  String get categoriesNoMatchMessage => '请尝试其他搜索词。';
+
+  @override
+  String get categoriesInactive => '未启用';
+
+  @override
+  String get categoriesBuiltIn => '内置';
+
+  @override
+  String get categoriesUnarchived => '分类已取消归档';
+
+  @override
+  String get categoriesArchived => '分类已归档';
+
+  @override
+  String get categoriesActionFailed => '操作失败';
+
+  @override
+  String get categoriesLoadFailedTitle => '无法加载分类';
+
+  @override
+  String get categoriesTryAgain => '请重试。';
+
+  @override
+  String get categoriesNewCategory => '新建分类';
+
+  @override
+  String get categoriesFieldTitle => '标题';
+
+  @override
+  String get categoriesFieldType => '类型';
+
+  @override
+  String get categoriesTypeBoolean => '布尔值（完成 / 未完成）';
+
+  @override
+  String get categoriesTypeNumeric => '数值（kg、分钟、₺、次数）';
+
+  @override
+  String get categoriesTypeText => '文本';
+
+  @override
+  String get categoriesTypeScale => '量表（1–10、0–5）';
+
+  @override
+  String get categoriesFieldUnit => '单位';
+
+  @override
+  String get categoriesFieldMin => '最低';
+
+  @override
+  String get categoriesFieldMax => '最高';
+
+  @override
+  String get categoriesFieldColor => '颜色';
+
+  @override
+  String get categoriesFieldIcon => '图标';
+
+  @override
+  String get categoriesCancel => '取消';
+
+  @override
+  String get categoriesCreate => '创建';
+
+  @override
+  String get categoriesNameRequired => '请填写名称';
+
+  @override
+  String get categoriesNameTaken => '名称已被使用';
+
+  @override
+  String get categoriesCreated => '分类已创建';
+
+  @override
+  String get categoriesCreateFailed => '无法创建分类';
+
+  @override
+  String get categoriesTypeShortBoolean => '布尔值';
+
+  @override
+  String get categoriesTypeShortScale => '量表';
+
+  @override
+  String get categoriesTypeShortNumeric => '数值';
+
+  @override
+  String get categoriesDetailFallback => '分类';
+
+  @override
+  String get categoriesNotFound => '未找到分类';
+
+  @override
+  String categoriesDetailHeader(Object title) {
+    return '分类 · $title';
+  }
+
+  @override
+  String get categoriesSectionDetails => '详情';
+
+  @override
+  String get categoriesActive => '进行中';
+
+  @override
+  String get categoriesSave => '保存';
+
+  @override
+  String get categoriesSectionLogs => '记录条目';
+
+  @override
+  String get categoriesNoEntries => '暂无条目。';
+
+  @override
+  String get categoriesSectionPlans => '计划';
+
+  @override
+  String get categoriesAddPlan => '添加计划';
+
+  @override
+  String get categoriesNoPlans => '暂无计划。';
+
+  @override
+  String get categoriesYes => '是';
+
+  @override
+  String get categoriesNo => '否';
+
+  @override
+  String categoriesSourceLabel(Object source) {
+    return '来源：$source';
+  }
+
+  @override
+  String get categoriesFilterAll => '全部';
+
+  @override
+  String get categoriesCadenceDaily => '每日';
+
+  @override
+  String get categoriesCadenceWeekly => '每周';
+
+  @override
+  String get categoriesCadenceMonthly => '每月';
+
+  @override
+  String get categoriesCadenceYearly => '每年';
+
+  @override
+  String get categoriesFilterWithNotes => '含备注';
+
+  @override
+  String get categoriesFilterRecent => '最近';
+
+  @override
+  String get categoriesFilter7d => '7 天';
+
+  @override
+  String get categoriesFilter30d => '30 天';
+
+  @override
+  String get categoriesFilter90d => '90 天';
+
+  @override
+  String get categoriesSummaryCount => '条目';
+
+  @override
+  String get categoriesSummaryTotal => '总计';
+
+  @override
+  String get categoriesSummaryAvg => '平均';
+
+  @override
+  String get categoriesNewEntry => '新建条目';
+
+  @override
+  String get categoriesEditEntry => '编辑条目';
+
+  @override
+  String get categoriesPickDate => '选择日期';
+
+  @override
+  String get categoriesCompleted => '已完成';
+
+  @override
+  String get categoriesFieldNote => '备注';
+
+  @override
+  String get categoriesFieldSource => '来源';
+
+  @override
+  String get categoriesDeleteConfirmTitle => '删除分类？';
+
+  @override
+  String get categoriesDeleteConfirmBody => '此分类下的全部条目将被删除。';
+
+  @override
+  String get categoriesDelete => '删除';
+
+  @override
+  String get categoriesNewPlan => '新建计划';
+
+  @override
+  String get categoriesEditPlan => '编辑计划';
+
+  @override
+  String get categoriesFieldCadence => '频率';
+
+  @override
+  String get categoriesFieldDetailOptional => '详情（可选）';
+
+  @override
+  String get categoriesDeletePlanTitle => '删除计划？';
+
+  @override
+  String get categoriesDeletePlanBody => '此计划将被永久删除。';
+
+  @override
+  String onboardingStepOf(Object step, Object total) {
+    return '第 $step / $total 步';
+  }
+
+  @override
+  String get onboardingBack => '返回';
+
+  @override
+  String get onboardingContinue => '继续';
+
+  @override
+  String get onboardingInitialize => '初始化 LifeOS';
+
+  @override
+  String get onboardingOptionalSuffix => '（可选）';
+
+  @override
+  String get onboardingStepActorTitle => '主角';
+
+  @override
+  String get onboardingStepActorSubtitle => '你的身体指标是 LifeOS 计算各项指标的基础。';
+
+  @override
+  String get onboardingGenderLabel => '性别';
+
+  @override
+  String get onboardingGenderMale => '男';
+
+  @override
+  String get onboardingGenderFemale => '女';
+
+  @override
+  String get onboardingAgeLabel => '年龄';
+
+  @override
+  String get onboardingUnitYears => '岁';
+
+  @override
+  String get onboardingHeightLabel => '身高';
+
+  @override
+  String get onboardingUnitCm => 'cm';
+
+  @override
+  String get onboardingUnitFt => 'ft';
+
+  @override
+  String get onboardingWeightLabel => '体重';
+
+  @override
+  String get onboardingUnitKg => 'kg';
+
+  @override
+  String get onboardingUnitLb => 'lb';
+
+  @override
+  String get onboardingStepEngineTitle => '引擎';
+
+  @override
+  String get onboardingStepEngineSubtitle =>
+      '现患疾病、药物和补充剂，用于让 AI 建议更安全、更符合个人情况。';
+
+  @override
+  String get onboardingConditionsLabel => '疾病';
+
+  @override
+  String get onboardingConditionsHint => '例如：哮喘、高血压';
+
+  @override
+  String get onboardingMedicationsLabel => '正在使用的药物';
+
+  @override
+  String get onboardingMedicationNamePlaceholder => '药物名称';
+
+  @override
+  String get onboardingMedicationDosePlaceholder => '剂量（例如：10 mg）';
+
+  @override
+  String get onboardingMedicationFreqPlaceholder => '频率（例如：每天 1 次）';
+
+  @override
+  String get onboardingSupplementsLabel => '补充剂';
+
+  @override
+  String get onboardingSupplementNamePlaceholder => '补充剂名称';
+
+  @override
+  String get onboardingSupplementDosePlaceholder => '剂量（例如：1000 IU）';
+
+  @override
+  String get onboardingSupplementFreqPlaceholder => '频率（例如：每天）';
+
+  @override
+  String get onboardingAllergiesLabel => '过敏';
+
+  @override
+  String get onboardingAllergiesHint => '例如：花生、青霉素';
+
+  @override
+  String get onboardingStepMotionTitle => '运动';
+
+  @override
+  String get onboardingStepMotionSubtitle => '设定活动基线，以及能稳定训练的日期。';
+
+  @override
+  String get onboardingActivityLevelLabel => '活动水平';
+
+  @override
+  String get onboardingActivitySedentary => '久坐';
+
+  @override
+  String get onboardingActivitySedentaryDesc => '办公工作，大部分时间坐着。';
+
+  @override
+  String get onboardingActivityLight => '轻度活跃';
+
+  @override
+  String get onboardingActivityLightDesc => '每周 1–3 次轻度运动。';
+
+  @override
+  String get onboardingActivityModerate => '中度活跃';
+
+  @override
+  String get onboardingActivityModerateDesc => '每周 3–5 次中等强度运动。';
+
+  @override
+  String get onboardingActivityVery => '高度活跃';
+
+  @override
+  String get onboardingActivityVeryDesc => '每周 6 次以上高强度运动。';
+
+  @override
+  String get onboardingActivitySuper => '极度活跃';
+
+  @override
+  String get onboardingActivitySuperDesc => '运动员 / 体力工作者。';
+
+  @override
+  String get onboardingWorkoutDaysLabel => '训练日期';
+
+  @override
+  String get onboardingDayMon => '一';
+
+  @override
+  String get onboardingDayTue => '二';
+
+  @override
+  String get onboardingDayWed => '三';
+
+  @override
+  String get onboardingDayThu => '四';
+
+  @override
+  String get onboardingDayFri => '五';
+
+  @override
+  String get onboardingDaySat => '六';
+
+  @override
+  String get onboardingDaySun => '日';
+
+  @override
+  String get onboardingStepRechargeTitle => '充电';
+
+  @override
+  String get onboardingStepRechargeSubtitle => '优质睡眠是其他所有指标的基础。';
+
+  @override
+  String get onboardingSleepTargetLabel => '目标睡眠时长';
+
+  @override
+  String get onboardingUnitHours => '小时';
+
+  @override
+  String get onboardingScheduleLabel => '日程';
+
+  @override
+  String get onboardingBedtimeLabel => '就寝时间';
+
+  @override
+  String get onboardingWakeUpLabel => '起床';
+
+  @override
+  String get onboardingStepNorthStarTitle => '北极星';
+
+  @override
+  String get onboardingStepNorthStarSubtitle => '选择方向，剩下的交给我们计算。';
+
+  @override
+  String get onboardingGoalLose => '减重';
+
+  @override
+  String get onboardingGoalLoseDesc => '持续热量缺口，同时保留瘦体重。';
+
+  @override
+  String get onboardingGoalMaintain => '保持';
+
+  @override
+  String get onboardingGoalMaintainDesc => '保持体重稳定，关注表现和恢复。';
+
+  @override
+  String get onboardingGoalGain => '增重';
+
+  @override
+  String get onboardingGoalGainDesc => '通过热量盈余促进肌肉增长。';
+
+  @override
+  String get onboardingDailyFuelLabel => '你的每日能量';
+
+  @override
+  String onboardingDailyCalories(Object calories) {
+    return '$calories kcal';
+  }
+
+  @override
+  String get onboardingBmrLabel => 'BMR';
+
+  @override
+  String get onboardingTdeeLabel => 'TDEE';
+
+  @override
+  String get onboardingProteinLabel => '蛋白质';
+
+  @override
+  String onboardingProteinGrams(Object grams) {
+    return '$grams g';
+  }
+
+  @override
+  String get resetPasswordTitle => '设置新密码';
+
+  @override
+  String get resetPasswordBody => '为你的账户输入新密码。';
+
+  @override
+  String get resetPasswordSubmit => '更新密码';
+
+  @override
+  String get resetPasswordSuccess => '密码已更新。';
+
+  @override
+  String get resetPasswordFailed => '无法更新密码，请重试。';
+
+  @override
+  String get authErrorOffline => '你处于离线状态，请检查网络后重试。';
+
+  @override
+  String get authErrorRateLimited => '尝试次数过多，请稍后重试。';
+
+  @override
+  String get authErrorEmailUnconfirmed => '请先确认邮箱再登录。';
+
+  @override
+  String get authErrorRecoveryExpired => '此重置链接已过期或已使用，请申请新链接。';
+
+  @override
+  String get authErrorSessionExpired => '会话已过期，请重新登录。';
+
+  @override
+  String get authErrorSessionChanged => '会话已更改，请打开新的重置链接以继续。';
+
+  @override
+  String get authErrorUnavailable => '无法完成此请求，请重试。';
+
+  @override
+  String get onb2HeroTitle => '洞察你整个生活的 AI。';
+
+  @override
+  String get onb2HeroQuote => '本地记录，可选云端同步。';
+
+  @override
+  String get onb2Proof1T => '本地记录';
+
+  @override
+  String get onb2Proof1D => '在设备上保存每日记录。云同步为可选功能。';
+
+  @override
+  String get onb2Proof2T => '无需账户';
+
+  @override
+  String get onb2Proof2D => '无需邮箱，从第一秒起即可完整使用。';
+
+  @override
+  String get onb2Proof3T => '经你批准的 AI';
+
+  @override
+  String get onb2Proof3D => '在线 AI 可用时，在发送前检查准确文本及具名提供方。';
+
+  @override
+  String get onb2Disclaimer => 'LifeOS 不是医疗应用，不进行诊断或治疗。展示的模式仅为相关性，不代表因果关系。';
+
+  @override
+  String get onb2DisclaimerAck => '明白了';
+
+  @override
+  String get onb2Start => '开始使用';
+
+  @override
+  String get onboardingPhoneEnough => '无需智能手表，LifeOS 可通过手机数据和手动记录完整运行。';
+
+  @override
+  String get onboardingAhaExampleTag => '洞察示例';
+
+  @override
+  String get onboardingAhaExampleInsight => '在你睡眠不足 6 小时的那些周里，支出会增加 23%。';
+
+  @override
+  String get onboardingAhaExampleSubtitle =>
+      'LifeOS 会在你选择记录的数据中寻找关联。这只是说明性示例，并非预测；发现模式需要足够的重叠数据，无法保证一定发现。';
+
+  @override
+  String get onb2IntentTitle => '你现在最想改善什么？';
+
+  @override
+  String get onb2IntentSub => '选择一项，你的数字分身从这里开始。之后随时可更改。';
+
+  @override
+  String get onb2IntentSleep => '改善睡眠';
+
+  @override
+  String get onb2IntentSleepD => '节律 + 休息';
+
+  @override
+  String get onb2IntentEnergy => '更多精力';
+
+  @override
+  String get onb2IntentEnergyD => '运动 + 营养';
+
+  @override
+  String get onb2IntentMoney => '掌控财务';
+
+  @override
+  String get onb2IntentMoneyD => '预算 + 储蓄';
+
+  @override
+  String get onb2IntentFocus => '专注与学习';
+
+  @override
+  String get onb2IntentFocusD => '深度工作';
+
+  @override
+  String get onb2IntentHabit => '坚持习惯';
+
+  @override
+  String get onb2IntentHabitD => '例行事项 + 连续记录';
+
+  @override
+  String get onb2IntentBalance => '整体平衡';
+
+  @override
+  String get onb2IntentBalanceD => '各方面兼顾';
+
+  @override
+  String get onb2SkipForNow => '暂时跳过';
+
+  @override
+  String get onb2Continue => '继续';
+
+  @override
+  String get onb2ContextTitle => '几个简单的问题。';
+
+  @override
+  String get onb2ContextSub => '复杂信息（药物、身体指标）留到首次使用相关功能时再填写。';
+
+  @override
+  String get onb2BedtimeQ => '你通常几点睡觉？';
+
+  @override
+  String get onb2BedBefore22 => '22:00 之前';
+
+  @override
+  String get onb2BedAfter01 => '01:00 之后';
+
+  @override
+  String get onb2WakeQ => '目标起床时间？';
+
+  @override
+  String get onb2WakeVariable => '不固定';
+
+  @override
+  String get onb2SleepTargetLabel => '目标睡眠';
+
+  @override
+  String get onb2SkipStep => '跳过';
+
+  @override
+  String get onb2TwinForming => '你的数字分身正在形成。';
+
+  @override
+  String get onb2TwinFormingSub => '根据你的选择，编织一个切实的起点。';
+
+  @override
+  String get onb2SeedRoutineSub => '3 个步骤 · 每天';
+
+  @override
+  String get onb2SeedTrackingT => '追踪已就绪';
+
+  @override
+  String get onb2SeedTrackingD => '快速添加和手动记录';
+
+  @override
+  String get onb2SeedInsightT => '首个洞察目标';
+
+  @override
+  String get onb2SeedInsightD => '用 5 天的数据发现首个模式';
+
+  @override
+  String get onb2Ready => '就绪';
+
+  @override
+  String get onb2RoutineSleep => '晚间放松';
+
+  @override
+  String get onb2RoutineEnergy => '晨间活力例行安排';
+
+  @override
+  String get onb2RoutineMoney => '晚间支出记录';
+
+  @override
+  String get onb2RoutineFocus => '深度专注时段';
+
+  @override
+  String get onb2RoutineHabit => '每日锚点例行安排';
+
+  @override
+  String get onb2RoutineBalance => '晚间平衡例行安排';
+
+  @override
+  String get onb2FirstTouchTitle => '今天，只需点一下。';
+
+  @override
+  String get onb2FirstTouchSub => '记录饮水，你的数字分身从这里开始学习。';
+
+  @override
+  String get onb2WaterCup => '一杯水';
+
+  @override
+  String get onb2WaterHint => '边喝边记录 · 目标 2.5 L';
+
+  @override
+  String get onb2FirstLogCelebrate => '点按“继续”时将保存所选的量。';
+
+  @override
+  String get onb2WaterRecorded => '此数量已记录，继续不会重复添加。';
+
+  @override
+  String get onb2DoLater => '稍后再做';
+
+  @override
+  String get onb2NotifTitle => '想为晚间例行事项设置提醒吗？';
+
+  @override
+  String get onb2NotifSub => '用导师的语气，每天最多 1 次，随时可关闭。';
+
+  @override
+  String get onb2NotifPreviewApp => 'LifeOS · 导师';
+
+  @override
+  String get onb2NotifPreviewBody => '“晚间放松时间快到了，准备结束今天了吗？”';
+
+  @override
+  String get onb2NotifFootnote => '没有骚扰，仅在例行事项的时间温柔提醒一次。';
+
+  @override
+  String get privacyHookPermissionMicro => '提醒在设备上安排，相关信息不会离开设备。';
+
+  @override
+  String get onb2NotifDecline => '暂时不用';
+
+  @override
+  String get onb2NotifAccept => '提醒我';
+
+  @override
+  String get onb2PaywallTitle => '三个领域，一个应用？';
+
+  @override
+  String get onb2PaywallSub => '健康、财务与学习汇聚一处。从免费版开始，探索 Premium 选项。';
+
+  @override
+  String get onb2FreeFeatures => '5 大领域 · 快速添加 · 每周摘要 · 5 项进行中的例行事项';
+
+  @override
+  String get onb2ProFeatures => '更多例行事项 · 可用时选择在线 AI，每次请求前批准文本 · 跨领域模式 · 月度摘要';
+
+  @override
+  String get onb2ContinueFree => '继续使用免费版';
+
+  @override
+  String get onb2TryPro => '探索 Premium';
+
+  @override
+  String get todayNowKickerRoutine => '现在 · 例行事项';
+
+  @override
+  String get todayNowKickerBreak => '现在 · 深呼吸';
+
+  @override
+  String get todayNowKickerEvening => '现在 · 一天结束';
+
+  @override
+  String get todayNowMoodSub => '午间记录 · 10 秒';
+
+  @override
+  String get todayNowEveningTitle => '用 5 分钟讲述今天。';
+
+  @override
+  String get todayNowEveningSub => 'Z-Report · 语音或文字';
+
+  @override
+  String get todayNowStartZ => '开始 Z-Report';
+
+  @override
+  String get todayNowTomorrow => '明天';
+
+  @override
+  String get todayNowComplete => '完成';
+
+  @override
+  String get todayNowSnooze => '稍后';
+
+  @override
+  String get todayNowAllDone => '今天全部完成，看看领域脉动吧。';
+
+  @override
+  String get todayNowTodayTag => '今天';
+
+  @override
+  String get todaySectionPulse => '领域脉动';
+
+  @override
+  String get todayArchiveRow => '归档——过去的日子';
+
+  @override
+  String get pw2Hero => '健康、财务与学习，一个数字分身。';
+
+  @override
+  String get pw2HeroSub => '免费版将继续提供。Premium 增加分析和连接功能。';
+
+  @override
+  String get pw2TableTitle => '如实对比';
+
+  @override
+  String get pw2RowDomains => '5 大领域基础追踪';
+
+  @override
+  String get pw2RowQuickAdd => '快速添加';
+
+  @override
+  String get pw2RowWeekly => '每周摘要';
+
+  @override
+  String get pw2RowRoutines => '进行中的例行事项';
+
+  @override
+  String get pw2RowTrackers => '自定义追踪器';
+
+  @override
+  String get pw2RowAiJournal => '可用时选择在线 AI 日记分析';
+
+  @override
+  String get pw2RowCross => '跨领域相关性';
+
+  @override
+  String get pw2RowHealth => 'HealthKit / Health Connect';
+
+  @override
+  String get pw2RowMonthly => '每月摘要';
+
+  @override
+  String get pw2RowVoiceZ => '语音 Z-Report';
+
+  @override
+  String get pw2RowAnalytics => '高级分析';
+
+  @override
+  String get pw2RowSync => '跨设备同步追踪器';
+
+  @override
+  String get pw2RowExport => '数据导出';
+
+  @override
+  String get pw2TrialTitle => '14 天试用 · 各阶段说明';
+
+  @override
+  String get pw2TrialNoSurprise => '没有意外，日期清晰。';
+
+  @override
+  String get pw2TrialN1T => '今天 · 完整访问';
+
+  @override
+  String pw2TrialN1D(Object date) {
+    return '$date · 全部 Pro 功能';
+  }
+
+  @override
+  String get pw2TrialN2T => '第 12 天 · 仍然免费';
+
+  @override
+  String pw2TrialN2D(Object date) {
+    return '$date · 还剩 2 天，可随时在商店取消';
+  }
+
+  @override
+  String get pw2TrialN3T => '第 14 天 · 开始计费';
+
+  @override
+  String pw2TrialN3D(Object date) {
+    return '$date · 若未取消，商店将扣费';
+  }
+
+  @override
+  String get pw2TrialCta => '免费试用 14 天';
+
+  @override
+  String get pw2OfferConfirmationNote => '确认前，商店会显示价格、计费条款及你可享用的优惠。';
+
+  @override
+  String get pw2GoPro => '升级至 Premium';
+
+  @override
+  String get pw2GoPlus => '升级至 Plus';
+
+  @override
+  String pw2PriceCaption(Object price) {
+    return '$price/月 · 自动续订 · 随时可取消';
+  }
+
+  @override
+  String pw2PriceCaptionYearly(Object price) {
+    return '$price/年 · 自动续订 · 随时可取消';
+  }
+
+  @override
+  String get pw2PeriodMonthly => '每月';
+
+  @override
+  String get pw2PeriodYearly => '每年';
+
+  @override
+  String pw2YearlySavings(Object percent) {
+    return '节省 $percent%';
+  }
+
+  @override
+  String get pw2YearlyTrialNote => '免费试用适用于月度方案，年度方案将立即开始。';
+
+  @override
+  String get pw2NoTrialNote => '此产品不提供试用，但免费版始终完整且不限量。你可以先试用免费版。';
+
+  @override
+  String get pw2StoreFailMsg => '无法连接商店，价格未加载，请检查网络。';
+
+  @override
+  String get pw2CtaWaitsPrice => '价格加载后启用';
+
+  @override
+  String get pw2FreeWorks => '即使价格加载失败，免费版也始终可以完整使用。';
+
+  @override
+  String get pw2FreePrice => '₺0';
+
+  @override
+  String get privacyHook5 => '你的方案不会自动启用云同步。可选连接需在设置中单独管理。';
+
+  @override
+  String get paywallFreeTierPromise => '免费版不会突然被取消，今天免费的功能将继续免费。';
+
+  @override
+  String get twinStateEmpty => '我们刚认识。你提供的记录越多，我就越清晰。';
+
+  @override
+  String get twinStateSparse => '我正在逐渐成形，再给我几天。';
+
+  @override
+  String get twinStateRich => '现在我很了解你了，有什么想问的吗？';
+
+  @override
+  String get twinStateDormant => '我在这里等你，准备好了再回来。';
+
+  @override
+  String get twinLabel => '你的数字分身';
+
+  @override
+  String get healthConnectTitle => '连接健康数据';
+
+  @override
+  String healthConnectBody(String source) {
+    return '从 $source 读取你允许的步数、睡眠、心率和训练数据。可在设备健康设置中控制访问权限。';
+  }
+
+  @override
+  String get healthConnectCta => '连接';
+
+  @override
+  String get healthConnectConnected => '已连接';
+
+  @override
+  String get healthConnectAppleRequestCompleted => '访问请求已完成';
+
+  @override
+  String get healthConnectAppleReadAccessHint =>
+      '请在 Apple Health 中管理读取权限。LifeOS 无法检查你允许了哪些数据类型。';
+
+  @override
+  String get healthConnectSyncNow => '立即同步';
+
+  @override
+  String get healthConnectSyncing => '正在同步…';
+
+  @override
+  String healthConnectStepsToday(String steps) {
+    return '今天 $steps 步';
+  }
+
+  @override
+  String get healthConnectDenied => '需要权限，请在设置中启用健康数据访问。';
+
+  @override
+  String get healthPhoneEnough => '没有可穿戴设备？LifeOS 仅使用手机也能完整运行。';
+
+  @override
+  String get privacyHook2 => '在一处追踪健康、习惯和例行事项。健康数据访问与云同步均为可选，功能可用性取决于设备和权限。';
+
+  @override
+  String get healthSourceApple => 'Apple Health';
+
+  @override
+  String get healthSourceAndroid => 'Health Connect';
+
+  @override
+  String get routinesTodayHealthTrackedTooltip => '已根据健康数据自动完成';
+
+  @override
+  String get healthCoachEmpty => '随着你记录数据，教练将在这里开始提供指导。';
+
+  @override
+  String get healthReadinessEmptyHint =>
+      '连接 Apple Health 或添加记录，你的准备状态评分与指标会根据真实数据在这里逐渐形成。';
+
+  @override
+  String get healthEmptyToday => '今天暂无条目，添加记录后会显示在这里。';
+
+  @override
+  String get healthEmptyWorkout => '尚未记录训练。';
+
+  @override
+  String get healthEmptyNutrition => '尚未记录餐食。';
+
+  @override
+  String get healthEmptySleep => '尚未记录睡眠。';
+
+  @override
+  String get healthEmptyMedication => '尚未记录药物或补充剂。';
+
+  @override
+  String get healthEmptyBloodwork => '尚未记录血液检查。';
+
+  @override
+  String healthPillMinutesKcal(Object kcal, Object minutes) {
+    return '$minutes 分钟 · $kcal kcal';
+  }
+
+  @override
+  String healthPillMacros(Object c, Object f, Object p) {
+    return '蛋白质 $p · 碳水 $c · 脂肪 $f';
+  }
+
+  @override
+  String healthPillSleepDuration(Object hours, Object minutes) {
+    return '睡眠 $hours 小时 $minutes 分钟';
+  }
+
+  @override
+  String get healthHubWorkoutLogTitle => '记录一次训练';
+
+  @override
+  String get healthHubWorkoutLogSub => '力量或有氧训练，记录时长和热量';
+
+  @override
+  String get healthHubNutritionLogTitle => '记录一餐';
+
+  @override
+  String get healthHubNutritionLogSub => '记录餐食热量和宏量营养素，不进行估算';
+
+  @override
+  String get healthEmptyMeasurementHistory => '尚未记录测量数据。';
+
+  @override
+  String get healthEmptyLogCta => '添加记录';
+
+  @override
+  String get chronicTitle => '慢性健康追踪';
+
+  @override
+  String get chronicIntro => '适合定期记录药物、测量或血液检查的人，让信息汇聚一处。';
+
+  @override
+  String chronicMedsCount(String count) {
+    return '正在使用的药物：$count';
+  }
+
+  @override
+  String get chronicEmptyMeds => '尚无正在使用的药物，点按添加。';
+
+  @override
+  String chronicMeasurementsLast(String date) {
+    return '最近测量：$date';
+  }
+
+  @override
+  String get chronicEmptyMeasurements => '尚无测量记录，点按添加。';
+
+  @override
+  String chronicBloodworkSummary(String count, String date) {
+    return '已记录 $count 组检查 · 最近：$date';
+  }
+
+  @override
+  String get chronicEmptyBloodwork => '尚无血液检查记录，点按添加第一组检查。';
+
+  @override
+  String get healthChronicRowTitle => '慢性健康追踪';
+
+  @override
+  String get healthChronicRowSub => '在一处追踪药物、测量和血液检查';
+
+  @override
+  String get educationMentorEmpty => '随着你记录学习，导师将在这里开始提供指导。';
+
+  @override
+  String get educationMentorRoleTag => '导师';
+
+  @override
+  String get educationHeroEmptyHint => '随着学习时间记录增加，这里会显示每周总计和每日明细。';
+
+  @override
+  String get educationEmptyToday => '今天尚无学习记录。';
+
+  @override
+  String get educationEmptyCourses => '你尚未添加课程。';
+
+  @override
+  String get educationEmptyBooks => '你尚未添加书籍。';
+
+  @override
+  String get educationEmptyPomodoro => '尚无番茄钟记录。';
+
+  @override
+  String get educationEmptyPlan => '尚无每周计划。';
+
+  @override
+  String get educationEmptyReview => '复盘需要至少几天的学习数据。';
+
+  @override
+  String get educationEmptyAddCta => '添加任务 / 模板';
+
+  @override
+  String get miscVehicleEmpty => '你还没有添加车辆。添加后，可在一处追踪燃油、保养和费用。';
+
+  @override
+  String get miscVehicleEmptyCta => '添加车辆';
+
+  @override
+  String get healthBloodworkEmpty => '尚未添加血液检查。输入检查结果后，这里会显示指标、参考范围和趋势。';
+
+  @override
+  String get healthVitalsEmptyMessage =>
+      '连接 Apple Health 或 Health Connect 后，或手动记录数据时，这里会显示生命体征。';
+
+  @override
+  String get healthBodyMeasurementsEmpty =>
+      '尚无身体测量数据。记录首次测量后，这里会显示体重、腰围、体脂和肌肉趋势。';
+
+  @override
+  String get weeklyEssenceEmpty => '目前还没有足够数据生成每周摘要。追踪心情、专注和习惯后，本周要点会显示在这里。';
+
+  @override
+  String get weeklyReflectionEmpty => '尚无反思。积累足够日记后，这里会显示每周摘要。';
+
+  @override
+  String get mealBreakfast => '早餐';
+
+  @override
+  String get mealLunch => '午餐';
+
+  @override
+  String get mealDinner => '晚餐';
+
+  @override
+  String get mealSnack => '加餐';
+
+  @override
+  String get mealPreWorkout => '训练前';
+
+  @override
+  String get mealPostWorkout => '训练后';
+
+  @override
+  String get healthLogWorkoutTitle => '记录训练';
+
+  @override
+  String get healthLogCardioTitle => '记录有氧运动';
+
+  @override
+  String get healthLogMealTitle => '记录餐食';
+
+  @override
+  String get healthLogVitalTitle => '记录测量';
+
+  @override
+  String get healthLogSheetSubtitle => '仅保存你输入的内容，不进行估算。';
+
+  @override
+  String get healthFieldName => '名称（可选）';
+
+  @override
+  String get healthFieldDurationMin => '时长（分钟）';
+
+  @override
+  String get healthFieldCaloriesKcal => '热量（kcal）';
+
+  @override
+  String get healthFieldActivityName => '活动';
+
+  @override
+  String get healthFieldDistanceKm => '距离（km，可选）';
+
+  @override
+  String get healthFieldProteinG => '蛋白质（g）';
+
+  @override
+  String get healthFieldCarbsG => '碳水化合物（g）';
+
+  @override
+  String get healthFieldFatG => '脂肪（g）';
+
+  @override
+  String get healthFieldValue => '数值';
+
+  @override
+  String get healthLogSave => '保存';
+
+  @override
+  String get healthLogPositiveNumber => '请输入大于 0 的数字';
+
+  @override
+  String get healthLogSavedSnack => '已保存';
+
+  @override
+  String get healthLogFailedSnack => '无法保存，未写入任何内容，请重试。';
+
+  @override
+  String get commonNotSavedSnack => '无法应用，未发生更改。请重试。';
+
+  @override
+  String get healthVitalRestingHr => '静息心率';
+
+  @override
+  String get healthVitalSystolic => '收缩压';
+
+  @override
+  String get healthVitalDiastolic => '舒张压';
+
+  @override
+  String get healthTrainingTypeHiit => 'HIIT';
+
+  @override
+  String get healthTrainingTypeMobility => '活动度';
+
+  @override
+  String get healthTrainingTypeOther => '其他';
+
+  @override
+  String healthTrainingSessionsCount(int count, int minutes) {
+    return '$count 次训练 · $minutes 分钟';
+  }
+
+  @override
+  String get healthBodyCompAllMeasurements => '全部测量';
+
+  @override
+  String healthBodyCompLatest(String date) {
+    return '最近：$date';
+  }
+
+  @override
+  String get healthStatWaist => '腰围';
+
+  @override
+  String healthMealsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 餐',
+      one: '1 餐',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weeklyRangeLabel(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String get weeklyPrevWeek => '上一周';
+
+  @override
+  String get weeklyNextWeek => '下一周';
+
+  @override
+  String get weeklyMetricSleep => '平均睡眠';
+
+  @override
+  String get weeklyMetricWater => '饮水';
+
+  @override
+  String get weeklyMetricFocus => '专注时间';
+
+  @override
+  String get monthlySummarySection => '月度摘要';
+
+  @override
+  String get weeklyMetricHabits => '习惯';
+
+  @override
+  String weeklyValueCompletions(int count) {
+    return '完成 $count 次';
+  }
+
+  @override
+  String get weeklyMetricRoutines => '例行事项完成情况';
+
+  @override
+  String get weeklyMetricAlignment => '目标一致度';
+
+  @override
+  String get weeklyMetricJournal => '日记条目';
+
+  @override
+  String weeklyValueHours(String hours) {
+    return '$hours 小时';
+  }
+
+  @override
+  String weeklyValueLiters(String liters) {
+    return '$liters L';
+  }
+
+  @override
+  String weeklyValuePercent(int pct) {
+    return '$pct%';
+  }
+
+  @override
+  String weeklyValueScore(int score) {
+    return '$score/100';
+  }
+
+  @override
+  String weeklyInsightRange(String start, String end) {
+    return '来自 $start – $end 的笔记';
+  }
+
+  @override
+  String get lifeFreedomEmptyMessage =>
+      '自由模拟器使用真实净资产和储蓄数据。在财务中添加资产及每月储蓄后，这里会显示预计何时实现财务自由。';
+
+  @override
+  String get lifeProjectMilestonesEmpty => '暂无里程碑。编辑此项目以添加目标。';
+
+  @override
+  String get lifeProjectResourcesEmpty => '暂无资源。为此项目添加预算、时间等资源。';
+
+  @override
+  String lifeProjectDeadline(String date) {
+    return '截止日期：$date';
+  }
+
+  @override
+  String get alignSuggestPushTask => '推进一项关键任务。';
+
+  @override
+  String get alignSuggestFixPhysical => '调整身体相关例行安排。';
+
+  @override
+  String get alignSuggestControlSpending => '控制支出。';
+
+  @override
+  String get alignSuggestLogGoals => '为长期目标记录一项进展。';
+
+  @override
+  String get alignSuggestImproveSleep => '改善睡眠质量。';
+
+  @override
+  String get alignSuggestSolidDiscipline => '今天的自律表现不错。';
+
+  @override
+  String get alignSuggestStartLogging => '今天记录一件事，评分从你实际记录的内容开始。';
+
+  @override
+  String get alignNoDataYet => '暂无数据';
+
+  @override
+  String lifeAlignmentScaleCaption(String score) {
+    return '1——偏离方向 · 10——完全一致 · 今天 $score';
+  }
+
+  @override
+  String get profileChronicDiabetes => '糖尿病';
+
+  @override
+  String get profileChronicHypertension => '高血压';
+
+  @override
+  String get profileChronicAsthma => '哮喘';
+
+  @override
+  String get profileChronicHeart => '心脏疾病';
+
+  @override
+  String get profileChronicThyroid => '甲状腺';
+
+  @override
+  String get profileChronicOther => '其他';
+
+  @override
+  String get profileFieldSelectPlaceholder => '选择…';
+
+  @override
+  String get backupTitle => '备份与恢复';
+
+  @override
+  String get backupLoadingTitle => '正在加载';
+
+  @override
+  String get backupLoadingMessage => '正在准备备份工具…';
+
+  @override
+  String get backupToolsUnavailable => '备份工具不可用';
+
+  @override
+  String get backupSectionBackup => '备份';
+
+  @override
+  String get backupPartialScopeNotice =>
+      '仅包含追踪器分类、追踪器条目、追踪器计划、日记条目和删除记录。不包含模块数据库及其他应用数据。这不是完整的 LifeOS 备份。';
+
+  @override
+  String get backupLocalFileNotice =>
+      '导出的 JSON 文件未加密。它保存在此设备的 LifeOS 内；此屏幕不会分享文件，也不会将其传输至 iCloud 或 Google Drive。卸载应用或丢失设备可能导致此副本丢失。';
+
+  @override
+  String get backupExportToFile => '将备份导出为文件';
+
+  @override
+  String backupExportedTo(String path) {
+    return '已导出至 $path';
+  }
+
+  @override
+  String backupLastExport(String path) {
+    return '上次导出：$path';
+  }
+
+  @override
+  String backupExportedAt(String dateTime) {
+    return '导出时间：$dateTime';
+  }
+
+  @override
+  String get backupSectionRestore => '恢复';
+
+  @override
+  String get backupRestoreMode => '恢复模式';
+
+  @override
+  String get backupModeReplace => '替换';
+
+  @override
+  String get backupModeMerge => '合并';
+
+  @override
+  String get backupMergeComingSoon => '合并功能即将推出。';
+
+  @override
+  String get backupFilePickerUnsupported => '暂不支持文件选择器';
+
+  @override
+  String get backupChooseFile => '选择备份文件';
+
+  @override
+  String get backupPasteFilePath => '粘贴文件路径';
+
+  @override
+  String get backupLoadPreview => '加载预览';
+
+  @override
+  String get backupReplaceWarning => '替换会覆盖本地数据。';
+
+  @override
+  String get backupRestoreButton => '恢复备份';
+
+  @override
+  String get backupPreviewTitle => '预览';
+
+  @override
+  String backupPreviewSchema(String version) {
+    return '结构版本：$version';
+  }
+
+  @override
+  String backupPreviewExportedAt(String date) {
+    return '导出时间：$date';
+  }
+
+  @override
+  String backupPreviewCategories(int count) {
+    return '分类：$count';
+  }
+
+  @override
+  String backupPreviewEntries(int count) {
+    return '条目：$count';
+  }
+
+  @override
+  String backupPreviewPlans(int count) {
+    return '计划：$count';
+  }
+
+  @override
+  String backupPreviewNotes(int count) {
+    return '日记条目：$count';
+  }
+
+  @override
+  String backupPreviewSkippedInvalid(int count) {
+    return '已跳过无效项：$count';
+  }
+
+  @override
+  String get backupRestoreDialogTitle => '恢复备份？';
+
+  @override
+  String get backupRestoreDialogBody => '这将替换本地数据，请确保有安全的备份。';
+
+  @override
+  String get backupCancel => '取消';
+
+  @override
+  String get backupRestoreConfirm => '恢复';
+
+  @override
+  String get backupRestoreCompleted => '恢复完成';
+
+  @override
+  String get privacyTitle => '隐私与数据';
+
+  @override
+  String get privacyYourDataTitle => '你的数据';
+
+  @override
+  String get privacyYourDataBody1 => 'LifeOS 主要将数据存储在你的设备上。';
+
+  @override
+  String get privacyYourDataBody2 => '条目、分类、计划和笔记通过应用存储保存在本地。';
+
+  @override
+  String get privacyYourDataBody3 =>
+      '可选同步、在线 AI、外部数据源和崩溃报告可依据各自的设置或批准，将数据发送给相关提供方。';
+
+  @override
+  String get privacySyncTitle => '同步（可选）';
+
+  @override
+  String get privacySyncBody1 => '如果为已登录账户启用云同步，支持的追踪器和条目将复制到该账户。';
+
+  @override
+  String get privacySyncBody2 => '同步并非完整备份。更新或删除可能替换各设备上的记录。';
+
+  @override
+  String get privacySyncBody3 => '无需启用同步也能使用 LifeOS。';
+
+  @override
+  String get privacyBackupTitle => '备份与导出';
+
+  @override
+  String get privacyBackupBody1 => '备份工具会导出备份屏幕所列的受支持数据。';
+
+  @override
+  String get privacyBackupBody2 => '备份屏幕会显示范围和文件保存位置。导出文件与云同步相互独立。';
+
+  @override
+  String get privacyBackupBody3 => '导出文件可能包含敏感信息。';
+
+  @override
+  String get privacyLogsTitle => '日志与诊断';
+
+  @override
+  String get privacyLogsBody1 => 'LifeOS 在设备上保留技术日志，以帮助诊断问题。';
+
+  @override
+  String get privacyLogsBody2 => '本地日志详细程度与发送崩溃报告是两个独立设置。';
+
+  @override
+  String get privacyDiagnosticsLogsLabel => '诊断日志';
+
+  @override
+  String get privacyVerbosityQuiet => '精简';
+
+  @override
+  String get privacyVerbosityNormal => '正常';
+
+  @override
+  String get privacyVerbosityVerbose => '详细';
+
+  @override
+  String get privacyVerbosityHelp => '精简模式仅记录警告和错误，详细模式会添加更多信息供支持排查。';
+
+  @override
+  String get privacyCrashReportsTitle => '崩溃报告';
+
+  @override
+  String get privacyCrashReportsBody =>
+      '在你明确启用前，不会发送崩溃报告。发送前会移除用户和邮箱字段，但可能保留技术错误背景。之后可再次关闭。';
+
+  @override
+  String get privacyCrashReportsToggle => '发送可选崩溃报告';
+
+  @override
+  String get privacyControlTitle => '你的控制权';
+
+  @override
+  String get privacyControlBody1 => '随时删除或归档数据';
+
+  @override
+  String get privacyControlBody2 => '导出或恢复数据';
+
+  @override
+  String get privacyControlBody3 => '关闭同步';
+
+  @override
+  String get privacyControlBody4 => '清除日志';
+
+  @override
+  String get privacyPolicyTitle => '隐私政策';
+
+  @override
+  String get privacyPolicyButton => '查看隐私政策';
+
+  @override
+  String get healthConnectAppleHealthDescription => '连接 Apple Health 以自动同步数据';
+
+  @override
+  String get healthConnectHealthConnectDescription =>
+      '连接 Google Health Connect 以自动同步数据';
+
+  @override
+  String healthConnectLastSync(String time) {
+    return '上次同步：$time';
+  }
+
+  @override
+  String get healthConnectDataPermissions => '数据权限';
+
+  @override
+  String healthConnectPermissionDenied(String metric) {
+    return '未获准访问$metric';
+  }
+
+  @override
+  String get healthConnectConflictResolutionTitle => '数据冲突处理';
+
+  @override
+  String get healthConnectConflictResolutionDescription => '同一指标同时存在手动和自动数据时：';
+
+  @override
+  String get healthConnectPreferAutomaticLabel => '优先自动数据（默认）';
+
+  @override
+  String get healthConnectPreferAutomaticDescription =>
+      '使用可穿戴设备 / API 数据，手动记录保留作参考。';
+
+  @override
+  String get healthConnectPreferManualLabel => '优先手动数据';
+
+  @override
+  String get healthConnectPreferManualDescription => '两者同时存在时，手动记录覆盖自动数据。';
+
+  @override
+  String get healthConnectPrivacyNote =>
+      '健康数据存储在设备本地，并在任何云同步前加密。我们绝不会与第三方共享你的健康数据。';
+
+  @override
+  String get healthConnectMetricSteps => '步数';
+
+  @override
+  String get healthConnectMetricWorkouts => '训练';
+
+  @override
+  String get healthConnectMetricActiveMinutes => '活动分钟数';
+
+  @override
+  String get healthConnectMetricSleepDuration => '睡眠时长';
+
+  @override
+  String get healthConnectMetricSleepStages => '睡眠阶段';
+
+  @override
+  String get healthConnectMetricRestingHeartRate => '静息心率';
+
+  @override
+  String get healthConnectMetricHrv => 'HRV（RMSSD）';
+
+  @override
+  String get healthConnectMetricSpo2 => 'SpO2';
+
+  @override
+  String get healthConnectMetricBloodPressure => '血压';
+
+  @override
+  String get quickAddTitle => '快速添加';
+
+  @override
+  String quickAddDateLabel(String date) {
+    return '日期：$date';
+  }
+
+  @override
+  String get quickAddEmptyTitle => '没有置顶分类';
+
+  @override
+  String get quickAddEmptyMessage => '将分类置顶以使用快速添加。';
+
+  @override
+  String get quickAddAddAllFilled => '添加全部已填项';
+
+  @override
+  String get quickAddNothingToAdd => '没有可添加内容';
+
+  @override
+  String quickAddAddedEntries(int count) {
+    return '已添加 $count 条记录';
+  }
+
+  @override
+  String get quickAddInvalidNumber => '无效数字';
+
+  @override
+  String get quickAddNoteTooltip => '备注';
+
+  @override
+  String get quickAddDone => '完成';
+
+  @override
+  String get quickAddTextLabel => '文本';
+
+  @override
+  String get quickAddValueLabel => '数值';
+
+  @override
+  String get quickAddNoteLabel => '备注';
+
+  @override
+  String quickAddAddedSingle(String title) {
+    return '已添加：$title';
+  }
+
+  @override
+  String get quickAddAddButton => '添加';
+
+  @override
+  String get quickAddUndo => '撤销';
+
+  @override
+  String get quickAddUndone => '已撤销';
+
+  @override
+  String get educationWeeklyReviewCoachEmpty => '随着学习记录增加，导师会根据数据开始提供个人建议。';
+
+  @override
+  String get healthScoreEmptyMessage =>
+      '准备状态评分根据真实健康数据计算。连接 Apple Health，或记录睡眠、活动、HRV 后，这里会显示评分。';
+
+  @override
+  String get healthScoreEmptyCta => '连接健康数据';
+
+  @override
+  String get financeDeleteConfirmTitle => '删除？';
+
+  @override
+  String get financeDeleteConfirmBody => '确定要删除此项吗？此操作无法撤销。';
+
+  @override
+  String get financeDeleteCancel => '取消';
+
+  @override
+  String get financeDeleteConfirm => '删除';
+
+  @override
+  String get healthStressHistoryEmpty => '暂无压力记录';
+
+  @override
+  String get healthTrainingEmpty => '暂无训练计划。添加第一个计划以开始。';
+
+  @override
+  String get healthTrainingNewProgram => '新建计划';
+
+  @override
+  String get healthTrainingEditProgram => '编辑计划';
+
+  @override
+  String get healthTrainingProgramName => '计划名称';
+
+  @override
+  String get healthTrainingTypeStrength => '力量';
+
+  @override
+  String get healthTrainingTypeCardio => '有氧运动';
+
+  @override
+  String get healthTrainingTypeStretch => '拉伸';
+
+  @override
+  String get healthTrainingTypeSport => '运动';
+
+  @override
+  String get healthTrainingWeeklyFrequency => '每周频次';
+
+  @override
+  String get healthTrainingDurationMin => '时长（分钟）';
+
+  @override
+  String get healthTrainingIntensityLow => '低';
+
+  @override
+  String get healthTrainingIntensityModerate => '中等';
+
+  @override
+  String get healthTrainingIntensityHigh => '高';
+
+  @override
+  String get healthTrainingNotes => '备注';
+
+  @override
+  String get healthTrainingActive => '进行中';
+
+  @override
+  String get healthTrainingCancel => '取消';
+
+  @override
+  String get healthTrainingSave => '保存';
+
+  @override
+  String get healthTrainingUnnamed => '未命名';
+
+  @override
+  String get healthTrainingPerWeekShort => '次/周';
+
+  @override
+  String get healthTrainingMinutesShort => '分钟';
+
+  @override
+  String get healthNutritionEmpty => '暂无饮食计划。添加第一个计划以开始。';
+
+  @override
+  String get healthNutritionAddPlan => '添加计划';
+
+  @override
+  String get healthNutritionNewPlan => '新建计划';
+
+  @override
+  String get healthNutritionEditPlan => '编辑计划';
+
+  @override
+  String get healthNutritionPlanName => '计划名称';
+
+  @override
+  String get healthNutritionTypeDaily => '每日';
+
+  @override
+  String get healthNutritionTypeWeekly => '每周';
+
+  @override
+  String get healthNutritionTargetCalories => '目标热量';
+
+  @override
+  String get healthNutritionProteinG => '蛋白质（g）';
+
+  @override
+  String get healthNutritionCarbsG => '碳水化合物（g）';
+
+  @override
+  String get healthNutritionFatsG => '脂肪（g）';
+
+  @override
+  String get healthNutritionMealsPerDay => '每日餐数';
+
+  @override
+  String healthNutritionMealsCount(int count) {
+    return '$count 餐';
+  }
+
+  @override
+  String get healthNutritionNotes => '备注';
+
+  @override
+  String get healthNutritionActive => '进行中';
+
+  @override
+  String get healthNutritionCancel => '取消';
+
+  @override
+  String get healthNutritionSave => '保存';
+
+  @override
+  String get healthNutritionUnnamed => '未命名';
+
+  @override
+  String get healthNutritionKcalShort => 'kcal';
+
+  @override
+  String get healthMedsEmpty => '暂无药物或补充剂。添加第一项以开始。';
+
+  @override
+  String get healthMedsAddItem => '添加药物 / 补充剂';
+
+  @override
+  String get healthMedsNewItem => '新建项目';
+
+  @override
+  String get healthMedsEditItem => '编辑项目';
+
+  @override
+  String get healthMedsName => '名称';
+
+  @override
+  String get healthMedsTypeMedication => '用药';
+
+  @override
+  String get healthMedsTypeSupplement => '补充剂';
+
+  @override
+  String get healthMedsDose => '剂量';
+
+  @override
+  String get healthMedsFrequencyDaily => '每日';
+
+  @override
+  String get healthMedsFrequencyWeekly => '每周';
+
+  @override
+  String get healthMedsNotes => '备注';
+
+  @override
+  String get healthMedsActive => '进行中';
+
+  @override
+  String get healthMedsCancel => '取消';
+
+  @override
+  String get healthMedsSave => '保存';
+
+  @override
+  String get healthMedsUnnamed => '未命名';
+
+  @override
+  String get healthRoutineEmpty => '暂无例行事项。添加第一项以开始。';
+
+  @override
+  String get healthRoutineAddRoutine => '添加例行事项';
+
+  @override
+  String get healthRoutineNewRoutine => '新建例行事项';
+
+  @override
+  String get healthRoutineEditRoutine => '编辑例行事项';
+
+  @override
+  String get healthRoutineName => '例行事项名称';
+
+  @override
+  String get healthRoutineTypeDaily => '每日';
+
+  @override
+  String get healthRoutineTypeWeekly => '每周';
+
+  @override
+  String get healthRoutineCategoryHealth => '健康';
+
+  @override
+  String get healthRoutineCategoryMindset => '心态';
+
+  @override
+  String get healthRoutineCategoryMobility => '活动度';
+
+  @override
+  String get healthRoutineCategoryRecovery => '恢复';
+
+  @override
+  String get healthRoutineNotes => '备注';
+
+  @override
+  String get healthRoutineReminder => '提醒';
+
+  @override
+  String get healthRoutineActive => '进行中';
+
+  @override
+  String get healthRoutineCancel => '取消';
+
+  @override
+  String get healthRoutineSave => '保存';
+
+  @override
+  String get healthRoutineUnnamed => '未命名';
+
+  @override
+  String get healthRecoveryScreenTitle => '恢复中心';
+
+  @override
+  String get healthRecoveryLogTooltip => '记录睡眠数据';
+
+  @override
+  String get healthRecoveryAasmDisclaimer =>
+      '睡眠评分基于 AASM 建议。HRV 和静息心率使用个人基线趋势，不使用统一阈值。';
+
+  @override
+  String get healthRecoveryEmpty => '暂无恢复数据。记录睡眠、HRV 或心率数据以查看恢复洞察。';
+
+  @override
+  String get healthRecoveryEmptyCta => '记录睡眠数据';
+
+  @override
+  String get healthRecoverySleepError => '加载睡眠数据时出错';
+
+  @override
+  String get healthRecoverySleepDurationTitle => '睡眠时长';
+
+  @override
+  String healthRecoverySevenDayAvg(String hours) {
+    return '7 天平均：$hours 小时';
+  }
+
+  @override
+  String get healthRecoveryMeetsAasm => '达到 AASM 建议';
+
+  @override
+  String get healthRecoveryBelowAasm => '低于 AASM 建议（7 小时以上）';
+
+  @override
+  String get healthRecoverySleepDebtTitle => '睡眠债（7 天）';
+
+  @override
+  String healthRecoverySleepDebtValue(String hours) {
+    return '比 AASM 目标少 $hours 小时';
+  }
+
+  @override
+  String get healthRecoveryHrvTitle => 'HRV（RMSSD）基线';
+
+  @override
+  String get healthRecoveryHrvNote => '个人 21 天基线，不使用统一阈值。';
+
+  @override
+  String get healthRecoveryRhrTitle => '静息心率基线';
+
+  @override
+  String get healthRecoveryRhrNote => '静息心率高于个人基线可能表示尚未完全恢复。';
+
+  @override
+  String get healthRecoveryUnitMs => 'ms';
+
+  @override
+  String get healthRecoveryUnitBpm => 'bpm';
+
+  @override
+  String healthRecoveryCurrentValue(String value, String unit) {
+    return '当前：$value $unit';
+  }
+
+  @override
+  String healthRecoveryBaselineValue(String value, String unit) {
+    return '基线：$value $unit';
+  }
+
+  @override
+  String get healthRecoveryReadinessTitle => '准备状态评分';
+
+  @override
+  String get healthStressScreenTitle => '压力与心理';
+
+  @override
+  String get healthStressLogTooltip => '记录压力数据';
+
+  @override
+  String get healthStressPss10Title => 'PSS-10 感知压力问卷';
+
+  @override
+  String healthStressPss10LatestScore(int score) {
+    return '最近评分：$score/40';
+  }
+
+  @override
+  String get healthStressPss10InterpretLow => '感知压力较低';
+
+  @override
+  String get healthStressPss10InterpretModerate => '感知压力中等';
+
+  @override
+  String get healthStressPss10InterpretHigh => '感知压力较高';
+
+  @override
+  String healthStressPss10Completed(String date) {
+    return '完成时间：$date';
+  }
+
+  @override
+  String get healthStressPss10NotTaken => '尚未记录 PSS-10 问卷。你可以用它追踪感知压力随时间的变化。';
+
+  @override
+  String get healthStressPss10Retake => '重新进行 PSS-10';
+
+  @override
+  String get healthStressPss10Take => '进行 PSS-10';
+
+  @override
+  String get healthStressPss10Citation => 'PSS-10 衡量自我报告的感知压力，不提供诊断或评分分界值。';
+
+  @override
+  String get healthStressDailyLogTitle => '每日压力记录';
+
+  @override
+  String healthStressDailySummary(int count, String average) {
+    return '本周：$count 条记录，$average';
+  }
+
+  @override
+  String get healthStressDailyHint => '每日快速输入（0–10）。PSS-10 不可用时使用。';
+
+  @override
+  String get healthStressLogToday => '记录今天的压力';
+
+  @override
+  String get healthStressBreathworkTitle => '呼吸练习与冥想';
+
+  @override
+  String healthStressBreathworkSessions(int count) {
+    return '本周 $count 次';
+  }
+
+  @override
+  String get healthStressBreathworkNote => '行为修正项：最多为压力评分增加 +5 分（上限）';
+
+  @override
+  String get healthStressMoodTitle => '心情与认知';
+
+  @override
+  String get healthStressMoodEmpty => '本时段暂无心情条目。可在“今天”屏幕记录心情。';
+
+  @override
+  String get healthStressMoodSummaryTitle => '心情摘要';
+
+  @override
+  String healthStressMoodCount(int count) {
+    return '本时段 $count 条心情记录';
+  }
+
+  @override
+  String get healthStressCorrelationTitle => '相关性洞察';
+
+  @override
+  String get healthStressCorrelationEmpty => '数据充足时，这里会显示压力、睡眠与 HRV 之间的相关性。';
+
+  @override
+  String get healthStressCorrelationNote => '相关性不代表因果关系，这些仅是观察到的模式。';
+
+  @override
+  String get healthPss10ResultTitle => '你的 PSS-10 评分';
+
+  @override
+  String get healthPss10InterpretLow => '感知压力较低';
+
+  @override
+  String get healthPss10InterpretModerate => '感知压力中等';
+
+  @override
+  String get healthPss10InterpretHigh => '感知压力较高';
+
+  @override
+  String get healthPss10ResultDisclaimer =>
+      '此评分反映你过去一个月的感知压力，并非临床诊断。如果压力显著，请考虑咨询医疗专业人员。';
+
+  @override
+  String get healthPss10Done => '完成';
+
+  @override
+  String get healthPss10Reference =>
+      'Reference: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
+
+  @override
+  String get healthPss10Heading => '感知压力量表（PSS-10）';
+
+  @override
+  String get healthPss10Instructions => '请为每个问题选择过去一个月中出现该感受或想法的频率。';
+
+  @override
+  String get healthPss10ReverseScored => '（反向计分）';
+
+  @override
+  String get healthPss10Submit => '提交';
+
+  @override
+  String healthPss10AnsweredCount(int count) {
+    return '已回答 $count/10';
+  }
+
+  @override
+  String get healthPss10OptionNever => '从不';
+
+  @override
+  String get healthPss10OptionAlmostNever => '几乎从不';
+
+  @override
+  String get healthPss10OptionSometimes => '有时';
+
+  @override
+  String get healthPss10OptionFairlyOften => '较常';
+
+  @override
+  String get healthPss10OptionVeryOften => '很常';
+
+  @override
+  String get healthPss10Question1 => '过去一个月中，你有多常因意外发生的事而感到不安？';
+
+  @override
+  String get healthPss10Question2 => '过去一个月中，你有多常觉得无法控制生活中的重要事情？';
+
+  @override
+  String get healthPss10Question3 => '过去一个月中，你有多常感到紧张和有压力？';
+
+  @override
+  String get healthPss10Question4 => '过去一个月中，你有多常对自己处理个人问题的能力感到有信心？';
+
+  @override
+  String get healthPss10Question5 => '过去一个月中，你有多常觉得事情正朝着对自己有利的方向发展？';
+
+  @override
+  String get healthPss10Question6 => '过去一个月中，你有多常觉得无法应付所有必须做的事情？';
+
+  @override
+  String get healthPss10Question7 => '过去一个月中，你有多常能够控制生活中的烦心事？';
+
+  @override
+  String get healthPss10Question8 => '过去一个月中，你有多常觉得一切尽在掌握之中？';
+
+  @override
+  String get healthPss10Question9 => '过去一个月中，你有多常因无法控制的事情而生气？';
+
+  @override
+  String get healthPss10Question10 => '过去一个月中，你有多常觉得困难堆积如山，无法克服？';
+
+  @override
+  String get healthTimelineMilestonesHeading => '健康里程碑';
+
+  @override
+  String get healthTimelineEmpty => '暂无里程碑。继续追踪以建立健康时间线。';
+
+  @override
+  String get healthTimelineLoadError => '加载时间线时出错';
+
+  @override
+  String get healthTimelinePreventiveTitle => '预防性筛查';
+
+  @override
+  String get healthTimelineDueOverdue => '到期 / 逾期';
+
+  @override
+  String get healthTimelineUpcoming => '即将到来';
+
+  @override
+  String get healthTimelinePreventiveDisclaimer => '一般健康提醒。个性化建议请咨询医疗服务提供者。';
+
+  @override
+  String get healthAnalyticsCorrelationTitle => '相关性矩阵';
+
+  @override
+  String get healthAnalyticsNeedsMoreData => '分析至少需要几周的数据';
+
+  @override
+  String get healthAnalyticsPerformanceTitle => '表现分析';
+
+  @override
+  String get healthAnalyticsNoPerformanceIssues => '未发现表现问题';
+
+  @override
+  String get healthAnalyticsDeficiencyTitle => '缺乏检测';
+
+  @override
+  String get healthAnalyticsNoDeficiencies => '未发现缺乏情况';
+
+  @override
+  String get healthAnalyticsInjuryTitle => '受伤预测';
+
+  @override
+  String get healthAnalyticsLoadError => '无法加载数据';
+
+  @override
+  String get healthFitnessLoadError => '无法加载数据';
+
+  @override
+  String get educationAnalyticsEmpty => '尚无学习活动。添加科目并记录学习后，这里会显示分析。';
+
+  @override
+  String get educationAnalyticsNoSubjects => '此范围内暂无学习记录。';
+
+  @override
+  String get educationAnalyticsError => '无法加载分析。';
+
+  @override
+  String get educationAnalyticsUnitHours => '小时';
+
+  @override
+  String get educationAnalyticsUnitDays => '天';
+
+  @override
+  String get trackersTitle => '追踪器';
+
+  @override
+  String get trackersAddTooltip => '添加追踪器';
+
+  @override
+  String get trackersSegmentActive => '进行中';
+
+  @override
+  String get trackersSegmentArchived => '已归档';
+
+  @override
+  String get trackersEmptyActive => '暂无追踪器。';
+
+  @override
+  String get trackersEmptyArchived => '没有已归档的追踪器。';
+
+  @override
+  String get trackersMenuEdit => '编辑';
+
+  @override
+  String get trackersMenuPin => '置顶';
+
+  @override
+  String get trackersMenuUnpin => '取消置顶';
+
+  @override
+  String get trackersMenuMoveUp => '上移置顶项';
+
+  @override
+  String get trackersMenuMoveDown => '下移置顶项';
+
+  @override
+  String get trackersMenuArchive => '归档';
+
+  @override
+  String get trackersMenuUnarchive => '取消归档';
+
+  @override
+  String get trackersMaxPinned => '最多置顶 6 项';
+
+  @override
+  String get trackersInvalidTarget => '无效目标值';
+
+  @override
+  String get trackersSheetNewTitle => '新建追踪器';
+
+  @override
+  String get trackersSheetEditTitle => '编辑追踪器';
+
+  @override
+  String get trackersFieldTitle => '标题';
+
+  @override
+  String get trackersFieldValueType => '数值类型';
+
+  @override
+  String get trackersFieldUnit => '单位（可选）';
+
+  @override
+  String get trackersFieldEnableTarget => '启用目标';
+
+  @override
+  String get trackersFieldTargetValue => '目标值';
+
+  @override
+  String get trackersFieldTargetDirection => '目标方向';
+
+  @override
+  String get trackersFieldAggregation => '汇总方式';
+
+  @override
+  String get trackersFieldScaleMin => '量表最小值';
+
+  @override
+  String get trackersFieldScaleMax => '量表最大值';
+
+  @override
+  String get trackersFieldIcon => '图标';
+
+  @override
+  String get trackersFieldColor => '颜色';
+
+  @override
+  String get trackersDirectionAtLeast => '至少';
+
+  @override
+  String get trackersDirectionAtMost => '至多';
+
+  @override
+  String get trackersDirectionExact => '恰好';
+
+  @override
+  String get trackersAggregationSum => '求和';
+
+  @override
+  String get trackersAggregationAverage => '平均';
+
+  @override
+  String get trackersAggregationLast => '最后一项';
+
+  @override
+  String get trackersButtonCancel => '取消';
+
+  @override
+  String get trackersButtonSave => '保存';
+
+  @override
+  String get trackersTypeBoolean => '布尔值';
+
+  @override
+  String get trackersTypeText => '文本';
+
+  @override
+  String get trackersTypeScale => '量表';
+
+  @override
+  String get trackersTypeNumeric => '数值';
+
+  @override
+  String trackersTypeNumericWithUnit(String unit) {
+    return '数值（$unit）';
+  }
+
+  @override
+  String get trackersIconFitness => '体能';
+
+  @override
+  String get trackersIconFood => '食物';
+
+  @override
+  String get trackersIconMoney => '金钱';
+
+  @override
+  String get trackersIconRead => '阅读';
+
+  @override
+  String get trackersIconMood => '心情';
+
+  @override
+  String get trackersIconWater => '饮水';
+
+  @override
+  String get trackersIconSleep => '睡眠';
+
+  @override
+  String get trackersIconCheck => '勾选';
+
+  @override
+  String get trackersIconStar => '星标';
+
+  @override
+  String get trackersColorDefault => '默认';
+
+  @override
+  String get trackersColorBlue => '蓝色';
+
+  @override
+  String get trackersColorGreen => '绿色';
+
+  @override
+  String get trackersColorOrange => '橙色';
+
+  @override
+  String get trackersColorPurple => '紫色';
+
+  @override
+  String get trackersColorPink => '粉色';
+
+  @override
+  String get trackersColorRed => '红色';
+
+  @override
+  String get trackersColorTeal => '蓝绿色';
+
+  @override
+  String get trackerDetailDeletedEntriesTitle => '已删除条目';
+
+  @override
+  String get trackerDetailDeletedEntriesEmpty => '没有可恢复的已删除条目。';
+
+  @override
+  String get trackerDetailRestoreEntry => '恢复';
+
+  @override
+  String get trackerDetailRestoreExplanation => '恢复会将相同数值、日期和备注重新添加到此追踪器。';
+
+  @override
+  String get trackerDetailTitle => '追踪器';
+
+  @override
+  String get trackerDetailNotFound => '未找到追踪器';
+
+  @override
+  String get trackerDetailAddEntryTooltip => '添加记录';
+
+  @override
+  String get trackerDetailEmptyEntries => '暂无条目。';
+
+  @override
+  String get trackerDetailMenuEdit => '编辑';
+
+  @override
+  String get trackerDetailMenuDelete => '删除';
+
+  @override
+  String get trackerDetailDeleteDialogTitle => '删除条目？';
+
+  @override
+  String get trackerDetailDeleteDialogBody => '这将从追踪器中移除此条目。';
+
+  @override
+  String get trackerDetailButtonCancel => '取消';
+
+  @override
+  String get trackerDetailButtonDelete => '删除';
+
+  @override
+  String get trackerDetailButtonSave => '保存';
+
+  @override
+  String get trackerDetailEntrySheetNewTitle => '新建条目';
+
+  @override
+  String get trackerDetailEntrySheetEditTitle => '编辑条目';
+
+  @override
+  String get trackerDetailPickDate => '选择日期';
+
+  @override
+  String get trackerDetailPickTime => '选择时间';
+
+  @override
+  String get trackerDetailEntryDone => '完成';
+
+  @override
+  String trackerDetailEntryValueWithUnit(String unit) {
+    return '数值（$unit）';
+  }
+
+  @override
+  String get trackerDetailEntryFieldText => '文本';
+
+  @override
+  String get trackerDetailEntryFieldValue => '数值';
+
+  @override
+  String trackerDetailEntryFieldValueWithUnit(String unit) {
+    return '数值（$unit）';
+  }
+
+  @override
+  String get trackerDetailEntryFieldNote => '备注（可选）';
+
+  @override
+  String get trackerDetailValueDone => '完成';
+
+  @override
+  String get trackerDetailValueNotDone => '未完成';
+
+  @override
+  String get trackerDetailValueText => '文本';
+
+  @override
+  String get trackerDetailTypeBoolean => '布尔值';
+
+  @override
+  String get trackerDetailTypeText => '文本';
+
+  @override
+  String get trackerDetailTypeScale => '量表';
+
+  @override
+  String get trackerDetailTypeNumeric => '数值';
+
+  @override
+  String trackerDetailTypeNumericWithUnit(String unit) {
+    return '数值（$unit）';
+  }
+
+  @override
+  String get archiveTitle => '归档中心';
+
+  @override
+  String get archiveActionCancel => '取消';
+
+  @override
+  String get archiveActionSelect => '选择';
+
+  @override
+  String get archiveSearchLabel => '搜索已归档分类';
+
+  @override
+  String get archiveEmptyTitle => '没有已归档分类';
+
+  @override
+  String get archiveEmptyMessage => '已归档分类会显示在这里。';
+
+  @override
+  String archiveArchivedOn(String date) {
+    return '归档于 $date';
+  }
+
+  @override
+  String get archiveMenuUnarchive => '取消归档';
+
+  @override
+  String get archiveMenuDeletePermanently => '永久删除';
+
+  @override
+  String archiveSelectedCount(int count) {
+    return '已选择：$count';
+  }
+
+  @override
+  String get archiveBulkDelete => '删除';
+
+  @override
+  String archiveBulkUnarchive(int count) {
+    return '取消归档（$count）';
+  }
+
+  @override
+  String archiveUnarchiveOneTitle(String title) {
+    return '取消归档“$title”？';
+  }
+
+  @override
+  String get archiveUnarchiveManyTitle => '取消归档所选分类？';
+
+  @override
+  String get archiveDialogCancel => '取消';
+
+  @override
+  String get archiveDialogUnarchive => '取消归档';
+
+  @override
+  String get archiveDialogDeletePermanently => '永久删除';
+
+  @override
+  String archiveDeleteOneTitle(String title) {
+    return '永久删除“$title”？';
+  }
+
+  @override
+  String get archiveDeleteOneBody =>
+      '此操作无法撤销。此追踪器及其条目和计划将被删除。云端删除需要网络连接，确认前会保持待处理状态。';
+
+  @override
+  String archiveDeleteManyTitle(int count) {
+    return '永久删除 $count 个分类？';
+  }
+
+  @override
+  String get archiveDeleteManyBody =>
+      '此操作无法撤销。这些追踪器及其条目和计划将被删除。云端删除需要网络连接，确认前会保持待处理状态。';
+
+  @override
+  String get archiveRemotePending => '云端删除尚未确认，请连接网络并重试。';
+
+  @override
+  String get archiveDeletedLocally => '已从此设备删除，云端删除待处理。';
+
+  @override
+  String get archiveRemoteConfirmed => '云端删除已确认。';
+
+  @override
+  String get archiveSelectionChanged => '归档内容已更改，请检查选择后重试。';
+
+  @override
+  String get archiveSnackRestored => '已恢复';
+
+  @override
+  String get archiveSnackDeleted => '已永久删除';
+
+  @override
+  String archiveSnackDeletedMany(int count) {
+    return '已永久删除 $count 个分类';
+  }
+
+  @override
+  String get archiveDateToday => '今天';
+
+  @override
+  String get archiveDateYesterday => '昨天';
+
+  @override
+  String archiveDateDaysAgo(int count) {
+    return '$count 天前';
+  }
+
+  @override
+  String archiveDateOn(int year, int month, int day) {
+    return '于 $month/$day/$year';
+  }
+
+  @override
+  String get exportTitle => '导出';
+
+  @override
+  String get exportSectionFormat => '格式';
+
+  @override
+  String get exportSectionCategory => '分类';
+
+  @override
+  String get exportSectionDateRange => '日期范围';
+
+  @override
+  String get exportSectionPreview => '预览';
+
+  @override
+  String get exportAllCategories => '全部分类';
+
+  @override
+  String exportCategoryArchivedSuffix(String title) {
+    return '$title（已归档）';
+  }
+
+  @override
+  String get exportFieldCategory => '分类';
+
+  @override
+  String get exportIncludeArchived => '包含已归档分类';
+
+  @override
+  String get exportRangeCustom => '自定义';
+
+  @override
+  String exportPreviewWillExport(int count) {
+    return '将导出：$count 条记录';
+  }
+
+  @override
+  String exportPreviewSkipped(int count) {
+    return '已跳过无效项：$count';
+  }
+
+  @override
+  String exportPreviewRange(String start, String end) {
+    return '范围：$start → $end';
+  }
+
+  @override
+  String exportPreviewCategory(String label) {
+    return '分类：$label';
+  }
+
+  @override
+  String get exportButtonExport => '导出到文件';
+
+  @override
+  String get exportButtonExporting => '正在导出…';
+
+  @override
+  String get exportLastPathTitle => '上次导出路径';
+
+  @override
+  String get exportCopyPath => '复制路径';
+
+  @override
+  String get exportSnackPathCopied => '路径已复制';
+
+  @override
+  String get exportErrorTitle => '导出失败';
+
+  @override
+  String get exportSnackFailed => '导出失败';
+
+  @override
+  String get exportSnackDone => '已导出';
+
+  @override
+  String get searchTitle => '搜索';
+
+  @override
+  String searchTabEntries(int count) {
+    return '条目（$count）';
+  }
+
+  @override
+  String searchTabCategories(int count) {
+    return '分类（$count）';
+  }
+
+  @override
+  String get searchLoadingTitle => '正在加载';
+
+  @override
+  String get searchLoadingMessage => '正在准备搜索…';
+
+  @override
+  String get searchTypeToSearchTitle => '输入以搜索';
+
+  @override
+  String get searchEntriesHint => '按备注、数值或分类搜索条目。';
+
+  @override
+  String get searchCategoriesHint => '按标题搜索分类。';
+
+  @override
+  String get searchNoResultsTitle => '没有结果';
+
+  @override
+  String get searchNoResultsMessage => '请尝试其他搜索词。';
+
+  @override
+  String searchShowingLatest(int count) {
+    return '显示最近 $count 条（细化搜索可查看更多）';
+  }
+
+  @override
+  String get searchFieldLabel => '搜索';
+
+  @override
+  String get searchFilterAll => '全部';
+
+  @override
+  String get searchFilterCustom => '自定义';
+
+  @override
+  String get searchIncludeArchived => '包含已归档项';
+
+  @override
+  String get searchFieldCategory => '分类';
+
+  @override
+  String get searchAllCategories => '全部分类';
+
+  @override
+  String get searchCategoryArchived => '已归档';
+
+  @override
+  String get searchCategoryActive => '进行中';
+
+  @override
+  String get searchErrorTitle => '无法加载搜索';
+
+  @override
+  String get healthLogsTitle => '运行健康日志';
+
+  @override
+  String get healthLogsLoadingTitle => '正在加载日志';
+
+  @override
+  String get healthLogsLoadingMessage => '正在获取最近的运行健康日志…';
+
+  @override
+  String get healthLogsErrorTitle => '无法加载日志';
+
+  @override
+  String get healthLogsRetry => '重试';
+
+  @override
+  String get healthLogsFilterAll => '全部';
+
+  @override
+  String get healthLogsFilterError => '错误';
+
+  @override
+  String get healthLogsFilterWarn => '警告';
+
+  @override
+  String get healthLogsFilterInfo => '信息';
+
+  @override
+  String get healthLogsCopy => '复制';
+
+  @override
+  String get healthLogsExport => '导出';
+
+  @override
+  String get healthLogsClear => '清除';
+
+  @override
+  String healthLogsShowingLatest(int count) {
+    return '显示最近 $count 条';
+  }
+
+  @override
+  String get healthLogsEmptyTitle => '暂无日志';
+
+  @override
+  String get healthLogsEmptyMessage => '运行健康日志会显示在这里。';
+
+  @override
+  String get healthLogsEmptyFilterTitle => '此筛选条件下暂无日志';
+
+  @override
+  String get healthLogsEmptyFilterMessage => '请尝试其他筛选条件。';
+
+  @override
+  String get healthLogsSnackCopied => '已复制';
+
+  @override
+  String get healthLogsExportUnsupported => '暂不支持导出';
+
+  @override
+  String healthLogsExportedTo(String path) {
+    return '已导出至 $path';
+  }
+
+  @override
+  String get healthLogsExportFailed => '导出失败';
+
+  @override
+  String get healthLogsClearDialogTitle => '清除全部运行健康日志？';
+
+  @override
+  String get healthLogsClearDialogBody => '这将永久移除全部日志。';
+
+  @override
+  String get healthLogsDialogCancel => '取消';
+
+  @override
+  String get healthLogsDialogClear => '清除';
+
+  @override
+  String get healthLogsSnackCleared => '日志已清除';
+
+  @override
+  String get calendarTitle => '归档';
+
+  @override
+  String get calendarEmptyDay => '当天暂无条目。';
+
+  @override
+  String get calendarUnknownLabel => '未知';
+
+  @override
+  String calendarKcal(int calories) {
+    return '$calories kcal';
+  }
+
+  @override
+  String monthlyTitle(int year, String month) {
+    return '月度 • $year-$month';
+  }
+
+  @override
+  String get monthlyPrevTooltip => '上一个';
+
+  @override
+  String get monthlyNextTooltip => '下一步';
+
+  @override
+  String monthlyBestStreak(int count) {
+    return '最长连续记录：$count';
+  }
+
+  @override
+  String get monthlyWeekdayMon => '周一';
+
+  @override
+  String get monthlyWeekdayTue => '周二';
+
+  @override
+  String get monthlyWeekdayWed => '周三';
+
+  @override
+  String get monthlyWeekdayThu => '周四';
+
+  @override
+  String get monthlyWeekdayFri => '周五';
+
+  @override
+  String get monthlyWeekdaySat => '周六';
+
+  @override
+  String get monthlyWeekdaySun => '周日';
+
+  @override
+  String monthlyDayDone(int done, int total) {
+    return '已完成：$done/$total';
+  }
+
+  @override
+  String templatesMetaMarkerCount(int count) {
+    return '$count 项指标';
+  }
+
+  @override
+  String templatesMetaMinutes(int minutes) {
+    return '$minutes 分钟';
+  }
+
+  @override
+  String templatesMetaHours(int hours) {
+    return '$hours 小时';
+  }
+
+  @override
+  String templatesMetaWeeks(int weeks) {
+    return '$weeks 周';
+  }
+
+  @override
+  String templatesMetaDaysPerWeek(int days) {
+    return '每周 $days 天';
+  }
+
+  @override
+  String get templatesMetaFastCycle => '快速周期';
+
+  @override
+  String get templatesMetaSustainable => '可持续';
+
+  @override
+  String get templatesMetaLowCarbGrams => '碳水少于 100 g';
+
+  @override
+  String get templatesMetaMinuteRange => '45–60 分钟';
+
+  @override
+  String get templatesMetaDaily => '每日';
+
+  @override
+  String get templatesDomainBloodwork => '血液';
+
+  @override
+  String get templatesDomainBreathing => '呼吸';
+
+  @override
+  String get templatesDomainRoutine => '例行事项';
+
+  @override
+  String get templatesDomainDiet => '饮食';
+
+  @override
+  String get templatesDomainWorkout => '锻炼';
+
+  @override
+  String get templatesDomainSleep => '睡眠';
+
+  @override
+  String get templatesBreathingBoxTitle => '箱式呼吸';
+
+  @override
+  String get templatesBreathingBoxTagline => '平衡与专注';
+
+  @override
+  String get templatesBreathing478Title => '4-7-8 技巧';
+
+  @override
+  String get templatesBreathing478Tagline => '睡前平静';
+
+  @override
+  String get templatesBreathingCoherentTitle => '协调呼吸';
+
+  @override
+  String get templatesBreathingCoherentTagline => '心率变异性';
+
+  @override
+  String get templatesBreathingTriangleTitle => '三角呼吸';
+
+  @override
+  String get templatesBreathingTriangleTagline => '简单入门';
+
+  @override
+  String get templatesBreathingExtendedTitle => '延长呼气';
+
+  @override
+  String get templatesBreathingExtendedTagline => '副交感神经激活';
+
+  @override
+  String get templatesBreathingWimHofTitle => 'Wim Hof';
+
+  @override
+  String get templatesBreathingWimHofTagline => '精力与韧性';
+
+  @override
+  String get templatesRoutineMorningTitle => '晨间例行安排';
+
+  @override
+  String get templatesRoutineMorningTagline => '理想一天的开始';
+
+  @override
+  String get templatesRoutineEveningTitle => '晚间例行安排';
+
+  @override
+  String get templatesRoutineEveningTagline => '休息与准备';
+
+  @override
+  String get templatesRoutineDeepWorkTitle => '深度工作时段';
+
+  @override
+  String get templatesRoutineDeepWorkTagline => '90 分钟专注时段';
+
+  @override
+  String get templatesDietMediterraneanTitle => '地中海饮食';
+
+  @override
+  String get templatesDietMediterraneanTagline => '长期均衡';
+
+  @override
+  String get templatesDietLowCarbTitle => '低碳水';
+
+  @override
+  String get templatesDietLowCarbTagline => '血糖控制';
+
+  @override
+  String get templatesDietFasting168Title => '16/8 间歇性禁食';
+
+  @override
+  String get templatesDietFasting168Tagline => '代谢灵活性';
+
+  @override
+  String get templatesWorkoutPplTitle => '推 / 拉 / 腿';
+
+  @override
+  String get templatesWorkoutPplTagline => '经典增肌训练';
+
+  @override
+  String get templatesWorkoutFullBodyTitle => '全身训练';
+
+  @override
+  String get templatesWorkoutFullBodyTagline => '初级';
+
+  @override
+  String get templatesWorkoutZone2Title => '二区有氧';
+
+  @override
+  String get templatesWorkoutZone2Tagline => '线粒体能力';
+
+  @override
+  String get templatesSleepHygieneTitle => '睡眠卫生方案';
+
+  @override
+  String get templatesSleepHygieneTagline => '昼夜节律重置';
+
+  @override
+  String get templatesSleepBlueLightTitle => '减少蓝光';
+
+  @override
+  String get templatesSleepBlueLightTagline => '保护褪黑素';
+
+  @override
+  String get todayMoodTrendEmpty => '暂无心情条目，从记录今天开始。';
+
+  @override
+  String get todayMoodSaveError => '无法保存，请重试。';
+
+  @override
+  String get todayMoodEmotionHappy => '开心';
+
+  @override
+  String get todayMoodEmotionPeaceful => '平静';
+
+  @override
+  String get todayMoodEmotionMotivated => '有动力';
+
+  @override
+  String get todayMoodEmotionWorried => '担忧';
+
+  @override
+  String get todayMoodEmotionStressed => '有压力';
+
+  @override
+  String get todayMoodEmotionTired => '疲惫';
+
+  @override
+  String get todayMoodEmotionSad => '悲伤';
+
+  @override
+  String get todayMoodEmotionAngry => '生气';
+
+  @override
+  String get todayMoodEmotionFocused => '专注';
+
+  @override
+  String get todayMoodEmotionJoyful => '喜悦';
+
+  @override
+  String get todayMoodEmotionGrateful => '感恩';
+
+  @override
+  String get todayMoodEmotionAnxious => '焦虑';
+
+  @override
+  String get todayMoodTriggerWork => '工作';
+
+  @override
+  String get todayMoodTriggerFamily => '家庭';
+
+  @override
+  String get todayMoodTriggerHealth => '健康';
+
+  @override
+  String get todayMoodTriggerMoney => '金钱';
+
+  @override
+  String get todayMoodTriggerRelationship => '关系';
+
+  @override
+  String get todayMoodTriggerSleep => '睡眠';
+
+  @override
+  String get todayMoodTriggerOther => '其他';
+
+  @override
+  String get lifeMeditationOutlineNote => '这是计划大纲，请按自己的节奏完成上方步骤。';
+
+  @override
+  String get financePortfolioEmptyTitle => '你尚未添加资产。';
+
+  @override
+  String get financePortfolioEmptyBody => '输入所拥有资产的当前价值，这里会显示净资产和配置比例。';
+
+  @override
+  String get financePortfolioAddAssetButton => '添加资产';
+
+  @override
+  String get financePortfolioFormAddTitle => '添加资产';
+
+  @override
+  String get financePortfolioFormEditTitle => '编辑资产';
+
+  @override
+  String get financePortfolioFieldName => '资产名称';
+
+  @override
+  String get financePortfolioFieldType => '类型（例如：现金、黄金、基金）';
+
+  @override
+  String get financePortfolioFieldValue => '当前价值';
+
+  @override
+  String get financeFormSaveButton => '保存';
+
+  @override
+  String get financeFormDeleteButton => '删除';
+
+  @override
+  String get financeAssetTypeOther => '其他';
+
+  @override
+  String get financeBudgetEmptyTitle => '你尚未添加预算。';
+
+  @override
+  String get financeBudgetEmptyBody => '为各分类设置每月限额，支出会根据真实交易自动计算。';
+
+  @override
+  String get financeBudgetAddButton => '添加预算';
+
+  @override
+  String financeBudgetOfTotal(String total) {
+    return '/ $total 预算';
+  }
+
+  @override
+  String financeBudgetConsumedPct(int percent) {
+    return '已使用 $percent%';
+  }
+
+  @override
+  String get financeBudgetFormAddTitle => '添加预算';
+
+  @override
+  String get financeBudgetFormEditTitle => '编辑预算';
+
+  @override
+  String get financeBudgetFieldCategory => '分类';
+
+  @override
+  String get financeBudgetFieldLimit => '每月限额';
+
+  @override
+  String get financeGoalsEmptyTitle => '你尚未添加目标。';
+
+  @override
+  String get financeGoalsEmptyBody => '设定储蓄目标，我们会追踪进度和预计完成时间。';
+
+  @override
+  String get financeGoalsAddButton => '添加目标';
+
+  @override
+  String financeGoalsActiveAverage(int count) {
+    return '$count 个进行中的目标 · 平均';
+  }
+
+  @override
+  String get financeGoalsEtaCompleted => '已完成';
+
+  @override
+  String financeGoalsEtaMonths(int months, String amount) {
+    return '约 $months 个月 · 每月 $amount';
+  }
+
+  @override
+  String get financeGoalsEtaNoContribution => '未设置每月投入';
+
+  @override
+  String get financeGoalsFormAddTitle => '添加目标';
+
+  @override
+  String get financeGoalsFormEditTitle => '编辑目标';
+
+  @override
+  String get financeGoalsFieldName => '目标名称';
+
+  @override
+  String get financeGoalsFieldTarget => '目标金额';
+
+  @override
+  String get financeGoalsFieldCurrent => '当前金额';
+
+  @override
+  String get financeGoalsFieldMonthly => '每月投入';
+
+  @override
+  String get financeSubsEmptyTitle => '你尚未添加订阅。';
+
+  @override
+  String get financeSubsEmptyBody => '添加有效订阅，在一处查看每月总费用。';
+
+  @override
+  String get financeSubsAddSubscriptionButton => '添加订阅';
+
+  @override
+  String financeSubsActiveCount(int count) {
+    return '$count 项有效订阅';
+  }
+
+  @override
+  String get financeSubsPerMonth => '/ 月';
+
+  @override
+  String get financeSubsPerYear => '/ 年';
+
+  @override
+  String get financeSubsFormAddTitle => '添加订阅';
+
+  @override
+  String get financeSubsFormEditTitle => '编辑订阅';
+
+  @override
+  String get financeSubsFieldName => '名称';
+
+  @override
+  String get financeSubsFieldAmount => '金额';
+
+  @override
+  String get financeSubsFieldCategory => '分类（例如：娱乐）';
+
+  @override
+  String get financeSubsPeriodMonthly => '每月';
+
+  @override
+  String get financeSubsPeriodYearly => '每年';
+
+  @override
+  String get diagnosticsTopBarLabel => '设置 · 诊断';
+
+  @override
+  String get diagnosticsTitle => '诊断';
+
+  @override
+  String get diagnosticsIntro => '此文件包含技术信息和最近日志，用于排查问题。';
+
+  @override
+  String get diagnosticsGenerating => '正在生成…';
+
+  @override
+  String get diagnosticsGenerateExport => '生成并导出';
+
+  @override
+  String get diagnosticsExportFailed => '导出失败';
+
+  @override
+  String get diagnosticsExportSuccess => '诊断信息已导出';
+
+  @override
+  String get diagnosticsLastGenerated => '上次生成';
+
+  @override
+  String get diagnosticsCopyPath => '复制路径';
+
+  @override
+  String get diagnosticsPathCopied => '路径已复制';
+
+  @override
+  String get settingsHouseholdBackToSettings => '设置';
+
+  @override
+  String get settingsHouseholdCodeCopiedSnack => '代码已复制到剪贴板';
+
+  @override
+  String get aiJournalTitle => '快速记录';
+
+  @override
+  String get aiJournalInstruction => '告诉我你今天做了什么，我来帮你记录。';
+
+  @override
+  String get aiJournalHint => '例如：“训练了 45 分钟，吃了鸡肉沙拉约 500 卡，喝了 2L 水，学了 30 分钟数学”';
+
+  @override
+  String get aiJournalSubmitButton => '分析并记录';
+
+  @override
+  String get aiJournalStatusAnalyzing => '正在分析…';
+
+  @override
+  String get aiJournalStatusApplying => '正在应用…';
+
+  @override
+  String get aiJournalStatusCancelled => '已取消。';
+
+  @override
+  String get aiJournalNothingApplied => '未能保存任何内容，你的文本仍在。请重试或手动记录。';
+
+  @override
+  String aiJournalStatusApplied(int count) {
+    return '已应用 $count 项操作';
+  }
+
+  @override
+  String get aiJournalCloudDisabled => 'AI 未启用。文本已保留，仍可手动记录。';
+
+  @override
+  String aiJournalStatusError(String error) {
+    return '错误：$error';
+  }
+
+  @override
+  String routinesBuilderSaveFailedSnack(String error) {
+    return '无法保存：$error';
+  }
+
+  @override
+  String get healthNoTrainingYet => '尚未记录训练。使用添加按钮记录首次训练。';
+
+  @override
+  String get healthNoBodyDataYet => '暂无身体成分数据。';
+
+  @override
+  String get healthNoNutritionYet => '尚未记录饮食。使用添加按钮记录第一餐。';
+
+  @override
+  String get healthNoMealsLogged => '今天尚未记录餐食。';
+
+  @override
+  String get healthBiologyTopBarLabel => '健康 · 生物指标';
+
+  @override
+  String get healthNoVitalsYet => '暂无生命体征测量。使用添加按钮记录首次读数。';
+
+  @override
+  String get healthNoBloodPanelYet => '尚未记录血液检查组。';
+
+  @override
+  String get healthNoNutrientPanelYet => '尚未记录营养检查组。';
+
+  @override
+  String get healthSupplementStackTitle => '今日补充剂';
+
+  @override
+  String get archivedCatsTitle => '已归档分类';
+
+  @override
+  String get archivedCatsEmptyTitle => '没有已归档标题';
+
+  @override
+  String get archivedCatsEmptyMessage => '归档一个分类后即可在此查看。';
+
+  @override
+  String get archivedCatsErrorTitle => '无法加载已归档分类';
+
+  @override
+  String get archivedCatsErrorMessage => '请重试。';
+
+  @override
+  String archivedCatsUnitLabel(String unit) {
+    return '单位：$unit';
+  }
+
+  @override
+  String get archivedCatsUnarchiveTooltip => '取消归档';
+
+  @override
+  String get archivedCatsUnarchivedSnack => '分类已取消归档';
+
+  @override
+  String get archivedCatsActionFailedSnack => '操作失败';
+
+  @override
+  String get archivedCatsTypeBoolean => '布尔值';
+
+  @override
+  String get archivedCatsTypeText => '文本';
+
+  @override
+  String get archivedCatsTypeScale => '量表';
+
+  @override
+  String get archivedCatsTypeNumeric => '数值';
+
+  @override
+  String get sysRecoverySecurityWarning => '安全警告';
+
+  @override
+  String get sysRecoveryDbFailed => '无法打开数据库。';
+
+  @override
+  String get sysRecoveryKeyAccessUnavailable =>
+      '应用目前无法访问数据安全密钥。请在安全存储可用时重试，或联系支持。重置本地数据无法恢复密钥访问。';
+
+  @override
+  String get sysRecoveryRetry => '再试一次';
+
+  @override
+  String get sysRecoveryResetLocalDestructive => '重置本地数据（破坏性操作）';
+
+  @override
+  String get sysRecoveryResetTitle => '重置全部本地数据？';
+
+  @override
+  String get sysRecoveryResetWarning => '这将永久删除所有本地健康、财务及个人数据。';
+
+  @override
+  String get sysRecoveryResetIrreversible => '此操作无法撤销。';
+
+  @override
+  String get sysRecoveryCancel => '取消';
+
+  @override
+  String get sysRecoveryResetEverything => '重置全部内容';
+
+  @override
+  String get sysRecoveryConfirmTitle => '确认重置';
+
+  @override
+  String sysRecoveryTypeToConfirm(String token) {
+    return '请输入“$token”以确认：';
+  }
+
+  @override
+  String get sysRecoveryConfirm => '确认';
+
+  @override
+  String sysRecoveryResetFailed(String error) {
+    return '重置失败：$error';
+  }
+
+  @override
+  String get safeRecoveryCriticalError => '严重错误';
+
+  @override
+  String get safeRecoveryHeadline => '出现了问题。';
+
+  @override
+  String get safeRecoveryQuote => '“LifeOS 无法安全继续运行，请尝试重启应用。”';
+
+  @override
+  String get safeRecoveryRestart => '重启应用';
+
+  @override
+  String get safeRecoveryResetLocal => '重置本地数据';
+
+  @override
+  String get safeRecoveryResetDialogTitle => '重置数据？';
+
+  @override
+  String get safeRecoveryResetDialogBody => '全部本地数据将被删除，此操作无法撤销。';
+
+  @override
+  String get safeRecoveryResetDialogCancel => '取消';
+
+  @override
+  String get safeRecoveryResetDialogConfirm => '重置';
+
+  @override
+  String get backFabLabel => '返回';
+
+  @override
+  String get dosedTagAdd => '添加';
+
+  @override
+  String get aiConfirmReviewTitle => '检查 AI 结果';
+
+  @override
+  String get aiConfirmActionsTitle => '确认操作';
+
+  @override
+  String aiConfirmConfidence(int percent) {
+    return '置信度：$percent%';
+  }
+
+  @override
+  String get aiConfirmCancel => '取消';
+
+  @override
+  String aiConfirmApplyActions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '应用 $count 项操作',
+      one: '应用 $count 项操作',
+      zero: '应用操作',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeGoalActiveGoalsEmpty => '暂无进行中的目标。请在上方创建第一个目标。';
+
+  @override
+  String get educationPomodoroFocusTip => '保护专注时段，这次先处理最难的任务，把干扰留到之后。';
+
+  @override
+  String get educationPomodoroFocusLabel => '专注时段';
+
+  @override
+  String get educationPomodoroBreakLabel => '休息';
+
+  @override
+  String get educationPomodoroSessionsEmpty => '今天暂无学习记录。';
+
+  @override
+  String get educationPomodoroCourseLabel => '科目';
+
+  @override
+  String get educationPomodoroCoursePick => '选择科目';
+
+  @override
+  String get educationPomodoroNoCourses => '请先添加科目，以便保存专注时间并在分析中显示。';
+
+  @override
+  String get educationPomodoroAddCourse => '添加科目';
+
+  @override
+  String educationPomodoroUnsavedBlocks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个已完成的专注时段无法保存。',
+      one: '1 个已完成的专注时段无法保存。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get educationPomodoroSavedToday => '今天已保存';
+
+  @override
+  String get educationPomodoroStatusDone => '完成';
+
+  @override
+  String educationPomodoroDurationMinutes(int minutes) {
+    return '$minutes 分钟';
+  }
+
+  @override
+  String educationPomodoroDurationHoursMinutes(int hours, int minutes) {
+    return '$hours 小时 $minutes 分钟';
+  }
+
+  @override
+  String get stressLevelOptimal => '最佳——就绪';
+
+  @override
+  String get stressLevelLow => '低压力';
+
+  @override
+  String get stressLevelModerate => '中等负荷';
+
+  @override
+  String get stressLevelHigh => '高负担';
+
+  @override
+  String get stressLevelOverreached => '负荷过度';
+
+  @override
+  String get stressFactorHrv => 'HRV（RMSSD）';
+
+  @override
+  String get stressFactorRestingHr => '静息心率';
+
+  @override
+  String get stressFactorSleepDebt => '睡眠债';
+
+  @override
+  String get stressFactorTrainingLoad => '训练负荷';
+
+  @override
+  String get stressFactorNasaTlx => '主观评分（NASA-TLX）';
+
+  @override
+  String get recoveryLevelReady => '就绪';
+
+  @override
+  String get recoveryLevelModerate => '中等';
+
+  @override
+  String get recoveryLevelFatigued => '疲劳';
+
+  @override
+  String get recoveryLevelRest => '休息';
+
+  @override
+  String get recoveryRecHrvBelowBaseline => 'HRV 低于基线，考虑安排轻松的一天';
+
+  @override
+  String get recoveryRecHrvSuppressed => 'HRV 明显下降，请优先休息';
+
+  @override
+  String recoveryRecRestingHrElevated(int bpm) {
+    return '静息心率升高 $bpm bpm';
+  }
+
+  @override
+  String recoveryRecLowSleep(String hours) {
+    return '昨晚仅睡了 $hours 小时';
+  }
+
+  @override
+  String recoveryRecSleepDebt(String hours) {
+    return '累计睡眠债 $hours 小时';
+  }
+
+  @override
+  String get recoveryRecHighTrainingLoad => '近期训练负荷较高，请关注恢复';
+
+  @override
+  String get recoveryRecGood => '恢复状况良好，可以准备训练';
+
+  @override
+  String get financeTodayNoTransactions => '今天暂无交易。';
+
+  @override
+  String get categoriesHeading => '分类';
+
+  @override
+  String get brainMoodSaveFailed => '无法保存，请重试。';
+
+  @override
+  String get brainMoodScaleVeryBad => '很差';
+
+  @override
+  String get brainMoodScaleBad => '差';
+
+  @override
+  String get brainMoodScaleOkay => '还行';
+
+  @override
+  String get brainMoodScaleGood => '好';
+
+  @override
+  String get brainMoodScaleVeryGood => '很好';
+
+  @override
+  String get brainEnergyScaleVeryLow => '很低';
+
+  @override
+  String get brainEnergyScaleLow => '低';
+
+  @override
+  String get brainEnergyScaleMedium => '中等';
+
+  @override
+  String get brainEnergyScaleHigh => '高';
+
+  @override
+  String get brainEnergyScaleVeryHigh => '很高';
+
+  @override
+  String get brainCycleSaveFailed => '无法保存，请重试。';
+
+  @override
+  String get brainCyclePhaseBlurbMenstrual => '周期开始了，给自己一些空间。';
+
+  @override
+  String get brainCyclePhaseBlurbFollicular => '精力上升，适合尝试新事物。';
+
+  @override
+  String get brainCyclePhaseBlurbOvulation => '精力高峰时段。';
+
+  @override
+  String get brainCyclePhaseBlurbLuteal => '节奏放缓的阶段，请优先休息。';
+
+  @override
+  String get brainCyclePhaseMenstrual => '月经期';
+
+  @override
+  String get brainCyclePhaseFollicular => '卵泡期';
+
+  @override
+  String get brainCyclePhaseOvulation => '排卵期';
+
+  @override
+  String get brainCyclePhaseLuteal => '黄体期';
+
+  @override
+  String get onboardingRecoAddFailed => '无法添加，请重试。';
+
+  @override
+  String onboardingRecoAddedWithProgram(int count) {
+    return '✓ 已添加 $count 项例行事项和 1 个计划';
+  }
+
+  @override
+  String onboardingRecoAddedRoutinesOnly(int count) {
+    return '✓ 已添加 $count 项例行事项';
+  }
+
+  @override
+  String get onboardingRecoProgramSleepReset7 => '7 天睡眠重启';
+
+  @override
+  String get onboardingRecoProgramMorningReset21 => '21 天晨间重启';
+
+  @override
+  String get onboardingRecoProgramHabit66 => '66 天新习惯';
+
+  @override
+  String get todayHydrationAddButton => '添加';
+
+  @override
+  String get healthInsightSleepDebtTitle => '累计睡眠债';
+
+  @override
+  String healthInsightSleepDebtReason(String hours) {
+    return '过去一周检测到 $hours 小时睡眠债。AASM 建议每晚睡眠 7 小时以上。';
+  }
+
+  @override
+  String get healthInsightSleepDebtStep1 => '接下来几晚争取多睡 30–60 分钟';
+
+  @override
+  String get healthInsightSleepDebtStep2 => '保持稳定的睡眠作息';
+
+  @override
+  String get healthInsightSleepDebtStep3 => '睡前 1 小时限制屏幕时间';
+
+  @override
+  String get healthInsightLoadSpikeTitle => '训练负荷骤增';
+
+  @override
+  String healthInsightLoadSpikeReason(int percent) {
+    return '每周训练负荷比上周增加 $percent%。负荷迅速增加可能提高受伤风险。';
+  }
+
+  @override
+  String get healthInsightLoadSpikeStep1 => '考虑安排较轻的训练或主动恢复日';
+
+  @override
+  String get healthInsightLoadSpikeStep2 => '留意异常疲劳或关节不适';
+
+  @override
+  String get healthInsightLoadSpikeStep3 => '每周逐步增加 10–15% 的训练负荷';
+
+  @override
+  String get healthInsightStressHighTitle => '检测到压力升高';
+
+  @override
+  String healthInsightStressHighReason(int score, String detail) {
+    return '你的压力评分为 $score/100。$detail';
+  }
+
+  @override
+  String get healthInsightStressHighStep1 => '尝试 5 分钟呼吸练习';
+
+  @override
+  String get healthInsightStressHighStep2 => '如有可能，到户外短暂散步';
+
+  @override
+  String get healthInsightStressHighStep3 => '可考虑记录压力来源，帮助提高觉察。';
+
+  @override
+  String get healthInsightNutritionTitle => '营养偏离目标';
+
+  @override
+  String healthInsightNutritionReason(int score) {
+    return '你的饮食达标评分为 $score/100。';
+  }
+
+  @override
+  String get healthInsightNutritionStep1 => '检查热量和宏量营养素目标';
+
+  @override
+  String get healthInsightNutritionStep2 => '提前规划接下来 2–3 天的餐食';
+
+  @override
+  String get healthInsightNutritionStep3 => '如果记录困难，先关注蛋白质摄入';
+
+  @override
+  String get healthInsightCardioTitle => '心血管代谢指标';
+
+  @override
+  String healthInsightCardioReason(String detail) {
+    return '部分心血管代谢指标超出正常范围。$detail';
+  }
+
+  @override
+  String get healthInsightCardioStep1 => '与医疗服务提供者讨论这些趋势';
+
+  @override
+  String get healthInsightCardioStep2 => '继续定期监测';
+
+  @override
+  String get healthInsightCardioDisclaimer => '这不是医学诊断。临床解读请咨询医疗专业人员。';
+
+  @override
+  String get healthInsightSystemStrainTitleHigh => '系统负担较高';
+
+  @override
+  String get healthInsightSystemStrainTitleElevated => '系统负担升高';
+
+  @override
+  String healthInsightSystemStrainReason(int score, String factor) {
+    return '综合负担评分：$score/100。$factor';
+  }
+
+  @override
+  String get healthInsightSystemStrainFallbackFactor => '检测到多个压力信号。';
+
+  @override
+  String get healthInsightSystemStrainStep1 => '今晚优先保证 8 小时以上睡眠';
+
+  @override
+  String get healthInsightSystemStrainStep2 => '考虑安排休息日或主动恢复日';
+
+  @override
+  String get healthInsightSystemStrainStep3 => '减少咖啡因和兴奋剂摄入';
+
+  @override
+  String get healthInsightAutonomicTitle => '交感神经活动升高';
+
+  @override
+  String get healthInsightAutonomicStep1 => '练习深呼吸或箱式呼吸（4-7-8 模式）';
+
+  @override
+  String get healthInsightAutonomicStep2 => '暂时限制高强度训练';
+
+  @override
+  String get healthInsightAutonomicStep3 => '关注副交感神经激活：自然中散步、冥想';
+
+  @override
+  String get healthInsightCardioRiskTitle => '心血管代谢风险升高';
+
+  @override
+  String healthInsightCardioRiskReason(int score, String factor) {
+    return '风险评分：$score/100。$factor';
+  }
+
+  @override
+  String get healthInsightCardioRiskFallbackFactor => '发现多个风险因素。';
+
+  @override
+  String get healthInsightCardioRiskStep1 => '与医疗服务提供者讨论风险情况';
+
+  @override
+  String get healthInsightCardioRiskStep2 => '关注可改变的因素：运动、饮食、压力管理';
+
+  @override
+  String get healthInsightCrpSpikeTitle => '检测到炎症指标骤升';
+
+  @override
+  String get healthInsightCrpSpikeStep1 => '监测症状，并记录任何疾病';
+
+  @override
+  String get healthInsightCrpSpikeStep2 => '确保充分休息与恢复';
+
+  @override
+  String get healthInsightCrpSpikeStep3 => '考虑在 2–4 周后复查 CRP';
+
+  @override
+  String healthInsightScreeningOverdueTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 项筛查到期',
+      one: '1 项筛查到期',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthInsightScreeningOverdueReason(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '你可能有 $count 项预防性筛查需要预约。',
+      one: '你可能有 1 项预防性筛查需要预约。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthInsightScreeningOverdueStep1 => '在健康时间线中检查筛查安排';
+
+  @override
+  String get healthInsightScreeningOverdueStep2 => '与医疗服务提供者预约逾期检查';
+
+  @override
+  String get healthInsightScreeningOverdueDisclaimer =>
+      '一般健康提醒。实际筛查安排由医疗服务提供者确定。';
+
+  @override
+  String healthInsightDimensionScoreReason(int score, String detail) {
+    return '评分：$score/100。$detail';
+  }
+
+  @override
+  String get healthInsightFitnessLowTitle => '体能需要关注';
+
+  @override
+  String get healthInsightFitnessModerateTitle => '体能有待改善';
+
+  @override
+  String get healthInsightStrengthLowTitle => '力量需要关注';
+
+  @override
+  String get healthInsightStrengthModerateTitle => '力量有待改善';
+
+  @override
+  String get healthInsightSleepLowTitle => '睡眠需要关注';
+
+  @override
+  String get healthInsightSleepModerateTitle => '睡眠有待改善';
+
+  @override
+  String get healthInsightNutritionLowTitle => '营养需要关注';
+
+  @override
+  String get healthInsightNutritionModerateTitle => '营养有待改善';
+
+  @override
+  String get healthInsightStressLowTitle => '压力需要关注';
+
+  @override
+  String get healthInsightStressModerateTitle => '压力状况有待改善';
+
+  @override
+  String get healthInsightCardiometabolicLowTitle => '心血管代谢需要关注';
+
+  @override
+  String get healthInsightCardiometabolicModerateTitle => '心血管代谢有待改善';
+
+  @override
+  String get healthInsightFitnessActionStep1 => '争取每周进行 150 分钟以上中等强度活动（WHO）';
+
+  @override
+  String get healthInsightFitnessActionStep2 => '从每次散步 10 分钟开始，逐步增加';
+
+  @override
+  String get healthInsightStrengthActionStep1 => '目标为每周至少 2 天力量训练（WHO）';
+
+  @override
+  String get healthInsightStrengthActionStep2 => '关注主要肌群的复合动作';
+
+  @override
+  String get healthInsightSleepActionStep1 => '争取每晚睡眠 7 小时以上（AASM）';
+
+  @override
+  String get healthInsightSleepActionStep2 => '保持稳定的睡眠作息';
+
+  @override
+  String get healthInsightNutritionActionStep1 => '持续记录餐食，改善追踪效果';
+
+  @override
+  String get healthInsightNutritionActionStep2 => '先关注达到蛋白质目标';
+
+  @override
+  String get healthInsightStressActionStep1 => '查看最近的压力记录';
+
+  @override
+  String get healthInsightStressActionStep2 => '每天尝试 5 分钟呼吸练习或冥想';
+
+  @override
+  String get healthInsightCardiometabolicActionStep1 => '继续定期监测';
+
+  @override
+  String get healthInsightCardiometabolicActionStep2 => '咨询医疗服务提供者进行解读';
+
+  @override
+  String get screeningAnnualCheckupTitle => '年度健康体检';
+
+  @override
+  String get screeningAnnualCheckupRationale => '建议所有成年人每年进行一次。';
+
+  @override
+  String get screeningBloodPanelTitle => '年度血液检查组';
+
+  @override
+  String get screeningBloodPanelRationale => '每年进行全面血液检查，用于追踪基线。';
+
+  @override
+  String get screeningDentalTitle => '牙科检查';
+
+  @override
+  String get screeningDentalRationale => '为维护口腔健康，建议每 6 个月检查一次。';
+
+  @override
+  String get screeningEyeExamTitle => '眼科检查';
+
+  @override
+  String get screeningEyeExamRationale => '建议每 1–2 年进行眼科检查。';
+
+  @override
+  String get screeningEyeExamRationaleSenior => '建议 60 岁以上成年人每年进行眼科检查。';
+
+  @override
+  String get screeningBloodPressureTitle => '血压检查';
+
+  @override
+  String get screeningBloodPressureRationale => '建议所有成年人定期监测血压。';
+
+  @override
+  String get screeningLipidPanelTitle => '血脂检查组';
+
+  @override
+  String get screeningLipidPanelRationale => '未满 40 岁的成年人每 4–6 年进行血脂筛查。';
+
+  @override
+  String get screeningLipidPanelRationaleSenior => '建议 40 岁以上成年人每年进行血脂检测。';
+
+  @override
+  String get screeningDiabetesTitle => '糖尿病筛查（HbA1c / 空腹血糖）';
+
+  @override
+  String get screeningDiabetesRationale => '建议 35 岁以上成年人每 3 年进行糖尿病筛查。';
+
+  @override
+  String get screeningColonTitle => '结直肠癌筛查';
+
+  @override
+  String get screeningColonRationale => '建议从 45 岁开始进行结直肠筛查。';
+
+  @override
+  String get screeningSkinTitle => '皮肤癌筛查';
+
+  @override
+  String get screeningSkinRationale => '建议每年进行皮肤检查。';
+
+  @override
+  String get healthAnalyticsEmpty => '目前健康数据不足以分析。开始记录活动、睡眠和饮食后，这里会显示个人洞察。';
+
+  @override
+  String get genericError => '出现了问题，请重试。';
+
+  @override
+  String get paywallUpgradeCta => '升级';
+
+  @override
+  String paywallFeaturePremiumLabel(String label) {
+    return '$label · Premium';
+  }
+
+  @override
+  String get paywallLabelMonthlySummary => '月度摘要';
+
+  @override
+  String get paywallLabelHealthAnalytics => '健康分析';
+
+  @override
+  String get paywallLabelEducationAnalytics => '教育分析';
+
+  @override
+  String get appShellOfflineBanner => '离线——更改正在保存到本地';
+
+  @override
+  String get paywallLabelAiJournal => 'AI 日记';
+
+  @override
+  String get lifeJournalSaveFailed => '无法保存，文本仍在输入框中，请重试。';
+
+  @override
+  String get paywallLabelTrackers => '追踪器';
+
+  @override
+  String get paywallLabelCrossDomain => '跨领域洞察';
+
+  @override
+  String get paywallLabelZReport => 'Z-Report';
+
+  @override
+  String unitMinutesShort(String value) {
+    return '$value 分钟';
+  }
+
+  @override
+  String get unitHourShort => '小时';
+
+  @override
+  String unitMinutesRange(String logged, String target) {
+    return '$logged / $target 分钟';
+  }
+
+  @override
+  String unitDaysShort(String value) {
+    return '$value 天';
+  }
+
+  @override
+  String unitHoursMinutesShort(String hours, String minutes) {
+    return '$hours 小时 $minutes 分钟';
+  }
+
+  @override
+  String get routineTypeAvoidLabel => '戒除';
+
+  @override
+  String get bloodCategoryHematology => '血液学';
+
+  @override
+  String get bloodCategoryMetabolic => '代谢';
+
+  @override
+  String get bloodCategoryLipid => '血脂';
+
+  @override
+  String get bloodCategoryLiver => '肝脏';
+
+  @override
+  String get bloodCategoryKidney => '肾脏';
+
+  @override
+  String get bloodCategoryThyroid => '甲状腺';
+
+  @override
+  String get bloodCategoryHormone => '激素';
+
+  @override
+  String get bloodCategoryVitamin => '维生素';
+
+  @override
+  String get bloodCategoryMineral => '矿物质';
+
+  @override
+  String get bloodCategoryInflammation => '炎症';
+
+  @override
+  String get bloodCategoryCardiac => '心脏';
+
+  @override
+  String get meditationLevelBeginner => '初级';
+
+  @override
+  String get meditationLevelIntermediate => '中级';
+
+  @override
+  String get meditationLevelAdvanced => '高级';
+
+  @override
+  String get meditationProg1Title => '7 天正念';
+
+  @override
+  String get meditationProg1Style => '正念';
+
+  @override
+  String get meditationProg1Duration => '7 天 × 10 分钟';
+
+  @override
+  String get meditationProg1Desc => '回归呼吸、身体扫描、觉察当下。';
+
+  @override
+  String get meditationProg1S1 => '第 1 天——只关注呼吸（10 分钟）';
+
+  @override
+  String get meditationProg1S2 => '第 2 天——身体扫描（10 分钟）';
+
+  @override
+  String get meditationProg1S3 => '第 3 天——观察想法（12 分钟）';
+
+  @override
+  String get meditationProg1S4 => '第 4 天——声音觉察（10 分钟）';
+
+  @override
+  String get meditationProg1S5 => '第 5 天——行走冥想（15 分钟）';
+
+  @override
+  String get meditationProg1S6 => '第 6 天——开放觉察（15 分钟）';
+
+  @override
+  String get meditationProg1S7 => '第 7 天——感恩与意图（12 分钟）';
+
+  @override
+  String get meditationProg2Title => 'Metta（慈心）';
+
+  @override
+  String get meditationProg2Style => '慈心';
+
+  @override
+  String get meditationProg2Duration => '14 天 × 12 分钟';
+
+  @override
+  String get meditationProg2Desc => '先向自己，再向亲近的人，最后向所有人传递慈悲。';
+
+  @override
+  String get meditationProg2S1 => '第 1 周——关爱自己';
+
+  @override
+  String get meditationProg2S2 => '第 2 周——面向亲人、陌生人及所有人';
+
+  @override
+  String get meditationProg3Title => '呼吸练习计划';
+
+  @override
+  String get meditationProg3Style => '调息法';
+
+  @override
+  String get meditationProg3Duration => '21 天 × 15 分钟';
+
+  @override
+  String get meditationProg3Desc => '4-7-8、箱式呼吸和交替鼻孔呼吸技巧。';
+
+  @override
+  String get meditationProg3S1 => '第 1 周——4-7-8 呼吸';
+
+  @override
+  String get meditationProg3S2 => '第 2 周——箱式呼吸（4-4-4-4）';
+
+  @override
+  String get meditationProg3S3 => '第 3 周——Nadi Shodhana（交替鼻孔呼吸）';
+
+  @override
+  String get meditationProg4Title => '睡眠冥想';
+
+  @override
+  String get meditationProg4Style => '瑜伽休息术';
+
+  @override
+  String get meditationProg4Duration => '灵活安排 × 20 分钟';
+
+  @override
+  String get meditationProg4Desc => '在床上放松全身，逐渐进入睡眠。';
+
+  @override
+  String get meditationProg4S1 => '身体扫描（20 分钟）';
+
+  @override
+  String get meditationProg4S2 => '瑜伽休息术轮换觉察（20 分钟）';
+
+  @override
+  String get meditationProg4S3 => '计数与呼吸（15 分钟）';
+
+  @override
+  String get meditationProg5Title => '专注力培养';
+
+  @override
+  String get meditationProg5Style => '集中注意力';
+
+  @override
+  String get meditationProg5Duration => '30 天 × 12 分钟';
+
+  @override
+  String get meditationProg5Desc => '单点专注与持续注意。';
+
+  @override
+  String get meditationProg5S1 => '第 1 周——凝视烛焰';
+
+  @override
+  String get meditationProg5S2 => '第 2 周——重复真言';
+
+  @override
+  String get meditationProg5S3 => '第 3 周——计数（1–10）';
+
+  @override
+  String get meditationProg5S4 => '第 4 周——开放注意';
+
+  @override
+  String get meditationProg6Title => 'Vipassana（内观）';
+
+  @override
+  String get meditationProg6Style => '内观';
+
+  @override
+  String get meditationProg6Duration => '60 天 × 30 分钟';
+
+  @override
+  String get meditationProg6Desc => '观察想法与感受的无常本质。';
+
+  @override
+  String get meditationProg6S1 => '第 1 个月——Anapana（呼吸觉察）';
+
+  @override
+  String get meditationProg6S2 => '第 2 个月——Vipassana（身体感受）';
+
+  @override
+  String legalLastUpdated(String date) {
+    return '最后更新：$date';
+  }
+
+  @override
+  String get legalPrivacyTitle => '隐私政策';
+
+  @override
+  String get legalPrivacyUpdatedDate => '2026 年 8 月 26 日';
+
+  @override
+  String get legalPrivacyContact =>
+      '数据删除、可携带或反对处理请求请联系：support@yulalab.com。依据 GDPR / KVKK，将在 30 天内答复。';
+
+  @override
+  String get legalPrivacyS1Heading => '1. 我们收集的数据';
+
+  @override
+  String get legalPrivacyS1P1 =>
+      'LifeOS 主要在设备上处理健康、财务、教育和生活数据。如果创建账户，邮箱和身份验证记录会存储在 Supabase 中。应用使用随机生成的设备标识符，区分安装实例和同步冲突。';
+
+  @override
+  String get legalPrivacyS1P2 => '可能收集的数据：';
+
+  @override
+  String get legalPrivacyS1P3 => '• 账户：邮箱、经过哈希处理的密码';
+
+  @override
+  String get legalPrivacyS1P4 =>
+      '• 健康：睡眠、训练、饮食、药物和生命体征记录（包括从 Apple Health / Health Connect 读取的数据）';
+
+  @override
+  String get legalPrivacyS1P5 => '• 财务：交易、预算、目标和订阅记录';
+
+  @override
+  String get legalPrivacyS1P6 => '• 生活：习惯、日记、感恩、愿景';
+
+  @override
+  String get legalPrivacyS1P7 =>
+      '• 诊断：仅在你明确启用崩溃报告时发送 Sentry 错误报告。发送前会移除用户和邮箱字段，但可能保留设备、操作系统及错误的技术背景。';
+
+  @override
+  String get legalPrivacyS1P8 =>
+      '• AI：在线文本处理需要每次请求单独批准。批准界面会显示所选文本、相关本地参考日期、提供方和模型。云同步同意并不授权 AI 数据共享。';
+
+  @override
+  String get legalPrivacyS1P9 => '• 技术标识：随机生成的设备标识符、应用版本和同步状态信息';
+
+  @override
+  String get legalPrivacyS2Heading => '2. 数据存储';
+
+  @override
+  String get legalPrivacyS2P1 =>
+      'LifeOS 在应用本地存储中保存记录。保护措施取决于平台和存储类型；大脑设置会显示当前存储状态。可选云同步在你启用前保持关闭。';
+
+  @override
+  String get legalPrivacyS2P2 =>
+      '如果你明确启用云同步，受支持的追踪器内容、设备标识符及时间戳将发送至 Supabase。访问受账户身份和行级安全性限制；对在线系统不作绝对访问或可用性保证。';
+
+  @override
+  String get legalPrivacyS3Heading => '3. 第三方服务';
+
+  @override
+  String get legalPrivacyS3P1 =>
+      '• Supabase（账户及可选同步）：处理邮箱和身份验证记录；启用同步后，还会处理受支持的追踪器内容和同步技术字段。';
+
+  @override
+  String get legalPrivacyS3P2 => '• 在线 AI 为可选功能，每次请求均需单独批准确切文本。手动记录无需 AI。';
+
+  @override
+  String get legalPrivacyS3P3 =>
+      '• Sentry（可选诊断）：仅在你明确启用崩溃报告时，才可能发送错误和性能事件。自动会话追踪已关闭；用户和邮箱字段会移除，但可能保留技术背景。';
+
+  @override
+  String get legalPrivacyS3P4 =>
+      '• Apple App Store / Google Play Billing：订阅管理。';
+
+  @override
+  String get legalPrivacyS3P5 => '• Apple Health / Health Connect：仅经你许可后读取。';
+
+  @override
+  String get legalPrivacyS4Heading => '4. AI 数据使用';
+
+  @override
+  String get legalPrivacyS4P1 =>
+      '在线 AI 可用时，已批准文本经身份验证的 LifeOS 网关传递给批准界面具名的提供方。仅发送所选文本及所需参考日期，不会自动附加已保存记录、音频或照片。网关会保留请求标识符、账户 / 会话标识符、配额时间戳及令牌 / 费用计数，用于访问和用量控制；配额账本不存储原始提示词或模型回复。提供方处理受其适用条款约束。本地手动记录不需要 AI 或云同步。';
+
+  @override
+  String get legalPrivacyS5Heading => '5. 你的 GDPR / KVKK 权利';
+
+  @override
+  String get legalPrivacyS5P1 => '依据 GDPR 和 KVKK，你享有以下权利：';
+
+  @override
+  String get legalPrivacyS5P2 => '• 访问数据并索取副本（我 → 导出）';
+
+  @override
+  String get legalPrivacyS5P3 => '• 更正数据';
+
+  @override
+  String get legalPrivacyS5P4 =>
+      '• 请求删除账户和数据（设置 → 账户操作 → 永久删除我的账户，或使用网页删除步骤）。本地结果无法证明远程删除，请等待单独确认。出于运营或法律要求，删除回执、服务错误日志、安全或审计记录以及商店账单历史可能会被保留。';
+
+  @override
+  String get legalPrivacyS5P5 => '• 反对处理';
+
+  @override
+  String get legalPrivacyS5P6 => '• 将数据迁移至其他服务（JSON 导出）';
+
+  @override
+  String get legalPrivacyS6Heading => '6. 儿童隐私';
+
+  @override
+  String get legalPrivacyS6P1 => 'LifeOS 不面向 13 岁以下用户。建议 13 至 18 岁用户取得家长同意后使用。';
+
+  @override
+  String get legalPrivacyS7Heading => '7. 变更';
+
+  @override
+  String get legalPrivacyS7P1 => '政策变更时，我们会发送应用内通知。对于重大变更，我们会再次征求你的同意。';
+
+  @override
+  String get legalTermsTitle => '服务条款';
+
+  @override
+  String get legalTermsUpdatedDate => '2026年10月20日';
+
+  @override
+  String get legalTermsContact => '法律问题与投诉请联系：support@yulalab.com';
+
+  @override
+  String get legalTermsS1Heading => '1. 服务说明';
+
+  @override
+  String get legalTermsS1P1 =>
+      'LifeOS 是个人生活操作系统，帮助你在一个应用中追踪健康、财务、教育、生活和车辆数据。它仅供信息参考，不构成医疗、财务或法律建议。';
+
+  @override
+  String get legalTermsS2Heading => '2. 账户责任';
+
+  @override
+  String get legalTermsS2P1 => '你有责任维护账户安全并对密码保密。如发现账户被未经授权使用，请尽快通知我们。';
+
+  @override
+  String get legalTermsS3Heading => '3. 订阅与费用';
+
+  @override
+  String get legalTermsS3P1 =>
+      'LifeOS 核心功能免费。可用方案名称、计费周期、价格和销售状态，以购买时 App Store 或 Google Play 的已签名购买界面所示内容为准。旧版购买也可能被识别，用于恢复或迁移；本文件不构成任何特定方案的要约。';
+
+  @override
+  String get legalTermsS3P2 =>
+      '订阅将按照商店显示的价格、计费周期和续订条款自动续订。请根据该商店的条款，在下一计费日期前管理或取消续订。卸载 LifeOS 或删除 LifeOS 账户，并不会自动取消商店订阅。';
+
+  @override
+  String get legalTermsS3P3 =>
+      '请通过购买订阅的商店管理订阅或申请退款。Apple：https://support.apple.com/118428 和 https://support.apple.com/118223。Google Play：https://support.google.com/googleplay/answer/7018481 和 https://support.google.com/googleplay/answer/2479637。退款资格和取消规则因国家或地区而异。你的强制性法定权利不受影响。';
+
+  @override
+  String get legalTermsS4Heading => '4. 禁止用途';
+
+  @override
+  String get legalTermsS4P1 => '禁止将 LifeOS 用于以下行为：';
+
+  @override
+  String get legalTermsS4P2 => '• 非法活动';
+
+  @override
+  String get legalTermsS4P3 => '• 未经授权访问其他用户的数据';
+
+  @override
+  String get legalTermsS4P4 => '• 对服务进行逆向工程';
+
+  @override
+  String get legalTermsS4P5 => '• 发送垃圾信息、创建虚假账户、自动抓取数据';
+
+  @override
+  String get legalTermsS5Heading => '5. 医疗 / 财务免责声明';
+
+  @override
+  String get legalTermsS5P1 =>
+      'LifeOS 健康建议和 AI 洞察仅供信息参考。医疗问题请咨询医生，财务决策请咨询财务顾问。';
+
+  @override
+  String get legalTermsS6Heading => '6. 责任限制';
+
+  @override
+  String get legalTermsS6P1 =>
+      'LifeOS 按“现状”提供，不保证不间断或无错误运行。我们不承担数据丢失或直接、间接损害责任，建议定期备份。';
+
+  @override
+  String get legalTermsS7Heading => '7. 终止';
+
+  @override
+  String get legalTermsS7P1 =>
+      '如果违反本条款，我们保留暂停或关闭账户的权利。你也可随时删除账户（设置 → 账户操作 → 永久删除我的账户）。';
+
+  @override
+  String get legalTermsS8Heading => '8. 适用法律';
+
+  @override
+  String get legalTermsS8P1 => '本条款适用土耳其共和国法律。争议由伊斯坦布尔法院管辖。';
+
+  @override
+  String get routerMissingDateParam => '缺少日期参数';
+
+  @override
+  String get routerMissingTrackerId => '缺少追踪器 ID';
+
+  @override
+  String get routerMissingTaskId => '缺少任务 ID';
+
+  @override
+  String get routerNotFoundTitle => '未找到页面';
+
+  @override
+  String routerNotFoundMessage(String location) {
+    return '找不到你要查找的内容。\n$location';
+  }
+
+  @override
+  String get routerNotFoundGoHomeButton => '返回首页';
+
+  @override
+  String get homeDomainAssets => '资产';
+
+  @override
+  String assetsHomeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 项资产',
+      one: '1 项资产',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assetsHomeDue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 项到期',
+      one: '1 项到期',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assetsTitle => '资产';
+
+  @override
+  String get assetsEmpty => '暂无资产。添加第一项资产，例如车辆、家电或其他想追踪的物品。';
+
+  @override
+  String get assetsEmptyCta => '添加资产';
+
+  @override
+  String get assetsKindVehicle => '车辆';
+
+  @override
+  String get assetsKindAppliance => '家电';
+
+  @override
+  String get assetsKindElectronics => '电子产品';
+
+  @override
+  String get assetsKindOther => '其他';
+
+  @override
+  String get assetsFuelGasoline => '汽油';
+
+  @override
+  String get assetsFuelDiesel => '柴油';
+
+  @override
+  String get assetsFuelHybrid => '混合动力';
+
+  @override
+  String get assetsFuelEv => '纯电（EV）';
+
+  @override
+  String get assetsFuelLpg => 'LPG';
+
+  @override
+  String get assetsFuelOther => '其他';
+
+  @override
+  String get assetsFieldName => '名称';
+
+  @override
+  String get assetsFieldPurchaseDate => '购买日期（可选）';
+
+  @override
+  String get assetsFieldPurchaseCost => '购买费用（可选）';
+
+  @override
+  String get assetsFieldWarrantyUntil => '保修截止日期（可选）';
+
+  @override
+  String get assetsFieldInsuranceRenewal => '保险续保日期（可选）';
+
+  @override
+  String get assetsFieldSerialNo => '序列号（可选）';
+
+  @override
+  String get assetsFieldMake => '品牌';
+
+  @override
+  String get assetsFieldModel => '模型';
+
+  @override
+  String get assetsFieldModelYear => '车型年份';
+
+  @override
+  String get assetsFieldMileage => '里程（km）';
+
+  @override
+  String get assetsSectionVehicleDetails => '车辆详情';
+
+  @override
+  String get assetsSave => '保存';
+
+  @override
+  String get assetsFormAddTitle => '添加资产';
+
+  @override
+  String get assetsFormEditTitle => '编辑资产';
+
+  @override
+  String get assetsValidationNameRequired => '请填写名称';
+
+  @override
+  String get assetsEditButton => '编辑';
+
+  @override
+  String get assetsSectionReminders => '提醒';
+
+  @override
+  String get assetsSectionRecords => '记录';
+
+  @override
+  String get assetsReminderKindOilChange => '更换机油';
+
+  @override
+  String get assetsReminderKindInspection => '检查';
+
+  @override
+  String get assetsReminderKindTireSeasonal => '季节性轮胎';
+
+  @override
+  String get assetsReminderKindBattery12v => '12V 电池';
+
+  @override
+  String get assetsReminderKindBrakeFluid => '制动液';
+
+  @override
+  String get assetsReminderKindService => '保养';
+
+  @override
+  String get assetsReminderKindCustom => '提醒';
+
+  @override
+  String get assetsReminderWarranty => '保修即将到期';
+
+  @override
+  String get assetsReminderInsurance => '保险续保';
+
+  @override
+  String get assetsDueBadge => '当前到期';
+
+  @override
+  String assetsDueInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days 天后',
+      one: '1 天后',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assetsKmRemaining(int km) {
+    String _temp0 = intl.Intl.pluralLogic(
+      km,
+      locale: localeName,
+      other: '还剩 $km km',
+      one: '还剩 1 km',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assetsApplyTemplates => '设置保养日程';
+
+  @override
+  String get assetsApplyTemplatesSub => '根据车辆燃料类型，添加标准提醒（更换机油、轮胎、检查等）。';
+
+  @override
+  String get assetsApplyTemplatesDone => '保养提醒已安排，日期临近时会显示在这里。';
+
+  @override
+  String get assetsRemindersEmpty => '暂无提醒。';
+
+  @override
+  String get assetsRecordsEmpty => '暂无记录。';
+
+  @override
+  String get assetsRecordAdd => '添加记录';
+
+  @override
+  String get assetsRecordTypeService => '保养';
+
+  @override
+  String get assetsRecordTypeFuel => '燃油';
+
+  @override
+  String get assetsRecordTypeCharge => '充电';
+
+  @override
+  String get assetsRecordTypeInsurance => '保险';
+
+  @override
+  String get assetsRecordTypeTax => '税费';
+
+  @override
+  String get assetsRecordTypeRepair => '维修';
+
+  @override
+  String get assetsRecordTypeInspection => '检查';
+
+  @override
+  String get assetsRecordTypeOther => '其他';
+
+  @override
+  String get assetsRecordFieldAmount => '金额（可选）';
+
+  @override
+  String get assetsRecordFieldDate => '日期';
+
+  @override
+  String get assetsRecordFieldOdometer => '里程表读数（km，可选）';
+
+  @override
+  String get assetsRecordFieldEnergy => '能量（kWh，可选）';
+
+  @override
+  String get assetsRecordFieldNote => '备注（可选）';
+
+  @override
+  String get assetsDeleteConfirmTitle => '删除资产？';
+
+  @override
+  String get assetsDeleteConfirmBody => '其记录和提醒也将一并删除。此操作无法撤销。';
+
+  @override
+  String get assetsDeleteConfirmConfirm => '删除';
+
+  @override
+  String get assetsDeleteConfirmCancel => '取消';
+
+  @override
+  String get assetsRecordDeleteConfirmTitle => '删除记录？';
+
+  @override
+  String get assetsRecordDeleteConfirmBody => '此操作无法撤销。';
+
+  @override
+  String get assetsMileageUpdate => '更新里程';
+
+  @override
+  String get assetsMileageUpdateField => '当前里程（km）';
+
+  @override
+  String get assetsRecordFinanceToggle => '同时在财务中记录为支出';
+
+  @override
+  String get assetsRecordFinanceSnack => '记录已添加 · 已记入财务';
+
+  @override
+  String get assetsRecordBridgedTag => '已记入财务';
+
+  @override
+  String get assetsDueNotifTitle => '你的一项资产有日期即将到来';
+
+  @override
+  String get assetsDueNotifBody => '检查相关提醒，未经你操作不会记录任何内容。';
+
+  @override
+  String get importTitle => '导入数据';
+
+  @override
+  String get importIntro =>
+      '你的数据属于你。导入从其他应用导出的文件，在任何数据进入 LifeOS 前，你都可以查看并批准每一行。';
+
+  @override
+  String get importSupportedFormats =>
+      '支持格式：Fuelio · Drivvo · Daylio · Loop Habit Tracker · 通用 CSV';
+
+  @override
+  String get importPickFile => '选择文件';
+
+  @override
+  String get importDrivvoUnsupported => '无法验证此 Drivvo 文件的具体格式。请与我们分享，我们将添加支持。';
+
+  @override
+  String get importGenericPreviewTitle => '前 5 行';
+
+  @override
+  String get importHasHeader => '首行为表头';
+
+  @override
+  String get importColumnDate => '日期 *';
+
+  @override
+  String get importColumnAmount => '金额 *';
+
+  @override
+  String get importColumnType => '类型';
+
+  @override
+  String get importColumnCategory => '分类';
+
+  @override
+  String get importColumnNote => '备注';
+
+  @override
+  String get importColumnNone => '无';
+
+  @override
+  String importColumnGeneric(int index) {
+    return '第 $index 列';
+  }
+
+  @override
+  String get importPreviewButton => '预览';
+
+  @override
+  String importPreviewCounts(int read, int errors) {
+    return '已读取 $read 行 · $errors 个错误';
+  }
+
+  @override
+  String importErrorLine(int line, String reason) {
+    return '第 $line 行：$reason';
+  }
+
+  @override
+  String get importReasonBadDate => '无法读取日期';
+
+  @override
+  String get importReasonBadNumber => '无法读取数字';
+
+  @override
+  String get importReasonMissingField => '缺少必填字段';
+
+  @override
+  String get importReasonUnknownMood => '无法识别心情标签';
+
+  @override
+  String get importReasonEmptyRow => '空行';
+
+  @override
+  String get importReasonTooFewColumns => '列数不足';
+
+  @override
+  String get importWarnMultiVehicle => '此文件包含多辆车，仅读取了第一辆车的记录。';
+
+  @override
+  String importFormatDetected(String format) {
+    return '格式：$format';
+  }
+
+  @override
+  String get importFormatFuelio => 'Fuelio';
+
+  @override
+  String get importFormatDaylio => 'Daylio';
+
+  @override
+  String get importFormatLoopHabits => 'Loop Habit Tracker';
+
+  @override
+  String get importFormatGenericFinance => '通用 CSV';
+
+  @override
+  String get importFormatDrivvo => 'Drivvo';
+
+  @override
+  String get importTargetVehicleLabel => '目标车辆';
+
+  @override
+  String get importTargetVehicleMissing => '请先在资产中添加车辆，燃油和费用行需要目标车辆。';
+
+  @override
+  String get importTargetVehicleMissingCta => '前往资产';
+
+  @override
+  String get importTargetHabitsTitle => '习惯映射';
+
+  @override
+  String get importSkipHabit => '跳过';
+
+  @override
+  String get importIncludeDuplicates => '同时添加重复项';
+
+  @override
+  String get importIncludeDuplicatesWarn => '重复行也会写入，每日总计可能因此偏高。';
+
+  @override
+  String importPlanSummary(int apply, int duplicate, int noTarget) {
+    return '待写入 $apply 行 · 重复 $duplicate 行 · 无目标 $noTarget 行';
+  }
+
+  @override
+  String get importDecisionApply => '应用';
+
+  @override
+  String get importDecisionDuplicate => '重复';
+
+  @override
+  String get importDecisionNoTarget => '无目标';
+
+  @override
+  String get importApplyCta => '导入';
+
+  @override
+  String get importResultTitle => '导入完成';
+
+  @override
+  String importResultSummary(int written, int duplicates, int noTarget) {
+    return '已写入 $written 行 · 跳过 $duplicates 行重复项 · 跳过 $noTarget 行无目标项';
+  }
+
+  @override
+  String importResultByKind(String parts) {
+    return '已写入 $parts';
+  }
+
+  @override
+  String get importKindFinanceExpense => '支出';
+
+  @override
+  String get importKindFinanceIncome => '收入条目';
+
+  @override
+  String get importKindMood => '心情条目';
+
+  @override
+  String get importKindFuelRecord => '燃油记录';
+
+  @override
+  String get importKindCostRecord => '费用记录';
+
+  @override
+  String get importKindHabitCheck => '习惯勾选';
+
+  @override
+  String get importDoneCta => '完成';
+
+  @override
+  String get importRestartCta => '导入另一个文件';
+
+  @override
+  String get settingsRowImportTitle => '导入数据';
+
+  @override
+  String get settingsRowImportSub => '从 Fuelio、Daylio、Loop 或 CSV 文件导入数据';
+
+  @override
+  String get yourDataNoLockIn => '你的数据属于你：随时导出，或从其他应用导入。';
+
+  @override
+  String get exportNoLockInIntro => '不被锁定：这里导出的所有内容都归你保留。';
+
+  @override
+  String get importMoodMapTitle => '匹配心情标签';
+
+  @override
+  String get importMoodMapSub => '此文件使用了默认无法识别的自定义心情标签。请将各标签匹配到相应级别，或跳过。';
+
+  @override
+  String get importMoodMapSkip => '跳过';
+
+  @override
+  String get importMoodLevel1 => '1 糟糕';
+
+  @override
+  String get importMoodLevel2 => '2 差';
+
+  @override
+  String get importMoodLevel3 => '3 一般';
+
+  @override
+  String get importMoodLevel4 => '4 好';
+
+  @override
+  String get importMoodLevel5 => '5 很棒';
+
+  @override
+  String get importMoodMapContinue => '继续';
+
+  @override
+  String get importDecimalSep => '小数分隔符';
+
+  @override
+  String get importDecimalSepAuto => '自动';
+
+  @override
+  String get importDecimalSepDot => '点号（1234.56）';
+
+  @override
+  String get importDecimalSepComma => '逗号（1234,56）';
+
+  @override
+  String get importReasonAmbiguousNumber => '数字含义不明确，请选择小数分隔符';
+
+  @override
+  String get importWarnMultiMood => '部分日期有多条心情记录，仅保留了文件中最后一条。';
+
+  @override
+  String importErrorRead(String error) {
+    return '无法读取文件：$error';
+  }
+
+  @override
+  String get coursesTitle => '课程';
+
+  @override
+  String get coursesEmpty => '暂无课程。添加第一项，可以是学校课程、在线课程或正在研读的书籍。';
+
+  @override
+  String get coursesEmptyCta => '添加课程';
+
+  @override
+  String get booksAddCta => '添加书籍';
+
+  @override
+  String get booksEditTitle => '编辑书籍';
+
+  @override
+  String get courseFormAddTitle => '添加课程';
+
+  @override
+  String get courseFormEditTitle => '编辑课程';
+
+  @override
+  String get courseFormFieldName => '名称';
+
+  @override
+  String get courseFormFieldPlatform => '平台（可选）';
+
+  @override
+  String get courseFormFieldStartDate => '开始日期';
+
+  @override
+  String get courseFormFieldEndDate => '结束日期（可选）';
+
+  @override
+  String get courseFormFieldProgress => '进度（%）';
+
+  @override
+  String get courseFormFieldCertificateUrl => '证书 URL（可选）';
+
+  @override
+  String get courseFormSave => '保存';
+
+  @override
+  String get courseFormValidationNameRequired => '请填写名称';
+
+  @override
+  String get courseFormValidationCertificateUrl =>
+      '请输入有效链接（以 http:// 或 https:// 开头）';
+
+  @override
+  String get courseFormValidationEndDate => '结束日期不能早于开始日期';
+
+  @override
+  String get courseTypeSchool => '学校';
+
+  @override
+  String get courseTypeOnline => '在线';
+
+  @override
+  String get courseTypeSelfStudy => '自学';
+
+  @override
+  String get courseTypeBook => '书籍';
+
+  @override
+  String coursesProgressPct(int pct) {
+    return '$pct%';
+  }
+
+  @override
+  String get coursesCertificateOpen => '打开证书';
+
+  @override
+  String get coursesDeleteConfirmTitle => '删除课程？';
+
+  @override
+  String get coursesDeleteConfirmBody => '此操作无法撤销。';
+
+  @override
+  String get coursesDeleteConfirmConfirm => '删除';
+
+  @override
+  String get coursesDeleteConfirmCancel => '取消';
+
+  @override
+  String get daySummaryPrefix => '今天：';
+
+  @override
+  String daySummaryLessons(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 节课',
+      one: '1 节课',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daySummaryRoutines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 项例行事项',
+      one: '1 项例行事项',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daySummaryWorkouts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次训练',
+      one: '1 次训练',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get entitlementRepairTitle => '无法确认你的订阅';
+
+  @override
+  String get entitlementRepairBody =>
+      '无法为你的账户验证此订阅。请登录购买时使用的 LifeOS 账户后重试。如果问题持续，请联系支持。';
+
+  @override
+  String get entitlementRepairAction => '重新验证';
+
+  @override
+  String get entitlementRepairBusy => '正在验证…';
+
+  @override
+  String get providerKeysTitle => '提供方密钥';
+
+  @override
+  String get providerKeysSubtitle => '管理设备安全存储中的提供方访问权限';
+
+  @override
+  String get providerStateNotConfigured => '未配置';
+
+  @override
+  String get providerStateStoredUnverified => '已存储，未验证';
+
+  @override
+  String get providerStateActiveVerified => '已启用，已验证';
+
+  @override
+  String get providerStateAccessDisabled => '访问已禁用';
+
+  @override
+  String get providerStateStorageUnavailable => '存储不可用';
+
+  @override
+  String get providerKeyFieldLabel => '提供方密钥';
+
+  @override
+  String get providerSaveUnverified => '保存，暂不验证';
+
+  @override
+  String get providerVerify => '验证';
+
+  @override
+  String get providerRemoveKey => '移除密钥';
+
+  @override
+  String get providerKeyRemoved => '密钥已移除';
+
+  @override
+  String get providerKeyRemovalIncomplete => '提供方访问已禁用，但安全移除尚未完成';
+
+  @override
+  String get v6AppearanceTitle => '外观';
+
+  @override
+  String get v6ReduceGlass => '减少透明玻璃效果';
+
+  @override
+  String get v6ReduceGlassHelp => '使用不透明表面，方便阅读。';
+
+  @override
+  String get v6ReduceMotion => '减少动态效果';
+
+  @override
+  String get v6AppearanceSaveFailed => '无法保存偏好设置，请重试。';
+
+  @override
+  String get v6DailyFlow => '每日流程';
+
+  @override
+  String get v6Mood => '心情';
+
+  @override
+  String v6OpenArea(String area) {
+    return '$area工具';
+  }
+
+  @override
+  String v6AddRecord(String area) {
+    return '在$area中添加记录';
+  }
+
+  @override
+  String get v6RecordsUnavailable => '无法加载记录';
+
+  @override
+  String get v6TodayRecords => '今日记录';
+
+  @override
+  String get v6Pending => '到期提醒';
+
+  @override
+  String get v6JournalFocus => '添加笔记';
+
+  @override
+  String get v6Tasks => '任务';
+
+  @override
+  String get v6Inventory => '物品清单';
+
+  @override
+  String get v6Study => '学习';
+
+  @override
+  String get v6NoRecords => '暂无记录';
+
+  @override
+  String get nightBootPreparing => '正在准备工作区…';
+
+  @override
+  String get nightBootMigrating => '正在更新本地数据…';
+
+  @override
+  String get nightBootMigrationHint => '这可能需要几秒钟。';
+
+  @override
+  String get nightBootSecurity => '正在准备安全存储…';
+
+  @override
+  String get nightBootKeepOpen => '请保持 LifeOS 开启。';
+
+  @override
+  String get todayCaptureUncertain => '部分条目可能已保存。提交修正内容前，请先检查记录。此草稿不会再次提交。';
+
+  @override
+  String get todayCaptureBeforeWriteError => '无法打开确认界面。未保存任何内容，草稿可以重试。';
+
+  @override
+  String get brainZReportPreviewTitle => '保存前检查';
+
+  @override
+  String get brainZReportPreviewBody =>
+      '尚未保存任何内容。请检查数值，并选择要保存的新测量数据。现有测量及“今天”条目保持不变。';
+
+  @override
+  String get brainZReportAlreadyRecorded => '当天已记录一项测量。该记录会保留，不会重复添加。';
+
+  @override
+  String get brainZReportRejected => '部分测量使用不受支持的单位或数据存在冲突，已被排除。请在原始条目中检查。';
+
+  @override
+  String get brainZReportConfirmSelected => '保存所选测量';
+
+  @override
+  String get brainZReportDiscardPreview => '放弃预览';
+
+  @override
+  String get brainZReportUndoSaved => '撤销此次保存';
+
+  @override
+  String get brainZReportUndoScope => '只要此屏幕仍然打开且记录未更改，你就可以撤销此次保存。';
+
+  @override
+  String get brainZReportReviewFailed =>
+      '保存或撤销未能完成。现有数据已保留。请重新检查；如果记录已更改，请在原始条目中查看。';
+
+  @override
+  String get brainZReportSaveUndone => '此次保存已撤销，以前的记录保持不变。';
+
+  @override
+  String get aiGatewayTitle => '在线 AI';
+
+  @override
+  String get aiGatewayDescription =>
+      '在线 AI 对每段文本单独征求批准。服务器控制每日限额和可用性。手动记录无需 AI。在线 AI 目前不可用。';
+
+  @override
+  String get aiGatewayUnavailable => 'AI 不可用，或会话需要处理。文本已保留，你可以使用手动输入。';
+
+  @override
+  String get aiGatewayLimit => '已达到 AI 使用限额。文本已保留，仍可手动输入。';
+
+  @override
+  String get aiShareTitle => '将此文本分享给 AI？';
+
+  @override
+  String aiShareBody(String provider, String model, int limit) {
+    return '此文本将通过 LifeOS 发送至 $provider（$model）。不会添加其他已存储记录、音频或照片。每日限额：$limit 次 AI 请求。云同步为独立选择。发送前请检查下方文本。';
+  }
+
+  @override
+  String get aiShareSend => '发送此文本';
+
+  @override
+  String get aiAnswerQuestionOnly => '仅根据你的问题回答，未分享已保存的历史记录。';
+
+  @override
+  String get aiGatewayReviewRequired =>
+      '上一次 AI 结果未知。文本已保留。在发送更多 AI 请求前，请联系支持进行核查。仍可手动添加记录。';
+
+  @override
+  String get aiGatewayNotRetryable =>
+      '此文本的上一次结果未知，因此无法再次发送。文本已保留。请联系支持核查，或手动添加记录。';
+
+  @override
+  String get supportSummaryTitle => '支持摘要';
+
+  @override
+  String get supportSummaryDescription =>
+      '复制前请检查摘要。内容包括应用及构建版本、操作系统、UTC 生成时间、数据结构版本和已保存的同步状态代码。缺失值保持未知。不包含日志和个人内容，不会自动发送任何信息。';
+
+  @override
+  String get supportSummaryGenerate => '创建摘要';
+
+  @override
+  String get supportSummaryRefresh => '刷新摘要';
+
+  @override
+  String get supportSummaryCopy => '复制摘要';
+
+  @override
+  String get supportSummaryCopied => '摘要已复制';
+
+  @override
+  String get supportSummaryCopyFailed => '无法复制摘要，请重试。';
+
+  @override
+  String get supportSummaryGenerateFailed => '无法创建摘要，请重试。';
+
+  @override
+  String get legalPrivacyS4P2 =>
+      '语音日记和 Z-Report 可能使用系统语音识别。根据设备、操作系统和设置，语音服务提供方可能通过网络处理音频。不保证服务始终可用，也不保证全部处理均在设备上完成。你可以选择键入文本。';
+
+  @override
+  String get healthPss10CollectionPaused =>
+      '在审核量表使用许可和语言版本期间，暂不提供新的 PSS-10 问卷。现有记录保持不变。其他压力跟踪功能仍可使用。';
+}
+
+/// The translations for Chinese, using the Han script (`zh_Hans`).
+class AppLocalizationsZhHans extends AppLocalizationsZh {
+  AppLocalizationsZhHans() : super('zh_Hans');
+
+  @override
+  String get bloodCatalogRangeTitle => '关于这些参考范围';
+
+  @override
+  String get bloodCatalogRangeBody =>
+      '这些是目录中的参考范围，并非你的化验报告所列范围。请核对你本人报告上的单位和参考区间。';
+
+  @override
+  String get bloodCatalogReviewTitle => '查看你的结果';
+
+  @override
+  String get bloodCatalogReviewBody =>
+      '仅凭某个数值处于这些范围之内或之外，无法诊断或排除某种疾病。请与合格的临床医务人员讨论你的结果。';
+
+  @override
+  String get bloodCatalogUrgentNotice => '此页面不评估急症。如出现紧急症状，请及时寻求急诊医疗服务。';
+
+  @override
+  String get lifeGratitudeGuidance => '可以留空。准备好后再保存。';
+
+  @override
+  String get lifeBreathingGuidance => '选择一种节奏，跟随计时器练习。你可以随时暂停。';
+
+  @override
+  String get settingsMentorSampleLabel => '风格示例';
+
+  @override
+  String get settingsMentorCalmSample1 => '选择今天觉得能够做到的一小步。';
+
+  @override
+  String get settingsMentorCalmSample2 => '你可以调整计划，而不必放弃它。';
+
+  @override
+  String get settingsMentorToughSample1 => '选定下一步行动，并决定何时执行。';
+
+  @override
+  String get settingsMentorToughSample2 => '把计划说具体：做什么、何时做、在哪里做？';
+
+  @override
+  String get settingsMentorStoicSample1 => '专注于今天你能够影响的事情。';
+
+  @override
+  String get settingsMentorStoicSample2 => '回到你能掌控的下一步。';
+
+  @override
+  String get settingsMemoryCategoryEmpty => '此分类中尚未保存笔记。';
+
+  @override
+  String get settingsMemoryEmpty => '尚无已保存的笔记。在上方添加一条笔记，记住某个偏好或细节。';
+
+  @override
+  String get settingsMemoryExamples => '例如：“我喜欢早上锻炼”或“安静的房间最适合我学习”。';
+
+  @override
+  String settingsMemoryAddedOn(String date) {
+    return '添加于 $date';
+  }
+
+  @override
+  String todaySleepComputationExplanation(
+    String wakeTime,
+    String bedTime,
+    String tibMinutes,
+    String tibHours,
+    String solMinutes,
+    String wasoMinutes,
+    String tstMinutes,
+    String tstHours,
+    String efficiencyPercent,
+  ) {
+    return '睡眠指标——计算方式\n\n1) 卧床时间（TIB）\n   = 起床时间 − 上床时间\n   = $wakeTime − $bedTime\n   = $tibMinutes min  (${tibHours}h)\n\n2) 总睡眠时间（TST）\n   = TIB − SOL − WASO\n   = $tibMinutes − $solMinutes − $wasoMinutes\n   = $tstMinutes min  (${tstHours}h)\n\n3) 睡眠效率（SE%）\n   = (TST / TIB) × 100\n   = ($tstMinutes / $tibMinutes) × 100\n   = $efficiencyPercent%\n\n定义\n  SOL  = 入睡潜伏期（入睡所需时间）\n  WASO = 入睡后觉醒时间（夜间清醒的时间）\n\n参考：Buysse 等，PSQI 1989；AASM 标准\n';
+  }
+
+  @override
+  String get routinesSuggestMindHeadline => '07:00——试试一天刚开始的时候';
+
+  @override
+  String get routinesSuggestMindRationale => '试着选择适合你早晨安排的安静时段。';
+
+  @override
+  String get routinesSuggestSleepHeadline => '22:00——睡前一小时';
+
+  @override
+  String get routinesSuggestSleepRationale => '选择适合自己的固定睡前时段。';
+
+  @override
+  String get routinesSuggestMovementHeadline => '17:30——傍晚前';
+
+  @override
+  String get routinesSuggestMovementRationale => '试试这个时间，再根据你的日程调整。';
+
+  @override
+  String get routinesSuggestNutritionHeadline => '08:00——与早餐搭配';
+
+  @override
+  String get routinesSuggestNutritionRationale => '用早餐提醒自己完成例行事项。';
+
+  @override
+  String get routinesSuggestFocusHeadline => '09:30——上午专注时段';
+
+  @override
+  String get routinesSuggestFocusRationale => '预留一段适合当天安排的专注时间。';
+
+  @override
+  String get routinesSuggestFinanceWeeklyHeadline => '周日 20:00——每周回顾';
+
+  @override
+  String get routinesSuggestFinanceWeeklyRationale => '每周留出一段时间回顾财务状况。';
+
+  @override
+  String get routinesSuggestHealthFallbackHeadline => '试试 07:30';
+
+  @override
+  String get routinesSuggestHealthFallbackRationale => '选择适合每天安排的固定时间。';
+
+  @override
+  String get routinesSuggestFinanceFallbackHeadline => '考虑每周回顾一次';
+
+  @override
+  String get routinesSuggestFinanceFallbackRationale => '试着安排每周固定回顾，并按需调整。';
+
+  @override
+  String get routinesSuggestEducationFallbackHeadline => '09:00——上午专注窗口';
+
+  @override
+  String get routinesSuggestEducationFallbackRationale => '选择符合你日程的学习时间。';
+
+  @override
+  String get financeMerchantLabel => '商家';
+
+  @override
+  String get lifeJournalTemplatesSub => '感恩、斯多葛、晨间书写';
+
+  @override
+  String get brainInsightsRecordedData => '已记录数据';
+
+  @override
+  String get nightThemeSystem => '跟随系统';
+
+  @override
+  String get nightThemeLight => '浅色';
+
+  @override
+  String get nightThemeDark => '深色';
+
+  @override
+  String get nightThemeHelp => '跟随系统将使用设备的外观设置。';
+
+  @override
+  String get health => '健康';
+
+  @override
+  String get finance => '财务';
+
+  @override
+  String get education => '学习';
+
+  @override
+  String get life => '生活';
+
+  @override
+  String get profile => '个人资料';
+
+  @override
+  String get steps => '步数';
+
+  @override
+  String get sleep => '睡眠';
+
+  @override
+  String get heartRate => '心率';
+
+  @override
+  String get weight => '体重';
+
+  @override
+  String get budget => '预算';
+
+  @override
+  String get goals => '目标';
+
+  @override
+  String get journal => '日记';
+
+  @override
+  String get vehicle => '车辆';
+
+  @override
+  String get today => '今天';
+
+  @override
+  String get save => '保存';
+
+  @override
+  String get cancel => '取消';
+
+  @override
+  String get delete => '删除';
+
+  @override
+  String get edit => '编辑';
+
+  @override
+  String get add => '添加';
+
+  @override
+  String get search => '搜索';
+
+  @override
+  String get loading => '加载中…';
+
+  @override
+  String get error => '错误';
+
+  @override
+  String get success => '成功';
+
+  @override
+  String get retry => '重试';
+
+  @override
+  String get version => '版本';
+
+  @override
+  String get calories => '热量';
+
+  @override
+  String get protein => '蛋白质';
+
+  @override
+  String get carbs => '碳水化合物';
+
+  @override
+  String get fat => '脂肪';
+
+  @override
+  String get fiber => '膳食纤维';
+
+  @override
+  String get water => '饮水';
+
+  @override
+  String get medicalDisclaimerTitle => '医疗免责声明';
+
+  @override
+  String get medicalDisclaimerBody =>
+      'LifeOS 是帮助你记录个人健康指标的工具，不用于诊断、治疗或提供医疗建议。应用中的数据和洞察不能替代合格医疗专业人员的意见。\n\n请勿仅根据 LifeOS 数据作出健康决定。在调整任何药物、治疗或开始新的健康计划之前，请咨询持有执业资格的医疗服务人员。\n\n遇到紧急情况时，请立即拨打当地急救电话。\n\n使用 LifeOS 即表示你接受本免责声明。';
+
+  @override
+  String get medicalDisclaimerAcceptCheckbox => '我已阅读并接受本免责声明';
+
+  @override
+  String get medicalDisclaimerAcceptButton => '继续';
+
+  @override
+  String get medicalDisclaimerCloseButton => '关闭';
+
+  @override
+  String get close => '关闭';
+
+  @override
+  String get restorePurchases => '恢复';
+
+  @override
+  String get restoreCompleted =>
+      '已请求恢复购买。购买验证完成后，将显示相应访问权限。如果没有变化，请检查你在商店中使用的账户。';
+
+  @override
+  String get subscriptionActivated => '你的订阅现已生效。';
+
+  @override
+  String get addVehicle => '添加车辆';
+
+  @override
+  String get invalidNumber => '请输入有效数字';
+
+  @override
+  String get biologicalAge => '生物年龄';
+
+  @override
+  String get brainTopBarLabel => '大脑';
+
+  @override
+  String get brainCrossPatternsHero => '跨领域关联。';
+
+  @override
+  String brainInsightsLoadError(Object error) {
+    return '无法加载洞察：$error';
+  }
+
+  @override
+  String get brainAskSectionLabel => '询问大脑';
+
+  @override
+  String get brainAskHelper => '根据你自己的生活数据提问，例如：“睡得最好的那些天，我都做了些什么？”';
+
+  @override
+  String get brainAskThinking => '大脑正在思考…';
+
+  @override
+  String get brainAskButton => '询问大脑';
+
+  @override
+  String get brainDisclaimerShort => '建议仅供参考，不构成诊断或投资建议。';
+
+  @override
+  String get brainInsightsEmpty =>
+      '尚未发现模式。分析至少需要 5 天有重叠记录的数据，例如同一天的心情和睡眠。即使数据充足，也不保证一定能发现模式。';
+
+  @override
+  String get brainInsightsEmptyCta => '从模板开始';
+
+  @override
+  String get brainInsightActionCta => '将其设为例行事项';
+
+  @override
+  String brainInsightsSummary(Object total, Object strong) {
+    return '发现了 $total 个关联，其中 $strong 个为强信号。你想查看哪一个？';
+  }
+
+  @override
+  String brainFilterAll(Object count) {
+    return '全部 · $count';
+  }
+
+  @override
+  String brainFilterStrong(Object count) {
+    return '强信号 · $count';
+  }
+
+  @override
+  String get brainNoStrongInFilter => '此筛选条件下没有强模式。';
+
+  @override
+  String get brainCorrelationFootnote =>
+      '模式表示相关性。强度 ≥ 0.85 为强信号，0.60–0.85 为可能相关；至少需要 5 个共同记录日。这不意味着因果关系，只表示变化趋势相伴。';
+
+  @override
+  String brainInsightSentencePositive(Object a, Object b) {
+    return '“$a”升高时，“$b”也往往升高。';
+  }
+
+  @override
+  String brainInsightSentenceNegative(Object a, Object b) {
+    return '“$a”升高时，“$b”往往下降。';
+  }
+
+  @override
+  String get brainVerdictStrong => '强';
+
+  @override
+  String get brainVerdictCandidate => '可能相关';
+
+  @override
+  String brainInsightDetailStats(Object n, Object r) {
+    return '基于 $n 个共同记录日测量（r = $r）。';
+  }
+
+  @override
+  String brainInsightDetailRange(Object start, Object end) {
+    return '时间范围：$start – $end';
+  }
+
+  @override
+  String get brainInsightNotCausation => '这是相关性，而非因果关系——是值得观察的信号，不是诊断。';
+
+  @override
+  String get brainStreakForgivenessNote =>
+      '漏掉一天不会破坏习惯——研究表明，偶尔跳过一次不会让你前功尽弃。从上次停下的地方继续即可。';
+
+  @override
+  String get reengageChannelName => '温和问候';
+
+  @override
+  String get reengageChannelDesc => '偶尔温柔地邀请你回顾数字分身学到了什么，绝不催促。';
+
+  @override
+  String get earlyWindowTitle => '第二周——最容易遇到挑战的转折点';
+
+  @override
+  String get earlyWindowBody =>
+      '习惯形成平均约需 66 天，而第 2–3 周往往最容易中断。漏掉一天并不会推翻之前的努力，继续迈出小步就足够了。';
+
+  @override
+  String get reengageTitle => '安静的一周——没关系';
+
+  @override
+  String get reengageBody => '花两分钟看看数字分身了解到了什么，无需记录任何内容。';
+
+  @override
+  String get routinesTodayCompleteAction => '完成';
+
+  @override
+  String get routinesSkipToday => '今天主动跳过';
+
+  @override
+  String get routinesSkipTodaySub => '不会影响连续记录或习惯强度——这是选择，不是遗漏。';
+
+  @override
+  String routinesTodaySkippedSnack(Object name) {
+    return '今天已跳过 $name，连续记录不受影响。';
+  }
+
+  @override
+  String get todayFreshStartKicker => '全新开始';
+
+  @override
+  String get todayFreshStartWeek => '新的一周——适合从一件小事开始。';
+
+  @override
+  String get todayFreshStartMonth => '新的一月——适合从一件小事开始。';
+
+  @override
+  String get todayFreshStartCta => '浏览计划';
+
+  @override
+  String get todayFreshStartDismiss => '今天不了';
+
+  @override
+  String get routinesStrengthLabel => '习惯强度';
+
+  @override
+  String get routinesStrengthHint => '最近几天权重更高，漏掉一次会使强度下降，但不会归零。';
+
+  @override
+  String get settingsRowYourDataTitle => '关于你的数据';
+
+  @override
+  String get settingsRowYourDataSub => '存在哪里、AI 能看到什么、哪些内容会同步';
+
+  @override
+  String get yourDataTitle => '你的数据';
+
+  @override
+  String get yourDataHero => '本地记录，可选云端同步。';
+
+  @override
+  String get yourDataWhereTitle => '数据存储位置';
+
+  @override
+  String get yourDataWhereBody =>
+      'LifeOS 将记录保存在此设备上。开启云端同步后，受支持的跟踪记录也会发送到你的账户。存储保护取决于平台和存储类型。';
+
+  @override
+  String get yourDataAiTitle => 'AI 能看到什么';
+
+  @override
+  String get yourDataAiBody =>
+      '在线 AI 仅接收每次请求中单独确认页面所显示的文本，必要时包括本地参考日期。确认页面会注明服务提供商和模型。已保存的历史记录、照片和音频不会自动附加。无需 AI，也可离线手动记录。';
+
+  @override
+  String get yourDataSyncTitle => '同步哪些内容——仅在你开启后';
+
+  @override
+  String get yourDataSyncBody =>
+      '在你为已登录账户开启之前，云端同步保持关闭。同步涵盖受支持的跟踪项目及记录，并非所有区域的完整备份。开启同步或外部数据源前，请先查看隐私详情。';
+
+  @override
+  String get yourDataProofTitle => '亲自查看';
+
+  @override
+  String get yourDataProofBody =>
+      '手动记录和可用的本地洞察支持离线使用。可选在线 AI 需要网络连接、可用的服务，以及你对每次请求所发送的确切文本的确认。云端同步是另一项独立选择；AI 不可用时仍可手动输入。';
+
+  @override
+  String get yourDataYoursTitle => '数据可由你带走';
+
+  @override
+  String get yourDataBackupCta => '备份你的数据';
+
+  @override
+  String get yourDataPolicyCta => '隐私政策';
+
+  @override
+  String get todayCaptureHint => '输入示例：“咖啡 45，饮水 500，睡了 8 小时”';
+
+  @override
+  String todayCaptureSaved(Object count) {
+    return '已保存 $count 条记录';
+  }
+
+  @override
+  String get captureSheetTitle => '以下是我理解的内容';
+
+  @override
+  String get captureSheetUnknown => '未能理解，不会保存';
+
+  @override
+  String get captureSheetUnknownLabel => '未能理解';
+
+  @override
+  String get captureSheetLowConfidence => '请核对';
+
+  @override
+  String captureSheetApply(Object count) {
+    return '添加 $count 条记录';
+  }
+
+  @override
+  String get captureSheetCancel => '取消';
+
+  @override
+  String get captureTypeExpense => '支出';
+
+  @override
+  String get captureTypeIncome => '收入';
+
+  @override
+  String get captureTypeWater => '饮水';
+
+  @override
+  String get captureTypeSleep => '睡眠';
+
+  @override
+  String get captureTypeCaffeine => '咖啡因';
+
+  @override
+  String get captureTypeWorkout => '运动';
+
+  @override
+  String get captureTypeSteps => '步数';
+
+  @override
+  String get captureTypeMood => '心情';
+
+  @override
+  String get financeDueTitle => '当前到期';
+
+  @override
+  String get financeDueConfirm => '记录此项';
+
+  @override
+  String get financeDueSkip => '跳过';
+
+  @override
+  String financeDueLoggedSnack(Object title) {
+    return '已记录 $title';
+  }
+
+  @override
+  String financeSubsYearlyTotal(Object amount) {
+    return '≈ $amount / 年';
+  }
+
+  @override
+  String get financeSubsDueBadge => '当前到期';
+
+  @override
+  String get financeSubKindSubscription => '订阅';
+
+  @override
+  String get financeSubKindBill => '账单';
+
+  @override
+  String get financeSubKindRent => '房租';
+
+  @override
+  String get financeSubKindSalary => '工资';
+
+  @override
+  String get financeSubsFieldNextCharge => '下次到期日（可选）';
+
+  @override
+  String get financeBudgetMethodFlat => '自由设置';
+
+  @override
+  String get financeBudgetMethod503020 => '50/30/20';
+
+  @override
+  String get financeBudgetMethodZeroBased => '零基预算';
+
+  @override
+  String financeBudgetUnassigned(Object amount) {
+    return '未分配：$amount';
+  }
+
+  @override
+  String financeBudgetOverAssigned(Object amount) {
+    return '超额分配：$amount';
+  }
+
+  @override
+  String get financeBudgetAllAssigned => '每一笔金额都有用途。';
+
+  @override
+  String get financeBudgetNoIncomeNote => '本月尚无收入记录，无法推导目标，也不会凭空生成。';
+
+  @override
+  String get financeBudgetApply503020 => '根据实际收入应用';
+
+  @override
+  String get financeBudget503020Applied => '已根据本月实际收入设置 3 个预算信封';
+
+  @override
+  String get financeBudgetCatNeeds => '必需开支';
+
+  @override
+  String get financeBudgetCatWants => '可选开支';
+
+  @override
+  String get financeBudgetCatSavings => '储蓄';
+
+  @override
+  String get financeReflectTitle => '每周反思';
+
+  @override
+  String financeReflectObservation(Object amount, Object category) {
+    return '本周支出 $amount，其中 $category 最多。';
+  }
+
+  @override
+  String get financeReflectQuestion => '哪些支出让你觉得值得，哪些只是习惯？不作评判，只是留意。';
+
+  @override
+  String get financeReflectCta => '写一条笔记';
+
+  @override
+  String get financeReflectJournalTitle => '每周财务反思';
+
+  @override
+  String get financeReflectSaved => '已保存到日记';
+
+  @override
+  String get financeDueNotifTitle => '有一项周期收支已到期';
+
+  @override
+  String get financeDueNotifBody => '请在财务页面确认或跳过，未经你确认不会记录。';
+
+  @override
+  String get financeReflectNotifTitle => '两分钟财务反思';
+
+  @override
+  String get financeReflectNotifBody => '一周即将结束，简单回顾资金去向。';
+
+  @override
+  String get brainInsightHideWrong => '不正确 · 隐藏';
+
+  @override
+  String get brainMiniChartInsufficient => '数据不足';
+
+  @override
+  String get brainAskFieldHint => '向你的大脑提问…';
+
+  @override
+  String get brainAnswerNeedsModel => 'AI 暂不可用。你保存的数据和本地模式仍然可用。';
+
+  @override
+  String get brainAnswerRoleTag => '大脑';
+
+  @override
+  String brainAnswerGroundedCells(Object count) {
+    return '基于 $count 个知识单元，仅使用你的数据。';
+  }
+
+  @override
+  String get brainSettingsTopBar => '大脑设置';
+
+  @override
+  String get brainSettingsSubtitle => '管理大脑可用性、本地存储及隐私选项。';
+
+  @override
+  String get brainSettingsPrivacySection => '🔒 隐私';
+
+  @override
+  String get brainSettingsAiModelSection => '🧩 AI 模型状态';
+
+  @override
+  String brainSettingsModelReadError(Object error) {
+    return '无法读取模型状态：$error';
+  }
+
+  @override
+  String get brainSettingsPreparing => '准备中…';
+
+  @override
+  String get brainSettingsDownloadAi => '下载大脑 AI';
+
+  @override
+  String get brainModelDownloadConfirmTitle => '下载 AI 模型？';
+
+  @override
+  String get brainModelDownloadConfirmBody =>
+      '设备端 AI 模型下载体积较大（约 2.4 GB）。建议使用 Wi-Fi，蜂窝网络可能产生费用。此功能为可选项：不下载它也能使用 LifeOS 的其他功能，你的数据不会离开设备。';
+
+  @override
+  String get brainModelDownloadConfirmCta => '下载';
+
+  @override
+  String get brainSettingsCycleSection => '🩸 经期 / 月经周期跟踪';
+
+  @override
+  String get brainSettingsCycleDesc =>
+      '所有数据均保留在你的设备上。开启后，今天页面会显示周期卡片；周期阶段信息也会与心情、睡眠一起用于洞察。';
+
+  @override
+  String get brainSettingsOpenCycleTracking => '开启周期跟踪';
+
+  @override
+  String get brainSettingsCycleCardOpened => '已在今天页面启用周期卡片。';
+
+  @override
+  String get brainSettingsStatsSection => '📊 大脑统计';
+
+  @override
+  String get brainSettingsReportDesc =>
+      '发现设备端 AI 给出的内容有误或不恰当？可以标记，你的报告仅保存在此设备上。';
+
+  @override
+  String get aiReportTitle => '报告 AI 回应';
+
+  @override
+  String get aiReportSubtitle => '标记不准确或不恰当的 AI 输出。报告仅保存在此设备上。';
+
+  @override
+  String get aiReportReasonInaccurate => '不准确';
+
+  @override
+  String get aiReportReasonInappropriate => '不恰当';
+
+  @override
+  String get aiReportReasonUnhelpful => '没有帮助';
+
+  @override
+  String get aiReportReasonOther => '其他';
+
+  @override
+  String get aiReportNoteHint => '添加详情（可选）';
+
+  @override
+  String get aiReportSubmit => '提交报告';
+
+  @override
+  String get aiReportSaved => '谢谢，报告已保存在此设备上。';
+
+  @override
+  String brainSettingsCellCountReadError(Object error) {
+    return '无法读取知识单元数量：$error';
+  }
+
+  @override
+  String get brainSettingsResetSection => '🗑 重置大脑';
+
+  @override
+  String get brainSettingsResetDesc => '永久删除大脑中的全部知识单元。此操作无法撤销，请谨慎操作。';
+
+  @override
+  String get brainSettingsResetting => '重置中…';
+
+  @override
+  String get brainSettingsResetButton => '重置大脑';
+
+  @override
+  String get brainSettingsDisclaimerPlain => '你的大脑数据保留在此设备上。建议仅供参考，不构成医疗或投资建议。';
+
+  @override
+  String get brainSettingsDisclaimer => '大脑建议基于应用内可用的信息，仅供参考，不构成诊断或投资建议。';
+
+  @override
+  String get brainSettingsPrivacyCard =>
+      '大脑记录保存在此设备上。此处显示存储状态，包括记录为临时数据时的警告。可选在线 AI 仅发送你为每次请求确认的文本；云端同步和外部数据源是独立选项。';
+
+  @override
+  String get brainStorageFallbackWarning =>
+      '无法在此设备上打开加密的大脑数据库，因此大脑正在临时内存中运行：本次会话写入的任何内容均不会保存，关闭应用后将丢失。重启应用通常可以解决此问题。';
+
+  @override
+  String get brainSettingsModelNotDownloaded =>
+      '尚未下载 AI 大脑。下载后，它会自动整理你的日常数据，你也可以提出与自己有关的问题。在此之前，大脑只会从你手动输入的信息中寻找模式。';
+
+  @override
+  String get brainSettingsModelLabel => '模型';
+
+  @override
+  String get brainSettingsTierLabel => '级别';
+
+  @override
+  String get brainSettingsStatusLabel => '状态';
+
+  @override
+  String get brainSettingsStatusLoaded => '已加载';
+
+  @override
+  String get brainSettingsStatusDownloaded => '已下载';
+
+  @override
+  String get brainSettingsStatusNotDownloaded => '未下载';
+
+  @override
+  String get brainSettingsCapabilitiesLabel => '功能';
+
+  @override
+  String get brainTierBasic => '基础版（仅文本）';
+
+  @override
+  String get brainTierStandard => '标准版（文本 + RAG）';
+
+  @override
+  String get brainTierFull => '完整版（多模态）';
+
+  @override
+  String get brainTierNone => '无';
+
+  @override
+  String get brainCapabilityGenerate => '文本生成';
+
+  @override
+  String get brainCapabilityEmbed => '语义搜索';
+
+  @override
+  String get brainCapabilityFunctionCall => '结构化提取';
+
+  @override
+  String get brainCapabilityTranscribe => '语音转文字';
+
+  @override
+  String get brainCapabilityVision => '图像理解';
+
+  @override
+  String get brainSettingsCellCountEmpty =>
+      '大脑中尚无知识单元。可通过“大脑初始化”添加基础信息，或用“Z-Report”整理一天的记录。';
+
+  @override
+  String brainSettingsCellCount(Object count) {
+    return '你的大脑中有 $count 个知识单元。';
+  }
+
+  @override
+  String get brainSettingsDownloadSnack =>
+      '正在下载或加载 AI 模型…首个模型体积较大（约 2.4GB），建议使用 Wi-Fi。完成后状态将自动更新。';
+
+  @override
+  String get brainSettingsDownloadSuccess => 'AI 大脑已就绪 ✅，现在将在设备上生成建议。';
+
+  @override
+  String get brainSettingsDownloadFailed =>
+      '无法加载模型。请检查设备可用内存。新的模型下载需要网络连接、下载授权及已验证的 Hugging Face 凭据。你可以重试。';
+
+  @override
+  String get brainSettingsResetDone => '你的大脑已重置。';
+
+  @override
+  String get brainSettingsResetDialogBody =>
+      '大脑中的全部知识单元，包括健康资料、目标、已处理的日常记录及提取出的模式，都将被永久删除。';
+
+  @override
+  String get brainSettingsResetIrreversible => '此操作无法撤销。';
+
+  @override
+  String get brainSettingsCancel => '取消';
+
+  @override
+  String get brainSetupTopBar => '大脑初始化';
+
+  @override
+  String get brainSetupTitle => '为大脑添加基础信息';
+
+  @override
+  String get brainSetupSubtitle =>
+      '你提供的信息保留在自己的设备上，用于构建个人大脑，不会发送到云端。你可以自行决定分享多少，所有项目均为可选项。';
+
+  @override
+  String get privacyHook3 =>
+      '可选在线 AI 需要网络连接，以及你对每次请求所发送的确切文本的确认。确认页面会注明服务提供商和模型。无需 AI，也可手动记录。';
+
+  @override
+  String get brainSetupHealthSection => '🩺 健康资料';
+
+  @override
+  String get brainSetupHealthDesc => '帮助大脑在提出建议时注意安全；你添加的是背景信息，而非诊断。';
+
+  @override
+  String get brainSetupDiseasesLabel => '健康状况';
+
+  @override
+  String get brainSetupDiseasesHint => '例如：2 型糖尿病';
+
+  @override
+  String get brainSetupAllergiesLabel => '过敏';
+
+  @override
+  String get brainSetupAllergiesHint => '例如：花生、花粉';
+
+  @override
+  String get brainSetupMedicationsLabel => '药物';
+
+  @override
+  String get brainSetupMedicationsHint => '例如：二甲双胍';
+
+  @override
+  String get brainSetupSupplementsLabel => '补充剂';
+
+  @override
+  String get brainSetupSupplementsHint => '例如：维生素 D、omega-3';
+
+  @override
+  String get brainSetupCurrentSelfSection => '🪞 现在的我';
+
+  @override
+  String get brainSetupCurrentSelfHint => '你会如何描述现在的自己？';
+
+  @override
+  String get brainSetupDreamSelfSection => '✨ 理想中的我';
+
+  @override
+  String get brainSetupDreamSelfHint => '你希望成为怎样的人？';
+
+  @override
+  String get brainSetupGoalsSection => '🎯 目标';
+
+  @override
+  String get brainSetupGoalsDesc => '可以是具体的，也可以是抽象的。';
+
+  @override
+  String get brainSetupGoalsLabel => '你的目标';
+
+  @override
+  String get brainSetupGoalsHint => '跑马拉松 / 减少屏幕使用时间…';
+
+  @override
+  String get brainSetupSeeding => '正在构建大脑…';
+
+  @override
+  String get brainSetupBuildButton => '构建我的大脑';
+
+  @override
+  String get brainSetupSkipButton => '暂时跳过';
+
+  @override
+  String get brainSetupNeedAtLeastOne => '请至少添加一项信息来构建大脑，例如健康状况、目标或“现在的我”。';
+
+  @override
+  String brainSetupBuiltSnack(Object count) {
+    return '已用 $count 项信息构建你的大脑。';
+  }
+
+  @override
+  String brainSetupResultSuccess(Object count) {
+    return '已用 $count 项信息构建你的大脑。现在可以仅根据你自己的数据来理解你的日常记录。';
+  }
+
+  @override
+  String get brainSetupResultEmpty => '未找到可添加到大脑的信息。如有需要，请填写字段后重试。';
+
+  @override
+  String get brainSetupResultRoleTag => '大脑 · 已构建';
+
+  @override
+  String get brainSetupDisclaimer => '你提供的信息保留在设备上。建议仅供参考，不构成诊断或投资建议。';
+
+  @override
+  String get brainSetupAddButton => '添加';
+
+  @override
+  String get brainZReportMicFailed =>
+      '无法启动麦克风，录音未开始，也未采集任何内容。请检查麦克风权限，或直接在下方输入今天的情况。';
+
+  @override
+  String get brainZReportPhotoPrompt =>
+      '描述照片中的食物和饮品，并估计份量。请用一句简短的话回答。不确定时请明确说明，不要猜测。';
+
+  @override
+  String get brainZReportPhotosPartlyAnalyzed => '部分照片无法分析，已被排除。处理前请检查上方文本。';
+
+  @override
+  String get brainZReportPhotosNotAnalyzed =>
+      '无法分析照片：设备端 AI 尚未就绪，或此模型不支持读取图像。照片内容未加入今天的报告。';
+
+  @override
+  String get brainZReportTopBar => 'Z-Report';
+
+  @override
+  String get brainZReportTitle => '将一天的记录整理到大脑中';
+
+  @override
+  String get brainZReportSubtitle => '晚上用几句话描述你的一天。大脑仅从你自己的数据中学习，信息私密地保留在设备上。';
+
+  @override
+  String get brainZReportVoiceSection => '🎙 语音报告';
+
+  @override
+  String get brainZReportVoiceDesc =>
+      '开始录音，讲述你的一天，然后停止。转写完成后，你可以编辑下方文本，也可以自行输入。';
+
+  @override
+  String get brainZReportFoodSection => '🍽 餐食照片';
+
+  @override
+  String get brainZReportFoodDesc => '拍下餐食，AI 就绪后会自动分析每张照片中的食物类型及份量。';
+
+  @override
+  String get brainZReportTakePhoto => '拍照';
+
+  @override
+  String get brainZReportPickGallery => '从相册选择';
+
+  @override
+  String get brainZReportAutoAnalyzed => 'AI 就绪后自动分析。';
+
+  @override
+  String get brainZReportProcessSection => '📝 整理这一天';
+
+  @override
+  String get brainZReportProcessing => '大脑正在处理…';
+
+  @override
+  String get brainZReportEmptyNote => '请先用几句话描述你的一天，或添加餐食照片，然后再处理。';
+
+  @override
+  String get brainZReportNoMetrics =>
+      '尚未从此报告中提取到可衡量的数据。下载 AI 大脑后，它会自动整理你的日常记录。';
+
+  @override
+  String brainZReportResultProcessed(Object count) {
+    return '已将 $count 项测量数据整理到大脑中。这一天已纳入跨领域模式分析。';
+  }
+
+  @override
+  String get brainZReportResultRoleTag => '大脑 · 已处理';
+
+  @override
+  String brainZReportNeedsConfirmation(Object metrics) {
+    return '以下指标等待确认，可能存在重复计数：$metrics。';
+  }
+
+  @override
+  String get brainZReportTranscriptHint =>
+      '你今天做了什么？例如：“我喝了 2 升水，走了 8,000 步，晚上散步 30 分钟…”';
+
+  @override
+  String get brainZReportTranscribing => '转写中…';
+
+  @override
+  String get brainZReportStopRecording => '停止录音';
+
+  @override
+  String get brainZReportStartRecording => '开始录音';
+
+  @override
+  String get brainZReportRecordingPulse => '录音中';
+
+  @override
+  String get brainZReportDisclaimer => '建议仅供参考，不构成诊断或投资建议。';
+
+  @override
+  String get brainCycleOptInQuestion => '想跟踪经期或月经周期吗？';
+
+  @override
+  String get brainCycleOptInPrivacy => '数据完全保留在你的设备上，不会离开设备。你可以随时关闭此功能并删除全部数据。';
+
+  @override
+  String get brainCycleOptInYes => '是，开始设置';
+
+  @override
+  String get brainCycleOptInNo => '否';
+
+  @override
+  String get brainCycleOptInSkip => '暂时跳过';
+
+  @override
+  String get brainCycleSetupTitle => '周期设置';
+
+  @override
+  String get brainCycleAvgLength => '平均周期长度';
+
+  @override
+  String get brainCycleLastPeriodStart => '上次月经开始日期';
+
+  @override
+  String get brainCycleRegularityLabel => '规律性';
+
+  @override
+  String get brainCycleStatusOptional => '状态（可选）';
+
+  @override
+  String get brainCycleClear => '清除';
+
+  @override
+  String get brainCycleSaving => '保存中…';
+
+  @override
+  String get brainCycleSave => '保存';
+
+  @override
+  String brainCycleStepperDays(Object value) {
+    return '$value 天';
+  }
+
+  @override
+  String get brainCycleChange => '更改';
+
+  @override
+  String get brainCycleTodaysPhase => '今天所处阶段';
+
+  @override
+  String get brainCycleEdit => '编辑';
+
+  @override
+  String get brainCycleLengthRow => '周期长度';
+
+  @override
+  String brainCycleLengthDaysValue(Object count) {
+    return '$count 天';
+  }
+
+  @override
+  String get brainCycleStatusRow => '状态';
+
+  @override
+  String get brainCycleRegularityRegular => '规律';
+
+  @override
+  String get brainCycleRegularityIrregular => '不规律';
+
+  @override
+  String get brainCycleStatusPregnancy => '怀孕';
+
+  @override
+  String get brainCycleStatusBreastfeeding => '哺乳期';
+
+  @override
+  String get brainCycleStatusBirthControl => '避孕';
+
+  @override
+  String get brainCycleStatusPerimenopause => '围绝经期';
+
+  @override
+  String get brainCycleSyncAction => '从健康数据更新';
+
+  @override
+  String get brainCycleSyncDialogTitle => '更新周期起始日期？';
+
+  @override
+  String brainCycleSyncDialogBody(String date) {
+    return '健康数据显示上次月经开始日期为 $date。是否将周期起始日期更新为这一天？';
+  }
+
+  @override
+  String get brainCycleSyncDialogConfirm => '更新';
+
+  @override
+  String get brainCycleSyncDialogCancel => '取消';
+
+  @override
+  String get brainCycleSyncNoData => '健康数据中未找到月经记录。';
+
+  @override
+  String get brainCycleSyncDenied => '权限被拒绝。请在健康设置中允许访问，以便同步。';
+
+  @override
+  String get brainCycleSyncPrivacyNote =>
+      '直接读取 Apple Health / Health Connect，数据不会离开你的设备。';
+
+  @override
+  String get brainMoodErrorRead => '暂时无法读取。你的数据安全地保存在设备上。';
+
+  @override
+  String get brainMoodRetry => '再试一次';
+
+  @override
+  String get brainMoodTodayLabel => '今天';
+
+  @override
+  String get brainMoodEditLink => '编辑';
+
+  @override
+  String get brainMoodRow => '你的心情';
+
+  @override
+  String get brainEnergyRow => '精力';
+
+  @override
+  String get brainMoodFormTitle => '你今天感觉如何？';
+
+  @override
+  String get brainMoodLabel => '心情';
+
+  @override
+  String get brainMoodFactorsLabel => '影响因素';
+
+  @override
+  String get brainMoodFactorsHide => '隐藏';
+
+  @override
+  String get brainMoodFactorsAdd => '添加';
+
+  @override
+  String get brainMoodSaving => '保存中…';
+
+  @override
+  String get brainMoodSave => '保存';
+
+  @override
+  String get brainMoodHistoryDisconnected => '无法连接。你的数据安全地保存在设备上。';
+
+  @override
+  String get brainMoodHistoryEmpty => '尚无心情记录，来添加第一条吧。';
+
+  @override
+  String get brainMoodHistoryLast30 => '最近 30 天';
+
+  @override
+  String get brainMoodHistorySubtitle => '逐日查看心情，数值越高表示心情越好。';
+
+  @override
+  String get brainMoodHistoryRecentEntries => '最近记录';
+
+  @override
+  String brainMoodHistoryEntryValue(Object mood, Object energy) {
+    return '$mood · 精力 $energy/5';
+  }
+
+  @override
+  String get brainStreakCurrent => '当前连续记录';
+
+  @override
+  String get brainStreakLongest => '最长连续记录';
+
+  @override
+  String brainStreakRestart(Object days) {
+    return '重新开始吧，你的最佳纪录是 $days 天 💪';
+  }
+
+  @override
+  String get brainStreakOneDay => '1 天';
+
+  @override
+  String brainStreakDays(Object count) {
+    return '$count 天';
+  }
+
+  @override
+  String get brainStreakFreezeActive => '冻结保护已生效，连续记录受到保护';
+
+  @override
+  String get brainStreakHeatmapEmpty => '尚无数据。完成第一天的记录吧。';
+
+  @override
+  String get brainStreakLegendCompleted => '已完成';
+
+  @override
+  String get brainStreakLegendSkipped => '已跳过';
+
+  @override
+  String get brainStreakLegendMissed => '未完成';
+
+  @override
+  String get brainStreakBadgeDay => '天';
+
+  @override
+  String get brainDomainAddAction => '+ 添加';
+
+  @override
+  String get brainDomainTodayLabel => '今天';
+
+  @override
+  String get brainDomainDailySummaryEmpty => '今天尚无摘要，会随着一天的记录逐步补充。';
+
+  @override
+  String get educationAreaTitle => '领域 · 学习';
+
+  @override
+  String get educationPillToday => '今天';
+
+  @override
+  String get educationPillCourses => '课程';
+
+  @override
+  String get educationPillBooks => '书籍';
+
+  @override
+  String get educationCoursesEmpty => '你尚未添加课程。';
+
+  @override
+  String get educationBooksEmpty => '你尚未添加书籍。';
+
+  @override
+  String get lifeDailySummaryTitle => '每日摘要';
+
+  @override
+  String get domainContentEmptyDefault => '尚无数据，添加第一条记录吧。';
+
+  @override
+  String get healthRoleCoach => '教练';
+
+  @override
+  String get brainMetricWater => '饮水';
+
+  @override
+  String get brainMetricSleep => '睡眠';
+
+  @override
+  String get brainMetricSteps => '步数';
+
+  @override
+  String get brainMetricMood => '心情';
+
+  @override
+  String get brainMetricWorkout => '锻炼';
+
+  @override
+  String get brainMetricWeight => '体重';
+
+  @override
+  String get brainMetricCaffeine => '咖啡因';
+
+  @override
+  String get brainMetricScreenTime => '屏幕使用时间';
+
+  @override
+  String get brainMetricMeditation => '冥想';
+
+  @override
+  String get brainMetricReading => '阅读';
+
+  @override
+  String get brainMetricGratitude => '感恩';
+
+  @override
+  String get brainMetricEnergy => '精力';
+
+  @override
+  String get brainMetricCyclePhase => '周期阶段';
+
+  @override
+  String get educationPillPomodoro => '番茄钟';
+
+  @override
+  String get educationPillPlan => '计划';
+
+  @override
+  String get educationPillReview => '回顾';
+
+  @override
+  String get educationAddTaskTemplateChip => '添加任务 / 模板';
+
+  @override
+  String get educationHubSheetTitle => '学习 · 添加任务 / 模板';
+
+  @override
+  String get educationHubSheetSubtitle => '快速添加任务、使用现成模板，或打开高级工具。';
+
+  @override
+  String get educationSectionQuickAdd => '快速添加';
+
+  @override
+  String get educationHubNewTaskTitle => '新任务';
+
+  @override
+  String get educationHubNewTaskSub => '添加课程、书籍或作业';
+
+  @override
+  String get educationHubNewBookTitle => '新书籍';
+
+  @override
+  String get educationHubNewBookSub => '加入阅读清单';
+
+  @override
+  String get educationSectionStudyTemplates => '学习模板';
+
+  @override
+  String get educationHubPomodoroVariantsTitle => '番茄钟变体';
+
+  @override
+  String get educationHubPomodoroVariantsSub => '经典 25/5、52/17、90 分钟 · 5 种变体';
+
+  @override
+  String get educationHubStudyTechniquesTitle => '学习方法';
+
+  @override
+  String get educationHubStudyTechniquesSub => '间隔重复、主动回忆、费曼学习法';
+
+  @override
+  String get educationSectionAdvancedTools => '高级工具';
+
+  @override
+  String get educationHubWeeklyPlanningTitle => '每周规划';
+
+  @override
+  String get educationHubWeeklyPlanningSub => '按课程设置每周学习目标';
+
+  @override
+  String get educationHubWeeklyReviewTitle => '每周回顾';
+
+  @override
+  String get educationHubWeeklyReviewSub => '将已记录的学习时间与每周计划进行比较';
+
+  @override
+  String get educationHubRoutineTemplatesTitle => '例行事项模板';
+
+  @override
+  String get educationHubRoutineTemplatesSub => '晨间学习时段';
+
+  @override
+  String get educationHubHistoryTitle => '历史记录';
+
+  @override
+  String get educationHubHistorySub => '已记录的学习历史';
+
+  @override
+  String get educationHeroThisWeek => '本周';
+
+  @override
+  String get educationHeroStudyLabel => '已学习';
+
+  @override
+  String get educationPomodoroAppBar => '学习 · 番茄钟';
+
+  @override
+  String educationPomodoroSessionHeadline(Object session, Object minutes) {
+    return '第 $session 次专注，还剩 $minutes 分钟。';
+  }
+
+  @override
+  String get educationPomodoroFocusMode => '专注模式';
+
+  @override
+  String get educationPomodoroShortBreak => '短休息';
+
+  @override
+  String get educationPomodoroLongBreak => '长休息';
+
+  @override
+  String get educationPomodoroPause => '暂停';
+
+  @override
+  String get educationPomodoroResume => '继续';
+
+  @override
+  String get educationPomodoroBreak => '休息';
+
+  @override
+  String get educationPomodoroReset => '重置';
+
+  @override
+  String get educationPomodoroTodaySessions => '今天的学习记录';
+
+  @override
+  String get educationPomodoroTodayTotalFocus => '今天的学习时间';
+
+  @override
+  String get educationHistoryAppBar => '学习 · 历史记录';
+
+  @override
+  String get educationHistoryStudyHistory => '学习历史';
+
+  @override
+  String get educationHistorySubtitle => '查看持续性与最近几周的情况。';
+
+  @override
+  String get educationHistoryEmpty => '尚未记录学习时间。完成的番茄钟及你手动添加的学习记录，将构成这里的历史。';
+
+  @override
+  String get educationHistoryRecentWeeks => '最近几周';
+
+  @override
+  String get educationHistoryThisWeek => '本周';
+
+  @override
+  String get educationHistoryLastWeek => '上周';
+
+  @override
+  String get educationHistoryTwoWeeksAgo => '两周前';
+
+  @override
+  String get educationHistoryThreeWeeksAgo => '三周前';
+
+  @override
+  String get educationHistoryConsistencyHeatmap => '持续性热力图';
+
+  @override
+  String get educationHistoryLast90Days => '最近 90 天';
+
+  @override
+  String get educationRoutineEditorAppBar => '学习 · 编辑日程';
+
+  @override
+  String get educationRoutineEditorNoBlocks => '这一天没有安排时段';
+
+  @override
+  String get educationRoutineEditorAddBlock => '添加时段';
+
+  @override
+  String get educationRoutineEditorNewBlock => '新时段';
+
+  @override
+  String get educationRoutineEditorAddStudyBlock => '添加学习时段';
+
+  @override
+  String get educationRoutineEditorTitleHint => '标题（例如：晨间学习）';
+
+  @override
+  String educationRoutineEditorStartTime(Object time) {
+    return '开始：$time';
+  }
+
+  @override
+  String educationRoutineEditorEndTime(Object time) {
+    return '结束：$time';
+  }
+
+  @override
+  String get educationRoutineEditorSubjectOptional => '科目（可选）';
+
+  @override
+  String get educationTaskDetailTitleFallback => '任务';
+
+  @override
+  String get educationTaskDetailNotFound => '未找到任务。';
+
+  @override
+  String get educationTaskDetailNoEstimate => '无预估时间';
+
+  @override
+  String get educationTaskDetailCompleted => '已完成';
+
+  @override
+  String get educationTaskDetailInProgress => '进行中';
+
+  @override
+  String educationTaskDetailMinutesWorkedToday(Object minutes) {
+    return '今天已学习 $minutes min';
+  }
+
+  @override
+  String get educationTaskDetailProgress => '进度';
+
+  @override
+  String get educationTaskDetailAddSession => '添加学习时段记录';
+
+  @override
+  String get educationTaskDetailMinutesHint => '分钟';
+
+  @override
+  String get educationTaskDetailAddSessionButton => '添加记录';
+
+  @override
+  String get educationTaskDetailMarkCompleted => '标记为已完成';
+
+  @override
+  String get educationTaskDetailTaskCompleted => '任务已完成';
+
+  @override
+  String get educationTaskDetailTodayActivity => '今天的活动';
+
+  @override
+  String educationTaskDetailHistoryProgress(Object percent, Object minutes) {
+    return '$percent% · 已学习 $minutes min';
+  }
+
+  @override
+  String educationTaskDetailSnackSaved(Object minutes, Object percent) {
+    return '已保存 $minutes min · $percent%';
+  }
+
+  @override
+  String get educationTrackerDetailAppBarFallback => '学习 · 跟踪项目';
+
+  @override
+  String get educationTrackerDetailNotFound => '未找到跟踪项目。';
+
+  @override
+  String get educationTrackerDetailCurrentProgress => '当前进度';
+
+  @override
+  String get educationTrackerDetailThisWeek => '本周';
+
+  @override
+  String educationTrackerDetailBehindByMinutes(Object minutes) {
+    return '距离目标还差 $minutes 分钟';
+  }
+
+  @override
+  String get educationTrackerDetailOnPlan => '符合计划';
+
+  @override
+  String get educationTrackerDetailGoals => '目标';
+
+  @override
+  String get educationTrackerDetailWeeklyGoal => '每周目标';
+
+  @override
+  String get educationTrackerDetailMonthlyGoal => '每月目标';
+
+  @override
+  String get educationTrackerDetailDeadline => '截止日期';
+
+  @override
+  String get educationTrackerDetailHealthScore => '跟踪项目健康评分';
+
+  @override
+  String educationTrackerDetailScore(Object score) {
+    return '评分：$score/100';
+  }
+
+  @override
+  String get educationTrackerDetailHealthAllGreat => '• 一切看起来都很不错！';
+
+  @override
+  String get educationTrackerDetailHealthLockedScore => '评分：85/100';
+
+  @override
+  String get educationTrackerDetailHealthLockedReason => '• 持续记录中…';
+
+  @override
+  String get educationTrackerDetailForecast => '长期预测';
+
+  @override
+  String get educationTrackerDetailForecastLocked =>
+      '按当前进度（平均每周 140 min），你将完成年度目标的约 78%。';
+
+  @override
+  String get educationTrackerDetailAdaptiveSuggestion => '自适应目标建议';
+
+  @override
+  String educationTrackerDetailCrushingGoal(Object percent) {
+    return '你本周的目标完成得很出色（$percent%）！要提高 10% 吗？';
+  }
+
+  @override
+  String get educationTrackerDetailApply => '应用';
+
+  @override
+  String get educationTrackerDetailAddToTomorrow => '加入明天的计划（+30 min）';
+
+  @override
+  String get educationTrackerDetailAddToWeeklyPackage => '加入每周计划包';
+
+  @override
+  String get educationWeeklyReviewAppBar => '学习 · 每周回顾';
+
+  @override
+  String get educationWeeklyReviewExporting => '正在导出报告…';
+
+  @override
+  String educationWeeklyReviewError(Object error) {
+    return '错误：$error';
+  }
+
+  @override
+  String get educationWeeklyReviewThisWeek => '本周';
+
+  @override
+  String get educationWeeklyReviewSubtitle => '查看你的每周表现。';
+
+  @override
+  String get educationWeeklyReviewWeeklyPerformance => '每周表现';
+
+  @override
+  String educationWeeklyReviewStudyTotal(Object hours) {
+    return '已学习 $hours';
+  }
+
+  @override
+  String educationWeeklyReviewGoalsCompleted(Object score) {
+    return '本周你完成了 $score% 的目标。';
+  }
+
+  @override
+  String get educationWeeklyReviewBySubject => '按科目';
+
+  @override
+  String get educationWeeklyReviewAiCoachTag => 'AI 教练 · 下周';
+
+  @override
+  String get educationWeeklyReviewAutoAdjustGoals => '自动调整目标';
+
+  @override
+  String get educationAnalyticsAppBar => '学习 · 分析';
+
+  @override
+  String get educationAnalyticsSubtitle => '你的 30 天概览。';
+
+  @override
+  String get educationAnalyticsKpiTotalHours => '总小时数';
+
+  @override
+  String get educationAnalyticsKpiActiveDays => '活跃天数';
+
+  @override
+  String get educationAnalyticsKpiStreak => '连续记录';
+
+  @override
+  String get educationAnalyticsKpiFocusPercent => '专注 %';
+
+  @override
+  String get educationAnalyticsDailyHours => '最近 30 天 · 每日小时数';
+
+  @override
+  String get educationAnalyticsLegendLow => '低';
+
+  @override
+  String get educationAnalyticsLegendHigh => '高';
+
+  @override
+  String get educationAnalyticsLegendToday => '今天';
+
+  @override
+  String get educationAnalyticsFocusByHour => '各时段专注强度';
+
+  @override
+  String get educationAnalyticsSubjectDistribution => '科目分布';
+
+  @override
+  String get educationAnalyticsFootnote =>
+      '专注百分比会考虑番茄钟期间的中断和手机使用情况。各时段强度基于滚动 90 天的数据。';
+
+  @override
+  String get educationWeeklyPlanAppBar => '学习 · 每周计划';
+
+  @override
+  String get educationWeeklyPlanGoalLabel => '每周目标';
+
+  @override
+  String get educationWeeklyPlanSetGoal => '设置你的目标。';
+
+  @override
+  String get educationWeeklyPlanTotalHours => '每周总小时数';
+
+  @override
+  String get educationWeeklyPlanAllocate => '分配时间';
+
+  @override
+  String get educationWeeklyPlanDistribute => '将目标小时数分配到活跃课程中。';
+
+  @override
+  String get educationWeeklyPlanNoCourses => '没有可用于规划的课程。';
+
+  @override
+  String get educationWeeklyPlanSave => '保存每周计划';
+
+  @override
+  String get educationWeeklyPlanSaved => '计划已保存！';
+
+  @override
+  String get financePillToday => '今天';
+
+  @override
+  String get financePillPortfolio => '投资组合';
+
+  @override
+  String get financePillBudget => '预算';
+
+  @override
+  String get financePillGoals => '目标';
+
+  @override
+  String get financePillSubscriptions => '订阅';
+
+  @override
+  String get financePillNews => '新闻';
+
+  @override
+  String get financeTopBarHome => '领域 · 财务';
+
+  @override
+  String get financeTopBarPortfolio => '财务 · 投资组合';
+
+  @override
+  String get financeTopBarBudget => '财务 · 预算';
+
+  @override
+  String get financeTopBarGoals => '财务 · 目标';
+
+  @override
+  String get financeTopBarNews => '财务 · 新闻';
+
+  @override
+  String get financeTopBarNewEntry => '财务 · 新交易';
+
+  @override
+  String get financeRoleTagFinance => '财务';
+
+  @override
+  String get financeRoleTagPlanner => '规划助手';
+
+  @override
+  String get financeRoleTagGuide => '指南';
+
+  @override
+  String get financeRoleTagCommentator => '分析师';
+
+  @override
+  String get financeAddTransactionTemplateChip => '添加交易 / 模板';
+
+  @override
+  String get financeHubSheetTitle => '财务 · 添加交易 / 模板';
+
+  @override
+  String get financeHubSheetSubtitle => '快速记录交易、使用现成财务模板，或进入管理页面。';
+
+  @override
+  String get financeSectionQuickTransaction => '快速交易';
+
+  @override
+  String get financeHubQuickEntryTitle => '快速交易录入';
+
+  @override
+  String get financeHubQuickEntrySub => '收入、支出、转账，一张表单完成';
+
+  @override
+  String get financeSectionFinanceTemplates => '财务模板';
+
+  @override
+  String get financeHubBudgetSystemsTitle => '预算体系';
+
+  @override
+  String get financeHubBudgetSystemsSub => '50/30/20、零基预算、信封法 · 4 种体系';
+
+  @override
+  String get financeHubInvestmentStrategiesTitle => '投资策略';
+
+  @override
+  String get financeHubInvestmentStrategiesSub => 'DCA、三基金、60/40、全天候、FIRE';
+
+  @override
+  String get financeHubDebtPlansTitle => '还债计划';
+
+  @override
+  String get financeHubDebtPlansSub => '雪球法、雪崩法、债务整合';
+
+  @override
+  String get financeSectionManagement => '管理';
+
+  @override
+  String get financeHubPortfolioMgmtTitle => '投资组合管理';
+
+  @override
+  String get financeHubPortfolioMgmtSub => '资产配置';
+
+  @override
+  String get financeHubBudgetSub => '分类限额';
+
+  @override
+  String get financeHubGoalsSub => '应急储备、住房、旅行';
+
+  @override
+  String get financeHubSubscriptionsSub => '查看活跃与闲置订阅';
+
+  @override
+  String get financeHubNewsSub => '市场与投资组合';
+
+  @override
+  String get financeHubRulesTitle => '自动分类规则';
+
+  @override
+  String get financeHubRulesSub => '商家 → 分类';
+
+  @override
+  String get financeHeroNetWorthLabel => '净资产';
+
+  @override
+  String get financeEntryAddIncomeTitle => '添加收入';
+
+  @override
+  String get financeEntryAddExpenseTitle => '添加支出';
+
+  @override
+  String get financeEntryAddSavingsTitle => '添加储蓄';
+
+  @override
+  String get financeEntryDefaultTitle => '财务';
+
+  @override
+  String get financeEntryNounIncome => '收入';
+
+  @override
+  String get financeEntryNounExpense => '支出';
+
+  @override
+  String get financeEntryNounSavings => '储蓄';
+
+  @override
+  String get financeEntryNounRecord => '记录';
+
+  @override
+  String get financeEntryTodaysTotal => '今天的总额';
+
+  @override
+  String get financeEntryAmountLabel => '金额';
+
+  @override
+  String get financeEntryCategoryLabel => '分类';
+
+  @override
+  String get financeEntryTargetInvestmentLabel => '目标投资';
+
+  @override
+  String get financeEntryNoteHint => '备注（可选）';
+
+  @override
+  String financeEntrySaveButton(Object noun) {
+    return '保存$noun';
+  }
+
+  @override
+  String financeEntryTodaysRecords(Object noun) {
+    return '今天的$noun记录';
+  }
+
+  @override
+  String get financeEntryInvalidAmountSnack => '请输入有效金额';
+
+  @override
+  String get financeQuickSaveButton => '保存交易';
+
+  @override
+  String get financeQuickSegmentExpense => '支出';
+
+  @override
+  String get financeQuickSegmentIncome => '收入';
+
+  @override
+  String get financeQuickSegmentTransfer => '转账';
+
+  @override
+  String get financeQuickFieldDescription => '描述';
+
+  @override
+  String get financeQuickFieldDate => '日期';
+
+  @override
+  String get financeQuickFieldAccount => '账户';
+
+  @override
+  String get financeQuickFieldTag => '标签';
+
+  @override
+  String get financeQuickAddTagPlaceholder => '+ 添加标签';
+
+  @override
+  String get financeQuickCategoryLabel => '分类';
+
+  @override
+  String get financeCategoryGroceries => '日用杂货';
+
+  @override
+  String get financeCategoryFood => '食物';
+
+  @override
+  String get financeCategoryTransport => '交通';
+
+  @override
+  String get financeCategoryBills => '账单';
+
+  @override
+  String get financeCategoryHealth => '健康';
+
+  @override
+  String get financeCategoryEntertainment => '娱乐';
+
+  @override
+  String get financeCategoryEducation => '学习';
+
+  @override
+  String get financeCategoryOther => '其他';
+
+  @override
+  String get financeQuickAiCategorized => '已将其标记为“日用杂货”分类。';
+
+  @override
+  String get financeQuickAiCategorizedDetail =>
+      '位置 + 金额 + 时间 → 匹配到 Migros 杂货消费模式。如有误，请在下方更改。';
+
+  @override
+  String get financeBudgetSectionCategories => '分类';
+
+  @override
+  String get financeBudgetSectionFixedExpenses => '固定支出（自动）';
+
+  @override
+  String get financeRulesBackLabel => '财务';
+
+  @override
+  String get financeRulesNewRuleLink => '+ 新规则';
+
+  @override
+  String get financeRulesHeroTitle => '自动分类\n规则。';
+
+  @override
+  String financeRulesActiveCountLabel(Object count) {
+    return '自动分类规则 · $count 条生效';
+  }
+
+  @override
+  String get financeRulesHeroSubtitle => '“收到交易时，将依次检查这些规则，并采用首个匹配的分类。”';
+
+  @override
+  String get financeRulesStatActive => '生效规则';
+
+  @override
+  String get financeRulesStatTotal => '规则总数';
+
+  @override
+  String get financeRulesStatAccuracy => '准确率';
+
+  @override
+  String financeRulesDeletedSnack(Object name) {
+    return '已删除规则“$name”';
+  }
+
+  @override
+  String get financeRulesFooterNote => '规则按顺序执行，首个匹配项优先。新交易会自动分类，你随时可以手动更改分类。';
+
+  @override
+  String get financeRulesDismissDelete => '删除';
+
+  @override
+  String financeRulesPriorityLabel(Object priority) {
+    return '优先级 $priority';
+  }
+
+  @override
+  String get financeRulesEmptyState => '“尚无规则。添加一条规则，让之后的交易自动分类。”';
+
+  @override
+  String get financeRulesCreateFirstButton => '+ 创建第一条规则';
+
+  @override
+  String get financeRulesEditorTitle => '新规则。';
+
+  @override
+  String get financeRulesEditorSubtitle => '“填写条件，选择目标分类。我会在第一笔交易中测试它。”';
+
+  @override
+  String get financeRulesEditorIfLabel => '如果';
+
+  @override
+  String get financeRulesFieldDescription => '描述';
+
+  @override
+  String get financeRulesFieldAmount => '金额';
+
+  @override
+  String get financeRulesFieldAccount => '账户';
+
+  @override
+  String get financeRulesContainsLabel => '包含';
+
+  @override
+  String get financeRulesValueHint => 'Starbucks、咖啡店';
+
+  @override
+  String get financeRulesAssignCategoryLabel => '指定分类';
+
+  @override
+  String get financeRulesCategoryHint => '咖啡馆';
+
+  @override
+  String get financeRulesApplyNote =>
+      '“从现在起，添加符合此规则的交易时，系统会自动分类。已有交易将保留原来的分类。”';
+
+  @override
+  String get financeRulesCancelButton => '取消';
+
+  @override
+  String get financeRulesSaveButton => '保存规则';
+
+  @override
+  String get financeGoalsSectionActive => '进行中的目标';
+
+  @override
+  String get financeGoalsSectionCompleted => '已完成';
+
+  @override
+  String get financeGoalsHeaderLabel => '目标总体进度';
+
+  @override
+  String get financeNewsSectionMarketSummary => '市场摘要';
+
+  @override
+  String get financeNewsHeroTitle => '今日要闻。';
+
+  @override
+  String get financeNewsEmptyState => '暂无新闻。';
+
+  @override
+  String financeNewsErrorPrefix(Object error) {
+    return '错误：$error';
+  }
+
+  @override
+  String get financeNewsSentimentPositive => '看涨';
+
+  @override
+  String get financeNewsSentimentNegative => '看跌';
+
+  @override
+  String get financeNewsSentimentNeutral => '中性';
+
+  @override
+  String get financePortfolioSectionAllocation => '配置';
+
+  @override
+  String get financePortfolioSectionHoldings => '持仓';
+
+  @override
+  String get financePortfolioSectionMonthlySummary => '月度摘要';
+
+  @override
+  String get financePortfolioNetWorthLabel => '净资产';
+
+  @override
+  String get financePortfolioLast30Days => '最近 30 天';
+
+  @override
+  String get financeSubsBackLabel => '财务';
+
+  @override
+  String get financeSubsAddButton => '+ 添加订阅';
+
+  @override
+  String get financeSubsCancelBothLink => '取消两项 →';
+
+  @override
+  String get financeSubsFooterNote => '使用情况根据你保存的银行对账单及打开应用的频率计算。';
+
+  @override
+  String get financeSubsUnusedBadge => '未使用';
+
+  @override
+  String get healthTopBarLabel => '领域 · 健康';
+
+  @override
+  String get healthPillToday => '今天';
+
+  @override
+  String get healthPillTraining => '训练';
+
+  @override
+  String get healthPillNutrition => '营养';
+
+  @override
+  String get healthPillSleep => '睡眠';
+
+  @override
+  String get healthPillStress => '压力';
+
+  @override
+  String get healthPillMedication => '用药';
+
+  @override
+  String get healthPillMeasurement => '测量';
+
+  @override
+  String get healthPillBloodwork => '血液检查';
+
+  @override
+  String get healthAddRoutineLog => '添加例行事项 / 记录';
+
+  @override
+  String get healthStressNowLevel => '当前压力水平';
+
+  @override
+  String get healthStressCalm => '平静';
+
+  @override
+  String get healthStressVeryHigh => '很高';
+
+  @override
+  String get healthStressSaveNow => '立即记录';
+
+  @override
+  String get healthLast24Hours => '最近 24 小时';
+
+  @override
+  String get healthStressLevelLabel => '压力水平';
+
+  @override
+  String healthStressSavedSnack(Object level) {
+    return '已保存压力值 $level/10';
+  }
+
+  @override
+  String get healthNewMeasurement => '新测量';
+
+  @override
+  String get healthMeasurementType => '测量类型';
+
+  @override
+  String get healthMeasureWeight => '体重（kg）';
+
+  @override
+  String get healthMeasureBodyFat => '体脂（%）';
+
+  @override
+  String get healthMeasureWaist => '腰围（cm）';
+
+  @override
+  String get healthMeasureHip => '臀围（cm）';
+
+  @override
+  String get healthMeasureChest => '胸围（cm）';
+
+  @override
+  String get healthMeasureArm => '臂围（cm）';
+
+  @override
+  String get healthValueLabel => '数值';
+
+  @override
+  String get healthValueHintExample => '例如：75.5';
+
+  @override
+  String get healthSaveButton => '保存';
+
+  @override
+  String get healthRecentMeasurements => '最近测量';
+
+  @override
+  String healthMeasurementSavedSnack(Object type, Object value) {
+    return '已保存 $type：$value';
+  }
+
+  @override
+  String get healthHubSheetTitle => '健康 · 添加例行事项 / 记录';
+
+  @override
+  String get healthHubSheetSubtitle => '选择快速记录、现成模板或管理中心。';
+
+  @override
+  String get healthQuickLog => '快速记录';
+
+  @override
+  String get healthAddActivity => '添加活动';
+
+  @override
+  String get healthAddActivitySub => '训练、餐食、测量，一张表单完成';
+
+  @override
+  String get healthReadyTemplates => '现成模板';
+
+  @override
+  String get healthWorkoutPrograms => '训练计划';
+
+  @override
+  String get healthWorkoutProgramsSub => 'StrongLifts、PPL、Couch to 5K · 8 个计划';
+
+  @override
+  String get healthNutritionPlans => '营养计划';
+
+  @override
+  String get healthNutritionPlansSub => '地中海、生酮、间歇性禁食、减脂/增肌 · 9 个计划';
+
+  @override
+  String get healthHubMedsTitle => '药物';
+
+  @override
+  String get healthHubMedsSub => '记录服用了什么以及何时服用';
+
+  @override
+  String get healthHubStretchTitle => '拉伸计划';
+
+  @override
+  String get healthHubStretchSub => '循序渐进的活动度练习';
+
+  @override
+  String get healthSupplementStacks => '补充剂组合';
+
+  @override
+  String get healthSupplementStacksSub => '早晨、晚间、训练前 · 8 种组合';
+
+  @override
+  String get healthManagement => '管理';
+
+  @override
+  String get healthTrainingManagementMenu => '训练管理';
+
+  @override
+  String get healthTrainingManagementMenuSub => '计划、组数、进度';
+
+  @override
+  String get healthNutritionManagementMenu => '营养管理';
+
+  @override
+  String get healthNutritionManagementMenuSub => '宏量营养素目标、餐食模板';
+
+  @override
+  String get healthMedsSupplementMenu => '药物与补充剂';
+
+  @override
+  String get healthMedsSupplementMenuSub => '当前方案';
+
+  @override
+  String get healthRoutinesMenu => '例行事项';
+
+  @override
+  String get healthRoutinesMenuSub => '晨间 / 晚间方案';
+
+  @override
+  String get healthTimelineMenu => '健康时间线';
+
+  @override
+  String get healthTimelineMenuSub => '事件、里程碑';
+
+  @override
+  String get healthRecoveryMenu => '恢复分析';
+
+  @override
+  String get healthRecoveryMenuSub => 'HRV、睡眠、压力负荷';
+
+  @override
+  String get healthStressAnalyticsMenu => '压力分析';
+
+  @override
+  String get healthStressAnalyticsMenuSub => 'NASA-TLX、频率';
+
+  @override
+  String get healthPss10Menu => 'PSS-10 量表';
+
+  @override
+  String get healthPss10MenuSub => '10 个问题 · 感知压力';
+
+  @override
+  String get healthIntegrationsMenu => '健康集成';
+
+  @override
+  String get healthIntegrationsMenuSub => 'Apple Health / Watch / Fit';
+
+  @override
+  String get healthAnalyticsMenuSub => '相关性、表现与营养不足洞察';
+
+  @override
+  String get healthBiologyMenu => '生理与生命体征';
+
+  @override
+  String get healthBiologyMenuSub => '生命体征趋势、血液与营养指标组';
+
+  @override
+  String get healthBodyMenu => '身体围度';
+
+  @override
+  String get healthBodyMenuSub => '腰围、臀围、胸围与臂围';
+
+  @override
+  String get healthBloodworkMenu => '血液检查';
+
+  @override
+  String get healthBloodworkMenuSub => '指标、参考范围与趋势';
+
+  @override
+  String get healthWellnessScoreMenu => '健康状态评分';
+
+  @override
+  String get healthWellnessScoreMenuSub => '每日准备状态与各领域分项';
+
+  @override
+  String get healthReadinessLabel => '准备状态';
+
+  @override
+  String get healthMetricMovement => '活动';
+
+  @override
+  String healthErrorWithDetail(Object error) {
+    return '错误：$error';
+  }
+
+  @override
+  String get healthBiologyVitalsHeader => '生理与生命体征';
+
+  @override
+  String get healthVitalTrendsTitle => '生命体征趋势与指标组。';
+
+  @override
+  String get healthVitalTrendsHeader => '生命体征趋势';
+
+  @override
+  String get healthBloodPanelHeader => '血液指标组';
+
+  @override
+  String get healthLastBloodPanel => '最近一次血液检查';
+
+  @override
+  String get healthStatusNormal => '正常';
+
+  @override
+  String get healthNutrientPanelHeader => '营养指标组';
+
+  @override
+  String get healthStatusLow => '低';
+
+  @override
+  String get healthRecordsHeader => '健康记录';
+
+  @override
+  String get healthAllergies => '过敏';
+
+  @override
+  String get healthNotRecorded => '未记录';
+
+  @override
+  String get healthVitalHeartRate => '心率';
+
+  @override
+  String get healthVitalBloodOxygen => '血氧';
+
+  @override
+  String get healthVitalBodyTemp => '体温';
+
+  @override
+  String get healthVitalBloodGlucose => '血糖';
+
+  @override
+  String get healthBodyTopBarLabel => '健康 · 身体';
+
+  @override
+  String get healthBodyTrackingTitle => '身体跟踪。';
+
+  @override
+  String get healthWeightTrend90d => '体重趋势 · 90 天';
+
+  @override
+  String get healthLast5Measurements => '最近 5 次测量';
+
+  @override
+  String get healthNewMeasurementButton => '+ 新测量';
+
+  @override
+  String get healthFromSmartScale => '从智能体重秤获取';
+
+  @override
+  String get healthNutritionTopBarLabel => '健康 · 营养';
+
+  @override
+  String get healthDailyNutritionHeader => '每日营养';
+
+  @override
+  String get healthTodaysBalanceTitle => '今天的平衡。';
+
+  @override
+  String get healthMealTimelineHeader => '餐食时间线';
+
+  @override
+  String get healthLowProteinWarning => '蛋白质摄入偏低，可以考虑补充蛋白奶昔。';
+
+  @override
+  String get healthMacroCalories => '热量';
+
+  @override
+  String get healthMacroProtein => '蛋白质';
+
+  @override
+  String get healthMacroCarbs => '碳水';
+
+  @override
+  String get healthMacroFat => '脂肪';
+
+  @override
+  String get healthTrainingTopBarLabel => '健康 · 训练';
+
+  @override
+  String get healthFitnessBodyHeader => '体能与身体';
+
+  @override
+  String get healthTrainingFormTitle => '训练与体能。';
+
+  @override
+  String get healthWeeklyProgressHeader => '每周进度';
+
+  @override
+  String get healthSparklineSoon => '迷你趋势图（即将推出）';
+
+  @override
+  String get healthTrainingProgramHeader => '训练计划';
+
+  @override
+  String get healthNoPlan => '暂无计划';
+
+  @override
+  String healthActiveMinutes(Object minutes) {
+    return '活动 $minutes 分钟';
+  }
+
+  @override
+  String get healthBodyCompositionHeader => '身体成分';
+
+  @override
+  String get healthNoDataYet => '暂无数据。';
+
+  @override
+  String get healthStatWeight => '体重';
+
+  @override
+  String get healthStatFat => '脂肪';
+
+  @override
+  String get healthStatMuscle => '肌肉';
+
+  @override
+  String get healthWellnessTopBarLabel => '健康 · 健康状态评分';
+
+  @override
+  String get healthWellnessScoreTitle => '健康状态评分';
+
+  @override
+  String get healthDailyReadinessSubtitle => '每日准备状态';
+
+  @override
+  String get healthTotalWellness => '总体健康状态';
+
+  @override
+  String healthLowConfidenceWarning(Object percent) {
+    return '可信度较低（$percent%）。部分数据缺失，例如睡眠、HRV 或活动数据。';
+  }
+
+  @override
+  String get healthDomainDistribution => '领域分项';
+
+  @override
+  String healthScoreWindow(Object start, Object end) {
+    return '最近 7 天 · $start – $end';
+  }
+
+  @override
+  String healthScoreConfidencePct(Object percent) {
+    return '可信度 $percent%';
+  }
+
+  @override
+  String get healthScoreLoadError => '暂时无法计算评分。';
+
+  @override
+  String get healthDimFitness => '体能';
+
+  @override
+  String get healthDimStrength => '力量';
+
+  @override
+  String get healthDimSleep => '睡眠';
+
+  @override
+  String get healthDimNutrition => '营养';
+
+  @override
+  String get healthDimStress => '压力';
+
+  @override
+  String get healthDimCardio => '心血管代谢';
+
+  @override
+  String get healthHowTitle => '此评分如何计算';
+
+  @override
+  String get healthHowShrinkage =>
+      '每个领域的可信度由已记录的数据量决定。低可信度领域的得分会向中性值 70 收缩，并降低其权重，避免少量数据造成虚高评分。';
+
+  @override
+  String healthHowWeightConf(Object weight, Object confidence) {
+    return '权重 $weight% · 可信度 $confidence%';
+  }
+
+  @override
+  String healthHowExcludedNoData(Object dim) {
+    return '$dim：未纳入，数据尚不足';
+  }
+
+  @override
+  String healthHowStrain(Object delta) {
+    return '系统负荷调整：$delta';
+  }
+
+  @override
+  String healthHowAutonomic(Object delta) {
+    return '恢复平衡调整：$delta';
+  }
+
+  @override
+  String healthHowDataQuality(Object active, Object total, Object percent) {
+    return '$total 个领域中有 $active 个数据充足 · 平均可信度 $percent%';
+  }
+
+  @override
+  String get healthFactors => '影响因素';
+
+  @override
+  String get healthSuggestion => '建议';
+
+  @override
+  String get healthMedicalDisclaimer => '仅供参考，不构成医疗建议。';
+
+  @override
+  String get healthMedTopBarLabel => '健康 · 用药';
+
+  @override
+  String get healthMedSupplementHeader => '药物与补充剂';
+
+  @override
+  String get healthTodaysScheduleTitle => '今天的安排。';
+
+  @override
+  String get healthTodaysScheduleHeader => '今天的安排';
+
+  @override
+  String get healthNoMedsToday => '今天没有用药安排。';
+
+  @override
+  String get healthInteractionWarning => '相互作用警告';
+
+  @override
+  String get healthInteractionWarningBody => '镁与抗生素若在 2 小时内服用，可能发生相互作用。';
+
+  @override
+  String get healthSupplementStackHeader => '补充剂组合';
+
+  @override
+  String healthMedSaveFailedSnack(Object error) {
+    return '无法保存药物：$error';
+  }
+
+  @override
+  String get healthVitalsTopBarLabel => '健康 · 生命体征';
+
+  @override
+  String get healthVitalSignalsTitle => '生命体征。';
+
+  @override
+  String get healthBloodworkTopBarLabel => '健康 · 生理 · 血液检查';
+
+  @override
+  String get healthAllMarkersTitle => '全部指标。';
+
+  @override
+  String healthMarkersOutOfRangeMeta(Object count) {
+    return '$count 项指标 · 3 项超出范围';
+  }
+
+  @override
+  String get healthAddPanelButton => '+ 添加指标组';
+
+  @override
+  String get healthDownloadPdf => '下载为 PDF';
+
+  @override
+  String get healthShareWithDoctor => '与医生分享';
+
+  @override
+  String get healthBloodworkFooterHelp =>
+      '拖放检查报告 PDF 或拍照，AI 会自动提取指标。参考范围会按各实验室进行标准化。';
+
+  @override
+  String get healthBloodworkEntryTitle => '新记录';
+
+  @override
+  String get healthMarkerLabel => '指标';
+
+  @override
+  String get healthNoteOptionalHint => '备注（可选）';
+
+  @override
+  String healthMarkerSavedSnack(Object marker) {
+    return '已保存 $marker';
+  }
+
+  @override
+  String get healthMarkerSearchHint => '搜索指标…';
+
+  @override
+  String get healthStatusOutOfOptimal => '未处于最佳范围';
+
+  @override
+  String get healthMarkerNotFound => '未找到指标';
+
+  @override
+  String get healthEnterNewValue => '输入新数值';
+
+  @override
+  String get healthReferenceRange => '参考范围';
+
+  @override
+  String get healthStatusOptimal => '最佳';
+
+  @override
+  String get healthStatusBorderlineLong => '临界';
+
+  @override
+  String get healthStatusHigh => '高';
+
+  @override
+  String get healthWhenLow => '偏低时';
+
+  @override
+  String get healthWhenHigh => '偏高时';
+
+  @override
+  String get healthImpactDisclaimer => '仅为可能的关联，并非诊断。请与临床医务人员讨论任何结果。';
+
+  @override
+  String get bloodTrendTitle => '趋势';
+
+  @override
+  String get bloodTrendSingle => '至少需要两次检查才能查看趋势，下次检查后将在此显示曲线。';
+
+  @override
+  String get bloodTrendLatest => '最新';
+
+  @override
+  String get bloodTrendPrevious => '上一次';
+
+  @override
+  String get bloodTrendRising => '上升';
+
+  @override
+  String get bloodTrendFalling => '下降';
+
+  @override
+  String get bloodTrendStable => '稳定';
+
+  @override
+  String get bloodConsultPersistent => '最近两次检查中，此数值均超出参考范围。可以考虑咨询医疗专业人员。';
+
+  @override
+  String get bloodConsultSevere => '此数值明显超出参考范围。可以考虑咨询医疗专业人员。';
+
+  @override
+  String get bloodConsultDisclaimer => 'LifeOS 不作诊断，这只是你本人数据的摘要。有关决定请与你的医生讨论。';
+
+  @override
+  String get healthTrainingManagementTitle => '训练管理';
+
+  @override
+  String get healthAddProgram => '添加计划';
+
+  @override
+  String get healthMedsManagementTitle => '药物与补充剂';
+
+  @override
+  String get healthNutritionLabTitle => '营养实验室';
+
+  @override
+  String get healthRoutinesManagementTitle => '每日与每周例行事项';
+
+  @override
+  String get healthPss10ScreenTitle => 'PSS-10 问卷';
+
+  @override
+  String get healthTimelineScreenTitle => '健康时间线';
+
+  @override
+  String get healthConnectScreenTitle => '健康集成';
+
+  @override
+  String get healthAnalyticsScreenTitle => '健康分析';
+
+  @override
+  String homeTopBarAreas(Object date) {
+    return '5 个领域 · $date';
+  }
+
+  @override
+  String get homeDomainHealth => '健康';
+
+  @override
+  String get homeDomainFinance => '财务';
+
+  @override
+  String get homeDomainEducation => '学习';
+
+  @override
+  String get homeDomainLife => '生活';
+
+  @override
+  String get homeDomainVehicle => '车辆';
+
+  @override
+  String homeVehicleWithName(Object name) {
+    return '车辆 · $name';
+  }
+
+  @override
+  String get homeVehicleNoneAdded => '尚未添加车辆';
+
+  @override
+  String homeVehicleService(Object date) {
+    return '保养 $date';
+  }
+
+  @override
+  String homeMetricSleep(Object hours) {
+    return '睡眠 ${hours}h';
+  }
+
+  @override
+  String homeMetricStreak(Object days) {
+    return '连续 $days 天';
+  }
+
+  @override
+  String homeMetricMinutesToday(Object minutes) {
+    return '今天 $minutes min';
+  }
+
+  @override
+  String homeMetricTasks(Object completed, Object total) {
+    return '$completed/$total 项任务';
+  }
+
+  @override
+  String homeMetricAlignment(Object score) {
+    return '目标一致度 $score/10';
+  }
+
+  @override
+  String homeMetricHabits(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个习惯',
+      one: '1 个习惯',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTopBarHome => '领域 · 生活';
+
+  @override
+  String get lifeTopBarHabits => '生活 · 习惯';
+
+  @override
+  String get lifeTopBarQuarterlyPlan => '生活 · 季度计划';
+
+  @override
+  String get lifeTopBarGoals => '生活 · 目标';
+
+  @override
+  String get lifeTopBarCharacter => '生活 · 性格';
+
+  @override
+  String get lifeTopBarMeditation => '生活 · 冥想';
+
+  @override
+  String get lifeTopBarBreathing => '生活 · 呼吸';
+
+  @override
+  String get lifeTopBarVision => '生活 · 愿景';
+
+  @override
+  String get lifeTopBarLifestyle => '生活 · 生活方式';
+
+  @override
+  String get lifeTopBarFreedom => '生活 · 自由度模拟器';
+
+  @override
+  String get lifeTopBarGratitude => '生活 · 感恩';
+
+  @override
+  String get lifeCenterScreenTitle => '生活中心';
+
+  @override
+  String get lifePillToday => '今天';
+
+  @override
+  String get lifePillGoals => '目标';
+
+  @override
+  String get lifePillAlignment => '目标一致度';
+
+  @override
+  String get lifePillCharacter => '性格';
+
+  @override
+  String get lifePillVision => '愿景';
+
+  @override
+  String get lifeRoleTagPsychologist => '心理学家';
+
+  @override
+  String get lifeAddLife => '添加生活事项';
+
+  @override
+  String get lifeHeroAlignmentThisMonth => '本月目标一致度';
+
+  @override
+  String get lifeTodayAlignmentQuestion => '今天你的行动与你的价值观有多一致？';
+
+  @override
+  String get lifeTodayHabits => '今天的习惯';
+
+  @override
+  String get lifeTodayJournal => '今天的日记';
+
+  @override
+  String get lifeHabitsLoading => '正在加载习惯…';
+
+  @override
+  String get lifeNoHabitsYet => '尚无习惯。';
+
+  @override
+  String get lifeAddHabit => '添加习惯';
+
+  @override
+  String get lifeGoalsLoading => '正在加载目标…';
+
+  @override
+  String get lifeNoActiveQuarterlyPlan => '暂无进行中的季度计划。';
+
+  @override
+  String get lifeCreateQuarterlyPlanCta => '创建季度计划';
+
+  @override
+  String get lifeGoalTotal => '总计';
+
+  @override
+  String lifeGoalsSummary(int goalCount, String average, int week) {
+    String _temp0 = intl.Intl.pluralLogic(
+      goalCount,
+      locale: localeName,
+      other: '$goalCount 个目标 · 平均 $average · 第 $week/12 周',
+      one: '1 个目标 · 平均 $average · 第 $week/12 周',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeThisQuarter => '本季度';
+
+  @override
+  String get lifeMonthlyAlignmentTrend => '每月目标一致度趋势';
+
+  @override
+  String get lifeTrendThisWeek => '本周';
+
+  @override
+  String get lifeTrendAverage => '平均';
+
+  @override
+  String get lifeTrendLastWeek => '上周';
+
+  @override
+  String get lifeTrendTwoWeeksAgo => '两周前';
+
+  @override
+  String get lifeTrendThreeWeeksAgo => '三周前';
+
+  @override
+  String get lifeTrendMonthly => '每月';
+
+  @override
+  String get lifeTrendRising => '上升';
+
+  @override
+  String get lifeTrendFalling => '下降';
+
+  @override
+  String get lifeTrendNotEnoughData => '数据尚不足';
+
+  @override
+  String get lifeCharacterEmptyMessage => '积累足够的日记和习惯数据后，你的性格特征会显示在这里。';
+
+  @override
+  String get lifeOpenCharacterFarm => '打开性格农场';
+
+  @override
+  String get lifeVisionEmptyMessage => '你尚未写下十年愿景。可以在这里描述生活各个领域中你期望的未来。';
+
+  @override
+  String get lifeOpenVisionNotebook => '打开愿景笔记本';
+
+  @override
+  String get lifeJournalHint => '今天有什么心事？';
+
+  @override
+  String get lifeSaveArrow => '保存 →';
+
+  @override
+  String get lifeJournalDefaultTitle => '日记';
+
+  @override
+  String get lifeJournalSaved => '日记已保存';
+
+  @override
+  String get lifeHubTitle => '生活 · 添加';
+
+  @override
+  String get lifeHubSubtitle => '目标、模板、工具，尽在同一菜单。';
+
+  @override
+  String get lifeHubSectionGoalMgmt => '目标与管理';
+
+  @override
+  String get lifeHubNewGoal => '新目标';
+
+  @override
+  String get lifeHubNewGoalSub => '创建 SMART 目标';
+
+  @override
+  String get lifeHubQuarterlyPlan => '季度计划';
+
+  @override
+  String get lifeHubQuarterlyPlanSub => '12 周 · 愿景 → 任务';
+
+  @override
+  String get lifeHubHabits => '习惯';
+
+  @override
+  String get lifeHubHabitsSub => '跟踪与进度';
+
+  @override
+  String get lifeHubLifeCenter => '生活中心';
+
+  @override
+  String get lifeHubLifeCenterSub => '记录今天对你重要的事情，用于计算目标一致度评分';
+
+  @override
+  String get todayQuickChipLifeCenter => '+ 生活中心';
+
+  @override
+  String get lifeHubLifestyle => '生活方式';
+
+  @override
+  String get lifeHubLifestyleSub => '从日记中提取的电影、剧集、书籍和游戏';
+
+  @override
+  String get lifeHubTemplates => '模板浏览器';
+
+  @override
+  String get lifeHubTemplatesSub => '涵盖各领域的现成计划';
+
+  @override
+  String get lifeHubSectionTemplates => '生活模板';
+
+  @override
+  String get lifeHubHabitFrameworks => '习惯框架';
+
+  @override
+  String get lifeHubMeditationPrograms => '冥想计划';
+
+  @override
+  String get lifeHubBreathingExercises => '呼吸练习';
+
+  @override
+  String get lifeHubGratitudeJournalTemplate => '感恩与日记';
+
+  @override
+  String get lifeHubGoalFrameworks => '目标框架';
+
+  @override
+  String get lifeHubSectionTools => '生活工具';
+
+  @override
+  String get lifeHubProjects => '项目';
+
+  @override
+  String get lifeHubProjectsSub => '本季度进行中的项目';
+
+  @override
+  String get lifeHubCharacterFarm => '性格农场';
+
+  @override
+  String get lifeHubCharacterFarmSub => '6 种特征 · 长期习惯';
+
+  @override
+  String get lifeHubVisionNotebook => '愿景笔记本';
+
+  @override
+  String get lifeHubVisionNotebookSub => '1/3/5/10 年的梦想';
+
+  @override
+  String get lifeHubFreedomSimulator => '财务自由模拟器';
+
+  @override
+  String get lifeHubFreedomSimulatorSub => '被动收入与支出可支撑时长';
+
+  @override
+  String get lifeHubLifeJournal => '生活日记';
+
+  @override
+  String get lifeHubLifeJournalSub => '当下感受与每日反思';
+
+  @override
+  String get lifeHubBreathingSub => '练习页面';
+
+  @override
+  String get lifeHubGratitudeJournal => '感恩日记';
+
+  @override
+  String get lifeHubGratitudeJournalSub => '3 项 · 晚间仪式';
+
+  @override
+  String get lifeHubMeditationProgramsSub => '6 个计划 · 7–30 天';
+
+  @override
+  String get lifeHabitsTitle => '习惯';
+
+  @override
+  String get lifeHabitsEmptyTitle => '尚未添加习惯';
+
+  @override
+  String get lifeHabitsEmptyHint => '点击下方的 + 按钮开始';
+
+  @override
+  String get lifeHabitsAllDone => '太好了！所有习惯都已完成！';
+
+  @override
+  String get lifeHabitsKeepGoing => '继续加油，就快完成了！';
+
+  @override
+  String get lifeHabitChained => '已串联';
+
+  @override
+  String get lifeNewHabit => '新习惯';
+
+  @override
+  String get lifeHabitNameHint => '习惯名称…';
+
+  @override
+  String get lifeChooseIcon => '选择图标';
+
+  @override
+  String get lifeFrequency => '频率';
+
+  @override
+  String get lifeFreqDaily => '每天';
+
+  @override
+  String get lifeFreqWeekdays => '工作日';
+
+  @override
+  String get lifeFreqWeekends => '周末';
+
+  @override
+  String get lifeFreqCustom => '自定义';
+
+  @override
+  String get lifeFreqFlexible => '灵活';
+
+  @override
+  String get lifeWeeklyTargetLabel => '每周天数';
+
+  @override
+  String get lifeWeeklyTargetHint => '漏掉一天没关系，只按整周完成情况计算。';
+
+  @override
+  String lifeWeeklyProgress(Object done, Object target) {
+    return '本周 $done/$target';
+  }
+
+  @override
+  String get lifeAddHabitButton => '添加习惯';
+
+  @override
+  String get lifeQpEmptyTitle => '暂无进行中的季度计划';
+
+  @override
+  String get lifeQpEmptyBody => '创建一份 12 周计划，\n将精力投入真正重要的事情。';
+
+  @override
+  String get lifeQpCreateButton => '创建季度计划';
+
+  @override
+  String get lifeQpNotStarted => '计划尚未开始';
+
+  @override
+  String get lifeQpCompleted => '计划已完成';
+
+  @override
+  String get lifeQpVision => '愿景';
+
+  @override
+  String get lifeQpVisionPlaceholder => '点击填写季度愿景…';
+
+  @override
+  String get lifeQpAddFirstGoal => '点击 + 按钮添加第一个目标，最多可添加 4 个';
+
+  @override
+  String get lifeQpTimelineTitle => '12 周时间线';
+
+  @override
+  String get lifeQpVisionStatementTitle => '愿景陈述';
+
+  @override
+  String get lifeQpVisionHint => '你希望本季度围绕什么展开？';
+
+  @override
+  String get lifeSave => '保存';
+
+  @override
+  String get lifeNewGoalTitle => '新目标';
+
+  @override
+  String get lifeEditGoalTitle => '编辑目标';
+
+  @override
+  String get lifeGoalName => '目标名称';
+
+  @override
+  String get lifeDescriptionOptional => '描述（可选）';
+
+  @override
+  String get lifeModule => '模块';
+
+  @override
+  String get lifeTargetValue => '目标值';
+
+  @override
+  String get lifeUnit => '单位';
+
+  @override
+  String get lifeCurrentValue => '当前值';
+
+  @override
+  String get lifePriorityRange => '优先级（1-4）';
+
+  @override
+  String get lifeAdd => '添加';
+
+  @override
+  String get lifeUpdate => '更新';
+
+  @override
+  String get lifeModuleHealth => '健康';
+
+  @override
+  String get lifeModuleEducation => '学习';
+
+  @override
+  String get lifeModuleFinance => '财务';
+
+  @override
+  String get lifeModuleLife => '生活';
+
+  @override
+  String get lifeDeleteGoalTitle => '删除目标';
+
+  @override
+  String get lifeCancel => '取消';
+
+  @override
+  String get lifeDelete => '删除';
+
+  @override
+  String get lifeDeletePlanTitle => '删除计划';
+
+  @override
+  String get lifeDeletePlanConfirm => '确定要删除此季度计划吗？';
+
+  @override
+  String get lifeCenterDailyAlignment => '每日目标一致度';
+
+  @override
+  String get lifeCenterScoreEducation => '学习';
+
+  @override
+  String get lifeCenterScoreHealth => '健康';
+
+  @override
+  String get lifeCenterScoreFinance => '财务';
+
+  @override
+  String get lifeCenterScoreLifeCenter => '生活中心';
+
+  @override
+  String get lifeCenterScoreSleep => '睡眠';
+
+  @override
+  String get lifeCenterLongTermQuestion => '今天为长期目标做了些什么？';
+
+  @override
+  String get lifeCenterEntryHint => '例如：为考试学习 2 小时，投递 3 份求职申请…';
+
+  @override
+  String get lifeCenterCategory => '分类';
+
+  @override
+  String get lifeCenterAddEntry => '添加记录';
+
+  @override
+  String get lifeCenterNoEntries => '尚无记录，来回顾一下自己的进展吧。';
+
+  @override
+  String get lifeCenterEmptyEntryWarning => '写一点关于进展的内容';
+
+  @override
+  String get lifeGoalCreateTitle => '创建目标';
+
+  @override
+  String get lifeGoalCreateSubtitle => '定义 SMART 目标';
+
+  @override
+  String get lifeGoalInfoSection => '目标详情';
+
+  @override
+  String get lifeGoalFieldTitle => '标题';
+
+  @override
+  String get lifeGoalTitleHint => '你的目标名称';
+
+  @override
+  String get lifeGoalFieldDescription => '描述';
+
+  @override
+  String get lifeGoalDescriptionHint => '详细描述你的目标';
+
+  @override
+  String get lifeGoalCategory => '分类';
+
+  @override
+  String get lifeGoalCatHealth => '健康';
+
+  @override
+  String get lifeGoalCatFinance => '财务';
+
+  @override
+  String get lifeGoalCatEducation => '学习';
+
+  @override
+  String get lifeGoalCatCareer => '职业';
+
+  @override
+  String get lifeGoalCatRelationships => '人际关系';
+
+  @override
+  String get lifeGoalCatPersonalGrowth => '个人成长';
+
+  @override
+  String get lifeGoalTermType => '期限类型';
+
+  @override
+  String get lifeGoalTermShort => '短期';
+
+  @override
+  String get lifeGoalTermShortRange => '1-3 个月';
+
+  @override
+  String get lifeGoalTermMedium => '中期';
+
+  @override
+  String get lifeGoalTermMediumRange => '3-12 个月';
+
+  @override
+  String get lifeGoalTermLong => '长期';
+
+  @override
+  String get lifeGoalTermLongRange => '1-5 年';
+
+  @override
+  String get lifeGoalMeasurable => '可衡量的目标';
+
+  @override
+  String get lifeGoalTargetValue => '目标值';
+
+  @override
+  String get lifeGoalUnit => '单位';
+
+  @override
+  String get lifeGoalUnitHint => 'km、\$、本书…';
+
+  @override
+  String get lifeGoalDeadline => '截止日期';
+
+  @override
+  String get lifeGoalPickDate => '选择日期…';
+
+  @override
+  String get lifeGoalMilestones => '里程碑';
+
+  @override
+  String get lifeGoalAddMilestone => '添加里程碑';
+
+  @override
+  String get lifeGoalPriority => '优先级';
+
+  @override
+  String get lifeGoalPriorityLow => '低';
+
+  @override
+  String get lifeGoalPriorityMedium => '中等';
+
+  @override
+  String get lifeGoalPriorityHigh => '高';
+
+  @override
+  String get lifeGoalPriorityCritical => '关键';
+
+  @override
+  String get lifeGoalCreateButton => '创建目标';
+
+  @override
+  String get lifeGoalActiveGoals => '进行中的目标';
+
+  @override
+  String get lifeMilestoneDialogTitle => '里程碑';
+
+  @override
+  String get lifeMilestoneNameHint => '子目标名称';
+
+  @override
+  String get lifeMilestoneDateOptional => '选择日期（可选）';
+
+  @override
+  String get lifeGoalEmptyTitleWarning => '请输入目标标题';
+
+  @override
+  String get lifeGoalCreated => '目标已创建';
+
+  @override
+  String get lifeLifestyleHubTitle => '生活方式中心';
+
+  @override
+  String get lifeLifestyleTabWatch => '观影';
+
+  @override
+  String get lifeLifestyleTabLibrary => '书库';
+
+  @override
+  String get lifeLifestyleTabPlay => '游戏';
+
+  @override
+  String get lifeLifestyleAddComingSoon => '即将推出：添加活动';
+
+  @override
+  String get lifeLifestyleEmptyWatch => '尚无电影或剧集';
+
+  @override
+  String get lifeLifestyleEmptyRead => '尚无书籍';
+
+  @override
+  String get lifeLifestyleEmptyPlay => '尚无游戏或爱好';
+
+  @override
+  String get lifeMeditationTitle => '冥想计划';
+
+  @override
+  String get lifeMeditationSubtitle => '从入门到进阶的引导练习';
+
+  @override
+  String get lifeMeditationSessions => '练习次数';
+
+  @override
+  String get lifeMeditationStart => '开始计划';
+
+  @override
+  String get lifeBreathingTitle => '呼吸计时器。';
+
+  @override
+  String get lifeBreathingPhaseInhale => '吸气';
+
+  @override
+  String get lifeBreathingPhaseHold => '屏息';
+
+  @override
+  String get lifeBreathingPhaseExhale => '呼气';
+
+  @override
+  String get lifeBreathingRhythm => '节奏';
+
+  @override
+  String get lifeBreathingPatternBox => '方形呼吸';
+
+  @override
+  String get lifeBreathingPatternCalm => '平静';
+
+  @override
+  String get lifeBreathingPatternBalance => '平衡';
+
+  @override
+  String get lifeBreathingPatternLong => '延长';
+
+  @override
+  String get lifeBreathingPause => '暂停';
+
+  @override
+  String get lifeBreathingResume => '继续';
+
+  @override
+  String get lifeCharacterTitle => '性格农场。';
+
+  @override
+  String get lifeCharacterAvgLast30d => '平均 · 最近 30 天';
+
+  @override
+  String get lifeCharacterFooter =>
+      '性格评分根据日记、习惯、财务及心情数据的关联自动计算，无法手动编辑，而是随你的生活变化。';
+
+  @override
+  String get lifeFreedomTitle => '离财务自由还有多远？';
+
+  @override
+  String get lifeFreedomNetWorth => '净资产';
+
+  @override
+  String get lifeFreedomPassiveIncome => '被动收入';
+
+  @override
+  String get lifeFreedomPassiveIncomeDelta => '/ 月 · 股息 + 利息';
+
+  @override
+  String get lifeFreedomMonthlySpendLabel => '你希望每月支出的金额';
+
+  @override
+  String get lifeFreedomAssumptions => '假设条件';
+
+  @override
+  String get lifeFreedomAssumptionMonthlyDca => '每月 DCA';
+
+  @override
+  String get lifeFreedomAssumptionExpectedReturn => '预期年回报率';
+
+  @override
+  String get lifeFreedomAssumptionInflation => '通胀';
+
+  @override
+  String get lifeFreedomAssumptionSafeWithdrawal => '安全提取率';
+
+  @override
+  String get lifeFreedomAssumptionTargetCapital => '目标本金';
+
+  @override
+  String get lifeFreedomDisclaimer => '这只是估算，不构成投资建议。你可以通过调整假设条件来修改模型。';
+
+  @override
+  String get lifeGratitudeTitle => '今天的感恩。';
+
+  @override
+  String get lifeGratitudePrompt => '“今天值得感恩的 3 件事…”';
+
+  @override
+  String get lifeGratitudeHint1 => '第一件…';
+
+  @override
+  String get lifeGratitudeHint2 => '第二件…';
+
+  @override
+  String get lifeGratitudeHint3 => '第三件…';
+
+  @override
+  String get lifeGratitudeSkip => '跳过';
+
+  @override
+  String get lifeGratitudeSaved => '今天的感恩记录已保存。';
+
+  @override
+  String get lifeGratitudeLast7DaysPattern => '最近 7 天的模式';
+
+  @override
+  String get lifeVisionYear1 => '一年后。';
+
+  @override
+  String get lifeVisionYear3 => '三年后。';
+
+  @override
+  String get lifeVisionYear5 => '五年后。';
+
+  @override
+  String get lifeVisionYear10 => '十年后。';
+
+  @override
+  String get lifeVisionEdit => '编辑';
+
+  @override
+  String get lifeVisionChipFamily => '+ 家庭';
+
+  @override
+  String get lifeVisionChipPlace => '+ 地点';
+
+  @override
+  String get lifeVisionChipWork => '+ 工作';
+
+  @override
+  String get lifeVisionChipHabit => '+ 习惯';
+
+  @override
+  String get lifeVisionChipRelationship => '+ 关系';
+
+  @override
+  String get lifeVisionFooter => '愿景会用于你的目标和目标一致度面板。查看目标一致度 →';
+
+  @override
+  String get lifeProjectDetailHeader => '项目详情';
+
+  @override
+  String get lifeProjectStatus => '状态';
+
+  @override
+  String get lifeProjectCompleted => '已完成';
+
+  @override
+  String get lifeProjectInProgress => '进行中';
+
+  @override
+  String get lifeProjectMilestones => '里程碑';
+
+  @override
+  String get lifeProjectRequiredResources => '所需资源';
+
+  @override
+  String get miscVehicleTopBarLabel => '领域 · 车辆';
+
+  @override
+  String get miscVehicleHubChip => '+ 加油 / 保养 / 模板';
+
+  @override
+  String get miscVehiclePillToday => '今天';
+
+  @override
+  String get miscVehiclePillService => '保养';
+
+  @override
+  String get miscVehiclePillInsurance => '保险';
+
+  @override
+  String get miscVehiclePillFuel => '燃油';
+
+  @override
+  String get miscVehiclePillCost => '费用';
+
+  @override
+  String get miscVehiclePillVehicles => '车辆';
+
+  @override
+  String get miscVehicleHubSheetTitle => '车辆 · 添加';
+
+  @override
+  String get miscVehicleHubSheetSubtitle => '添加加油、保养、费用或保养模板。';
+
+  @override
+  String get miscVehicleSectionQuickAdd => '快速添加';
+
+  @override
+  String get miscVehicleQuickFuelTitle => '加油';
+
+  @override
+  String get miscVehicleQuickFuelSub => '升数、价格、加油站';
+
+  @override
+  String get miscVehicleQuickServiceTitle => '保养记录';
+
+  @override
+  String get miscVehicleQuickServiceSub => '机油、滤清器、零件';
+
+  @override
+  String get miscVehicleQuickExpenseTitle => '支出';
+
+  @override
+  String get miscVehicleQuickExpenseSub => '停车费、通行费、保险';
+
+  @override
+  String get miscVehicleSectionTemplates => '保养模板';
+
+  @override
+  String get miscVehicleTplScheduleTitle => '保养日程';
+
+  @override
+  String get miscVehicleTplScheduleSub => '10K/20K/40K/60K km · 标准';
+
+  @override
+  String get miscVehicleTplByFuelTitle => '按燃料类型';
+
+  @override
+  String get miscVehicleTplByFuelSub => '适用于汽油、柴油、混合动力 / 电动车';
+
+  @override
+  String get miscVehicleTplSeasonalTitle => '换季准备';
+
+  @override
+  String get miscVehicleTplSeasonalSub => '冬季（10 月）· 夏季（3 月）';
+
+  @override
+  String get miscVehicleKpiConsumption => '油耗';
+
+  @override
+  String get miscVehicleKpiConsumptionSub => '最近 30 天平均';
+
+  @override
+  String get miscVehicleKpiThisMonth => '本月';
+
+  @override
+  String get miscVehicleKpiMonthly => '每月';
+
+  @override
+  String get miscVehicleKpiMonthlySub => '燃油 + 保养';
+
+  @override
+  String get miscProgramsTopBarLabel => '计划';
+
+  @override
+  String get miscProgramsHeroSubtitle => '跨越多天的安排，循序渐进地改变，比单一习惯带来更深入的变化。';
+
+  @override
+  String get miscSectionActive => '进行中';
+
+  @override
+  String get miscProgramUnknown => '未知';
+
+  @override
+  String get miscProgramsSectionLibrary => '资料库';
+
+  @override
+  String miscProgramDayCounter(Object currentDay, Object total) {
+    return '第 $currentDay / $total 天';
+  }
+
+  @override
+  String miscProgramDurationDays(Object days) {
+    return '$days 天';
+  }
+
+  @override
+  String get miscProgramCtaActive => '进行中';
+
+  @override
+  String get miscProgramStart => '开始计划';
+
+  @override
+  String miscProgramStartedSnack(Object name) {
+    return '✓ 你已开始“$name”计划';
+  }
+
+  @override
+  String miscLoadFailed(Object error) {
+    return '加载失败：$error';
+  }
+
+  @override
+  String get miscProgramDetailTopBarLabel => '计划';
+
+  @override
+  String miscProgramDayProgressPill(
+    Object currentDay,
+    Object completed,
+    Object total,
+  ) {
+    return '第 $currentDay 天 · $completed/$total';
+  }
+
+  @override
+  String miscProgramResumedSnack(Object name) {
+    return '已继续“$name”';
+  }
+
+  @override
+  String miscProgramDayDoneWithRoutines(Object day, Object count) {
+    return '✓ 第 $day 天已完成 · 新增 $count 项例行事项';
+  }
+
+  @override
+  String miscProgramDayDone(Object day) {
+    return '✓ 第 $day 天已完成';
+  }
+
+  @override
+  String miscProgramRestartedSnack(Object name) {
+    return '已重新开始“$name”';
+  }
+
+  @override
+  String miscProgramStartedSnackDetail(Object name) {
+    return '✓ 你已开始“$name”计划';
+  }
+
+  @override
+  String get miscProgramStartButton => '开始计划';
+
+  @override
+  String get miscProgramSectionDays => '天数';
+
+  @override
+  String get miscProgramPauseButton => '暂停计划';
+
+  @override
+  String miscProgramPausedSnack(Object name) {
+    return '“$name”已暂停，随时可以继续';
+  }
+
+  @override
+  String get miscProgramAbandonTitle => '退出计划？';
+
+  @override
+  String miscProgramAbandonBody(Object name) {
+    return '“$name”将停止。进度会保存，你可以随时重新开始。';
+  }
+
+  @override
+  String get miscCancel => '取消';
+
+  @override
+  String get miscProgramAbandonConfirm => '退出';
+
+  @override
+  String miscProgramStoppedSnack(Object name) {
+    return '“$name”已停止';
+  }
+
+  @override
+  String get miscProgramAbandonFooter => '退出计划';
+
+  @override
+  String miscProgramDayLabel(Object day) {
+    return '第 $day 天';
+  }
+
+  @override
+  String get miscProgramPausedBadge => '已暂停';
+
+  @override
+  String miscProgramPausedBannerBody(Object name) {
+    return '“$name”目前已暂停。随时可以继续，从停下的那一天接着进行，不会丢失天数。';
+  }
+
+  @override
+  String get miscProgramResumeButton => '继续';
+
+  @override
+  String miscProgramTodayDayBadge(Object day) {
+    return '今天——第 $day 天';
+  }
+
+  @override
+  String get miscProgramTodayDone => '今天已完成 ✓';
+
+  @override
+  String get miscProgramCompleteToday => '完成今天的事项';
+
+  @override
+  String get miscProgramFinishedBadge => '已完成';
+
+  @override
+  String miscProgramDaysCompleted(Object days) {
+    return '已完成 $days 天 🎉';
+  }
+
+  @override
+  String get miscProgramCreateOwnRoutine => '在智能构建器中创建自己的例行事项';
+
+  @override
+  String get miscProgramRestartButton => '重新开始计划';
+
+  @override
+  String miscProgramWeeklyLetterBadge(Object week) {
+    return '第 $week 周 · 给你的信';
+  }
+
+  @override
+  String get miscProgramLetterPreparing => '正在准备给你的信…';
+
+  @override
+  String get miscZRaporuTopBarLabel => '生活 · Z-Report';
+
+  @override
+  String miscZRaporuReportCount(Object count) {
+    return '$count 份报告';
+  }
+
+  @override
+  String get miscZRaporuTitle => '每日 Z-Report';
+
+  @override
+  String get miscZRaporuSubtitle => '用 5 分钟总结你的一天';
+
+  @override
+  String get miscZRaporuMicroTip => '让每日 Z-Report 更连贯！最近 7 天你已提交 4 份报告。';
+
+  @override
+  String get miscZRaporuRecording => '录音中…';
+
+  @override
+  String get miscZRaporuTapToSpeak => '点击开始讲述';
+
+  @override
+  String get miscZRaporuTextHint => '也可以在此输入…';
+
+  @override
+  String get miscZRaporuExtractFields => '待提取字段';
+
+  @override
+  String get miscZRaporuModuleHealth => '健康';
+
+  @override
+  String get miscZRaporuModuleFinance => '财务';
+
+  @override
+  String get miscZRaporuModuleEducation => '学习';
+
+  @override
+  String get miscZRaporuModuleLife => '生活';
+
+  @override
+  String get miscZRaporuSubmit => '提交我的报告';
+
+  @override
+  String get miscZRaporuExtractedData => '已提取数据';
+
+  @override
+  String get miscZRaporuPreviousReports => '以往报告';
+
+  @override
+  String miscZRaporuDataExtractedCount(Object count) {
+    return '已提取 $count 项数据';
+  }
+
+  @override
+  String get miscZRaporuEnterTextOrRecord => '请输入文本或录音';
+
+  @override
+  String get miscZRaporuProcessing => '正在处理报告…';
+
+  @override
+  String get miscPaywallDisclaimerHeader => '说明';
+
+  @override
+  String get miscPaywallDisclaimerBody =>
+      '订阅将在每个周期结束时自动续订，你可以随时取消。付款通过 App Store / Google Play 收取。';
+
+  @override
+  String get miscPaywallRightOfWithdrawal => '撤销权';
+
+  @override
+  String get miscPaywallTermsOfUse => '使用条款';
+
+  @override
+  String get miscPaywallPrivacyNotice => '隐私说明';
+
+  @override
+  String get miscPaywallFree => '免费';
+
+  @override
+  String get miscPaywallProductUnavailable => '暂时无法从商店获取所选产品，请几秒后重试。';
+
+  @override
+  String get miscPaywallPurchasePending => '你的购买正在等待批准，确认后会通知你。';
+
+  @override
+  String miscPaywallRestoreFailed(Object error) {
+    return '恢复失败：$error';
+  }
+
+  @override
+  String miscPaywallPurchaseFailed(Object error) {
+    return '购买失败：$error';
+  }
+
+  @override
+  String miscPaywallLockedTitle(Object domain) {
+    return '$domain 是 Premium 功能';
+  }
+
+  @override
+  String get miscPaywallLockedBody => '开始订阅，解锁全部领域并使用高级分析功能。';
+
+  @override
+  String get miscPaywallUpgrade => '升级';
+
+  @override
+  String get miscWeeklyTopBarLabel => '生活 · 反思';
+
+  @override
+  String get miscWeeklyTitle => 'Z-Report';
+
+  @override
+  String get miscWeeklySectionEssence => '本周要点';
+
+  @override
+  String get miscWeeklyAiRoleTag => '反思 · AI';
+
+  @override
+  String get miscWeeklySectionRetreat => '每周反思';
+
+  @override
+  String get miscErrorStateTitle => '出现了问题';
+
+  @override
+  String get onboardingConsentDialogTitle => '最后确认';
+
+  @override
+  String get onboardingConsentIntro => '开始使用 LifeOS 前，我们需要你确认以下事项：';
+
+  @override
+  String get onboardingConsentPrivacyTitle => '我已阅读并接受隐私政策';
+
+  @override
+  String get onboardingConsentPrivacyLink => '阅读隐私政策';
+
+  @override
+  String get onboardingConsentTermsTitle => '我接受使用条款';
+
+  @override
+  String get onboardingConsentTermsLink => '阅读条款';
+
+  @override
+  String get onboardingConsentAiTitle => '启用 AI 功能（查询将发送至 Google Gemini）';
+
+  @override
+  String get onboardingConsentAiHint => '你的历史数据不会用于训练 AI。之后可在“我 → 隐私”中关闭。';
+
+  @override
+  String get onboardingConsentSyncTitle => '云同步（可选）';
+
+  @override
+  String get onboardingConsentSyncHint => '用于在设备间同步。如果你愿意，也可以保持关闭。';
+
+  @override
+  String get onboardingConsentCancelButton => '取消';
+
+  @override
+  String get onboardingConsentConfirmButton => '确认并开始';
+
+  @override
+  String get onboardingRecoTopBar => '为你推荐';
+
+  @override
+  String get onboardingRecoTitle => '从哪里开始？';
+
+  @override
+  String get onboardingRecoSubtitle => '选择一个领域，我会推荐有科学依据的入门组合。';
+
+  @override
+  String get onboardingRecoFocusSleep => '改善睡眠';
+
+  @override
+  String get onboardingRecoFocusFitness => '活动';
+
+  @override
+  String get onboardingRecoFocusMind => '心理 / 压力';
+
+  @override
+  String get onboardingRecoFocusLearning => '学习 / 专注';
+
+  @override
+  String get onboardingRecoFocusNutrition => '营养';
+
+  @override
+  String get onboardingRecoFocusNewHabit => '新习惯';
+
+  @override
+  String get onboardingRecoSeededNote => '根据你的入门问卷答案选定，可按需要更改。';
+
+  @override
+  String get onboardingRecoDailyTimeLabel => '每日用时';
+
+  @override
+  String get onboardingRecoTimeLow => '轻量 · 5 分钟';
+
+  @override
+  String get onboardingRecoTimeMedium => '适中 · 15 分钟';
+
+  @override
+  String get onboardingRecoTimeHigh => '充裕 · 45 分钟';
+
+  @override
+  String get onboardingRecoStructureTitle => '我想参加引导计划';
+
+  @override
+  String get onboardingRecoStructureSubtitle => '添加一个为期多天、循序渐进的旅程。';
+
+  @override
+  String get onboardingRecoForYouLabel => '为你精选';
+
+  @override
+  String get onboardingRecoProgramLabel => '计划';
+
+  @override
+  String get onboardingRecoProgramSubtitle => '引导旅程';
+
+  @override
+  String get onboardingRecoRoutinesLabel => '例行事项';
+
+  @override
+  String get onboardingRecoAddAllButton => '全部添加';
+
+  @override
+  String get onboardingRecoSkip => '暂时跳过';
+
+  @override
+  String get onboardingPersonaHeaderLabel => '身份选择';
+
+  @override
+  String get onboardingPersonaTitle => '你是谁？';
+
+  @override
+  String get onboardingPersonaSubtitle =>
+      '你的选择将帮助 LifeOS 围绕你进行设置，调整仪表盘、默认目标和 AI 建议。';
+
+  @override
+  String get onboardingPersonaConfirmEmpty => '选择身份';
+
+  @override
+  String get onboardingPersonaConfirmSelected => '确认我的身份 →';
+
+  @override
+  String get onboardingPersonaAthleteTitle => '运动员';
+
+  @override
+  String get onboardingPersonaAthleteTagline => '表现、恢复、训练';
+
+  @override
+  String get onboardingPersonaProfessionalTitle => '职场人士';
+
+  @override
+  String get onboardingPersonaProfessionalTagline => '效率、财务、平衡';
+
+  @override
+  String get onboardingPersonaStudentTitle => '学生';
+
+  @override
+  String get onboardingPersonaStudentTagline => '学习、记忆卡、专注';
+
+  @override
+  String get onboardingPersonaParentTitle => '家长';
+
+  @override
+  String get onboardingPersonaParentTagline => '家庭、例行事项、规划';
+
+  @override
+  String get onboardingPersonaRetireeTitle => '退休人士';
+
+  @override
+  String get onboardingPersonaRetireeTagline => '健康、社交、爱好';
+
+  @override
+  String get onboardingPersonaEntrepreneurTitle => '创业者';
+
+  @override
+  String get onboardingPersonaEntrepreneurTagline => 'OKR、指标、增长';
+
+  @override
+  String get onboardingPersonaCustomTitle => '自定义';
+
+  @override
+  String get onboardingPersonaCustomTagline => '启用全部仪表盘，自行设置';
+
+  @override
+  String get onboardingHealthAppBarTitle => '健康档案';
+
+  @override
+  String get onboardingHealthStep1Title => '基本信息';
+
+  @override
+  String get onboardingHealthStep1Desc => '我们需要这些信息来准确计算你的 BMR 和 TDEE。';
+
+  @override
+  String get onboardingHealthFillAllError => '请填写所有字段';
+
+  @override
+  String get onboardingHealthGenderMale => '男';
+
+  @override
+  String get onboardingHealthGenderFemale => '女';
+
+  @override
+  String get onboardingHealthFieldAge => '年龄';
+
+  @override
+  String get onboardingHealthFieldHeight => '身高';
+
+  @override
+  String get onboardingHealthFieldWeight => '体重';
+
+  @override
+  String get onboardingHealthStep2Title => '病史';
+
+  @override
+  String get onboardingHealthStep2Desc => '是否有现患疾病、过敏或正在使用的药物？';
+
+  @override
+  String get onboardingHealthAddMedicalItem => '添加医疗记录（可选）';
+
+  @override
+  String get onboardingHealthStep3Title => '主要目标';
+
+  @override
+  String get onboardingHealthStep3Desc => '你希望实现什么？';
+
+  @override
+  String get onboardingHealthGoalCut => '减脂';
+
+  @override
+  String get onboardingHealthGoalBulk => '增重';
+
+  @override
+  String get onboardingHealthGoalMaintain => '保持';
+
+  @override
+  String get onboardingHealthGoalRecomp => '体态重塑';
+
+  @override
+  String get onboardingHealthStep4Title => '活动水平';
+
+  @override
+  String get onboardingHealthStep4Desc => '你平时的活动量如何？';
+
+  @override
+  String get onboardingHealthActivitySedentary => '久坐（1.2）';
+
+  @override
+  String get onboardingHealthActivityLight => '轻度（1.375）';
+
+  @override
+  String get onboardingHealthActivityModerate => '中度（1.55）';
+
+  @override
+  String get onboardingHealthActivityActive => '活跃（1.725）';
+
+  @override
+  String get onboardingHealthStep5Title => '饮食偏好';
+
+  @override
+  String get onboardingHealthStep5Desc => '你希望如何分配宏量营养素？';
+
+  @override
+  String get onboardingHealthDietBalanced => '均衡';
+
+  @override
+  String get onboardingHealthDietHighProtein => '高蛋白';
+
+  @override
+  String get onboardingHealthDietLowCarb => '低碳水';
+
+  @override
+  String get onboardingHealthStep6Title => '训练安排';
+
+  @override
+  String get onboardingHealthStep6Desc => '确定每周的分化训练安排。';
+
+  @override
+  String get onboardingHealthStep6Placeholder => '训练安排草稿…暂时请点“下一步”。';
+
+  @override
+  String get onboardingHealthStep7Title => '动作构建器';
+
+  @override
+  String get onboardingHealthStep7Desc => '为每天选择训练动作。';
+
+  @override
+  String get onboardingHealthStep7Placeholder => '制定例行训练…点“下一步”继续设置有氧运动';
+
+  @override
+  String get onboardingHealthStep8Title => '有氧运动目标';
+
+  @override
+  String get onboardingHealthStep8Desc => '每周目标分钟数。';
+
+  @override
+  String get onboardingHealthFieldMinPerWeek => '分钟 / 周';
+
+  @override
+  String get onboardingHealthStep9Title => '饮水目标';
+
+  @override
+  String get onboardingHealthStep9Desc => '我们建议每公斤体重摄入 35 ml。';
+
+  @override
+  String get onboardingHealthFieldMlPerDay => 'ml / 天';
+
+  @override
+  String get onboardingHealthStep10Title => '睡眠目标';
+
+  @override
+  String get onboardingHealthStep10Desc => '争取每晚睡 7–9 小时。';
+
+  @override
+  String get onboardingHealthFieldHours => '小时';
+
+  @override
+  String get onboardingHealthStep11Title => '检查并构建引擎';
+
+  @override
+  String get onboardingHealthStep11Desc => '以下是计算出的基础数值。';
+
+  @override
+  String get onboardingHealthSummaryGoal => '目标';
+
+  @override
+  String get onboardingHealthSummaryTargetCalories => '目标热量';
+
+  @override
+  String get onboardingHealthSummaryProtein => '蛋白质';
+
+  @override
+  String get onboardingHealthSummaryFat => '脂肪';
+
+  @override
+  String get onboardingHealthSummaryCarbs => '碳水';
+
+  @override
+  String get onboardingHealthSubmitBuilding => '正在构建…';
+
+  @override
+  String get onboardingHealthSubmitButton => '完成设置';
+
+  @override
+  String get onboardingWizardBack => '返回';
+
+  @override
+  String get onboardingFinanceAppBarTitle => '财务设置';
+
+  @override
+  String get onboardingFinanceSkip => '跳过';
+
+  @override
+  String get onboardingFinanceStep1Title => '收入类型';
+
+  @override
+  String get onboardingFinanceStep1Subtitle => '你的主要收入来源是什么？';
+
+  @override
+  String get onboardingFinanceIncomeSalary => '工资';
+
+  @override
+  String get onboardingFinanceIncomeSelfEmployed => '自雇';
+
+  @override
+  String get onboardingFinanceIncomeMixed => '混合';
+
+  @override
+  String get onboardingFinancePayFreqLabel => '发薪频率';
+
+  @override
+  String get onboardingFinancePayWeekly => '每周';
+
+  @override
+  String get onboardingFinancePayBiweekly => '每两周';
+
+  @override
+  String get onboardingFinancePayMonthly => '每月';
+
+  @override
+  String get onboardingFinanceStep2Title => '月度金额';
+
+  @override
+  String get onboardingFinanceStep2Subtitle => '请输入每月的大致金额。';
+
+  @override
+  String get onboardingFinanceFieldMonthlyIncome => '月收入';
+
+  @override
+  String get onboardingFinanceFieldMonthlyFixedExpense => '每月固定支出';
+
+  @override
+  String get onboardingFinanceDailyNetBudget => '每日净预算';
+
+  @override
+  String get onboardingFinanceStep3Title => '财务义务';
+
+  @override
+  String get onboardingFinanceStep3Subtitle => '你是否有未偿债务或持续的财务义务？';
+
+  @override
+  String get onboardingFinanceDebtNo => '无债务';
+
+  @override
+  String get onboardingFinanceDebtYes => '有债务';
+
+  @override
+  String get onboardingFinanceObligationLabel => '义务水平';
+
+  @override
+  String get onboardingFinanceLevelLow => '低';
+
+  @override
+  String get onboardingFinanceLevelMedium => '中等';
+
+  @override
+  String get onboardingFinanceLevelHigh => '高';
+
+  @override
+  String get onboardingFinanceStep4Title => '风险偏好';
+
+  @override
+  String get onboardingFinanceStep4Subtitle => '你对投资风险的接受程度如何？';
+
+  @override
+  String get onboardingFinanceRiskConservative => '保守型';
+
+  @override
+  String get onboardingFinanceRiskBalanced => '均衡';
+
+  @override
+  String get onboardingFinanceRiskAggressive => '进取型';
+
+  @override
+  String get onboardingFinanceHorizonLabel => '投资期限';
+
+  @override
+  String get onboardingFinanceHorizonShort => '短期（少于 2 年）';
+
+  @override
+  String get onboardingFinanceHorizonMedium => '中期（2–5 年）';
+
+  @override
+  String get onboardingFinanceHorizonLong => '长期（5 年以上）';
+
+  @override
+  String get onboardingFinanceStep5Title => '投资组合';
+
+  @override
+  String get onboardingFinanceStep5Subtitle => '如有需要，可添加现有资产。此步骤可以跳过。';
+
+  @override
+  String get onboardingFinanceAddAsset => '添加资产';
+
+  @override
+  String get onboardingFinanceStep6Title => '储蓄目标';
+
+  @override
+  String get onboardingFinanceStep6Subtitle => '设定你的财务目标。';
+
+  @override
+  String get onboardingFinanceSavingsRate => '储蓄率';
+
+  @override
+  String get onboardingFinanceEmergencyFund => '应急基金';
+
+  @override
+  String get onboardingFinanceMonthlySavings => '每月储蓄';
+
+  @override
+  String get onboardingFinanceEmergencyFundTarget => '应急基金目标';
+
+  @override
+  String get onboardingFinanceStep7Title => '检查并创建';
+
+  @override
+  String get onboardingFinanceStep7Subtitle => '你的财务环境已准备就绪。';
+
+  @override
+  String get onboardingFinanceSubmitButton => '完成设置';
+
+  @override
+  String get onboardingFinanceSummaryIncomeType => '收入类型';
+
+  @override
+  String get onboardingFinanceSummaryPayFreq => '发薪频率';
+
+  @override
+  String get onboardingFinanceSummaryFixedExpense => '固定支出';
+
+  @override
+  String get onboardingFinanceSummaryRiskProfile => '风险偏好';
+
+  @override
+  String get onboardingFinanceSummaryHorizon => '期限';
+
+  @override
+  String get onboardingFinanceSummaryAssets => '资产';
+
+  @override
+  String get onboardingFinanceSummaryTargetSavings => '目标储蓄';
+
+  @override
+  String get onboardingFinanceAddAssetDialogTitle => '添加资产';
+
+  @override
+  String get onboardingFinanceAssetFieldType => '类型';
+
+  @override
+  String get onboardingFinanceAssetFieldName => '名称（可选）';
+
+  @override
+  String get onboardingFinanceDialogCancel => '取消';
+
+  @override
+  String get onboardingFinanceDialogAdd => '添加';
+
+  @override
+  String get routinesTopBarTitle => '我的例行事项';
+
+  @override
+  String get routinesNewFab => '新建例行事项';
+
+  @override
+  String get routinesModuleAll => '全部';
+
+  @override
+  String get routinesModuleHealth => '健康';
+
+  @override
+  String get routinesModuleLife => '生活';
+
+  @override
+  String get routinesModuleEducation => '学习';
+
+  @override
+  String get routinesModuleFinance => '财务';
+
+  @override
+  String get routinesActiveHeading => '进行中的例行事项';
+
+  @override
+  String get routinesSearchHint => '搜索例行事项…';
+
+  @override
+  String get routinesNoFilterMatch => '没有符合筛选条件的例行事项';
+
+  @override
+  String get routinesEmptyTitle => '你还没有例行事项';
+
+  @override
+  String get routinesEmptySubtitle => '从模板库中选择，或从零开始创建。';
+
+  @override
+  String get routinesBrowseTemplates => '浏览模板';
+
+  @override
+  String get routinesDeleteDialogTitle => '删除例行事项？';
+
+  @override
+  String get routinesCancel => '取消';
+
+  @override
+  String get routinesDelete => '删除';
+
+  @override
+  String get routinesGentleStreakTooltip => '宽松连续记录：允许跳过 1 次';
+
+  @override
+  String get routinesCompleteTodayTooltip => '完成今天的事项';
+
+  @override
+  String get routinesDetailTopBarTitle => '例行事项';
+
+  @override
+  String get routinesPillCritical => '关键';
+
+  @override
+  String get routinesPillGentleStreak => '宽松连续记录';
+
+  @override
+  String get routinesPillStrictStreak => '严格连续记录';
+
+  @override
+  String get routinesHeatmapSectionLabel => '最近 12 周';
+
+  @override
+  String get routinesConsistencySectionLabel => '坚持程度 · 7 天平均';
+
+  @override
+  String get routinesEditButton => '编辑';
+
+  @override
+  String get routinesCompleteTodayButton => '完成今天的事项';
+
+  @override
+  String get routinesDeleteRoutineButton => '删除例行事项';
+
+  @override
+  String get routinesTemplateSourceLabel => '模板来源';
+
+  @override
+  String get routinesIdentityLabel => '身份 · 动机';
+
+  @override
+  String get routinesNotesLabel => '备注';
+
+  @override
+  String get routinesConsistencyChartEmpty => '完成几天后，这里会显示你的坚持曲线。';
+
+  @override
+  String get routinesBuilderEditTopBar => '编辑';
+
+  @override
+  String get routinesBuilderNewTopBar => '新建例行事项';
+
+  @override
+  String get routinesBuilderEditHeading => '编辑例行事项';
+
+  @override
+  String get routinesBuilderNewHeading => '从零创建例行事项';
+
+  @override
+  String get routinesBuilderEditSubtitle => '更新此例行事项的字段。以往完成记录会保留。';
+
+  @override
+  String get routinesBuilderNewSubtitle => '不使用模板，添加自己的事项。所有设置都在同一屏幕。';
+
+  @override
+  String get routinesBuilderNameLabel => '名称';
+
+  @override
+  String get routinesBuilderNameHint => '例如：晨间冥想 10 分钟';
+
+  @override
+  String get routinesBuilderIdentityLabel => '身份 · 动机（可选）';
+
+  @override
+  String get routinesBuilderIdentityHelp => '这项例行事项会让你成为怎样的人？基于身份的习惯更容易持久。';
+
+  @override
+  String get routinesBuilderIdentityHint => '例如：我想成为健康、自律的人';
+
+  @override
+  String get routinesBuilderTrackTypeLabel => '如何记录？';
+
+  @override
+  String get routinesKindCheckbox => '勾选';
+
+  @override
+  String get routinesKindQuantity => '计数';
+
+  @override
+  String get routinesKindDuration => '时长（分钟）';
+
+  @override
+  String get routinesKindTargetByDate => '截止日期';
+
+  @override
+  String get routinesKindAvoid => '戒除';
+
+  @override
+  String get routinesHealthSourceSteps => '步数';
+
+  @override
+  String get routinesHealthSourceSleep => '睡眠';
+
+  @override
+  String get routinesHealthSourceWorkout => '锻炼';
+
+  @override
+  String get routinesModuleLifeChip => '生活';
+
+  @override
+  String get routinesWeekdayMon => '周一';
+
+  @override
+  String get routinesWeekdayTue => '周二';
+
+  @override
+  String get routinesWeekdayWed => '周三';
+
+  @override
+  String get routinesWeekdayThu => '周四';
+
+  @override
+  String get routinesWeekdayFri => '周五';
+
+  @override
+  String get routinesWeekdaySat => '周六';
+
+  @override
+  String get routinesWeekdaySun => '周日';
+
+  @override
+  String get routinesBuilderNotFoundSnack => '未找到例行事项';
+
+  @override
+  String get routinesBuilderNameRequiredSnack => '请为例行事项命名';
+
+  @override
+  String get routinesBuilderPickDaySnack => '请至少选择一天';
+
+  @override
+  String get routinesAvoidExplainer =>
+      '戒除类例行事项：避免不想做的事（饮酒、看屏幕、吸烟等）。每天未做时进行标记，连续记录会统计“未做天数”。';
+
+  @override
+  String get routinesTargetHint3 => '目标（例如：3）';
+
+  @override
+  String get routinesUnitHintGlass => '单位（例如：杯）';
+
+  @override
+  String get routinesDurationHint20 => '时长，单位为分钟（例如：20）';
+
+  @override
+  String get routinesTargetHint5 => '目标（例如：5）';
+
+  @override
+  String get routinesUnitHintKg => '单位（例如：kg）';
+
+  @override
+  String get routinesPickEndDate => '选择结束日期';
+
+  @override
+  String get routinesHealthAutoLabel => '根据健康数据自动完成（可选）';
+
+  @override
+  String get routinesHealthStepsExplainer =>
+      '每日步数超过 7,000 步时，Apple Health / Health Connect 会自动标记完成。将在设备上请求权限。';
+
+  @override
+  String get routinesHealthSleepExplainer =>
+      '夜间睡眠超过 6 小时（360 分钟）时，此事项会自动完成。将在设备上请求权限。';
+
+  @override
+  String get routinesHealthWorkoutExplainer => '当天有训练记录时，此事项会自动完成。将在设备上请求权限。';
+
+  @override
+  String get routinesAreaLabel => '哪个领域？';
+
+  @override
+  String get routinesFrequencyLabel => '频率';
+
+  @override
+  String get routinesFreqDailySegment => '每天';
+
+  @override
+  String get routinesFreqSpecificDaysSegment => '指定日期';
+
+  @override
+  String get routinesDescriptionLabel => '描述（可选）';
+
+  @override
+  String get routinesDescriptionHint => '例如：每天起床后立即进行';
+
+  @override
+  String get routinesReminderLabel => '提醒';
+
+  @override
+  String get routinesReminderNone => '无提醒（添加一个）';
+
+  @override
+  String routinesReminderSuggestion(Object time) {
+    return '你通常在 $time 左右记录';
+  }
+
+  @override
+  String get routinesReminderUseSuggestion => '使用';
+
+  @override
+  String get routinesReminderComingSoon => '通知系统将在后续更新中推出；目前仅保存设置。';
+
+  @override
+  String get routinesCriticalLabel => '关键例行事项';
+
+  @override
+  String get routinesCriticalSub => '跳过此事项会让当天获得“完成一半”的评分';
+
+  @override
+  String get routinesGentleStreakLabel => '宽松连续记录';
+
+  @override
+  String get routinesGentleStreakSub => '开启：允许跳过 1 次。关闭：严格模式，漏一次就会重置连续记录。';
+
+  @override
+  String get routinesSaveChangesButton => '保存更改';
+
+  @override
+  String get routinesSaveRoutineButton => '保存例行事项';
+
+  @override
+  String get routinesNotifTrackerComingSoon => '通知及追踪器关联功能将在后续更新中推出。';
+
+  @override
+  String get routinesInsightsTopBar => '洞察';
+
+  @override
+  String get routinesInsightsEmpty => '还没有例行事项。添加并完成几项后，这里会显示洞察。';
+
+  @override
+  String get routinesInsightsHeading => '例行事项洞察';
+
+  @override
+  String get routinesStatActive => '进行中的例行事项';
+
+  @override
+  String get routinesStatTotalCompletions => '完成总次数';
+
+  @override
+  String get routinesStatLast30 => '最近 30 天';
+
+  @override
+  String get routinesStatConsistency => '坚持程度';
+
+  @override
+  String get routinesInsightMostConsistent => '坚持最稳定的事项';
+
+  @override
+  String get routinesInsightStrongestWeekday => '表现最好的一天';
+
+  @override
+  String get routinesModuleBreakdownLabel => '模块分布';
+
+  @override
+  String get routinesHealthSectionLabel => '健康';
+
+  @override
+  String get routinesHealthSyncDescription =>
+      '从 Apple Health / Health Connect 读取步数、睡眠和训练数据，自动完成匹配的例行事项。将在设备上请求权限。';
+
+  @override
+  String get routinesHealthSyncFailed => '无法读取健康数据，需要在设备上授予权限。';
+
+  @override
+  String get routinesHealthSyncNoMatch => '未找到可用于完成事项的匹配健康数据。';
+
+  @override
+  String get routinesHealthSyncBusy => '正在同步…';
+
+  @override
+  String get routinesHealthSyncButton => '同步健康数据';
+
+  @override
+  String get routinesValueCheckInEnterValue => '输入今天的数值';
+
+  @override
+  String get routinesValueCheckInValueHint => '数值';
+
+  @override
+  String get routinesValueCheckInNoteHint => '备注（可选）';
+
+  @override
+  String get routinesValueCheckInInvalidNumber => '请输入有效数字';
+
+  @override
+  String get routinesValueCheckInCancel => '取消';
+
+  @override
+  String get routinesSaveButton => '保存';
+
+  @override
+  String get routinesTodaySectionLabel => '我的例行事项';
+
+  @override
+  String get routinesTodaySeeAll => '查看全部';
+
+  @override
+  String get routinesTodayEmptyTitle => '你还没有例行事项';
+
+  @override
+  String get routinesTodayEmptySubtitle => '从模板库中选择，或创建自己的例行事项';
+
+  @override
+  String get routinesTodayGentleStreakTooltip => '宽松连续记录';
+
+  @override
+  String get routinesTodayCompleteTooltip => '完成';
+
+  @override
+  String get routinesMonthJan => '1 月';
+
+  @override
+  String get routinesMonthFeb => '2 月';
+
+  @override
+  String get routinesMonthMar => '3 月';
+
+  @override
+  String get routinesMonthApr => '4 月';
+
+  @override
+  String get routinesMonthMay => '5 月';
+
+  @override
+  String get routinesMonthJun => '6 月';
+
+  @override
+  String get routinesMonthJul => '7 月';
+
+  @override
+  String get routinesMonthAug => '8 月';
+
+  @override
+  String get routinesMonthSep => '9 月';
+
+  @override
+  String get routinesMonthOct => '10 月';
+
+  @override
+  String get routinesMonthNov => '11 月';
+
+  @override
+  String get routinesMonthDec => '12 月';
+
+  @override
+  String get settingsTopBarTitle => '设置';
+
+  @override
+  String get settingsHeroTitle => '我。';
+
+  @override
+  String get settingsSectionProfile => '个人资料';
+
+  @override
+  String get settingsRowIdentityTitle => '你的身份';
+
+  @override
+  String get settingsRowIdentitySub => '身体指标、目标、睡眠时段';
+
+  @override
+  String get settingsRowArchivedCategoriesTitle => '已归档分类';
+
+  @override
+  String get settingsRowArchivedCategoriesSub => '查看并恢复已归档内容';
+
+  @override
+  String get settingsRowMentorPersonaTitle => '导师风格';
+
+  @override
+  String get settingsRowMentorPersonaSub => '选择 AI 指导的语气';
+
+  @override
+  String get settingsRowAiMemoryTitle => 'AI 记忆';
+
+  @override
+  String get settingsRowAiMemorySub => 'AI 记住的关于你的信息';
+
+  @override
+  String get settingsRowRoutinesTitle => '我的例行事项';
+
+  @override
+  String get settingsRowRoutinesSub => '查看、完成和编辑进行中的例行事项';
+
+  @override
+  String get settingsRowInsightsTitle => '洞察';
+
+  @override
+  String get settingsRowInsightsSub => '坚持程度、最稳定的事项、模块分布';
+
+  @override
+  String get settingsRowBrainSetupTitle => '大脑初始化';
+
+  @override
+  String get settingsRowBrainSetupSub => '将健康档案、当前与理想自我、目标导入大脑';
+
+  @override
+  String get settingsRowBrainInsightsTitle => '大脑洞察';
+
+  @override
+  String get settingsRowBrainInsightsSub => '跨领域关联，并向大脑提出个人问题';
+
+  @override
+  String get settingsRowZReportTitle => 'Z-Report（每日）';
+
+  @override
+  String get settingsRowZReportSub => '每晚用语音或文字将一天记录到大脑中';
+
+  @override
+  String get settingsRowBrainSettingsTitle => '大脑设置';
+
+  @override
+  String get settingsRowBrainSettingsSub => '模型状态、下载、隐私及重置大脑';
+
+  @override
+  String get settingsRowProgramsTitle => '计划';
+
+  @override
+  String get settingsRowProgramsSub => '多日计划，例如 21 天晨间重启';
+
+  @override
+  String get settingsRowHouseholdTitle => '家庭';
+
+  @override
+  String get settingsRowHouseholdSub => '与家人 / 伴侣共享数据';
+
+  @override
+  String get settingsSectionFinance => '财务';
+
+  @override
+  String get settingsRowCategoryRulesTitle => '自动分类规则';
+
+  @override
+  String get settingsRowCategoryRulesSub => '商家 → 分类分配';
+
+  @override
+  String get settingsRowSubscriptionsTitle => '订阅';
+
+  @override
+  String get settingsRowSubscriptionsSub => '追踪使用中及闲置的订阅';
+
+  @override
+  String get settingsSectionAccount => '账户';
+
+  @override
+  String get settingsRowSignInTitle => '登录 / 注册';
+
+  @override
+  String get settingsRowSignInSub => '用于云同步';
+
+  @override
+  String get settingsRowSignOutTitle => '退出登录';
+
+  @override
+  String get settingsRowSignOutSub => '此设备将停止云同步';
+
+  @override
+  String get settingsSignOutDialogTitle => '退出登录？';
+
+  @override
+  String get settingsSignOutDialogBody => '本地数据将保留在此设备上。再次登录前，云同步将暂停。';
+
+  @override
+  String get settingsSignedOutSnack => '已退出登录。';
+
+  @override
+  String get settingsSignedOutRemoteUnconfirmedSnack =>
+      '已在此设备上退出登录，但无法确认服务器会话已撤销。';
+
+  @override
+  String get settingsSignOutProviderBlockedSnack => '无法移除提供方凭证。请再次尝试退出登录。';
+
+  @override
+  String settingsSignOutFailedSnack(Object error) {
+    return '退出登录失败：$error';
+  }
+
+  @override
+  String get settingsRowPlansTitle => '方案 / 升级';
+
+  @override
+  String get settingsRowPlansSub => '免费版 / Premium · 商店选项';
+
+  @override
+  String get settingsSectionData => '数据';
+
+  @override
+  String get settingsRowCategoriesTitle => '分类';
+
+  @override
+  String get settingsRowCategoriesSub => '使用中及已归档的追踪分类';
+
+  @override
+  String get settingsRowTrackersTitle => '自定义追踪器';
+
+  @override
+  String get settingsRowTrackersSub => '用自己的每日指标追踪任何事项';
+
+  @override
+  String get settingsRowTemplateLibraryTitle => '模板库';
+
+  @override
+  String get settingsRowTemplateLibrarySub => '60 个以上现成计划 · 训练、饮食、财务、习惯';
+
+  @override
+  String get settingsRowSyncNowTitle => '立即同步';
+
+  @override
+  String get settingsRowSyncNowSub => '手动与云端同步';
+
+  @override
+  String get settingsSyncStartedSnack => '同步已开始。';
+
+  @override
+  String get settingsSyncDoneSnack => '同步完成，数据已更新。';
+
+  @override
+  String settingsSyncFailedSnack(Object error) {
+    return '同步失败：$error';
+  }
+
+  @override
+  String get settingsRowExportTitle => '导出';
+
+  @override
+  String get settingsRowExportSub => '下载 JSON / CSV';
+
+  @override
+  String get settingsRowDoctorReportTitle => '医生报告（PDF）';
+
+  @override
+  String get settingsRowDoctorReportSub => '分享简明的健康数据摘要';
+
+  @override
+  String get doctorReportPeriodTitle => '报告时间段';
+
+  @override
+  String get doctorReportPeriod7 => '最近 7 天';
+
+  @override
+  String get doctorReportPeriod30 => '最近 30 天';
+
+  @override
+  String get doctorReportPeriod90 => '最近 90 天';
+
+  @override
+  String get doctorReportNote => 'PDF 将以英语生成，方便与临床医生分享。除非你选择分享，否则数据不会离开设备。';
+
+  @override
+  String get doctorReportGenerate => '生成并分享';
+
+  @override
+  String doctorReportFailed(Object error) {
+    return '无法生成报告：$error';
+  }
+
+  @override
+  String get settingsRowBackupTitle => '备份';
+
+  @override
+  String get settingsRowBackupSub => '本地部分备份';
+
+  @override
+  String get settingsRowArchiveTitle => '归档';
+
+  @override
+  String get settingsRowArchiveSub => '全部月度报告';
+
+  @override
+  String get settingsSectionDiagnostics => '诊断';
+
+  @override
+  String get settingsRowDiagnosticsTitle => '诊断';
+
+  @override
+  String get settingsRowDiagnosticsSub => '应用运行日志、崩溃报告';
+
+  @override
+  String get settingsRowHealthLogsTitle => '运行健康日志';
+
+  @override
+  String get settingsRowHealthLogsSub => '详细的应用运行健康记录';
+
+  @override
+  String get settingsRowPrivacyTitle => '隐私';
+
+  @override
+  String get settingsRowPrivacySub => '数据控制及可选的崩溃报告';
+
+  @override
+  String get settingsRowPrivacyPolicyTitle => '隐私政策';
+
+  @override
+  String get settingsRowPrivacyPolicySub => '数据使用、GDPR、KVKK';
+
+  @override
+  String get settingsRowTermsTitle => '使用条款';
+
+  @override
+  String get settingsRowTermsSub => '服务条款、订阅规则';
+
+  @override
+  String get settingsSectionAccountActions => '账户操作';
+
+  @override
+  String get settingsRowDeleteAccountTitle => '永久删除我的账户';
+
+  @override
+  String get settingsRowDeleteAccountSub => '请求在线删除，并清除此设备上属于处理范围的数据。';
+
+  @override
+  String get settingsAppFooter => 'LifeOS · 离线优先的个人生活操作系统。';
+
+  @override
+  String get settingsDeleteDialogTitle => '删除账户';
+
+  @override
+  String get settingsDeleteConfirmWord => 'DELETE';
+
+  @override
+  String get settingsDeleteDialogIntro => '删除账户后，将发生以下情况：';
+
+  @override
+  String get settingsDeleteDialogBulletData =>
+      '• 应用将请求删除在线账户和已同步记录，并清除处理范围内的设备数据。如果无法确认在线删除，你会看到单独的警告。';
+
+  @override
+  String get settingsDeleteDialogBulletSubscription =>
+      '• 如果有有效订阅，你还必须单独在 App Store / Play 中取消订阅。';
+
+  @override
+  String get settingsDeleteDialogBulletIrreversible => '• 此操作无法撤销。';
+
+  @override
+  String get settingsDeleteConfirmPrompt => '请在下方输入“DELETE”以确认：';
+
+  @override
+  String get settingsCancelButton => '取消';
+
+  @override
+  String get settingsDeleteAccountButton => '删除我的账户';
+
+  @override
+  String get settingsRemoteDeletionUnconfirmedTitle => '尚未确认在线账户删除';
+
+  @override
+  String get settingsRemoteDeletionUnconfirmedBody =>
+      '此设备上的数据已清除。我们无法确认在线账户及云端数据已删除，它们可能仍然存在。请重新登录以请求删除，或通过隐私政策中的联系方式联系支持。';
+
+  @override
+  String get settingsAccountDeletedSnack => '你的账户已删除。正在退出登录…';
+
+  @override
+  String settingsAccountDeleteFailedSnack(Object error) {
+    return '无法删除账户：$error';
+  }
+
+  @override
+  String get settingsHouseholdCreateDialogTitle => '创建家庭';
+
+  @override
+  String get settingsHouseholdCreateDialogHint => '家';
+
+  @override
+  String get settingsHouseholdJoinDialogTitle => '通过代码加入';
+
+  @override
+  String get settingsHouseholdJoinedSnack => '你已加入家庭。';
+
+  @override
+  String get settingsHouseholdOfflineSnack => '如需共享家庭，请先创建账户：设置 → 账户。';
+
+  @override
+  String get settingsDialogDismissButton => '关闭';
+
+  @override
+  String get settingsDialogConfirmButton => '确定';
+
+  @override
+  String get settingsHouseholdEmptyHero => '家庭。';
+
+  @override
+  String get settingsHouseholdEmptyLabel => '尚未加入家庭';
+
+  @override
+  String get settingsHouseholdEmptyQuote => '“创建家庭，让伴侣、孩子或访客与你共享你所选的领域。”';
+
+  @override
+  String get settingsHouseholdCreateButton => '创建家庭';
+
+  @override
+  String get settingsHouseholdJoinButton => '通过代码加入';
+
+  @override
+  String settingsHouseholdDetailHero(Object name) {
+    return '家庭：$name。';
+  }
+
+  @override
+  String settingsHouseholdMembersShares(Object count) {
+    return '$count 位成员 · 5 项共享';
+  }
+
+  @override
+  String get settingsHouseholdFooterPreview =>
+      '你的选择已保存，但尚未共享任何内容：跨成员共享尚未启用。功能上线时，在任何内容离开设备前，会明确告知你哪些内容将变得可见。';
+
+  @override
+  String get settingsHouseholdUnavailable =>
+      '家庭共享目前不可用：此设备无法连接家庭服务。未保存或共享任何内容，你的个人数据未受影响。';
+
+  @override
+  String get settingsHouseholdFooter =>
+      '共享是实时的；一位成员创建的记录会立即向所有人显示。所有者始终可以访问全部数据。';
+
+  @override
+  String get settingsHouseholdSelf => '你';
+
+  @override
+  String get settingsHouseholdRoleOwnerQuoted => '“所有者”';
+
+  @override
+  String settingsHouseholdMemberSince(Object date) {
+    return '成员\n$date';
+  }
+
+  @override
+  String settingsHouseholdRoleQuoted(Object role) {
+    return '“$role”';
+  }
+
+  @override
+  String get settingsHouseholdRoleOwner => '所有者';
+
+  @override
+  String get settingsHouseholdRolePartner => '伴侣';
+
+  @override
+  String get settingsHouseholdRoleGuest => '访客';
+
+  @override
+  String get settingsHouseholdShareLevelFull => '完全访问';
+
+  @override
+  String get settingsHouseholdShareLevelReadOnly => '只读';
+
+  @override
+  String get settingsHouseholdShareNotShared => '不共享';
+
+  @override
+  String get settingsDomainFinance => '财务';
+
+  @override
+  String get settingsDomainLife => '生活';
+
+  @override
+  String get settingsDomainHealth => '健康';
+
+  @override
+  String get settingsDomainVehicle => '车辆';
+
+  @override
+  String get settingsDomainCalendar => '日历';
+
+  @override
+  String get settingsDomainEducation => '学习';
+
+  @override
+  String get settingsHouseholdGenerateInviteLoading => '正在生成邀请码…';
+
+  @override
+  String get settingsHouseholdGenerateInvite => '生成邀请码';
+
+  @override
+  String get settingsHouseholdInviteHintQuote =>
+      '“代码在 72 小时内有效。新成员只能看到你授权的内容。”';
+
+  @override
+  String get settingsHouseholdShareCodeQuote => '“分享此代码，有一人加入后即失效。”';
+
+  @override
+  String get settingsHouseholdCodeValid72h => '72 小时内有效';
+
+  @override
+  String get settingsHouseholdCopyButton => '复制';
+
+  @override
+  String get settingsHouseholdShareButton => '分享';
+
+  @override
+  String get settingsMemoryHero => 'AI 记住的信息。';
+
+  @override
+  String settingsMemoryFactsCount(Object count) {
+    return '已保存 $count 条信息';
+  }
+
+  @override
+  String get settingsMemoryComposerHint => '添加新信息…';
+
+  @override
+  String get settingsMemorySaveUnconfirmed => '无法确认保存是否成功。你的输入仍然保留。';
+
+  @override
+  String get settingsMemoryDeleteUnconfirmed => '无法确认删除是否成功。';
+
+  @override
+  String get settingsMemoryAddPreviewAi => '我会在设备上对此分类，并将备注与相应的置信度分数一起保存。';
+
+  @override
+  String get settingsMemoryAddPreviewNoAi => '设备端 AI 尚未就绪。我会按原文保存，不添加分类。';
+
+  @override
+  String settingsMemoryFilterAll(Object count) {
+    return '全部 · $count';
+  }
+
+  @override
+  String settingsMemoryFilterHealth(Object count) {
+    return '健康 · $count';
+  }
+
+  @override
+  String settingsMemoryFilterFinance(Object count) {
+    return '财务 · $count';
+  }
+
+  @override
+  String settingsMemoryFilterEducation(Object count) {
+    return '教育 · $count';
+  }
+
+  @override
+  String settingsMemoryFilterLife(Object count) {
+    return '生活 · $count';
+  }
+
+  @override
+  String settingsMemoryFilterVehicle(Object count) {
+    return '车辆 · $count';
+  }
+
+  @override
+  String get settingsMemoryFooter => '这里是你保存的备注，可在此添加或移除。';
+
+  @override
+  String get settingsMentorSaveButton => '选择风格';
+
+  @override
+  String get settingsMentorSectionLabel => '导师风格';
+
+  @override
+  String get settingsMentorIntroQuote => '选择一种语气。下方示例展示了各自的风格。';
+
+  @override
+  String get settingsMentorPersonaCalmName => '温和教练';
+
+  @override
+  String get settingsMentorPersonaToughName => '严格教练';
+
+  @override
+  String get settingsMentorPersonaStoicName => '斯多葛智者';
+
+  @override
+  String get settingsMentorFooter => '点按风格即可选择，可在此更改。';
+
+  @override
+  String get settingsProfileAppBarTitle => '个人资料';
+
+  @override
+  String get settingsProfileSectionPersonal => '个人信息';
+
+  @override
+  String get settingsProfileFieldFullName => '姓名';
+
+  @override
+  String get settingsProfileFieldEmail => '电子邮箱';
+
+  @override
+  String get settingsProfileFieldBirthDate => '出生日期';
+
+  @override
+  String get settingsProfileFieldGender => '性别';
+
+  @override
+  String get settingsProfileFieldHeight => '身高（cm）';
+
+  @override
+  String get settingsProfileFieldWeight => '体重（kg）';
+
+  @override
+  String get settingsProfileGenderMale => '男';
+
+  @override
+  String get settingsProfileGenderFemale => '女';
+
+  @override
+  String get settingsProfileGenderOther => '其他';
+
+  @override
+  String get settingsProfileFieldBloodType => '血型';
+
+  @override
+  String get settingsProfileFieldChronicDiseases => '慢性疾病';
+
+  @override
+  String get settingsProfileFieldAllergies => '过敏';
+
+  @override
+  String get settingsProfileAllergiesHint => '用逗号分隔';
+
+  @override
+  String get settingsProfileSectionGoals => '目标';
+
+  @override
+  String get settingsProfileGoalDailyCalories => '每日热量';
+
+  @override
+  String get settingsProfileGoalDailyWater => '每日饮水';
+
+  @override
+  String get settingsProfileGoalSleep => '睡眠目标';
+
+  @override
+  String get settingsProfileGoalWeeklyExercise => '每周运动';
+
+  @override
+  String get settingsProfileGoalMonthlySavings => '每月储蓄';
+
+  @override
+  String get settingsProfileGoalYearlyReading => '年度阅读';
+
+  @override
+  String get settingsProfileUnitHours => '小时';
+
+  @override
+  String get settingsProfileUnitDays => '天';
+
+  @override
+  String get settingsProfileUnitBooks => '本书';
+
+  @override
+  String get settingsProfileSectionPreferences => '偏好设置';
+
+  @override
+  String get settingsProfileFieldLanguage => '语言';
+
+  @override
+  String get settingsProfileFieldTheme => '主题';
+
+  @override
+  String get settingsProfileUpdateButton => '更新资料';
+
+  @override
+  String get settingsProfileUpdatedSnack => '资料已更新';
+
+  @override
+  String get todayDomainFinance => '财务';
+
+  @override
+  String get todayDomainEducation => '学习';
+
+  @override
+  String get todayDomainLife => '生活';
+
+  @override
+  String get todayDomainVehicle => '车辆';
+
+  @override
+  String get todayGreetingMorning => '早上好';
+
+  @override
+  String get todayGreetingAfternoon => '下午好';
+
+  @override
+  String get todayGreetingEvening => '晚上好';
+
+  @override
+  String get todayGreetingNight => '晚安';
+
+  @override
+  String todayStreakDays(Object days) {
+    return '$days 天';
+  }
+
+  @override
+  String get todaySectionQuickAdd => '快速添加';
+
+  @override
+  String get todayQuickChipWeight => '+ 体重';
+
+  @override
+  String get todayQuickChipMeal => '+ 餐食';
+
+  @override
+  String get todayQuickChipTransaction => '+ 交易';
+
+  @override
+  String get todayQuickChipPomodoro => '+ 番茄钟';
+
+  @override
+  String get todayQuickChipMood => '+ 心情';
+
+  @override
+  String get todayQuickChipKm => '+ km';
+
+  @override
+  String get todaySectionJournal => '日记';
+
+  @override
+  String get todayJournalHint => '今天有什么心事？';
+
+  @override
+  String get todayJournalSave => '保存 →';
+
+  @override
+  String get todayJournalDefaultTitle => '日记';
+
+  @override
+  String get todayMonthJanuary => '1 月';
+
+  @override
+  String get todayMonthFebruary => '2 月';
+
+  @override
+  String get todayMonthMarch => '3 月';
+
+  @override
+  String get todayMonthApril => '4 月';
+
+  @override
+  String get todayMonthMay => '5 月';
+
+  @override
+  String get todayMonthJune => '6 月';
+
+  @override
+  String get todayMonthJuly => '7 月';
+
+  @override
+  String get todayMonthAugust => '8 月';
+
+  @override
+  String get todayMonthSeptember => '9 月';
+
+  @override
+  String get todayMonthOctober => '10 月';
+
+  @override
+  String get todayMonthNovember => '11 月';
+
+  @override
+  String get todayMonthDecember => '12 月';
+
+  @override
+  String get todayWeekdayMonday => '星期一';
+
+  @override
+  String get todayWeekdayTuesday => '星期二';
+
+  @override
+  String get todayWeekdayWednesday => '星期三';
+
+  @override
+  String get todayWeekdayThursday => '星期四';
+
+  @override
+  String get todayWeekdayFriday => '星期五';
+
+  @override
+  String get todayWeekdaySaturday => '星期六';
+
+  @override
+  String get todayWeekdaySunday => '星期日';
+
+  @override
+  String get todayWeekdayShortMon => '周一';
+
+  @override
+  String get todayWeekdayShortTue => '周二';
+
+  @override
+  String get todayWeekdayShortWed => '周三';
+
+  @override
+  String get todayWeekdayShortThu => '周四';
+
+  @override
+  String get todayWeekdayShortFri => '周五';
+
+  @override
+  String get todayWeekdayShortSat => '周六';
+
+  @override
+  String get todayWeekdayShortSun => '周日';
+
+  @override
+  String get todayTabToday => '今天';
+
+  @override
+  String get todayTabAreas => '领域';
+
+  @override
+  String get todayTabInsights => '洞察';
+
+  @override
+  String get todayTabMe => '我';
+
+  @override
+  String get todayHowComputedHeader => '计算方式';
+
+  @override
+  String get todaySleepTitle => '睡眠';
+
+  @override
+  String get todaySleepManualEntryHeader => '手动记录睡眠';
+
+  @override
+  String get todaySleepBedtime => '就寝时间';
+
+  @override
+  String get todaySleepWaketime => '起床时间';
+
+  @override
+  String get todaySleepSol => '入睡潜伏期（SOL）';
+
+  @override
+  String get todaySleepWaso => '夜间清醒时间（WASO）';
+
+  @override
+  String todayMinutesShort(Object count) {
+    return '$count 分钟';
+  }
+
+  @override
+  String get todaySleepSave => '保存睡眠数据';
+
+  @override
+  String get todaySaved => '已保存';
+
+  @override
+  String get todaySectionLast7Days => '最近 7 天';
+
+  @override
+  String get todayStressTitle => '压力';
+
+  @override
+  String get todayStressFactorBreakdownHeader => '因素明细';
+
+  @override
+  String get todayStressManualInputsHeader => '手动输入（可选）';
+
+  @override
+  String get todayStressInputRmssd => 'HRV RMSSD（ms）';
+
+  @override
+  String get todayStressInputRestingHr => '静息心率（bpm）';
+
+  @override
+  String get todayStressInputNasaTlx => 'NASA-TLX（0–100）';
+
+  @override
+  String get todayStressSave => '保存压力评分';
+
+  @override
+  String get todayStressFactorDefaultSuffix => '（默认）';
+
+  @override
+  String get todayDietTitle => '营养';
+
+  @override
+  String todayDietRemainingKcal(Object kcal) {
+    return '还剩 $kcal kcal';
+  }
+
+  @override
+  String get todayDietCustomFoodHeader => '添加自定义食物';
+
+  @override
+  String get todayDietFoodNameHint => '食物名称';
+
+  @override
+  String get todayAddButton => '添加';
+
+  @override
+  String get todayHydrationGoalTitle => '每日饮水目标';
+
+  @override
+  String get todayHydrationTitle => '补水';
+
+  @override
+  String get todaySectionQuickAddShort => '快速添加';
+
+  @override
+  String get todayHydrationCustomMlHint => '自定义 ml';
+
+  @override
+  String get todayHydrationTodaysLogHeader => '今日记录';
+
+  @override
+  String todayHydrationRecordCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条记录',
+      one: '1 条记录',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get todayHydrationEmpty => '暂无记录。';
+
+  @override
+  String get todayMedsTitle => '药物与补充剂';
+
+  @override
+  String todayMedsTakenCount(Object taken, Object total) {
+    return '已服用 $taken / $total';
+  }
+
+  @override
+  String todayMedsRemainingCount(Object count) {
+    return '还剩 $count';
+  }
+
+  @override
+  String get todayMedsGroupMeds => '药物';
+
+  @override
+  String get todayMedsGroupSupplements => '补充剂';
+
+  @override
+  String todayMedsMissingHeader(Object count) {
+    return '今日漏服（$count）';
+  }
+
+  @override
+  String get todayMedsTaken => '已服用';
+
+  @override
+  String get todayMedsTapToTake => '点按以标记服用';
+
+  @override
+  String get todayMoodTitle => '心情追踪';
+
+  @override
+  String get todayMoodEnergyLevel => '精力水平';
+
+  @override
+  String get todayMoodAnxietyLevel => '焦虑程度';
+
+  @override
+  String get todayMoodEmotionsHeader => '情绪';
+
+  @override
+  String get todayMoodStressTriggersHeader => '压力诱因';
+
+  @override
+  String get todayMoodGratitudeHeader => '今天你感恩什么？';
+
+  @override
+  String get todayMoodGratitudeHint => '你的感恩笔记…';
+
+  @override
+  String get todayMoodJournalNoteHeader => '日记备注';
+
+  @override
+  String get todayMoodJournalNoteHint => '今天过得怎么样…';
+
+  @override
+  String get todayMoodSelectorHeader => '你今天感觉如何？';
+
+  @override
+  String get todayMoodLabelVeryBad => '很差';
+
+  @override
+  String get todayMoodLabelBad => '差';
+
+  @override
+  String get todayMoodLabelNormal => '正常';
+
+  @override
+  String get todayMoodLabelGood => '好';
+
+  @override
+  String get todayMoodLabelVeryGood => '很好';
+
+  @override
+  String get todayMoodSavedSnack => '心情已保存';
+
+  @override
+  String get todaySaveButton => '保存';
+
+  @override
+  String get todayCardioTitle => '有氧运动';
+
+  @override
+  String get todayCardioCustomMinutesHint => '自定义分钟数';
+
+  @override
+  String get todaySaveButtonAlt => '保存';
+
+  @override
+  String get todayWorkoutTitle => '锻炼';
+
+  @override
+  String get todayWorkoutRestDay => '休息日，无训练。';
+
+  @override
+  String todayWorkoutSetsCompleted(Object done, Object total) {
+    return '已完成 $done/$total 组';
+  }
+
+  @override
+  String todayWorkoutSetLabel(Object number) {
+    return '第 $number 组';
+  }
+
+  @override
+  String todayWorkoutRepsLabel(Object count) {
+    return '$count 次';
+  }
+
+  @override
+  String get todayStretchTitle => '拉伸与活动度';
+
+  @override
+  String get todayLifestyleTitle => '生活方式日记';
+
+  @override
+  String get todayLifestyleCaffeine => '咖啡因';
+
+  @override
+  String get todayLifestyleCaffeineSub => '今天的杯数';
+
+  @override
+  String get todayLifestyleAlcohol => '酒精';
+
+  @override
+  String get todayLifestyleAlcoholSub => '今天的单位数';
+
+  @override
+  String get todayLifestyleScreenTime => '屏幕时间';
+
+  @override
+  String get todayLifestyleOutdoorTime => '户外时间';
+
+  @override
+  String get todayLifestyleSocial => '社交互动';
+
+  @override
+  String get todayLifestyleSocialSub => '有意义的联系';
+
+  @override
+  String get todayLifestyleStressLevel => '压力水平';
+
+  @override
+  String get todayLifestyleStressCalm => '平静';
+
+  @override
+  String get todayLifestyleStressMax => '最高';
+
+  @override
+  String get todayLifestyleNotes => '备注';
+
+  @override
+  String get todayLifestyleNotesHint => '今天有什么值得记录的事…';
+
+  @override
+  String get todayLifestyleSave => '保存日记';
+
+  @override
+  String get todayLifestyleSavedSnack => '生活方式日记已保存';
+
+  @override
+  String authResetLinkSent(Object email) {
+    return '重置链接已发送至 $email';
+  }
+
+  @override
+  String authResetFailed(Object error) {
+    return '无法发送重置链接：$error';
+  }
+
+  @override
+  String categoriesValueWithUnit(Object unit) {
+    return '数值（$unit）';
+  }
+
+  @override
+  String educationTrackerTitle(Object title) {
+    return '教育 · $title';
+  }
+
+  @override
+  String financeBudgetOverLimit(Object percent) {
+    return '$percent% · 已超出限额';
+  }
+
+  @override
+  String lifeDashboardGoalsStreak(num habitCount, Object streak) {
+    String _temp0 = intl.Intl.pluralLogic(
+      habitCount,
+      locale: localeName,
+      other: '$habitCount 个习惯进行中 · 连续 $streak 天',
+      one: '1 个习惯进行中 · 连续 $streak 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeHabitsTodayCompleted(Object completed, Object total) {
+    return '今天已完成 $completed/$total';
+  }
+
+  @override
+  String lifeQpWeeksLeft(Object weeks) {
+    return '还剩 $weeks 周';
+  }
+
+  @override
+  String lifeQpPriority(Object priority) {
+    return '优先级 $priority';
+  }
+
+  @override
+  String lifeQpDeleteGoalConfirm(Object title) {
+    return '确定要删除目标“$title”吗？';
+  }
+
+  @override
+  String lifeBreathingRhythmCycle(Object rhythm, Object cycle, Object total) {
+    return '$rhythm · 第 $cycle/$total 轮';
+  }
+
+  @override
+  String lifeBreathingCyclesHeartbeat(Object cycle, Object total) {
+    return '第 $cycle/$total 轮';
+  }
+
+  @override
+  String lifeFreedomAgeQuote(Object age) {
+    return '“按照目前的进度，即每季度定投、储蓄率 38%，你将在 $age 岁实现财务自由。”';
+  }
+
+  @override
+  String lifeFreedomYearsSwr(Object years) {
+    return '$years 年后 · 4% 安全提取率';
+  }
+
+  @override
+  String lifeMeditationProgramStarted(Object title) {
+    return '已开始 $title 计划';
+  }
+
+  @override
+  String lifeProjectTitle(Object title) {
+    return '生活 · $title';
+  }
+
+  @override
+  String lifeVisionReadQuote(Object count) {
+    return '“你于 2025 年 12 月写下它，并在过去 4 个月里读了 3 次。仍有 $count 个段落未改动。”';
+  }
+
+  @override
+  String lifeCenterTodayEntries(Object count) {
+    return '今日记录（$count）';
+  }
+
+  @override
+  String logEditValueUnitRecords(Object value, Object unit, Object count) {
+    return '$value $unit • $count 条记录';
+  }
+
+  @override
+  String logEditRecordsCount(Object count) {
+    return '$count 条记录';
+  }
+
+  @override
+  String logEditValueLabel(Object value, Object unit) {
+    return '数值：$value $unit';
+  }
+
+  @override
+  String onboardingItemsCount(Object count) {
+    return '$count 项';
+  }
+
+  @override
+  String onboardingSetupFailedRetry(Object error) {
+    return '设置失败：$error。请重试。';
+  }
+
+  @override
+  String onboardingSetupFailed(Object error) {
+    return '设置失败：$error';
+  }
+
+  @override
+  String programsDurationDays(Object days) {
+    return '$days 天';
+  }
+
+  @override
+  String programsGraduationSummary(
+    Object programName,
+    Object completed,
+    Object total,
+    Object consistency,
+    Object missedSuffix,
+  ) {
+    return '你的“$programName”旅程已完成。你完成了 $completed/$total 天（坚持程度 $consistency%）$missedSuffix。';
+  }
+
+  @override
+  String programsGraduationMissedSuffix(Object missedDays) {
+    return ' · 你漏了 $missedDays 天';
+  }
+
+  @override
+  String programsWeeklyLetterHigh(Object week, Object days, Object program) {
+    return '第 $week 周结束了，你几乎每天都完成了（$days/7）。你正在适应“$program”的节奏，别忘了这周没做的那件事以前有多难。上周可能还觉得遥远，现在正在变成习惯。这样的节奏很棒。';
+  }
+
+  @override
+  String programsWeeklyLetterMid(Object week, Object days) {
+    return '第 $week 周，你在 $days/7 天迈出了这一步。身心正在适应，你已超过一半，这是可持续的频率。那些顺利坚持的日子有什么共同点？下周试着保留那样的环境。';
+  }
+
+  @override
+  String programsWeeklyLetterLow(Object week, Object days) {
+    return '第 $week 周完成了 $days/7 天。这并不少，总比零好。别因漏掉几天而责备自己，原因不是懒惰，而是缺少触发提示或难度过高。把一步缩小，例如用 3 分钟代替 10 分钟，下周重新开始。';
+  }
+
+  @override
+  String programsWeeklyLetterZero(Object week) {
+    return '第 $week 周结束了。目前还没养成习惯，没关系。大多数人开始时都会跌倒、站起来，再试一次。计划不会催你，随时可以从第 1 天开始。这周缺少什么？调整好再回来。';
+  }
+
+  @override
+  String routinesEveryDayAt(Object time) {
+    return '每天 $time';
+  }
+
+  @override
+  String routinesInsightTopRoutine(Object name, Object count) {
+    return '$name · 最近 30 天完成 $count 次';
+  }
+
+  @override
+  String routinesHealthSyncCompleted(Object count) {
+    return '✓ 已根据健康数据完成 $count 项例行事项。';
+  }
+
+  @override
+  String routinesCompletedToday(Object name) {
+    return '✓ 今天已完成“$name”';
+  }
+
+  @override
+  String routinesCountRegistered(Object total) {
+    return '已保存 $total 项例行事项';
+  }
+
+  @override
+  String routinesCountFromTemplate(Object base) {
+    return '$base · 来自模板或从零创建';
+  }
+
+  @override
+  String routinesCountShown(Object base, Object shown) {
+    return '$base · 显示 $shown 项';
+  }
+
+  @override
+  String routinesDeleteConfirm(Object name) {
+    return '“$name”将被删除，此操作无法撤销。';
+  }
+
+  @override
+  String routinesReminderAt(Object time) {
+    return '提醒 $time';
+  }
+
+  @override
+  String routinesUpdatedSnack(Object name) {
+    return '✓ “$name”已更新';
+  }
+
+  @override
+  String routinesCreatedSnack(Object name) {
+    return '✓ 已创建例行事项“$name”';
+  }
+
+  @override
+  String routinesEndDate(Object day, Object month, Object year) {
+    return '结束日期：$day.$month.$year';
+  }
+
+  @override
+  String routinesValueCheckInTarget(Object target) {
+    return '目标：$target · 你今天完成了多少？';
+  }
+
+  @override
+  String templatesExpertDesignsTagline(Object count) {
+    return '$count 个专业设计 · 选择 → 自定义 → 使用';
+  }
+
+  @override
+  String templatesCount(Object count) {
+    return '$count 个模板';
+  }
+
+  @override
+  String templatesStepsCount(Object count) {
+    return '$count 个步骤';
+  }
+
+  @override
+  String templatesDomainTitle(Object domain) {
+    return '$domain · 模板';
+  }
+
+  @override
+  String templatesItemsCount(Object count) {
+    return '$count 项';
+  }
+
+  @override
+  String templatesCustomizeSoon(Object title) {
+    return '“$title”的自定义功能即将推出';
+  }
+
+  @override
+  String templatesNoResults(Object query) {
+    return '未找到“$query”的结果';
+  }
+
+  @override
+  String get authErrorEmailPasswordRequired => '“请填写邮箱和密码。”';
+
+  @override
+  String get authErrorPasswordPolicy => '“密码不符合安全要求。”';
+
+  @override
+  String get authConfirmEmailNotice => '“请查收邮件并确认你的账户。”';
+
+  @override
+  String get authErrorCredentialsMismatch => '“邮箱或密码不匹配。要再试一次吗？”';
+
+  @override
+  String get authForgotPasswordTitle => '重置密码';
+
+  @override
+  String get authForgotPasswordBody => '重置链接将发送到你的邮箱。';
+
+  @override
+  String get authEmailHint => '电子邮箱';
+
+  @override
+  String get authCancel => '取消';
+
+  @override
+  String get authSend => '发送';
+
+  @override
+  String get authErrorValidEmailRequired => '“请输入有效邮箱。”';
+
+  @override
+  String get authWelcomeTitle => '欢迎使用\nLifeOS。';
+
+  @override
+  String get authWelcomeSubtitle => '“你的数据属于你。”';
+
+  @override
+  String get authEmailLabel => '电子邮箱';
+
+  @override
+  String get authEmailSampleHint => 'name@example.com';
+
+  @override
+  String get authPasswordLabel => '密码';
+
+  @override
+  String get authForgotPasswordLink => '忘记密码';
+
+  @override
+  String get authPasswordMinHint => '至少 8 个字符';
+
+  @override
+  String get authErrorLabel => '错误';
+
+  @override
+  String get authCreateAccount => '创建账户';
+
+  @override
+  String get authSignIn => '登录';
+
+  @override
+  String get authLegalPrefix => '继续即表示你接受';
+
+  @override
+  String get authTermsOfUse => '使用条款';
+
+  @override
+  String get authLegalAnd => '及';
+
+  @override
+  String get authPrivacyPolicy => '隐私政策';
+
+  @override
+  String get authLegalSuffix => '。';
+
+  @override
+  String get authSignInTab => '登录';
+
+  @override
+  String get authSignUpTab => '注册';
+
+  @override
+  String get routinesDeleteConfirmTitle => '删除例行事项？';
+
+  @override
+  String get routinesDeleteCancel => '取消';
+
+  @override
+  String get routinesDeleteConfirmButton => '删除';
+
+  @override
+  String routinesCompletedSnack(Object name) {
+    return '✓ 今天已完成“$name”';
+  }
+
+  @override
+  String routinesDeletedSnack(Object name) {
+    return '“$name”已删除';
+  }
+
+  @override
+  String routinesTodayCompletedSnack(Object name) {
+    return '✓ “$name”已完成';
+  }
+
+  @override
+  String get routineReminderChannelName => '例行事项提醒';
+
+  @override
+  String get routineReminderChannelDesc => '你的例行事项每日提醒';
+
+  @override
+  String get routineReminderBodyCalm => '温柔提醒：你的例行事项在等你，准备好时再开始。';
+
+  @override
+  String get routineReminderBodyTough => '别找借口。现在就完成今天的例行事项。';
+
+  @override
+  String get routineReminderBodyStoic => '你能掌控的事：这项例行事项。用心完成它。';
+
+  @override
+  String get routineReminderActionDone => '完成';
+
+  @override
+  String get logEditTopBarLabel => '记录 · 编辑';
+
+  @override
+  String get logEditTitle => '每日记录';
+
+  @override
+  String get logEditSearchHint => '搜索分类';
+
+  @override
+  String get logEditNoValueYet => '暂无数值';
+
+  @override
+  String get logEditNoRecordsYet => '暂无记录';
+
+  @override
+  String get logEditSaveButton => '保存';
+
+  @override
+  String get logEditCancelButton => '取消';
+
+  @override
+  String get logEditTextLabel => '文本';
+
+  @override
+  String get lifeMilestoneCancelButton => '取消';
+
+  @override
+  String get lifeMilestoneAddButton => '添加';
+
+  @override
+  String get healthBodyLastMeasurementMeta => '最近测量 · 今天早上 07:14';
+
+  @override
+  String get healthVitalsLastUpdatedMeta => '最近更新 · 04:18 · APPLE WATCH';
+
+  @override
+  String get healthBloodworkValueLabel => '数值';
+
+  @override
+  String get healthBloodworkSaveButton => '保存';
+
+  @override
+  String get financeBudgetMonthHeader => '本月 · 4 月';
+
+  @override
+  String get financeSubsRoleTagFinance => '财务';
+
+  @override
+  String get financeSubsSectionActive => '使用中 · 5';
+
+  @override
+  String get financeSubsSectionUnused => '未使用 · 2';
+
+  @override
+  String get onboardingFlowLifeAppBarTitle => '生活设置';
+
+  @override
+  String get onboardingFlowSkip => '跳过';
+
+  @override
+  String get onboardingFlowNext => '下一步';
+
+  @override
+  String get onboardingFlowBuilding => '正在构建…';
+
+  @override
+  String get onboardingFlowLifeIdentityTitle => '你想成为怎样的人？';
+
+  @override
+  String get onboardingFlowLifeIdentitySubtitle => '描述你努力想成为的那个人。';
+
+  @override
+  String get onboardingFlowLifeIdentityHint => '例如：一个自律、经济独立、按自己的方式生活的创作者。';
+
+  @override
+  String get onboardingFlowLifeIdentityTagsLabel => '身份标签';
+
+  @override
+  String get onboardingFlowLifeDomainTitle => '生活优先事项';
+
+  @override
+  String get onboardingFlowLifeDomainSubtitle => '评估各领域对你的重要程度（1–5）。';
+
+  @override
+  String get onboardingFlowLifeDomainHealth => '健康';
+
+  @override
+  String get onboardingFlowLifeDomainFinance => '财务';
+
+  @override
+  String get onboardingFlowLifeDomainEducation => '学习';
+
+  @override
+  String get onboardingFlowLifeDomainRelationships => '人际关系';
+
+  @override
+  String get onboardingFlowLifeDomainMindset => '心态';
+
+  @override
+  String get onboardingFlowLifeDomainFreedom => '自由';
+
+  @override
+  String get onboardingFlowLifeVisionTitle => '长期愿景';
+
+  @override
+  String get onboardingFlowLifeVisionSubtitle => '添加不同时间跨度的目标。';
+
+  @override
+  String get onboardingFlowLifeAddGoal => '添加目标';
+
+  @override
+  String get onboardingFlowLifeGoalHorizonLabel => '期限';
+
+  @override
+  String get onboardingFlowLifeGoalTitleLabel => '标题';
+
+  @override
+  String get onboardingFlowLifeGoalTargetLabel => '可衡量的目标';
+
+  @override
+  String get onboardingFlowLifeGoalTargetHint => '例如：净资产 10 万美元';
+
+  @override
+  String get onboardingFlowCancel => '取消';
+
+  @override
+  String get onboardingFlowAdd => '添加';
+
+  @override
+  String get onboardingFlowLifeDirectionTitle => '战略方向';
+
+  @override
+  String get onboardingFlowLifeDirectionSubtitle => '今年什么在引导你的决策？';
+
+  @override
+  String get onboardingFlowLifePrimaryFocusLabel => '今年的主要重点';
+
+  @override
+  String get onboardingFlowLifePrimaryFocusHint => '例如：通过创业实现经济独立';
+
+  @override
+  String get onboardingFlowLifeChangeLabel => '必须改变的事';
+
+  @override
+  String get onboardingFlowLifeChangeHint => '例如：不再拖延深度工作时段';
+
+  @override
+  String get onboardingFlowLifeAlignmentTitle => '目标一致度规则';
+
+  @override
+  String get onboardingFlowLifeAlignmentSubtitle => '什么样的一天才算与目标一致？';
+
+  @override
+  String get onboardingFlowLifeAlignmentMinTask => '至少完成 1 项关键任务';
+
+  @override
+  String get onboardingFlowLifeAlignmentProductiveHours => '记录 3 小时以上的高效工作';
+
+  @override
+  String get onboardingFlowLifeAlignmentFollowRoutine => '遵循每日例行安排';
+
+  @override
+  String get onboardingFlowLifeAlignmentCustom => '自定义规则';
+
+  @override
+  String get onboardingFlowLifeFinishButton => '完成生活设置';
+
+  @override
+  String get onboardingFlowEducationAppBarTitle => '教育设置';
+
+  @override
+  String get onboardingFlowEducationFocusTitle => '当前重点';
+
+  @override
+  String get onboardingFlowEducationFocusSubtitle => '你目前最主要的教育或职业目标是什么？';
+
+  @override
+  String get onboardingFlowEducationFocusUniversity => '大学';
+
+  @override
+  String get onboardingFlowEducationFocusExam => '考试';
+
+  @override
+  String get onboardingFlowEducationFocusCareerSwitch => '转行';
+
+  @override
+  String get onboardingFlowEducationFocusSkillBuilding => '技能培养';
+
+  @override
+  String get onboardingFlowEducationInterestTagsLabel => '兴趣标签';
+
+  @override
+  String get onboardingFlowEducationWeeklyTarget => '每周目标';
+
+  @override
+  String get onboardingFlowEducationItemsTitle => '学习主题';
+
+  @override
+  String get onboardingFlowEducationItemsSubtitle => '添加你正在学习的课程、阅读的书籍或进行的项目。';
+
+  @override
+  String get onboardingFlowEducationAddItem => '添加主题';
+
+  @override
+  String get onboardingFlowEducationAddItemHint => '例如：微积分 101、Python 训练营';
+
+  @override
+  String get onboardingFlowEducationAvailabilityTitle => '每周可用时间';
+
+  @override
+  String get onboardingFlowEducationAvailabilitySubtitle => '哪些天可以学习？';
+
+  @override
+  String get onboardingFlowDayMonday => '星期一';
+
+  @override
+  String get onboardingFlowDayTuesday => '星期二';
+
+  @override
+  String get onboardingFlowDayWednesday => '星期三';
+
+  @override
+  String get onboardingFlowDayThursday => '星期四';
+
+  @override
+  String get onboardingFlowDayFriday => '星期五';
+
+  @override
+  String get onboardingFlowDaySaturday => '星期六';
+
+  @override
+  String get onboardingFlowDaySunday => '星期日';
+
+  @override
+  String get onboardingFlowEducationScheduleTitle => '日程构建器';
+
+  @override
+  String get onboardingFlowEducationScheduleSubtitle => '我们已将每周分钟数平均分配，可按需要调整。';
+
+  @override
+  String get onboardingFlowEducationScheduleEmpty => '尚未创建日程。';
+
+  @override
+  String get onboardingFlowEducationReviewTitle => '检查并创建';
+
+  @override
+  String get onboardingFlowEducationReviewSubtitle => '你的学习环境已准备就绪。';
+
+  @override
+  String get onboardingFlowEducationReviewFocusLabel => '重点';
+
+  @override
+  String get onboardingFlowEducationReviewActiveItems => '进行中的主题';
+
+  @override
+  String get onboardingFlowEducationFinishButton => '完成设置';
+
+  @override
+  String get onboardingFlowFinanceAssetValueLabel => '当前价值（\$）';
+
+  @override
+  String get templatesLibraryTitle => '模板库';
+
+  @override
+  String templatesLibraryDomainHeader(Object domain) {
+    return '模板 · $domain';
+  }
+
+  @override
+  String get templatesScratchRoutine => '从零创建例行事项';
+
+  @override
+  String get templatesReadyHeading => '现成模板';
+
+  @override
+  String get templatesRecommendCta => '不知道从哪里开始？让我推荐一个有科学依据的起点。';
+
+  @override
+  String get templatesSearchHint => '搜索模板…';
+
+  @override
+  String get templatesDomainAll => '全部';
+
+  @override
+  String get templatesNoMatch => '没有匹配的模板';
+
+  @override
+  String get templatesNotFoundTitle => '未找到模板';
+
+  @override
+  String get templatesNotFoundHeading => '此模板不存在';
+
+  @override
+  String templatesIdLabel(Object id) {
+    return 'ID：$id';
+  }
+
+  @override
+  String get templatesSectionDescription => '说明';
+
+  @override
+  String get templatesSectionWhy => '为什么选它？';
+
+  @override
+  String get templatesSectionContents => '内容';
+
+  @override
+  String get templatesSectionEvidence => '科学依据';
+
+  @override
+  String get templatesUseCta => '使用此模板';
+
+  @override
+  String get templatesCustomizeFirst => '先自定义';
+
+  @override
+  String get templatesStartStepByStep => '逐步开始';
+
+  @override
+  String templatesSaveFailed(Object error) {
+    return '无法保存例行事项：$error';
+  }
+
+  @override
+  String templatesAddedToList(Object title) {
+    return '✓ “$title”已添加到例行事项列表';
+  }
+
+  @override
+  String get templatesPlayerTitle => '逐步进行';
+
+  @override
+  String get templatesNoSteps => '此模板没有步骤';
+
+  @override
+  String templatesPlayerProgress(Object title, Object current, Object total) {
+    return '$title · $current/$total';
+  }
+
+  @override
+  String templatesStepNumber(Object number) {
+    return '第 $number 步';
+  }
+
+  @override
+  String get templatesBack => '返回';
+
+  @override
+  String get templatesFinishAddRoutine => '完成并添加到例行事项';
+
+  @override
+  String get templatesNextStep => '下一步';
+
+  @override
+  String templatesAddFailed(Object error) {
+    return '无法添加：$error';
+  }
+
+  @override
+  String get templatesUniversalTitle => '书库';
+
+  @override
+  String get templatesUniversalSearchHint => '搜索模板、面板、方案…';
+
+  @override
+  String get templatesUniversalEmptyCategory => '此分类暂无内容';
+
+  @override
+  String get categoriesTitle => '分类';
+
+  @override
+  String get categoriesArchive => '归档';
+
+  @override
+  String get categoriesEmptyTitle => '暂无分类';
+
+  @override
+  String get categoriesEmptyMessage => '添加第一个分类以开始。';
+
+  @override
+  String get categoriesSearchHint => '搜索分类';
+
+  @override
+  String get categoriesNoMatchTitle => '没有匹配项';
+
+  @override
+  String get categoriesNoMatchMessage => '请尝试其他搜索词。';
+
+  @override
+  String get categoriesInactive => '未启用';
+
+  @override
+  String get categoriesBuiltIn => '内置';
+
+  @override
+  String get categoriesUnarchived => '分类已取消归档';
+
+  @override
+  String get categoriesArchived => '分类已归档';
+
+  @override
+  String get categoriesActionFailed => '操作失败';
+
+  @override
+  String get categoriesLoadFailedTitle => '无法加载分类';
+
+  @override
+  String get categoriesTryAgain => '请重试。';
+
+  @override
+  String get categoriesNewCategory => '新建分类';
+
+  @override
+  String get categoriesFieldTitle => '标题';
+
+  @override
+  String get categoriesFieldType => '类型';
+
+  @override
+  String get categoriesTypeBoolean => '布尔值（完成 / 未完成）';
+
+  @override
+  String get categoriesTypeNumeric => '数值（kg、分钟、₺、次数）';
+
+  @override
+  String get categoriesTypeText => '文本';
+
+  @override
+  String get categoriesTypeScale => '量表（1–10、0–5）';
+
+  @override
+  String get categoriesFieldUnit => '单位';
+
+  @override
+  String get categoriesFieldMin => '最低';
+
+  @override
+  String get categoriesFieldMax => '最高';
+
+  @override
+  String get categoriesFieldColor => '颜色';
+
+  @override
+  String get categoriesFieldIcon => '图标';
+
+  @override
+  String get categoriesCancel => '取消';
+
+  @override
+  String get categoriesCreate => '创建';
+
+  @override
+  String get categoriesNameRequired => '请填写名称';
+
+  @override
+  String get categoriesNameTaken => '名称已被使用';
+
+  @override
+  String get categoriesCreated => '分类已创建';
+
+  @override
+  String get categoriesCreateFailed => '无法创建分类';
+
+  @override
+  String get categoriesTypeShortBoolean => '布尔值';
+
+  @override
+  String get categoriesTypeShortScale => '量表';
+
+  @override
+  String get categoriesTypeShortNumeric => '数值';
+
+  @override
+  String get categoriesDetailFallback => '分类';
+
+  @override
+  String get categoriesNotFound => '未找到分类';
+
+  @override
+  String categoriesDetailHeader(Object title) {
+    return '分类 · $title';
+  }
+
+  @override
+  String get categoriesSectionDetails => '详情';
+
+  @override
+  String get categoriesActive => '进行中';
+
+  @override
+  String get categoriesSave => '保存';
+
+  @override
+  String get categoriesSectionLogs => '记录条目';
+
+  @override
+  String get categoriesNoEntries => '暂无条目。';
+
+  @override
+  String get categoriesSectionPlans => '计划';
+
+  @override
+  String get categoriesAddPlan => '添加计划';
+
+  @override
+  String get categoriesNoPlans => '暂无计划。';
+
+  @override
+  String get categoriesYes => '是';
+
+  @override
+  String get categoriesNo => '否';
+
+  @override
+  String categoriesSourceLabel(Object source) {
+    return '来源：$source';
+  }
+
+  @override
+  String get categoriesFilterAll => '全部';
+
+  @override
+  String get categoriesCadenceDaily => '每日';
+
+  @override
+  String get categoriesCadenceWeekly => '每周';
+
+  @override
+  String get categoriesCadenceMonthly => '每月';
+
+  @override
+  String get categoriesCadenceYearly => '每年';
+
+  @override
+  String get categoriesFilterWithNotes => '含备注';
+
+  @override
+  String get categoriesFilterRecent => '最近';
+
+  @override
+  String get categoriesFilter7d => '7 天';
+
+  @override
+  String get categoriesFilter30d => '30 天';
+
+  @override
+  String get categoriesFilter90d => '90 天';
+
+  @override
+  String get categoriesSummaryCount => '条目';
+
+  @override
+  String get categoriesSummaryTotal => '总计';
+
+  @override
+  String get categoriesSummaryAvg => '平均';
+
+  @override
+  String get categoriesNewEntry => '新建条目';
+
+  @override
+  String get categoriesEditEntry => '编辑条目';
+
+  @override
+  String get categoriesPickDate => '选择日期';
+
+  @override
+  String get categoriesCompleted => '已完成';
+
+  @override
+  String get categoriesFieldNote => '备注';
+
+  @override
+  String get categoriesFieldSource => '来源';
+
+  @override
+  String get categoriesDeleteConfirmTitle => '删除分类？';
+
+  @override
+  String get categoriesDeleteConfirmBody => '此分类下的全部条目将被删除。';
+
+  @override
+  String get categoriesDelete => '删除';
+
+  @override
+  String get categoriesNewPlan => '新建计划';
+
+  @override
+  String get categoriesEditPlan => '编辑计划';
+
+  @override
+  String get categoriesFieldCadence => '频率';
+
+  @override
+  String get categoriesFieldDetailOptional => '详情（可选）';
+
+  @override
+  String get categoriesDeletePlanTitle => '删除计划？';
+
+  @override
+  String get categoriesDeletePlanBody => '此计划将被永久删除。';
+
+  @override
+  String onboardingStepOf(Object step, Object total) {
+    return '第 $step / $total 步';
+  }
+
+  @override
+  String get onboardingBack => '返回';
+
+  @override
+  String get onboardingContinue => '继续';
+
+  @override
+  String get onboardingInitialize => '初始化 LifeOS';
+
+  @override
+  String get onboardingOptionalSuffix => '（可选）';
+
+  @override
+  String get onboardingStepActorTitle => '主角';
+
+  @override
+  String get onboardingStepActorSubtitle => '你的身体指标是 LifeOS 计算各项指标的基础。';
+
+  @override
+  String get onboardingGenderLabel => '性别';
+
+  @override
+  String get onboardingGenderMale => '男';
+
+  @override
+  String get onboardingGenderFemale => '女';
+
+  @override
+  String get onboardingAgeLabel => '年龄';
+
+  @override
+  String get onboardingUnitYears => '岁';
+
+  @override
+  String get onboardingHeightLabel => '身高';
+
+  @override
+  String get onboardingUnitCm => 'cm';
+
+  @override
+  String get onboardingUnitFt => 'ft';
+
+  @override
+  String get onboardingWeightLabel => '体重';
+
+  @override
+  String get onboardingUnitKg => 'kg';
+
+  @override
+  String get onboardingUnitLb => 'lb';
+
+  @override
+  String get onboardingStepEngineTitle => '引擎';
+
+  @override
+  String get onboardingStepEngineSubtitle =>
+      '现患疾病、药物和补充剂，用于让 AI 建议更安全、更符合个人情况。';
+
+  @override
+  String get onboardingConditionsLabel => '疾病';
+
+  @override
+  String get onboardingConditionsHint => '例如：哮喘、高血压';
+
+  @override
+  String get onboardingMedicationsLabel => '正在使用的药物';
+
+  @override
+  String get onboardingMedicationNamePlaceholder => '药物名称';
+
+  @override
+  String get onboardingMedicationDosePlaceholder => '剂量（例如：10 mg）';
+
+  @override
+  String get onboardingMedicationFreqPlaceholder => '频率（例如：每天 1 次）';
+
+  @override
+  String get onboardingSupplementsLabel => '补充剂';
+
+  @override
+  String get onboardingSupplementNamePlaceholder => '补充剂名称';
+
+  @override
+  String get onboardingSupplementDosePlaceholder => '剂量（例如：1000 IU）';
+
+  @override
+  String get onboardingSupplementFreqPlaceholder => '频率（例如：每天）';
+
+  @override
+  String get onboardingAllergiesLabel => '过敏';
+
+  @override
+  String get onboardingAllergiesHint => '例如：花生、青霉素';
+
+  @override
+  String get onboardingStepMotionTitle => '运动';
+
+  @override
+  String get onboardingStepMotionSubtitle => '设定活动基线，以及能稳定训练的日期。';
+
+  @override
+  String get onboardingActivityLevelLabel => '活动水平';
+
+  @override
+  String get onboardingActivitySedentary => '久坐';
+
+  @override
+  String get onboardingActivitySedentaryDesc => '办公工作，大部分时间坐着。';
+
+  @override
+  String get onboardingActivityLight => '轻度活跃';
+
+  @override
+  String get onboardingActivityLightDesc => '每周 1–3 次轻度运动。';
+
+  @override
+  String get onboardingActivityModerate => '中度活跃';
+
+  @override
+  String get onboardingActivityModerateDesc => '每周 3–5 次中等强度运动。';
+
+  @override
+  String get onboardingActivityVery => '高度活跃';
+
+  @override
+  String get onboardingActivityVeryDesc => '每周 6 次以上高强度运动。';
+
+  @override
+  String get onboardingActivitySuper => '极度活跃';
+
+  @override
+  String get onboardingActivitySuperDesc => '运动员 / 体力工作者。';
+
+  @override
+  String get onboardingWorkoutDaysLabel => '训练日期';
+
+  @override
+  String get onboardingDayMon => '一';
+
+  @override
+  String get onboardingDayTue => '二';
+
+  @override
+  String get onboardingDayWed => '三';
+
+  @override
+  String get onboardingDayThu => '四';
+
+  @override
+  String get onboardingDayFri => '五';
+
+  @override
+  String get onboardingDaySat => '六';
+
+  @override
+  String get onboardingDaySun => '日';
+
+  @override
+  String get onboardingStepRechargeTitle => '充电';
+
+  @override
+  String get onboardingStepRechargeSubtitle => '优质睡眠是其他所有指标的基础。';
+
+  @override
+  String get onboardingSleepTargetLabel => '目标睡眠时长';
+
+  @override
+  String get onboardingUnitHours => '小时';
+
+  @override
+  String get onboardingScheduleLabel => '日程';
+
+  @override
+  String get onboardingBedtimeLabel => '就寝时间';
+
+  @override
+  String get onboardingWakeUpLabel => '起床';
+
+  @override
+  String get onboardingStepNorthStarTitle => '北极星';
+
+  @override
+  String get onboardingStepNorthStarSubtitle => '选择方向，剩下的交给我们计算。';
+
+  @override
+  String get onboardingGoalLose => '减重';
+
+  @override
+  String get onboardingGoalLoseDesc => '持续热量缺口，同时保留瘦体重。';
+
+  @override
+  String get onboardingGoalMaintain => '保持';
+
+  @override
+  String get onboardingGoalMaintainDesc => '保持体重稳定，关注表现和恢复。';
+
+  @override
+  String get onboardingGoalGain => '增重';
+
+  @override
+  String get onboardingGoalGainDesc => '通过热量盈余促进肌肉增长。';
+
+  @override
+  String get onboardingDailyFuelLabel => '你的每日能量';
+
+  @override
+  String onboardingDailyCalories(Object calories) {
+    return '$calories kcal';
+  }
+
+  @override
+  String get onboardingBmrLabel => 'BMR';
+
+  @override
+  String get onboardingTdeeLabel => 'TDEE';
+
+  @override
+  String get onboardingProteinLabel => '蛋白质';
+
+  @override
+  String onboardingProteinGrams(Object grams) {
+    return '$grams g';
+  }
+
+  @override
+  String get resetPasswordTitle => '设置新密码';
+
+  @override
+  String get resetPasswordBody => '为你的账户输入新密码。';
+
+  @override
+  String get resetPasswordSubmit => '更新密码';
+
+  @override
+  String get resetPasswordSuccess => '密码已更新。';
+
+  @override
+  String get resetPasswordFailed => '无法更新密码，请重试。';
+
+  @override
+  String get authErrorOffline => '你处于离线状态，请检查网络后重试。';
+
+  @override
+  String get authErrorRateLimited => '尝试次数过多，请稍后重试。';
+
+  @override
+  String get authErrorEmailUnconfirmed => '请先确认邮箱再登录。';
+
+  @override
+  String get authErrorRecoveryExpired => '此重置链接已过期或已使用，请申请新链接。';
+
+  @override
+  String get authErrorSessionExpired => '会话已过期，请重新登录。';
+
+  @override
+  String get authErrorSessionChanged => '会话已更改，请打开新的重置链接以继续。';
+
+  @override
+  String get authErrorUnavailable => '无法完成此请求，请重试。';
+
+  @override
+  String get onb2HeroTitle => '洞察你整个生活的 AI。';
+
+  @override
+  String get onb2HeroQuote => '本地记录，可选云端同步。';
+
+  @override
+  String get onb2Proof1T => '本地记录';
+
+  @override
+  String get onb2Proof1D => '在设备上保存每日记录。云同步为可选功能。';
+
+  @override
+  String get onb2Proof2T => '无需账户';
+
+  @override
+  String get onb2Proof2D => '无需邮箱，从第一秒起即可完整使用。';
+
+  @override
+  String get onb2Proof3T => '经你批准的 AI';
+
+  @override
+  String get onb2Proof3D => '在线 AI 可用时，在发送前检查准确文本及具名提供方。';
+
+  @override
+  String get onb2Disclaimer => 'LifeOS 不是医疗应用，不进行诊断或治疗。展示的模式仅为相关性，不代表因果关系。';
+
+  @override
+  String get onb2DisclaimerAck => '明白了';
+
+  @override
+  String get onb2Start => '开始使用';
+
+  @override
+  String get onboardingPhoneEnough => '无需智能手表，LifeOS 可通过手机数据和手动记录完整运行。';
+
+  @override
+  String get onboardingAhaExampleTag => '洞察示例';
+
+  @override
+  String get onboardingAhaExampleInsight => '在你睡眠不足 6 小时的那些周里，支出会增加 23%。';
+
+  @override
+  String get onboardingAhaExampleSubtitle =>
+      'LifeOS 会在你选择记录的数据中寻找关联。这只是说明性示例，并非预测；发现模式需要足够的重叠数据，无法保证一定发现。';
+
+  @override
+  String get onb2IntentTitle => '你现在最想改善什么？';
+
+  @override
+  String get onb2IntentSub => '选择一项，你的数字分身从这里开始。之后随时可更改。';
+
+  @override
+  String get onb2IntentSleep => '改善睡眠';
+
+  @override
+  String get onb2IntentSleepD => '节律 + 休息';
+
+  @override
+  String get onb2IntentEnergy => '更多精力';
+
+  @override
+  String get onb2IntentEnergyD => '运动 + 营养';
+
+  @override
+  String get onb2IntentMoney => '掌控财务';
+
+  @override
+  String get onb2IntentMoneyD => '预算 + 储蓄';
+
+  @override
+  String get onb2IntentFocus => '专注与学习';
+
+  @override
+  String get onb2IntentFocusD => '深度工作';
+
+  @override
+  String get onb2IntentHabit => '坚持习惯';
+
+  @override
+  String get onb2IntentHabitD => '例行事项 + 连续记录';
+
+  @override
+  String get onb2IntentBalance => '整体平衡';
+
+  @override
+  String get onb2IntentBalanceD => '各方面兼顾';
+
+  @override
+  String get onb2SkipForNow => '暂时跳过';
+
+  @override
+  String get onb2Continue => '继续';
+
+  @override
+  String get onb2ContextTitle => '几个简单的问题。';
+
+  @override
+  String get onb2ContextSub => '复杂信息（药物、身体指标）留到首次使用相关功能时再填写。';
+
+  @override
+  String get onb2BedtimeQ => '你通常几点睡觉？';
+
+  @override
+  String get onb2BedBefore22 => '22:00 之前';
+
+  @override
+  String get onb2BedAfter01 => '01:00 之后';
+
+  @override
+  String get onb2WakeQ => '目标起床时间？';
+
+  @override
+  String get onb2WakeVariable => '不固定';
+
+  @override
+  String get onb2SleepTargetLabel => '目标睡眠';
+
+  @override
+  String get onb2SkipStep => '跳过';
+
+  @override
+  String get onb2TwinForming => '你的数字分身正在形成。';
+
+  @override
+  String get onb2TwinFormingSub => '根据你的选择，编织一个切实的起点。';
+
+  @override
+  String get onb2SeedRoutineSub => '3 个步骤 · 每天';
+
+  @override
+  String get onb2SeedTrackingT => '追踪已就绪';
+
+  @override
+  String get onb2SeedTrackingD => '快速添加和手动记录';
+
+  @override
+  String get onb2SeedInsightT => '首个洞察目标';
+
+  @override
+  String get onb2SeedInsightD => '用 5 天的数据发现首个模式';
+
+  @override
+  String get onb2Ready => '就绪';
+
+  @override
+  String get onb2RoutineSleep => '晚间放松';
+
+  @override
+  String get onb2RoutineEnergy => '晨间活力例行安排';
+
+  @override
+  String get onb2RoutineMoney => '晚间支出记录';
+
+  @override
+  String get onb2RoutineFocus => '深度专注时段';
+
+  @override
+  String get onb2RoutineHabit => '每日锚点例行安排';
+
+  @override
+  String get onb2RoutineBalance => '晚间平衡例行安排';
+
+  @override
+  String get onb2FirstTouchTitle => '今天，只需点一下。';
+
+  @override
+  String get onb2FirstTouchSub => '记录饮水，你的数字分身从这里开始学习。';
+
+  @override
+  String get onb2WaterCup => '一杯水';
+
+  @override
+  String get onb2WaterHint => '边喝边记录 · 目标 2.5 L';
+
+  @override
+  String get onb2FirstLogCelebrate => '点按“继续”时将保存所选的量。';
+
+  @override
+  String get onb2WaterRecorded => '此数量已记录，继续不会重复添加。';
+
+  @override
+  String get onb2DoLater => '稍后再做';
+
+  @override
+  String get onb2NotifTitle => '想为晚间例行事项设置提醒吗？';
+
+  @override
+  String get onb2NotifSub => '用导师的语气，每天最多 1 次，随时可关闭。';
+
+  @override
+  String get onb2NotifPreviewApp => 'LifeOS · 导师';
+
+  @override
+  String get onb2NotifPreviewBody => '“晚间放松时间快到了，准备结束今天了吗？”';
+
+  @override
+  String get onb2NotifFootnote => '没有骚扰，仅在例行事项的时间温柔提醒一次。';
+
+  @override
+  String get privacyHookPermissionMicro => '提醒在设备上安排，相关信息不会离开设备。';
+
+  @override
+  String get onb2NotifDecline => '暂时不用';
+
+  @override
+  String get onb2NotifAccept => '提醒我';
+
+  @override
+  String get onb2PaywallTitle => '三个领域，一个应用？';
+
+  @override
+  String get onb2PaywallSub => '健康、财务与学习汇聚一处。从免费版开始，探索 Premium 选项。';
+
+  @override
+  String get onb2FreeFeatures => '5 大领域 · 快速添加 · 每周摘要 · 5 项进行中的例行事项';
+
+  @override
+  String get onb2ProFeatures => '更多例行事项 · 可用时选择在线 AI，每次请求前批准文本 · 跨领域模式 · 月度摘要';
+
+  @override
+  String get onb2ContinueFree => '继续使用免费版';
+
+  @override
+  String get onb2TryPro => '探索 Premium';
+
+  @override
+  String get todayNowKickerRoutine => '现在 · 例行事项';
+
+  @override
+  String get todayNowKickerBreak => '现在 · 深呼吸';
+
+  @override
+  String get todayNowKickerEvening => '现在 · 一天结束';
+
+  @override
+  String get todayNowMoodSub => '午间记录 · 10 秒';
+
+  @override
+  String get todayNowEveningTitle => '用 5 分钟讲述今天。';
+
+  @override
+  String get todayNowEveningSub => 'Z-Report · 语音或文字';
+
+  @override
+  String get todayNowStartZ => '开始 Z-Report';
+
+  @override
+  String get todayNowTomorrow => '明天';
+
+  @override
+  String get todayNowComplete => '完成';
+
+  @override
+  String get todayNowSnooze => '稍后';
+
+  @override
+  String get todayNowAllDone => '今天全部完成，看看领域脉动吧。';
+
+  @override
+  String get todayNowTodayTag => '今天';
+
+  @override
+  String get todaySectionPulse => '领域脉动';
+
+  @override
+  String get todayArchiveRow => '归档——过去的日子';
+
+  @override
+  String get pw2Hero => '健康、财务与学习，一个数字分身。';
+
+  @override
+  String get pw2HeroSub => '免费版将继续提供。Premium 增加分析和连接功能。';
+
+  @override
+  String get pw2TableTitle => '如实对比';
+
+  @override
+  String get pw2RowDomains => '5 大领域基础追踪';
+
+  @override
+  String get pw2RowQuickAdd => '快速添加';
+
+  @override
+  String get pw2RowWeekly => '每周摘要';
+
+  @override
+  String get pw2RowRoutines => '进行中的例行事项';
+
+  @override
+  String get pw2RowTrackers => '自定义追踪器';
+
+  @override
+  String get pw2RowAiJournal => '可用时选择在线 AI 日记分析';
+
+  @override
+  String get pw2RowCross => '跨领域相关性';
+
+  @override
+  String get pw2RowHealth => 'HealthKit / Health Connect';
+
+  @override
+  String get pw2RowMonthly => '每月摘要';
+
+  @override
+  String get pw2RowVoiceZ => '语音 Z-Report';
+
+  @override
+  String get pw2RowAnalytics => '高级分析';
+
+  @override
+  String get pw2RowSync => '跨设备同步追踪器';
+
+  @override
+  String get pw2RowExport => '数据导出';
+
+  @override
+  String get pw2TrialTitle => '14 天试用 · 各阶段说明';
+
+  @override
+  String get pw2TrialNoSurprise => '没有意外，日期清晰。';
+
+  @override
+  String get pw2TrialN1T => '今天 · 完整访问';
+
+  @override
+  String pw2TrialN1D(Object date) {
+    return '$date · 全部 Pro 功能';
+  }
+
+  @override
+  String get pw2TrialN2T => '第 12 天 · 仍然免费';
+
+  @override
+  String pw2TrialN2D(Object date) {
+    return '$date · 还剩 2 天，可随时在商店取消';
+  }
+
+  @override
+  String get pw2TrialN3T => '第 14 天 · 开始计费';
+
+  @override
+  String pw2TrialN3D(Object date) {
+    return '$date · 若未取消，商店将扣费';
+  }
+
+  @override
+  String get pw2TrialCta => '免费试用 14 天';
+
+  @override
+  String get pw2OfferConfirmationNote => '确认前，商店会显示价格、计费条款及你可享用的优惠。';
+
+  @override
+  String get pw2GoPro => '升级至 Premium';
+
+  @override
+  String get pw2GoPlus => '升级至 Plus';
+
+  @override
+  String pw2PriceCaption(Object price) {
+    return '$price/月 · 自动续订 · 随时可取消';
+  }
+
+  @override
+  String pw2PriceCaptionYearly(Object price) {
+    return '$price/年 · 自动续订 · 随时可取消';
+  }
+
+  @override
+  String get pw2PeriodMonthly => '每月';
+
+  @override
+  String get pw2PeriodYearly => '每年';
+
+  @override
+  String pw2YearlySavings(Object percent) {
+    return '节省 $percent%';
+  }
+
+  @override
+  String get pw2YearlyTrialNote => '免费试用适用于月度方案，年度方案将立即开始。';
+
+  @override
+  String get pw2NoTrialNote => '此产品不提供试用，但免费版始终完整且不限量。你可以先试用免费版。';
+
+  @override
+  String get pw2StoreFailMsg => '无法连接商店，价格未加载，请检查网络。';
+
+  @override
+  String get pw2CtaWaitsPrice => '价格加载后启用';
+
+  @override
+  String get pw2FreeWorks => '即使价格加载失败，免费版也始终可以完整使用。';
+
+  @override
+  String get pw2FreePrice => '₺0';
+
+  @override
+  String get privacyHook5 => '你的方案不会自动启用云同步。可选连接需在设置中单独管理。';
+
+  @override
+  String get paywallFreeTierPromise => '免费版不会突然被取消，今天免费的功能将继续免费。';
+
+  @override
+  String get twinStateEmpty => '我们刚认识。你提供的记录越多，我就越清晰。';
+
+  @override
+  String get twinStateSparse => '我正在逐渐成形，再给我几天。';
+
+  @override
+  String get twinStateRich => '现在我很了解你了，有什么想问的吗？';
+
+  @override
+  String get twinStateDormant => '我在这里等你，准备好了再回来。';
+
+  @override
+  String get twinLabel => '你的数字分身';
+
+  @override
+  String get healthConnectTitle => '连接健康数据';
+
+  @override
+  String healthConnectBody(String source) {
+    return '从 $source 读取你允许的步数、睡眠、心率和训练数据。可在设备健康设置中控制访问权限。';
+  }
+
+  @override
+  String get healthConnectCta => '连接';
+
+  @override
+  String get healthConnectConnected => '已连接';
+
+  @override
+  String get healthConnectAppleRequestCompleted => '访问请求已完成';
+
+  @override
+  String get healthConnectAppleReadAccessHint =>
+      '请在 Apple Health 中管理读取权限。LifeOS 无法检查你允许了哪些数据类型。';
+
+  @override
+  String get healthConnectSyncNow => '立即同步';
+
+  @override
+  String get healthConnectSyncing => '正在同步…';
+
+  @override
+  String healthConnectStepsToday(String steps) {
+    return '今天 $steps 步';
+  }
+
+  @override
+  String get healthConnectDenied => '需要权限，请在设置中启用健康数据访问。';
+
+  @override
+  String get healthPhoneEnough => '没有可穿戴设备？LifeOS 仅使用手机也能完整运行。';
+
+  @override
+  String get privacyHook2 => '在一处追踪健康、习惯和例行事项。健康数据访问与云同步均为可选，功能可用性取决于设备和权限。';
+
+  @override
+  String get healthSourceApple => 'Apple Health';
+
+  @override
+  String get healthSourceAndroid => 'Health Connect';
+
+  @override
+  String get routinesTodayHealthTrackedTooltip => '已根据健康数据自动完成';
+
+  @override
+  String get healthCoachEmpty => '随着你记录数据，教练将在这里开始提供指导。';
+
+  @override
+  String get healthReadinessEmptyHint =>
+      '连接 Apple Health 或添加记录，你的准备状态评分与指标会根据真实数据在这里逐渐形成。';
+
+  @override
+  String get healthEmptyToday => '今天暂无条目，添加记录后会显示在这里。';
+
+  @override
+  String get healthEmptyWorkout => '尚未记录训练。';
+
+  @override
+  String get healthEmptyNutrition => '尚未记录餐食。';
+
+  @override
+  String get healthEmptySleep => '尚未记录睡眠。';
+
+  @override
+  String get healthEmptyMedication => '尚未记录药物或补充剂。';
+
+  @override
+  String get healthEmptyBloodwork => '尚未记录血液检查。';
+
+  @override
+  String healthPillMinutesKcal(Object kcal, Object minutes) {
+    return '$minutes 分钟 · $kcal kcal';
+  }
+
+  @override
+  String healthPillMacros(Object c, Object f, Object p) {
+    return '蛋白质 $p · 碳水 $c · 脂肪 $f';
+  }
+
+  @override
+  String healthPillSleepDuration(Object hours, Object minutes) {
+    return '睡眠 $hours 小时 $minutes 分钟';
+  }
+
+  @override
+  String get healthHubWorkoutLogTitle => '记录一次训练';
+
+  @override
+  String get healthHubWorkoutLogSub => '力量或有氧训练，记录时长和热量';
+
+  @override
+  String get healthHubNutritionLogTitle => '记录一餐';
+
+  @override
+  String get healthHubNutritionLogSub => '记录餐食热量和宏量营养素，不进行估算';
+
+  @override
+  String get healthEmptyMeasurementHistory => '尚未记录测量数据。';
+
+  @override
+  String get healthEmptyLogCta => '添加记录';
+
+  @override
+  String get chronicTitle => '慢性健康追踪';
+
+  @override
+  String get chronicIntro => '适合定期记录药物、测量或血液检查的人，让信息汇聚一处。';
+
+  @override
+  String chronicMedsCount(String count) {
+    return '正在使用的药物：$count';
+  }
+
+  @override
+  String get chronicEmptyMeds => '尚无正在使用的药物，点按添加。';
+
+  @override
+  String chronicMeasurementsLast(String date) {
+    return '最近测量：$date';
+  }
+
+  @override
+  String get chronicEmptyMeasurements => '尚无测量记录，点按添加。';
+
+  @override
+  String chronicBloodworkSummary(String count, String date) {
+    return '已记录 $count 组检查 · 最近：$date';
+  }
+
+  @override
+  String get chronicEmptyBloodwork => '尚无血液检查记录，点按添加第一组检查。';
+
+  @override
+  String get healthChronicRowTitle => '慢性健康追踪';
+
+  @override
+  String get healthChronicRowSub => '在一处追踪药物、测量和血液检查';
+
+  @override
+  String get educationMentorEmpty => '随着你记录学习，导师将在这里开始提供指导。';
+
+  @override
+  String get educationMentorRoleTag => '导师';
+
+  @override
+  String get educationHeroEmptyHint => '随着学习时间记录增加，这里会显示每周总计和每日明细。';
+
+  @override
+  String get educationEmptyToday => '今天尚无学习记录。';
+
+  @override
+  String get educationEmptyCourses => '你尚未添加课程。';
+
+  @override
+  String get educationEmptyBooks => '你尚未添加书籍。';
+
+  @override
+  String get educationEmptyPomodoro => '尚无番茄钟记录。';
+
+  @override
+  String get educationEmptyPlan => '尚无每周计划。';
+
+  @override
+  String get educationEmptyReview => '复盘需要至少几天的学习数据。';
+
+  @override
+  String get educationEmptyAddCta => '添加任务 / 模板';
+
+  @override
+  String get miscVehicleEmpty => '你还没有添加车辆。添加后，可在一处追踪燃油、保养和费用。';
+
+  @override
+  String get miscVehicleEmptyCta => '添加车辆';
+
+  @override
+  String get healthBloodworkEmpty => '尚未添加血液检查。输入检查结果后，这里会显示指标、参考范围和趋势。';
+
+  @override
+  String get healthVitalsEmptyMessage =>
+      '连接 Apple Health 或 Health Connect 后，或手动记录数据时，这里会显示生命体征。';
+
+  @override
+  String get healthBodyMeasurementsEmpty =>
+      '尚无身体测量数据。记录首次测量后，这里会显示体重、腰围、体脂和肌肉趋势。';
+
+  @override
+  String get weeklyEssenceEmpty => '目前还没有足够数据生成每周摘要。追踪心情、专注和习惯后，本周要点会显示在这里。';
+
+  @override
+  String get weeklyReflectionEmpty => '尚无反思。积累足够日记后，这里会显示每周摘要。';
+
+  @override
+  String get mealBreakfast => '早餐';
+
+  @override
+  String get mealLunch => '午餐';
+
+  @override
+  String get mealDinner => '晚餐';
+
+  @override
+  String get mealSnack => '加餐';
+
+  @override
+  String get mealPreWorkout => '训练前';
+
+  @override
+  String get mealPostWorkout => '训练后';
+
+  @override
+  String get healthLogWorkoutTitle => '记录训练';
+
+  @override
+  String get healthLogCardioTitle => '记录有氧运动';
+
+  @override
+  String get healthLogMealTitle => '记录餐食';
+
+  @override
+  String get healthLogVitalTitle => '记录测量';
+
+  @override
+  String get healthLogSheetSubtitle => '仅保存你输入的内容，不进行估算。';
+
+  @override
+  String get healthFieldName => '名称（可选）';
+
+  @override
+  String get healthFieldDurationMin => '时长（分钟）';
+
+  @override
+  String get healthFieldCaloriesKcal => '热量（kcal）';
+
+  @override
+  String get healthFieldActivityName => '活动';
+
+  @override
+  String get healthFieldDistanceKm => '距离（km，可选）';
+
+  @override
+  String get healthFieldProteinG => '蛋白质（g）';
+
+  @override
+  String get healthFieldCarbsG => '碳水化合物（g）';
+
+  @override
+  String get healthFieldFatG => '脂肪（g）';
+
+  @override
+  String get healthFieldValue => '数值';
+
+  @override
+  String get healthLogSave => '保存';
+
+  @override
+  String get healthLogPositiveNumber => '请输入大于 0 的数字';
+
+  @override
+  String get healthLogSavedSnack => '已保存';
+
+  @override
+  String get healthLogFailedSnack => '无法保存，未写入任何内容，请重试。';
+
+  @override
+  String get commonNotSavedSnack => '无法应用，未发生更改。请重试。';
+
+  @override
+  String get healthVitalRestingHr => '静息心率';
+
+  @override
+  String get healthVitalSystolic => '收缩压';
+
+  @override
+  String get healthVitalDiastolic => '舒张压';
+
+  @override
+  String get healthTrainingTypeHiit => 'HIIT';
+
+  @override
+  String get healthTrainingTypeMobility => '活动度';
+
+  @override
+  String get healthTrainingTypeOther => '其他';
+
+  @override
+  String healthTrainingSessionsCount(int count, int minutes) {
+    return '$count 次训练 · $minutes 分钟';
+  }
+
+  @override
+  String get healthBodyCompAllMeasurements => '全部测量';
+
+  @override
+  String healthBodyCompLatest(String date) {
+    return '最近：$date';
+  }
+
+  @override
+  String get healthStatWaist => '腰围';
+
+  @override
+  String healthMealsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 餐',
+      one: '1 餐',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weeklyRangeLabel(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String get weeklyPrevWeek => '上一周';
+
+  @override
+  String get weeklyNextWeek => '下一周';
+
+  @override
+  String get weeklyMetricSleep => '平均睡眠';
+
+  @override
+  String get weeklyMetricWater => '饮水';
+
+  @override
+  String get weeklyMetricFocus => '专注时间';
+
+  @override
+  String get monthlySummarySection => '月度摘要';
+
+  @override
+  String get weeklyMetricHabits => '习惯';
+
+  @override
+  String weeklyValueCompletions(int count) {
+    return '完成 $count 次';
+  }
+
+  @override
+  String get weeklyMetricRoutines => '例行事项完成情况';
+
+  @override
+  String get weeklyMetricAlignment => '目标一致度';
+
+  @override
+  String get weeklyMetricJournal => '日记条目';
+
+  @override
+  String weeklyValueHours(String hours) {
+    return '$hours 小时';
+  }
+
+  @override
+  String weeklyValueLiters(String liters) {
+    return '$liters L';
+  }
+
+  @override
+  String weeklyValuePercent(int pct) {
+    return '$pct%';
+  }
+
+  @override
+  String weeklyValueScore(int score) {
+    return '$score/100';
+  }
+
+  @override
+  String weeklyInsightRange(String start, String end) {
+    return '来自 $start – $end 的笔记';
+  }
+
+  @override
+  String get lifeFreedomEmptyMessage =>
+      '自由模拟器使用真实净资产和储蓄数据。在财务中添加资产及每月储蓄后，这里会显示预计何时实现财务自由。';
+
+  @override
+  String get lifeProjectMilestonesEmpty => '暂无里程碑。编辑此项目以添加目标。';
+
+  @override
+  String get lifeProjectResourcesEmpty => '暂无资源。为此项目添加预算、时间等资源。';
+
+  @override
+  String lifeProjectDeadline(String date) {
+    return '截止日期：$date';
+  }
+
+  @override
+  String get alignSuggestPushTask => '推进一项关键任务。';
+
+  @override
+  String get alignSuggestFixPhysical => '调整身体相关例行安排。';
+
+  @override
+  String get alignSuggestControlSpending => '控制支出。';
+
+  @override
+  String get alignSuggestLogGoals => '为长期目标记录一项进展。';
+
+  @override
+  String get alignSuggestImproveSleep => '改善睡眠质量。';
+
+  @override
+  String get alignSuggestSolidDiscipline => '今天的自律表现不错。';
+
+  @override
+  String get alignSuggestStartLogging => '今天记录一件事，评分从你实际记录的内容开始。';
+
+  @override
+  String get alignNoDataYet => '暂无数据';
+
+  @override
+  String lifeAlignmentScaleCaption(String score) {
+    return '1——偏离方向 · 10——完全一致 · 今天 $score';
+  }
+
+  @override
+  String get profileChronicDiabetes => '糖尿病';
+
+  @override
+  String get profileChronicHypertension => '高血压';
+
+  @override
+  String get profileChronicAsthma => '哮喘';
+
+  @override
+  String get profileChronicHeart => '心脏疾病';
+
+  @override
+  String get profileChronicThyroid => '甲状腺';
+
+  @override
+  String get profileChronicOther => '其他';
+
+  @override
+  String get profileFieldSelectPlaceholder => '选择…';
+
+  @override
+  String get backupTitle => '备份与恢复';
+
+  @override
+  String get backupLoadingTitle => '正在加载';
+
+  @override
+  String get backupLoadingMessage => '正在准备备份工具…';
+
+  @override
+  String get backupToolsUnavailable => '备份工具不可用';
+
+  @override
+  String get backupSectionBackup => '备份';
+
+  @override
+  String get backupPartialScopeNotice =>
+      '仅包含追踪器分类、追踪器条目、追踪器计划、日记条目和删除记录。不包含模块数据库及其他应用数据。这不是完整的 LifeOS 备份。';
+
+  @override
+  String get backupLocalFileNotice =>
+      '导出的 JSON 文件未加密。它保存在此设备的 LifeOS 内；此屏幕不会分享文件，也不会将其传输至 iCloud 或 Google Drive。卸载应用或丢失设备可能导致此副本丢失。';
+
+  @override
+  String get backupExportToFile => '将备份导出为文件';
+
+  @override
+  String backupExportedTo(String path) {
+    return '已导出至 $path';
+  }
+
+  @override
+  String backupLastExport(String path) {
+    return '上次导出：$path';
+  }
+
+  @override
+  String backupExportedAt(String dateTime) {
+    return '导出时间：$dateTime';
+  }
+
+  @override
+  String get backupSectionRestore => '恢复';
+
+  @override
+  String get backupRestoreMode => '恢复模式';
+
+  @override
+  String get backupModeReplace => '替换';
+
+  @override
+  String get backupModeMerge => '合并';
+
+  @override
+  String get backupMergeComingSoon => '合并功能即将推出。';
+
+  @override
+  String get backupFilePickerUnsupported => '暂不支持文件选择器';
+
+  @override
+  String get backupChooseFile => '选择备份文件';
+
+  @override
+  String get backupPasteFilePath => '粘贴文件路径';
+
+  @override
+  String get backupLoadPreview => '加载预览';
+
+  @override
+  String get backupReplaceWarning => '替换会覆盖本地数据。';
+
+  @override
+  String get backupRestoreButton => '恢复备份';
+
+  @override
+  String get backupPreviewTitle => '预览';
+
+  @override
+  String backupPreviewSchema(String version) {
+    return '结构版本：$version';
+  }
+
+  @override
+  String backupPreviewExportedAt(String date) {
+    return '导出时间：$date';
+  }
+
+  @override
+  String backupPreviewCategories(int count) {
+    return '分类：$count';
+  }
+
+  @override
+  String backupPreviewEntries(int count) {
+    return '条目：$count';
+  }
+
+  @override
+  String backupPreviewPlans(int count) {
+    return '计划：$count';
+  }
+
+  @override
+  String backupPreviewNotes(int count) {
+    return '日记条目：$count';
+  }
+
+  @override
+  String backupPreviewSkippedInvalid(int count) {
+    return '已跳过无效项：$count';
+  }
+
+  @override
+  String get backupRestoreDialogTitle => '恢复备份？';
+
+  @override
+  String get backupRestoreDialogBody => '这将替换本地数据，请确保有安全的备份。';
+
+  @override
+  String get backupCancel => '取消';
+
+  @override
+  String get backupRestoreConfirm => '恢复';
+
+  @override
+  String get backupRestoreCompleted => '恢复完成';
+
+  @override
+  String get privacyTitle => '隐私与数据';
+
+  @override
+  String get privacyYourDataTitle => '你的数据';
+
+  @override
+  String get privacyYourDataBody1 => 'LifeOS 主要将数据存储在你的设备上。';
+
+  @override
+  String get privacyYourDataBody2 => '条目、分类、计划和笔记通过应用存储保存在本地。';
+
+  @override
+  String get privacyYourDataBody3 =>
+      '可选同步、在线 AI、外部数据源和崩溃报告可依据各自的设置或批准，将数据发送给相关提供方。';
+
+  @override
+  String get privacySyncTitle => '同步（可选）';
+
+  @override
+  String get privacySyncBody1 => '如果为已登录账户启用云同步，支持的追踪器和条目将复制到该账户。';
+
+  @override
+  String get privacySyncBody2 => '同步并非完整备份。更新或删除可能替换各设备上的记录。';
+
+  @override
+  String get privacySyncBody3 => '无需启用同步也能使用 LifeOS。';
+
+  @override
+  String get privacyBackupTitle => '备份与导出';
+
+  @override
+  String get privacyBackupBody1 => '备份工具会导出备份屏幕所列的受支持数据。';
+
+  @override
+  String get privacyBackupBody2 => '备份屏幕会显示范围和文件保存位置。导出文件与云同步相互独立。';
+
+  @override
+  String get privacyBackupBody3 => '导出文件可能包含敏感信息。';
+
+  @override
+  String get privacyLogsTitle => '日志与诊断';
+
+  @override
+  String get privacyLogsBody1 => 'LifeOS 在设备上保留技术日志，以帮助诊断问题。';
+
+  @override
+  String get privacyLogsBody2 => '本地日志详细程度与发送崩溃报告是两个独立设置。';
+
+  @override
+  String get privacyDiagnosticsLogsLabel => '诊断日志';
+
+  @override
+  String get privacyVerbosityQuiet => '精简';
+
+  @override
+  String get privacyVerbosityNormal => '正常';
+
+  @override
+  String get privacyVerbosityVerbose => '详细';
+
+  @override
+  String get privacyVerbosityHelp => '精简模式仅记录警告和错误，详细模式会添加更多信息供支持排查。';
+
+  @override
+  String get privacyCrashReportsTitle => '崩溃报告';
+
+  @override
+  String get privacyCrashReportsBody =>
+      '在你明确启用前，不会发送崩溃报告。发送前会移除用户和邮箱字段，但可能保留技术错误背景。之后可再次关闭。';
+
+  @override
+  String get privacyCrashReportsToggle => '发送可选崩溃报告';
+
+  @override
+  String get privacyControlTitle => '你的控制权';
+
+  @override
+  String get privacyControlBody1 => '随时删除或归档数据';
+
+  @override
+  String get privacyControlBody2 => '导出或恢复数据';
+
+  @override
+  String get privacyControlBody3 => '关闭同步';
+
+  @override
+  String get privacyControlBody4 => '清除日志';
+
+  @override
+  String get privacyPolicyTitle => '隐私政策';
+
+  @override
+  String get privacyPolicyButton => '查看隐私政策';
+
+  @override
+  String get healthConnectAppleHealthDescription => '连接 Apple Health 以自动同步数据';
+
+  @override
+  String get healthConnectHealthConnectDescription =>
+      '连接 Google Health Connect 以自动同步数据';
+
+  @override
+  String healthConnectLastSync(String time) {
+    return '上次同步：$time';
+  }
+
+  @override
+  String get healthConnectDataPermissions => '数据权限';
+
+  @override
+  String healthConnectPermissionDenied(String metric) {
+    return '未获准访问$metric';
+  }
+
+  @override
+  String get healthConnectConflictResolutionTitle => '数据冲突处理';
+
+  @override
+  String get healthConnectConflictResolutionDescription => '同一指标同时存在手动和自动数据时：';
+
+  @override
+  String get healthConnectPreferAutomaticLabel => '优先自动数据（默认）';
+
+  @override
+  String get healthConnectPreferAutomaticDescription =>
+      '使用可穿戴设备 / API 数据，手动记录保留作参考。';
+
+  @override
+  String get healthConnectPreferManualLabel => '优先手动数据';
+
+  @override
+  String get healthConnectPreferManualDescription => '两者同时存在时，手动记录覆盖自动数据。';
+
+  @override
+  String get healthConnectPrivacyNote =>
+      '健康数据存储在设备本地，并在任何云同步前加密。我们绝不会与第三方共享你的健康数据。';
+
+  @override
+  String get healthConnectMetricSteps => '步数';
+
+  @override
+  String get healthConnectMetricWorkouts => '训练';
+
+  @override
+  String get healthConnectMetricActiveMinutes => '活动分钟数';
+
+  @override
+  String get healthConnectMetricSleepDuration => '睡眠时长';
+
+  @override
+  String get healthConnectMetricSleepStages => '睡眠阶段';
+
+  @override
+  String get healthConnectMetricRestingHeartRate => '静息心率';
+
+  @override
+  String get healthConnectMetricHrv => 'HRV（RMSSD）';
+
+  @override
+  String get healthConnectMetricSpo2 => 'SpO2';
+
+  @override
+  String get healthConnectMetricBloodPressure => '血压';
+
+  @override
+  String get quickAddTitle => '快速添加';
+
+  @override
+  String quickAddDateLabel(String date) {
+    return '日期：$date';
+  }
+
+  @override
+  String get quickAddEmptyTitle => '没有置顶分类';
+
+  @override
+  String get quickAddEmptyMessage => '将分类置顶以使用快速添加。';
+
+  @override
+  String get quickAddAddAllFilled => '添加全部已填项';
+
+  @override
+  String get quickAddNothingToAdd => '没有可添加内容';
+
+  @override
+  String quickAddAddedEntries(int count) {
+    return '已添加 $count 条记录';
+  }
+
+  @override
+  String get quickAddInvalidNumber => '无效数字';
+
+  @override
+  String get quickAddNoteTooltip => '备注';
+
+  @override
+  String get quickAddDone => '完成';
+
+  @override
+  String get quickAddTextLabel => '文本';
+
+  @override
+  String get quickAddValueLabel => '数值';
+
+  @override
+  String get quickAddNoteLabel => '备注';
+
+  @override
+  String quickAddAddedSingle(String title) {
+    return '已添加：$title';
+  }
+
+  @override
+  String get quickAddAddButton => '添加';
+
+  @override
+  String get quickAddUndo => '撤销';
+
+  @override
+  String get quickAddUndone => '已撤销';
+
+  @override
+  String get educationWeeklyReviewCoachEmpty => '随着学习记录增加，导师会根据数据开始提供个人建议。';
+
+  @override
+  String get healthScoreEmptyMessage =>
+      '准备状态评分根据真实健康数据计算。连接 Apple Health，或记录睡眠、活动、HRV 后，这里会显示评分。';
+
+  @override
+  String get healthScoreEmptyCta => '连接健康数据';
+
+  @override
+  String get financeDeleteConfirmTitle => '删除？';
+
+  @override
+  String get financeDeleteConfirmBody => '确定要删除此项吗？此操作无法撤销。';
+
+  @override
+  String get financeDeleteCancel => '取消';
+
+  @override
+  String get financeDeleteConfirm => '删除';
+
+  @override
+  String get healthStressHistoryEmpty => '暂无压力记录';
+
+  @override
+  String get healthTrainingEmpty => '暂无训练计划。添加第一个计划以开始。';
+
+  @override
+  String get healthTrainingNewProgram => '新建计划';
+
+  @override
+  String get healthTrainingEditProgram => '编辑计划';
+
+  @override
+  String get healthTrainingProgramName => '计划名称';
+
+  @override
+  String get healthTrainingTypeStrength => '力量';
+
+  @override
+  String get healthTrainingTypeCardio => '有氧运动';
+
+  @override
+  String get healthTrainingTypeStretch => '拉伸';
+
+  @override
+  String get healthTrainingTypeSport => '运动';
+
+  @override
+  String get healthTrainingWeeklyFrequency => '每周频次';
+
+  @override
+  String get healthTrainingDurationMin => '时长（分钟）';
+
+  @override
+  String get healthTrainingIntensityLow => '低';
+
+  @override
+  String get healthTrainingIntensityModerate => '中等';
+
+  @override
+  String get healthTrainingIntensityHigh => '高';
+
+  @override
+  String get healthTrainingNotes => '备注';
+
+  @override
+  String get healthTrainingActive => '进行中';
+
+  @override
+  String get healthTrainingCancel => '取消';
+
+  @override
+  String get healthTrainingSave => '保存';
+
+  @override
+  String get healthTrainingUnnamed => '未命名';
+
+  @override
+  String get healthTrainingPerWeekShort => '次/周';
+
+  @override
+  String get healthTrainingMinutesShort => '分钟';
+
+  @override
+  String get healthNutritionEmpty => '暂无饮食计划。添加第一个计划以开始。';
+
+  @override
+  String get healthNutritionAddPlan => '添加计划';
+
+  @override
+  String get healthNutritionNewPlan => '新建计划';
+
+  @override
+  String get healthNutritionEditPlan => '编辑计划';
+
+  @override
+  String get healthNutritionPlanName => '计划名称';
+
+  @override
+  String get healthNutritionTypeDaily => '每日';
+
+  @override
+  String get healthNutritionTypeWeekly => '每周';
+
+  @override
+  String get healthNutritionTargetCalories => '目标热量';
+
+  @override
+  String get healthNutritionProteinG => '蛋白质（g）';
+
+  @override
+  String get healthNutritionCarbsG => '碳水化合物（g）';
+
+  @override
+  String get healthNutritionFatsG => '脂肪（g）';
+
+  @override
+  String get healthNutritionMealsPerDay => '每日餐数';
+
+  @override
+  String healthNutritionMealsCount(int count) {
+    return '$count 餐';
+  }
+
+  @override
+  String get healthNutritionNotes => '备注';
+
+  @override
+  String get healthNutritionActive => '进行中';
+
+  @override
+  String get healthNutritionCancel => '取消';
+
+  @override
+  String get healthNutritionSave => '保存';
+
+  @override
+  String get healthNutritionUnnamed => '未命名';
+
+  @override
+  String get healthNutritionKcalShort => 'kcal';
+
+  @override
+  String get healthMedsEmpty => '暂无药物或补充剂。添加第一项以开始。';
+
+  @override
+  String get healthMedsAddItem => '添加药物 / 补充剂';
+
+  @override
+  String get healthMedsNewItem => '新建项目';
+
+  @override
+  String get healthMedsEditItem => '编辑项目';
+
+  @override
+  String get healthMedsName => '名称';
+
+  @override
+  String get healthMedsTypeMedication => '用药';
+
+  @override
+  String get healthMedsTypeSupplement => '补充剂';
+
+  @override
+  String get healthMedsDose => '剂量';
+
+  @override
+  String get healthMedsFrequencyDaily => '每日';
+
+  @override
+  String get healthMedsFrequencyWeekly => '每周';
+
+  @override
+  String get healthMedsNotes => '备注';
+
+  @override
+  String get healthMedsActive => '进行中';
+
+  @override
+  String get healthMedsCancel => '取消';
+
+  @override
+  String get healthMedsSave => '保存';
+
+  @override
+  String get healthMedsUnnamed => '未命名';
+
+  @override
+  String get healthRoutineEmpty => '暂无例行事项。添加第一项以开始。';
+
+  @override
+  String get healthRoutineAddRoutine => '添加例行事项';
+
+  @override
+  String get healthRoutineNewRoutine => '新建例行事项';
+
+  @override
+  String get healthRoutineEditRoutine => '编辑例行事项';
+
+  @override
+  String get healthRoutineName => '例行事项名称';
+
+  @override
+  String get healthRoutineTypeDaily => '每日';
+
+  @override
+  String get healthRoutineTypeWeekly => '每周';
+
+  @override
+  String get healthRoutineCategoryHealth => '健康';
+
+  @override
+  String get healthRoutineCategoryMindset => '心态';
+
+  @override
+  String get healthRoutineCategoryMobility => '活动度';
+
+  @override
+  String get healthRoutineCategoryRecovery => '恢复';
+
+  @override
+  String get healthRoutineNotes => '备注';
+
+  @override
+  String get healthRoutineReminder => '提醒';
+
+  @override
+  String get healthRoutineActive => '进行中';
+
+  @override
+  String get healthRoutineCancel => '取消';
+
+  @override
+  String get healthRoutineSave => '保存';
+
+  @override
+  String get healthRoutineUnnamed => '未命名';
+
+  @override
+  String get healthRecoveryScreenTitle => '恢复中心';
+
+  @override
+  String get healthRecoveryLogTooltip => '记录睡眠数据';
+
+  @override
+  String get healthRecoveryAasmDisclaimer =>
+      '睡眠评分基于 AASM 建议。HRV 和静息心率使用个人基线趋势，不使用统一阈值。';
+
+  @override
+  String get healthRecoveryEmpty => '暂无恢复数据。记录睡眠、HRV 或心率数据以查看恢复洞察。';
+
+  @override
+  String get healthRecoveryEmptyCta => '记录睡眠数据';
+
+  @override
+  String get healthRecoverySleepError => '加载睡眠数据时出错';
+
+  @override
+  String get healthRecoverySleepDurationTitle => '睡眠时长';
+
+  @override
+  String healthRecoverySevenDayAvg(String hours) {
+    return '7 天平均：$hours 小时';
+  }
+
+  @override
+  String get healthRecoveryMeetsAasm => '达到 AASM 建议';
+
+  @override
+  String get healthRecoveryBelowAasm => '低于 AASM 建议（7 小时以上）';
+
+  @override
+  String get healthRecoverySleepDebtTitle => '睡眠债（7 天）';
+
+  @override
+  String healthRecoverySleepDebtValue(String hours) {
+    return '比 AASM 目标少 $hours 小时';
+  }
+
+  @override
+  String get healthRecoveryHrvTitle => 'HRV（RMSSD）基线';
+
+  @override
+  String get healthRecoveryHrvNote => '个人 21 天基线，不使用统一阈值。';
+
+  @override
+  String get healthRecoveryRhrTitle => '静息心率基线';
+
+  @override
+  String get healthRecoveryRhrNote => '静息心率高于个人基线可能表示尚未完全恢复。';
+
+  @override
+  String get healthRecoveryUnitMs => 'ms';
+
+  @override
+  String get healthRecoveryUnitBpm => 'bpm';
+
+  @override
+  String healthRecoveryCurrentValue(String value, String unit) {
+    return '当前：$value $unit';
+  }
+
+  @override
+  String healthRecoveryBaselineValue(String value, String unit) {
+    return '基线：$value $unit';
+  }
+
+  @override
+  String get healthRecoveryReadinessTitle => '准备状态评分';
+
+  @override
+  String get healthStressScreenTitle => '压力与心理';
+
+  @override
+  String get healthStressLogTooltip => '记录压力数据';
+
+  @override
+  String get healthStressPss10Title => 'PSS-10 感知压力问卷';
+
+  @override
+  String healthStressPss10LatestScore(int score) {
+    return '最近评分：$score/40';
+  }
+
+  @override
+  String get healthStressPss10InterpretLow => '感知压力较低';
+
+  @override
+  String get healthStressPss10InterpretModerate => '感知压力中等';
+
+  @override
+  String get healthStressPss10InterpretHigh => '感知压力较高';
+
+  @override
+  String healthStressPss10Completed(String date) {
+    return '完成时间：$date';
+  }
+
+  @override
+  String get healthStressPss10NotTaken => '尚未记录 PSS-10 问卷。你可以用它追踪感知压力随时间的变化。';
+
+  @override
+  String get healthStressPss10Retake => '重新进行 PSS-10';
+
+  @override
+  String get healthStressPss10Take => '进行 PSS-10';
+
+  @override
+  String get healthStressPss10Citation => 'PSS-10 衡量自我报告的感知压力，不提供诊断或评分分界值。';
+
+  @override
+  String get healthStressDailyLogTitle => '每日压力记录';
+
+  @override
+  String healthStressDailySummary(int count, String average) {
+    return '本周：$count 条记录，$average';
+  }
+
+  @override
+  String get healthStressDailyHint => '每日快速输入（0–10）。PSS-10 不可用时使用。';
+
+  @override
+  String get healthStressLogToday => '记录今天的压力';
+
+  @override
+  String get healthStressBreathworkTitle => '呼吸练习与冥想';
+
+  @override
+  String healthStressBreathworkSessions(int count) {
+    return '本周 $count 次';
+  }
+
+  @override
+  String get healthStressBreathworkNote => '行为修正项：最多为压力评分增加 +5 分（上限）';
+
+  @override
+  String get healthStressMoodTitle => '心情与认知';
+
+  @override
+  String get healthStressMoodEmpty => '本时段暂无心情条目。可在“今天”屏幕记录心情。';
+
+  @override
+  String get healthStressMoodSummaryTitle => '心情摘要';
+
+  @override
+  String healthStressMoodCount(int count) {
+    return '本时段 $count 条心情记录';
+  }
+
+  @override
+  String get healthStressCorrelationTitle => '相关性洞察';
+
+  @override
+  String get healthStressCorrelationEmpty => '数据充足时，这里会显示压力、睡眠与 HRV 之间的相关性。';
+
+  @override
+  String get healthStressCorrelationNote => '相关性不代表因果关系，这些仅是观察到的模式。';
+
+  @override
+  String get healthPss10ResultTitle => '你的 PSS-10 评分';
+
+  @override
+  String get healthPss10InterpretLow => '感知压力较低';
+
+  @override
+  String get healthPss10InterpretModerate => '感知压力中等';
+
+  @override
+  String get healthPss10InterpretHigh => '感知压力较高';
+
+  @override
+  String get healthPss10ResultDisclaimer =>
+      '此评分反映你过去一个月的感知压力，并非临床诊断。如果压力显著，请考虑咨询医疗专业人员。';
+
+  @override
+  String get healthPss10Done => '完成';
+
+  @override
+  String get healthPss10Reference =>
+      'Reference: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
+
+  @override
+  String get healthPss10Heading => '感知压力量表（PSS-10）';
+
+  @override
+  String get healthPss10Instructions => '请为每个问题选择过去一个月中出现该感受或想法的频率。';
+
+  @override
+  String get healthPss10ReverseScored => '（反向计分）';
+
+  @override
+  String get healthPss10Submit => '提交';
+
+  @override
+  String healthPss10AnsweredCount(int count) {
+    return '已回答 $count/10';
+  }
+
+  @override
+  String get healthPss10OptionNever => '从不';
+
+  @override
+  String get healthPss10OptionAlmostNever => '几乎从不';
+
+  @override
+  String get healthPss10OptionSometimes => '有时';
+
+  @override
+  String get healthPss10OptionFairlyOften => '较常';
+
+  @override
+  String get healthPss10OptionVeryOften => '很常';
+
+  @override
+  String get healthPss10Question1 => '过去一个月中，你有多常因意外发生的事而感到不安？';
+
+  @override
+  String get healthPss10Question2 => '过去一个月中，你有多常觉得无法控制生活中的重要事情？';
+
+  @override
+  String get healthPss10Question3 => '过去一个月中，你有多常感到紧张和有压力？';
+
+  @override
+  String get healthPss10Question4 => '过去一个月中，你有多常对自己处理个人问题的能力感到有信心？';
+
+  @override
+  String get healthPss10Question5 => '过去一个月中，你有多常觉得事情正朝着对自己有利的方向发展？';
+
+  @override
+  String get healthPss10Question6 => '过去一个月中，你有多常觉得无法应付所有必须做的事情？';
+
+  @override
+  String get healthPss10Question7 => '过去一个月中，你有多常能够控制生活中的烦心事？';
+
+  @override
+  String get healthPss10Question8 => '过去一个月中，你有多常觉得一切尽在掌握之中？';
+
+  @override
+  String get healthPss10Question9 => '过去一个月中，你有多常因无法控制的事情而生气？';
+
+  @override
+  String get healthPss10Question10 => '过去一个月中，你有多常觉得困难堆积如山，无法克服？';
+
+  @override
+  String get healthTimelineMilestonesHeading => '健康里程碑';
+
+  @override
+  String get healthTimelineEmpty => '暂无里程碑。继续追踪以建立健康时间线。';
+
+  @override
+  String get healthTimelineLoadError => '加载时间线时出错';
+
+  @override
+  String get healthTimelinePreventiveTitle => '预防性筛查';
+
+  @override
+  String get healthTimelineDueOverdue => '到期 / 逾期';
+
+  @override
+  String get healthTimelineUpcoming => '即将到来';
+
+  @override
+  String get healthTimelinePreventiveDisclaimer => '一般健康提醒。个性化建议请咨询医疗服务提供者。';
+
+  @override
+  String get healthAnalyticsCorrelationTitle => '相关性矩阵';
+
+  @override
+  String get healthAnalyticsNeedsMoreData => '分析至少需要几周的数据';
+
+  @override
+  String get healthAnalyticsPerformanceTitle => '表现分析';
+
+  @override
+  String get healthAnalyticsNoPerformanceIssues => '未发现表现问题';
+
+  @override
+  String get healthAnalyticsDeficiencyTitle => '缺乏检测';
+
+  @override
+  String get healthAnalyticsNoDeficiencies => '未发现缺乏情况';
+
+  @override
+  String get healthAnalyticsInjuryTitle => '受伤预测';
+
+  @override
+  String get healthAnalyticsLoadError => '无法加载数据';
+
+  @override
+  String get healthFitnessLoadError => '无法加载数据';
+
+  @override
+  String get educationAnalyticsEmpty => '尚无学习活动。添加科目并记录学习后，这里会显示分析。';
+
+  @override
+  String get educationAnalyticsNoSubjects => '此范围内暂无学习记录。';
+
+  @override
+  String get educationAnalyticsError => '无法加载分析。';
+
+  @override
+  String get educationAnalyticsUnitHours => '小时';
+
+  @override
+  String get educationAnalyticsUnitDays => '天';
+
+  @override
+  String get trackersTitle => '追踪器';
+
+  @override
+  String get trackersAddTooltip => '添加追踪器';
+
+  @override
+  String get trackersSegmentActive => '进行中';
+
+  @override
+  String get trackersSegmentArchived => '已归档';
+
+  @override
+  String get trackersEmptyActive => '暂无追踪器。';
+
+  @override
+  String get trackersEmptyArchived => '没有已归档的追踪器。';
+
+  @override
+  String get trackersMenuEdit => '编辑';
+
+  @override
+  String get trackersMenuPin => '置顶';
+
+  @override
+  String get trackersMenuUnpin => '取消置顶';
+
+  @override
+  String get trackersMenuMoveUp => '上移置顶项';
+
+  @override
+  String get trackersMenuMoveDown => '下移置顶项';
+
+  @override
+  String get trackersMenuArchive => '归档';
+
+  @override
+  String get trackersMenuUnarchive => '取消归档';
+
+  @override
+  String get trackersMaxPinned => '最多置顶 6 项';
+
+  @override
+  String get trackersInvalidTarget => '无效目标值';
+
+  @override
+  String get trackersSheetNewTitle => '新建追踪器';
+
+  @override
+  String get trackersSheetEditTitle => '编辑追踪器';
+
+  @override
+  String get trackersFieldTitle => '标题';
+
+  @override
+  String get trackersFieldValueType => '数值类型';
+
+  @override
+  String get trackersFieldUnit => '单位（可选）';
+
+  @override
+  String get trackersFieldEnableTarget => '启用目标';
+
+  @override
+  String get trackersFieldTargetValue => '目标值';
+
+  @override
+  String get trackersFieldTargetDirection => '目标方向';
+
+  @override
+  String get trackersFieldAggregation => '汇总方式';
+
+  @override
+  String get trackersFieldScaleMin => '量表最小值';
+
+  @override
+  String get trackersFieldScaleMax => '量表最大值';
+
+  @override
+  String get trackersFieldIcon => '图标';
+
+  @override
+  String get trackersFieldColor => '颜色';
+
+  @override
+  String get trackersDirectionAtLeast => '至少';
+
+  @override
+  String get trackersDirectionAtMost => '至多';
+
+  @override
+  String get trackersDirectionExact => '恰好';
+
+  @override
+  String get trackersAggregationSum => '求和';
+
+  @override
+  String get trackersAggregationAverage => '平均';
+
+  @override
+  String get trackersAggregationLast => '最后一项';
+
+  @override
+  String get trackersButtonCancel => '取消';
+
+  @override
+  String get trackersButtonSave => '保存';
+
+  @override
+  String get trackersTypeBoolean => '布尔值';
+
+  @override
+  String get trackersTypeText => '文本';
+
+  @override
+  String get trackersTypeScale => '量表';
+
+  @override
+  String get trackersTypeNumeric => '数值';
+
+  @override
+  String trackersTypeNumericWithUnit(String unit) {
+    return '数值（$unit）';
+  }
+
+  @override
+  String get trackersIconFitness => '体能';
+
+  @override
+  String get trackersIconFood => '食物';
+
+  @override
+  String get trackersIconMoney => '金钱';
+
+  @override
+  String get trackersIconRead => '阅读';
+
+  @override
+  String get trackersIconMood => '心情';
+
+  @override
+  String get trackersIconWater => '饮水';
+
+  @override
+  String get trackersIconSleep => '睡眠';
+
+  @override
+  String get trackersIconCheck => '勾选';
+
+  @override
+  String get trackersIconStar => '星标';
+
+  @override
+  String get trackersColorDefault => '默认';
+
+  @override
+  String get trackersColorBlue => '蓝色';
+
+  @override
+  String get trackersColorGreen => '绿色';
+
+  @override
+  String get trackersColorOrange => '橙色';
+
+  @override
+  String get trackersColorPurple => '紫色';
+
+  @override
+  String get trackersColorPink => '粉色';
+
+  @override
+  String get trackersColorRed => '红色';
+
+  @override
+  String get trackersColorTeal => '蓝绿色';
+
+  @override
+  String get trackerDetailDeletedEntriesTitle => '已删除条目';
+
+  @override
+  String get trackerDetailDeletedEntriesEmpty => '没有可恢复的已删除条目。';
+
+  @override
+  String get trackerDetailRestoreEntry => '恢复';
+
+  @override
+  String get trackerDetailRestoreExplanation => '恢复会将相同数值、日期和备注重新添加到此追踪器。';
+
+  @override
+  String get trackerDetailTitle => '追踪器';
+
+  @override
+  String get trackerDetailNotFound => '未找到追踪器';
+
+  @override
+  String get trackerDetailAddEntryTooltip => '添加记录';
+
+  @override
+  String get trackerDetailEmptyEntries => '暂无条目。';
+
+  @override
+  String get trackerDetailMenuEdit => '编辑';
+
+  @override
+  String get trackerDetailMenuDelete => '删除';
+
+  @override
+  String get trackerDetailDeleteDialogTitle => '删除条目？';
+
+  @override
+  String get trackerDetailDeleteDialogBody => '这将从追踪器中移除此条目。';
+
+  @override
+  String get trackerDetailButtonCancel => '取消';
+
+  @override
+  String get trackerDetailButtonDelete => '删除';
+
+  @override
+  String get trackerDetailButtonSave => '保存';
+
+  @override
+  String get trackerDetailEntrySheetNewTitle => '新建条目';
+
+  @override
+  String get trackerDetailEntrySheetEditTitle => '编辑条目';
+
+  @override
+  String get trackerDetailPickDate => '选择日期';
+
+  @override
+  String get trackerDetailPickTime => '选择时间';
+
+  @override
+  String get trackerDetailEntryDone => '完成';
+
+  @override
+  String trackerDetailEntryValueWithUnit(String unit) {
+    return '数值（$unit）';
+  }
+
+  @override
+  String get trackerDetailEntryFieldText => '文本';
+
+  @override
+  String get trackerDetailEntryFieldValue => '数值';
+
+  @override
+  String trackerDetailEntryFieldValueWithUnit(String unit) {
+    return '数值（$unit）';
+  }
+
+  @override
+  String get trackerDetailEntryFieldNote => '备注（可选）';
+
+  @override
+  String get trackerDetailValueDone => '完成';
+
+  @override
+  String get trackerDetailValueNotDone => '未完成';
+
+  @override
+  String get trackerDetailValueText => '文本';
+
+  @override
+  String get trackerDetailTypeBoolean => '布尔值';
+
+  @override
+  String get trackerDetailTypeText => '文本';
+
+  @override
+  String get trackerDetailTypeScale => '量表';
+
+  @override
+  String get trackerDetailTypeNumeric => '数值';
+
+  @override
+  String trackerDetailTypeNumericWithUnit(String unit) {
+    return '数值（$unit）';
+  }
+
+  @override
+  String get archiveTitle => '归档中心';
+
+  @override
+  String get archiveActionCancel => '取消';
+
+  @override
+  String get archiveActionSelect => '选择';
+
+  @override
+  String get archiveSearchLabel => '搜索已归档分类';
+
+  @override
+  String get archiveEmptyTitle => '没有已归档分类';
+
+  @override
+  String get archiveEmptyMessage => '已归档分类会显示在这里。';
+
+  @override
+  String archiveArchivedOn(String date) {
+    return '归档于 $date';
+  }
+
+  @override
+  String get archiveMenuUnarchive => '取消归档';
+
+  @override
+  String get archiveMenuDeletePermanently => '永久删除';
+
+  @override
+  String archiveSelectedCount(int count) {
+    return '已选择：$count';
+  }
+
+  @override
+  String get archiveBulkDelete => '删除';
+
+  @override
+  String archiveBulkUnarchive(int count) {
+    return '取消归档（$count）';
+  }
+
+  @override
+  String archiveUnarchiveOneTitle(String title) {
+    return '取消归档“$title”？';
+  }
+
+  @override
+  String get archiveUnarchiveManyTitle => '取消归档所选分类？';
+
+  @override
+  String get archiveDialogCancel => '取消';
+
+  @override
+  String get archiveDialogUnarchive => '取消归档';
+
+  @override
+  String get archiveDialogDeletePermanently => '永久删除';
+
+  @override
+  String archiveDeleteOneTitle(String title) {
+    return '永久删除“$title”？';
+  }
+
+  @override
+  String get archiveDeleteOneBody =>
+      '此操作无法撤销。此追踪器及其条目和计划将被删除。云端删除需要网络连接，确认前会保持待处理状态。';
+
+  @override
+  String archiveDeleteManyTitle(int count) {
+    return '永久删除 $count 个分类？';
+  }
+
+  @override
+  String get archiveDeleteManyBody =>
+      '此操作无法撤销。这些追踪器及其条目和计划将被删除。云端删除需要网络连接，确认前会保持待处理状态。';
+
+  @override
+  String get archiveRemotePending => '云端删除尚未确认，请连接网络并重试。';
+
+  @override
+  String get archiveDeletedLocally => '已从此设备删除，云端删除待处理。';
+
+  @override
+  String get archiveRemoteConfirmed => '云端删除已确认。';
+
+  @override
+  String get archiveSelectionChanged => '归档内容已更改，请检查选择后重试。';
+
+  @override
+  String get archiveSnackRestored => '已恢复';
+
+  @override
+  String get archiveSnackDeleted => '已永久删除';
+
+  @override
+  String archiveSnackDeletedMany(int count) {
+    return '已永久删除 $count 个分类';
+  }
+
+  @override
+  String get archiveDateToday => '今天';
+
+  @override
+  String get archiveDateYesterday => '昨天';
+
+  @override
+  String archiveDateDaysAgo(int count) {
+    return '$count 天前';
+  }
+
+  @override
+  String archiveDateOn(int year, int month, int day) {
+    return '于 $month/$day/$year';
+  }
+
+  @override
+  String get exportTitle => '导出';
+
+  @override
+  String get exportSectionFormat => '格式';
+
+  @override
+  String get exportSectionCategory => '分类';
+
+  @override
+  String get exportSectionDateRange => '日期范围';
+
+  @override
+  String get exportSectionPreview => '预览';
+
+  @override
+  String get exportAllCategories => '全部分类';
+
+  @override
+  String exportCategoryArchivedSuffix(String title) {
+    return '$title（已归档）';
+  }
+
+  @override
+  String get exportFieldCategory => '分类';
+
+  @override
+  String get exportIncludeArchived => '包含已归档分类';
+
+  @override
+  String get exportRangeCustom => '自定义';
+
+  @override
+  String exportPreviewWillExport(int count) {
+    return '将导出：$count 条记录';
+  }
+
+  @override
+  String exportPreviewSkipped(int count) {
+    return '已跳过无效项：$count';
+  }
+
+  @override
+  String exportPreviewRange(String start, String end) {
+    return '范围：$start → $end';
+  }
+
+  @override
+  String exportPreviewCategory(String label) {
+    return '分类：$label';
+  }
+
+  @override
+  String get exportButtonExport => '导出到文件';
+
+  @override
+  String get exportButtonExporting => '正在导出…';
+
+  @override
+  String get exportLastPathTitle => '上次导出路径';
+
+  @override
+  String get exportCopyPath => '复制路径';
+
+  @override
+  String get exportSnackPathCopied => '路径已复制';
+
+  @override
+  String get exportErrorTitle => '导出失败';
+
+  @override
+  String get exportSnackFailed => '导出失败';
+
+  @override
+  String get exportSnackDone => '已导出';
+
+  @override
+  String get searchTitle => '搜索';
+
+  @override
+  String searchTabEntries(int count) {
+    return '条目（$count）';
+  }
+
+  @override
+  String searchTabCategories(int count) {
+    return '分类（$count）';
+  }
+
+  @override
+  String get searchLoadingTitle => '正在加载';
+
+  @override
+  String get searchLoadingMessage => '正在准备搜索…';
+
+  @override
+  String get searchTypeToSearchTitle => '输入以搜索';
+
+  @override
+  String get searchEntriesHint => '按备注、数值或分类搜索条目。';
+
+  @override
+  String get searchCategoriesHint => '按标题搜索分类。';
+
+  @override
+  String get searchNoResultsTitle => '没有结果';
+
+  @override
+  String get searchNoResultsMessage => '请尝试其他搜索词。';
+
+  @override
+  String searchShowingLatest(int count) {
+    return '显示最近 $count 条（细化搜索可查看更多）';
+  }
+
+  @override
+  String get searchFieldLabel => '搜索';
+
+  @override
+  String get searchFilterAll => '全部';
+
+  @override
+  String get searchFilterCustom => '自定义';
+
+  @override
+  String get searchIncludeArchived => '包含已归档项';
+
+  @override
+  String get searchFieldCategory => '分类';
+
+  @override
+  String get searchAllCategories => '全部分类';
+
+  @override
+  String get searchCategoryArchived => '已归档';
+
+  @override
+  String get searchCategoryActive => '进行中';
+
+  @override
+  String get searchErrorTitle => '无法加载搜索';
+
+  @override
+  String get healthLogsTitle => '运行健康日志';
+
+  @override
+  String get healthLogsLoadingTitle => '正在加载日志';
+
+  @override
+  String get healthLogsLoadingMessage => '正在获取最近的运行健康日志…';
+
+  @override
+  String get healthLogsErrorTitle => '无法加载日志';
+
+  @override
+  String get healthLogsRetry => '重试';
+
+  @override
+  String get healthLogsFilterAll => '全部';
+
+  @override
+  String get healthLogsFilterError => '错误';
+
+  @override
+  String get healthLogsFilterWarn => '警告';
+
+  @override
+  String get healthLogsFilterInfo => '信息';
+
+  @override
+  String get healthLogsCopy => '复制';
+
+  @override
+  String get healthLogsExport => '导出';
+
+  @override
+  String get healthLogsClear => '清除';
+
+  @override
+  String healthLogsShowingLatest(int count) {
+    return '显示最近 $count 条';
+  }
+
+  @override
+  String get healthLogsEmptyTitle => '暂无日志';
+
+  @override
+  String get healthLogsEmptyMessage => '运行健康日志会显示在这里。';
+
+  @override
+  String get healthLogsEmptyFilterTitle => '此筛选条件下暂无日志';
+
+  @override
+  String get healthLogsEmptyFilterMessage => '请尝试其他筛选条件。';
+
+  @override
+  String get healthLogsSnackCopied => '已复制';
+
+  @override
+  String get healthLogsExportUnsupported => '暂不支持导出';
+
+  @override
+  String healthLogsExportedTo(String path) {
+    return '已导出至 $path';
+  }
+
+  @override
+  String get healthLogsExportFailed => '导出失败';
+
+  @override
+  String get healthLogsClearDialogTitle => '清除全部运行健康日志？';
+
+  @override
+  String get healthLogsClearDialogBody => '这将永久移除全部日志。';
+
+  @override
+  String get healthLogsDialogCancel => '取消';
+
+  @override
+  String get healthLogsDialogClear => '清除';
+
+  @override
+  String get healthLogsSnackCleared => '日志已清除';
+
+  @override
+  String get calendarTitle => '归档';
+
+  @override
+  String get calendarEmptyDay => '当天暂无条目。';
+
+  @override
+  String get calendarUnknownLabel => '未知';
+
+  @override
+  String calendarKcal(int calories) {
+    return '$calories kcal';
+  }
+
+  @override
+  String monthlyTitle(int year, String month) {
+    return '月度 • $year-$month';
+  }
+
+  @override
+  String get monthlyPrevTooltip => '上一个';
+
+  @override
+  String get monthlyNextTooltip => '下一步';
+
+  @override
+  String monthlyBestStreak(int count) {
+    return '最长连续记录：$count';
+  }
+
+  @override
+  String get monthlyWeekdayMon => '周一';
+
+  @override
+  String get monthlyWeekdayTue => '周二';
+
+  @override
+  String get monthlyWeekdayWed => '周三';
+
+  @override
+  String get monthlyWeekdayThu => '周四';
+
+  @override
+  String get monthlyWeekdayFri => '周五';
+
+  @override
+  String get monthlyWeekdaySat => '周六';
+
+  @override
+  String get monthlyWeekdaySun => '周日';
+
+  @override
+  String monthlyDayDone(int done, int total) {
+    return '已完成：$done/$total';
+  }
+
+  @override
+  String templatesMetaMarkerCount(int count) {
+    return '$count 项指标';
+  }
+
+  @override
+  String templatesMetaMinutes(int minutes) {
+    return '$minutes 分钟';
+  }
+
+  @override
+  String templatesMetaHours(int hours) {
+    return '$hours 小时';
+  }
+
+  @override
+  String templatesMetaWeeks(int weeks) {
+    return '$weeks 周';
+  }
+
+  @override
+  String templatesMetaDaysPerWeek(int days) {
+    return '每周 $days 天';
+  }
+
+  @override
+  String get templatesMetaFastCycle => '快速周期';
+
+  @override
+  String get templatesMetaSustainable => '可持续';
+
+  @override
+  String get templatesMetaLowCarbGrams => '碳水少于 100 g';
+
+  @override
+  String get templatesMetaMinuteRange => '45–60 分钟';
+
+  @override
+  String get templatesMetaDaily => '每日';
+
+  @override
+  String get templatesDomainBloodwork => '血液';
+
+  @override
+  String get templatesDomainBreathing => '呼吸';
+
+  @override
+  String get templatesDomainRoutine => '例行事项';
+
+  @override
+  String get templatesDomainDiet => '饮食';
+
+  @override
+  String get templatesDomainWorkout => '锻炼';
+
+  @override
+  String get templatesDomainSleep => '睡眠';
+
+  @override
+  String get templatesBreathingBoxTitle => '箱式呼吸';
+
+  @override
+  String get templatesBreathingBoxTagline => '平衡与专注';
+
+  @override
+  String get templatesBreathing478Title => '4-7-8 技巧';
+
+  @override
+  String get templatesBreathing478Tagline => '睡前平静';
+
+  @override
+  String get templatesBreathingCoherentTitle => '协调呼吸';
+
+  @override
+  String get templatesBreathingCoherentTagline => '心率变异性';
+
+  @override
+  String get templatesBreathingTriangleTitle => '三角呼吸';
+
+  @override
+  String get templatesBreathingTriangleTagline => '简单入门';
+
+  @override
+  String get templatesBreathingExtendedTitle => '延长呼气';
+
+  @override
+  String get templatesBreathingExtendedTagline => '副交感神经激活';
+
+  @override
+  String get templatesBreathingWimHofTitle => 'Wim Hof';
+
+  @override
+  String get templatesBreathingWimHofTagline => '精力与韧性';
+
+  @override
+  String get templatesRoutineMorningTitle => '晨间例行安排';
+
+  @override
+  String get templatesRoutineMorningTagline => '理想一天的开始';
+
+  @override
+  String get templatesRoutineEveningTitle => '晚间例行安排';
+
+  @override
+  String get templatesRoutineEveningTagline => '休息与准备';
+
+  @override
+  String get templatesRoutineDeepWorkTitle => '深度工作时段';
+
+  @override
+  String get templatesRoutineDeepWorkTagline => '90 分钟专注时段';
+
+  @override
+  String get templatesDietMediterraneanTitle => '地中海饮食';
+
+  @override
+  String get templatesDietMediterraneanTagline => '长期均衡';
+
+  @override
+  String get templatesDietLowCarbTitle => '低碳水';
+
+  @override
+  String get templatesDietLowCarbTagline => '血糖控制';
+
+  @override
+  String get templatesDietFasting168Title => '16/8 间歇性禁食';
+
+  @override
+  String get templatesDietFasting168Tagline => '代谢灵活性';
+
+  @override
+  String get templatesWorkoutPplTitle => '推 / 拉 / 腿';
+
+  @override
+  String get templatesWorkoutPplTagline => '经典增肌训练';
+
+  @override
+  String get templatesWorkoutFullBodyTitle => '全身训练';
+
+  @override
+  String get templatesWorkoutFullBodyTagline => '初级';
+
+  @override
+  String get templatesWorkoutZone2Title => '二区有氧';
+
+  @override
+  String get templatesWorkoutZone2Tagline => '线粒体能力';
+
+  @override
+  String get templatesSleepHygieneTitle => '睡眠卫生方案';
+
+  @override
+  String get templatesSleepHygieneTagline => '昼夜节律重置';
+
+  @override
+  String get templatesSleepBlueLightTitle => '减少蓝光';
+
+  @override
+  String get templatesSleepBlueLightTagline => '保护褪黑素';
+
+  @override
+  String get todayMoodTrendEmpty => '暂无心情条目，从记录今天开始。';
+
+  @override
+  String get todayMoodSaveError => '无法保存，请重试。';
+
+  @override
+  String get todayMoodEmotionHappy => '开心';
+
+  @override
+  String get todayMoodEmotionPeaceful => '平静';
+
+  @override
+  String get todayMoodEmotionMotivated => '有动力';
+
+  @override
+  String get todayMoodEmotionWorried => '担忧';
+
+  @override
+  String get todayMoodEmotionStressed => '有压力';
+
+  @override
+  String get todayMoodEmotionTired => '疲惫';
+
+  @override
+  String get todayMoodEmotionSad => '悲伤';
+
+  @override
+  String get todayMoodEmotionAngry => '生气';
+
+  @override
+  String get todayMoodEmotionFocused => '专注';
+
+  @override
+  String get todayMoodEmotionJoyful => '喜悦';
+
+  @override
+  String get todayMoodEmotionGrateful => '感恩';
+
+  @override
+  String get todayMoodEmotionAnxious => '焦虑';
+
+  @override
+  String get todayMoodTriggerWork => '工作';
+
+  @override
+  String get todayMoodTriggerFamily => '家庭';
+
+  @override
+  String get todayMoodTriggerHealth => '健康';
+
+  @override
+  String get todayMoodTriggerMoney => '金钱';
+
+  @override
+  String get todayMoodTriggerRelationship => '关系';
+
+  @override
+  String get todayMoodTriggerSleep => '睡眠';
+
+  @override
+  String get todayMoodTriggerOther => '其他';
+
+  @override
+  String get lifeMeditationOutlineNote => '这是计划大纲，请按自己的节奏完成上方步骤。';
+
+  @override
+  String get financePortfolioEmptyTitle => '你尚未添加资产。';
+
+  @override
+  String get financePortfolioEmptyBody => '输入所拥有资产的当前价值，这里会显示净资产和配置比例。';
+
+  @override
+  String get financePortfolioAddAssetButton => '添加资产';
+
+  @override
+  String get financePortfolioFormAddTitle => '添加资产';
+
+  @override
+  String get financePortfolioFormEditTitle => '编辑资产';
+
+  @override
+  String get financePortfolioFieldName => '资产名称';
+
+  @override
+  String get financePortfolioFieldType => '类型（例如：现金、黄金、基金）';
+
+  @override
+  String get financePortfolioFieldValue => '当前价值';
+
+  @override
+  String get financeFormSaveButton => '保存';
+
+  @override
+  String get financeFormDeleteButton => '删除';
+
+  @override
+  String get financeAssetTypeOther => '其他';
+
+  @override
+  String get financeBudgetEmptyTitle => '你尚未添加预算。';
+
+  @override
+  String get financeBudgetEmptyBody => '为各分类设置每月限额，支出会根据真实交易自动计算。';
+
+  @override
+  String get financeBudgetAddButton => '添加预算';
+
+  @override
+  String financeBudgetOfTotal(String total) {
+    return '/ $total 预算';
+  }
+
+  @override
+  String financeBudgetConsumedPct(int percent) {
+    return '已使用 $percent%';
+  }
+
+  @override
+  String get financeBudgetFormAddTitle => '添加预算';
+
+  @override
+  String get financeBudgetFormEditTitle => '编辑预算';
+
+  @override
+  String get financeBudgetFieldCategory => '分类';
+
+  @override
+  String get financeBudgetFieldLimit => '每月限额';
+
+  @override
+  String get financeGoalsEmptyTitle => '你尚未添加目标。';
+
+  @override
+  String get financeGoalsEmptyBody => '设定储蓄目标，我们会追踪进度和预计完成时间。';
+
+  @override
+  String get financeGoalsAddButton => '添加目标';
+
+  @override
+  String financeGoalsActiveAverage(int count) {
+    return '$count 个进行中的目标 · 平均';
+  }
+
+  @override
+  String get financeGoalsEtaCompleted => '已完成';
+
+  @override
+  String financeGoalsEtaMonths(int months, String amount) {
+    return '约 $months 个月 · 每月 $amount';
+  }
+
+  @override
+  String get financeGoalsEtaNoContribution => '未设置每月投入';
+
+  @override
+  String get financeGoalsFormAddTitle => '添加目标';
+
+  @override
+  String get financeGoalsFormEditTitle => '编辑目标';
+
+  @override
+  String get financeGoalsFieldName => '目标名称';
+
+  @override
+  String get financeGoalsFieldTarget => '目标金额';
+
+  @override
+  String get financeGoalsFieldCurrent => '当前金额';
+
+  @override
+  String get financeGoalsFieldMonthly => '每月投入';
+
+  @override
+  String get financeSubsEmptyTitle => '你尚未添加订阅。';
+
+  @override
+  String get financeSubsEmptyBody => '添加有效订阅，在一处查看每月总费用。';
+
+  @override
+  String get financeSubsAddSubscriptionButton => '添加订阅';
+
+  @override
+  String financeSubsActiveCount(int count) {
+    return '$count 项有效订阅';
+  }
+
+  @override
+  String get financeSubsPerMonth => '/ 月';
+
+  @override
+  String get financeSubsPerYear => '/ 年';
+
+  @override
+  String get financeSubsFormAddTitle => '添加订阅';
+
+  @override
+  String get financeSubsFormEditTitle => '编辑订阅';
+
+  @override
+  String get financeSubsFieldName => '名称';
+
+  @override
+  String get financeSubsFieldAmount => '金额';
+
+  @override
+  String get financeSubsFieldCategory => '分类（例如：娱乐）';
+
+  @override
+  String get financeSubsPeriodMonthly => '每月';
+
+  @override
+  String get financeSubsPeriodYearly => '每年';
+
+  @override
+  String get diagnosticsTopBarLabel => '设置 · 诊断';
+
+  @override
+  String get diagnosticsTitle => '诊断';
+
+  @override
+  String get diagnosticsIntro => '此文件包含技术信息和最近日志，用于排查问题。';
+
+  @override
+  String get diagnosticsGenerating => '正在生成…';
+
+  @override
+  String get diagnosticsGenerateExport => '生成并导出';
+
+  @override
+  String get diagnosticsExportFailed => '导出失败';
+
+  @override
+  String get diagnosticsExportSuccess => '诊断信息已导出';
+
+  @override
+  String get diagnosticsLastGenerated => '上次生成';
+
+  @override
+  String get diagnosticsCopyPath => '复制路径';
+
+  @override
+  String get diagnosticsPathCopied => '路径已复制';
+
+  @override
+  String get settingsHouseholdBackToSettings => '设置';
+
+  @override
+  String get settingsHouseholdCodeCopiedSnack => '代码已复制到剪贴板';
+
+  @override
+  String get aiJournalTitle => '快速记录';
+
+  @override
+  String get aiJournalInstruction => '告诉我你今天做了什么，我来帮你记录。';
+
+  @override
+  String get aiJournalHint => '例如：“训练了 45 分钟，吃了鸡肉沙拉约 500 卡，喝了 2L 水，学了 30 分钟数学”';
+
+  @override
+  String get aiJournalSubmitButton => '分析并记录';
+
+  @override
+  String get aiJournalStatusAnalyzing => '正在分析…';
+
+  @override
+  String get aiJournalStatusApplying => '正在应用…';
+
+  @override
+  String get aiJournalStatusCancelled => '已取消。';
+
+  @override
+  String get aiJournalNothingApplied => '未能保存任何内容，你的文本仍在。请重试或手动记录。';
+
+  @override
+  String aiJournalStatusApplied(int count) {
+    return '已应用 $count 项操作';
+  }
+
+  @override
+  String get aiJournalCloudDisabled => 'AI 未启用。文本已保留，仍可手动记录。';
+
+  @override
+  String aiJournalStatusError(String error) {
+    return '错误：$error';
+  }
+
+  @override
+  String routinesBuilderSaveFailedSnack(String error) {
+    return '无法保存：$error';
+  }
+
+  @override
+  String get healthNoTrainingYet => '尚未记录训练。使用添加按钮记录首次训练。';
+
+  @override
+  String get healthNoBodyDataYet => '暂无身体成分数据。';
+
+  @override
+  String get healthNoNutritionYet => '尚未记录饮食。使用添加按钮记录第一餐。';
+
+  @override
+  String get healthNoMealsLogged => '今天尚未记录餐食。';
+
+  @override
+  String get healthBiologyTopBarLabel => '健康 · 生物指标';
+
+  @override
+  String get healthNoVitalsYet => '暂无生命体征测量。使用添加按钮记录首次读数。';
+
+  @override
+  String get healthNoBloodPanelYet => '尚未记录血液检查组。';
+
+  @override
+  String get healthNoNutrientPanelYet => '尚未记录营养检查组。';
+
+  @override
+  String get healthSupplementStackTitle => '今日补充剂';
+
+  @override
+  String get archivedCatsTitle => '已归档分类';
+
+  @override
+  String get archivedCatsEmptyTitle => '没有已归档标题';
+
+  @override
+  String get archivedCatsEmptyMessage => '归档一个分类后即可在此查看。';
+
+  @override
+  String get archivedCatsErrorTitle => '无法加载已归档分类';
+
+  @override
+  String get archivedCatsErrorMessage => '请重试。';
+
+  @override
+  String archivedCatsUnitLabel(String unit) {
+    return '单位：$unit';
+  }
+
+  @override
+  String get archivedCatsUnarchiveTooltip => '取消归档';
+
+  @override
+  String get archivedCatsUnarchivedSnack => '分类已取消归档';
+
+  @override
+  String get archivedCatsActionFailedSnack => '操作失败';
+
+  @override
+  String get archivedCatsTypeBoolean => '布尔值';
+
+  @override
+  String get archivedCatsTypeText => '文本';
+
+  @override
+  String get archivedCatsTypeScale => '量表';
+
+  @override
+  String get archivedCatsTypeNumeric => '数值';
+
+  @override
+  String get sysRecoverySecurityWarning => '安全警告';
+
+  @override
+  String get sysRecoveryDbFailed => '无法打开数据库。';
+
+  @override
+  String get sysRecoveryKeyAccessUnavailable =>
+      '应用目前无法访问数据安全密钥。请在安全存储可用时重试，或联系支持。重置本地数据无法恢复密钥访问。';
+
+  @override
+  String get sysRecoveryRetry => '再试一次';
+
+  @override
+  String get sysRecoveryResetLocalDestructive => '重置本地数据（破坏性操作）';
+
+  @override
+  String get sysRecoveryResetTitle => '重置全部本地数据？';
+
+  @override
+  String get sysRecoveryResetWarning => '这将永久删除所有本地健康、财务及个人数据。';
+
+  @override
+  String get sysRecoveryResetIrreversible => '此操作无法撤销。';
+
+  @override
+  String get sysRecoveryCancel => '取消';
+
+  @override
+  String get sysRecoveryResetEverything => '重置全部内容';
+
+  @override
+  String get sysRecoveryConfirmTitle => '确认重置';
+
+  @override
+  String sysRecoveryTypeToConfirm(String token) {
+    return '请输入“$token”以确认：';
+  }
+
+  @override
+  String get sysRecoveryConfirm => '确认';
+
+  @override
+  String sysRecoveryResetFailed(String error) {
+    return '重置失败：$error';
+  }
+
+  @override
+  String get safeRecoveryCriticalError => '严重错误';
+
+  @override
+  String get safeRecoveryHeadline => '出现了问题。';
+
+  @override
+  String get safeRecoveryQuote => '“LifeOS 无法安全继续运行，请尝试重启应用。”';
+
+  @override
+  String get safeRecoveryRestart => '重启应用';
+
+  @override
+  String get safeRecoveryResetLocal => '重置本地数据';
+
+  @override
+  String get safeRecoveryResetDialogTitle => '重置数据？';
+
+  @override
+  String get safeRecoveryResetDialogBody => '全部本地数据将被删除，此操作无法撤销。';
+
+  @override
+  String get safeRecoveryResetDialogCancel => '取消';
+
+  @override
+  String get safeRecoveryResetDialogConfirm => '重置';
+
+  @override
+  String get backFabLabel => '返回';
+
+  @override
+  String get dosedTagAdd => '添加';
+
+  @override
+  String get aiConfirmReviewTitle => '检查 AI 结果';
+
+  @override
+  String get aiConfirmActionsTitle => '确认操作';
+
+  @override
+  String aiConfirmConfidence(int percent) {
+    return '置信度：$percent%';
+  }
+
+  @override
+  String get aiConfirmCancel => '取消';
+
+  @override
+  String aiConfirmApplyActions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '应用 $count 项操作',
+      one: '应用 $count 项操作',
+      zero: '应用操作',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeGoalActiveGoalsEmpty => '暂无进行中的目标。请在上方创建第一个目标。';
+
+  @override
+  String get educationPomodoroFocusTip => '保护专注时段，这次先处理最难的任务，把干扰留到之后。';
+
+  @override
+  String get educationPomodoroFocusLabel => '专注时段';
+
+  @override
+  String get educationPomodoroBreakLabel => '休息';
+
+  @override
+  String get educationPomodoroSessionsEmpty => '今天暂无学习记录。';
+
+  @override
+  String get educationPomodoroCourseLabel => '科目';
+
+  @override
+  String get educationPomodoroCoursePick => '选择科目';
+
+  @override
+  String get educationPomodoroNoCourses => '请先添加科目，以便保存专注时间并在分析中显示。';
+
+  @override
+  String get educationPomodoroAddCourse => '添加科目';
+
+  @override
+  String educationPomodoroUnsavedBlocks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个已完成的专注时段无法保存。',
+      one: '1 个已完成的专注时段无法保存。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get educationPomodoroSavedToday => '今天已保存';
+
+  @override
+  String get educationPomodoroStatusDone => '完成';
+
+  @override
+  String educationPomodoroDurationMinutes(int minutes) {
+    return '$minutes 分钟';
+  }
+
+  @override
+  String educationPomodoroDurationHoursMinutes(int hours, int minutes) {
+    return '$hours 小时 $minutes 分钟';
+  }
+
+  @override
+  String get stressLevelOptimal => '最佳——就绪';
+
+  @override
+  String get stressLevelLow => '低压力';
+
+  @override
+  String get stressLevelModerate => '中等负荷';
+
+  @override
+  String get stressLevelHigh => '高负担';
+
+  @override
+  String get stressLevelOverreached => '负荷过度';
+
+  @override
+  String get stressFactorHrv => 'HRV（RMSSD）';
+
+  @override
+  String get stressFactorRestingHr => '静息心率';
+
+  @override
+  String get stressFactorSleepDebt => '睡眠债';
+
+  @override
+  String get stressFactorTrainingLoad => '训练负荷';
+
+  @override
+  String get stressFactorNasaTlx => '主观评分（NASA-TLX）';
+
+  @override
+  String get recoveryLevelReady => '就绪';
+
+  @override
+  String get recoveryLevelModerate => '中等';
+
+  @override
+  String get recoveryLevelFatigued => '疲劳';
+
+  @override
+  String get recoveryLevelRest => '休息';
+
+  @override
+  String get recoveryRecHrvBelowBaseline => 'HRV 低于基线，考虑安排轻松的一天';
+
+  @override
+  String get recoveryRecHrvSuppressed => 'HRV 明显下降，请优先休息';
+
+  @override
+  String recoveryRecRestingHrElevated(int bpm) {
+    return '静息心率升高 $bpm bpm';
+  }
+
+  @override
+  String recoveryRecLowSleep(String hours) {
+    return '昨晚仅睡了 $hours 小时';
+  }
+
+  @override
+  String recoveryRecSleepDebt(String hours) {
+    return '累计睡眠债 $hours 小时';
+  }
+
+  @override
+  String get recoveryRecHighTrainingLoad => '近期训练负荷较高，请关注恢复';
+
+  @override
+  String get recoveryRecGood => '恢复状况良好，可以准备训练';
+
+  @override
+  String get financeTodayNoTransactions => '今天暂无交易。';
+
+  @override
+  String get categoriesHeading => '分类';
+
+  @override
+  String get brainMoodSaveFailed => '无法保存，请重试。';
+
+  @override
+  String get brainMoodScaleVeryBad => '很差';
+
+  @override
+  String get brainMoodScaleBad => '差';
+
+  @override
+  String get brainMoodScaleOkay => '还行';
+
+  @override
+  String get brainMoodScaleGood => '好';
+
+  @override
+  String get brainMoodScaleVeryGood => '很好';
+
+  @override
+  String get brainEnergyScaleVeryLow => '很低';
+
+  @override
+  String get brainEnergyScaleLow => '低';
+
+  @override
+  String get brainEnergyScaleMedium => '中等';
+
+  @override
+  String get brainEnergyScaleHigh => '高';
+
+  @override
+  String get brainEnergyScaleVeryHigh => '很高';
+
+  @override
+  String get brainCycleSaveFailed => '无法保存，请重试。';
+
+  @override
+  String get brainCyclePhaseBlurbMenstrual => '周期开始了，给自己一些空间。';
+
+  @override
+  String get brainCyclePhaseBlurbFollicular => '精力上升，适合尝试新事物。';
+
+  @override
+  String get brainCyclePhaseBlurbOvulation => '精力高峰时段。';
+
+  @override
+  String get brainCyclePhaseBlurbLuteal => '节奏放缓的阶段，请优先休息。';
+
+  @override
+  String get brainCyclePhaseMenstrual => '月经期';
+
+  @override
+  String get brainCyclePhaseFollicular => '卵泡期';
+
+  @override
+  String get brainCyclePhaseOvulation => '排卵期';
+
+  @override
+  String get brainCyclePhaseLuteal => '黄体期';
+
+  @override
+  String get onboardingRecoAddFailed => '无法添加，请重试。';
+
+  @override
+  String onboardingRecoAddedWithProgram(int count) {
+    return '✓ 已添加 $count 项例行事项和 1 个计划';
+  }
+
+  @override
+  String onboardingRecoAddedRoutinesOnly(int count) {
+    return '✓ 已添加 $count 项例行事项';
+  }
+
+  @override
+  String get onboardingRecoProgramSleepReset7 => '7 天睡眠重启';
+
+  @override
+  String get onboardingRecoProgramMorningReset21 => '21 天晨间重启';
+
+  @override
+  String get onboardingRecoProgramHabit66 => '66 天新习惯';
+
+  @override
+  String get todayHydrationAddButton => '添加';
+
+  @override
+  String get healthInsightSleepDebtTitle => '累计睡眠债';
+
+  @override
+  String healthInsightSleepDebtReason(String hours) {
+    return '过去一周检测到 $hours 小时睡眠债。AASM 建议每晚睡眠 7 小时以上。';
+  }
+
+  @override
+  String get healthInsightSleepDebtStep1 => '接下来几晚争取多睡 30–60 分钟';
+
+  @override
+  String get healthInsightSleepDebtStep2 => '保持稳定的睡眠作息';
+
+  @override
+  String get healthInsightSleepDebtStep3 => '睡前 1 小时限制屏幕时间';
+
+  @override
+  String get healthInsightLoadSpikeTitle => '训练负荷骤增';
+
+  @override
+  String healthInsightLoadSpikeReason(int percent) {
+    return '每周训练负荷比上周增加 $percent%。负荷迅速增加可能提高受伤风险。';
+  }
+
+  @override
+  String get healthInsightLoadSpikeStep1 => '考虑安排较轻的训练或主动恢复日';
+
+  @override
+  String get healthInsightLoadSpikeStep2 => '留意异常疲劳或关节不适';
+
+  @override
+  String get healthInsightLoadSpikeStep3 => '每周逐步增加 10–15% 的训练负荷';
+
+  @override
+  String get healthInsightStressHighTitle => '检测到压力升高';
+
+  @override
+  String healthInsightStressHighReason(int score, String detail) {
+    return '你的压力评分为 $score/100。$detail';
+  }
+
+  @override
+  String get healthInsightStressHighStep1 => '尝试 5 分钟呼吸练习';
+
+  @override
+  String get healthInsightStressHighStep2 => '如有可能，到户外短暂散步';
+
+  @override
+  String get healthInsightStressHighStep3 => '可考虑记录压力来源，帮助提高觉察。';
+
+  @override
+  String get healthInsightNutritionTitle => '营养偏离目标';
+
+  @override
+  String healthInsightNutritionReason(int score) {
+    return '你的饮食达标评分为 $score/100。';
+  }
+
+  @override
+  String get healthInsightNutritionStep1 => '检查热量和宏量营养素目标';
+
+  @override
+  String get healthInsightNutritionStep2 => '提前规划接下来 2–3 天的餐食';
+
+  @override
+  String get healthInsightNutritionStep3 => '如果记录困难，先关注蛋白质摄入';
+
+  @override
+  String get healthInsightCardioTitle => '心血管代谢指标';
+
+  @override
+  String healthInsightCardioReason(String detail) {
+    return '部分心血管代谢指标超出正常范围。$detail';
+  }
+
+  @override
+  String get healthInsightCardioStep1 => '与医疗服务提供者讨论这些趋势';
+
+  @override
+  String get healthInsightCardioStep2 => '继续定期监测';
+
+  @override
+  String get healthInsightCardioDisclaimer => '这不是医学诊断。临床解读请咨询医疗专业人员。';
+
+  @override
+  String get healthInsightSystemStrainTitleHigh => '系统负担较高';
+
+  @override
+  String get healthInsightSystemStrainTitleElevated => '系统负担升高';
+
+  @override
+  String healthInsightSystemStrainReason(int score, String factor) {
+    return '综合负担评分：$score/100。$factor';
+  }
+
+  @override
+  String get healthInsightSystemStrainFallbackFactor => '检测到多个压力信号。';
+
+  @override
+  String get healthInsightSystemStrainStep1 => '今晚优先保证 8 小时以上睡眠';
+
+  @override
+  String get healthInsightSystemStrainStep2 => '考虑安排休息日或主动恢复日';
+
+  @override
+  String get healthInsightSystemStrainStep3 => '减少咖啡因和兴奋剂摄入';
+
+  @override
+  String get healthInsightAutonomicTitle => '交感神经活动升高';
+
+  @override
+  String get healthInsightAutonomicStep1 => '练习深呼吸或箱式呼吸（4-7-8 模式）';
+
+  @override
+  String get healthInsightAutonomicStep2 => '暂时限制高强度训练';
+
+  @override
+  String get healthInsightAutonomicStep3 => '关注副交感神经激活：自然中散步、冥想';
+
+  @override
+  String get healthInsightCardioRiskTitle => '心血管代谢风险升高';
+
+  @override
+  String healthInsightCardioRiskReason(int score, String factor) {
+    return '风险评分：$score/100。$factor';
+  }
+
+  @override
+  String get healthInsightCardioRiskFallbackFactor => '发现多个风险因素。';
+
+  @override
+  String get healthInsightCardioRiskStep1 => '与医疗服务提供者讨论风险情况';
+
+  @override
+  String get healthInsightCardioRiskStep2 => '关注可改变的因素：运动、饮食、压力管理';
+
+  @override
+  String get healthInsightCrpSpikeTitle => '检测到炎症指标骤升';
+
+  @override
+  String get healthInsightCrpSpikeStep1 => '监测症状，并记录任何疾病';
+
+  @override
+  String get healthInsightCrpSpikeStep2 => '确保充分休息与恢复';
+
+  @override
+  String get healthInsightCrpSpikeStep3 => '考虑在 2–4 周后复查 CRP';
+
+  @override
+  String healthInsightScreeningOverdueTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 项筛查到期',
+      one: '1 项筛查到期',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthInsightScreeningOverdueReason(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '你可能有 $count 项预防性筛查需要预约。',
+      one: '你可能有 1 项预防性筛查需要预约。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthInsightScreeningOverdueStep1 => '在健康时间线中检查筛查安排';
+
+  @override
+  String get healthInsightScreeningOverdueStep2 => '与医疗服务提供者预约逾期检查';
+
+  @override
+  String get healthInsightScreeningOverdueDisclaimer =>
+      '一般健康提醒。实际筛查安排由医疗服务提供者确定。';
+
+  @override
+  String healthInsightDimensionScoreReason(int score, String detail) {
+    return '评分：$score/100。$detail';
+  }
+
+  @override
+  String get healthInsightFitnessLowTitle => '体能需要关注';
+
+  @override
+  String get healthInsightFitnessModerateTitle => '体能有待改善';
+
+  @override
+  String get healthInsightStrengthLowTitle => '力量需要关注';
+
+  @override
+  String get healthInsightStrengthModerateTitle => '力量有待改善';
+
+  @override
+  String get healthInsightSleepLowTitle => '睡眠需要关注';
+
+  @override
+  String get healthInsightSleepModerateTitle => '睡眠有待改善';
+
+  @override
+  String get healthInsightNutritionLowTitle => '营养需要关注';
+
+  @override
+  String get healthInsightNutritionModerateTitle => '营养有待改善';
+
+  @override
+  String get healthInsightStressLowTitle => '压力需要关注';
+
+  @override
+  String get healthInsightStressModerateTitle => '压力状况有待改善';
+
+  @override
+  String get healthInsightCardiometabolicLowTitle => '心血管代谢需要关注';
+
+  @override
+  String get healthInsightCardiometabolicModerateTitle => '心血管代谢有待改善';
+
+  @override
+  String get healthInsightFitnessActionStep1 => '争取每周进行 150 分钟以上中等强度活动（WHO）';
+
+  @override
+  String get healthInsightFitnessActionStep2 => '从每次散步 10 分钟开始，逐步增加';
+
+  @override
+  String get healthInsightStrengthActionStep1 => '目标为每周至少 2 天力量训练（WHO）';
+
+  @override
+  String get healthInsightStrengthActionStep2 => '关注主要肌群的复合动作';
+
+  @override
+  String get healthInsightSleepActionStep1 => '争取每晚睡眠 7 小时以上（AASM）';
+
+  @override
+  String get healthInsightSleepActionStep2 => '保持稳定的睡眠作息';
+
+  @override
+  String get healthInsightNutritionActionStep1 => '持续记录餐食，改善追踪效果';
+
+  @override
+  String get healthInsightNutritionActionStep2 => '先关注达到蛋白质目标';
+
+  @override
+  String get healthInsightStressActionStep1 => '查看最近的压力记录';
+
+  @override
+  String get healthInsightStressActionStep2 => '每天尝试 5 分钟呼吸练习或冥想';
+
+  @override
+  String get healthInsightCardiometabolicActionStep1 => '继续定期监测';
+
+  @override
+  String get healthInsightCardiometabolicActionStep2 => '咨询医疗服务提供者进行解读';
+
+  @override
+  String get screeningAnnualCheckupTitle => '年度健康体检';
+
+  @override
+  String get screeningAnnualCheckupRationale => '建议所有成年人每年进行一次。';
+
+  @override
+  String get screeningBloodPanelTitle => '年度血液检查组';
+
+  @override
+  String get screeningBloodPanelRationale => '每年进行全面血液检查，用于追踪基线。';
+
+  @override
+  String get screeningDentalTitle => '牙科检查';
+
+  @override
+  String get screeningDentalRationale => '为维护口腔健康，建议每 6 个月检查一次。';
+
+  @override
+  String get screeningEyeExamTitle => '眼科检查';
+
+  @override
+  String get screeningEyeExamRationale => '建议每 1–2 年进行眼科检查。';
+
+  @override
+  String get screeningEyeExamRationaleSenior => '建议 60 岁以上成年人每年进行眼科检查。';
+
+  @override
+  String get screeningBloodPressureTitle => '血压检查';
+
+  @override
+  String get screeningBloodPressureRationale => '建议所有成年人定期监测血压。';
+
+  @override
+  String get screeningLipidPanelTitle => '血脂检查组';
+
+  @override
+  String get screeningLipidPanelRationale => '未满 40 岁的成年人每 4–6 年进行血脂筛查。';
+
+  @override
+  String get screeningLipidPanelRationaleSenior => '建议 40 岁以上成年人每年进行血脂检测。';
+
+  @override
+  String get screeningDiabetesTitle => '糖尿病筛查（HbA1c / 空腹血糖）';
+
+  @override
+  String get screeningDiabetesRationale => '建议 35 岁以上成年人每 3 年进行糖尿病筛查。';
+
+  @override
+  String get screeningColonTitle => '结直肠癌筛查';
+
+  @override
+  String get screeningColonRationale => '建议从 45 岁开始进行结直肠筛查。';
+
+  @override
+  String get screeningSkinTitle => '皮肤癌筛查';
+
+  @override
+  String get screeningSkinRationale => '建议每年进行皮肤检查。';
+
+  @override
+  String get healthAnalyticsEmpty => '目前健康数据不足以分析。开始记录活动、睡眠和饮食后，这里会显示个人洞察。';
+
+  @override
+  String get genericError => '出现了问题，请重试。';
+
+  @override
+  String get paywallUpgradeCta => '升级';
+
+  @override
+  String paywallFeaturePremiumLabel(String label) {
+    return '$label · Premium';
+  }
+
+  @override
+  String get paywallLabelMonthlySummary => '月度摘要';
+
+  @override
+  String get paywallLabelHealthAnalytics => '健康分析';
+
+  @override
+  String get paywallLabelEducationAnalytics => '教育分析';
+
+  @override
+  String get appShellOfflineBanner => '离线——更改正在保存到本地';
+
+  @override
+  String get paywallLabelAiJournal => 'AI 日记';
+
+  @override
+  String get lifeJournalSaveFailed => '无法保存，文本仍在输入框中，请重试。';
+
+  @override
+  String get paywallLabelTrackers => '追踪器';
+
+  @override
+  String get paywallLabelCrossDomain => '跨领域洞察';
+
+  @override
+  String get paywallLabelZReport => 'Z-Report';
+
+  @override
+  String unitMinutesShort(String value) {
+    return '$value 分钟';
+  }
+
+  @override
+  String get unitHourShort => '小时';
+
+  @override
+  String unitMinutesRange(String logged, String target) {
+    return '$logged / $target 分钟';
+  }
+
+  @override
+  String unitDaysShort(String value) {
+    return '$value 天';
+  }
+
+  @override
+  String unitHoursMinutesShort(String hours, String minutes) {
+    return '$hours 小时 $minutes 分钟';
+  }
+
+  @override
+  String get routineTypeAvoidLabel => '戒除';
+
+  @override
+  String get bloodCategoryHematology => '血液学';
+
+  @override
+  String get bloodCategoryMetabolic => '代谢';
+
+  @override
+  String get bloodCategoryLipid => '血脂';
+
+  @override
+  String get bloodCategoryLiver => '肝脏';
+
+  @override
+  String get bloodCategoryKidney => '肾脏';
+
+  @override
+  String get bloodCategoryThyroid => '甲状腺';
+
+  @override
+  String get bloodCategoryHormone => '激素';
+
+  @override
+  String get bloodCategoryVitamin => '维生素';
+
+  @override
+  String get bloodCategoryMineral => '矿物质';
+
+  @override
+  String get bloodCategoryInflammation => '炎症';
+
+  @override
+  String get bloodCategoryCardiac => '心脏';
+
+  @override
+  String get meditationLevelBeginner => '初级';
+
+  @override
+  String get meditationLevelIntermediate => '中级';
+
+  @override
+  String get meditationLevelAdvanced => '高级';
+
+  @override
+  String get meditationProg1Title => '7 天正念';
+
+  @override
+  String get meditationProg1Style => '正念';
+
+  @override
+  String get meditationProg1Duration => '7 天 × 10 分钟';
+
+  @override
+  String get meditationProg1Desc => '回归呼吸、身体扫描、觉察当下。';
+
+  @override
+  String get meditationProg1S1 => '第 1 天——只关注呼吸（10 分钟）';
+
+  @override
+  String get meditationProg1S2 => '第 2 天——身体扫描（10 分钟）';
+
+  @override
+  String get meditationProg1S3 => '第 3 天——观察想法（12 分钟）';
+
+  @override
+  String get meditationProg1S4 => '第 4 天——声音觉察（10 分钟）';
+
+  @override
+  String get meditationProg1S5 => '第 5 天——行走冥想（15 分钟）';
+
+  @override
+  String get meditationProg1S6 => '第 6 天——开放觉察（15 分钟）';
+
+  @override
+  String get meditationProg1S7 => '第 7 天——感恩与意图（12 分钟）';
+
+  @override
+  String get meditationProg2Title => 'Metta（慈心）';
+
+  @override
+  String get meditationProg2Style => '慈心';
+
+  @override
+  String get meditationProg2Duration => '14 天 × 12 分钟';
+
+  @override
+  String get meditationProg2Desc => '先向自己，再向亲近的人，最后向所有人传递慈悲。';
+
+  @override
+  String get meditationProg2S1 => '第 1 周——关爱自己';
+
+  @override
+  String get meditationProg2S2 => '第 2 周——面向亲人、陌生人及所有人';
+
+  @override
+  String get meditationProg3Title => '呼吸练习计划';
+
+  @override
+  String get meditationProg3Style => '调息法';
+
+  @override
+  String get meditationProg3Duration => '21 天 × 15 分钟';
+
+  @override
+  String get meditationProg3Desc => '4-7-8、箱式呼吸和交替鼻孔呼吸技巧。';
+
+  @override
+  String get meditationProg3S1 => '第 1 周——4-7-8 呼吸';
+
+  @override
+  String get meditationProg3S2 => '第 2 周——箱式呼吸（4-4-4-4）';
+
+  @override
+  String get meditationProg3S3 => '第 3 周——Nadi Shodhana（交替鼻孔呼吸）';
+
+  @override
+  String get meditationProg4Title => '睡眠冥想';
+
+  @override
+  String get meditationProg4Style => '瑜伽休息术';
+
+  @override
+  String get meditationProg4Duration => '灵活安排 × 20 分钟';
+
+  @override
+  String get meditationProg4Desc => '在床上放松全身，逐渐进入睡眠。';
+
+  @override
+  String get meditationProg4S1 => '身体扫描（20 分钟）';
+
+  @override
+  String get meditationProg4S2 => '瑜伽休息术轮换觉察（20 分钟）';
+
+  @override
+  String get meditationProg4S3 => '计数与呼吸（15 分钟）';
+
+  @override
+  String get meditationProg5Title => '专注力培养';
+
+  @override
+  String get meditationProg5Style => '集中注意力';
+
+  @override
+  String get meditationProg5Duration => '30 天 × 12 分钟';
+
+  @override
+  String get meditationProg5Desc => '单点专注与持续注意。';
+
+  @override
+  String get meditationProg5S1 => '第 1 周——凝视烛焰';
+
+  @override
+  String get meditationProg5S2 => '第 2 周——重复真言';
+
+  @override
+  String get meditationProg5S3 => '第 3 周——计数（1–10）';
+
+  @override
+  String get meditationProg5S4 => '第 4 周——开放注意';
+
+  @override
+  String get meditationProg6Title => 'Vipassana（内观）';
+
+  @override
+  String get meditationProg6Style => '内观';
+
+  @override
+  String get meditationProg6Duration => '60 天 × 30 分钟';
+
+  @override
+  String get meditationProg6Desc => '观察想法与感受的无常本质。';
+
+  @override
+  String get meditationProg6S1 => '第 1 个月——Anapana（呼吸觉察）';
+
+  @override
+  String get meditationProg6S2 => '第 2 个月——Vipassana（身体感受）';
+
+  @override
+  String legalLastUpdated(String date) {
+    return '最后更新：$date';
+  }
+
+  @override
+  String get legalPrivacyTitle => '隐私政策';
+
+  @override
+  String get legalPrivacyUpdatedDate => '2026 年 8 月 26 日';
+
+  @override
+  String get legalPrivacyContact =>
+      '数据删除、可携带或反对处理请求请联系：support@yulalab.com。依据 GDPR / KVKK，将在 30 天内答复。';
+
+  @override
+  String get legalPrivacyS1Heading => '1. 我们收集的数据';
+
+  @override
+  String get legalPrivacyS1P1 =>
+      'LifeOS 主要在设备上处理健康、财务、教育和生活数据。如果创建账户，邮箱和身份验证记录会存储在 Supabase 中。应用使用随机生成的设备标识符，区分安装实例和同步冲突。';
+
+  @override
+  String get legalPrivacyS1P2 => '可能收集的数据：';
+
+  @override
+  String get legalPrivacyS1P3 => '• 账户：邮箱、经过哈希处理的密码';
+
+  @override
+  String get legalPrivacyS1P4 =>
+      '• 健康：睡眠、训练、饮食、药物和生命体征记录（包括从 Apple Health / Health Connect 读取的数据）';
+
+  @override
+  String get legalPrivacyS1P5 => '• 财务：交易、预算、目标和订阅记录';
+
+  @override
+  String get legalPrivacyS1P6 => '• 生活：习惯、日记、感恩、愿景';
+
+  @override
+  String get legalPrivacyS1P7 =>
+      '• 诊断：仅在你明确启用崩溃报告时发送 Sentry 错误报告。发送前会移除用户和邮箱字段，但可能保留设备、操作系统及错误的技术背景。';
+
+  @override
+  String get legalPrivacyS1P8 =>
+      '• AI：在线文本处理需要每次请求单独批准。批准界面会显示所选文本、相关本地参考日期、提供方和模型。云同步同意并不授权 AI 数据共享。';
+
+  @override
+  String get legalPrivacyS1P9 => '• 技术标识：随机生成的设备标识符、应用版本和同步状态信息';
+
+  @override
+  String get legalPrivacyS2Heading => '2. 数据存储';
+
+  @override
+  String get legalPrivacyS2P1 =>
+      'LifeOS 在应用本地存储中保存记录。保护措施取决于平台和存储类型；大脑设置会显示当前存储状态。可选云同步在你启用前保持关闭。';
+
+  @override
+  String get legalPrivacyS2P2 =>
+      '如果你明确启用云同步，受支持的追踪器内容、设备标识符及时间戳将发送至 Supabase。访问受账户身份和行级安全性限制；对在线系统不作绝对访问或可用性保证。';
+
+  @override
+  String get legalPrivacyS3Heading => '3. 第三方服务';
+
+  @override
+  String get legalPrivacyS3P1 =>
+      '• Supabase（账户及可选同步）：处理邮箱和身份验证记录；启用同步后，还会处理受支持的追踪器内容和同步技术字段。';
+
+  @override
+  String get legalPrivacyS3P2 => '• 在线 AI 为可选功能，每次请求均需单独批准确切文本。手动记录无需 AI。';
+
+  @override
+  String get legalPrivacyS3P3 =>
+      '• Sentry（可选诊断）：仅在你明确启用崩溃报告时，才可能发送错误和性能事件。自动会话追踪已关闭；用户和邮箱字段会移除，但可能保留技术背景。';
+
+  @override
+  String get legalPrivacyS3P4 =>
+      '• Apple App Store / Google Play Billing：订阅管理。';
+
+  @override
+  String get legalPrivacyS3P5 => '• Apple Health / Health Connect：仅经你许可后读取。';
+
+  @override
+  String get legalPrivacyS4Heading => '4. AI 数据使用';
+
+  @override
+  String get legalPrivacyS4P1 =>
+      '在线 AI 可用时，已批准文本经身份验证的 LifeOS 网关传递给批准界面具名的提供方。仅发送所选文本及所需参考日期，不会自动附加已保存记录、音频或照片。网关会保留请求标识符、账户 / 会话标识符、配额时间戳及令牌 / 费用计数，用于访问和用量控制；配额账本不存储原始提示词或模型回复。提供方处理受其适用条款约束。本地手动记录不需要 AI 或云同步。';
+
+  @override
+  String get legalPrivacyS5Heading => '5. 你的 GDPR / KVKK 权利';
+
+  @override
+  String get legalPrivacyS5P1 => '依据 GDPR 和 KVKK，你享有以下权利：';
+
+  @override
+  String get legalPrivacyS5P2 => '• 访问数据并索取副本（我 → 导出）';
+
+  @override
+  String get legalPrivacyS5P3 => '• 更正数据';
+
+  @override
+  String get legalPrivacyS5P4 =>
+      '• 请求删除账户和数据（设置 → 账户操作 → 永久删除我的账户，或使用网页删除步骤）。本地结果无法证明远程删除，请等待单独确认。出于运营或法律要求，删除回执、服务错误日志、安全或审计记录以及商店账单历史可能会被保留。';
+
+  @override
+  String get legalPrivacyS5P5 => '• 反对处理';
+
+  @override
+  String get legalPrivacyS5P6 => '• 将数据迁移至其他服务（JSON 导出）';
+
+  @override
+  String get legalPrivacyS6Heading => '6. 儿童隐私';
+
+  @override
+  String get legalPrivacyS6P1 => 'LifeOS 不面向 13 岁以下用户。建议 13 至 18 岁用户取得家长同意后使用。';
+
+  @override
+  String get legalPrivacyS7Heading => '7. 变更';
+
+  @override
+  String get legalPrivacyS7P1 => '政策变更时，我们会发送应用内通知。对于重大变更，我们会再次征求你的同意。';
+
+  @override
+  String get legalTermsTitle => '服务条款';
+
+  @override
+  String get legalTermsUpdatedDate => '2026年10月20日';
+
+  @override
+  String get legalTermsContact => '法律问题与投诉请联系：support@yulalab.com';
+
+  @override
+  String get legalTermsS1Heading => '1. 服务说明';
+
+  @override
+  String get legalTermsS1P1 =>
+      'LifeOS 是个人生活操作系统，帮助你在一个应用中追踪健康、财务、教育、生活和车辆数据。它仅供信息参考，不构成医疗、财务或法律建议。';
+
+  @override
+  String get legalTermsS2Heading => '2. 账户责任';
+
+  @override
+  String get legalTermsS2P1 => '你有责任维护账户安全并对密码保密。如发现账户被未经授权使用，请尽快通知我们。';
+
+  @override
+  String get legalTermsS3Heading => '3. 订阅与费用';
+
+  @override
+  String get legalTermsS3P1 =>
+      'LifeOS 核心功能免费。可用方案名称、计费周期、价格和销售状态，以购买时 App Store 或 Google Play 的已签名购买界面所示内容为准。旧版购买也可能被识别，用于恢复或迁移；本文件不构成任何特定方案的要约。';
+
+  @override
+  String get legalTermsS3P2 =>
+      '订阅将按照商店显示的价格、计费周期和续订条款自动续订。请根据该商店的条款，在下一计费日期前管理或取消续订。卸载 LifeOS 或删除 LifeOS 账户，并不会自动取消商店订阅。';
+
+  @override
+  String get legalTermsS3P3 =>
+      '请通过购买订阅的商店管理订阅或申请退款。Apple：https://support.apple.com/118428 和 https://support.apple.com/118223。Google Play：https://support.google.com/googleplay/answer/7018481 和 https://support.google.com/googleplay/answer/2479637。退款资格和取消规则因国家或地区而异。你的强制性法定权利不受影响。';
+
+  @override
+  String get legalTermsS4Heading => '4. 禁止用途';
+
+  @override
+  String get legalTermsS4P1 => '禁止将 LifeOS 用于以下行为：';
+
+  @override
+  String get legalTermsS4P2 => '• 非法活动';
+
+  @override
+  String get legalTermsS4P3 => '• 未经授权访问其他用户的数据';
+
+  @override
+  String get legalTermsS4P4 => '• 对服务进行逆向工程';
+
+  @override
+  String get legalTermsS4P5 => '• 发送垃圾信息、创建虚假账户、自动抓取数据';
+
+  @override
+  String get legalTermsS5Heading => '5. 医疗 / 财务免责声明';
+
+  @override
+  String get legalTermsS5P1 =>
+      'LifeOS 健康建议和 AI 洞察仅供信息参考。医疗问题请咨询医生，财务决策请咨询财务顾问。';
+
+  @override
+  String get legalTermsS6Heading => '6. 责任限制';
+
+  @override
+  String get legalTermsS6P1 =>
+      'LifeOS 按“现状”提供，不保证不间断或无错误运行。我们不承担数据丢失或直接、间接损害责任，建议定期备份。';
+
+  @override
+  String get legalTermsS7Heading => '7. 终止';
+
+  @override
+  String get legalTermsS7P1 =>
+      '如果违反本条款，我们保留暂停或关闭账户的权利。你也可随时删除账户（设置 → 账户操作 → 永久删除我的账户）。';
+
+  @override
+  String get legalTermsS8Heading => '8. 适用法律';
+
+  @override
+  String get legalTermsS8P1 => '本条款适用土耳其共和国法律。争议由伊斯坦布尔法院管辖。';
+
+  @override
+  String get routerMissingDateParam => '缺少日期参数';
+
+  @override
+  String get routerMissingTrackerId => '缺少追踪器 ID';
+
+  @override
+  String get routerMissingTaskId => '缺少任务 ID';
+
+  @override
+  String get routerNotFoundTitle => '未找到页面';
+
+  @override
+  String routerNotFoundMessage(String location) {
+    return '找不到你要查找的内容。\n$location';
+  }
+
+  @override
+  String get routerNotFoundGoHomeButton => '返回首页';
+
+  @override
+  String get homeDomainAssets => '资产';
+
+  @override
+  String assetsHomeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 项资产',
+      one: '1 项资产',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assetsHomeDue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 项到期',
+      one: '1 项到期',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assetsTitle => '资产';
+
+  @override
+  String get assetsEmpty => '暂无资产。添加第一项资产，例如车辆、家电或其他想追踪的物品。';
+
+  @override
+  String get assetsEmptyCta => '添加资产';
+
+  @override
+  String get assetsKindVehicle => '车辆';
+
+  @override
+  String get assetsKindAppliance => '家电';
+
+  @override
+  String get assetsKindElectronics => '电子产品';
+
+  @override
+  String get assetsKindOther => '其他';
+
+  @override
+  String get assetsFuelGasoline => '汽油';
+
+  @override
+  String get assetsFuelDiesel => '柴油';
+
+  @override
+  String get assetsFuelHybrid => '混合动力';
+
+  @override
+  String get assetsFuelEv => '纯电（EV）';
+
+  @override
+  String get assetsFuelLpg => 'LPG';
+
+  @override
+  String get assetsFuelOther => '其他';
+
+  @override
+  String get assetsFieldName => '名称';
+
+  @override
+  String get assetsFieldPurchaseDate => '购买日期（可选）';
+
+  @override
+  String get assetsFieldPurchaseCost => '购买费用（可选）';
+
+  @override
+  String get assetsFieldWarrantyUntil => '保修截止日期（可选）';
+
+  @override
+  String get assetsFieldInsuranceRenewal => '保险续保日期（可选）';
+
+  @override
+  String get assetsFieldSerialNo => '序列号（可选）';
+
+  @override
+  String get assetsFieldMake => '品牌';
+
+  @override
+  String get assetsFieldModel => '模型';
+
+  @override
+  String get assetsFieldModelYear => '车型年份';
+
+  @override
+  String get assetsFieldMileage => '里程（km）';
+
+  @override
+  String get assetsSectionVehicleDetails => '车辆详情';
+
+  @override
+  String get assetsSave => '保存';
+
+  @override
+  String get assetsFormAddTitle => '添加资产';
+
+  @override
+  String get assetsFormEditTitle => '编辑资产';
+
+  @override
+  String get assetsValidationNameRequired => '请填写名称';
+
+  @override
+  String get assetsEditButton => '编辑';
+
+  @override
+  String get assetsSectionReminders => '提醒';
+
+  @override
+  String get assetsSectionRecords => '记录';
+
+  @override
+  String get assetsReminderKindOilChange => '更换机油';
+
+  @override
+  String get assetsReminderKindInspection => '检查';
+
+  @override
+  String get assetsReminderKindTireSeasonal => '季节性轮胎';
+
+  @override
+  String get assetsReminderKindBattery12v => '12V 电池';
+
+  @override
+  String get assetsReminderKindBrakeFluid => '制动液';
+
+  @override
+  String get assetsReminderKindService => '保养';
+
+  @override
+  String get assetsReminderKindCustom => '提醒';
+
+  @override
+  String get assetsReminderWarranty => '保修即将到期';
+
+  @override
+  String get assetsReminderInsurance => '保险续保';
+
+  @override
+  String get assetsDueBadge => '当前到期';
+
+  @override
+  String assetsDueInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days 天后',
+      one: '1 天后',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assetsKmRemaining(int km) {
+    String _temp0 = intl.Intl.pluralLogic(
+      km,
+      locale: localeName,
+      other: '还剩 $km km',
+      one: '还剩 1 km',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assetsApplyTemplates => '设置保养日程';
+
+  @override
+  String get assetsApplyTemplatesSub => '根据车辆燃料类型，添加标准提醒（更换机油、轮胎、检查等）。';
+
+  @override
+  String get assetsApplyTemplatesDone => '保养提醒已安排，日期临近时会显示在这里。';
+
+  @override
+  String get assetsRemindersEmpty => '暂无提醒。';
+
+  @override
+  String get assetsRecordsEmpty => '暂无记录。';
+
+  @override
+  String get assetsRecordAdd => '添加记录';
+
+  @override
+  String get assetsRecordTypeService => '保养';
+
+  @override
+  String get assetsRecordTypeFuel => '燃油';
+
+  @override
+  String get assetsRecordTypeCharge => '充电';
+
+  @override
+  String get assetsRecordTypeInsurance => '保险';
+
+  @override
+  String get assetsRecordTypeTax => '税费';
+
+  @override
+  String get assetsRecordTypeRepair => '维修';
+
+  @override
+  String get assetsRecordTypeInspection => '检查';
+
+  @override
+  String get assetsRecordTypeOther => '其他';
+
+  @override
+  String get assetsRecordFieldAmount => '金额（可选）';
+
+  @override
+  String get assetsRecordFieldDate => '日期';
+
+  @override
+  String get assetsRecordFieldOdometer => '里程表读数（km，可选）';
+
+  @override
+  String get assetsRecordFieldEnergy => '能量（kWh，可选）';
+
+  @override
+  String get assetsRecordFieldNote => '备注（可选）';
+
+  @override
+  String get assetsDeleteConfirmTitle => '删除资产？';
+
+  @override
+  String get assetsDeleteConfirmBody => '其记录和提醒也将一并删除。此操作无法撤销。';
+
+  @override
+  String get assetsDeleteConfirmConfirm => '删除';
+
+  @override
+  String get assetsDeleteConfirmCancel => '取消';
+
+  @override
+  String get assetsRecordDeleteConfirmTitle => '删除记录？';
+
+  @override
+  String get assetsRecordDeleteConfirmBody => '此操作无法撤销。';
+
+  @override
+  String get assetsMileageUpdate => '更新里程';
+
+  @override
+  String get assetsMileageUpdateField => '当前里程（km）';
+
+  @override
+  String get assetsRecordFinanceToggle => '同时在财务中记录为支出';
+
+  @override
+  String get assetsRecordFinanceSnack => '记录已添加 · 已记入财务';
+
+  @override
+  String get assetsRecordBridgedTag => '已记入财务';
+
+  @override
+  String get assetsDueNotifTitle => '你的一项资产有日期即将到来';
+
+  @override
+  String get assetsDueNotifBody => '检查相关提醒，未经你操作不会记录任何内容。';
+
+  @override
+  String get importTitle => '导入数据';
+
+  @override
+  String get importIntro =>
+      '你的数据属于你。导入从其他应用导出的文件，在任何数据进入 LifeOS 前，你都可以查看并批准每一行。';
+
+  @override
+  String get importSupportedFormats =>
+      '支持格式：Fuelio · Drivvo · Daylio · Loop Habit Tracker · 通用 CSV';
+
+  @override
+  String get importPickFile => '选择文件';
+
+  @override
+  String get importDrivvoUnsupported => '无法验证此 Drivvo 文件的具体格式。请与我们分享，我们将添加支持。';
+
+  @override
+  String get importGenericPreviewTitle => '前 5 行';
+
+  @override
+  String get importHasHeader => '首行为表头';
+
+  @override
+  String get importColumnDate => '日期 *';
+
+  @override
+  String get importColumnAmount => '金额 *';
+
+  @override
+  String get importColumnType => '类型';
+
+  @override
+  String get importColumnCategory => '分类';
+
+  @override
+  String get importColumnNote => '备注';
+
+  @override
+  String get importColumnNone => '无';
+
+  @override
+  String importColumnGeneric(int index) {
+    return '第 $index 列';
+  }
+
+  @override
+  String get importPreviewButton => '预览';
+
+  @override
+  String importPreviewCounts(int read, int errors) {
+    return '已读取 $read 行 · $errors 个错误';
+  }
+
+  @override
+  String importErrorLine(int line, String reason) {
+    return '第 $line 行：$reason';
+  }
+
+  @override
+  String get importReasonBadDate => '无法读取日期';
+
+  @override
+  String get importReasonBadNumber => '无法读取数字';
+
+  @override
+  String get importReasonMissingField => '缺少必填字段';
+
+  @override
+  String get importReasonUnknownMood => '无法识别心情标签';
+
+  @override
+  String get importReasonEmptyRow => '空行';
+
+  @override
+  String get importReasonTooFewColumns => '列数不足';
+
+  @override
+  String get importWarnMultiVehicle => '此文件包含多辆车，仅读取了第一辆车的记录。';
+
+  @override
+  String importFormatDetected(String format) {
+    return '格式：$format';
+  }
+
+  @override
+  String get importFormatFuelio => 'Fuelio';
+
+  @override
+  String get importFormatDaylio => 'Daylio';
+
+  @override
+  String get importFormatLoopHabits => 'Loop Habit Tracker';
+
+  @override
+  String get importFormatGenericFinance => '通用 CSV';
+
+  @override
+  String get importFormatDrivvo => 'Drivvo';
+
+  @override
+  String get importTargetVehicleLabel => '目标车辆';
+
+  @override
+  String get importTargetVehicleMissing => '请先在资产中添加车辆，燃油和费用行需要目标车辆。';
+
+  @override
+  String get importTargetVehicleMissingCta => '前往资产';
+
+  @override
+  String get importTargetHabitsTitle => '习惯映射';
+
+  @override
+  String get importSkipHabit => '跳过';
+
+  @override
+  String get importIncludeDuplicates => '同时添加重复项';
+
+  @override
+  String get importIncludeDuplicatesWarn => '重复行也会写入，每日总计可能因此偏高。';
+
+  @override
+  String importPlanSummary(int apply, int duplicate, int noTarget) {
+    return '待写入 $apply 行 · 重复 $duplicate 行 · 无目标 $noTarget 行';
+  }
+
+  @override
+  String get importDecisionApply => '应用';
+
+  @override
+  String get importDecisionDuplicate => '重复';
+
+  @override
+  String get importDecisionNoTarget => '无目标';
+
+  @override
+  String get importApplyCta => '导入';
+
+  @override
+  String get importResultTitle => '导入完成';
+
+  @override
+  String importResultSummary(int written, int duplicates, int noTarget) {
+    return '已写入 $written 行 · 跳过 $duplicates 行重复项 · 跳过 $noTarget 行无目标项';
+  }
+
+  @override
+  String importResultByKind(String parts) {
+    return '已写入 $parts';
+  }
+
+  @override
+  String get importKindFinanceExpense => '支出';
+
+  @override
+  String get importKindFinanceIncome => '收入条目';
+
+  @override
+  String get importKindMood => '心情条目';
+
+  @override
+  String get importKindFuelRecord => '燃油记录';
+
+  @override
+  String get importKindCostRecord => '费用记录';
+
+  @override
+  String get importKindHabitCheck => '习惯勾选';
+
+  @override
+  String get importDoneCta => '完成';
+
+  @override
+  String get importRestartCta => '导入另一个文件';
+
+  @override
+  String get settingsRowImportTitle => '导入数据';
+
+  @override
+  String get settingsRowImportSub => '从 Fuelio、Daylio、Loop 或 CSV 文件导入数据';
+
+  @override
+  String get yourDataNoLockIn => '你的数据属于你：随时导出，或从其他应用导入。';
+
+  @override
+  String get exportNoLockInIntro => '不被锁定：这里导出的所有内容都归你保留。';
+
+  @override
+  String get importMoodMapTitle => '匹配心情标签';
+
+  @override
+  String get importMoodMapSub => '此文件使用了默认无法识别的自定义心情标签。请将各标签匹配到相应级别，或跳过。';
+
+  @override
+  String get importMoodMapSkip => '跳过';
+
+  @override
+  String get importMoodLevel1 => '1 糟糕';
+
+  @override
+  String get importMoodLevel2 => '2 差';
+
+  @override
+  String get importMoodLevel3 => '3 一般';
+
+  @override
+  String get importMoodLevel4 => '4 好';
+
+  @override
+  String get importMoodLevel5 => '5 很棒';
+
+  @override
+  String get importMoodMapContinue => '继续';
+
+  @override
+  String get importDecimalSep => '小数分隔符';
+
+  @override
+  String get importDecimalSepAuto => '自动';
+
+  @override
+  String get importDecimalSepDot => '点号（1234.56）';
+
+  @override
+  String get importDecimalSepComma => '逗号（1234,56）';
+
+  @override
+  String get importReasonAmbiguousNumber => '数字含义不明确，请选择小数分隔符';
+
+  @override
+  String get importWarnMultiMood => '部分日期有多条心情记录，仅保留了文件中最后一条。';
+
+  @override
+  String importErrorRead(String error) {
+    return '无法读取文件：$error';
+  }
+
+  @override
+  String get coursesTitle => '课程';
+
+  @override
+  String get coursesEmpty => '暂无课程。添加第一项，可以是学校课程、在线课程或正在研读的书籍。';
+
+  @override
+  String get coursesEmptyCta => '添加课程';
+
+  @override
+  String get booksAddCta => '添加书籍';
+
+  @override
+  String get booksEditTitle => '编辑书籍';
+
+  @override
+  String get courseFormAddTitle => '添加课程';
+
+  @override
+  String get courseFormEditTitle => '编辑课程';
+
+  @override
+  String get courseFormFieldName => '名称';
+
+  @override
+  String get courseFormFieldPlatform => '平台（可选）';
+
+  @override
+  String get courseFormFieldStartDate => '开始日期';
+
+  @override
+  String get courseFormFieldEndDate => '结束日期（可选）';
+
+  @override
+  String get courseFormFieldProgress => '进度（%）';
+
+  @override
+  String get courseFormFieldCertificateUrl => '证书 URL（可选）';
+
+  @override
+  String get courseFormSave => '保存';
+
+  @override
+  String get courseFormValidationNameRequired => '请填写名称';
+
+  @override
+  String get courseFormValidationCertificateUrl =>
+      '请输入有效链接（以 http:// 或 https:// 开头）';
+
+  @override
+  String get courseFormValidationEndDate => '结束日期不能早于开始日期';
+
+  @override
+  String get courseTypeSchool => '学校';
+
+  @override
+  String get courseTypeOnline => '在线';
+
+  @override
+  String get courseTypeSelfStudy => '自学';
+
+  @override
+  String get courseTypeBook => '书籍';
+
+  @override
+  String coursesProgressPct(int pct) {
+    return '$pct%';
+  }
+
+  @override
+  String get coursesCertificateOpen => '打开证书';
+
+  @override
+  String get coursesDeleteConfirmTitle => '删除课程？';
+
+  @override
+  String get coursesDeleteConfirmBody => '此操作无法撤销。';
+
+  @override
+  String get coursesDeleteConfirmConfirm => '删除';
+
+  @override
+  String get coursesDeleteConfirmCancel => '取消';
+
+  @override
+  String get daySummaryPrefix => '今天：';
+
+  @override
+  String daySummaryLessons(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 节课',
+      one: '1 节课',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daySummaryRoutines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 项例行事项',
+      one: '1 项例行事项',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daySummaryWorkouts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次训练',
+      one: '1 次训练',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get entitlementRepairTitle => '无法确认你的订阅';
+
+  @override
+  String get entitlementRepairBody =>
+      '无法为你的账户验证此订阅。请登录购买时使用的 LifeOS 账户后重试。如果问题持续，请联系支持。';
+
+  @override
+  String get entitlementRepairAction => '重新验证';
+
+  @override
+  String get entitlementRepairBusy => '正在验证…';
+
+  @override
+  String get providerKeysTitle => '提供方密钥';
+
+  @override
+  String get providerKeysSubtitle => '管理设备安全存储中的提供方访问权限';
+
+  @override
+  String get providerStateNotConfigured => '未配置';
+
+  @override
+  String get providerStateStoredUnverified => '已存储，未验证';
+
+  @override
+  String get providerStateActiveVerified => '已启用，已验证';
+
+  @override
+  String get providerStateAccessDisabled => '访问已禁用';
+
+  @override
+  String get providerStateStorageUnavailable => '存储不可用';
+
+  @override
+  String get providerKeyFieldLabel => '提供方密钥';
+
+  @override
+  String get providerSaveUnverified => '保存，暂不验证';
+
+  @override
+  String get providerVerify => '验证';
+
+  @override
+  String get providerRemoveKey => '移除密钥';
+
+  @override
+  String get providerKeyRemoved => '密钥已移除';
+
+  @override
+  String get providerKeyRemovalIncomplete => '提供方访问已禁用，但安全移除尚未完成';
+
+  @override
+  String get v6AppearanceTitle => '外观';
+
+  @override
+  String get v6ReduceGlass => '减少透明玻璃效果';
+
+  @override
+  String get v6ReduceGlassHelp => '使用不透明表面，方便阅读。';
+
+  @override
+  String get v6ReduceMotion => '减少动态效果';
+
+  @override
+  String get v6AppearanceSaveFailed => '无法保存偏好设置，请重试。';
+
+  @override
+  String get v6DailyFlow => '每日流程';
+
+  @override
+  String get v6Mood => '心情';
+
+  @override
+  String v6OpenArea(String area) {
+    return '$area工具';
+  }
+
+  @override
+  String v6AddRecord(String area) {
+    return '在$area中添加记录';
+  }
+
+  @override
+  String get v6RecordsUnavailable => '无法加载记录';
+
+  @override
+  String get v6TodayRecords => '今日记录';
+
+  @override
+  String get v6Pending => '到期提醒';
+
+  @override
+  String get v6JournalFocus => '添加笔记';
+
+  @override
+  String get v6Tasks => '任务';
+
+  @override
+  String get v6Inventory => '物品清单';
+
+  @override
+  String get v6Study => '学习';
+
+  @override
+  String get v6NoRecords => '暂无记录';
+
+  @override
+  String get nightBootPreparing => '正在准备工作区…';
+
+  @override
+  String get nightBootMigrating => '正在更新本地数据…';
+
+  @override
+  String get nightBootMigrationHint => '这可能需要几秒钟。';
+
+  @override
+  String get nightBootSecurity => '正在准备安全存储…';
+
+  @override
+  String get nightBootKeepOpen => '请保持 LifeOS 开启。';
+
+  @override
+  String get todayCaptureUncertain => '部分条目可能已保存。提交修正内容前，请先检查记录。此草稿不会再次提交。';
+
+  @override
+  String get todayCaptureBeforeWriteError => '无法打开确认界面。未保存任何内容，草稿可以重试。';
+
+  @override
+  String get brainZReportPreviewTitle => '保存前检查';
+
+  @override
+  String get brainZReportPreviewBody =>
+      '尚未保存任何内容。请检查数值，并选择要保存的新测量数据。现有测量及“今天”条目保持不变。';
+
+  @override
+  String get brainZReportAlreadyRecorded => '当天已记录一项测量。该记录会保留，不会重复添加。';
+
+  @override
+  String get brainZReportRejected => '部分测量使用不受支持的单位或数据存在冲突，已被排除。请在原始条目中检查。';
+
+  @override
+  String get brainZReportConfirmSelected => '保存所选测量';
+
+  @override
+  String get brainZReportDiscardPreview => '放弃预览';
+
+  @override
+  String get brainZReportUndoSaved => '撤销此次保存';
+
+  @override
+  String get brainZReportUndoScope => '只要此屏幕仍然打开且记录未更改，你就可以撤销此次保存。';
+
+  @override
+  String get brainZReportReviewFailed =>
+      '保存或撤销未能完成。现有数据已保留。请重新检查；如果记录已更改，请在原始条目中查看。';
+
+  @override
+  String get brainZReportSaveUndone => '此次保存已撤销，以前的记录保持不变。';
+
+  @override
+  String get aiGatewayTitle => '在线 AI';
+
+  @override
+  String get aiGatewayDescription =>
+      '在线 AI 对每段文本单独征求批准。服务器控制每日限额和可用性。手动记录无需 AI。在线 AI 目前不可用。';
+
+  @override
+  String get aiGatewayUnavailable => 'AI 不可用，或会话需要处理。文本已保留，你可以使用手动输入。';
+
+  @override
+  String get aiGatewayLimit => '已达到 AI 使用限额。文本已保留，仍可手动输入。';
+
+  @override
+  String get aiShareTitle => '将此文本分享给 AI？';
+
+  @override
+  String aiShareBody(String provider, String model, int limit) {
+    return '此文本将通过 LifeOS 发送至 $provider（$model）。不会添加其他已存储记录、音频或照片。每日限额：$limit 次 AI 请求。云同步为独立选择。发送前请检查下方文本。';
+  }
+
+  @override
+  String get aiShareSend => '发送此文本';
+
+  @override
+  String get aiAnswerQuestionOnly => '仅根据你的问题回答，未分享已保存的历史记录。';
+
+  @override
+  String get aiGatewayReviewRequired =>
+      '上一次 AI 结果未知。文本已保留。在发送更多 AI 请求前，请联系支持进行核查。仍可手动添加记录。';
+
+  @override
+  String get aiGatewayNotRetryable =>
+      '此文本的上一次结果未知，因此无法再次发送。文本已保留。请联系支持核查，或手动添加记录。';
+
+  @override
+  String get supportSummaryTitle => '支持摘要';
+
+  @override
+  String get supportSummaryDescription =>
+      '复制前请检查摘要。内容包括应用及构建版本、操作系统、UTC 生成时间、数据结构版本和已保存的同步状态代码。缺失值保持未知。不包含日志和个人内容，不会自动发送任何信息。';
+
+  @override
+  String get supportSummaryGenerate => '创建摘要';
+
+  @override
+  String get supportSummaryRefresh => '刷新摘要';
+
+  @override
+  String get supportSummaryCopy => '复制摘要';
+
+  @override
+  String get supportSummaryCopied => '摘要已复制';
+
+  @override
+  String get supportSummaryCopyFailed => '无法复制摘要，请重试。';
+
+  @override
+  String get supportSummaryGenerateFailed => '无法创建摘要，请重试。';
+
+  @override
+  String get legalPrivacyS4P2 =>
+      '语音日记和 Z-Report 可能使用系统语音识别。根据设备、操作系统和设置，语音服务提供方可能通过网络处理音频。不保证服务始终可用，也不保证全部处理均在设备上完成。你可以选择键入文本。';
+
+  @override
+  String get healthPss10CollectionPaused =>
+      '在审核量表使用许可和语言版本期间，暂不提供新的 PSS-10 问卷。现有记录保持不变。其他压力跟踪功能仍可使用。';
+}

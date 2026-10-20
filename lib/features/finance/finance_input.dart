@@ -26,8 +26,10 @@ double? parseFinanceAmount(String input, {required String locale}) {
     _ => decimal == ',' ? '.' : ',',
   };
   if (language == 'fr' || language == 'pl') {
-    text = text.replaceAll('\u00a0', group)
-        .replaceAll('\u202f', group).replaceAll(' ', group);
+    text = text
+        .replaceAll('\u00a0', group)
+        .replaceAll('\u202f', group)
+        .replaceAll(' ', group);
   }
   if (language == 'hi') {
     final families = <int>{};
@@ -35,8 +37,9 @@ double? parseFinanceAmount(String input, {required String locale}) {
     for (final code in text.runes) {
       if (code >= 0x30 && code <= 0x39) families.add(0);
       if (code >= 0x966 && code <= 0x96f) families.add(1);
-      normalized.writeCharCode(code >= 0x966 && code <= 0x96f
-          ? code - 0x966 + 0x30 : code);
+      normalized.writeCharCode(
+        code >= 0x966 && code <= 0x96f ? code - 0x966 + 0x30 : code,
+      );
     }
     if (families.length > 1) return null;
     text = normalized.toString();
@@ -52,9 +55,13 @@ double? parseFinanceAmount(String input, {required String locale}) {
       } else if (code >= 0x6f0 && code <= 0x6f9) {
         families.add(2);
       }
-      normalized.writeCharCode(code >= 0x660 && code <= 0x669
-          ? code - 0x660 + 0x30
-          : code >= 0x6f0 && code <= 0x6f9 ? code - 0x6f0 + 0x30 : code);
+      normalized.writeCharCode(
+        code >= 0x660 && code <= 0x669
+            ? code - 0x660 + 0x30
+            : code >= 0x6f0 && code <= 0x6f9
+            ? code - 0x6f0 + 0x30
+            : code,
+      );
     }
     if (families.length > 1) return null;
     text = normalized.toString();
@@ -144,5 +151,20 @@ String? financeAmountValidationError(
   return null;
 }
 
-const _financeLanguages = {'tr', 'en', 'es', 'pt', 'de', 'fr', 'ja', 'ar', 'it', 'ko', 'id', 'pl', 'hi', 'zh'};
+const _financeLanguages = {
+  'tr',
+  'en',
+  'es',
+  'pt',
+  'de',
+  'fr',
+  'ja',
+  'ar',
+  'it',
+  'ko',
+  'id',
+  'pl',
+  'hi',
+  'zh',
+};
 const _commaDecimal = {'tr', 'pt', 'de', 'fr', 'it', 'id', 'pl'};

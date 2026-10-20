@@ -45,5 +45,6 @@ String? _chineseScript(String tag) {
 
 bool _sameChineseScript(String requested, String candidate) {
   final requestedScript = _chineseScript(requested);
-  return requestedScript != null && requestedScript == _chineseScript(candidate);
+  return requestedScript != null &&
+      requestedScript == _chineseScript(candidate);
 }

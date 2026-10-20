@@ -107,10 +107,7 @@ const _widgetExpected = <String, ({String summary, String empty})>{
     summary: 'Oggi {done}/{planned} routine',
     empty: 'Nessuna routine prevista oggi',
   ),
-  'ko': (
-    summary: '오늘 루틴 {done}/{planned}개',
-    empty: '오늘 계획된 루틴이 없습니다',
-  ),
+  'ko': (summary: '오늘 루틴 {done}/{planned}개', empty: '오늘 계획된 루틴이 없습니다'),
   'id': (
     summary: 'Hari ini {done}/{planned} rutinitas',
     empty: 'Tidak ada rutinitas direncanakan hari ini',
@@ -123,10 +120,7 @@ const _widgetExpected = <String, ({String summary, String empty})>{
     summary: 'आज {done}/{planned} दिनचर्याएँ',
     empty: 'आज कोई दिनचर्या तय नहीं है',
   ),
-  'zh-Hans': (
-    summary: '今日例行事项 {done}/{planned}',
-    empty: '今天没有计划中的例行事项',
-  ),
+  'zh-Hans': (summary: '今日例行事项 {done}/{planned}', empty: '今天没有计划中的例行事项'),
 };
 
 void _checkEnums(Locale locale, Map<String, String> expected) {

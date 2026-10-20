@@ -2833,7 +2833,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get healthRoutinesManagementTitle => 'الروتينات اليومية والأسبوعية';
 
   @override
-  String get healthPss10ScreenTitle => 'تقييم PSS-10';
+  String get healthPss10ScreenTitle => 'استبيان PSS-10';
 
   @override
   String get healthTimelineScreenTitle => 'الخط الزمني للصحة';
@@ -8997,7 +8997,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get healthStressLogTooltip => 'تسجيل بيانات التوتر';
 
   @override
-  String get healthStressPss10Title => 'تقييم التوتر PSS-10';
+  String get healthStressPss10Title => 'استبيان PSS-10 للضغط النفسي المُدرَك';
 
   @override
   String healthStressPss10LatestScore(int score) {
@@ -9020,7 +9020,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get healthStressPss10NotTaken =>
-      'لم تُكمل تقييم PSS-10 بعد. أكمله للحصول على درجة توتر دقيقة.';
+      'لم يُسجَّل أي استبيان PSS-10 بعد. يمكنك استخدامه لتتبّع الضغط النفسي المُدرَك بمرور الوقت.';
 
   @override
   String get healthStressPss10Retake => 'إعادة تقييم PSS-10';
@@ -9030,7 +9030,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get healthStressPss10Citation =>
-      'PSS-10: مقياس متحقَّق منه للتوتر المُدرَك من عشرة بنود (Cohen et al., 1983)';
+      'يقيس PSS-10 الضغط النفسي المُدرَك وفق التقييم الذاتي. ولا يقدّم تشخيصًا أو حدودًا فاصلة للدرجات.';
 
   @override
   String get healthStressDailyLogTitle => 'سجل التوتر اليومي';
@@ -11092,7 +11092,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get healthInsightStressActionStep1 =>
-      'فكّر في إكمال PSS-10 لتقييم دقيق';
+      'راجع سجلات الضغط النفسي الأخيرة لديك';
 
   @override
   String get healthInsightStressActionStep2 =>
@@ -12568,4 +12568,8 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get legalPrivacyS4P2 =>
       'قد يستخدم التدوين الصوتي وZ-Report خدمة التعرّف على الكلام في النظام. وقد يعالج مقدّم خدمة الكلام الصوت عبر الشبكة حسب الجهاز ونظام التشغيل والإعدادات. لا تتوفر ضمانات لإتاحة الخدمة أو اقتصار المعالجة على الجهاز. يمكنك اختيار كتابة النص بدلًا من ذلك.';
+
+  @override
+  String get healthPss10CollectionPaused =>
+      'الاستبيانات الجديدة لمقياس PSS-10 غير متاحة مؤقتًا ريثما تُراجَع حقوق استخدامه وإصداراته اللغوية. السجلات الحالية لم تتغيّر. وتظل ميزات تتبّع التوتر الأخرى متاحة.';
 }

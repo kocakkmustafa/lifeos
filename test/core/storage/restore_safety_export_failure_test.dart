@@ -97,73 +97,83 @@ void main() {
     await root.delete(recursive: true);
   });
 
-  test('real safety-export directory failure preserves data after reopen', () async {
-    final before = await snapshotData();
-    final obstacle = File('${documents.path}/lifeos_backups');
-    await obstacle.writeAsString('synthetic obstacle bytes', flush: true);
-    Object? error;
-    try {
+  test(
+    'real safety-export directory failure preserves data after reopen',
+    () async {
+      final before = await snapshotData();
+      final obstacle = File('${documents.path}/lifeos_backups');
+      await obstacle.writeAsString('synthetic obstacle bytes', flush: true);
+      Object? error;
+      try {
+        await HiveService.restoreBackupFromJson(
+          jsonEncode(replacement),
+          mode: RestoreMode.replace,
+        );
+      } catch (caught) {
+        error = caught;
+      }
+      // Inspect persistence even when the vulnerable implementation returned
+      // success. This checks the original data after a fresh Hive reopen.
+      await reopen();
+      final after = await snapshotData();
+      expect(await obstacle.readAsString(), 'synthetic obstacle bytes');
+      expect(
+        {
+          'errorIsFileSystemException': error is FileSystemException,
+          'data': after,
+        },
+        {'errorIsFileSystemException': true, 'data': before},
+      );
+    },
+  );
+
+  test(
+    'no supported safety-export destination preserves data after reopen',
+    () async {
+      final before = await snapshotData();
+      HiveService.debugBackupOperatingSystem = 'linux';
+      Object? error;
+      try {
+        await HiveService.restoreBackupFromJson(
+          jsonEncode(replacement),
+          mode: RestoreMode.replace,
+        );
+      } catch (caught) {
+        error = caught;
+      }
+      await reopen();
+      final after = await snapshotData();
+      expect(
+        {'errorIsStateError': error is StateError, 'data': after},
+        {'errorIsStateError': true, 'data': before},
+      );
+    },
+  );
+
+  test(
+    'successful safety export permits replacement and keeps recovery data',
+    () async {
+      final before = await snapshotData();
       await HiveService.restoreBackupFromJson(
         jsonEncode(replacement),
         mode: RestoreMode.replace,
       );
-    } catch (caught) {
-      error = caught;
-    }
-    // Inspect persistence even when the vulnerable implementation returned
-    // success. This checks the original data after a fresh Hive reopen.
-    await reopen();
-    final after = await snapshotData();
-    expect(await obstacle.readAsString(), 'synthetic obstacle bytes');
-    expect({
-      'errorIsFileSystemException': error is FileSystemException,
-      'data': after,
-    }, {
-      'errorIsFileSystemException': true,
-      'data': before,
-    });
-  });
-
-  test('no supported safety-export destination preserves data after reopen', () async {
-    final before = await snapshotData();
-    HiveService.debugBackupOperatingSystem = 'linux';
-    Object? error;
-    try {
-      await HiveService.restoreBackupFromJson(
-        jsonEncode(replacement),
-        mode: RestoreMode.replace,
-      );
-    } catch (caught) {
-      error = caught;
-    }
-    await reopen();
-    final after = await snapshotData();
-    expect({
-      'errorIsStateError': error is StateError,
-      'data': after,
-    }, {
-      'errorIsStateError': true,
-      'data': before,
-    });
-  });
-
-  test('successful safety export permits replacement and keeps recovery data', () async {
-    final before = await snapshotData();
-    await HiveService.restoreBackupFromJson(
-      jsonEncode(replacement),
-      mode: RestoreMode.replace,
-    );
-    final exports = await Directory('${documents.path}/lifeos_backups')
-        .list(recursive: true, followLinks: false)
-        .where((entry) => entry is File && entry.path.endsWith('.json'))
-        .cast<File>()
-        .toList();
-    expect(exports, hasLength(1));
-    final recovery = jsonDecode(await exports.single.readAsString()) as Map;
-    expect(recovery['data'], before);
-    await reopen();
-    expect(HiveService.readTrackers().map((row) => row['id']), ['imported-tracker']);
-    expect(HiveService.readTrackerEntries().map((row) => row['id']), ['imported-entry']);
-    expect(HiveService.readJournalEntriesRaw(), isEmpty);
-  });
+      final exports = await Directory('${documents.path}/lifeos_backups')
+          .list(recursive: true, followLinks: false)
+          .where((entry) => entry is File && entry.path.endsWith('.json'))
+          .cast<File>()
+          .toList();
+      expect(exports, hasLength(1));
+      final recovery = jsonDecode(await exports.single.readAsString()) as Map;
+      expect(recovery['data'], before);
+      await reopen();
+      expect(HiveService.readTrackers().map((row) => row['id']), [
+        'imported-tracker',
+      ]);
+      expect(HiveService.readTrackerEntries().map((row) => row['id']), [
+        'imported-entry',
+      ]);
+      expect(HiveService.readJournalEntriesRaw(), isEmpty);
+    },
+  );
 }

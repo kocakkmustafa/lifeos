@@ -119,9 +119,14 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                         onPressed: _isPurchasing ? null : _restorePurchases,
                         style: TextButton.styleFrom(
                           foregroundColor: LifePalette.of(context).inkSecondary,
-                          textStyle: LifeType.body(context).copyWith(fontSize: 13),
+                          textStyle: LifeType.body(
+                            context,
+                          ).copyWith(fontSize: 13),
                         ),
-                        child: Text(l10n.restorePurchases, textAlign: TextAlign.end),
+                        child: Text(
+                          l10n.restorePurchases,
+                          textAlign: TextAlign.end,
+                        ),
                       ),
                     ),
                   ),

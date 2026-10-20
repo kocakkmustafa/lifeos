@@ -30,10 +30,7 @@ const Map<String, _WidgetCopy> _widgetCopy = {
     summary: "Aujourd’hui {done}/{planned} routines",
     empty: "Aucune routine prévue aujourd’hui",
   ),
-  "ja": (
-    summary: "今日のルーティン {done}/{planned}",
-    empty: "今日のルーティンの予定はありません",
-  ),
+  "ja": (summary: "今日のルーティン {done}/{planned}", empty: "今日のルーティンの予定はありません"),
   "ar": (
     summary: "روتينات اليوم {done}/{planned}",
     empty: "لا توجد روتينات مخططة اليوم",
@@ -42,10 +39,7 @@ const Map<String, _WidgetCopy> _widgetCopy = {
     summary: "Oggi {done}/{planned} routine",
     empty: "Nessuna routine prevista oggi",
   ),
-  "ko": (
-    summary: "오늘 루틴 {done}/{planned}개",
-    empty: "오늘 계획된 루틴이 없습니다",
-  ),
+  "ko": (summary: "오늘 루틴 {done}/{planned}개", empty: "오늘 계획된 루틴이 없습니다"),
   "id": (
     summary: "Hari ini {done}/{planned} rutinitas",
     empty: "Tidak ada rutinitas direncanakan hari ini",
@@ -58,10 +52,7 @@ const Map<String, _WidgetCopy> _widgetCopy = {
     summary: "आज {done}/{planned} दिनचर्याएँ",
     empty: "आज कोई दिनचर्या तय नहीं है",
   ),
-  "zh-Hans": (
-    summary: "今日例行事项 {done}/{planned}",
-    empty: "今天没有计划中的例行事项",
-  ),
+  "zh-Hans": (summary: "今日例行事项 {done}/{planned}", empty: "今天没有计划中的例行事项"),
 };
 
 final _widgetLocaleShape = RegExp(r'^[a-zA-Z]{2,8}(?:-[a-zA-Z0-9]{1,8})*$');
@@ -98,19 +89,19 @@ String _widgetTag(String localeCode) {
     return 'zh-Hans';
   }
   return switch (language) {
-    "tr"=> "tr",
-    "en"=> "en",
-    "es"=> "es-419",
-    "pt"=> "pt-BR",
-    "de"=> "de",
-    "fr"=> "fr",
-    "ja"=> "ja",
-    "ar"=> "ar",
-    "it"=> "it",
-    "ko"=> "ko",
-    "id"=> "id",
-    "pl"=> "pl",
-    "hi"=> "hi",
+    "tr" => "tr",
+    "en" => "en",
+    "es" => "es-419",
+    "pt" => "pt-BR",
+    "de" => "de",
+    "fr" => "fr",
+    "ja" => "ja",
+    "ar" => "ar",
+    "it" => "it",
+    "ko" => "ko",
+    "id" => "id",
+    "pl" => "pl",
+    "hi" => "hi",
     _ => 'en',
   };
 }

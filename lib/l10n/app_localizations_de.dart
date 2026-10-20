@@ -2869,7 +2869,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Tägliche und wöchentliche Routinen';
 
   @override
-  String get healthPss10ScreenTitle => 'PSS-10-Befragung';
+  String get healthPss10ScreenTitle => 'PSS-10-Fragebogen';
 
   @override
   String get healthTimelineScreenTitle => 'Gesundheitsverlauf';
@@ -9084,7 +9084,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get healthStressLogTooltip => 'Stressdaten erfassen';
 
   @override
-  String get healthStressPss10Title => 'PSS-10-Stressbefragung';
+  String get healthStressPss10Title =>
+      'PSS-10-Fragebogen zum wahrgenommenen Stress';
 
   @override
   String healthStressPss10LatestScore(int score) {
@@ -9108,7 +9109,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get healthStressPss10NotTaken =>
-      'Noch keine PSS-10-Befragung abgeschlossen. Schließe sie für eine genaue Stressbewertung ab.';
+      'Noch kein PSS-10-Fragebogen erfasst. Du kannst ihn nutzen, um deinen wahrgenommenen Stress im Zeitverlauf zu verfolgen.';
 
   @override
   String get healthStressPss10Retake => 'PSS-10 wiederholen';
@@ -9118,7 +9119,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get healthStressPss10Citation =>
-      'PSS-10: Validierte Skala mit 10 Fragen zu wahrgenommenem Stress (Cohen et al., 1983)';
+      'PSS-10 erfasst den selbst berichteten wahrgenommenen Stress. Er liefert weder eine Diagnose noch Grenzwerte für die Punktzahl.';
 
   @override
   String get healthStressDailyLogTitle => 'Tägliches Stressprotokoll';
@@ -11207,7 +11208,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get healthInsightStressActionStep1 =>
-      'Erwäge PSS-10 für eine genaue Einschätzung';
+      'Sieh dir deine letzten Stressaufzeichnungen an';
 
   @override
   String get healthInsightStressActionStep2 =>
@@ -12672,4 +12673,8 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get legalPrivacyS4P2 =>
       'Das Sprachtagebuch und Z-Report können die Spracherkennung des Betriebssystems nutzen. Je nach Gerät, Betriebssystem und Einstellungen kann der Anbieter des Spracherkennungsdienstes Audio über ein Netzwerk verarbeiten. Verfügbarkeit und Verarbeitung ausschließlich auf deinem Gerät sind nicht garantiert. Du kannst stattdessen Text eingeben.';
+
+  @override
+  String get healthPss10CollectionPaused =>
+      'Neue PSS-10-Fragebögen sind vorübergehend nicht verfügbar, während die Nutzungsrechte und Sprachfassungen geprüft werden. Vorhandene Einträge bleiben unverändert. Die übrigen Funktionen zur Erfassung von Stress bleiben verfügbar.';
 }

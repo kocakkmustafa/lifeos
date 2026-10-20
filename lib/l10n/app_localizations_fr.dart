@@ -9121,7 +9121,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get healthStressLogTooltip => 'Enregistrer le stress';
 
   @override
-  String get healthStressPss10Title => 'Questionnaire de stress PSS-10';
+  String get healthStressPss10Title =>
+      'Questionnaire PSS-10 sur le stress perçu';
 
   @override
   String healthStressPss10LatestScore(int score) {
@@ -9144,7 +9145,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get healthStressPss10NotTaken =>
-      'Aucun questionnaire PSS-10 terminé. Remplissez-le pour affiner le score de stress.';
+      'Aucun questionnaire PSS-10 n’a encore été enregistré. Vous pouvez l’utiliser pour suivre votre stress perçu dans le temps.';
 
   @override
   String get healthStressPss10Retake => 'Repasser le PSS-10';
@@ -9154,7 +9155,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get healthStressPss10Citation =>
-      'PSS-10 : échelle de stress perçu validée en 10 questions (Cohen et al., 1983)';
+      'Le PSS-10 mesure le stress perçu déclaré par la personne. Il ne fournit ni diagnostic ni seuils de score.';
 
   @override
   String get healthStressDailyLogTitle => 'Journal quotidien du stress';
@@ -11247,7 +11248,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get healthInsightStressActionStep1 =>
-      'Envisagez de remplir le PSS-10 pour une évaluation précise';
+      'Consultez vos relevés récents de stress.';
 
   @override
   String get healthInsightStressActionStep2 =>
@@ -12716,4 +12717,8 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get legalPrivacyS4P2 =>
       'Le journal vocal et Z-Report peuvent utiliser la reconnaissance vocale du système. Selon votre appareil, votre système d’exploitation et vos réglages, le fournisseur du service vocal peut traiter l’audio via un réseau. La disponibilité et le traitement entièrement sur l’appareil ne sont pas garantis. Vous pouvez choisir de saisir le texte à la place.';
+
+  @override
+  String get healthPss10CollectionPaused =>
+      'Les nouveaux questionnaires PSS-10 sont temporairement indisponibles pendant l’examen des autorisations d’utilisation et des versions linguistiques. Les enregistrements existants restent inchangés. Les autres fonctions de suivi du stress restent disponibles.';
 }

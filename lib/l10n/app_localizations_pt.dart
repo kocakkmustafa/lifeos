@@ -374,7 +374,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get brainCorrelationFootnote =>
-      'Os padrões são correlações. Força ≥ 0.85: forte · 0.60–0.85: possível · pelo menos 5 dias em comum. Não implicam causalidade — são sinais que variam juntos.';
+      'Os padrões são correlações. Força ≥ 0,85: forte · 0,60–0,85: possível · pelo menos 5 dias em comum. Não implicam causalidade — são sinais que variam juntos.';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -738,7 +738,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get brainModelDownloadConfirmBody =>
-      'O modelo de IA no dispositivo é um download grande (~2.4 GB). Recomendamos Wi-Fi — o uso de dados móveis pode gerar cobranças. É opcional: todo o restante do LifeOS funciona sem ele, e seus dados nunca saem do dispositivo.';
+      'O modelo de IA no dispositivo é um download grande (~2,4 GB). Recomendamos Wi-Fi — o uso de dados móveis pode gerar cobranças. É opcional: todo o restante do LifeOS funciona sem ele, e seus dados nunca saem do dispositivo.';
 
   @override
   String get brainModelDownloadConfirmCta => 'Baixar';
@@ -891,7 +891,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get brainSettingsDownloadSnack =>
-      'Baixando/carregando o modelo de IA… O primeiro modelo é grande (~2.4GB) — recomendamos Wi-Fi. O status será atualizado ao concluir.';
+      'Baixando/carregando o modelo de IA… O primeiro modelo é grande (~2,4GB) — recomendamos Wi-Fi. O status será atualizado ao concluir.';
 
   @override
   String get brainSettingsDownloadSuccess =>
@@ -2318,7 +2318,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get healthValueLabel => 'Valor';
 
   @override
-  String get healthValueHintExample => 'Ex.: 75.5';
+  String get healthValueHintExample => 'Ex.: 75,5';
 
   @override
   String get healthSaveButton => 'Salvar';
@@ -2869,7 +2869,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get healthRoutinesManagementTitle => 'Rotinas diárias e semanais';
 
   @override
-  String get healthPss10ScreenTitle => 'Avaliação PSS-10';
+  String get healthPss10ScreenTitle => 'Questionário PSS-10';
 
   @override
   String get healthTimelineScreenTitle => 'Linha do tempo da saúde';
@@ -4364,16 +4364,16 @@ class AppLocalizationsPt extends AppLocalizations {
       'Qual é seu nível médio de atividade?';
 
   @override
-  String get onboardingHealthActivitySedentary => 'Sedentário (1.2)';
+  String get onboardingHealthActivitySedentary => 'Sedentário (1,2)';
 
   @override
-  String get onboardingHealthActivityLight => 'Leve (1.375)';
+  String get onboardingHealthActivityLight => 'Leve (1,375)';
 
   @override
-  String get onboardingHealthActivityModerate => 'Moderado (1.55)';
+  String get onboardingHealthActivityModerate => 'Moderado (1,55)';
 
   @override
-  String get onboardingHealthActivityActive => 'Ativo (1.725)';
+  String get onboardingHealthActivityActive => 'Ativo (1,725)';
 
   @override
   String get onboardingHealthStep5Title => 'Preferência alimentar';
@@ -7639,7 +7639,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get onb2WaterCup => 'Um copo de água';
 
   @override
-  String get onb2WaterHint => 'Preencha ao beber · meta de 2.5 L';
+  String get onb2WaterHint => 'Preencha ao beber · meta de 2,5 L';
 
   @override
   String get onb2FirstLogCelebrate =>
@@ -9084,7 +9084,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get healthStressLogTooltip => 'Registrar dados de estresse';
 
   @override
-  String get healthStressPss10Title => 'Avaliação de estresse PSS-10';
+  String get healthStressPss10Title =>
+      'Questionário de estresse percebido PSS-10';
 
   @override
   String healthStressPss10LatestScore(int score) {
@@ -9108,7 +9109,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get healthStressPss10NotTaken =>
-      'Nenhuma avaliação PSS-10 concluída ainda. Conclua para uma pontuação precisa de estresse.';
+      'Nenhum questionário PSS-10 registrado ainda. Você pode usá-lo para acompanhar o estresse percebido ao longo do tempo.';
 
   @override
   String get healthStressPss10Retake => 'Refazer PSS-10';
@@ -9118,7 +9119,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get healthStressPss10Citation =>
-      'PSS-10: escala validada de estresse percebido com 10 itens (Cohen et al., 1983)';
+      'O PSS-10 mede o estresse percebido relatado pela própria pessoa. Não fornece diagnóstico nem pontos de corte para a pontuação.';
 
   @override
   String get healthStressDailyLogTitle => 'Registro diário de estresse';
@@ -11200,7 +11201,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get healthInsightStressActionStep1 =>
-      'Considere responder o PSS-10 para uma avaliação precisa';
+      'Revise seus registros recentes de estresse';
 
   @override
   String get healthInsightStressActionStep2 =>
@@ -12660,6 +12661,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get legalPrivacyS4P2 =>
       'O diário por voz e o Z-Report podem usar o reconhecimento de fala do sistema. Dependendo do dispositivo, do sistema operacional e das configurações, o provedor do serviço de fala pode processar o áudio pela rede. A disponibilidade e o processamento inteiramente no dispositivo não são garantidos. Você pode optar por digitar.';
+
+  @override
+  String get healthPss10CollectionPaused =>
+      'Novos questionários PSS-10 estão temporariamente indisponíveis enquanto as permissões de uso e as versões em cada idioma são revisadas. Os registros existentes permanecem inalterados. Outras formas de acompanhar o estresse continuam disponíveis.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -13032,7 +13037,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get brainCorrelationFootnote =>
-      'Os padrões são correlações. Força ≥ 0.85: forte · 0.60–0.85: possível · pelo menos 5 dias em comum. Não implicam causalidade — são sinais que variam juntos.';
+      'Os padrões são correlações. Força ≥ 0,85: forte · 0,60–0,85: possível · pelo menos 5 dias em comum. Não implicam causalidade — são sinais que variam juntos.';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -13396,7 +13401,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get brainModelDownloadConfirmBody =>
-      'O modelo de IA no dispositivo é um download grande (~2.4 GB). Recomendamos Wi-Fi — o uso de dados móveis pode gerar cobranças. É opcional: todo o restante do LifeOS funciona sem ele, e seus dados nunca saem do dispositivo.';
+      'O modelo de IA no dispositivo é um download grande (~2,4 GB). Recomendamos Wi-Fi — o uso de dados móveis pode gerar cobranças. É opcional: todo o restante do LifeOS funciona sem ele, e seus dados nunca saem do dispositivo.';
 
   @override
   String get brainModelDownloadConfirmCta => 'Baixar';
@@ -13549,7 +13554,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get brainSettingsDownloadSnack =>
-      'Baixando/carregando o modelo de IA… O primeiro modelo é grande (~2.4GB) — recomendamos Wi-Fi. O status será atualizado ao concluir.';
+      'Baixando/carregando o modelo de IA… O primeiro modelo é grande (~2,4GB) — recomendamos Wi-Fi. O status será atualizado ao concluir.';
 
   @override
   String get brainSettingsDownloadSuccess =>
@@ -14976,7 +14981,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get healthValueLabel => 'Valor';
 
   @override
-  String get healthValueHintExample => 'Ex.: 75.5';
+  String get healthValueHintExample => 'Ex.: 75,5';
 
   @override
   String get healthSaveButton => 'Salvar';
@@ -15527,7 +15532,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get healthRoutinesManagementTitle => 'Rotinas diárias e semanais';
 
   @override
-  String get healthPss10ScreenTitle => 'Avaliação PSS-10';
+  String get healthPss10ScreenTitle => 'Questionário PSS-10';
 
   @override
   String get healthTimelineScreenTitle => 'Linha do tempo da saúde';
@@ -17022,16 +17027,16 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'Qual é seu nível médio de atividade?';
 
   @override
-  String get onboardingHealthActivitySedentary => 'Sedentário (1.2)';
+  String get onboardingHealthActivitySedentary => 'Sedentário (1,2)';
 
   @override
-  String get onboardingHealthActivityLight => 'Leve (1.375)';
+  String get onboardingHealthActivityLight => 'Leve (1,375)';
 
   @override
-  String get onboardingHealthActivityModerate => 'Moderado (1.55)';
+  String get onboardingHealthActivityModerate => 'Moderado (1,55)';
 
   @override
-  String get onboardingHealthActivityActive => 'Ativo (1.725)';
+  String get onboardingHealthActivityActive => 'Ativo (1,725)';
 
   @override
   String get onboardingHealthStep5Title => 'Preferência alimentar';
@@ -20297,7 +20302,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get onb2WaterCup => 'Um copo de água';
 
   @override
-  String get onb2WaterHint => 'Preencha ao beber · meta de 2.5 L';
+  String get onb2WaterHint => 'Preencha ao beber · meta de 2,5 L';
 
   @override
   String get onb2FirstLogCelebrate =>
@@ -21742,7 +21747,8 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get healthStressLogTooltip => 'Registrar dados de estresse';
 
   @override
-  String get healthStressPss10Title => 'Avaliação de estresse PSS-10';
+  String get healthStressPss10Title =>
+      'Questionário de estresse percebido PSS-10';
 
   @override
   String healthStressPss10LatestScore(int score) {
@@ -21766,7 +21772,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get healthStressPss10NotTaken =>
-      'Nenhuma avaliação PSS-10 concluída ainda. Conclua para uma pontuação precisa de estresse.';
+      'Nenhum questionário PSS-10 registrado ainda. Você pode usá-lo para acompanhar o estresse percebido ao longo do tempo.';
 
   @override
   String get healthStressPss10Retake => 'Refazer PSS-10';
@@ -21776,7 +21782,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get healthStressPss10Citation =>
-      'PSS-10: escala validada de estresse percebido com 10 itens (Cohen et al., 1983)';
+      'O PSS-10 mede o estresse percebido relatado pela própria pessoa. Não fornece diagnóstico nem pontos de corte para a pontuação.';
 
   @override
   String get healthStressDailyLogTitle => 'Registro diário de estresse';
@@ -23858,7 +23864,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get healthInsightStressActionStep1 =>
-      'Considere responder o PSS-10 para uma avaliação precisa';
+      'Revise seus registros recentes de estresse';
 
   @override
   String get healthInsightStressActionStep2 =>
@@ -25318,4 +25324,8 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get legalPrivacyS4P2 =>
       'O diário por voz e o Z-Report podem usar o reconhecimento de fala do sistema. Dependendo do dispositivo, do sistema operacional e das configurações, o provedor do serviço de fala pode processar o áudio pela rede. A disponibilidade e o processamento inteiramente no dispositivo não são garantidos. Você pode optar por digitar.';
+
+  @override
+  String get healthPss10CollectionPaused =>
+      'Novos questionários PSS-10 estão temporariamente indisponíveis enquanto as permissões de uso e as versões em cada idioma são revisadas. Os registros existentes permanecem inalterados. Outras formas de acompanhar o estresse continuam disponíveis.';
 }

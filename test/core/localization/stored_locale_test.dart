@@ -113,20 +113,23 @@ void main() {
       },
     );
 
-    test('an explicit Simplified stored tag retains script before device preferences', () async {
-      await HiveService.initForTesting(directory.path, cipher: cipher);
-      const metadata = <String, dynamic>{
-        'uiLocaleTag': 'ZH_hAnS',
-        'schemaVersion': 9,
-      };
-      await HiveService.writeAppMeta(metadata);
-      const hans = Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans');
-      for (final value in cases) {
-        expect(storedOrDeviceLocale(value.preferred), hans);
-      }
-      expect(storedOrDeviceLocale(const []), hans);
-      expect(HiveService.readAppMeta(), metadata);
-    });
+    test(
+      'an explicit Simplified stored tag retains script before device preferences',
+      () async {
+        await HiveService.initForTesting(directory.path, cipher: cipher);
+        const metadata = <String, dynamic>{
+          'uiLocaleTag': 'ZH_hAnS',
+          'schemaVersion': 9,
+        };
+        await HiveService.writeAppMeta(metadata);
+        const hans = Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans');
+        for (final value in cases) {
+          expect(storedOrDeviceLocale(value.preferred), hans);
+        }
+        expect(storedOrDeviceLocale(const []), hans);
+        expect(HiveService.readAppMeta(), metadata);
+      },
+    );
 
     test(
       'an unsupported stored tag falls through to the full device list',
