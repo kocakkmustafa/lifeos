@@ -174,7 +174,7 @@ abstract final class TrackerErasureService {
       var query = guard.client.from(table).select().eq('user_id', guard.userId);
       if (after != null) query = query.gt('id', after);
       final rows = await query
-          .order('id')
+          .order('id', ascending: true)
           .limit(200)
           .timeout(const Duration(seconds: 15));
       guard.checkCurrent();

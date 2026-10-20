@@ -34,6 +34,9 @@ void main() {
   late SupabaseClient client;
   late Map<String, List<Map<String, dynamic>>> tables;
   late List<http.Request> requests;
+  late int serverPageCap;
+  late List<({String table, Map<String, String> query, List<String> ids})>
+      collectionPages;
   Future<http.Response?> Function(http.Request)? intercept;
   final keyBytes = List.generate(32, (i) => (i * 7 + 3) % 256);
   final at = DateTime.utc(2026, 9, 13, 9);
@@ -183,6 +186,8 @@ void main() {
       kEncryptedSyncTable: [],
     };
     requests = [];
+    serverPageCap = 1;
+    collectionPages = [];
     intercept = null;
     client = SupabaseClient(
       'https://fixture.invalid',
@@ -248,13 +253,41 @@ void main() {
                 .toList();
           }
         }
-        if (r.url.queryParameters.containsKey('order')) {
-          rows.sort((a, b) => (a['id'] as String).compareTo(b['id'] as String));
+        final ordering = r.url.queryParameters['order'];
+        if (ordering != null) {
+          // Apply the real client's URI, including its direction. Sorting
+          // ascending unconditionally would hide a descending/keyset mismatch.
+          rows.sort((a, b) {
+            for (final term in ordering.split(',')) {
+              final parts = term.split('.');
+              final column = parts.first;
+              final left = a[column];
+              final right = b[column];
+              if (left == null || right == null) {
+                if (left == right) continue;
+                final nullFirst = parts.contains('nullsfirst');
+                return left == null
+                    ? (nullFirst ? -1 : 1)
+                    : (nullFirst ? 1 : -1);
+              }
+              var comparison = left.toString().compareTo(right.toString());
+              if (parts.contains('desc')) comparison = -comparison;
+              if (comparison != 0) return comparison;
+            }
+            return 0;
+          });
         }
-        // Intentionally cap to ONE row, smaller than the requested page size.
+        final limit = int.tryParse(r.url.queryParameters['limit'] ?? '');
+        if (limit != null) rows = rows.take(limit).toList();
+        // A synthetic server cap can be smaller than the requested page size.
         if (table == 'tracker_erasure_markers' ||
             table == kEncryptedSyncTable) {
-          rows = rows.take(1).toList();
+          rows = rows.take(serverPageCap).toList();
+          collectionPages.add((
+            table: table,
+            query: Map<String, String>.from(r.url.queryParameters),
+            ids: rows.map((row) => row['id'] as String).toList(),
+          ));
         }
         return response(r, rows);
       }),
@@ -273,6 +306,71 @@ void main() {
     ScopeService.setCurrentUserId(null);
     await fixture.delete(recursive: true);
   });
+
+  for (final cap in [1, 2]) {
+    test(
+      'remote marker pagination covers every owner ID under synthetic cap $cap',
+      () async {
+        serverPageCap = cap;
+        tables['trackers'] = [];
+        tables['tracker_entries'] = [];
+        final ids = {
+          for (var i = 1; i <= 5; i++)
+            '50000000-0000-0000-0000-${i.toString().padLeft(12, '0')}',
+        };
+        // Reverse insertion order so the fixture must implement order=id.asc.
+        for (final id in ids.toList().reversed) {
+          marker(id, 'entry');
+          await HiveService.writeTrackerEntry(id, {
+            'id': id,
+            'trackerId': root,
+            'note': 'synthetic stale content',
+            'createdAtEpochMs': at.millisecondsSinceEpoch,
+            'updatedAtEpochMs': at.millisecondsSinceEpoch,
+          });
+        }
+        // An independent owner must never enter the local marker set.
+        tables['tracker_erasure_markers']!.add({
+          'user_id': other,
+          'id': '50000000-0000-0000-0000-000000000006',
+          'entity_type': 'entry',
+          'deleted_at': at.toIso8601String(),
+        });
+
+        expect(await TrackerErasureService.synchronize(), isTrue);
+        expect(TrackerErasureService.isPending, isFalse);
+        expect(HiveService.readTombstones().map((row) => row['id']).toSet(), ids);
+        for (final id in ids) {
+          expect(HiveService.readEntry(id), isNull);
+          expect(HiveService.readTombstone(id)?['permanent'], isTrue);
+        }
+        expect(HiveService.readTombstone(
+            '50000000-0000-0000-0000-000000000006'), isNull);
+
+        final pages = collectionPages.where((page) =>
+            page.table == 'tracker_erasure_markers').toList();
+        final firstPass = pages.takeWhile((page) => page.ids.isNotEmpty).toList();
+        final observed = [for (final page in firstPass) ...page.ids];
+        expect(observed, ids.toList()..sort());
+        expect(observed.toSet().length, ids.length);
+        expect(pages[firstPass.length].ids, isEmpty,
+            reason: 'Only an empty page proves the first full pass ended');
+        expect(firstPass.length, (ids.length / cap).ceil());
+        for (var index = 0; index < firstPass.length; index++) {
+          final page = firstPass[index];
+          expect(page.query['user_id'], 'eq.$owner');
+          expect(page.query['order'], 'id.asc.nullslast');
+          expect(page.query['limit'], '200');
+          expect(page.ids.length, lessThanOrEqualTo(cap));
+          if (index == 0) {
+            expect(page.query.containsKey('id'), isFalse);
+          } else {
+            expect(page.query['id'], 'gt.${firstPass[index - 1].ids.last}');
+          }
+        }
+      },
+    );
+  }
 
   test(
     'SDK archive delete erases plaintext remote-only children and encrypted copies while preserving unrelated data',
@@ -340,8 +438,22 @@ void main() {
       expect(HiveService.readTracker(root), isNull);
       expect(HiveService.readEntry(entry), isNull);
       expect(HiveService.readTrackerPlan(plan), isNull);
+      // Full reconciliation can skip an unchanged remote tracker. Make an
+      // explicit edit to prove unrelated data remains writable after erasure.
+      final unrelated = HiveService.readTracker(retained);
+      expect(unrelated, isNotNull);
+      await HiveService.writeTracker(retained, {
+        ...unrelated!,
+        'title': 'synthetic unrelated edit',
+        'updatedAtEpochMs': at.add(const Duration(seconds: 1))
+            .millisecondsSinceEpoch,
+      });
+      await SyncService.syncNow();
+      expect(tables['trackers']!.single['title'], 'synthetic unrelated edit');
+      expect(HiveService.readTracker(root), isNull);
       final uploaded = requests.where(
-        (r) => r.method == 'POST' && r.url.pathSegments.last == 'trackers',
+        (r) => (r.method == 'POST' || r.method == 'PATCH') &&
+            r.url.pathSegments.last == 'trackers',
       );
       expect(
         uploaded,
@@ -349,7 +461,8 @@ void main() {
         reason: 'Unrelated tracker remains writable',
       );
       for (final request in uploaded) {
-        final rows = jsonDecode(request.body) as List;
+        final decoded = jsonDecode(request.body);
+        final rows = decoded is List ? decoded : [decoded];
         expect(rows.map((r) => r['id']), [retained]);
       }
     },
@@ -498,7 +611,9 @@ void main() {
         intercept = (r) async {
           if (r.method == 'GET' &&
               r.url.pathSegments.last == held &&
-              r.url.queryParameters.containsKey('updated_at') &&
+              r.url.queryParameters['user_id'] == 'eq.$owner' &&
+              r.url.queryParameters.containsKey('order') &&
+              !(r.url.queryParameters['id'] ?? '').startsWith('eq.') &&
               !requested.isCompleted) {
             requested.complete();
             await release.future;

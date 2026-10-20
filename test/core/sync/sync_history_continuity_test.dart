@@ -519,7 +519,39 @@ void main() {
         reason: syncContext());
   });
 
-  test('C07 actual writer after captured push snapshot uploads on a later run',
+  test('C07 actual writer after push snapshot is acknowledged by a later retry pass',
+      () async {
+    await seedLocal(1);
+    String? lateId;
+    var pendingDuringFirstPass = false;
+    rest.beforeRequest = (request) async {
+      if (lateId == null && rest.isEntryLookup(request, _id(1))) {
+        lateId = await TrackerEntryWriter.addEntryWithId(trackerId: _tracker,
+            occurredAt: _day(now.subtract(const Duration(days: 60))),
+            valueNum: 77, note: 'synthetic write during GET');
+        SyncService.stopBackground();
+        pendingDuringFirstPass =
+            HiveService.readEntry(lateId!)!['localSyncPending'] == true &&
+            !rest.entries.containsKey(lateId);
+      }
+    };
+    await SyncService.syncNow();
+    expect(lateId, isNotNull);
+    expect(pendingDuringFirstPass, isTrue);
+    // syncNow includes one retry. Its later snapshot may already have sent
+    // the new row; requiring it to stay pending after this ACK is incorrect.
+    expect(rest.entries[lateId]!['value_num'], 77, reason: syncContext());
+    expect(HiveService.readEntry(lateId!)!['localSyncPending'], isNot(true));
+    rest.beforeRequest = null;
+    await reopen();
+    expect(HiveService.readEntry(lateId!)!['valueNum'], 77);
+    await SyncService.syncNow();
+    expect(rest.entries[lateId]!['value_num'], 77);
+    expect(HiveService.readEntry(lateId!)!['localSyncPending'], isNot(true));
+    await expectExport({_id(1), lateId!});
+  });
+
+  test('C07 late actual write stays pending through failed retry and disk reopen',
       () async {
     await seedLocal(1);
     String? lateId;
@@ -527,19 +559,33 @@ void main() {
       if (lateId == null && rest.isEntryLookup(request, _id(1))) {
         lateId = await TrackerEntryWriter.addEntryWithId(trackerId: _tracker,
             occurredAt: _day(now.subtract(const Duration(days: 60))),
-            valueNum: 77, note: 'synthetic write during GET');
+            valueNum: 77, note: 'synthetic retry persistence');
         SyncService.stopBackground();
+      }
+      if (lateId != null && request.method == 'POST' &&
+          request.url.pathSegments.last == 'tracker_entries') {
+        // The first captured row may commit. Fail the retry's read before
+        // it can consume the late row's durable create eligibility.
+        rest.failMethod = 'GET';
+        rest.failTable = 'trackers';
       }
     };
     await SyncService.syncNow();
     expect(lateId, isNotNull);
+    expect(rest.entries.containsKey(lateId), isFalse);
     expect(HiveService.readEntry(lateId!)!['localSyncPending'], isTrue,
         reason: syncContext());
+    expect(HiveService.readEntry(lateId!)!['localSyncCreated'], isTrue);
+    expect(HiveService.readEntry(lateId!)!['localSyncCreateAttempted'], isNot(true));
+    expect(HiveService.readScopedMeta()['syncStatus'], 'error');
     rest.beforeRequest = null;
+    rest.failMethod = null;
+    rest.failTable = null;
     await reopen();
+    expect(HiveService.readEntry(lateId!)!['localSyncPending'], isTrue);
     expect(HiveService.readEntry(lateId!)!['localSyncCreated'], isTrue);
     await SyncService.syncNow();
-    expect(rest.entries[lateId]!['value_num'], 77);
+    expect(rest.entries[lateId]!['value_num'], 77, reason: syncContext());
     expect(HiveService.readEntry(lateId!)!['localSyncPending'], isNot(true));
     await expectExport({_id(1), lateId!});
   });

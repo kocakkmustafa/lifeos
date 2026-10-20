@@ -360,7 +360,7 @@ class SyncService {
       lifetime.checkCurrent();
       var query = lifetime.client.from(table).select().eq('user_id', userId);
       if (afterId != null) query = query.gt('id', afterId);
-      final rows = await query.order('id').limit(200)
+      final rows = await query.order('id', ascending: true).limit(200)
           .timeout(const Duration(seconds: 15));
       lifetime.checkCurrent();
       if (rows.isEmpty) return;
