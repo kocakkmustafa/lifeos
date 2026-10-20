@@ -281,8 +281,9 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
         ? (_recordingLanguageTag ??
               Localizations.localeOf(context).toLanguageTag())
         : Localizations.localeOf(context).toLanguageTag();
-    final audio =
-        _recordingAudioLease?.audio ?? ref.read(audioCaptureServiceProvider);
+    final AudioCaptureService audio =
+        _recordingAudioLease?.audio ??
+        ref.read<AudioCaptureService>(audioCaptureServiceProvider);
     if (_recording) {
       final attempt = ++_recordingAttempt; // Invalidate start before any await.
       setState(() {

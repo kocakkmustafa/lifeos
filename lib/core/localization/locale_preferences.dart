@@ -1,5 +1,4 @@
 import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:lifeos/core/localization/app_locale.dart';
 import 'package:lifeos/core/storage/hive_service.dart';

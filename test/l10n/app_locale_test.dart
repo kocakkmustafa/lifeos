@@ -79,15 +79,15 @@ void main() {
   test(
     'device variants map only supported languages to their shipped variant',
     () {
-      const cases = <Locale, Locale>{
-        Locale('tr', 'TR'): Locale('tr'),
-        Locale('en', 'GB'): Locale('en'),
-        Locale('es', 'MX'): Locale('es', '419'),
-        Locale('pt', 'PT'): Locale('pt', 'BR'),
-        Locale('de', 'AT'): Locale('de'),
-        Locale('fr', 'CA'): Locale('fr'),
-        Locale('ja', 'JP'): Locale('ja'),
-        Locale('ar', 'EG'): Locale('ar'),
+      final cases = <Locale, Locale>{
+        const Locale('tr', 'TR'): const Locale('tr'),
+        const Locale('en', 'GB'): const Locale('en'),
+        const Locale('es', 'MX'): const Locale('es', '419'),
+        const Locale('pt', 'PT'): const Locale('pt', 'BR'),
+        const Locale('de', 'AT'): const Locale('de'),
+        const Locale('fr', 'CA'): const Locale('fr'),
+        const Locale('ja', 'JP'): const Locale('ja'),
+        const Locale('ar', 'EG'): const Locale('ar'),
       };
       for (final entry in cases.entries) {
         expect(AppLocale.variantFor(entry.key), entry.value);

@@ -533,7 +533,13 @@ void main() {
             contains(locale),
             reason: 'Run only after all eight gen-l10n outputs are installed.',
           );
-          final items = _field(tester).items!;
+          final dropdown = tester.widget<DropdownButton<String>>(
+            find.descendant(
+              of: find.byType(DropdownButtonFormField<String>),
+              matching: find.byType(DropdownButton<String>),
+            ),
+          );
+          final items = dropdown.items!;
           expect(items.map((item) => item.value), [
             'system',
             ...AppLocale.names.keys,
