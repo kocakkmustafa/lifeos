@@ -3,6 +3,7 @@ import 'package:hive_ce/hive.dart';
 import 'package:lifeos/features/finance/data/models/finance_models.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 
 /// Offline-first repository for Finance data.
 /// Three Hive boxes: entries, portfolio assets, portfolio snapshots.
@@ -15,6 +16,18 @@ class FinanceRepository {
   Box<Map>? _entriesBox;
   Box<Map>? _assetsBox;
   Box<Map>? _snapshotsBox;
+
+  // Bind a single write attempt to the account lifetime before opening boxes.
+  // Opening an encrypted box awaits its key; cancellation after action() is
+  // too late to prevent a stale put/delete from reaching the shared file.
+  Future<T> _write<T>(Future<T> Function() action) => _lifetime.run(() async {
+    final revision = BackupLifecycle.revision;
+    await _ensureBoxOpen();
+    if (BackupLifecycle.isWiping || revision != BackupLifecycle.revision) {
+      throw const BackupOperationCancelled();
+    }
+    return await action();
+  });
 
   Future<void> ensureBoxOpen() => _lifetime.run(_ensureBoxOpen);
 
@@ -75,8 +88,7 @@ class FinanceRepository {
   // ── ENTRIES ────────────────────────────────────────────────────
 
   Future<DailyFinanceEntry> addEntry(DailyFinanceEntry entry) =>
-      _lifetime.run(() async {
-        await _ensureBoxOpen();
+      _write(() async {
         await _entries.put(entry.id, entry.toJson());
         debugPrint('FinanceRepo: Added entry');
         return entry;
@@ -104,8 +116,7 @@ class FinanceRepository {
     return results;
   }
 
-  Future<void> deleteEntry(String id) => _lifetime.run(() async {
-    await _ensureBoxOpen();
+  Future<void> deleteEntry(String id) => _write(() async {
     await _entries.delete(id);
   });
 
@@ -127,15 +138,13 @@ class FinanceRepository {
   }
 
   Future<PortfolioAsset> saveAsset(PortfolioAsset asset) =>
-      _lifetime.run(() async {
-        await _ensureBoxOpen();
+      _write(() async {
         await _assets.put(asset.id, asset.toJson());
         return asset;
       });
 
   Future<void> increaseAssetValue(String assetId, double amount) =>
-      _lifetime.run(() async {
-        await _ensureBoxOpen();
+      _write(() async {
         final raw = _assets.get(assetId);
         if (raw == null) return;
         final asset = PortfolioAsset.fromJson(Map<String, dynamic>.from(raw));
@@ -169,14 +178,12 @@ class FinanceRepository {
   }
 
   Future<void> saveSnapshot(PortfolioSnapshot snapshot) =>
-      _lifetime.run(() async {
-        await _ensureBoxOpen();
+      _write(() async {
         await _snapshots.put(_snapshotKey(snapshot.date), snapshot.toJson());
       });
 
   /// Ensures yesterday's snapshot exists for daily gain computation.
-  Future<void> ensureYesterdaySnapshot() => _lifetime.run(() async {
-    await _ensureBoxOpen();
+  Future<void> ensureYesterdaySnapshot() => _write(() async {
     _lifetime.checkCurrent();
     final yesterday = DateTime.now().subtract(const Duration(days: 1));
     final existing = getSnapshot(yesterday);
