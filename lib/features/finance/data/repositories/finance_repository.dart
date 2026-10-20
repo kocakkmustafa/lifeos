@@ -137,11 +137,10 @@ class FinanceRepository {
     return results;
   }
 
-  Future<PortfolioAsset> saveAsset(PortfolioAsset asset) =>
-      _write(() async {
-        await _assets.put(asset.id, asset.toJson());
-        return asset;
-      });
+  Future<PortfolioAsset> saveAsset(PortfolioAsset asset) => _write(() async {
+    await _assets.put(asset.id, asset.toJson());
+    return asset;
+  });
 
   Future<void> increaseAssetValue(String assetId, double amount) =>
       _write(() async {
@@ -177,10 +176,9 @@ class FinanceRepository {
     return PortfolioSnapshot.fromJson(Map<String, dynamic>.from(raw));
   }
 
-  Future<void> saveSnapshot(PortfolioSnapshot snapshot) =>
-      _write(() async {
-        await _snapshots.put(_snapshotKey(snapshot.date), snapshot.toJson());
-      });
+  Future<void> saveSnapshot(PortfolioSnapshot snapshot) => _write(() async {
+    await _snapshots.put(_snapshotKey(snapshot.date), snapshot.toJson());
+  });
 
   /// Ensures yesterday's snapshot exists for daily gain computation.
   Future<void> ensureYesterdaySnapshot() => _write(() async {
