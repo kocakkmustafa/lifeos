@@ -123,9 +123,11 @@ Future<void> _waitForErrorSnackBarTimeout(
   final animation = snack.animation!;
   const frame = Duration(milliseconds: 50);
   const maximumFrames = 40; // Bounded 2s entrance and 2s exit windows.
-  for (var i = 0;
-      i < maximumFrames && animation.status != AnimationStatus.completed;
-      i++) {
+  for (
+    var i = 0;
+    i < maximumFrames && animation.status != AnimationStatus.completed;
+    i++
+  ) {
     await tester.pump(frame);
   }
   expect(
@@ -136,9 +138,11 @@ Future<void> _waitForErrorSnackBarTimeout(
   // Allow the completion-triggered messenger build to arm its display timer.
   await tester.pump();
   await tester.pump(snack.duration);
-  for (var i = 0;
-      i < maximumFrames && find.byType(SnackBar).evaluate().isNotEmpty;
-      i++) {
+  for (
+    var i = 0;
+    i < maximumFrames && find.byType(SnackBar).evaluate().isNotEmpty;
+    i++
+  ) {
     await tester.pump(frame);
   }
   expect(
