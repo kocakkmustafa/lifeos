@@ -229,6 +229,43 @@ void main() {
           );
           return response(r, true);
         }
+        if (r.method == 'PATCH' &&
+            (table == 'trackers' || table == 'tracker_entries')) {
+          final query = r.url.queryParameters;
+          // A PATCH must evaluate every observed-content filter against the
+          // current server row. Returning an empty response without applying
+          // the mutation would make an unrelated post-erasure edit look lost.
+          expect(query['user_id'], startsWith('eq.'));
+          expect(query['id'], startsWith('eq.'));
+          expect(query['select'], 'id');
+          final replacement = Map<String, dynamic>.from(jsonDecode(r.body) as Map);
+          final matched = <Map<String, dynamic>>[];
+          for (final row in tables[table]!) {
+            var accepts = true;
+            for (final filter in query.entries) {
+              if (filter.key == 'select') continue;
+              final actual = row[filter.key];
+              if (filter.value == 'is.null') {
+                accepts = actual == null;
+              } else if (filter.value.startsWith('eq.')) {
+                final expected = filter.value.substring(3);
+                accepts = actual != null &&
+                    (actual is num || actual is bool || actual is Map || actual is List
+                        ? equals(jsonDecode(expected)).matches(actual, {})
+                        : actual.toString() == expected);
+              } else {
+                throw StateError('Unsupported PATCH filter: $filter');
+              }
+              if (!accepts) break;
+            }
+            if (!accepts) continue;
+            expect(replacement['user_id'], row['user_id']);
+            expect(replacement['id'], row['id']);
+            row.addAll(replacement);
+            matched.add({'id': row['id']});
+          }
+          return response(r, matched);
+        }
         if (r.method != 'GET') return response(r, []);
         var rows = [...tables[table] ?? <Map<String, dynamic>>[]];
         for (final e in r.url.queryParameters.entries) {
