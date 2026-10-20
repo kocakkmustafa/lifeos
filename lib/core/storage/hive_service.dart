@@ -1998,6 +1998,58 @@ class HiveService {
     }
     lease.checkCurrent();
 
+    // Keep the safety-export/error priority above, then complete the existing
+    // pure journal/legacy conversions before destructive replace. A legacy
+    // epoch can be outside DateTime's range even when preview accepts its
+    // dateKey/note. Keep the same valid/skipped rules; conversion errors must
+    // leave current backup-owned content untouched rather than fail mid-apply.
+    int skipped = 0;
+    final restoredJournal = <Map<String, dynamic>>[];
+    // v2 L-089: günlük tek listede yaşar — geçerli kayıtlar toplanıp
+    // `journal_entries` anahtarına TEK yazımla konur (replace modu).
+    for (final item in journal) {
+      if (item is Map &&
+          item['date'] is String &&
+          DateTime.tryParse(item['date'] as String) != null) {
+        restoredJournal.add(Map<String, dynamic>.from(item));
+      } else {
+        skipped++;
+      }
+    }
+    // ESKİ yedeklerin 'notes' bölümü journal girdisine ÇEVRİLİR — bu,
+    // `migrateLegacyNotes`'un doğru yeri: legacy verinin sisteme
+    // girebildiği tek sınır artık burası. Deterministik id sayesinde
+    // aynı yedeği iki kez geri yüklemek çift kayıt üretmez.
+    for (final item in legacyNotes) {
+      if (item is Map) {
+        final mapItem = Map<String, dynamic>.from(item);
+        final dateKey = mapItem['dateKey']?.toString();
+        final note = mapItem['note']?.toString().trim();
+        final date = dateKey == null ? null : DateTime.tryParse(dateKey);
+        if (date != null && note != null && note.isNotEmpty) {
+          final updatedAt = _parseInt(mapItem['updatedAtEpochMs']);
+          final updatedIso =
+              (updatedAt == null
+                      ? DateTime.now()
+                      : DateTime.fromMillisecondsSinceEpoch(updatedAt))
+                  .toIso8601String();
+          restoredJournal.add({
+            'id': 'legacy-note-$dateKey',
+            'date': date.toIso8601String(),
+            'title': note.split('\n').first,
+            'content': note,
+            'sentiment': 'neutral',
+            'tags': const <String>[],
+            'createdAt': updatedIso,
+            'updatedAt': updatedIso,
+          });
+        } else {
+          skipped++;
+        }
+      } else {
+        skipped++;
+      }
+    }
     // NOT clearAllUserData(). That primitive means "erase this account",
     // which is what its OTHER caller (AccountDeletionService) needs. Restore
     // means "replace what this backup carries" — and the backup carries only
@@ -2021,11 +2073,9 @@ class HiveService {
         if (entry.value is List) entry.key.toString(),
     }, lease);
 
-    int skipped = 0;
     int restoredCategories = 0;
     int restoredEntries = 0;
     int restoredPlans = 0;
-    final restoredJournal = <Map<String, dynamic>>[];
 
     for (final item in categories) {
       lease.checkCurrent();
@@ -2102,51 +2152,6 @@ class HiveService {
       }
     }
 
-    // v2 L-089: günlük tek listede yaşar — geçerli kayıtlar toplanıp
-    // `journal_entries` anahtarına TEK yazımla konur (replace modu).
-    for (final item in journal) {
-      if (item is Map &&
-          item['date'] is String &&
-          DateTime.tryParse(item['date'] as String) != null) {
-        restoredJournal.add(Map<String, dynamic>.from(item));
-      } else {
-        skipped++;
-      }
-    }
-    // ESKİ yedeklerin 'notes' bölümü journal girdisine ÇEVRİLİR — bu,
-    // `migrateLegacyNotes`'un doğru yeri: legacy verinin sisteme
-    // girebildiği tek sınır artık burası. Deterministik id sayesinde
-    // aynı yedeği iki kez geri yüklemek çift kayıt üretmez.
-    for (final item in legacyNotes) {
-      if (item is Map) {
-        final mapItem = Map<String, dynamic>.from(item);
-        final dateKey = mapItem['dateKey']?.toString();
-        final note = mapItem['note']?.toString().trim();
-        final date = dateKey == null ? null : DateTime.tryParse(dateKey);
-        if (date != null && note != null && note.isNotEmpty) {
-          final updatedAt = _parseInt(mapItem['updatedAtEpochMs']);
-          final updatedIso =
-              (updatedAt == null
-                      ? DateTime.now()
-                      : DateTime.fromMillisecondsSinceEpoch(updatedAt))
-                  .toIso8601String();
-          restoredJournal.add({
-            'id': 'legacy-note-$dateKey',
-            'date': date.toIso8601String(),
-            'title': note.split('\n').first,
-            'content': note,
-            'sentiment': 'neutral',
-            'tags': const <String>[],
-            'createdAt': updatedIso,
-            'updatedAt': updatedIso,
-          });
-        } else {
-          skipped++;
-        }
-      } else {
-        skipped++;
-      }
-    }
     // Same rule for the journal, which is replaced wholesale rather than
     // cleared per-box: only a section that could actually be read replaces
     // what is already there.
