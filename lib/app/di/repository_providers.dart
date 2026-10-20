@@ -1,3 +1,4 @@
+import 'package:lifeos/features/finance/domain/providers/finance_today_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/database/database_provider.dart';
@@ -61,8 +62,14 @@ final educationWriteRepositoryProvider = Provider<EducationWriteRepository>((ref
 
 final financeWriteRepositoryProvider = Provider<FinanceWriteRepository>((ref) {
   final db = ref.watch(appDatabaseProvider);
-  return FinanceWriteRepositoryImpl(db,
-      domainEventBus: ref.watch(domainEventBusProvider));
+  // A retained writer must never look up a replacement repository mid-attempt.
+  final repository = ref.watch(financeRepoProvider);
+  return FinanceWriteRepositoryImpl(
+    db,
+    domainEventBus: ref.watch(domainEventBusProvider),
+    beforeTransactionDelete: repository.cancelManualBeforeDelete,
+    beforeTransactionWrite: repository.guardManualTransaction,
+  );
 });
 
 final lifeWriteRepositoryProvider = Provider<LifeWriteRepository>((ref) {

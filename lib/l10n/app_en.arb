@@ -5789,5 +5789,13 @@
   "healthPss10CollectionPaused": "New PSS-10 questionnaires are temporarily unavailable while usage permissions and language versions are reviewed. Existing records are unchanged. Other stress tracking remains available.",
   "@healthPss10CollectionPaused": {
     "description": "Temporary pause of new PSS-10 questionnaires. Existing records and other stress tracking remain available. Does not claim that usage or translation rights have been resolved."
+  },
+  "financeManualPendingNotice": "An earlier entry may be incomplete. Resume it, or choose “Finance · New transaction” to start a separate entry.",
+  "financeManualResumeButton": "Resume entry",
+  "@financeManualPendingNotice": {
+    "description": "Conservative notice for a possibly incomplete manual finance attempt. Does not promise that either write succeeded; a new separate entry is always an explicit user action."
+  },
+  "@financeManualResumeButton": {
+    "description": "Explicitly resume the existing manual finance entry ID. Opening the page must not replay it automatically."
   }
 }

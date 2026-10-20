@@ -1,3 +1,6 @@
+import 'package:lifeos/domain/repositories/write/finance_write_repository.dart';
+import 'package:lifeos/features/finance/domain/manual_finance_coordinator.dart';
+import 'package:lifeos/features/finance/domain/manual_finance_intent.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -24,7 +27,82 @@ typedef HiveEntryAdd = Future<void> Function(DailyFinanceEntry entry);
 typedef DriftTxInsert = Future<void> Function(FinanceTransaction tx);
 
 class FinanceEntryService {
-  const FinanceEntryService(this._hiveAdd, this._driftInsert, [this._rules]);
+  const FinanceEntryService(this._hiveAdd, this._driftInsert, [this._rules])
+      : _manual = null;
+
+  const FinanceEntryService.withManual(
+    this._hiveAdd,
+    this._driftInsert, {
+    required ManualFinanceCoordinator coordinator,
+    FinanceRulesService? rules,
+  }) : _manual = coordinator,
+       _rules = rules;
+
+  final ManualFinanceCoordinator? _manual;
+  bool get supportsManualRecovery => _manual != null;
+
+  /// Capture the new ID, resolved payload and scope before any IO.
+  ManualFinanceIntent beginManual({
+    required String type,
+    required double amount,
+    String? category,
+    DateTime? date,
+  }) {
+    final revision = BackupLifecycle.revision;
+    if (BackupLifecycle.isWiping || !amount.isFinite) {
+      if (!amount.isFinite) {
+        throw ArgumentError.value(amount, 'amount', 'Amount must be finite.');
+      }
+      throw const BackupOperationCancelled();
+    }
+    var resolved = category;
+    if (resolved == null || resolved.trim().isEmpty || resolved == 'general') {
+      final match = _rules?.apply(rules_domain.FinanceTransaction(
+        merchant: '',
+        description: '',
+        amount: amount,
+      ));
+      if (match?.category != null) resolved = match!.category;
+    }
+    final localNow = DateTime.now();
+    final now = localNow.toUtc();
+    final d = date ?? localNow;
+    final entry = DailyFinanceEntry(
+      date: DateTime(d.year, d.month, d.day),
+      type: type,
+      amount: amount,
+      category: resolved,
+      createdAt: now,
+    );
+    if (revision != BackupLifecycle.revision) {
+      throw const BackupOperationCancelled();
+    }
+    return ManualFinanceIntent.capture(entry, durable: supportsManualRecovery);
+  }
+
+  Future<String> saveManual(ManualFinanceIntent intent) {
+    intent.checkCurrent();
+    if (_manual != null) return _manual.save(intent);
+    // Explicit legacy/injected-service compatibility, with NO durable replay
+    // claim. Dynamic dispatch preserves existing .record overrides/oracles.
+    return record(
+      type: intent.entry.type,
+      amount: intent.entry.amount,
+      category: intent.entry.category,
+      date: intent.entry.date,
+    );
+  }
+
+  Future<String> resumeManual(String id) {
+    final manual = _manual;
+    if (manual == null) {
+      throw UnsupportedError('This service has no durable manual coordinator');
+    }
+    return manual.resume(id);
+  }
+
+  Future<List<ManualFinanceIntent>> pendingManual() =>
+      _manual?.pending() ?? Future.value(const <ManualFinanceIntent>[]);
 
   final HiveEntryAdd _hiveAdd;
   final DriftTxInsert _driftInsert;
@@ -114,12 +192,36 @@ class FinanceEntryService {
 }
 
 final financeEntryServiceProvider = Provider<FinanceEntryService>((ref) {
-  return FinanceEntryService(
+  // Rebuild new calls when a DB/repository is selectively replaced.
+  // Each coordinator still holds its original dependencies for active work.
+  final writer = ref.watch(financeWriteRepositoryProvider);
+  final repository = ref.watch(financeRepoProvider);
+  final rules = ref.watch(financeRulesServiceProvider);
+  if (writer is! FinanceConditionalTransactionWriter ||
+      !writer.manualDeleteGuardInstalled || !writer.manualWriteGuardInstalled) {
+    throw StateError('Production finance must use durable manual recovery');
+  }
+  return FinanceEntryService.withManual(
     (entry) {
       final day = DateTime(entry.date.year, entry.date.month, entry.date.day);
       return ref.read(financeEntriesProvider(day).notifier).addEntry(entry);
     },
     (tx) => ref.read(financeWriteRepositoryProvider).insertTransaction(tx),
-    ref.read(financeRulesServiceProvider),
+    rules: rules,
+    coordinator: ManualFinanceCoordinator(
+      repository,
+      writer,
+      onLocalChanged: (date) {
+        // A retired coordinator keeps its original storage dependencies, but
+        // must not refresh the replacement graph through its disposed Ref.
+        if (!ref.mounted) return;
+        ref.read(financeEntriesProvider(date).notifier).refresh();
+      },
+    ),
   );
 });
+
+/// Display-only recovery list. Opening the page never resumes a write.
+final manualFinancePendingProvider = FutureProvider<List<ManualFinanceIntent>>(
+  (ref) => ref.watch(financeEntryServiceProvider).pendingManual(),
+);

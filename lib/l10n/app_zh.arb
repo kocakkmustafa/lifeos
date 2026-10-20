@@ -5786,5 +5786,7 @@
   "healthStressPss10NotTaken": "尚未记录 PSS-10 问卷。你可以用它追踪感知压力随时间的变化。",
   "healthStressPss10Citation": "PSS-10 衡量自我报告的感知压力，不提供诊断或评分分界值。",
   "healthInsightStressActionStep1": "查看最近的压力记录",
-  "healthPss10CollectionPaused": "在审核量表使用许可和语言版本期间，暂不提供新的 PSS-10 问卷。现有记录保持不变。其他压力跟踪功能仍可使用。"
+  "healthPss10CollectionPaused": "在审核量表使用许可和语言版本期间，暂不提供新的 PSS-10 问卷。现有记录保持不变。其他压力跟踪功能仍可使用。",
+  "financeManualPendingNotice": "之前的一条记录可能尚未完成。请继续处理该记录，或选择“财务 · 新交易”开始另一条独立记录。",
+  "financeManualResumeButton": "继续处理记录"
 }

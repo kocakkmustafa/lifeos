@@ -5654,5 +5654,7 @@
   "supportSummaryCopyFailed": "Özet kopyalanamadı. Tekrar dene.",
   "supportSummaryGenerateFailed": "Özet oluşturulamadı. Tekrar dene.",
   "legalPrivacyS4P2": "Sesli günlük ve Z-Report, sistemin konuşma tanıma hizmetini kullanabilir. Cihazına, işletim sistemine ve ayarlarına göre ses, konuşma hizmeti sağlayıcısı tarafından ağ üzerinden işlenebilir. Kullanılabilirlik ve işlemenin tamamen cihazında yapılması garanti değildir. Bunun yerine elle yazmayı seçebilirsin.",
-  "healthPss10CollectionPaused": "Kullanım izinleri ve dil uyarlamaları incelenirken yeni PSS-10 anketleri geçici olarak kullanılamıyor. Mevcut kayıtlar değişmedi. Diğer stres takibi özelliklerini kullanmaya devam edebilirsin."
+  "healthPss10CollectionPaused": "Kullanım izinleri ve dil uyarlamaları incelenirken yeni PSS-10 anketleri geçici olarak kullanılamıyor. Mevcut kayıtlar değişmedi. Diğer stres takibi özelliklerini kullanmaya devam edebilirsin.",
+  "financeManualPendingNotice": "Önceki bir kayıt tamamlanmamış olabilir. Bu kayda devam edin veya ayrı bir kayıt başlatmak için “Finans · Yeni işlem” seçeneğini seçin.",
+  "financeManualResumeButton": "Kayda devam et"
 }

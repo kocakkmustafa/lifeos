@@ -1,3 +1,6 @@
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/features/finance/domain/manual_finance_intent.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -45,6 +48,129 @@ class _FinanceQuickEntryScreenState
   bool _editingDecimal = false;
   bool _saving = false;
   int _categoryIdx = 0;
+  ManualFinanceIntent? _manualIntent;
+  bool get _draftLocked => _saving || _manualIntent != null;
+
+  @override
+  void initState() {
+    super.initState();
+    BackupLifecycle.changes.addListener(_scopeChanged);
+  }
+
+  void _scopeChanged() {
+    // Monotonic changes include A -> B -> A. Never publish A's handle in B.
+    if (!mounted) return;
+    ref.invalidate(manualFinancePendingProvider);
+    setState(() {
+      _manualIntent = null;
+      _type = _TxType.expense;
+      _categoryIdx = 0;
+      _whole = '0';
+      _decimal = '';
+      _editingDecimal = false;
+    });
+  }
+
+  @override
+  void dispose() {
+    BackupLifecycle.changes.removeListener(_scopeChanged);
+    super.dispose();
+  }
+
+  void _newSeparateEntry() {
+    if (_saving) return;
+    // Explicitly abandon this screen handle, never delete/relabel a pending row
+    // and never mint a replacement UUID until the user presses Save again.
+    ref.invalidate(manualFinancePendingProvider);
+    setState(() {
+      _manualIntent = null;
+      _type = _TxType.expense;
+      _categoryIdx = 0;
+      _whole = '0';
+      _decimal = '';
+      _editingDecimal = false;
+    });
+  }
+
+  String _manualTypeLabel(String type, AppLocalizations l10n) => switch (type) {
+    FinanceEntryType.income => l10n.financeQuickSegmentIncome,
+    FinanceEntryType.savings => l10n.financeQuickSegmentTransfer,
+    _ => l10n.financeQuickSegmentExpense,
+  };
+
+  Widget _manualAttemptActions(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Column(children: [
+      Text(l10n.financeManualPendingNotice),
+      TextButton(
+        key: const ValueKey('finance-manual-new-separate'),
+        onPressed: _saving ? null : _newSeparateEntry,
+        child: Text(l10n.financeTopBarNewEntry),
+      ),
+    ]);
+  }
+
+  String _manualEntrySummary(ManualFinanceIntent item, String locale) {
+    final amount = formatFinanceAmount(
+      item.entry.amount, locale: locale, symbol: '',
+    );
+    return '$amount · ${DateFormat.yMd(locale).format(item.entry.date)}';
+  }
+
+  Widget _manualRecovery(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final pending = ref.watch(manualFinancePendingProvider);
+    return pending.when(
+      skipLoadingOnRefresh: false,
+      skipLoadingOnReload: false,
+      loading: () => _manualIntent == null
+          ? const SizedBox.shrink()
+          : _manualAttemptActions(context),
+      error: (_, _) => Column(children: [
+        TextButton(
+          onPressed: _saving ? null : () =>
+              ref.invalidate(manualFinancePendingProvider),
+          child: Text(l10n.genericError),
+        ),
+        if (_manualIntent != null) _manualAttemptActions(context),
+      ]),
+      data: (allItems) {
+        // AsyncValue may retain a previous successful result while refreshing.
+        // Never render another account's recovery item, even for one frame.
+        final items = allItems.where(
+          (item) => item.scope == ScopeService.currentScope(),
+        ).toList();
+        if (items.isEmpty && _manualIntent == null) {
+          return const SizedBox.shrink();
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l10n.financeManualPendingNotice),
+            for (final item in items)
+              ListTile(
+                title: Text(_manualEntrySummary(item, locale)),
+                subtitle: Text([
+                  _manualTypeLabel(item.entry.type, l10n),
+                  if (item.entry.category != null) item.entry.category!,
+                ].join(' · ')),
+                trailing: TextButton(
+                  key: ValueKey('finance-manual-resume-${item.id}'),
+                  onPressed: _saving ? null : () => _resume(item.id),
+                  child: Text(l10n.financeManualResumeButton),
+                ),
+              ),
+            TextButton(
+              key: const ValueKey('finance-manual-new-separate'),
+              onPressed: _saving ? null : _newSeparateEntry,
+              child: Text(l10n.financeTopBarNewEntry),
+            ),
+          ],
+        );
+      },
+    );
+  }
 
   // Display-only category labels; selection is index-based (`_categoryIdx`),
   // so labels are localized at build time without affecting any comparison.
@@ -119,7 +245,9 @@ class _FinanceQuickEntryScreenState
                     ],
                     Flexible(
                       child: Text(
-                        l10n.financeQuickSaveButton,
+                        _manualIntent == null
+                            ? l10n.financeQuickSaveButton
+                            : l10n.financeManualResumeButton,
                         textAlign: TextAlign.center,
                         style: LifeType.body(context).copyWith(
                           fontSize: 14,
@@ -138,6 +266,7 @@ class _FinanceQuickEntryScreenState
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
+          _manualRecovery(context),
           _segmentControl(context),
           const SizedBox(height: LifeTokens.space5),
           _amountDisplay(context),
@@ -187,7 +316,7 @@ class _FinanceQuickEntryScreenState
           final selected = opts[i] == _type;
           return Expanded(
             child: GestureDetector(
-              onTap: _saving ? null : () => setState(() => _type = opts[i]),
+              onTap: _draftLocked ? null : () => setState(() => _type = opts[i]),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 180),
                 padding: const EdgeInsets.symmetric(vertical: 8),
@@ -270,7 +399,8 @@ class _FinanceQuickEntryScreenState
   /// kullanır, yani ekranda yazan tarih ile yazılan tarih AYNIDIR.
   Widget _dateRow(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final date = ref.watch(financeTodayDateProvider);
+    final selectedDate = ref.watch(financeTodayDateProvider);
+    final date = _manualIntent?.entry.date ?? selectedDate;
     final locale = Localizations.localeOf(context).toLanguageTag();
     return _field(
       context,
@@ -362,7 +492,7 @@ class _FinanceQuickEntryScreenState
           children: [
             for (var i = 0; i < _categoryIcons.length; i++)
               GestureDetector(
-                onTap: _saving ? null : () => setState(() => _categoryIdx = i),
+                onTap: _draftLocked ? null : () => setState(() => _categoryIdx = i),
                 child: Container(
                   decoration: BoxDecoration(
                     color: i == _categoryIdx
@@ -459,7 +589,7 @@ class _FinanceQuickEntryScreenState
           children: [
             for (final k in keys)
               InkWell(
-                onTap: _saving ? null : () => _onKey(k),
+                onTap: _draftLocked ? null : () => _onKey(k),
                 child: Center(
                   child: Text(
                     k == ',' ? separator : k,
@@ -498,6 +628,11 @@ class _FinanceQuickEntryScreenState
 
   Future<void> _save() async {
     if (_saving) return;
+    final previous = _manualIntent;
+    if (previous != null) {
+      await _resume(previous.id);
+      return;
+    }
     final l10n = AppLocalizations.of(context)!;
     // Build the amount from the numpad state (whole + up to 2 decimals).
     final decimals = _decimal.isEmpty ? '0' : _decimal;
@@ -523,29 +658,72 @@ class _FinanceQuickEntryScreenState
     }
 
     final date = ref.read(financeTodayDateProvider);
-    setState(() => _saving = true);
-    // Tek-yazar köprü (L4.0): Hive (Today) + Drift (hub/bütçe) birlikte.
+    final service = ref.read(financeEntryServiceProvider);
+    // UUID, payload and scope are captured before the first await.
+    final ManualFinanceIntent intent;
     try {
-      await ref
-          .read(financeEntryServiceProvider)
-          .record(
-            type: _entryType,
-            amount: amount,
-            category: _categoryLabels(context)[_categoryIdx],
-            date: date,
-          );
+      intent = service.beginManual(
+        type: _entryType,
+        amount: amount,
+        category: _categoryLabels(context)[_categoryIdx],
+        date: date,
+      );
+    } catch (_) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.genericError)),
+      );
+      return;
+    }
+    setState(() {
+      _saving = true;
+      if (intent.durable) _manualIntent = intent;
+    });
+    try {
+      await service.saveManual(intent);
+      intent.checkCurrent();
     } catch (_) {
       if (!mounted) return;
-      // The bridge can fail after one store wrote. Keep the draft and never
-      // claim "nothing changed" or retry automatically.
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppLocalizations.of(context)!.genericError)),
       );
       return;
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted) {
+        ref.invalidate(manualFinancePendingProvider);
+        setState(() => _saving = false);
+      }
     }
+    _saved();
+  }
+
+  Future<void> _resume(String id) async {
+    if (_saving) return;
+    final revision = BackupLifecycle.revision;
+    setState(() => _saving = true);
+    try {
+      await ref.read(financeEntryServiceProvider).resumeManual(id);
+      if (revision != BackupLifecycle.revision || BackupLifecycle.isWiping) {
+        throw const BackupOperationCancelled();
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context)!.genericError)),
+        );
+      }
+      return;
+    } finally {
+      if (mounted) {
+        ref.invalidate(manualFinancePendingProvider);
+        setState(() => _saving = false);
+      }
+    }
+    _saved();
+  }
+
+  void _saved() {
     if (!mounted) return;
+    final l10n = AppLocalizations.of(context)!;
     // v2 kapı-3: kayıt başarılı olduktan sonra finans hub'ın "bugün"
     // listesi tazelenir — autoDispose olsa da push navigasyonu FinanceScreen'i
     // yığında canlı tuttuğu için kendiliğinden tetiklenmiyordu (denetim 2026-07-29).
@@ -573,7 +751,7 @@ class _FinanceQuickEntryScreenState
   }
 
   void _onKey(String k) {
-    if (_saving) return;
+    if (_draftLocked) return;
     setState(() {
       if (k == '⌫') {
         if (_editingDecimal) {

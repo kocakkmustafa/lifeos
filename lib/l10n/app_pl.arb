@@ -5786,5 +5786,7 @@
   "supportSummaryCopyFailed": "Nie udało się skopiować podsumowania. Spróbuj ponownie.",
   "supportSummaryGenerateFailed": "Nie udało się utworzyć podsumowania. Spróbuj ponownie.",
   "legalPrivacyS4P2": "Dziennik głosowy i Z-Report mogą korzystać z systemowego rozpoznawania mowy. Zależnie od urządzenia, systemu operacyjnego i ustawień dostawca usługi rozpoznawania mowy może przetwarzać dźwięk przez sieć. Dostępność i przetwarzanie wyłącznie na urządzeniu nie są gwarantowane. Możesz zamiast tego wpisać tekst ręcznie.",
-  "healthPss10CollectionPaused": "Nowe kwestionariusze PSS-10 są tymczasowo niedostępne na czas weryfikacji praw do ich wykorzystania oraz wersji językowych. Istniejące zapisy pozostają bez zmian. Inne funkcje monitorowania stresu są nadal dostępne."
+  "healthPss10CollectionPaused": "Nowe kwestionariusze PSS-10 są tymczasowo niedostępne na czas weryfikacji praw do ich wykorzystania oraz wersji językowych. Istniejące zapisy pozostają bez zmian. Inne funkcje monitorowania stresu są nadal dostępne.",
+  "financeManualPendingNotice": "Poprzedni wpis może być niekompletny. Wznów go albo wybierz „Finanse · Nowa transakcja”, aby rozpocząć osobny wpis.",
+  "financeManualResumeButton": "Wznów wpis"
 }

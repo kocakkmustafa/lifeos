@@ -5786,5 +5786,7 @@
   "supportSummaryCopyFailed": "Tidak dapat menyalin ringkasan. Coba lagi.",
   "supportSummaryGenerateFailed": "Tidak dapat membuat ringkasan. Coba lagi.",
   "legalPrivacyS4P2": "Jurnal suara dan Z-Report dapat menggunakan pengenalan ucapan sistem. Bergantung pada perangkat, sistem operasi, dan pengaturan Anda, penyedia layanan ucapan dapat memproses audio melalui jaringan. Ketersediaan dan pemrosesan sepenuhnya di perangkat Anda tidak dijamin. Anda dapat memilih untuk mengetik sebagai gantinya.",
-  "healthPss10CollectionPaused": "Kuesioner PSS-10 baru untuk sementara tidak tersedia selama izin penggunaan kuesioner dan versi bahasanya ditinjau. Catatan yang sudah ada tidak berubah. Pelacakan stres lainnya tetap tersedia."
+  "healthPss10CollectionPaused": "Kuesioner PSS-10 baru untuk sementara tidak tersedia selama izin penggunaan kuesioner dan versi bahasanya ditinjau. Catatan yang sudah ada tidak berubah. Pelacakan stres lainnya tetap tersedia.",
+  "financeManualPendingNotice": "Catatan sebelumnya mungkin belum selesai. Lanjutkan catatan itu atau pilih “Keuangan · Transaksi baru” untuk memulai catatan terpisah.",
+  "financeManualResumeButton": "Lanjutkan catatan"
 }
