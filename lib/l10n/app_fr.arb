@@ -5788,5 +5788,6 @@
   "legalPrivacyS4P2": "Le journal vocal et Z-Report peuvent utiliser la reconnaissance vocale du système. Selon votre appareil, votre système d’exploitation et vos réglages, le fournisseur du service vocal peut traiter l’audio via un réseau. La disponibilité et le traitement entièrement sur l’appareil ne sont pas garantis. Vous pouvez choisir de saisir le texte à la place.",
   "healthPss10CollectionPaused": "Les nouveaux questionnaires PSS-10 sont temporairement indisponibles pendant l’examen des autorisations d’utilisation et des versions linguistiques. Les enregistrements existants restent inchangés. Les autres fonctions de suivi du stress restent disponibles.",
   "financeManualPendingNotice": "Une entrée précédente est peut-être incomplète. Reprenez-la ou choisissez « Finances · Nouvelle transaction » pour commencer une entrée distincte.",
-  "financeManualResumeButton": "Reprendre l’entrée"
+  "financeManualResumeButton": "Reprendre l’entrée",
+  "settingsAccountOwnerDeletionUnavailable": "La suppression sécurisée des seules données de ce compte ne peut pas être vérifiée pour le moment. Le compte et les données locales n’ont pas été supprimés."
 }

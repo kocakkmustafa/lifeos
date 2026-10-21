@@ -11,6 +11,7 @@ import 'package:lifeos/core/services/provider_credential_service.dart';
 import 'package:lifeos/core/services/provider_credential_store.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/account_erasure_ui.dart';
 import 'package:lifeos/core/storage/gratitude_journal_store.dart';
 import 'package:lifeos/features/life/screens/gratitude_journal_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -77,6 +78,7 @@ void main() {
   late AccountDeletionService deletion;
   late String day;
   bool failHive = false;
+  int hivePassCalls = 0;
 
   String key(int line, [String? date]) => 'gratitude_${date ?? day}_l$line';
   bool isJournal(String key) => key.startsWith('gratitude_');
@@ -88,6 +90,8 @@ void main() {
     cache = await Directory('${fixture.path}/cache').create();
     platform = _JournalPlatform();
     failHive = false;
+    hivePassCalls = 0;
+    AccountErasureUi.resetForTesting();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(_journalChannel, platform.handle);
     day = DateTime.now().toIso8601String().substring(0, 10);
@@ -128,6 +132,7 @@ void main() {
             clearWidget: () async {},
             cancelNotifications: () async {},
             wipeHiveScope: (_) async {
+              hivePassCalls++;
               if (failHive) throw StateError('fixture Hive unavailable');
             },
           );
@@ -154,9 +159,19 @@ void main() {
     expect(prefs.getKeys().where(isJournal), isEmpty);
   }
 
-  Future<void> wipe({String? owner = 'user-a'}) async {
-    await deletion.wipeLocalDevice(userId: owner, documentsDir: fixture);
-  }
+  // Full-device recovery is explicit and confined to the synthetic root.
+  Future<void> fullDeviceWipeFixture() => SecureWipeService.wipeAllData(
+    documentsDir: fixture,
+    tempDir: cache,
+    supportDir: Directory('${fixture.path}/support'),
+  );
+
+  // INTERNAL JOURNAL MODULE CONTRACT: use the real draining boundary and real
+  // targeted store. Full-device recovery's storage.deleteAll intentionally
+  // bypasses targeted delete faults, so it cannot prove these module oracles.
+  Future<void> eraseJournalInsideProductionBarrier() => BackupLifecycle.wipe(
+    () => const GratitudeJournalStore().deleteAll(),
+  );
 
   Future<void> mount(WidgetTester tester, String language) async {
     tester.view.physicalSize = const Size(800, 1500);
@@ -191,9 +206,11 @@ void main() {
 
   for (final owner in <String?>['user-a', null]) {
     test(
-      'account wipe clears all dates in both stores (owner=$owner)',
+      'internal journal barrier clears every date and preserves unrelated keys '
+      '(scope=$owner)',
       () async {
-        await wipe(owner: owner);
+        ScopeService.setCurrentUserId(owner);
+        await eraseJournalInsideProductionBarrier();
         await expectErased();
         expect(
           platform.values['lifeos_hive_cipher'],
@@ -211,27 +228,39 @@ void main() {
     );
   }
 
-  test(
-    'a failed Hive pass does not skip independent journal erasure',
-    () async {
-      failHive = true;
-      final receipt = await deletion.wipeLocalDevice(
-        userId: 'user-a',
-        documentsDir: fixture,
-      );
-      expect(receipt.hiveWipeFailed, isTrue);
-      await expectErased();
-    },
-  );
+  for (final owner in <String?>['user-a', null]) {
+    for (final accountCommand in [false, true]) {
+      test('unavailable owner purge preserves journal before any Hive fault '
+          '(owner=$owner, account=$accountCommand)', () async {
+        failHive = true;
+        final values = Map<String, String>.of(platform.values);
+        final prefs = await SharedPreferences.getInstance();
+        final beforePrefs = {for (final k in prefs.getKeys()) k: prefs.get(k)};
+        final beforeUi = AccountErasureUi.state.value;
+        final revision = BackupLifecycle.erasureRevision;
+        await expectLater(
+          accountCommand
+              ? deletion.deleteAccountAndWipe(documentsDir: fixture)
+              : deletion.wipeLocalDevice(userId: owner, documentsDir: fixture),
+          throwsA(isA<AccountOwnerPurgeUnavailable>()),
+        );
+        expect(platform.values, values);
+        expect({for (final k in prefs.getKeys()) k: prefs.get(k)}, beforePrefs);
+        expect(AccountErasureUi.state.value, same(beforeUi));
+        expect(BackupLifecycle.erasureRevision, revision);
+        expect(hivePassCalls, 0);
+      });
+    }
+  }
 
   for (final mode in ['throws', 'silently retained']) {
     test(
-      'failed journal erasure cannot return a successful receipt ($mode)',
+      'internal journal barrier verifies delete failures and readback ($mode)',
       () async {
         platform.failDelete = mode == 'throws';
         platform.ignoreDelete = mode == 'silently retained';
         await expectLater(
-          wipe(),
+          eraseJournalInsideProductionBarrier(),
           throwsA(
             mode == 'throws' ? isA<PlatformException>() : isA<StateError>(),
           ),
@@ -254,17 +283,17 @@ void main() {
   );
 
   for (final language in ['en', 'tr']) {
-    testWidgets('$language a fresh screen cannot resurrect a wiped journal', (
+    testWidgets('$language full-device recovery prevents fresh-screen resurrection', (
       tester,
     ) async {
-      await tester.runAsync(() => wipe());
+      await tester.runAsync(fullDeviceWipeFixture);
       await mount(tester, language);
       expect(texts(tester), ['', '', '']);
       await tester.runAsync(expectErased);
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('$language a live journal clears drafts after explicit wipe', (
+    testWidgets('$language full-device recovery clears the live journal draft', (
       tester,
     ) async {
       await mount(tester, language);
@@ -277,11 +306,42 @@ void main() {
         find.byType(TextField).at(2),
         'unsaved private draft',
       );
-      await tester.runAsync(() => wipe());
+      await tester.runAsync(fullDeviceWipeFixture);
       await tester.pumpAndSettle();
       expect(texts(tester), ['', '', '']);
       expect(tester.takeException(), isNull);
     });
+  }
+
+  for (final language in ['en', 'tr']) {
+    for (final accountCommand in [false, true]) {
+      testWidgets('$language unavailable owner purge preserves mounted journal '
+          'and unsaved draft (account=$accountCommand)', (tester) async {
+        await mount(tester, language);
+        await tester.enterText(find.byType(TextField).at(2), 'unsaved private draft');
+        final values = Map<String, String>.of(platform.values);
+        final prefs = await SharedPreferences.getInstance();
+        final beforePrefs = {for (final k in prefs.getKeys()) k: prefs.get(k)};
+        final beforeUi = AccountErasureUi.state.value;
+        final revision = BackupLifecycle.erasureRevision;
+        await tester.runAsync(() => expectLater(
+          accountCommand
+              ? deletion.deleteAccountAndWipe(documentsDir: fixture)
+              : deletion.wipeLocalDevice(userId: 'user-a', documentsDir: fixture),
+          throwsA(isA<AccountOwnerPurgeUnavailable>()),
+        ));
+        await tester.pumpAndSettle();
+        expect(texts(tester), [
+          'current private journal', 'current legacy plaintext', 'unsaved private draft',
+        ]);
+        expect(platform.values, values);
+        expect({for (final k in prefs.getKeys()) k: prefs.get(k)}, beforePrefs);
+        expect(AccountErasureUi.state.value, same(beforeUi));
+        expect(BackupLifecycle.erasureRevision, revision);
+        expect(hivePassCalls, 0);
+        expect(tester.takeException(), isNull);
+      });
+    }
   }
 
   testWidgets(
@@ -317,7 +377,7 @@ void main() {
 
   for (final stage in ['read', 'migration', 'write']) {
     test(
-      'wipe drains a pending journal $stage and prevents resurrection',
+      'full-device recovery drains pending journal $stage and prevents resurrection',
       () async {
         platform.gatedMethod = stage == 'read' ? 'read' : 'write';
         platform.entered = Completer<void>();
@@ -337,7 +397,7 @@ void main() {
         );
         await platform.entered!.future;
         var wipeCompleted = false;
-        final wiping = wipe().then((_) => wipeCompleted = true);
+        final wiping = fullDeviceWipeFixture().then((_) => wipeCompleted = true);
         try {
           await Future<void>(() {});
           expect(BackupLifecycle.isWiping, isTrue);

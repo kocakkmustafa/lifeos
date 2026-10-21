@@ -9,6 +9,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lifeos/app/private_data_boundary.dart';
+import 'package:lifeos/app/di/private_data_erasure.dart';
+import 'package:lifeos/core/integrity/secure_wipe_service.dart';
+import 'package:lifeos/core/integrity/failure_journal.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/database/database_file_wipe.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
@@ -321,12 +324,31 @@ void main() {
     await directory.delete(recursive: true);
   });
 
-  Future<void> wipe() async {
-    final receipt = await container
-        .read(accountDeletionServiceProvider)
-        .wipeLocalDevice(userId: 'erasure-owner', documentsDir: directory);
-    expect(receipt.hiveWipeFailed, isFalse);
-    await container.pump();
+  // INTERNAL BARRIER FIXTURE: the production recovery command does not own
+  // AccountErasureUi. This explicit fixture supplies its shell and registers the
+  // real composition-root resource. It proves these internal pieces together,
+  // not a full-device recovery UI entry point or account-purge authorization.
+  Future<void> fullDeviceWipeFixture() async {
+    container.read(privateDataErasureProvider);
+    AccountErasureUi.hold();
+    AccountErasureUi.begin(fullDeviceWipeFixture);
+    var completed = false;
+    try {
+      await SecureWipeService.wipeAllData(
+        documentsDir: directory,
+        tempDir: Directory('${directory.path}/cache'),
+        supportDir: directory,
+      );
+      // A synthetic post-recovery boot, after the real wipe, makes positive
+      // fresh-write controls possible. All paths remain under systemTemp.
+      await HiveService.initForTesting(directory.path, cipher: cipher);
+      ScopeService.setCurrentUserId('erasure-owner');
+      await container.pump();
+      completed = true;
+    } finally {
+      AccountErasureUi.finish(completed);
+      AccountErasureUi.release();
+    }
   }
 
   test(
@@ -340,7 +362,7 @@ void main() {
         onError: (Object error) => error,
       );
       await healthPlatform.permissionEntered!.future;
-      await wipe();
+      await fullDeviceWipeFixture();
       healthPlatform.permissionRelease!.complete();
       final result = await pending;
       expect(HiveService.readSecureSetting('health_connected'), isNot(true));
@@ -363,7 +385,7 @@ void main() {
         onError: (Object error) => error,
       );
       await healthPlatform.stepsEntered!.future;
-      await wipe();
+      await fullDeviceWipeFixture();
       healthPlatform.stepsRelease!.complete();
       expect(await pending, isNull);
       expect(await old.getLastSyncData(now), isNull);
@@ -375,7 +397,7 @@ void main() {
   );
 
   test(
-    'account wipe removes legacy private preferences without dropping unrelated preferences',
+    'full-device recovery removes legacy private preferences and keeps appearance',
     () async {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('user.persona', 'parent');
@@ -390,16 +412,24 @@ void main() {
         'private-legacy-error',
       );
       await prefs.setString('appearance', 'dark');
-      await wipe();
+      await fullDeviceWipeFixture();
       await prefs.reload();
-      expect(prefs.getKeys(), {'appearance'});
+      expect(
+        prefs.getKeys().difference({FailureJournal.wipeStatePreferenceKey}),
+        {'appearance'},
+      );
+      expect(prefs.getString(FailureJournal.wipeStatePreferenceKey), 'completed');
     },
   );
 
   for (final fullAccount in [false, true]) {
     test(
-      'duplicate deletion is one logical request (account=$fullAccount)',
+      'both duplicate account commands reject before effects (account=$fullAccount)',
       () async {
+        await container.read(memoryFactsProvider.notifier).add('retained-fact');
+        final beforeFacts = container.read(memoryFactsProvider);
+        final beforeUi = AccountErasureUi.state.value;
+        final beforeRevision = BackupLifecycle.erasureRevision;
         final service = container.read(accountDeletionServiceProvider);
         Future<Object> start() => fullAccount
             ? service.deleteAccountAndWipe(documentsDir: directory)
@@ -407,12 +437,18 @@ void main() {
                 userId: 'erasure-owner',
                 documentsDir: directory,
               );
-        final first = start();
-        final second = start();
-        await Future.wait([first, second]);
-        expect(identical(first, second), isTrue);
-        expect(AccountErasureUi.state.value.generation, 1);
-        if (fullAccount) expect(auth.deleteCalls, 1);
+        await Future.wait([
+          expectLater(start(), throwsA(isA<AccountOwnerPurgeUnavailable>())),
+          expectLater(start(), throwsA(isA<AccountOwnerPurgeUnavailable>())),
+        ]);
+        expect(identical(AccountErasureUi.state.value, beforeUi), isTrue);
+        expect(BackupLifecycle.erasureRevision, beforeRevision);
+        expect(container.read(memoryFactsProvider), same(beforeFacts));
+        expect(auth.currentUser?.id, 'erasure-owner');
+        expect(auth.deleteCalls, 0);
+        expect(auth.signOutEntered.isCompleted, isFalse);
+        expect(providerCredentialCalls, 0);
+        expect(databaseDeleteCalls, 0);
         expect(AccountErasureUi.state.value.busy, isFalse);
         expect(AccountErasureUi.state.value.failed, isFalse);
       },
@@ -431,7 +467,7 @@ void main() {
     () async {
       final old = HealthRepositoryV2Impl();
       await old.saveMedication(medication('seed'));
-      await wipe();
+      await fullDeviceWipeFixture();
       await expectLater(
         old.saveMedication(medication('stale')),
         throwsA(isA<BackupOperationCancelled>()),
@@ -451,7 +487,7 @@ void main() {
       throwsA(isA<BackupOperationCancelled>()),
     );
     await old.entered.future;
-    await wipe();
+    await fullDeviceWipeFixture();
     old.release.complete();
     await rejected;
     expect(await HealthRepositoryV2Impl().getMedications(), isEmpty);
@@ -465,7 +501,7 @@ void main() {
       startDate: now,
       endDate: now.add(const Duration(days: 84)),
     );
-    await wipe();
+    await fullDeviceWipeFixture();
     await expectLater(
       old.savePlan(plan),
       throwsA(isA<BackupOperationCancelled>()),
@@ -483,7 +519,7 @@ void main() {
       old.logError('fixture', 'private-old-error', null, null);
       await Future<void>.delayed(Duration.zero);
       expect(old.entries, isNotEmpty);
-      await wipe();
+      await fullDeviceWipeFixture();
       old.logError('fixture', 'private-late-error', null, null);
       await Future<void>.delayed(Duration.zero);
       expect(old.entries, isEmpty);
@@ -503,7 +539,7 @@ void main() {
   );
 
   test(
-    'actual Hive filesystem failure is incomplete, then retry clears it',
+    'internal full-device barrier: real Hive unlink failure and explicit retry',
     () async {
       await Hive.box<Map>(
         'vehicles_data',
@@ -511,20 +547,16 @@ void main() {
       final permission = await Process.run('chmod', ['0555', directory.path]);
       expect(permission.exitCode, 0);
       try {
-        final receipt = await container
-            .read(accountDeletionServiceProvider)
-            .wipeLocalDevice(userId: 'erasure-owner', documentsDir: directory);
-        expect(
-          receipt.hiveWipeFailed,
-          isTrue,
-          reason: 'a denied on-disk erasure cannot be reported as complete',
+        await expectLater(
+          fullDeviceWipeFixture(),
+          throwsA(isA<HiveWipeIncomplete>()),
         );
         expect(AccountErasureUi.state.value.failed, isTrue);
       } finally {
         final restored = await Process.run('chmod', ['0755', directory.path]);
         expect(restored.exitCode, 0);
       }
-      await wipe();
+      await fullDeviceWipeFixture();
       expect(Hive.box<Map>('vehicles_data').get('private'), isNull);
       expect(AccountErasureUi.state.value.failed, isFalse);
     },
@@ -567,7 +599,7 @@ void main() {
 
   for (final locale in ['en', 'tr']) {
     testWidgets(
-      '$locale disposed CaptureBar cannot log a late result after wipe',
+      'internal full-device barrier: $locale disposed CaptureBar drops late result',
       (tester) async {
         await tester.pumpWidget(
           UncontrolledProviderScope(
@@ -596,7 +628,7 @@ void main() {
           () => tester.tap(find.text(l10n.captureSheetApply(1))),
         );
         await drive(tester, () => capture.entered.future);
-        await drive(tester, wipe);
+        await drive(tester, fullDeviceWipeFixture);
         await tester.pumpAndSettle();
         // Keep this UI-callback test independent of Hive's fake-async lazy-open
         // queue. Production logging has an already-open path as well.
@@ -652,7 +684,7 @@ void main() {
   for (final language in ['en', 'tr']) {
     for (final failureMode in ['file', 'partial-Hive']) {
       testWidgets(
-        '$language $failureMode failure hides private UI and retry completes',
+        'internal full-device barrier: $language $failureMode IO failure and retry',
         (tester) async {
           await tester.runAsync(
             () => container
@@ -679,20 +711,28 @@ void main() {
           );
           await tester.pumpAndSettle();
           expect(find.text('private-before-failure'), findsOneWidget);
-          final service = container.read(accountDeletionServiceProvider);
-          failDelete = failureMode == 'file';
-          failHive = failureMode == 'partial-Hive';
-          await drive(tester, () async {
-            final operation = service.wipeLocalDevice(
-              userId: 'erasure-owner',
-              documentsDir: directory,
-            );
-            if (failDelete) {
-              await expectLater(operation, throwsStateError);
-            } else {
-              expect((await operation).hiveWipeFailed, isTrue);
-            }
-          });
+          if (failureMode == 'file') {
+            await tester.runAsync(() =>
+                File('${directory.path}/lifeos_drift.sqlite.backup')
+                    .writeAsString('synthetic-private-database'));
+          }
+          final permission = await tester.runAsync(() =>
+              Process.run('chmod', ['0555', directory.path]));
+          expect(permission!.exitCode, 0);
+          try {
+            await drive(tester, () async {
+              await expectLater(
+                fullDeviceWipeFixture(),
+                throwsA(failureMode == 'file'
+                    ? isA<FileSystemException>()
+                    : isA<HiveWipeIncomplete>()),
+              );
+            });
+          } finally {
+            final restored = await tester.runAsync(() =>
+                Process.run('chmod', ['0755', directory.path]));
+            expect(restored!.exitCode, 0);
+          }
           await tester.pumpAndSettle();
           expect(AccountErasureUi.state.value.failed, isTrue);
           expect(find.text('private-before-failure'), findsNothing);
@@ -704,8 +744,6 @@ void main() {
             find.text(l10n.settingsAccountDeleteFailedSnack(l10n.genericError)),
             findsOneWidget,
           );
-          failDelete = false;
-          failHive = false;
           await tester.runAsync(() => tester.tap(retry));
           await drive(tester, () async {
             while (AccountErasureUi.state.value.busy ||
@@ -724,60 +762,90 @@ void main() {
     }
   }
 
+  // ACCOUNT CONTRACT: owner purge preflight rejects before remote/provider/local
+  // work. These scenarios preserve the mounted tree and unsaved draft. No
+  // remote-notice, erasure-shell retry or sign-out acceptance is claimed here.
+  Future<void> expectAccountRejected() async {
+    final beforeUi = AccountErasureUi.state.value;
+    final beforeRevision = BackupLifecycle.erasureRevision;
+    final beforeFacts = container.read(memoryFactsProvider);
+    await expectLater(
+      container.read(accountDeletionServiceProvider)
+          .deleteAccountAndWipe(documentsDir: directory),
+      throwsA(isA<AccountOwnerPurgeUnavailable>()),
+    );
+    expect(AccountErasureUi.state.value, same(beforeUi));
+    expect(BackupLifecycle.erasureRevision, beforeRevision);
+    expect(container.read(memoryFactsProvider), same(beforeFacts));
+    expect(auth.currentUser?.id, 'erasure-owner');
+    expect(auth.deleteCalls, 0);
+    expect(auth.signOutEntered.isCompleted, isFalse);
+    expect(providerCredentialCalls, 0);
+    expect(databaseDeleteCalls, 0);
+  }
+
+  Future<BuildContext> mountAccountDraft(
+    WidgetTester tester,
+    String locale,
+  ) async {
+    BuildContext? oldContext;
+    await container.read(memoryFactsProvider.notifier).add('private-before-delete');
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: PrivateDataBoundary(
+          locale: Locale(locale),
+          child: MaterialApp(
+            locale: Locale(locale),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Builder(builder: (context) {
+              oldContext ??= context;
+              return const Scaffold(body: Column(children: [
+                Text('private-before-delete'),
+                TextField(),
+              ]));
+            }),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'unsaved-private-draft');
+    return oldContext!;
+  }
+
+  void expectAccountDraft(WidgetTester tester, BuildContext oldContext) {
+    expect(oldContext.mounted, isTrue);
+    expect(find.text('private-before-delete'), findsOneWidget);
+    expect(tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+        'unsaved-private-draft');
+    expect(AccountErasureUi.state.value.busy, isFalse);
+    expect(AccountErasureUi.state.value.failed, isFalse);
+    expect(AccountErasureUi.state.value.remoteDeletionUnconfirmed, isFalse);
+    expect(find.byType(FilledButton), findsNothing);
+    expect(find.textContaining('fixture@example.test'), findsNothing);
+    expect(find.textContaining('private-token'), findsNothing);
+    expect(tester.takeException(), isNull);
+  }
+
   for (final locale in ['en', 'tr']) {
     testWidgets(
-      '$locale remote deletion notice survives private UI detachment',
+      '$locale unavailable owner purge preserves draft before remote failure',
       (tester) async {
         auth.deleteFailure = StateError('fixture@example.test private-token');
-        BuildContext? oldContext;
-        final title = locale == 'tr'
-            ? 'Hesabının silindiği doğrulanamadı'
-            : 'Online account deletion not confirmed';
-        await tester.pumpWidget(
-          UncontrolledProviderScope(
-            container: container,
-            child: PrivateDataBoundary(
-              locale: Locale(locale),
-              child: MaterialApp(
-                home: Builder(
-                  builder: (context) {
-                    oldContext ??= context;
-                    return const Text('fresh-setup');
-                  },
-                ),
-              ),
-            ),
-          ),
-        );
-        await drive(tester, () async {
-          final receipt = await container
-              .read(accountDeletionServiceProvider)
-              .deleteAccountAndWipe(documentsDir: directory);
-          expect(receipt.remoteSucceeded, isFalse);
-          expect(receipt.localWipe.hiveWipeFailed, isFalse);
-        });
+        final oldContext = await mountAccountDraft(tester, locale);
+        await drive(tester, expectAccountRejected);
         await tester.pumpAndSettle();
-        expect(oldContext!.mounted, isFalse);
-        expect(auth.currentUser, isNull);
-        expect(AccountErasureUi.state.value.failed, isFalse);
-        expect(find.text(title), findsOneWidget);
-        expect(find.textContaining('fixture@example.test'), findsNothing);
-        expect(find.textContaining('private-token'), findsNothing);
-        expect(find.text('fresh-setup'), findsNothing);
-        expect(auth.deleteCalls, 1);
-        final close = find.byType(FilledButton);
-        final l10n = AppLocalizations.of(tester.element(close))!;
+        expectAccountDraft(tester, oldContext);
+        final l10n = AppLocalizations.of(tester.element(find.byType(TextField)))!;
         expect(l10n.localeName, locale);
-        await tester.tap(close);
+        expect(find.text(l10n.settingsRemoteDeletionUnconfirmedTitle), findsNothing);
+        // Clearing a remote fault does not grant an owner purge on a new attempt.
+        auth.deleteFailure = null;
+        await drive(tester, expectAccountRejected);
         await tester.pumpAndSettle();
-        expect(find.text(title), findsNothing);
-        expect(find.text('fresh-setup'), findsOneWidget);
-        expect(
-          auth.deleteCalls,
-          1,
-          reason: 'acknowledgement never retries remote deletion',
-        );
-        expect(tester.takeException(), isNull);
+        expectAccountDraft(tester, oldContext);
         await tester.pumpWidget(const SizedBox.shrink());
       },
     );
@@ -787,82 +855,32 @@ void main() {
     for (final preflight in ['throws', 'incomplete']) {
       for (final remoteFails in [false, true]) {
         testWidgets(
-          '$locale provider preflight $preflight and remote '
-          '${remoteFails ? 'failure' : 'success'} stays private until retry',
+          '$locale owner purge rejects before provider $preflight and remote '
+          '${remoteFails ? 'failure' : 'success'}; draft survives repeated attempt',
           (tester) async {
             auth.deleteFailure = remoteFails
                 ? StateError('fixture@example.test private-remote-token')
                 : null;
             failProviderCredential = preflight == 'throws';
             incompleteProviderCredential = preflight == 'incomplete';
-            await tester.pumpWidget(
-              UncontrolledProviderScope(
-                container: container,
-                child: PrivateDataBoundary(
-                  locale: Locale(locale),
-                  child: const MaterialApp(home: Text('private-before-delete')),
-                ),
-              ),
-            );
-            await drive(tester, () async {
-              await expectLater(
-                container
-                    .read(accountDeletionServiceProvider)
-                    .deleteAccountAndWipe(documentsDir: directory),
-                throwsA(anything),
-              );
-            });
+            final oldContext = await mountAccountDraft(tester, locale);
+            await drive(tester, expectAccountRejected);
             await tester.pumpAndSettle();
-
-            expect(auth.deleteCalls, 1);
-            expect(providerCredentialCalls, 1);
-            expect(databaseDeleteCalls, 0);
-            expect(AccountErasureUi.state.value.failed, isTrue);
-            expect(find.text('private-before-delete'), findsNothing);
-            final retryButton = find.byType(FilledButton);
-            final l10n = AppLocalizations.of(tester.element(retryButton))!;
+            expectAccountDraft(tester, oldContext);
+            final l10n = AppLocalizations.of(
+              tester.element(find.byType(TextField)),
+            )!;
             expect(l10n.localeName, locale);
-            expect(
-              find.text(
-                l10n.settingsAccountDeleteFailedSnack(l10n.genericError),
-              ),
-              findsOneWidget,
-            );
             expect(find.textContaining('private-remote-token'), findsNothing);
             expect(
               find.textContaining('private-provider-credential'),
               findsNothing,
             );
-
             failProviderCredential = false;
             incompleteProviderCredential = false;
-            await tester.runAsync(() => tester.tap(retryButton));
-            await drive(tester, () async {
-              while (AccountErasureUi.state.value.busy ||
-                  AccountErasureUi.state.value.failed) {
-                await Future<void>.delayed(const Duration(milliseconds: 1));
-              }
-            });
+            await drive(tester, expectAccountRejected);
             await tester.pumpAndSettle();
-            expect(auth.deleteCalls, 1);
-            expect(providerCredentialCalls, 2);
-            expect(databaseDeleteCalls, 1);
-            expect(AccountErasureUi.state.value.failed, isFalse);
-            expect(
-              AccountErasureUi.state.value.remoteDeletionUnconfirmed,
-              remoteFails,
-            );
-            if (remoteFails) {
-              expect(
-                find.text(l10n.settingsRemoteDeletionUnconfirmedTitle),
-                findsOneWidget,
-              );
-              expect(find.text('private-before-delete'), findsNothing);
-              await tester.tap(find.text(l10n.close));
-              await tester.pumpAndSettle();
-            }
-            expect(find.text('private-before-delete'), findsOneWidget);
-            expect(tester.takeException(), isNull);
+            expectAccountDraft(tester, oldContext);
             await tester.pumpWidget(const SizedBox.shrink());
           },
         );
@@ -870,88 +888,39 @@ void main() {
     }
   }
 
-  testWidgets('remote deletion notice waits for a failed local wipe retry', (
-    tester,
-  ) async {
-    auth.deleteFailure = StateError('private-remote-error');
-    failDelete = true;
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: const PrivateDataBoundary(
-          child: MaterialApp(home: Text('fresh-setup')),
-        ),
-      ),
-    );
-    await drive(tester, () async {
-      await expectLater(
-        container
-            .read(accountDeletionServiceProvider)
-            .deleteAccountAndWipe(documentsDir: directory),
-        throwsStateError,
-      );
-    });
-    await tester.pumpAndSettle();
-    expect(AccountErasureUi.state.value.failed, isTrue);
-    expect(find.text('Online account deletion not confirmed'), findsNothing);
-    expect(find.text('fresh-setup'), findsNothing);
-    final retry = find.byType(FilledButton);
-    final l10n = AppLocalizations.of(tester.element(retry))!;
-    expect(find.text(l10n.retry), findsOneWidget);
-    failDelete = false;
-    await tester.runAsync(() => tester.tap(retry));
-    await drive(tester, () async {
-      while (AccountErasureUi.state.value.busy ||
-          AccountErasureUi.state.value.failed) {
-        await Future<void>.delayed(const Duration(milliseconds: 1));
-      }
-    });
-    await tester.pumpAndSettle();
-    expect(find.text('Online account deletion not confirmed'), findsOneWidget);
-    expect(find.textContaining('private-remote-error'), findsNothing);
-    expect(find.text('fresh-setup'), findsNothing);
-    expect(
-      auth.deleteCalls,
-      1,
-      reason: 'local retry never repeats remote deletion',
-    );
-    await tester.tap(find.text(l10n.close));
-    await tester.pumpAndSettle();
-    expect(find.text('fresh-setup'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox.shrink());
-  });
+  testWidgets(
+    'owner preflight rejection has no destructive local retry or remote notice',
+    (tester) async {
+      auth.deleteFailure = StateError('private-remote-error');
+      failDelete = true;
+      failHive = true;
+      final oldContext = await mountAccountDraft(tester, 'en');
+      await drive(tester, expectAccountRejected);
+      await tester.pumpAndSettle();
+      expectAccountDraft(tester, oldContext);
+      expect(find.text('Online account deletion not confirmed'), findsNothing);
+      expect(find.textContaining('private-remote-error'), findsNothing);
+      failDelete = false;
+      failHive = false;
+      await drive(tester, expectAccountRejected);
+      await tester.pumpAndSettle();
+      expectAccountDraft(tester, oldContext);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
 
   testWidgets(
-    'account erasure keeps private UI detached until sign-out finishes',
+    'owner preflight rejection never enters sign-out or detaches the private UI',
     (tester) async {
       auth.signOutRelease = Completer<void>();
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: const PrivateDataBoundary(
-            child: MaterialApp(home: Text('normal-ui')),
-          ),
-        ),
-      );
-      late Future<AccountDeletionReceipt> deleting;
-      await drive(tester, () async {
-        deleting = container
-            .read(accountDeletionServiceProvider)
-            .deleteAccountAndWipe(documentsDir: directory);
-        await auth.signOutEntered.future;
-      });
-      expect(AccountErasureUi.state.value.busy, isTrue);
-      expect(find.text('normal-ui'), findsNothing);
-      auth.signOutRelease!.complete();
-      await drive(tester, () async {
-        expect((await deleting).remoteSucceeded, isTrue);
-      });
+      final oldContext = await mountAccountDraft(tester, 'en');
+      await drive(tester, expectAccountRejected);
       await tester.pumpAndSettle();
-      expect(AccountErasureUi.state.value.busy, isFalse);
-      expect(find.text('normal-ui'), findsOneWidget);
+      expectAccountDraft(tester, oldContext);
+      expect(auth.signOutEntered.isCompleted, isFalse);
       expect(find.text('Online account deletion not confirmed'), findsNothing);
-      expect(auth.currentUser, isNull);
+      auth.signOutRelease!.complete();
+      expect(auth.currentUser?.id, 'erasure-owner');
       await tester.pumpWidget(const SizedBox.shrink());
     },
   );
@@ -986,10 +955,17 @@ void main() {
         await (oldMain.select(oldMain.onboardingStates)).get(),
         hasLength(1),
       );
-      final receipt = await container
-          .read(accountDeletionServiceProvider)
-          .wipeLocalDevice(userId: 'erasure-owner', documentsDir: directory);
-      expect(receipt.databaseFilesDeleted, greaterThanOrEqualTo(2));
+      final beforeDatabaseFiles = [
+        for (final name in DatabaseFileWipe.fileNames)
+          if (await File('${directory.path}/$name').exists())
+            File('${directory.path}/$name'),
+      ];
+      expect(beforeDatabaseFiles.length, greaterThanOrEqualTo(2));
+      await fullDeviceWipeFixture();
+      // The real resource reopens Brain before returning. File absence at this
+      // point is not a truthful deletion oracle; retain empty-row, stale-handle
+      // and persistent fresh-write readbacks below. The retired deletion-count
+      // receipt is an explicit gap, not manufactured by this fixture.
       final freshMain = container.read(appDatabaseProvider);
       final freshBrain = container.read(brainRepositoryProvider);
       expect(
@@ -1047,7 +1023,7 @@ void main() {
 
   for (final language in ['en', 'tr']) {
     testWidgets(
-      '$language live lifestyle controller and hidden draft are erased',
+      'internal full-device barrier: $language lifestyle controller and draft erase',
       (tester) async {
         await tester.runAsync(
           () => LifestyleRepository().save(
@@ -1087,8 +1063,8 @@ void main() {
         );
         late Future<void> wiping;
         await tester.runAsync(() async {
-          wiping = wipe();
-          // Let credential verification reach the UI-detachment barrier.
+          wiping = fullDeviceWipeFixture();
+          // Fixture orchestration has marked busy; the real resource waits for a frame.
           while (!AccountErasureUi.state.value.busy) {
             await Future<void>.delayed(Duration.zero);
           }
@@ -1148,7 +1124,7 @@ void main() {
       );
       await entered.future.timeout(const Duration(seconds: 5));
       var completed = false;
-      final wiping = wipe().then((_) {
+      final wiping = fullDeviceWipeFixture().then((_) {
         completed = true;
       });
       await Future<void>.delayed(Duration.zero);
@@ -1346,7 +1322,7 @@ void main() {
         () async {
           final old = featureHandle(kind);
           if (warmed) await old.write('seed');
-          await wipe();
+          await fullDeviceWipeFixture();
           await expectLater(
             Future.sync(() => old.write('stale')),
             throwsA(isA<BackupOperationCancelled>()),
@@ -1376,7 +1352,7 @@ void main() {
       );
       await entered.future.timeout(const Duration(seconds: 5));
       var completed = false;
-      final wiping = wipe().then((_) {
+      final wiping = fullDeviceWipeFixture().then((_) {
         completed = true;
       });
       await (() async {
@@ -1451,7 +1427,7 @@ void main() {
             final service = container.read(memoryFactsServiceProvider);
             oldWrite = () => service.add(content: 'private-stale-medical-fact');
         }
-        await wipe();
+        await fullDeviceWipeFixture();
         await expectLater(
           Future.sync(oldWrite),
           throwsA(isA<BackupOperationCancelled>()),
@@ -1495,7 +1471,7 @@ void main() {
               hasLength(1),
             );
         }
-        await wipe();
+        await fullDeviceWipeFixture();
         switch (kind) {
           case 'meds':
             expect(container.read(medsManagementProvider).items, isEmpty);
@@ -1565,7 +1541,7 @@ void main() {
             value: 'private-merchant',
           );
       expect(container.read(financeRulesProvider), hasLength(1));
-      await wipe();
+      await fullDeviceWipeFixture();
       expect(container.read(financeRulesProvider), isEmpty);
     },
   );
@@ -1576,12 +1552,15 @@ void main() {
       final old = container.read(memoryFactsProvider.notifier);
       await old.add('private-medical-fact');
       final id = container.read(memoryFactsProvider).single.id;
-      await wipe();
+      await fullDeviceWipeFixture();
       // A stale screen can still hold the old notifier across its await.
+      var deleteCompleted = false;
+      late final bool removed;
       try {
-        final removed = await old.delete(id);
-        expect(removed, isFalse);
+        removed = await old.delete(id);
+        deleteCompleted = true;
       } catch (_) {}
+      if (deleteCompleted) expect(removed, isFalse);
       await container.read(memoryFactsProvider.notifier).refresh();
       expect(container.read(memoryFactsProvider), isEmpty);
     },
@@ -1598,7 +1577,7 @@ void main() {
         );
         expect(container.read(healthEntriesProvider(date)), hasLength(1));
       }
-      await wipe();
+      await fullDeviceWipeFixture();
       for (final date in [now, now.subtract(const Duration(days: 1))]) {
         expect(container.read(healthEntriesProvider(date)), isEmpty);
       }
@@ -1622,7 +1601,7 @@ void main() {
         ),
       );
       expect(await repo.cellCount(), 1);
-      await wipe();
+      await fullDeviceWipeFixture();
       expect(await container.read(brainRepositoryProvider).cellCount(), 0);
       await expectLater(repo.cellCount(), throwsA(isA<Exception>()));
     },

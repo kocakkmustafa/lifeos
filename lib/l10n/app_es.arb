@@ -5788,5 +5788,6 @@
   "legalPrivacyS4P2": "El diario por voz y Z-Report pueden usar el reconocimiento de voz del sistema. Según tu dispositivo, sistema operativo y configuración, el proveedor del servicio de voz puede procesar el audio a través de una red. No se garantizan la disponibilidad ni el procesamiento exclusivo en tu dispositivo. Puedes elegir escribir en su lugar.",
   "healthPss10CollectionPaused": "Los nuevos cuestionarios PSS-10 no están disponibles temporalmente mientras se revisan los permisos de uso del cuestionario y las versiones en cada idioma. Los registros existentes no han cambiado. El resto del seguimiento del estrés sigue disponible.",
   "financeManualPendingNotice": "Es posible que un registro anterior esté incompleto. Reanúdalo o elige “Finanzas · Nueva transacción” para iniciar un registro por separado.",
-  "financeManualResumeButton": "Reanudar registro"
+  "financeManualResumeButton": "Reanudar registro",
+  "settingsAccountOwnerDeletionUnavailable": "En este momento no se puede verificar una eliminación segura y específica de esta cuenta. No se han eliminado la cuenta ni los registros locales."
 }

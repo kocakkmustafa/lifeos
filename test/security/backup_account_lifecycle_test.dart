@@ -15,14 +15,17 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_models.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/private_data_lifetime.dart';
+import 'package:lifeos/core/storage/account_erasure_ui.dart';
 import 'package:lifeos/features/backup_restore/backup_restore_screen.dart';
 import 'package:lifeos/features/backup_restore/presentation/backup_restore_provider.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// R69: every file and account below is synthetic. Production filesystem and
-// credential/key/widget/notification drivers never receive a write from here.
+// R69: every file and account below is synthetic. Recovery filesystem paths
+// are injected under systemTemp; secure storage is mocked. Account callbacks
+// remain traps for the unavailable owner-purge preflight.
 class _BackupPaths extends PathProviderPlatform {
   _BackupPaths(this.documents);
 
@@ -39,6 +42,18 @@ class _BackupPaths extends PathProviderPlatform {
     }
     return documents;
   }
+}
+
+// This fixture probe observes the real resource-close point after drain.
+class _CloseProbe implements PrivateDataResource {
+  _CloseProbe(this.onClose);
+  final void Function() onClose;
+  @override
+  Future<void> closeForErasure() async => onClose();
+  @override
+  Future<void> reopenAfterErasure() async {}
+  @override
+  void invalidatePrivateState() {}
 }
 
 List<ProviderDeletionReceipt> _credentialReceipts() => [
@@ -61,10 +76,12 @@ void main() {
   late PathProviderPlatform previousPaths;
   late _BackupPaths paths;
   late ProviderContainer container;
+  late _CloseProbe closeProbe;
   var localEffectsStarted = false;
   final cipher = HiveAesCipher(List<int>.generate(32, (i) => i + 1));
 
   setUp(() async {
+    AccountErasureUi.resetForTesting();
     fixture = await Directory.systemTemp.createTemp('lifeos_r69_backup_');
     documents = await Directory('${fixture.path}/documents').create();
     cache = await Directory('${fixture.path}/cache').create();
@@ -87,6 +104,8 @@ void main() {
       'sortOrder': 0,
     });
     localEffectsStarted = false;
+    closeProbe = _CloseProbe(() => localEffectsStarted = true);
+    PrivateDataResources.register(closeProbe);
     container = ProviderContainer(
       overrides: [
         accountDeletionServiceProvider.overrideWith(
@@ -109,6 +128,7 @@ void main() {
 
   tearDown(() async {
     container.dispose();
+    PrivateDataResources.unregister(closeProbe);
     ScopeService.setCurrentUserId(null);
     HiveService.debugBackupExportDirectory = null;
     HiveService.debugBackupOperatingSystem = null;
@@ -125,9 +145,18 @@ void main() {
   BackupRestoreState state() =>
       container.read(backupRestoreControllerProvider).requireValue;
 
-  Future<LocalWipeReceipt> wipe({String? userId = 'user-a'}) => container
-      .read(accountDeletionServiceProvider)
-      .wipeLocalDevice(userId: userId, documentsDir: documents);
+  // Explicit recovery of the complete synthetic device, followed by fixture
+  // boot. This is the real production wipe, with no account authorization claim.
+  Future<void> fullDeviceWipeFixture({String? scopeAfter = 'user-a'}) async {
+    await SecureWipeService.wipeAllData(
+      documentsDir: documents,
+      tempDir: cache,
+      supportDir: Directory('${fixture.path}/hive'),
+    );
+    await HiveService.initForTesting('${fixture.path}/hive', cipher: cipher);
+    ScopeService.setCurrentUserId(scopeAfter);
+    await container.pump();
+  }
 
   Future<String> loadOwnedExport() async {
     await controller().exportBackup();
@@ -150,7 +179,7 @@ void main() {
 
   for (final os in ['ios', 'android']) {
     test(
-      '$os account wipe removes all managed backup bytes and cached JSON',
+      '$os full-device recovery removes managed backup bytes and cached JSON',
       () async {
         HiveService.debugBackupOperatingSystem = os;
         final exported = await loadOwnedExport();
@@ -170,13 +199,11 @@ void main() {
         final external = File('${documents.path}/user-saved-backup.json');
         await external.writeAsString('keep-user-file');
 
-        final receipt = await wipe();
-
-        expect(
-          receipt.databaseFilesDeleted,
-          0,
-          reason: 'JSON is not a database file',
-        );
+        // Backup JSON is outside the database inventory; the real production
+        // command returns void, so observe the filesystem directly.
+        await fullDeviceWipeFixture();
+        expect(await File('${documents.path}/lifeos_encrypted.sqlite').exists(),
+            isFalse);
         expect(await File(exported).exists(), isFalse);
         expect(await root.exists(), isFalse);
         expect(await external.readAsString(), 'keep-user-file');
@@ -185,6 +212,40 @@ void main() {
         expect(HiveService.readTrackers(), isEmpty);
       },
     );
+  }
+
+  for (final owner in <String?>['user-a', null]) {
+    for (final accountCommand in [false, true]) {
+      test('unavailable owner purge preserves backup files and preview '
+          '(owner=$owner, account=$accountCommand)', () async {
+        ScopeService.setCurrentUserId(owner);
+        await container.read(backupRestoreControllerProvider.future);
+        await HiveService.writeTracker('preserved-$owner', {
+          'id': 'preserved-$owner', 'title': 'owner-unknown-legacy',
+        });
+        await controller().exportBackup();
+        final path = state().lastExportPath!;
+        await controller().loadPreviewFromPath(path);
+        final bytes = await File(path).readAsBytes();
+        final before = state();
+        final beforeUi = AccountErasureUi.state.value;
+        final revision = BackupLifecycle.erasureRevision;
+        final service = container.read(accountDeletionServiceProvider);
+        await expectLater(
+          accountCommand
+              ? service.deleteAccountAndWipe(documentsDir: documents)
+              : service.wipeLocalDevice(userId: owner, documentsDir: documents),
+          throwsA(isA<AccountOwnerPurgeUnavailable>()),
+        );
+        expect(state(), same(before));
+        expect(await File(path).readAsBytes(), bytes);
+        expect(HiveService.readTrackers().map((row) => row['id']),
+            contains('preserved-$owner'));
+        expect(AccountErasureUi.state.value, same(beforeUi));
+        expect(BackupLifecycle.erasureRevision, revision);
+        expect(localEffectsStarted, isFalse);
+      });
+    }
   }
 
   test(
@@ -196,6 +257,7 @@ void main() {
       await SecureWipeService.wipeAllData(
         documentsDir: documents,
         tempDir: cache,
+        supportDir: Directory('${fixture.path}/hive'),
       );
       expect(await File(path).exists(), isFalse);
       expectNoCachedBackup();
@@ -214,7 +276,7 @@ void main() {
   );
 
   test(
-    'guest to guest wipe invalidates preview without an auth event',
+    'guest full-device recovery invalidates preview without an auth event',
     () async {
       ScopeService.setCurrentUserId(null);
       await container.read(backupRestoreControllerProvider.future);
@@ -225,7 +287,7 @@ void main() {
       await controller().exportBackup();
       await controller().loadPreviewFromPath(state().lastExportPath!);
       expect(state().importJson, contains('guest-secret'));
-      await wipe(userId: null);
+      await fullDeviceWipeFixture(scopeAfter: null);
       expectNoCachedBackup();
     },
   );
@@ -237,7 +299,7 @@ void main() {
       paths.release = Completer<void>();
       final exporting = controller().exportBackup();
       await paths.entered!.future;
-      final wiping = wipe();
+      final wiping = fullDeviceWipeFixture();
       try {
         await Future<void>.delayed(Duration.zero);
         expect(
@@ -252,6 +314,7 @@ void main() {
         paths.release!.complete();
         await exporting;
         await wiping;
+        expect(localEffectsStarted, isTrue);
         expect(
           await Directory('${documents.path}/lifeos_backups').exists(),
           isFalse,
@@ -328,7 +391,7 @@ void main() {
   );
 
   test(
-    'account wipe drains a restore stopped inside its safety export',
+    'full-device recovery drains a restore stopped inside its safety export',
     () async {
       final json = await HiveService.exportBackupJson();
       paths.entered = Completer<void>();
@@ -342,7 +405,7 @@ void main() {
             failure = error;
           });
       await paths.entered!.future;
-      final wiping = wipe();
+      final wiping = fullDeviceWipeFixture();
       try {
         await Future<void>.delayed(Duration.zero);
         expect(localEffectsStarted, isFalse);
@@ -363,7 +426,7 @@ void main() {
   test('a new explicit external import remains usable after wipe', () async {
     final external = File('${fixture.path}/deliberately-saved.json');
     await external.writeAsString(await HiveService.exportBackupJson());
-    await wipe();
+    await fullDeviceWipeFixture();
     await controller().loadPreviewFromPath(external.path);
     await controller().restore();
     expect(state().error, isNull);
@@ -373,11 +436,11 @@ void main() {
     expect(await external.exists(), isTrue);
   });
 
-  test('macOS external output is preserved by account wipe', () async {
+  test('macOS external output is preserved by full-device recovery', () async {
     HiveService.debugBackupOperatingSystem = 'macos';
     final path = await HiveService.exportBackupToFile();
     final original = await File(path).readAsString();
-    await wipe();
+    await fullDeviceWipeFixture();
     expect(await File(path).readAsString(), original);
   });
 

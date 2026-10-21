@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:lifeos/app/di/private_data_erasure.dart';
 import 'package:lifeos/config/supabase_config.dart';
 import 'package:lifeos/core/config/runtime_flags.dart';
 import 'package:lifeos/core/services/account_deletion_service.dart';
@@ -15,6 +16,7 @@ import 'package:lifeos/core/services/provider_credential_service.dart';
 import 'package:lifeos/core/services/provider_credential_store.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/account_erasure_ui.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 
 ProviderDeletionReceipt _deletedCredential(ProviderId provider) =>
@@ -76,6 +78,10 @@ void main() {
 
   ProviderContainer containerWithLocalWipe() => ProviderContainer(
     overrides: [
+      privateDataErasureProvider.overrideWith((ref) {
+        wipeSteps.add('private-resource-access');
+        throw StateError('The rejection fixture forbids private resources');
+      }),
       accountDeletionServiceProvider.overrideWith(
         (ref) => AccountDeletionService(
           ref,
@@ -225,74 +231,109 @@ void main() {
     },
   );
 
+  // AccountOwnerPurgeUnavailable is supplied by the separate, unapplied
+  // account-deletion-safety-candidate. These are compatibility candidates.
+  Future<void> expectOwnerPurgeRejected(
+    Future<Object?> Function(AccountDeletionService) operation,
+  ) async {
+    final categories = Hive.box<Map>('lifeos_categories');
+    await categories.put('user-b::offline-note', {'body': 'foreign fixture'});
+    await categories.put('legacy-unclaimed', {'body': 'unknown owner fixture'});
+    await categories.flush();
+    FlutterSecureStorage.setMockInitialValues({
+      'lifeos_db_key_v1': 'synthetic-database-key',
+      'lifeos_hive_encryption_key': 'synthetic-shared-hive-key',
+      'lifeos_sync_key_v1_user-b': 'synthetic-foreign-key',
+    });
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('user.persona', 'synthetic-persona');
+    await prefs.setString('old-private-extension', 'synthetic-unknown-owner');
+    final preferencesBefore = {
+      for (final key in prefs.getKeys()) key: prefs.get(key),
+    };
+    final keysBefore = await const FlutterSecureStorage().readAll();
+    final rowsBefore = categories.toMap();
+    final fileBefore = await offlineDatabase.readAsBytes();
+    final scopeBefore = ScopeService.currentScope();
+    final uiBefore = AccountErasureUi.state.value;
+    final lifecycleBefore = (
+      BackupLifecycle.revision,
+      BackupLifecycle.erasureRevision,
+      BackupLifecycle.isWiping,
+    );
+    var uiChanges = 0;
+    void onUiChange() => uiChanges++;
+    AccountErasureUi.state.addListener(onUiChange);
+    addTearDown(() => AccountErasureUi.state.removeListener(onUiChange));
+    final container = containerWithLocalWipe();
+    addTearDown(container.dispose);
+    final authBefore = container.read(authServiceProvider);
+
+    await expectLater(
+      operation(container.read(accountDeletionServiceProvider)),
+      throwsA(
+        isA<AccountOwnerPurgeUnavailable>().having(
+          (error) => error.toString(),
+          'content-free rejection',
+          'AccountOwnerPurgeUnavailable',
+        ),
+      ),
+    );
+
+    expect(wipeSteps, isEmpty);
+    expect(wipedScopes, isEmpty);
+    expect(await offlineDatabase.readAsBytes(), fileBefore);
+    expect(categories.toMap(), rowsBefore);
+    expect(categories.get('guest::offline-note'), {
+      'body': 'device-local guest fixture',
+    });
+    expect(categories.get('user-b::offline-note'), {'body': 'foreign fixture'});
+    expect(categories.get('legacy-unclaimed'), {'body': 'unknown owner fixture'});
+    expect(await const FlutterSecureStorage().readAll(), keysBefore);
+    await prefs.reload();
+    expect({for (final key in prefs.getKeys()) key: prefs.get(key)},
+        preferencesBefore);
+    expect(container.read(authServiceProvider), same(authBefore));
+    expect(authBefore.currentUser, isNull);
+    expect(HiveService.readAppMeta()?['e2eAuthUser'], isNull);
+    expect(ScopeService.currentScope(), scopeBefore);
+    expect(uiChanges, 0);
+    expect(AccountErasureUi.state.value, same(uiBefore));
+    expect(AccountErasureUi.state.value.retry, isNull);
+    expect((
+      BackupLifecycle.revision,
+      BackupLifecycle.erasureRevision,
+      BackupLifecycle.isWiping,
+    ), lifecycleBefore);
+
+    // Probe after observing rejection: a leaked private hold would keep busy.
+    AccountErasureUi.state.removeListener(onUiChange);
+    AccountErasureUi.begin(() async => fail('No erasure retry may be invoked'));
+    AccountErasureUi.finish(true);
+    expect(AccountErasureUi.state.value.busy, isFalse);
+    expect(AccountErasureUi.state.value.failed, isFalse);
+    expect(AccountErasureUi.state.value.remoteDeletionUnconfirmed, isFalse);
+    expect(AccountErasureUi.state.value.retry, isNull);
+  }
+
   test(
-    'normal missing-config deletion remains remotely unconfirmed after a complete local wipe',
+    'normal missing-config account deletion rejects before local or remote work',
     () async {
-      final container = containerWithLocalWipe();
-      addTearDown(container.dispose);
-      final receipt = await container
-          .read(accountDeletionServiceProvider)
-          .deleteAccountAndWipe(
-            idempotencyKeyOverride: 'missing-config-local-wipe',
-            documentsDir: storage,
-          );
-
-      // Local privacy work is independent of whether any backend exists.
-      expect(await offlineDatabase.exists(), isFalse);
-      expect(
-        Hive.box<Map>('lifeos_categories').get('guest::offline-note'),
-        isNull,
+      await expectOwnerPurgeRejected(
+        (service) => service.deleteAccountAndWipe(
+          idempotencyKeyOverride: 'missing-config-local-wipe',
+          documentsDir: storage,
+        ),
       );
-      expect(wipedScopes, <String?>[null]);
-      expect(wipeSteps, [
-        'provider-credentials',
-        'close-database',
-        'delete-database',
-        'reset-keys',
-        'clear-widget',
-        'cancel-notifications',
-      ]);
-      expect(receipt.localWipe.databaseFilesDeleted, 1);
-      expect(receipt.localWipe.secureKeysCleared, isTrue);
-      expect(receipt.localWipe.hiveWipeFailed, isFalse);
-      expect(
-        receipt.localWipe.providerCredentials.every((entry) => entry.complete),
-        isTrue,
-      );
-      expect(container.read(authServiceProvider).currentUser, isNull);
-      expect(AccountErasureUi.state.value.busy, isFalse);
-      expect(AccountErasureUi.state.value.failed, isFalse);
-
-      expect(
-        receipt.remoteSucceeded,
-        isFalse,
-        reason: 'No backend request or owner-bound deletion receipt exists.',
-      );
-      expect(receipt.remoteError, 'AuthFailure(unavailable)');
-      expect(AccountErasureUi.state.value.remoteDeletionUnconfirmed, isTrue);
     },
   );
 
   test(
-    'normal missing-config guest can explicitly wipe local data without a remote operation',
+    'normal missing-config guest local entry rejects without owner authority',
     () async {
-      final container = containerWithLocalWipe();
-      addTearDown(container.dispose);
-      final receipt = await container
-          .read(accountDeletionServiceProvider)
-          .wipeLocalDevice(documentsDir: storage);
-
-      expect(await offlineDatabase.exists(), isFalse);
-      expect(
-        Hive.box<Map>('lifeos_categories').get('guest::offline-note'),
-        isNull,
+      await expectOwnerPurgeRejected(
+        (service) => service.wipeLocalDevice(documentsDir: storage),
       );
-      expect(wipedScopes, <String?>[null]);
-      expect(receipt.databaseFilesDeleted, 1);
-      expect(receipt.secureKeysCleared, isTrue);
-      expect(receipt.hiveWipeFailed, isFalse);
-      expect(AccountErasureUi.state.value.remoteDeletionUnconfirmed, isFalse);
-      expect(AccountErasureUi.state.value.failed, isFalse);
     },
   );
 

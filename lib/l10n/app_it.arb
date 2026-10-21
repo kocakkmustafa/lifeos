@@ -5788,5 +5788,6 @@
   "legalPrivacyS4P2": "Il diario vocale e Z-Report possono usare il riconoscimento vocale del sistema. A seconda del dispositivo, del sistema operativo e delle impostazioni, il fornitore del servizio vocale può elaborare l'audio tramite rete. La disponibilità e l'elaborazione interamente sul dispositivo non sono garantite. Puoi scegliere di scrivere invece di parlare.",
   "healthPss10CollectionPaused": "I nuovi questionari PSS-10 sono temporaneamente indisponibili mentre si esaminano le autorizzazioni d'uso e le versioni linguistiche. Le registrazioni esistenti restano invariate. Le altre funzioni per monitorare lo stress restano disponibili.",
   "financeManualPendingNotice": "Una registrazione precedente potrebbe essere incompleta. Riprendila oppure scegli «Finanze · Nuova transazione» per iniziare una registrazione separata.",
-  "financeManualResumeButton": "Riprendi registrazione"
+  "financeManualResumeButton": "Riprendi registrazione",
+  "settingsAccountOwnerDeletionUnavailable": "Al momento non è possibile verificare una cancellazione sicura limitata a questo account. L’account e i dati locali non sono stati eliminati."
 }

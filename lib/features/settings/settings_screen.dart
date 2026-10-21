@@ -674,43 +674,32 @@ class SettingsScreen extends ConsumerWidget {
     );
 
     if (confirmed != true) return;
-    try {
-      // LIFEOS-P0-03: one orchestrated call — remote delete-account (with
-      // an idempotency key), then the full local wipe (Drift+Brain DB,
-      // every Hive box in both the owner's and the guest scope, DB/sync
-      // encryption keys, widget cache, scheduled notifications) — the
-      // local wipe runs even if the remote call failed, since the user's
-      // on-device privacy shouldn't depend on network success. See
-      // AccountDeletionService for the full breakdown and
-      // EVIDENCE-LEDGER.md for how each piece was verified.
-      final receipt = await ref
-          .read(accountDeletionServiceProvider)
-          .deleteAccountAndWipe();
-      // The root erasure boundary has removed this screen and its private
-      // lifetime. Never append the old outcome or modify the fresh setup.
-      if (!context.mounted) return;
-      // The root erasure boundary retains only the remote-unconfirmed state.
-      // Never write an error string or request key back to Hive after erasure.
-      await HiveService.writeOnboardingCompleted(false);
-      if (!context.mounted) return;
-      // The root erasure boundary shows the unconfirmed-online-deletion
-      // warning. Never show a success message for that outcome.
-      if (receipt.remoteSucceeded) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.settingsAccountDeletedSnack)),
-        );
-      }
-      await Future.delayed(const Duration(seconds: 1));
-      if (context.mounted) {
-        context.go('/onboarding');
-      }
-    } catch (e) {
-      // Only a local-wipe failure reaches here — the remote call's own
-      // exception is already caught inside deleteAccountAndWipe().
+    void showFailure({bool ownerPurgeUnavailable = false}) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.settingsAccountDeleteFailedSnack(e))),
+        SnackBar(
+          content: Text(
+            ownerPurgeUnavailable
+                ? l10n.settingsAccountOwnerDeletionUnavailable
+                : l10n.settingsAccountDeleteFailedSnack(l10n.genericError),
+          ),
+        ),
       );
+    }
+
+    try {
+      // No trusted owner-purge adapter exists. The service rejects before any
+      // remote/local/key operation; the current screen must stay attached.
+      await ref.read(accountDeletionServiceProvider).deleteAccountAndWipe();
+      // Even an unexpected injected/legacy receipt is not owner-erasure proof.
+      // Never mark onboarding incomplete, navigate or announce success here.
+      showFailure();
+    } on AccountOwnerPurgeUnavailable {
+      // Preflight guarantees that no remote/local deletion was started. Only
+      // this typed rejection may promise that the account/records were retained.
+      showFailure(ownerPurgeUnavailable: true);
+    } catch (_) {
+      showFailure();
     }
   }
 }

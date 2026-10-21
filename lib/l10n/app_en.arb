@@ -5797,5 +5797,9 @@
   },
   "@financeManualResumeButton": {
     "description": "Explicitly resume the existing manual finance entry ID. Opening the page must not replay it automatically."
+  },
+  "settingsAccountOwnerDeletionUnavailable": "Safe deletion limited to this account cannot be verified right now. The account and local records have not been deleted.",
+  "@settingsAccountOwnerDeletionUnavailable": {
+    "description": "Only for AccountOwnerPurgeUnavailable preflight rejection before any account or local deletion starts. Do not use after partial/unknown operations. Generic, no account identity or archive-presence details."
   }
 }
