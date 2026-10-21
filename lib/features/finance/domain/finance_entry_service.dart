@@ -199,9 +199,12 @@ final financeEntryServiceProvider = Provider<FinanceEntryService>((ref) {
   final writer = ref.watch(financeWriteRepositoryProvider);
   final repository = ref.watch(financeRepoProvider);
   final rules = ref.watch(financeRulesServiceProvider);
-  if (writer is! FinanceConditionalTransactionWriter ||
-      !writer.manualDeleteGuardInstalled ||
-      !writer.manualWriteGuardInstalled) {
+  final manualWriter = writer is FinanceConditionalTransactionWriter
+      ? writer as FinanceConditionalTransactionWriter
+      : null;
+  if (manualWriter == null ||
+      !manualWriter.manualDeleteGuardInstalled ||
+      !manualWriter.manualWriteGuardInstalled) {
     throw StateError('Production finance must use durable manual recovery');
   }
   return FinanceEntryService.withManual(
@@ -213,7 +216,7 @@ final financeEntryServiceProvider = Provider<FinanceEntryService>((ref) {
     rules: rules,
     coordinator: ManualFinanceCoordinator(
       repository,
-      writer,
+      manualWriter,
       onLocalChanged: (date) {
         // A retired coordinator keeps its original storage dependencies, but
         // must not refresh the replacement graph through its disposed Ref.
