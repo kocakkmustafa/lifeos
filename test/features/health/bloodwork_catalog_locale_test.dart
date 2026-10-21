@@ -60,7 +60,9 @@ void main() {
       final marker = findMarker('ft4')!;
       expect(marker.nameOf(AppLocalizationsTr('tr_TR')), 'Serbest T4');
       expect(marker.nameOf(AppLocalizationsTr('tr-TR')), 'Serbest T4');
-      expect(marker.nameOf(AppLocalizationsEn('fr')), 'Free T4');
+      // fr is a supported catalog locale since the 14-language catalog; the
+      // English fallback is exercised with a tag outside the product set.
+      expect(marker.nameOf(AppLocalizationsEn('sv')), 'Free T4');
       expect(identical(marker, findMarker('ft4')), isTrue);
       for (final m in kBloodMarkers) {
         expect(m.statusFor(m.refLow - 1), BloodMarkerStatus.low);
