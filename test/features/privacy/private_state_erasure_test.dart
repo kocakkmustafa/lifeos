@@ -399,8 +399,11 @@ void main() {
   );
 
   test(
-    'full-device recovery removes legacy private preferences and keeps appearance',
+    'full-device recovery removes legacy private and unrelated preferences',
     () async {
+      // Full-device recovery is not account erasure: every preference except
+      // the wipe-state marker goes (PrivatePreferencesErasure fullDevice). The
+      // real theme lives in the erased Hive app-meta box, not in preferences.
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('user.persona', 'parent');
       await prefs.setStringList('user.persona.dashboards', ['Health']);
@@ -418,7 +421,7 @@ void main() {
       await prefs.reload();
       expect(
         prefs.getKeys().difference({FailureJournal.wipeStatePreferenceKey}),
-        {'appearance'},
+        isEmpty,
       );
       expect(
         prefs.getString(FailureJournal.wipeStatePreferenceKey),
