@@ -706,7 +706,7 @@ class _FinanceQuickEntryScreenState
         setState(() => _saving = false);
       }
     }
-    _saved();
+    _showRecordedFeedback();
   }
 
   Future<void> _resume(String id) async {
@@ -731,10 +731,10 @@ class _FinanceQuickEntryScreenState
         setState(() => _saving = false);
       }
     }
-    _saved();
+    _showRecordedFeedback();
   }
 
-  void _saved() {
+  void _showRecordedFeedback() {
     if (!mounted) return;
     final l10n = AppLocalizations.of(context)!;
     // v2 kapı-3: kayıt başarılı olduktan sonra finans hub'ın "bugün"
