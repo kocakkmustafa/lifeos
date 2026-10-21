@@ -1,5 +1,6 @@
 // PREPARED / UNRUN. Actual quick-entry pointer interactions + production DI,
 // encrypted Hive files and unencrypted synthetic file SQLite. No device claim.
+import 'dart:async' show unawaited;
 import 'dart:convert';
 import 'dart:io';
 
@@ -75,6 +76,48 @@ void main() {
     if (await directory.exists()) await directory.delete(recursive: true);
   });
 
+  Future<void> until(WidgetTester tester, bool Function() predicate) async {
+    // Drive actual file IO and rendered frames; bounded, no pumpAndSettle.
+    for (var i = 0; i < 100 && !predicate(); i++) {
+      phase('await-site-92');
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      phase('await-site-95');
+      await tester.pump(const Duration(milliseconds: 25));
+    }
+    phase('await-site-97');
+    expect(predicate(), isTrue, reason: 'Bounded real IO/UI condition');
+  }
+
+  Future<void> completeWithPumps(WidgetTester tester, Future<void> work) async {
+    var completed = false;
+    Object? failure;
+    StackTrace? failureStack;
+    phase('observed-future:start');
+    // UI writes create Hive's queue tails in the fake zone. Observe close in
+    // that zone and advance both queues; awaiting it inside runAsync stalls
+    // late listeners on those tails even when the write already completed.
+    unawaited(
+      work.then<void>(
+        (_) {
+          phase('observed-future:complete');
+          completed = true;
+        },
+        onError: (Object error, StackTrace stack) {
+          phase('observed-future:error');
+          failure = error;
+          failureStack = stack;
+          completed = true;
+        },
+      ),
+    );
+    await until(tester, () => completed);
+    if (failure != null) {
+      Error.throwWithStackTrace(failure!, failureStack!);
+    }
+  }
+
   Future<(ProviderContainer, GoRouter)> mount(
     WidgetTester tester, {
     Locale locale = const Locale('en'),
@@ -82,6 +125,17 @@ void main() {
     addTearDown(() async {
       phase('await-site-39');
       await tester.pumpWidget(const SizedBox.shrink());
+      for (final container in containers) {
+        container.dispose();
+      }
+      for (final router in routers) {
+        router.dispose();
+      }
+      containers.clear();
+      routers.clear();
+      // Finish Hive close before postTest leaves the fake clock and before
+      // global cleanup can delete this fixture's own temporary directory.
+      await completeWithPumps(tester, Hive.close());
     });
     // Same explicit synthetic layout as the existing quick-entry fixtures.
     // This is a host widget viewport, not physical-device/render acceptance.
@@ -131,20 +185,6 @@ void main() {
     phase('await-site-85');
     await tester.pump();
     return (container, router);
-  }
-
-  Future<void> until(WidgetTester tester, bool Function() predicate) async {
-    // Drive actual file IO and rendered frames; bounded, no pumpAndSettle.
-    for (var i = 0; i < 100 && !predicate(); i++) {
-      phase('await-site-92');
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 10)),
-      );
-      phase('await-site-95');
-      await tester.pump(const Duration(milliseconds: 25));
-    }
-    phase('await-site-97');
-    expect(predicate(), isTrue, reason: 'Bounded real IO/UI condition');
   }
 
   testWidgets(
@@ -280,9 +320,11 @@ void main() {
       first.$2.dispose();
       routers.remove(first.$2);
       phase('await-site-196');
+      phase('await-site-197');
+      await completeWithPumps(tester, Hive.close());
+      // Reopen starts only after actual close completion. A failed bounded
+      // close does not start a reopen callback during directory cleanup.
       await tester.runAsync(() async {
-        phase('await-site-197');
-        await Hive.close();
         repository = FinanceRepository();
         phase('await-site-199');
         await repository.ensureBoxOpen();
@@ -463,8 +505,10 @@ void main() {
       await db.select(db.financeTransactions).get();
     });
     final second = await mount(tester);
-    await tester.runAsync(
-      () => second.$1.read(manualFinancePendingProvider.future),
+    // This future was created while the real page built in the fake zone.
+    await completeWithPumps(
+      tester,
+      second.$1.read(manualFinancePendingProvider.future).then<void>((_) {}),
     );
     await tester.pump();
     expect(
