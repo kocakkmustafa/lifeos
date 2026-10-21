@@ -12558,4 +12558,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get financeManualResumeButton => 'Resume entry';
+
+  @override
+  String get settingsAccountOwnerDeletionUnavailable =>
+      'Safe deletion limited to this account cannot be verified right now. The account and local records have not been deleted.';
 }

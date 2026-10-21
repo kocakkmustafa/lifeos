@@ -12069,6 +12069,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get financeManualResumeButton => '继续处理记录';
+
+  @override
+  String get settingsAccountOwnerDeletionUnavailable =>
+      '目前无法确认能否安全地仅删除此账户。账户和本地记录均未删除。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -24136,4 +24140,8 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get financeManualResumeButton => '继续处理记录';
+
+  @override
+  String get settingsAccountOwnerDeletionUnavailable =>
+      '目前无法确认能否安全地仅删除此账户。账户和本地记录均未删除。';
 }

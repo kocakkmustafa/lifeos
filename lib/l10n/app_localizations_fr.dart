@@ -12728,4 +12728,8 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get financeManualResumeButton => 'Reprendre l’entrée';
+
+  @override
+  String get settingsAccountOwnerDeletionUnavailable =>
+      'La suppression sécurisée des seules données de ce compte ne peut pas être vérifiée pour le moment. Le compte et les données locales n’ont pas été supprimés.';
 }

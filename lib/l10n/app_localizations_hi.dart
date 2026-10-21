@@ -12602,4 +12602,8 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get financeManualResumeButton => 'प्रविष्टि आगे बढ़ाएँ';
+
+  @override
+  String get settingsAccountOwnerDeletionUnavailable =>
+      'फ़िलहाल यह पुष्टि नहीं की जा सकती कि केवल इस खाते को सुरक्षित रूप से हटाया जा सकता है। खाता और स्थानीय रिकॉर्ड नहीं हटाए गए हैं।';
 }

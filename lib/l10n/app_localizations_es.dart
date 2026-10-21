@@ -12687,6 +12687,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get financeManualResumeButton => 'Reanudar registro';
+
+  @override
+  String get settingsAccountOwnerDeletionUnavailable =>
+      'En este momento no se puede verificar una eliminación segura y específica de esta cuenta. No se han eliminado la cuenta ni los registros locales.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -25372,4 +25376,8 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get financeManualResumeButton => 'Reanudar registro';
+
+  @override
+  String get settingsAccountOwnerDeletionUnavailable =>
+      'En este momento no se puede verificar una eliminación segura y específica de esta cuenta. No se han eliminado la cuenta ni los registros locales.';
 }

@@ -12621,4 +12621,8 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get financeManualResumeButton => 'Lanjutkan catatan';
+
+  @override
+  String get settingsAccountOwnerDeletionUnavailable =>
+      'Penghapusan aman yang khusus untuk akun ini belum dapat diverifikasi saat ini. Akun dan catatan lokal belum dihapus.';
 }

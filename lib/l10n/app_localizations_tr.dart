@@ -12518,4 +12518,8 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get financeManualResumeButton => 'Kayda devam et';
+
+  @override
+  String get settingsAccountOwnerDeletionUnavailable =>
+      'Hesaba özel güvenli silme şu anda doğrulanamıyor. Hesap veya yerel kayıtlar silinmedi.';
 }

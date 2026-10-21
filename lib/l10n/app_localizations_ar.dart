@@ -12579,4 +12579,8 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get financeManualResumeButton => 'استئناف السجل';
+
+  @override
+  String get settingsAccountOwnerDeletionUnavailable =>
+      'يتعذّر حاليًا التحقق من إمكانية الحذف الآمن الخاص بهذا الحساب. لم يُحذف الحساب أو السجلات المحلية.';
 }

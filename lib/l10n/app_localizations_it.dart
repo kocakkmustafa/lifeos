@@ -12713,4 +12713,8 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get financeManualResumeButton => 'Riprendi registrazione';
+
+  @override
+  String get settingsAccountOwnerDeletionUnavailable =>
+      'Al momento non è possibile verificare una cancellazione sicura limitata a questo account. L’account e i dati locali non sono stati eliminati.';
 }

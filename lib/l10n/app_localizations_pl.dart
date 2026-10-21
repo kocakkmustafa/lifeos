@@ -12676,4 +12676,8 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get financeManualResumeButton => 'Wznów wpis';
+
+  @override
+  String get settingsAccountOwnerDeletionUnavailable =>
+      'Obecnie nie można potwierdzić bezpiecznego usunięcia danych wyłącznie tego konta. Konto ani lokalne zapisy nie zostały usunięte.';
 }

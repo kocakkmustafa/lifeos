@@ -12684,4 +12684,8 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get financeManualResumeButton => 'Eintrag fortsetzen';
+
+  @override
+  String get settingsAccountOwnerDeletionUnavailable =>
+      'Eine sichere, auf dieses Konto beschränkte Löschung kann derzeit nicht bestätigt werden. Das Konto und die lokalen Einträge wurden nicht gelöscht.';
 }

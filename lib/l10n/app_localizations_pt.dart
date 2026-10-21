@@ -12672,6 +12672,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get financeManualResumeButton => 'Retomar registro';
+
+  @override
+  String get settingsAccountOwnerDeletionUnavailable =>
+      'Não é possível verificar uma exclusão segura específica desta conta no momento. A conta e os registros locais não foram excluídos.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -25342,4 +25346,8 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get financeManualResumeButton => 'Retomar registro';
+
+  @override
+  String get settingsAccountOwnerDeletionUnavailable =>
+      'Não é possível verificar uma exclusão segura específica desta conta no momento. A conta e os registros locais não foram excluídos.';
 }

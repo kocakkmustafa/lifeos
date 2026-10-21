@@ -12195,4 +12195,8 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get financeManualResumeButton => '記録の処理を再開';
+
+  @override
+  String get settingsAccountOwnerDeletionUnavailable =>
+      '現在、このアカウントだけを安全に削除できることを確認できません。アカウントと端末内の記録は削除されていません。';
 }

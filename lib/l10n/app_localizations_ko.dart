@@ -12243,4 +12243,8 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get financeManualResumeButton => '기록 처리 재개';
+
+  @override
+  String get settingsAccountOwnerDeletionUnavailable =>
+      '현재 이 계정에 한정된 안전한 삭제를 확인할 수 없습니다. 계정과 기기의 기록은 삭제되지 않았습니다.';
 }

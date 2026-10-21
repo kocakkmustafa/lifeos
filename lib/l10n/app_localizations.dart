@@ -22494,6 +22494,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Resume entry'**
   String get financeManualResumeButton;
+
+  /// Only for AccountOwnerPurgeUnavailable preflight rejection before any account or local deletion starts. Do not use after partial/unknown operations. Generic, no account identity or archive-presence details.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe deletion limited to this account cannot be verified right now. The account and local records have not been deleted.'**
+  String get settingsAccountOwnerDeletionUnavailable;
 }
 
 class _AppLocalizationsDelegate
