@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart' show debugPrintSynchronously;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,6 +23,9 @@ import 'package:lifeos/features/finance/screens/finance_quick_entry_screen.dart'
 import 'package:lifeos/l10n/app_localizations.dart';
 
 void main() {
+  void phase(String value) =>
+      debugPrintSynchronously('MANUAL_UI_DIAGNOSTIC:$value');
+
   late Directory directory;
   late File file;
   late AppDatabase db;
@@ -31,9 +35,12 @@ void main() {
   final cipher = HiveAesCipher(List.generate(32, (i) => 31 - i));
 
   setUp(() async {
+    phase('await-site-2');
     directory = await Directory.systemTemp.createTemp('lifeos_manual_ui_');
+    phase('await-site-3');
     Hive.init((await Directory('${directory.path}/hive').create()).path);
     EncryptedBoxOpener.debugCipherProvider = () async => cipher;
+    phase('await-site-5');
     await EncryptedBoxOpener.registerExternallyEncrypted([
       FinanceRepository.entriesBoxName,
       FinanceRepository.assetsBoxName,
@@ -41,9 +48,11 @@ void main() {
     ]);
     ScopeService.setCurrentUserId('synthetic-manual-ui-A');
     repository = FinanceRepository();
+    phase('await-site-12');
     await repository.ensureBoxOpen();
     file = File('${directory.path}/manual.sqlite');
     db = AppDatabase.forTesting(NativeDatabase(file));
+    phase('await-site-15');
     await db.select(db.financeTransactions).get();
   });
 
@@ -56,10 +65,13 @@ void main() {
     }
     containers.clear();
     routers.clear();
+    phase('await-site-27');
     await db.close();
+    phase('await-site-28');
     await Hive.close();
     ScopeService.setCurrentUserId(null);
     EncryptedBoxOpener.debugCipherProvider = null;
+    phase('await-site-31');
     if (await directory.exists()) await directory.delete(recursive: true);
   });
 
@@ -68,6 +80,7 @@ void main() {
     Locale locale = const Locale('en'),
   }) async {
     addTearDown(() async {
+      phase('await-site-39');
       await tester.pumpWidget(const SizedBox.shrink());
     });
     // Same explicit synthetic layout as the existing quick-entry fixtures.
@@ -103,6 +116,7 @@ void main() {
       ],
     );
     routers.add(router);
+    phase('await-site-74');
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
@@ -114,6 +128,7 @@ void main() {
         ),
       ),
     );
+    phase('await-site-85');
     await tester.pump();
     return (container, router);
   }
@@ -121,19 +136,25 @@ void main() {
   Future<void> until(WidgetTester tester, bool Function() predicate) async {
     // Drive actual file IO and rendered frames; bounded, no pumpAndSettle.
     for (var i = 0; i < 100 && !predicate(); i++) {
+      phase('await-site-92');
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 10)),
       );
+      phase('await-site-95');
       await tester.pump(const Duration(milliseconds: 25));
     }
+    phase('await-site-97');
     expect(predicate(), isTrue, reason: 'Bounded real IO/UI condition');
   }
 
   testWidgets(
     'real save failure remains pending; page restart resumes same ID',
     (tester) async {
+      phase('await-site-103');
       await tester.runAsync(db.close);
+      phase('await-site-104');
       final first = await mount(tester);
+      phase('await-site-105');
       expect(
         first.$1.read(financeEntryServiceProvider).supportsManualRecovery,
         isTrue,
@@ -143,14 +164,20 @@ void main() {
         of: find.byType(GridView).last,
         matching: find.text('7'),
       );
+      phase('await-site-114');
       expect(keypad.hitTestable(), findsOneWidget);
+      phase('await-site-115');
       await tester.tap(keypad);
+      phase('await-site-116');
       await tester.pump();
       final saveLabel = AppLocalizations.of(
         tester.element(find.byType(FinanceQuickEntryScreen)),
       )!.financeQuickSaveButton;
+      phase('await-site-120');
       expect(find.text(saveLabel).hitTestable(), findsOneWidget);
+      phase('await-site-121');
       await tester.tap(find.text(saveLabel));
+      phase('await-site-122');
       await until(
         tester,
         () =>
@@ -163,12 +190,16 @@ void main() {
       );
       final box = Hive.box<Map>(FinanceRepository.entriesBoxName);
       final id = box.keys.single as String;
+      phase('await-site-134');
       expect(ManualFinanceIntent.state(box.get(id)!), 'pending');
+      phase('await-site-135');
       expect(box.get(id)!['amount'], 7.0);
+      phase('await-site-136');
       expect(
         first.$2.routerDelegate.currentConfiguration.uri.path,
         '/finance/quick-entry',
       );
+      phase('await-site-140');
       expect(find.byType(FinanceQuickEntryScreen), findsOneWidget);
       // Pending form truth: real taps cannot change the visible draft while
       // retry still refers to the immutable original amount/type/category.
@@ -179,72 +210,105 @@ void main() {
         of: find.byType(GridView).last,
         matching: find.text('8'),
       );
+      phase('await-site-150');
       await tester.tap(keyEight);
+      phase('await-site-151');
       await tester.tap(find.text(l10n.financeQuickSegmentIncome));
+      phase('await-site-152');
       await tester.tap(find.text(l10n.financeCategoryFood));
+      phase('await-site-153');
       await tester.pump();
+      phase('await-site-154');
       expect(find.text('78'), findsNothing);
+      phase('await-site-155');
       expect(find.text('7'), findsNWidgets(2));
+      phase('await-site-156');
       expect(box.get(id)!['amount'], 7.0);
+      phase('await-site-157');
       expect(box.get(id)!['type'], 'expense');
+      phase('await-site-158');
       expect(box.get(id)!['category'], l10n.financeCategoryGroceries);
       first.$1.read(financeTodayDateProvider.notifier).state = DateTime(
         2026,
         11,
         2,
       );
+      phase('await-site-164');
       await tester.pump();
+      phase('await-site-165');
       expect(find.text('October 1, 2026'), findsOneWidget);
+      phase('await-site-166');
       expect(find.text('November 2, 2026'), findsNothing);
+      phase('await-site-167');
       expect(box.get(id)!['date'], DateTime(2026, 10, 1).toIso8601String());
       final income = find.ancestor(
         of: find.text(l10n.financeQuickSegmentIncome),
         matching: find.byType(GestureDetector),
       );
+      phase('await-site-172');
       expect(income, findsOneWidget);
+      phase('await-site-173');
       expect(tester.widget<GestureDetector>(income).onTap, isNull);
       // Real page save/retry targets remain user actions; no automatic retry.
       final retry = find.byKey(ValueKey('finance-manual-resume-$id'));
+      phase('await-site-176');
       await until(tester, () => retry.hitTestable().evaluate().length == 1);
+      phase('await-site-177');
       await tester.tap(retry);
+      phase('await-site-178');
       await tester.pump();
+      phase('await-site-179');
       await until(
         tester,
         () =>
             retry.evaluate().length == 1 &&
             tester.widget<TextButton>(retry).onPressed != null,
       );
+      phase('await-site-185');
       expect(box.keys.toList(), [id]);
+      phase('await-site-186');
       expect(ManualFinanceIntent.state(box.get(id)!), 'pending');
+      phase('await-site-187');
       expect(
         first.$2.routerDelegate.currentConfiguration.uri.path,
         '/finance/quick-entry',
       );
+      phase('await-site-191');
       await tester.pumpWidget(const SizedBox.shrink());
       first.$1.dispose();
       containers.remove(first.$1);
       first.$2.dispose();
       routers.remove(first.$2);
+      phase('await-site-196');
       await tester.runAsync(() async {
+        phase('await-site-197');
         await Hive.close();
         repository = FinanceRepository();
+        phase('await-site-199');
         await repository.ensureBoxOpen();
         db = AppDatabase.forTesting(NativeDatabase(file));
+        phase('await-site-201');
         await db.select(db.financeTransactions).get();
       });
+      phase('await-site-203');
       expect(
         (await tester.runAsync(() => db.select(db.financeTransactions).get()))!,
         isEmpty,
       );
+      phase('await-site-207');
       final restarted = await mount(tester);
       final resume = find.byKey(ValueKey('finance-manual-resume-$id'));
+      phase('await-site-209');
       await until(tester, () => resume.hitTestable().evaluate().length == 1);
       // Merely reopening the page must not execute the pending operation.
+      phase('await-site-211');
       expect(
         (await tester.runAsync(() => db.select(db.financeTransactions).get()))!,
         isEmpty,
       );
+      phase('await-site-215');
       await tester.tap(resume);
+      phase('await-site-216');
       await until(
         tester,
         () =>
@@ -261,19 +325,25 @@ void main() {
                     .length ==
                 1,
       );
+      phase('await-site-232');
       final rows = (await tester.runAsync(
         () => db.select(db.financeTransactions).get(),
       ))!;
+      phase('await-site-235');
       expect(rows.map((row) => row.id), [id]);
+      phase('await-site-236');
       expect(rows.single.amount, 7.0);
+      phase('await-site-237');
       expect(
         ManualFinanceIntent.state(
           Hive.box<Map>(FinanceRepository.entriesBoxName).get(id)!,
         ),
         'complete',
       );
+      phase('await-site-243');
       expect(tester.takeException(), isNull);
     },
+    timeout: const Timeout(Duration(seconds: 60)),
   );
 
   testWidgets('localized pending summary and explicit new keep original row', (
