@@ -50,14 +50,20 @@ final coreWriteRepositoryProvider = Provider<CoreWriteRepository>((ref) {
 // görüntülemede yeniden hesaplıyor (`weeklySummaryProvider`).
 final healthWriteRepositoryProvider = Provider<HealthWriteRepository>((ref) {
   final db = ref.watch(appDatabaseProvider);
-  return HealthWriteRepositoryImpl(db,
-      domainEventBus: ref.watch(domainEventBusProvider));
+  return HealthWriteRepositoryImpl(
+    db,
+    domainEventBus: ref.watch(domainEventBusProvider),
+  );
 });
 
-final educationWriteRepositoryProvider = Provider<EducationWriteRepository>((ref) {
+final educationWriteRepositoryProvider = Provider<EducationWriteRepository>((
+  ref,
+) {
   final db = ref.watch(appDatabaseProvider);
-  return EducationWriteRepositoryImpl(db,
-      domainEventBus: ref.watch(domainEventBusProvider));
+  return EducationWriteRepositoryImpl(
+    db,
+    domainEventBus: ref.watch(domainEventBusProvider),
+  );
 });
 
 final financeWriteRepositoryProvider = Provider<FinanceWriteRepository>((ref) {
@@ -74,18 +80,26 @@ final financeWriteRepositoryProvider = Provider<FinanceWriteRepository>((ref) {
 
 final lifeWriteRepositoryProvider = Provider<LifeWriteRepository>((ref) {
   final db = ref.watch(appDatabaseProvider);
-  return LifeWriteRepositoryImpl(db,
-      domainEventBus: ref.watch(domainEventBusProvider));
+  return LifeWriteRepositoryImpl(
+    db,
+    domainEventBus: ref.watch(domainEventBusProvider),
+  );
 });
 
-final crossModuleWriteRepositoryProvider = Provider<CrossModuleWriteRepository>((ref) {
-  final db = ref.watch(appDatabaseProvider);
-  return CrossModuleWriteRepositoryImpl(db,
-      domainEventBus: ref.watch(domainEventBusProvider));
-});
+final crossModuleWriteRepositoryProvider = Provider<CrossModuleWriteRepository>(
+  (ref) {
+    final db = ref.watch(appDatabaseProvider);
+    return CrossModuleWriteRepositoryImpl(
+      db,
+      domainEventBus: ref.watch(domainEventBusProvider),
+    );
+  },
+);
 
 /// Composition root: read repositories for dashboard / cross-module queries.
-final crossModuleReadRepositoryProvider = Provider<CrossModuleReadRepository>((ref) {
+final crossModuleReadRepositoryProvider = Provider<CrossModuleReadRepository>((
+  ref,
+) {
   final db = ref.watch(appDatabaseProvider);
   return CrossModuleReadRepositoryImpl(db);
 });
@@ -100,7 +114,9 @@ final financeReadRepositoryProvider = Provider<FinanceReadRepository>((ref) {
   return FinanceReadRepositoryImpl(db);
 });
 
-final educationReadRepositoryProvider = Provider<EducationReadRepository>((ref) {
+final educationReadRepositoryProvider = Provider<EducationReadRepository>((
+  ref,
+) {
   final db = ref.watch(appDatabaseProvider);
   return EducationReadRepositoryImpl(db);
 });

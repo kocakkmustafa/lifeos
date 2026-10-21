@@ -109,69 +109,73 @@ class FinanceRepository {
     });
   }
 
-  Future<DailyFinanceEntry> addEntry(DailyFinanceEntry entry) =>
-      _entryWrite(entry.id, (token) async {
-        final previous = _entries.get(entry.id);
-        final row = entry.toJson();
-        if (previous != null &&
-            previous.containsKey(ManualFinanceIntent.metadataKey)) {
-          final original = ManualFinanceIntent.decode(previous, token.scope);
-          final state = ManualFinanceIntent.state(previous);
-          final changed = original.payload != ManualFinanceIntent.rowPayload(row);
-          if (state == 'cancelled' || (state == 'pending' && changed)) {
-            throw const ManualFinanceConflict();
-          }
-          // A legitimate edit after ACK supersedes the old replay receipt in
-          // the SAME row put. General two-store edit atomicity is unchanged.
-          row[ManualFinanceIntent.metadataKey] = state == 'complete' && changed
-              ? original.metadata('superseded')
-              : previous[ManualFinanceIntent.metadataKey];
+  Future<DailyFinanceEntry> addEntry(DailyFinanceEntry entry) => _entryWrite(
+    entry.id,
+    (token) async {
+      final previous = _entries.get(entry.id);
+      final row = entry.toJson();
+      if (previous != null &&
+          previous.containsKey(ManualFinanceIntent.metadataKey)) {
+        final original = ManualFinanceIntent.decode(previous, token.scope);
+        final state = ManualFinanceIntent.state(previous);
+        final changed = original.payload != ManualFinanceIntent.rowPayload(row);
+        if (state == 'cancelled' || (state == 'pending' && changed)) {
+          throw const ManualFinanceConflict();
         }
+        // A legitimate edit after ACK supersedes the old replay receipt in
+        // the SAME row put. General two-store edit atomicity is unchanged.
+        row[ManualFinanceIntent.metadataKey] = state == 'complete' && changed
+            ? original.metadata('superseded')
+            : previous[ManualFinanceIntent.metadataKey];
+      }
+      token.check(entry.id);
+      await _entries.put(entry.id, row);
+      if (row.containsKey(ManualFinanceIntent.metadataKey)) {
         token.check(entry.id);
-        await _entries.put(entry.id, row);
-        if (row.containsKey(ManualFinanceIntent.metadataKey)) {
-          token.check(entry.id);
-          await _entries.flush();
-          token.check(entry.id);
-        }
-        return entry;
-      });
+        await _entries.flush();
+        token.check(entry.id);
+      }
+      return entry;
+    },
+  );
 
   Future<void> prepareManual(
     ManualFinanceIntent intent,
     FinanceEntryWriteToken token,
   ) => _entryWrite(intent.id, (held) async {
-        intent.checkCurrent();
-        final previous = _entries.get(intent.id);
-        if (previous != null) {
-          final existing = ManualFinanceIntent.decode(previous, held.scope);
-          if (existing.payload != intent.payload ||
-              const {'cancelled', 'superseded'}.contains(
-                  ManualFinanceIntent.state(previous)) ||
-              ManualFinanceIntent.rowPayload(previous) != intent.payload) {
-            throw const ManualFinanceConflict();
-          }
-          return;
-        }
-        final row = intent.entry.toJson()
-          ..[ManualFinanceIntent.metadataKey] = intent.metadata('pending');
-        held.check(intent.id);
-        // Business fields + pending metadata share one atomic Hive row put.
-        await _entries.put(intent.id, row);
-        held.check(intent.id);
-        await _entries.flush();
-        held.check(intent.id);
-      }, token: token);
+    intent.checkCurrent();
+    final previous = _entries.get(intent.id);
+    if (previous != null) {
+      final existing = ManualFinanceIntent.decode(previous, held.scope);
+      if (existing.payload != intent.payload ||
+          const {
+            'cancelled',
+            'superseded',
+          }.contains(ManualFinanceIntent.state(previous)) ||
+          ManualFinanceIntent.rowPayload(previous) != intent.payload) {
+        throw const ManualFinanceConflict();
+      }
+      return;
+    }
+    final row = intent.entry.toJson()
+      ..[ManualFinanceIntent.metadataKey] = intent.metadata('pending');
+    held.check(intent.id);
+    // Business fields + pending metadata share one atomic Hive row put.
+    await _entries.put(intent.id, row);
+    held.check(intent.id);
+    await _entries.flush();
+    held.check(intent.id);
+  }, token: token);
 
   Future<Map<dynamic, dynamic>> readManual(
     String id,
     FinanceEntryWriteToken token,
   ) => _entryWrite(id, (held) async {
-        final row = _entries.get(id);
-        if (row == null) throw const ManualFinanceConflict();
-        ManualFinanceIntent.decode(row, held.scope);
-        return Map<dynamic, dynamic>.from(row);
-      }, token: token);
+    final row = _entries.get(id);
+    if (row == null) throw const ManualFinanceConflict();
+    ManualFinanceIntent.decode(row, held.scope);
+    return Map<dynamic, dynamic>.from(row);
+  }, token: token);
 
   Future<void> flushManual(String id, FinanceEntryWriteToken token) =>
       _entryWrite(id, (held) async {
@@ -187,22 +191,22 @@ class FinanceRepository {
     ManualFinanceIntent intent,
     FinanceEntryWriteToken token,
   ) => _entryWrite(intent.id, (held) async {
-        final previous = _entries.get(intent.id);
-        if (previous == null) throw const ManualFinanceConflict();
-        final existing = ManualFinanceIntent.decode(previous, held.scope);
-        if (existing.payload != intent.payload ||
-            ManualFinanceIntent.state(previous) != 'pending' ||
-            ManualFinanceIntent.rowPayload(previous) != intent.payload) {
-          throw const ManualFinanceConflict();
-        }
-        final row = Map<dynamic, dynamic>.from(previous)
-          ..[ManualFinanceIntent.metadataKey] = intent.metadata('complete');
-        held.check(intent.id);
-        await _entries.put(intent.id, row);
-        held.check(intent.id);
-        await _entries.flush();
-        held.check(intent.id);
-      }, token: token);
+    final previous = _entries.get(intent.id);
+    if (previous == null) throw const ManualFinanceConflict();
+    final existing = ManualFinanceIntent.decode(previous, held.scope);
+    if (existing.payload != intent.payload ||
+        ManualFinanceIntent.state(previous) != 'pending' ||
+        ManualFinanceIntent.rowPayload(previous) != intent.payload) {
+      throw const ManualFinanceConflict();
+    }
+    final row = Map<dynamic, dynamic>.from(previous)
+      ..[ManualFinanceIntent.metadataKey] = intent.metadata('complete');
+    held.check(intent.id);
+    await _entries.put(intent.id, row);
+    held.check(intent.id);
+    await _entries.flush();
+    held.check(intent.id);
+  }, token: token);
 
   /// Only new intent-managed IDs take the conditional path. Ownerless legacy
   /// rows return false and retain their existing write semantics.
@@ -210,42 +214,45 @@ class FinanceRepository {
     FinanceTransaction tx,
     FinanceEntryWriteToken token,
   ) => _entryWrite(tx.id, (held) async {
-        final raw = _entries.get(tx.id);
-        if (raw == null || !raw.containsKey(ManualFinanceIntent.metadataKey)) {
-          return false;
-        }
-        final intent = ManualFinanceIntent.decode(raw, held.scope);
-        final expected = intent.transaction;
-        final state = ManualFinanceIntent.state(raw);
-        if (state == 'cancelled') throw const ManualFinanceConflict();
-        if (state == 'superseded') {
-          held.check(tx.id);
-          await _entries.flush();
-          held.check(tx.id);
-          return false;
-        }
-        final same = tx.deletedAt == null &&
-            tx.date == expected.date && tx.type == expected.type &&
-            tx.amount == expected.amount && tx.category == expected.category &&
-            tx.note == expected.note &&
-            tx.createdAt.millisecondsSinceEpoch ~/ 1000 ==
-                expected.createdAt.millisecondsSinceEpoch ~/ 1000;
-        if (ManualFinanceIntent.rowPayload(raw) != intent.payload ||
-            (state == 'pending' && !same)) {
-          throw const ManualFinanceConflict();
-        }
-        if (same) return true;
-        // Preserve the old edit API after completion. Invalidate its original
-        // replay payload durably BEFORE the existing SQL edit may commit.
-        final superseded = Map<dynamic, dynamic>.from(raw)
-          ..[ManualFinanceIntent.metadataKey] = intent.metadata('superseded');
-        held.check(tx.id);
-        await _entries.put(tx.id, superseded);
-        held.check(tx.id);
-        await _entries.flush();
-        held.check(tx.id);
-        return false;
-      }, token: token);
+    final raw = _entries.get(tx.id);
+    if (raw == null || !raw.containsKey(ManualFinanceIntent.metadataKey)) {
+      return false;
+    }
+    final intent = ManualFinanceIntent.decode(raw, held.scope);
+    final expected = intent.transaction;
+    final state = ManualFinanceIntent.state(raw);
+    if (state == 'cancelled') throw const ManualFinanceConflict();
+    if (state == 'superseded') {
+      held.check(tx.id);
+      await _entries.flush();
+      held.check(tx.id);
+      return false;
+    }
+    final same =
+        tx.deletedAt == null &&
+        tx.date == expected.date &&
+        tx.type == expected.type &&
+        tx.amount == expected.amount &&
+        tx.category == expected.category &&
+        tx.note == expected.note &&
+        tx.createdAt.millisecondsSinceEpoch ~/ 1000 ==
+            expected.createdAt.millisecondsSinceEpoch ~/ 1000;
+    if (ManualFinanceIntent.rowPayload(raw) != intent.payload ||
+        (state == 'pending' && !same)) {
+      throw const ManualFinanceConflict();
+    }
+    if (same) return true;
+    // Preserve the old edit API after completion. Invalidate its original
+    // replay payload durably BEFORE the existing SQL edit may commit.
+    final superseded = Map<dynamic, dynamic>.from(raw)
+      ..[ManualFinanceIntent.metadataKey] = intent.metadata('superseded');
+    held.check(tx.id);
+    await _entries.put(tx.id, superseded);
+    held.check(tx.id);
+    await _entries.flush();
+    held.check(tx.id);
+    return false;
+  }, token: token);
 
   /// Called under the SAME ID token before a Drift soft-delete, including when
   /// no Drift row exists yet. Cancellation survives a crash between sinks.
@@ -260,7 +267,8 @@ class FinanceRepository {
   ) async {
     final previous = _entries.get(id);
     if (previous == null ||
-        !previous.containsKey(ManualFinanceIntent.metadataKey)) return;
+        !previous.containsKey(ManualFinanceIntent.metadataKey))
+      return;
     final intent = ManualFinanceIntent.decode(previous, token.scope);
     if (ManualFinanceIntent.state(previous) == 'cancelled') {
       token.check(id);
@@ -281,23 +289,23 @@ class FinanceRepository {
     String scope,
     int expectedRevision,
   ) => _write(() async {
-        if (expectedRevision != BackupLifecycle.revision) {
-          throw const BackupOperationCancelled();
-        }
-        final pending = <ManualFinanceIntent>[];
-        for (final raw in _entries.values) {
-          if (!raw.containsKey(ManualFinanceIntent.metadataKey)) continue;
-          final metadata = ManualFinanceIntent.envelope(raw);
-          if (metadata['scope'] != scope) continue;
-          final intent = ManualFinanceIntent.decode(raw, scope);
-          if (metadata['state'] != 'pending') continue;
-          if (ManualFinanceIntent.rowPayload(raw) != intent.payload) {
-            throw const ManualFinanceConflict();
-          }
-          pending.add(intent);
-        }
-        return pending;
-      });
+    if (expectedRevision != BackupLifecycle.revision) {
+      throw const BackupOperationCancelled();
+    }
+    final pending = <ManualFinanceIntent>[];
+    for (final raw in _entries.values) {
+      if (!raw.containsKey(ManualFinanceIntent.metadataKey)) continue;
+      final metadata = ManualFinanceIntent.envelope(raw);
+      if (metadata['scope'] != scope) continue;
+      final intent = ManualFinanceIntent.decode(raw, scope);
+      if (metadata['state'] != 'pending') continue;
+      if (ManualFinanceIntent.rowPayload(raw) != intent.payload) {
+        throw const ManualFinanceConflict();
+      }
+      pending.add(intent);
+    }
+    return pending;
+  });
 
   List<DailyFinanceEntry> listEntriesByDate(DateTime date) {
     if (!isReady) return [];

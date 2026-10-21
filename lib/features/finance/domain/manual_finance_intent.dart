@@ -15,18 +15,20 @@ final class ManualFinanceConflict implements Exception {
 /// Its ID and resolved payload never change when a save is resumed.
 final class ManualFinanceIntent {
   ManualFinanceIntent.capture(this.entry, {this.durable = true})
-      : scope = ScopeService.currentScope(),
-        revision = BackupLifecycle.revision,
-        _started = false {
+    : scope = ScopeService.currentScope(),
+      revision = BackupLifecycle.revision,
+      _started = false {
     if (!entry.createdAt.isUtc || !entry.amount.isFinite) {
-      throw ArgumentError('New manual intent needs a finite amount and UTC time');
+      throw ArgumentError(
+        'New manual intent needs a finite amount and UTC time',
+      );
     }
   }
 
   ManualFinanceIntent.reopened(this.entry, this.scope)
-      : revision = BackupLifecycle.revision,
-        durable = true,
-        _started = true;
+    : revision = BackupLifecycle.revision,
+      durable = true,
+      _started = true;
 
   static const metadataKey = '_manualFinanceV1';
   final DailyFinanceEntry entry;
@@ -54,17 +56,18 @@ final class ManualFinanceIntent {
   }
 
   Map<String, dynamic> metadata(String state) => {
-        'version': 1,
-        'scope': scope,
-        if (state == 'pending') 'payload': payload,
-        'state': state,
-      };
+    'version': 1,
+    'scope': scope,
+    if (state == 'pending') 'payload': payload,
+    'state': state,
+  };
 
   FinanceTransaction get transaction {
     final day = entry.date;
     return FinanceTransaction(
       id: entry.id,
-      date: '${day.year.toString().padLeft(4, '0')}-'
+      date:
+          '${day.year.toString().padLeft(4, '0')}-'
           '${day.month.toString().padLeft(2, '0')}-'
           '${day.day.toString().padLeft(2, '0')}',
       type: entry.type,
@@ -86,11 +89,18 @@ final class ManualFinanceIntent {
     final fields = raw['state'] == 'pending'
         ? const {'version', 'scope', 'state', 'payload'}
         : const {'version', 'scope', 'state'};
-    if (raw.length != fields.length || !fields.every(raw.containsKey) ||
-        raw['version'] is! int || raw['version'] != 1 ||
-        raw['scope'] is! String || (raw['scope'] as String).isEmpty ||
-        !const {'pending', 'complete', 'cancelled', 'superseded'}
-            .contains(raw['state']) ||
+    if (raw.length != fields.length ||
+        !fields.every(raw.containsKey) ||
+        raw['version'] is! int ||
+        raw['version'] != 1 ||
+        raw['scope'] is! String ||
+        (raw['scope'] as String).isEmpty ||
+        !const {
+          'pending',
+          'complete',
+          'cancelled',
+          'superseded',
+        }.contains(raw['state']) ||
         (raw['state'] == 'pending' && raw['payload'] is! String)) {
       throw const ManualFinanceConflict();
     }
@@ -113,8 +123,16 @@ final class ManualFinanceIntent {
   static ManualFinanceIntent _decode(Map<dynamic, dynamic> row, String scope) {
     final raw = envelope(row);
     if (raw['scope'] != scope) throw const ManualFinanceConflict();
-    const businessKeys = ['id', 'date', 'type', 'amount', 'category',
-      'targetAssetId', 'note', 'createdAt'];
+    const businessKeys = [
+      'id',
+      'date',
+      'type',
+      'amount',
+      'category',
+      'targetAssetId',
+      'note',
+      'createdAt',
+    ];
     if (!businessKeys.every(row.containsKey)) {
       throw const ManualFinanceConflict();
     }
@@ -146,7 +164,7 @@ final class ManualFinanceIntent {
     if (row['id'] != intent.id ||
         (raw['state'] == 'pending' &&
             (intent.payload != raw['payload'] ||
-             businessKeys.any((key) => row[key] != expectedRow[key])))) {
+                businessKeys.any((key) => row[key] != expectedRow[key])))) {
       throw const ManualFinanceConflict();
     }
     return intent;
@@ -158,6 +176,6 @@ final class ManualFinanceIntent {
   /// Model serialization is also the whitelist: local metadata never enters
   /// the Drift projection or a DailyFinanceEntry DTO/export representation.
   static String rowPayload(Map<dynamic, dynamic> row) => jsonEncode(
-        DailyFinanceEntry.fromJson(Map<String, dynamic>.from(row)).toJson(),
-      );
+    DailyFinanceEntry.fromJson(Map<String, dynamic>.from(row)).toJson(),
+  );
 }

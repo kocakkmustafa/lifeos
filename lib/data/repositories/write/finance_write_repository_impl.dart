@@ -9,7 +9,8 @@ import 'package:lifeos/domain/models/finance/finance_profile.dart';
 import 'package:lifeos/domain/models/finance/finance_transaction.dart';
 import 'package:lifeos/domain/models/finance/asset.dart';
 
-class FinanceWriteRepositoryImpl implements FinanceWriteRepository, FinanceConditionalTransactionWriter {
+class FinanceWriteRepositoryImpl
+    implements FinanceWriteRepository, FinanceConditionalTransactionWriter {
   final AppDatabase db;
 
   /// v2 E4 (denetim 2026-07-29): L-056'nın kalan yarısı — bu repo olay veri
@@ -26,12 +27,13 @@ class FinanceWriteRepositoryImpl implements FinanceWriteRepository, FinanceCondi
   });
 
   final Future<void> Function(String id, FinanceEntryWriteToken token)?
-      beforeTransactionDelete;
+  beforeTransactionDelete;
 
   final Future<bool> Function(
     FinanceTransaction tx,
     FinanceEntryWriteToken token,
-  )? beforeTransactionWrite;
+  )?
+  beforeTransactionWrite;
 
   @override
   bool get manualDeleteGuardInstalled => beforeTransactionDelete != null;
@@ -46,15 +48,17 @@ class FinanceWriteRepositoryImpl implements FinanceWriteRepository, FinanceCondi
       createdAt: companion.createdAt.present ? companion.createdAt : Value(now),
       updatedAt: Value(now),
     );
-    await db.into(db.financeProfiles).insert(prepared, mode: InsertMode.replace);
+    await db
+        .into(db.financeProfiles)
+        .insert(prepared, mode: InsertMode.replace);
   }
 
   @override
   Future<void> insertTransaction(FinanceTransaction transaction) =>
       FinanceEntryWriteLock.run(transaction.id, (token) async {
         token.check(transaction.id);
-        final managed = await beforeTransactionWrite?.call(transaction, token)
-            ?? false;
+        final managed =
+            await beforeTransactionWrite?.call(transaction, token) ?? false;
         token.check(transaction.id);
         if (managed) {
           await ensureNewTransaction(transaction, token);
@@ -64,7 +68,9 @@ class FinanceWriteRepositoryImpl implements FinanceWriteRepository, FinanceCondi
         final companion = transaction.toCompanion();
         final prepared = companion.copyWith(
           id: companion.id.present ? companion.id : Value(_uuid.v4()),
-          createdAt: companion.createdAt.present ? companion.createdAt : Value(now),
+          createdAt: companion.createdAt.present
+              ? companion.createdAt
+              : Value(now),
           updatedAt: Value(now),
         );
         await db
@@ -73,12 +79,14 @@ class FinanceWriteRepositoryImpl implements FinanceWriteRepository, FinanceCondi
         token.check(transaction.id);
 
         if (prepared.date.present && domainEventBus != null) {
-          domainEventBus!.broadcast(LogChangedEvent(
-            date: prepared.date.value,
-            module: 'finance',
-            entityType: 'transaction',
-            change: ChangeType.created,
-          ));
+          domainEventBus!.broadcast(
+            LogChangedEvent(
+              date: prepared.date.value,
+              module: 'finance',
+              entityType: 'transaction',
+              change: ChangeType.created,
+            ),
+          );
         }
       });
 
@@ -121,12 +129,14 @@ class FinanceWriteRepositoryImpl implements FinanceWriteRepository, FinanceCondi
     });
     token.check(transaction.id);
     if (inserted && domainEventBus != null) {
-      domainEventBus!.broadcast(LogChangedEvent(
-        date: transaction.date,
-        module: 'finance',
-        entityType: 'transaction',
-        change: ChangeType.created,
-      ));
+      domainEventBus!.broadcast(
+        LogChangedEvent(
+          date: transaction.date,
+          module: 'finance',
+          entityType: 'transaction',
+          change: ChangeType.created,
+        ),
+      );
     }
   }
 
@@ -151,11 +161,14 @@ class FinanceWriteRepositoryImpl implements FinanceWriteRepository, FinanceCondi
         // The hook can await Hive IO. Never start SQL under a new account.
         token.check(id);
         final now = DateTime.now().toUtc();
-        await (db.update(db.financeTransactions)..where((t) => t.id.equals(id)))
-            .write(FinanceTransactionsCompanion(
-          deletedAt: Value(now),
-          updatedAt: Value(now),
-        ));
+        await (db.update(
+          db.financeTransactions,
+        )..where((t) => t.id.equals(id))).write(
+          FinanceTransactionsCompanion(
+            deletedAt: Value(now),
+            updatedAt: Value(now),
+          ),
+        );
         token.check(id);
       });
 }

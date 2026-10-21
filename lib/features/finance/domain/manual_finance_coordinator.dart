@@ -7,8 +7,13 @@ import 'package:lifeos/features/finance/domain/manual_finance_intent.dart';
 
 /// New manual quick-entry only. No automatic startup replay or legacy scan.
 final class ManualFinanceCoordinator {
-  ManualFinanceCoordinator(this.repository, this.writer, {this.onLocalChanged}) {
-    if (!writer.manualDeleteGuardInstalled || !writer.manualWriteGuardInstalled) {
+  ManualFinanceCoordinator(
+    this.repository,
+    this.writer, {
+    this.onLocalChanged,
+  }) {
+    if (!writer.manualDeleteGuardInstalled ||
+        !writer.manualWriteGuardInstalled) {
       throw StateError('Manual finance needs its production delete guard');
     }
   }
@@ -30,10 +35,8 @@ final class ManualFinanceCoordinator {
     });
   }
 
-  Future<String> resume(String id) => FinanceEntryWriteLock.run(
-        id,
-        (token) => _resumeLocked(id, token),
-      );
+  Future<String> resume(String id) =>
+      FinanceEntryWriteLock.run(id, (token) => _resumeLocked(id, token));
 
   Future<String> _resumeLocked(
     String id,

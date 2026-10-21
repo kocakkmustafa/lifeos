@@ -65,11 +65,16 @@ abstract final class FinanceEntryWriteLock {
       }
     }();
     // A failed attempt releases the next waiter without swallowing its error.
-    final tail = result.then<void>((_) {}, onError: (Object _, StackTrace _) {});
+    final tail = result.then<void>(
+      (_) {},
+      onError: (Object _, StackTrace _) {},
+    );
     _tails[id] = tail;
-    unawaited(tail.then((_) {
-      if (identical(_tails[id], tail)) _tails.remove(id);
-    }));
+    unawaited(
+      tail.then((_) {
+        if (identical(_tails[id], tail)) _tails.remove(id);
+      }),
+    );
     return result;
   }
 }

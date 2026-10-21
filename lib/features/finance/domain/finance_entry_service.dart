@@ -28,7 +28,7 @@ typedef DriftTxInsert = Future<void> Function(FinanceTransaction tx);
 
 class FinanceEntryService {
   const FinanceEntryService(this._hiveAdd, this._driftInsert, [this._rules])
-      : _manual = null;
+    : _manual = null;
 
   const FinanceEntryService.withManual(
     this._hiveAdd,
@@ -57,11 +57,13 @@ class FinanceEntryService {
     }
     var resolved = category;
     if (resolved == null || resolved.trim().isEmpty || resolved == 'general') {
-      final match = _rules?.apply(rules_domain.FinanceTransaction(
-        merchant: '',
-        description: '',
-        amount: amount,
-      ));
+      final match = _rules?.apply(
+        rules_domain.FinanceTransaction(
+          merchant: '',
+          description: '',
+          amount: amount,
+        ),
+      );
       if (match?.category != null) resolved = match!.category;
     }
     final localNow = DateTime.now();
@@ -198,7 +200,8 @@ final financeEntryServiceProvider = Provider<FinanceEntryService>((ref) {
   final repository = ref.watch(financeRepoProvider);
   final rules = ref.watch(financeRulesServiceProvider);
   if (writer is! FinanceConditionalTransactionWriter ||
-      !writer.manualDeleteGuardInstalled || !writer.manualWriteGuardInstalled) {
+      !writer.manualDeleteGuardInstalled ||
+      !writer.manualWriteGuardInstalled) {
     throw StateError('Production finance must use durable manual recovery');
   }
   return FinanceEntryService.withManual(

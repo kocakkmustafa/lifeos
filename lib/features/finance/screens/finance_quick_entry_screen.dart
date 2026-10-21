@@ -100,19 +100,23 @@ class _FinanceQuickEntryScreenState
 
   Widget _manualAttemptActions(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Column(children: [
-      Text(l10n.financeManualPendingNotice),
-      TextButton(
-        key: const ValueKey('finance-manual-new-separate'),
-        onPressed: _saving ? null : _newSeparateEntry,
-        child: Text(l10n.financeTopBarNewEntry),
-      ),
-    ]);
+    return Column(
+      children: [
+        Text(l10n.financeManualPendingNotice),
+        TextButton(
+          key: const ValueKey('finance-manual-new-separate'),
+          onPressed: _saving ? null : _newSeparateEntry,
+          child: Text(l10n.financeTopBarNewEntry),
+        ),
+      ],
+    );
   }
 
   String _manualEntrySummary(ManualFinanceIntent item, String locale) {
     final amount = formatFinanceAmount(
-      item.entry.amount, locale: locale, symbol: '',
+      item.entry.amount,
+      locale: locale,
+      symbol: '',
     );
     return '$amount · ${DateFormat.yMd(locale).format(item.entry.date)}';
   }
@@ -127,20 +131,23 @@ class _FinanceQuickEntryScreenState
       loading: () => _manualIntent == null
           ? const SizedBox.shrink()
           : _manualAttemptActions(context),
-      error: (_, _) => Column(children: [
-        TextButton(
-          onPressed: _saving ? null : () =>
-              ref.invalidate(manualFinancePendingProvider),
-          child: Text(l10n.genericError),
-        ),
-        if (_manualIntent != null) _manualAttemptActions(context),
-      ]),
+      error: (_, _) => Column(
+        children: [
+          TextButton(
+            onPressed: _saving
+                ? null
+                : () => ref.invalidate(manualFinancePendingProvider),
+            child: Text(l10n.genericError),
+          ),
+          if (_manualIntent != null) _manualAttemptActions(context),
+        ],
+      ),
       data: (allItems) {
         // AsyncValue may retain a previous successful result while refreshing.
         // Never render another account's recovery item, even for one frame.
-        final items = allItems.where(
-          (item) => item.scope == ScopeService.currentScope(),
-        ).toList();
+        final items = allItems
+            .where((item) => item.scope == ScopeService.currentScope())
+            .toList();
         if (items.isEmpty && _manualIntent == null) {
           return const SizedBox.shrink();
         }
@@ -151,10 +158,12 @@ class _FinanceQuickEntryScreenState
             for (final item in items)
               ListTile(
                 title: Text(_manualEntrySummary(item, locale)),
-                subtitle: Text([
-                  _manualTypeLabel(item.entry.type, l10n),
-                  if (item.entry.category != null) item.entry.category!,
-                ].join(' · ')),
+                subtitle: Text(
+                  [
+                    _manualTypeLabel(item.entry.type, l10n),
+                    if (item.entry.category != null) item.entry.category!,
+                  ].join(' · '),
+                ),
                 trailing: TextButton(
                   key: ValueKey('finance-manual-resume-${item.id}'),
                   onPressed: _saving ? null : () => _resume(item.id),
@@ -316,7 +325,9 @@ class _FinanceQuickEntryScreenState
           final selected = opts[i] == _type;
           return Expanded(
             child: GestureDetector(
-              onTap: _draftLocked ? null : () => setState(() => _type = opts[i]),
+              onTap: _draftLocked
+                  ? null
+                  : () => setState(() => _type = opts[i]),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 180),
                 padding: const EdgeInsets.symmetric(vertical: 8),
@@ -492,7 +503,9 @@ class _FinanceQuickEntryScreenState
           children: [
             for (var i = 0; i < _categoryIcons.length; i++)
               GestureDetector(
-                onTap: _draftLocked ? null : () => setState(() => _categoryIdx = i),
+                onTap: _draftLocked
+                    ? null
+                    : () => setState(() => _categoryIdx = i),
                 child: Container(
                   decoration: BoxDecoration(
                     color: i == _categoryIdx
@@ -669,9 +682,9 @@ class _FinanceQuickEntryScreenState
         date: date,
       );
     } catch (_) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.genericError)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.genericError)));
       return;
     }
     setState(() {
