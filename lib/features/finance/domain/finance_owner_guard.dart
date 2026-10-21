@@ -104,25 +104,34 @@ final class FinanceOwnerGuard {
     FinanceStorageProjection? projection,
   ) {
     checkCurrent();
-    final allowed = projection != null &&
-        targetId == projection.recordId && _matches(projection);
+    final allowed =
+        projection != null &&
+        targetId == projection.recordId &&
+        _matches(projection);
     checkCurrent();
     if (!allowed) throw const FinanceOwnerMutationDenied();
   }
 
   bool _matches(FinanceStorageProjection projection) {
     final meta = _exactMap(projection.ownershipMetadata, const {
-      'version', 'ownerRef', 'migrationId', 'mapRevision', 'recordState',
-      'storageKey', 'recordId',
+      'version',
+      'ownerRef',
+      'migrationId',
+      'mapRevision',
+      'recordState',
+      'storageKey',
+      'recordId',
     });
     if (meta == null) return false;
-    return meta['version'] is int && meta['version'] == 1 &&
+    return meta['version'] is int &&
+        meta['version'] == 1 &&
         meta['ownerRef'] == _ready.ownerRef &&
         meta['migrationId'] == _ready.migrationId &&
         meta['mapRevision'] is int &&
         meta['mapRevision'] == _ready.mapRevision &&
         meta['recordState'] == 'committed' &&
-        projection.storageKey.isNotEmpty && projection.recordId.isNotEmpty &&
+        projection.storageKey.isNotEmpty &&
+        projection.recordId.isNotEmpty &&
         meta['storageKey'] == projection.storageKey &&
         meta['recordId'] == projection.recordId &&
         projection.payload['id'] == projection.recordId;
@@ -130,16 +139,22 @@ final class FinanceOwnerGuard {
 }
 
 final class _ReadyOwner {
-  const _ReadyOwner(this.ownerRef, this.migrationId, this.mapRevision,
-      this.readinessRevision);
+  const _ReadyOwner(
+    this.ownerRef,
+    this.migrationId,
+    this.mapRevision,
+    this.readinessRevision,
+  );
 
   final String ownerRef;
   final String migrationId;
   final int mapRevision;
   final int readinessRevision;
 
-  bool sameAs(_ReadyOwner other) => ownerRef == other.ownerRef &&
-      migrationId == other.migrationId && mapRevision == other.mapRevision &&
+  bool sameAs(_ReadyOwner other) =>
+      ownerRef == other.ownerRef &&
+      migrationId == other.migrationId &&
+      mapRevision == other.mapRevision &&
       readinessRevision == other.readinessRevision;
 
   static _ReadyOwner read(FinanceOwnerResolutionSource source, String scope) {
@@ -151,11 +166,19 @@ final class _ReadyOwner {
       throw const FinanceOwnerNotReady();
     }
     final map = _exactMap(value, const {
-      'version', 'scope', 'kind', 'ownerRef', 'readinessRevision',
-      'sqlReceipt', 'hiveReceipt',
+      'version',
+      'scope',
+      'kind',
+      'ownerRef',
+      'readinessRevision',
+      'sqlReceipt',
+      'hiveReceipt',
     });
-    if (map == null || map['version'] is! int || map['version'] != 1 ||
-        map['scope'] != scope || !_nonempty(map['ownerRef']) ||
+    if (map == null ||
+        map['version'] is! int ||
+        map['version'] != 1 ||
+        map['scope'] != scope ||
+        !_nonempty(map['ownerRef']) ||
         map['readinessRevision'] is! int ||
         (map['readinessRevision'] as int) < 1) {
       throw const FinanceOwnerNotReady();
@@ -171,23 +194,36 @@ final class _ReadyOwner {
     }
     final sql = _receipt(map['sqlReceipt'], 'sql');
     final hive = _receipt(map['hiveReceipt'], 'hive');
-    if (sql == null || hive == null ||
+    if (sql == null ||
+        hive == null ||
         sql['migrationId'] != hive['migrationId'] ||
         sql['mapRevision'] != hive['mapRevision']) {
       throw const FinanceOwnerNotReady();
     }
-    return _ReadyOwner(owner, sql['migrationId'] as String,
-        sql['mapRevision'] as int, map['readinessRevision'] as int);
+    return _ReadyOwner(
+      owner,
+      sql['migrationId'] as String,
+      sql['mapRevision'] as int,
+      map['readinessRevision'] as int,
+    );
   }
 }
 
 Map<String, Object?>? _receipt(Object? raw, String store) {
   final map = _exactMap(raw, const {
-    'version', 'store', 'phase', 'migrationId', 'mapRevision',
+    'version',
+    'store',
+    'phase',
+    'migrationId',
+    'mapRevision',
   });
-  if (map == null || map['version'] is! int || map['version'] != 1 ||
-      map['store'] != store || map['phase'] != 'complete' ||
-      !_nonempty(map['migrationId']) || map['mapRevision'] is! int ||
+  if (map == null ||
+      map['version'] is! int ||
+      map['version'] != 1 ||
+      map['store'] != store ||
+      map['phase'] != 'complete' ||
+      !_nonempty(map['migrationId']) ||
+      map['mapRevision'] is! int ||
       (map['mapRevision'] as int) < 1) {
     return null;
   }
@@ -198,14 +234,16 @@ bool _nonempty(Object? value) =>
     value is String && value.isNotEmpty && value.trim() == value;
 
 void _checkCapturedLifetime(String scope, int revision) {
-  if (BackupLifecycle.isWiping || revision != BackupLifecycle.revision ||
+  if (BackupLifecycle.isWiping ||
+      revision != BackupLifecycle.revision ||
       scope != ScopeService.currentScope()) {
     throw const BackupOperationCancelled();
   }
 }
 
 Map<String, Object?>? _exactMap(Object? raw, Set<String> keys) {
-  if (raw is! Map || raw.length != keys.length ||
+  if (raw is! Map ||
+      raw.length != keys.length ||
       !raw.keys.every((key) => key is String && keys.contains(key))) {
     return null;
   }

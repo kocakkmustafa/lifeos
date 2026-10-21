@@ -102,7 +102,8 @@ final class FinanceTransferGate {
     FinanceTransferSelection selection,
     Future<FinanceTransferPreviewBatch> Function(
       FinanceTransferSelection selection,
-    ) reader,
+    )
+    reader,
   ) async {
     _checkSelection(selection);
     final FinanceTransferPreviewBatch batch;
@@ -194,17 +195,29 @@ _TransferAuthorization _readAuthority(
     _checkOwner(owner);
   }
   final map = _exactTransferMap(raw, const {
-    'version', 'scope', 'sourceOwnerRef', 'targetOwnerRef', 'sourceRef',
-    'proofKind', 'proofId', 'proofRevision', 'authorityRevision',
-    'operationId', 'operationEpoch',
+    'version',
+    'scope',
+    'sourceOwnerRef',
+    'targetOwnerRef',
+    'sourceRef',
+    'proofKind',
+    'proofId',
+    'proofRevision',
+    'authorityRevision',
+    'operationId',
+    'operationEpoch',
   });
-  if (map == null || map['version'] is! int || map['version'] != 1 ||
+  if (map == null ||
+      map['version'] is! int ||
+      map['version'] != 1 ||
       map['scope'] != ScopeService.currentScope() ||
       map['sourceOwnerRef'] != ownerRef ||
       map['targetOwnerRef'] != ownerRef ||
       map['proofKind'] != 'stored_owner_binding' ||
-      !_opaque(map['sourceRef']) || !_opaque(map['proofId']) ||
-      !_opaque(map['operationId']) || !_positiveInt(map['proofRevision']) ||
+      !_opaque(map['sourceRef']) ||
+      !_opaque(map['proofId']) ||
+      !_opaque(map['operationId']) ||
+      !_positiveInt(map['proofRevision']) ||
       !_positiveInt(map['authorityRevision']) ||
       !_positiveInt(map['operationEpoch'])) {
     throw const FinanceTransferUnavailable();
@@ -225,19 +238,24 @@ final class _TransferAuthorization {
       values.keys.every((key) => values[key] == other.values[key]);
 
   bool matchesBatch(FinanceTransferPreviewBatch batch) =>
-      batch.sourceRef == sourceRef && batch.proofId == values['proofId'] &&
+      batch.sourceRef == sourceRef &&
+      batch.proofId == values['proofId'] &&
       batch.proofRevision == values['proofRevision'] &&
-      batch.operationId == operationId && batch.operationEpoch == operationEpoch;
+      batch.operationId == operationId &&
+      batch.operationEpoch == operationEpoch;
 }
 
 bool _positiveInt(Object? value) => value is int && value > 0;
 
-bool _opaque(Object? value) => value is String && value.isNotEmpty &&
+bool _opaque(Object? value) =>
+    value is String &&
+    value.isNotEmpty &&
     value.trim() == value &&
     !const {'legacy', 'unknown', 'unclaimed'}.contains(value);
 
 Map<String, Object?>? _exactTransferMap(Object? raw, Set<String> keys) {
-  if (raw is! Map || raw.length != keys.length ||
+  if (raw is! Map ||
+      raw.length != keys.length ||
       !raw.keys.every((key) => key is String && keys.contains(key))) {
     return null;
   }
