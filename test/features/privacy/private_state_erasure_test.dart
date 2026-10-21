@@ -804,9 +804,13 @@ void main() {
     String locale,
   ) async {
     BuildContext? oldContext;
-    await container
-        .read(memoryFactsProvider.notifier)
-        .add('private-before-delete');
+    // Real Hive IO: outside runAsync its completion waits on a fake-async pump
+    // that the awaiting body never issues.
+    await tester.runAsync(
+      () => container
+          .read(memoryFactsProvider.notifier)
+          .add('private-before-delete'),
+    );
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
