@@ -553,7 +553,9 @@ void main() {
             find.byType(SnackBar).evaluate().isNotEmpty,
       );
       EncryptedBoxOpener.debugCipherProvider = () async => cipher;
-      await tester.runAsync(repository.ensureBoxOpen);
+      phase('key-restored-open:start');
+      await completeWithPumps(tester, repository.ensureBoxOpen());
+      phase('key-restored-open:complete');
       expect(Hive.box<Map>(FinanceRepository.entriesBoxName).isEmpty, isTrue);
       expect(
         (await tester.runAsync(() => db.select(db.financeTransactions).get()))!,
@@ -587,6 +589,7 @@ void main() {
       );
       expect(tester.takeException(), isNull);
     },
+    timeout: const Timeout(Duration(seconds: 60)),
   );
 
   testWidgets(
