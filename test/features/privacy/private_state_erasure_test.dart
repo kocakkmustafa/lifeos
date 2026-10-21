@@ -155,7 +155,9 @@ class _DelayedCaptureApply extends QuickCaptureApplyService {
   final entered = Completer<void>();
   final release = Completer<int>();
   @override
-  Future<int> apply(List<CapturedEntry> entries, DateTime date, {
+  Future<int> apply(
+    List<CapturedEntry> entries,
+    DateTime date, {
     String? currencyCode,
   }) {
     entered.complete();
@@ -418,7 +420,10 @@ void main() {
         prefs.getKeys().difference({FailureJournal.wipeStatePreferenceKey}),
         {'appearance'},
       );
-      expect(prefs.getString(FailureJournal.wipeStatePreferenceKey), 'completed');
+      expect(
+        prefs.getString(FailureJournal.wipeStatePreferenceKey),
+        'completed',
+      );
     },
   );
 
@@ -712,25 +717,31 @@ void main() {
           await tester.pumpAndSettle();
           expect(find.text('private-before-failure'), findsOneWidget);
           if (failureMode == 'file') {
-            await tester.runAsync(() =>
-                File('${directory.path}/lifeos_drift.sqlite.backup')
-                    .writeAsString('synthetic-private-database'));
+            await tester.runAsync(
+              () => File(
+                '${directory.path}/lifeos_drift.sqlite.backup',
+              ).writeAsString('synthetic-private-database'),
+            );
           }
-          final permission = await tester.runAsync(() =>
-              Process.run('chmod', ['0555', directory.path]));
+          final permission = await tester.runAsync(
+            () => Process.run('chmod', ['0555', directory.path]),
+          );
           expect(permission!.exitCode, 0);
           try {
             await drive(tester, () async {
               await expectLater(
                 fullDeviceWipeFixture(),
-                throwsA(failureMode == 'file'
-                    ? isA<FileSystemException>()
-                    : isA<HiveWipeIncomplete>()),
+                throwsA(
+                  failureMode == 'file'
+                      ? isA<FileSystemException>()
+                      : isA<HiveWipeIncomplete>(),
+                ),
               );
             });
           } finally {
-            final restored = await tester.runAsync(() =>
-                Process.run('chmod', ['0755', directory.path]));
+            final restored = await tester.runAsync(
+              () => Process.run('chmod', ['0755', directory.path]),
+            );
             expect(restored!.exitCode, 0);
           }
           await tester.pumpAndSettle();
@@ -770,7 +781,8 @@ void main() {
     final beforeRevision = BackupLifecycle.erasureRevision;
     final beforeFacts = container.read(memoryFactsProvider);
     await expectLater(
-      container.read(accountDeletionServiceProvider)
+      container
+          .read(accountDeletionServiceProvider)
           .deleteAccountAndWipe(documentsDir: directory),
       throwsA(isA<AccountOwnerPurgeUnavailable>()),
     );
@@ -789,7 +801,9 @@ void main() {
     String locale,
   ) async {
     BuildContext? oldContext;
-    await container.read(memoryFactsProvider.notifier).add('private-before-delete');
+    await container
+        .read(memoryFactsProvider.notifier)
+        .add('private-before-delete');
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
@@ -799,13 +813,16 @@ void main() {
             locale: Locale(locale),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            home: Builder(builder: (context) {
-              oldContext ??= context;
-              return const Scaffold(body: Column(children: [
-                Text('private-before-delete'),
-                TextField(),
-              ]));
-            }),
+            home: Builder(
+              builder: (context) {
+                oldContext ??= context;
+                return const Scaffold(
+                  body: Column(
+                    children: [Text('private-before-delete'), TextField()],
+                  ),
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -818,8 +835,10 @@ void main() {
   void expectAccountDraft(WidgetTester tester, BuildContext oldContext) {
     expect(oldContext.mounted, isTrue);
     expect(find.text('private-before-delete'), findsOneWidget);
-    expect(tester.widget<EditableText>(find.byType(EditableText)).controller.text,
-        'unsaved-private-draft');
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+      'unsaved-private-draft',
+    );
     expect(AccountErasureUi.state.value.busy, isFalse);
     expect(AccountErasureUi.state.value.failed, isFalse);
     expect(AccountErasureUi.state.value.remoteDeletionUnconfirmed, isFalse);
@@ -838,9 +857,14 @@ void main() {
         await drive(tester, expectAccountRejected);
         await tester.pumpAndSettle();
         expectAccountDraft(tester, oldContext);
-        final l10n = AppLocalizations.of(tester.element(find.byType(TextField)))!;
+        final l10n = AppLocalizations.of(
+          tester.element(find.byType(TextField)),
+        )!;
         expect(l10n.localeName, locale);
-        expect(find.text(l10n.settingsRemoteDeletionUnconfirmedTitle), findsNothing);
+        expect(
+          find.text(l10n.settingsRemoteDeletionUnconfirmedTitle),
+          findsNothing,
+        );
         // Clearing a remote fault does not grant an owner purge on a new attempt.
         auth.deleteFailure = null;
         await drive(tester, expectAccountRejected);

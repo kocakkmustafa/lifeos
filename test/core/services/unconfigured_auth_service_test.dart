@@ -288,11 +288,14 @@ void main() {
       'body': 'device-local guest fixture',
     });
     expect(categories.get('user-b::offline-note'), {'body': 'foreign fixture'});
-    expect(categories.get('legacy-unclaimed'), {'body': 'unknown owner fixture'});
+    expect(categories.get('legacy-unclaimed'), {
+      'body': 'unknown owner fixture',
+    });
     expect(await const FlutterSecureStorage().readAll(), keysBefore);
     await prefs.reload();
-    expect({for (final key in prefs.getKeys()) key: prefs.get(key)},
-        preferencesBefore);
+    expect({
+      for (final key in prefs.getKeys()) key: prefs.get(key),
+    }, preferencesBefore);
     expect(container.read(authServiceProvider), same(authBefore));
     expect(authBefore.currentUser, isNull);
     expect(HiveService.readAppMeta()?['e2eAuthUser'], isNull);

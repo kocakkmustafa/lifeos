@@ -303,8 +303,9 @@ void main() {
     await categories.put('guest::row-1', {'v': 'g1'});
     await categories.put('user-b::row-1', {'v': 'b1'});
     await categories.put('legacy-unclaimed', {'v': 'unknown-owner'});
-    await (await Hive.openBox<Map>('legacy_private_unknown'))
-        .put('unclaimed', {'v': 'legacy-private'});
+    await (await Hive.openBox<Map>(
+      'legacy_private_unknown',
+    )).put('unclaimed', {'v': 'legacy-private'});
     await Hive.box<Map>('app_meta').put('legacy-profile', {'v': 'unclaimed'});
     await Hive.box<Map>('onboarding_flags').put('completed', {'v': true});
     await SyncKeyService.getOrCreateActiveKey('user-b');
@@ -337,7 +338,8 @@ void main() {
     String providerMode = 'complete',
     bool failHive = false,
   }) async {
-    final fixtureAuth = auth ?? FakeDeletableAuthService(currentUserId: 'user-a');
+    final fixtureAuth =
+        auth ?? FakeDeletableAuthService(currentUserId: 'user-a');
     final signOutFailuresBefore = fixtureAuth.signOutFailuresRemaining;
     final callbacks = <String>[];
     final platformCalls = <MethodCall>[];
@@ -391,9 +393,11 @@ void main() {
               return 0;
             },
             resetEncryptionKeys: () async => callbacks.add('reset-keys'),
-            deleteSyncKeys: (userId) async => callbacks.add('sync-keys:$userId'),
+            deleteSyncKeys: (userId) async =>
+                callbacks.add('sync-keys:$userId'),
             clearWidget: () async => callbacks.add('clear-widget'),
-            cancelNotifications: () async => callbacks.add('cancel-notifications'),
+            cancelNotifications: () async =>
+                callbacks.add('cancel-notifications'),
             wipeHiveScope: (userId) async {
               callbacks.add('hive-scope:$userId');
               if (failHive) throw StateError('synthetic-private-Hive-error');
@@ -405,18 +409,20 @@ void main() {
     addTearDown(container.dispose);
     final database = container.read(appDatabaseProvider);
     for (final id in ['user-a', 'user-b', 'legacy-unclaimed']) {
-      await database.into(database.userProfiles).insert(
-        UserProfilesCompanion.insert(
-          id: id,
-          createdAt: DateTime(2026),
-          updatedAt: DateTime(2026),
-          name: 'Fixture-$id',
-          age: 30,
-          gender: 'x',
-          heightCm: 170,
-          weightKg: 70,
-        ),
-      );
+      await database
+          .into(database.userProfiles)
+          .insert(
+            UserProfilesCompanion.insert(
+              id: id,
+              createdAt: DateTime(2026),
+              updatedAt: DateTime(2026),
+              name: 'Fixture-$id',
+              age: 30,
+              gender: 'x',
+              heightCm: 170,
+              weightKg: 70,
+            ),
+          );
     }
     final rowsBefore = await database.select(database.userProfiles).get();
     expect(rowsBefore, hasLength(3), reason: 'non-empty multi-owner fixture');
@@ -500,8 +506,9 @@ void main() {
       expect(Hive.box<Map>(name).toMap(), hiveBefore[name], reason: name);
     }
     await prefs.reload();
-    expect({for (final key in prefs.getKeys()) key: prefs.get(key)},
-        preferencesBefore);
+    expect({
+      for (final key in prefs.getKeys()) key: prefs.get(key),
+    }, preferencesBefore);
     expect(ScopeService.currentScope(), scopeBefore);
     expect(uiChanges, 0);
     expect(AccountErasureUi.state.value, same(uiBefore));
@@ -522,24 +529,23 @@ void main() {
     expect(AccountErasureUi.state.value.retry, isNull);
   }
 
-  test('wipeLocalDevice rejects before accessing a closed Hive store', () async {
-    await expectOwnerPurgeRejected(
-      closedHive: true,
-      operation: (service) => service.wipeLocalDevice(
-        userId: 'user-a',
-        documentsDir: dbDir,
-      ),
-    );
-  });
+  test(
+    'wipeLocalDevice rejects before accessing a closed Hive store',
+    () async {
+      await expectOwnerPurgeRejected(
+        closedHive: true,
+        operation: (service) =>
+            service.wipeLocalDevice(userId: 'user-a', documentsDir: dbDir),
+      );
+    },
+  );
 
   test(
     'BYOK-RED-20 account-local entry cannot authorize a device-global wipe',
     () async {
       await expectOwnerPurgeRejected(
-        operation: (service) => service.wipeLocalDevice(
-          userId: 'user-a',
-          documentsDir: dbDir,
-        ),
+        operation: (service) =>
+            service.wipeLocalDevice(userId: 'user-a', documentsDir: dbDir),
       );
     },
   );
@@ -550,11 +556,15 @@ void main() {
     );
   });
 
-  test('deleteAccountAndWipe rejects before an available remote delete', () async {
-    await expectOwnerPurgeRejected(
-      operation: (service) => service.deleteAccountAndWipe(documentsDir: dbDir),
-    );
-  });
+  test(
+    'deleteAccountAndWipe rejects before an available remote delete',
+    () async {
+      await expectOwnerPurgeRejected(
+        operation: (service) =>
+            service.deleteAccountAndWipe(documentsDir: dbDir),
+      );
+    },
+  );
 
   test('deleteAccountAndWipe rejects before a failing remote delete', () async {
     await expectOwnerPurgeRejected(
@@ -573,10 +583,13 @@ void main() {
         await expectOwnerPurgeRejected(
           auth: FakeDeletableAuthService(
             currentUserId: 'user-a',
-            throwOnDelete: remoteFails ? StateError('remote unavailable') : null,
+            throwOnDelete: remoteFails
+                ? StateError('remote unavailable')
+                : null,
           ),
           providerMode: preflightMode,
-          operation: (service) => service.deleteAccountAndWipe(documentsDir: dbDir),
+          operation: (service) =>
+              service.deleteAccountAndWipe(documentsDir: dbDir),
         );
       });
     }
@@ -592,10 +605,14 @@ void main() {
     );
   });
 
-  test('account deletion rejects before a partial Hive pass or retry', () async {
-    await expectOwnerPurgeRejected(
-      failHive: true,
-      operation: (service) => service.deleteAccountAndWipe(documentsDir: dbDir),
-    );
-  });
+  test(
+    'account deletion rejects before a partial Hive pass or retry',
+    () async {
+      await expectOwnerPurgeRejected(
+        failHive: true,
+        operation: (service) =>
+            service.deleteAccountAndWipe(documentsDir: dbDir),
+      );
+    },
+  );
 }

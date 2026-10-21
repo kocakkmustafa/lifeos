@@ -202,8 +202,10 @@ void main() {
         // Backup JSON is outside the database inventory; the real production
         // command returns void, so observe the filesystem directly.
         await fullDeviceWipeFixture();
-        expect(await File('${documents.path}/lifeos_encrypted.sqlite').exists(),
-            isFalse);
+        expect(
+          await File('${documents.path}/lifeos_encrypted.sqlite').exists(),
+          isFalse,
+        );
         expect(await File(exported).exists(), isFalse);
         expect(await root.exists(), isFalse);
         expect(await external.readAsString(), 'keep-user-file');
@@ -221,7 +223,8 @@ void main() {
         ScopeService.setCurrentUserId(owner);
         await container.read(backupRestoreControllerProvider.future);
         await HiveService.writeTracker('preserved-$owner', {
-          'id': 'preserved-$owner', 'title': 'owner-unknown-legacy',
+          'id': 'preserved-$owner',
+          'title': 'owner-unknown-legacy',
         });
         await controller().exportBackup();
         final path = state().lastExportPath!;
@@ -239,8 +242,10 @@ void main() {
         );
         expect(state(), same(before));
         expect(await File(path).readAsBytes(), bytes);
-        expect(HiveService.readTrackers().map((row) => row['id']),
-            contains('preserved-$owner'));
+        expect(
+          HiveService.readTrackers().map((row) => row['id']),
+          contains('preserved-$owner'),
+        );
         expect(AccountErasureUi.state.value, same(beforeUi));
         expect(BackupLifecycle.erasureRevision, revision);
         expect(localEffectsStarted, isFalse);

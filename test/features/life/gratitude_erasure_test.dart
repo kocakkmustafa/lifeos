@@ -169,9 +169,8 @@ void main() {
   // INTERNAL JOURNAL MODULE CONTRACT: use the real draining boundary and real
   // targeted store. Full-device recovery's storage.deleteAll intentionally
   // bypasses targeted delete faults, so it cannot prove these module oracles.
-  Future<void> eraseJournalInsideProductionBarrier() => BackupLifecycle.wipe(
-    () => const GratitudeJournalStore().deleteAll(),
-  );
+  Future<void> eraseJournalInsideProductionBarrier() =>
+      BackupLifecycle.wipe(() => const GratitudeJournalStore().deleteAll());
 
   Future<void> mount(WidgetTester tester, String language) async {
     tester.view.physicalSize = const Size(800, 1500);
@@ -283,34 +282,36 @@ void main() {
   );
 
   for (final language in ['en', 'tr']) {
-    testWidgets('$language full-device recovery prevents fresh-screen resurrection', (
-      tester,
-    ) async {
-      await tester.runAsync(fullDeviceWipeFixture);
-      await mount(tester, language);
-      expect(texts(tester), ['', '', '']);
-      await tester.runAsync(expectErased);
-      expect(tester.takeException(), isNull);
-    });
+    testWidgets(
+      '$language full-device recovery prevents fresh-screen resurrection',
+      (tester) async {
+        await tester.runAsync(fullDeviceWipeFixture);
+        await mount(tester, language);
+        expect(texts(tester), ['', '', '']);
+        await tester.runAsync(expectErased);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
-    testWidgets('$language full-device recovery clears the live journal draft', (
-      tester,
-    ) async {
-      await mount(tester, language);
-      expect(texts(tester), [
-        'current private journal',
-        'current legacy plaintext',
-        '',
-      ]);
-      await tester.enterText(
-        find.byType(TextField).at(2),
-        'unsaved private draft',
-      );
-      await tester.runAsync(fullDeviceWipeFixture);
-      await tester.pumpAndSettle();
-      expect(texts(tester), ['', '', '']);
-      expect(tester.takeException(), isNull);
-    });
+    testWidgets(
+      '$language full-device recovery clears the live journal draft',
+      (tester) async {
+        await mount(tester, language);
+        expect(texts(tester), [
+          'current private journal',
+          'current legacy plaintext',
+          '',
+        ]);
+        await tester.enterText(
+          find.byType(TextField).at(2),
+          'unsaved private draft',
+        );
+        await tester.runAsync(fullDeviceWipeFixture);
+        await tester.pumpAndSettle();
+        expect(texts(tester), ['', '', '']);
+        expect(tester.takeException(), isNull);
+      },
+    );
   }
 
   for (final language in ['en', 'tr']) {
@@ -318,21 +319,31 @@ void main() {
       testWidgets('$language unavailable owner purge preserves mounted journal '
           'and unsaved draft (account=$accountCommand)', (tester) async {
         await mount(tester, language);
-        await tester.enterText(find.byType(TextField).at(2), 'unsaved private draft');
+        await tester.enterText(
+          find.byType(TextField).at(2),
+          'unsaved private draft',
+        );
         final values = Map<String, String>.of(platform.values);
         final prefs = await SharedPreferences.getInstance();
         final beforePrefs = {for (final k in prefs.getKeys()) k: prefs.get(k)};
         final beforeUi = AccountErasureUi.state.value;
         final revision = BackupLifecycle.erasureRevision;
-        await tester.runAsync(() => expectLater(
-          accountCommand
-              ? deletion.deleteAccountAndWipe(documentsDir: fixture)
-              : deletion.wipeLocalDevice(userId: 'user-a', documentsDir: fixture),
-          throwsA(isA<AccountOwnerPurgeUnavailable>()),
-        ));
+        await tester.runAsync(
+          () => expectLater(
+            accountCommand
+                ? deletion.deleteAccountAndWipe(documentsDir: fixture)
+                : deletion.wipeLocalDevice(
+                    userId: 'user-a',
+                    documentsDir: fixture,
+                  ),
+            throwsA(isA<AccountOwnerPurgeUnavailable>()),
+          ),
+        );
         await tester.pumpAndSettle();
         expect(texts(tester), [
-          'current private journal', 'current legacy plaintext', 'unsaved private draft',
+          'current private journal',
+          'current legacy plaintext',
+          'unsaved private draft',
         ]);
         expect(platform.values, values);
         expect({for (final k in prefs.getKeys()) k: prefs.get(k)}, beforePrefs);
@@ -397,7 +408,9 @@ void main() {
         );
         await platform.entered!.future;
         var wipeCompleted = false;
-        final wiping = fullDeviceWipeFixture().then((_) => wipeCompleted = true);
+        final wiping = fullDeviceWipeFixture().then(
+          (_) => wipeCompleted = true,
+        );
         try {
           await Future<void>(() {});
           expect(BackupLifecycle.isWiping, isTrue);

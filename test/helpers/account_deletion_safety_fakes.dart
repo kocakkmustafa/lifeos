@@ -145,8 +145,5 @@ class AccountSafetyFixture {
   }
 }
 
-Future<Object?> accountSafetyOutcome<T>(Future<T> future) =>
-    future.then<Object?>(
-      (_) => null,
-      onError: (Object error, StackTrace _) => error,
-    );
+Future<Object?> accountSafetyOutcome<T>(Future<T> future) => future
+    .then<Object?>((_) => null, onError: (Object error, StackTrace _) => error);

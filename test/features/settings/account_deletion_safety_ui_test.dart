@@ -58,8 +58,9 @@ class _InjectedLegacyResult extends Fake implements AccountDeletionService {
 
 void main() {
   for (final result in _UiResult.values) {
-    testWidgets('confirmed account request stays usable (${result.name})',
-        (tester) async {
+    testWidgets('confirmed account request stays usable (${result.name})', (
+      tester,
+    ) async {
       AccountErasureUi.resetForTesting();
       ScopeService.setCurrentUserId('synthetic-safety-A');
       final fixture = (await tester.runAsync(AccountSafetyFixture.create))!;
@@ -78,8 +79,12 @@ void main() {
             fixture.calls.add('private-resource-access');
             throw StateError('Fixture forbids real resource access');
           }),
-          providerCredentialServiceProvider.overrideWithValue(credentials.service),
-          premiumServiceProvider.overrideWithValue(const _NoEntitlementRepair()),
+          providerCredentialServiceProvider.overrideWithValue(
+            credentials.service,
+          ),
+          premiumServiceProvider.overrideWithValue(
+            const _NoEntitlementRepair(),
+          ),
           localePreferencesProvider.overrideWith(
             (_) => LocaleController(
               initial: const LocalePreferences(locale: Locale('en')),
@@ -101,15 +106,11 @@ void main() {
       final router = GoRouter(
         initialLocation: '/settings',
         routes: [
-          GoRoute(
-            path: '/settings',
-            builder: (_, _) => const SettingsScreen(),
-          ),
+          GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
           GoRoute(
             path: '/onboarding',
-            builder: (_, _) => const Scaffold(
-              body: Text('Synthetic onboarding destination'),
-            ),
+            builder: (_, _) =>
+                const Scaffold(body: Text('Synthetic onboarding destination')),
           ),
         ],
       );
@@ -150,7 +151,8 @@ void main() {
       final vertical = find.descendant(
         of: list,
         matching: find.byWidgetPredicate(
-          (widget) => widget is Scrollable &&
+          (widget) =>
+              widget is Scrollable &&
               widget.axisDirection == AxisDirection.down,
         ),
       );
@@ -207,8 +209,10 @@ void main() {
       }
       expect(failure, findsOneWidget);
       if (result != _UiResult.productionReject) {
-        expect(find.text(l10n.settingsAccountOwnerDeletionUnavailable),
-            findsNothing);
+        expect(
+          find.text(l10n.settingsAccountOwnerDeletionUnavailable),
+          findsNothing,
+        );
       }
       expect(find.byType(AlertDialog), findsNothing);
       expect(settings, findsOneWidget);
@@ -218,7 +222,10 @@ void main() {
       expect(find.textContaining('AccountOwnerPurgeUnavailable'), findsNothing);
       expect(find.textContaining('synthetic-safety-A'), findsNothing);
       expect(find.textContaining('synthetic-owned'), findsNothing);
-      expect(find.textContaining('synthetic-private-error-detail'), findsNothing);
+      expect(
+        find.textContaining('synthetic-private-error-detail'),
+        findsNothing,
+      );
       expect(find.textContaining('synthetic-untrusted-receipt'), findsNothing);
       expect(fixture.calls, isEmpty);
       expect(credentials.events, isEmpty);
