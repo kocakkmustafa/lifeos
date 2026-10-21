@@ -1026,8 +1026,6 @@
   "healthRecoveryMenuSub": "HRV、睡眠、ストレス負荷",
   "healthStressAnalyticsMenu": "ストレスの分析",
   "healthStressAnalyticsMenuSub": "NASA-TLX、頻度",
-  "healthPss10Menu": "PSS-10尺度",
-  "healthPss10MenuSub": "10項目 · 自覚的ストレス",
   "healthIntegrationsMenu": "ヘルスケア連携",
   "healthIntegrationsMenuSub": "Appleヘルスケア／Watch／Fit",
   "healthAnalyticsMenuSub": "相関、パフォーマンス、不足に関する分析",
@@ -4023,9 +4021,6 @@
       }
     }
   },
-  "healthStressPss10InterpretLow": "自覚的ストレスが低い",
-  "healthStressPss10InterpretModerate": "自覚的ストレスが中程度",
-  "healthStressPss10InterpretHigh": "自覚的ストレスが高い",
   "healthStressPss10Completed": "完了日：{date}",
   "@healthStressPss10Completed": {
     "placeholders": {
@@ -4034,9 +4029,6 @@
       }
     }
   },
-  "healthStressPss10NotTaken": "PSS-10質問票の記録はまだありません。ストレスの感じ方が時間とともにどう変わるかを記録するために使えます。",
-  "healthStressPss10Retake": "PSS-10に再回答",
-  "healthStressPss10Take": "PSS-10に回答",
   "healthStressPss10Citation": "PSS-10は、自己申告によるストレスの感じ方を測ります。診断やスコアの判定基準値を示すものではありません。",
   "healthStressDailyLogTitle": "毎日のストレス記録",
   "healthStressDailySummary": "今週：記録{count}件、{average}",
@@ -4076,40 +4068,8 @@
   "healthStressCorrelationTitle": "相関の分析",
   "healthStressCorrelationEmpty": "十分なデータが集まると、ストレス・睡眠・HRVの相関がここに表示されます。",
   "healthStressCorrelationNote": "相関は因果関係を意味しません。ここに示すのは観察された傾向だけです。",
-  "healthPss10ResultTitle": "あなたのPSS-10スコア",
-  "healthPss10InterpretLow": "自覚的ストレスが低い",
-  "healthPss10InterpretModerate": "自覚的ストレスが中程度",
-  "healthPss10InterpretHigh": "自覚的ストレスが高い",
   "healthPss10ResultDisclaimer": "このスコアは過去一か月の自覚的ストレスを示し、臨床診断ではありません。強いストレスを感じている場合は、医療専門家への相談をご検討ください。",
-  "healthPss10Done": "完了",
   "healthPss10Reference": "参考文献：Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.",
-  "healthPss10Heading": "自覚的ストレス尺度（PSS-10）",
-  "healthPss10Instructions": "各質問について、過去一か月に、そのように感じたり考えたりした頻度を選んでください。",
-  "healthPss10ReverseScored": "（逆転採点）",
-  "healthPss10Submit": "送信",
-  "healthPss10AnsweredCount": "{count}/10項目に回答済み",
-  "@healthPss10AnsweredCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "healthPss10OptionNever": "まったくない",
-  "healthPss10OptionAlmostNever": "ほとんどない",
-  "healthPss10OptionSometimes": "ときどきある",
-  "healthPss10OptionFairlyOften": "よくある",
-  "healthPss10OptionVeryOften": "非常によくある",
-  "healthPss10Question1": "過去一か月に、予期せぬ出来事で動揺したことは、どのくらいありましたか？",
-  "healthPss10Question2": "過去一か月に、人生で大切なことを自分でコントロールできないと感じたことは、どのくらいありましたか？",
-  "healthPss10Question3": "過去一か月に、神経質になったり、ストレスを感じたりしたことは、どのくらいありましたか？",
-  "healthPss10Question4": "過去一か月に、自分の問題に対処する力に自信を持てたことは、どのくらいありましたか？",
-  "healthPss10Question5": "過去一か月に、物事が思いどおりに進んでいると感じたことは、どのくらいありましたか？",
-  "healthPss10Question6": "過去一か月に、やるべきことすべてに対処できないと感じたことは、どのくらいありましたか？",
-  "healthPss10Question7": "過去一か月に、日々のいら立ちを抑えられたことは、どのくらいありましたか？",
-  "healthPss10Question8": "過去一か月に、物事をうまく扱えていると感じたことは、どのくらいありましたか？",
-  "healthPss10Question9": "過去一か月に、自分ではコントロールできないことに腹が立ったことは、どのくらいありましたか？",
-  "healthPss10Question10": "過去一か月に、困難が積み重なりすぎて乗り越えられないと感じたことは、どのくらいありましたか？",
   "healthTimelineMilestonesHeading": "健康の節目",
   "healthTimelineEmpty": "節目の記録はまだありません。記録を続けて、健康のタイムラインを作りましょう。",
   "healthTimelineLoadError": "タイムラインの読み込みエラー",

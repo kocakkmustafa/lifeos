@@ -4449,18 +4449,6 @@ abstract class AppLocalizations {
   /// **'NASA-TLX, frequency'**
   String get healthStressAnalyticsMenuSub;
 
-  /// No description provided for @healthPss10Menu.
-  ///
-  /// In en, this message translates to:
-  /// **'PSS-10 scale'**
-  String get healthPss10Menu;
-
-  /// No description provided for @healthPss10MenuSub.
-  ///
-  /// In en, this message translates to:
-  /// **'10 questions · perceived stress'**
-  String get healthPss10MenuSub;
-
   /// No description provided for @healthIntegrationsMenu.
   ///
   /// In en, this message translates to:
@@ -16315,47 +16303,11 @@ abstract class AppLocalizations {
   /// **'Latest Score: {score}/40'**
   String healthStressPss10LatestScore(int score);
 
-  /// No description provided for @healthStressPss10InterpretLow.
-  ///
-  /// In en, this message translates to:
-  /// **'Low perceived stress'**
-  String get healthStressPss10InterpretLow;
-
-  /// No description provided for @healthStressPss10InterpretModerate.
-  ///
-  /// In en, this message translates to:
-  /// **'Moderate perceived stress'**
-  String get healthStressPss10InterpretModerate;
-
-  /// No description provided for @healthStressPss10InterpretHigh.
-  ///
-  /// In en, this message translates to:
-  /// **'High perceived stress'**
-  String get healthStressPss10InterpretHigh;
-
   /// No description provided for @healthStressPss10Completed.
   ///
   /// In en, this message translates to:
   /// **'Completed: {date}'**
   String healthStressPss10Completed(String date);
-
-  /// No description provided for @healthStressPss10NotTaken.
-  ///
-  /// In en, this message translates to:
-  /// **'No PSS-10 questionnaire recorded yet. You can use it to track perceived stress over time.'**
-  String get healthStressPss10NotTaken;
-
-  /// No description provided for @healthStressPss10Retake.
-  ///
-  /// In en, this message translates to:
-  /// **'Retake PSS-10'**
-  String get healthStressPss10Retake;
-
-  /// No description provided for @healthStressPss10Take.
-  ///
-  /// In en, this message translates to:
-  /// **'Take PSS-10'**
-  String get healthStressPss10Take;
 
   /// No description provided for @healthStressPss10Citation.
   ///
@@ -16447,167 +16399,17 @@ abstract class AppLocalizations {
   /// **'Correlation does not imply causation. These are observational patterns only.'**
   String get healthStressCorrelationNote;
 
-  /// No description provided for @healthPss10ResultTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your PSS-10 Score'**
-  String get healthPss10ResultTitle;
-
-  /// No description provided for @healthPss10InterpretLow.
-  ///
-  /// In en, this message translates to:
-  /// **'Low perceived stress'**
-  String get healthPss10InterpretLow;
-
-  /// No description provided for @healthPss10InterpretModerate.
-  ///
-  /// In en, this message translates to:
-  /// **'Moderate perceived stress'**
-  String get healthPss10InterpretModerate;
-
-  /// No description provided for @healthPss10InterpretHigh.
-  ///
-  /// In en, this message translates to:
-  /// **'High perceived stress'**
-  String get healthPss10InterpretHigh;
-
   /// No description provided for @healthPss10ResultDisclaimer.
   ///
   /// In en, this message translates to:
   /// **'This score reflects your perceived stress over the past month. It is not a clinical diagnosis. If you are experiencing significant stress, consider speaking with a healthcare professional.'**
   String get healthPss10ResultDisclaimer;
 
-  /// No description provided for @healthPss10Done.
-  ///
-  /// In en, this message translates to:
-  /// **'Done'**
-  String get healthPss10Done;
-
   /// No description provided for @healthPss10Reference.
   ///
   /// In en, this message translates to:
   /// **'Reference: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.'**
   String get healthPss10Reference;
-
-  /// No description provided for @healthPss10Heading.
-  ///
-  /// In en, this message translates to:
-  /// **'Perceived Stress Scale (PSS-10)'**
-  String get healthPss10Heading;
-
-  /// No description provided for @healthPss10Instructions.
-  ///
-  /// In en, this message translates to:
-  /// **'For each question, select how often you have felt or thought a certain way during the last month.'**
-  String get healthPss10Instructions;
-
-  /// No description provided for @healthPss10ReverseScored.
-  ///
-  /// In en, this message translates to:
-  /// **'(reverse scored)'**
-  String get healthPss10ReverseScored;
-
-  /// No description provided for @healthPss10Submit.
-  ///
-  /// In en, this message translates to:
-  /// **'Submit'**
-  String get healthPss10Submit;
-
-  /// No description provided for @healthPss10AnsweredCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count}/10 Answered'**
-  String healthPss10AnsweredCount(int count);
-
-  /// No description provided for @healthPss10OptionNever.
-  ///
-  /// In en, this message translates to:
-  /// **'Never'**
-  String get healthPss10OptionNever;
-
-  /// No description provided for @healthPss10OptionAlmostNever.
-  ///
-  /// In en, this message translates to:
-  /// **'Almost Never'**
-  String get healthPss10OptionAlmostNever;
-
-  /// No description provided for @healthPss10OptionSometimes.
-  ///
-  /// In en, this message translates to:
-  /// **'Sometimes'**
-  String get healthPss10OptionSometimes;
-
-  /// No description provided for @healthPss10OptionFairlyOften.
-  ///
-  /// In en, this message translates to:
-  /// **'Fairly Often'**
-  String get healthPss10OptionFairlyOften;
-
-  /// No description provided for @healthPss10OptionVeryOften.
-  ///
-  /// In en, this message translates to:
-  /// **'Very Often'**
-  String get healthPss10OptionVeryOften;
-
-  /// No description provided for @healthPss10Question1.
-  ///
-  /// In en, this message translates to:
-  /// **'In the last month, how often have you been upset because of something that happened unexpectedly?'**
-  String get healthPss10Question1;
-
-  /// No description provided for @healthPss10Question2.
-  ///
-  /// In en, this message translates to:
-  /// **'In the last month, how often have you felt that you were unable to control the important things in your life?'**
-  String get healthPss10Question2;
-
-  /// No description provided for @healthPss10Question3.
-  ///
-  /// In en, this message translates to:
-  /// **'In the last month, how often have you felt nervous and stressed?'**
-  String get healthPss10Question3;
-
-  /// No description provided for @healthPss10Question4.
-  ///
-  /// In en, this message translates to:
-  /// **'In the last month, how often have you felt confident about your ability to handle your personal problems?'**
-  String get healthPss10Question4;
-
-  /// No description provided for @healthPss10Question5.
-  ///
-  /// In en, this message translates to:
-  /// **'In the last month, how often have you felt that things were going your way?'**
-  String get healthPss10Question5;
-
-  /// No description provided for @healthPss10Question6.
-  ///
-  /// In en, this message translates to:
-  /// **'In the last month, how often have you found that you could not cope with all the things that you had to do?'**
-  String get healthPss10Question6;
-
-  /// No description provided for @healthPss10Question7.
-  ///
-  /// In en, this message translates to:
-  /// **'In the last month, how often have you been able to control irritations in your life?'**
-  String get healthPss10Question7;
-
-  /// No description provided for @healthPss10Question8.
-  ///
-  /// In en, this message translates to:
-  /// **'In the last month, how often have you felt that you were on top of things?'**
-  String get healthPss10Question8;
-
-  /// No description provided for @healthPss10Question9.
-  ///
-  /// In en, this message translates to:
-  /// **'In the last month, how often have you been angered because of things that were outside of your control?'**
-  String get healthPss10Question9;
-
-  /// No description provided for @healthPss10Question10.
-  ///
-  /// In en, this message translates to:
-  /// **'In the last month, how often have you felt difficulties were piling up so high that you could not overcome them?'**
-  String get healthPss10Question10;
 
   /// No description provided for @healthTimelineMilestonesHeading.
   ///

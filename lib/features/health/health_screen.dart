@@ -918,12 +918,6 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
           route: '/health/stress-analytics',
         ),
         HubSheetRow(
-          icon: Icons.quiz_outlined,
-          title: AppLocalizations.of(context)!.healthPss10Menu,
-          subtitle: AppLocalizations.of(context)!.healthPss10MenuSub,
-          route: '/health/pss10',
-        ),
-        HubSheetRow(
           icon: Icons.insights_outlined,
           title: AppLocalizations.of(context)!.healthAnalyticsScreenTitle,
           subtitle: AppLocalizations.of(context)!.healthAnalyticsMenuSub,

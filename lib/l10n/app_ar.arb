@@ -1026,8 +1026,6 @@
   "healthRecoveryMenuSub": "HRV، والنوم، وحِمل التوتر",
   "healthStressAnalyticsMenu": "تحليلات التوتر",
   "healthStressAnalyticsMenuSub": "NASA-TLX، والتكرار",
-  "healthPss10Menu": "مقياس PSS-10",
-  "healthPss10MenuSub": "عشرة أسئلة · التوتر المُدرَك",
   "healthIntegrationsMenu": "تكاملات الصحة",
   "healthIntegrationsMenuSub": "Apple Health / Watch / Fit",
   "healthAnalyticsMenuSub": "الارتباطات ورؤى الأداء والنقص",
@@ -4023,9 +4021,6 @@
       }
     }
   },
-  "healthStressPss10InterpretLow": "توتر مُدرَك منخفض",
-  "healthStressPss10InterpretModerate": "توتر مُدرَك متوسط",
-  "healthStressPss10InterpretHigh": "توتر مُدرَك مرتفع",
   "healthStressPss10Completed": "اكتمل: {date}",
   "@healthStressPss10Completed": {
     "placeholders": {
@@ -4034,9 +4029,6 @@
       }
     }
   },
-  "healthStressPss10NotTaken": "لم يُسجَّل أي استبيان PSS-10 بعد. يمكنك استخدامه لتتبّع الضغط النفسي المُدرَك بمرور الوقت.",
-  "healthStressPss10Retake": "إعادة تقييم PSS-10",
-  "healthStressPss10Take": "إجراء PSS-10",
   "healthStressPss10Citation": "يقيس PSS-10 الضغط النفسي المُدرَك وفق التقييم الذاتي. ولا يقدّم تشخيصًا أو حدودًا فاصلة للدرجات.",
   "healthStressDailyLogTitle": "سجل التوتر اليومي",
   "healthStressDailySummary": "هذا الأسبوع: {count} من السجلات، {average}",
@@ -4076,40 +4068,8 @@
   "healthStressCorrelationTitle": "رؤى الارتباطات",
   "healthStressCorrelationEmpty": "ستظهر هنا ارتباطات التوتر والنوم وHRV عند توافر بيانات كافية.",
   "healthStressCorrelationNote": "الارتباط لا يعني السببية. هذه أنماط ملاحَظة فقط.",
-  "healthPss10ResultTitle": "درجتك في PSS-10",
-  "healthPss10InterpretLow": "توتر مُدرَك منخفض",
-  "healthPss10InterpretModerate": "توتر مُدرَك متوسط",
-  "healthPss10InterpretHigh": "توتر مُدرَك مرتفع",
   "healthPss10ResultDisclaimer": "تعكس هذه الدرجة توترك المُدرَك خلال الشهر الماضي. وهي ليست تشخيصًا سريريًا. إذا كنت تعاني توترًا كبيرًا، ففكّر في التحدث مع مختص في الرعاية الصحية.",
-  "healthPss10Done": "تم",
   "healthPss10Reference": "المرجع: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.",
-  "healthPss10Heading": "مقياس التوتر المُدرَك (PSS-10)",
-  "healthPss10Instructions": "لكل سؤال، اختر مدى تكرار شعورك أو تفكيرك بالطريقة المذكورة خلال الشهر الماضي.",
-  "healthPss10ReverseScored": "(تصحيح معكوس)",
-  "healthPss10Submit": "إرسال",
-  "healthPss10AnsweredCount": "تمت الإجابة عن {count}/10",
-  "@healthPss10AnsweredCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "healthPss10OptionNever": "أبدًا",
-  "healthPss10OptionAlmostNever": "نادرًا جدًا",
-  "healthPss10OptionSometimes": "أحيانًا",
-  "healthPss10OptionFairlyOften": "كثيرًا نسبيًا",
-  "healthPss10OptionVeryOften": "كثيرًا جدًا",
-  "healthPss10Question1": "خلال الشهر الماضي، كم مرة انزعجت بسبب أمر حدث بصورة غير متوقعة؟",
-  "healthPss10Question2": "خلال الشهر الماضي، كم مرة شعرت أنك غير قادر على التحكّم في الأمور المهمة في حياتك؟",
-  "healthPss10Question3": "خلال الشهر الماضي، كم مرة شعرت بالعصبية والتوتر؟",
-  "healthPss10Question4": "خلال الشهر الماضي، كم مرة شعرت بالثقة في قدرتك على التعامل مع مشكلاتك الشخصية؟",
-  "healthPss10Question5": "خلال الشهر الماضي، كم مرة شعرت أن الأمور تسير كما تريد؟",
-  "healthPss10Question6": "خلال الشهر الماضي، كم مرة وجدت أنك لا تستطيع التعامل مع جميع الأمور التي ينبغي عليك القيام بها؟",
-  "healthPss10Question7": "خلال الشهر الماضي، كم مرة استطعت السيطرة على ما يثير انزعاجك في حياتك؟",
-  "healthPss10Question8": "خلال الشهر الماضي، كم مرة شعرت أنك مسيطر على الأمور؟",
-  "healthPss10Question9": "خلال الشهر الماضي، كم مرة غضبت بسبب أمور خارجة عن سيطرتك؟",
-  "healthPss10Question10": "خلال الشهر الماضي، كم مرة شعرت أن الصعوبات تتراكم إلى حد لا تستطيع التغلب عليها؟",
   "healthTimelineMilestonesHeading": "المحطات الصحية",
   "healthTimelineEmpty": "لا توجد محطات بعد. واصل التتبّع لبناء خطك الزمني الصحي.",
   "healthTimelineLoadError": "خطأ في تحميل الخط الزمني",

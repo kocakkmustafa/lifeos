@@ -2421,12 +2421,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get healthStressAnalyticsMenuSub => 'NASA-TLX, frekuensi';
 
   @override
-  String get healthPss10Menu => 'Skala PSS-10';
-
-  @override
-  String get healthPss10MenuSub => '10 pertanyaan · stres yang dirasakan';
-
-  @override
   String get healthIntegrationsMenu => 'Integrasi kesehatan';
 
   @override
@@ -9052,29 +9046,9 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get healthStressPss10InterpretLow => 'Stres yang dirasakan rendah';
-
-  @override
-  String get healthStressPss10InterpretModerate =>
-      'Stres yang dirasakan sedang';
-
-  @override
-  String get healthStressPss10InterpretHigh => 'Stres yang dirasakan tinggi';
-
-  @override
   String healthStressPss10Completed(String date) {
     return 'Diselesaikan: $date';
   }
-
-  @override
-  String get healthStressPss10NotTaken =>
-      'Belum ada kuesioner PSS-10 tercatat. Anda dapat menggunakannya untuk melacak stres yang dirasakan dari waktu ke waktu.';
-
-  @override
-  String get healthStressPss10Retake => 'Ulangi PSS-10';
-
-  @override
-  String get healthStressPss10Take => 'Isi PSS-10';
 
   @override
   String get healthStressPss10Citation =>
@@ -9134,100 +9108,12 @@ class AppLocalizationsId extends AppLocalizations {
       'Korelasi tidak menyiratkan sebab akibat. Ini hanya pola pengamatan.';
 
   @override
-  String get healthPss10ResultTitle => 'Skor PSS-10 Anda';
-
-  @override
-  String get healthPss10InterpretLow => 'Stres yang dirasakan rendah';
-
-  @override
-  String get healthPss10InterpretModerate => 'Stres yang dirasakan sedang';
-
-  @override
-  String get healthPss10InterpretHigh => 'Stres yang dirasakan tinggi';
-
-  @override
   String get healthPss10ResultDisclaimer =>
       'Skor ini mencerminkan stres yang Anda rasakan selama sebulan terakhir. Ini bukan diagnosis klinis. Jika Anda mengalami stres yang berat, pertimbangkan untuk berbicara dengan tenaga kesehatan.';
 
   @override
-  String get healthPss10Done => 'Selesai';
-
-  @override
   String get healthPss10Reference =>
       'Rujukan: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
-
-  @override
-  String get healthPss10Heading => 'Skala Stres yang Dirasakan (PSS-10)';
-
-  @override
-  String get healthPss10Instructions =>
-      'Untuk setiap pertanyaan, pilih seberapa sering Anda merasakan atau memikirkan hal tertentu selama sebulan terakhir.';
-
-  @override
-  String get healthPss10ReverseScored => '(skor dibalik)';
-
-  @override
-  String get healthPss10Submit => 'Kirim';
-
-  @override
-  String healthPss10AnsweredCount(int count) {
-    return '$count/10 Dijawab';
-  }
-
-  @override
-  String get healthPss10OptionNever => 'Tidak Pernah';
-
-  @override
-  String get healthPss10OptionAlmostNever => 'Hampir Tidak Pernah';
-
-  @override
-  String get healthPss10OptionSometimes => 'Kadang-kadang';
-
-  @override
-  String get healthPss10OptionFairlyOften => 'Cukup Sering';
-
-  @override
-  String get healthPss10OptionVeryOften => 'Sangat Sering';
-
-  @override
-  String get healthPss10Question1 =>
-      'Dalam sebulan terakhir, seberapa sering Anda merasa kesal karena sesuatu yang terjadi secara tak terduga?';
-
-  @override
-  String get healthPss10Question2 =>
-      'Dalam sebulan terakhir, seberapa sering Anda merasa tidak mampu mengendalikan hal-hal penting dalam hidup Anda?';
-
-  @override
-  String get healthPss10Question3 =>
-      'Dalam sebulan terakhir, seberapa sering Anda merasa gugup dan stres?';
-
-  @override
-  String get healthPss10Question4 =>
-      'Dalam sebulan terakhir, seberapa sering Anda merasa yakin akan kemampuan Anda menangani masalah pribadi?';
-
-  @override
-  String get healthPss10Question5 =>
-      'Dalam sebulan terakhir, seberapa sering Anda merasa segala sesuatunya berjalan sesuai keinginan Anda?';
-
-  @override
-  String get healthPss10Question6 =>
-      'Dalam sebulan terakhir, seberapa sering Anda merasa tidak mampu menangani semua hal yang harus Anda lakukan?';
-
-  @override
-  String get healthPss10Question7 =>
-      'Dalam sebulan terakhir, seberapa sering Anda mampu mengendalikan hal-hal yang mengganggu dalam hidup Anda?';
-
-  @override
-  String get healthPss10Question8 =>
-      'Dalam sebulan terakhir, seberapa sering Anda merasa menguasai keadaan?';
-
-  @override
-  String get healthPss10Question9 =>
-      'Dalam sebulan terakhir, seberapa sering Anda merasa marah karena hal-hal di luar kendali Anda?';
-
-  @override
-  String get healthPss10Question10 =>
-      'Dalam sebulan terakhir, seberapa sering Anda merasa kesulitan menumpuk begitu banyak hingga tidak mampu mengatasinya?';
 
   @override
   String get healthTimelineMilestonesHeading => 'Tonggak Kesehatan';

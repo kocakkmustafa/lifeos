@@ -2421,12 +2421,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get healthStressAnalyticsMenuSub => 'NASA-TLX, आवृत्ति';
 
   @override
-  String get healthPss10Menu => 'PSS-10 मापनी';
-
-  @override
-  String get healthPss10MenuSub => '10 सवाल · महसूस किया गया तनाव';
-
-  @override
   String get healthIntegrationsMenu => 'स्वास्थ्य इंटीग्रेशन';
 
   @override
@@ -9044,28 +9038,9 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get healthStressPss10InterpretLow => 'कम महसूस किया गया तनाव';
-
-  @override
-  String get healthStressPss10InterpretModerate => 'मध्यम महसूस किया गया तनाव';
-
-  @override
-  String get healthStressPss10InterpretHigh => 'अधिक महसूस किया गया तनाव';
-
-  @override
   String healthStressPss10Completed(String date) {
     return 'पूरा हुआ: $date';
   }
-
-  @override
-  String get healthStressPss10NotTaken =>
-      'अभी कोई PSS-10 प्रश्नावली दर्ज नहीं है। समय के साथ महसूस किए गए तनाव को ट्रैक करने के लिए इसे इस्तेमाल कर सकते हैं।';
-
-  @override
-  String get healthStressPss10Retake => 'PSS-10 दोबारा लें';
-
-  @override
-  String get healthStressPss10Take => 'PSS-10 लें';
 
   @override
   String get healthStressPss10Citation =>
@@ -9125,100 +9100,12 @@ class AppLocalizationsHi extends AppLocalizations {
       'सहसंबंध का मतलब कारण होना नहीं है। ये केवल देखे गए पैटर्न हैं।';
 
   @override
-  String get healthPss10ResultTitle => 'आपका PSS-10 स्कोर';
-
-  @override
-  String get healthPss10InterpretLow => 'कम महसूस किया गया तनाव';
-
-  @override
-  String get healthPss10InterpretModerate => 'मध्यम महसूस किया गया तनाव';
-
-  @override
-  String get healthPss10InterpretHigh => 'अधिक महसूस किया गया तनाव';
-
-  @override
   String get healthPss10ResultDisclaimer =>
       'यह स्कोर पिछले महीने आपके महसूस किए गए तनाव को दर्शाता है। यह चिकित्सकीय निदान नहीं है। यदि आप बहुत अधिक तनाव महसूस कर रहे हैं, तो किसी स्वास्थ्य पेशेवर से बात करने पर विचार करें।';
 
   @override
-  String get healthPss10Done => 'पूरा';
-
-  @override
   String get healthPss10Reference =>
       'संदर्भ: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
-
-  @override
-  String get healthPss10Heading => 'महसूस किए गए तनाव का पैमाना (PSS-10)';
-
-  @override
-  String get healthPss10Instructions =>
-      'हर प्रश्न के लिए चुनें कि पिछले महीने आपने कितनी बार ऐसा महसूस किया या सोचा।';
-
-  @override
-  String get healthPss10ReverseScored => '(उलटी स्कोरिंग)';
-
-  @override
-  String get healthPss10Submit => 'जमा करें';
-
-  @override
-  String healthPss10AnsweredCount(int count) {
-    return '$count/10 उत्तर दिए गए';
-  }
-
-  @override
-  String get healthPss10OptionNever => 'कभी नहीं';
-
-  @override
-  String get healthPss10OptionAlmostNever => 'लगभग कभी नहीं';
-
-  @override
-  String get healthPss10OptionSometimes => 'कभी-कभी';
-
-  @override
-  String get healthPss10OptionFairlyOften => 'अक्सर';
-
-  @override
-  String get healthPss10OptionVeryOften => 'बहुत बार';
-
-  @override
-  String get healthPss10Question1 =>
-      'पिछले महीने, किसी अप्रत्याशित घटना के कारण आप कितनी बार परेशान हुए?';
-
-  @override
-  String get healthPss10Question2 =>
-      'पिछले महीने, आपको कितनी बार लगा कि आप अपने जीवन की महत्वपूर्ण चीज़ों को नियंत्रित नहीं कर पा रहे हैं?';
-
-  @override
-  String get healthPss10Question3 =>
-      'पिछले महीने, आपने कितनी बार घबराहट और तनाव महसूस किया?';
-
-  @override
-  String get healthPss10Question4 =>
-      'पिछले महीने, अपनी निजी समस्याएँ संभालने की क्षमता पर आपने कितनी बार भरोसा महसूस किया?';
-
-  @override
-  String get healthPss10Question5 =>
-      'पिछले महीने, आपको कितनी बार लगा कि चीज़ें आपके अनुकूल हो रही हैं?';
-
-  @override
-  String get healthPss10Question6 =>
-      'पिछले महीने, आपको कितनी बार लगा कि आपको जो कुछ करना था, वह सब आप संभाल नहीं पा रहे हैं?';
-
-  @override
-  String get healthPss10Question7 =>
-      'पिछले महीने, आप अपने जीवन की झुँझलाहटों को कितनी बार नियंत्रित कर पाए?';
-
-  @override
-  String get healthPss10Question8 =>
-      'पिछले महीने, आपको कितनी बार लगा कि स्थिति आपके नियंत्रण में है?';
-
-  @override
-  String get healthPss10Question9 =>
-      'पिछले महीने, अपने नियंत्रण से बाहर की चीज़ों के कारण आपको कितनी बार गुस्सा आया?';
-
-  @override
-  String get healthPss10Question10 =>
-      'पिछले महीने, आपको कितनी बार लगा कि मुश्किलें इतनी बढ़ती जा रही हैं कि आप उनसे पार नहीं पा सकते?';
 
   @override
   String get healthTimelineMilestonesHeading => 'स्वास्थ्य के महत्वपूर्ण पड़ाव';

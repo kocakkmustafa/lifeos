@@ -1,17 +1,16 @@
-// Candidate only: SDK/gen-l10n/widget execution UNRUN.
+// New PSS-10 collection is removed (owner decision 2026-10-21); item wording
+// is not shipped. These cover the read-only remainder.
 // Actual product providers/screens/routes; synthetic memory records, no Hive or
 // account access. Screen remount/fresh ProviderContainer != process/disk recovery.
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifeos/app/routes/health_routes.dart';
 import 'package:lifeos/features/health/domain/entities/questionnaire.dart';
 import 'package:lifeos/features/health/domain/services/stress_score_service.dart';
-import 'package:lifeos/features/health/presentation/pss10_collection_policy.dart';
 import 'package:lifeos/features/health/presentation/screens/pss10_screen.dart';
 import 'package:lifeos/features/health/presentation/screens/stress_mind_screen.dart';
 import 'package:lifeos/features/health/presentation/widgets/shared/glass_health_card.dart';
@@ -23,9 +22,6 @@ import 'package:lifeos/features/today/domain/providers/health_entry_providers.da
 import 'package:lifeos/features/today/presentation/screens/stress_front_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
-
-// This is a test-only gate for one stale-frame race, not a production setting.
-final _testCollectionEnabledProvider = StateProvider<bool>((ref) => true);
 
 const _targetLocales = <(Locale, String)>[
   (Locale('en'), 'en'),
@@ -82,34 +78,23 @@ AppLocalizations _l10n(WidgetTester tester, Type screen) =>
 
 void _expectPausedQuestionnaire(WidgetTester tester, AppLocalizations l10n) {
   expect(find.text(l10n.healthPss10CollectionPaused), findsOneWidget);
-  expect(find.text(l10n.healthPss10Submit), findsNothing);
   expect(find.byType(Wrap), findsNothing);
   expect(find.byType(LinearProgressIndicator), findsNothing);
-  for (final text in [
-    l10n.healthPss10Question1,
-    l10n.healthPss10Question2,
-    l10n.healthPss10Question3,
-    l10n.healthPss10Question4,
-    l10n.healthPss10Question5,
-    l10n.healthPss10Question6,
-    l10n.healthPss10Question7,
-    l10n.healthPss10Question8,
-    l10n.healthPss10Question9,
-    l10n.healthPss10Question10,
-  ]) {
-    expect(find.text(text), findsNothing);
-  }
+  expect(
+    find.descendant(
+      of: find.byType(PSS10Screen),
+      matching: find.byType(ElevatedButton),
+    ),
+    findsNothing,
+  );
 }
 
-void _expectNoCategory(WidgetTester tester, AppLocalizations l10n) {
-  for (final label in [
-    l10n.healthPss10InterpretLow,
-    l10n.healthPss10InterpretModerate,
-    l10n.healthPss10InterpretHigh,
-    l10n.healthStressPss10InterpretLow,
-    l10n.healthStressPss10InterpretModerate,
-    l10n.healthStressPss10InterpretHigh,
-  ].toSet()) {
+void _expectNoCategory() {
+  for (final label in const [
+    'Low perceived stress',
+    'Moderate perceived stress',
+    'High perceived stress',
+  ]) {
     expect(find.text(label), findsNothing);
   }
 }
@@ -146,20 +131,6 @@ Widget _routerHarness(ProviderContainer container, GoRouter router) =>
         routerConfig: router,
       ),
     );
-
-Future<void> _answer(WidgetTester tester, List<int> responses) async {
-  for (var index = 0; index < responses.length; index++) {
-    final option = find
-        .descendant(
-          of: find.byType(Wrap).at(index),
-          matching: find.byType(GestureDetector),
-        )
-        .at(responses[index]);
-    await tester.ensureVisible(option);
-    await tester.tap(option);
-    await tester.pump();
-  }
-}
 
 // Real HealthEntriesNotifier drives the real StressFrontScreen; only its storage
 // boundary is synthetic. No durable write/reopen/restore acceptance is inferred.
@@ -205,18 +176,15 @@ class _MemoryDailyEntries extends DailyEntryRepository {
 }
 
 void main() {
-  test('fresh production policy defaults false without an opt-in', () {
+  test('fresh scopes start without an invented result', () {
     final first = ProviderContainer();
     final second = ProviderContainer();
     addTearDown(first.dispose);
     addTearDown(second.dispose);
-    expect(first.read(pss10CollectionEnabledProvider), isFalse);
-    expect(second.read(pss10CollectionEnabledProvider), isFalse);
     expect(first.read(latestPSS10Provider), isNull);
     expect(second.read(latestPSS10Provider), isNull);
   });
 
-  // Requires all14 ARBs + the new canonical pause key to be generated first.
   // localeName prevents an English fallback from being counted as a new locale.
   for (final (locale, expectedLocaleName) in _targetLocales) {
     testWidgets(
@@ -241,7 +209,7 @@ void main() {
 
   for (final total in [0, 13, 14, 26, 27, 40]) {
     testWidgets(
-      'paused existing total $total stays numeric and retake is disabled',
+      'paused existing total $total stays numeric with no collection entry',
       (tester) async {
         final previous = _previous(total);
         final jsonBefore = _jsonSnapshot(previous);
@@ -268,12 +236,8 @@ void main() {
         );
         expect(find.text(l10n.healthPss10CollectionPaused), findsOneWidget);
         expect(find.text(l10n.healthPss10ResultDisclaimer), findsOneWidget);
-        final retake = find.widgetWithText(
-          ElevatedButton,
-          l10n.healthStressPss10Retake,
-        );
-        expect(tester.widget<ElevatedButton>(retake).onPressed, isNull);
-        _expectNoCategory(tester, l10n);
+        expect(find.byIcon(Icons.edit_note), findsNothing);
+        _expectNoCategory();
         expect(container.read(latestPSS10Provider), same(previous));
         expect(container.read(stressAnalyticsVMProvider).pss10, same(previous));
         expect(previous.toJson(), jsonBefore);
@@ -289,7 +253,7 @@ void main() {
   }
 
   testWidgets(
-    'empty StressMind disables take without inventing a zero result',
+    'empty StressMind offers no collection and invents no zero result',
     (tester) async {
       final container = ProviderContainer(
         overrides: [moodRecordsProvider.overrideWith((ref) async => [])],
@@ -298,11 +262,7 @@ void main() {
       await tester.pumpWidget(_harness(container, const StressMindScreen()));
       await tester.pumpAndSettle();
       final l10n = _l10n(tester, StressMindScreen);
-      final take = find.widgetWithText(
-        ElevatedButton,
-        l10n.healthStressPss10Take,
-      );
-      expect(tester.widget<ElevatedButton>(take).onPressed, isNull);
+      expect(find.byIcon(Icons.edit_note), findsNothing);
       expect(find.text(l10n.healthPss10CollectionPaused), findsOneWidget);
       expect(find.text(l10n.healthStressPss10LatestScore(0)), findsNothing);
       expect(container.read(latestPSS10Provider), isNull);
@@ -356,7 +316,6 @@ void main() {
       await tester.pumpWidget(_routerHarness(container, router));
       await tester.pumpAndSettle();
       _expectPausedQuestionnaire(tester, _l10n(tester, PSS10Screen));
-      expect(container.read(pss10CollectionEnabledProvider), isFalse);
       expect(container.read(latestPSS10Provider), isNull);
       expect(tester.takeException(), isNull);
     },
@@ -377,7 +336,6 @@ void main() {
 
       final fresh = ProviderContainer();
       addTearDown(fresh.dispose);
-      expect(fresh.read(pss10CollectionEnabledProvider), isFalse);
       // The current product provider is RAM-only. No disk restoration is claimed.
       expect(fresh.read(latestPSS10Provider), isNull);
       final syntheticRestored = PSS10Result.fromJson(jsonBefore);
@@ -389,43 +347,7 @@ void main() {
       expect(find.text(l10n.healthStressPss10LatestScore(14)), findsOneWidget);
       expect(fresh.read(latestPSS10Provider), same(syntheticRestored));
       expect(syntheticRestored.toJson(), jsonBefore);
-      _expectNoCategory(tester, l10n);
-      expect(tester.takeException(), isNull);
-    },
-  );
-
-  testWidgets(
-    'stale answered frame cannot submit after its test-only gate closes',
-    (tester) async {
-      final previous = _previous(20);
-      final jsonBefore = _jsonSnapshot(previous);
-      final container = ProviderContainer(
-        overrides: [
-          pss10CollectionEnabledProvider.overrideWith(
-            (ref) => ref.watch(_testCollectionEnabledProvider),
-          ),
-        ],
-      );
-      addTearDown(container.dispose);
-      container.read(latestPSS10Provider.notifier).state = previous;
-      await tester.pumpWidget(_harness(container, const PSS10Screen()));
-      await tester.pumpAndSettle();
-      final l10n = _l10n(tester, PSS10Screen);
-      await _answer(tester, _responsesForTotal(40));
-      final submit = find.widgetWithText(
-        ElevatedButton,
-        l10n.healthPss10Submit,
-      );
-      await tester.ensureVisible(submit);
-      expect(tester.widget<ElevatedButton>(submit).onPressed, isNotNull);
-      // Deliberately no pump between gate change and a genuine tap on the old
-      // rendered button: _submit must re-read policy, not trust the old frame.
-      container.read(_testCollectionEnabledProvider.notifier).state = false;
-      await tester.tap(submit);
-      expect(container.read(latestPSS10Provider), same(previous));
-      expect(previous.toJson(), jsonBefore);
-      await tester.pumpAndSettle();
-      _expectPausedQuestionnaire(tester, l10n);
+      _expectNoCategory();
       expect(tester.takeException(), isNull);
     },
   );
@@ -462,7 +384,6 @@ void main() {
         selected,
       ]);
       expect(container.read(latestPSS10Provider), same(previous));
-      expect(container.read(pss10CollectionEnabledProvider), isFalse);
       expect(tester.takeException(), isNull);
     },
   );
@@ -569,7 +490,6 @@ void main() {
       expect(find.text(l10n.todaySaved), findsOneWidget);
       expect(container.read(latestPSS10Provider), same(previous));
       expect(previous.toJson(), jsonBefore);
-      expect(container.read(pss10CollectionEnabledProvider), isFalse);
       expect(tester.takeException(), isNull);
     },
   );

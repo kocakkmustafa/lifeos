@@ -1359,13 +1359,6 @@
       }
     }
   },
-  "@healthPss10AnsweredCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "@trackersTypeNumericWithUnit": {
     "placeholders": {
       "unit": {
@@ -2783,8 +2776,6 @@
   "healthRecoveryMenuSub": "HRV、睡眠、压力负荷",
   "healthStressAnalyticsMenu": "压力分析",
   "healthStressAnalyticsMenuSub": "NASA-TLX、频率",
-  "healthPss10Menu": "PSS-10 量表",
-  "healthPss10MenuSub": "10 个问题 · 感知压力",
   "healthIntegrationsMenu": "健康集成",
   "healthIntegrationsMenuSub": "Apple Health / Watch / Fit",
   "healthAnalyticsMenuSub": "相关性、表现与营养不足洞察",
@@ -4757,12 +4748,7 @@
   "healthStressScreenTitle": "压力与心理",
   "healthStressLogTooltip": "记录压力数据",
   "healthStressPss10LatestScore": "最近评分：{score}/40",
-  "healthStressPss10InterpretLow": "感知压力较低",
-  "healthStressPss10InterpretModerate": "感知压力中等",
-  "healthStressPss10InterpretHigh": "感知压力较高",
   "healthStressPss10Completed": "完成时间：{date}",
-  "healthStressPss10Retake": "重新进行 PSS-10",
-  "healthStressPss10Take": "进行 PSS-10",
   "healthStressDailyLogTitle": "每日压力记录",
   "healthStressDailySummary": "本周：{count} 条记录，{average}",
   "healthStressDailyHint": "每日快速输入（0–10）。PSS-10 不可用时使用。",
@@ -4777,33 +4763,8 @@
   "healthStressCorrelationTitle": "相关性洞察",
   "healthStressCorrelationEmpty": "数据充足时，这里会显示压力、睡眠与 HRV 之间的相关性。",
   "healthStressCorrelationNote": "相关性不代表因果关系，这些仅是观察到的模式。",
-  "healthPss10ResultTitle": "你的 PSS-10 评分",
-  "healthPss10InterpretLow": "感知压力较低",
-  "healthPss10InterpretModerate": "感知压力中等",
-  "healthPss10InterpretHigh": "感知压力较高",
   "healthPss10ResultDisclaimer": "此评分反映你过去一个月的感知压力，并非临床诊断。如果压力显著，请考虑咨询医疗专业人员。",
-  "healthPss10Done": "完成",
   "healthPss10Reference": "Reference: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.",
-  "healthPss10Heading": "感知压力量表（PSS-10）",
-  "healthPss10Instructions": "请为每个问题选择过去一个月中出现该感受或想法的频率。",
-  "healthPss10ReverseScored": "（反向计分）",
-  "healthPss10Submit": "提交",
-  "healthPss10AnsweredCount": "已回答 {count}/10",
-  "healthPss10OptionNever": "从不",
-  "healthPss10OptionAlmostNever": "几乎从不",
-  "healthPss10OptionSometimes": "有时",
-  "healthPss10OptionFairlyOften": "较常",
-  "healthPss10OptionVeryOften": "很常",
-  "healthPss10Question1": "过去一个月中，你有多常因意外发生的事而感到不安？",
-  "healthPss10Question2": "过去一个月中，你有多常觉得无法控制生活中的重要事情？",
-  "healthPss10Question3": "过去一个月中，你有多常感到紧张和有压力？",
-  "healthPss10Question4": "过去一个月中，你有多常对自己处理个人问题的能力感到有信心？",
-  "healthPss10Question5": "过去一个月中，你有多常觉得事情正朝着对自己有利的方向发展？",
-  "healthPss10Question6": "过去一个月中，你有多常觉得无法应付所有必须做的事情？",
-  "healthPss10Question7": "过去一个月中，你有多常能够控制生活中的烦心事？",
-  "healthPss10Question8": "过去一个月中，你有多常觉得一切尽在掌握之中？",
-  "healthPss10Question9": "过去一个月中，你有多常因无法控制的事情而生气？",
-  "healthPss10Question10": "过去一个月中，你有多常觉得困难堆积如山，无法克服？",
   "healthTimelineMilestonesHeading": "健康里程碑",
   "healthTimelineEmpty": "暂无里程碑。继续追踪以建立健康时间线。",
   "healthTimelineLoadError": "加载时间线时出错",
@@ -5783,7 +5744,6 @@
   "legalPrivacyS4P2": "语音日记和 Z-Report 可能使用系统语音识别。根据设备、操作系统和设置，语音服务提供方可能通过网络处理音频。不保证服务始终可用，也不保证全部处理均在设备上完成。你可以选择键入文本。",
   "healthPss10ScreenTitle": "PSS-10 问卷",
   "healthStressPss10Title": "PSS-10 感知压力问卷",
-  "healthStressPss10NotTaken": "尚未记录 PSS-10 问卷。你可以用它追踪感知压力随时间的变化。",
   "healthStressPss10Citation": "PSS-10 衡量自我报告的感知压力，不提供诊断或评分分界值。",
   "healthInsightStressActionStep1": "查看最近的压力记录",
   "healthPss10CollectionPaused": "在审核量表使用许可和语言版本期间，暂不提供新的 PSS-10 问卷。现有记录保持不变。其他压力跟踪功能仍可使用。",

@@ -51,30 +51,16 @@ class PSS10Result {
   );
 }
 
-/// The 10 PSS-10 question texts for UI rendering.
+/// PSS-10 scoring metadata.
+///
+/// The instrument's item and response wording is intentionally not shipped:
+/// new questionnaire collection is removed, while existing results keep their
+/// raw responses, JSON shape and total. Only what scoring needs remains.
 class PSS10Questions {
   PSS10Questions._();
 
-  static const List<String> items = [
-    'In the last month, how often have you been upset because of something that happened unexpectedly?',
-    'In the last month, how often have you felt that you were unable to control the important things in your life?',
-    'In the last month, how often have you felt nervous and stressed?',
-    'In the last month, how often have you felt confident about your ability to handle your personal problems?', // reverse
-    'In the last month, how often have you felt that things were going your way?', // reverse
-    'In the last month, how often have you found that you could not cope with all the things that you had to do?',
-    'In the last month, how often have you been able to control irritations in your life?', // reverse
-    'In the last month, how often have you felt that you were on top of things?', // reverse
-    'In the last month, how often have you been angered because of things that were outside of your control?',
-    'In the last month, how often have you felt difficulties were piling up so high that you could not overcome them?',
-  ];
-
-  static const List<String> options = [
-    'Never',
-    'Almost Never',
-    'Sometimes',
-    'Fairly Often',
-    'Very Often',
-  ];
+  /// Number of items in a stored response list.
+  static const itemCount = 10;
 
   /// Indices of reverse-scored items (0-based).
   static const reverseIndices = {3, 4, 6, 7};

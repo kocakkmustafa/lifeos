@@ -1026,8 +1026,6 @@
   "healthRecoveryMenuSub": "HRV, Schlaf, Stressbelastung",
   "healthStressAnalyticsMenu": "Stressauswertung",
   "healthStressAnalyticsMenuSub": "NASA-TLX, Häufigkeit",
-  "healthPss10Menu": "PSS-10-Skala",
-  "healthPss10MenuSub": "10 Fragen · wahrgenommener Stress",
   "healthIntegrationsMenu": "Gesundheitsintegrationen",
   "healthIntegrationsMenuSub": "Apple Health / Watch / Fit",
   "healthAnalyticsMenuSub": "Korrelationen, Leistung und Hinweise auf Defizite",
@@ -4023,9 +4021,6 @@
       }
     }
   },
-  "healthStressPss10InterpretLow": "Geringer wahrgenommener Stress",
-  "healthStressPss10InterpretModerate": "Mäßiger wahrgenommener Stress",
-  "healthStressPss10InterpretHigh": "Hoher wahrgenommener Stress",
   "healthStressPss10Completed": "Abgeschlossen: {date}",
   "@healthStressPss10Completed": {
     "placeholders": {
@@ -4034,9 +4029,6 @@
       }
     }
   },
-  "healthStressPss10NotTaken": "Noch kein PSS-10-Fragebogen erfasst. Du kannst ihn nutzen, um deinen wahrgenommenen Stress im Zeitverlauf zu verfolgen.",
-  "healthStressPss10Retake": "PSS-10 wiederholen",
-  "healthStressPss10Take": "PSS-10 ausfüllen",
   "healthStressPss10Citation": "PSS-10 erfasst den selbst berichteten wahrgenommenen Stress. Er liefert weder eine Diagnose noch Grenzwerte für die Punktzahl.",
   "healthStressDailyLogTitle": "Tägliches Stressprotokoll",
   "healthStressDailySummary": "Diese Woche: {count} Einträge, {average}",
@@ -4076,40 +4068,8 @@
   "healthStressCorrelationTitle": "Korrelationserkenntnisse",
   "healthStressCorrelationEmpty": "Zusammenhänge zwischen Stress, Schlaf und HRV erscheinen hier, sobald ausreichend Daten verfügbar sind.",
   "healthStressCorrelationNote": "Korrelation bedeutet keine Kausalität. Dies sind ausschließlich beobachtete Muster.",
-  "healthPss10ResultTitle": "Dein PSS-10-Wert",
-  "healthPss10InterpretLow": "Geringer wahrgenommener Stress",
-  "healthPss10InterpretModerate": "Mäßiger wahrgenommener Stress",
-  "healthPss10InterpretHigh": "Hoher wahrgenommener Stress",
   "healthPss10ResultDisclaimer": "Dieser Wert zeigt deinen wahrgenommenen Stress im vergangenen Monat. Er ist keine klinische Diagnose. Wenn du erheblichen Stress erlebst, erwäge ein Gespräch mit einer medizinischen Fachperson.",
-  "healthPss10Done": "Erledigt",
   "healthPss10Reference": "Quelle: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.",
-  "healthPss10Heading": "Skala für wahrgenommenen Stress (PSS-10)",
-  "healthPss10Instructions": "Wähle für jede Frage aus, wie häufig du im letzten Monat auf die beschriebene Weise gefühlt oder gedacht hast.",
-  "healthPss10ReverseScored": "(umgekehrt bewertet)",
-  "healthPss10Submit": "Absenden",
-  "healthPss10AnsweredCount": "{count}/10 beantwortet",
-  "@healthPss10AnsweredCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "healthPss10OptionNever": "Nie",
-  "healthPss10OptionAlmostNever": "Fast nie",
-  "healthPss10OptionSometimes": "Manchmal",
-  "healthPss10OptionFairlyOften": "Ziemlich oft",
-  "healthPss10OptionVeryOften": "Sehr oft",
-  "healthPss10Question1": "Wie oft warst du im letzten Monat aufgebracht, weil etwas Unerwartetes passiert ist?",
-  "healthPss10Question2": "Wie oft hattest du im letzten Monat das Gefühl, die wichtigen Dinge in deinem Leben nicht kontrollieren zu können?",
-  "healthPss10Question3": "Wie oft hast du dich im letzten Monat nervös und gestresst gefühlt?",
-  "healthPss10Question4": "Wie oft hattest du im letzten Monat Vertrauen in deine Fähigkeit, deine persönlichen Probleme zu bewältigen?",
-  "healthPss10Question5": "Wie oft hattest du im letzten Monat das Gefühl, dass die Dinge nach deinen Vorstellungen liefen?",
-  "healthPss10Question6": "Wie oft hast du im letzten Monat festgestellt, dass du nicht alle anstehenden Aufgaben bewältigen konntest?",
-  "healthPss10Question7": "Wie oft konntest du im letzten Monat Ärgernisse in deinem Leben unter Kontrolle halten?",
-  "healthPss10Question8": "Wie oft hattest du im letzten Monat das Gefühl, die Dinge im Griff zu haben?",
-  "healthPss10Question9": "Wie oft hast du dich im letzten Monat über Dinge geärgert, die außerhalb deiner Kontrolle lagen?",
-  "healthPss10Question10": "Wie oft hattest du im letzten Monat das Gefühl, dass sich Schwierigkeiten so hoch auftürmten, dass du sie nicht überwinden konntest?",
   "healthTimelineMilestonesHeading": "Gesundheitsmeilensteine",
   "healthTimelineEmpty": "Noch keine Meilensteine. Erfasse weiter, um deinen Gesundheitsverlauf aufzubauen.",
   "healthTimelineLoadError": "Fehler beim Laden des Verlaufs",

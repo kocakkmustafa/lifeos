@@ -1026,8 +1026,6 @@
   "healthRecoveryMenuSub": "VFC, sueño, carga de estrés",
   "healthStressAnalyticsMenu": "Análisis de estrés",
   "healthStressAnalyticsMenuSub": "NASA-TLX, frecuencia",
-  "healthPss10Menu": "Escala PSS-10",
-  "healthPss10MenuSub": "10 preguntas · estrés percibido",
   "healthIntegrationsMenu": "Integraciones de salud",
   "healthIntegrationsMenuSub": "Apple Health / Watch / Fit",
   "healthAnalyticsMenuSub": "Correlaciones y análisis de rendimiento y deficiencias",
@@ -4023,9 +4021,6 @@
       }
     }
   },
-  "healthStressPss10InterpretLow": "Estrés percibido bajo",
-  "healthStressPss10InterpretModerate": "Estrés percibido moderado",
-  "healthStressPss10InterpretHigh": "Estrés percibido alto",
   "healthStressPss10Completed": "Completada: {date}",
   "@healthStressPss10Completed": {
     "placeholders": {
@@ -4034,9 +4029,6 @@
       }
     }
   },
-  "healthStressPss10NotTaken": "Aún no se ha registrado ningún cuestionario PSS-10. Puedes usarlo para dar seguimiento al estrés percibido a lo largo del tiempo.",
-  "healthStressPss10Retake": "Repetir PSS-10",
-  "healthStressPss10Take": "Realizar PSS-10",
   "healthStressPss10Citation": "El PSS-10 mide el estrés percibido que la persona reporta. No proporciona un diagnóstico ni puntos de corte para las puntuaciones.",
   "healthStressDailyLogTitle": "Registro diario de estrés",
   "healthStressDailySummary": "Esta semana: {count} registros, {average}",
@@ -4076,40 +4068,8 @@
   "healthStressCorrelationTitle": "Análisis de correlaciones",
   "healthStressCorrelationEmpty": "Las correlaciones entre estrés, sueño y VFC aparecerán aquí cuando haya datos suficientes.",
   "healthStressCorrelationNote": "La correlación no implica causalidad. Son únicamente patrones de observación.",
-  "healthPss10ResultTitle": "Tu puntuación PSS-10",
-  "healthPss10InterpretLow": "Estrés percibido bajo",
-  "healthPss10InterpretModerate": "Estrés percibido moderado",
-  "healthPss10InterpretHigh": "Estrés percibido alto",
   "healthPss10ResultDisclaimer": "Esta puntuación refleja tu estrés percibido durante el último mes. No es un diagnóstico clínico. Si sufres un estrés importante, considera hablar con un profesional de la salud.",
-  "healthPss10Done": "Listo",
   "healthPss10Reference": "Referencia: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.",
-  "healthPss10Heading": "Escala de estrés percibido (PSS-10)",
-  "healthPss10Instructions": "Para cada pregunta, selecciona con qué frecuencia sentiste o pensaste de esa manera durante el último mes.",
-  "healthPss10ReverseScored": "(puntuación invertida)",
-  "healthPss10Submit": "Enviar",
-  "healthPss10AnsweredCount": "{count}/10 respondidas",
-  "@healthPss10AnsweredCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "healthPss10OptionNever": "Nunca",
-  "healthPss10OptionAlmostNever": "Casi nunca",
-  "healthPss10OptionSometimes": "A veces",
-  "healthPss10OptionFairlyOften": "Con bastante frecuencia",
-  "healthPss10OptionVeryOften": "Muy a menudo",
-  "healthPss10Question1": "En el último mes, ¿con qué frecuencia te has sentido molesto por algo que ocurrió inesperadamente?",
-  "healthPss10Question2": "En el último mes, ¿con qué frecuencia has sentido que no podías controlar las cosas importantes de tu vida?",
-  "healthPss10Question3": "En el último mes, ¿con qué frecuencia te has sentido nervioso y estresado?",
-  "healthPss10Question4": "En el último mes, ¿con qué frecuencia has confiado en tu capacidad para manejar tus problemas personales?",
-  "healthPss10Question5": "En el último mes, ¿con qué frecuencia has sentido que las cosas iban como querías?",
-  "healthPss10Question6": "En el último mes, ¿con qué frecuencia has sentido que no podías afrontar todo lo que tenías que hacer?",
-  "healthPss10Question7": "En el último mes, ¿con qué frecuencia has podido controlar las molestias de tu vida?",
-  "healthPss10Question8": "En el último mes, ¿con qué frecuencia has sentido que tenías las cosas bajo control?",
-  "healthPss10Question9": "En el último mes, ¿con qué frecuencia te has enojado por cosas que estaban fuera de tu control?",
-  "healthPss10Question10": "En el último mes, ¿con qué frecuencia has sentido que las dificultades se acumulaban tanto que no podías superarlas?",
   "healthTimelineMilestonesHeading": "Hitos de salud",
   "healthTimelineEmpty": "Aún no hay hitos. Sigue registrando para construir tu cronología de salud.",
   "healthTimelineLoadError": "Error al cargar la cronología",

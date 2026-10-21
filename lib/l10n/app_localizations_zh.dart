@@ -2315,12 +2315,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthStressAnalyticsMenuSub => 'NASA-TLX、频率';
 
   @override
-  String get healthPss10Menu => 'PSS-10 量表';
-
-  @override
-  String get healthPss10MenuSub => '10 个问题 · 感知压力';
-
-  @override
   String get healthIntegrationsMenu => '健康集成';
 
   @override
@@ -8688,27 +8682,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get healthStressPss10InterpretLow => '感知压力较低';
-
-  @override
-  String get healthStressPss10InterpretModerate => '感知压力中等';
-
-  @override
-  String get healthStressPss10InterpretHigh => '感知压力较高';
-
-  @override
   String healthStressPss10Completed(String date) {
     return '完成时间：$date';
   }
-
-  @override
-  String get healthStressPss10NotTaken => '尚未记录 PSS-10 问卷。你可以用它追踪感知压力随时间的变化。';
-
-  @override
-  String get healthStressPss10Retake => '重新进行 PSS-10';
-
-  @override
-  String get healthStressPss10Take => '进行 PSS-10';
 
   @override
   String get healthStressPss10Citation => 'PSS-10 衡量自我报告的感知压力，不提供诊断或评分分界值。';
@@ -8762,89 +8738,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthStressCorrelationNote => '相关性不代表因果关系，这些仅是观察到的模式。';
 
   @override
-  String get healthPss10ResultTitle => '你的 PSS-10 评分';
-
-  @override
-  String get healthPss10InterpretLow => '感知压力较低';
-
-  @override
-  String get healthPss10InterpretModerate => '感知压力中等';
-
-  @override
-  String get healthPss10InterpretHigh => '感知压力较高';
-
-  @override
   String get healthPss10ResultDisclaimer =>
       '此评分反映你过去一个月的感知压力，并非临床诊断。如果压力显著，请考虑咨询医疗专业人员。';
 
   @override
-  String get healthPss10Done => '完成';
-
-  @override
   String get healthPss10Reference =>
       'Reference: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
-
-  @override
-  String get healthPss10Heading => '感知压力量表（PSS-10）';
-
-  @override
-  String get healthPss10Instructions => '请为每个问题选择过去一个月中出现该感受或想法的频率。';
-
-  @override
-  String get healthPss10ReverseScored => '（反向计分）';
-
-  @override
-  String get healthPss10Submit => '提交';
-
-  @override
-  String healthPss10AnsweredCount(int count) {
-    return '已回答 $count/10';
-  }
-
-  @override
-  String get healthPss10OptionNever => '从不';
-
-  @override
-  String get healthPss10OptionAlmostNever => '几乎从不';
-
-  @override
-  String get healthPss10OptionSometimes => '有时';
-
-  @override
-  String get healthPss10OptionFairlyOften => '较常';
-
-  @override
-  String get healthPss10OptionVeryOften => '很常';
-
-  @override
-  String get healthPss10Question1 => '过去一个月中，你有多常因意外发生的事而感到不安？';
-
-  @override
-  String get healthPss10Question2 => '过去一个月中，你有多常觉得无法控制生活中的重要事情？';
-
-  @override
-  String get healthPss10Question3 => '过去一个月中，你有多常感到紧张和有压力？';
-
-  @override
-  String get healthPss10Question4 => '过去一个月中，你有多常对自己处理个人问题的能力感到有信心？';
-
-  @override
-  String get healthPss10Question5 => '过去一个月中，你有多常觉得事情正朝着对自己有利的方向发展？';
-
-  @override
-  String get healthPss10Question6 => '过去一个月中，你有多常觉得无法应付所有必须做的事情？';
-
-  @override
-  String get healthPss10Question7 => '过去一个月中，你有多常能够控制生活中的烦心事？';
-
-  @override
-  String get healthPss10Question8 => '过去一个月中，你有多常觉得一切尽在掌握之中？';
-
-  @override
-  String get healthPss10Question9 => '过去一个月中，你有多常因无法控制的事情而生气？';
-
-  @override
-  String get healthPss10Question10 => '过去一个月中，你有多常觉得困难堆积如山，无法克服？';
 
   @override
   String get healthTimelineMilestonesHeading => '健康里程碑';
@@ -14386,12 +14285,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get healthStressAnalyticsMenuSub => 'NASA-TLX、频率';
 
   @override
-  String get healthPss10Menu => 'PSS-10 量表';
-
-  @override
-  String get healthPss10MenuSub => '10 个问题 · 感知压力';
-
-  @override
   String get healthIntegrationsMenu => '健康集成';
 
   @override
@@ -20759,27 +20652,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get healthStressPss10InterpretLow => '感知压力较低';
-
-  @override
-  String get healthStressPss10InterpretModerate => '感知压力中等';
-
-  @override
-  String get healthStressPss10InterpretHigh => '感知压力较高';
-
-  @override
   String healthStressPss10Completed(String date) {
     return '完成时间：$date';
   }
-
-  @override
-  String get healthStressPss10NotTaken => '尚未记录 PSS-10 问卷。你可以用它追踪感知压力随时间的变化。';
-
-  @override
-  String get healthStressPss10Retake => '重新进行 PSS-10';
-
-  @override
-  String get healthStressPss10Take => '进行 PSS-10';
 
   @override
   String get healthStressPss10Citation => 'PSS-10 衡量自我报告的感知压力，不提供诊断或评分分界值。';
@@ -20833,89 +20708,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get healthStressCorrelationNote => '相关性不代表因果关系，这些仅是观察到的模式。';
 
   @override
-  String get healthPss10ResultTitle => '你的 PSS-10 评分';
-
-  @override
-  String get healthPss10InterpretLow => '感知压力较低';
-
-  @override
-  String get healthPss10InterpretModerate => '感知压力中等';
-
-  @override
-  String get healthPss10InterpretHigh => '感知压力较高';
-
-  @override
   String get healthPss10ResultDisclaimer =>
       '此评分反映你过去一个月的感知压力，并非临床诊断。如果压力显著，请考虑咨询医疗专业人员。';
 
   @override
-  String get healthPss10Done => '完成';
-
-  @override
   String get healthPss10Reference =>
       'Reference: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
-
-  @override
-  String get healthPss10Heading => '感知压力量表（PSS-10）';
-
-  @override
-  String get healthPss10Instructions => '请为每个问题选择过去一个月中出现该感受或想法的频率。';
-
-  @override
-  String get healthPss10ReverseScored => '（反向计分）';
-
-  @override
-  String get healthPss10Submit => '提交';
-
-  @override
-  String healthPss10AnsweredCount(int count) {
-    return '已回答 $count/10';
-  }
-
-  @override
-  String get healthPss10OptionNever => '从不';
-
-  @override
-  String get healthPss10OptionAlmostNever => '几乎从不';
-
-  @override
-  String get healthPss10OptionSometimes => '有时';
-
-  @override
-  String get healthPss10OptionFairlyOften => '较常';
-
-  @override
-  String get healthPss10OptionVeryOften => '很常';
-
-  @override
-  String get healthPss10Question1 => '过去一个月中，你有多常因意外发生的事而感到不安？';
-
-  @override
-  String get healthPss10Question2 => '过去一个月中，你有多常觉得无法控制生活中的重要事情？';
-
-  @override
-  String get healthPss10Question3 => '过去一个月中，你有多常感到紧张和有压力？';
-
-  @override
-  String get healthPss10Question4 => '过去一个月中，你有多常对自己处理个人问题的能力感到有信心？';
-
-  @override
-  String get healthPss10Question5 => '过去一个月中，你有多常觉得事情正朝着对自己有利的方向发展？';
-
-  @override
-  String get healthPss10Question6 => '过去一个月中，你有多常觉得无法应付所有必须做的事情？';
-
-  @override
-  String get healthPss10Question7 => '过去一个月中，你有多常能够控制生活中的烦心事？';
-
-  @override
-  String get healthPss10Question8 => '过去一个月中，你有多常觉得一切尽在掌握之中？';
-
-  @override
-  String get healthPss10Question9 => '过去一个月中，你有多常因无法控制的事情而生气？';
-
-  @override
-  String get healthPss10Question10 => '过去一个月中，你有多常觉得困难堆积如山，无法克服？';
 
   @override
   String get healthTimelineMilestonesHeading => '健康里程碑';

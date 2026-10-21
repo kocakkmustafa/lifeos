@@ -1026,8 +1026,6 @@
   "healthRecoveryMenuSub": "VFC, sommeil, charge de stress",
   "healthStressAnalyticsMenu": "Analyse du stress",
   "healthStressAnalyticsMenuSub": "NASA-TLX, fréquence",
-  "healthPss10Menu": "Échelle PSS-10",
-  "healthPss10MenuSub": "10 questions · stress perçu",
   "healthIntegrationsMenu": "Intégrations de santé",
   "healthIntegrationsMenuSub": "Apple Health / Watch / Fit",
   "healthAnalyticsMenuSub": "Corrélations, performance et observations sur les carences",
@@ -4023,9 +4021,6 @@
       }
     }
   },
-  "healthStressPss10InterpretLow": "Stress perçu faible",
-  "healthStressPss10InterpretModerate": "Stress perçu modéré",
-  "healthStressPss10InterpretHigh": "Stress perçu élevé",
   "healthStressPss10Completed": "Terminé le : {date}",
   "@healthStressPss10Completed": {
     "placeholders": {
@@ -4034,9 +4029,6 @@
       }
     }
   },
-  "healthStressPss10NotTaken": "Aucun questionnaire PSS-10 n’a encore été enregistré. Vous pouvez l’utiliser pour suivre votre stress perçu dans le temps.",
-  "healthStressPss10Retake": "Repasser le PSS-10",
-  "healthStressPss10Take": "Passer le PSS-10",
   "healthStressPss10Citation": "Le PSS-10 mesure le stress perçu déclaré par la personne. Il ne fournit ni diagnostic ni seuils de score.",
   "healthStressDailyLogTitle": "Journal quotidien du stress",
   "healthStressDailySummary": "Cette semaine : {count} entrées, {average}",
@@ -4076,40 +4068,8 @@
   "healthStressCorrelationTitle": "Observations de corrélation",
   "healthStressCorrelationEmpty": "Les corrélations entre stress, sommeil et VFC apparaîtront ici lorsque les données seront suffisantes.",
   "healthStressCorrelationNote": "Une corrélation n’implique pas de causalité. Il s’agit uniquement de tendances observées.",
-  "healthPss10ResultTitle": "Votre score PSS-10",
-  "healthPss10InterpretLow": "Stress perçu faible",
-  "healthPss10InterpretModerate": "Stress perçu modéré",
-  "healthPss10InterpretHigh": "Stress perçu élevé",
   "healthPss10ResultDisclaimer": "Ce score reflète votre stress perçu au cours du mois écoulé. Il ne constitue pas un diagnostic clinique. Si vous ressentez un stress important, envisagez d’en parler à un professionnel de santé.",
-  "healthPss10Done": "Terminé",
   "healthPss10Reference": "Référence : Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.",
-  "healthPss10Heading": "Échelle de stress perçu (PSS-10)",
-  "healthPss10Instructions": "Pour chaque question, indiquez à quelle fréquence vous avez ressenti ou pensé cela au cours du mois écoulé.",
-  "healthPss10ReverseScored": "(score inversé)",
-  "healthPss10Submit": "Valider",
-  "healthPss10AnsweredCount": "{count}/10 réponses",
-  "@healthPss10AnsweredCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "healthPss10OptionNever": "Jamais",
-  "healthPss10OptionAlmostNever": "Presque jamais",
-  "healthPss10OptionSometimes": "Parfois",
-  "healthPss10OptionFairlyOften": "Assez souvent",
-  "healthPss10OptionVeryOften": "Très souvent",
-  "healthPss10Question1": "Au cours du mois écoulé, à quelle fréquence avez-vous été contrarié par un événement inattendu ?",
-  "healthPss10Question2": "Au cours du mois écoulé, à quelle fréquence avez-vous eu le sentiment de ne pas pouvoir maîtriser les choses importantes de votre vie ?",
-  "healthPss10Question3": "Au cours du mois écoulé, à quelle fréquence vous êtes-vous senti nerveux et stressé ?",
-  "healthPss10Question4": "Au cours du mois écoulé, à quelle fréquence avez-vous eu confiance en votre capacité à gérer vos problèmes personnels ?",
-  "healthPss10Question5": "Au cours du mois écoulé, à quelle fréquence avez-vous eu le sentiment que les choses allaient dans votre sens ?",
-  "healthPss10Question6": "Au cours du mois écoulé, à quelle fréquence avez-vous trouvé que vous ne pouviez pas faire face à tout ce que vous aviez à faire ?",
-  "healthPss10Question7": "Au cours du mois écoulé, à quelle fréquence avez-vous pu maîtriser les contrariétés de votre vie ?",
-  "healthPss10Question8": "Au cours du mois écoulé, à quelle fréquence avez-vous eu le sentiment de bien maîtriser la situation ?",
-  "healthPss10Question9": "Au cours du mois écoulé, à quelle fréquence avez-vous été en colère à cause de choses qui échappaient à votre contrôle ?",
-  "healthPss10Question10": "Au cours du mois écoulé, à quelle fréquence avez-vous eu le sentiment que les difficultés s’accumulaient au point de ne pas pouvoir les surmonter ?",
   "healthTimelineMilestonesHeading": "Étapes importantes de santé",
   "healthTimelineEmpty": "Aucune étape pour le moment. Continuez le suivi pour construire votre chronologie de santé.",
   "healthTimelineLoadError": "Erreur de chargement de la chronologie",

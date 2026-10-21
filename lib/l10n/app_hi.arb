@@ -1026,8 +1026,6 @@
   "healthRecoveryMenuSub": "HRV, नींद, तनाव का भार",
   "healthStressAnalyticsMenu": "तनाव का विश्लेषण",
   "healthStressAnalyticsMenuSub": "NASA-TLX, आवृत्ति",
-  "healthPss10Menu": "PSS-10 मापनी",
-  "healthPss10MenuSub": "10 सवाल · महसूस किया गया तनाव",
   "healthIntegrationsMenu": "स्वास्थ्य इंटीग्रेशन",
   "healthIntegrationsMenuSub": "Apple Health / Watch / Fit",
   "healthAnalyticsMenuSub": "सहसंबंध, प्रदर्शन और कमी संबंधी विश्लेषण",
@@ -4021,9 +4019,6 @@
       }
     }
   },
-  "healthStressPss10InterpretLow": "कम महसूस किया गया तनाव",
-  "healthStressPss10InterpretModerate": "मध्यम महसूस किया गया तनाव",
-  "healthStressPss10InterpretHigh": "अधिक महसूस किया गया तनाव",
   "healthStressPss10Completed": "पूरा हुआ: {date}",
   "@healthStressPss10Completed": {
     "placeholders": {
@@ -4032,8 +4027,6 @@
       }
     }
   },
-  "healthStressPss10Retake": "PSS-10 दोबारा लें",
-  "healthStressPss10Take": "PSS-10 लें",
   "healthStressDailyLogTitle": "रोज़ का तनाव रिकॉर्ड",
   "healthStressDailySummary": "इस सप्ताह: {count} प्रविष्टियाँ, {average}",
   "@healthStressDailySummary": {
@@ -4072,40 +4065,8 @@
   "healthStressCorrelationTitle": "सहसंबंध संबंधी जानकारी",
   "healthStressCorrelationEmpty": "पर्याप्त डेटा उपलब्ध होने पर तनाव, नींद और HRV के बीच सहसंबंध यहाँ दिखेंगे।",
   "healthStressCorrelationNote": "सहसंबंध का मतलब कारण होना नहीं है। ये केवल देखे गए पैटर्न हैं।",
-  "healthPss10ResultTitle": "आपका PSS-10 स्कोर",
-  "healthPss10InterpretLow": "कम महसूस किया गया तनाव",
-  "healthPss10InterpretModerate": "मध्यम महसूस किया गया तनाव",
-  "healthPss10InterpretHigh": "अधिक महसूस किया गया तनाव",
   "healthPss10ResultDisclaimer": "यह स्कोर पिछले महीने आपके महसूस किए गए तनाव को दर्शाता है। यह चिकित्सकीय निदान नहीं है। यदि आप बहुत अधिक तनाव महसूस कर रहे हैं, तो किसी स्वास्थ्य पेशेवर से बात करने पर विचार करें।",
-  "healthPss10Done": "पूरा",
   "healthPss10Reference": "संदर्भ: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.",
-  "healthPss10Heading": "महसूस किए गए तनाव का पैमाना (PSS-10)",
-  "healthPss10Instructions": "हर प्रश्न के लिए चुनें कि पिछले महीने आपने कितनी बार ऐसा महसूस किया या सोचा।",
-  "healthPss10ReverseScored": "(उलटी स्कोरिंग)",
-  "healthPss10Submit": "जमा करें",
-  "healthPss10AnsweredCount": "{count}/10 उत्तर दिए गए",
-  "@healthPss10AnsweredCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "healthPss10OptionNever": "कभी नहीं",
-  "healthPss10OptionAlmostNever": "लगभग कभी नहीं",
-  "healthPss10OptionSometimes": "कभी-कभी",
-  "healthPss10OptionFairlyOften": "अक्सर",
-  "healthPss10OptionVeryOften": "बहुत बार",
-  "healthPss10Question1": "पिछले महीने, किसी अप्रत्याशित घटना के कारण आप कितनी बार परेशान हुए?",
-  "healthPss10Question2": "पिछले महीने, आपको कितनी बार लगा कि आप अपने जीवन की महत्वपूर्ण चीज़ों को नियंत्रित नहीं कर पा रहे हैं?",
-  "healthPss10Question3": "पिछले महीने, आपने कितनी बार घबराहट और तनाव महसूस किया?",
-  "healthPss10Question4": "पिछले महीने, अपनी निजी समस्याएँ संभालने की क्षमता पर आपने कितनी बार भरोसा महसूस किया?",
-  "healthPss10Question5": "पिछले महीने, आपको कितनी बार लगा कि चीज़ें आपके अनुकूल हो रही हैं?",
-  "healthPss10Question6": "पिछले महीने, आपको कितनी बार लगा कि आपको जो कुछ करना था, वह सब आप संभाल नहीं पा रहे हैं?",
-  "healthPss10Question7": "पिछले महीने, आप अपने जीवन की झुँझलाहटों को कितनी बार नियंत्रित कर पाए?",
-  "healthPss10Question8": "पिछले महीने, आपको कितनी बार लगा कि स्थिति आपके नियंत्रण में है?",
-  "healthPss10Question9": "पिछले महीने, अपने नियंत्रण से बाहर की चीज़ों के कारण आपको कितनी बार गुस्सा आया?",
-  "healthPss10Question10": "पिछले महीने, आपको कितनी बार लगा कि मुश्किलें इतनी बढ़ती जा रही हैं कि आप उनसे पार नहीं पा सकते?",
   "healthTimelineMilestonesHeading": "स्वास्थ्य के महत्वपूर्ण पड़ाव",
   "healthTimelineEmpty": "अभी कोई पड़ाव नहीं है। अपनी स्वास्थ्य समयरेखा बनाने के लिए ट्रैक करते रहें।",
   "healthTimelineLoadError": "समयरेखा लोड करने में त्रुटि",
@@ -5783,7 +5744,6 @@
   "legalPrivacyS4P2": "आवाज़ की डायरी और Z-Report में सिस्टम की वाक् पहचान का इस्तेमाल हो सकता है। आपके डिवाइस, ऑपरेटिंग सिस्टम और सेटिंग के अनुसार वाक् सेवा प्रदाता नेटवर्क के ज़रिए ऑडियो प्रोसेस कर सकता है। सेवा की उपलब्धता और पूरी प्रोसेसिंग आपके डिवाइस पर ही होने की गारंटी नहीं है। आप इसकी जगह लिखना चुन सकते हैं।",
   "healthPss10ScreenTitle": "PSS-10 प्रश्नावली",
   "healthStressPss10Title": "महसूस किए गए तनाव की PSS-10 प्रश्नावली",
-  "healthStressPss10NotTaken": "अभी कोई PSS-10 प्रश्नावली दर्ज नहीं है। समय के साथ महसूस किए गए तनाव को ट्रैक करने के लिए इसे इस्तेमाल कर सकते हैं।",
   "healthStressPss10Citation": "PSS-10 खुद बताए गए महसूस किए तनाव को मापता है। यह निदान या स्कोर की कटऑफ़ सीमा नहीं देता।",
   "healthInsightStressActionStep1": "अपने हाल के तनाव रिकॉर्ड जाँचें",
   "healthPss10CollectionPaused": "इस्तेमाल की अनुमतियों और अलग-अलग भाषाओं के संस्करणों की समीक्षा के दौरान नई PSS-10 प्रश्नावलियाँ अस्थायी रूप से उपलब्ध नहीं हैं। मौजूदा रिकॉर्ड में कोई बदलाव नहीं हुआ है। तनाव पर नज़र रखने की अन्य सुविधाएँ उपलब्ध हैं।",

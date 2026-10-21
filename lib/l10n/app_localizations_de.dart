@@ -2432,12 +2432,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get healthStressAnalyticsMenuSub => 'NASA-TLX, Häufigkeit';
 
   @override
-  String get healthPss10Menu => 'PSS-10-Skala';
-
-  @override
-  String get healthPss10MenuSub => '10 Fragen · wahrgenommener Stress';
-
-  @override
   String get healthIntegrationsMenu => 'Gesundheitsintegrationen';
 
   @override
@@ -9093,29 +9087,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get healthStressPss10InterpretLow => 'Geringer wahrgenommener Stress';
-
-  @override
-  String get healthStressPss10InterpretModerate =>
-      'Mäßiger wahrgenommener Stress';
-
-  @override
-  String get healthStressPss10InterpretHigh => 'Hoher wahrgenommener Stress';
-
-  @override
   String healthStressPss10Completed(String date) {
     return 'Abgeschlossen: $date';
   }
-
-  @override
-  String get healthStressPss10NotTaken =>
-      'Noch kein PSS-10-Fragebogen erfasst. Du kannst ihn nutzen, um deinen wahrgenommenen Stress im Zeitverlauf zu verfolgen.';
-
-  @override
-  String get healthStressPss10Retake => 'PSS-10 wiederholen';
-
-  @override
-  String get healthStressPss10Take => 'PSS-10 ausfüllen';
 
   @override
   String get healthStressPss10Citation =>
@@ -9175,100 +9149,12 @@ class AppLocalizationsDe extends AppLocalizations {
       'Korrelation bedeutet keine Kausalität. Dies sind ausschließlich beobachtete Muster.';
 
   @override
-  String get healthPss10ResultTitle => 'Dein PSS-10-Wert';
-
-  @override
-  String get healthPss10InterpretLow => 'Geringer wahrgenommener Stress';
-
-  @override
-  String get healthPss10InterpretModerate => 'Mäßiger wahrgenommener Stress';
-
-  @override
-  String get healthPss10InterpretHigh => 'Hoher wahrgenommener Stress';
-
-  @override
   String get healthPss10ResultDisclaimer =>
       'Dieser Wert zeigt deinen wahrgenommenen Stress im vergangenen Monat. Er ist keine klinische Diagnose. Wenn du erheblichen Stress erlebst, erwäge ein Gespräch mit einer medizinischen Fachperson.';
 
   @override
-  String get healthPss10Done => 'Erledigt';
-
-  @override
   String get healthPss10Reference =>
       'Quelle: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
-
-  @override
-  String get healthPss10Heading => 'Skala für wahrgenommenen Stress (PSS-10)';
-
-  @override
-  String get healthPss10Instructions =>
-      'Wähle für jede Frage aus, wie häufig du im letzten Monat auf die beschriebene Weise gefühlt oder gedacht hast.';
-
-  @override
-  String get healthPss10ReverseScored => '(umgekehrt bewertet)';
-
-  @override
-  String get healthPss10Submit => 'Absenden';
-
-  @override
-  String healthPss10AnsweredCount(int count) {
-    return '$count/10 beantwortet';
-  }
-
-  @override
-  String get healthPss10OptionNever => 'Nie';
-
-  @override
-  String get healthPss10OptionAlmostNever => 'Fast nie';
-
-  @override
-  String get healthPss10OptionSometimes => 'Manchmal';
-
-  @override
-  String get healthPss10OptionFairlyOften => 'Ziemlich oft';
-
-  @override
-  String get healthPss10OptionVeryOften => 'Sehr oft';
-
-  @override
-  String get healthPss10Question1 =>
-      'Wie oft warst du im letzten Monat aufgebracht, weil etwas Unerwartetes passiert ist?';
-
-  @override
-  String get healthPss10Question2 =>
-      'Wie oft hattest du im letzten Monat das Gefühl, die wichtigen Dinge in deinem Leben nicht kontrollieren zu können?';
-
-  @override
-  String get healthPss10Question3 =>
-      'Wie oft hast du dich im letzten Monat nervös und gestresst gefühlt?';
-
-  @override
-  String get healthPss10Question4 =>
-      'Wie oft hattest du im letzten Monat Vertrauen in deine Fähigkeit, deine persönlichen Probleme zu bewältigen?';
-
-  @override
-  String get healthPss10Question5 =>
-      'Wie oft hattest du im letzten Monat das Gefühl, dass die Dinge nach deinen Vorstellungen liefen?';
-
-  @override
-  String get healthPss10Question6 =>
-      'Wie oft hast du im letzten Monat festgestellt, dass du nicht alle anstehenden Aufgaben bewältigen konntest?';
-
-  @override
-  String get healthPss10Question7 =>
-      'Wie oft konntest du im letzten Monat Ärgernisse in deinem Leben unter Kontrolle halten?';
-
-  @override
-  String get healthPss10Question8 =>
-      'Wie oft hattest du im letzten Monat das Gefühl, die Dinge im Griff zu haben?';
-
-  @override
-  String get healthPss10Question9 =>
-      'Wie oft hast du dich im letzten Monat über Dinge geärgert, die außerhalb deiner Kontrolle lagen?';
-
-  @override
-  String get healthPss10Question10 =>
-      'Wie oft hattest du im letzten Monat das Gefühl, dass sich Schwierigkeiten so hoch auftürmten, dass du sie nicht überwinden konntest?';
 
   @override
   String get healthTimelineMilestonesHeading => 'Gesundheitsmeilensteine';

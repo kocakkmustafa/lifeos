@@ -2431,12 +2431,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get healthStressAnalyticsMenuSub => 'NASA-TLX, frequência';
 
   @override
-  String get healthPss10Menu => 'Escala PSS-10';
-
-  @override
-  String get healthPss10MenuSub => '10 perguntas · estresse percebido';
-
-  @override
   String get healthIntegrationsMenu => 'Integrações de saúde';
 
   @override
@@ -9093,29 +9087,9 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get healthStressPss10InterpretLow => 'Baixo estresse percebido';
-
-  @override
-  String get healthStressPss10InterpretModerate =>
-      'Estresse percebido moderado';
-
-  @override
-  String get healthStressPss10InterpretHigh => 'Alto estresse percebido';
-
-  @override
   String healthStressPss10Completed(String date) {
     return 'Concluída em: $date';
   }
-
-  @override
-  String get healthStressPss10NotTaken =>
-      'Nenhum questionário PSS-10 registrado ainda. Você pode usá-lo para acompanhar o estresse percebido ao longo do tempo.';
-
-  @override
-  String get healthStressPss10Retake => 'Refazer PSS-10';
-
-  @override
-  String get healthStressPss10Take => 'Responder PSS-10';
 
   @override
   String get healthStressPss10Citation =>
@@ -9175,100 +9149,12 @@ class AppLocalizationsPt extends AppLocalizations {
       'Correlação não implica causalidade. Estes são apenas padrões observacionais.';
 
   @override
-  String get healthPss10ResultTitle => 'Sua pontuação PSS-10';
-
-  @override
-  String get healthPss10InterpretLow => 'Baixo estresse percebido';
-
-  @override
-  String get healthPss10InterpretModerate => 'Estresse percebido moderado';
-
-  @override
-  String get healthPss10InterpretHigh => 'Alto estresse percebido';
-
-  @override
   String get healthPss10ResultDisclaimer =>
       'Esta pontuação reflete seu estresse percebido no último mês. Não é um diagnóstico clínico. Se você estiver enfrentando estresse significativo, considere conversar com um profissional de saúde.';
 
   @override
-  String get healthPss10Done => 'Concluído';
-
-  @override
   String get healthPss10Reference =>
       'Referência: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
-
-  @override
-  String get healthPss10Heading => 'Escala de Estresse Percebido (PSS-10)';
-
-  @override
-  String get healthPss10Instructions =>
-      'Para cada pergunta, selecione com que frequência você se sentiu ou pensou de determinada forma no último mês.';
-
-  @override
-  String get healthPss10ReverseScored => '(pontuação invertida)';
-
-  @override
-  String get healthPss10Submit => 'Enviar';
-
-  @override
-  String healthPss10AnsweredCount(int count) {
-    return '$count/10 respondidas';
-  }
-
-  @override
-  String get healthPss10OptionNever => 'Nunca';
-
-  @override
-  String get healthPss10OptionAlmostNever => 'Quase nunca';
-
-  @override
-  String get healthPss10OptionSometimes => 'Às vezes';
-
-  @override
-  String get healthPss10OptionFairlyOften => 'Com certa frequência';
-
-  @override
-  String get healthPss10OptionVeryOften => 'Com muita frequência';
-
-  @override
-  String get healthPss10Question1 =>
-      'No último mês, com que frequência você ficou chateado por algo que aconteceu inesperadamente?';
-
-  @override
-  String get healthPss10Question2 =>
-      'No último mês, com que frequência você sentiu que não conseguia controlar as coisas importantes da sua vida?';
-
-  @override
-  String get healthPss10Question3 =>
-      'No último mês, com que frequência você se sentiu nervoso e estressado?';
-
-  @override
-  String get healthPss10Question4 =>
-      'No último mês, com que frequência você se sentiu confiante na sua capacidade de lidar com seus problemas pessoais?';
-
-  @override
-  String get healthPss10Question5 =>
-      'No último mês, com que frequência você sentiu que as coisas estavam dando certo para você?';
-
-  @override
-  String get healthPss10Question6 =>
-      'No último mês, com que frequência você percebeu que não conseguia dar conta de tudo o que tinha de fazer?';
-
-  @override
-  String get healthPss10Question7 =>
-      'No último mês, com que frequência você conseguiu controlar as irritações da sua vida?';
-
-  @override
-  String get healthPss10Question8 =>
-      'No último mês, com que frequência você sentiu que estava no controle das coisas?';
-
-  @override
-  String get healthPss10Question9 =>
-      'No último mês, com que frequência você ficou irritado por coisas que estavam fora do seu controle?';
-
-  @override
-  String get healthPss10Question10 =>
-      'No último mês, com que frequência você sentiu que as dificuldades se acumulavam tanto que não conseguia superá-las?';
 
   @override
   String get healthTimelineMilestonesHeading => 'Marcos de saúde';
@@ -15105,12 +14991,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get healthStressAnalyticsMenuSub => 'NASA-TLX, frequência';
 
   @override
-  String get healthPss10Menu => 'Escala PSS-10';
-
-  @override
-  String get healthPss10MenuSub => '10 perguntas · estresse percebido';
-
-  @override
   String get healthIntegrationsMenu => 'Integrações de saúde';
 
   @override
@@ -21767,29 +21647,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   }
 
   @override
-  String get healthStressPss10InterpretLow => 'Baixo estresse percebido';
-
-  @override
-  String get healthStressPss10InterpretModerate =>
-      'Estresse percebido moderado';
-
-  @override
-  String get healthStressPss10InterpretHigh => 'Alto estresse percebido';
-
-  @override
   String healthStressPss10Completed(String date) {
     return 'Concluída em: $date';
   }
-
-  @override
-  String get healthStressPss10NotTaken =>
-      'Nenhum questionário PSS-10 registrado ainda. Você pode usá-lo para acompanhar o estresse percebido ao longo do tempo.';
-
-  @override
-  String get healthStressPss10Retake => 'Refazer PSS-10';
-
-  @override
-  String get healthStressPss10Take => 'Responder PSS-10';
 
   @override
   String get healthStressPss10Citation =>
@@ -21849,100 +21709,12 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'Correlação não implica causalidade. Estes são apenas padrões observacionais.';
 
   @override
-  String get healthPss10ResultTitle => 'Sua pontuação PSS-10';
-
-  @override
-  String get healthPss10InterpretLow => 'Baixo estresse percebido';
-
-  @override
-  String get healthPss10InterpretModerate => 'Estresse percebido moderado';
-
-  @override
-  String get healthPss10InterpretHigh => 'Alto estresse percebido';
-
-  @override
   String get healthPss10ResultDisclaimer =>
       'Esta pontuação reflete seu estresse percebido no último mês. Não é um diagnóstico clínico. Se você estiver enfrentando estresse significativo, considere conversar com um profissional de saúde.';
 
   @override
-  String get healthPss10Done => 'Concluído';
-
-  @override
   String get healthPss10Reference =>
       'Referência: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
-
-  @override
-  String get healthPss10Heading => 'Escala de Estresse Percebido (PSS-10)';
-
-  @override
-  String get healthPss10Instructions =>
-      'Para cada pergunta, selecione com que frequência você se sentiu ou pensou de determinada forma no último mês.';
-
-  @override
-  String get healthPss10ReverseScored => '(pontuação invertida)';
-
-  @override
-  String get healthPss10Submit => 'Enviar';
-
-  @override
-  String healthPss10AnsweredCount(int count) {
-    return '$count/10 respondidas';
-  }
-
-  @override
-  String get healthPss10OptionNever => 'Nunca';
-
-  @override
-  String get healthPss10OptionAlmostNever => 'Quase nunca';
-
-  @override
-  String get healthPss10OptionSometimes => 'Às vezes';
-
-  @override
-  String get healthPss10OptionFairlyOften => 'Com certa frequência';
-
-  @override
-  String get healthPss10OptionVeryOften => 'Com muita frequência';
-
-  @override
-  String get healthPss10Question1 =>
-      'No último mês, com que frequência você ficou chateado por algo que aconteceu inesperadamente?';
-
-  @override
-  String get healthPss10Question2 =>
-      'No último mês, com que frequência você sentiu que não conseguia controlar as coisas importantes da sua vida?';
-
-  @override
-  String get healthPss10Question3 =>
-      'No último mês, com que frequência você se sentiu nervoso e estressado?';
-
-  @override
-  String get healthPss10Question4 =>
-      'No último mês, com que frequência você se sentiu confiante na sua capacidade de lidar com seus problemas pessoais?';
-
-  @override
-  String get healthPss10Question5 =>
-      'No último mês, com que frequência você sentiu que as coisas estavam dando certo para você?';
-
-  @override
-  String get healthPss10Question6 =>
-      'No último mês, com que frequência você percebeu que não conseguia dar conta de tudo o que tinha de fazer?';
-
-  @override
-  String get healthPss10Question7 =>
-      'No último mês, com que frequência você conseguiu controlar as irritações da sua vida?';
-
-  @override
-  String get healthPss10Question8 =>
-      'No último mês, com que frequência você sentiu que estava no controle das coisas?';
-
-  @override
-  String get healthPss10Question9 =>
-      'No último mês, com que frequência você ficou irritado por coisas que estavam fora do seu controle?';
-
-  @override
-  String get healthPss10Question10 =>
-      'No último mês, com que frequência você sentiu que as dificuldades se acumulavam tanto que não conseguia superá-las?';
 
   @override
   String get healthTimelineMilestonesHeading => 'Marcos de saúde';

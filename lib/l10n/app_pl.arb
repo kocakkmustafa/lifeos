@@ -1359,13 +1359,6 @@
       }
     }
   },
-  "@healthPss10AnsweredCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "@trackersTypeNumericWithUnit": {
     "placeholders": {
       "unit": {
@@ -2783,8 +2776,6 @@
   "healthRecoveryMenuSub": "HRV, sen, obciążenie stresem",
   "healthStressAnalyticsMenu": "Analiza stresu",
   "healthStressAnalyticsMenuSub": "NASA-TLX, częstotliwość",
-  "healthPss10Menu": "Skala PSS-10",
-  "healthPss10MenuSub": "10 pytań · odczuwany stres",
   "healthIntegrationsMenu": "Integracje zdrowotne",
   "healthIntegrationsMenuSub": "Apple Health / Watch / Fit",
   "healthAnalyticsMenuSub": "Korelacje, sprawność i informacje o niedoborach",
@@ -4759,13 +4750,7 @@
   "healthStressLogTooltip": "Zapisz dane stresu",
   "healthStressPss10Title": "Kwestionariusz odczuwanego stresu PSS-10",
   "healthStressPss10LatestScore": "Ostatni wynik: {score}/40",
-  "healthStressPss10InterpretLow": "Niski odczuwany stres",
-  "healthStressPss10InterpretModerate": "Umiarkowany odczuwany stres",
-  "healthStressPss10InterpretHigh": "Wysoki odczuwany stres",
   "healthStressPss10Completed": "Ukończono: {date}",
-  "healthStressPss10NotTaken": "Nie zapisano jeszcze kwestionariusza PSS-10. Możesz go używać do śledzenia odczuwanego stresu w czasie.",
-  "healthStressPss10Retake": "Wypełnij PSS-10 ponownie",
-  "healthStressPss10Take": "Wypełnij PSS-10",
   "healthStressPss10Citation": "PSS-10 mierzy odczuwany stres na podstawie samoopisu. Nie służy do diagnozy ani nie wyznacza progów punktowych.",
   "healthStressDailyLogTitle": "Dzienny zapis stresu",
   "healthStressDailySummary": "W tym tygodniu: liczba wpisów {count}, {average}",
@@ -4781,33 +4766,8 @@
   "healthStressCorrelationTitle": "Spostrzeżenia o korelacjach",
   "healthStressCorrelationEmpty": "Korelacje stresu, snu i HRV pojawią się tutaj, gdy zbierze się wystarczająca ilość danych.",
   "healthStressCorrelationNote": "Korelacja nie oznacza przyczynowości. To wyłącznie zaobserwowane wzorce.",
-  "healthPss10ResultTitle": "Twój wynik PSS-10",
-  "healthPss10InterpretLow": "Niski odczuwany stres",
-  "healthPss10InterpretModerate": "Umiarkowany odczuwany stres",
-  "healthPss10InterpretHigh": "Wysoki odczuwany stres",
   "healthPss10ResultDisclaimer": "Ten wynik odzwierciedla odczuwany stres z ostatniego miesiąca. Nie jest diagnozą kliniczną. Jeśli doświadczasz znacznego stresu, rozważ rozmowę ze specjalistą medycznym.",
-  "healthPss10Done": "Gotowe",
   "healthPss10Reference": "Źródło: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.",
-  "healthPss10Heading": "Skala Odczuwanego Stresu (PSS-10)",
-  "healthPss10Instructions": "Przy każdym pytaniu wybierz, jak często w ostatnim miesiącu występowało dane odczucie lub myśl.",
-  "healthPss10ReverseScored": "(odwrócona punktacja)",
-  "healthPss10Submit": "Zatwierdź",
-  "healthPss10AnsweredCount": "Udzielone odpowiedzi: {count}/10",
-  "healthPss10OptionNever": "Nigdy",
-  "healthPss10OptionAlmostNever": "Prawie nigdy",
-  "healthPss10OptionSometimes": "Czasami",
-  "healthPss10OptionFairlyOften": "Dość często",
-  "healthPss10OptionVeryOften": "Bardzo często",
-  "healthPss10Question1": "Jak często w ostatnim miesiącu zdarzało Ci się odczuwać zdenerwowanie z powodu czegoś niespodziewanego?",
-  "healthPss10Question2": "Jak często w ostatnim miesiącu pojawiało się poczucie braku kontroli nad ważnymi sprawami w Twoim życiu?",
-  "healthPss10Question3": "Jak często w ostatnim miesiącu zdarzało Ci się czuć napięcie i stres?",
-  "healthPss10Question4": "Jak często w ostatnim miesiącu pojawiała się pewność, że potrafisz poradzić sobie z osobistymi problemami?",
-  "healthPss10Question5": "Jak często w ostatnim miesiącu pojawiało się poczucie, że sprawy układają się po Twojej myśli?",
-  "healthPss10Question6": "Jak często w ostatnim miesiącu zdarzało Ci się czuć, że nie radzisz sobie ze wszystkimi rzeczami, które musisz zrobić?",
-  "healthPss10Question7": "Jak często w ostatnim miesiącu udawało Ci się panować nad rozdrażnieniem w swoim życiu?",
-  "healthPss10Question8": "Jak często w ostatnim miesiącu pojawiało się poczucie panowania nad sytuacją?",
-  "healthPss10Question9": "Jak często w ostatnim miesiącu zdarzało Ci się złościć z powodu rzeczy, nad którymi nie masz kontroli?",
-  "healthPss10Question10": "Jak często w ostatnim miesiącu pojawiało się poczucie, że trudności narastają tak bardzo, że nie potrafisz ich pokonać?",
   "healthTimelineMilestonesHeading": "Kamienie milowe zdrowia",
   "healthTimelineEmpty": "Nie ma jeszcze kamieni milowych. Kontynuuj śledzenie, aby tworzyć oś czasu zdrowia.",
   "healthTimelineLoadError": "Błąd wczytywania osi czasu",

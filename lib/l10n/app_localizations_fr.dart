@@ -2438,12 +2438,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get healthStressAnalyticsMenuSub => 'NASA-TLX, fréquence';
 
   @override
-  String get healthPss10Menu => 'Échelle PSS-10';
-
-  @override
-  String get healthPss10MenuSub => '10 questions · stress perçu';
-
-  @override
   String get healthIntegrationsMenu => 'Intégrations de santé';
 
   @override
@@ -9130,28 +9124,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get healthStressPss10InterpretLow => 'Stress perçu faible';
-
-  @override
-  String get healthStressPss10InterpretModerate => 'Stress perçu modéré';
-
-  @override
-  String get healthStressPss10InterpretHigh => 'Stress perçu élevé';
-
-  @override
   String healthStressPss10Completed(String date) {
     return 'Terminé le : $date';
   }
-
-  @override
-  String get healthStressPss10NotTaken =>
-      'Aucun questionnaire PSS-10 n’a encore été enregistré. Vous pouvez l’utiliser pour suivre votre stress perçu dans le temps.';
-
-  @override
-  String get healthStressPss10Retake => 'Repasser le PSS-10';
-
-  @override
-  String get healthStressPss10Take => 'Passer le PSS-10';
 
   @override
   String get healthStressPss10Citation =>
@@ -9211,100 +9186,12 @@ class AppLocalizationsFr extends AppLocalizations {
       'Une corrélation n’implique pas de causalité. Il s’agit uniquement de tendances observées.';
 
   @override
-  String get healthPss10ResultTitle => 'Votre score PSS-10';
-
-  @override
-  String get healthPss10InterpretLow => 'Stress perçu faible';
-
-  @override
-  String get healthPss10InterpretModerate => 'Stress perçu modéré';
-
-  @override
-  String get healthPss10InterpretHigh => 'Stress perçu élevé';
-
-  @override
   String get healthPss10ResultDisclaimer =>
       'Ce score reflète votre stress perçu au cours du mois écoulé. Il ne constitue pas un diagnostic clinique. Si vous ressentez un stress important, envisagez d’en parler à un professionnel de santé.';
 
   @override
-  String get healthPss10Done => 'Terminé';
-
-  @override
   String get healthPss10Reference =>
       'Référence : Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
-
-  @override
-  String get healthPss10Heading => 'Échelle de stress perçu (PSS-10)';
-
-  @override
-  String get healthPss10Instructions =>
-      'Pour chaque question, indiquez à quelle fréquence vous avez ressenti ou pensé cela au cours du mois écoulé.';
-
-  @override
-  String get healthPss10ReverseScored => '(score inversé)';
-
-  @override
-  String get healthPss10Submit => 'Valider';
-
-  @override
-  String healthPss10AnsweredCount(int count) {
-    return '$count/10 réponses';
-  }
-
-  @override
-  String get healthPss10OptionNever => 'Jamais';
-
-  @override
-  String get healthPss10OptionAlmostNever => 'Presque jamais';
-
-  @override
-  String get healthPss10OptionSometimes => 'Parfois';
-
-  @override
-  String get healthPss10OptionFairlyOften => 'Assez souvent';
-
-  @override
-  String get healthPss10OptionVeryOften => 'Très souvent';
-
-  @override
-  String get healthPss10Question1 =>
-      'Au cours du mois écoulé, à quelle fréquence avez-vous été contrarié par un événement inattendu ?';
-
-  @override
-  String get healthPss10Question2 =>
-      'Au cours du mois écoulé, à quelle fréquence avez-vous eu le sentiment de ne pas pouvoir maîtriser les choses importantes de votre vie ?';
-
-  @override
-  String get healthPss10Question3 =>
-      'Au cours du mois écoulé, à quelle fréquence vous êtes-vous senti nerveux et stressé ?';
-
-  @override
-  String get healthPss10Question4 =>
-      'Au cours du mois écoulé, à quelle fréquence avez-vous eu confiance en votre capacité à gérer vos problèmes personnels ?';
-
-  @override
-  String get healthPss10Question5 =>
-      'Au cours du mois écoulé, à quelle fréquence avez-vous eu le sentiment que les choses allaient dans votre sens ?';
-
-  @override
-  String get healthPss10Question6 =>
-      'Au cours du mois écoulé, à quelle fréquence avez-vous trouvé que vous ne pouviez pas faire face à tout ce que vous aviez à faire ?';
-
-  @override
-  String get healthPss10Question7 =>
-      'Au cours du mois écoulé, à quelle fréquence avez-vous pu maîtriser les contrariétés de votre vie ?';
-
-  @override
-  String get healthPss10Question8 =>
-      'Au cours du mois écoulé, à quelle fréquence avez-vous eu le sentiment de bien maîtriser la situation ?';
-
-  @override
-  String get healthPss10Question9 =>
-      'Au cours du mois écoulé, à quelle fréquence avez-vous été en colère à cause de choses qui échappaient à votre contrôle ?';
-
-  @override
-  String get healthPss10Question10 =>
-      'Au cours du mois écoulé, à quelle fréquence avez-vous eu le sentiment que les difficultés s’accumulaient au point de ne pas pouvoir les surmonter ?';
 
   @override
   String get healthTimelineMilestonesHeading => 'Étapes importantes de santé';

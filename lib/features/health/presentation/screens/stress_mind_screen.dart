@@ -2,22 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
-import 'package:lifeos/features/health/presentation/pss10_collection_policy.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
 import 'package:lifeos/features/health/providers/health_viewmodels_provider.dart';
 import 'package:lifeos/features/health/presentation/widgets/shared/glass_health_card.dart';
 
 /// Stress & Mind Center detail screen.
-/// Shows PSS-10 questionnaire, daily stress log, breathwork tracking,
-/// and correlation insights.
+/// Shows an existing PSS-10 result (collection removed), daily stress log,
+/// breathwork tracking, and correlation insights.
 class StressMindScreen extends ConsumerWidget {
   const StressMindScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final collectionEnabled = ref.watch(pss10CollectionEnabledProvider);
     final vm = ref.watch(stressAnalyticsVMProvider);
     final moodAsync = ref.watch(moodRecordsProvider);
 
@@ -92,42 +90,15 @@ class StressMindScreen extends ConsumerWidget {
                         fontSize: 10,
                       ),
                     ),
-                  ] else
-                    Text(
-                      collectionEnabled
-                          ? l10n.healthStressPss10NotTaken
-                          : l10n.healthPss10CollectionPaused,
-                      style: TextStyle(
-                        color: LifePalette.of(context).inkSecondary,
-                        fontSize: 12,
-                      ),
-                    ),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      onPressed: collectionEnabled
-                          ? () => _navigateToPSS10(context)
-                          : null,
-                      icon: const Icon(Icons.edit_note, size: 18),
-                      label: Text(
-                        vm.pss10 != null
-                            ? l10n.healthStressPss10Retake
-                            : l10n.healthStressPss10Take,
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: LifePalette.of(context).accentSoft,
-                        foregroundColor: LifePalette.of(context).accent,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
+                  ],
+                  if (vm.pss10 != null) const SizedBox(height: 6),
+                  Text(
+                    l10n.healthPss10CollectionPaused,
+                    style: TextStyle(
+                      color: LifePalette.of(context).inkSecondary,
+                      fontSize: 12,
                     ),
                   ),
-                  if (!collectionEnabled && vm.pss10 != null) ...[
-                    const SizedBox(height: 6),
-                    Text(l10n.healthPss10CollectionPaused),
-                  ],
                   const SizedBox(height: 6),
                   Text(
                     l10n.healthStressPss10Citation,
@@ -330,10 +301,6 @@ class StressMindScreen extends ConsumerWidget {
         ),
       ),
     );
-  }
-
-  void _navigateToPSS10(BuildContext context) {
-    context.push('/health/pss10');
   }
 }
 

@@ -1020,8 +1020,6 @@
   "healthRecoveryMenuSub": "HRV, uyku, stres yükü",
   "healthStressAnalyticsMenu": "Stres analitiği",
   "healthStressAnalyticsMenuSub": "NASA-TLX, frekans",
-  "healthPss10Menu": "PSS-10 ölçeği",
-  "healthPss10MenuSub": "10 soru · algılanan stres",
   "healthIntegrationsMenu": "Sağlık entegrasyonları",
   "healthIntegrationsMenuSub": "Apple Health / Watch / Fit",
   "healthAnalyticsMenuSub": "Korelasyon, performans ve eksiklik içgörüleri",
@@ -3923,9 +3921,6 @@
       }
     }
   },
-  "healthStressPss10InterpretLow": "Düşük algılanan stres",
-  "healthStressPss10InterpretModerate": "Orta algılanan stres",
-  "healthStressPss10InterpretHigh": "Yüksek algılanan stres",
   "healthStressPss10Completed": "Tamamlandı: {date}",
   "@healthStressPss10Completed": {
     "placeholders": {
@@ -3934,9 +3929,6 @@
       }
     }
   },
-  "healthStressPss10NotTaken": "Henüz bir PSS-10 anketi kaydedilmedi. Algılanan stresinizin zaman içindeki değişimini izlemek için kullanabilirsiniz.",
-  "healthStressPss10Retake": "PSS-10'u Tekrar Yap",
-  "healthStressPss10Take": "PSS-10'u Yap",
   "healthStressPss10Citation": "PSS-10, kişinin bildirdiği algılanan stresi ölçer. Tanı veya puan eşikleri sunmaz.",
   "healthStressDailyLogTitle": "Günlük Stres Kaydı",
   "healthStressDailySummary": "Bu hafta: {count} kayıt, {average}",
@@ -3976,40 +3968,8 @@
   "healthStressCorrelationTitle": "Korelasyon İçgörüleri",
   "healthStressCorrelationEmpty": "Yeterli veri olduğunda Stres / Uyku / HRV korelasyonları burada görünecek.",
   "healthStressCorrelationNote": "Korelasyon nedensellik anlamına gelmez. Bunlar yalnızca gözlemsel örüntülerdir.",
-  "healthPss10ResultTitle": "PSS-10 Puanın",
-  "healthPss10InterpretLow": "Düşük algılanan stres",
-  "healthPss10InterpretModerate": "Orta algılanan stres",
-  "healthPss10InterpretHigh": "Yüksek algılanan stres",
   "healthPss10ResultDisclaimer": "Bu puan geçen aydaki algılanan stresini yansıtır. Klinik bir tanı değildir. Belirgin stres yaşıyorsan bir sağlık uzmanına başvurmayı düşün.",
-  "healthPss10Done": "Tamam",
   "healthPss10Reference": "Kaynak: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.",
-  "healthPss10Heading": "Algılanan Stres Ölçeği (PSS-10)",
-  "healthPss10Instructions": "Her soru için, son bir ayda ne sıklıkla belirli bir şekilde hissettiğini veya düşündüğünü seç.",
-  "healthPss10ReverseScored": "(ters puanlanır)",
-  "healthPss10Submit": "Gönder",
-  "healthPss10AnsweredCount": "{count}/10 Yanıtlandı",
-  "@healthPss10AnsweredCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "healthPss10OptionNever": "Hiçbir zaman",
-  "healthPss10OptionAlmostNever": "Neredeyse hiç",
-  "healthPss10OptionSometimes": "Bazen",
-  "healthPss10OptionFairlyOften": "Oldukça sık",
-  "healthPss10OptionVeryOften": "Çok sık",
-  "healthPss10Question1": "Son bir ayda, beklenmedik bir olay yüzünden ne sıklıkla üzüldün?",
-  "healthPss10Question2": "Son bir ayda, hayatındaki önemli şeyleri kontrol edemediğini ne sıklıkla hissettin?",
-  "healthPss10Question3": "Son bir ayda, ne sıklıkla gergin ve stresli hissettin?",
-  "healthPss10Question4": "Son bir ayda, kişisel sorunlarınla başa çıkma yeteneğine ne sıklıkla güvendin?",
-  "healthPss10Question5": "Son bir ayda, işlerin yolunda gittiğini ne sıklıkla hissettin?",
-  "healthPss10Question6": "Son bir ayda, yapman gereken her şeyle başa çıkamadığını ne sıklıkla fark ettin?",
-  "healthPss10Question7": "Son bir ayda, hayatındaki sinirlilikleri ne sıklıkla kontrol edebildin?",
-  "healthPss10Question8": "Son bir ayda, işlerin üstesinden geldiğini ne sıklıkla hissettin?",
-  "healthPss10Question9": "Son bir ayda, kontrolün dışındaki şeyler yüzünden ne sıklıkla öfkelendin?",
-  "healthPss10Question10": "Son bir ayda, zorlukların üstesinden gelemeyeceğin kadar biriktiğini ne sıklıkla hissettin?",
   "healthTimelineMilestonesHeading": "Sağlık Kilometre Taşları",
   "healthTimelineEmpty": "Henüz kilometre taşı yok. Sağlık zaman çizelgeni oluşturmak için takibe devam et.",
   "healthTimelineLoadError": "Zaman çizelgesi yüklenemedi",

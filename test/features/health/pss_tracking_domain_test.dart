@@ -54,24 +54,9 @@ void main() {
     },
   );
 
-  test('ten questions, five response labels and reverse indexes remain intact', () {
-    expect(PSS10Questions.items, hasLength(10));
-    expect(PSS10Questions.options, [
-      'Never',
-      'Almost Never',
-      'Sometimes',
-      'Fairly Often',
-      'Very Often',
-    ]);
+  test('scoring metadata remains while no item wording is shipped', () {
+    expect(PSS10Questions.itemCount, 10);
     expect(PSS10Questions.reverseIndices, {3, 4, 6, 7});
-    expect(
-      PSS10Questions.items.first,
-      'In the last month, how often have you been upset because of something that happened unexpectedly?',
-    );
-    expect(
-      PSS10Questions.items.last,
-      'In the last month, how often have you felt difficulties were piling up so high that you could not overcome them?',
-    );
   });
 
   for (final total in [0, 13, 14, 26, 27, 40]) {

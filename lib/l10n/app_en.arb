@@ -1026,8 +1026,6 @@
   "healthRecoveryMenuSub": "HRV, sleep, stress load",
   "healthStressAnalyticsMenu": "Stress analytics",
   "healthStressAnalyticsMenuSub": "NASA-TLX, frequency",
-  "healthPss10Menu": "PSS-10 scale",
-  "healthPss10MenuSub": "10 questions · perceived stress",
   "healthIntegrationsMenu": "Health integrations",
   "healthIntegrationsMenuSub": "Apple Health / Watch / Fit",
   "healthAnalyticsMenuSub": "Correlations, performance & deficiency insights",
@@ -4023,9 +4021,6 @@
       }
     }
   },
-  "healthStressPss10InterpretLow": "Low perceived stress",
-  "healthStressPss10InterpretModerate": "Moderate perceived stress",
-  "healthStressPss10InterpretHigh": "High perceived stress",
   "healthStressPss10Completed": "Completed: {date}",
   "@healthStressPss10Completed": {
     "placeholders": {
@@ -4034,9 +4029,6 @@
       }
     }
   },
-  "healthStressPss10NotTaken": "No PSS-10 questionnaire recorded yet. You can use it to track perceived stress over time.",
-  "healthStressPss10Retake": "Retake PSS-10",
-  "healthStressPss10Take": "Take PSS-10",
   "healthStressPss10Citation": "PSS-10 measures self-reported perceived stress. It does not provide a diagnosis or score cutoffs.",
   "healthStressDailyLogTitle": "Daily Stress Log",
   "healthStressDailySummary": "This week: {count} entries, {average}",
@@ -4076,40 +4068,8 @@
   "healthStressCorrelationTitle": "Correlation Insights",
   "healthStressCorrelationEmpty": "Stress vs Sleep vs HRV correlations will appear here when sufficient data is available.",
   "healthStressCorrelationNote": "Correlation does not imply causation. These are observational patterns only.",
-  "healthPss10ResultTitle": "Your PSS-10 Score",
-  "healthPss10InterpretLow": "Low perceived stress",
-  "healthPss10InterpretModerate": "Moderate perceived stress",
-  "healthPss10InterpretHigh": "High perceived stress",
   "healthPss10ResultDisclaimer": "This score reflects your perceived stress over the past month. It is not a clinical diagnosis. If you are experiencing significant stress, consider speaking with a healthcare professional.",
-  "healthPss10Done": "Done",
   "healthPss10Reference": "Reference: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.",
-  "healthPss10Heading": "Perceived Stress Scale (PSS-10)",
-  "healthPss10Instructions": "For each question, select how often you have felt or thought a certain way during the last month.",
-  "healthPss10ReverseScored": "(reverse scored)",
-  "healthPss10Submit": "Submit",
-  "healthPss10AnsweredCount": "{count}/10 Answered",
-  "@healthPss10AnsweredCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "healthPss10OptionNever": "Never",
-  "healthPss10OptionAlmostNever": "Almost Never",
-  "healthPss10OptionSometimes": "Sometimes",
-  "healthPss10OptionFairlyOften": "Fairly Often",
-  "healthPss10OptionVeryOften": "Very Often",
-  "healthPss10Question1": "In the last month, how often have you been upset because of something that happened unexpectedly?",
-  "healthPss10Question2": "In the last month, how often have you felt that you were unable to control the important things in your life?",
-  "healthPss10Question3": "In the last month, how often have you felt nervous and stressed?",
-  "healthPss10Question4": "In the last month, how often have you felt confident about your ability to handle your personal problems?",
-  "healthPss10Question5": "In the last month, how often have you felt that things were going your way?",
-  "healthPss10Question6": "In the last month, how often have you found that you could not cope with all the things that you had to do?",
-  "healthPss10Question7": "In the last month, how often have you been able to control irritations in your life?",
-  "healthPss10Question8": "In the last month, how often have you felt that you were on top of things?",
-  "healthPss10Question9": "In the last month, how often have you been angered because of things that were outside of your control?",
-  "healthPss10Question10": "In the last month, how often have you felt difficulties were piling up so high that you could not overcome them?",
   "healthTimelineMilestonesHeading": "Health Milestones",
   "healthTimelineEmpty": "No milestones yet. Continue tracking to build your health timeline.",
   "healthTimelineLoadError": "Error loading timeline",

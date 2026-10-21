@@ -2400,12 +2400,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get healthStressAnalyticsMenuSub => 'NASA-TLX، والتكرار';
 
   @override
-  String get healthPss10Menu => 'مقياس PSS-10';
-
-  @override
-  String get healthPss10MenuSub => 'عشرة أسئلة · التوتر المُدرَك';
-
-  @override
   String get healthIntegrationsMenu => 'تكاملات الصحة';
 
   @override
@@ -9005,28 +8999,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get healthStressPss10InterpretLow => 'توتر مُدرَك منخفض';
-
-  @override
-  String get healthStressPss10InterpretModerate => 'توتر مُدرَك متوسط';
-
-  @override
-  String get healthStressPss10InterpretHigh => 'توتر مُدرَك مرتفع';
-
-  @override
   String healthStressPss10Completed(String date) {
     return 'اكتمل: $date';
   }
-
-  @override
-  String get healthStressPss10NotTaken =>
-      'لم يُسجَّل أي استبيان PSS-10 بعد. يمكنك استخدامه لتتبّع الضغط النفسي المُدرَك بمرور الوقت.';
-
-  @override
-  String get healthStressPss10Retake => 'إعادة تقييم PSS-10';
-
-  @override
-  String get healthStressPss10Take => 'إجراء PSS-10';
 
   @override
   String get healthStressPss10Citation =>
@@ -9086,100 +9061,12 @@ class AppLocalizationsAr extends AppLocalizations {
       'الارتباط لا يعني السببية. هذه أنماط ملاحَظة فقط.';
 
   @override
-  String get healthPss10ResultTitle => 'درجتك في PSS-10';
-
-  @override
-  String get healthPss10InterpretLow => 'توتر مُدرَك منخفض';
-
-  @override
-  String get healthPss10InterpretModerate => 'توتر مُدرَك متوسط';
-
-  @override
-  String get healthPss10InterpretHigh => 'توتر مُدرَك مرتفع';
-
-  @override
   String get healthPss10ResultDisclaimer =>
       'تعكس هذه الدرجة توترك المُدرَك خلال الشهر الماضي. وهي ليست تشخيصًا سريريًا. إذا كنت تعاني توترًا كبيرًا، ففكّر في التحدث مع مختص في الرعاية الصحية.';
 
   @override
-  String get healthPss10Done => 'تم';
-
-  @override
   String get healthPss10Reference =>
       'المرجع: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
-
-  @override
-  String get healthPss10Heading => 'مقياس التوتر المُدرَك (PSS-10)';
-
-  @override
-  String get healthPss10Instructions =>
-      'لكل سؤال، اختر مدى تكرار شعورك أو تفكيرك بالطريقة المذكورة خلال الشهر الماضي.';
-
-  @override
-  String get healthPss10ReverseScored => '(تصحيح معكوس)';
-
-  @override
-  String get healthPss10Submit => 'إرسال';
-
-  @override
-  String healthPss10AnsweredCount(int count) {
-    return 'تمت الإجابة عن $count/10';
-  }
-
-  @override
-  String get healthPss10OptionNever => 'أبدًا';
-
-  @override
-  String get healthPss10OptionAlmostNever => 'نادرًا جدًا';
-
-  @override
-  String get healthPss10OptionSometimes => 'أحيانًا';
-
-  @override
-  String get healthPss10OptionFairlyOften => 'كثيرًا نسبيًا';
-
-  @override
-  String get healthPss10OptionVeryOften => 'كثيرًا جدًا';
-
-  @override
-  String get healthPss10Question1 =>
-      'خلال الشهر الماضي، كم مرة انزعجت بسبب أمر حدث بصورة غير متوقعة؟';
-
-  @override
-  String get healthPss10Question2 =>
-      'خلال الشهر الماضي، كم مرة شعرت أنك غير قادر على التحكّم في الأمور المهمة في حياتك؟';
-
-  @override
-  String get healthPss10Question3 =>
-      'خلال الشهر الماضي، كم مرة شعرت بالعصبية والتوتر؟';
-
-  @override
-  String get healthPss10Question4 =>
-      'خلال الشهر الماضي، كم مرة شعرت بالثقة في قدرتك على التعامل مع مشكلاتك الشخصية؟';
-
-  @override
-  String get healthPss10Question5 =>
-      'خلال الشهر الماضي، كم مرة شعرت أن الأمور تسير كما تريد؟';
-
-  @override
-  String get healthPss10Question6 =>
-      'خلال الشهر الماضي، كم مرة وجدت أنك لا تستطيع التعامل مع جميع الأمور التي ينبغي عليك القيام بها؟';
-
-  @override
-  String get healthPss10Question7 =>
-      'خلال الشهر الماضي، كم مرة استطعت السيطرة على ما يثير انزعاجك في حياتك؟';
-
-  @override
-  String get healthPss10Question8 =>
-      'خلال الشهر الماضي، كم مرة شعرت أنك مسيطر على الأمور؟';
-
-  @override
-  String get healthPss10Question9 =>
-      'خلال الشهر الماضي، كم مرة غضبت بسبب أمور خارجة عن سيطرتك؟';
-
-  @override
-  String get healthPss10Question10 =>
-      'خلال الشهر الماضي، كم مرة شعرت أن الصعوبات تتراكم إلى حد لا تستطيع التغلب عليها؟';
 
   @override
   String get healthTimelineMilestonesHeading => 'المحطات الصحية';

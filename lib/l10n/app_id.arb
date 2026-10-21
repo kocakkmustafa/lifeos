@@ -1026,8 +1026,6 @@
   "healthRecoveryMenuSub": "HRV, tidur, beban stres",
   "healthStressAnalyticsMenu": "Analitik stres",
   "healthStressAnalyticsMenuSub": "NASA-TLX, frekuensi",
-  "healthPss10Menu": "Skala PSS-10",
-  "healthPss10MenuSub": "10 pertanyaan · stres yang dirasakan",
   "healthIntegrationsMenu": "Integrasi kesehatan",
   "healthIntegrationsMenuSub": "Apple Health / Watch / Fit",
   "healthAnalyticsMenuSub": "Korelasi, wawasan kinerja & kekurangan",
@@ -4023,9 +4021,6 @@
       }
     }
   },
-  "healthStressPss10InterpretLow": "Stres yang dirasakan rendah",
-  "healthStressPss10InterpretModerate": "Stres yang dirasakan sedang",
-  "healthStressPss10InterpretHigh": "Stres yang dirasakan tinggi",
   "healthStressPss10Completed": "Diselesaikan: {date}",
   "@healthStressPss10Completed": {
     "placeholders": {
@@ -4034,9 +4029,6 @@
       }
     }
   },
-  "healthStressPss10NotTaken": "Belum ada kuesioner PSS-10 tercatat. Anda dapat menggunakannya untuk melacak stres yang dirasakan dari waktu ke waktu.",
-  "healthStressPss10Retake": "Ulangi PSS-10",
-  "healthStressPss10Take": "Isi PSS-10",
   "healthStressPss10Citation": "PSS-10 mengukur stres yang dirasakan berdasarkan laporan diri. Ini tidak memberikan diagnosis atau batas skor.",
   "healthStressDailyLogTitle": "Catatan Stres Harian",
   "healthStressDailySummary": "Minggu ini: {count} entri, {average}",
@@ -4076,40 +4068,8 @@
   "healthStressCorrelationTitle": "Wawasan Korelasi",
   "healthStressCorrelationEmpty": "Korelasi Stres vs Tidur vs HRV akan muncul di sini saat data cukup tersedia.",
   "healthStressCorrelationNote": "Korelasi tidak menyiratkan sebab akibat. Ini hanya pola pengamatan.",
-  "healthPss10ResultTitle": "Skor PSS-10 Anda",
-  "healthPss10InterpretLow": "Stres yang dirasakan rendah",
-  "healthPss10InterpretModerate": "Stres yang dirasakan sedang",
-  "healthPss10InterpretHigh": "Stres yang dirasakan tinggi",
   "healthPss10ResultDisclaimer": "Skor ini mencerminkan stres yang Anda rasakan selama sebulan terakhir. Ini bukan diagnosis klinis. Jika Anda mengalami stres yang berat, pertimbangkan untuk berbicara dengan tenaga kesehatan.",
-  "healthPss10Done": "Selesai",
   "healthPss10Reference": "Rujukan: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.",
-  "healthPss10Heading": "Skala Stres yang Dirasakan (PSS-10)",
-  "healthPss10Instructions": "Untuk setiap pertanyaan, pilih seberapa sering Anda merasakan atau memikirkan hal tertentu selama sebulan terakhir.",
-  "healthPss10ReverseScored": "(skor dibalik)",
-  "healthPss10Submit": "Kirim",
-  "healthPss10AnsweredCount": "{count}/10 Dijawab",
-  "@healthPss10AnsweredCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "healthPss10OptionNever": "Tidak Pernah",
-  "healthPss10OptionAlmostNever": "Hampir Tidak Pernah",
-  "healthPss10OptionSometimes": "Kadang-kadang",
-  "healthPss10OptionFairlyOften": "Cukup Sering",
-  "healthPss10OptionVeryOften": "Sangat Sering",
-  "healthPss10Question1": "Dalam sebulan terakhir, seberapa sering Anda merasa kesal karena sesuatu yang terjadi secara tak terduga?",
-  "healthPss10Question2": "Dalam sebulan terakhir, seberapa sering Anda merasa tidak mampu mengendalikan hal-hal penting dalam hidup Anda?",
-  "healthPss10Question3": "Dalam sebulan terakhir, seberapa sering Anda merasa gugup dan stres?",
-  "healthPss10Question4": "Dalam sebulan terakhir, seberapa sering Anda merasa yakin akan kemampuan Anda menangani masalah pribadi?",
-  "healthPss10Question5": "Dalam sebulan terakhir, seberapa sering Anda merasa segala sesuatunya berjalan sesuai keinginan Anda?",
-  "healthPss10Question6": "Dalam sebulan terakhir, seberapa sering Anda merasa tidak mampu menangani semua hal yang harus Anda lakukan?",
-  "healthPss10Question7": "Dalam sebulan terakhir, seberapa sering Anda mampu mengendalikan hal-hal yang mengganggu dalam hidup Anda?",
-  "healthPss10Question8": "Dalam sebulan terakhir, seberapa sering Anda merasa menguasai keadaan?",
-  "healthPss10Question9": "Dalam sebulan terakhir, seberapa sering Anda merasa marah karena hal-hal di luar kendali Anda?",
-  "healthPss10Question10": "Dalam sebulan terakhir, seberapa sering Anda merasa kesulitan menumpuk begitu banyak hingga tidak mampu mengatasinya?",
   "healthTimelineMilestonesHeading": "Tonggak Kesehatan",
   "healthTimelineEmpty": "Belum ada tonggak. Terus mencatat untuk membangun linimasa kesehatan Anda.",
   "healthTimelineLoadError": "Kesalahan memuat linimasa",

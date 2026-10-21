@@ -2352,12 +2352,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthStressAnalyticsMenuSub => 'NASA-TLX, 빈도';
 
   @override
-  String get healthPss10Menu => 'PSS-10 척도';
-
-  @override
-  String get healthPss10MenuSub => '10문항 · 지각된 스트레스';
-
-  @override
   String get healthIntegrationsMenu => '건강 서비스 연동';
 
   @override
@@ -8800,28 +8794,9 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get healthStressPss10InterpretLow => '낮은 지각된 스트레스';
-
-  @override
-  String get healthStressPss10InterpretModerate => '중간 수준의 지각된 스트레스';
-
-  @override
-  String get healthStressPss10InterpretHigh => '높은 지각된 스트레스';
-
-  @override
   String healthStressPss10Completed(String date) {
     return '완료일: $date';
   }
-
-  @override
-  String get healthStressPss10NotTaken =>
-      '아직 기록된 PSS-10 설문이 없습니다. 시간이 지남에 따라 느끼는 스트레스의 변화를 기록하는 데 사용할 수 있습니다.';
-
-  @override
-  String get healthStressPss10Retake => 'PSS-10 다시 평가';
-
-  @override
-  String get healthStressPss10Take => 'PSS-10 평가하기';
 
   @override
   String get healthStressPss10Citation =>
@@ -8878,100 +8853,12 @@ class AppLocalizationsKo extends AppLocalizations {
       '상관관계는 인과관계를 뜻하지 않습니다. 관찰된 패턴일 뿐입니다.';
 
   @override
-  String get healthPss10ResultTitle => '나의 PSS-10 점수';
-
-  @override
-  String get healthPss10InterpretLow => '낮은 지각된 스트레스';
-
-  @override
-  String get healthPss10InterpretModerate => '중간 수준의 지각된 스트레스';
-
-  @override
-  String get healthPss10InterpretHigh => '높은 지각된 스트레스';
-
-  @override
   String get healthPss10ResultDisclaimer =>
       '이 점수는 지난 한 달 동안 느낀 스트레스를 반영하며, 임상 진단이 아닙니다. 심한 스트레스를 겪고 있다면 의료 전문가와 상담을 고려하세요.';
 
   @override
-  String get healthPss10Done => '완료';
-
-  @override
   String get healthPss10Reference =>
       '참고: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
-
-  @override
-  String get healthPss10Heading => '지각된 스트레스 척도(PSS-10)';
-
-  @override
-  String get healthPss10Instructions =>
-      '각 문항에서 지난 한 달 동안 해당 감정이나 생각을 얼마나 자주 경험했는지 선택하세요.';
-
-  @override
-  String get healthPss10ReverseScored => '(역채점)';
-
-  @override
-  String get healthPss10Submit => '제출';
-
-  @override
-  String healthPss10AnsweredCount(int count) {
-    return '$count/10개 응답';
-  }
-
-  @override
-  String get healthPss10OptionNever => '전혀 없음';
-
-  @override
-  String get healthPss10OptionAlmostNever => '거의 없음';
-
-  @override
-  String get healthPss10OptionSometimes => '가끔';
-
-  @override
-  String get healthPss10OptionFairlyOften => '꽤 자주';
-
-  @override
-  String get healthPss10OptionVeryOften => '매우 자주';
-
-  @override
-  String get healthPss10Question1 =>
-      '지난 한 달 동안, 예상치 못한 일이 생겨 속상했던 적이 얼마나 자주 있었나요?';
-
-  @override
-  String get healthPss10Question2 =>
-      '지난 한 달 동안, 삶의 중요한 일을 통제할 수 없다고 느낀 적이 얼마나 자주 있었나요?';
-
-  @override
-  String get healthPss10Question3 =>
-      '지난 한 달 동안, 긴장하거나 스트레스를 느낀 적이 얼마나 자주 있었나요?';
-
-  @override
-  String get healthPss10Question4 =>
-      '지난 한 달 동안, 개인적인 문제를 해결할 능력에 자신감을 느낀 적이 얼마나 자주 있었나요?';
-
-  @override
-  String get healthPss10Question5 =>
-      '지난 한 달 동안, 일이 뜻대로 풀린다고 느낀 적이 얼마나 자주 있었나요?';
-
-  @override
-  String get healthPss10Question6 =>
-      '지난 한 달 동안, 해야 할 모든 일을 감당할 수 없다고 느낀 적이 얼마나 자주 있었나요?';
-
-  @override
-  String get healthPss10Question7 =>
-      '지난 한 달 동안, 일상에서 짜증 나는 일을 잘 다스릴 수 있었던 적이 얼마나 자주 있었나요?';
-
-  @override
-  String get healthPss10Question8 =>
-      '지난 한 달 동안, 상황을 잘 이끌어 가고 있다고 느낀 적이 얼마나 자주 있었나요?';
-
-  @override
-  String get healthPss10Question9 =>
-      '지난 한 달 동안, 통제할 수 없는 일 때문에 화가 난 적이 얼마나 자주 있었나요?';
-
-  @override
-  String get healthPss10Question10 =>
-      '지난 한 달 동안, 어려움이 너무 많이 쌓여 극복할 수 없다고 느낀 적이 얼마나 자주 있었나요?';
 
   @override
   String get healthTimelineMilestonesHeading => '주요 건강 기록';

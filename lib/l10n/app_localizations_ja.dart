@@ -2346,12 +2346,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get healthStressAnalyticsMenuSub => 'NASA-TLX、頻度';
 
   @override
-  String get healthPss10Menu => 'PSS-10尺度';
-
-  @override
-  String get healthPss10MenuSub => '10項目 · 自覚的ストレス';
-
-  @override
   String get healthIntegrationsMenu => 'ヘルスケア連携';
 
   @override
@@ -8774,28 +8768,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get healthStressPss10InterpretLow => '自覚的ストレスが低い';
-
-  @override
-  String get healthStressPss10InterpretModerate => '自覚的ストレスが中程度';
-
-  @override
-  String get healthStressPss10InterpretHigh => '自覚的ストレスが高い';
-
-  @override
   String healthStressPss10Completed(String date) {
     return '完了日：$date';
   }
-
-  @override
-  String get healthStressPss10NotTaken =>
-      'PSS-10質問票の記録はまだありません。ストレスの感じ方が時間とともにどう変わるかを記録するために使えます。';
-
-  @override
-  String get healthStressPss10Retake => 'PSS-10に再回答';
-
-  @override
-  String get healthStressPss10Take => 'PSS-10に回答';
 
   @override
   String get healthStressPss10Citation =>
@@ -8852,97 +8827,12 @@ class AppLocalizationsJa extends AppLocalizations {
       '相関は因果関係を意味しません。ここに示すのは観察された傾向だけです。';
 
   @override
-  String get healthPss10ResultTitle => 'あなたのPSS-10スコア';
-
-  @override
-  String get healthPss10InterpretLow => '自覚的ストレスが低い';
-
-  @override
-  String get healthPss10InterpretModerate => '自覚的ストレスが中程度';
-
-  @override
-  String get healthPss10InterpretHigh => '自覚的ストレスが高い';
-
-  @override
   String get healthPss10ResultDisclaimer =>
       'このスコアは過去一か月の自覚的ストレスを示し、臨床診断ではありません。強いストレスを感じている場合は、医療専門家への相談をご検討ください。';
 
   @override
-  String get healthPss10Done => '完了';
-
-  @override
   String get healthPss10Reference =>
       '参考文献：Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
-
-  @override
-  String get healthPss10Heading => '自覚的ストレス尺度（PSS-10）';
-
-  @override
-  String get healthPss10Instructions =>
-      '各質問について、過去一か月に、そのように感じたり考えたりした頻度を選んでください。';
-
-  @override
-  String get healthPss10ReverseScored => '（逆転採点）';
-
-  @override
-  String get healthPss10Submit => '送信';
-
-  @override
-  String healthPss10AnsweredCount(int count) {
-    return '$count/10項目に回答済み';
-  }
-
-  @override
-  String get healthPss10OptionNever => 'まったくない';
-
-  @override
-  String get healthPss10OptionAlmostNever => 'ほとんどない';
-
-  @override
-  String get healthPss10OptionSometimes => 'ときどきある';
-
-  @override
-  String get healthPss10OptionFairlyOften => 'よくある';
-
-  @override
-  String get healthPss10OptionVeryOften => '非常によくある';
-
-  @override
-  String get healthPss10Question1 => '過去一か月に、予期せぬ出来事で動揺したことは、どのくらいありましたか？';
-
-  @override
-  String get healthPss10Question2 =>
-      '過去一か月に、人生で大切なことを自分でコントロールできないと感じたことは、どのくらいありましたか？';
-
-  @override
-  String get healthPss10Question3 =>
-      '過去一か月に、神経質になったり、ストレスを感じたりしたことは、どのくらいありましたか？';
-
-  @override
-  String get healthPss10Question4 =>
-      '過去一か月に、自分の問題に対処する力に自信を持てたことは、どのくらいありましたか？';
-
-  @override
-  String get healthPss10Question5 =>
-      '過去一か月に、物事が思いどおりに進んでいると感じたことは、どのくらいありましたか？';
-
-  @override
-  String get healthPss10Question6 =>
-      '過去一か月に、やるべきことすべてに対処できないと感じたことは、どのくらいありましたか？';
-
-  @override
-  String get healthPss10Question7 => '過去一か月に、日々のいら立ちを抑えられたことは、どのくらいありましたか？';
-
-  @override
-  String get healthPss10Question8 => '過去一か月に、物事をうまく扱えていると感じたことは、どのくらいありましたか？';
-
-  @override
-  String get healthPss10Question9 =>
-      '過去一か月に、自分ではコントロールできないことに腹が立ったことは、どのくらいありましたか？';
-
-  @override
-  String get healthPss10Question10 =>
-      '過去一か月に、困難が積み重なりすぎて乗り越えられないと感じたことは、どのくらいありましたか？';
 
   @override
   String get healthTimelineMilestonesHeading => '健康の節目';

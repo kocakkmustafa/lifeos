@@ -1026,8 +1026,6 @@
   "healthRecoveryMenuSub": "HRV, 수면, 스트레스 부하",
   "healthStressAnalyticsMenu": "스트레스 분석",
   "healthStressAnalyticsMenuSub": "NASA-TLX, 빈도",
-  "healthPss10Menu": "PSS-10 척도",
-  "healthPss10MenuSub": "10문항 · 지각된 스트레스",
   "healthIntegrationsMenu": "건강 서비스 연동",
   "healthIntegrationsMenuSub": "Apple Health / Watch / Fit",
   "healthAnalyticsMenuSub": "상관관계, 성과 및 결핍 관련 분석",
@@ -4023,9 +4021,6 @@
       }
     }
   },
-  "healthStressPss10InterpretLow": "낮은 지각된 스트레스",
-  "healthStressPss10InterpretModerate": "중간 수준의 지각된 스트레스",
-  "healthStressPss10InterpretHigh": "높은 지각된 스트레스",
   "healthStressPss10Completed": "완료일: {date}",
   "@healthStressPss10Completed": {
     "placeholders": {
@@ -4034,9 +4029,6 @@
       }
     }
   },
-  "healthStressPss10NotTaken": "아직 기록된 PSS-10 설문이 없습니다. 시간이 지남에 따라 느끼는 스트레스의 변화를 기록하는 데 사용할 수 있습니다.",
-  "healthStressPss10Retake": "PSS-10 다시 평가",
-  "healthStressPss10Take": "PSS-10 평가하기",
   "healthStressPss10Citation": "PSS-10은 스스로 보고한 지각된 스트레스를 측정합니다. 진단이나 점수 기준값을 제공하지 않습니다.",
   "healthStressDailyLogTitle": "일일 스트레스 기록",
   "healthStressDailySummary": "이번 주: 기록 {count}개, {average}",
@@ -4076,40 +4068,8 @@
   "healthStressCorrelationTitle": "상관관계 분석",
   "healthStressCorrelationEmpty": "데이터가 충분히 쌓이면 스트레스, 수면, HRV 사이의 상관관계가 여기에 표시됩니다.",
   "healthStressCorrelationNote": "상관관계는 인과관계를 뜻하지 않습니다. 관찰된 패턴일 뿐입니다.",
-  "healthPss10ResultTitle": "나의 PSS-10 점수",
-  "healthPss10InterpretLow": "낮은 지각된 스트레스",
-  "healthPss10InterpretModerate": "중간 수준의 지각된 스트레스",
-  "healthPss10InterpretHigh": "높은 지각된 스트레스",
   "healthPss10ResultDisclaimer": "이 점수는 지난 한 달 동안 느낀 스트레스를 반영하며, 임상 진단이 아닙니다. 심한 스트레스를 겪고 있다면 의료 전문가와 상담을 고려하세요.",
-  "healthPss10Done": "완료",
   "healthPss10Reference": "참고: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.",
-  "healthPss10Heading": "지각된 스트레스 척도(PSS-10)",
-  "healthPss10Instructions": "각 문항에서 지난 한 달 동안 해당 감정이나 생각을 얼마나 자주 경험했는지 선택하세요.",
-  "healthPss10ReverseScored": "(역채점)",
-  "healthPss10Submit": "제출",
-  "healthPss10AnsweredCount": "{count}/10개 응답",
-  "@healthPss10AnsweredCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "healthPss10OptionNever": "전혀 없음",
-  "healthPss10OptionAlmostNever": "거의 없음",
-  "healthPss10OptionSometimes": "가끔",
-  "healthPss10OptionFairlyOften": "꽤 자주",
-  "healthPss10OptionVeryOften": "매우 자주",
-  "healthPss10Question1": "지난 한 달 동안, 예상치 못한 일이 생겨 속상했던 적이 얼마나 자주 있었나요?",
-  "healthPss10Question2": "지난 한 달 동안, 삶의 중요한 일을 통제할 수 없다고 느낀 적이 얼마나 자주 있었나요?",
-  "healthPss10Question3": "지난 한 달 동안, 긴장하거나 스트레스를 느낀 적이 얼마나 자주 있었나요?",
-  "healthPss10Question4": "지난 한 달 동안, 개인적인 문제를 해결할 능력에 자신감을 느낀 적이 얼마나 자주 있었나요?",
-  "healthPss10Question5": "지난 한 달 동안, 일이 뜻대로 풀린다고 느낀 적이 얼마나 자주 있었나요?",
-  "healthPss10Question6": "지난 한 달 동안, 해야 할 모든 일을 감당할 수 없다고 느낀 적이 얼마나 자주 있었나요?",
-  "healthPss10Question7": "지난 한 달 동안, 일상에서 짜증 나는 일을 잘 다스릴 수 있었던 적이 얼마나 자주 있었나요?",
-  "healthPss10Question8": "지난 한 달 동안, 상황을 잘 이끌어 가고 있다고 느낀 적이 얼마나 자주 있었나요?",
-  "healthPss10Question9": "지난 한 달 동안, 통제할 수 없는 일 때문에 화가 난 적이 얼마나 자주 있었나요?",
-  "healthPss10Question10": "지난 한 달 동안, 어려움이 너무 많이 쌓여 극복할 수 없다고 느낀 적이 얼마나 자주 있었나요?",
   "healthTimelineMilestonesHeading": "주요 건강 기록",
   "healthTimelineEmpty": "아직 주요 기록이 없습니다. 계속 기록하여 건강 타임라인을 만들어 보세요.",
   "healthTimelineLoadError": "타임라인을 불러오는 중 오류가 발생했습니다",
