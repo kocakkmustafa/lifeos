@@ -359,12 +359,18 @@ class HiveService {
         type != FileSystemEntityType.notFound) {
       throw const HiveWipeIncomplete(1);
     }
-    await Hive.close();
+    final progress = _HiveWipeProgress();
+    // A box unregisters and closes its handles before deleting its lock file,
+    // so a failed close (e.g. an undeletable lock) leaves only files behind:
+    // the inventory below retries them and the wipe reports incomplete.
+    await progress.attempt(Hive.close);
     _initialized = false;
     _appHealthLogsBox = null;
     _cipher = null;
-    if (type == FileSystemEntityType.notFound) return;
-    final progress = _HiveWipeProgress();
+    if (type == FileSystemEntityType.notFound) {
+      if (progress.failures != 0) throw HiveWipeIncomplete(progress.failures);
+      return;
+    }
     final files = await root.list(followLinks: false).toList();
     final boxNames = <String>{};
     for (final file in files) {
