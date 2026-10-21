@@ -12677,4 +12677,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get healthPss10CollectionPaused =>
       'Neue PSS-10-Fragebögen sind vorübergehend nicht verfügbar, während die Nutzungsrechte und Sprachfassungen geprüft werden. Vorhandene Einträge bleiben unverändert. Die übrigen Funktionen zur Erfassung von Stress bleiben verfügbar.';
+
+  @override
+  String get financeManualPendingNotice =>
+      'Ein früherer Eintrag ist möglicherweise unvollständig. Setze ihn fort oder wähle „Finanzen · Neue Buchung“, um einen separaten Eintrag zu beginnen.';
+
+  @override
+  String get financeManualResumeButton => 'Eintrag fortsetzen';
 }

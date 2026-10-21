@@ -12551,4 +12551,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get healthPss10CollectionPaused =>
       'New PSS-10 questionnaires are temporarily unavailable while usage permissions and language versions are reviewed. Existing records are unchanged. Other stress tracking remains available.';
+
+  @override
+  String get financeManualPendingNotice =>
+      'An earlier entry may be incomplete. Resume it, or choose “Finance · New transaction” to start a separate entry.';
+
+  @override
+  String get financeManualResumeButton => 'Resume entry';
 }

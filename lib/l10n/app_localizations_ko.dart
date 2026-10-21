@@ -12236,4 +12236,11 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get healthPss10CollectionPaused =>
       '척도의 이용 허락과 언어별 버전을 검토하는 동안 새 PSS-10 설문은 일시적으로 이용할 수 없습니다. 기존 기록은 변경되지 않았습니다. 다른 스트레스 추적 기능은 계속 이용할 수 있습니다.';
+
+  @override
+  String get financeManualPendingNotice =>
+      '이전 기록이 완료되지 않았을 수 있습니다. 해당 기록의 처리를 재개하거나 ‘재정 · 새 거래’를 선택해 별도 기록을 시작하세요.';
+
+  @override
+  String get financeManualResumeButton => '기록 처리 재개';
 }

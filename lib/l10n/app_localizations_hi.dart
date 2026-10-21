@@ -12595,4 +12595,11 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get healthPss10CollectionPaused =>
       'इस्तेमाल की अनुमतियों और अलग-अलग भाषाओं के संस्करणों की समीक्षा के दौरान नई PSS-10 प्रश्नावलियाँ अस्थायी रूप से उपलब्ध नहीं हैं। मौजूदा रिकॉर्ड में कोई बदलाव नहीं हुआ है। तनाव पर नज़र रखने की अन्य सुविधाएँ उपलब्ध हैं।';
+
+  @override
+  String get financeManualPendingNotice =>
+      'पिछली कोई प्रविष्टि अधूरी हो सकती है। उसे आगे बढ़ाएँ या अलग प्रविष्टि शुरू करने के लिए “वित्त · नया लेन-देन” चुनें।';
+
+  @override
+  String get financeManualResumeButton => 'प्रविष्टि आगे बढ़ाएँ';
 }

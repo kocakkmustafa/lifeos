@@ -22482,6 +22482,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New PSS-10 questionnaires are temporarily unavailable while usage permissions and language versions are reviewed. Existing records are unchanged. Other stress tracking remains available.'**
   String get healthPss10CollectionPaused;
+
+  /// Conservative notice for a possibly incomplete manual finance attempt. Does not promise that either write succeeded; a new separate entry is always an explicit user action.
+  ///
+  /// In en, this message translates to:
+  /// **'An earlier entry may be incomplete. Resume it, or choose “Finance · New transaction” to start a separate entry.'**
+  String get financeManualPendingNotice;
+
+  /// Explicitly resume the existing manual finance entry ID. Opening the page must not replay it automatically.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume entry'**
+  String get financeManualResumeButton;
 }
 
 class _AppLocalizationsDelegate

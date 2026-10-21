@@ -12511,4 +12511,11 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get healthPss10CollectionPaused =>
       'Kullanım izinleri ve dil uyarlamaları incelenirken yeni PSS-10 anketleri geçici olarak kullanılamıyor. Mevcut kayıtlar değişmedi. Diğer stres takibi özelliklerini kullanmaya devam edebilirsin.';
+
+  @override
+  String get financeManualPendingNotice =>
+      'Önceki bir kayıt tamamlanmamış olabilir. Bu kayda devam edin veya ayrı bir kayıt başlatmak için “Finans · Yeni işlem” seçeneğini seçin.';
+
+  @override
+  String get financeManualResumeButton => 'Kayda devam et';
 }

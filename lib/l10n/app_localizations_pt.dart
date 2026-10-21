@@ -12665,6 +12665,13 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get healthPss10CollectionPaused =>
       'Novos questionários PSS-10 estão temporariamente indisponíveis enquanto as permissões de uso e as versões em cada idioma são revisadas. Os registros existentes permanecem inalterados. Outras formas de acompanhar o estresse continuam disponíveis.';
+
+  @override
+  String get financeManualPendingNotice =>
+      'Um registro anterior pode estar incompleto. Retome-o ou escolha “Finanças · Nova transação” para iniciar um registro separado.';
+
+  @override
+  String get financeManualResumeButton => 'Retomar registro';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -25328,4 +25335,11 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get healthPss10CollectionPaused =>
       'Novos questionários PSS-10 estão temporariamente indisponíveis enquanto as permissões de uso e as versões em cada idioma são revisadas. Os registros existentes permanecem inalterados. Outras formas de acompanhar o estresse continuam disponíveis.';
+
+  @override
+  String get financeManualPendingNotice =>
+      'Um registro anterior pode estar incompleto. Retome-o ou escolha “Finanças · Nova transação” para iniciar um registro separado.';
+
+  @override
+  String get financeManualResumeButton => 'Retomar registro';
 }

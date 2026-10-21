@@ -12188,4 +12188,11 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get healthPss10CollectionPaused =>
       '尺度の利用許諾と各言語版を確認している間、PSS-10の新しいアンケートは一時的に利用できません。既存の記録に変更はありません。その他のストレス記録機能は引き続き利用できます。';
+
+  @override
+  String get financeManualPendingNotice =>
+      '以前の記録が未完了の可能性があります。その記録の処理を再開するか、「家計 · 新しい取引」を選んで別の記録を開始してください。';
+
+  @override
+  String get financeManualResumeButton => '記録の処理を再開';
 }

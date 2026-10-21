@@ -12680,6 +12680,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get healthPss10CollectionPaused =>
       'Los nuevos cuestionarios PSS-10 no están disponibles temporalmente mientras se revisan los permisos de uso del cuestionario y las versiones en cada idioma. Los registros existentes no han cambiado. El resto del seguimiento del estrés sigue disponible.';
+
+  @override
+  String get financeManualPendingNotice =>
+      'Es posible que un registro anterior esté incompleto. Reanúdalo o elige “Finanzas · Nueva transacción” para iniciar un registro por separado.';
+
+  @override
+  String get financeManualResumeButton => 'Reanudar registro';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -25358,4 +25365,11 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get healthPss10CollectionPaused =>
       'Los nuevos cuestionarios PSS-10 no están disponibles temporalmente mientras se revisan los permisos de uso del cuestionario y las versiones en cada idioma. Los registros existentes no han cambiado. El resto del seguimiento del estrés sigue disponible.';
+
+  @override
+  String get financeManualPendingNotice =>
+      'Es posible que un registro anterior esté incompleto. Reanúdalo o elige “Finanzas · Nueva transacción” para iniciar un registro por separado.';
+
+  @override
+  String get financeManualResumeButton => 'Reanudar registro';
 }

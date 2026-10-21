@@ -12572,4 +12572,11 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get healthPss10CollectionPaused =>
       'الاستبيانات الجديدة لمقياس PSS-10 غير متاحة مؤقتًا ريثما تُراجَع حقوق استخدامه وإصداراته اللغوية. السجلات الحالية لم تتغيّر. وتظل ميزات تتبّع التوتر الأخرى متاحة.';
+
+  @override
+  String get financeManualPendingNotice =>
+      'قد يكون سجل سابق غير مكتمل. استأنفه، أو اختر «المال · معاملة جديدة» لبدء سجل منفصل.';
+
+  @override
+  String get financeManualResumeButton => 'استئناف السجل';
 }

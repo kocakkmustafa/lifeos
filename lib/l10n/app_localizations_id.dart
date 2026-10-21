@@ -12614,4 +12614,11 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get healthPss10CollectionPaused =>
       'Kuesioner PSS-10 baru untuk sementara tidak tersedia selama izin penggunaan kuesioner dan versi bahasanya ditinjau. Catatan yang sudah ada tidak berubah. Pelacakan stres lainnya tetap tersedia.';
+
+  @override
+  String get financeManualPendingNotice =>
+      'Catatan sebelumnya mungkin belum selesai. Lanjutkan catatan itu atau pilih “Keuangan · Transaksi baru” untuk memulai catatan terpisah.';
+
+  @override
+  String get financeManualResumeButton => 'Lanjutkan catatan';
 }

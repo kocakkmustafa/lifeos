@@ -12062,6 +12062,13 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get healthPss10CollectionPaused =>
       '在审核量表使用许可和语言版本期间，暂不提供新的 PSS-10 问卷。现有记录保持不变。其他压力跟踪功能仍可使用。';
+
+  @override
+  String get financeManualPendingNotice =>
+      '之前的一条记录可能尚未完成。请继续处理该记录，或选择“财务 · 新交易”开始另一条独立记录。';
+
+  @override
+  String get financeManualResumeButton => '继续处理记录';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -24122,4 +24129,11 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String get healthPss10CollectionPaused =>
       '在审核量表使用许可和语言版本期间，暂不提供新的 PSS-10 问卷。现有记录保持不变。其他压力跟踪功能仍可使用。';
+
+  @override
+  String get financeManualPendingNotice =>
+      '之前的一条记录可能尚未完成。请继续处理该记录，或选择“财务 · 新交易”开始另一条独立记录。';
+
+  @override
+  String get financeManualResumeButton => '继续处理记录';
 }
