@@ -43,6 +43,20 @@ final class FinanceSpendingFanout {
     String? note,
     required DateTime date,
   }) async {
+    if (!_service.supportsManualRecovery) {
+      // Explicit legacy/injected-service compatibility, with NO durable
+      // replay claim (same contract as FinanceEntryService.saveManual). The
+      // Brain contribution is still keyed by the entry ID.
+      final day = DateTime(date.year, date.month, date.day);
+      final id = await _service.record(
+        type: FinanceEntryType.expense,
+        amount: amount,
+        note: note,
+        date: date,
+      );
+      await _brain(amount, day, id);
+      return id;
+    }
     final owner = FinanceOwner.capture();
     final intent = _service.beginManual(
       type: FinanceEntryType.expense,
@@ -69,6 +83,7 @@ final class FinanceSpendingFanout {
   /// never persisted (or was later cancelled) is marked abandoned without
   /// touching any sink; another owner's rows are never read.
   Future<FanoutRepairReport> repair() async {
+    if (!_service.supportsManualRecovery) return const FanoutRepairReport();
     final owner = FinanceOwner.tryCapture();
     if (owner == null) return const FanoutRepairReport();
     var repaired = 0;
