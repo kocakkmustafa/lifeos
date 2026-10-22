@@ -80,8 +80,8 @@ class _DelayedApply extends AiEntryApplyService {
   final _WriteGate gate;
 
   @override
-  Future<int> apply(AiParseResult result) =>
-      gate.run(() => super.apply(result));
+  Future<int> apply(AiParseResult result, {void Function()? checkCurrent}) =>
+      gate.run(() => super.apply(result, checkCurrent: checkCurrent));
 }
 
 class _Parse extends AiParseService {
