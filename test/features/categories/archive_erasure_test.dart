@@ -35,6 +35,11 @@ void main() {
       fixture.path,
       cipher: HiveAesCipher(List.generate(32, (i) => (i * 19 + 3) % 256)),
     );
+    // Replace-restore first writes a safety export. Keep it inside the
+    // fixture: otherwise it lands in the real ~/Documents on macOS and has
+    // no export path at all on Linux CI ("Export not supported").
+    final exports = await Directory('${fixture.path}/exports').create();
+    HiveService.debugBackupExportDirectory = exports.path;
     container = ProviderContainer();
     trackers = [];
     for (var i = 0; i < 3; i++) {
@@ -78,6 +83,7 @@ void main() {
     }
   });
   tearDown(() async {
+    HiveService.debugBackupExportDirectory = null;
     container.dispose();
     HiveService.debugClearOnDataChangedForTesting();
     await Hive.close();
