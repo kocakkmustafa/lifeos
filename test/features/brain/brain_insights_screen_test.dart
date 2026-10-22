@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:lifeos/app/di/ai_gateway_providers.dart';
+import 'package:lifeos/core/services/ai_gateway.dart';
+
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
 import 'package:lifeos/features/brain/data/in_memory_semantic_index.dart';
@@ -12,6 +15,8 @@ import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
+
+import '../../helpers/synthetic_ai_gateway.dart';
 
 /// Premium-grant stub: the AI Q&A surface is a paid feature, so widget tests
 /// of the flow run as an entitled user.
@@ -28,6 +33,7 @@ class _FakeAi implements LocalAiService {
   _FakeAi({this.gen = 'test cevabı'});
 
   final String gen;
+  int calls = 0;
 
   @override
   Future<bool> isAvailable() async => true;
@@ -38,9 +44,17 @@ class _FakeAi implements LocalAiService {
     String prompt, {
     int maxTokens = 1024,
     double temperature = 0.7,
-  }) async => gen;
+  }) async {
+    calls++;
+    return gen;
+  }
+
   @override
-  Future<List<double>> embed(String text) async => const [1.0, 0.0];
+  Future<List<double>> embed(String text) async {
+    calls++;
+    return const [1.0, 0.0];
+  }
+
   @override
   Future<Map<String, Object?>> extractStructured(
     String prompt,
@@ -92,13 +106,26 @@ Future<(InMemoryBrainRepository, InMemorySemanticIndex)> _populated() async {
   return (repo, index);
 }
 
+AiGatewayClient _gateway({
+  required bool enabled,
+  List<Map<String, dynamic>>? posts,
+}) => syntheticAiGateway(
+  enabled: enabled,
+  result: (_) => 'test cevabı',
+  posts: posts,
+);
+
 Widget _harness({
   required InMemoryBrainRepository repo,
   required SemanticIndex index,
   required LocalAiService ai,
+  AiGatewayClient? gateway,
 }) {
   return ProviderScope(
     overrides: [
+      aiGatewayClientProvider.overrideWithValue(
+        gateway ?? _gateway(enabled: false),
+      ),
       brainRepositoryProvider.overrideWithValue(repo),
       semanticIndexProvider.overrideWithValue(index),
       localAiServiceProvider.overrideWithValue(ai),
@@ -149,16 +176,22 @@ void main() {
     expect(find.textContaining('teşhis/yatırım tavsiyesi'), findsOneWidget);
   });
 
+  // Since ae69541d the ask flow goes only through the AI gateway with an
+  // exact-text consent per request; the old on-device grounded path is not
+  // reachable from the UI. Only the reviewed question leaves the device.
   testWidgets(
-    'beyne-sor akışı (grounded): cevap + dayanak hücre notu gösterir',
+    'beyne-sor akışı (onaylı): yalnız soru gönderilir, cevap + not görünür',
     (tester) async {
       _useTallView(tester);
       final (repo, index) = await _populated();
+      final ai = _FakeAi();
+      final posts = <Map<String, dynamic>>[];
       await tester.pumpWidget(
         _harness(
           repo: repo,
           index: index,
-          ai: _FakeAi(gen: 'test cevabı'),
+          ai: ai,
+          gateway: _gateway(enabled: true, posts: posts),
         ),
       );
       await tester.pump();
@@ -166,15 +199,21 @@ void main() {
 
       await tester.enterText(find.byType(TextField), 'nasıl uyuyorum?');
       await tester.tap(find.widgetWithText(LifeButton, 'Beyne sor'));
-      await tester.pump(); // setState: _asking = true
-      await tester.pump(
-        const Duration(milliseconds: 50),
-      ); // answer future çözülür
+      await settleAiGateway(tester);
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(BrainInsightsScreen)),
+      )!;
+      expect(find.text(l10n.aiShareTitle), findsOneWidget);
+      expect(posts, isEmpty, reason: 'nothing is sent before consent');
+      await tester.tap(find.text(l10n.aiShareSend));
+      await settleAiGateway(tester);
 
-      // Sahte Gemma metni + "dayandığı N hücre" şeffaflık notu.
       expect(find.text('test cevabı'), findsOneWidget);
-      expect(find.textContaining('Dayandığı'), findsOneWidget);
-      expect(find.textContaining('hücre'), findsWidgets);
+      expect(find.text(l10n.aiAnswerQuestionOnly), findsOneWidget);
+      expect(find.textContaining('Dayandığı'), findsNothing);
+      expect(posts.single['text'], 'nasıl uyuyorum?');
+      expect(posts.single['task'], 'ask');
+      expect(ai.calls, 0, reason: 'no local cell retrieval or generation');
     },
   );
 
@@ -203,25 +242,26 @@ void main() {
     expect(find.text('sleep ↔ mood'), findsNothing);
   });
 
-  testWidgets('model yok (stub): beyne-sor deterministik fallback gösterir', (
-    tester,
-  ) async {
+  testWidgets('AI kapalı: beyne-sor dürüst fallback gösterir', (tester) async {
     _useTallView(tester);
     final (repo, index) = await _populated();
-    await tester.pumpWidget(
-      _harness(repo: repo, index: index, ai: const LocalAiServiceStub()),
-    );
+    final ai = _FakeAi();
+    await tester.pumpWidget(_harness(repo: repo, index: index, ai: ai));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
     await tester.enterText(find.byType(TextField), 'bir soru');
     await tester.tap(find.widgetWithText(LifeButton, 'Beyne sor'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
+    await settleAiGateway(tester);
 
-    // Stub embed boş → grounded=false → dürüst fallback: sohbet için model
-    // gerekir + deterministik örüntülere yönlendirir (dead-end değil).
-    expect(find.textContaining('cihaz-içi AI modeli gerekir'), findsOneWidget);
+    // Gateway disabled → no consent dialog, honest fallback that points to
+    // the local records/patterns (not a dead end); no local model is used.
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(BrainInsightsScreen)),
+    )!;
+    expect(find.text(l10n.aiShareTitle), findsNothing);
+    expect(find.text(l10n.brainAnswerNeedsModel), findsOneWidget);
     expect(find.textContaining('örüntüler'), findsWidgets);
+    expect(ai.calls, 0);
   });
 }

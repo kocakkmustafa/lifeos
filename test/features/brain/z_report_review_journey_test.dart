@@ -3,6 +3,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/data/brain_database.dart';
@@ -17,6 +18,27 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 
 import '../../../integration_test/helpers/enter_text_with_focus.dart';
+import '../../helpers/synthetic_ai_gateway.dart';
+
+/// Server-side metrics extraction result for the synthetic transcript.
+const _metrics = {
+  'metrics': [
+    {
+      'metricKind': 'water',
+      'domain': 'health',
+      'value': 2,
+      'kind': 'total',
+      'unit': 'L',
+    },
+    {
+      'metricKind': 'steps',
+      'domain': 'health',
+      'value': 8000,
+      'kind': 'total',
+      'unit': 'steps',
+    },
+  ],
+};
 
 class _Premium extends PremiumService {
   const _Premium();
@@ -34,24 +56,7 @@ class _Ai extends LocalAiServiceStub {
   Future<Map<String, Object?>> extractStructured(
     String text,
     Map<String, Object?> schema,
-  ) async => const {
-    'metrics': [
-      {
-        'metricKind': 'water',
-        'domain': 'health',
-        'value': 2,
-        'kind': 'total',
-        'unit': 'L',
-      },
-      {
-        'metricKind': 'steps',
-        'domain': 'health',
-        'value': 8000,
-        'kind': 'total',
-        'unit': 'steps',
-      },
-    ],
-  };
+  ) async => _metrics;
   @override
   Future<List<double>> embed(String text) {
     if (!started.isCompleted) started.complete();
@@ -69,9 +74,15 @@ class _Fixture {
         brainStoreProvider.overrideWithValue(store),
         localAiServiceProvider.overrideWithValue(ai),
         premiumServiceProvider.overrideWithValue(const _Premium()),
+        // Since ae69541d extraction runs only through the AI gateway after
+        // an exact-text consent; the transcript is the only text sent.
+        aiGatewayClientProvider.overrideWithValue(
+          syntheticAiGateway(result: (_) => _metrics, posts: posts),
+        ),
       ],
     );
   }
+  final posts = <Map<String, dynamic>>[];
   final _Ai ai;
   final db = BrainDatabase(NativeDatabase.memory());
   late final DriftBrainRepository repo;
@@ -147,7 +158,18 @@ void main() {
 
     Future<void> preview(WidgetTester tester, AppLocalizations l10n) async {
       await enterTextWithFocus(tester, find.byType(TextField), 'SYNTHETIC DAY');
-      await tap(tester, l10n.brainZReportTitle);
+      // No pumpAndSettle while the gateway request is pending: the progress
+      // animation would advance fake time past the client's timeout. The
+      // synthetic transport completes on real event-loop turns (waitFor).
+      final process = find.widgetWithText(LifeButton, l10n.brainZReportTitle);
+      await tester.ensureVisible(process);
+      await tester.tap(process);
+      await waitFor(
+        tester,
+        () async => find.text(l10n.aiShareSend).evaluate().isNotEmpty,
+      );
+      await tester.tap(find.text(l10n.aiShareSend));
+      await tester.pump();
       await waitFor(
         tester,
         () async =>
@@ -167,6 +189,8 @@ void main() {
         await tester.pumpWidget(f.app(language));
         await tester.pumpAndSettle();
         await preview(tester, l10n);
+        // Only the reviewed transcript left the device; nothing was saved.
+        expect(f.posts.single['text'], 'SYNTHETIC DAY');
         expect(await f.repo.cellCount(), 1);
         expect(await f.index.size(), 1);
         expect(find.text('2000 ml'), findsOneWidget);
