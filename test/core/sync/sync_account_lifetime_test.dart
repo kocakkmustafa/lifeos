@@ -125,8 +125,23 @@ void main() {
       } else {
         throw StateError('Unexpected fixture request: ${request.url.path}');
       }
+      // Honour the client's PostgREST keyset/owner filters (LO-K02): a page
+      // after the last seen ID must not repeat it.
+      final query = request.url.queryParameters;
+      final after = query['id']?.startsWith('gt.') == true
+          ? query['id']!.substring(3)
+          : null;
+      final owner = query['user_id']?.startsWith('eq.') == true
+          ? query['user_id']!.substring(3)
+          : null;
+      final page = [
+        for (final row in rows)
+          if ((after == null || (row['id'] as String).compareTo(after) > 0) &&
+              (owner == null || row['user_id'] == owner))
+            row,
+      ];
       return http.Response(
-        jsonEncode(rows),
+        jsonEncode(page),
         200,
         headers: {'content-type': 'application/json'},
         request: request,
@@ -430,8 +445,11 @@ void main() {
         responder = (request) async {
           if (request.method == 'GET' &&
               request.url.pathSegments.last == kEncryptedSyncTable) {
-            if (request.url.queryParameters.containsKey('id')) {
-              return reply(request, null);
+            // An `id=eq.` lookup (upload readback) finds nothing; an
+            // `id=gt.` keyset page after the single row is empty (LO-K02).
+            final id = request.url.queryParameters['id'];
+            if (id != null) {
+              return reply(request, id.startsWith('eq.') ? null : []);
             }
             requested.complete();
             await release.future;
@@ -597,7 +615,13 @@ void main() {
           greaterThan(0),
         );
         expect(callbacks, 1);
-        expect(requests.any((r) => r.method == 'POST'), isTrue);
+        // Since 4c320e28 a pulled row whose content is unchanged locally is
+        // acknowledged without echoing it back to the server.
+        expect(
+          requests.where((r) => r.method != 'GET'),
+          isEmpty,
+          reason: 'unchanged pulled row must not be re-uploaded',
+        );
         for (final request in requests.where(
           (r) => r.method == 'GET' && !r.url.queryParameters.containsKey('id'),
         )) {
@@ -659,18 +683,25 @@ void main() {
         'lastSyncUserId': 'user-a',
       });
       final created = cursor + 1000;
-      await HiveService.writeTrackerEntry('fresh-offline-entry', {
-        'id': 'fresh-offline-entry',
-        'trackerId': 'synthetic-tracker',
-        'valueNum': 8.5,
-        'note': 'Synthetic pending record',
-        'createdAtEpochMs': created,
-        'updatedAtEpochMs': created,
-        'occurredAtEpochMs': created,
-        'entryDateEpochMs': created,
-        'deviceId': 'fixture-device',
-        'isDeleted': false,
-      });
+      await HiveService.writeTrackerEntry(
+        'fresh-offline-entry',
+        {
+          'id': 'fresh-offline-entry',
+          'trackerId': 'synthetic-tracker',
+          'valueNum': 8.5,
+          'note': 'Synthetic pending record',
+          'createdAtEpochMs': created,
+          'updatedAtEpochMs': created,
+          'occurredAtEpochMs': created,
+          'entryDateEpochMs': created,
+          'deviceId': 'fixture-device',
+          'isDeleted': false,
+          // Written the way the manual writers queue it (4c320e28): only a
+          // locally created, pending row may be created remotely when absent.
+        },
+        pendingSync: true,
+        locallyCreated: true,
+      );
       heldTable = 'none';
       release.complete();
       await SyncService.syncNow();
@@ -686,7 +717,8 @@ void main() {
           )
           .toList();
       expect(uploads, hasLength(1));
-      final row = (jsonDecode(uploads.single.body) as List).single as Map;
+      // _insertAbsentRow sends one object (not an upsert list).
+      final row = jsonDecode(uploads.single.body) as Map;
       expect(row['id'], 'fresh-offline-entry');
       expect(row['user_id'], 'user-a');
       expect(row['value_num'], 8.5);
@@ -758,7 +790,16 @@ void main() {
         meta: {'source': 'manual'},
       );
       await TrackerEntryWriter.deleteEntry(id);
+      // The old tombstone was synchronized before the cursor: no local sync
+      // intent remains on it (as a completed sync's acknowledgement leaves).
+      await HiveService.writeTrackerEntry(
+        id,
+        HiveService.readEntry(id)!,
+        pendingSync: false,
+        locallyCreated: false,
+      );
       final original = HiveService.readEntry(id)!;
+      expect(original.containsKey('localSyncPending'), isFalse);
       await HiveService.updateScopedMeta({
         'lastSyncAtEpochMs': cursor,
         'lastSyncUserId': 'user-a',
@@ -786,7 +827,8 @@ void main() {
           )
           .toList();
       expect(uploads, hasLength(1));
-      final row = (jsonDecode(uploads.single.body) as List).single as Map;
+      // _insertAbsentRow sends one object (not an upsert list).
+      final row = jsonDecode(uploads.single.body) as Map;
       expect(row['id'], restoredId);
       expect(row['user_id'], 'user-a');
       expect(row['value_num'], 6.5);
