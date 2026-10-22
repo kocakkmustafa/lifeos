@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:lifeos/core/storage/finance_entry_write_lock.dart';
+import 'package:lifeos/features/finance/domain/manual_finance_intent.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/scope_service.dart';
@@ -63,6 +65,17 @@ class _Finance extends FinanceRepository {
     final saved = await super.addEntry(entry);
     await gate.pause();
     return saved;
+  }
+
+  // AD-06: a captured expense commits its Hive row as a durable pending
+  // intent; pause right after that commit, before the Drift sink.
+  @override
+  Future<void> prepareManual(
+    ManualFinanceIntent intent,
+    FinanceEntryWriteToken token,
+  ) async {
+    await super.prepareManual(intent, token);
+    await gate.pause();
   }
 }
 
