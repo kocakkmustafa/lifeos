@@ -688,16 +688,28 @@ class SettingsScreen extends ConsumerWidget {
     }
 
     try {
-      // No trusted owner-purge adapter exists. The service rejects before any
-      // remote/local/key operation; the current screen must stay attached.
-      await ref.read(accountDeletionServiceProvider).deleteAccountAndWipe();
-      // Even an unexpected injected/legacy receipt is not owner-erasure proof.
-      // Never mark onboarding incomplete, navigate or announce success here.
+      // Account-only erasure (lifeos-02): remote deletion first, then only
+      // this account's on-device records; the device stays usable as guest.
+      final receipt = await ref
+          .read(accountDeletionServiceProvider)
+          .deleteAccountAndWipe();
+      if (!context.mounted) return;
+      if (receipt.remoteSucceeded) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.settingsAccountDeletedSnack)),
+        );
+        await Future.delayed(const Duration(seconds: 1));
+        if (context.mounted) context.go('/');
+        return;
+      }
       showFailure();
     } on AccountOwnerPurgeUnavailable {
       // Preflight guarantees that no remote/local deletion was started. Only
       // this typed rejection may promise that the account/records were retained.
       showFailure(ownerPurgeUnavailable: true);
+    } on AccountRemoteDeletionFailed {
+      // Remote deletion unconfirmed: nothing local was erased; retry later.
+      showFailure();
     } catch (_) {
       showFailure();
     }

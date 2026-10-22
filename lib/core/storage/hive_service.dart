@@ -2217,6 +2217,44 @@ class HiveService {
     _userIdentityBoxName,
   };
 
+  /// lifeos-02 account-only purge: deletes ONLY [scope]'s keys from the
+  /// per-scope boxes and its app-meta scope slice, then compacts every box it
+  /// changed so the deleted rows do not linger in the append-only box file.
+  /// Other scopes, the guest area, unscoped legacy rows and every
+  /// device-global box are left untouched — unlike [clearAllUserData], which
+  /// assumes one scope per device and deletes device-global boxes wholesale.
+  /// Returns how many keys were deleted; throws [HiveWipeIncomplete] if any
+  /// of [scope]'s keys survived.
+  static Future<int> clearScopeData(String scope) async {
+    final progress = _HiveWipeProgress();
+    var deleted = 0;
+    for (final boxName in _scopedBoxNames) {
+      await progress.attempt(() async {
+        final box = Hive.box<Map>(boxName);
+        final keys = _scopedKeys(box, scope).toList();
+        for (final key in keys) {
+          await box.delete(key);
+          deleted++;
+        }
+        if (_scopedKeys(box, scope).isNotEmpty) {
+          throw const HiveWipeIncomplete(1);
+        }
+        if (keys.isNotEmpty) await _compactSafely(box, progress);
+      });
+    }
+    await progress.attempt(() async {
+      final meta = readAppMeta() ?? {};
+      final rawScopes = meta['scopes'];
+      if (rawScopes is! Map || !rawScopes.containsKey(scope)) return;
+      final scopes = Map<String, dynamic>.from(rawScopes)..remove(scope);
+      await writeAppMeta({...meta, 'scopes': scopes});
+      deleted++;
+    });
+    if (progress.failures != 0) throw HiveWipeIncomplete(progress.failures);
+    _notifyDataChanged();
+    return deleted;
+  }
+
   /// Deletes ALL of the current scope's data — every Hive box, not just a
   /// hand-picked subset. Two complementary passes:
   ///  1. [_scopedBoxNames]: per-key deletion (only THIS scope's keys —

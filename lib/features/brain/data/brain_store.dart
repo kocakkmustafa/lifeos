@@ -90,6 +90,33 @@ final class BrainStore {
     }();
   }
 
+  /// lifeos-02 account-only purge: removes every finance-store cell stamped
+  /// for [ownerRef], with its edges and vector. Not session-bound, so it can
+  /// run inside the lifecycle wipe barrier; it is a registered operation an
+  /// erase drains. Other owners, the unclaimed archive and every non-finance
+  /// cell are untouched. Returns the number of cells removed.
+  Future<int> purgeFinanceOwner(String ownerRef) async {
+    if (_disposed) throw const BrainOperationCancelled();
+    if (ownerRef.isEmpty) throw ArgumentError.value(ownerRef, 'ownerRef');
+    final finished = Completer<void>();
+    _active.add(finished);
+    try {
+      var removed = 0;
+      for (final cell in await _repository.queryCells()) {
+        if (BrainFinanceOwnership.isFinanceCell(cell) &&
+            cell.data[BrainFinanceOwnership.financeOwnerKey] == ownerRef) {
+          await _repository.removeCell(cell.id);
+          await _index.remove(cell.id);
+          removed++;
+        }
+      }
+      return removed;
+    } finally {
+      _active.remove(finished);
+      finished.complete();
+    }
+  }
+
   void dispose() {
     _disposed = true;
     _generation++;
