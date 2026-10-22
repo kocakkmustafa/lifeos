@@ -24,17 +24,22 @@ enum _Kind { budget, goal, asset, subscription }
 class _RecordingRepository implements FinancePlanningRepository {
   final writes = <Map<String, Object?>>[];
 
+  String _recorded(Map<String, Object?> write) {
+    writes.add(write);
+    return (write['id'] as String?) ?? 'recorded-new';
+  }
+
   @override
-  Future<void> upsertBudget({
+  Future<String> upsertBudget({
     String? id,
     required String category,
     required double monthlyLimit,
     String currency = 'USD',
   }) async =>
-      writes.add({'id': id, 'amount': monthlyLimit, 'currency': currency});
+      _recorded({'id': id, 'amount': monthlyLimit, 'currency': currency});
 
   @override
-  Future<void> upsertGoal({
+  Future<String> upsertGoal({
     String? id,
     required String name,
     required double targetAmount,
@@ -42,7 +47,7 @@ class _RecordingRepository implements FinancePlanningRepository {
     double monthlyContribution = 0,
     String? targetDate,
     String currency = 'USD',
-  }) async => writes.add({
+  }) async => _recorded({
     'id': id,
     'amount': targetAmount,
     'current': currentAmount,
@@ -51,17 +56,17 @@ class _RecordingRepository implements FinancePlanningRepository {
   });
 
   @override
-  Future<void> upsertAsset({
+  Future<String> upsertAsset({
     String? id,
     required String assetName,
     required String assetType,
     double quantity = 0,
     double avgPrice = 0,
     double? currentValueOverride,
-  }) async => writes.add({'id': id, 'amount': currentValueOverride});
+  }) async => _recorded({'id': id, 'amount': currentValueOverride});
 
   @override
-  Future<void> upsertSubscription({
+  Future<String> upsertSubscription({
     String? id,
     required String title,
     required double amount,
@@ -71,7 +76,7 @@ class _RecordingRepository implements FinancePlanningRepository {
     String currency = 'USD',
     String kind = 'subscription',
     String txType = 'expense',
-  }) async => writes.add({
+  }) async => _recorded({
     'id': id,
     'amount': amount,
     'currency': currency,

@@ -10,6 +10,7 @@ import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/finance/data/models/finance_models.dart';
 import 'package:lifeos/features/finance/data/repositories/finance_repository.dart';
 import 'package:lifeos/features/finance/domain/finance_entry_service.dart';
+import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 
 // PREPARED/UNRUN: real host encrypted Hive files; no native device/account/SQL.
 // The only wait gate is the existing cipher-provider seam, never put/delete.
@@ -34,6 +35,16 @@ const _boxNames = [
 
 String _dayKey(DateTime date) =>
     DateTime(date.year, date.month, date.day).toIso8601String();
+
+// A/1: the seed rows are owner A's own records (envelope in the same row,
+// owner-qualified snapshot key); the same-owner mutators act on them.
+final _refA = FinanceOwnerRefs.forScope(_ownerA);
+String _snapKey(DateTime date) =>
+    FinanceOwnerEnvelope.qualifiedKey(_refA, _dayKey(date));
+Map<String, dynamic> _own(Map<String, dynamic> row, [String? ref]) => {
+  ...row,
+  FinanceOwnerEnvelope.key: ref ?? _refA,
+};
 
 Map<String, dynamic> _clone(Map<dynamic, dynamic> value) =>
     jsonDecode(jsonEncode(value)) as Map<String, dynamic>;
@@ -240,13 +251,13 @@ void main() {
     final snapshot = PortfolioSnapshot(date: seedDate, totalValue: 11.25);
     await Hive.box<Map>(
       FinanceRepository.entriesBoxName,
-    ).put(entry.id, entry.toJson());
+    ).put(entry.id, _own(entry.toJson()));
     await Hive.box<Map>(
       FinanceRepository.assetsBoxName,
-    ).put(asset.id, asset.toJson());
+    ).put(asset.id, _own(asset.toJson()));
     await Hive.box<Map>(
       FinanceRepository.snapshotsBoxName,
-    ).put(_dayKey(seedDate), snapshot.toJson());
+    ).put(_snapKey(seedDate), _own(snapshot.toJson()));
     for (final name in _boxNames) {
       await Hive.box<Map>(name).flush();
     }
@@ -345,19 +356,22 @@ void main() {
       final yesterdayEnd = _dayKey(
         DateTime.now().subtract(const Duration(days: 1)),
       );
+      String qualified(String day) =>
+          FinanceOwnerEnvelope.qualifiedKey(_refA, day);
       final after = await closeAndReadRaw();
       expect(after[FinanceRepository.entriesBoxName], {
-        added.id: added.toJson(),
+        added.id: _own(added.toJson()),
       });
       final assets = after[FinanceRepository.assetsBoxName] as Map;
       expect(assets.keys.toSet(), {'seed-asset', 'new-asset'});
-      expect(assets['new-asset'], newAsset.toJson());
+      expect(assets['new-asset'], _own(newAsset.toJson()));
       final updatedSeed = Map<String, dynamic>.from(
         assets['seed-asset'] as Map,
       );
       final updatedAt = DateTime.parse(
         updatedSeed.remove('lastUpdated') as String,
       );
+      expect(updatedSeed.remove(FinanceOwnerEnvelope.key), _refA);
       expect(updatedSeed, {
         'id': 'seed-asset',
         'name': 'Synthetic seed asset',
@@ -368,20 +382,28 @@ void main() {
       expect(updatedAt.isAfter(increaseEnd), isFalse);
       final snapshots = after[FinanceRepository.snapshotsBoxName] as Map;
       expect(snapshots.length, 3);
-      final seedKey = _dayKey(DateTime(2000, 1, 2));
-      final savedKey = _dayKey(saved.date);
+      final seedKey = _snapKey(DateTime(2000, 1, 2));
+      final savedKey = _snapKey(saved.date);
       expect(
         snapshots[seedKey],
         (before[FinanceRepository.snapshotsBoxName] as Map)[seedKey],
       );
-      expect(snapshots[savedKey], saved.toJson());
+      expect(snapshots[savedKey], _own(saved.toJson()));
       final yesterdayKey =
           snapshots.keys.singleWhere((key) => key != seedKey && key != savedKey)
               as String;
-      expect({yesterdayStart, yesterdayEnd}, contains(yesterdayKey));
-      expect(snapshots[yesterdayKey], {
-        'date': yesterdayKey,
+      expect({
+        qualified(yesterdayStart),
+        qualified(yesterdayEnd),
+      }, contains(yesterdayKey));
+      final yesterdayRow = Map<String, dynamic>.from(
+        snapshots[yesterdayKey] as Map,
+      );
+      expect({yesterdayStart, yesterdayEnd}, contains(yesterdayRow['date']));
+      expect(yesterdayRow, {
+        'date': yesterdayRow['date'],
         'totalValue': 39.5,
+        FinanceOwnerEnvelope.key: _refA,
       });
     },
   );
@@ -415,8 +437,10 @@ void main() {
       expect(boundary.driftRows.single['amount'], 12.5);
       final after = await closeAndReadRaw();
       final expected = _clone(before);
-      (expected[FinanceRepository.entriesBoxName] as Map)[added.id] = added
-          .toJson();
+      (expected[FinanceRepository.entriesBoxName] as Map)[added.id] = _own(
+        added.toJson(),
+        FinanceOwnerRefs.forScope(_ownerB),
+      );
       expect(after, expected);
       expect(added.note, 'Synthetic new B operation');
       expect(added.type, FinanceEntryType.expense);

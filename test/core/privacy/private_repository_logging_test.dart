@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/domain/core/clock.dart';
 import 'package:lifeos/domain/models/education/education_task_item.dart';
 import 'package:lifeos/features/education/data/repositories/education_task_repository.dart';
@@ -203,6 +204,8 @@ void main() {
           'lastUpdated': 'seeded-invalid-date',
           'trackerType': 'health_type',
           'value': 73491.25,
+          // Owned, so the finance repository actually parses the row.
+          FinanceOwnerEnvelope.key: FinanceOwnerRefs.guest,
         });
       }
       expect(daily.listEntriesByDate(date), isEmpty);

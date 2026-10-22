@@ -45,6 +45,7 @@ FinanceTransactionData _transaction(
   String note = '',
 }) => FinanceTransactionData(
   id: '$type-$note',
+  ownerRef: 'guest',
   date: '2026-09-08',
   type: type,
   amount: amount,

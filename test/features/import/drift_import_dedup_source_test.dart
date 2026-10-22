@@ -28,9 +28,12 @@ void main() {
     bool deleted = false,
   }) async {
     final now = DateTime.now().toUtc();
-    await db.into(db.financeTransactions).insert(
+    await db
+        .into(db.financeTransactions)
+        .insert(
           FinanceTransactionsCompanion.insert(
             id: uuid.v4(),
+            ownerRef: const Value('guest'),
             date: date,
             type: 'expense',
             amount: amount,
@@ -52,8 +55,7 @@ void main() {
     test('±0.005 tolerans içinde eşleşir', () async {
       await insertFinance(date: '2026-07-20', amount: 150.0);
 
-      expect(
-          await dedup.financeExists(DateTime(2026, 7, 20), 150.004), isTrue);
+      expect(await dedup.financeExists(DateTime(2026, 7, 20), 150.004), isTrue);
     });
 
     test('tolerans dışı tutar → false', () async {
@@ -78,7 +80,10 @@ void main() {
   group('assetRecordExists', () {
     test('aynı varlık + gün + tutar → true', () async {
       final assetsRepo = AssetsRepository(db);
-      final assetId = await assetsRepo.upsertAsset(name: 'Araba', kind: 'vehicle');
+      final assetId = await assetsRepo.upsertAsset(
+        name: 'Araba',
+        kind: 'vehicle',
+      );
       await assetsRepo.insertRecord(
         assetId: assetId,
         type: 'fuel',
@@ -87,13 +92,17 @@ void main() {
       );
 
       expect(
-          await dedup.assetRecordExists(assetId, DateTime(2026, 7, 20), 800.0),
-          isTrue);
+        await dedup.assetRecordExists(assetId, DateTime(2026, 7, 20), 800.0),
+        isTrue,
+      );
     });
 
     test('amount null iken yalnız gün+varlık eşleşmesi aranır', () async {
       final assetsRepo = AssetsRepository(db);
-      final assetId = await assetsRepo.upsertAsset(name: 'Araba', kind: 'vehicle');
+      final assetId = await assetsRepo.upsertAsset(
+        name: 'Araba',
+        kind: 'vehicle',
+      );
       await assetsRepo.insertRecord(
         assetId: assetId,
         type: 'service',
@@ -101,15 +110,21 @@ void main() {
       );
 
       expect(
-          await dedup.assetRecordExists(assetId, DateTime(2026, 7, 20), null),
-          isTrue);
+        await dedup.assetRecordExists(assetId, DateTime(2026, 7, 20), null),
+        isTrue,
+      );
     });
 
     test('farklı varlık → false', () async {
       final assetsRepo = AssetsRepository(db);
-      final assetId = await assetsRepo.upsertAsset(name: 'Araba', kind: 'vehicle');
-      final otherId =
-          await assetsRepo.upsertAsset(name: 'Motosiklet', kind: 'vehicle');
+      final assetId = await assetsRepo.upsertAsset(
+        name: 'Araba',
+        kind: 'vehicle',
+      );
+      final otherId = await assetsRepo.upsertAsset(
+        name: 'Motosiklet',
+        kind: 'vehicle',
+      );
       await assetsRepo.insertRecord(
         assetId: assetId,
         type: 'fuel',
@@ -118,13 +133,17 @@ void main() {
       );
 
       expect(
-          await dedup.assetRecordExists(otherId, DateTime(2026, 7, 20), 800.0),
-          isFalse);
+        await dedup.assetRecordExists(otherId, DateTime(2026, 7, 20), 800.0),
+        isFalse,
+      );
     });
 
     test('soft-deleted kayıt SAYILMAZ → false', () async {
       final assetsRepo = AssetsRepository(db);
-      final assetId = await assetsRepo.upsertAsset(name: 'Araba', kind: 'vehicle');
+      final assetId = await assetsRepo.upsertAsset(
+        name: 'Araba',
+        kind: 'vehicle',
+      );
       final recordId = await assetsRepo.insertRecord(
         assetId: assetId,
         type: 'fuel',
@@ -134,8 +153,9 @@ void main() {
       await assetsRepo.softDeleteRecord(recordId);
 
       expect(
-          await dedup.assetRecordExists(assetId, DateTime(2026, 7, 20), 800.0),
-          isFalse);
+        await dedup.assetRecordExists(assetId, DateTime(2026, 7, 20), 800.0),
+        isFalse,
+      );
     });
   });
 
@@ -150,8 +170,9 @@ void main() {
       await routineRepo.markCompleted(routineId, DateTime(2026, 7, 20));
 
       expect(
-          await dedup.routineLogExists(routineId, DateTime(2026, 7, 20)),
-          isTrue);
+        await dedup.routineLogExists(routineId, DateTime(2026, 7, 20)),
+        isTrue,
+      );
     });
 
     test('farklı gün → false', () async {
@@ -164,8 +185,9 @@ void main() {
       await routineRepo.markCompleted(routineId, DateTime(2026, 7, 20));
 
       expect(
-          await dedup.routineLogExists(routineId, DateTime(2026, 7, 21)),
-          isFalse);
+        await dedup.routineLogExists(routineId, DateTime(2026, 7, 21)),
+        isFalse,
+      );
     });
 
     test('farklı rutin → false', () async {
@@ -183,8 +205,9 @@ void main() {
       await routineRepo.markCompleted(routineId, DateTime(2026, 7, 20));
 
       expect(
-          await dedup.routineLogExists(otherId, DateTime(2026, 7, 20)),
-          isFalse);
+        await dedup.routineLogExists(otherId, DateTime(2026, 7, 20)),
+        isFalse,
+      );
     });
   });
 }

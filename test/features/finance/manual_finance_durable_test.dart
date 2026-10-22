@@ -8,6 +8,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/app/di/repository_providers.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
@@ -652,7 +653,12 @@ void main() {
         await _outcome(service().resumeManual(legacy.id)),
         isA<ManualFinanceConflict>(),
       );
-      expect(raw(legacy.id), legacy.toJson());
+      expect(raw(legacy.id), {
+        ...legacy.toJson(),
+        FinanceOwnerEnvelope.key: FinanceOwnerRefs.forScope(
+          ScopeService.currentScope(),
+        ),
+      });
       final intent = draft(service());
       await service().saveManual(intent);
       expect(

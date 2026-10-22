@@ -310,9 +310,16 @@ void main() {
       ScopeService.setCurrentUserId('capture-user-b');
       finance.gate.finish();
       await drain(tester);
+      // A's committed Hive row stays A's: invisible to B, intact for A.
+      expect(finance.listEntriesByDate(day), isEmpty);
+      ScopeService.setCurrentUserId('capture-user-a');
       expect(finance.listEntriesByDate(day), hasLength(1));
+      ScopeService.setCurrentUserId('capture-user-b');
       expect(await appDb.select(appDb.financeTransactions).get(), isEmpty);
-      expect(await brain.cellById('spending:2026-07-19'), isNull);
+      expect(
+        await brain.cellById('spending:acct:capture-user-a:2026-07-19'),
+        isNull,
+      );
       noLateFeedback(tester);
     },
   );

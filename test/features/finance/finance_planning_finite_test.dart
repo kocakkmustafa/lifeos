@@ -197,40 +197,71 @@ void main() {
     repo = FinancePlanningRepository(db);
     // Open/migrate the real embedded database before counting guard queries.
     await db.customSelect('SELECT 1').get();
-    await repo.upsertBudget(
-      id: 'budget-original',
-      category: 'Preserved budget',
-      monthlyLimit: 10.25,
-      currency: 'TRY',
-    );
-    await repo.upsertGoal(
-      id: 'goal-original',
-      name: 'Preserved goal',
-      targetAmount: 100,
-      currentAmount: 15,
-      monthlyContribution: 3.5,
-      targetDate: '2028-12-31',
-      currency: 'EUR',
-    );
-    await repo.upsertAsset(
-      id: 'asset-original',
-      assetName: 'Preserved asset',
-      assetType: 'gold',
-      quantity: 2,
-      avgPrice: 25,
-      currentValueOverride: 55,
-    );
-    await repo.upsertSubscription(
-      id: 'subscription-original',
-      title: 'Preserved recurring',
-      amount: 12.5,
-      period: 'yearly',
-      category: 'Original category',
-      nextChargeDate: '2028-01-15',
-      currency: 'USD',
-      kind: 'rent',
-      txType: 'expense',
-    );
+    // A/1: a caller-chosen ID never creates a row, so the pre-existing rows
+    // are seeded as the current (guest) owner's own records.
+    final created = DateTime.utc(2026, 1, 2);
+    await db
+        .into(db.financeBudgets)
+        .insert(
+          FinanceBudgetsCompanion.insert(
+            id: 'budget-original',
+            ownerRef: const Value('guest'),
+            category: 'Preserved budget',
+            monthlyLimit: 10.25,
+            currency: const Value('TRY'),
+            createdAt: created,
+            updatedAt: created,
+          ),
+        );
+    await db
+        .into(db.financeGoals)
+        .insert(
+          FinanceGoalsCompanion.insert(
+            id: 'goal-original',
+            ownerRef: const Value('guest'),
+            name: 'Preserved goal',
+            targetAmount: 100,
+            currentAmount: const Value(15),
+            monthlyContribution: const Value(3.5),
+            targetDate: const Value('2028-12-31'),
+            currency: const Value('EUR'),
+            createdAt: created,
+            updatedAt: created,
+          ),
+        );
+    await db
+        .into(db.assets)
+        .insert(
+          AssetsCompanion.insert(
+            id: 'asset-original',
+            ownerRef: const Value('guest'),
+            assetName: 'Preserved asset',
+            assetType: 'gold',
+            quantity: const Value(2),
+            avgPrice: const Value(25),
+            currentValueOverride: const Value(55),
+            createdAt: created,
+            updatedAt: created,
+          ),
+        );
+    await db
+        .into(db.subscriptions)
+        .insert(
+          SubscriptionsCompanion.insert(
+            id: 'subscription-original',
+            ownerRef: const Value('guest'),
+            title: 'Preserved recurring',
+            amount: 12.5,
+            period: const Value('yearly'),
+            category: const Value('Original category'),
+            nextChargeDate: const Value('2028-01-15'),
+            currency: const Value('USD'),
+            kind: const Value('rent'),
+            txType: const Value('expense'),
+            createdAt: created,
+            updatedAt: created,
+          ),
+        );
     probe.calls.clear();
   });
 
@@ -346,8 +377,7 @@ void main() {
   test(
     'nullable asset override remains nullable on both insert and replace',
     () async {
-      await repo.upsertAsset(
-        id: 'null-override',
+      final id = await repo.upsertAsset(
         assetName: 'Nullable',
         assetType: 'cash',
         quantity: -2.5,
@@ -356,46 +386,41 @@ void main() {
       );
       var row = await (db.select(
         db.assets,
-      )..where((table) => table.id.equals('null-override'))).getSingle();
+      )..where((table) => table.id.equals(id))).getSingle();
       expect(row.currentValueOverride, isNull);
       expect(row.quantity, -2.5);
       expect(row.avgPrice, 1.125);
       await repo.upsertAsset(
-        id: 'null-override',
+        id: id,
         assetName: 'Nullable',
         assetType: 'cash',
         currentValueOverride: 0,
       );
       await repo.upsertAsset(
-        id: 'null-override',
+        id: id,
         assetName: 'Nullable',
         assetType: 'cash',
         currentValueOverride: null,
       );
       row = await (db.select(
         db.assets,
-      )..where((table) => table.id.equals('null-override'))).getSingle();
+      )..where((table) => table.id.equals(id))).getSingle();
       expect(row.currentValueOverride, isNull);
     },
   );
 
   test('omitted optional finite fields keep their original defaults', () async {
-    await repo.upsertGoal(
-      id: 'default-goal',
-      name: 'Defaults',
-      targetAmount: 1,
-    );
-    await repo.upsertAsset(
-      id: 'default-asset',
+    final goalId = await repo.upsertGoal(name: 'Defaults', targetAmount: 1);
+    final assetId = await repo.upsertAsset(
       assetName: 'Defaults',
       assetType: 'cash',
     );
     final goal = await (db.select(
       db.financeGoals,
-    )..where((table) => table.id.equals('default-goal'))).getSingle();
+    )..where((table) => table.id.equals(goalId))).getSingle();
     final asset = await (db.select(
       db.assets,
-    )..where((table) => table.id.equals('default-asset'))).getSingle();
+    )..where((table) => table.id.equals(assetId))).getSingle();
     expect(goal.currentAmount, 0);
     expect(goal.monthlyContribution, 0);
     expect(goal.currency, 'USD');

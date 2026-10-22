@@ -25,21 +25,23 @@ class _FakeRepo implements BrainRepository {
   Future<void> upsertEdge(Edge edge) async {}
 
   @override
-  Future<List<Cell>> queryCells(
-          {LifeDomain? domain,
-          CellFamily? family,
-          String? kind,
-          DateTime? since,
-          DateTime? until}) async =>
-      cells.values.toList();
+  Future<List<Cell>> queryCells({
+    LifeDomain? domain,
+    CellFamily? family,
+    String? kind,
+    DateTime? since,
+    DateTime? until,
+  }) async => cells.values.toList();
 
   @override
   Future<List<Edge>> edgesOf(String cellId, {EdgeType? type}) async => [];
 
   @override
-  Future<List<Cell>> neighbors(String cellId,
-          {int hops = 1, EdgeType? type}) async =>
-      [];
+  Future<List<Cell>> neighbors(
+    String cellId, {
+    int hops = 1,
+    EdgeType? type,
+  }) async => [];
 
   @override
   Future<void> removeCell(String id) async => cells.remove(id);
@@ -72,24 +74,28 @@ void main() {
     expect(indexed, 2);
   });
 
-  test('gün-değeri: ikinci uyku beyanı öncekini DEĞİŞTİRİR (toplamaz)',
-      () async {
-    await bridge.ingest(CaptureType.sleep, 6, day);
-    await bridge.ingest(CaptureType.sleep, 8, day);
+  test(
+    'gün-değeri: ikinci uyku beyanı öncekini DEĞİŞTİRİR (toplamaz)',
+    () async {
+      await bridge.ingest(CaptureType.sleep, 6, day);
+      await bridge.ingest(CaptureType.sleep, 8, day);
 
-    expect(repo.cells['sleep:2026-07-19']!.data['value'], 8);
-  });
+      expect(repo.cells['sleep:2026-07-19']!.data['value'], 8);
+    },
+  );
 
-  test('harcama → finance domain + spending kind, gün içinde toplanır',
-      () async {
-    await bridge.ingest(CaptureType.expense, 45, day);
-    await bridge.ingest(CaptureType.expense, 120, day);
+  test(
+    'harcama → finance domain + spending kind, gün içinde toplanır',
+    () async {
+      await bridge.ingest(CaptureType.expense, 45, day);
+      await bridge.ingest(CaptureType.expense, 120, day);
 
-    final cell = repo.cells['spending:2026-07-19'];
-    expect(cell, isNotNull);
-    expect(cell!.data['value'], 165);
-    expect(cell.domain, LifeDomain.finance);
-  });
+      final cell = repo.cells['spending:guest:2026-07-19'];
+      expect(cell, isNotNull);
+      expect(cell!.data['value'], 165);
+      expect(cell.domain, LifeDomain.finance);
+    },
+  );
 
   test('gelir / mood / unknown köprülenmez — hiçbir cell yazılmaz', () async {
     await bridge.ingest(CaptureType.income, 1000, day);
