@@ -7,57 +7,55 @@ Add a tested device/OS or console state only from its actual release receipt.
 
 ```
 OVERVIEW
-LifeOS is an offline-first personal tracking app with English and Turkish.
-Its four bottom tabs are Today, Areas, Insights and Me. Areas contains Health,
-Finance, Assets, Education and Life.
+LifeOS is an offline-first personal tracking app in 14 languages (English,
+Turkish, Spanish (Latin America), Portuguese (Brazil), German, French,
+Japanese, Arabic, Italian, Korean, Indonesian, Polish, Hindi, Simplified
+Chinese); it follows the device language. Bottom tabs: Today, Areas, Insights,
+Me. Areas contains Health, Finance, Assets, Education and Life.
 
 MANUAL REVIEW PATH
-Complete the displayed onboarding and consent choices, then open Today.
-Use Areas to open a tracker and add, edit or delete a manual entry.
-In tracker details, the trash/restore button opens Deleted entries. Restore
-adds the same value, date and note back as one active copy; the deleted source
-is kept. This differs from quick-add Undo, backup import and purchase Restore.
-Manual local tracking needs no account, online AI, AI quota or cloud sync.
+Complete onboarding and the consent choices, then open Today. In Areas, open a
+tracker and add, edit or delete an entry. Manual tracking needs no account,
+online AI or cloud sync. Finance records stay on the device and are never synced.
+
+ACCOUNT DELETION
+Me -> ACCOUNT ACTIONS -> "Permanently delete my account". The app first asks
+the server to delete the online account and synced records; only after that
+succeeds does it clear this account's data on the device and sign out. If
+online deletion cannot be confirmed, nothing local is removed and a separate
+warning offers a retry. On a shared device, other accounts' and guest data are
+kept. Web request: https://yulalab.com/delete-account/lifeos
 
 ACCOUNT, STORAGE AND PRIVACY
-Cloud sync requires a signed-in account and explicit opt-in. It covers supported
-trackers and entries, not a complete backup of every area. Updates or deletions
-can replace records across devices. Backup tools show their included data.
-Storage protection depends on platform and storage type. Brain Settings shows
-the current status, including a warning for temporary records.
-Me -> About your data and the in-app privacy information explain these choices.
-Crash reporting is off until explicitly enabled; user/email fields are removed
-before sending, but technical error context may remain. Sync consent is separate
-from online AI approval. No blanket anonymity or no-sharing claim is made.
+An email account is optional (Me -> Sign in / Sign up); it is used for
+purchases, account deletion and, if enabled, online AI. Cloud sync is not
+offered in this build. Crash reporting is off until enabled in Me -> Privacy;
+user/email fields are removed before sending. Me -> About your data explains
+these choices. No blanket anonymity or no-sharing claim is made.
 
 SUBSCRIPTIONS
 Me -> Plans / Upgrade opens the paywall.
 New sales use one Premium subscription with monthly/yearly store products.
 Product IDs: lifeos.premium.monthly and lifeos.premium.yearly.
 Legacy Plus/Pro products are restore/migration-only and are not offered for new sale.
-Prices and eligible offers come from the store; these
-notes promise no trial or discount. Missing products show a retry state.
-Purchase Restore and policy links are available in the paywall. Product approval,
-version association and real purchase/restore must be confirmed separately.
+Prices come from the store. Restore and policy links are in the paywall.
 
-OPTIONAL ONLINE FEATURES
-Online AI is unavailable in the current source configuration. Manual entry
-remains available. Do not run reviewer API requests until the deployed service
-and limited live acceptance have been authorized and verified.
-If activated separately, each request needs approval of the exact displayed text,
-any reference date, provider and model. Saved history, audio and photos are not
-automatically attached. The gateway keeps usage/account/session metadata for
-access and quota control, without raw prompts/replies in its quota ledger.
-Provider processing follows its applicable terms. No reviewer API key is supplied.
-The retired local model route is not initialized during normal production startup.
-Optional external data features require the user's own provider configuration.
+ONLINE AI
+[VARIANT A - AI OFF] Online AI is not active in this build; AI buttons show an
+"AI is unavailable" message and keep the text. Manual entry is unaffected.
+[VARIANT B - AI ON] AI text features (journal analysis, Z-Report, Ask the
+brain) use the company's Claude API (Anthropic, Claude Haiku) through the
+LifeOS server. After an account is created there is a 1-day trial with up to
+20 AI requests; after that, AI is for Premium subscribers only, up to 20
+requests per day. Every request first shows the exact text, provider and model
+("Share this text with AI?") and nothing is sent without "Send this text".
+Saved history, audio and photos are never attached automatically, and every AI
+result is reviewed before anything is saved. Manual entry is unlimited.
 
 HEALTH
-Areas -> Health contains the health-data connection card. On supported devices,
-Apple Health / Health Connect reads require permission; data availability depends
-on supported types and grants. Manage access in the device health settings.
-LifeOS is a wellness tracking tool, not a diagnosis or treatment service.
-Simulator navigation does not establish real health permissions or device reads.
+Areas -> Health has the health-data card. Apple Health / Health Connect reads
+need permission and depend on the granted types. LifeOS is a wellness tracker,
+not a diagnosis or treatment service.
 ```
 
 ## Submission preparation notes — do not paste as completed results
@@ -87,3 +85,23 @@ Simulator navigation does not establish real health permissions or device reads.
   The next package action packet is [release-candidate-plan.md](release-candidate-plan.md).
 - The 17 October ASC readback still had the old on-device-model notes on build25;
   editing this file did not update that console draft or upload a new binary.
+- 22 October rewrite (source `90a923a7`): 14 languages, account-only deletion,
+  and the online AI rule (1-day / 20-request trial after account creation, then
+  Premium only, 20 per day). Paste **exactly one** ONLINE AI variant: A while the
+  gateway policy is off, B only after lifeos-14 activation has been accepted.
+  Remove the bracketed variant labels before pasting.
+- **Variant A precondition (owner decision):** while the gateway is off, the three
+  AI entry points still show the Premium paywall to non-subscribers first
+  (`ai_journal_entry_screen.dart`, `z_report_screen.dart`,
+  `brain_insights_screen.dart`: pre-gate when the gateway is disabled), and a
+  Premium user then gets "AI is unavailable". Before submitting with AI off,
+  either hide or disable those entry points, or remove AI from the paywall copy.
+  Otherwise review may treat this as selling an unavailable feature.
+- **Crash-reporting precondition:** the in-app switch gates Dart-side Sentry
+  events, but native crash handling is not disabled. If the release build sets
+  `SENTRY_DSN`, verify on the signed build that no native crash or hang report
+  is sent while the switch is off. Fix it, or adjust the privacy copy, before
+  pasting "Crash reporting is off until enabled".
+- **Sync:** at `90a923a7` no UI calls `SyncService.setEnabled`, so sync cannot be
+  turned on. If a sync toggle ships before submission, restore the opt-in sync
+  sentence and the Device ID and user-content rows of the data map.
