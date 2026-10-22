@@ -411,8 +411,9 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
         _startingRecording ||
         _recording ||
         _transcribing ||
-        !brainIsCurrent)
+        !brainIsCurrent) {
       return;
+    }
     if (_result != null) _reviewOwner?.discardZReport(_result!);
     final transcript = _transcriptCtrl.text.trim();
     final photoPrompt = AppLocalizations.of(context)!.brainZReportPhotoPrompt;

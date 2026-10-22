@@ -452,8 +452,9 @@ void main() {
           expect(repo.writes.single['current'], 1.5);
           expect(repo.writes.single['monthly'], 10.25);
         }
-        if (kind == _Kind.subscription)
+        if (kind == _Kind.subscription) {
           expect(repo.writes.single['kind'], 'rent');
+        }
         expect(tester.takeException(), isNull);
       });
     }

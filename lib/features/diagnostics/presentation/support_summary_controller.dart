@@ -19,15 +19,11 @@ final class SupportSummaryState {
 final class SupportSummaryController
     extends StateNotifier<SupportSummaryState> {
   SupportSummaryController({
-    required SupportSummaryFields Function() read,
-    required SupportOsFamily Function() osFamily,
-    required DateTime Function() now,
-    required Future<void> Function(String text) copy,
-  }) : _read = read,
-       _osFamily = osFamily,
-       _now = now,
-       _copy = copy,
-       super(const SupportSummaryState());
+    required this._read,
+    required this._osFamily,
+    required this._now,
+    required this._copy,
+  }) : super(const SupportSummaryState());
 
   final SupportSummaryFields Function() _read;
   final SupportOsFamily Function() _osFamily;

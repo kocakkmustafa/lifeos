@@ -45,11 +45,11 @@ Future<void> _mount(
         supportSummaryOsFamilyProvider.overrideWithValue(SupportOsFamily.ios),
         supportSummaryClipboardWriterProvider.overrideWithValue(copy),
       ],
-      child: MaterialApp(
-        locale: const Locale('en'),
+      child: const MaterialApp(
+        locale: Locale('en'),
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        home: const Scaffold(
+        home: Scaffold(
           body: SingleChildScrollView(child: SupportSummaryCard()),
         ),
       ),

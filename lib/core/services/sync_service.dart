@@ -1019,8 +1019,9 @@ class SyncService {
   }) => lifetime.local(() async {
     final raw = HiveService.readEntry(sent.id);
     if (raw == null) return;
-    if (raw['localSyncPending'] != true && raw['localSyncCreated'] != true)
+    if (raw['localSyncPending'] != true && raw['localSyncCreated'] != true) {
       return;
+    }
     final unchanged = _entryStillCurrent(sent);
     if (!unchanged && !createdRemotely) return;
     // No await between the revision check and enqueueing the Hive put. An
@@ -1139,8 +1140,9 @@ class SyncService {
       if (seen != null &&
           seen.updatedAtEpochMs == normalized.updatedAtEpochMs &&
           syncContentKeyFromMap(seen.toMap()) ==
-              syncContentKeyFromMap(normalized.toMap()))
+              syncContentKeyFromMap(normalized.toMap())) {
         continue;
+      }
       final rows = await client
           .from('trackers')
           .select()
@@ -1150,8 +1152,9 @@ class SyncService {
           .timeout(const Duration(seconds: 15));
       lifetime.checkCurrent();
       if (rows.isEmpty) {
-        if (!await _insertAbsentRow(lifetime, 'trackers', candidate))
+        if (!await _insertAbsentRow(lifetime, 'trackers', candidate)) {
           deferred++;
+        }
         continue;
       }
       final observed = Map<String, dynamic>.from(rows.single);
@@ -1171,16 +1174,18 @@ class SyncService {
       }
       if (syncContentKeyFromMap(remote.toMap()) ==
               syncContentKeyFromMap(normalized.toMap()) &&
-          remote.updatedAtEpochMs == normalized.updatedAtEpochMs)
+          remote.updatedAtEpochMs == normalized.updatedAtEpochMs) {
         continue;
+      }
       if (!await _replaceObservedRow(
         lifetime,
         'trackers',
         userId,
         observed,
         candidate,
-      ))
+      )) {
         deferred++;
+      }
     }
 
     lifetime.checkCurrent();
@@ -1189,8 +1194,12 @@ class SyncService {
         .toList();
     for (final entry in localEntries) {
       lifetime.checkCurrent();
-      if (HiveService.isPermanentlyErased(entry.id, trackerId: entry.trackerId))
+      if (HiveService.isPermanentlyErased(
+        entry.id,
+        trackerId: entry.trackerId,
+      )) {
         continue;
+      }
       final seen = pulled.entries[entry.id];
       if (!entry.isDeleted &&
           seen != null &&
@@ -1292,8 +1301,9 @@ class SyncService {
       await _acknowledgeEntry(lifetime, result.merged);
     }
     if (ambiguous != 0) throw _SyncHistoryNeedsReview(ambiguous);
-    if (deferred != 0)
+    if (deferred != 0) {
       throw StateError('Sync changed during transfer; retry required');
+    }
     final maxTracker = trackers.fold(
       lastSync,
       (m, t) => t.updatedAtEpochMs > m ? t.updatedAtEpochMs : m,

@@ -184,8 +184,7 @@ final class _HeldFlushRepository extends FinanceRepository {
 }
 
 final class _RefreshObservedEntries extends FinanceEntriesNotifier {
-  _RefreshObservedEntries(FinanceRepository repository, DateTime date)
-    : super(repository, date);
+  _RefreshObservedEntries(super.repository, super.date);
   int refreshes = 0;
 
   @override

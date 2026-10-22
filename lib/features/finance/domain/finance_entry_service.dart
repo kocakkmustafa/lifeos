@@ -34,9 +34,8 @@ class FinanceEntryService {
     this._hiveAdd,
     this._driftInsert, {
     required ManualFinanceCoordinator coordinator,
-    FinanceRulesService? rules,
-  }) : _manual = coordinator,
-       _rules = rules;
+    this._rules,
+  }) : _manual = coordinator;
 
   final ManualFinanceCoordinator? _manual;
   bool get supportsManualRecovery => _manual != null;

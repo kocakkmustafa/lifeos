@@ -27,12 +27,10 @@ final class FanoutRepairReport {
 /// captures of the same amount are two mutation IDs and stay separate.
 final class FinanceSpendingFanout {
   FinanceSpendingFanout({
-    required FinanceEntryService service,
-    required FinanceBridgeJournal journal,
-    required SpendingBrainIngest brain,
-  }) : _service = service,
-       _journal = journal,
-       _brain = brain;
+    required this._service,
+    required this._journal,
+    required this._brain,
+  });
 
   final FinanceEntryService _service;
   final FinanceBridgeJournal _journal;

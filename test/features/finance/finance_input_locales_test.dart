@@ -48,7 +48,7 @@ void main() {
         '1${group}50',
         '1234${group}567',
         '1${group}500${group}50',
-        '1${decimal}',
+        '1$decimal',
         decimal,
         '1${decimal}2${decimal}3',
         '1${decimal}500${group}50',

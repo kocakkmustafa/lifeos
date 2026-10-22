@@ -27,10 +27,10 @@ class _PremiumAll extends PremiumService {
 }
 
 /// Konfigüre edilebilir sahte cihaz-içi AI: model VARMIŞ gibi davranır
-/// (embed sabit vektör, generate sabit metin). Beyne-sor akışının grounded
-/// dalını test etmeyi sağlar — gerçek Gemma/indirme olmadan.
+/// (embed sabit vektör, generate sabit metin). [calls] proves the ask flow
+/// never falls back to local retrieval/generation behind the gateway.
 class _FakeAi implements LocalAiService {
-  _FakeAi({this.gen = 'test cevabı'});
+  _FakeAi() : gen = 'test cevabı';
 
   final String gen;
   int calls = 0;

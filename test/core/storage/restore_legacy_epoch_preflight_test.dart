@@ -44,7 +44,7 @@ void main() {
       ],
       'journal': <Object?>[],
       'tombstones': <Object?>[],
-      if (notes != null) 'notes': notes,
+      'notes': ?notes,
     },
   };
 

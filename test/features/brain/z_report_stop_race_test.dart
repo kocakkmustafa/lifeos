@@ -361,8 +361,9 @@ void main() {
       (tester) async {
         final configured = _Fixture();
         configured.audio.startReply = Completer<void>();
-        if (cleanupFails)
+        if (cleanupFails) {
           configured.audio.stopError = StateError('SYNTHETIC_CLEANUP_FAILURE');
+        }
         final fixture = await _mount(tester, configured);
         await _start(tester, fixture);
         expect(fixture.audio.startCalls, 1);

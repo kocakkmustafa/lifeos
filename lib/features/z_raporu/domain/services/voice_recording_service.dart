@@ -3,7 +3,7 @@ import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_recognition_error.dart';
 import 'package:permission_handler/permission_handler.dart';
 
-import 'speech_locale_resolver.dart';
+import 'package:lifeos/features/z_raporu/domain/services/speech_locale_resolver.dart';
 
 /// `requested` means the SDK listen Future returned without throwing. The SDK
 /// does not expose its native boolean result through this Future; it is not
