@@ -234,9 +234,7 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
           const SizedBox(height: 16),
 
           // How computed
-          HowComputedSection(
-            explanation: StressIndexCalculator.explainComputation(result),
-          ),
+          HowComputedSection(explanation: _stressExplanation(context, result)),
           const SizedBox(height: 16),
 
           // 7-day trend
@@ -492,6 +490,36 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
       case StressLevel.overreached:
         return l10n.stressLevelOverreached;
     }
+  }
+
+  /// lifeos-12: the panel is assembled from localized templates; numbers and
+  /// formulas are language-neutral, factor names and level come from l10n.
+  String _stressExplanation(BuildContext context, StressResult r) {
+    final l10n = AppLocalizations.of(context)!;
+    final buf = StringBuffer(l10n.todayStressComputationHeader)..write('\n\n');
+    for (final f in r.factors) {
+      buf
+        ..write(
+          l10n.todayStressComputationFactor(
+            _factorName(context, f.id),
+            f.available ? '' : l10n.todayStressFactorDefaultSuffix,
+            f.rawValue?.toStringAsFixed(1) ?? '–',
+            f.formula,
+            f.normalizedValue.toStringAsFixed(3),
+            f.weight.toStringAsFixed(2),
+            f.contribution.toStringAsFixed(3),
+          ),
+        )
+        ..write('\n\n');
+    }
+    buf.write(
+      l10n.todayStressComputationFooter(
+        r.totalContribution.toStringAsFixed(3),
+        '${r.score}',
+        _levelLabel(context, r.level),
+      ),
+    );
+    return buf.toString();
   }
 
   String _factorName(BuildContext context, StressFactorId id) {

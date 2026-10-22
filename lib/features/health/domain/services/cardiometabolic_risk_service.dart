@@ -12,6 +12,27 @@ library;
 /// Risk categories.
 enum CardiometabolicRiskCategory { low, moderate, elevated }
 
+/// Which input a contributing factor comes from (localized at render time).
+enum CardioRiskFactorKind {
+  age,
+  maleSex,
+  systolicBP,
+  hba1c,
+  smoking,
+  totalCholesterol,
+  hdl,
+}
+
+/// lifeos-12: a contributing factor as data — the input kind plus a
+/// language-neutral threshold (`≥140 mmHg`, `5.7–6.4%`, `<40 mg/dL`). The
+/// user-facing sentence is built from l10n labels, never English here; no
+/// diagnostic category label is attached to it.
+class CardioRiskFactor {
+  const CardioRiskFactor(this.kind, [this.range = '']);
+  final CardioRiskFactorKind kind;
+  final String range;
+}
+
 /// Result of the cardiometabolic risk model.
 class CardiometabolicRiskModel {
   final int age;
@@ -24,7 +45,11 @@ class CardiometabolicRiskModel {
   final CardiometabolicRiskCategory category;
   final double riskScore; // 0-100
   final double confidence;
+
+  /// Diagnostic/English descriptions for logs and research export only —
+  /// never displayed. UI uses [factors].
   final List<String> contributingFactors;
+  final List<CardioRiskFactor> factors;
   final String disclaimer;
 
   const CardiometabolicRiskModel({
@@ -39,24 +64,25 @@ class CardiometabolicRiskModel {
     required this.riskScore,
     required this.confidence,
     this.contributingFactors = const [],
+    this.factors = const [],
     this.disclaimer =
         'Simplified risk stratification. Not a clinical diagnosis. '
-            'Consult a healthcare provider for formal risk assessment.',
+        'Consult a healthcare provider for formal risk assessment.',
   });
 
   Map<String, dynamic> toJson() => {
-        'age': age,
-        'sex': sex,
-        'systolicBP': systolicBP,
-        'hba1c': hba1c,
-        'smoker': smoker,
-        'totalCholesterol': totalCholesterol,
-        'hdl': hdl,
-        'category': category.name,
-        'riskScore': riskScore,
-        'confidence': confidence,
-        'contributingFactors': contributingFactors,
-      };
+    'age': age,
+    'sex': sex,
+    'systolicBP': systolicBP,
+    'hba1c': hba1c,
+    'smoker': smoker,
+    'totalCholesterol': totalCholesterol,
+    'hdl': hdl,
+    'category': category.name,
+    'riskScore': riskScore,
+    'confidence': confidence,
+    'contributingFactors': contributingFactors,
+  };
 }
 
 /// Service for simplified cardiometabolic risk estimation.
@@ -80,24 +106,40 @@ class CardiometabolicRiskEngine {
     int availableFactors = 0;
     int totalFactors = 6;
     final factors = <String>[];
+    final structured = <CardioRiskFactor>[];
+    void factor(String text, CardioRiskFactorKind kind, [String range = '']) {
+      factors.add(text);
+      structured.add(CardioRiskFactor(kind, range));
+    }
 
     // Age risk (non-modifiable)
     availableFactors++;
     if (age >= 65) {
       score += 20;
-      factors.add('Age >=65 (elevated risk factor)');
+      factor(
+        'Age >=65 (elevated risk factor)',
+        CardioRiskFactorKind.age,
+        '≥65',
+      );
     } else if (age >= 55) {
       score += 12;
-      factors.add('Age 55-64 (moderate risk factor)');
+      factor(
+        'Age 55-64 (moderate risk factor)',
+        CardioRiskFactorKind.age,
+        '55–64',
+      );
     } else if (age >= 45) {
       score += 6;
-      factors.add('Age 45-54 (mild risk factor)');
+      factor('Age 45-54 (mild risk factor)', CardioRiskFactorKind.age, '45–54');
     }
 
     // Sex (male = slightly higher baseline risk in most models)
     if (sex == 1) {
       score += 5;
-      factors.add('Male sex (statistically higher baseline risk)');
+      factor(
+        'Male sex (statistically higher baseline risk)',
+        CardioRiskFactorKind.maleSex,
+      );
     }
 
     // Blood Pressure (AHA/ACC thresholds)
@@ -105,13 +147,25 @@ class CardiometabolicRiskEngine {
       availableFactors++;
       if (systolicBP >= 140) {
         score += 20;
-        factors.add('Systolic BP >=140 mmHg (Stage 2 Hypertension range)');
+        factor(
+          'Systolic BP >=140 mmHg (Stage 2 Hypertension range)',
+          CardioRiskFactorKind.systolicBP,
+          '≥140 mmHg',
+        );
       } else if (systolicBP >= 130) {
         score += 12;
-        factors.add('Systolic BP 130-139 mmHg (Stage 1 Hypertension range)');
+        factor(
+          'Systolic BP 130-139 mmHg (Stage 1 Hypertension range)',
+          CardioRiskFactorKind.systolicBP,
+          '130–139 mmHg',
+        );
       } else if (systolicBP >= 120) {
         score += 5;
-        factors.add('Systolic BP 120-129 mmHg (Elevated range)');
+        factor(
+          'Systolic BP 120-129 mmHg (Elevated range)',
+          CardioRiskFactorKind.systolicBP,
+          '120–129 mmHg',
+        );
       }
     }
 
@@ -120,10 +174,18 @@ class CardiometabolicRiskEngine {
       availableFactors++;
       if (hba1c >= 6.5) {
         score += 20;
-        factors.add('HbA1c >=6.5% (Diabetes range)');
+        factor(
+          'HbA1c >=6.5% (Diabetes range)',
+          CardioRiskFactorKind.hba1c,
+          '≥6.5%',
+        );
       } else if (hba1c >= 5.7) {
         score += 10;
-        factors.add('HbA1c 5.7-6.4% (Prediabetes range)');
+        factor(
+          'HbA1c 5.7-6.4% (Prediabetes range)',
+          CardioRiskFactorKind.hba1c,
+          '5.7–6.4%',
+        );
       }
     }
 
@@ -131,7 +193,10 @@ class CardiometabolicRiskEngine {
     availableFactors++;
     if (smoker) {
       score += 15;
-      factors.add('Active smoker (major modifiable risk factor)');
+      factor(
+        'Active smoker (major modifiable risk factor)',
+        CardioRiskFactorKind.smoking,
+      );
     }
 
     // Total Cholesterol
@@ -139,10 +204,18 @@ class CardiometabolicRiskEngine {
       availableFactors++;
       if (totalCholesterol >= 240) {
         score += 15;
-        factors.add('Total cholesterol >=240 mg/dL (High)');
+        factor(
+          'Total cholesterol >=240 mg/dL (High)',
+          CardioRiskFactorKind.totalCholesterol,
+          '≥240 mg/dL',
+        );
       } else if (totalCholesterol >= 200) {
         score += 7;
-        factors.add('Total cholesterol 200-239 mg/dL (Borderline high)');
+        factor(
+          'Total cholesterol 200-239 mg/dL (Borderline high)',
+          CardioRiskFactorKind.totalCholesterol,
+          '200–239 mg/dL',
+        );
       }
     }
 
@@ -151,10 +224,18 @@ class CardiometabolicRiskEngine {
       availableFactors++;
       if (hdl < 40) {
         score += 10;
-        factors.add('HDL <40 mg/dL (Low — increased risk)');
+        factor(
+          'HDL <40 mg/dL (Low — increased risk)',
+          CardioRiskFactorKind.hdl,
+          '<40 mg/dL',
+        );
       } else if (hdl >= 60) {
         score -= 5; // Protective
-        factors.add('HDL >=60 mg/dL (Protective factor)');
+        factor(
+          'HDL >=60 mg/dL (Protective factor)',
+          CardioRiskFactorKind.hdl,
+          '≥60 mg/dL',
+        );
       }
     }
 
@@ -178,6 +259,7 @@ class CardiometabolicRiskEngine {
       riskScore: normalizedScore,
       confidence: confidence,
       contributingFactors: factors,
+      factors: structured,
     );
   }
 

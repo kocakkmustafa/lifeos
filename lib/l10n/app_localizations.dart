@@ -22302,6 +22302,152 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Safe deletion limited to this account cannot be verified right now. The account and local records have not been deleted.'**
   String get settingsAccountOwnerDeletionUnavailable;
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'STRESS INDEX — HOW COMPUTED\n\nScore = Σ (weight × normalized value) × 100'**
+  String get todayStressComputationHeader;
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'▸ {name}{suffix}\n   Raw: {raw}\n   {formula}\n   Normalized: {normalized}\n   Weight: {weight}\n   Contribution: {contribution}'**
+  String todayStressComputationFactor(
+    String name,
+    String suffix,
+    String raw,
+    String formula,
+    String normalized,
+    String weight,
+    String contribution,
+  );
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'Total = {total}\nScore = {score}/100 ({level})\n\nReferences\n  HRV RMSSD — Task Force, Circulation 1996\n  TRIMP — Banister 1991\n  NASA-TLX — Hart & Staveland 1988'**
+  String todayStressComputationFooter(String total, String score, String level);
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'🏥 Health: {details}'**
+  String aiSummaryHealth(String details);
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'{value} kcal'**
+  String aiSummaryCalories(String value);
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'{value} g protein'**
+  String aiSummaryProtein(String value);
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'{value} ml water'**
+  String aiSummaryWater(String value);
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'{value} h sleep'**
+  String aiSummarySleep(String value);
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'{value} min cardio'**
+  String aiSummaryCardio(String value);
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'workout ✓'**
+  String get aiSummaryWorkoutDone;
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'💰 {type}: {amount}'**
+  String aiSummaryFinance(String type, String amount);
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'Investment'**
+  String get aiSummaryTxInvest;
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal'**
+  String get aiSummaryTxWithdraw;
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'📚 Study: {minutes} min'**
+  String aiSummaryStudy(String minutes);
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'🎯 Alignment: {score}/100'**
+  String aiSummaryAlignment(String score);
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'❓ Not understood: {reason}'**
+  String aiSummaryUnknown(String reason);
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'avg: {value}/10'**
+  String healthStressAverage(String value);
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {value}'**
+  String healthCardioFactorValue(String label, String value);
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'Age'**
+  String get healthCardioFactorAge;
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'Systolic blood pressure'**
+  String get healthCardioFactorSystolic;
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'Total cholesterol'**
+  String get healthCardioFactorTotalCholesterol;
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'Male sex'**
+  String get healthCardioFactorMaleSex;
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'Current smoking'**
+  String get healthCardioFactorSmoking;
 }
 
 class _AppLocalizationsDelegate

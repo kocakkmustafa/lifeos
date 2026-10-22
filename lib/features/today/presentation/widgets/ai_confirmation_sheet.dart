@@ -9,15 +9,28 @@ import 'package:lifeos/shared/design/tokens.dart';
 /// User approves → returns true. User rejects → returns false.
 class AiConfirmationSheet extends StatelessWidget {
   final AiParseResult result;
-  const AiConfirmationSheet({super.key, required this.result});
+
+  /// The user's finance profile currency symbol; empty shows the bare amount
+  /// (never an assumed `$`).
+  final String currencySymbol;
+  const AiConfirmationSheet({
+    super.key,
+    required this.result,
+    this.currencySymbol = '',
+  });
 
   /// Show the sheet and return true if user approves.
-  static Future<bool> show(BuildContext context, AiParseResult result) async {
+  static Future<bool> show(
+    BuildContext context,
+    AiParseResult result, {
+    String currencySymbol = '',
+  }) async {
     final approved = await showModalBottomSheet<bool>(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (_) => AiConfirmationSheet(result: result),
+      builder: (_) =>
+          AiConfirmationSheet(result: result, currencySymbol: currencySymbol),
     );
     return approved ?? false;
   }
@@ -89,13 +102,21 @@ class AiConfirmationSheet extends StatelessWidget {
 
           // Actions list
           if (actions.isNotEmpty) ...[
-            ...actions.map((a) => _ActionTile(action: a)),
+            ...actions.map(
+              (a) => _ActionTile(currencySymbol: currencySymbol, action: a),
+            ),
           ],
 
           // Unknowns
           if (unknowns.isNotEmpty) ...[
             const SizedBox(height: 8),
-            ...unknowns.map((a) => _ActionTile(action: a, isUnknown: true)),
+            ...unknowns.map(
+              (a) => _ActionTile(
+                currencySymbol: currencySymbol,
+                action: a,
+                isUnknown: true,
+              ),
+            ),
           ],
 
           const SizedBox(height: 24),
@@ -152,11 +173,58 @@ class AiConfirmationSheet extends StatelessWidget {
   }
 }
 
+/// lifeos-12: localized, user-facing summary of one AI-proposed action.
+/// Numbers stay as given; labels and the currency come from the app, never
+/// hard-coded English or an assumed currency.
+String aiActionSummary(
+  AppLocalizations l10n,
+  AiAction a, {
+  String currencySymbol = '',
+}) {
+  switch (a.type) {
+    case 'health_log':
+      final parts = <String>[
+        if (a.calories != null) l10n.aiSummaryCalories('${a.calories}'),
+        if (a.proteinG != null) l10n.aiSummaryProtein('${a.proteinG}'),
+        if (a.waterMl != null) l10n.aiSummaryWater('${a.waterMl}'),
+        if (a.sleepHours != null) l10n.aiSummarySleep('${a.sleepHours}'),
+        if (a.cardioMinutes != null) l10n.aiSummaryCardio('${a.cardioMinutes}'),
+        if (a.workoutCompleted == true) l10n.aiSummaryWorkoutDone,
+      ];
+      return l10n.aiSummaryHealth(parts.join(', '));
+    case 'education_log':
+      final course = a.courseName;
+      return '${l10n.aiSummaryStudy('${a.minutesStudied ?? 0}')}'
+          '${course != null ? ' ($course)' : ''}';
+    case 'finance_tx':
+      final type = switch (a.txType) {
+        'income' => l10n.captureTypeIncome,
+        'saving' || 'savings' => l10n.financeEntryNounSavings,
+        'invest' || 'investment_allocation' => l10n.aiSummaryTxInvest,
+        'withdraw' => l10n.aiSummaryTxWithdraw,
+        _ => l10n.captureTypeExpense,
+      };
+      final amount = '$currencySymbol${a.amount?.toStringAsFixed(2) ?? '0'}';
+      final category = a.category;
+      return '${l10n.aiSummaryFinance(type, amount)}'
+          '${category != null ? ' ($category)' : ''}';
+    case 'life_alignment':
+      return l10n.aiSummaryAlignment('${a.alignmentScore ?? 0}');
+    default:
+      return l10n.aiSummaryUnknown(a.reason ?? '—');
+  }
+}
+
 class _ActionTile extends StatelessWidget {
   final AiAction action;
   final bool isUnknown;
+  final String currencySymbol;
 
-  const _ActionTile({required this.action, this.isUnknown = false});
+  const _ActionTile({
+    required this.action,
+    this.isUnknown = false,
+    this.currencySymbol = '',
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -176,7 +244,11 @@ class _ActionTile extends StatelessWidget {
           ),
         ),
         child: Text(
-          action.displaySummary,
+          aiActionSummary(
+            AppLocalizations.of(context)!,
+            action,
+            currencySymbol: currencySymbol,
+          ),
           style: TextStyle(
             color: isUnknown
                 ? LifePalette.of(context).danger

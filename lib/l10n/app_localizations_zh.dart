@@ -11972,6 +11972,116 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get settingsAccountOwnerDeletionUnavailable =>
       '目前无法确认能否安全地仅删除此账户。账户和本地记录均未删除。';
+
+  @override
+  String get todayStressComputationHeader =>
+      '压力指数 — 计算方式\n\n得分 = Σ（权重 × 归一化值）× 100';
+
+  @override
+  String todayStressComputationFactor(
+    String name,
+    String suffix,
+    String raw,
+    String formula,
+    String normalized,
+    String weight,
+    String contribution,
+  ) {
+    return '▸ $name$suffix\n   原始值：$raw\n   $formula\n   归一化值：$normalized\n   权重：$weight\n   贡献：$contribution';
+  }
+
+  @override
+  String todayStressComputationFooter(
+    String total,
+    String score,
+    String level,
+  ) {
+    return '合计 = $total\n得分 = $score/100（$level）\n\n参考文献\n  HRV RMSSD — Task Force, Circulation 1996\n  TRIMP — Banister 1991\n  NASA-TLX — Hart & Staveland 1988';
+  }
+
+  @override
+  String aiSummaryHealth(String details) {
+    return '🏥 健康：$details';
+  }
+
+  @override
+  String aiSummaryCalories(String value) {
+    return '$value 千卡';
+  }
+
+  @override
+  String aiSummaryProtein(String value) {
+    return '蛋白质 $value 克';
+  }
+
+  @override
+  String aiSummaryWater(String value) {
+    return '饮水 $value 毫升';
+  }
+
+  @override
+  String aiSummarySleep(String value) {
+    return '睡眠 $value 小时';
+  }
+
+  @override
+  String aiSummaryCardio(String value) {
+    return '有氧 $value 分钟';
+  }
+
+  @override
+  String get aiSummaryWorkoutDone => '训练 ✓';
+
+  @override
+  String aiSummaryFinance(String type, String amount) {
+    return '💰 $type：$amount';
+  }
+
+  @override
+  String get aiSummaryTxInvest => '投资';
+
+  @override
+  String get aiSummaryTxWithdraw => '取款';
+
+  @override
+  String aiSummaryStudy(String minutes) {
+    return '📚 学习：$minutes 分钟';
+  }
+
+  @override
+  String aiSummaryAlignment(String score) {
+    return '🎯 一致度：$score/100';
+  }
+
+  @override
+  String aiSummaryUnknown(String reason) {
+    return '❓ 无法理解：$reason';
+  }
+
+  @override
+  String healthStressAverage(String value) {
+    return '平均：$value/10';
+  }
+
+  @override
+  String healthCardioFactorValue(String label, String value) {
+    return '$label：$value';
+  }
+
+  @override
+  String get healthCardioFactorAge => '年龄';
+
+  @override
+  String get healthCardioFactorSystolic => '收缩压';
+
+  @override
+  String get healthCardioFactorTotalCholesterol => '总胆固醇';
+
+  @override
+  String get healthCardioFactorMaleSex => '男性';
+
+  @override
+  String get healthCardioFactorSmoking => '目前吸烟';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -23942,4 +24052,114 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String get settingsAccountOwnerDeletionUnavailable =>
       '目前无法确认能否安全地仅删除此账户。账户和本地记录均未删除。';
+
+  @override
+  String get todayStressComputationHeader =>
+      '压力指数 — 计算方式\n\n得分 = Σ（权重 × 归一化值）× 100';
+
+  @override
+  String todayStressComputationFactor(
+    String name,
+    String suffix,
+    String raw,
+    String formula,
+    String normalized,
+    String weight,
+    String contribution,
+  ) {
+    return '▸ $name$suffix\n   原始值：$raw\n   $formula\n   归一化值：$normalized\n   权重：$weight\n   贡献：$contribution';
+  }
+
+  @override
+  String todayStressComputationFooter(
+    String total,
+    String score,
+    String level,
+  ) {
+    return '合计 = $total\n得分 = $score/100（$level）\n\n参考文献\n  HRV RMSSD — Task Force, Circulation 1996\n  TRIMP — Banister 1991\n  NASA-TLX — Hart & Staveland 1988';
+  }
+
+  @override
+  String aiSummaryHealth(String details) {
+    return '🏥 健康：$details';
+  }
+
+  @override
+  String aiSummaryCalories(String value) {
+    return '$value 千卡';
+  }
+
+  @override
+  String aiSummaryProtein(String value) {
+    return '蛋白质 $value 克';
+  }
+
+  @override
+  String aiSummaryWater(String value) {
+    return '饮水 $value 毫升';
+  }
+
+  @override
+  String aiSummarySleep(String value) {
+    return '睡眠 $value 小时';
+  }
+
+  @override
+  String aiSummaryCardio(String value) {
+    return '有氧 $value 分钟';
+  }
+
+  @override
+  String get aiSummaryWorkoutDone => '训练 ✓';
+
+  @override
+  String aiSummaryFinance(String type, String amount) {
+    return '💰 $type：$amount';
+  }
+
+  @override
+  String get aiSummaryTxInvest => '投资';
+
+  @override
+  String get aiSummaryTxWithdraw => '取款';
+
+  @override
+  String aiSummaryStudy(String minutes) {
+    return '📚 学习：$minutes 分钟';
+  }
+
+  @override
+  String aiSummaryAlignment(String score) {
+    return '🎯 一致度：$score/100';
+  }
+
+  @override
+  String aiSummaryUnknown(String reason) {
+    return '❓ 无法理解：$reason';
+  }
+
+  @override
+  String healthStressAverage(String value) {
+    return '平均：$value/10';
+  }
+
+  @override
+  String healthCardioFactorValue(String label, String value) {
+    return '$label：$value';
+  }
+
+  @override
+  String get healthCardioFactorAge => '年龄';
+
+  @override
+  String get healthCardioFactorSystolic => '收缩压';
+
+  @override
+  String get healthCardioFactorTotalCholesterol => '总胆固醇';
+
+  @override
+  String get healthCardioFactorMaleSex => '男性';
+
+  @override
+  String get healthCardioFactorSmoking => '目前吸烟';
 }

@@ -42,16 +42,16 @@ class HealthInsight {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'reason': reason,
-        'dataUsed': dataUsed,
-        'confidence': confidence,
-        'actionableSteps': actionableSteps,
-        'severity': severity.name,
-        'disclaimer': disclaimer,
-        'generatedAt': generatedAt.toIso8601String(),
-      };
+    'id': id,
+    'title': title,
+    'reason': reason,
+    'dataUsed': dataUsed,
+    'confidence': confidence,
+    'actionableSteps': actionableSteps,
+    'severity': severity.name,
+    'disclaimer': disclaimer,
+    'generatedAt': generatedAt.toIso8601String(),
+  };
 }
 
 /// Non-diagnostic Health Insights Service.
@@ -74,23 +74,26 @@ class HealthInsightsService {
 
     // Sleep debt warning (AASM threshold)
     if (sleepDebtHours != null && sleepDebtHours > 5) {
-      insights.add(HealthInsight(
-        id: 'sleep_debt_warning',
-        title: l10n.healthInsightSleepDebtTitle,
-        reason: l10n.healthInsightSleepDebtReason(
-            sleepDebtHours.toStringAsFixed(1)),
-        dataUsed: ['sleep_duration'],
-        confidence: 0.8,
-        actionableSteps: [
-          l10n.healthInsightSleepDebtStep1,
-          l10n.healthInsightSleepDebtStep2,
-          l10n.healthInsightSleepDebtStep3,
-        ],
-        severity: sleepDebtHours > 10
-            ? InsightSeverity.warning
-            : InsightSeverity.nudge,
-        generatedAt: now,
-      ));
+      insights.add(
+        HealthInsight(
+          id: 'sleep_debt_warning',
+          title: l10n.healthInsightSleepDebtTitle,
+          reason: l10n.healthInsightSleepDebtReason(
+            sleepDebtHours.toStringAsFixed(1),
+          ),
+          dataUsed: ['sleep_duration'],
+          confidence: 0.8,
+          actionableSteps: [
+            l10n.healthInsightSleepDebtStep1,
+            l10n.healthInsightSleepDebtStep2,
+            l10n.healthInsightSleepDebtStep3,
+          ],
+          severity: sleepDebtHours > 10
+              ? InsightSeverity.warning
+              : InsightSeverity.nudge,
+          generatedAt: now,
+        ),
+      );
     }
 
     // Training load spike (session-RPE trend)
@@ -98,21 +101,24 @@ class HealthInsightsService {
       final currentTotal = weeklyLoads.fold(0.0, (a, b) => a + b);
       final prevTotal = previousWeekLoads.fold(0.0, (a, b) => a + b);
       if (prevTotal > 0 && currentTotal / prevTotal > 1.5) {
-        insights.add(HealthInsight(
-          id: 'load_spike_warning',
-          title: l10n.healthInsightLoadSpikeTitle,
-          reason: l10n.healthInsightLoadSpikeReason(
-              ((currentTotal / prevTotal - 1) * 100).round()),
-          dataUsed: ['session_rpe', 'workout_duration'],
-          confidence: 0.7,
-          actionableSteps: [
-            l10n.healthInsightLoadSpikeStep1,
-            l10n.healthInsightLoadSpikeStep2,
-            l10n.healthInsightLoadSpikeStep3,
-          ],
-          severity: InsightSeverity.warning,
-          generatedAt: now,
-        ));
+        insights.add(
+          HealthInsight(
+            id: 'load_spike_warning',
+            title: l10n.healthInsightLoadSpikeTitle,
+            reason: l10n.healthInsightLoadSpikeReason(
+              ((currentTotal / prevTotal - 1) * 100).round(),
+            ),
+            dataUsed: ['session_rpe', 'workout_duration'],
+            confidence: 0.7,
+            actionableSteps: [
+              l10n.healthInsightLoadSpikeStep1,
+              l10n.healthInsightLoadSpikeStep2,
+              l10n.healthInsightLoadSpikeStep3,
+            ],
+            severity: InsightSeverity.warning,
+            generatedAt: now,
+          ),
+        );
       }
     }
 
@@ -131,63 +137,71 @@ class HealthInsightsService {
     // Stress-specific insight
     final stress = healthScore.subScores[HealthDimension.stress];
     if (stress != null && stress.value < 50) {
-      insights.add(HealthInsight(
-        id: 'stress_high',
-        title: l10n.healthInsightStressHighTitle,
-        reason: l10n.healthInsightStressHighReason(
-          stress.value.round(),
-          stress.explain.isNotEmpty ? stress.explain.first : '',
+      insights.add(
+        HealthInsight(
+          id: 'stress_high',
+          title: l10n.healthInsightStressHighTitle,
+          reason: l10n.healthInsightStressHighReason(
+            stress.value.round(),
+            stress.explain.isNotEmpty ? stress.explain.first : '',
+          ),
+          dataUsed: ['pss10', 'daily_stress'],
+          confidence: stress.confidence,
+          actionableSteps: [
+            l10n.healthInsightStressHighStep1,
+            l10n.healthInsightStressHighStep2,
+            l10n.healthInsightStressHighStep3,
+          ],
+          severity: stress.value < 30
+              ? InsightSeverity.alert
+              : InsightSeverity.nudge,
+          generatedAt: now,
         ),
-        dataUsed: ['pss10', 'daily_stress'],
-        confidence: stress.confidence,
-        actionableSteps: [
-          l10n.healthInsightStressHighStep1,
-          l10n.healthInsightStressHighStep2,
-          l10n.healthInsightStressHighStep3,
-        ],
-        severity:
-            stress.value < 30 ? InsightSeverity.alert : InsightSeverity.nudge,
-        generatedAt: now,
-      ));
+      );
     }
 
     // Nutrition compliance nudge
     final nutrition = healthScore.subScores[HealthDimension.nutrition];
     if (nutrition != null && nutrition.value < 50) {
-      insights.add(HealthInsight(
-        id: 'nutrition_compliance',
-        title: l10n.healthInsightNutritionTitle,
-        reason: l10n.healthInsightNutritionReason(nutrition.value.round()),
-        dataUsed: ['calorie_log', 'macro_log'],
-        confidence: nutrition.confidence,
-        actionableSteps: [
-          l10n.healthInsightNutritionStep1,
-          l10n.healthInsightNutritionStep2,
-          l10n.healthInsightNutritionStep3,
-        ],
-        severity: InsightSeverity.nudge,
-        generatedAt: now,
-      ));
+      insights.add(
+        HealthInsight(
+          id: 'nutrition_compliance',
+          title: l10n.healthInsightNutritionTitle,
+          reason: l10n.healthInsightNutritionReason(nutrition.value.round()),
+          dataUsed: ['calorie_log', 'macro_log'],
+          confidence: nutrition.confidence,
+          actionableSteps: [
+            l10n.healthInsightNutritionStep1,
+            l10n.healthInsightNutritionStep2,
+            l10n.healthInsightNutritionStep3,
+          ],
+          severity: InsightSeverity.nudge,
+          generatedAt: now,
+        ),
+      );
     }
 
     // Cardiometabolic disclaimer
     final cardio = healthScore.subScores[HealthDimension.cardiometabolic];
     if (cardio != null && cardio.value < 60) {
-      insights.add(HealthInsight(
-        id: 'cardiometabolic_attention',
-        title: l10n.healthInsightCardioTitle,
-        reason: l10n.healthInsightCardioReason(
-            cardio.explain.isNotEmpty ? cardio.explain.first : ''),
-        dataUsed: ['blood_pressure', 'hba1c'],
-        confidence: cardio.confidence,
-        actionableSteps: [
-          l10n.healthInsightCardioStep1,
-          l10n.healthInsightCardioStep2,
-        ],
-        severity: InsightSeverity.alert,
-        disclaimer: l10n.healthInsightCardioDisclaimer,
-        generatedAt: now,
-      ));
+      insights.add(
+        HealthInsight(
+          id: 'cardiometabolic_attention',
+          title: l10n.healthInsightCardioTitle,
+          reason: l10n.healthInsightCardioReason(
+            cardio.explain.isNotEmpty ? cardio.explain.first : '',
+          ),
+          dataUsed: ['blood_pressure', 'hba1c'],
+          confidence: cardio.confidence,
+          actionableSteps: [
+            l10n.healthInsightCardioStep1,
+            l10n.healthInsightCardioStep2,
+          ],
+          severity: InsightSeverity.alert,
+          disclaimer: l10n.healthInsightCardioDisclaimer,
+          generatedAt: now,
+        ),
+      );
     }
 
     return insights;
@@ -211,118 +225,128 @@ class HealthInsightsService {
     if (systemStrain != null &&
         (systemStrain.category == StrainCategory.elevated ||
             systemStrain.category == StrainCategory.high)) {
-      insights.add(HealthInsight(
-        id: 'system_strain_elevated',
-        title: systemStrain.category == StrainCategory.high
-            ? l10n.healthInsightSystemStrainTitleHigh
-            : l10n.healthInsightSystemStrainTitleElevated,
-        reason: l10n.healthInsightSystemStrainReason(
-          systemStrain.finalScore.round(),
-          systemStrain.contributingFactors.isNotEmpty
-              ? systemStrain.contributingFactors.first
-              : l10n.healthInsightSystemStrainFallbackFactor,
+      insights.add(
+        HealthInsight(
+          id: 'system_strain_elevated',
+          title: systemStrain.category == StrainCategory.high
+              ? l10n.healthInsightSystemStrainTitleHigh
+              : l10n.healthInsightSystemStrainTitleElevated,
+          reason: l10n.healthInsightSystemStrainReason(
+            systemStrain.finalScore.round(),
+            systemStrain.contributingFactors.isNotEmpty
+                ? systemStrain.contributingFactors.first
+                : l10n.healthInsightSystemStrainFallbackFactor,
+          ),
+          dataUsed: [
+            'resting_hr',
+            'hrv',
+            'sleep_debt',
+            'stress',
+            'training_load',
+          ],
+          confidence: 0.7,
+          actionableSteps: [
+            l10n.healthInsightSystemStrainStep1,
+            l10n.healthInsightSystemStrainStep2,
+            l10n.healthInsightSystemStrainStep3,
+          ],
+          severity: systemStrain.category == StrainCategory.high
+              ? InsightSeverity.alert
+              : InsightSeverity.warning,
+          generatedAt: now,
         ),
-        dataUsed: [
-          'resting_hr',
-          'hrv',
-          'sleep_debt',
-          'stress',
-          'training_load'
-        ],
-        confidence: 0.7,
-        actionableSteps: [
-          l10n.healthInsightSystemStrainStep1,
-          l10n.healthInsightSystemStrainStep2,
-          l10n.healthInsightSystemStrainStep3,
-        ],
-        severity: systemStrain.category == StrainCategory.high
-            ? InsightSeverity.alert
-            : InsightSeverity.warning,
-        generatedAt: now,
-      ));
+      );
     }
 
     // Autonomic balance insight
     if (autonomicBalance != null &&
         autonomicBalance.state == AutonomicState.sympatheticElevated) {
-      insights.add(HealthInsight(
-        id: 'autonomic_sympathetic',
-        title: l10n.healthInsightAutonomicTitle,
-        reason: autonomicBalance.description,
-        dataUsed: ['hrv_trend', 'stress_trend', 'sleep_trend'],
-        confidence: 0.6,
-        actionableSteps: [
-          l10n.healthInsightAutonomicStep1,
-          l10n.healthInsightAutonomicStep2,
-          l10n.healthInsightAutonomicStep3,
-        ],
-        severity: InsightSeverity.nudge,
-        disclaimer: autonomicBalance.disclaimer,
-        generatedAt: now,
-      ));
+      insights.add(
+        HealthInsight(
+          id: 'autonomic_sympathetic',
+          title: l10n.healthInsightAutonomicTitle,
+          reason: autonomicBalance.description,
+          dataUsed: ['hrv_trend', 'stress_trend', 'sleep_trend'],
+          confidence: 0.6,
+          actionableSteps: [
+            l10n.healthInsightAutonomicStep1,
+            l10n.healthInsightAutonomicStep2,
+            l10n.healthInsightAutonomicStep3,
+          ],
+          severity: InsightSeverity.nudge,
+          disclaimer: autonomicBalance.disclaimer,
+          generatedAt: now,
+        ),
+      );
     }
 
     // Cardiometabolic risk insight
     if (cardioRisk != null &&
         cardioRisk.category == CardiometabolicRiskCategory.elevated) {
-      insights.add(HealthInsight(
-        id: 'cardiometabolic_risk_elevated',
-        title: l10n.healthInsightCardioRiskTitle,
-        reason: l10n.healthInsightCardioRiskReason(
-          cardioRisk.riskScore.round(),
-          cardioRisk.contributingFactors.isNotEmpty
-              ? cardioRisk.contributingFactors.first
-              : l10n.healthInsightCardioRiskFallbackFactor,
+      insights.add(
+        HealthInsight(
+          id: 'cardiometabolic_risk_elevated',
+          title: l10n.healthInsightCardioRiskTitle,
+          reason: l10n.healthInsightCardioRiskReason(
+            cardioRisk.riskScore.round(),
+            cardioRisk.factors.isNotEmpty
+                ? _cardioFactorText(l10n, cardioRisk.factors.first)
+                : l10n.healthInsightCardioRiskFallbackFactor,
+          ),
+          dataUsed: ['blood_pressure', 'hba1c', 'cholesterol', 'hdl'],
+          confidence: cardioRisk.confidence,
+          actionableSteps: [
+            l10n.healthInsightCardioRiskStep1,
+            l10n.healthInsightCardioRiskStep2,
+          ],
+          severity: InsightSeverity.alert,
+          disclaimer: cardioRisk.disclaimer,
+          generatedAt: now,
         ),
-        dataUsed: ['blood_pressure', 'hba1c', 'cholesterol', 'hdl'],
-        confidence: cardioRisk.confidence,
-        actionableSteps: [
-          l10n.healthInsightCardioRiskStep1,
-          l10n.healthInsightCardioRiskStep2,
-        ],
-        severity: InsightSeverity.alert,
-        disclaimer: cardioRisk.disclaimer,
-        generatedAt: now,
-      ));
+      );
     }
 
     // CRP spike insight
     if (inflammationTrend != null && inflammationTrend.spikeDetected) {
-      insights.add(HealthInsight(
-        id: 'crp_spike',
-        title: l10n.healthInsightCrpSpikeTitle,
-        reason: inflammationTrend.interpretation,
-        dataUsed: ['crp_lab_values'],
-        confidence: 0.65,
-        actionableSteps: [
-          l10n.healthInsightCrpSpikeStep1,
-          l10n.healthInsightCrpSpikeStep2,
-          l10n.healthInsightCrpSpikeStep3,
-        ],
-        severity: InsightSeverity.warning,
-        disclaimer: inflammationTrend.disclaimer,
-        generatedAt: now,
-      ));
+      insights.add(
+        HealthInsight(
+          id: 'crp_spike',
+          title: l10n.healthInsightCrpSpikeTitle,
+          reason: inflammationTrend.interpretation,
+          dataUsed: ['crp_lab_values'],
+          confidence: 0.65,
+          actionableSteps: [
+            l10n.healthInsightCrpSpikeStep1,
+            l10n.healthInsightCrpSpikeStep2,
+            l10n.healthInsightCrpSpikeStep3,
+          ],
+          severity: InsightSeverity.warning,
+          disclaimer: inflammationTrend.disclaimer,
+          generatedAt: now,
+        ),
+      );
     }
 
     // Screening reminders
     if (screeningReminders != null) {
       final overdueCount = screeningReminders.where((r) => r.isOverdue).length;
       if (overdueCount > 0) {
-        insights.add(HealthInsight(
-          id: 'screening_overdue',
-          title: l10n.healthInsightScreeningOverdueTitle(overdueCount),
-          reason: l10n.healthInsightScreeningOverdueReason(overdueCount),
-          dataUsed: ['screening_schedule'],
-          confidence: 0.9,
-          actionableSteps: [
-            l10n.healthInsightScreeningOverdueStep1,
-            l10n.healthInsightScreeningOverdueStep2,
-          ],
-          severity: InsightSeverity.nudge,
-          disclaimer: l10n.healthInsightScreeningOverdueDisclaimer,
-          generatedAt: now,
-        ));
+        insights.add(
+          HealthInsight(
+            id: 'screening_overdue',
+            title: l10n.healthInsightScreeningOverdueTitle(overdueCount),
+            reason: l10n.healthInsightScreeningOverdueReason(overdueCount),
+            dataUsed: ['screening_schedule'],
+            confidence: 0.9,
+            actionableSteps: [
+              l10n.healthInsightScreeningOverdueStep1,
+              l10n.healthInsightScreeningOverdueStep2,
+            ],
+            severity: InsightSeverity.nudge,
+            disclaimer: l10n.healthInsightScreeningOverdueDisclaimer,
+            generatedAt: now,
+          ),
+        );
       }
     }
 
@@ -330,7 +354,11 @@ class HealthInsightsService {
   }
 
   static HealthInsight _lowScoreInsight(
-      AppLocalizations l10n, HealthDimension dim, SubScore sub, DateTime now) {
+    AppLocalizations l10n,
+    HealthDimension dim,
+    SubScore sub,
+    DateTime now,
+  ) {
     return HealthInsight(
       id: '${dim.name}_low',
       title: _lowScoreTitle(l10n, dim),
@@ -347,7 +375,11 @@ class HealthInsightsService {
   }
 
   static HealthInsight _moderateScoreInsight(
-      AppLocalizations l10n, HealthDimension dim, SubScore sub, DateTime now) {
+    AppLocalizations l10n,
+    HealthDimension dim,
+    SubScore sub,
+    DateTime now,
+  ) {
     return HealthInsight(
       id: '${dim.name}_moderate',
       title: _moderateScoreTitle(l10n, dim),
@@ -381,7 +413,9 @@ class HealthInsightsService {
   }
 
   static String _moderateScoreTitle(
-      AppLocalizations l10n, HealthDimension dim) {
+    AppLocalizations l10n,
+    HealthDimension dim,
+  ) {
     switch (dim) {
       case HealthDimension.fitness:
         return l10n.healthInsightFitnessModerateTitle;
@@ -399,7 +433,9 @@ class HealthInsightsService {
   }
 
   static List<String> _actionsForDimension(
-      AppLocalizations l10n, HealthDimension dim) {
+    AppLocalizations l10n,
+    HealthDimension dim,
+  ) {
     switch (dim) {
       case HealthDimension.fitness:
         return [
@@ -433,4 +469,19 @@ class HealthInsightsService {
         ];
     }
   }
+}
+
+/// lifeos-12: localized label + language-neutral threshold; no diagnosis text.
+String _cardioFactorText(AppLocalizations l10n, CardioRiskFactor f) {
+  final label = switch (f.kind) {
+    CardioRiskFactorKind.age => l10n.healthCardioFactorAge,
+    CardioRiskFactorKind.maleSex => l10n.healthCardioFactorMaleSex,
+    CardioRiskFactorKind.systolicBP => l10n.healthCardioFactorSystolic,
+    CardioRiskFactorKind.hba1c => 'HbA1c',
+    CardioRiskFactorKind.smoking => l10n.healthCardioFactorSmoking,
+    CardioRiskFactorKind.totalCholesterol =>
+      l10n.healthCardioFactorTotalCholesterol,
+    CardioRiskFactorKind.hdl => 'HDL',
+  };
+  return f.range.isEmpty ? label : l10n.healthCardioFactorValue(label, f.range);
 }

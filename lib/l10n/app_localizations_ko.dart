@@ -12134,4 +12134,114 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get settingsAccountOwnerDeletionUnavailable =>
       '현재 이 계정에 한정된 안전한 삭제를 확인할 수 없습니다. 계정과 기기의 기록은 삭제되지 않았습니다.';
+
+  @override
+  String get todayStressComputationHeader =>
+      '스트레스 지수 — 계산 방법\n\n점수 = Σ (가중치 × 정규화 값) × 100';
+
+  @override
+  String todayStressComputationFactor(
+    String name,
+    String suffix,
+    String raw,
+    String formula,
+    String normalized,
+    String weight,
+    String contribution,
+  ) {
+    return '▸ $name$suffix\n   원시 값: $raw\n   $formula\n   정규화 값: $normalized\n   가중치: $weight\n   기여도: $contribution';
+  }
+
+  @override
+  String todayStressComputationFooter(
+    String total,
+    String score,
+    String level,
+  ) {
+    return '합계 = $total\n점수 = $score/100 ($level)\n\n참고 문헌\n  HRV RMSSD — Task Force, Circulation 1996\n  TRIMP — Banister 1991\n  NASA-TLX — Hart & Staveland 1988';
+  }
+
+  @override
+  String aiSummaryHealth(String details) {
+    return '🏥 건강: $details';
+  }
+
+  @override
+  String aiSummaryCalories(String value) {
+    return '${value}kcal';
+  }
+
+  @override
+  String aiSummaryProtein(String value) {
+    return '단백질 ${value}g';
+  }
+
+  @override
+  String aiSummaryWater(String value) {
+    return '물 ${value}ml';
+  }
+
+  @override
+  String aiSummarySleep(String value) {
+    return '수면 $value시간';
+  }
+
+  @override
+  String aiSummaryCardio(String value) {
+    return '유산소 $value분';
+  }
+
+  @override
+  String get aiSummaryWorkoutDone => '운동 ✓';
+
+  @override
+  String aiSummaryFinance(String type, String amount) {
+    return '💰 $type: $amount';
+  }
+
+  @override
+  String get aiSummaryTxInvest => '투자';
+
+  @override
+  String get aiSummaryTxWithdraw => '출금';
+
+  @override
+  String aiSummaryStudy(String minutes) {
+    return '📚 공부: $minutes분';
+  }
+
+  @override
+  String aiSummaryAlignment(String score) {
+    return '🎯 일치도: $score/100';
+  }
+
+  @override
+  String aiSummaryUnknown(String reason) {
+    return '❓ 이해하지 못함: $reason';
+  }
+
+  @override
+  String healthStressAverage(String value) {
+    return '평균: $value/10';
+  }
+
+  @override
+  String healthCardioFactorValue(String label, String value) {
+    return '$label: $value';
+  }
+
+  @override
+  String get healthCardioFactorAge => '나이';
+
+  @override
+  String get healthCardioFactorSystolic => '수축기 혈압';
+
+  @override
+  String get healthCardioFactorTotalCholesterol => '총콜레스테롤';
+
+  @override
+  String get healthCardioFactorMaleSex => '남성';
+
+  @override
+  String get healthCardioFactorSmoking => '현재 흡연';
 }

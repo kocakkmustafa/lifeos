@@ -12089,4 +12089,114 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settingsAccountOwnerDeletionUnavailable =>
       '現在、このアカウントだけを安全に削除できることを確認できません。アカウントと端末内の記録は削除されていません。';
+
+  @override
+  String get todayStressComputationHeader =>
+      'ストレス指数 — 計算方法\n\nスコア = Σ（重み × 正規化値）× 100';
+
+  @override
+  String todayStressComputationFactor(
+    String name,
+    String suffix,
+    String raw,
+    String formula,
+    String normalized,
+    String weight,
+    String contribution,
+  ) {
+    return '▸ $name$suffix\n   元の値: $raw\n   $formula\n   正規化値: $normalized\n   重み: $weight\n   寄与: $contribution';
+  }
+
+  @override
+  String todayStressComputationFooter(
+    String total,
+    String score,
+    String level,
+  ) {
+    return '合計 = $total\nスコア = $score/100（$level）\n\n参考文献\n  HRV RMSSD — Task Force, Circulation 1996\n  TRIMP — Banister 1991\n  NASA-TLX — Hart & Staveland 1988';
+  }
+
+  @override
+  String aiSummaryHealth(String details) {
+    return '🏥 健康: $details';
+  }
+
+  @override
+  String aiSummaryCalories(String value) {
+    return '$value kcal';
+  }
+
+  @override
+  String aiSummaryProtein(String value) {
+    return 'タンパク質 $value g';
+  }
+
+  @override
+  String aiSummaryWater(String value) {
+    return '水 $value ml';
+  }
+
+  @override
+  String aiSummarySleep(String value) {
+    return '睡眠 $value 時間';
+  }
+
+  @override
+  String aiSummaryCardio(String value) {
+    return '有酸素運動 $value 分';
+  }
+
+  @override
+  String get aiSummaryWorkoutDone => 'トレーニング ✓';
+
+  @override
+  String aiSummaryFinance(String type, String amount) {
+    return '💰 $type: $amount';
+  }
+
+  @override
+  String get aiSummaryTxInvest => '投資';
+
+  @override
+  String get aiSummaryTxWithdraw => '引き出し';
+
+  @override
+  String aiSummaryStudy(String minutes) {
+    return '📚 学習: $minutes 分';
+  }
+
+  @override
+  String aiSummaryAlignment(String score) {
+    return '🎯 一致度: $score/100';
+  }
+
+  @override
+  String aiSummaryUnknown(String reason) {
+    return '❓ 解釈できませんでした: $reason';
+  }
+
+  @override
+  String healthStressAverage(String value) {
+    return '平均: $value/10';
+  }
+
+  @override
+  String healthCardioFactorValue(String label, String value) {
+    return '$label: $value';
+  }
+
+  @override
+  String get healthCardioFactorAge => '年齢';
+
+  @override
+  String get healthCardioFactorSystolic => '収縮期血圧';
+
+  @override
+  String get healthCardioFactorTotalCholesterol => '総コレステロール';
+
+  @override
+  String get healthCardioFactorMaleSex => '男性';
+
+  @override
+  String get healthCardioFactorSmoking => '現在の喫煙';
 }

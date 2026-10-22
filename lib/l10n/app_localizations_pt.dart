@@ -12562,6 +12562,116 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settingsAccountOwnerDeletionUnavailable =>
       'Não é possível verificar uma exclusão segura específica desta conta no momento. A conta e os registros locais não foram excluídos.';
+
+  @override
+  String get todayStressComputationHeader =>
+      'ÍNDICE DE ESTRESSE — COMO É CALCULADO\n\nPontuação = Σ (peso × valor normalizado) × 100';
+
+  @override
+  String todayStressComputationFactor(
+    String name,
+    String suffix,
+    String raw,
+    String formula,
+    String normalized,
+    String weight,
+    String contribution,
+  ) {
+    return '▸ $name$suffix\n   Valor bruto: $raw\n   $formula\n   Normalizado: $normalized\n   Peso: $weight\n   Contribuição: $contribution';
+  }
+
+  @override
+  String todayStressComputationFooter(
+    String total,
+    String score,
+    String level,
+  ) {
+    return 'Total = $total\nPontuação = $score/100 ($level)\n\nReferências\n  HRV RMSSD — Task Force, Circulation 1996\n  TRIMP — Banister 1991\n  NASA-TLX — Hart & Staveland 1988';
+  }
+
+  @override
+  String aiSummaryHealth(String details) {
+    return '🏥 Saúde: $details';
+  }
+
+  @override
+  String aiSummaryCalories(String value) {
+    return '$value kcal';
+  }
+
+  @override
+  String aiSummaryProtein(String value) {
+    return '$value g de proteína';
+  }
+
+  @override
+  String aiSummaryWater(String value) {
+    return '$value ml de água';
+  }
+
+  @override
+  String aiSummarySleep(String value) {
+    return '$value h de sono';
+  }
+
+  @override
+  String aiSummaryCardio(String value) {
+    return '$value min de cardio';
+  }
+
+  @override
+  String get aiSummaryWorkoutDone => 'treino ✓';
+
+  @override
+  String aiSummaryFinance(String type, String amount) {
+    return '💰 $type: $amount';
+  }
+
+  @override
+  String get aiSummaryTxInvest => 'Investimento';
+
+  @override
+  String get aiSummaryTxWithdraw => 'Saque';
+
+  @override
+  String aiSummaryStudy(String minutes) {
+    return '📚 Estudo: $minutes min';
+  }
+
+  @override
+  String aiSummaryAlignment(String score) {
+    return '🎯 Alinhamento: $score/100';
+  }
+
+  @override
+  String aiSummaryUnknown(String reason) {
+    return '❓ Não entendido: $reason';
+  }
+
+  @override
+  String healthStressAverage(String value) {
+    return 'méd.: $value/10';
+  }
+
+  @override
+  String healthCardioFactorValue(String label, String value) {
+    return '$label: $value';
+  }
+
+  @override
+  String get healthCardioFactorAge => 'Idade';
+
+  @override
+  String get healthCardioFactorSystolic => 'Pressão arterial sistólica';
+
+  @override
+  String get healthCardioFactorTotalCholesterol => 'Colesterol total';
+
+  @override
+  String get healthCardioFactorMaleSex => 'Sexo masculino';
+
+  @override
+  String get healthCardioFactorSmoking => 'Tabagismo atual';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -25122,4 +25232,114 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get settingsAccountOwnerDeletionUnavailable =>
       'Não é possível verificar uma exclusão segura específica desta conta no momento. A conta e os registros locais não foram excluídos.';
+
+  @override
+  String get todayStressComputationHeader =>
+      'ÍNDICE DE ESTRESSE — COMO É CALCULADO\n\nPontuação = Σ (peso × valor normalizado) × 100';
+
+  @override
+  String todayStressComputationFactor(
+    String name,
+    String suffix,
+    String raw,
+    String formula,
+    String normalized,
+    String weight,
+    String contribution,
+  ) {
+    return '▸ $name$suffix\n   Valor bruto: $raw\n   $formula\n   Normalizado: $normalized\n   Peso: $weight\n   Contribuição: $contribution';
+  }
+
+  @override
+  String todayStressComputationFooter(
+    String total,
+    String score,
+    String level,
+  ) {
+    return 'Total = $total\nPontuação = $score/100 ($level)\n\nReferências\n  HRV RMSSD — Task Force, Circulation 1996\n  TRIMP — Banister 1991\n  NASA-TLX — Hart & Staveland 1988';
+  }
+
+  @override
+  String aiSummaryHealth(String details) {
+    return '🏥 Saúde: $details';
+  }
+
+  @override
+  String aiSummaryCalories(String value) {
+    return '$value kcal';
+  }
+
+  @override
+  String aiSummaryProtein(String value) {
+    return '$value g de proteína';
+  }
+
+  @override
+  String aiSummaryWater(String value) {
+    return '$value ml de água';
+  }
+
+  @override
+  String aiSummarySleep(String value) {
+    return '$value h de sono';
+  }
+
+  @override
+  String aiSummaryCardio(String value) {
+    return '$value min de cardio';
+  }
+
+  @override
+  String get aiSummaryWorkoutDone => 'treino ✓';
+
+  @override
+  String aiSummaryFinance(String type, String amount) {
+    return '💰 $type: $amount';
+  }
+
+  @override
+  String get aiSummaryTxInvest => 'Investimento';
+
+  @override
+  String get aiSummaryTxWithdraw => 'Saque';
+
+  @override
+  String aiSummaryStudy(String minutes) {
+    return '📚 Estudo: $minutes min';
+  }
+
+  @override
+  String aiSummaryAlignment(String score) {
+    return '🎯 Alinhamento: $score/100';
+  }
+
+  @override
+  String aiSummaryUnknown(String reason) {
+    return '❓ Não entendido: $reason';
+  }
+
+  @override
+  String healthStressAverage(String value) {
+    return 'méd.: $value/10';
+  }
+
+  @override
+  String healthCardioFactorValue(String label, String value) {
+    return '$label: $value';
+  }
+
+  @override
+  String get healthCardioFactorAge => 'Idade';
+
+  @override
+  String get healthCardioFactorSystolic => 'Pressão arterial sistólica';
+
+  @override
+  String get healthCardioFactorTotalCholesterol => 'Colesterol total';
+
+  @override
+  String get healthCardioFactorMaleSex => 'Sexo masculino';
+
+  @override
+  String get healthCardioFactorSmoking => 'Tabagismo atual';
 }

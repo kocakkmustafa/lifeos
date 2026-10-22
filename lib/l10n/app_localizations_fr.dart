@@ -12619,4 +12619,114 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settingsAccountOwnerDeletionUnavailable =>
       'La suppression sécurisée des seules données de ce compte ne peut pas être vérifiée pour le moment. Le compte et les données locales n’ont pas été supprimés.';
+
+  @override
+  String get todayStressComputationHeader =>
+      'INDICE DE STRESS — MODE DE CALCUL\n\nScore = Σ (poids × valeur normalisée) × 100';
+
+  @override
+  String todayStressComputationFactor(
+    String name,
+    String suffix,
+    String raw,
+    String formula,
+    String normalized,
+    String weight,
+    String contribution,
+  ) {
+    return '▸ $name$suffix\n   Valeur brute : $raw\n   $formula\n   Normalisée : $normalized\n   Poids : $weight\n   Contribution : $contribution';
+  }
+
+  @override
+  String todayStressComputationFooter(
+    String total,
+    String score,
+    String level,
+  ) {
+    return 'Total = $total\nScore = $score/100 ($level)\n\nRéférences\n  HRV RMSSD — Task Force, Circulation 1996\n  TRIMP — Banister 1991\n  NASA-TLX — Hart & Staveland 1988';
+  }
+
+  @override
+  String aiSummaryHealth(String details) {
+    return '🏥 Santé : $details';
+  }
+
+  @override
+  String aiSummaryCalories(String value) {
+    return '$value kcal';
+  }
+
+  @override
+  String aiSummaryProtein(String value) {
+    return '$value g de protéines';
+  }
+
+  @override
+  String aiSummaryWater(String value) {
+    return '$value ml d\'eau';
+  }
+
+  @override
+  String aiSummarySleep(String value) {
+    return '$value h de sommeil';
+  }
+
+  @override
+  String aiSummaryCardio(String value) {
+    return '$value min de cardio';
+  }
+
+  @override
+  String get aiSummaryWorkoutDone => 'entraînement ✓';
+
+  @override
+  String aiSummaryFinance(String type, String amount) {
+    return '💰 $type : $amount';
+  }
+
+  @override
+  String get aiSummaryTxInvest => 'Investissement';
+
+  @override
+  String get aiSummaryTxWithdraw => 'Retrait';
+
+  @override
+  String aiSummaryStudy(String minutes) {
+    return '📚 Étude : $minutes min';
+  }
+
+  @override
+  String aiSummaryAlignment(String score) {
+    return '🎯 Alignement : $score/100';
+  }
+
+  @override
+  String aiSummaryUnknown(String reason) {
+    return '❓ Non compris : $reason';
+  }
+
+  @override
+  String healthStressAverage(String value) {
+    return 'moy. : $value/10';
+  }
+
+  @override
+  String healthCardioFactorValue(String label, String value) {
+    return '$label : $value';
+  }
+
+  @override
+  String get healthCardioFactorAge => 'Âge';
+
+  @override
+  String get healthCardioFactorSystolic => 'Pression artérielle systolique';
+
+  @override
+  String get healthCardioFactorTotalCholesterol => 'Cholestérol total';
+
+  @override
+  String get healthCardioFactorMaleSex => 'Sexe masculin';
+
+  @override
+  String get healthCardioFactorSmoking => 'Tabagisme actuel';
 }

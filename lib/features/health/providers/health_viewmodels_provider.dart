@@ -8,6 +8,8 @@ import 'package:lifeos/features/health/providers/health_providers_v2.dart';
 class StressAnalyticsVM {
   final PSS10Result? pss10;
   final List<double> dailyStressHistory;
+
+  /// Locale-neutral number ("3.0"); the screen wraps it in an l10n string.
   final String averageStressText;
   final int breathworkSessions;
 
@@ -27,7 +29,7 @@ final stressAnalyticsVMProvider = Provider<StressAnalyticsVM>((ref) {
   String avgStr = '';
   if (dailyStress.isNotEmpty) {
     final avg = dailyStress.fold(0.0, (a, b) => a + b) / dailyStress.length;
-    avgStr = 'avg: ${avg.toStringAsFixed(1)}/10';
+    avgStr = avg.toStringAsFixed(1);
   }
 
   return StressAnalyticsVM(
@@ -56,9 +58,13 @@ class SleepDurationVM {
 
 final sleepDurationVMProvider = FutureProvider<SleepDurationVM>((ref) async {
   final durations = await ref.watch(sleepDurationsProvider.future);
-  
-  final recent = durations.length > 7 ? durations.sublist(durations.length - 7) : durations;
-  final avg = recent.isEmpty ? 0.0 : recent.fold(0.0, (a, b) => a + b) / recent.length;
+
+  final recent = durations.length > 7
+      ? durations.sublist(durations.length - 7)
+      : durations;
+  final avg = recent.isEmpty
+      ? 0.0
+      : recent.fold(0.0, (a, b) => a + b) / recent.length;
   final debt = SleepScoreService.computeSleepDebt(recent);
 
   return SleepDurationVM(
@@ -90,17 +96,16 @@ final rhrTrendVMProvider = FutureProvider<BaselineTrendVM>((ref) async {
 });
 
 BaselineTrendVM _computeTrend(List<double> values) {
-  final recent = values.length > 14 ? values.sublist(values.length - 14) : values;
+  final recent = values.length > 14
+      ? values.sublist(values.length - 14)
+      : values;
   final current = recent.isNotEmpty ? recent.last : 0.0;
   final sorted = [...recent]..sort();
   final median = sorted.isEmpty
       ? 0.0
       : sorted.length.isOdd
-          ? sorted[sorted.length ~/ 2]
-          : (sorted[sorted.length ~/ 2 - 1] + sorted[sorted.length ~/ 2]) / 2;
-          
-  return BaselineTrendVM(
-    currentValue: current,
-    medianBaseline: median,
-  );
+      ? sorted[sorted.length ~/ 2]
+      : (sorted[sorted.length ~/ 2 - 1] + sorted[sorted.length ~/ 2]) / 2;
+
+  return BaselineTrendVM(currentValue: current, medianBaseline: median);
 }

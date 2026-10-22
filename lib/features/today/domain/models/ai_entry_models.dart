@@ -91,26 +91,6 @@ class AiAction {
 
   String get note => data['note'] as String? ?? '';
 
-  /// Human-readable summary for confirmation UI.
-  String get displaySummary {
-    switch (type) {
-      case 'health_log':
-        final parts = <String>[];
-        if (calories != null) parts.add('$calories kcal');
-        if (proteinG != null) parts.add('${proteinG}g protein');
-        if (waterMl != null) parts.add('${waterMl}ml water');
-        if (sleepHours != null) parts.add('${sleepHours}h sleep');
-        if (cardioMinutes != null) parts.add('${cardioMinutes}min cardio');
-        if (workoutCompleted == true) parts.add('workout ✓');
-        return '🏥 Health: ${parts.join(', ')}';
-      case 'education_log':
-        return '📚 Study: ${minutesStudied ?? 0}min${courseName != null ? ' ($courseName)' : ''}';
-      case 'finance_tx':
-        return '💰 ${txType ?? 'expense'}: \$${amount?.toStringAsFixed(2) ?? '0'}${category != null ? ' ($category)' : ''}';
-      case 'life_alignment':
-        return '🎯 Alignment: ${alignmentScore ?? 0}/100';
-      default:
-        return '❓ Unknown: ${reason ?? 'could not parse'}';
-    }
-  }
+  // The user-facing summary is localized at the render site
+  // (aiActionSummary in ai_confirmation_sheet.dart).
 }

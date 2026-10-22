@@ -80,33 +80,37 @@ class StressIndexCalculator {
       hrvNorm =
           1.0 - ((rmssd - rmssdLow) / (rmssdHigh - rmssdLow)).clamp(0.0, 1.0);
     }
-    factors.add(StressFactorResult(
-      id: StressFactorId.hrv,
-      name: 'HRV (RMSSD)',
-      rawValue: rmssd,
-      normalizedValue: hrvNorm,
-      weight: weights.hrv,
-      contribution: hrvNorm * weights.hrv,
-      formula:
-          'norm = 1 − clamp((RMSSD − $rmssdLow) / (${rmssdHigh - rmssdLow}))',
-      available: rmssd != null,
-    ));
+    factors.add(
+      StressFactorResult(
+        id: StressFactorId.hrv,
+        name: 'HRV (RMSSD)',
+        rawValue: rmssd,
+        normalizedValue: hrvNorm,
+        weight: weights.hrv,
+        contribution: hrvNorm * weights.hrv,
+        formula:
+            'norm = 1 − clamp((RMSSD − $rmssdLow) / (${rmssdHigh - rmssdLow}))',
+        available: rmssd != null,
+      ),
+    );
 
     // 2. Resting HR — direct (higher → more stress)
     double rhrNorm = 0.3;
     if (restingHR != null) {
       rhrNorm = ((restingHR - rhrBaseline) / rhrRange).clamp(0.0, 1.0);
     }
-    factors.add(StressFactorResult(
-      id: StressFactorId.rhr,
-      name: 'Resting HR',
-      rawValue: restingHR,
-      normalizedValue: rhrNorm,
-      weight: weights.rhr,
-      contribution: rhrNorm * weights.rhr,
-      formula: 'norm = clamp((RHR − $rhrBaseline) / $rhrRange)',
-      available: restingHR != null,
-    ));
+    factors.add(
+      StressFactorResult(
+        id: StressFactorId.rhr,
+        name: 'Resting HR',
+        rawValue: restingHR,
+        normalizedValue: rhrNorm,
+        weight: weights.rhr,
+        contribution: rhrNorm * weights.rhr,
+        formula: 'norm = clamp((RHR − $rhrBaseline) / $rhrRange)',
+        available: restingHR != null,
+      ),
+    );
 
     // 3. Sleep debt / low efficiency
     double sleepNorm = 0.3;
@@ -115,51 +119,58 @@ class StressIndexCalculator {
     } else if (sleepEfficiencyPct != null) {
       sleepNorm = (1.0 - sleepEfficiencyPct / 100.0).clamp(0.0, 1.0);
     }
-    factors.add(StressFactorResult(
-      id: StressFactorId.sleep,
-      name: 'Sleep Debt',
-      rawValue: sleepDebtHours ??
-          (sleepEfficiencyPct != null ? (100 - sleepEfficiencyPct) : null),
-      normalizedValue: sleepNorm,
-      weight: weights.sleep,
-      contribution: sleepNorm * weights.sleep,
-      formula: sleepDebtHours != null
-          ? 'norm = clamp(debt / 4.0h)'
-          : 'norm = 1 − (SE% / 100)',
-      available: sleepDebtHours != null || sleepEfficiencyPct != null,
-    ));
+    factors.add(
+      StressFactorResult(
+        id: StressFactorId.sleep,
+        name: 'Sleep Debt',
+        rawValue:
+            sleepDebtHours ??
+            (sleepEfficiencyPct != null ? (100 - sleepEfficiencyPct) : null),
+        normalizedValue: sleepNorm,
+        weight: weights.sleep,
+        contribution: sleepNorm * weights.sleep,
+        formula: sleepDebtHours != null
+            ? 'norm = clamp(debt / 4.0h)'
+            : 'norm = 1 − (SE% / 100)',
+        available: sleepDebtHours != null || sleepEfficiencyPct != null,
+      ),
+    );
 
     // 4. Training load (TRIMP normalised by 7-day rolling median)
     double loadNorm = 0.0;
     if (trimp7DayMedian > 0) {
       loadNorm = ((trimpToday / trimp7DayMedian) / 2.0).clamp(0.0, 1.0);
     }
-    factors.add(StressFactorResult(
-      id: StressFactorId.trainingLoad,
-      name: 'Training Load',
-      rawValue: trimpToday,
-      normalizedValue: loadNorm,
-      weight: weights.trainingLoad,
-      contribution: loadNorm * weights.trainingLoad,
-      formula: 'norm = clamp(TRIMP_today / TRIMP_7d_median) / 2',
-      available: trimpToday > 0,
-    ));
+    factors.add(
+      StressFactorResult(
+        id: StressFactorId.trainingLoad,
+        name: 'Training Load',
+        rawValue: trimpToday,
+        normalizedValue: loadNorm,
+        weight: weights.trainingLoad,
+        contribution: loadNorm * weights.trainingLoad,
+        formula: 'norm = clamp(TRIMP_today / TRIMP_7d_median) / 2',
+        available: trimpToday > 0,
+      ),
+    );
 
     // 5. NASA-TLX subjective
     double tlxNorm = 0.2;
     if (nasaTlxScore != null) {
       tlxNorm = (nasaTlxScore / 100.0).clamp(0.0, 1.0);
     }
-    factors.add(StressFactorResult(
-      id: StressFactorId.nasaTlx,
-      name: 'Subjective (NASA-TLX)',
-      rawValue: nasaTlxScore,
-      normalizedValue: tlxNorm,
-      weight: weights.nasaTlx,
-      contribution: tlxNorm * weights.nasaTlx,
-      formula: 'norm = TLX / 100',
-      available: nasaTlxScore != null,
-    ));
+    factors.add(
+      StressFactorResult(
+        id: StressFactorId.nasaTlx,
+        name: 'Subjective (NASA-TLX)',
+        rawValue: nasaTlxScore,
+        normalizedValue: tlxNorm,
+        weight: weights.nasaTlx,
+        contribution: tlxNorm * weights.nasaTlx,
+        formula: 'norm = TLX / 100',
+        available: nasaTlxScore != null,
+      ),
+    );
 
     // Aggregate
     final total = factors.fold(0.0, (s, f) => s + f.contribution);
@@ -183,32 +194,8 @@ class StressIndexCalculator {
     return StressLevel.overreached;
   }
 
-  /// Human-readable explanation.
-  static String explainComputation(StressResult r) {
-    final buf = StringBuffer();
-    buf.writeln('STRESS INDEX — HOW COMPUTED');
-    buf.writeln('');
-    buf.writeln('Score = Σ (weight_i × normalized_i) × 100');
-    buf.writeln('');
-    for (final f in r.factors) {
-      buf.writeln('▸ ${f.name}${f.available ? '' : '  (default – no data)'}');
-      buf.writeln(
-          '   Raw: ${f.rawValue != null ? f.rawValue!.toStringAsFixed(1) : 'N/A'}');
-      buf.writeln('   ${f.formula}');
-      buf.writeln('   Normalized: ${f.normalizedValue.toStringAsFixed(3)}');
-      buf.writeln('   Weight: ${f.weight.toStringAsFixed(2)}');
-      buf.writeln('   Contribution: ${f.contribution.toStringAsFixed(3)}');
-      buf.writeln('');
-    }
-    buf.writeln('Total  = ${r.totalContribution.toStringAsFixed(3)}');
-    buf.writeln('Score  = ${r.score}/100  (${r.level.name})');
-    buf.writeln('');
-    buf.writeln('References');
-    buf.writeln('  HRV RMSSD — Task Force, Circulation 1996');
-    buf.writeln('  TRIMP — Banister 1991');
-    buf.writeln('  NASA-TLX — Hart & Staveland 1988');
-    return buf.toString();
-  }
+  // The user-facing "how computed" text is assembled from localized
+  // templates at the render site (stress_front_screen), never here.
 }
 
 // ─── Value Objects ───────────────────────────────────────────────

@@ -12409,4 +12409,114 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get settingsAccountOwnerDeletionUnavailable =>
       'Hesaba özel güvenli silme şu anda doğrulanamıyor. Hesap veya yerel kayıtlar silinmedi.';
+
+  @override
+  String get todayStressComputationHeader =>
+      'STRES ENDEKSİ — NASIL HESAPLANIYOR\n\nPuan = Σ (ağırlık × normalize değer) × 100';
+
+  @override
+  String todayStressComputationFactor(
+    String name,
+    String suffix,
+    String raw,
+    String formula,
+    String normalized,
+    String weight,
+    String contribution,
+  ) {
+    return '▸ $name$suffix\n   Ham değer: $raw\n   $formula\n   Normalize: $normalized\n   Ağırlık: $weight\n   Katkı: $contribution';
+  }
+
+  @override
+  String todayStressComputationFooter(
+    String total,
+    String score,
+    String level,
+  ) {
+    return 'Toplam = $total\nPuan = $score/100 ($level)\n\nKaynaklar\n  HRV RMSSD — Task Force, Circulation 1996\n  TRIMP — Banister 1991\n  NASA-TLX — Hart & Staveland 1988';
+  }
+
+  @override
+  String aiSummaryHealth(String details) {
+    return '🏥 Sağlık: $details';
+  }
+
+  @override
+  String aiSummaryCalories(String value) {
+    return '$value kcal';
+  }
+
+  @override
+  String aiSummaryProtein(String value) {
+    return '$value g protein';
+  }
+
+  @override
+  String aiSummaryWater(String value) {
+    return '$value ml su';
+  }
+
+  @override
+  String aiSummarySleep(String value) {
+    return '$value sa uyku';
+  }
+
+  @override
+  String aiSummaryCardio(String value) {
+    return '$value dk kardiyo';
+  }
+
+  @override
+  String get aiSummaryWorkoutDone => 'antrenman ✓';
+
+  @override
+  String aiSummaryFinance(String type, String amount) {
+    return '💰 $type: $amount';
+  }
+
+  @override
+  String get aiSummaryTxInvest => 'Yatırım';
+
+  @override
+  String get aiSummaryTxWithdraw => 'Para çekme';
+
+  @override
+  String aiSummaryStudy(String minutes) {
+    return '📚 Çalışma: $minutes dk';
+  }
+
+  @override
+  String aiSummaryAlignment(String score) {
+    return '🎯 Uyum: $score/100';
+  }
+
+  @override
+  String aiSummaryUnknown(String reason) {
+    return '❓ Anlaşılamadı: $reason';
+  }
+
+  @override
+  String healthStressAverage(String value) {
+    return 'ort.: $value/10';
+  }
+
+  @override
+  String healthCardioFactorValue(String label, String value) {
+    return '$label: $value';
+  }
+
+  @override
+  String get healthCardioFactorAge => 'Yaş';
+
+  @override
+  String get healthCardioFactorSystolic => 'Sistolik kan basıncı';
+
+  @override
+  String get healthCardioFactorTotalCholesterol => 'Toplam kolesterol';
+
+  @override
+  String get healthCardioFactorMaleSex => 'Erkek cinsiyet';
+
+  @override
+  String get healthCardioFactorSmoking => 'Aktif sigara kullanımı';
 }

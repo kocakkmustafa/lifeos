@@ -12470,4 +12470,114 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settingsAccountOwnerDeletionUnavailable =>
       'يتعذّر حاليًا التحقق من إمكانية الحذف الآمن الخاص بهذا الحساب. لم يُحذف الحساب أو السجلات المحلية.';
+
+  @override
+  String get todayStressComputationHeader =>
+      'مؤشر الإجهاد — طريقة الحساب\n\nالدرجة = Σ (الوزن × القيمة المعيارية) × 100';
+
+  @override
+  String todayStressComputationFactor(
+    String name,
+    String suffix,
+    String raw,
+    String formula,
+    String normalized,
+    String weight,
+    String contribution,
+  ) {
+    return '▸ $name$suffix\n   القيمة الخام: $raw\n   $formula\n   القيمة المعيارية: $normalized\n   الوزن: $weight\n   المساهمة: $contribution';
+  }
+
+  @override
+  String todayStressComputationFooter(
+    String total,
+    String score,
+    String level,
+  ) {
+    return 'المجموع = $total\nالدرجة = $score/100 ($level)\n\nالمراجع\n  HRV RMSSD — Task Force, Circulation 1996\n  TRIMP — Banister 1991\n  NASA-TLX — Hart & Staveland 1988';
+  }
+
+  @override
+  String aiSummaryHealth(String details) {
+    return '🏥 الصحة: $details';
+  }
+
+  @override
+  String aiSummaryCalories(String value) {
+    return '$value سعرة حرارية';
+  }
+
+  @override
+  String aiSummaryProtein(String value) {
+    return '$value غ بروتين';
+  }
+
+  @override
+  String aiSummaryWater(String value) {
+    return '$value مل ماء';
+  }
+
+  @override
+  String aiSummarySleep(String value) {
+    return '$value ساعة نوم';
+  }
+
+  @override
+  String aiSummaryCardio(String value) {
+    return '$value دقيقة كارديو';
+  }
+
+  @override
+  String get aiSummaryWorkoutDone => 'تمرين ✓';
+
+  @override
+  String aiSummaryFinance(String type, String amount) {
+    return '💰 $type: $amount';
+  }
+
+  @override
+  String get aiSummaryTxInvest => 'استثمار';
+
+  @override
+  String get aiSummaryTxWithdraw => 'سحب';
+
+  @override
+  String aiSummaryStudy(String minutes) {
+    return '📚 دراسة: $minutes دقيقة';
+  }
+
+  @override
+  String aiSummaryAlignment(String score) {
+    return '🎯 التوافق: $score/100';
+  }
+
+  @override
+  String aiSummaryUnknown(String reason) {
+    return '❓ لم يُفهم: $reason';
+  }
+
+  @override
+  String healthStressAverage(String value) {
+    return 'المتوسط: $value/10';
+  }
+
+  @override
+  String healthCardioFactorValue(String label, String value) {
+    return '$label: $value';
+  }
+
+  @override
+  String get healthCardioFactorAge => 'العمر';
+
+  @override
+  String get healthCardioFactorSystolic => 'ضغط الدم الانقباضي';
+
+  @override
+  String get healthCardioFactorTotalCholesterol => 'الكوليسترول الكلي';
+
+  @override
+  String get healthCardioFactorMaleSex => 'الجنس الذكري';
+
+  @override
+  String get healthCardioFactorSmoking => 'التدخين الحالي';
 }

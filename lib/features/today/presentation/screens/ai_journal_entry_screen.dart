@@ -1,3 +1,4 @@
+import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
 import 'package:lifeos/shared/widgets/ai_text_sharing.dart';
@@ -107,7 +108,16 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
       bool approved = true;
       {
         // Remote confidence never authorizes a database write. Always review.
-        approved = await AiConfirmationSheet.show(context, result);
+        String symbol = '';
+        try {
+          symbol = await ref.read(currencySymbolProvider.future);
+        } catch (_) {}
+        if (!mounted) return;
+        approved = await AiConfirmationSheet.show(
+          context,
+          result,
+          currencySymbol: symbol,
+        );
       }
 
       if (!mounted) return;

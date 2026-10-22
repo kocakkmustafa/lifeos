@@ -138,7 +138,7 @@ class StressMindScreen extends ConsumerWidget {
                     Text(
                       l10n.healthStressDailySummary(
                         vm.dailyStressHistory.length,
-                        vm.averageStressText,
+                        l10n.healthStressAverage(vm.averageStressText),
                       ),
                       style: TextStyle(
                         color: LifePalette.of(context).inkSecondary,

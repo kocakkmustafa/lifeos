@@ -5761,5 +5761,197 @@
   "settingsAccountOwnerDeletionUnavailable": "Safe deletion limited to this account cannot be verified right now. The account and local records have not been deleted.",
   "@settingsAccountOwnerDeletionUnavailable": {
     "description": "Only for AccountOwnerPurgeUnavailable preflight rejection before any account or local deletion starts. Do not use after partial/unknown operations. Generic, no account identity or archive-presence details."
+  },
+  "todayStressComputationHeader": "STRESS INDEX — HOW COMPUTED\n\nScore = Σ (weight × normalized value) × 100",
+  "@todayStressComputationHeader": {
+    "description": "lifeos-12 localized domain output (was ARB-external English)."
+  },
+  "todayStressComputationFactor": "▸ {name}{suffix}\n   Raw: {raw}\n   {formula}\n   Normalized: {normalized}\n   Weight: {weight}\n   Contribution: {contribution}",
+  "@todayStressComputationFactor": {
+    "description": "lifeos-12 localized domain output (was ARB-external English).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "suffix": {
+        "type": "String"
+      },
+      "raw": {
+        "type": "String"
+      },
+      "formula": {
+        "type": "String"
+      },
+      "normalized": {
+        "type": "String"
+      },
+      "weight": {
+        "type": "String"
+      },
+      "contribution": {
+        "type": "String"
+      }
+    }
+  },
+  "todayStressComputationFooter": "Total = {total}\nScore = {score}/100 ({level})\n\nReferences\n  HRV RMSSD — Task Force, Circulation 1996\n  TRIMP — Banister 1991\n  NASA-TLX — Hart & Staveland 1988",
+  "@todayStressComputationFooter": {
+    "description": "lifeos-12 localized domain output (was ARB-external English).",
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "score": {
+        "type": "String"
+      },
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "aiSummaryHealth": "🏥 Health: {details}",
+  "@aiSummaryHealth": {
+    "description": "lifeos-12 localized domain output (was ARB-external English).",
+    "placeholders": {
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "aiSummaryCalories": "{value} kcal",
+  "@aiSummaryCalories": {
+    "description": "lifeos-12 localized domain output (was ARB-external English).",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "aiSummaryProtein": "{value} g protein",
+  "@aiSummaryProtein": {
+    "description": "lifeos-12 localized domain output (was ARB-external English).",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "aiSummaryWater": "{value} ml water",
+  "@aiSummaryWater": {
+    "description": "lifeos-12 localized domain output (was ARB-external English).",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "aiSummarySleep": "{value} h sleep",
+  "@aiSummarySleep": {
+    "description": "lifeos-12 localized domain output (was ARB-external English).",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "aiSummaryCardio": "{value} min cardio",
+  "@aiSummaryCardio": {
+    "description": "lifeos-12 localized domain output (was ARB-external English).",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "aiSummaryWorkoutDone": "workout ✓",
+  "@aiSummaryWorkoutDone": {
+    "description": "lifeos-12 localized domain output (was ARB-external English)."
+  },
+  "aiSummaryFinance": "💰 {type}: {amount}",
+  "@aiSummaryFinance": {
+    "description": "lifeos-12 localized domain output (was ARB-external English).",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "aiSummaryTxInvest": "Investment",
+  "@aiSummaryTxInvest": {
+    "description": "lifeos-12 localized domain output (was ARB-external English)."
+  },
+  "aiSummaryTxWithdraw": "Withdrawal",
+  "@aiSummaryTxWithdraw": {
+    "description": "lifeos-12 localized domain output (was ARB-external English)."
+  },
+  "aiSummaryStudy": "📚 Study: {minutes} min",
+  "@aiSummaryStudy": {
+    "description": "lifeos-12 localized domain output (was ARB-external English).",
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "aiSummaryAlignment": "🎯 Alignment: {score}/100",
+  "@aiSummaryAlignment": {
+    "description": "lifeos-12 localized domain output (was ARB-external English).",
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "aiSummaryUnknown": "❓ Not understood: {reason}",
+  "@aiSummaryUnknown": {
+    "description": "lifeos-12 localized domain output (was ARB-external English).",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "healthStressAverage": "avg: {value}/10",
+  "@healthStressAverage": {
+    "description": "lifeos-12 localized domain output (was ARB-external English).",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "healthCardioFactorValue": "{label}: {value}",
+  "@healthCardioFactorValue": {
+    "description": "lifeos-12 localized domain output (was ARB-external English).",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "healthCardioFactorAge": "Age",
+  "@healthCardioFactorAge": {
+    "description": "lifeos-12 localized domain output (was ARB-external English)."
+  },
+  "healthCardioFactorSystolic": "Systolic blood pressure",
+  "@healthCardioFactorSystolic": {
+    "description": "lifeos-12 localized domain output (was ARB-external English)."
+  },
+  "healthCardioFactorTotalCholesterol": "Total cholesterol",
+  "@healthCardioFactorTotalCholesterol": {
+    "description": "lifeos-12 localized domain output (was ARB-external English)."
+  },
+  "healthCardioFactorMaleSex": "Male sex",
+  "@healthCardioFactorMaleSex": {
+    "description": "lifeos-12 localized domain output (was ARB-external English)."
+  },
+  "healthCardioFactorSmoking": "Current smoking",
+  "@healthCardioFactorSmoking": {
+    "description": "lifeos-12 localized domain output (was ARB-external English)."
   }
 }
