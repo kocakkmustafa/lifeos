@@ -8,6 +8,7 @@
 //   2) MethodChannel hiç bağlı DEĞİLKEN (gerçek cihaz-dışı test ortamı),
 //      `MissingPluginException` fırlar ve servis onu SESSİZCE yutar —
 //      `updateToday()` asla hata fırlatmaz.
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,6 +27,10 @@ void main() {
 
   late AppDatabase db;
   late RoutineRepository repo;
+
+  // Production initializes all locale date symbols in main() before the
+  // widget is ever updated; the fixture does the same.
+  setUpAll(() => initializeDateFormatting());
 
   setUp(() {
     db = AppDatabase.forTesting(NativeDatabase.memory());
