@@ -19,6 +19,7 @@ import 'package:lifeos/core/services/device_id_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/supabase_dtos.dart';
 import 'package:lifeos/core/services/sync_service.dart';
+import 'package:lifeos/core/storage/backup_models.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -534,6 +535,23 @@ void main() {
       await reopen();
       expect(localIds(), ids);
       await expectExport(ids);
+
+      // LO-K01 restore leg: export -> clean scope -> restore -> same IDs and
+      // count, still offline, and again after a reopen.
+      HiveService.debugBackupExportDirectory = directory.path;
+      final backup = await HiveService.exportBackupJson();
+      await HiveService.clearScopeData(_a);
+      expect(localIds(), isEmpty, reason: 'clean scope before restore');
+      await HiveService.restoreBackupFromJson(
+        backup,
+        mode: RestoreMode.replace,
+      );
+      expect(localIds(), ids);
+      expect(HiveService.readTrackerEntries(), hasLength(ids.length));
+      await expectExport(ids);
+      expect(rest.requests.length, requests, reason: 'restore stays offline');
+      await reopen();
+      expect(localIds(), ids);
       expect(
         _day(DateTime.now()),
         startedDay,
