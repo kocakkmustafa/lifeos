@@ -1,5 +1,6 @@
 import 'package:lifeos/core/localization/app_locale.dart';
 import 'package:lifeos/core/localization/stored_locale.dart';
+import 'dart:async';
 import 'dart:convert';
 import 'dart:ui' show Color, PlatformDispatcher;
 
@@ -10,6 +11,7 @@ import 'package:logging/logging.dart';
 
 import 'package:lifeos/core/services/mentor_persona_service.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/data/database/app_database.dart';
@@ -55,6 +57,12 @@ abstract class RoutineNotificationService {
   /// [at] anına kurar (sabit id: her çağrı öncekini DEĞİŞTİRİR — aktivite
   /// sürdükçe an ileri kayar, aktif kullanıcı bunu hiç görmez).
   Future<void> scheduleReengagement(DateTime at);
+
+  /// A/1: (re)arms the single finance-due reminder from the CURRENT finance
+  /// owner's recurring items only, or cancels it when that owner has none.
+  /// Call after an account/guest change so another owner's due timing is
+  /// never kept armed.
+  Future<void> rearmFinanceDue();
 
   /// LIFEOS-P0-03: cancels EVERY scheduled notification this service can
   /// own — every per-routine reminder plus the fixed one-offs
@@ -106,6 +114,11 @@ class NoOpRoutineNotificationService implements RoutineNotificationService {
   @override
   Future<void> cancelAll() async {
     _log.fine('cancelAll() — noop');
+  }
+
+  @override
+  Future<void> rearmFinanceDue() async {
+    _log.fine('rearmFinanceDue() — noop');
   }
 
   @override
@@ -369,31 +382,7 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
     // v2 L4: finans vade hatırlatması — en yakın GELECEK vade sabahı.
     // Hub'daki "vadesi gelenler" kartı asıl yüzeydir; bu nazik bir yedek.
     // Onay yine kullanıcıda (bildirim hiçbir şey kaydetmez).
-    try {
-      final subs =
-          await (_db.select(_db.subscriptions)
-                ..where((t) => t.deletedAt.isNull())
-                ..where((t) => t.nextChargeDate.isNotNull()))
-              .get();
-      DateTime? earliest;
-      for (final s in subs) {
-        final d = DateTime.tryParse(s.nextChargeDate!);
-        if (d == null) continue;
-        if (earliest == null || d.isBefore(earliest)) earliest = d;
-      }
-      if (earliest != null) {
-        final l10n = _l10n();
-        await _armOneOff(
-          id: _financeDueNotifId,
-          title: l10n.financeDueNotifTitle,
-          body: l10n.financeDueNotifBody,
-          at: financeDueFireTime(now: DateTime.now(), dueDate: earliest),
-          label: 'finance-due',
-        );
-      }
-    } catch (e) {
-      _log.fine('finance-due scheduling skipped: $e');
-    }
+    await rearmFinanceDue();
 
     // v2 L4.5: haftalık kakeibo-yansıma — Pazar 20:00'a tek davet; her boot
     // ileri kurulur (idempotent re-arm), geçmişe asla kurulmaz.
@@ -464,6 +453,51 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
     at: at,
     label: 'reengagement',
   );
+
+  @override
+  Future<void> rearmFinanceDue() async {
+    final owner = FinanceOwner.tryCapture();
+    try {
+      if (owner == null) {
+        await AwesomeNotifications().cancel(_financeDueNotifId);
+        return;
+      }
+      final subs =
+          await (_db.select(_db.subscriptions)
+                ..where((t) => t.ownerRef.equals(owner.ref))
+                ..where((t) => t.deletedAt.isNull())
+                ..where((t) => t.nextChargeDate.isNotNull()))
+              .get();
+      // A newer call owns the new finance owner's reminder.
+      if (!owner.isCurrent) return;
+      DateTime? earliest;
+      for (final s in subs) {
+        final d = DateTime.tryParse(s.nextChargeDate!);
+        if (d == null) continue;
+        if (earliest == null || d.isBefore(earliest)) earliest = d;
+      }
+      if (earliest == null) {
+        await AwesomeNotifications().cancel(_financeDueNotifId);
+        return;
+      }
+      final l10n = _l10n();
+      await _armOneOff(
+        id: _financeDueNotifId,
+        title: l10n.financeDueNotifTitle,
+        body: l10n.financeDueNotifBody,
+        at: financeDueFireTime(now: DateTime.now(), dueDate: earliest),
+        label: 'finance-due',
+      );
+      if (!owner.isCurrent) {
+        // The owner changed while the native arm was in flight: revoke the
+        // stale timing, then arm again for whoever is current now.
+        await AwesomeNotifications().cancel(_financeDueNotifId);
+        unawaited(rearmFinanceDue());
+      }
+    } catch (e) {
+      _log.fine('finance-due scheduling skipped: $e');
+    }
+  }
 
   @override
   Future<void> cancelAll() async {

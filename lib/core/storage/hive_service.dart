@@ -7,6 +7,7 @@ import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/core/health/logging_policy.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
@@ -2808,12 +2809,19 @@ class HiveService {
     }
   }
 
+  /// A/1: only the current finance owner's rows (legacy unclaimed and other
+  /// owners' rows never count). Note: finance rows serialize `date`, not
+  /// `dateKey`; that pre-existing contract gap is unchanged here.
   static List<Map<String, dynamic>> readRecentFinanceEntries(int days) {
     try {
+      final owner = FinanceOwner.tryCapture();
+      if (owner == null) return [];
+      final ownerRef = owner.ref;
       final box = Hive.box<Map>(_financeDailyEntriesBoxName);
       final cutoff = DateTime.now().subtract(Duration(days: days));
       final cutoffStr = cutoff.toIso8601String().split('T')[0];
       return box.values
+          .where((v) => FinanceOwnerEnvelope.owns(v, ownerRef))
           .map((v) => Map<String, dynamic>.from(v))
           .where(
             (e) => (e['dateKey'] as String? ?? '').compareTo(cutoffStr) >= 0,

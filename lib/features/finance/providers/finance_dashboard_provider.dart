@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:lifeos/app/di/repository_providers.dart';
 import 'package:lifeos/domain/models/finance/asset.dart';
 import 'package:lifeos/features/finance/domain/services/currency_service.dart';
+import 'package:lifeos/features/finance/domain/providers/finance_owner_providers.dart';
 
 /// Home finance dashboard view-model.
 ///
@@ -39,19 +40,23 @@ class FinanceDashboardVM {
 /// Local-first single-user id used across onboarding writes.
 const String _kLocalUserId = 'local_user';
 
-final financeDashboardVMProvider =
-    FutureProvider<FinanceDashboardVM>((ref) async {
+final financeDashboardVMProvider = FutureProvider<FinanceDashboardVM>((
+  ref,
+) async {
+  // Recompute for every finance owner; never keep the previous owner's VM.
+  ref.watch(financeOwnerEpochProvider);
   final repo = ref.watch(financeReadRepositoryProvider);
   final assets = await repo.getAssets();
   final profile = await repo.getFinanceProfile(_kLocalUserId);
 
   final symbol = CurrencyService.symbol(profile?.currency ?? 'USD');
 
-  double valueOf(Asset a) => a.currentValueOverride ?? (a.quantity * a.avgPrice);
+  double valueOf(Asset a) =>
+      a.currentValueOverride ?? (a.quantity * a.avgPrice);
 
-  final totalAssets =
-      assets.fold<double>(0, (sum, a) => sum + valueOf(a));
-  const totalLiabilities = 0.0; // No liabilities table yet → net worth = assets.
+  final totalAssets = assets.fold<double>(0, (sum, a) => sum + valueOf(a));
+  const totalLiabilities =
+      0.0; // No liabilities table yet → net worth = assets.
   final netWorth = totalAssets - totalLiabilities;
 
   final allocation = <String, double>{};

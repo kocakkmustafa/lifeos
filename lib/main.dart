@@ -13,6 +13,7 @@ import 'package:lifeos/app/app.dart';
 import 'package:lifeos/app/private_data_boundary.dart';
 import 'package:lifeos/core/config/runtime_flags.dart';
 import 'package:lifeos/core/database/database_boot_manager.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/app_health_logger.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/services/connectivity_service.dart';
@@ -311,6 +312,11 @@ Future<void> _rehydrateRoutineNotifications(ProviderContainer container) async {
       final status = DatabaseBootManager.status;
       if (status == DbBootStatus.success) {
         await notifSvc.rehydrateAll();
+        // A/1: the finance-due reminder follows the current finance owner.
+        // Deferred one turn so the account lifetime has already moved on.
+        ScopeService.changes.addListener(
+          () => Future<void>(notifSvc.rearmFinanceDue),
+        );
         // v2 L9.2 — widget canlı kalsın: soğuk boot'ta bir kez ana ekran
         // widget'ını günceller (fire-and-forget, hatası burayı etkilemez).
         unawaited(container.read(homeWidgetServiceProvider).updateToday());

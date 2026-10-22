@@ -4,10 +4,14 @@ import 'package:flutter_riverpod/legacy.dart';
 import 'package:lifeos/features/finance/data/models/finance_models.dart';
 import 'package:lifeos/features/finance/data/repositories/finance_repository.dart';
 import 'package:lifeos/features/finance/domain/services/finance_compute_service.dart';
+import 'package:lifeos/features/finance/domain/providers/finance_owner_providers.dart';
 
 // ─── Repository singleton ────────────────────────────────────────
 
 final financeRepoProvider = Provider<FinanceRepository>((ref) {
+  // Owner change => fresh repository, entry/portfolio notifiers and summary:
+  // a previous owner's list is never kept as the new owner's state.
+  ref.watch(financeOwnerEpochProvider);
   return FinanceRepository();
 });
 
@@ -25,7 +29,7 @@ class FinanceEntriesNotifier extends StateNotifier<List<DailyFinanceEntry>> {
   final DateTime _date;
 
   FinanceEntriesNotifier(this._repo, this._date)
-      : super(_repo.listEntriesByDate(_date)) {
+    : super(_repo.listEntriesByDate(_date)) {
     _init();
   }
 
@@ -52,13 +56,15 @@ class FinanceEntriesNotifier extends StateNotifier<List<DailyFinanceEntry>> {
   }
 }
 
-final financeEntriesProvider = StateNotifierProvider.family<
-    FinanceEntriesNotifier, List<DailyFinanceEntry>, DateTime>(
-  (ref, date) {
-    final repo = ref.watch(financeRepoProvider);
-    return FinanceEntriesNotifier(repo, date);
-  },
-);
+final financeEntriesProvider =
+    StateNotifierProvider.family<
+      FinanceEntriesNotifier,
+      List<DailyFinanceEntry>,
+      DateTime
+    >((ref, date) {
+      final repo = ref.watch(financeRepoProvider);
+      return FinanceEntriesNotifier(repo, date);
+    });
 
 // ─── Portfolio Notifier ──────────────────────────────────────────
 
@@ -95,9 +101,9 @@ class PortfolioNotifier extends StateNotifier<List<PortfolioAsset>> {
 
 final portfolioProvider =
     StateNotifierProvider<PortfolioNotifier, List<PortfolioAsset>>((ref) {
-  final repo = ref.watch(financeRepoProvider);
-  return PortfolioNotifier(repo);
-});
+      final repo = ref.watch(financeRepoProvider);
+      return PortfolioNotifier(repo);
+    });
 
 // ─── Finance Summary ─────────────────────────────────────────────
 
@@ -121,8 +127,10 @@ class FinanceSummary {
   });
 }
 
-final financeSummaryProvider =
-    Provider.family<FinanceSummary, DateTime>((ref, date) {
+final financeSummaryProvider = Provider.family<FinanceSummary, DateTime>((
+  ref,
+  date,
+) {
   final entries = ref.watch(financeEntriesProvider(date));
   final assets = ref.watch(portfolioProvider);
   final repo = ref.read(financeRepoProvider);

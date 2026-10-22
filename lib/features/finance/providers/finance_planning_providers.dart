@@ -7,17 +7,86 @@ import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/features/finance/domain/services/currency_service.dart';
 import 'package:lifeos/domain/compute/finance_reflection.dart';
 import 'package:lifeos/features/finance/data/finance_prefs_store.dart';
+import 'package:lifeos/features/finance/domain/finance_owner_guard.dart';
+import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
+import 'package:lifeos/features/finance/domain/providers/finance_owner_providers.dart';
 
 /// Real on-device persistence + reads for finance **budgets** and **savings
 /// goals** (Drift, schema v15). Budget LIMITS and goals are stored; budget
 /// ACTUALS are computed from real [FinanceTransactions]. Deletes are soft
 /// (`deletedAt`) — raw user data is never hard-deleted (architecture
 /// invariant #2).
+///
+/// A/1 owner isolation: every read filters on the captured finance owner
+/// before ordering or folding; a create stamps that owner; an edit, advance or
+/// delete of an existing ID only touches a row of the same owner. Unclaimed
+/// legacy rows and other owners' rows are invisible and immutable here. A
+/// denied edit throws [FinanceOwnerMutationDenied]; a delete of a missing,
+/// foreign or unclaimed ID is the same silent no-op.
 class FinancePlanningRepository {
   FinancePlanningRepository(this._db);
 
   final AppDatabase _db;
   final _uuid = const Uuid();
+
+  Future<List<T>> _ownedRead<T>(
+    Future<List<T>> Function(String ownerRef) query,
+  ) async {
+    final owner = FinanceOwner.tryCapture();
+    if (owner == null) return const [];
+    final rows = await query(owner.ref);
+    owner.check();
+    return rows;
+  }
+
+  /// Creates with a fresh ID, or edits [id] only if this owner holds it.
+  /// Returns the row ID. A caller-chosen ID never creates a row.
+  Future<String> _createOrEditOwned<T extends Table, D>(
+    TableInfo<T, D> table,
+    String? id,
+    Insertable<D> Function(String id, String ownerRef) build,
+  ) async {
+    final owner = FinanceOwner.capture();
+    final ownerRef = owner.ref;
+    if (id == null) {
+      final newId = _uuid.v4();
+      await _db.into(table).insert(build(newId, ownerRef));
+      owner.check();
+      return newId;
+    }
+    final idColumn = table.columnsByName['id']! as GeneratedColumn<String>;
+    final ownerColumn =
+        table.columnsByName['owner_ref']! as GeneratedColumn<String>;
+    final deletedColumn =
+        table.columnsByName['deleted_at']! as GeneratedColumn<DateTime>;
+    // Only this owner's ACTIVE row; deleted/foreign/unclaimed/missing => 0.
+    final updated =
+        await (_db.update(table)..where(
+              (_) =>
+                  idColumn.equals(id) &
+                  ownerColumn.equals(ownerRef) &
+                  deletedColumn.isNull(),
+            ))
+            .write(build(id, ownerRef));
+    owner.check();
+    if (updated != 1) throw const FinanceOwnerMutationDenied();
+    return id;
+  }
+
+  Future<void> _softDeleteOwned<T extends Table, D>(
+    TableInfo<T, D> table,
+    String id,
+    Insertable<D> tombstone,
+  ) async {
+    final owner = FinanceOwner.capture();
+    final idColumn = table.columnsByName['id']! as GeneratedColumn<String>;
+    final ownerColumn =
+        table.columnsByName['owner_ref']! as GeneratedColumn<String>;
+    await (_db.update(table)
+          ..where((_) => idColumn.equals(id) & ownerColumn.equals(owner.ref)))
+        .write(tombstone);
+    owner.check();
+  }
 
   static void _requireFinite(double value, String name) {
     if (!value.isFinite) {
@@ -26,14 +95,16 @@ class FinancePlanningRepository {
   }
 
   // ── Budgets ──────────────────────────────────────────────
-  Future<List<FinanceBudgetData>> getBudgets() {
-    return (_db.select(_db.financeBudgets)
-          ..where((t) => t.deletedAt.isNull())
-          ..orderBy([(t) => OrderingTerm(expression: t.category)]))
-        .get();
-  }
+  Future<List<FinanceBudgetData>> getBudgets() => _ownedRead(
+    (owner) =>
+        (_db.select(_db.financeBudgets)
+              ..where((t) => t.ownerRef.equals(owner))
+              ..where((t) => t.deletedAt.isNull())
+              ..orderBy([(t) => OrderingTerm(expression: t.category)]))
+            .get(),
+  );
 
-  Future<void> upsertBudget({
+  Future<String> upsertBudget({
     String? id,
     required String category,
     required double monthlyLimit,
@@ -41,19 +112,20 @@ class FinancePlanningRepository {
   }) async {
     _requireFinite(monthlyLimit, 'monthlyLimit');
     final now = DateTime.now().toUtc();
-    await _db
-        .into(_db.financeBudgets)
-        .insert(
-          FinanceBudgetsCompanion.insert(
-            id: id ?? _uuid.v4(),
-            category: category,
-            monthlyLimit: monthlyLimit,
-            currency: Value(currency),
-            createdAt: now,
-            updatedAt: now,
-          ),
-          mode: InsertMode.insertOrReplace,
-        );
+    return _createOrEditOwned(
+      _db.financeBudgets,
+      id,
+      (rowId, owner) => FinanceBudgetsCompanion(
+        id: Value(rowId),
+        ownerRef: Value(owner),
+        category: Value(category),
+        monthlyLimit: Value(monthlyLimit),
+        currency: Value(currency),
+        // An edit keeps the row's original createdAt.
+        createdAt: id == null ? Value(now) : const Value.absent(),
+        updatedAt: Value(now),
+      ),
+    );
   }
 
   /// v2 L4.4 — verilen (kategori, limit) hedeflerini kurar; aynı adlı satır
@@ -83,21 +155,23 @@ class FinancePlanningRepository {
     }
   }
 
-  Future<void> deleteBudget(String id) async {
-    await (_db.update(_db.financeBudgets)..where((t) => t.id.equals(id))).write(
-      FinanceBudgetsCompanion(deletedAt: Value(DateTime.now().toUtc())),
-    );
-  }
+  Future<void> deleteBudget(String id) => _softDeleteOwned(
+    _db.financeBudgets,
+    id,
+    FinanceBudgetsCompanion(deletedAt: Value(DateTime.now().toUtc())),
+  );
 
   // ── Goals ────────────────────────────────────────────────
-  Future<List<FinanceGoalData>> getGoals() {
-    return (_db.select(_db.financeGoals)
-          ..where((t) => t.deletedAt.isNull())
-          ..orderBy([(t) => OrderingTerm(expression: t.createdAt)]))
-        .get();
-  }
+  Future<List<FinanceGoalData>> getGoals() => _ownedRead(
+    (owner) =>
+        (_db.select(_db.financeGoals)
+              ..where((t) => t.ownerRef.equals(owner))
+              ..where((t) => t.deletedAt.isNull())
+              ..orderBy([(t) => OrderingTerm(expression: t.createdAt)]))
+            .get(),
+  );
 
-  Future<void> upsertGoal({
+  Future<String> upsertGoal({
     String? id,
     required String name,
     required double targetAmount,
@@ -110,39 +184,41 @@ class FinancePlanningRepository {
     _requireFinite(currentAmount, 'currentAmount');
     _requireFinite(monthlyContribution, 'monthlyContribution');
     final now = DateTime.now().toUtc();
-    await _db
-        .into(_db.financeGoals)
-        .insert(
-          FinanceGoalsCompanion.insert(
-            id: id ?? _uuid.v4(),
-            name: name,
-            targetAmount: targetAmount,
-            currentAmount: Value(currentAmount),
-            monthlyContribution: Value(monthlyContribution),
-            targetDate: Value(targetDate),
-            currency: Value(currency),
-            createdAt: now,
-            updatedAt: now,
-          ),
-          mode: InsertMode.insertOrReplace,
-        );
-  }
-
-  Future<void> deleteGoal(String id) async {
-    await (_db.update(_db.financeGoals)..where((t) => t.id.equals(id))).write(
-      FinanceGoalsCompanion(deletedAt: Value(DateTime.now().toUtc())),
+    return _createOrEditOwned(
+      _db.financeGoals,
+      id,
+      (rowId, owner) => FinanceGoalsCompanion(
+        id: Value(rowId),
+        ownerRef: Value(owner),
+        name: Value(name),
+        targetAmount: Value(targetAmount),
+        currentAmount: Value(currentAmount),
+        monthlyContribution: Value(monthlyContribution),
+        targetDate: Value(targetDate),
+        currency: Value(currency),
+        createdAt: id == null ? Value(now) : const Value.absent(),
+        updatedAt: Value(now),
+      ),
     );
   }
 
-  // ── Assets (portfolio holdings) ──────────────────────────
-  Future<List<AssetData>> getAssets() {
-    return (_db.select(_db.assets)
-          ..where((t) => t.deletedAt.isNull())
-          ..orderBy([(t) => OrderingTerm(expression: t.assetName)]))
-        .get();
-  }
+  Future<void> deleteGoal(String id) => _softDeleteOwned(
+    _db.financeGoals,
+    id,
+    FinanceGoalsCompanion(deletedAt: Value(DateTime.now().toUtc())),
+  );
 
-  Future<void> upsertAsset({
+  // ── Assets (portfolio holdings) ──────────────────────────
+  Future<List<AssetData>> getAssets() => _ownedRead(
+    (owner) =>
+        (_db.select(_db.assets)
+              ..where((t) => t.ownerRef.equals(owner))
+              ..where((t) => t.deletedAt.isNull())
+              ..orderBy([(t) => OrderingTerm(expression: t.assetName)]))
+            .get(),
+  );
+
+  Future<String> upsertAsset({
     String? id,
     required String assetName,
     required String assetType,
@@ -156,38 +232,40 @@ class FinancePlanningRepository {
       _requireFinite(currentValueOverride, 'currentValueOverride');
     }
     final now = DateTime.now().toUtc();
-    await _db
-        .into(_db.assets)
-        .insert(
-          AssetsCompanion.insert(
-            id: id ?? _uuid.v4(),
-            assetName: assetName,
-            assetType: assetType,
-            quantity: Value(quantity),
-            avgPrice: Value(avgPrice),
-            currentValueOverride: Value(currentValueOverride),
-            createdAt: now,
-            updatedAt: now,
-          ),
-          mode: InsertMode.insertOrReplace,
-        );
-  }
-
-  Future<void> deleteAsset(String id) async {
-    await (_db.update(_db.assets)..where((t) => t.id.equals(id))).write(
-      AssetsCompanion(deletedAt: Value(DateTime.now().toUtc())),
+    return _createOrEditOwned(
+      _db.assets,
+      id,
+      (rowId, owner) => AssetsCompanion(
+        id: Value(rowId),
+        ownerRef: Value(owner),
+        assetName: Value(assetName),
+        assetType: Value(assetType),
+        quantity: Value(quantity),
+        avgPrice: Value(avgPrice),
+        currentValueOverride: Value(currentValueOverride),
+        createdAt: id == null ? Value(now) : const Value.absent(),
+        updatedAt: Value(now),
+      ),
     );
   }
 
-  // ── Subscriptions (recurring fixed expenses) ─────────────
-  Future<List<SubscriptionData>> getSubscriptions() {
-    return (_db.select(_db.subscriptions)
-          ..where((t) => t.deletedAt.isNull())
-          ..orderBy([(t) => OrderingTerm(expression: t.title)]))
-        .get();
-  }
+  Future<void> deleteAsset(String id) => _softDeleteOwned(
+    _db.assets,
+    id,
+    AssetsCompanion(deletedAt: Value(DateTime.now().toUtc())),
+  );
 
-  Future<void> upsertSubscription({
+  // ── Subscriptions (recurring fixed expenses) ─────────────
+  Future<List<SubscriptionData>> getSubscriptions() => _ownedRead(
+    (owner) =>
+        (_db.select(_db.subscriptions)
+              ..where((t) => t.ownerRef.equals(owner))
+              ..where((t) => t.deletedAt.isNull())
+              ..orderBy([(t) => OrderingTerm(expression: t.title)]))
+            .get(),
+  );
+
+  Future<String> upsertSubscription({
     String? id,
     required String title,
     required double amount,
@@ -200,79 +278,135 @@ class FinancePlanningRepository {
   }) async {
     _requireFinite(amount, 'amount');
     final now = DateTime.now().toUtc();
-    await _db
-        .into(_db.subscriptions)
-        .insert(
-          SubscriptionsCompanion.insert(
-            id: id ?? _uuid.v4(),
-            title: title,
-            amount: amount,
-            period: Value(period),
-            category: Value(category),
-            nextChargeDate: Value(nextChargeDate),
-            currency: Value(currency),
-            kind: Value(kind),
-            txType: Value(txType),
-            createdAt: now,
-            updatedAt: now,
-          ),
-          mode: InsertMode.insertOrReplace,
-        );
-  }
-
-  Future<void> deleteSubscription(String id) async {
-    await (_db.update(_db.subscriptions)..where((t) => t.id.equals(id))).write(
-      SubscriptionsCompanion(deletedAt: Value(DateTime.now().toUtc())),
+    return _createOrEditOwned(
+      _db.subscriptions,
+      id,
+      (rowId, owner) => SubscriptionsCompanion(
+        id: Value(rowId),
+        ownerRef: Value(owner),
+        title: Value(title),
+        amount: Value(amount),
+        period: Value(period),
+        category: Value(category),
+        nextChargeDate: Value(nextChargeDate),
+        currency: Value(currency),
+        kind: Value(kind),
+        txType: Value(txType),
+        createdAt: id == null ? Value(now) : const Value.absent(),
+        updatedAt: Value(now),
+      ),
     );
   }
 
+  Future<void> deleteSubscription(String id) => _softDeleteOwned(
+    _db.subscriptions,
+    id,
+    SubscriptionsCompanion(deletedAt: Value(DateTime.now().toUtc())),
+  );
+
   /// v2 L4.1 — vadesi gelmiş tekrarlayanlar (nextChargeDate <= bugün).
   /// Tarihi olmayan satırlar envanter kaydıdır, vade akışına girmez.
-  Future<List<SubscriptionData>> getDueSubscriptions(String todayIso) {
-    return (_db.select(_db.subscriptions)
-          ..where(
-            (t) =>
-                t.deletedAt.isNull() &
-                t.nextChargeDate.isNotNull() &
-                t.nextChargeDate.isSmallerOrEqualValue(todayIso),
-          )
-          ..orderBy([(t) => OrderingTerm(expression: t.nextChargeDate)]))
-        .get();
+  Future<List<SubscriptionData>> getDueSubscriptions(String todayIso) =>
+      _ownedRead(
+        (owner) =>
+            (_db.select(_db.subscriptions)
+                  ..where(
+                    (t) =>
+                        t.ownerRef.equals(owner) &
+                        t.deletedAt.isNull() &
+                        t.nextChargeDate.isNotNull() &
+                        t.nextChargeDate.isSmallerOrEqualValue(todayIso),
+                  )
+                  ..orderBy([
+                    (t) => OrderingTerm(expression: t.nextChargeDate),
+                  ]))
+                .get(),
+      );
+
+  /// This owner's active finance profile currency, or null.
+  Future<String?> profileCurrency() async {
+    final rows = await _ownedRead(
+      (owner) =>
+          (_db.select(_db.financeProfiles)
+                ..where((t) => t.ownerRef.equals(owner))
+                ..where((t) => t.deletedAt.isNull())
+                ..limit(1))
+              .get(),
+    );
+    return rows.isEmpty ? null : rows.single.currency;
+  }
+
+  /// Earliest future-or-past due date of this owner's recurring items, for
+  /// the scheduled reminder. Null without a ready owner or without dates.
+  Future<String?> earliestDueDate() async {
+    final rows = await _ownedRead(
+      (owner) =>
+          (_db.select(_db.subscriptions)
+                ..where((t) => t.ownerRef.equals(owner))
+                ..where((t) => t.deletedAt.isNull())
+                ..where((t) => t.nextChargeDate.isNotNull()))
+              .get(),
+    );
+    DateTime? earliest;
+    String? earliestIso;
+    for (final s in rows) {
+      final d = DateTime.tryParse(s.nextChargeDate!);
+      if (d == null) continue;
+      if (earliest == null || d.isBefore(earliest)) {
+        earliest = d;
+        earliestIso = s.nextChargeDate;
+      }
+    }
+    return earliestIso;
   }
 
   /// v2 L4.1 — vadeyi ileri sarar (onay/atlama sonrası). createdAt'e
   /// dokunmaz (upsert'in insertOrReplace'i meta'yı ezerdi).
   Future<void> advanceSubscription(String id, String nextChargeDate) async {
-    await (_db.update(_db.subscriptions)..where((t) => t.id.equals(id))).write(
-      SubscriptionsCompanion(
-        nextChargeDate: Value(nextChargeDate),
-        updatedAt: Value(DateTime.now().toUtc()),
-      ),
-    );
+    final owner = FinanceOwner.capture();
+    final updated =
+        await (_db.update(_db.subscriptions)..where(
+              (t) =>
+                  t.id.equals(id) &
+                  t.ownerRef.equals(owner.ref) &
+                  t.deletedAt.isNull(),
+            ))
+            .write(
+              SubscriptionsCompanion(
+                nextChargeDate: Value(nextChargeDate),
+                updatedAt: Value(DateTime.now().toUtc()),
+              ),
+            );
+    owner.check();
+    if (updated != 1) throw const FinanceOwnerMutationDenied();
   }
 
   // ── Transactions (real, for the hub timeline) ────────────
-  Future<List<FinanceTransactionData>> getTransactionsForDate(
-    String date,
-  ) async {
-    return (_db.select(_db.financeTransactions)
-          ..where((t) => t.deletedAt.isNull())
-          ..where((t) => t.date.equals(date))
-          ..orderBy([(t) => OrderingTerm(expression: t.createdAt)]))
-        .get();
-  }
+  Future<List<FinanceTransactionData>> getTransactionsForDate(String date) =>
+      _ownedRead(
+        (owner) =>
+            (_db.select(_db.financeTransactions)
+                  ..where((t) => t.ownerRef.equals(owner))
+                  ..where((t) => t.deletedAt.isNull())
+                  ..where((t) => t.date.equals(date))
+                  ..orderBy([(t) => OrderingTerm(expression: t.createdAt)]))
+                .get(),
+      );
 
   // ── Actuals (computed from real transactions) ────────────
   /// Sum of `expense` transactions grouped by category for [yearMonth]
   /// ('yyyy-MM'). Reads the Drift transaction store (written by the AI journal
   /// + finance entry). Note: legacy Hive-only entries are not yet unified here.
   Future<Map<String, double>> monthlyCategoryActuals(String yearMonth) async {
-    final rows =
-        await (_db.select(_db.financeTransactions)
-              ..where((t) => t.deletedAt.isNull())
-              ..where((t) => t.date.like('$yearMonth-%'))
-              ..where((t) => t.type.equals('expense')))
-            .get();
+    final rows = await _ownedRead(
+      (owner) =>
+          (_db.select(_db.financeTransactions)
+                ..where((t) => t.ownerRef.equals(owner))
+                ..where((t) => t.deletedAt.isNull())
+                ..where((t) => t.date.like('$yearMonth-%'))
+                ..where((t) => t.type.equals('expense')))
+              .get(),
+    );
     final out = <String, double>{};
     for (final r in rows) {
       out[r.category] = (out[r.category] ?? 0) + r.amount;
@@ -284,12 +418,15 @@ class FinancePlanningRepository {
   /// hesapları bunun üstüne kurulur; 0 ise UI dürüstçe "gelir kaydı yok" der,
   /// varsayım uydurulmaz.
   Future<double> monthlyIncomeTotal(String yearMonth) async {
-    final rows =
-        await (_db.select(_db.financeTransactions)
-              ..where((t) => t.deletedAt.isNull())
-              ..where((t) => t.date.like('$yearMonth-%'))
-              ..where((t) => t.type.equals('income')))
-            .get();
+    final rows = await _ownedRead(
+      (owner) =>
+          (_db.select(_db.financeTransactions)
+                ..where((t) => t.ownerRef.equals(owner))
+                ..where((t) => t.deletedAt.isNull())
+                ..where((t) => t.date.like('$yearMonth-%'))
+                ..where((t) => t.type.equals('income')))
+              .get(),
+    );
     return rows.fold<double>(0, (s, r) => s + r.amount);
   }
 
@@ -299,12 +436,15 @@ class FinancePlanningRepository {
     String fromIso,
     String toIso,
   ) async {
-    final rows =
-        await (_db.select(_db.financeTransactions)
-              ..where((t) => t.deletedAt.isNull())
-              ..where((t) => t.date.isBetweenValues(fromIso, toIso))
-              ..where((t) => t.type.equals('expense')))
-            .get();
+    final rows = await _ownedRead(
+      (owner) =>
+          (_db.select(_db.financeTransactions)
+                ..where((t) => t.ownerRef.equals(owner))
+                ..where((t) => t.deletedAt.isNull())
+                ..where((t) => t.date.isBetweenValues(fromIso, toIso))
+                ..where((t) => t.type.equals('expense')))
+              .get(),
+    );
     final out = <String, double>{};
     for (final r in rows) {
       out[r.category] = (out[r.category] ?? 0) + r.amount;
@@ -314,6 +454,9 @@ class FinancePlanningRepository {
 }
 
 final financePlanningRepoProvider = Provider<FinancePlanningRepository>((ref) {
+  // New finance owner (account/guest switch, A -> B -> A, wipe) => every
+  // dependent view recomputes; an old owner's values are never reused.
+  ref.watch(financeOwnerEpochProvider);
   return FinancePlanningRepository(ref.watch(appDatabaseProvider));
 });
 
@@ -521,20 +664,18 @@ final dueSubscriptionsProvider =
 /// Actual profile currency identity for explicit quick-capture validation.
 /// The default matches the existing symbol provider's no-profile USD policy.
 final currencyCodeProvider = FutureProvider.autoDispose<String>((ref) async {
-  final db = ref.watch(appDatabaseProvider);
-  final profile = await (db.select(
-    db.financeProfiles,
-  )..where((t) => t.deletedAt.isNull())).getSingleOrNull();
-  return profile?.currency ?? 'USD';
+  final currency = await ref
+      .watch(financePlanningRepoProvider)
+      .profileCurrency();
+  return currency ?? 'USD';
 });
 
 /// The user's currency symbol (from their finance profile; defaults to $).
 final currencySymbolProvider = FutureProvider.autoDispose<String>((ref) async {
-  final db = ref.watch(appDatabaseProvider);
-  final profile = await (db.select(
-    db.financeProfiles,
-  )..where((t) => t.deletedAt.isNull())).getSingleOrNull();
-  return CurrencyService.symbol(profile?.currency ?? 'USD');
+  final currency = await ref
+      .watch(financePlanningRepoProvider)
+      .profileCurrency();
+  return CurrencyService.symbol(currency ?? 'USD');
 });
 
 /// Net worth = sum of all (non-deleted) asset values.
@@ -544,9 +685,10 @@ final netWorthProvider = FutureProvider.autoDispose<double>((ref) async {
 });
 
 /// v2 L4.4 — bütçe metodolojisi seçimi (finance_prefs, cihaz-içi).
-final budgetMethodologyProvider = FutureProvider.autoDispose<String>(
-  (ref) => readBudgetMethodology(),
-);
+final budgetMethodologyProvider = FutureProvider.autoDispose<String>((ref) {
+  ref.watch(financeOwnerEpochProvider);
+  return readBudgetMethodology();
+});
 
 /// v2 L4.4 — bu ayın gerçek gelir toplamı ('income' işlemleri).
 final monthlyIncomeProvider = FutureProvider.autoDispose<double>((ref) async {

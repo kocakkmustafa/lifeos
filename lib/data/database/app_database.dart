@@ -18,50 +18,52 @@ import 'package:lifeos/data/database/tables/alignment_tables.dart';
 
 part 'app_database.g.dart';
 
-@DriftDatabase(tables: [
-  UserProfiles,
-  AppSettings,
-  HealthProfiles,
-  WorkoutPrograms,
-  WorkoutExercises,
-  DietTargets,
-  HydrationTargets,
-  SleepTargets,
-  SupplementLists,
-  HealthDailyLogs,
-  EducationProfiles,
-  Courses,
-  StudyPrograms,
-  StudyDailyLogs,
-  FinanceProfiles,
-  Assets,
-  FinanceTransactions,
-  PortfolioSnapshots,
-  FinanceBudgets,
-  FinanceGoals,
-  Subscriptions,
-  PhysicalAssets,
-  AssetMaintenanceRecords,
-  AssetReminders,
-  LifeProfiles,
-  LongTermGoals,
-  GoalProgressLogs,
-  DailyAlignmentLogs,
-  Routines,
-  RoutineLogs,
-  Programs,
-  ProgramDays,
-  ProgramEnrollments,
-  DailyEntries,
-  LegacyWeeklySummaries,
-  LegacyMonthlySummaries,
-  DailyStatus,
-  OnboardingStates,
-  TodayCardConfigs,
-  WeeklySummaries,
-  MonthlySummaries,
-  AlignmentDays,
-])
+@DriftDatabase(
+  tables: [
+    UserProfiles,
+    AppSettings,
+    HealthProfiles,
+    WorkoutPrograms,
+    WorkoutExercises,
+    DietTargets,
+    HydrationTargets,
+    SleepTargets,
+    SupplementLists,
+    HealthDailyLogs,
+    EducationProfiles,
+    Courses,
+    StudyPrograms,
+    StudyDailyLogs,
+    FinanceProfiles,
+    Assets,
+    FinanceTransactions,
+    PortfolioSnapshots,
+    FinanceBudgets,
+    FinanceGoals,
+    Subscriptions,
+    PhysicalAssets,
+    AssetMaintenanceRecords,
+    AssetReminders,
+    LifeProfiles,
+    LongTermGoals,
+    GoalProgressLogs,
+    DailyAlignmentLogs,
+    Routines,
+    RoutineLogs,
+    Programs,
+    ProgramDays,
+    ProgramEnrollments,
+    DailyEntries,
+    LegacyWeeklySummaries,
+    LegacyMonthlySummaries,
+    DailyStatus,
+    OnboardingStates,
+    TodayCardConfigs,
+    WeeklySummaries,
+    MonthlySummaries,
+    AlignmentDays,
+  ],
+)
 class AppDatabase extends _$AppDatabase {
   /// Production constructor — uses the centralized [createAppDatabase] factory.
   AppDatabase() : this._(DbInstanceRegistration());
@@ -77,7 +79,7 @@ class AppDatabase extends _$AppDatabase {
   Future<void>? _closeFuture;
 
   @override
-  int get schemaVersion => 21;
+  int get schemaVersion => 22;
 
   @override
   Future<void> close() => _closeFuture ??= _closeOnce();
@@ -91,294 +93,345 @@ class AppDatabase extends _$AppDatabase {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) async {
-          await m.createAll();
-          // Manual indexes for performance
-          await customStatement(
-              'CREATE INDEX IF NOT EXISTS routine_logs_routine_date_idx ON routine_logs (routine_id, date)');
-          await customStatement(
-              'CREATE INDEX IF NOT EXISTS today_card_configs_pos_idx ON today_card_configs (position)');
-        },
-        onUpgrade: (m, from, to) async {
-          // v1 → v2: Finance schema expansion
-          if (from < 2) {
-            await m.addColumn(financeProfiles, financeProfiles.incomeType);
-            await m.addColumn(financeProfiles, financeProfiles.payFrequency);
-            await m.addColumn(financeProfiles, financeProfiles.currency);
-            await m.addColumn(
-                financeProfiles, financeProfiles.investmentHorizon);
-            await m.addColumn(
-                financeProfiles, financeProfiles.targetSavingsRatePercent);
-            await m.addColumn(
-                financeProfiles, financeProfiles.emergencyFundMonths);
-            await m.addColumn(assets, assets.currentValueOverride);
-            await m.addColumn(financeTransactions, financeTransactions.note);
-          }
-          // v2 → v3: Life schema expansion
-          if (from < 3) {
-            await m.addColumn(lifeProfiles, lifeProfiles.identityStatement);
-            await m.addColumn(lifeProfiles, lifeProfiles.identityTags);
-            await m.addColumn(lifeProfiles, lifeProfiles.primaryFocusThisYear);
-            await m.addColumn(lifeProfiles, lifeProfiles.whatMustChange);
-            await m.addColumn(lifeProfiles, lifeProfiles.alignmentRule);
-            await m.addColumn(lifeProfiles, lifeProfiles.domainWeights);
-            await m.addColumn(longTermGoals, longTermGoals.title);
-            await m.addColumn(longTermGoals, longTermGoals.linkedModule);
-            await m.addColumn(longTermGoals, longTermGoals.measurableTarget);
-          }
-          // v3 → v4: Routine engine + DailyStatus
-          if (from < 4) {
-            await m.addColumn(routines, routines.frequencyType);
-            await m.addColumn(routines, routines.specificDays);
-            await m.addColumn(routines, routines.critical);
-            await m.addColumn(routines, routines.streakType);
-            await m.createTable(dailyStatus);
-          }
-          // v4 → v5: FK enforcement (schema unchanged — constraints are
-          //           only enforced on new DBs; existing data validated
-          //           via PRAGMA foreign_key_check below).
-          // v5 → v6: Onboarding state table
-          if (from < 6) {
-            await m.createTable(onboardingStates);
-          }
-          // v6 → v7: Today card config table
-          if (from < 7) {
-            await m.createTable(todayCardConfigs);
-          }
-          // v7 → v8: Summary Finalization
-          if (from < 8) {
-            await m.createTable(weeklySummaries);
-            await m.createTable(monthlySummaries);
-          }
-          // v8 → v9: AlignmentDays table
-          if (from < 9) {
-            await m.createTable(alignmentDays);
-          }
-          // v9 → v10: Performance indexes
-          if (from < 10) {
-            await customStatement(
-                'CREATE INDEX IF NOT EXISTS routine_logs_routine_date_idx ON routine_logs (routine_id, date)');
-            await customStatement(
-                'CREATE INDEX IF NOT EXISTS today_card_configs_pos_idx ON today_card_configs (position)');
-          }
-
-          // v10 → v11: Sync readiness (UUIDs + Timestamps + Soft Delete)
-          if (from < 11) {
-            // A. Add new columns to existing tables
-            // Safe column injection checking system pragmas
-            Future<void> safeAddColumn(dynamic table, GeneratedColumn col) async {
-              try {
-                // Ignore missing TableInfo types since drift wraps this safely natively
-                await m.addColumn(table, col);
-              } catch (e) {
-                if (!e.toString().contains('duplicate column name')) {
-                  rethrow;
-                }
-              }
-            }
-
-            await safeAddColumn(userProfiles, userProfiles.updatedAt);
-            await safeAddColumn(userProfiles, userProfiles.deletedAt);
-
-            await safeAddColumn(healthProfiles, healthProfiles.createdAt);
-            await safeAddColumn(healthProfiles, healthProfiles.updatedAt);
-            await safeAddColumn(healthProfiles, healthProfiles.deletedAt);
-
-            await safeAddColumn(workoutPrograms, workoutPrograms.createdAt);
-            await safeAddColumn(workoutPrograms, workoutPrograms.updatedAt);
-            await safeAddColumn(workoutPrograms, workoutPrograms.deletedAt);
-
-            await safeAddColumn(workoutExercises, workoutExercises.createdAt);
-            await safeAddColumn(workoutExercises, workoutExercises.updatedAt);
-            await safeAddColumn(workoutExercises, workoutExercises.deletedAt);
-
-            await safeAddColumn(dietTargets, dietTargets.createdAt);
-            await safeAddColumn(dietTargets, dietTargets.updatedAt);
-            await safeAddColumn(dietTargets, dietTargets.deletedAt);
-
-            await safeAddColumn(hydrationTargets, hydrationTargets.createdAt);
-            await safeAddColumn(hydrationTargets, hydrationTargets.updatedAt);
-            await safeAddColumn(hydrationTargets, hydrationTargets.deletedAt);
-
-            await safeAddColumn(sleepTargets, sleepTargets.createdAt);
-            await safeAddColumn(sleepTargets, sleepTargets.updatedAt);
-            await safeAddColumn(sleepTargets, sleepTargets.deletedAt);
-
-            await safeAddColumn(supplementLists, supplementLists.createdAt);
-            await safeAddColumn(supplementLists, supplementLists.updatedAt);
-            await safeAddColumn(supplementLists, supplementLists.deletedAt);
-
-            await safeAddColumn(educationProfiles, educationProfiles.createdAt);
-            await safeAddColumn(educationProfiles, educationProfiles.updatedAt);
-            await safeAddColumn(educationProfiles, educationProfiles.deletedAt);
-
-            await safeAddColumn(courses, courses.createdAt);
-            await safeAddColumn(courses, courses.updatedAt);
-            await safeAddColumn(courses, courses.deletedAt);
-
-            await safeAddColumn(studyPrograms, studyPrograms.createdAt);
-            await safeAddColumn(studyPrograms, studyPrograms.updatedAt);
-            await safeAddColumn(studyPrograms, studyPrograms.deletedAt);
-
-            await safeAddColumn(studyDailyLogs, studyDailyLogs.createdAt);
-            await safeAddColumn(studyDailyLogs, studyDailyLogs.updatedAt);
-            await safeAddColumn(studyDailyLogs, studyDailyLogs.deletedAt);
-
-            await safeAddColumn(financeProfiles, financeProfiles.createdAt);
-            await safeAddColumn(financeProfiles, financeProfiles.updatedAt);
-            await safeAddColumn(financeProfiles, financeProfiles.deletedAt);
-
-            await safeAddColumn(assets, assets.createdAt);
-            await safeAddColumn(assets, assets.updatedAt);
-            await safeAddColumn(assets, assets.deletedAt);
-
-            await safeAddColumn(financeTransactions, financeTransactions.createdAt);
-            await safeAddColumn(financeTransactions, financeTransactions.updatedAt);
-            await safeAddColumn(financeTransactions, financeTransactions.deletedAt);
-
-            await safeAddColumn(lifeProfiles, lifeProfiles.createdAt);
-            await safeAddColumn(lifeProfiles, lifeProfiles.updatedAt);
-            await safeAddColumn(lifeProfiles, lifeProfiles.deletedAt);
-
-            await safeAddColumn(longTermGoals, longTermGoals.createdAt);
-            await safeAddColumn(longTermGoals, longTermGoals.updatedAt);
-            await safeAddColumn(longTermGoals, longTermGoals.deletedAt);
-
-            await safeAddColumn(goalProgressLogs, goalProgressLogs.createdAt);
-            await safeAddColumn(goalProgressLogs, goalProgressLogs.updatedAt);
-            await safeAddColumn(goalProgressLogs, goalProgressLogs.deletedAt);
-
-            await safeAddColumn(routines, routines.createdAt);
-            await safeAddColumn(routines, routines.updatedAt);
-            await safeAddColumn(routines, routines.deletedAt);
-
-            await safeAddColumn(routineLogs, routineLogs.createdAt);
-            await safeAddColumn(routineLogs, routineLogs.updatedAt);
-            await safeAddColumn(routineLogs, routineLogs.deletedAt);
-
-            await safeAddColumn(todayCardConfigs, todayCardConfigs.deletedAt);
-            await safeAddColumn(weeklySummaries, weeklySummaries.deletedAt);
-            await safeAddColumn(monthlySummaries, monthlySummaries.deletedAt);
-            await safeAddColumn(alignmentDays, alignmentDays.deletedAt);
-
-            // B. Recreate tables that changed Primary Keys
-            // We use recreateTable and provide a way to map values if needed.
-            // For id backfill, we'll use customStatement to populate with hex(randomblob(16))
-            // but Drift doesn't have a built-in 'backfill' arg in recreateTable.
-            // Simplified: Add column first, backfill via SQL, then recreate.
-            
-            // Unrolled for Drift TableInfo macro typing
-            Future<void> upgradeTableWithId(dynamic table) async {
-              await m.addColumn(table, table.id);
-              await customStatement(
-                  "UPDATE ${table.actualTableName} SET id = lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' || substr(hex(randomblob(2)), 2) || '-' || substr('89ab', 1 + (abs(random()) % 4), 1) || substr(hex(randomblob(2)), 2) || '-' || hex(randomblob(6))) WHERE id IS NULL");
-              await m.alterTable(TableMigration(table));
-            }
-
-            await upgradeTableWithId(healthDailyLogs);
-            await upgradeTableWithId(portfolioSnapshots);
-            await upgradeTableWithId(dailyAlignmentLogs);
-            await upgradeTableWithId(dailyEntries);
-            await upgradeTableWithId(dailyStatus);
-          }
-
-          // v11 → v12: Routine metadata JSON column
-          // Carries forward `RoutineType` (sealed), reminder rules, and
-          // tracker_link ids without re-migrating for each addition.
-          if (from < 12) {
-            try {
-              await m.addColumn(routines, routines.metadataJson);
-            } catch (e) {
-              if (!e.toString().contains('duplicate column name')) {
-                rethrow;
-              }
-            }
-          }
-
-          // v12 → v13: RoutineLogs per-day value + note
-          // Enables Quantity / Duration / TargetByDate routines to record
-          // a numeric value per day, plus an optional free-text note.
-          if (from < 13) {
-            Future<void> safeAddCol(dynamic table, GeneratedColumn col) async {
-              try {
-                await m.addColumn(table, col);
-              } catch (e) {
-                if (!e.toString().contains('duplicate column name')) {
-                  rethrow;
-                }
-              }
-            }
-
-            await safeAddCol(routineLogs, routineLogs.value);
-            await safeAddCol(routineLogs, routineLogs.note);
-          }
-
-          // v13 → v14: Faz 2 Programs — multi-day staged routine bundles.
-          // Three new tables: Programs (definition), ProgramDays (per-day
-          // step), ProgramEnrollments (user's active programs + completion
-          // bitmap). Pure additive; existing data untouched.
-          if (from < 14) {
-            await m.createTable(programs);
-            await m.createTable(programDays);
-            await m.createTable(programEnrollments);
-          }
-
-          // v14 → v15: Finance budgets + savings goals. Pure additive — backs
-          // the budget/goals screens with real per-category limits and
-          // user-defined goals. Existing data untouched.
-          if (from < 15) {
-            await m.createTable(financeBudgets);
-            await m.createTable(financeGoals);
-          }
-
-          // v15 → v16: Subscriptions (recurring fixed expenses). Additive.
-          if (from < 16) {
-            await m.createTable(subscriptions);
-          }
-          // v16 → v17: RoutineLogs.skipped — bilinçli atlama (v2 L2.2).
-          if (from < 17) {
-            await m.addColumn(routineLogs, routineLogs.skipped);
-          }
-          // v17 → v18: Subscriptions genelleştirme (v2 L4.1) — kind + txType.
-          // Pure additive; mevcut satırlar default'larla abonelik/gider kalır.
-          if (from < 18) {
-            await m.addColumn(subscriptions, subscriptions.kind);
-            await m.addColumn(subscriptions, subscriptions.txType);
-          }
-          // v18 → v19: Varlıklar modülü (v2 L5) — üç yeni tablo, pure additive.
-          if (from < 19) {
-            await m.createTable(physicalAssets);
-            await m.createTable(assetMaintenanceRecords);
-            await m.createTable(assetReminders);
-          }
-          // v19 → v20: Eğitim — kurs/sertifika genişlemesi (v2 L8.2).
-          // Pure additive; mevcut satırlar default'larla (progressPct=0.0)
-          // kalır.
-          if (from < 20) {
-            await m.addColumn(courses, courses.platform);
-            await m.addColumn(courses, courses.progressPct);
-            await m.addColumn(courses, courses.certificateUrl);
-          }
-          // v20 → v21: Hedeflere kilometre taşı alanı (DEFTER L-024).
-          // Pure additive; mevcut satırlar null ile devam eder.
-          if (from < 21) {
-            await m.addColumn(longTermGoals, longTermGoals.milestonesJson);
-          }
-        },
-        beforeOpen: (details) async {
-          // Enable foreign key enforcement on every connection.
-          await customStatement('PRAGMA foreign_keys = ON');
-
-          // On upgrade, verify no orphaned FK data exists.
-          if (details.hadUpgrade) {
-            try {
-              await customStatement('PRAGMA foreign_key_check');
-            } catch (e) {
-              if (kDebugMode) {
-                debugPrint('[DB] FK check warning (non-fatal): $e');
-              }
-            }
-          }
-        },
+    onCreate: (m) async {
+      await m.createAll();
+      // Manual indexes for performance
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS routine_logs_routine_date_idx ON routine_logs (routine_id, date)',
       );
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS today_card_configs_pos_idx ON today_card_configs (position)',
+      );
+    },
+    onUpgrade: (m, from, to) async {
+      // v1 → v2: Finance schema expansion
+      if (from < 2) {
+        await m.addColumn(financeProfiles, financeProfiles.incomeType);
+        await m.addColumn(financeProfiles, financeProfiles.payFrequency);
+        await m.addColumn(financeProfiles, financeProfiles.currency);
+        await m.addColumn(financeProfiles, financeProfiles.investmentHorizon);
+        await m.addColumn(
+          financeProfiles,
+          financeProfiles.targetSavingsRatePercent,
+        );
+        await m.addColumn(financeProfiles, financeProfiles.emergencyFundMonths);
+        await m.addColumn(assets, assets.currentValueOverride);
+        await m.addColumn(financeTransactions, financeTransactions.note);
+      }
+      // v2 → v3: Life schema expansion
+      if (from < 3) {
+        await m.addColumn(lifeProfiles, lifeProfiles.identityStatement);
+        await m.addColumn(lifeProfiles, lifeProfiles.identityTags);
+        await m.addColumn(lifeProfiles, lifeProfiles.primaryFocusThisYear);
+        await m.addColumn(lifeProfiles, lifeProfiles.whatMustChange);
+        await m.addColumn(lifeProfiles, lifeProfiles.alignmentRule);
+        await m.addColumn(lifeProfiles, lifeProfiles.domainWeights);
+        await m.addColumn(longTermGoals, longTermGoals.title);
+        await m.addColumn(longTermGoals, longTermGoals.linkedModule);
+        await m.addColumn(longTermGoals, longTermGoals.measurableTarget);
+      }
+      // v3 → v4: Routine engine + DailyStatus
+      if (from < 4) {
+        await m.addColumn(routines, routines.frequencyType);
+        await m.addColumn(routines, routines.specificDays);
+        await m.addColumn(routines, routines.critical);
+        await m.addColumn(routines, routines.streakType);
+        await m.createTable(dailyStatus);
+      }
+      // v4 → v5: FK enforcement (schema unchanged — constraints are
+      //           only enforced on new DBs; existing data validated
+      //           via PRAGMA foreign_key_check below).
+      // v5 → v6: Onboarding state table
+      if (from < 6) {
+        await m.createTable(onboardingStates);
+      }
+      // v6 → v7: Today card config table
+      if (from < 7) {
+        await m.createTable(todayCardConfigs);
+      }
+      // v7 → v8: Summary Finalization
+      if (from < 8) {
+        await m.createTable(weeklySummaries);
+        await m.createTable(monthlySummaries);
+      }
+      // v8 → v9: AlignmentDays table
+      if (from < 9) {
+        await m.createTable(alignmentDays);
+      }
+      // v9 → v10: Performance indexes
+      if (from < 10) {
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS routine_logs_routine_date_idx ON routine_logs (routine_id, date)',
+        );
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS today_card_configs_pos_idx ON today_card_configs (position)',
+        );
+      }
+
+      // v10 → v11: Sync readiness (UUIDs + Timestamps + Soft Delete)
+      if (from < 11) {
+        // A. Add new columns to existing tables
+        // Safe column injection checking system pragmas
+        Future<void> safeAddColumn(dynamic table, GeneratedColumn col) async {
+          try {
+            // Ignore missing TableInfo types since drift wraps this safely natively
+            await m.addColumn(table, col);
+          } catch (e) {
+            if (!e.toString().contains('duplicate column name')) {
+              rethrow;
+            }
+          }
+        }
+
+        await safeAddColumn(userProfiles, userProfiles.updatedAt);
+        await safeAddColumn(userProfiles, userProfiles.deletedAt);
+
+        await safeAddColumn(healthProfiles, healthProfiles.createdAt);
+        await safeAddColumn(healthProfiles, healthProfiles.updatedAt);
+        await safeAddColumn(healthProfiles, healthProfiles.deletedAt);
+
+        await safeAddColumn(workoutPrograms, workoutPrograms.createdAt);
+        await safeAddColumn(workoutPrograms, workoutPrograms.updatedAt);
+        await safeAddColumn(workoutPrograms, workoutPrograms.deletedAt);
+
+        await safeAddColumn(workoutExercises, workoutExercises.createdAt);
+        await safeAddColumn(workoutExercises, workoutExercises.updatedAt);
+        await safeAddColumn(workoutExercises, workoutExercises.deletedAt);
+
+        await safeAddColumn(dietTargets, dietTargets.createdAt);
+        await safeAddColumn(dietTargets, dietTargets.updatedAt);
+        await safeAddColumn(dietTargets, dietTargets.deletedAt);
+
+        await safeAddColumn(hydrationTargets, hydrationTargets.createdAt);
+        await safeAddColumn(hydrationTargets, hydrationTargets.updatedAt);
+        await safeAddColumn(hydrationTargets, hydrationTargets.deletedAt);
+
+        await safeAddColumn(sleepTargets, sleepTargets.createdAt);
+        await safeAddColumn(sleepTargets, sleepTargets.updatedAt);
+        await safeAddColumn(sleepTargets, sleepTargets.deletedAt);
+
+        await safeAddColumn(supplementLists, supplementLists.createdAt);
+        await safeAddColumn(supplementLists, supplementLists.updatedAt);
+        await safeAddColumn(supplementLists, supplementLists.deletedAt);
+
+        await safeAddColumn(educationProfiles, educationProfiles.createdAt);
+        await safeAddColumn(educationProfiles, educationProfiles.updatedAt);
+        await safeAddColumn(educationProfiles, educationProfiles.deletedAt);
+
+        await safeAddColumn(courses, courses.createdAt);
+        await safeAddColumn(courses, courses.updatedAt);
+        await safeAddColumn(courses, courses.deletedAt);
+
+        await safeAddColumn(studyPrograms, studyPrograms.createdAt);
+        await safeAddColumn(studyPrograms, studyPrograms.updatedAt);
+        await safeAddColumn(studyPrograms, studyPrograms.deletedAt);
+
+        await safeAddColumn(studyDailyLogs, studyDailyLogs.createdAt);
+        await safeAddColumn(studyDailyLogs, studyDailyLogs.updatedAt);
+        await safeAddColumn(studyDailyLogs, studyDailyLogs.deletedAt);
+
+        await safeAddColumn(financeProfiles, financeProfiles.createdAt);
+        await safeAddColumn(financeProfiles, financeProfiles.updatedAt);
+        await safeAddColumn(financeProfiles, financeProfiles.deletedAt);
+
+        await safeAddColumn(assets, assets.createdAt);
+        await safeAddColumn(assets, assets.updatedAt);
+        await safeAddColumn(assets, assets.deletedAt);
+
+        await safeAddColumn(financeTransactions, financeTransactions.createdAt);
+        await safeAddColumn(financeTransactions, financeTransactions.updatedAt);
+        await safeAddColumn(financeTransactions, financeTransactions.deletedAt);
+
+        await safeAddColumn(lifeProfiles, lifeProfiles.createdAt);
+        await safeAddColumn(lifeProfiles, lifeProfiles.updatedAt);
+        await safeAddColumn(lifeProfiles, lifeProfiles.deletedAt);
+
+        await safeAddColumn(longTermGoals, longTermGoals.createdAt);
+        await safeAddColumn(longTermGoals, longTermGoals.updatedAt);
+        await safeAddColumn(longTermGoals, longTermGoals.deletedAt);
+
+        await safeAddColumn(goalProgressLogs, goalProgressLogs.createdAt);
+        await safeAddColumn(goalProgressLogs, goalProgressLogs.updatedAt);
+        await safeAddColumn(goalProgressLogs, goalProgressLogs.deletedAt);
+
+        await safeAddColumn(routines, routines.createdAt);
+        await safeAddColumn(routines, routines.updatedAt);
+        await safeAddColumn(routines, routines.deletedAt);
+
+        await safeAddColumn(routineLogs, routineLogs.createdAt);
+        await safeAddColumn(routineLogs, routineLogs.updatedAt);
+        await safeAddColumn(routineLogs, routineLogs.deletedAt);
+
+        await safeAddColumn(todayCardConfigs, todayCardConfigs.deletedAt);
+        await safeAddColumn(weeklySummaries, weeklySummaries.deletedAt);
+        await safeAddColumn(monthlySummaries, monthlySummaries.deletedAt);
+        await safeAddColumn(alignmentDays, alignmentDays.deletedAt);
+
+        // B. Recreate tables that changed Primary Keys
+        // We use recreateTable and provide a way to map values if needed.
+        // For id backfill, we'll use customStatement to populate with hex(randomblob(16))
+        // but Drift doesn't have a built-in 'backfill' arg in recreateTable.
+        // Simplified: Add column first, backfill via SQL, then recreate.
+
+        // Unrolled for Drift TableInfo macro typing
+        Future<void> upgradeTableWithId(dynamic table) async {
+          await m.addColumn(table, table.id);
+          await customStatement(
+            "UPDATE ${table.actualTableName} SET id = lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' || substr(hex(randomblob(2)), 2) || '-' || substr('89ab', 1 + (abs(random()) % 4), 1) || substr(hex(randomblob(2)), 2) || '-' || hex(randomblob(6))) WHERE id IS NULL",
+          );
+          // The rebuild targets the CURRENT definition; columns added by
+          // later versions (v22 owner_ref) do not exist yet in the source.
+          await m.alterTable(
+            TableMigration(
+              table,
+              newColumns: [
+                if (identical(table, portfolioSnapshots))
+                  portfolioSnapshots.ownerRef,
+              ],
+            ),
+          );
+        }
+
+        await upgradeTableWithId(healthDailyLogs);
+        await upgradeTableWithId(portfolioSnapshots);
+        await upgradeTableWithId(dailyAlignmentLogs);
+        await upgradeTableWithId(dailyEntries);
+        await upgradeTableWithId(dailyStatus);
+      }
+
+      // v11 → v12: Routine metadata JSON column
+      // Carries forward `RoutineType` (sealed), reminder rules, and
+      // tracker_link ids without re-migrating for each addition.
+      if (from < 12) {
+        try {
+          await m.addColumn(routines, routines.metadataJson);
+        } catch (e) {
+          if (!e.toString().contains('duplicate column name')) {
+            rethrow;
+          }
+        }
+      }
+
+      // v12 → v13: RoutineLogs per-day value + note
+      // Enables Quantity / Duration / TargetByDate routines to record
+      // a numeric value per day, plus an optional free-text note.
+      if (from < 13) {
+        Future<void> safeAddCol(dynamic table, GeneratedColumn col) async {
+          try {
+            await m.addColumn(table, col);
+          } catch (e) {
+            if (!e.toString().contains('duplicate column name')) {
+              rethrow;
+            }
+          }
+        }
+
+        await safeAddCol(routineLogs, routineLogs.value);
+        await safeAddCol(routineLogs, routineLogs.note);
+      }
+
+      // v13 → v14: Faz 2 Programs — multi-day staged routine bundles.
+      // Three new tables: Programs (definition), ProgramDays (per-day
+      // step), ProgramEnrollments (user's active programs + completion
+      // bitmap). Pure additive; existing data untouched.
+      if (from < 14) {
+        await m.createTable(programs);
+        await m.createTable(programDays);
+        await m.createTable(programEnrollments);
+      }
+
+      // v14 → v15: Finance budgets + savings goals. Pure additive — backs
+      // the budget/goals screens with real per-category limits and
+      // user-defined goals. Existing data untouched.
+      if (from < 15) {
+        await m.createTable(financeBudgets);
+        await m.createTable(financeGoals);
+      }
+
+      // v15 → v16: Subscriptions (recurring fixed expenses). Additive.
+      if (from < 16) {
+        await m.createTable(subscriptions);
+      }
+      // v16 → v17: RoutineLogs.skipped — bilinçli atlama (v2 L2.2).
+      if (from < 17) {
+        await m.addColumn(routineLogs, routineLogs.skipped);
+      }
+      // v17 → v18: Subscriptions genelleştirme (v2 L4.1) — kind + txType.
+      // Pure additive; mevcut satırlar default'larla abonelik/gider kalır.
+      if (from < 18) {
+        await m.addColumn(subscriptions, subscriptions.kind);
+        await m.addColumn(subscriptions, subscriptions.txType);
+      }
+      // v18 → v19: Varlıklar modülü (v2 L5) — üç yeni tablo, pure additive.
+      if (from < 19) {
+        await m.createTable(physicalAssets);
+        await m.createTable(assetMaintenanceRecords);
+        await m.createTable(assetReminders);
+      }
+      // v19 → v20: Eğitim — kurs/sertifika genişlemesi (v2 L8.2).
+      // Pure additive; mevcut satırlar default'larla (progressPct=0.0)
+      // kalır.
+      if (from < 20) {
+        await m.addColumn(courses, courses.platform);
+        await m.addColumn(courses, courses.progressPct);
+        await m.addColumn(courses, courses.certificateUrl);
+      }
+      // v20 → v21: Hedeflere kilometre taşı alanı (DEFTER L-024).
+      // Pure additive; mevcut satırlar null ile devam eder.
+      if (from < 21) {
+        await m.addColumn(longTermGoals, longTermGoals.milestonesJson);
+      }
+      // v21 → v22: finance owner isolation (A/1). Every existing finance
+      // row keeps owner_ref '' = unclaimed device archive; no row is
+      // attributed to any account or the guest area. Profiles move to
+      // PK(owner_ref, user_id) and snapshots to UNIQUE(owner_ref, date),
+      // which needs a rebuild that copies every column unchanged.
+      if (from < 22) {
+        // Tables created above by an older upgrade already carry it.
+        Future<void> addOwner(dynamic table, GeneratedColumn col) async {
+          try {
+            await m.addColumn(table, col);
+          } catch (e) {
+            if (!e.toString().contains('duplicate column name')) rethrow;
+          }
+        }
+
+        await addOwner(assets, assets.ownerRef);
+        await addOwner(financeTransactions, financeTransactions.ownerRef);
+        await addOwner(financeBudgets, financeBudgets.ownerRef);
+        await addOwner(financeGoals, financeGoals.ownerRef);
+        await addOwner(subscriptions, subscriptions.ownerRef);
+        await m.alterTable(
+          TableMigration(
+            financeProfiles,
+            newColumns: [financeProfiles.ownerRef],
+          ),
+        );
+        if (from >= 11) {
+          // < 11 was already rebuilt to this definition above.
+          await m.alterTable(
+            TableMigration(
+              portfolioSnapshots,
+              newColumns: [portfolioSnapshots.ownerRef],
+            ),
+          );
+        }
+      }
+    },
+    beforeOpen: (details) async {
+      // Enable foreign key enforcement on every connection.
+      await customStatement('PRAGMA foreign_keys = ON');
+
+      // On upgrade, verify no orphaned FK data exists.
+      if (details.hadUpgrade) {
+        try {
+          await customStatement('PRAGMA foreign_key_check');
+        } catch (e) {
+          if (kDebugMode) {
+            debugPrint('[DB] FK check warning (non-fatal): $e');
+          }
+        }
+      }
+    },
+  );
 }

@@ -1,6 +1,9 @@
 import 'package:lifeos/features/brain/domain/brain_review_batch.dart';
 import 'dart:async';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/features/finance/domain/finance_owner_guard.dart';
+import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 
 import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
 import 'package:lifeos/features/brain/data/in_memory_semantic_index.dart';
@@ -101,9 +104,30 @@ final class BrainStore {
   }
 }
 
+/// A/1 finance isolation inside the device-global brain graph. Cells derived
+/// from finance stores (the `spending` series, or any cell stamped with
+/// [financeOwnerKey]) belong to one finance owner. A session only sees, links,
+/// overwrites or removes its own owner's finance cells; legacy unstamped
+/// finance cells are the unclaimed archive and stay hidden. Other domains
+/// are unchanged by this filter.
+abstract final class BrainFinanceOwnership {
+  static const financeOwnerKey = 'financeOwnerRef';
+  static const _financeKinds = {'spending'};
+
+  static bool isFinanceCell(Cell cell) =>
+      _financeKinds.contains(cell.kind) ||
+      cell.data.containsKey(financeOwnerKey);
+
+  static bool visibleTo(Cell cell, String ownerRef) =>
+      !isFinanceCell(cell) || cell.data[financeOwnerKey] == ownerRef;
+}
+
 final class BrainSession {
   BrainSession._(this._store, this._generation)
-    : _accountRevision = BackupLifecycle.revision {
+    : _accountRevision = BackupLifecycle.revision,
+      _financeOwnerRef = FinanceOwnerRefs.forScope(
+        ScopeService.currentScope(),
+      ) {
     repository = _SessionRepository(this);
     index = _SessionIndex(this);
   }
@@ -111,6 +135,7 @@ final class BrainSession {
   final BrainStore _store;
   final int _generation;
   final int _accountRevision;
+  final String _financeOwnerRef;
   late final BrainRepository repository;
   late final SemanticIndex index;
 
@@ -166,19 +191,58 @@ final class _SessionRepository
     ),
   );
 
+  String get _owner => session._financeOwnerRef;
+
+  bool _visible(Cell? cell) =>
+      cell != null && BrainFinanceOwnership.visibleTo(cell, _owner);
+
   @override
-  Future<void> upsertCell(Cell cell) =>
-      session._run(() => _repo.upsertCell(cell));
+  Future<void> upsertCell(Cell cell) => session._run(() async {
+    if (!BrainFinanceOwnership.isFinanceCell(cell)) {
+      return _repo.upsertCell(cell);
+    }
+    final stamped = cell.data[BrainFinanceOwnership.financeOwnerKey];
+    if (stamped != null && stamped != _owner) {
+      throw const FinanceOwnerMutationDenied();
+    }
+    // Never overwrite another owner's or an unclaimed cell with the same ID.
+    final existing = await _repo.cellById(cell.id);
+    session.checkCurrent();
+    if (existing != null && !_visible(existing)) {
+      throw const FinanceOwnerMutationDenied();
+    }
+    return _repo.upsertCell(
+      cell.copyWith(
+        data: {...cell.data, BrainFinanceOwnership.financeOwnerKey: _owner},
+      ),
+    );
+  });
   @override
-  Future<void> upsertEdge(Edge edge) =>
-      session._run(() => _repo.upsertEdge(edge));
+  Future<void> upsertEdge(Edge edge) => session._run(() async {
+    // An edge may only touch cells this session can see.
+    final from = await _repo.cellById(edge.fromCellId);
+    final to = await _repo.cellById(edge.toCellId);
+    session.checkCurrent();
+    if ((from != null && !_visible(from)) || (to != null && !_visible(to))) {
+      throw const FinanceOwnerMutationDenied();
+    }
+    return _repo.upsertEdge(edge);
+  });
   @override
-  Future<Cell?> cellById(String id) => session._run(() => _repo.cellById(id));
+  Future<Cell?> cellById(String id) => session._run(() async {
+    final cell = await _repo.cellById(id);
+    return _visible(cell) ? cell : null;
+  });
   @override
   Future<int> cellCount() => session._run(_repo.cellCount);
   @override
-  Future<void> removeCell(String id) =>
-      session._run(() => _repo.removeCell(id));
+  Future<void> removeCell(String id) => session._run(() async {
+    final cell = await _repo.cellById(id);
+    session.checkCurrent();
+    // Missing, unclaimed and foreign finance cells: the same no-op.
+    if (!_visible(cell)) return;
+    return _repo.removeCell(id);
+  });
   @override
   Future<List<Cell>> queryCells({
     LifeDomain? domain,
@@ -186,21 +250,38 @@ final class _SessionRepository
     String? kind,
     DateTime? since,
     DateTime? until,
-  }) => session._run(
-    () => _repo.queryCells(
+  }) => session._run(() async {
+    final cells = await _repo.queryCells(
       domain: domain,
       family: family,
       kind: kind,
       since: since,
       until: until,
-    ),
-  );
+    );
+    return cells.where(_visible).toList();
+  });
   @override
   Future<List<Edge>> edgesOf(String cellId, {EdgeType? type}) =>
-      session._run(() => _repo.edgesOf(cellId, type: type));
+      session._run(() async {
+        if (!_visible(await _repo.cellById(cellId))) return const <Edge>[];
+        final edges = await _repo.edgesOf(cellId, type: type);
+        final visible = <Edge>[];
+        for (final edge in edges) {
+          final other = edge.fromCellId == cellId
+              ? edge.toCellId
+              : edge.fromCellId;
+          final cell = await _repo.cellById(other);
+          if (cell == null || _visible(cell)) visible.add(edge);
+        }
+        return visible;
+      });
   @override
   Future<List<Cell>> neighbors(String cellId, {int hops = 1, EdgeType? type}) =>
-      session._run(() => _repo.neighbors(cellId, hops: hops, type: type));
+      session._run(() async {
+        if (!_visible(await _repo.cellById(cellId))) return const <Cell>[];
+        final cells = await _repo.neighbors(cellId, hops: hops, type: type);
+        return cells.where(_visible).toList();
+      });
 }
 
 final class _SessionIndex implements SemanticIndex {
@@ -216,7 +297,24 @@ final class _SessionIndex implements SemanticIndex {
       session._run(() => _index.remove(cellId));
   @override
   Future<int> size() => session._run(_index.size);
+
+  /// Hidden finance cells are removed from candidates; the index is asked
+  /// for extra candidates so they do not consume the requested [k].
   @override
   Future<List<ScoredId>> nearest(List<double> query, {int k = 8}) =>
-      session._run(() => _index.nearest(query, k: k));
+      session._run(() async {
+        final repo = session._store._repository;
+        final owner = session._financeOwnerRef;
+        final candidates = await _index.nearest(query, k: k * 3 + 8);
+        final visible = <ScoredId>[];
+        for (final candidate in candidates) {
+          final cell = await repo.cellById(candidate.id);
+          if (cell != null && !BrainFinanceOwnership.visibleTo(cell, owner)) {
+            continue;
+          }
+          visible.add(candidate);
+          if (visible.length == k) break;
+        }
+        return visible;
+      });
 }

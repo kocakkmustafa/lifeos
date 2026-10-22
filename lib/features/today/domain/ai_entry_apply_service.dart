@@ -1,8 +1,11 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/core/validation/data_validator.dart';
 import 'package:lifeos/features/education/domain/services/study_log_service.dart';
 import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
+import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
+import 'package:uuid/uuid.dart';
 
 /// Applies AI-parsed actions to the database via proper DB operations.
 ///
@@ -22,9 +25,15 @@ class AiEntryApplyService {
     AiParseResult result, {
     void Function()? checkCurrent,
   }) async {
+    // Finance actions are bound to the owner of THIS apply, captured before
+    // the first await; an account change aborts the whole transaction.
+    final financeOwner = result.actions.any((a) => a.type == 'finance_tx')
+        ? FinanceOwner.capture()
+        : null;
     return BackupLifecycle.run((operation) async {
       void check() {
         operation.checkCurrent();
+        financeOwner?.check();
         checkCurrent?.call();
       }
 
@@ -49,7 +58,7 @@ class AiEntryApplyService {
                 appliedActions.add(action);
                 break;
               case 'finance_tx':
-                await _applyFinanceTx(action);
+                await _applyFinanceTx(action, financeOwner!);
                 applied++;
                 appliedActions.add(action);
                 break;
@@ -158,7 +167,7 @@ class AiEntryApplyService {
     }
   }
 
-  Future<void> _applyFinanceTx(AiAction action) async {
+  Future<void> _applyFinanceTx(AiAction action, FinanceOwner owner) async {
     final dateStr = action.date.isNotEmpty ? action.date : _todayStr();
     final amt = action.amount ?? 0;
     // Kanonik type normalizasyonu (L4.0): AI şeması 'saving'/'invest' tekil
@@ -181,7 +190,9 @@ class AiEntryApplyService {
         .into(_db.financeTransactions)
         .insert(
           FinanceTransactionsCompanion.insert(
-            id: DateTime.now().millisecondsSinceEpoch.toString(),
+            // Minted here: a model payload never chooses the ID or the owner.
+            id: const Uuid().v4(),
+            ownerRef: Value(owner.ref),
             date: dateStr,
             type: type,
             amount: amt,

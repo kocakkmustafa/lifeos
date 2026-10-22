@@ -3,6 +3,10 @@ import 'package:lifeos/data/database/tables/core_tables.dart';
 
 @DataClassName('FinanceProfileData')
 class FinanceProfiles extends Table {
+  /// v22 owner (A/1). '' = legacy unclaimed device archive: preserved, never
+  /// read, summed or attributed to any account or the guest area.
+  TextColumn get ownerRef => text().withDefault(const Constant(''))();
+
   TextColumn get userId => text().references(UserProfiles, #id)();
   RealColumn get monthlyIncome => real()();
   RealColumn get monthlyFixedExpense => real()();
@@ -22,12 +26,17 @@ class FinanceProfiles extends Table {
   DateTimeColumn get updatedAt => dateTime()();
   DateTimeColumn get deletedAt => dateTime().nullable()();
 
+  /// One active profile per known owner; legacy rows keep their own userId.
   @override
-  Set<Column> get primaryKey => {userId};
+  Set<Column> get primaryKey => {ownerRef, userId};
 }
 
 @DataClassName('AssetData')
 class Assets extends Table {
+  /// v22 owner (A/1). '' = legacy unclaimed device archive: preserved, never
+  /// read, summed or attributed to any account or the guest area.
+  TextColumn get ownerRef => text().withDefault(const Constant(''))();
+
   TextColumn get id => text()();
   TextColumn get assetName => text()();
   TextColumn get assetType => text()();
@@ -45,6 +54,10 @@ class Assets extends Table {
 
 @DataClassName('FinanceTransactionData')
 class FinanceTransactions extends Table {
+  /// v22 owner (A/1). '' = legacy unclaimed device archive: preserved, never
+  /// read, summed or attributed to any account or the guest area.
+  TextColumn get ownerRef => text().withDefault(const Constant(''))();
+
   TextColumn get id => text()();
   TextColumn get date => text()();
   TextColumn get type =>
@@ -63,8 +76,12 @@ class FinanceTransactions extends Table {
 
 @DataClassName('PortfolioSnapshotData')
 class PortfolioSnapshots extends Table {
+  /// v22 owner (A/1). '' = legacy unclaimed device archive: preserved, never
+  /// read, summed or attributed to any account or the guest area.
+  TextColumn get ownerRef => text().withDefault(const Constant(''))();
+
   TextColumn get id => text()();
-  TextColumn get date => text().unique()();
+  TextColumn get date => text()();
   RealColumn get totalValue => real()();
   RealColumn get dailyChange => real()();
 
@@ -74,6 +91,12 @@ class PortfolioSnapshots extends Table {
 
   @override
   Set<Column> get primaryKey => {id};
+
+  /// One snapshot per owner and day (was global UNIQUE(date) before v22).
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {ownerRef, date},
+  ];
 }
 
 /// Per-category monthly budget LIMIT (the planned amount). Actual spend is
@@ -81,6 +104,10 @@ class PortfolioSnapshots extends Table {
 /// the limit needs storage.
 @DataClassName('FinanceBudgetData')
 class FinanceBudgets extends Table {
+  /// v22 owner (A/1). '' = legacy unclaimed device archive: preserved, never
+  /// read, summed or attributed to any account or the guest area.
+  TextColumn get ownerRef => text().withDefault(const Constant(''))();
+
   TextColumn get id => text()();
   TextColumn get category => text()();
   RealColumn get monthlyLimit => real()();
@@ -99,18 +126,22 @@ class FinanceBudgets extends Table {
 /// equivalent is computed on read.
 @DataClassName('SubscriptionData')
 class Subscriptions extends Table {
+  /// v22 owner (A/1). '' = legacy unclaimed device archive: preserved, never
+  /// read, summed or attributed to any account or the guest area.
+  TextColumn get ownerRef => text().withDefault(const Constant(''))();
+
   TextColumn get id => text()();
   TextColumn get title => text()();
   RealColumn get amount => real()();
-  TextColumn get period => text().withDefault(const Constant(
-      'monthly'))(); // daily|weekly|biweekly|monthly|quarterly|yearly
+  TextColumn get period => text().withDefault(
+    const Constant('monthly'),
+  )(); // daily|weekly|biweekly|monthly|quarterly|yearly
   TextColumn get category => text().withDefault(const Constant('diğer'))();
   TextColumn get nextChargeDate => text().nullable()(); // ISO yyyy-MM-dd
   TextColumn get currency => text().withDefault(const Constant('USD'))();
 
   /// v2 L4.1: subscription | bill | rent | salary — envanter ayrımı.
-  TextColumn get kind =>
-      text().withDefault(const Constant('subscription'))();
+  TextColumn get kind => text().withDefault(const Constant('subscription'))();
 
   /// v2 L4.1: expense | income (maaş gibi gelir akışları için).
   TextColumn get txType => text().withDefault(const Constant('expense'))();
@@ -127,6 +158,10 @@ class Subscriptions extends Table {
 /// computed on read from the current/target/contribution values.
 @DataClassName('FinanceGoalData')
 class FinanceGoals extends Table {
+  /// v22 owner (A/1). '' = legacy unclaimed device archive: preserved, never
+  /// read, summed or attributed to any account or the guest area.
+  TextColumn get ownerRef => text().withDefault(const Constant(''))();
+
   TextColumn get id => text()();
   TextColumn get name => text()();
   RealColumn get targetAmount => real()();

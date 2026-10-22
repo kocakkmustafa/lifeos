@@ -2,6 +2,7 @@ import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/domain/brain_repository.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 
 /// v2 L3 — hızlı-kayıt → beyin köprüsü.
 ///
@@ -36,14 +37,14 @@ class CaptureBrainBridge {
   };
 
   static String? kindFor(CaptureType type) => switch (type) {
-        CaptureType.water => 'water',
-        CaptureType.sleep => 'sleep',
-        CaptureType.caffeine => 'caffeine',
-        CaptureType.workout => 'workout',
-        CaptureType.steps => 'steps',
-        CaptureType.expense => 'spending',
-        _ => null, // income/mood/unknown köprülenmez
-      };
+    CaptureType.water => 'water',
+    CaptureType.sleep => 'sleep',
+    CaptureType.caffeine => 'caffeine',
+    CaptureType.workout => 'workout',
+    CaptureType.steps => 'steps',
+    CaptureType.expense => 'spending',
+    _ => null, // income/mood/unknown köprülenmez
+  };
 
   Future<void> ingest(CaptureType type, double amount, DateTime date) async {
     final kind = kindFor(type);
@@ -52,7 +53,12 @@ class CaptureBrainBridge {
     final day = DateTime(date.year, date.month, date.day);
     final dayKey =
         '${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
-    final id = '$kind:$dayKey';
+    // A/1: the spending series is finance-store data. Its day cell is
+    // owner-qualified, so two owners' same-day totals never share an ID; the
+    // brain session stamps and filters the owner on every read and write.
+    final finance = type == CaptureType.expense;
+    final FinanceOwner? owner = finance ? FinanceOwner.capture() : null;
+    final id = finance ? '$kind:${owner!.ref}:$dayKey' : '$kind:$dayKey';
 
     var value = amount;
     if (_additive.contains(type)) {
@@ -74,6 +80,7 @@ class CaptureBrainBridge {
       confidence: 1.0,
       data: <String, Object?>{'value': value, 'source': 'quick_capture'},
     );
+    owner?.check();
     await _repo.upsertCell(cell);
     await _index(cell); // model yoksa güvenli no-op
   }

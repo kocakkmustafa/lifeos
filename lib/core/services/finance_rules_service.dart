@@ -7,6 +7,8 @@ import 'package:uuid/uuid.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/domain/finance/finance_rule.dart';
+import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
+import 'package:lifeos/features/finance/domain/providers/finance_owner_providers.dart';
 
 /// Pure outcome of applying the rules to a transaction.
 class RuleApplyResult {
@@ -27,6 +29,11 @@ class RuleApplyResult {
 /// Inspired by Copilot Money's rules engine. Rules evaluate in priority
 /// order (low → high) and the first match wins, which keeps the engine
 /// O(n) per transaction with predictable precedence.
+///
+/// A/1: each rule row carries [FinanceOwnerEnvelope]. Only the current
+/// owner's rules are listed, sorted and matched; another owner's or a legacy
+/// (unclaimed) rule is never applied, toggled, edited or deleted, and the
+/// result is the same `false` as for a missing ID.
 class FinanceRulesService {
   final _lifetime = PrivateDataLifetime();
   static const _uuid = Uuid();
@@ -38,7 +45,11 @@ class FinanceRulesService {
   List<FinanceRule> all({bool includeDisabled = true}) {
     final box = _box();
     if (box == null) return const [];
+    final owner = FinanceOwner.tryCapture();
+    if (owner == null) return const [];
+    final ownerRef = owner.ref;
     final rules = box.values
+        .where((raw) => FinanceOwnerEnvelope.owns(raw, ownerRef))
         .map((raw) => FinanceRule.fromMap(raw))
         .where((r) => includeDisabled || r.enabled)
         .toList();
@@ -74,6 +85,7 @@ class FinanceRulesService {
     if (box == null) {
       throw StateError('Finance rules box is not open.');
     }
+    final owner = FinanceOwner.capture();
 
     final rule = FinanceRule(
       id: _uuid.v4(),
@@ -88,17 +100,27 @@ class FinanceRulesService {
       enabled: enabled,
       createdAt: DateTime.now().toIso8601String(),
     );
-    await box.put(rule.id, rule.toMap());
+    owner.check();
+    await box.put(rule.id, FinanceOwnerEnvelope.stamp(rule.toMap(), owner.ref));
     return rule;
   });
+
+  /// This owner's raw rule row, or null (missing, legacy or foreign alike).
+  Map<dynamic, dynamic>? _owned(Box<Map> box, String id, FinanceOwner owner) {
+    final raw = box.get(id);
+    return raw != null && FinanceOwnerEnvelope.owns(raw, owner.ref)
+        ? raw
+        : null;
+  }
 
   /// v2 L-087: dönüş yazmanın sonucudur — yok sayılamaz (analizci kapısı).
   @useResult
   Future<bool> update(FinanceRule rule) => _lifetime.run(() async {
     final box = _box();
-    if (box == null) return false;
-    if (!box.containsKey(rule.id)) return false;
-    await box.put(rule.id, rule.toMap());
+    final owner = FinanceOwner.tryCapture();
+    if (box == null || owner == null) return false;
+    if (_owned(box, rule.id, owner) == null) return false;
+    await box.put(rule.id, FinanceOwnerEnvelope.stamp(rule.toMap(), owner.ref));
     return true;
   });
 
@@ -106,11 +128,18 @@ class FinanceRulesService {
   @useResult
   Future<bool> setEnabled(String id, bool enabled) => _lifetime.run(() async {
     final box = _box();
-    if (box == null) return false;
-    final raw = box.get(id);
+    final owner = FinanceOwner.tryCapture();
+    if (box == null || owner == null) return false;
+    final raw = _owned(box, id, owner);
     if (raw == null) return false;
     final existing = FinanceRule.fromMap(raw);
-    await box.put(id, existing.copyWith(enabled: enabled).toMap());
+    await box.put(
+      id,
+      FinanceOwnerEnvelope.stamp(
+        existing.copyWith(enabled: enabled).toMap(),
+        owner.ref,
+      ),
+    );
     return true;
   });
 
@@ -118,8 +147,9 @@ class FinanceRulesService {
   @useResult
   Future<bool> delete(String id) => _lifetime.run(() async {
     final box = _box();
-    if (box == null) return false;
-    if (!box.containsKey(id)) return false;
+    final owner = FinanceOwner.tryCapture();
+    if (box == null || owner == null) return false;
+    if (_owned(box, id, owner) == null) return false;
     await box.delete(id);
     return true;
   });
@@ -189,13 +219,15 @@ class FinanceRulesService {
 
 // ── Riverpod surface ─────────────────────────────────────────────────
 
-final financeRulesServiceProvider = Provider<FinanceRulesService>((_) {
+final financeRulesServiceProvider = Provider<FinanceRulesService>((ref) {
+  ref.watch(financeOwnerEpochProvider);
   return FinanceRulesService();
 });
 
 final financeRulesProvider =
     StateNotifierProvider<FinanceRulesNotifier, List<FinanceRule>>((ref) {
-      return FinanceRulesNotifier(ref.read(financeRulesServiceProvider));
+      // Rebuilt per owner so the list never shows a previous owner's rules.
+      return FinanceRulesNotifier(ref.watch(financeRulesServiceProvider));
     });
 
 class FinanceRulesNotifier extends StateNotifier<List<FinanceRule>> {

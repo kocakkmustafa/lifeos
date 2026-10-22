@@ -11,6 +11,7 @@ import 'package:lifeos/features/brain/capture_brain_bridge.dart';
 import 'package:lifeos/features/brain/mood_brain_controller.dart';
 import 'package:lifeos/features/finance/domain/finance_entry_service.dart';
 import 'package:lifeos/features/import/domain/import_apply_service.dart';
+import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 
 /// v2 L6 WP2 — apply-service'in PROD kablolaması: sink'ler kullanıcının
 /// zaten gördüğü GERÇEK yüzeylerin tek-yazar servislerine bağlanır
@@ -98,11 +99,16 @@ class DriftImportDedupSource implements ImportDedupSource {
   static String _iso(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
+  /// Owner-bound: another owner's or an unclaimed legacy transaction never
+  /// marks an import row as a duplicate (and never reveals it exists).
   @override
   Future<bool> financeExists(DateTime day, double amount) async {
+    final owner = FinanceOwner.tryCapture();
+    if (owner == null) return false;
     final dayStr = _iso(day);
     final row =
         await (_db.select(_db.financeTransactions)
+              ..where((t) => t.ownerRef.equals(owner.ref))
               ..where((t) => t.deletedAt.isNull())
               ..where((t) => t.date.equals(dayStr))
               ..where(
@@ -113,6 +119,7 @@ class DriftImportDedupSource implements ImportDedupSource {
               )
               ..limit(1))
             .getSingleOrNull();
+    owner.check();
     return row != null;
   }
 
