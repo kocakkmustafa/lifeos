@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:lifeos/core/database/db_factory.dart';
 import 'package:lifeos/core/database/db_instance_guard.dart';
+import 'package:lifeos/core/database/finance_rollback_point.dart';
 
 import 'package:lifeos/data/database/tables/core_tables.dart';
 import 'package:lifeos/data/database/tables/health_tables.dart';
@@ -89,6 +90,95 @@ class AppDatabase extends _$AppDatabase {
     // Do not announce closure while the native executor is still closing,
     // or if it failed. Cache both success and failure for repeated callers.
     _registration?.dispose();
+  }
+
+  /// Test-only fault injection for the v22 owner migration (lifeos-03):
+  /// throws after the named step, inside the migration transaction.
+  @visibleForTesting
+  static String? debugOwnerMigrationFault;
+
+  Future<Map<String, String>> _financeDigests({
+    Set<String> excluded = const {},
+  }) async => {
+    for (final table in financeRollbackTables)
+      table: financeRowsDigest(
+        (await customSelect(
+          'SELECT * FROM "$table"',
+        ).get()).map((row) => row.data),
+        excludedColumns: excluded,
+      ),
+  };
+
+  /// v21 → v22: finance owner isolation (A/1), atomically. Every existing
+  /// finance row keeps owner_ref '' = unclaimed device archive; no row is
+  /// attributed to any account or the guest area. Profiles move to
+  /// PK(owner_ref, user_id), snapshots to UNIQUE(owner_ref, date).
+  ///
+  /// All steps and a content verification run in ONE transaction: if any
+  /// step fails or any finance row differs afterwards (ID, field, timestamp,
+  /// deletedAt), everything rolls back and the database stays exactly v21.
+  /// FK enforcement cannot change inside a transaction, so it is switched
+  /// off around it (as alterTable would do itself) and back on after.
+  Future<void> _migrateFinanceOwnerV22(Migrator m, int from) async {
+    void fault(String step) {
+      if (debugOwnerMigrationFault == step) {
+        throw StateError('Injected v22 owner migration fault after $step');
+      }
+    }
+
+    await customStatement('PRAGMA foreign_keys = OFF');
+    try {
+      await transaction(() async {
+        final before = await _financeDigests();
+        // Tables created above by an older upgrade already carry it.
+        Future<void> addOwner(dynamic table, GeneratedColumn col) async {
+          try {
+            await m.addColumn(table, col);
+          } catch (e) {
+            if (!e.toString().contains('duplicate column name')) rethrow;
+          }
+        }
+
+        await addOwner(assets, assets.ownerRef);
+        await addOwner(financeTransactions, financeTransactions.ownerRef);
+        await addOwner(financeBudgets, financeBudgets.ownerRef);
+        await addOwner(financeGoals, financeGoals.ownerRef);
+        await addOwner(subscriptions, subscriptions.ownerRef);
+        fault('columns');
+        await m.alterTable(
+          TableMigration(
+            financeProfiles,
+            newColumns: [financeProfiles.ownerRef],
+          ),
+        );
+        fault('profiles');
+        if (from >= 11) {
+          // < 11 was already rebuilt to this definition above.
+          await m.alterTable(
+            TableMigration(
+              portfolioSnapshots,
+              newColumns: [portfolioSnapshots.ownerRef],
+            ),
+          );
+        }
+        fault('snapshots');
+        final after = await _financeDigests(excluded: const {'owner_ref'});
+        for (final table in financeRollbackTables) {
+          if (before[table] != after[table]) {
+            throw FinanceMigrationVerificationFailed(table);
+          }
+          final claimed = await customSelect(
+            "SELECT COUNT(*) AS n FROM \"$table\" WHERE owner_ref <> ''",
+          ).getSingle();
+          if (claimed.read<int>('n') != 0) {
+            throw FinanceMigrationVerificationFailed(table);
+          }
+        }
+        fault('verified');
+      });
+    } finally {
+      await customStatement('PRAGMA foreign_keys = ON');
+    }
   }
 
   @override
@@ -387,35 +477,7 @@ class AppDatabase extends _$AppDatabase {
       // PK(owner_ref, user_id) and snapshots to UNIQUE(owner_ref, date),
       // which needs a rebuild that copies every column unchanged.
       if (from < 22) {
-        // Tables created above by an older upgrade already carry it.
-        Future<void> addOwner(dynamic table, GeneratedColumn col) async {
-          try {
-            await m.addColumn(table, col);
-          } catch (e) {
-            if (!e.toString().contains('duplicate column name')) rethrow;
-          }
-        }
-
-        await addOwner(assets, assets.ownerRef);
-        await addOwner(financeTransactions, financeTransactions.ownerRef);
-        await addOwner(financeBudgets, financeBudgets.ownerRef);
-        await addOwner(financeGoals, financeGoals.ownerRef);
-        await addOwner(subscriptions, subscriptions.ownerRef);
-        await m.alterTable(
-          TableMigration(
-            financeProfiles,
-            newColumns: [financeProfiles.ownerRef],
-          ),
-        );
-        if (from >= 11) {
-          // < 11 was already rebuilt to this definition above.
-          await m.alterTable(
-            TableMigration(
-              portfolioSnapshots,
-              newColumns: [portfolioSnapshots.ownerRef],
-            ),
-          );
-        }
+        await _migrateFinanceOwnerV22(m, from);
       }
     },
     beforeOpen: (details) async {

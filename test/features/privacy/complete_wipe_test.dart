@@ -54,8 +54,7 @@ void main() {
   setUp(() async {
     tempDir = await Directory.systemTemp.createTemp('lifeos_p0_03_wipe_');
     Hive.init(tempDir.path);
-    EncryptedBoxOpener.debugCipherProvider =
-        () async => HiveAesCipher(testKey);
+    EncryptedBoxOpener.debugCipherProvider = () async => HiveAesCipher(testKey);
 
     for (final name in scopedBoxNames) {
       final box = await Hive.openBox<Map>(name);
@@ -89,27 +88,42 @@ void main() {
   });
 
   test(
-      'clearAllUserData removes the active scope\'s keys from every scoped box, '
-      'leaves other scopes untouched', () async {
-    for (final name in scopedBoxNames) {
-      final before = Hive.box<Map>(name);
-      expect(before.get(scopedKey('user-a', 'row-1')), isNotNull,
-          reason: '$name: fixture setup sanity check');
-    }
+    'clearAllUserData removes the active scope\'s keys from every scoped box, '
+    'leaves other scopes untouched',
+    () async {
+      for (final name in scopedBoxNames) {
+        final before = Hive.box<Map>(name);
+        expect(
+          before.get(scopedKey('user-a', 'row-1')),
+          isNotNull,
+          reason: '$name: fixture setup sanity check',
+        );
+      }
 
-    await HiveService.clearAllUserData();
+      await HiveService.clearAllUserData();
 
-    for (final name in scopedBoxNames) {
-      final box = Hive.box<Map>(name);
-      expect(box.get(scopedKey('user-a', 'row-1')), isNull,
-          reason: '$name: user-a row-1 must be gone');
-      expect(box.get(scopedKey('user-a', 'row-2')), isNull,
-          reason: '$name: user-a row-2 must be gone');
-      expect(box.get(scopedKey('user-b', 'row-1')), isNotNull,
-          reason: '$name: user-b\'s data must survive — it is not the '
-              'scope being wiped, and this box can hold both');
-    }
-  });
+      for (final name in scopedBoxNames) {
+        final box = Hive.box<Map>(name);
+        expect(
+          box.get(scopedKey('user-a', 'row-1')),
+          isNull,
+          reason: '$name: user-a row-1 must be gone',
+        );
+        expect(
+          box.get(scopedKey('user-a', 'row-2')),
+          isNull,
+          reason: '$name: user-a row-2 must be gone',
+        );
+        expect(
+          box.get(scopedKey('user-b', 'row-1')),
+          isNotNull,
+          reason:
+              '$name: user-b\'s data must survive — it is not the '
+              'scope being wiped, and this box can hold both',
+        );
+      }
+    },
+  );
 
   test('clearAllUserData wholesale-clears the onboarding box', () async {
     await HiveService.clearAllUserData();
@@ -117,8 +131,7 @@ void main() {
     expect(onboarding.get('completed'), isNull);
   });
 
-  test(
-      'clearAllUserData reaches boxes it has no hardcoded name for — '
+  test('clearAllUserData reaches boxes it has no hardcoded name for — '
       'REGRESSION: this is the bug that shipped for however long '
       '(only 5 of 30+ boxes were ever cleared)', () async {
     for (final name in registryBoxNames) {
@@ -136,8 +149,7 @@ void main() {
     }
   });
 
-  test(
-      'a registered box name with no actual file on disk does not abort '
+  test('a registered box name with no actual file on disk does not abort '
       'the wipe — the try/catch in _deleteBoxFromDiskSafely is exercised, '
       'not just present', () async {
     // Register a box name that was never actually opened/created — a
@@ -151,8 +163,12 @@ void main() {
     final onboarding = Hive.box<Map>(onboardingBoxName);
     expect(onboarding.get('completed'), isNull);
     for (final name in scopedBoxNames) {
-      expect(Hive.box<Map>(name).get(scopedKey('user-a', 'row-1')), isNull,
-          reason: 'the never-opened box must not have aborted the rest of the wipe');
+      expect(
+        Hive.box<Map>(name).get(scopedKey('user-a', 'row-1')),
+        isNull,
+        reason:
+            'the never-opened box must not have aborted the rest of the wipe',
+      );
     }
     for (final name in registryBoxNames) {
       final after = await EncryptedBoxOpener.open<Map>(name);
@@ -171,26 +187,32 @@ void main() {
       await dbDir.delete(recursive: true);
     });
 
-    test(
-        'deletes real seeded AppDatabase content — proves rows are gone, '
+    test('deletes real seeded AppDatabase content — proves rows are gone, '
         'not just that a filename happened to vanish', () async {
       final dbFile = File('${dbDir.path}/lifeos_encrypted.sqlite');
       final db = AppDatabase.forTesting(NativeDatabase(dbFile));
-      await db.into(db.userProfiles).insert(UserProfilesCompanion.insert(
-            id: 'user-a',
-            createdAt: DateTime(2026),
-            updatedAt: DateTime(2026),
-            name: 'Test',
-            age: 30,
-            gender: 'x',
-            heightCm: 170,
-            weightKg: 70,
-          ));
+      await db
+          .into(db.userProfiles)
+          .insert(
+            UserProfilesCompanion.insert(
+              id: 'user-a',
+              createdAt: DateTime(2026),
+              updatedAt: DateTime(2026),
+              name: 'Test',
+              age: 30,
+              gender: 'x',
+              heightCm: 170,
+              weightKg: 70,
+            ),
+          );
       final before = await db.select(db.userProfiles).get();
       expect(before, hasLength(1), reason: 'fixture setup sanity check');
       await db.close();
-      expect(await dbFile.exists(), isTrue,
-          reason: 'fixture setup sanity check');
+      expect(
+        await dbFile.exists(),
+        isTrue,
+        reason: 'fixture setup sanity check',
+      );
 
       final deleted = await DatabaseFileWipe.deleteAll(documentsDir: dbDir);
 
@@ -204,8 +226,7 @@ void main() {
       await reopened.close();
     });
 
-    test(
-        'deletes every file a real install can leave behind — main-DB WAL '
+    test('deletes every file a real install can leave behind — main-DB WAL '
         'sidecars, the plaintext-migration .backup leftover, and the '
         'separate brain.sqlite (+ its WAL sidecars) — REGRESSION: this list '
         'is hardcoded here independently of DatabaseFileWipe.fileNames so a '
@@ -218,6 +239,8 @@ void main() {
         'lifeos_encrypted.sqlite',
         'lifeos_encrypted.sqlite-shm',
         'lifeos_encrypted.sqlite-wal',
+        'lifeos_encrypted.pre-v22.sqlite',
+        'lifeos_encrypted.pre-v22.sqlite.tmp',
         'brain.sqlite',
         'brain.sqlite-shm',
         'brain.sqlite-wal',
@@ -230,15 +253,20 @@ void main() {
 
       expect(deleted, expectedFileNames.length);
       for (final name in expectedFileNames) {
-        expect(await File('${dbDir.path}/$name').exists(), isFalse,
-            reason: '$name should be gone');
+        expect(
+          await File('${dbDir.path}/$name').exists(),
+          isFalse,
+          reason: '$name should be gone',
+        );
       }
     });
 
-    test('is a no-op (not an error) when none of the files exist yet',
-        () async {
-      final deleted = await DatabaseFileWipe.deleteAll(documentsDir: dbDir);
-      expect(deleted, 0);
-    });
+    test(
+      'is a no-op (not an error) when none of the files exist yet',
+      () async {
+        final deleted = await DatabaseFileWipe.deleteAll(documentsDir: dbDir);
+        expect(deleted, 0);
+      },
+    );
   });
 }

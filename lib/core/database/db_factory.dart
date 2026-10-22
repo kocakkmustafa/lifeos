@@ -10,6 +10,7 @@ import 'package:sqlite3/sqlite3.dart';
 import 'package:lifeos/core/database/encryption_key_manager.dart';
 import 'package:lifeos/core/database/encrypted_db_migrator.dart';
 import 'package:lifeos/core/database/db_instance_guard.dart';
+import 'package:lifeos/core/database/finance_rollback_point.dart';
 import 'package:lifeos/core/database/sqlcipher_key_escape.dart';
 
 import 'package:lifeos/core/error/error_handler.dart';
@@ -47,6 +48,14 @@ Future<QueryExecutor> _openDatabaseWithRetry(
         encryptionKey: key,
       );
       await migrator.migrateIfNeeded();
+
+      // 2b. lifeos-03: before the v22 finance owner migration first runs,
+      // take and verify an encrypted rollback point with no connection open.
+      // If it cannot be made, do not open (and so not migrate): fail closed.
+      FinanceRollbackPoint.ensureBeforeOwnerMigration(
+        mainDb: encryptedFile,
+        key: key,
+      );
 
       // 3. Set temp directory for SQLite
       final cachebase = (await getTemporaryDirectory()).path;

@@ -24,6 +24,9 @@ class DatabaseFileWipe {
     'lifeos_encrypted.sqlite',
     'lifeos_encrypted.sqlite-shm',
     'lifeos_encrypted.sqlite-wal',
+    // lifeos-03 encrypted pre-v22 rollback point (FinanceRollbackPoint).
+    'lifeos_encrypted.pre-v22.sqlite',
+    'lifeos_encrypted.pre-v22.sqlite.tmp',
     'brain.sqlite',
     'brain.sqlite-shm',
     'brain.sqlite-wal',
