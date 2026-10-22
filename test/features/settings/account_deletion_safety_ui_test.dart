@@ -1,4 +1,5 @@
-// PREPARED / UNRUN. Real Settings pointer path; no successful purge claim.
+// Real Settings pointer path: untrusted-target rejection, unexpected error,
+// and the confirmed account-only deletion outcome (lifeos-02).
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -27,10 +28,10 @@ class _NoEntitlementRepair extends PremiumService {
   bool get needsEntitlementRepair => false;
 }
 
-enum _UiResult { productionReject, unexpectedError, untrustedReceipt }
+enum _UiResult { productionReject, unexpectedError, confirmedReceipt }
 
-// Negative UI oracle only. This injected legacy shape is not purge authority,
-// does not run a purge and must never produce success/navigation in Settings.
+// Injected service outcome for the UI only; the purge itself is covered by
+// account_deletion_service_test.dart with real storage.
 class _InjectedLegacyResult extends Fake implements AccountDeletionService {
   _InjectedLegacyResult(this.result);
 
@@ -45,12 +46,13 @@ class _InjectedLegacyResult extends Fake implements AccountDeletionService {
       throw StateError('synthetic-private-error-detail');
     }
     return const AccountDeletionReceipt(
-      idempotencyKey: 'synthetic-untrusted-receipt',
+      idempotencyKey: 'synthetic-confirmed-receipt',
       remoteSucceeded: true,
       localWipe: LocalWipeReceipt(
-        databaseFilesDeleted: 2,
-        secureKeysCleared: true,
+        databaseFilesDeleted: 0,
+        secureKeysCleared: false,
         providerCredentials: [],
+        ownerRecordsDeleted: 3,
       ),
     );
   }
@@ -64,6 +66,11 @@ void main() {
       AccountErasureUi.resetForTesting();
       ScopeService.setCurrentUserId('synthetic-safety-A');
       final fixture = (await tester.runAsync(AccountSafetyFixture.create))!;
+      // Production service + an authenticated user who is NOT the current
+      // scope: an untrusted target, rejected before any work.
+      if (result == _UiResult.productionReject) {
+        fixture.auth.userId = 'synthetic-safety-B';
+      }
       final credentials = CredentialFixture.onlineAccepted();
       final container = ProviderContainer(
         overrides: [
@@ -106,6 +113,11 @@ void main() {
       final router = GoRouter(
         initialLocation: '/settings',
         routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) =>
+                const Scaffold(body: Text('Synthetic home destination')),
+          ),
           GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
           GoRoute(
             path: '/onboarding',
@@ -194,6 +206,30 @@ void main() {
         'Safe deletion limited to this account cannot be verified right now. '
         'The account and local records have not been deleted.',
       );
+      if (result == _UiResult.confirmedReceipt) {
+        final deleted = find.text(l10n.settingsAccountDeletedSnack);
+        for (var frame = 0; frame < 20 && deleted.evaluate().isEmpty; frame++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+        expect(deleted, findsOneWidget);
+        await tester.pump(const Duration(seconds: 1));
+        for (var frame = 0; frame < 10; frame++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+        expect(router.routerDelegate.currentConfiguration.uri.path, '/');
+        expect(find.text('Synthetic home destination'), findsOneWidget);
+        expect(
+          find.text(l10n.settingsAccountOwnerDeletionUnavailable),
+          findsNothing,
+        );
+        expect(
+          find.textContaining('synthetic-confirmed-receipt'),
+          findsNothing,
+        );
+        expect(find.textContaining('synthetic-safety-A'), findsNothing);
+        expect(tester.takeException(), isNull);
+        return;
+      }
       final failure = find.text(
         result == _UiResult.productionReject
             ? l10n.settingsAccountOwnerDeletionUnavailable
@@ -226,7 +262,6 @@ void main() {
         find.textContaining('synthetic-private-error-detail'),
         findsNothing,
       );
-      expect(find.textContaining('synthetic-untrusted-receipt'), findsNothing);
       expect(fixture.calls, isEmpty);
       expect(credentials.events, isEmpty);
       expect(await tester.runAsync(fixture.fileBytes), files);

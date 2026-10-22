@@ -162,4 +162,23 @@ void main() {
       expect((await a.index.nearest([1, 0], k: 1)).map((s) => s.id), [aId]);
     },
   );
+
+  test('account erasure purges only that owner\'s finance cells', () async {
+    ScopeService.setCurrentUserId('synthetic-a');
+    await ingest(10);
+    ScopeService.setCurrentUserId('synthetic-b');
+    await ingest(7);
+    await repo.upsertCell(_cell('mood:2026-10-21'));
+    await index.put('spending:acct:synthetic-a:2026-10-21', [1, 0]);
+    expect(await store.purgeFinanceOwner('acct:synthetic-a'), 1);
+    expect(await repo.cellById('spending:acct:synthetic-a:2026-10-21'), isNull);
+    expect(
+      await repo.cellById('spending:acct:synthetic-b:2026-10-21'),
+      isNotNull,
+    );
+    expect(await repo.cellById('spending:2026-10-21'), isNotNull);
+    expect(await repo.cellById('mood:2026-10-21'), isNotNull);
+    expect(await index.size(), 1, reason: 'only the legacy vector remains');
+    expect(() => store.purgeFinanceOwner(''), throwsArgumentError);
+  });
 }

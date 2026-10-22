@@ -119,6 +119,8 @@ void main() {
             deleteSyncKeys: (_) async {},
             clearWidget: () async {},
             cancelNotifications: () async {},
+            // Finance purge is covered with real storage elsewhere.
+            purgeFinanceOwner: (_) async => 0,
           ),
         ),
       ],
@@ -216,8 +218,14 @@ void main() {
     );
   }
 
-  for (final owner in <String?>['user-a', null]) {
-    for (final accountCommand in [false, true]) {
+  // No authenticated session in this fixture: an account target is never
+  // trusted, so these reject before any effect.
+  for (final (owner, accountCommand) in <(String?, bool)>[
+    ('user-a', false),
+    ('user-a', true),
+    (null, true),
+  ]) {
+    {
       test('unavailable owner purge preserves backup files and preview '
           '(owner=$owner, account=$accountCommand)', () async {
         ScopeService.setCurrentUserId(owner);
@@ -252,6 +260,40 @@ void main() {
       });
     }
   }
+
+  test(
+    'guest-area purge removes only guest-scoped data and keeps backup files',
+    () async {
+      ScopeService.setCurrentUserId(null);
+      await container.read(backupRestoreControllerProvider.future);
+      await HiveService.writeTracker('guest-tracker', {
+        'id': 'guest-tracker',
+        'title': 'guest-scoped synthetic',
+      });
+      await controller().exportBackup();
+      final path = state().lastExportPath!;
+      final bytes = await File(path).readAsBytes();
+      final external = File('${documents.path}/user-saved-backup.json');
+      await external.writeAsString('keep-user-file');
+      final receipt = await container
+          .read(accountDeletionServiceProvider)
+          .wipeLocalDevice(documentsDir: documents);
+      expect(receipt.databaseFilesDeleted, 0);
+      expect(receipt.secureKeysCleared, isFalse);
+      expect(HiveService.readTrackers(), isEmpty, reason: 'guest scope');
+      // Device-level backup files are not attributable to one owner and are
+      // kept; full-device recovery is the explicit way to remove them.
+      expect(await File(path).readAsBytes(), bytes);
+      expect(await external.readAsString(), 'keep-user-file');
+      ScopeService.setCurrentUserId('user-a');
+      expect(
+        HiveService.readTrackers().map((row) => row['id']),
+        contains('owner-secret'),
+        reason: 'another scope is untouched',
+      );
+      expect(localEffectsStarted, isFalse);
+    },
+  );
 
   test(
     'corruption recovery removes managed JSON and revokes retained preview',

@@ -432,8 +432,9 @@ void main() {
 
   for (final fullAccount in [false, true]) {
     test(
-      'both duplicate account commands reject before effects (account=$fullAccount)',
+      'both duplicate untrusted account commands reject before effects (account=$fullAccount)',
       () async {
+        auth.userId = 'untrusted-other-account';
         await container.read(memoryFactsProvider.notifier).add('retained-fact');
         final beforeFacts = container.read(memoryFactsProvider);
         final beforeUi = AccountErasureUi.state.value;
@@ -452,7 +453,7 @@ void main() {
         expect(identical(AccountErasureUi.state.value, beforeUi), isTrue);
         expect(BackupLifecycle.erasureRevision, beforeRevision);
         expect(container.read(memoryFactsProvider), same(beforeFacts));
-        expect(auth.currentUser?.id, 'erasure-owner');
+        expect(auth.currentUser?.id, 'untrusted-other-account');
         expect(auth.deleteCalls, 0);
         expect(auth.signOutEntered.isCompleted, isFalse);
         expect(providerCredentialCalls, 0);
@@ -776,10 +777,12 @@ void main() {
     }
   }
 
-  // ACCOUNT CONTRACT: owner purge preflight rejects before remote/provider/local
-  // work. These scenarios preserve the mounted tree and unsaved draft. No
-  // remote-notice, erasure-shell retry or sign-out acceptance is claimed here.
+  // ACCOUNT CONTRACT: an untrusted target (the authenticated user is not the
+  // current scope) is rejected before remote/provider/local work. These
+  // scenarios preserve the mounted tree and unsaved draft. The successful
+  // account-only path is covered in account_deletion_service_test.dart.
   Future<void> expectAccountRejected() async {
+    auth.userId = 'untrusted-other-account';
     final beforeUi = AccountErasureUi.state.value;
     final beforeRevision = BackupLifecycle.erasureRevision;
     final beforeFacts = container.read(memoryFactsProvider);
@@ -792,11 +795,12 @@ void main() {
     expect(AccountErasureUi.state.value, same(beforeUi));
     expect(BackupLifecycle.erasureRevision, beforeRevision);
     expect(container.read(memoryFactsProvider), same(beforeFacts));
-    expect(auth.currentUser?.id, 'erasure-owner');
+    expect(auth.currentUser?.id, 'untrusted-other-account');
     expect(auth.deleteCalls, 0);
     expect(auth.signOutEntered.isCompleted, isFalse);
     expect(providerCredentialCalls, 0);
     expect(databaseDeleteCalls, 0);
+    auth.userId = 'erasure-owner';
   }
 
   Future<BuildContext> mountAccountDraft(

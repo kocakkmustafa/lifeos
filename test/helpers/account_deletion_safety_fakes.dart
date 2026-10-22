@@ -1,4 +1,4 @@
-// PREPARED / UNRUN. Synthetic call tracing only; not owner-purge evidence.
+// Synthetic call tracing for account-erasure orchestration (lifeos-02).
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -118,6 +118,16 @@ class AccountSafetyFixture {
     wipeHiveScope: (_) async {
       calls.add('hive-scope-wipe');
       records.clear();
+    },
+    // Owner-targeted ports: record the explicit target, erase only it.
+    purgeFinanceOwner: (ownerRef) async {
+      calls.add('finance-purge:$ownerRef');
+      return 1;
+    },
+    purgeScopeData: (scope) async {
+      calls.add('scope-purge:$scope');
+      final key = scope == 'synthetic-safety-A' ? 'A' : scope;
+      return records.remove(key) == null ? 0 : 1;
     },
   );
 

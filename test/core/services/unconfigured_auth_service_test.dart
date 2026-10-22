@@ -332,10 +332,15 @@ void main() {
   );
 
   test(
-    'normal missing-config guest local entry rejects without owner authority',
+    'normal missing-config local entry for a non-current account rejects',
     () async {
+      // Without a configured session no account is a trusted target; a
+      // guest-area purge of the current guest scope is covered separately.
       await expectOwnerPurgeRejected(
-        (service) => service.wipeLocalDevice(documentsDir: storage),
+        (service) => service.wipeLocalDevice(
+          userId: 'not-the-current-scope',
+          documentsDir: storage,
+        ),
       );
     },
   );

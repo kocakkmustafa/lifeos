@@ -25,6 +25,7 @@ const _ownerAware = {
       'FinanceOwnerEnvelope',
   'lib/features/finance/providers/finance_planning_providers.dart': 'ownerRef',
   'lib/features/import/domain/import_providers.dart': 'ownerRef',
+  'lib/features/finance/data/finance_owner_purge.dart': 'FinanceOwnerEnvelope',
   'lib/features/today/domain/ai_entry_apply_service.dart': 'ownerRef',
 };
 
