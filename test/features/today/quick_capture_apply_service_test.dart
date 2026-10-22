@@ -18,6 +18,12 @@ class _Rec {
 }
 
 class _FakeSinks implements QuickCaptureSinks {
+  @override
+  Future<void> addExpense(double amount, String? note, DateTime date) async {
+    await addFinance('expense', amount, note, date);
+    await brainIngest(CaptureType.expense, amount, date);
+  }
+
   final List<_Rec> calls = [];
 
   @override

@@ -9,6 +9,12 @@ import 'package:lifeos/features/finance/domain/finance_entry_service.dart';
 import 'package:lifeos/features/today/domain/quick_capture_apply_service.dart';
 
 class _CaptureToFinance implements QuickCaptureSinks {
+  @override
+  Future<void> addExpense(double amount, String? note, DateTime date) async {
+    await addFinance('expense', amount, note, date);
+    await brainIngest(CaptureType.expense, amount, date);
+  }
+
   _CaptureToFinance(this.finance);
   final FinanceEntryService finance;
   final financeCalls = <double>[];

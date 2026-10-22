@@ -21,6 +21,12 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 
 class _LocalSinks implements QuickCaptureSinks {
+  @override
+  Future<void> addExpense(double amount, String? note, DateTime date) async {
+    await addFinance('expense', amount, note, date);
+    await brainIngest(CaptureType.expense, amount, date);
+  }
+
   _LocalSinks(this.container, this.bridge);
   final ProviderContainer container;
   final CaptureBrainBridge bridge;
