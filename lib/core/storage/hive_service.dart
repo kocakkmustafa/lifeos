@@ -250,6 +250,13 @@ class HiveService {
     }
     await _migrateUnscopedToGuest();
     _initialized = true;
+    // LO-T3-D07: a restore interrupted by a crash/kill is rolled back to its
+    // exact pre-restore content before anything reads these boxes.
+    try {
+      await recoverInterruptedRestore();
+    } catch (e) {
+      debugPrint('HiveService: interrupted restore recovery deferred: $e');
+    }
   }
 
   static Future<void> _releaseLocks() async {
@@ -1960,6 +1967,92 @@ class HiveService {
     return true;
   }
 
+  /// LO-T3-D07: encrypted box holding at most one restore intent per scope:
+  /// the raw pre-restore content of every restore-owned key (scoped tracker
+  /// boxes + the journal) written in ONE put and flushed before the first
+  /// destructive step. Present only while a restore is in flight.
+  static const String restoreIntentBoxName = 'restore_intent_v1';
+
+  /// Test-only seam: runs between restore steps; may throw to inject an IO
+  /// fault (e.g. disk full) or [HiveRestoreSimulatedCrash].
+  @visibleForTesting
+  static Future<void> Function(String step)? debugRestoreFault;
+
+  static Future<void> _restoreStep(String step) async {
+    final fault = debugRestoreFault;
+    if (fault != null) await fault(step);
+  }
+
+  static Future<Box<Map>> _restoreIntentBox() async =>
+      Hive.isBoxOpen(restoreIntentBoxName)
+      ? Hive.box<Map>(restoreIntentBoxName)
+      : await EncryptedBoxOpener.open<Map>(restoreIntentBoxName);
+
+  /// Raw content of every key a restore of [scope] may delete or overwrite.
+  static Map<String, dynamic> _restoreSnapshot(String scope) => {
+    for (final boxName in _backupSectionBoxes.values)
+      boxName: {
+        for (final key in _scopedKeys(Hive.box<Map>(boxName), scope))
+          key.toString(): Hive.box<Map>(boxName).get(key),
+      },
+    _journalEntriesKey: Hive.box<dynamic>(_mainBoxName).get(_journalEntriesKey),
+  };
+
+  /// Puts [snapshot] back byte-for-byte with explicit keys, so it never
+  /// depends on the current scope. Keys added by the interrupted restore are
+  /// removed; nothing outside the snapshot's scope is touched.
+  static Future<void> _rollbackRestore(
+    String scope,
+    Map<dynamic, dynamic> snapshot,
+  ) async {
+    for (final boxName in _backupSectionBoxes.values) {
+      final box = Hive.box<Map>(boxName);
+      final original = Map<dynamic, dynamic>.from(
+        (snapshot[boxName] as Map?) ?? const {},
+      );
+      for (final key in _scopedKeys(box, scope).toList()) {
+        if (!original.containsKey(key.toString())) await box.delete(key);
+      }
+      for (final entry in original.entries) {
+        await box.put(
+          entry.key,
+          Map<dynamic, dynamic>.from(entry.value as Map),
+        );
+      }
+      await box.flush();
+    }
+    final main = Hive.box<dynamic>(_mainBoxName);
+    final journal = snapshot[_journalEntriesKey];
+    if (journal == null) {
+      await main.delete(_journalEntriesKey);
+    } else {
+      await main.put(_journalEntriesKey, journal);
+    }
+    await main.flush();
+    _notifyDataChanged();
+  }
+
+  /// Rolls back any restore that a crash, kill or fault left unfinished.
+  /// Safe to call at every start; returns how many scopes were recovered.
+  /// An intent stays (and is retried) if its rollback cannot complete.
+  static Future<int> recoverInterruptedRestore() async {
+    final box = await _restoreIntentBox();
+    var recovered = 0;
+    for (final key in box.keys.toList()) {
+      final intent = box.get(key);
+      if (intent == null) continue;
+      await _rollbackRestore(
+        intent['scope'] as String,
+        Map<dynamic, dynamic>.from(intent['snapshot'] as Map),
+      );
+      await box.delete(key);
+      await box.flush();
+      recovered++;
+    }
+    if (recovered != 0) await box.compact();
+    return recovered;
+  }
+
   static Future<void> restoreBackupFromJson(
     String json, {
     required RestoreMode mode,
@@ -2075,103 +2168,152 @@ class HiveService {
     // one level down. _readList() yields const [] for a non-list, so a
     // section that is not a List can restore nothing and must clear nothing.
     // R2 finding F4, 2026-08-19.
-    await _clearBackupOwnedData({
-      for (final entry in data.entries)
-        if (entry.value is List) entry.key.toString(),
-    }, lease);
+    // Durable recovery intent BEFORE the first destructive step: raw content
+    // of every restore-owned key, encrypted, one put + flush. If this cannot
+    // be written (e.g. disk full) nothing has been changed yet.
+    final scope = _scope();
+    final intentBox = await _restoreIntentBox();
+    lease.checkCurrent();
+    await recoverInterruptedRestore();
+    lease.checkCurrent();
+    final snapshot = _restoreSnapshot(scope);
+    await _restoreStep('intent');
+    await intentBox.put(scope, {
+      'scope': scope,
+      'startedAt': DateTime.now().toUtc().toIso8601String(),
+      'snapshot': snapshot,
+    });
+    await intentBox.flush();
+    lease.checkCurrent();
 
     int restoredCategories = 0;
     int restoredEntries = 0;
     int restoredPlans = 0;
-
-    for (final item in categories) {
-      lease.checkCurrent();
-      if (item is Map && item['id'] is String) {
-        if (isPermanentlyErased(item['id'] as String)) {
-          skipped++;
-          continue;
-        }
-        await writeTracker(
-          item['id'] as String,
-          Map<String, dynamic>.from(item),
-        );
-        restoredCategories++;
-      } else {
-        skipped++;
-      }
-    }
-
-    for (final item in entries) {
-      lease.checkCurrent();
-      if (item is Map && item['id'] is String) {
-        final trackerId = item['trackerId'] ?? item['categoryId'];
-        if (trackerId is String) {
-          if (isPermanentlyErased(item['id'] as String, trackerId: trackerId)) {
-            skipped++;
-            continue;
-          }
-          await writeTrackerEntry(
-            item['id'] as String,
-            Map<String, dynamic>.from(item),
-          );
-          restoredEntries++;
-        } else {
-          skipped++;
-        }
-      } else {
-        skipped++;
-      }
-    }
-
-    for (final item in plans) {
-      lease.checkCurrent();
-      if (item is Map && item['id'] is String) {
-        final trackerId = item['trackerId'] ?? item['categoryId'];
-        if (trackerId is String) {
-          if (isPermanentlyErased(item['id'] as String, trackerId: trackerId)) {
-            skipped++;
-            continue;
-          }
-          await writeTrackerPlan(
-            item['id'] as String,
-            Map<String, dynamic>.from(item),
-          );
-          restoredPlans++;
-        } else {
-          skipped++;
-        }
-      } else {
-        skipped++;
-      }
-    }
-
     int restoredTombstones = 0;
-    for (final item in tombstones) {
-      lease.checkCurrent();
-      // Counted on what was actually written: writeTombstoneRaw rejects a
-      // malformed record, and reporting it as restored made the success log
-      // over-report. R2 round-2 finding R6.
-      if (item is Map &&
-          await writeTombstoneRaw(Map<String, dynamic>.from(item))) {
-        restoredTombstones++;
-      } else {
-        skipped++;
+    try {
+      await _clearBackupOwnedData({
+        for (final entry in data.entries)
+          if (entry.value is List) entry.key.toString(),
+      }, lease);
+      await _restoreStep('cleared');
+
+      for (final item in categories) {
+        lease.checkCurrent();
+        if (item is Map && item['id'] is String) {
+          if (isPermanentlyErased(item['id'] as String)) {
+            skipped++;
+            continue;
+          }
+          await writeTracker(
+            item['id'] as String,
+            Map<String, dynamic>.from(item),
+          );
+          restoredCategories++;
+        } else {
+          skipped++;
+        }
       }
-    }
+      await _restoreStep('categories');
 
-    // Same rule for the journal, which is replaced wholesale rather than
-    // cleared per-box: only a section that could actually be read replaces
-    // what is already there.
-    if (data['journal'] is List || restoredJournal.isNotEmpty) {
-      lease.checkCurrent();
-      await writeBox(_journalEntriesKey, restoredJournal);
-    }
+      for (final item in entries) {
+        lease.checkCurrent();
+        if (item is Map && item['id'] is String) {
+          final trackerId = item['trackerId'] ?? item['categoryId'];
+          if (trackerId is String) {
+            if (isPermanentlyErased(
+              item['id'] as String,
+              trackerId: trackerId,
+            )) {
+              skipped++;
+              continue;
+            }
+            await writeTrackerEntry(
+              item['id'] as String,
+              Map<String, dynamic>.from(item),
+            );
+            restoredEntries++;
+          } else {
+            skipped++;
+          }
+        } else {
+          skipped++;
+        }
+      }
+      await _restoreStep('entries');
 
-    final schemaVersion = _parseInt(meta['schemaVersion']);
-    if (schemaVersion != null) {
-      lease.checkCurrent();
-      await writeSchemaVersion(schemaVersion);
+      for (final item in plans) {
+        lease.checkCurrent();
+        if (item is Map && item['id'] is String) {
+          final trackerId = item['trackerId'] ?? item['categoryId'];
+          if (trackerId is String) {
+            if (isPermanentlyErased(
+              item['id'] as String,
+              trackerId: trackerId,
+            )) {
+              skipped++;
+              continue;
+            }
+            await writeTrackerPlan(
+              item['id'] as String,
+              Map<String, dynamic>.from(item),
+            );
+            restoredPlans++;
+          } else {
+            skipped++;
+          }
+        } else {
+          skipped++;
+        }
+      }
+      await _restoreStep('plans');
+
+      for (final item in tombstones) {
+        lease.checkCurrent();
+        // Counted on what was actually written: writeTombstoneRaw rejects a
+        // malformed record, and reporting it as restored made the success log
+        // over-report. R2 round-2 finding R6.
+        if (item is Map &&
+            await writeTombstoneRaw(Map<String, dynamic>.from(item))) {
+          restoredTombstones++;
+        } else {
+          skipped++;
+        }
+      }
+
+      // Same rule for the journal, which is replaced wholesale rather than
+      // cleared per-box: only a section that could actually be read replaces
+      // what is already there.
+      await _restoreStep('tombstones');
+      if (data['journal'] is List || restoredJournal.isNotEmpty) {
+        lease.checkCurrent();
+        await writeBox(_journalEntriesKey, restoredJournal);
+      }
+      await _restoreStep('journal');
+
+      final schemaVersion = _parseInt(meta['schemaVersion']);
+      if (schemaVersion != null) {
+        lease.checkCurrent();
+        await writeSchemaVersion(schemaVersion);
+      }
+    } on HiveRestoreSimulatedCrash {
+      rethrow; // Test-only: the process "died"; the intent stays on disk.
+    } catch (error, stack) {
+      // Clear/apply failed part-way (IO error, disk full, cancellation).
+      // Roll back to the exact pre-restore content unless an erasure is
+      // running (it removes everything anyway; never resurrect). If the
+      // rollback itself fails, the intent stays for recoverInterruptedRestore.
+      if (!BackupLifecycle.isWiping) {
+        try {
+          await _rollbackRestore(scope, snapshot);
+          await intentBox.delete(scope);
+          await intentBox.flush();
+        } catch (_) {}
+      }
+      await _logHealth('error', 'backup_restore_rolled_back');
+      Error.throwWithStackTrace(error, stack);
     }
+    await intentBox.delete(scope);
+    await intentBox.flush();
 
     lease.checkCurrent();
     await selfCheckAndLog();
@@ -2248,6 +2390,14 @@ class HiveService {
       if (rawScopes is! Map || !rawScopes.containsKey(scope)) return;
       final scopes = Map<String, dynamic>.from(rawScopes)..remove(scope);
       await writeAppMeta({...meta, 'scopes': scopes});
+      deleted++;
+    });
+    await progress.attempt(() async {
+      if (!Hive.isBoxOpen(restoreIntentBoxName)) return;
+      final box = Hive.box<Map>(restoreIntentBoxName);
+      if (!box.containsKey(scope)) return;
+      await box.delete(scope);
+      await box.compact();
       deleted++;
     });
     if (progress.failures != 0) throw HiveWipeIncomplete(progress.failures);
@@ -2997,3 +3147,8 @@ class HiveService {
     return out;
   }
 }
+
+/// Test-only marker for a process death between restore steps: the restore
+/// stops without its in-process rollback, leaving the durable intent.
+@visibleForTesting
+final class HiveRestoreSimulatedCrash extends Error {}
