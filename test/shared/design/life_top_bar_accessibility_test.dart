@@ -71,6 +71,10 @@ void _expectTitleFits(WidgetTester tester, String title) {
         minWidth: paragraph.constraints.minWidth,
         maxWidth: paragraph.constraints.maxWidth,
       );
+  // Letter spacing is split around each glyph, so selection boxes may sit
+  // up to half the spacing past the paragraph edge while the line itself
+  // (checked against line metrics below) still fits.
+  final edge = (paragraph.text.style?.letterSpacing ?? 0).abs() / 2 + .1;
   final boxes = [
     for (final word in RegExp(r'\S+').allMatches(title))
       ...paragraph.getBoxesForSelection(
@@ -111,11 +115,11 @@ void _expectTitleFits(WidgetTester tester, String title) {
       );
     }
     for (final box in boxes) {
-      expect(box.left, greaterThanOrEqualTo(-.1), reason: reason);
+      expect(box.left, greaterThanOrEqualTo(-edge), reason: reason);
       expect(box.top, greaterThanOrEqualTo(-.1), reason: reason);
       expect(
         box.right,
-        lessThanOrEqualTo(paragraph.size.width + .1),
+        lessThanOrEqualTo(paragraph.size.width + edge),
         reason: reason,
       );
       expect(
