@@ -252,6 +252,13 @@ class _Fixture {
           'Studied New AI Course for 51 minutes.',
         );
         await tester.tap(find.text(labels.aiJournalSubmitButton));
+        // Since ae69541d every AI result is reviewed before any write, even
+        // at high confidence; nothing is written until the user approves.
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.byType(AiConfirmationSheet), findsOneWidget);
+        expect(gate.calls, 0);
+        await tester.tap(find.text(labels.aiConfirmApplyActions(1)));
     }
     await tester.pump(const Duration(milliseconds: 100));
     expect(gate.calls, 1);

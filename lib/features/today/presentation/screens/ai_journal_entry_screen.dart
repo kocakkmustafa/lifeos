@@ -136,8 +136,10 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
       });
       final container = ProviderScope.containerOf(context, listen: false);
       final applyService = ref.read(aiEntryApplyServiceProvider);
+      // The user already approved these actions. Leaving the screen must not
+      // drop that write; owner safety is the grant (account/session/epoch),
+      // BackupLifecycle (wipe/restore) and the finance owner inside apply().
       void checkWrite() {
-        if (!mounted) throw const AiGatewayException('owner_changed');
         if (sharing != null) parseService.checkApproved(input, sharing);
       }
 
