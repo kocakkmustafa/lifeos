@@ -47,6 +47,7 @@ class FinanceEntryService {
     required double amount,
     String? category,
     DateTime? date,
+    String? note,
   }) {
     final revision = BackupLifecycle.revision;
     if (BackupLifecycle.isWiping || !amount.isFinite) {
@@ -59,8 +60,8 @@ class FinanceEntryService {
     if (resolved == null || resolved.trim().isEmpty || resolved == 'general') {
       final match = _rules?.apply(
         rules_domain.FinanceTransaction(
-          merchant: '',
-          description: '',
+          merchant: note ?? '',
+          description: note ?? '',
           amount: amount,
         ),
       );
@@ -74,6 +75,7 @@ class FinanceEntryService {
       type: type,
       amount: amount,
       category: resolved,
+      note: note,
       createdAt: now,
     );
     if (revision != BackupLifecycle.revision) {

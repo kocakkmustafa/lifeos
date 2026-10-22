@@ -24,6 +24,10 @@ abstract class QuickCaptureSinks {
     DateTime date,
   );
   Future<void> setMood(int mood, DateTime date);
+
+  /// AD-06: an expense fans out to Hive + Drift + the Brain spending series
+  /// under one durable mutation ID (production: FinanceSpendingFanout).
+  Future<void> addExpense(double amount, String? note, DateTime date);
   Future<void> brainIngest(CaptureType type, double amount, DateTime date);
 }
 
@@ -76,10 +80,7 @@ class QuickCaptureApplyService {
 
       switch (e.type) {
         case CaptureType.expense:
-          await write(() => _sinks.addFinance('expense', amount, e.raw, date));
-          await write(
-            () => _sinks.brainIngest(CaptureType.expense, amount, date),
-          );
+          await write(() => _sinks.addExpense(amount, e.raw, date));
         case CaptureType.income:
           await write(() => _sinks.addFinance('income', amount, e.raw, date));
         case CaptureType.water:

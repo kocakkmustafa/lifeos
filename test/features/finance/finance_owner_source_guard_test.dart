@@ -8,7 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 final _storeAccess = RegExp(
   r"\.(financeProfiles|financeTransactions|portfolioSnapshots|financeBudgets|"
   r"financeGoals|subscriptions)\b|_?db\.assets\b|"
-  r"'finance_(daily_entries|portfolio_assets|portfolio_snapshots|rules|prefs)'|"
+  r"'finance_(daily_entries|portfolio_assets|portfolio_snapshots|rules|prefs|"
+  r"bridge_journal)'|"
   r'financeRulesBox\(|financePrefsBoxName',
 );
 
@@ -26,6 +27,8 @@ const _ownerAware = {
   'lib/features/finance/providers/finance_planning_providers.dart': 'ownerRef',
   'lib/features/import/domain/import_providers.dart': 'ownerRef',
   'lib/features/finance/data/finance_owner_purge.dart': 'FinanceOwnerEnvelope',
+  'lib/features/finance/data/finance_bridge_journal.dart':
+      'FinanceOwnerEnvelope',
   'lib/features/today/domain/ai_entry_apply_service.dart': 'ownerRef',
 };
 

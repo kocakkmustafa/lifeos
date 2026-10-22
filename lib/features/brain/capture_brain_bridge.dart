@@ -46,7 +46,16 @@ class CaptureBrainBridge {
     _ => null, // income/mood/unknown köprülenmez
   };
 
-  Future<void> ingest(CaptureType type, double amount, DateTime date) async {
+  /// [mutationId] (AD-06): when given for an additive type, the amount is
+  /// recorded as that mutation's contribution, so replaying the same
+  /// mutation after a crash/retry never counts it twice; two different
+  /// mutations of the same amount stay two contributions.
+  Future<void> ingest(
+    CaptureType type,
+    double amount,
+    DateTime date, {
+    String? mutationId,
+  }) async {
     final kind = kindFor(type);
     if (kind == null) return;
 
@@ -61,9 +70,29 @@ class CaptureBrainBridge {
     final id = finance ? '$kind:${owner!.ref}:$dayKey' : '$kind:$dayKey';
 
     var value = amount;
+    final extra = <String, Object?>{};
     if (_additive.contains(type)) {
       final existing = await _repo.cellById(id);
-      value += (existing?.data['value'] as num?)?.toDouble() ?? 0;
+      final previous = (existing?.data['value'] as num?)?.toDouble() ?? 0;
+      if (mutationId == null) {
+        value += previous;
+      } else {
+        final raw = existing?.data['contributions'];
+        final contributions = <String, double>{
+          if (raw is Map)
+            for (final e in raw.entries)
+              '${e.key}': (e.value as num).toDouble(),
+        };
+        if (contributions.containsKey(mutationId)) return; // already applied
+        // A pre-existing total without a ledger is kept as its base.
+        final base = raw is Map
+            ? (existing?.data['base'] as num?)?.toDouble() ?? 0
+            : previous;
+        contributions[mutationId] = amount;
+        value = base + contributions.values.fold<double>(0, (s, v) => s + v);
+        extra['base'] = base;
+        extra['contributions'] = contributions;
+      }
     }
 
     final cell = Cell(
@@ -78,7 +107,11 @@ class CaptureBrainBridge {
       recordedAt: DateTime.now(),
       provenance: Provenance.userStated,
       confidence: 1.0,
-      data: <String, Object?>{'value': value, 'source': 'quick_capture'},
+      data: <String, Object?>{
+        'value': value,
+        'source': 'quick_capture',
+        ...extra,
+      },
     );
     owner?.check();
     await _repo.upsertCell(cell);

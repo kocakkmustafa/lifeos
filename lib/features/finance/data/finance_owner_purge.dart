@@ -4,6 +4,7 @@ import 'package:hive_ce/hive.dart';
 import 'package:lifeos/core/database/finance_rollback_point.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/features/finance/data/finance_bridge_journal.dart';
 import 'package:lifeos/features/finance/data/finance_prefs_store.dart';
 import 'package:lifeos/features/finance/data/repositories/finance_repository.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
@@ -33,6 +34,7 @@ final class FinanceOwnerPurge {
     FinanceRepository.entriesBoxName,
     FinanceRepository.assetsBoxName,
     'finance_rules',
+    FinanceBridgeJournal.boxName,
   ];
   static const _keyedBoxes = [
     FinanceRepository.snapshotsBoxName,

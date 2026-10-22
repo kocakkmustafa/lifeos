@@ -4,7 +4,9 @@ import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/capture_brain_bridge.dart';
 import 'package:lifeos/features/brain/mood_brain_controller.dart';
+import 'package:lifeos/features/finance/data/finance_bridge_journal.dart';
 import 'package:lifeos/features/finance/domain/finance_entry_service.dart';
+import 'package:lifeos/features/finance/domain/finance_spending_fanout.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/domain/quick_capture_apply_service.dart';
@@ -61,6 +63,20 @@ class _RiverpodSinks implements QuickCaptureSinks {
   @override
   Future<void> brainIngest(CaptureType type, double amount, DateTime date) =>
       CaptureBrainBridge.fromService(_brain).ingest(type, amount, date);
+
+  @override
+  Future<void> addExpense(double amount, String? note, DateTime date) async {
+    final fanout = FinanceSpendingFanout(
+      service: _ref.read(financeEntryServiceProvider),
+      journal: FinanceBridgeJournal(),
+      brain: (value, day, id) => CaptureBrainBridge.fromService(
+        _brain,
+      ).ingest(CaptureType.expense, value, day, mutationId: id),
+    );
+    // Restart repair: finish this owner's interrupted fan-outs first.
+    await fanout.repair();
+    await fanout.record(amount: amount, note: note, date: date);
+  }
 }
 
 final quickCaptureApplyProvider = Provider<QuickCaptureApplyService>(
