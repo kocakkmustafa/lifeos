@@ -43,15 +43,20 @@ void main() {
     () {
       expect(_value(en, 'legalPrivacyS4P1'), isNot(contains('Me → Privacy')));
       expect(_value(tr, 'legalPrivacyS4P1'), isNot(contains('Ben → Gizlilik')));
-      expect(_value(en, 'legalPrivacyS4P1'), contains('does not promise'));
-      expect(_value(tr, 'legalPrivacyS4P1'), contains('mutlak bir söz vermez'));
+      // Since 2b5479c3 the gateway disclosure states the boundary instead
+      // of the older on-device hedge ('does not promise').
       expect(
         _value(en, 'legalPrivacyS4P1'),
-        contains('optional cloud sync or diagnostics'),
+        contains('not automatically attached'),
+      );
+      expect(_value(tr, 'legalPrivacyS4P1'), contains('otomatik eklenmez'));
+      expect(
+        _value(en, 'legalPrivacyS4P1'),
+        contains('does not require AI or cloud sync'),
       );
       expect(
         _value(tr, 'legalPrivacyS4P1'),
-        contains('bulut senkronizasyonu veya tanılamayı'),
+        contains('AI veya bulut senkronizasyonu gerektirmez'),
       );
     },
   );
@@ -68,18 +73,33 @@ void main() {
     }
   });
 
-  test('deletion confirmation distinguishes a request from a verified result', () {
-    for (final arb in [en, tr]) {
-      final summary = _value(arb, 'settingsRowDeleteAccountSub');
-      final confirmation = _value(arb, 'settingsDeleteDialogBulletData');
-      final unconfirmed = _value(arb, 'settingsRemoteDeletionUnconfirmedBody');
-      expect(summary, isNot(contains('All your data')));
-      expect(summary, isNot(contains('Tüm verilerin')));
-      expect(confirmation, contains(arb == en ? 'requests deletion' : 'silinmesi istenir'));
-      expect(confirmation, contains(arb == en ? 'cannot be confirmed' : 'doğrulanamazsa'));
-      expect(unconfirmed, contains(arb == en ? 'may still exist' : 'hâlâ mevcut olabilir'));
-    }
-  });
+  test(
+    'deletion confirmation distinguishes a request from a verified result',
+    () {
+      for (final arb in [en, tr]) {
+        final summary = _value(arb, 'settingsRowDeleteAccountSub');
+        final confirmation = _value(arb, 'settingsDeleteDialogBulletData');
+        final unconfirmed = _value(
+          arb,
+          'settingsRemoteDeletionUnconfirmedBody',
+        );
+        expect(summary, isNot(contains('All your data')));
+        expect(summary, isNot(contains('Tüm verilerin')));
+        expect(
+          confirmation,
+          contains(arb == en ? 'requests deletion' : 'silinmesi istenir'),
+        );
+        expect(
+          confirmation,
+          contains(arb == en ? 'cannot be confirmed' : 'doğrulanamazsa'),
+        );
+        expect(
+          unconfirmed,
+          contains(arb == en ? 'may still exist' : 'hâlâ mevcut olabilir'),
+        );
+      }
+    },
+  );
 
   test(
     'existing public technical identifier disclosure is rendered in app',
@@ -93,11 +113,20 @@ void main() {
     },
   );
 
-  test('in-app legal policy uses the accepted August 2026 revision', () {
+  test('in-app legal dates match the locally generated legal site', () {
+    // cabccff2 moved the terms to the 20 October 2026 revision; the local
+    // site generator (docs/legal) carries the same dates. This binds the app
+    // copy to that source; it is not a published-page or legal acceptance.
     expect(_value(en, 'legalPrivacyUpdatedDate'), '26 August 2026');
     expect(_value(tr, 'legalPrivacyUpdatedDate'), '26 Ağustos 2026');
-    expect(_value(en, 'legalTermsUpdatedDate'), '26 August 2026');
-    expect(_value(tr, 'legalTermsUpdatedDate'), '26 Ağustos 2026');
+    expect(_value(en, 'legalTermsUpdatedDate'), '20 October 2026');
+    expect(_value(tr, 'legalTermsUpdatedDate'), '20 Ekim 2026');
+    final privacyPage = File('docs/legal/index.html').readAsStringSync();
+    final termsPage = File('docs/legal/terms.html').readAsStringSync();
+    for (final arb in [en, tr]) {
+      expect(privacyPage, contains(_value(arb, 'legalPrivacyUpdatedDate')));
+      expect(termsPage, contains(_value(arb, 'legalTermsUpdatedDate')));
+    }
     expect(generatedEn, isNot(contains('14 May 2026')));
     expect(generatedTr, isNot(contains('14 Mayıs 2026')));
   });
@@ -132,12 +161,14 @@ void main() {
       _value(tr, 'legalPrivacyS4P1'),
     ].join(' ');
 
-    expect(enCopy.toLowerCase(), contains('where supported'));
-    expect(enCopy.toLowerCase(), contains('does not promise'));
+    // Online AI (ae69541d/2b5479c3): optional, per-request exact approval,
+    // nothing attached automatically.
+    expect(enCopy.toLowerCase(), contains('separate approval'));
+    expect(enCopy.toLowerCase(), contains('not automatically attached'));
     expect(enCopy.toLowerCase(), isNot(contains('all ai analysis')));
     expect(enCopy.toLowerCase(), isNot(contains('never leave the device')));
-    expect(trCopy.toLowerCase(), contains('desteklenen cihazlarda'));
-    expect(trCopy.toLowerCase(), contains('mutlak'));
+    expect(trCopy.toLowerCase(), contains('ayrı onay'));
+    expect(trCopy.toLowerCase(), contains('otomatik eklenmez'));
     expect(trCopy.toLowerCase(), isNot(contains('tüm ai analizi')));
     expect(trCopy.toLowerCase(), isNot(contains('cihazdan çıkmaz')));
   });

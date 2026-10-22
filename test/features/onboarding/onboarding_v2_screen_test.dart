@@ -92,7 +92,9 @@ void main() {
     // 3 gizlilik kanıtı
     expect(find.text('Yerel kayıtlar'), findsOneWidget);
     expect(find.text('Hesapsız'), findsOneWidget);
-    expect(find.text('Cihaz-içi AI'), findsOneWidget);
+    // 04d1947b: optional online AI with per-request approval, not on-device.
+    expect(find.text('Onayınla AI'), findsOneWidget);
+    expect(find.text('Cihaz-içi AI'), findsNothing);
 
     // 10.4 aha-moment kartı — dürüstlük sözleşmesi: örnek içgörü metni HER
     // ZAMAN "ÖRNEK İÇGÖRÜ" etiketiyle BİRLİKTE render edilir (_AhaExampleCard
