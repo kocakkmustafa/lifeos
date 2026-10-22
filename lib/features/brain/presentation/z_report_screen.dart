@@ -1,3 +1,4 @@
+import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
 import 'package:lifeos/shared/widgets/ai_text_sharing.dart';
 
@@ -427,9 +428,11 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
     }
 
     // Pro gate: AI daily-debrief ingest (Z-Raporu). Manual capture is free.
-    if (!ref
-        .read(premiumServiceProvider)
-        .hasAccess(PremiumFeature.aiCompanion)) {
+    // With the AI gateway on, the server decides (trial, then subscribers).
+    if (!ref.read(aiGatewayClientProvider).enabled &&
+        !ref
+            .read(premiumServiceProvider)
+            .hasAccess(PremiumFeature.aiCompanion)) {
       await showPaywall(
         context,
         contextLabel: AppLocalizations.of(context)!.paywallLabelZReport,
@@ -530,6 +533,13 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
       if (!mounted) return;
       if (!brainIsCurrent) return;
       setState(() => _ingesting = false);
+      if (e.code == 'entitlement_required') {
+        await showPaywall(
+          context,
+          contextLabel: AppLocalizations.of(context)!.paywallLabelZReport,
+        );
+        return; // Transcript kept; nothing was sent to a model or saved.
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(

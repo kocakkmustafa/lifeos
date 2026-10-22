@@ -1,3 +1,4 @@
+import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
 import 'package:lifeos/shared/widgets/ai_text_sharing.dart';
 import 'package:flutter/material.dart';
@@ -48,10 +49,13 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
     if (text.isEmpty) return;
 
     // Plus gate: AI parsing of free-text journal entries. Manual structured
-    // entry stays free for everyone.
-    if (!ref
-        .read(premiumServiceProvider)
-        .hasAccess(PremiumFeature.aiJournalAnalysis)) {
+    // entry stays free for everyone. With the AI gateway on, the SERVER
+    // decides (1-day/20-entry trial, then paid subscribers only) and an
+    // entitlement_required answer opens the paywall below.
+    if (!ref.read(aiGatewayClientProvider).enabled &&
+        !ref
+            .read(premiumServiceProvider)
+            .hasAccess(PremiumFeature.aiJournalAnalysis)) {
       await showPaywall(
         context,
         contextLabel: AppLocalizations.of(context)!.paywallLabelAiJournal,
@@ -169,8 +173,13 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
       if (!mounted) return;
       setState(() {
         _isProcessing = false;
-        _statusMessage = aiGatewayMessage(l10n, e.code);
+        _statusMessage = e.code == 'entitlement_required'
+            ? null
+            : aiGatewayMessage(l10n, e.code);
       });
+      if (e.code == 'entitlement_required') {
+        await showPaywall(context, contextLabel: l10n.paywallLabelAiJournal);
+      }
     } on AiParseException catch (e) {
       if (!mounted) return;
       setState(() {

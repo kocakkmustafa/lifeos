@@ -74,10 +74,14 @@ def main():
             f"-h '' -k '{temp}' -p 55489 -c max_connections=40 -c fsync=off", '-w', 'start')
         started = True
         sql('create role anon; create role authenticated; create role service_role nobypassrls;'
-            'create schema auth; create table auth.users(id uuid primary key,is_anonymous boolean not null default false);'
+            'create schema auth; create table auth.users(id uuid primary key,is_anonymous boolean not null default false,'
+            'created_at timestamptz not null default clock_timestamp());'
             'create table auth.sessions(id uuid primary key,user_id uuid references auth.users on delete cascade);')
         for u, s in zip(users, sessions):
-            sql(f"insert into auth.users values('{u}',false);insert into auth.sessions values('{s}','{u}');")
+            # Accounts older than any trial window: entitlement checks below
+            # exercise the paid path only.
+            sql(f"insert into auth.users(id,is_anonymous,created_at) values('{u}',false,"
+                f"clock_timestamp()-interval '30 days');insert into auth.sessions values('{s}','{u}');")
         sql("create table public.subscriptions(user_id uuid references auth.users on delete cascade,tier text,"
             "status text,expires_at timestamptz,grace_period_expires_at timestamptz,product_id text,environment text);"
             "alter table public.subscriptions enable row level security;"
@@ -407,6 +411,51 @@ def main():
         check('account deletion removes owned metadata without restoring spend allowance',
               sql('select count(*) from ai_gateway_private.requests;') == '0' and
               reserve(who=1)[1]['outcome'] == 'budget_limit')
+        if any('trial_subscriber' in m.name for m in args.migration):
+            # Owner decision 2026-10-21: 1-day / 20-entry trial, then paid only;
+            # no global ceiling (NULL budget). Fresh synthetic accounts.
+            def account(age_hours):
+                u, s = str(uuid.uuid4()), str(uuid.uuid4())
+                sql(f"insert into auth.users(id,is_anonymous,created_at) values('{u}',false,"
+                    f"clock_timestamp()-interval '{age_hours} hours');"
+                    f"insert into auth.sessions values('{s}','{u}');")
+                users.append(u)
+                sessions.append(s)
+                return len(users) - 1
+            version = config(daily_requests=20, requests_per_minute=60, concurrent_requests=4,
+                             global_concurrent_requests=4, total_budget_nano_usd='null')
+            sql('update ai_gateway_private.policy set trial_hours=24,trial_requests=20;')
+            version = sql('select version from ai_gateway_private.policy;')
+            fresh = account(1)
+            outs = []
+            for _ in range(21):
+                req, out = reserve(who=fresh, version=version)
+                outs.append(out)
+                if out.get('lease'):
+                    settle(req, out['lease'], who=fresh)
+            check('trial admits exactly 20 entries for a new unpaid account, then paywall',
+                  [o['outcome'] for o in outs] == ['reserved'] * 20 + ['entitlement_required'] and
+                  all(o.get('plan') == 'trial' for o in outs[:20]))
+            old = account(25)
+            check('trial ends one day after account creation',
+                  reserve(who=old, version=version)[1]['outcome'] == 'entitlement_required')
+            failed = account(1)
+            req, out = reserve(who=failed, version=version)
+            sql(f"select public.ai_gateway_mark_uncertain('{users[failed]}','{req}','{out['lease']}');", 'service_role')
+            used = sql(f"select count(*) from ai_gateway_private.requests where user_id='{users[failed]}';")
+            check('an admitted request that failed/unknown still counts toward the trial', used == '1')
+            req2, out2 = reserve(who=failed, request=req, version=version)
+            check('retrying the same request id is not counted twice',
+                  out2['outcome'] in ('uncertain', 'review_required') and
+                  sql(f"select count(*) from ai_gateway_private.requests where user_id='{users[failed]}';") == '1')
+            paid = account(500)
+            sql(f"insert into public.subscriptions values('{users[paid]}','pro','active',clock_timestamp()+interval '30 day',null,"
+                "'lifeos.premium.monthly','Production');")
+            req, out = reserve(who=paid, version=version)
+            check('paid subscriber is admitted after the trial window', out.get('plan') == 'paid')
+            check('no global ceiling: a NULL budget never yields budget_limit',
+                  sql('select total_budget_nano_usd is null from ai_gateway_private.policy;') == 't' and
+                  out['outcome'] == 'reserved')
         check('ledger contains no raw prompt/response/credential columns',
               not set(sql("select column_name from information_schema.columns where table_schema='ai_gateway_private' and table_name='requests';").splitlines()) &
               {'prompt', 'text', 'response', 'access_token', 'api_key'})

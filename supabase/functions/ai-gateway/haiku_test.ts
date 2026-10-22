@@ -294,3 +294,24 @@ Deno.test("count and generation share all token-bearing input and durable estima
     assert(rejected && g.calls.length === 1);
   }
 });
+
+Deno.test("model id is a parameter restricted to the reviewed allowlist", () => {
+  let threw = false;
+  try {
+    createHaikuProvider({
+      apiKey: "synthetic",
+      maxInputEstimateTokens: 100,
+      model: "claude-not-reviewed",
+      fetcher: async () => Response.json({}),
+    });
+  } catch (error) {
+    threw = (error as Error).message === "provider_config";
+  }
+  if (!threw) throw new Error("unreviewed model must be rejected");
+  createHaikuProvider({
+    apiKey: "synthetic",
+    maxInputEstimateTokens: 100,
+    model: HAIKU_MODEL,
+    fetcher: async () => Response.json({}),
+  });
+});

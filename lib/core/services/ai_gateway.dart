@@ -236,6 +236,8 @@ class AiGatewayClient {
       if (response.statusCode != 200) {
         var code = switch (response.statusCode) {
           401 => 'signed_out',
+          // Server-side trial/subscription decision (owner rule 2026-10-21).
+          403 => 'entitlement_required',
           409 => 'request_conflict',
           429 => 'limit',
           _ => 'unavailable',

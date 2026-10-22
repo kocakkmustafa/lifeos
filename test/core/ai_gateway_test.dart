@@ -305,6 +305,9 @@ void main() {
         );
         final code = status == 401
             ? 'signed_out'
+            // Server trial/subscription decision opens the paywall.
+            : status == 403
+            ? 'entitlement_required'
             : status == 409
             ? 'request_conflict'
             : status == 429

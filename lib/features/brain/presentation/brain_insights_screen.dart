@@ -1,3 +1,4 @@
+import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
 import 'package:lifeos/shared/widgets/ai_text_sharing.dart';
 import 'package:flutter/material.dart';
@@ -281,9 +282,11 @@ class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
     final query = _askCtrl.text.trim();
     if (query.isEmpty || _asking || !brainIsCurrent) return;
     // Plus gate: cross-domain AI Q&A. Viewing single-domain insights is free.
-    if (!ref
-        .read(premiumServiceProvider)
-        .hasAccess(PremiumFeature.crossDomainInsights)) {
+    // With the AI gateway on, the server decides (trial, then subscribers).
+    if (!ref.read(aiGatewayClientProvider).enabled &&
+        !ref
+            .read(premiumServiceProvider)
+            .hasAccess(PremiumFeature.crossDomainInsights)) {
       await showPaywall(
         context,
         contextLabel: AppLocalizations.of(context)!.paywallLabelCrossDomain,
@@ -316,6 +319,14 @@ class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
       }
     } on AiGatewayException catch (e) {
       if (!mounted || !brainIsCurrent) return;
+      if (e.code == 'entitlement_required') {
+        setState(() => _asking = false);
+        await showPaywall(
+          context,
+          contextLabel: AppLocalizations.of(context)!.paywallLabelCrossDomain,
+        );
+        return;
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(

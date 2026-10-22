@@ -129,10 +129,12 @@ function validPolicy(p: Policy): boolean {
       p.max_output_bytes,
       p.input_nano_usd_per_token,
       p.output_nano_usd_per_token,
-      p.total_budget_nano_usd,
       p.long_input_nano_usd_per_token,
       p.long_output_nano_usd_per_token,
     ].every(positive) &&
+    // Owner decision 2026-10-21: no global ceiling. NULL = no cap; a value,
+    // if an operator configures one, must still be a positive amount.
+    (p.total_budget_nano_usd === null || positive(p.total_budget_nano_usd)) &&
     count(p.estimate_margin_percent) && p.estimate_margin_percent! <= 100 &&
     count(p.estimate_padding_tokens) && p.estimate_padding_tokens! <= 4096 &&
     p.max_input_bytes! <= 16384 && p.max_input_estimate_tokens! <= 32768 &&

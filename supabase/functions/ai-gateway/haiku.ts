@@ -5,6 +5,9 @@ import type { Provider, Task, TerminalReceipt } from "./handler.ts";
 export const HAIKU_INPUT_CONTEXT_CEILING = 1048576;
 export const HAIKU_MODEL = "claude-haiku-5-5";
 export const HAIKU_BILLING = "haiku55-estimate-margin-20261016";
+// Model ids this adapter's usage/pricing contract was reviewed for. The
+// policy row selects one; anything else is a configuration error.
+export const SUPPORTED_MODELS: ReadonlySet<string> = new Set([HAIKU_MODEL]);
 // Server-only candidate. Not registered by index.ts. Actual provider acceptance,
 // verified provider spend controls and numeric budget remain live-release gates.
 // In particular count_tokens is documented as an estimate, not a hard bound.
@@ -21,9 +24,12 @@ function zeroGroup(value: unknown, keys: string[]): boolean {
 export function createHaikuProvider(options: {
   apiKey: string;
   maxInputEstimateTokens: number;
+  model?: string;
   fetcher?: typeof fetch;
 }): Provider {
+  const model = options.model ?? HAIKU_MODEL;
   if (
+    !SUPPORTED_MODELS.has(model) ||
     !options.apiKey || !Number.isSafeInteger(options.maxInputEstimateTokens) ||
     options.maxInputEstimateTokens > 8192 ||
     options.maxInputEstimateTokens < 1
@@ -92,7 +98,7 @@ export function createHaikuProvider(options: {
   return {
     async complete(input) {
       if (
-        input.model !== HAIKU_MODEL || input.thinking !== "disabled" ||
+        input.model !== model || input.thinking !== "disabled" ||
         !Number.isSafeInteger(input.maxOutputTokens) ||
         input.maxOutputTokens < 1 || input.maxOutputTokens > 512 ||
         new TextEncoder().encode(input.text).length > 4096 ||
@@ -102,7 +108,7 @@ export function createHaikuProvider(options: {
         throw new Error("fixed_prompt_limit");
       }
       const prompt = {
-        model: HAIKU_MODEL,
+        model,
         system: instructions[input.task],
         messages: [{ role: "user", content: input.text }],
         thinking: { type: "disabled" },
@@ -148,7 +154,7 @@ export function createHaikuProvider(options: {
           typeof response.id === "string" &&
           /^msg_[A-Za-z0-9]{8,120}$/.test(response.id) &&
           wire.requestId && /^req_[A-Za-z0-9]{8,120}$/.test(wire.requestId) &&
-          response.model === HAIKU_MODEL &&
+          response.model === model &&
           terminalStops.includes(response.stop_reason) &&
           response.usage && Number.isSafeInteger(response.usage.input_tokens) &&
           response.usage.input_tokens >= 1 &&
@@ -186,7 +192,7 @@ export function createHaikuProvider(options: {
         input.onTerminal?.(receipt);
       }
       if (
-        !terminalReady || response.model !== HAIKU_MODEL ||
+        !terminalReady || response.model !== model ||
         response.stop_reason !== "end_turn" ||
         !Array.isArray(response.content) || response.content.length !== 1 ||
         response.content[0].type !== "text" ||

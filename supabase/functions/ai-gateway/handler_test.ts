@@ -714,3 +714,63 @@ Deno.test("deadline during repricing never starts generation after a late DB ack
   await new Promise((resolve) => setTimeout(resolve, 25));
   assert(f.state.calls === 0 && f.state.settlements.length === writes);
 });
+
+// Owner decision 2026-10-21: trial/subscriber rule lives in SQL admission;
+// no global ceiling; the Anthropic adapter is registered from the server
+// secret only, for an allowlisted model id selected by the policy row.
+Deno.test("server secret registers the adapter only for an allowlisted model", () => {
+  let networkCalls = 0;
+  const d = supabasePorts(
+    "https://fixture.invalid",
+    "synthetic-server-key",
+    async () => {
+      networkCalls++;
+      return Response.json({});
+    },
+    "synthetic-anthropic-key-not-real",
+  );
+  const haiku = { ...policy, provider: "anthropic", model: "claude-haiku-5-5" };
+  assert(d.provider(haiku) !== null, "anthropic + haiku registers");
+  assert(d.provider({ ...haiku, model: "claude-unknown" }) === null);
+  assert(d.provider({ ...haiku, provider: "synthetic" }) === null);
+  assert(d.provider({ ...haiku, model: null }) === null);
+  assert(networkCalls === 0, "registration performs no network call");
+  const keyless = supabasePorts(
+    "https://fixture.invalid",
+    "synthetic-server-key",
+    async () => Response.json({}),
+  );
+  assert(keyless.provider(haiku) === null, "no secret, no provider");
+});
+
+Deno.test("null global budget is a valid enabled policy; zero is not", async () => {
+  const open = fixture();
+  open.deps.policy = async () => ({ ...policy, total_budget_nano_usd: null });
+  const meta = await createAiGateway(open.deps)(
+    new Request("https://fixture.invalid/ai-gateway", { method: "GET" }),
+  );
+  assert(meta.status === 200, `no-cap policy enabled: ${meta.status}`);
+  const answer = await createAiGateway(open.deps)(open.request());
+  assert(answer.status === 200 && open.state.calls === 1);
+  const zero = fixture();
+  zero.deps.policy = async () => ({ ...policy, total_budget_nano_usd: 0 });
+  const closed = await createAiGateway(zero.deps)(zero.request());
+  assert(closed.status === 503 && zero.state.calls === 0);
+});
+
+Deno.test("trial admission passes through; exhausted trial is entitlement_required", async () => {
+  const trial = fixture();
+  trial.deps.reserve = async () =>
+    ({ outcome: "reserved", lease, plan: "trial" }) as never;
+  const ok = await createAiGateway(trial.deps)(trial.request());
+  assert(ok.status === 200 && trial.state.calls === 1);
+  const ended = fixture();
+  ended.deps.reserve = async () => ({ outcome: "entitlement_required" });
+  const denied = await createAiGateway(ended.deps)(ended.request());
+  assert(denied.status === 403 && ended.state.calls === 0);
+  assert((await denied.json()).error === "entitlement_required");
+  const daily = fixture();
+  daily.deps.reserve = async () => ({ outcome: "daily_limit" });
+  const limited = await createAiGateway(daily.deps)(daily.request());
+  assert(limited.status === 429 && daily.state.calls === 0);
+});

@@ -1,4 +1,5 @@
 import { Caller, Dependencies, Policy, Reservation } from "./handler.ts";
+import { createHaikuProvider, SUPPORTED_MODELS } from "./haiku.ts";
 
 // REST ports avoid adding/updating mobile or Edge dependencies. All destinations
 // come from server environment, never request JSON. No request/response logging.
@@ -6,6 +7,9 @@ export function supabasePorts(
   url: string,
   serviceKey: string,
   fetcher: typeof fetch = fetch,
+  // Company Claude API key from the Edge secret store (never request data,
+  // never logged). Absent => no provider, the gateway stays unavailable.
+  anthropicApiKey = "",
 ): Dependencies {
   const base = new URL(url);
   if (base.protocol !== "https:" || base.pathname !== "/" || !serviceKey) {
@@ -59,10 +63,19 @@ export function supabasePorts(
     async policy() {
       return await rpc("ai_gateway_policy", {}) as Policy;
     },
-    // Deliberately empty production registry. A provider/model/billing version,
-    // provider spend controls and no-thinking output cap need separate verification and
-    // adapter acceptance before a real network-capable provider is registered.
-    provider: () => null,
+    // Registry: the Anthropic adapter, selected by the policy row's provider
+    // and an allowlisted model id, only when the server secret is present.
+    // The policy itself stays disabled until an operator enables it.
+    provider: (p: Policy) =>
+      anthropicApiKey && p.provider === "anthropic" && p.model &&
+        SUPPORTED_MODELS.has(p.model)
+        ? createHaikuProvider({
+          apiKey: anthropicApiKey,
+          model: p.model,
+          maxInputEstimateTokens: p.max_input_estimate_tokens!,
+          fetcher,
+        })
+        : null,
     async reserve(c, id, digest, version, task) {
       return await rpc("ai_gateway_reserve", {
         p_user: c.userId,
