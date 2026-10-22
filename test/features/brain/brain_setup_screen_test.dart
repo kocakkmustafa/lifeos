@@ -109,7 +109,11 @@ void main() {
     expect(find.text('Beynini tohumla'), findsOneWidget);
     expect(find.textContaining('CİHAZINDA kalır'), findsOneWidget);
     // Local AI availability is conditional; optional network use is disclosed.
-    expect(find.textContaining('uyumlu model'), findsOneWidget);
+    // privacyHook3 since 04d1947b: optional online AI needs per-request consent.
+    expect(
+      find.textContaining('İsteğe bağlı online AI için bağlantı'),
+      findsOneWidget,
+    );
     expect(find.textContaining('internete hiç çıkmadan'), findsNothing);
 
     // Tüm bölüm etiketleri.

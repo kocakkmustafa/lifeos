@@ -153,7 +153,9 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.textContaining('isteğe bağlı veri kaynakları ağ bağlantısı'),
+        find.textContaining(
+          'İsteğe bağlı online AI yalnız her istekte onayladığın metni',
+        ),
         findsOneWidget,
       );
       expect(find.textContaining('%100 cihazında'), findsNothing);
