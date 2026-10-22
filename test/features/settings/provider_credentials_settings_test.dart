@@ -13,18 +13,28 @@ final class ProviderSettingsHarness {
   final CredentialFixture fixture;
 
   Future<void> openDelete(WidgetTester tester, ProviderId provider) async {
-    await tester.scrollUntilVisible(
-      find.text('Provider keys'),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.text('Provider keys'));
+    await openProviderKeys(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(Key('provider-${provider.name}')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('providerKeyRemove')));
     await tester.pumpAndSettle();
   }
+}
+
+/// scrollUntilVisible stops as soon as the row enters the viewport; its
+/// center may still be clipped above the bottom tab bar, so bring it fully
+/// into view before tapping.
+Future<void> openProviderKeys(WidgetTester tester) async {
+  final row = find.text('Provider keys');
+  await tester.scrollUntilVisible(
+    row,
+    300,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.ensureVisible(row);
+  await tester.pumpAndSettle();
+  await tester.tap(row);
 }
 
 Future<ProviderSettingsHarness> pumpProviderSettings(
@@ -52,12 +62,7 @@ void main() {
   testWidgets('entry is masked and cancel does not persist', (tester) async {
     final harness = await pumpProviderSettings(tester);
     final before = Map<String, String>.from(harness.fixture.driver.values);
-    await tester.scrollUntilVisible(
-      find.text('Provider keys'),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.text('Provider keys'));
+    await openProviderKeys(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Hugging Face'));
     await tester.pumpAndSettle();

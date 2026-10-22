@@ -145,6 +145,10 @@ void main() {
             l10n.brainSettingsResetButton,
           );
           await tester.scrollUntilVisible(button, 250);
+          // scrollUntilVisible may stop with the button's center still
+          // clipped at the viewport edge; the tap would then miss it.
+          await tester.ensureVisible(button);
+          await tester.pumpAndSettle();
           await tester.tap(button);
           // Reset is locked while its confirmation is open; do not wait for
           // the progress animation behind the dialog to stop by itself.
