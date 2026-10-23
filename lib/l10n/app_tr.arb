@@ -5148,7 +5148,7 @@
     }
   },
   "legalPrivacyTitle": "Gizlilik Politikası",
-  "legalPrivacyUpdatedDate": "26 Ağustos 2026",
+  "legalPrivacyUpdatedDate": "20 Ekim 2026",
   "legalPrivacyContact": "Veri silme, taşıma veya itiraz talepleri için: support@yulalab.com — KVKK kapsamında 30 gün içinde yanıtlanır.",
   "legalPrivacyS1Heading": "1. Toplanan veriler",
   "legalPrivacyS1P1": "LifeOS, sağlık, finans, eğitim ve yaşam verilerini öncelikle cihazında işler. Hesap oluşturursan e-posta adresin ve kimlik doğrulama kaydın Supabase'de saklanır. Uygulama, kurulumunu ve senkronizasyon çakışmalarını ayırt etmek için rastgele üretilen bir cihaz kimliği kullanır.",

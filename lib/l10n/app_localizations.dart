@@ -20392,7 +20392,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalPrivacyUpdatedDate.
   ///
   /// In en, this message translates to:
-  /// **'26 August 2026'**
+  /// **'20 October 2026'**
   String get legalPrivacyUpdatedDate;
 
   /// No description provided for @legalPrivacyContact.

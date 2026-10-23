@@ -11003,7 +11003,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get legalPrivacyTitle => 'プライバシーポリシー';
 
   @override
-  String get legalPrivacyUpdatedDate => '2026年8月26日';
+  String get legalPrivacyUpdatedDate => '2026年10月20日';
 
   @override
   String get legalPrivacyContact =>

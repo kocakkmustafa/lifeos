@@ -11332,7 +11332,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get legalPrivacyTitle => 'سياسة الخصوصية';
 
   @override
-  String get legalPrivacyUpdatedDate => '26 أغسطس 2026';
+  String get legalPrivacyUpdatedDate => '20 أكتوبر 2026';
 
   @override
   String get legalPrivacyContact =>

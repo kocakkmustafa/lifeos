@@ -10902,7 +10902,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get legalPrivacyTitle => '隐私政策';
 
   @override
-  String get legalPrivacyUpdatedDate => '2026 年 8 月 26 日';
+  String get legalPrivacyUpdatedDate => '2026年10月20日';
 
   @override
   String get legalPrivacyContact =>
@@ -22988,7 +22988,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get legalPrivacyTitle => '隐私政策';
 
   @override
-  String get legalPrivacyUpdatedDate => '2026 年 8 月 26 日';
+  String get legalPrivacyUpdatedDate => '2026年10月20日';
 
   @override
   String get legalPrivacyContact =>

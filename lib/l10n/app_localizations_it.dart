@@ -11477,7 +11477,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get legalPrivacyTitle => 'Informativa sulla privacy';
 
   @override
-  String get legalPrivacyUpdatedDate => '26 agosto 2026';
+  String get legalPrivacyUpdatedDate => '20 ottobre 2026';
 
   @override
   String get legalPrivacyContact =>

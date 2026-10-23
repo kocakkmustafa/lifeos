@@ -5255,7 +5255,7 @@
     }
   },
   "legalPrivacyTitle": "개인정보 처리방침",
-  "legalPrivacyUpdatedDate": "2026년 8월 26일",
+  "legalPrivacyUpdatedDate": "2026년 10월 20일",
   "legalPrivacyContact": "데이터 삭제, 이동 또는 처리 이의 제기 요청: support@yulalab.com — GDPR/KVKK에 따라 30일 이내에 답변합니다.",
   "legalPrivacyS1Heading": "1. 수집하는 데이터",
   "legalPrivacyS1P1": "LifeOS는 건강, 재정, 학습 및 생활 데이터를 주로 기기에서 처리합니다. 계정을 만들면 이메일 주소와 인증 기록이 Supabase에 저장됩니다. 앱은 설치 기기와 동기화 충돌을 구분하기 위해 무작위로 생성된 기기 식별자를 사용합니다.",

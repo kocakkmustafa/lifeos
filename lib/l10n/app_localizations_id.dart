@@ -11392,7 +11392,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get legalPrivacyTitle => 'Kebijakan Privasi';
 
   @override
-  String get legalPrivacyUpdatedDate => '26 Agustus 2026';
+  String get legalPrivacyUpdatedDate => '20 Oktober 2026';
 
   @override
   String get legalPrivacyContact =>

@@ -5255,7 +5255,7 @@
     }
   },
   "legalPrivacyTitle": "Politique de confidentialité",
-  "legalPrivacyUpdatedDate": "26 août 2026",
+  "legalPrivacyUpdatedDate": "20 octobre 2026",
   "legalPrivacyContact": "Pour toute demande de suppression, de portabilité ou d’opposition : support@yulalab.com — réponse sous 30 jours conformément au RGPD/KVKK.",
   "legalPrivacyS1Heading": "1. Données que nous collectons",
   "legalPrivacyS1P1": "LifeOS traite principalement vos données de santé, financières, d’études et de vie sur votre appareil. Si vous créez un compte, votre adresse e-mail et vos données d’authentification sont stockées dans Supabase. L’application utilise un identifiant d’appareil aléatoire pour distinguer les installations et les conflits de synchronisation.",

@@ -117,8 +117,10 @@ void main() {
     // cabccff2 moved the terms to the 20 October 2026 revision; the local
     // site generator (docs/legal) carries the same dates. This binds the app
     // copy to that source; it is not a published-page or legal acceptance.
-    expect(_value(en, 'legalPrivacyUpdatedDate'), '26 August 2026');
-    expect(_value(tr, 'legalPrivacyUpdatedDate'), '26 Ağustos 2026');
+    // 2026-10-23: the privacy policy moved to the same 20 October 2026
+    // revision as the terms (online AI and speech-recognition sections).
+    expect(_value(en, 'legalPrivacyUpdatedDate'), '20 October 2026');
+    expect(_value(tr, 'legalPrivacyUpdatedDate'), '20 Ekim 2026');
     expect(_value(en, 'legalTermsUpdatedDate'), '20 October 2026');
     expect(_value(tr, 'legalTermsUpdatedDate'), '20 Ekim 2026');
     final privacyPage = File('docs/legal/index.html').readAsStringSync();

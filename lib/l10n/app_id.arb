@@ -5255,7 +5255,7 @@
     }
   },
   "legalPrivacyTitle": "Kebijakan Privasi",
-  "legalPrivacyUpdatedDate": "26 Agustus 2026",
+  "legalPrivacyUpdatedDate": "20 Oktober 2026",
   "legalPrivacyContact": "Untuk permintaan penghapusan, portabilitas data, atau keberatan: support@yulalab.com — dijawab dalam 30 hari berdasarkan GDPR/KVKK.",
   "legalPrivacyS1Heading": "1. Data yang kami kumpulkan",
   "legalPrivacyS1P1": "LifeOS terutama memproses data kesehatan, keuangan, pendidikan, dan kehidupan Anda di perangkat Anda. Jika Anda membuat akun, alamat email dan catatan autentikasi Anda disimpan di Supabase. Aplikasi menggunakan pengenal perangkat yang dibuat secara acak untuk membedakan instalasi dan konflik sinkronisasi.",

@@ -11460,7 +11460,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get legalPrivacyTitle => 'Política de privacidad';
 
   @override
-  String get legalPrivacyUpdatedDate => '26 de agosto de 2026';
+  String get legalPrivacyUpdatedDate => '20 de octubre de 2026';
 
   @override
   String get legalPrivacyContact =>
@@ -24153,7 +24153,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get legalPrivacyTitle => 'Política de privacidad';
 
   @override
-  String get legalPrivacyUpdatedDate => '26 de agosto de 2026';
+  String get legalPrivacyUpdatedDate => '20 de octubre de 2026';
 
   @override
   String get legalPrivacyContact =>

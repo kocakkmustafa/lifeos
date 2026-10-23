@@ -11039,7 +11039,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get legalPrivacyTitle => '개인정보 처리방침';
 
   @override
-  String get legalPrivacyUpdatedDate => '2026년 8월 26일';
+  String get legalPrivacyUpdatedDate => '2026년 10월 20일';
 
   @override
   String get legalPrivacyContact =>

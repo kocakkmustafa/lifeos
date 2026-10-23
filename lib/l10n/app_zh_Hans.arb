@@ -5427,7 +5427,7 @@
   "meditationProg6S2": "第 2 个月——Vipassana（身体感受）",
   "legalLastUpdated": "最后更新：{date}",
   "legalPrivacyTitle": "隐私政策",
-  "legalPrivacyUpdatedDate": "2026 年 8 月 26 日",
+  "legalPrivacyUpdatedDate": "2026年10月20日",
   "legalPrivacyContact": "数据删除、可携带或反对处理请求请联系：support@yulalab.com。依据 GDPR / KVKK，将在 30 天内答复。",
   "legalPrivacyS1Heading": "1. 我们收集的数据",
   "legalPrivacyS1P1": "LifeOS 主要在设备上处理健康、财务、教育和生活数据。如果创建账户，邮箱和身份验证记录会存储在 Supabase 中。应用使用随机生成的设备标识符，区分安装实例和同步冲突。",

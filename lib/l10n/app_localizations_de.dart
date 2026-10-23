@@ -11449,7 +11449,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get legalPrivacyTitle => 'Datenschutzerklärung';
 
   @override
-  String get legalPrivacyUpdatedDate => '26. August 2026';
+  String get legalPrivacyUpdatedDate => '20. Oktober 2026';
 
   @override
   String get legalPrivacyContact =>

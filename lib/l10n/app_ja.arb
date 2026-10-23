@@ -5255,7 +5255,7 @@
     }
   },
   "legalPrivacyTitle": "プライバシーポリシー",
-  "legalPrivacyUpdatedDate": "2026年8月26日",
+  "legalPrivacyUpdatedDate": "2026年10月20日",
   "legalPrivacyContact": "データの削除、ポータビリティ、処理への異議申し立ては、support@yulalab.comまでご連絡ください。GDPR／KVKKに基づき、30日以内に回答します。",
   "legalPrivacyS1Heading": "1. 収集するデータ",
   "legalPrivacyS1P1": "LifeOSは主に、健康、家計、学習、暮らしのデータを端末内で処理します。アカウントを作成すると、メールアドレスと認証記録がSupabaseに保存されます。また、インストール環境や同期の競合を区別するため、無作為に生成した端末識別子を使います。",

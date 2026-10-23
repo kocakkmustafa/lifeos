@@ -11493,7 +11493,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get legalPrivacyTitle => 'Politique de confidentialité';
 
   @override
-  String get legalPrivacyUpdatedDate => '26 août 2026';
+  String get legalPrivacyUpdatedDate => '20 octobre 2026';
 
   @override
   String get legalPrivacyContact =>
