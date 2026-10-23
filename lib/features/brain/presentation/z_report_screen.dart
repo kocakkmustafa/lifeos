@@ -10,7 +10,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/brain/presentation/brain_privacy_boundary.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
-import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
@@ -428,15 +427,18 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
       return;
     }
 
-    // Pro gate: AI daily-debrief ingest (Z-Raporu). Manual capture is free.
-    // With the AI gateway on, the server decides (trial, then subscribers).
-    if (!ref.read(aiGatewayClientProvider).enabled &&
-        !ref
-            .read(premiumServiceProvider)
-            .hasAccess(PremiumFeature.aiCompanion)) {
-      await showPaywall(
-        context,
-        contextLabel: AppLocalizations.of(context)!.paywallLabelZReport,
+    // Owner rule 2026-10-23: AI is offered only while the provider is live
+    // (entry points are hidden otherwise); the server then decides the
+    // trial/subscription and entitlement_required opens the paywall below.
+    final aiAvailable = await ref.read(aiAvailableProvider.future);
+    if (!mounted) return;
+    if (!aiAvailable) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            aiGatewayMessage(AppLocalizations.of(context)!, 'unavailable'),
+          ),
+        ),
       );
       return;
     }

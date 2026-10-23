@@ -7457,6 +7457,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get onb2HeroTitle => 'Eine KI, die dein ganzes Leben sieht.';
 
   @override
+  String get onb2HeroTitleNoAi => 'Dein ganzes Leben an einem Ort.';
+
+  @override
   String get onb2HeroQuote =>
       'Lokal erfassen. Optional mit der Cloud synchronisieren.';
 
@@ -7694,6 +7697,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get onb2ProFeatures =>
       'Mehr Routinen · optionale Online-KI, wenn verfügbar, mit Textfreigabe je Anfrage · bereichsübergreifende Muster · Monatsübersichten';
+
+  @override
+  String get onb2ProFeaturesNoAi =>
+      'Mehr Routinen · bereichsübergreifende Muster · Monatsübersichten';
 
   @override
   String get onb2ContinueFree => 'Kostenlos fortfahren';

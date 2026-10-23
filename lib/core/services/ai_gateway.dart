@@ -103,6 +103,42 @@ class AiGatewayClient {
     }
   }
 
+  static bool _validPolicy(Object? raw) =>
+      raw is Map<String, dynamic> &&
+      raw['consentVersion'] == consentVersion &&
+      raw['policyVersion'] is String &&
+      raw['provider'] is String &&
+      raw['model'] is String &&
+      raw['dailyRequests'] is int &&
+      raw['maxInputBytes'] is int &&
+      (raw['dailyRequests'] as int) > 0 &&
+      (raw['maxInputBytes'] as int) > 0 &&
+      (raw['policyVersion'] as String).isNotEmpty &&
+      (raw['provider'] as String).isNotEmpty &&
+      (raw['model'] as String).isNotEmpty;
+
+  /// Metadata-only probe; no user text is sent. True only when this build
+  /// has the gateway, the user is signed in, and the server answers with a
+  /// valid policy, which it does only once a provider key is configured.
+  /// Every other state (build-disabled, signed out, `gateway_disabled`,
+  /// `provider_unconfigured`, offline) is "not available", so AI entry
+  /// points stay hidden until the key is added server side.
+  Future<bool> checkAvailable() async {
+    final AiGatewaySession owner;
+    try {
+      owner = _current();
+    } on AiGatewayException {
+      return false;
+    }
+    try {
+      return _validPolicy(await _http('GET', owner));
+    } on AiGatewayException catch (e) {
+      // Configured, but this account needs a support review first; the
+      // entry stays visible so the user sees that message, not silence.
+      return e.code == 'review_required';
+    }
+  }
+
   Future<AiTextGrant> prepare(
     AiTextTask task,
     String text, {
@@ -116,20 +152,8 @@ class AiGatewayClient {
     // Metadata only: the selected text has not left the device at this stage.
     final raw = await _http('GET', owner);
     _check(owner, revision);
-    if (raw is! Map<String, dynamic> ||
-        raw['consentVersion'] != consentVersion ||
-        raw['policyVersion'] is! String ||
-        raw['provider'] is! String ||
-        raw['model'] is! String ||
-        raw['dailyRequests'] is! int ||
-        raw['maxInputBytes'] is! int ||
-        (raw['dailyRequests'] as int) <= 0 ||
-        (raw['maxInputBytes'] as int) <= 0 ||
-        (raw['policyVersion'] as String).isEmpty ||
-        (raw['provider'] as String).isEmpty ||
-        (raw['model'] as String).isEmpty) {
-      throw const AiGatewayException('unavailable');
-    }
+    if (!_validPolicy(raw)) throw const AiGatewayException('unavailable');
+    raw as Map<String, dynamic>;
     if (utf8.encode(text).length > (raw['maxInputBytes'] as int)) {
       throw const AiGatewayException('input_limit');
     }

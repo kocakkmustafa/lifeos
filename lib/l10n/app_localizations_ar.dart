@@ -7383,6 +7383,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onb2HeroTitle => 'ذكاء اصطناعي يرى حياتك كاملة.';
 
   @override
+  String get onb2HeroTitleNoAi => 'حياتك كلها في مكان واحد.';
+
+  @override
   String get onb2HeroQuote => 'تسجيل محلي. مزامنة سحابية اختيارية.';
 
   @override
@@ -7614,6 +7617,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get onb2ProFeatures =>
       'روتينات أكثر · ذكاء اصطناعي اختياري عبر الإنترنت عند إتاحته، بموافقة على نص كل طلب · أنماط عابرة للمجالات · ملخّصات شهرية';
+
+  @override
+  String get onb2ProFeaturesNoAi =>
+      'روتينات أكثر · أنماط عابرة للمجالات · ملخّصات شهرية';
 
   @override
   String get onb2ContinueFree => 'المتابعة مجانًا';

@@ -7423,6 +7423,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get onb2HeroTitle => 'AI yang melihat seluruh kehidupan Anda.';
 
   @override
+  String get onb2HeroTitleNoAi => 'Seluruh hidup Anda, di satu tempat.';
+
+  @override
   String get onb2HeroQuote => 'Pencatatan lokal. Sinkronisasi cloud opsional.';
 
   @override
@@ -7657,6 +7660,10 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get onb2ProFeatures =>
       'Lebih banyak rutinitas · AI daring opsional saat tersedia, dengan persetujuan teks per permintaan · pola lintas bidang · ringkasan bulanan';
+
+  @override
+  String get onb2ProFeaturesNoAi =>
+      'Lebih banyak rutinitas · pola lintas bidang · ringkasan bulanan';
 
   @override
   String get onb2ContinueFree => 'Lanjutkan dengan Gratis';

@@ -9,7 +9,6 @@ import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
 import 'package:lifeos/features/today/domain/ai_parse_service.dart';
 import 'package:lifeos/features/today/domain/ai_providers.dart';
 import 'package:lifeos/app/di/today_providers.dart';
-import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/features/education/domain/services/study_log_service.dart';
 import 'package:lifeos/features/education/domain/services/study_plan_service.dart';
 import 'package:lifeos/features/education/providers/courses_providers.dart';
@@ -49,18 +48,14 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
     final text = originalText.trim();
     if (text.isEmpty) return;
 
-    // Plus gate: AI parsing of free-text journal entries. Manual structured
-    // entry stays free for everyone. With the AI gateway on, the SERVER
-    // decides (1-day/20-entry trial, then paid subscribers only) and an
+    // Owner rule 2026-10-23: AI is offered only while the provider is live
+    // (entry points are hidden otherwise). When it is, the SERVER decides
+    // (1-day/20-entry trial, then paid subscribers only) and an
     // entitlement_required answer opens the paywall below.
-    if (!ref.read(aiGatewayClientProvider).enabled &&
-        !ref
-            .read(premiumServiceProvider)
-            .hasAccess(PremiumFeature.aiJournalAnalysis)) {
-      await showPaywall(
-        context,
-        contextLabel: AppLocalizations.of(context)!.paywallLabelAiJournal,
-      );
+    final aiAvailable = await ref.read(aiAvailableProvider.future);
+    if (!mounted) return;
+    if (!aiAvailable) {
+      setState(() => _statusMessage = aiGatewayMessage(l10n, 'unavailable'));
       return;
     }
 

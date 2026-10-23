@@ -7392,6 +7392,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onb2HeroTitle => 'An AI that sees your whole life.';
 
   @override
+  String get onb2HeroTitleNoAi => 'Your whole life, in one place.';
+
+  @override
   String get onb2HeroQuote => 'Local logging. Optional cloud sync.';
 
   @override
@@ -7624,6 +7627,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get onb2ProFeatures =>
       'More routines · optional online AI when available, with per-request text approval · cross-domain patterns · monthly summaries';
+
+  @override
+  String get onb2ProFeaturesNoAi =>
+      'More routines · cross-domain patterns · monthly summaries';
 
   @override
   String get onb2ContinueFree => 'Continue with Free';

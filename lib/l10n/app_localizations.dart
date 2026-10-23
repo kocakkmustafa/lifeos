@@ -13459,6 +13459,12 @@ abstract class AppLocalizations {
   /// **'An AI that sees your whole life.'**
   String get onb2HeroTitle;
 
+  /// Shown instead of onb2HeroTitle while online AI is not available (no AI promise).
+  ///
+  /// In en, this message translates to:
+  /// **'Your whole life, in one place.'**
+  String get onb2HeroTitleNoAi;
+
   /// No description provided for @onb2HeroQuote.
   ///
   /// In en, this message translates to:
@@ -13890,6 +13896,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'More routines · optional online AI when available, with per-request text approval · cross-domain patterns · monthly summaries'**
   String get onb2ProFeatures;
+
+  /// Shown instead of onb2ProFeatures while online AI is not available (no AI promise).
+  ///
+  /// In en, this message translates to:
+  /// **'More routines · cross-domain patterns · monthly summaries'**
+  String get onb2ProFeaturesNoAi;
 
   /// No description provided for @onb2ContinueFree.
   ///

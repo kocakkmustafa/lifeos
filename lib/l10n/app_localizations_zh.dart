@@ -7145,6 +7145,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onb2HeroTitle => '洞察你整个生活的 AI。';
 
   @override
+  String get onb2HeroTitleNoAi => '你的整个生活，尽在一处。';
+
+  @override
   String get onb2HeroQuote => '本地记录，可选云端同步。';
 
   @override
@@ -7360,6 +7363,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get onb2ProFeatures => '更多例行事项 · 可用时选择在线 AI，每次请求前批准文本 · 跨领域模式 · 月度摘要';
+
+  @override
+  String get onb2ProFeaturesNoAi => '更多例行事项 · 跨领域模式 · 月度摘要';
 
   @override
   String get onb2ContinueFree => '继续使用免费版';
@@ -19225,6 +19231,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get onb2HeroTitle => '洞察你整个生活的 AI。';
 
   @override
+  String get onb2HeroTitleNoAi => '你的整个生活，尽在一处。';
+
+  @override
   String get onb2HeroQuote => '本地记录，可选云端同步。';
 
   @override
@@ -19440,6 +19449,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get onb2ProFeatures => '更多例行事项 · 可用时选择在线 AI，每次请求前批准文本 · 跨领域模式 · 月度摘要';
+
+  @override
+  String get onb2ProFeaturesNoAi => '更多例行事项 · 跨领域模式 · 月度摘要';
 
   @override
   String get onb2ContinueFree => '继续使用免费版';

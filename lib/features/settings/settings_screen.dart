@@ -24,6 +24,7 @@ import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/shared/design/aurora_glass.dart';
 import 'package:lifeos/features/settings/appearance_preferences.dart';
+import 'package:lifeos/app/di/ai_gateway_providers.dart';
 
 /// `/settings` — Claude Design V2.
 ///
@@ -115,11 +116,13 @@ class SettingsScreen extends ConsumerWidget {
             sub: l10n.settingsRowBrainInsightsSub,
             onTap: () => context.push('/brain/insights'),
           ),
-          _Row(
-            title: l10n.settingsRowZReportTitle,
-            sub: l10n.settingsRowZReportSub,
-            onTap: () => context.push('/brain/z-report'),
-          ),
+          // Z-Report processing needs online AI; hidden until it is live.
+          if (watchAiAvailable(ref))
+            _Row(
+              title: l10n.settingsRowZReportTitle,
+              sub: l10n.settingsRowZReportSub,
+              onTap: () => context.push('/brain/z-report'),
+            ),
           _Row(
             title: l10n.settingsRowBrainSettingsTitle,
             sub: l10n.settingsRowBrainSettingsSub,

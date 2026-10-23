@@ -7225,6 +7225,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onb2HeroTitle => '삶 전체를 살펴보는 AI.';
 
   @override
+  String get onb2HeroTitleNoAi => '삶의 모든 것을 한곳에.';
+
+  @override
   String get onb2HeroQuote => '기기에 기록. 클라우드 동기화는 선택.';
 
   @override
@@ -7447,6 +7450,9 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get onb2ProFeatures =>
       '더 많은 루틴 · 이용 가능할 때 요청별 텍스트 승인으로 사용하는 선택적 온라인 AI · 영역 간 패턴 · 월간 요약';
+
+  @override
+  String get onb2ProFeaturesNoAi => '더 많은 루틴 · 영역 간 패턴 · 월간 요약';
 
   @override
   String get onb2ContinueFree => '무료로 계속';

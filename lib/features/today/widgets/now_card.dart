@@ -13,6 +13,7 @@ import 'package:lifeos/features/brain/routine_brain_sync.dart';
 import 'package:lifeos/features/routines/routines_list_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/app/di/ai_gateway_providers.dart';
 
 /// Brief B — "şimdi kartı": "Şu an ne yapmalıyım?" 3 saniyede okunur.
 ///
@@ -51,6 +52,8 @@ class _NowCardState extends ConsumerState<NowCard> {
     final l10n = AppLocalizations.of(context)!;
     final routinesAsync = ref.watch(activeRoutinesProvider);
     final moodToday = ref.watch(moodTodayProvider);
+    // The evening card is the Z-Report invitation (online AI).
+    final aiAvailable = watchAiAvailable(ref);
 
     final routines = routinesAsync.value ?? const <Routine>[];
     final pending = routines
@@ -65,7 +68,7 @@ class _NowCardState extends ConsumerState<NowCard> {
     if (timed != null) {
       return _routineCard(l10n, timed, timeLabel: _reminderOf(timed));
     }
-    if (now.hour >= 21 && !_eveningDismissed) {
+    if (now.hour >= 21 && !_eveningDismissed && aiAvailable) {
       return _eveningCard(l10n);
     }
     // Fresh-start daveti: yalnız hafta/ay başı SABAHI, acil iş yokken;

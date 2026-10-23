@@ -17,6 +17,7 @@ import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/app/di/ai_gateway_providers.dart';
 
 /// `/onboarding` — V2 (Claude Design Brief A, handoff 2026-06-11).
 ///
@@ -419,7 +420,8 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
         ),
         const SizedBox(height: 10),
         Text(
-          l10n.onb2HeroTitle,
+          // Owner rule 2026-10-23: no AI promise until the provider is live.
+          watchAiAvailable(ref) ? l10n.onb2HeroTitle : l10n.onb2HeroTitleNoAi,
           textAlign: TextAlign.center,
           style: LifeType.h1(context).copyWith(fontSize: 26, height: 1.15),
         ),
@@ -434,7 +436,8 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
         const SizedBox(height: 26),
         _ProofRow(title: l10n.onb2Proof1T, desc: l10n.onb2Proof1D),
         _ProofRow(title: l10n.onb2Proof2T, desc: l10n.onb2Proof2D),
-        _ProofRow(title: l10n.onb2Proof3T, desc: l10n.onb2Proof3D),
+        if (watchAiAvailable(ref))
+          _ProofRow(title: l10n.onb2Proof3T, desc: l10n.onb2Proof3D),
         const SizedBox(height: 22),
         // Medical disclaimer — ayrı kapı değil, vaade yedirilmiş onay satırı.
         Semantics(
@@ -903,7 +906,9 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
           name: 'Premium',
           // Fiyat YALNIZCA mağazadan (3.1.2); yoksa "—".
           price: pro?.price ?? '—',
-          features: l10n.onb2ProFeatures,
+          features: watchAiAvailable(ref)
+              ? l10n.onb2ProFeatures
+              : l10n.onb2ProFeaturesNoAi,
           highlighted: true,
         ),
       ],

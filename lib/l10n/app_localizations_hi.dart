@@ -7414,6 +7414,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get onb2HeroTitle => 'ऐसा AI जो आपका पूरा जीवन देखता है।';
 
   @override
+  String get onb2HeroTitleNoAi => 'आपका पूरा जीवन, एक ही जगह।';
+
+  @override
   String get onb2HeroQuote =>
       'डिवाइस पर रिकॉर्ड दर्ज करना। वैकल्पिक क्लाउड सिंक।';
 
@@ -7648,6 +7651,10 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get onb2ProFeatures =>
       'ज़्यादा दिनचर्याएँ · उपलब्ध होने पर वैकल्पिक ऑनलाइन AI, हर अनुरोध के पाठ की मंज़ूरी के साथ · अलग-अलग क्षेत्रों के पैटर्न · मासिक सारांश';
+
+  @override
+  String get onb2ProFeaturesNoAi =>
+      'ज़्यादा दिनचर्याएँ · अलग-अलग क्षेत्रों के पैटर्न · मासिक सारांश';
 
   @override
   String get onb2ContinueFree => 'मुफ़्त योजना के साथ जारी रखें';

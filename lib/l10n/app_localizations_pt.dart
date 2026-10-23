@@ -7453,6 +7453,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get onb2HeroTitle => 'Uma IA que enxerga sua vida inteira.';
 
   @override
+  String get onb2HeroTitleNoAi => 'Sua vida inteira, em um só lugar.';
+
+  @override
   String get onb2HeroQuote =>
       'Registros locais. Sincronização na nuvem opcional.';
 
@@ -7688,6 +7691,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get onb2ProFeatures =>
       'Mais rotinas · IA online opcional quando disponível, com aprovação do texto a cada solicitação · padrões entre áreas · resumos mensais';
+
+  @override
+  String get onb2ProFeaturesNoAi =>
+      'Mais rotinas · padrões entre áreas · resumos mensais';
 
   @override
   String get onb2ContinueFree => 'Continuar com Grátis';
@@ -20123,6 +20130,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get onb2HeroTitle => 'Uma IA que enxerga sua vida inteira.';
 
   @override
+  String get onb2HeroTitleNoAi => 'Sua vida inteira, em um só lugar.';
+
+  @override
   String get onb2HeroQuote =>
       'Registros locais. Sincronização na nuvem opcional.';
 
@@ -20358,6 +20368,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get onb2ProFeatures =>
       'Mais rotinas · IA online opcional quando disponível, com aprovação do texto a cada solicitação · padrões entre áreas · resumos mensais';
+
+  @override
+  String get onb2ProFeaturesNoAi =>
+      'Mais rotinas · padrões entre áreas · resumos mensais';
 
   @override
   String get onb2ContinueFree => 'Continuar com Grátis';

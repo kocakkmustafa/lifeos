@@ -7479,6 +7479,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get onb2HeroTitle => 'Un\'IA che vede tutta la tua vita.';
 
   @override
+  String get onb2HeroTitleNoAi => 'Tutta la tua vita, in un unico posto.';
+
+  @override
   String get onb2HeroQuote =>
       'Registrazione locale. Sincronizzazione cloud facoltativa.';
 
@@ -7715,6 +7718,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get onb2ProFeatures =>
       'Più routine · IA online facoltativa quando disponibile, con approvazione del testo per ogni richiesta · schemi tra aree diverse · riepiloghi mensili';
+
+  @override
+  String get onb2ProFeaturesNoAi =>
+      'Più routine · schemi tra aree diverse · riepiloghi mensili';
 
   @override
   String get onb2ContinueFree => 'Continua gratis';

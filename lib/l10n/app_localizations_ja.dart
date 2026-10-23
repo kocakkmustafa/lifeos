@@ -7212,6 +7212,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onb2HeroTitle => '暮らし全体を見渡すAI。';
 
   @override
+  String get onb2HeroTitleNoAi => '暮らしのすべてを、ひとつの場所に。';
+
+  @override
   String get onb2HeroQuote => '端末に記録。クラウド同期は任意。';
 
   @override
@@ -7431,6 +7434,9 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get onb2ProFeatures =>
       'ルーティン数の拡大 · 利用可能時の任意オンラインAIとリクエストごとの送信承認 · 分野横断パターン · 月次まとめ';
+
+  @override
+  String get onb2ProFeaturesNoAi => 'ルーティン数の拡大 · 分野横断パターン · 月次まとめ';
 
   @override
   String get onb2ContinueFree => '無料プランで続ける';

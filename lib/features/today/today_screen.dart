@@ -17,6 +17,7 @@ import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/shared/design/aurora_glass.dart';
 import 'package:lifeos/features/today/widgets/today_domain_panel.dart';
+import 'package:lifeos/app/di/ai_gateway_providers.dart';
 
 /// `/today` — the heart screen of LifeOS.
 ///
@@ -109,10 +110,11 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           Wrap(
             spacing: 12,
             children: [
-              TextButton(
-                onPressed: () => context.push('/brain/z-report'),
-                child: Text(l10n.settingsRowZReportTitle),
-              ),
+              if (watchAiAvailable(ref))
+                TextButton(
+                  onPressed: () => context.push('/brain/z-report'),
+                  child: Text(l10n.settingsRowZReportTitle),
+                ),
               TextButton(
                 onPressed: () => context.push('/programs'),
                 child: Text(l10n.settingsRowProgramsTitle),
@@ -257,31 +259,32 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           spacing: 12,
           runSpacing: 8,
           children: [
-            InkWell(
-              onTap: () => context.push('/ai-journal'),
-              borderRadius: BorderRadius.circular(8),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.auto_awesome,
-                      size: 14,
-                      color: LifePalette.of(context).accent,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      AppLocalizations.of(context)!.aiJournalSubmitButton,
-                      style: LifeType.body(context).copyWith(
-                        fontSize: 13,
+            if (watchAiAvailable(ref))
+              InkWell(
+                onTap: () => context.push('/ai-journal'),
+                borderRadius: BorderRadius.circular(8),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.auto_awesome,
+                        size: 14,
                         color: LifePalette.of(context).accent,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 4),
+                      Text(
+                        AppLocalizations.of(context)!.aiJournalSubmitButton,
+                        style: LifeType.body(context).copyWith(
+                          fontSize: 13,
+                          color: LifePalette.of(context).accent,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
             InkWell(
               onTap: _saveJournal,
               child: Padding(

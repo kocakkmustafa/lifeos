@@ -7369,6 +7369,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get onb2HeroTitle => 'Hayatının tamamını gören bir AI.';
 
   @override
+  String get onb2HeroTitleNoAi => 'Hayatının tamamı, tek bir yerde.';
+
+  @override
   String get onb2HeroQuote => 'Yerel kayıt. İsteğe bağlı bulut senkronu.';
 
   @override
@@ -7602,6 +7605,10 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get onb2ProFeatures =>
       'Daha fazla rutin · kullanılabildiğinde her istekte metin onaylı online AI · alanlar arası örüntüler · aylık özetler';
+
+  @override
+  String get onb2ProFeaturesNoAi =>
+      'Daha fazla rutin · alanlar arası örüntüler · aylık özetler';
 
   @override
   String get onb2ContinueFree => 'Free ile devam et';

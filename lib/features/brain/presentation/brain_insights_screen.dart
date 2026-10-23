@@ -9,7 +9,6 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
-import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
@@ -281,15 +280,18 @@ class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
   Future<void> _ask() async {
     final query = _askCtrl.text.trim();
     if (query.isEmpty || _asking || !brainIsCurrent) return;
-    // Plus gate: cross-domain AI Q&A. Viewing single-domain insights is free.
-    // With the AI gateway on, the server decides (trial, then subscribers).
-    if (!ref.read(aiGatewayClientProvider).enabled &&
-        !ref
-            .read(premiumServiceProvider)
-            .hasAccess(PremiumFeature.crossDomainInsights)) {
-      await showPaywall(
-        context,
-        contextLabel: AppLocalizations.of(context)!.paywallLabelCrossDomain,
+    // Owner rule 2026-10-23: AI is offered only while the provider is live
+    // (entry points are hidden otherwise); the server then decides the
+    // trial/subscription and entitlement_required opens the paywall below.
+    final aiAvailable = await ref.read(aiAvailableProvider.future);
+    if (!mounted) return;
+    if (!aiAvailable) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            aiGatewayMessage(AppLocalizations.of(context)!, 'unavailable'),
+          ),
+        ),
       );
       return;
     }
@@ -422,38 +424,40 @@ class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
             ),
           ),
 
-          const SizedBox(height: LifeTokens.space6),
-
           // ── Beyne sor ─────────────────────────────────────────────
-          Text(
-            AppLocalizations.of(context)!.brainAskSectionLabel,
-            style: LifeType.sectionLabel(context),
-          ),
-          const SizedBox(height: LifeTokens.space3),
-          Text(
-            AppLocalizations.of(context)!.brainAskHelper,
-            style: LifeType.caption(context),
-          ),
-          const SizedBox(height: LifeTokens.space3),
-          _AskField(controller: _askCtrl, enabled: !_asking, onSubmit: _ask),
-          const SizedBox(height: LifeTokens.space3),
-          SizedBox(
-            width: double.infinity,
-            child: LifeButton.accent(
-              label: _asking
-                  ? AppLocalizations.of(context)!.brainAskThinking
-                  : AppLocalizations.of(context)!.brainAskButton,
-              icon: Icons.auto_awesome,
-              onPressed: _asking ? null : _ask,
+          // Online AI only: hidden until the provider is live (2026-10-23).
+          if (watchAiAvailable(ref)) ...[
+            const SizedBox(height: LifeTokens.space6),
+            Text(
+              AppLocalizations.of(context)!.brainAskSectionLabel,
+              style: LifeType.sectionLabel(context),
             ),
-          ),
-          if (_asking) ...[
-            const SizedBox(height: LifeTokens.space4),
-            const Center(child: CircularProgressIndicator()),
-          ],
-          if (_answer != null) ...[
-            const SizedBox(height: LifeTokens.space4),
-            _AnswerView(answer: _answer!),
+            const SizedBox(height: LifeTokens.space3),
+            Text(
+              AppLocalizations.of(context)!.brainAskHelper,
+              style: LifeType.caption(context),
+            ),
+            const SizedBox(height: LifeTokens.space3),
+            _AskField(controller: _askCtrl, enabled: !_asking, onSubmit: _ask),
+            const SizedBox(height: LifeTokens.space3),
+            SizedBox(
+              width: double.infinity,
+              child: LifeButton.accent(
+                label: _asking
+                    ? AppLocalizations.of(context)!.brainAskThinking
+                    : AppLocalizations.of(context)!.brainAskButton,
+                icon: Icons.auto_awesome,
+                onPressed: _asking ? null : _ask,
+              ),
+            ),
+            if (_asking) ...[
+              const SizedBox(height: LifeTokens.space4),
+              const Center(child: CircularProgressIndicator()),
+            ],
+            if (_answer != null) ...[
+              const SizedBox(height: LifeTokens.space4),
+              _AnswerView(answer: _answer!),
+            ],
           ],
 
           const SizedBox(height: LifeTokens.space7),

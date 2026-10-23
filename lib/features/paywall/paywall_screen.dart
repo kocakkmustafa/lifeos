@@ -7,6 +7,7 @@ import 'package:lifeos/core/config/legal_urls.dart';
 import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/app/di/ai_gateway_providers.dart';
 
 /// Push the full-screen paywall as a modal route.
 Future<void> showPaywall(
@@ -309,6 +310,8 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
       const SizedBox(height: 10),
       _ComparisonTable(
         l10n: l10n,
+        // Owner rule 2026-10-23: no AI promise until the provider is live.
+        aiAvailable: watchAiAvailable(ref),
         premiumPrice:
             (effectivePeriod == SubscriptionPeriod.yearly
                 ? premiumYearly?.price
@@ -555,10 +558,15 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
 /// Premium-only yeni satış karşılaştırması — legacy Plus/Pro görünmez.
 /// ✓ sage · – ink-tertiary (gri, kırmızı değil) · "5" limiti amber.
 class _ComparisonTable extends StatelessWidget {
-  const _ComparisonTable({required this.l10n, required this.premiumPrice});
+  const _ComparisonTable({
+    required this.l10n,
+    required this.premiumPrice,
+    required this.aiAvailable,
+  });
 
   final AppLocalizations l10n;
   final String? premiumPrice;
+  final bool aiAvailable;
 
   static const _check = '✓';
   static const _dash = '–';
@@ -571,11 +579,11 @@ class _ComparisonTable extends StatelessWidget {
       (l10n.pw2RowQuickAdd, _check, _check),
       (l10n.pw2RowWeekly, _check, _check),
       (l10n.pw2RowTrackers, '5', '∞'),
-      (l10n.pw2RowAiJournal, _dash, _check),
+      if (aiAvailable) (l10n.pw2RowAiJournal, _dash, _check),
       (l10n.pw2RowCross, _dash, _check),
       (l10n.pw2RowHealth, _check, _check),
       (l10n.pw2RowMonthly, _dash, _check),
-      (l10n.pw2RowVoiceZ, _dash, _check),
+      if (aiAvailable) (l10n.pw2RowVoiceZ, _dash, _check),
       (l10n.pw2RowAnalytics, _dash, _check),
       (l10n.pw2RowSync, _dash, _check),
       (l10n.pw2RowExport, _dash, _check),

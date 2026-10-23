@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:lifeos/config/supabase_config.dart';
 import 'package:lifeos/core/config/ai_config.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
+import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
@@ -51,3 +52,20 @@ final aiGatewayClientProvider = Provider<AiGatewayClient>((ref) {
         BackupLifecycle.isWiping || !ref.read(brainSessionProvider).isCurrent,
   );
 });
+
+/// Whether online AI may be offered right now: the build has the gateway,
+/// the user is signed in, and the server reports a configured provider
+/// ([AiGatewayClient.checkAvailable], metadata only). Re-checked when the
+/// signed-in user changes. Owner rule 2026-10-23: until the provider key
+/// exists server side, AI entry points and AI promises stay hidden; once it
+/// exists they appear without a new build (trial/subscriber rule is server
+/// side).
+final aiAvailableProvider = FutureProvider<bool>((ref) async {
+  final client = ref.watch(aiGatewayClientProvider);
+  ref.watch(authUserProvider.select((user) => user.asData?.value?.id));
+  return client.checkAvailable();
+});
+
+/// Synchronous view for widgets: unknown (loading/error) counts as hidden.
+bool watchAiAvailable(WidgetRef ref) =>
+    ref.watch(aiAvailableProvider).asData?.value ?? false;
