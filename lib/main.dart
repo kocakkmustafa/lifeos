@@ -19,7 +19,6 @@ import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/services/connectivity_service.dart';
 import 'package:lifeos/core/services/home_widget_service.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
-import 'package:lifeos/core/services/sentry_privacy_gate.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/services/performance_logger.dart';
@@ -37,6 +36,7 @@ import 'package:lifeos/features/brain/integrations/record_audio_capture_service.
 import 'package:lifeos/features/brain/integrations/image_picker_photo_capture_service.dart';
 import 'package:lifeos/features/brain/integrations/public_data_gateway.dart';
 import 'package:lifeos/features/legal/health_permissions_rationale.dart';
+import 'package:lifeos/core/services/crash_reporting_runtime.dart';
 
 /// Android Health Connect's public, offline policy entrypoint. Intentionally
 /// separate from main(): no personal storage, account, AI or telemetry bootstrap.
@@ -248,30 +248,18 @@ Future<void> main() async {
     );
   }
 
-  Future<void> runWithSentry() async {
-    await SentryFlutter.init((options) {
-      options.dsn = _kSentryDsn;
-      options.environment = _kBuildEnv;
-      // Conservative sampling to keep quota low while capturing meaningful
-      // signal; bump after we have baseline data.
-      options.tracesSampleRate = kReleaseMode ? 0.2 : 1.0;
-      options.attachStacktrace = true;
-      configureSentryPrivacyGates(options);
-    }, appRunner: bootstrap);
-  }
+  // Sentry (incl. native crash handlers) starts only after BootScreen reads
+  // the stored crash-reporting consent as ON (CrashReportingRuntime).
+  CrashReportingRuntime.configure(dsn: _kSentryDsn, environment: _kBuildEnv);
 
   await runZonedGuarded(
     () async {
-      if (_kSentryDsn.isNotEmpty) {
-        await runWithSentry();
-      } else {
-        await bootstrap();
-      }
+      await bootstrap();
     },
     (error, stackTrace) {
       ErrorHandler.handle(error, stackTrace);
       safeLog('zone', 'unhandled async error', error, stackTrace);
-      if (_kSentryDsn.isNotEmpty) {
+      if (CrashReportingRuntime.isRunning) {
         Sentry.captureException(error, stackTrace: stackTrace);
       }
     },

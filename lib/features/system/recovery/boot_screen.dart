@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:lifeos/core/localization/locale_preferences.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -14,6 +16,7 @@ import 'package:lifeos/core/utils/startup_tracker.dart';
 import 'package:lifeos/app/router.dart' as app_router;
 import 'package:lifeos/features/system/recovery/recovery_screen.dart';
 import 'package:lifeos/features/settings/appearance_preferences.dart';
+import 'package:lifeos/core/services/crash_reporting_runtime.dart';
 
 /// Wraps the app and runs DB bootstrap. Shows loading/migration or RecoveryScreen on failure.
 class BootScreen extends ConsumerStatefulWidget {
@@ -55,6 +58,11 @@ class _BootScreenState extends ConsumerState<BootScreen> {
         await HiveService.init();
       }
       await MigrationRunner.run();
+      // Owner rule 2026-10-23: crash reporting (incl. native handlers)
+      // starts only now, when the stored consent can be read.
+      unawaited(
+        CrashReportingRuntime.apply(HiveService.readCrashReportingEnabled()),
+      );
       if (!mounted) return;
       if (!ref
           .read(appearancePreferencesProvider.notifier)
