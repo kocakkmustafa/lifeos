@@ -22,6 +22,7 @@ import 'package:lifeos/features/today/presentation/screens/mood_tracker_screen.d
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/app/di/ai_gateway_providers.dart';
 
 class _Entitled extends PremiumService {
   const _Entitled();
@@ -109,6 +110,9 @@ void main() {
           ),
         ),
         premiumServiceProvider.overrideWithValue(const _Entitled()),
+        // This file tests the AI journey itself, so the provider is live
+        // (entry gating by availability is covered in ai_availability_test).
+        aiAvailableProvider.overrideWith((ref) async => true),
         photoCaptureServiceProvider.overrideWithValue(_Photo()),
       ],
     );

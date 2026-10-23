@@ -6,6 +6,7 @@ import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/features/onboarding/domain/onboarding_v2_seeder.dart';
 import 'package:lifeos/features/onboarding/onboarding_v2_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/app/di/ai_gateway_providers.dart';
 
 /// Seed çağrılarını kaydeden fake — DB'siz.
 class _FakeSeeder implements OnboardingV2Seeder {
@@ -29,9 +30,10 @@ class _FakeSeeder implements OnboardingV2Seeder {
   }
 }
 
-Widget _harness(_FakeSeeder seeder) {
+Widget _harness(_FakeSeeder seeder, {bool aiAvailable = false}) {
   return ProviderScope(
     overrides: [
+      aiAvailableProvider.overrideWith((ref) async => aiAvailable),
       onboardingV2SeederProvider.overrideWithValue(seeder),
       subscriptionProductsProvider.overrideWith(
         (ref) async => const <SubscriptionProduct>[],
@@ -61,6 +63,19 @@ Future<void> _tapNext(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('AI sağlayıcısı canlıyken AI vaadi ve kanıt satırı görünür', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(900, 1900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(_harness(_FakeSeeder(), aiAvailable: true));
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.text('Hayatının tamamını gören bir AI.'), findsOneWidget);
+    expect(find.text('Onayınla AI'), findsOneWidget);
+  });
+
   testWidgets('ekran 1: vaat + disclaimer onayı olmadan Başla kilitli', (
     tester,
   ) async {
@@ -77,7 +92,9 @@ void main() {
     // yokluğu, yokluk kanıtı değil; ekibin kendi notu da "boşluk ölçülmüş,
     // İDDİA DEĞİL" (DEFTER L-118). Store metninde zaten yasak olan
     // karşılaştırmalı üstünlük dili uygulama içinde duruyordu.
-    expect(find.text('Hayatının tamamını gören bir AI.'), findsOneWidget);
+    // Owner rule 2026-10-23: until the AI provider is live, no AI promise.
+    expect(find.text('Hayatının tamamı, tek bir yerde.'), findsOneWidget);
+    expect(find.text('Hayatının tamamını gören bir AI.'), findsNothing);
     expect(
       find.textContaining('tek AI'),
       findsNothing,
@@ -92,8 +109,8 @@ void main() {
     // 3 gizlilik kanıtı
     expect(find.text('Yerel kayıtlar'), findsOneWidget);
     expect(find.text('Hesapsız'), findsOneWidget);
-    // 04d1947b: optional online AI with per-request approval, not on-device.
-    expect(find.text('Onayınla AI'), findsOneWidget);
+    // AI proof row only once online AI is live (see the aiAvailable test).
+    expect(find.text('Onayınla AI'), findsNothing);
     expect(find.text('Cihaz-içi AI'), findsNothing);
 
     // 10.4 aha-moment kartı — dürüstlük sözleşmesi: örnek içgörü metni HER

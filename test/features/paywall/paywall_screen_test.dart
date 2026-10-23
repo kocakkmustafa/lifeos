@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -15,9 +16,11 @@ import 'package:lifeos/l10n/app_localizations.dart';
 Widget _harness({
   List<SubscriptionProduct> products = const [],
   Locale locale = const Locale('tr'),
+  bool aiAvailable = false,
 }) {
   return ProviderScope(
     overrides: [
+      aiAvailableProvider.overrideWith((ref) async => aiAvailable),
       subscriptionProductsProvider.overrideWith((ref) async => products),
     ],
     child: MaterialApp(
@@ -47,6 +50,34 @@ SubscriptionProduct _product(
 }
 
 void main() {
+  // Owner rule 2026-10-23: the paywall promises AI rows only while the AI
+  // provider is live; the rest of the comparison is unchanged.
+  for (final aiAvailable in [false, true]) {
+    testWidgets('AI rows follow provider availability ($aiAvailable)', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(900, 5000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        _harness(
+          locale: const Locale('en'),
+          aiAvailable: aiAvailable,
+          products: [_product(SubscriptionPeriod.monthly, r'$9.99', 9.99)],
+        ),
+      );
+      await tester.pumpAndSettle();
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(PaywallScreen)),
+      )!;
+      expect(find.text(l10n.pw2TableTitle), findsOneWidget);
+      final ai = aiAvailable ? findsOneWidget : findsNothing;
+      expect(find.text(l10n.pw2RowAiJournal), ai);
+      expect(find.text(l10n.pw2RowVoiceZ), ai);
+      expect(find.text(l10n.pw2RowCross), findsOneWidget);
+    });
+  }
+
   for (final locale in ['en', 'tr']) {
     testWidgets('unknown offer eligibility never promises a trial ($locale)', (
       tester,

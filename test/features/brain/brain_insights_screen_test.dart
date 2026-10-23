@@ -164,7 +164,9 @@ void main() {
     expect(find.text('Çapraz örüntüler.'), findsOneWidget);
     expect(find.text('KAYDEDİLEN VERİLER'), findsOneWidget);
     expect(find.text('SON 90 GÜN'), findsNothing);
-    expect(find.text('BEYNE SOR'), findsOneWidget);
+    // Default harness: provider not live → the AI ask section is hidden
+    // (owner rule 2026-10-23); deterministic insights stay.
+    expect(find.text('BEYNE SOR'), findsNothing);
 
     // sleep × mood güçlü örüntü satırı: tag (okunur kanonik etiket) + yön-cümle +
     // güç değeri (|r|≈1.00) + "Güçlü · N" filtre çipi.
@@ -194,8 +196,10 @@ void main() {
           gateway: _gateway(enabled: true, posts: posts),
         ),
       );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 50));
+      // The live-provider check (metadata GET, no text) resolves first.
+      await settleAiGateway(tester);
+      expect(find.text('BEYNE SOR'), findsOneWidget);
+      expect(posts, isEmpty);
 
       await tester.enterText(find.byType(TextField), 'nasıl uyuyorum?');
       await tester.tap(find.widgetWithText(LifeButton, 'Beyne sor'));
@@ -242,26 +246,20 @@ void main() {
     expect(find.text('sleep ↔ mood'), findsNothing);
   });
 
-  testWidgets('AI kapalı: beyne-sor dürüst fallback gösterir', (tester) async {
+  testWidgets('AI kapalı: beyne-sor bölümü ve AI vaadi gizli', (tester) async {
     _useTallView(tester);
     final (repo, index) = await _populated();
     final ai = _FakeAi();
     await tester.pumpWidget(_harness(repo: repo, index: index, ai: ai));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
-
-    await tester.enterText(find.byType(TextField), 'bir soru');
-    await tester.tap(find.widgetWithText(LifeButton, 'Beyne sor'));
     await settleAiGateway(tester);
 
-    // Gateway disabled → no consent dialog, honest fallback that points to
-    // the local records/patterns (not a dead end); no local model is used.
-    final l10n = AppLocalizations.of(
-      tester.element(find.byType(BrainInsightsScreen)),
-    )!;
-    expect(find.text(l10n.aiShareTitle), findsNothing);
-    expect(find.text(l10n.brainAnswerNeedsModel), findsOneWidget);
-    expect(find.textContaining('örüntüler'), findsWidgets);
+    // Owner rule 2026-10-23: no provider key → no ask field, button or
+    // label; nothing can reach a model and the local model is not used.
+    expect(find.text('BEYNE SOR'), findsNothing);
+    expect(find.widgetWithText(LifeButton, 'Beyne sor'), findsNothing);
+    expect(find.byType(TextField), findsNothing);
+    expect(find.text('sleep ↔ mood'), findsNothing);
+    expect(find.textContaining('Güçlü · 1'), findsOneWidget);
     expect(ai.calls, 0);
   });
 }

@@ -41,11 +41,12 @@ Legacy Plus/Pro products are restore/migration-only and are not offered for new 
 Prices come from the store. Restore and policy links are in the paywall.
 
 ONLINE AI
-[VARIANT A - AI OFF] Online AI is not active in this build; AI buttons show an
-"AI is unavailable" message and keep the text. Manual entry is unaffected.
+[VARIANT A - AI OFF] Online AI is not active for this review: its entry
+points (journal analysis, Z-Report, Ask the brain) and the AI rows of the
+paywall are hidden. Manual entry is unaffected.
 [VARIANT B - AI ON] AI text features (journal analysis, Z-Report, Ask the
-brain) use the company's Claude API (Anthropic, Claude Haiku) through the
-LifeOS server. After an account is created there is a 1-day trial with up to
+brain) appear for signed-in users and use the company's Claude API
+(Anthropic, Claude Haiku) through the LifeOS server. After an account is created there is a 1-day trial with up to
 20 AI requests; after that, AI is for Premium subscribers only, up to 20
 requests per day. Every request first shows the exact text, provider and model
 ("Share this text with AI?") and nothing is sent without "Send this text".
@@ -90,13 +91,12 @@ not a diagnosis or treatment service.
   Premium only, 20 per day). Paste **exactly one** ONLINE AI variant: A while the
   gateway policy is off, B only after lifeos-14 activation has been accepted.
   Remove the bracketed variant labels before pasting.
-- **Variant A precondition (owner decision):** while the gateway is off, the three
-  AI entry points still show the Premium paywall to non-subscribers first
-  (`ai_journal_entry_screen.dart`, `z_report_screen.dart`,
-  `brain_insights_screen.dart`: pre-gate when the gateway is disabled), and a
-  Premium user then gets "AI is unavailable". Before submitting with AI off,
-  either hide or disable those entry points, or remove AI from the paywall copy.
-  Otherwise review may treat this as selling an unavailable feature.
+- **AI visibility (owner rule 2026-10-23, implemented):** the app asks the
+  gateway for metadata only (signed-in GET, no user text). AI entry points,
+  the paywall AI rows and the onboarding AI promise appear only when the server
+  reports a configured provider. Until the Anthropic key is stored as the Edge
+  secret and the policy is enabled, use VARIANT A. Afterwards AI appears without
+  a new build; then use VARIANT B. Signed-out users never see AI.
 - **Crash-reporting precondition:** the in-app switch gates Dart-side Sentry
   events, but native crash handling is not disabled. If the release build sets
   `SENTRY_DSN`, verify on the signed build that no native crash or hang report

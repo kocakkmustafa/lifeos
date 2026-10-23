@@ -13,6 +13,7 @@ import 'package:lifeos/features/brain/presentation/z_report_screen.dart';
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/app/di/ai_gateway_providers.dart';
 
 /// Premium-grant stub: Z-Raporu AI ingest is a Pro feature, so the flow tests
 /// run as an entitled user.
@@ -137,6 +138,9 @@ Widget _harness({
       audioCaptureServiceProvider.overrideWithValue(audio ?? _FakeAudio()),
       photoCaptureServiceProvider.overrideWithValue(photo ?? _FakePhoto()),
       premiumServiceProvider.overrideWithValue(const _PremiumAll()),
+      // This file tests the AI journey itself, so the provider is live
+      // (entry gating by availability is covered in ai_availability_test).
+      aiAvailableProvider.overrideWith((ref) async => true),
     ],
     child: const MaterialApp(
       locale: Locale('tr'),
