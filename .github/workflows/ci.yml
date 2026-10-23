@@ -34,7 +34,9 @@ jobs:
   analyze_test:
     name: Analyze + Test
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # 5300+ tests take 38-46 min on hosted runners (PR #181: a passing run
+    # was cancelled at 45 min in the debug-APK smoke step).
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
       - name: Free disk space
