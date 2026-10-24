@@ -2317,7 +2317,7 @@
   "brainSettingsCancel": "取消",
   "brainSetupTopBar": "大脑初始化",
   "brainSetupTitle": "为大脑添加基础信息",
-  "brainSetupSubtitle": "你提供的信息保留在自己的设备上，用于构建个人大脑，不会发送到云端。你可以自行决定分享多少，所有项目均为可选项。",
+  "brainSetupSubtitle": "你提供的信息保留在自己的设备上，用于构建个人大脑，不会自动附加到在线 AI 请求中——可选 AI 每次只发送你确认的文本。你可以自行决定分享多少，所有项目均为可选项。",
   "privacyHook3": "可选在线 AI 需要网络连接，以及你对每次请求所发送的确切文本的确认。确认页面会注明服务提供商和模型。无需 AI，也可手动记录。",
   "brainSetupHealthSection": "🩺 健康资料",
   "brainSetupHealthDesc": "帮助大脑在提出建议时注意安全；你添加的是背景信息，而非诊断。",

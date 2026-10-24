@@ -410,7 +410,7 @@
   "brainSettingsCancel": "Batal",
   "brainSetupTopBar": "Pengaturan Otak",
   "brainSetupTitle": "Isi awal otak Anda",
-  "brainSetupSubtitle": "Informasi yang Anda berikan tetap DI PERANGKAT ANDA dan membangun otak pribadi Anda. Tidak ada yang dikirim ke cloud — bagikan sebanyak yang Anda inginkan, semuanya opsional.",
+  "brainSetupSubtitle": "Informasi yang Anda berikan tetap DI PERANGKAT ANDA dan membangun otak pribadi Anda. Informasi ini tidak dilampirkan secara otomatis ke permintaan AI daring — AI opsional hanya mengirim teks yang Anda setujui setiap kali. Bagikan sebanyak yang Anda inginkan, semuanya opsional.",
   "privacyHook3": "AI daring opsional memerlukan koneksi dan persetujuan Anda atas teks persis untuk setiap permintaan. Persetujuan menyebutkan penyedia dan modelnya. Entri manual dapat dilakukan tanpa AI.",
   "brainSetupHealthSection": "🩺 PROFIL KESEHATAN",
   "brainSetupHealthDesc": "Agar Otak menjaga keamanan sarannya — informasi yang Anda tambahkan bukan diagnosis, hanya konteks.",

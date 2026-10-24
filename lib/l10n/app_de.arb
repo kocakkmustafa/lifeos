@@ -410,7 +410,7 @@
   "brainSettingsCancel": "Abbrechen",
   "brainSetupTopBar": "Brain einrichten",
   "brainSetupTitle": "Fülle dein Brain",
-  "brainSetupSubtitle": "Deine Angaben bleiben AUF DEINEM GERÄT und bilden dein persönliches Brain. Nichts davon wird an die Cloud gesendet — teile so viel, wie du möchtest; alles ist optional.",
+  "brainSetupSubtitle": "Deine Angaben bleiben AUF DEINEM GERÄT und bilden dein persönliches Brain. Sie werden Online-KI-Anfragen nicht automatisch beigefügt — die optionale KI sendet nur den Text, den du jedes Mal freigibst. Teile so viel, wie du möchtest; alles ist optional.",
   "privacyHook3": "Die optionale Online-KI benötigt eine Verbindung und deine Freigabe des genauen Texts für jede Anfrage. Die Freigabe nennt Anbieter und Modell. Manuelle Einträge funktionieren ohne KI.",
   "brainSetupHealthSection": "🩺 GESUNDHEITSPROFIL",
   "brainSetupHealthDesc": "Damit Brain seine Vorschläge sicher gestaltet — deine Angaben sind keine Diagnose, sondern nur Kontext.",

@@ -919,7 +919,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get brainSetupSubtitle =>
-      'Informasi yang Anda berikan tetap DI PERANGKAT ANDA dan membangun otak pribadi Anda. Tidak ada yang dikirim ke cloud — bagikan sebanyak yang Anda inginkan, semuanya opsional.';
+      'Informasi yang Anda berikan tetap DI PERANGKAT ANDA dan membangun otak pribadi Anda. Informasi ini tidak dilampirkan secara otomatis ke permintaan AI daring — AI opsional hanya mengirim teks yang Anda setujui setiap kali. Bagikan sebanyak yang Anda inginkan, semuanya opsional.';
 
   @override
   String get privacyHook3 =>

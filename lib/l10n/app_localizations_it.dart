@@ -925,7 +925,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get brainSetupSubtitle =>
-      'Le informazioni che fornisci restano SUL TUO DISPOSITIVO e costruiscono il tuo Brain personale. Nulla viene inviato al cloud: condividi quanto vuoi, è tutto facoltativo.';
+      'Le informazioni che fornisci restano SUL TUO DISPOSITIVO e costruiscono il tuo Brain personale. Non vengono allegate automaticamente alle richieste di IA online: l\'IA facoltativa invia solo il testo che approvi ogni volta. Condividi quanto vuoi, è tutto facoltativo.';
 
   @override
   String get privacyHook3 =>

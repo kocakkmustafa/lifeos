@@ -918,7 +918,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get brainSetupSubtitle =>
-      'Podane informacje pozostają NA TWOIM URZĄDZENIU i tworzą Twój osobisty Brain. Nic nie jest wysyłane do chmury — możesz podać tyle, ile chcesz, wszystko jest opcjonalne.';
+      'Podane informacje pozostają NA TWOIM URZĄDZENIU i tworzą Twój osobisty Brain. Nie są automatycznie dołączane do żądań AI online — opcjonalne AI wysyła tylko tekst, który za każdym razem zatwierdzisz. Możesz podać tyle, ile chcesz, wszystko jest opcjonalne.';
 
   @override
   String get privacyHook3 =>

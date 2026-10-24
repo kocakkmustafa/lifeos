@@ -882,7 +882,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get brainSetupSubtitle =>
-      '入力した情報は端末内に保存され、あなた専用のBrainを作るために使われます。クラウドには送信されません。すべて任意なので、共有したい範囲で入力してください。';
+      '入力した情報は端末内に保存され、あなた専用のBrainを作るために使われます。オンラインAIへのリクエストに自動で添付されることはなく、任意のAIが送信するのは毎回あなたが承認したテキストだけです。すべて任意なので、共有したい範囲で入力してください。';
 
   @override
   String get privacyHook3 =>

@@ -410,7 +410,7 @@
   "brainSettingsCancel": "Cancel",
   "brainSetupTopBar": "Brain Setup",
   "brainSetupTitle": "Seed your brain",
-  "brainSetupSubtitle": "The information you provide stays ON YOUR DEVICE and builds your personal brain. None of it is sent to the cloud — share as much as you like, it's all optional.",
+  "brainSetupSubtitle": "The information you provide stays ON YOUR DEVICE and builds your personal brain. It is not attached to online AI requests automatically — optional AI sends only the text you approve each time. Share as much as you like; it's all optional.",
   "privacyHook3": "Optional online AI needs a connection and your approval of the exact text for each request. The approval names the provider and model. Manual entries work without AI.",
   "brainSetupHealthSection": "🩺 HEALTH PROFILE",
   "brainSetupHealthDesc": "So the brain keeps its suggestions safe — what you add isn't a diagnosis, just context.",

@@ -925,7 +925,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get brainSetupSubtitle =>
-      'La información que proporcionas permanece EN TU DISPOSITIVO y forma tu Cerebro personal. Nada se envía a la nube: comparte lo que quieras, todo es opcional.';
+      'La información que proporcionas permanece EN TU DISPOSITIVO y forma tu Cerebro personal. No se adjunta automáticamente a las solicitudes de IA en línea: la IA opcional envía solo el texto que autorizas cada vez. Comparte lo que quieras; todo es opcional.';
 
   @override
   String get privacyHook3 =>
@@ -13618,7 +13618,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get brainSetupSubtitle =>
-      'La información que proporcionas permanece EN TU DISPOSITIVO y forma tu Cerebro personal. Nada se envía a la nube: comparte lo que quieras, todo es opcional.';
+      'La información que proporcionas permanece EN TU DISPOSITIVO y forma tu Cerebro personal. No se adjunta automáticamente a las solicitudes de IA en línea: la IA opcional envía solo el texto que autorizas cada vez. Comparte lo que quieras; todo es opcional.';
 
   @override
   String get privacyHook3 =>

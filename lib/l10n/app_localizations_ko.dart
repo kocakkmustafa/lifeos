@@ -886,7 +886,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get brainSetupSubtitle =>
-      '입력한 정보는 이 기기에 보관되며 개인 브레인의 바탕이 됩니다. 어떤 정보도 클라우드로 전송되지 않습니다. 원하는 만큼 알려 주세요. 모두 선택 사항입니다.';
+      '입력한 정보는 이 기기에 보관되며 개인 브레인의 바탕이 됩니다. 온라인 AI 요청에 자동으로 첨부되지 않으며, 선택 사항인 AI는 매번 승인한 텍스트만 전송합니다. 원하는 만큼 알려 주세요. 모두 선택 사항입니다.';
 
   @override
   String get privacyHook3 =>

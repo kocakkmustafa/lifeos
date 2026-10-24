@@ -916,7 +916,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get brainSetupSubtitle =>
-      'The information you provide stays ON YOUR DEVICE and builds your personal brain. None of it is sent to the cloud — share as much as you like, it\'s all optional.';
+      'The information you provide stays ON YOUR DEVICE and builds your personal brain. It is not attached to online AI requests automatically — optional AI sends only the text you approve each time. Share as much as you like; it\'s all optional.';
 
   @override
   String get privacyHook3 =>

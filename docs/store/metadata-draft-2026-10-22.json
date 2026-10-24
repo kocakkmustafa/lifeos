@@ -97,7 +97,7 @@
       "subtitle": "오프라인 우선 라이프 트래커",
       "promotional_text": "건강, 돈, 학습, 습관을 하나의 비공개 공간에서 기록하세요. 오프라인으로 작동하며 계정이 필요 없습니다.",
       "keywords": "습관,트래커,일기,건강,예산,가계부,공부,루틴,웰니스,오프라인,개인정보,플래너",
-      "description": "LifeOS는 매일의 기록을 차분한 한곳에 모읍니다: 건강, 재정, 자산, 교육, 생활.\n\n• 몇 초 만에 직접 기록하세요. 계정이 필요 없습니다.\n• 기록은 먼저 기기에 저장됩니다. 재정 데이터는 동기화되거나 당사 서버로 전송되지 않습니다.\n• 내 데이터로 분야 간 패턴과 간단한 주간 요약을 확인하세요.\n• 허용하면 Apple 건강 / Health Connect 데이터를 읽습니다.\n• 14개 언어 지원.\n\nPremium(월간 또는 연간)은 더 많은 루틴, 분야 간 패턴, 월간 요약을 제공합니다. 계정은 앱에서 언제든지 삭제할 수 있습니다.\n\nLifeOS는 웰니스 기록 도구이며 의료, 진단 또는 금융 자문 서비스가 아닙니다.",
+      "description": "LifeOS는 매일의 기록을 차분한 한곳에 모읍니다: 건강, 재정, 자산, 교육, 생활.\n\n• 몇 초 만에 직접 기록하세요. 계정이 필요 없습니다.\n• 기록은 먼저 기기에 저장됩니다. 재정 데이터는 절대 동기화되지 않으며 당사 서버로 전송되지도 않습니다.\n• 내 데이터로 분야 간 패턴과 간단한 주간 요약을 확인하세요.\n• 허용하면 Apple 건강 / Health Connect 데이터를 읽습니다.\n• 14개 언어 지원.\n\nPremium(월간 또는 연간)은 더 많은 루틴, 분야 간 패턴, 월간 요약을 제공합니다. 계정은 앱에서 언제든지 삭제할 수 있습니다.\n\nLifeOS는 웰니스 기록 도구이며 의료, 진단 또는 금융 자문 서비스가 아닙니다.",
       "ai_sentence": "일기와 하루 메모를 위한 선택형 AI 도움은 매번 승인한 텍스트만 전송합니다. 새 계정은 1일간 최대 20회 체험 후 AI는 Premium 구독자 전용(하루 최대 20회)입니다.",
       "whats_new": "이제 공유 기기에서 계정을 삭제하면 내 계정 데이터만 지워지고, 재정 데이터는 계정별로 분리되며, 복원이 더 안전해졌고, 앱이 14개 언어를 지원합니다."
     },
@@ -117,7 +117,7 @@
       "keywords": "nawyki,tracker,dziennik,zdrowie,budżet,finanse,nauka,rutyna,dobrostan,offline,prywatność,planer",
       "description": "LifeOS zbiera codzienne śledzenie w jednym spokojnym miejscu: zdrowie, finanse, majątek, edukacja i życie.\n\n• Dodawaj wpisy ręcznie w kilka sekund; konto nie jest potrzebne.\n• Twoje dane są najpierw zapisywane na urządzeniu. Dane finansowe nigdy nie są synchronizowane ani wysyłane na nasze serwery.\n• Wzorce między obszarami i proste podsumowania tygodnia z Twoich własnych danych.\n• Odczytuje dane Apple Zdrowie / Health Connect za Twoją zgodą.\n• Dostępne w 14 językach.\n\nPremium (miesięczne lub roczne) odblokowuje więcej rutyn, wzorce między obszarami i podsumowania miesięczne. Konto możesz w każdej chwili usunąć w aplikacji.\n\nLifeOS to narzędzie do śledzenia dobrostanu, a nie usługa medyczna, diagnostyczna ani doradztwa finansowego.",
       "ai_sentence": "Opcjonalna pomoc AI dla dziennika i notatek dnia wysyła tylko dokładny tekst, który za każdym razem zatwierdzasz; nowe konta mają 1 dzień próbny z maksymalnie 20 zapytaniami, potem AI tylko dla subskrybentów Premium (do 20 dziennie).",
-      "whats_new": "Usunięcie konta usuwa teraz na współdzielonych urządzeniach tylko dane Twojego konta, finanse są rozdzielone między konta, przywracanie jest bezpieczniejsze, a aplikacja mówi w 14 językach."
+      "whats_new": "Usunięcie konta usuwa teraz na współdzielonych urządzeniach tylko dane Twojego konta, dane finansowe są oddzielne dla każdego konta, przywracanie jest bezpieczniejsze, a aplikacja mówi w 14 językach."
     },
     "hi": {
       "name": "LifeOS",

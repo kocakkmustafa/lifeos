@@ -918,7 +918,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get brainSetupSubtitle =>
-      'Verdiğin bilgiler CİHAZINDA kalır; sana özel beynini oluşturur. Hiçbiri buluta gönderilmez — istediğin kadarını paylaş, hepsi opsiyonel.';
+      'Verdiğin bilgiler CİHAZINDA kalır; sana özel beynini oluşturur. Online AI isteklerine otomatik olarak eklenmez — isteğe bağlı AI yalnız her seferinde onayladığın metni gönderir. İstediğin kadarını paylaş, hepsi opsiyonel.';
 
   @override
   String get privacyHook3 =>

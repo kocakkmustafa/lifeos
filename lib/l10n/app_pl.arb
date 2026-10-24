@@ -2317,7 +2317,7 @@
   "brainSettingsCancel": "Anuluj",
   "brainSetupTopBar": "Konfiguracja Brain",
   "brainSetupTitle": "Zasil Brain informacjami",
-  "brainSetupSubtitle": "Podane informacje pozostają NA TWOIM URZĄDZENIU i tworzą Twój osobisty Brain. Nic nie jest wysyłane do chmury — możesz podać tyle, ile chcesz, wszystko jest opcjonalne.",
+  "brainSetupSubtitle": "Podane informacje pozostają NA TWOIM URZĄDZENIU i tworzą Twój osobisty Brain. Nie są automatycznie dołączane do żądań AI online — opcjonalne AI wysyła tylko tekst, który za każdym razem zatwierdzisz. Możesz podać tyle, ile chcesz, wszystko jest opcjonalne.",
   "privacyHook3": "Opcjonalne AI online wymaga połączenia i zatwierdzenia dokładnego tekstu dla każdego żądania. Zatwierdzenie wskazuje dostawcę i model. Ręczne wpisy działają bez AI.",
   "brainSetupHealthSection": "🩺 PROFIL ZDROWIA",
   "brainSetupHealthDesc": "Aby Brain formułował bezpieczne sugestie — dodane informacje nie są diagnozą, tylko kontekstem.",

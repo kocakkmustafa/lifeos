@@ -924,7 +924,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get brainSetupSubtitle =>
-      'Les informations fournies restent SUR VOTRE APPAREIL et constituent votre cerveau personnel. Aucune n’est envoyée dans le cloud : partagez ce que vous souhaitez, tout est facultatif.';
+      'Les informations fournies restent SUR VOTRE APPAREIL et constituent votre cerveau personnel. Elles ne sont pas jointes automatiquement aux demandes d’IA en ligne : l’IA facultative n’envoie que le texte que vous approuvez à chaque fois. Partagez ce que vous souhaitez, tout est facultatif.';
 
   @override
   String get privacyHook3 =>

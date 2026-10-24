@@ -410,7 +410,7 @@
   "brainSettingsCancel": "Annulla",
   "brainSetupTopBar": "Configurazione di Brain",
   "brainSetupTitle": "Inizializza Brain",
-  "brainSetupSubtitle": "Le informazioni che fornisci restano SUL TUO DISPOSITIVO e costruiscono il tuo Brain personale. Nulla viene inviato al cloud: condividi quanto vuoi, è tutto facoltativo.",
+  "brainSetupSubtitle": "Le informazioni che fornisci restano SUL TUO DISPOSITIVO e costruiscono il tuo Brain personale. Non vengono allegate automaticamente alle richieste di IA online: l'IA facoltativa invia solo il testo che approvi ogni volta. Condividi quanto vuoi, è tutto facoltativo.",
   "privacyHook3": "L'IA online facoltativa richiede una connessione e la tua approvazione del testo esatto per ogni richiesta. L'approvazione indica il fornitore e il modello. Gli inserimenti manuali funzionano senza IA.",
   "brainSetupHealthSection": "🩺 PROFILO SANITARIO",
   "brainSetupHealthDesc": "Per aiutare Brain a formulare suggerimenti prudenti: ciò che aggiungi non è una diagnosi, ma solo un contesto.",

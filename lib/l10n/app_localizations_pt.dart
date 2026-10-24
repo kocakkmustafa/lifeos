@@ -923,7 +923,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get brainSetupSubtitle =>
-      'As informações que você fornece ficam NO SEU DISPOSITIVO e formam seu Brain pessoal. Nada é enviado à nuvem — compartilhe o quanto quiser, tudo é opcional.';
+      'As informações que você fornece ficam NO SEU DISPOSITIVO e formam seu Brain pessoal. Elas não são anexadas automaticamente às solicitações de IA online — a IA opcional envia apenas o texto que você aprova a cada vez. Compartilhe o quanto quiser; tudo é opcional.';
 
   @override
   String get privacyHook3 =>
@@ -13600,7 +13600,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get brainSetupSubtitle =>
-      'As informações que você fornece ficam NO SEU DISPOSITIVO e formam seu Brain pessoal. Nada é enviado à nuvem — compartilhe o quanto quiser, tudo é opcional.';
+      'As informações que você fornece ficam NO SEU DISPOSITIVO e formam seu Brain pessoal. Elas não são anexadas automaticamente às solicitações de IA online — a IA opcional envia apenas o texto que você aprova a cada vez. Compartilhe o quanto quiser; tudo é opcional.';
 
   @override
   String get privacyHook3 =>

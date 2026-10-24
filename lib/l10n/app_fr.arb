@@ -410,7 +410,7 @@
   "brainSettingsCancel": "Annuler",
   "brainSetupTopBar": "Configuration du cerveau",
   "brainSetupTitle": "Initialiser votre cerveau",
-  "brainSetupSubtitle": "Les informations fournies restent SUR VOTRE APPAREIL et constituent votre cerveau personnel. Aucune n’est envoyée dans le cloud : partagez ce que vous souhaitez, tout est facultatif.",
+  "brainSetupSubtitle": "Les informations fournies restent SUR VOTRE APPAREIL et constituent votre cerveau personnel. Elles ne sont pas jointes automatiquement aux demandes d’IA en ligne : l’IA facultative n’envoie que le texte que vous approuvez à chaque fois. Partagez ce que vous souhaitez, tout est facultatif.",
   "privacyHook3": "L’IA en ligne facultative nécessite une connexion et votre accord sur le texte exact de chaque demande. L’écran d’accord indique le fournisseur et le modèle. Les saisies manuelles fonctionnent sans IA.",
   "brainSetupHealthSection": "🩺 PROFIL DE SANTÉ",
   "brainSetupHealthDesc": "Pour que le cerveau adapte prudemment ses suggestions : vos informations servent de contexte, et non de diagnostic.",

@@ -404,7 +404,7 @@
   "brainSettingsCancel": "İptal",
   "brainSetupTopBar": "Beyin Kurulumu",
   "brainSetupTitle": "Beynini tohumla",
-  "brainSetupSubtitle": "Verdiğin bilgiler CİHAZINDA kalır; sana özel beynini oluşturur. Hiçbiri buluta gönderilmez — istediğin kadarını paylaş, hepsi opsiyonel.",
+  "brainSetupSubtitle": "Verdiğin bilgiler CİHAZINDA kalır; sana özel beynini oluşturur. Online AI isteklerine otomatik olarak eklenmez — isteğe bağlı AI yalnız her seferinde onayladığın metni gönderir. İstediğin kadarını paylaş, hepsi opsiyonel.",
   "privacyHook3": "İsteğe bağlı online AI için bağlantı ve her istekte tam metin onayın gerekir. Onayda sağlayıcı ve model belirtilir. Manuel kayıtlar AI olmadan çalışır.",
   "brainSetupHealthSection": "🩺 SAĞLIK PROFİLİ",
   "brainSetupHealthDesc": "Beynin önerilerini güvenli tutması için — eklediklerin teşhis değil, yalnızca bağlamdır.",

@@ -1698,7 +1698,7 @@ abstract class AppLocalizations {
   /// No description provided for @brainSetupSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'The information you provide stays ON YOUR DEVICE and builds your personal brain. None of it is sent to the cloud — share as much as you like, it\'s all optional.'**
+  /// **'The information you provide stays ON YOUR DEVICE and builds your personal brain. It is not attached to online AI requests automatically — optional AI sends only the text you approve each time. Share as much as you like; it\'s all optional.'**
   String get brainSetupSubtitle;
 
   /// No description provided for @privacyHook3.

@@ -866,7 +866,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get brainSetupSubtitle =>
-      '你提供的信息保留在自己的设备上，用于构建个人大脑，不会发送到云端。你可以自行决定分享多少，所有项目均为可选项。';
+      '你提供的信息保留在自己的设备上，用于构建个人大脑，不会自动附加到在线 AI 请求中——可选 AI 每次只发送你确认的文本。你可以自行决定分享多少，所有项目均为可选项。';
 
   @override
   String get privacyHook3 =>
@@ -12952,7 +12952,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get brainSetupSubtitle =>
-      '你提供的信息保留在自己的设备上，用于构建个人大脑，不会发送到云端。你可以自行决定分享多少，所有项目均为可选项。';
+      '你提供的信息保留在自己的设备上，用于构建个人大脑，不会自动附加到在线 AI 请求中——可选 AI 每次只发送你确认的文本。你可以自行决定分享多少，所有项目均为可选项。';
 
   @override
   String get privacyHook3 =>

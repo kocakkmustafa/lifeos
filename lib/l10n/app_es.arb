@@ -410,7 +410,7 @@
   "brainSettingsCancel": "Cancelar",
   "brainSetupTopBar": "Configurar Cerebro",
   "brainSetupTitle": "Dale información a tu Cerebro",
-  "brainSetupSubtitle": "La información que proporcionas permanece EN TU DISPOSITIVO y forma tu Cerebro personal. Nada se envía a la nube: comparte lo que quieras, todo es opcional.",
+  "brainSetupSubtitle": "La información que proporcionas permanece EN TU DISPOSITIVO y forma tu Cerebro personal. No se adjunta automáticamente a las solicitudes de IA en línea: la IA opcional envía solo el texto que autorizas cada vez. Comparte lo que quieras; todo es opcional.",
   "privacyHook3": "La IA en línea opcional necesita conexión y tu autorización del texto exacto en cada solicitud. La autorización indica el proveedor y el modelo. Los registros manuales funcionan sin IA.",
   "brainSetupHealthSection": "🩺 PERFIL DE SALUD",
   "brainSetupHealthDesc": "Ayuda al Cerebro a ofrecer sugerencias seguras: lo que agregues es contexto, no un diagnóstico.",
