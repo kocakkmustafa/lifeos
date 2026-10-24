@@ -125,6 +125,11 @@ class HiveService {
   /// Initialised during [init] and passed to [_openAllBoxes].
   static HiveAesCipher? _cipher;
 
+  /// Test seam for [init]'s key read (host tests otherwise always get the
+  /// macOS debug key). Production leaves it null.
+  @visibleForTesting
+  static Future<HiveAesCipher> Function()? debugCipherProvider;
+
   /// v2 P0 (adversarial tur sonrası, 2026-07-28) — `'lifeos'` ANA KUTUSU
   /// HİÇBİR SÜRÜMDE AÇILMAMIŞTI.
   ///
@@ -226,7 +231,9 @@ class HiveService {
       // Doğrusu: anahtar alınamıyorsa şifreli depoya HİÇ dokunma; hatayı
       // yukarı taşı — BootScreen bunu yakalayıp kurtarma ekranı gösterir
       // (kullanıcı verisi diskte, şifreli ve BOZULMAMIŞ hâlde kalır).
-      _cipher = await HiveEncryptionService.getEncryptionCipher();
+      _cipher =
+          await (debugCipherProvider ??
+              HiveEncryptionService.getEncryptionCipher)();
 
       await _openV2Boxes();
       await _migrateUnencryptedBoxes(dir.path);
@@ -423,6 +430,10 @@ class HiveService {
       name,
       compactionStrategy: compactionStrategy,
       encryptionCipher: cipher,
+      // L-091/F2: with recovery on, a wrong key makes Hive truncate the
+      // encrypted box to zero bytes without throwing. Fail loudly instead;
+      // BootScreen turns the HiveError into the recovery screen.
+      crashRecovery: cipher == null,
     );
   }
 
@@ -438,6 +449,8 @@ class HiveService {
       name,
       compactionStrategy: compactionStrategy,
       encryptionCipher: cipher,
+      // Same wrong-key truncation guard as [_openMapBox].
+      crashRecovery: cipher == null,
     );
   }
 
