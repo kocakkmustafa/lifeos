@@ -217,47 +217,51 @@ class SettingsScreen extends ConsumerWidget {
             sub: l10n.settingsRowTemplateLibrarySub,
             onTap: () => context.push('/templates/library'),
           ),
-          _Row(
-            title: l10n.settingsRowSyncNowTitle,
-            sub: l10n.settingsRowSyncNowSub,
-            onTap: () async {
-              // Pro gate: multi-device cloud sync. Local-only storage is free.
-              if (!ref
-                  .read(premiumServiceProvider)
-                  .hasAccess(PremiumFeature.cloudSync)) {
-                await showPaywall(
-                  context,
-                  contextLabel: l10n.settingsRowSyncNowTitle,
-                );
-                return;
-              }
-              // v2 B3 (denetim 2026-07-29): eskiden sonuç ne olursa olsun
-              // "senkron başlatıldı" gösteriliyordu; gerçek hata yalnız
-              // tanılama dökümünde yaşıyordu. Sonuç artık gerçek durumdan
-              // okunur ve dürüstçe raporlanır.
-              final messenger = ScaffoldMessenger.of(context);
-              await SyncService.syncNow();
-              final meta = HiveService.readScopedMeta();
-              final failed = meta['syncStatus'] == 'error';
-              final err = (meta['lastSyncError'] as String?) ?? '';
-              if (context.mounted) {
-                messenger.showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      failed
-                          ? l10n.settingsSyncFailedSnack(
-                              err.length > 80
-                                  ? '${err.substring(0, 80)}…'
-                                  : err,
-                            )
-                          : l10n.settingsSyncDoneSnack,
+          // LOS-03 pre-fix: no UI can enable sync yet, so syncNow() returned
+          // early and the snack reported "Sync complete" for a sync that never
+          // ran. The row exists only while sync is actually enabled.
+          if (SyncService.isEnabled)
+            _Row(
+              title: l10n.settingsRowSyncNowTitle,
+              sub: l10n.settingsRowSyncNowSub,
+              onTap: () async {
+                // Pro gate: multi-device cloud sync. Local-only storage is free.
+                if (!ref
+                    .read(premiumServiceProvider)
+                    .hasAccess(PremiumFeature.cloudSync)) {
+                  await showPaywall(
+                    context,
+                    contextLabel: l10n.settingsRowSyncNowTitle,
+                  );
+                  return;
+                }
+                // v2 B3 (denetim 2026-07-29): eskiden sonuç ne olursa olsun
+                // "senkron başlatıldı" gösteriliyordu; gerçek hata yalnız
+                // tanılama dökümünde yaşıyordu. Sonuç artık gerçek durumdan
+                // okunur ve dürüstçe raporlanır.
+                final messenger = ScaffoldMessenger.of(context);
+                await SyncService.syncNow();
+                final meta = HiveService.readScopedMeta();
+                final failed = meta['syncStatus'] == 'error';
+                final err = (meta['lastSyncError'] as String?) ?? '';
+                if (context.mounted) {
+                  messenger.showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        failed
+                            ? l10n.settingsSyncFailedSnack(
+                                err.length > 80
+                                    ? '${err.substring(0, 80)}…'
+                                    : err,
+                              )
+                            : l10n.settingsSyncDoneSnack,
+                      ),
+                      duration: const Duration(seconds: 4),
                     ),
-                    duration: const Duration(seconds: 4),
-                  ),
-                );
-              }
-            },
-          ),
+                  );
+                }
+              },
+            ),
           _Row(
             title: l10n.settingsRowExportTitle,
             sub: l10n.settingsRowExportSub,
