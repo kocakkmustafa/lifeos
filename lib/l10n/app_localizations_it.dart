@@ -483,7 +483,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get yourDataHero =>
-      'Registrazione locale. Sincronizzazione cloud facoltativa.';
+      'Registrazione locale. Le voci manuali funzionano offline.';
 
   @override
   String get yourDataWhereTitle => 'DOVE SONO CONSERVATI';
@@ -7483,7 +7483,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get onb2HeroQuote =>
-      'Registrazione locale. Sincronizzazione cloud facoltativa.';
+      'Registrazione locale. Le voci manuali funzionano offline.';
 
   @override
   String get onb2Proof1T => 'Dati locali';
@@ -7815,9 +7815,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get pw2RowAnalytics => 'Analisi avanzate';
-
-  @override
-  String get pw2RowSync => 'Sincronizzazione dei tracker tra dispositivi';
 
   @override
   String get pw2RowExport => 'Esportazione dei dati';

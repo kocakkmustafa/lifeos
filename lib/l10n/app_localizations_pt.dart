@@ -482,7 +482,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get yourDataHero =>
-      'Registros locais. Sincronização na nuvem opcional.';
+      'Registros locais. Entradas manuais funcionam offline.';
 
   @override
   String get yourDataWhereTitle => 'ONDE FICAM';
@@ -7457,7 +7457,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get onb2HeroQuote =>
-      'Registros locais. Sincronização na nuvem opcional.';
+      'Registros locais. Entradas manuais funcionam offline.';
 
   @override
   String get onb2Proof1T => 'Registros locais';
@@ -7788,9 +7788,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get pw2RowAnalytics => 'Análises avançadas';
-
-  @override
-  String get pw2RowSync => 'Sincronização de rastreadores entre dispositivos';
 
   @override
   String get pw2RowExport => 'Exportação de dados';
@@ -13159,7 +13156,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get yourDataHero =>
-      'Registros locais. Sincronização na nuvem opcional.';
+      'Registros locais. Entradas manuais funcionam offline.';
 
   @override
   String get yourDataWhereTitle => 'ONDE FICAM';
@@ -20134,7 +20131,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get onb2HeroQuote =>
-      'Registros locais. Sincronização na nuvem opcional.';
+      'Registros locais. Entradas manuais funcionam offline.';
 
   @override
   String get onb2Proof1T => 'Registros locais';
@@ -20465,9 +20462,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get pw2RowAnalytics => 'Análises avançadas';
-
-  @override
-  String get pw2RowSync => 'Sincronização de rastreadores entre dispositivos';
 
   @override
   String get pw2RowExport => 'Exportação de dados';

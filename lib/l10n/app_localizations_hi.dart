@@ -480,7 +480,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get yourDataHero =>
-      'डिवाइस पर रिकॉर्ड दर्ज करना। वैकल्पिक क्लाउड सिंक।';
+      'डिवाइस पर रिकॉर्ड दर्ज करना। मैन्युअल एंट्री ऑफ़लाइन भी काम करती है।';
 
   @override
   String get yourDataWhereTitle => 'यह कहाँ रहता है';
@@ -7418,7 +7418,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get onb2HeroQuote =>
-      'डिवाइस पर रिकॉर्ड दर्ज करना। वैकल्पिक क्लाउड सिंक।';
+      'डिवाइस पर रिकॉर्ड दर्ज करना। मैन्युअल एंट्री ऑफ़लाइन भी काम करती है।';
 
   @override
   String get onb2Proof1T => 'स्थानीय रिकॉर्ड';
@@ -7747,9 +7747,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get pw2RowAnalytics => 'उन्नत विश्लेषण';
-
-  @override
-  String get pw2RowSync => 'अलग-अलग डिवाइस पर ट्रैकर सिंक';
 
   @override
   String get pw2RowExport => 'डेटा एक्सपोर्ट';

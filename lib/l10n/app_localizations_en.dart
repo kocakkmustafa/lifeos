@@ -478,7 +478,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get yourDataTitle => 'Your Data';
 
   @override
-  String get yourDataHero => 'Local logging. Optional cloud sync.';
+  String get yourDataHero => 'Local logging. Manual entries work offline.';
 
   @override
   String get yourDataWhereTitle => 'WHERE IT LIVES';
@@ -7395,7 +7395,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onb2HeroTitleNoAi => 'Your whole life, in one place.';
 
   @override
-  String get onb2HeroQuote => 'Local logging. Optional cloud sync.';
+  String get onb2HeroQuote => 'Local logging. Manual entries work offline.';
 
   @override
   String get onb2Proof1T => 'Local records';
@@ -7723,9 +7723,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pw2RowAnalytics => 'Advanced analytics';
-
-  @override
-  String get pw2RowSync => 'Tracker sync across devices';
 
   @override
   String get pw2RowExport => 'Data export';

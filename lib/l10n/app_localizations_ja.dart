@@ -450,7 +450,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get yourDataTitle => 'あなたのデータ';
 
   @override
-  String get yourDataHero => '端末に記録。クラウド同期は任意。';
+  String get yourDataHero => '端末に記録。手動入力はオフラインでも使えます。';
 
   @override
   String get yourDataWhereTitle => 'データの保存先';
@@ -7215,7 +7215,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onb2HeroTitleNoAi => '暮らしのすべてを、ひとつの場所に。';
 
   @override
-  String get onb2HeroQuote => '端末に記録。クラウド同期は任意。';
+  String get onb2HeroQuote => '端末に記録。手動入力はオフラインでも使えます。';
 
   @override
   String get onb2Proof1T => '端末内の記録';
@@ -7527,9 +7527,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pw2RowAnalytics => '高度な分析';
-
-  @override
-  String get pw2RowSync => '端末間のトラッカー同期';
 
   @override
   String get pw2RowExport => 'データの書き出し';

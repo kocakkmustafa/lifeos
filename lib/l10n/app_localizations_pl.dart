@@ -477,8 +477,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get yourDataTitle => 'Twoje dane';
 
   @override
-  String get yourDataHero =>
-      'Zapisy lokalne. Opcjonalna synchronizacja w chmurze.';
+  String get yourDataHero => 'Zapisy lokalne. Ręczne wpisy działają offline.';
 
   @override
   String get yourDataWhereTitle => 'GDZIE SĄ PRZECHOWYWANE';
@@ -7442,8 +7441,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get onb2HeroTitleNoAi => 'Całe Twoje życie w jednym miejscu.';
 
   @override
-  String get onb2HeroQuote =>
-      'Zapisy lokalne. Opcjonalna synchronizacja w chmurze.';
+  String get onb2HeroQuote => 'Zapisy lokalne. Ręczne wpisy działają offline.';
 
   @override
   String get onb2Proof1T => 'Zapisy lokalne';
@@ -7774,10 +7772,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get pw2RowAnalytics => 'Zaawansowane analizy';
-
-  @override
-  String get pw2RowSync =>
-      'Synchronizacja modułów śledzenia między urządzeniami';
 
   @override
   String get pw2RowExport => 'Eksport danych';

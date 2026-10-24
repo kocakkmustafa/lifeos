@@ -442,7 +442,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get yourDataTitle => '你的数据';
 
   @override
-  String get yourDataHero => '本地记录，可选云端同步。';
+  String get yourDataHero => '本地记录，手动记录可离线使用。';
 
   @override
   String get yourDataWhereTitle => '数据存储位置';
@@ -7148,7 +7148,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onb2HeroTitleNoAi => '你的整个生活，尽在一处。';
 
   @override
-  String get onb2HeroQuote => '本地记录，可选云端同步。';
+  String get onb2HeroQuote => '本地记录，手动记录可离线使用。';
 
   @override
   String get onb2Proof1T => '本地记录';
@@ -7456,9 +7456,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pw2RowAnalytics => '高级分析';
-
-  @override
-  String get pw2RowSync => '跨设备同步追踪器';
 
   @override
   String get pw2RowExport => '数据导出';
@@ -12528,7 +12525,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get yourDataTitle => '你的数据';
 
   @override
-  String get yourDataHero => '本地记录，可选云端同步。';
+  String get yourDataHero => '本地记录，手动记录可离线使用。';
 
   @override
   String get yourDataWhereTitle => '数据存储位置';
@@ -19234,7 +19231,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get onb2HeroTitleNoAi => '你的整个生活，尽在一处。';
 
   @override
-  String get onb2HeroQuote => '本地记录，可选云端同步。';
+  String get onb2HeroQuote => '本地记录，手动记录可离线使用。';
 
   @override
   String get onb2Proof1T => '本地记录';
@@ -19542,9 +19539,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get pw2RowAnalytics => '高级分析';
-
-  @override
-  String get pw2RowSync => '跨设备同步追踪器';
 
   @override
   String get pw2RowExport => '数据导出';

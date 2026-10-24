@@ -585,7 +585,6 @@ class _ComparisonTable extends StatelessWidget {
       (l10n.pw2RowMonthly, _dash, _check),
       if (aiAvailable) (l10n.pw2RowVoiceZ, _dash, _check),
       (l10n.pw2RowAnalytics, _dash, _check),
-      (l10n.pw2RowSync, _dash, _check),
       (l10n.pw2RowExport, _dash, _check),
     ];
 

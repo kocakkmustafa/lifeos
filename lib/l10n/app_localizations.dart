@@ -924,7 +924,7 @@ abstract class AppLocalizations {
   /// No description provided for @yourDataHero.
   ///
   /// In en, this message translates to:
-  /// **'Local logging. Optional cloud sync.'**
+  /// **'Local logging. Manual entries work offline.'**
   String get yourDataHero;
 
   /// No description provided for @yourDataWhereTitle.
@@ -13468,7 +13468,7 @@ abstract class AppLocalizations {
   /// No description provided for @onb2HeroQuote.
   ///
   /// In en, this message translates to:
-  /// **'Local logging. Optional cloud sync.'**
+  /// **'Local logging. Manual entries work offline.'**
   String get onb2HeroQuote;
 
   /// No description provided for @onb2Proof1T.
@@ -14082,12 +14082,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Advanced analytics'**
   String get pw2RowAnalytics;
-
-  /// No description provided for @pw2RowSync.
-  ///
-  /// In en, this message translates to:
-  /// **'Tracker sync across devices'**
-  String get pw2RowSync;
 
   /// No description provided for @pw2RowExport.
   ///

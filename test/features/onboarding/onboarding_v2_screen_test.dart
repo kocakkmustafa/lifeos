@@ -103,7 +103,7 @@ void main() {
     // Local logging and optional sync are distinct; no universal no-network
     // or all-stores cipher promise appears in the onboarding proof rows.
     expect(
-      find.text('"Yerel kayıt. İsteğe bağlı bulut senkronu."'),
+      find.text('"Yerel kayıt. Elle girişler çevrimdışı çalışır."'),
       findsOneWidget,
     );
     // 3 gizlilik kanıtı

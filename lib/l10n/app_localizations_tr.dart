@@ -480,7 +480,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get yourDataTitle => 'Verileriniz';
 
   @override
-  String get yourDataHero => 'Yerel kayıt. İsteğe bağlı bulut senkronu.';
+  String get yourDataHero => 'Yerel kayıt. Elle girişler çevrimdışı çalışır.';
 
   @override
   String get yourDataWhereTitle => 'NEREDE DURUYOR';
@@ -7372,7 +7372,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get onb2HeroTitleNoAi => 'Hayatının tamamı, tek bir yerde.';
 
   @override
-  String get onb2HeroQuote => 'Yerel kayıt. İsteğe bağlı bulut senkronu.';
+  String get onb2HeroQuote => 'Yerel kayıt. Elle girişler çevrimdışı çalışır.';
 
   @override
   String get onb2Proof1T => 'Yerel kayıtlar';
@@ -7701,9 +7701,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get pw2RowAnalytics => 'Gelişmiş analitik';
-
-  @override
-  String get pw2RowSync => 'Cihazlar arası izleyici senkronu';
 
   @override
   String get pw2RowExport => 'Veri dışa aktarımı';

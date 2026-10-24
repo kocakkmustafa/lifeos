@@ -471,7 +471,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get yourDataTitle => 'بياناتك';
 
   @override
-  String get yourDataHero => 'تسجيل محلي. مزامنة سحابية اختيارية.';
+  String get yourDataHero => 'تسجيل محلي. الإدخالات اليدوية تعمل دون اتصال.';
 
   @override
   String get yourDataWhereTitle => 'مكان الحفظ';
@@ -7386,7 +7386,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onb2HeroTitleNoAi => 'حياتك كلها في مكان واحد.';
 
   @override
-  String get onb2HeroQuote => 'تسجيل محلي. مزامنة سحابية اختيارية.';
+  String get onb2HeroQuote => 'تسجيل محلي. الإدخالات اليدوية تعمل دون اتصال.';
 
   @override
   String get onb2Proof1T => 'سجلات محلية';
@@ -7713,9 +7713,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pw2RowAnalytics => 'تحليلات متقدمة';
-
-  @override
-  String get pw2RowSync => 'مزامنة المتتبّعات بين الأجهزة';
 
   @override
   String get pw2RowExport => 'تصدير البيانات';

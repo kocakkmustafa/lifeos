@@ -482,7 +482,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get yourDataHero =>
-      'Lokal erfassen. Optional mit der Cloud synchronisieren.';
+      'Lokal erfassen. Manuelle Einträge funktionieren offline.';
 
   @override
   String get yourDataWhereTitle => 'WO DEINE DATEN LIEGEN';
@@ -7461,7 +7461,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get onb2HeroQuote =>
-      'Lokal erfassen. Optional mit der Cloud synchronisieren.';
+      'Lokal erfassen. Manuelle Einträge funktionieren offline.';
 
   @override
   String get onb2Proof1T => 'Lokale Aufzeichnungen';
@@ -7794,9 +7794,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pw2RowAnalytics => 'Erweiterte Auswertungen';
-
-  @override
-  String get pw2RowSync => 'Tracker-Synchronisierung zwischen Geräten';
 
   @override
   String get pw2RowExport => 'Datenexport';

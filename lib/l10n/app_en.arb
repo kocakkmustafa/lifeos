@@ -222,7 +222,7 @@
   "settingsRowYourDataTitle": "About your data",
   "settingsRowYourDataSub": "Where it lives, what the AI sees, what syncs",
   "yourDataTitle": "Your Data",
-  "yourDataHero": "Local logging. Optional cloud sync.",
+  "yourDataHero": "Local logging. Manual entries work offline.",
   "yourDataWhereTitle": "WHERE IT LIVES",
   "yourDataWhereBody": "LifeOS keeps records on this device. If you enable cloud sync, supported tracker records are also sent to your account. Storage protection depends on the platform and storage type.",
   "yourDataAiTitle": "WHAT THE AI SEES",
@@ -3248,7 +3248,7 @@
   "@onb2HeroTitleNoAi": {
     "description": "Shown instead of onb2HeroTitle while online AI is not available (no AI promise)."
   },
-  "onb2HeroQuote": "Local logging. Optional cloud sync.",
+  "onb2HeroQuote": "Local logging. Manual entries work offline.",
   "onb2Proof1T": "Local records",
   "onb2Proof1D": "Keep daily records on your device. Cloud sync is optional.",
   "onb2Proof2T": "No account",
@@ -3354,7 +3354,6 @@
   "pw2RowMonthly": "Monthly digest",
   "pw2RowVoiceZ": "Voice Z-Report",
   "pw2RowAnalytics": "Advanced analytics",
-  "pw2RowSync": "Tracker sync across devices",
   "pw2RowExport": "Data export",
   "pw2TrialTitle": "14-day trial · what happens when",
   "pw2TrialNoSurprise": "No surprises. Dates are clear.",

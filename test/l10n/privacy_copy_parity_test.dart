@@ -7,8 +7,8 @@ void main() {
   final tr = AppLocalizationsTr();
 
   test('privacy hero describes optional sync, not universal no-network', () {
-    expect(en.yourDataHero, 'Local logging. Optional cloud sync.');
-    expect(tr.yourDataHero, 'Yerel kayıt. İsteğe bağlı bulut senkronu.');
+    expect(en.yourDataHero, 'Local logging. Manual entries work offline.');
+    expect(tr.yourDataHero, 'Yerel kayıt. Elle girişler çevrimdışı çalışır.');
     expect(en.yourDataWhereBody, contains('supported tracker records'));
     expect(tr.yourDataWhereBody, contains('desteklenen takip kayıtları'));
     expect(en.yourDataSyncBody, contains('not a complete backup'));

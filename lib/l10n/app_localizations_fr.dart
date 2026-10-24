@@ -484,7 +484,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get yourDataHero =>
-      'Saisie locale. Synchronisation cloud facultative.';
+      'Saisie locale. Les saisies manuelles fonctionnent hors ligne.';
 
   @override
   String get yourDataWhereTitle => 'OÙ ELLES RÉSIDENT';
@@ -7490,7 +7490,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get onb2HeroQuote =>
-      'Saisie locale. Synchronisation cloud facultative.';
+      'Saisie locale. Les saisies manuelles fonctionnent hors ligne.';
 
   @override
   String get onb2Proof1T => 'Données locales';
@@ -7823,9 +7823,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pw2RowAnalytics => 'Analyses avancées';
-
-  @override
-  String get pw2RowSync => 'Synchronisation des suivis entre appareils';
 
   @override
   String get pw2RowExport => 'Exportation des données';

@@ -483,7 +483,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get yourDataHero =>
-      'Registro local. Sincronización en la nube opcional.';
+      'Registro local. Las entradas manuales funcionan sin conexión.';
 
   @override
   String get yourDataWhereTitle => 'DÓNDE SE GUARDAN';
@@ -7470,7 +7470,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onb2HeroQuote =>
-      'Registro local. Sincronización en la nube opcional.';
+      'Registro local. Las entradas manuales funcionan sin conexión.';
 
   @override
   String get onb2Proof1T => 'Registros locales';
@@ -7800,9 +7800,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get pw2RowAnalytics => 'Análisis avanzados';
-
-  @override
-  String get pw2RowSync => 'Sincronización de seguimientos entre dispositivos';
 
   @override
   String get pw2RowExport => 'Exportación de datos';
@@ -13176,7 +13173,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get yourDataHero =>
-      'Registro local. Sincronización en la nube opcional.';
+      'Registro local. Las entradas manuales funcionan sin conexión.';
 
   @override
   String get yourDataWhereTitle => 'DÓNDE SE GUARDAN';
@@ -20163,7 +20160,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get onb2HeroQuote =>
-      'Registro local. Sincronización en la nube opcional.';
+      'Registro local. Las entradas manuales funcionan sin conexión.';
 
   @override
   String get onb2Proof1T => 'Registros locales';
@@ -20493,9 +20490,6 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get pw2RowAnalytics => 'Análisis avanzados';
-
-  @override
-  String get pw2RowSync => 'Sincronización de seguimientos entre dispositivos';
 
   @override
   String get pw2RowExport => 'Exportación de datos';

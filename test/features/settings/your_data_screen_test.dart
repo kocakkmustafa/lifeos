@@ -29,7 +29,7 @@ void main() {
 
     // Hero — onboarding vaadiyle aynı cümle (tek ağız).
     expect(
-      find.text('Yerel kayıt. İsteğe bağlı bulut senkronu.'),
+      find.text('Yerel kayıt. Elle girişler çevrimdışı çalışır.'),
       findsOneWidget,
     );
     // 4 bölüm başlığı.

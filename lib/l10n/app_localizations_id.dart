@@ -478,7 +478,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get yourDataTitle => 'Data Anda';
 
   @override
-  String get yourDataHero => 'Pencatatan lokal. Sinkronisasi cloud opsional.';
+  String get yourDataHero =>
+      'Pencatatan lokal. Entri manual berfungsi secara offline.';
 
   @override
   String get yourDataWhereTitle => 'TEMPAT PENYIMPANAN';
@@ -7426,7 +7427,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get onb2HeroTitleNoAi => 'Seluruh hidup Anda, di satu tempat.';
 
   @override
-  String get onb2HeroQuote => 'Pencatatan lokal. Sinkronisasi cloud opsional.';
+  String get onb2HeroQuote =>
+      'Pencatatan lokal. Entri manual berfungsi secara offline.';
 
   @override
   String get onb2Proof1T => 'Catatan lokal';
@@ -7758,9 +7760,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get pw2RowAnalytics => 'Analitik lanjutan';
-
-  @override
-  String get pw2RowSync => 'Sinkronisasi pelacak antarperangkat';
 
   @override
   String get pw2RowExport => 'Ekspor data';

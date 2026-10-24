@@ -452,7 +452,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get yourDataTitle => '내 데이터';
 
   @override
-  String get yourDataHero => '기기에 기록. 클라우드 동기화는 선택.';
+  String get yourDataHero => '기기에 기록. 수동 입력은 오프라인에서도 작동합니다.';
 
   @override
   String get yourDataWhereTitle => '데이터 저장 위치';
@@ -7228,7 +7228,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onb2HeroTitleNoAi => '삶의 모든 것을 한곳에.';
 
   @override
-  String get onb2HeroQuote => '기기에 기록. 클라우드 동기화는 선택.';
+  String get onb2HeroQuote => '기기에 기록. 수동 입력은 오프라인에서도 작동합니다.';
 
   @override
   String get onb2Proof1T => '기기 내 기록';
@@ -7543,9 +7543,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get pw2RowAnalytics => '고급 분석';
-
-  @override
-  String get pw2RowSync => '기기 간 트래커 동기화';
 
   @override
   String get pw2RowExport => '데이터 내보내기';
