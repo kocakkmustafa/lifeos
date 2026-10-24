@@ -24,8 +24,9 @@ class _Paths extends PathProviderPlatform {
   @override
   Future<String?> getApplicationSupportPath() async {
     calls++;
-    if (fail)
+    if (fail) {
       throw const FileSystemException('fixture: support dir unavailable');
+    }
     return support;
   }
 }
@@ -85,11 +86,11 @@ void main() {
               throw StateError('database must not open after storage failure');
             }),
           ],
-          child: MaterialApp(
-            locale: const Locale('en'),
+          child: const MaterialApp(
+            locale: Locale('en'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            home: const BootScreen(child: Text('boot-complete')),
+            home: BootScreen(child: Text('boot-complete')),
           ),
         ),
       ),
