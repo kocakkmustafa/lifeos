@@ -25,8 +25,8 @@ BEGIN
         AND (a.attidentity<>'' OR pg_get_expr(d.adbin,d.adrelid) ~* 'nextval')) THEN
       RAISE EXCEPTION 'sequence-backed target needs separate contract: %',t;
     END IF;
-    -- Cutover changes DML defaults. Residual TRUNCATE/REFERENCES/TRIGGER
-    -- privileges are recorded separately, not silently treated as removed.
+    -- Cutover changes DML defaults; TRUNCATE/REFERENCES/TRIGGER are checked
+    -- for the client roles on every public relation further below.
     FOREACH r IN ARRAY ARRAY['anon','authenticated','service_role'] LOOP
       FOREACH p IN ARRAY ARRAY['SELECT','INSERT','UPDATE','DELETE'] LOOP
         expected := (r='authenticated' AND t IN ('trackers','tracker_entries') AND p IN ('SELECT','INSERT','UPDATE','DELETE'))
@@ -70,6 +70,26 @@ BEGIN
       END IF;
     END LOOP;
   END LOOP;
+  -- RLS cannot restrain these table-level privileges; derived from pg_class so
+  -- a relation this file never names is covered too.
+  FOR c IN SELECT oid, relname FROM pg_class
+    WHERE relnamespace='public'::regnamespace AND relkind IN ('r','v','m','p','f') LOOP
+    FOREACH r IN ARRAY ARRAY['anon','authenticated'] LOOP
+      FOREACH p IN ARRAY ARRAY['TRUNCATE','REFERENCES','TRIGGER']
+        || CASE WHEN current_setting('server_version_num')::int>=170000 THEN ARRAY['MAINTAIN'] ELSE ARRAY[]::text[] END LOOP
+        IF has_table_privilege(r,c.oid,p) THEN
+          RAISE EXCEPTION 'client role holds table-level privilege %.% %',r,c.relname,p;
+        END IF;
+      END LOOP;
+    END LOOP;
+  END LOOP;
+  -- Future tables must not receive them either (the cutover leaves them in).
+  IF EXISTS (SELECT 1 FROM pg_default_acl d, LATERAL aclexplode(d.defaclacl) a
+    WHERE d.defaclrole='postgres'::regrole AND d.defaclnamespace='public'::regnamespace
+      AND d.defaclobjtype='r' AND a.grantee IN ('anon'::regrole,'authenticated'::regrole)
+      AND a.privilege_type IN ('TRUNCATE','REFERENCES','TRIGGER','MAINTAIN')) THEN
+    RAISE EXCEPTION 'postgres default ACL still grants client roles TRUNCATE/REFERENCES/TRIGGER/MAINTAIN on new tables';
+  END IF;
   IF has_function_privilege('anon','public.consume_household_invitation(text)','EXECUTE')
     OR has_function_privilege('anon','public.erase_tracker_records(uuid[],uuid[],uuid[])','EXECUTE')
     OR NOT has_function_privilege('authenticated','public.consume_household_invitation(text)','EXECUTE')
@@ -78,7 +98,7 @@ BEGIN
   END IF;
 END
 $catalog$;
-\echo 'PASS SQL catalog: exact per-role table/column privileges, RLS, independent view/RPC boundaries'
+\echo 'PASS SQL catalog: exact per-role table/column privileges, no client TRUNCATE/REFERENCES/TRIGGER, RLS, independent view/RPC boundaries'
 
 INSERT INTO auth.users(id) VALUES
  ('91100000-0000-0000-0000-000000000001'),('91100000-0000-0000-0000-000000000002');
