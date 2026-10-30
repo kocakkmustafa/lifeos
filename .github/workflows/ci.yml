@@ -7,10 +7,15 @@ name: CI
 #
 # Manual trigger: GitHub Actions tab → CI → "Run workflow" (workflow_dispatch).
 # Full build: tag a release like `v1.5.1` → all platforms build.
+#
+# Each commit runs once: PRs (into develop/main) via `pull_request`; `push` only
+# for main and release tags. A `push: develop` trigger would re-run the exact
+# commit its PR already tested. The Android release smoke (AAB + 16 KiB ELF
+# gate) runs on main pushes, `v*` tags and manual dispatch — not on PRs.
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main]
     tags: ['v*']
   pull_request:
     branches: [main, develop]
@@ -86,7 +91,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     needs: analyze_test
-    # The 16 KiB ELF gate is source acceptance, so PRs must build the AAB too.
+    # The 16 KiB ELF gate is source acceptance. To save Actions minutes it runs
+    # on main pushes, `v*` tags and manual dispatch instead of on every PR; run
+    # the workflow manually (workflow_dispatch) on a PR branch when a change
+    # touches native/Android packaging.
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')))
     steps:
       - uses: actions/checkout@v7
       - name: Free disk space
