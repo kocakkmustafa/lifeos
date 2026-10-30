@@ -120,7 +120,7 @@ void registerAiJournalGatewayTests({
                 'policyVersion': '30000000-0000-4000-8000-000000000001',
                 'provider': 'synthetic',
                 'model': 'fixture',
-                'consentVersion': 'ai-text-v1',
+                'consentVersion': 'ai-text-v2',
                 'dailyRequests': 2,
                 'maxInputBytes': 1000,
               })
@@ -183,7 +183,7 @@ void registerAiJournalGatewayTests({
         reason: 'gateway=${gateway.failure}',
       );
       expect(posts, 0);
-      expect(find.textContaining('synthetic (fixture)'), findsOneWidget);
+      expect(find.textContaining('synthetic, model fixture'), findsOneWidget);
       if (onEvidence != null) await onEvidence(tester, 'consent_$scenario');
       await tester.tap(
         find.text(consent ? labels.aiShareSend : labels.brainSettingsCancel),

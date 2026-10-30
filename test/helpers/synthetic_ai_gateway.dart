@@ -23,7 +23,7 @@ AiGatewayClient syntheticAiGateway({
           'policyVersion': '30000000-0000-4000-8000-000000000001',
           'provider': 'synthetic',
           'model': 'fixture',
-          'consentVersion': 'ai-text-v1',
+          'consentVersion': 'ai-text-v2',
           'dailyRequests': 20,
           'maxInputBytes': 1000,
         }),

@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -774,7 +775,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get brainSettingsDisclaimerPlain =>
-      'Brainはこの端末内に保存されます。提案は情報提供のみを目的とし、医療や投資の助言ではありません。';
+      'Brainはこの端末内に保存されます。オンラインAIが受け取るのは、リクエストごとにあなたが承認したテキストだけです。提案は情報提供のみを目的とし、医療や投資の助言ではありません。';
 
   @override
   String get brainSettingsDisclaimer =>
@@ -1004,7 +1005,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get brainZReportSubtitle =>
-      '夜に、その日を数文で振り返りましょう。Brainはあなたのデータだけから学び、情報は端末内に保存されます。';
+      '夜に、その日を数文で振り返りましょう。Brainはあなたのデータだけから学び、データは端末内に保存されます。オンラインAIで処理する場合は、あなたが承認したテキストだけが送信されます。';
 
   @override
   String get brainZReportVoiceSection => '🎙 音声レポート';
@@ -8356,7 +8357,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get healthConnectPrivacyNote =>
-      'ヘルスデータは端末内に保存され、クラウド同期の前に暗号化されます。健康データを第三者と共有することはありません。';
+      'ヘルスデータは端末内に保存され、クラウド同期の前に暗号化されます。健康データを第三者と共有することはありません。唯一の例外はオンラインAIを利用する場合で、リクエストごとにあなたが承認したテキストだけがAIの提供元に送信されます。';
 
   @override
   String get healthConnectMetricSteps => '歩数';
@@ -12018,7 +12019,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get aiGatewayDescription =>
-      'オンラインAIでは、テキストごとに個別の承認が必要です。一日の上限と利用可否はサーバーで管理されます。手動の記録はAIなしで利用できます。現在、オンラインAIは利用できません。';
+      'オンラインAIでは、テキストごとに個別の承認が必要です。AIの提供元に送信されるのは、あなたが承認したテキストだけです。AIを使わなければ何も共有されません。一日の上限と利用可否はサーバーで管理されます。手動の記録はAIなしで利用できます。';
+
+  @override
+  String get aiGatewayStatusAvailable => 'オンラインAIを利用できます。';
+
+  @override
+  String get aiGatewayStatusUnavailable => '現在、オンラインAIは利用できません。';
 
   @override
   String get aiGatewayUnavailable =>
@@ -12032,11 +12039,21 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String aiShareBody(String provider, String model, int limit) {
-    return 'このテキストはLifeOSを経由し、$provider（$model）に送信されます。ほかの保存済み記録、音声、写真は添付されません。一日の上限はAIリクエスト$limit回です。クラウド同期は別の選択です。送信前に下のテキストを確認してください。';
+    return 'このテキストは、確認できる記録に変換するため、または質問に答えるため、LifeOSのサーバーを経由して$provider（モデル：$model）に送信されます。テキストには、あなたが書いた健康情報やその他の機微な個人情報が含まれる場合があり、米国に移転されて処理されます。ほかの記録、音声、写真は添付されません。LifeOSはテキストとAIの回答を自社サーバーに保存しません。Anthropicは自社の商用規約に従ってこれらを保持します。Anthropicの商用規約によれば、これらはモデルのトレーニングに使用されません。送信後にテキストを取り消すことはできません。一日の上限はAIリクエスト$limit回です。下のテキストを確認してください。';
   }
 
   @override
-  String get aiShareSend => 'このテキストを送信';
+  String get aiShareSend => '同意して送信';
+
+  @override
+  String get aiShareConsentLabel =>
+      'このリクエストのために、含まれる健康情報も含め、このテキストが米国でAnthropicにより処理されることに明示的に同意します。';
+
+  @override
+  String get aiSharePrivacyLink => 'プライバシーポリシー';
+
+  @override
+  String get aiShareProviderAnthropic => 'Anthropic, PBC（米国）';
 
   @override
   String get aiAnswerQuestionOnly => '質問の内容だけをもとにしています。保存済みの履歴は共有されていません。';

@@ -1,7 +1,7 @@
 // No provider SDK, prompt logging, retry, tool execution or background work.
 // Production and synthetic HTTP tests share this exact request boundary.
 export type Task = "journal_extract" | "metrics_extract" | "ask";
-export const CONSENT_VERSION = "ai-text-v1";
+export const CONSENT_VERSION = "ai-text-v2";
 export type Caller = { userId: string; sessionId: string };
 export type Policy = {
   version: string;

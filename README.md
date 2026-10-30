@@ -172,6 +172,10 @@ Any unset key is gracefully degraded:
 - No `GEMINI_API_KEY` → on-device `OfflineParseService` parses entries.
 - No `SUPABASE_URL` → cloud sync stays off, app is fully offline.
 - No `SENTRY_DSN` → crash reporting is disabled (CI / local dev friendly).
+- No `ENABLE_AI_GATEWAY=true` → online AI is compiled out and every AI entry
+  point stays hidden. Store builds that ship online AI must pass
+  `--dart-define=ENABLE_AI_GATEWAY=true` (or `"ENABLE_AI_GATEWAY": "true"` in
+  the `--dart-define-from-file` JSON). See `docs/AI_GATEWAY.md`.
 
 ### E2E mode
 

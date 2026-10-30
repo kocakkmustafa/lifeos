@@ -125,6 +125,9 @@ Deno.test("auth, policy, provider and quota outages fail before provider dispatc
     );
   }
 });
+Deno.test("consent version is v2", () => {
+  assert(CONSENT_VERSION === "ai-text-v2");
+});
 Deno.test("client cannot choose user/model/budget/media/context; missing consent denied", async () => {
   for (
     const patch of [
@@ -135,6 +138,8 @@ Deno.test("client cannot choose user/model/budget/media/context; missing consent
       { image: "base64" },
       { task: "embed" },
       { consentVersion: undefined },
+      // Consent copy v2 (1.6.1(29)): a v1-approved client is never admitted.
+      { consentVersion: "ai-text-v1" },
       { text: "é".repeat(51) },
       { text: "" },
     ]

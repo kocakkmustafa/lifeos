@@ -1506,7 +1506,7 @@ abstract class AppLocalizations {
   /// No description provided for @brainSettingsDisclaimerPlain.
   ///
   /// In en, this message translates to:
-  /// **'Your brain stays on this device. Suggestions are informational; they are not medical or investment advice.'**
+  /// **'Your brain stays on this device; online AI receives only the text you approve for each request. Suggestions are informational; they are not medical or investment advice.'**
   String get brainSettingsDisclaimerPlain;
 
   /// No description provided for @brainSettingsDisclaimer.
@@ -1914,7 +1914,7 @@ abstract class AppLocalizations {
   /// No description provided for @brainZReportSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'In the evening, describe your day in a few sentences — the brain learns only from YOUR data, staying private on your device.'**
+  /// **'In the evening, describe your day in a few sentences — the brain learns only from YOUR data, kept on your device. If you use online AI to process it, only the text you approve is sent.'**
   String get brainZReportSubtitle;
 
   /// No description provided for @brainZReportVoiceSection.
@@ -15526,7 +15526,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthConnectPrivacyNote.
   ///
   /// In en, this message translates to:
-  /// **'Your health data is stored locally on your device and encrypted before any cloud sync. We never share your health data with third parties.'**
+  /// **'Your health data is stored locally on your device and encrypted before any cloud sync. We don\'t share your health data with third parties. The only exception is online AI, if you choose to use it: only the text you approve for each request is sent to the AI provider.'**
   String get healthConnectPrivacyNote;
 
   /// No description provided for @healthConnectMetricSteps.
@@ -22180,8 +22180,20 @@ abstract class AppLocalizations {
   /// No description provided for @aiGatewayDescription.
   ///
   /// In en, this message translates to:
-  /// **'Online AI uses a separate approval for each text. The server controls daily limits and availability. Manual logging works without AI. Online AI is currently unavailable.'**
+  /// **'Online AI uses a separate approval for each text. Only the text you approve is sent to the AI provider; nothing is shared if you don\'t use AI. The server controls daily limits and availability. Manual logging works without AI.'**
   String get aiGatewayDescription;
+
+  /// No description provided for @aiGatewayStatusAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Online AI is available.'**
+  String get aiGatewayStatusAvailable;
+
+  /// No description provided for @aiGatewayStatusUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Online AI is currently unavailable.'**
+  String get aiGatewayStatusUnavailable;
 
   /// No description provided for @aiGatewayUnavailable.
   ///
@@ -22204,14 +22216,32 @@ abstract class AppLocalizations {
   /// No description provided for @aiShareBody.
   ///
   /// In en, this message translates to:
-  /// **'This text will be sent through LifeOS to {provider} ({model}). No other stored records, audio or photos will be added. Daily limit: {limit} AI requests. Cloud sync is a separate choice. Review the text below before sending.'**
+  /// **'LifeOS will send this text through its server to {provider}, model {model}, to turn it into entries you can review or to answer your question. The text may include health or other sensitive personal information you wrote, and it will be transferred to and processed in the United States. No other records, audio or photos are added. LifeOS does not store the text or the AI reply on its server; Anthropic retains them according to its commercial terms. According to Anthropic\'s commercial terms, they are not used to train models. Once sent, the text cannot be recalled. Daily limit: {limit} AI requests. Review the text below.'**
   String aiShareBody(String provider, String model, int limit);
 
   /// No description provided for @aiShareSend.
   ///
   /// In en, this message translates to:
-  /// **'Send this text'**
+  /// **'I consent, send'**
   String get aiShareSend;
+
+  /// No description provided for @aiShareConsentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'I explicitly consent to this text, including any health information, being processed by Anthropic in the USA for this request.'**
+  String get aiShareConsentLabel;
+
+  /// No description provided for @aiSharePrivacyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get aiSharePrivacyLink;
+
+  /// No description provided for @aiShareProviderAnthropic.
+  ///
+  /// In en, this message translates to:
+  /// **'Anthropic, PBC (USA)'**
+  String get aiShareProviderAnthropic;
 
   /// No description provided for @aiAnswerQuestionOnly.
   ///
