@@ -5609,6 +5609,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mentorAnswerNoRecords => '아직 답할 기록이 없어요.';
 
   @override
+  String memoryAddedLine(String sentence) {
+    return '기억에 추가됨: $sentence';
+  }
+
+  @override
+  String get memoryAddedUndo => '실행 취소';
+
+  @override
   String get settingsMentorSaveButton => '말투 선택';
 
   @override

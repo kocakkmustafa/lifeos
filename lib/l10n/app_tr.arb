@@ -2336,6 +2336,8 @@
   "mentorAnswerSource": "Kaynak: {days} günlük kaydın. Örüntü, neden değildir.",
   "mentorAnswerNotUnderstood": "Bu soruyu kayıtlarından birine bağlayamadım. Kaydın olan alanlar: {list}.",
   "mentorAnswerNoRecords": "Yanıtlayacak kayıt henüz yok.",
+  "memoryAddedLine": "Hafızaya eklendi: {sentence}",
+  "memoryAddedUndo": "Geri al",
   "settingsMentorSaveButton": "Bir stil seç",
   "settingsMentorSectionLabel": "MENTOR PERSONA",
   "settingsMentorIntroQuote": "Bir ton seç. Aşağıdaki örnekler her üslubu gösterir.",

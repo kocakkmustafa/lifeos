@@ -5771,6 +5771,14 @@ class AppLocalizationsId extends AppLocalizations {
   String get mentorAnswerNoRecords => 'Belum ada catatan untuk menjawab.';
 
   @override
+  String memoryAddedLine(String sentence) {
+    return 'Ditambahkan ke memori: $sentence';
+  }
+
+  @override
+  String get memoryAddedUndo => 'Urungkan';
+
+  @override
   String get settingsMentorSaveButton => 'Pilih gaya';
 
   @override

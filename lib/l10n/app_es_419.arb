@@ -2341,6 +2341,8 @@
   "mentorAnswerSource": "Fuente: {days} días de tus registros. Un patrón no es una causa.",
   "mentorAnswerNotUnderstood": "No pude vincular esta pregunta con tus registros. Tienes registros de: {list}.",
   "mentorAnswerNoRecords": "Aún no hay registros para responder.",
+  "memoryAddedLine": "Añadido a la memoria: {sentence}",
+  "memoryAddedUndo": "Deshacer",
   "settingsMentorSaveButton": "Selecciona un estilo",
   "settingsMentorSectionLabel": "PERSONALIDAD DEL MENTOR",
   "settingsMentorIntroQuote": "Elige un tono. Los ejemplos de abajo muestran cada estilo.",

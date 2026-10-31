@@ -2471,6 +2471,15 @@
     }
   },
   "mentorAnswerNoRecords": "There are no records yet to answer from.",
+  "memoryAddedLine": "Added to memory: {sentence}",
+  "@memoryAddedLine": {
+    "placeholders": {
+      "sentence": {
+        "type": "String"
+      }
+    }
+  },
+  "memoryAddedUndo": "Undo",
   "settingsMentorSaveButton": "Select a style",
   "settingsMentorSectionLabel": "MENTOR PERSONA",
   "settingsMentorIntroQuote": "Choose a tone. The examples below show each style.",

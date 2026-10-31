@@ -5778,6 +5778,14 @@ class AppLocalizationsPl extends AppLocalizations {
   String get mentorAnswerNoRecords => 'Nie ma jeszcze wpisów, by odpowiedzieć.';
 
   @override
+  String memoryAddedLine(String sentence) {
+    return 'Dodano do pamięci: $sentence';
+  }
+
+  @override
+  String get memoryAddedUndo => 'Cofnij';
+
+  @override
   String get settingsMentorSaveButton => 'Wybierz styl';
 
   @override

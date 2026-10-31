@@ -19,6 +19,7 @@ import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/correlation_candidate.dart';
 import 'package:lifeos/features/brain/domain/insight_service.dart';
 import 'package:lifeos/features/brain/domain/memory_derivation.dart';
+import 'package:lifeos/domain/ai/memory_fact.dart';
 import 'package:lifeos/features/brain/domain/mentor_answer.dart';
 import 'package:lifeos/features/brain/presentation/insight_text.dart';
 import 'package:lifeos/features/brain/presentation/mentor_answer_card.dart';
@@ -143,6 +144,25 @@ final brainCrossMetricInsightsProvider = FutureProvider<BrainInsightsView>((
 /// F3.1 — mentör hafızası içgörü taramasıyla eşitlenir: olgular onaylı
 /// kayıtlardan türetilir, kaynağı kaybolan olgu silinir. Hafıza ya da tercih
 /// okunamazsa içgörüler yine gösterilir (hafıza ikincil bir yan üründür).
+/// FK4 — bu oturumda hafızaya yeni eklenen türetilmiş olgular. Ekran
+/// "hafızaya eklendi · geri al" satırını bundan çizer; kapatılınca boşalır.
+class RecentlyDerivedFacts extends Notifier<List<MemoryFact>> {
+  @override
+  List<MemoryFact> build() => const [];
+
+  void show(List<MemoryFact> facts) => state = facts;
+
+  void dismiss(String id) => state = [
+    for (final f in state)
+      if (f.id != id) f,
+  ];
+}
+
+final recentlyDerivedFactsProvider =
+    NotifierProvider<RecentlyDerivedFacts, List<MemoryFact>>(
+      RecentlyDerivedFacts.new,
+    );
+
 Future<void> _syncMentorMemory(
   Ref ref,
   List<CrossMetricInsight> insights,
@@ -160,10 +180,21 @@ Future<void> _syncMentorMemory(
       enabledSensitive: enabled,
       now: DateTime.now(),
     );
-    final changed = await ref
-        .read(memoryFactsServiceProvider)
-        .syncDerived(derived);
+    final svc = ref.read(memoryFactsServiceProvider);
+    final before = {
+      for (final f in svc.all())
+        if (f.isDerived) f.id,
+    };
+    final changed = await svc.syncDerived(derived);
     if (changed > 0) {
+      // FK4 / K3 şeffaflık: yeni eklenen olgular ekranda "geri al" ile görünür.
+      final added = [
+        for (final f in svc.all())
+          if (f.isDerived && !before.contains(f.id)) f,
+      ];
+      if (added.isNotEmpty) {
+        ref.read(recentlyDerivedFactsProvider.notifier).show(added);
+      }
       await ref.read(memoryFactsProvider.notifier).refresh();
       // FK1: bildirim içeriği hafızadan kurulur; yeni olgu bildirime yansısın.
       ref.read(routineNotificationServiceProvider).rearmMentorNotice().ignore();
@@ -492,12 +523,19 @@ class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
                 style: LifeType.caption(context),
               ),
             ),
-            data: (view) => _InsightsSection(
-              view: view,
-              strongOnly: _strongOnly,
-              hidden: _hidden,
-              onToggleStrong: () => setState(() => _strongOnly = !_strongOnly),
-              onHide: _hideInsight,
+            data: (view) => Column(
+              children: [
+                for (final f in ref.watch(recentlyDerivedFactsProvider))
+                  _MemoryAddedLine(fact: f),
+                _InsightsSection(
+                  view: view,
+                  strongOnly: _strongOnly,
+                  hidden: _hidden,
+                  onToggleStrong: () =>
+                      setState(() => _strongOnly = !_strongOnly),
+                  onHide: _hideInsight,
+                ),
+              ],
             ),
           ),
 
@@ -589,6 +627,52 @@ class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
 }
 
 /// İçgörü bölümü: AI özet satırı + filtre çipleri + örüntü satırları + dipnot.
+/// FK4 — "hafızaya eklendi · geri al". Geri al olguyu kalıcı siler
+/// (kullanıcının sildiği türetilmiş olgu bir daha türetilmez).
+class _MemoryAddedLine extends ConsumerWidget {
+  const _MemoryAddedLine({required this.fact});
+
+  final MemoryFact fact;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final sentence = fact.sourceRefs.length == 2 && fact.positive != null
+        ? insightSentenceFor(
+            l10n,
+            a: fact.sourceRefs[0],
+            b: fact.sourceRefs[1],
+            lagDays: fact.lagDays ?? 0,
+            positive: fact.positive!,
+          )
+        : fact.content;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        children: [
+          const Icon(Icons.bookmark_added_outlined, size: 16),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              l10n.memoryAddedLine(sentence),
+              style: LifeType.caption(context),
+            ),
+          ),
+          TextButton(
+            onPressed: () async {
+              ref.read(recentlyDerivedFactsProvider.notifier).dismiss(fact.id);
+              if (await ref.read(memoryFactsServiceProvider).delete(fact.id)) {
+                await ref.read(memoryFactsProvider.notifier).refresh();
+              }
+            },
+            child: Text(l10n.memoryAddedUndo),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _InsightsSection extends StatelessWidget {
   const _InsightsSection({
     required this.view,

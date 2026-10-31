@@ -5819,6 +5819,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucune entrée pour répondre pour l\'instant.';
 
   @override
+  String memoryAddedLine(String sentence) {
+    return 'Ajouté à la mémoire : $sentence';
+  }
+
+  @override
+  String get memoryAddedUndo => 'Annuler';
+
+  @override
   String get settingsMentorSaveButton => 'Choisir un style';
 
   @override

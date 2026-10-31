@@ -5803,6 +5803,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get mentorAnswerNoRecords => 'Aún no hay registros para responder.';
 
   @override
+  String memoryAddedLine(String sentence) {
+    return 'Añadido a la memoria: $sentence';
+  }
+
+  @override
+  String get memoryAddedUndo => 'Deshacer';
+
+  @override
   String get settingsMentorSaveButton => 'Selecciona un estilo';
 
   @override
@@ -18682,6 +18690,14 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get mentorAnswerNoRecords => 'Aún no hay registros para responder.';
+
+  @override
+  String memoryAddedLine(String sentence) {
+    return 'Añadido a la memoria: $sentence';
+  }
+
+  @override
+  String get memoryAddedUndo => 'Deshacer';
 
   @override
   String get settingsMentorSaveButton => 'Selecciona un estilo';

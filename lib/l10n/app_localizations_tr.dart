@@ -5736,6 +5736,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mentorAnswerNoRecords => 'Yanıtlayacak kayıt henüz yok.';
 
   @override
+  String memoryAddedLine(String sentence) {
+    return 'Hafızaya eklendi: $sentence';
+  }
+
+  @override
+  String get memoryAddedUndo => 'Geri al';
+
+  @override
   String get settingsMentorSaveButton => 'Bir stil seç';
 
   @override

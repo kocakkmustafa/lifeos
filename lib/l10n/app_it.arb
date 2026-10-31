@@ -2341,6 +2341,8 @@
   "mentorAnswerSource": "Fonte: {days} giorni dei tuoi dati. Un andamento non è una causa.",
   "mentorAnswerNotUnderstood": "Non ho collegato la domanda ai tuoi dati. Hai dati per: {list}.",
   "mentorAnswerNoRecords": "Non ci sono ancora dati per rispondere.",
+  "memoryAddedLine": "Aggiunto alla memoria: {sentence}",
+  "memoryAddedUndo": "Annulla",
   "settingsMentorSaveButton": "Seleziona uno stile",
   "settingsMentorSectionLabel": "PERSONALITÀ DEL MENTORE",
   "settingsMentorIntroQuote": "Scegli un tono. Gli esempi qui sotto mostrano ogni stile.",

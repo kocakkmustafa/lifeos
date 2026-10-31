@@ -5816,6 +5816,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get mentorAnswerNoRecords => 'Non ci sono ancora dati per rispondere.';
 
   @override
+  String memoryAddedLine(String sentence) {
+    return 'Aggiunto alla memoria: $sentence';
+  }
+
+  @override
+  String get memoryAddedUndo => 'Annulla';
+
+  @override
   String get settingsMentorSaveButton => 'Seleziona uno stile';
 
   @override

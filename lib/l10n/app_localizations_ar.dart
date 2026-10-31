@@ -5730,6 +5730,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mentorAnswerNoRecords => 'لا توجد سجلات بعد للإجابة.';
 
   @override
+  String memoryAddedLine(String sentence) {
+    return 'أُضيف إلى الذاكرة: $sentence';
+  }
+
+  @override
+  String get memoryAddedUndo => 'تراجع';
+
+  @override
   String get settingsMentorSaveButton => 'اختيار أسلوب';
 
   @override

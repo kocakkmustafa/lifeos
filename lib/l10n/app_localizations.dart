@@ -10493,6 +10493,18 @@ abstract class AppLocalizations {
   /// **'There are no records yet to answer from.'**
   String get mentorAnswerNoRecords;
 
+  /// No description provided for @memoryAddedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to memory: {sentence}'**
+  String memoryAddedLine(String sentence);
+
+  /// No description provided for @memoryAddedUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get memoryAddedUndo;
+
   /// No description provided for @settingsMentorSaveButton.
   ///
   /// In en, this message translates to:

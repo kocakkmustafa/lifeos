@@ -5795,6 +5795,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Noch keine Einträge, aus denen ich antworten kann.';
 
   @override
+  String memoryAddedLine(String sentence) {
+    return 'Zum Gedächtnis hinzugefügt: $sentence';
+  }
+
+  @override
+  String get memoryAddedUndo => 'Rückgängig';
+
+  @override
   String get settingsMentorSaveButton => 'Stil wählen';
 
   @override

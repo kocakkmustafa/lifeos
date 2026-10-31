@@ -5534,6 +5534,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mentorAnswerNoRecords => '还没有可用于回答的记录。';
 
   @override
+  String memoryAddedLine(String sentence) {
+    return '已加入记忆：$sentence';
+  }
+
+  @override
+  String get memoryAddedUndo => '撤销';
+
+  @override
   String get settingsMentorSaveButton => '选择风格';
 
   @override
@@ -17795,6 +17803,14 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get mentorAnswerNoRecords => '还没有可用于回答的记录。';
+
+  @override
+  String memoryAddedLine(String sentence) {
+    return '已加入记忆：$sentence';
+  }
+
+  @override
+  String get memoryAddedUndo => '撤销';
 
   @override
   String get settingsMentorSaveButton => '选择风格';

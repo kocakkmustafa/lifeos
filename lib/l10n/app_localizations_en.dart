@@ -5745,6 +5745,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'There are no records yet to answer from.';
 
   @override
+  String memoryAddedLine(String sentence) {
+    return 'Added to memory: $sentence';
+  }
+
+  @override
+  String get memoryAddedUndo => 'Undo';
+
+  @override
   String get settingsMentorSaveButton => 'Select a style';
 
   @override

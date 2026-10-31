@@ -2341,6 +2341,8 @@
   "mentorAnswerSource": "Fonte: {days} dias dos teus registos. Um padrão não é uma causa.",
   "mentorAnswerNotUnderstood": "Não consegui ligar a pergunta aos teus registos. Tens registos de: {list}.",
   "mentorAnswerNoRecords": "Ainda não há registos para responder.",
+  "memoryAddedLine": "Adicionado à memória: {sentence}",
+  "memoryAddedUndo": "Anular",
   "settingsMentorSaveButton": "Selecione um estilo",
   "settingsMentorSectionLabel": "PERSONA DO MENTOR",
   "settingsMentorIntroQuote": "Escolha um tom. Os exemplos abaixo mostram cada estilo.",

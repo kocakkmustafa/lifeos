@@ -5597,6 +5597,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mentorAnswerNoRecords => '答えられる記録がまだありません。';
 
   @override
+  String memoryAddedLine(String sentence) {
+    return 'メモリーに追加：$sentence';
+  }
+
+  @override
+  String get memoryAddedUndo => '取り消す';
+
+  @override
   String get settingsMentorSaveButton => '話し方を選択';
 
   @override

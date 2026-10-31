@@ -5762,6 +5762,14 @@ class AppLocalizationsHi extends AppLocalizations {
   String get mentorAnswerNoRecords => 'जवाब देने के लिए अभी कोई रिकॉर्ड नहीं।';
 
   @override
+  String memoryAddedLine(String sentence) {
+    return 'मेमोरी में जोड़ा गया: $sentence';
+  }
+
+  @override
+  String get memoryAddedUndo => 'पूर्ववत करें';
+
+  @override
   String get settingsMentorSaveButton => 'शैली चुनें';
 
   @override
