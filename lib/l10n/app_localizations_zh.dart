@@ -375,6 +375,50 @@ class AppLocalizationsZh extends AppLocalizations {
   String get brainInsightNotCausation => '这是相关性，而非因果关系——是值得观察的信号，不是诊断。';
 
   @override
+  String brainInsightSentenceLaggedPositive(Object a, Object b) {
+    return '“$a”较高的第二天，“$b”往往也较高。';
+  }
+
+  @override
+  String brainInsightSentenceLaggedNegative(Object a, Object b) {
+    return '“$a”较高的第二天，“$b”往往较低。';
+  }
+
+  @override
+  String brainInsightDetailInterval(Object low, Object high) {
+    return 'r 的 95% 区间：$low 至 $high。';
+  }
+
+  @override
+  String brainInsightDetailSplit(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return '“$a”较高的日子（n=$highDays）：“$b”平均 $highMean · 较低的日子（n=$lowDays）：$lowMean。';
+  }
+
+  @override
+  String brainInsightDetailSplitLagged(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return '“$a”较高的日子之后（n=$highDays）：次日“$b”平均 $highMean · 较低的日子之后（n=$lowDays）：$lowMean。';
+  }
+
+  @override
+  String brainInsightPendingNote(Object a, Object b, Object days) {
+    return '“$a” × “$b”：共同记录的天数还不够——还需要：$days。';
+  }
+
+  @override
   String get brainStreakForgivenessNote =>
       '漏掉一天不会破坏习惯——研究表明，偶尔跳过一次不会让你前功尽弃。从上次停下的地方继续即可。';
 
@@ -12456,6 +12500,50 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get brainInsightNotCausation => '这是相关性，而非因果关系——是值得观察的信号，不是诊断。';
+
+  @override
+  String brainInsightSentenceLaggedPositive(Object a, Object b) {
+    return '“$a”较高的第二天，“$b”往往也较高。';
+  }
+
+  @override
+  String brainInsightSentenceLaggedNegative(Object a, Object b) {
+    return '“$a”较高的第二天，“$b”往往较低。';
+  }
+
+  @override
+  String brainInsightDetailInterval(Object low, Object high) {
+    return 'r 的 95% 区间：$low 至 $high。';
+  }
+
+  @override
+  String brainInsightDetailSplit(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return '“$a”较高的日子（n=$highDays）：“$b”平均 $highMean · 较低的日子（n=$lowDays）：$lowMean。';
+  }
+
+  @override
+  String brainInsightDetailSplitLagged(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return '“$a”较高的日子之后（n=$highDays）：次日“$b”平均 $highMean · 较低的日子之后（n=$lowDays）：$lowMean。';
+  }
+
+  @override
+  String brainInsightPendingNote(Object a, Object b, Object days) {
+    return '“$a” × “$b”：共同记录的天数还不够——还需要：$days。';
+  }
 
   @override
   String get brainStreakForgivenessNote =>

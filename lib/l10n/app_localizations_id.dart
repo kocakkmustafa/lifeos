@@ -404,6 +404,50 @@ class AppLocalizationsId extends AppLocalizations {
       'Korelasi, bukan sebab akibat — sinyal yang layak diamati, bukan diagnosis.';
 
   @override
+  String brainInsightSentenceLaggedPositive(Object a, Object b) {
+    return 'Setelah hari dengan \"$a\" lebih tinggi, \"$b\" cenderung lebih tinggi keesokan harinya.';
+  }
+
+  @override
+  String brainInsightSentenceLaggedNegative(Object a, Object b) {
+    return 'Setelah hari dengan \"$a\" lebih tinggi, \"$b\" cenderung lebih rendah keesokan harinya.';
+  }
+
+  @override
+  String brainInsightDetailInterval(Object low, Object high) {
+    return 'Rentang 95% untuk r: $low hingga $high.';
+  }
+
+  @override
+  String brainInsightDetailSplit(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return 'Hari dengan \"$a\" lebih tinggi (n=$highDays): rata-rata \"$b\" $highMean · hari lebih rendah (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightDetailSplitLagged(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return 'Setelah hari dengan \"$a\" lebih tinggi (n=$highDays): rata-rata \"$b\" keesokan harinya $highMean · setelah hari lebih rendah (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightPendingNote(Object a, Object b, Object days) {
+    return '\"$a\" × \"$b\": belum cukup hari bersama — masih dibutuhkan: $days.';
+  }
+
+  @override
   String get brainStreakForgivenessNote =>
       'Melewatkan satu hari tidak memutus kebiasaan — penelitian menunjukkan bahwa satu kali terlewat tidak membuat Anda mundur. Lanjutkan dari tempat Anda berhenti.';
 

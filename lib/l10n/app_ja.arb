@@ -196,6 +196,12 @@
     }
   },
   "brainInsightNotCausation": "相関であり、因果関係ではありません。注目する価値のある傾向であって、診断ではありません。",
+  "brainInsightSentenceLaggedPositive": "「{a}」が高かった翌日は、「{b}」も高くなる傾向があります。",
+  "brainInsightSentenceLaggedNegative": "「{a}」が高かった翌日は、「{b}」が低くなる傾向があります。",
+  "brainInsightDetailInterval": "r の95%範囲：{low}〜{high}。",
+  "brainInsightDetailSplit": "「{a}」が高い日（n={highDays}）：「{b}」の平均 {highMean} ・低い日（n={lowDays}）：{lowMean}。",
+  "brainInsightDetailSplitLagged": "「{a}」が高い日の翌日（n={highDays}）：「{b}」の平均 {highMean} ・低い日の翌日（n={lowDays}）：{lowMean}。",
+  "brainInsightPendingNote": "「{a}」×「{b}」：共通の日がまだ足りません — あと必要な日数：{days}。",
   "brainStreakForgivenessNote": "一日休んでも習慣が途切れるわけではありません。研究では、一度休んでもそれまでの積み重ねが失われないことが示されています。続きから再開しましょう。",
   "reengageChannelName": "やさしい振り返り",
   "reengageChannelDesc": "あなたの分身が気づいたことを振り返る、たまのやさしいお誘いです。しつこく催促しません。",

@@ -262,4 +262,53 @@ void main() {
     expect(find.textContaining('Güçlü · 1'), findsOneWidget);
     expect(ai.calls, 0);
   });
+
+  testWidgets('v2: satır açılınca %95 aralığı ve medyan açıklaması görünür', (
+    tester,
+  ) async {
+    _useTallView(tester);
+    final (repo, index) = await _populated();
+    await tester.pumpWidget(_harness(repo: repo, index: index, ai: _FakeAi()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    await tester.tap(find.text('UYKU × RUH HALI'));
+    await tester.pump();
+
+    expect(find.textContaining('r için %95 aralığı'), findsOneWidget);
+    expect(find.textContaining('yüksek günler (n=4)'), findsOneWidget);
+    expect(find.textContaining('nedensellik değil'), findsWidgets);
+  });
+
+  testWidgets('v2: yetersiz veri dürüstçe söylenir, içgörü uydurulmaz', (
+    tester,
+  ) async {
+    _useTallView(tester);
+    final repo = InMemoryBrainRepository();
+    final index = InMemorySemanticIndex();
+    for (final d in [1, 2, 3]) {
+      for (final kind in ['sleep', 'mood']) {
+        final at = DateTime(2026, 5, d, 21);
+        await repo.upsertCell(
+          Cell(
+            id: '$kind-$d',
+            family: CellFamily.measurement,
+            domain: LifeDomain.health,
+            kind: kind,
+            label: kind,
+            occurredAt: at,
+            recordedAt: at,
+            provenance: Provenance.userStated,
+            data: {'value': 5.0 + d},
+          ),
+        );
+      }
+    }
+    await tester.pumpWidget(_harness(repo: repo, index: index, ai: _FakeAi()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(find.textContaining('gereken ek gün: 2'), findsOneWidget);
+    expect(find.text('UYKU × RUH HALI'), findsNothing);
+  });
 }

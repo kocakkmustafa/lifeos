@@ -399,6 +399,50 @@ class AppLocalizationsAr extends AppLocalizations {
       'ارتباط وليس سببية — إشارة تستحق المتابعة، وليست تشخيصًا.';
 
   @override
+  String brainInsightSentenceLaggedPositive(Object a, Object b) {
+    return 'بعد يوم يكون فيه \"$a\" أعلى، يميل \"$b\" إلى الارتفاع في اليوم التالي.';
+  }
+
+  @override
+  String brainInsightSentenceLaggedNegative(Object a, Object b) {
+    return 'بعد يوم يكون فيه \"$a\" أعلى، يميل \"$b\" إلى الانخفاض في اليوم التالي.';
+  }
+
+  @override
+  String brainInsightDetailInterval(Object low, Object high) {
+    return 'نطاق 95% لمعامل r: من $low إلى $high.';
+  }
+
+  @override
+  String brainInsightDetailSplit(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return 'أيام \"$a\" الأعلى (n=$highDays): متوسط \"$b\" ‏$highMean · الأيام الأدنى (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightDetailSplitLagged(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return 'بعد أيام \"$a\" الأعلى (n=$highDays): متوسط \"$b\" في اليوم التالي $highMean · بعد الأيام الأدنى (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightPendingNote(Object a, Object b, Object days) {
+    return '\"$a\" × \"$b\": لا توجد أيام مشتركة كافية بعد — المطلوب أيضًا: $days.';
+  }
+
+  @override
   String get brainStreakForgivenessNote =>
       'تفويت يوم لا يفسد العادة؛ تشير الأبحاث إلى أن تفويت مرة واحدة لا يعيدك إلى البداية. تابع من حيث توقفت.';
 

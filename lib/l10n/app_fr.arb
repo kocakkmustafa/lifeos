@@ -196,6 +196,12 @@
     }
   },
   "brainInsightNotCausation": "Corrélation, et non causalité : un signal à observer, pas un diagnostic.",
+  "brainInsightSentenceLaggedPositive": "Après une journée où « {a} » est plus élevé, « {b} » tend à être plus élevé le lendemain.",
+  "brainInsightSentenceLaggedNegative": "Après une journée où « {a} » est plus élevé, « {b} » tend à être plus bas le lendemain.",
+  "brainInsightDetailInterval": "Intervalle à 95 % pour r : {low} à {high}.",
+  "brainInsightDetailSplit": "Jours où « {a} » est plus élevé (n={highDays}) : « {b} » en moyenne {highMean} · jours plus bas (n={lowDays}) : {lowMean}.",
+  "brainInsightDetailSplitLagged": "Après les jours où « {a} » est plus élevé (n={highDays}) : « {b} » le lendemain en moyenne {highMean} · après les jours plus bas (n={lowDays}) : {lowMean}.",
+  "brainInsightPendingNote": "« {a} » × « {b} » : pas encore assez de jours communs — encore nécessaires : {days}.",
   "brainStreakForgivenessNote": "Manquer une journée ne brise pas une habitude : les recherches montrent qu’une seule omission ne vous fait pas repartir de zéro. Reprenez là où vous en étiez.",
   "reengageChannelName": "Rappels bienveillants",
   "reengageChannelDesc": "Une invitation rare et douce à découvrir ce que votre jumeau a appris, sans insistance.",

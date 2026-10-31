@@ -406,6 +406,50 @@ class AppLocalizationsTr extends AppLocalizations {
       'Korelasyon, nedensellik değil — teşhis değil, izlemeye değer bir sinyal.';
 
   @override
+  String brainInsightSentenceLaggedPositive(Object a, Object b) {
+    return '\"$a\" yüksek olan günün ertesinde \"$b\" da yüksek olma eğiliminde.';
+  }
+
+  @override
+  String brainInsightSentenceLaggedNegative(Object a, Object b) {
+    return '\"$a\" yüksek olan günün ertesinde \"$b\" düşük olma eğiliminde.';
+  }
+
+  @override
+  String brainInsightDetailInterval(Object low, Object high) {
+    return 'r için %95 aralığı: $low ile $high arası.';
+  }
+
+  @override
+  String brainInsightDetailSplit(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return '\"$a\" yüksek günler (n=$highDays): \"$b\" ortalaması $highMean · düşük günler (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightDetailSplitLagged(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return '\"$a\" yüksek günlerin ertesi (n=$highDays): \"$b\" ortalaması $highMean · düşük günlerin ertesi (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightPendingNote(Object a, Object b, Object days) {
+    return '\"$a\" × \"$b\": henüz yeterli ortak gün yok — gereken ek gün: $days.';
+  }
+
+  @override
   String get brainStreakForgivenessNote =>
       'Bir günü kaçırmak alışkanlığı bozmaz — araştırmalar tek bir atlamanın süreci geriletmediğini gösteriyor. Kaldığın yerden devam et.';
 

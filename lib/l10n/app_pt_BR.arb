@@ -196,6 +196,12 @@
     }
   },
   "brainInsightNotCausation": "Correlação, não causalidade — um sinal para acompanhar, não um diagnóstico.",
+  "brainInsightSentenceLaggedPositive": "Depois de um dia com \"{a}\" mais alto, \"{b}\" tende a ser mais alto no dia seguinte.",
+  "brainInsightSentenceLaggedNegative": "Depois de um dia com \"{a}\" mais alto, \"{b}\" tende a ser mais baixo no dia seguinte.",
+  "brainInsightDetailInterval": "Intervalo de 95% para r: {low} a {high}.",
+  "brainInsightDetailSplit": "Dias com \"{a}\" mais alto (n={highDays}): \"{b}\" teve média {highMean} · dias mais baixos (n={lowDays}): {lowMean}.",
+  "brainInsightDetailSplitLagged": "Depois de dias com \"{a}\" mais alto (n={highDays}): \"{b}\" no dia seguinte teve média {highMean} · depois de dias mais baixos (n={lowDays}): {lowMean}.",
+  "brainInsightPendingNote": "\"{a}\" × \"{b}\": ainda não há dias em comum suficientes — faltam: {days}.",
   "brainStreakForgivenessNote": "Pular um dia não desfaz um hábito — pesquisas mostram que uma única pausa não faz você voltar atrás. Retome de onde parou.",
   "reengageChannelName": "Lembretes gentis",
   "reengageChannelDesc": "Um convite ocasional e gentil para rever o que seu gêmeo aprendeu — sem insistência.",

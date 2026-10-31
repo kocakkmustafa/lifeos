@@ -196,6 +196,12 @@
     }
   },
   "brainInsightNotCausation": "यह सहसंबंध है, कारण का प्रमाण नहीं — ध्यान देने योग्य संकेत है, निदान नहीं।",
+  "brainInsightSentenceLaggedPositive": "जिस दिन \"{a}\" ज़्यादा हो, उसके अगले दिन \"{b}\" अक्सर ज़्यादा रहता है।",
+  "brainInsightSentenceLaggedNegative": "जिस दिन \"{a}\" ज़्यादा हो, उसके अगले दिन \"{b}\" अक्सर कम रहता है।",
+  "brainInsightDetailInterval": "r के लिए 95% दायरा: {low} से {high}।",
+  "brainInsightDetailSplit": "\"{a}\" ज़्यादा वाले दिन (n={highDays}): \"{b}\" का औसत {highMean} · कम वाले दिन (n={lowDays}): {lowMean}।",
+  "brainInsightDetailSplitLagged": "\"{a}\" ज़्यादा वाले दिनों के बाद (n={highDays}): अगले दिन \"{b}\" का औसत {highMean} · कम वाले दिनों के बाद (n={lowDays}): {lowMean}।",
+  "brainInsightPendingNote": "\"{a}\" × \"{b}\": अभी पर्याप्त साझा दिन नहीं — और चाहिए: {days}।",
   "brainStreakForgivenessNote": "एक दिन छूटने से आदत नहीं टूटती — शोध के अनुसार एक बार चूकना आपको पीछे नहीं धकेलता। जहाँ रुके थे, वहीं से आगे बढ़ें।",
   "reengageChannelName": "हल्के-फुल्के हालचाल",
   "reengageChannelDesc": "आपके डिजिटल साथी ने जो सीखा है, उसे देखने का कभी-कभार मिलने वाला सहज निमंत्रण — बार-बार की टोका-टाकी नहीं।",

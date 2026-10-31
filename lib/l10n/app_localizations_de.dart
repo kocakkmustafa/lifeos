@@ -407,6 +407,50 @@ class AppLocalizationsDe extends AppLocalizations {
       'Korrelation, keine Ursache — ein beobachtenswertes Signal, keine Diagnose.';
 
   @override
+  String brainInsightSentenceLaggedPositive(Object a, Object b) {
+    return 'Nach einem Tag mit höherem „$a“ ist „$b“ am Folgetag tendenziell höher.';
+  }
+
+  @override
+  String brainInsightSentenceLaggedNegative(Object a, Object b) {
+    return 'Nach einem Tag mit höherem „$a“ ist „$b“ am Folgetag tendenziell niedriger.';
+  }
+
+  @override
+  String brainInsightDetailInterval(Object low, Object high) {
+    return '95-%-Bereich für r: $low bis $high.';
+  }
+
+  @override
+  String brainInsightDetailSplit(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return 'Tage mit höherem „$a“ (n=$highDays): „$b“ im Schnitt $highMean · niedrigere Tage (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightDetailSplitLagged(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return 'Nach Tagen mit höherem „$a“ (n=$highDays): „$b“ am Folgetag im Schnitt $highMean · nach niedrigeren Tagen (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightPendingNote(Object a, Object b, Object days) {
+    return '„$a“ × „$b“: noch nicht genug gemeinsame Tage — noch benötigt: $days.';
+  }
+
+  @override
   String get brainStreakForgivenessNote =>
       'Ein ausgelassener Tag beendet keine Gewohnheit — Studien zeigen, dass dich ein einmaliges Auslassen nicht zurückwirft. Mach dort weiter, wo du aufgehört hast.';
 

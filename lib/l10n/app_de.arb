@@ -196,6 +196,12 @@
     }
   },
   "brainInsightNotCausation": "Korrelation, keine Ursache — ein beobachtenswertes Signal, keine Diagnose.",
+  "brainInsightSentenceLaggedPositive": "Nach einem Tag mit höherem „{a}“ ist „{b}“ am Folgetag tendenziell höher.",
+  "brainInsightSentenceLaggedNegative": "Nach einem Tag mit höherem „{a}“ ist „{b}“ am Folgetag tendenziell niedriger.",
+  "brainInsightDetailInterval": "95-%-Bereich für r: {low} bis {high}.",
+  "brainInsightDetailSplit": "Tage mit höherem „{a}“ (n={highDays}): „{b}“ im Schnitt {highMean} · niedrigere Tage (n={lowDays}): {lowMean}.",
+  "brainInsightDetailSplitLagged": "Nach Tagen mit höherem „{a}“ (n={highDays}): „{b}“ am Folgetag im Schnitt {highMean} · nach niedrigeren Tagen (n={lowDays}): {lowMean}.",
+  "brainInsightPendingNote": "„{a}“ × „{b}“: noch nicht genug gemeinsame Tage — noch benötigt: {days}.",
   "brainStreakForgivenessNote": "Ein ausgelassener Tag beendet keine Gewohnheit — Studien zeigen, dass dich ein einmaliges Auslassen nicht zurückwirft. Mach dort weiter, wo du aufgehört hast.",
   "reengageChannelName": "Sanfte Nachfragen",
   "reengageChannelDesc": "Eine seltene, freundliche Einladung, nachzusehen, was dein Zwilling gelernt hat — ohne zu drängen.",

@@ -381,6 +381,50 @@ class AppLocalizationsKo extends AppLocalizations {
       '인과관계가 아닌 상관관계입니다. 살펴볼 만한 신호이며 진단은 아닙니다.';
 
   @override
+  String brainInsightSentenceLaggedPositive(Object a, Object b) {
+    return '\"$a\"이(가) 높았던 다음 날에는 \"$b\"도 높은 경향이 있습니다.';
+  }
+
+  @override
+  String brainInsightSentenceLaggedNegative(Object a, Object b) {
+    return '\"$a\"이(가) 높았던 다음 날에는 \"$b\"이(가) 낮은 경향이 있습니다.';
+  }
+
+  @override
+  String brainInsightDetailInterval(Object low, Object high) {
+    return 'r의 95% 범위: $low ~ $high.';
+  }
+
+  @override
+  String brainInsightDetailSplit(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return '\"$a\"이(가) 높은 날(n=$highDays): \"$b\" 평균 $highMean · 낮은 날(n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightDetailSplitLagged(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return '\"$a\"이(가) 높은 날의 다음 날(n=$highDays): \"$b\" 평균 $highMean · 낮은 날의 다음 날(n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightPendingNote(Object a, Object b, Object days) {
+    return '\"$a\" × \"$b\": 아직 공통 기록일이 부족합니다 — 더 필요한 일수: $days.';
+  }
+
+  @override
   String get brainStreakForgivenessNote =>
       '하루를 건너뛰어도 습관이 무너지지는 않아요. 연구에 따르면 한 번 빠지는 것이 그동안의 노력을 되돌리지는 않습니다. 멈춘 곳에서 다시 시작하세요.';
 

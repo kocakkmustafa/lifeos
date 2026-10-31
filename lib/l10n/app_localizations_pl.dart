@@ -403,6 +403,50 @@ class AppLocalizationsPl extends AppLocalizations {
       'Korelacja, nie przyczynowość — sygnał wart obserwacji, a nie diagnoza.';
 
   @override
+  String brainInsightSentenceLaggedPositive(Object a, Object b) {
+    return 'Po dniu z wyższym „$a” „$b” następnego dnia bywa zwykle wyższe.';
+  }
+
+  @override
+  String brainInsightSentenceLaggedNegative(Object a, Object b) {
+    return 'Po dniu z wyższym „$a” „$b” następnego dnia bywa zwykle niższe.';
+  }
+
+  @override
+  String brainInsightDetailInterval(Object low, Object high) {
+    return '95% przedział dla r: od $low do $high.';
+  }
+
+  @override
+  String brainInsightDetailSplit(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return 'Dni z wyższym „$a” (n=$highDays): średnio „$b” $highMean · dni niższe (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightDetailSplitLagged(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return 'Po dniach z wyższym „$a” (n=$highDays): „$b” następnego dnia średnio $highMean · po dniach niższych (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightPendingNote(Object a, Object b, Object days) {
+    return '„$a” × „$b”: za mało wspólnych dni — potrzeba jeszcze: $days.';
+  }
+
+  @override
   String get brainStreakForgivenessNote =>
       'Pominięcie jednego dnia nie przekreśla nawyku — badania pokazują, że pojedyncza przerwa nie cofa postępów. Wróć do miejsca, w którym przerwano.';
 

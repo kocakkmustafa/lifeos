@@ -196,6 +196,12 @@
     }
   },
   "brainInsightNotCausation": "Correlación, no causalidad: una señal que vale la pena observar, no un diagnóstico.",
+  "brainInsightSentenceLaggedPositive": "Tras un día con \"{a}\" más alto, \"{b}\" tiende a ser más alto al día siguiente.",
+  "brainInsightSentenceLaggedNegative": "Tras un día con \"{a}\" más alto, \"{b}\" tiende a ser más bajo al día siguiente.",
+  "brainInsightDetailInterval": "Rango del 95 % para r: de {low} a {high}.",
+  "brainInsightDetailSplit": "Días con \"{a}\" más alto (n={highDays}): \"{b}\" promedió {highMean} · días más bajos (n={lowDays}): {lowMean}.",
+  "brainInsightDetailSplitLagged": "Tras días con \"{a}\" más alto (n={highDays}): \"{b}\" al día siguiente promedió {highMean} · tras días más bajos (n={lowDays}): {lowMean}.",
+  "brainInsightPendingNote": "\"{a}\" × \"{b}\": aún no hay suficientes días en común — faltan: {days}.",
   "brainStreakForgivenessNote": "Omitir un día no rompe un hábito: la investigación indica que saltarse una sola vez no anula el avance. Retoma donde te quedaste.",
   "reengageChannelName": "Recordatorios amables",
   "reengageChannelDesc": "Una invitación ocasional y amable a revisar lo que aprendió tu gemelo, sin insistencias.",

@@ -405,6 +405,50 @@ class AppLocalizationsHi extends AppLocalizations {
       'यह सहसंबंध है, कारण का प्रमाण नहीं — ध्यान देने योग्य संकेत है, निदान नहीं।';
 
   @override
+  String brainInsightSentenceLaggedPositive(Object a, Object b) {
+    return 'जिस दिन \"$a\" ज़्यादा हो, उसके अगले दिन \"$b\" अक्सर ज़्यादा रहता है।';
+  }
+
+  @override
+  String brainInsightSentenceLaggedNegative(Object a, Object b) {
+    return 'जिस दिन \"$a\" ज़्यादा हो, उसके अगले दिन \"$b\" अक्सर कम रहता है।';
+  }
+
+  @override
+  String brainInsightDetailInterval(Object low, Object high) {
+    return 'r के लिए 95% दायरा: $low से $high।';
+  }
+
+  @override
+  String brainInsightDetailSplit(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return '\"$a\" ज़्यादा वाले दिन (n=$highDays): \"$b\" का औसत $highMean · कम वाले दिन (n=$lowDays): $lowMean।';
+  }
+
+  @override
+  String brainInsightDetailSplitLagged(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return '\"$a\" ज़्यादा वाले दिनों के बाद (n=$highDays): अगले दिन \"$b\" का औसत $highMean · कम वाले दिनों के बाद (n=$lowDays): $lowMean।';
+  }
+
+  @override
+  String brainInsightPendingNote(Object a, Object b, Object days) {
+    return '\"$a\" × \"$b\": अभी पर्याप्त साझा दिन नहीं — और चाहिए: $days।';
+  }
+
+  @override
   String get brainStreakForgivenessNote =>
       'एक दिन छूटने से आदत नहीं टूटती — शोध के अनुसार एक बार चूकना आपको पीछे नहीं धकेलता। जहाँ रुके थे, वहीं से आगे बढ़ें।';
 

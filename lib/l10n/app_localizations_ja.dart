@@ -381,6 +381,50 @@ class AppLocalizationsJa extends AppLocalizations {
       '相関であり、因果関係ではありません。注目する価値のある傾向であって、診断ではありません。';
 
   @override
+  String brainInsightSentenceLaggedPositive(Object a, Object b) {
+    return '「$a」が高かった翌日は、「$b」も高くなる傾向があります。';
+  }
+
+  @override
+  String brainInsightSentenceLaggedNegative(Object a, Object b) {
+    return '「$a」が高かった翌日は、「$b」が低くなる傾向があります。';
+  }
+
+  @override
+  String brainInsightDetailInterval(Object low, Object high) {
+    return 'r の95%範囲：$low〜$high。';
+  }
+
+  @override
+  String brainInsightDetailSplit(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return '「$a」が高い日（n=$highDays）：「$b」の平均 $highMean ・低い日（n=$lowDays）：$lowMean。';
+  }
+
+  @override
+  String brainInsightDetailSplitLagged(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return '「$a」が高い日の翌日（n=$highDays）：「$b」の平均 $highMean ・低い日の翌日（n=$lowDays）：$lowMean。';
+  }
+
+  @override
+  String brainInsightPendingNote(Object a, Object b, Object days) {
+    return '「$a」×「$b」：共通の日がまだ足りません — あと必要な日数：$days。';
+  }
+
+  @override
   String get brainStreakForgivenessNote =>
       '一日休んでも習慣が途切れるわけではありません。研究では、一度休んでもそれまでの積み重ねが失われないことが示されています。続きから再開しましょう。';
 

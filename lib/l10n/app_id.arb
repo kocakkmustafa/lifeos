@@ -196,6 +196,12 @@
     }
   },
   "brainInsightNotCausation": "Korelasi, bukan sebab akibat — sinyal yang layak diamati, bukan diagnosis.",
+  "brainInsightSentenceLaggedPositive": "Setelah hari dengan \"{a}\" lebih tinggi, \"{b}\" cenderung lebih tinggi keesokan harinya.",
+  "brainInsightSentenceLaggedNegative": "Setelah hari dengan \"{a}\" lebih tinggi, \"{b}\" cenderung lebih rendah keesokan harinya.",
+  "brainInsightDetailInterval": "Rentang 95% untuk r: {low} hingga {high}.",
+  "brainInsightDetailSplit": "Hari dengan \"{a}\" lebih tinggi (n={highDays}): rata-rata \"{b}\" {highMean} · hari lebih rendah (n={lowDays}): {lowMean}.",
+  "brainInsightDetailSplitLagged": "Setelah hari dengan \"{a}\" lebih tinggi (n={highDays}): rata-rata \"{b}\" keesokan harinya {highMean} · setelah hari lebih rendah (n={lowDays}): {lowMean}.",
+  "brainInsightPendingNote": "\"{a}\" × \"{b}\": belum cukup hari bersama — masih dibutuhkan: {days}.",
   "brainStreakForgivenessNote": "Melewatkan satu hari tidak memutus kebiasaan — penelitian menunjukkan bahwa satu kali terlewat tidak membuat Anda mundur. Lanjutkan dari tempat Anda berhenti.",
   "reengageChannelName": "Pengingat ringan",
   "reengageChannelDesc": "Ajakan sesekali yang ramah untuk melihat kembali apa yang dipelajari kembaran digital Anda — tanpa mendesak.",

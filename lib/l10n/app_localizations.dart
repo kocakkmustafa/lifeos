@@ -795,6 +795,56 @@ abstract class AppLocalizations {
   /// **'Correlation, not causation — a signal worth watching, not a diagnosis.'**
   String get brainInsightNotCausation;
 
+  /// Insight sentence for a next-day (lag 1) positive association. Never implies causation.
+  ///
+  /// In en, this message translates to:
+  /// **'After a day with higher \"{a}\", \"{b}\" tends to be higher the next day.'**
+  String brainInsightSentenceLaggedPositive(Object a, Object b);
+
+  /// Insight sentence for a next-day (lag 1) negative association. Never implies causation.
+  ///
+  /// In en, this message translates to:
+  /// **'After a day with higher \"{a}\", \"{b}\" tends to be lower the next day.'**
+  String brainInsightSentenceLaggedNegative(Object a, Object b);
+
+  /// 95% confidence interval for the correlation coefficient (Fisher z).
+  ///
+  /// In en, this message translates to:
+  /// **'95% range for r: {low} to {high}.'**
+  String brainInsightDetailInterval(Object low, Object high);
+
+  /// Plain-language median split: average of b on higher-a days vs lower-a days, with day counts.
+  ///
+  /// In en, this message translates to:
+  /// **'Higher \"{a}\" days (n={highDays}): \"{b}\" averaged {highMean} · lower days (n={lowDays}): {lowMean}.'**
+  String brainInsightDetailSplit(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  );
+
+  /// Median split for a next-day pattern: previous-day a vs next-day b.
+  ///
+  /// In en, this message translates to:
+  /// **'After higher \"{a}\" days (n={highDays}): next-day \"{b}\" averaged {highMean} · after lower days (n={lowDays}): {lowMean}.'**
+  String brainInsightDetailSplitLagged(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  );
+
+  /// Honest insufficient-data note: how many more shared days a candidate pair needs. No insight is claimed.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{a}\" × \"{b}\": not enough shared days yet — more needed: {days}.'**
+  String brainInsightPendingNote(Object a, Object b, Object days);
+
   /// No description provided for @brainStreakForgivenessNote.
   ///
   /// In en, this message translates to:

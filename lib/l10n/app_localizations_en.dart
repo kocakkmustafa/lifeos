@@ -404,6 +404,50 @@ class AppLocalizationsEn extends AppLocalizations {
       'Correlation, not causation — a signal worth watching, not a diagnosis.';
 
   @override
+  String brainInsightSentenceLaggedPositive(Object a, Object b) {
+    return 'After a day with higher \"$a\", \"$b\" tends to be higher the next day.';
+  }
+
+  @override
+  String brainInsightSentenceLaggedNegative(Object a, Object b) {
+    return 'After a day with higher \"$a\", \"$b\" tends to be lower the next day.';
+  }
+
+  @override
+  String brainInsightDetailInterval(Object low, Object high) {
+    return '95% range for r: $low to $high.';
+  }
+
+  @override
+  String brainInsightDetailSplit(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return 'Higher \"$a\" days (n=$highDays): \"$b\" averaged $highMean · lower days (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightDetailSplitLagged(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return 'After higher \"$a\" days (n=$highDays): next-day \"$b\" averaged $highMean · after lower days (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightPendingNote(Object a, Object b, Object days) {
+    return '\"$a\" × \"$b\": not enough shared days yet — more needed: $days.';
+  }
+
+  @override
   String get brainStreakForgivenessNote =>
       'Missing a day doesn\'t break a habit — research shows a single skip doesn\'t set you back. Pick up where you left off.';
 

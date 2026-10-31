@@ -193,6 +193,12 @@
     }
   },
   "brainInsightNotCausation": "Korelasyon, nedensellik değil — teşhis değil, izlemeye değer bir sinyal.",
+  "brainInsightSentenceLaggedPositive": "\"{a}\" yüksek olan günün ertesinde \"{b}\" da yüksek olma eğiliminde.",
+  "brainInsightSentenceLaggedNegative": "\"{a}\" yüksek olan günün ertesinde \"{b}\" düşük olma eğiliminde.",
+  "brainInsightDetailInterval": "r için %95 aralığı: {low} ile {high} arası.",
+  "brainInsightDetailSplit": "\"{a}\" yüksek günler (n={highDays}): \"{b}\" ortalaması {highMean} · düşük günler (n={lowDays}): {lowMean}.",
+  "brainInsightDetailSplitLagged": "\"{a}\" yüksek günlerin ertesi (n={highDays}): \"{b}\" ortalaması {highMean} · düşük günlerin ertesi (n={lowDays}): {lowMean}.",
+  "brainInsightPendingNote": "\"{a}\" × \"{b}\": henüz yeterli ortak gün yok — gereken ek gün: {days}.",
   "brainStreakForgivenessNote": "Bir günü kaçırmak alışkanlığı bozmaz — araştırmalar tek bir atlamanın süreci geriletmediğini gösteriyor. Kaldığın yerden devam et.",
   "reengageChannelName": "Nazik hatırlamalar",
   "reengageChannelDesc": "Twin'inin öğrendiklerine bakmak için nadir, nazik bir davet — asla dırdır değil.",

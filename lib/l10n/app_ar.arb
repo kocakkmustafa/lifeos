@@ -196,6 +196,12 @@
     }
   },
   "brainInsightNotCausation": "ارتباط وليس سببية — إشارة تستحق المتابعة، وليست تشخيصًا.",
+  "brainInsightSentenceLaggedPositive": "بعد يوم يكون فيه \"{a}\" أعلى، يميل \"{b}\" إلى الارتفاع في اليوم التالي.",
+  "brainInsightSentenceLaggedNegative": "بعد يوم يكون فيه \"{a}\" أعلى، يميل \"{b}\" إلى الانخفاض في اليوم التالي.",
+  "brainInsightDetailInterval": "نطاق 95% لمعامل r: من {low} إلى {high}.",
+  "brainInsightDetailSplit": "أيام \"{a}\" الأعلى (n={highDays}): متوسط \"{b}\" ‏{highMean} · الأيام الأدنى (n={lowDays}): {lowMean}.",
+  "brainInsightDetailSplitLagged": "بعد أيام \"{a}\" الأعلى (n={highDays}): متوسط \"{b}\" في اليوم التالي {highMean} · بعد الأيام الأدنى (n={lowDays}): {lowMean}.",
+  "brainInsightPendingNote": "\"{a}\" × \"{b}\": لا توجد أيام مشتركة كافية بعد — المطلوب أيضًا: {days}.",
   "brainStreakForgivenessNote": "تفويت يوم لا يفسد العادة؛ تشير الأبحاث إلى أن تفويت مرة واحدة لا يعيدك إلى البداية. تابع من حيث توقفت.",
   "reengageChannelName": "تذكيرات لطيفة",
   "reengageChannelDesc": "دعوة نادرة ولطيفة لمراجعة ما تعلّمه توأمك — دون إلحاح.",

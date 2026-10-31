@@ -43,6 +43,9 @@ const List<String> kTrackedMetricKinds = <String>[
 class BrainInsightsView {
   final List<CrossMetricInsight> insights;
 
+  /// Henüz yeterli ortak günü olmayan çiftler ("N gün daha").
+  final List<PendingInsightPair> pending;
+
   /// kind → okunur etiket (rutin adı / Z-rapor / kanonik).
   final Map<String, String> labels;
 
@@ -54,6 +57,7 @@ class BrainInsightsView {
 
   const BrainInsightsView({
     required this.insights,
+    this.pending = const [],
     required this.labels,
     required this.domains,
     required this.series,
@@ -107,9 +111,12 @@ final brainCrossMetricInsightsProvider = FutureProvider<BrainInsightsView>((
     series[kind] = [for (final d in days) dayMap[d]!];
   });
 
-  final insights = await BrainInsightService(repo).scan(kinds.toList());
+  final scan = await BrainInsightService(
+    repo,
+  ).scanV2(kinds.toList(), domains: domains);
   return BrainInsightsView(
-    insights: insights,
+    insights: scan.insights,
+    pending: scan.pending,
     labels: labels,
     domains: domains,
     series: series,
@@ -200,9 +207,15 @@ String _insightSentence(
   String a,
   String b,
 ) {
+  final l10n = AppLocalizations.of(context)!;
+  if (ins.lagDays > 0) {
+    return ins.r >= 0
+        ? l10n.brainInsightSentenceLaggedPositive(a, b)
+        : l10n.brainInsightSentenceLaggedNegative(a, b);
+  }
   return ins.r >= 0
-      ? AppLocalizations.of(context)!.brainInsightSentencePositive(a, b)
-      : AppLocalizations.of(context)!.brainInsightSentenceNegative(a, b);
+      ? l10n.brainInsightSentencePositive(a, b)
+      : l10n.brainInsightSentenceNegative(a, b);
 }
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -244,7 +257,7 @@ class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
   /// (initState) — gizlenen örüntü oturumlar arasında gizli KALIR.
   final Set<String> _hidden = <String>{};
 
-  String _key(CrossMetricInsight i) => '${i.metricA}__${i.metricB}';
+  String _key(CrossMetricInsight i) => i.key;
 
   @override
   void initState() {
@@ -497,21 +510,48 @@ class _InsightsSection extends StatelessWidget {
 
   bool _isStrong(CrossMetricInsight i) =>
       i.verdict == CorrelationVerdict.strong;
-  String _key(CrossMetricInsight i) => '${i.metricA}__${i.metricB}';
+  String _key(CrossMetricInsight i) => i.key;
+
+  /// "Yetersiz veri" dürüstlüğü: en çok veriye sahip bekleyen çift için kaç
+  /// ortak gün daha gerektiğini söyler; içgörü UYDURMAZ.
+  Widget? _pendingNote(BuildContext context) {
+    if (view.pending.isEmpty) return null;
+    final p = view.pending.first;
+    return Text(
+      AppLocalizations.of(context)!.brainInsightPendingNote(
+        _metricLabel(context, view.labels, p.metricA),
+        _metricLabel(context, view.labels, p.metricB),
+        p.daysNeeded,
+      ),
+      style: LifeType.caption(
+        context,
+      ).copyWith(color: LifePalette.of(context).inkSecondary),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final all = view.insights.where((i) => !hidden.contains(_key(i))).toList();
 
+    final pendingNote = _pendingNote(context);
     if (all.isEmpty) {
       // Bearable pattern: eşiği görünür yap ("ne loglarsam ne görürüm") +
       // boş ekrandan tek dokunuşla aksiyona (şablon kütüphanesi) çıkış ver.
       // Eşik gerçek: InsightService pearson minN=5 ortak gün ister.
-      return EmptyState(
+      final empty = EmptyState(
         icon: Icons.insights_outlined,
         message: AppLocalizations.of(context)!.brainInsightsEmpty,
         cta: AppLocalizations.of(context)!.brainInsightsEmptyCta,
         onCta: () => context.push('/templates/library'),
+      );
+      if (pendingNote == null) return empty;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          empty,
+          const SizedBox(height: LifeTokens.space3),
+          pendingNote,
+        ],
       );
     }
 
@@ -590,6 +630,10 @@ class _InsightsSection extends StatelessWidget {
               onHide: () => onHide(ins),
             ),
 
+        if (pendingNote != null) ...[
+          const SizedBox(height: LifeTokens.space3),
+          pendingNote,
+        ],
         const SizedBox(height: LifeTokens.space4),
         Container(
           padding: const EdgeInsets.only(top: 16),
@@ -758,6 +802,17 @@ class _InsightRowState extends State<_InsightRow> {
     final range = (ins.firstDay != null && ins.lastDay != null)
         ? '\n${l10n.brainInsightDetailRange(DateFormat.yMMMd(locale).format(ins.firstDay!), DateFormat.yMMMd(locale).format(ins.lastDay!))}'
         : '';
+    final interval = (ins.ciLow != null && ins.ciHigh != null)
+        ? '\n${l10n.brainInsightDetailInterval(ins.ciLow!.toStringAsFixed(2), ins.ciHigh!.toStringAsFixed(2))}'
+        : '';
+    final fmt = NumberFormat.decimalPattern(locale)..maximumFractionDigits = 1;
+    final split =
+        (ins.meanBWhenAHigh != null &&
+            ins.meanBWhenALow != null &&
+            ins.highDays != null &&
+            ins.lowDays != null)
+        ? '\n${(ins.lagDays > 0 ? l10n.brainInsightDetailSplitLagged : l10n.brainInsightDetailSplit)(widget.labelA, widget.labelB, ins.highDays!, fmt.format(ins.meanBWhenAHigh), ins.lowDays!, fmt.format(ins.meanBWhenALow))}'
+        : '';
     return Padding(
       padding: const EdgeInsets.only(left: 24, top: 12),
       child: Column(
@@ -765,7 +820,7 @@ class _InsightRowState extends State<_InsightRow> {
         children: [
           Text(
             '${l10n.brainInsightDetailStats(ins.n, ins.r.toStringAsFixed(2))}'
-            '$range\n${l10n.brainInsightNotCausation}',
+            '$range$interval$split\n${l10n.brainInsightNotCausation}',
             style: LifeType.caption(context).copyWith(
               fontSize: 12.5,
               color: LifePalette.of(context).inkSecondary,

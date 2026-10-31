@@ -408,6 +408,50 @@ class AppLocalizationsEs extends AppLocalizations {
       'Correlación, no causalidad: una señal que vale la pena observar, no un diagnóstico.';
 
   @override
+  String brainInsightSentenceLaggedPositive(Object a, Object b) {
+    return 'Tras un día con \"$a\" más alto, \"$b\" tiende a ser más alto al día siguiente.';
+  }
+
+  @override
+  String brainInsightSentenceLaggedNegative(Object a, Object b) {
+    return 'Tras un día con \"$a\" más alto, \"$b\" tiende a ser más bajo al día siguiente.';
+  }
+
+  @override
+  String brainInsightDetailInterval(Object low, Object high) {
+    return 'Rango del 95 % para r: de $low a $high.';
+  }
+
+  @override
+  String brainInsightDetailSplit(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return 'Días con \"$a\" más alto (n=$highDays): \"$b\" promedió $highMean · días más bajos (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightDetailSplitLagged(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return 'Tras días con \"$a\" más alto (n=$highDays): \"$b\" al día siguiente promedió $highMean · tras días más bajos (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightPendingNote(Object a, Object b, Object days) {
+    return '\"$a\" × \"$b\": aún no hay suficientes días en común — faltan: $days.';
+  }
+
+  @override
   String get brainStreakForgivenessNote =>
       'Omitir un día no rompe un hábito: la investigación indica que saltarse una sola vez no anula el avance. Retoma donde te quedaste.';
 
@@ -13096,6 +13140,50 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get brainInsightNotCausation =>
       'Correlación, no causalidad: una señal que vale la pena observar, no un diagnóstico.';
+
+  @override
+  String brainInsightSentenceLaggedPositive(Object a, Object b) {
+    return 'Tras un día con \"$a\" más alto, \"$b\" tiende a ser más alto al día siguiente.';
+  }
+
+  @override
+  String brainInsightSentenceLaggedNegative(Object a, Object b) {
+    return 'Tras un día con \"$a\" más alto, \"$b\" tiende a ser más bajo al día siguiente.';
+  }
+
+  @override
+  String brainInsightDetailInterval(Object low, Object high) {
+    return 'Rango del 95 % para r: de $low a $high.';
+  }
+
+  @override
+  String brainInsightDetailSplit(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return 'Días con \"$a\" más alto (n=$highDays): \"$b\" promedió $highMean · días más bajos (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightDetailSplitLagged(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return 'Tras días con \"$a\" más alto (n=$highDays): \"$b\" al día siguiente promedió $highMean · tras días más bajos (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightPendingNote(Object a, Object b, Object days) {
+    return '\"$a\" × \"$b\": aún no hay suficientes días en común — faltan: $days.';
+  }
 
   @override
   String get brainStreakForgivenessNote =>

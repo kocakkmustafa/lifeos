@@ -408,6 +408,50 @@ class AppLocalizationsFr extends AppLocalizations {
       'Corrélation, et non causalité : un signal à observer, pas un diagnostic.';
 
   @override
+  String brainInsightSentenceLaggedPositive(Object a, Object b) {
+    return 'Après une journée où « $a » est plus élevé, « $b » tend à être plus élevé le lendemain.';
+  }
+
+  @override
+  String brainInsightSentenceLaggedNegative(Object a, Object b) {
+    return 'Après une journée où « $a » est plus élevé, « $b » tend à être plus bas le lendemain.';
+  }
+
+  @override
+  String brainInsightDetailInterval(Object low, Object high) {
+    return 'Intervalle à 95 % pour r : $low à $high.';
+  }
+
+  @override
+  String brainInsightDetailSplit(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return 'Jours où « $a » est plus élevé (n=$highDays) : « $b » en moyenne $highMean · jours plus bas (n=$lowDays) : $lowMean.';
+  }
+
+  @override
+  String brainInsightDetailSplitLagged(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return 'Après les jours où « $a » est plus élevé (n=$highDays) : « $b » le lendemain en moyenne $highMean · après les jours plus bas (n=$lowDays) : $lowMean.';
+  }
+
+  @override
+  String brainInsightPendingNote(Object a, Object b, Object days) {
+    return '« $a » × « $b » : pas encore assez de jours communs — encore nécessaires : $days.';
+  }
+
+  @override
   String get brainStreakForgivenessNote =>
       'Manquer une journée ne brise pas une habitude : les recherches montrent qu’une seule omission ne vous fait pas repartir de zéro. Reprenez là où vous en étiez.';
 
