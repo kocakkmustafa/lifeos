@@ -550,6 +550,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get captureSheetLowConfidence => 'periksa ini';
 
   @override
+  String get captureSheetEdit => 'Perbaiki nilai';
+
+  @override
+  String get captureSheetEditInvalid =>
+      'Nilai ini tidak sesuai untuk jenis entri ini.';
+
+  @override
   String captureSheetApply(Object count) {
     return 'Tambah $count entri';
   }

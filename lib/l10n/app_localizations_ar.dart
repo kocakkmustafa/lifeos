@@ -541,6 +541,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get captureSheetLowConfidence => 'تحقّق من هذا';
 
   @override
+  String get captureSheetEdit => 'تصحيح القيمة';
+
+  @override
+  String get captureSheetEditInvalid => 'هذه القيمة لا تناسب نوع الإدخال هذا.';
+
+  @override
   String captureSheetApply(Object count) {
     return 'إضافة $count من السجلات';
   }

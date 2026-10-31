@@ -1047,6 +1047,18 @@ abstract class AppLocalizations {
   /// **'check this'**
   String get captureSheetLowConfidence;
 
+  /// No description provided for @captureSheetEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix value'**
+  String get captureSheetEdit;
+
+  /// No description provided for @captureSheetEditInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This value doesn\'t fit this entry type.'**
+  String get captureSheetEditInvalid;
+
   /// No description provided for @captureSheetApply.
   ///
   /// In en, this message translates to:

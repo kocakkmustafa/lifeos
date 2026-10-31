@@ -550,6 +550,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get captureSheetLowConfidence => 'इसे जाँचें';
 
   @override
+  String get captureSheetEdit => 'मान सुधारें';
+
+  @override
+  String get captureSheetEditInvalid =>
+      'यह मान इस प्रविष्टि प्रकार के लिए सही नहीं है।';
+
+  @override
   String captureSheetApply(Object count) {
     return '$count प्रविष्टियाँ जोड़ें';
   }

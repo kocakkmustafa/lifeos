@@ -248,6 +248,8 @@
   "captureSheetUnknown": "not understood — won't be saved",
   "captureSheetUnknownLabel": "Not understood",
   "captureSheetLowConfidence": "check this",
+  "captureSheetEdit": "Fix value",
+  "captureSheetEditInvalid": "This value doesn't fit this entry type.",
   "captureSheetApply": "Add {count} entries",
   "@captureSheetApply": {
     "placeholders": {

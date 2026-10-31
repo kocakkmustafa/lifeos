@@ -556,6 +556,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get captureSheetLowConfidence => 'à vérifier';
 
   @override
+  String get captureSheetEdit => 'Corriger la valeur';
+
+  @override
+  String get captureSheetEditInvalid =>
+      'Cette valeur ne convient pas à ce type d’entrée.';
+
+  @override
   String captureSheetApply(Object count) {
     return 'Ajouter $count entrées';
   }

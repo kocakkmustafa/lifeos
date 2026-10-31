@@ -547,6 +547,13 @@ class AppLocalizationsPl extends AppLocalizations {
   String get captureSheetLowConfidence => 'Sprawdź to';
 
   @override
+  String get captureSheetEdit => 'Popraw wartość';
+
+  @override
+  String get captureSheetEditInvalid =>
+      'Ta wartość nie pasuje do tego typu wpisu.';
+
+  @override
   String captureSheetApply(Object count) {
     return 'Dodaj wpisy: $count';
   }

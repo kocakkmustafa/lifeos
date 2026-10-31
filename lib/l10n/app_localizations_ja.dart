@@ -520,6 +520,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get captureSheetLowConfidence => '要確認';
 
   @override
+  String get captureSheetEdit => '値を修正';
+
+  @override
+  String get captureSheetEditInvalid => 'この値はこの記録の種類に合いません。';
+
+  @override
   String captureSheetApply(Object count) {
     return '$count件の記録を追加';
   }

@@ -551,6 +551,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get captureSheetLowConfidence => 'kontrol et';
 
   @override
+  String get captureSheetEdit => 'Değeri düzelt';
+
+  @override
+  String get captureSheetEditInvalid => 'Bu değer bu kayıt türüne uymuyor.';
+
+  @override
   String captureSheetApply(Object count) {
     return '$count kaydı ekle';
   }

@@ -511,6 +511,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get captureSheetLowConfidence => '请核对';
 
   @override
+  String get captureSheetEdit => '更正数值';
+
+  @override
+  String get captureSheetEditInvalid => '此数值不适用于该记录类型。';
+
+  @override
   String captureSheetApply(Object count) {
     return '添加 $count 条记录';
   }
@@ -12601,6 +12607,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get captureSheetLowConfidence => '请核对';
+
+  @override
+  String get captureSheetEdit => '更正数值';
+
+  @override
+  String get captureSheetEditInvalid => '此数值不适用于该记录类型。';
 
   @override
   String captureSheetApply(Object count) {

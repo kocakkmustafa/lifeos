@@ -248,6 +248,8 @@
   "captureSheetUnknown": "समझ नहीं आया — सहेजा नहीं जाएगा",
   "captureSheetUnknownLabel": "समझ नहीं आया",
   "captureSheetLowConfidence": "इसे जाँचें",
+  "captureSheetEdit": "मान सुधारें",
+  "captureSheetEditInvalid": "यह मान इस प्रविष्टि प्रकार के लिए सही नहीं है।",
   "captureSheetApply": "{count} प्रविष्टियाँ जोड़ें",
   "@captureSheetApply": {
     "placeholders": {

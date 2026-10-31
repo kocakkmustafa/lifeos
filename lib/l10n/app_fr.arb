@@ -248,6 +248,8 @@
   "captureSheetUnknown": "non compris — ne sera pas enregistré",
   "captureSheetUnknownLabel": "Non compris",
   "captureSheetLowConfidence": "à vérifier",
+  "captureSheetEdit": "Corriger la valeur",
+  "captureSheetEditInvalid": "Cette valeur ne convient pas à ce type d’entrée.",
   "captureSheetApply": "Ajouter {count} entrées",
   "@captureSheetApply": {
     "placeholders": {

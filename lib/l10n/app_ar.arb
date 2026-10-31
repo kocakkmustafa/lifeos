@@ -248,6 +248,8 @@
   "captureSheetUnknown": "لم يُفهم — لن يُحفَظ",
   "captureSheetUnknownLabel": "لم يُفهم",
   "captureSheetLowConfidence": "تحقّق من هذا",
+  "captureSheetEdit": "تصحيح القيمة",
+  "captureSheetEditInvalid": "هذه القيمة لا تناسب نوع الإدخال هذا.",
   "captureSheetApply": "إضافة {count} من السجلات",
   "@captureSheetApply": {
     "placeholders": {

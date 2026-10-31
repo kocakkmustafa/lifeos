@@ -2209,6 +2209,8 @@
   "captureSheetUnknown": "Nierozpoznane — nie zostanie zapisane",
   "captureSheetUnknownLabel": "Nie rozpoznano",
   "captureSheetLowConfidence": "Sprawdź to",
+  "captureSheetEdit": "Popraw wartość",
+  "captureSheetEditInvalid": "Ta wartość nie pasuje do tego typu wpisu.",
   "captureSheetApply": "Dodaj wpisy: {count}",
   "captureSheetCancel": "Anuluj",
   "captureTypeExpense": "Wydatek",

@@ -248,6 +248,8 @@
   "captureSheetUnknown": "이해하지 못함 — 저장되지 않습니다",
   "captureSheetUnknownLabel": "이해하지 못함",
   "captureSheetLowConfidence": "확인해 주세요",
+  "captureSheetEdit": "값 수정",
+  "captureSheetEditInvalid": "이 값은 이 기록 유형에 맞지 않습니다.",
   "captureSheetApply": "기록 {count}개 추가",
   "@captureSheetApply": {
     "placeholders": {

@@ -248,6 +248,8 @@
   "captureSheetUnknown": "読み取れなかったため保存されません",
   "captureSheetUnknownLabel": "読み取れませんでした",
   "captureSheetLowConfidence": "要確認",
+  "captureSheetEdit": "値を修正",
+  "captureSheetEditInvalid": "この値はこの記録の種類に合いません。",
   "captureSheetApply": "{count}件の記録を追加",
   "@captureSheetApply": {
     "placeholders": {

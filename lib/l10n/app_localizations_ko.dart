@@ -522,6 +522,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get captureSheetLowConfidence => '확인해 주세요';
 
   @override
+  String get captureSheetEdit => '값 수정';
+
+  @override
+  String get captureSheetEditInvalid => '이 값은 이 기록 유형에 맞지 않습니다.';
+
+  @override
   String captureSheetApply(Object count) {
     return '기록 $count개 추가';
   }

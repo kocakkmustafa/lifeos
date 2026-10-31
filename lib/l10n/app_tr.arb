@@ -245,6 +245,8 @@
   "captureSheetUnknown": "anlaşılmadı — yazılmayacak",
   "captureSheetUnknownLabel": "Anlaşılmadı",
   "captureSheetLowConfidence": "kontrol et",
+  "captureSheetEdit": "Değeri düzelt",
+  "captureSheetEditInvalid": "Bu değer bu kayıt türüne uymuyor.",
   "captureSheetApply": "{count} kaydı ekle",
   "@captureSheetApply": {
     "placeholders": {

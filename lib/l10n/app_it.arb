@@ -248,6 +248,8 @@
   "captureSheetUnknown": "non compreso — non verrà salvato",
   "captureSheetUnknownLabel": "Non compreso",
   "captureSheetLowConfidence": "controlla questo",
+  "captureSheetEdit": "Correggi valore",
+  "captureSheetEditInvalid": "Questo valore non è adatto a questo tipo di voce.",
   "captureSheetApply": "Aggiungi {count} registrazioni",
   "@captureSheetApply": {
     "placeholders": {

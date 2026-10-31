@@ -553,6 +553,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get captureSheetLowConfidence => 'confira isto';
 
   @override
+  String get captureSheetEdit => 'Corrigir valor';
+
+  @override
+  String get captureSheetEditInvalid =>
+      'Este valor não corresponde a este tipo de registro.';
+
+  @override
   String captureSheetApply(Object count) {
     return 'Adicionar $count registros';
   }
@@ -13235,6 +13242,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get captureSheetLowConfidence => 'confira isto';
+
+  @override
+  String get captureSheetEdit => 'Corrigir valor';
+
+  @override
+  String get captureSheetEditInvalid =>
+      'Este valor não corresponde a este tipo de registro.';
 
   @override
   String captureSheetApply(Object count) {

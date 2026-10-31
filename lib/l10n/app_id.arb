@@ -248,6 +248,8 @@
   "captureSheetUnknown": "tidak dipahami — tidak akan disimpan",
   "captureSheetUnknownLabel": "Tidak dipahami",
   "captureSheetLowConfidence": "periksa ini",
+  "captureSheetEdit": "Perbaiki nilai",
+  "captureSheetEditInvalid": "Nilai ini tidak sesuai untuk jenis entri ini.",
   "captureSheetApply": "Tambah {count} entri",
   "@captureSheetApply": {
     "placeholders": {
