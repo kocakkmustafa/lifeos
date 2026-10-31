@@ -8,14 +8,15 @@ class MemoryCategoryPreferences extends AsyncNotifier<Set<String>> {
   static const categories = ['health', 'finance', 'relationships'];
   static String key(String category) => 'memory.sensitive.$category';
 
+  /// Widget ağacı dışındaki okuyucular (hafıza türetmesi, bildirim) için.
+  static Set<String> enabledIn(SharedPreferences prefs) => {
+    for (final c in categories)
+      if (prefs.getBool(key(c)) ?? true) c,
+  };
+
   @override
-  Future<Set<String>> build() async {
-    final prefs = await SharedPreferences.getInstance();
-    return {
-      for (final c in categories)
-        if (prefs.getBool(key(c)) ?? true) c,
-    };
-  }
+  Future<Set<String>> build() async =>
+      enabledIn(await SharedPreferences.getInstance());
 
   Future<void> setEnabled(String category, bool enabled) async {
     if (!categories.contains(category)) {

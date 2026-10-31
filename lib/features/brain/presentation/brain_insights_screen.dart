@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
 import 'package:lifeos/shared/widgets/ai_text_sharing.dart';
@@ -19,6 +21,7 @@ import 'package:lifeos/features/brain/domain/insight_service.dart';
 import 'package:lifeos/features/brain/domain/memory_derivation.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lifeos/features/brain/presentation/ai_report_sheet.dart';
 import 'package:lifeos/features/brain/presentation/twin.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -117,7 +120,8 @@ final brainCrossMetricInsightsProvider = FutureProvider<BrainInsightsView>((
   final scan = await BrainInsightService(
     repo,
   ).scanV2(kinds.toList(), domains: domains);
-  await _syncMentorMemory(ref, scan.insights, domains);
+  // Hafıza türetmesi ekranı bekletmez; hata/yavaşlık içgörüyü etkilemez.
+  unawaited(_syncMentorMemory(ref, scan.insights, domains));
   return BrainInsightsView(
     insights: scan.insights,
     pending: scan.pending,
@@ -136,7 +140,11 @@ Future<void> _syncMentorMemory(
   Map<String, LifeDomain> domains,
 ) async {
   try {
-    final enabled = await ref.read(memoryCategoryPreferencesProvider.future);
+    // Sağlayıcı değil doğrudan okuma: tercih okunamazsa hata catch'te kalır,
+    // sağlayıcı hatası olarak bölgeye sızmaz.
+    final enabled = MemoryCategoryPreferences.enabledIn(
+      await SharedPreferences.getInstance(),
+    );
     final derived = deriveInsightFacts(
       insights,
       domains: domains,
