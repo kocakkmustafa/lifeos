@@ -407,6 +407,30 @@ class AppLocalizationsDe extends AppLocalizations {
       'Korrelation, keine Ursache — ein beobachtenswertes Signal, keine Diagnose.';
 
   @override
+  String get appLockTitle => 'LifeOS ist gesperrt';
+
+  @override
+  String get appLockSubtitle =>
+      'Deine Daten bleiben verschlüsselt auf diesem Gerät. Entsperre, um fortzufahren.';
+
+  @override
+  String get appLockUnlock => 'Entsperren';
+
+  @override
+  String get appLockReason => 'Entsperre LifeOS, um deine Daten zu sehen';
+
+  @override
+  String get appLockUnavailable =>
+      'Richte Face ID, Touch ID, Fingerabdruck oder einen Gerätecode ein, um die App-Sperre zu nutzen.';
+
+  @override
+  String get appLockSettingTitle => 'App-Sperre';
+
+  @override
+  String get appLockSettingSub =>
+      'Beim Öffnen von LifeOS nach Face ID, Fingerabdruck oder Gerätecode fragen.';
+
+  @override
   String get brainStreakForgivenessNote =>
       'Ein ausgelassener Tag beendet keine Gewohnheit — Studien zeigen, dass dich ein einmaliges Auslassen nicht zurückwirft. Mach dort weiter, wo du aufgehört hast.';
 

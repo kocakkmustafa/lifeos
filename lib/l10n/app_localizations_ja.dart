@@ -381,6 +381,29 @@ class AppLocalizationsJa extends AppLocalizations {
       '相関であり、因果関係ではありません。注目する価値のある傾向であって、診断ではありません。';
 
   @override
+  String get appLockTitle => 'LifeOS はロックされています';
+
+  @override
+  String get appLockSubtitle => 'データはこのデバイス上で暗号化されたままです。続けるにはロックを解除してください。';
+
+  @override
+  String get appLockUnlock => 'ロックを解除';
+
+  @override
+  String get appLockReason => 'データを表示するには LifeOS のロックを解除してください';
+
+  @override
+  String get appLockUnavailable =>
+      'アプリロックを使うには、Face ID、Touch ID、指紋、またはデバイスのパスコードを設定してください。';
+
+  @override
+  String get appLockSettingTitle => 'アプリロック';
+
+  @override
+  String get appLockSettingSub =>
+      'LifeOS を開くときに Face ID、指紋、またはデバイスのパスコードを求めます。';
+
+  @override
   String get brainStreakForgivenessNote =>
       '一日休んでも習慣が途切れるわけではありません。研究では、一度休んでもそれまでの積み重ねが失われないことが示されています。続きから再開しましょう。';
 

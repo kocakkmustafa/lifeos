@@ -5,3 +5,4 @@
 "NSSpeechRecognitionUsageDescription" = "LifeOS 使用系统语音识别，将语音日记和 Z-Report 录音转写为文本。可用性及处理方式取决于设备和操作系统设置。此权限为可选项。";
 "NSHealthShareUsageDescription" = "LifeOS 读取步数、心率及心率变异性、睡眠、锻炼、体重和血氧数据，用于生成健康摘要。你的数据保留在设备上并加密存储。";
 "NSHealthUpdateUsageDescription" = "LifeOS 仅从 Apple Health 读取数据以生成摘要，不会向其中写入任何数据。由于应用使用的健康框架也包含写入 API，因此必须提供此说明。";
+"NSFaceIDUsageDescription" = "仅在开启应用锁时，LifeOS 才使用面容 ID 解锁应用。你的面部数据绝不会离开 Apple 的安全硬件。";

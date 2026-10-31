@@ -1,3 +1,4 @@
+import 'package:lifeos/app/app_lock_gate.dart';
 import 'package:lifeos/core/localization/app_locale.dart';
 import 'package:lifeos/core/localization/locale_preferences.dart';
 import 'package:flutter/material.dart';
@@ -197,7 +198,9 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
                   Intl.defaultLocale = Localizations.localeOf(
                     context,
                   ).toLanguageTag();
-                  return BootScreen(child: child ?? const SizedBox.shrink());
+                  return BootScreen(
+                    child: AppLockGate(child: child ?? const SizedBox.shrink()),
+                  );
                 },
               );
             },

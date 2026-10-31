@@ -5,3 +5,4 @@
 "NSSpeechRecognitionUsageDescription" = "LifeOS menggunakan pengenalan ucapan sistem untuk mentranskripsikan jurnal suara dan rekaman Z-Report Anda. Ketersediaan dan pemrosesan bergantung pada perangkat dan pengaturan sistem operasi Anda. Izin ini opsional.";
 "NSHealthShareUsageDescription" = "LifeOS membaca data langkah, detak jantung dan variabilitas detak jantung, tidur, latihan, berat badan, dan oksigen darah untuk menyusun ringkasan kesehatan Anda. Data Anda tetap terenkripsi di perangkat Anda.";
 "NSHealthUpdateUsageDescription" = "LifeOS hanya membaca dari Apple Health untuk menyusun ringkasan Anda — tidak menulis data apa pun kembali. Deskripsi ini diperlukan karena kerangka kesehatan yang digunakan aplikasi juga memiliki API penulisan.";
+"NSFaceIDUsageDescription" = "LifeOS memakai Face ID hanya untuk membuka kunci aplikasi saat Kunci aplikasi aktif. Data wajahmu tidak pernah keluar dari perangkat keras aman Apple.";

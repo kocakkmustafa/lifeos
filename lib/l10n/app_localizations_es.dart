@@ -408,6 +408,30 @@ class AppLocalizationsEs extends AppLocalizations {
       'Correlación, no causalidad: una señal que vale la pena observar, no un diagnóstico.';
 
   @override
+  String get appLockTitle => 'LifeOS está bloqueada';
+
+  @override
+  String get appLockSubtitle =>
+      'Tus datos siguen cifrados en este dispositivo. Desbloquea para continuar.';
+
+  @override
+  String get appLockUnlock => 'Desbloquear';
+
+  @override
+  String get appLockReason => 'Desbloquea LifeOS para ver tus datos';
+
+  @override
+  String get appLockUnavailable =>
+      'Configura Face ID, Touch ID, huella o un código del dispositivo para usar el bloqueo de la app.';
+
+  @override
+  String get appLockSettingTitle => 'Bloqueo de la app';
+
+  @override
+  String get appLockSettingSub =>
+      'Pedir Face ID, huella o el código del dispositivo al abrir LifeOS.';
+
+  @override
   String get brainStreakForgivenessNote =>
       'Omitir un día no rompe un hábito: la investigación indica que saltarse una sola vez no anula el avance. Retoma donde te quedaste.';
 
@@ -13096,6 +13120,30 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get brainInsightNotCausation =>
       'Correlación, no causalidad: una señal que vale la pena observar, no un diagnóstico.';
+
+  @override
+  String get appLockTitle => 'LifeOS está bloqueada';
+
+  @override
+  String get appLockSubtitle =>
+      'Tus datos siguen cifrados en este dispositivo. Desbloquea para continuar.';
+
+  @override
+  String get appLockUnlock => 'Desbloquear';
+
+  @override
+  String get appLockReason => 'Desbloquea LifeOS para ver tus datos';
+
+  @override
+  String get appLockUnavailable =>
+      'Configura Face ID, Touch ID, huella o un código del dispositivo para usar el bloqueo de la app.';
+
+  @override
+  String get appLockSettingTitle => 'Bloqueo de la app';
+
+  @override
+  String get appLockSettingSub =>
+      'Pedir Face ID, huella o el código del dispositivo al abrir LifeOS.';
 
   @override
   String get brainStreakForgivenessNote =>

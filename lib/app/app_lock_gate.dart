@@ -1,0 +1,164 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:lifeos/app/di/app_lock_providers.dart';
+import 'package:lifeos/core/security/app_lock.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/tokens.dart';
+
+/// Uygulama kilidi kapısı. Kilit açıksa soğuk açılışta ve [kAppLockGrace]'ten
+/// uzun arka plandan dönüşte içeriği gizler ve sistem doğrulamasını ister.
+///
+/// İçerik ağaçta KALIR (durum kaybolmaz) ama kilitliyken boyanmaz, dokunuş
+/// almaz ve erişilebilirlik ağacına girmez. Cihazda doğrulama yöntemi
+/// kalmadıysa kilit kullanıcıyı kendi verisinden dışarıda bırakmaz.
+class AppLockGate extends ConsumerStatefulWidget {
+  const AppLockGate({super.key, required this.child, this.clock});
+
+  final Widget child;
+
+  /// Testler için saat.
+  final DateTime Function()? clock;
+
+  @override
+  ConsumerState<AppLockGate> createState() => _AppLockGateState();
+}
+
+class _AppLockGateState extends ConsumerState<AppLockGate>
+    with WidgetsBindingObserver {
+  bool _locked = false;
+  bool _coldStartApplied = false;
+  bool _authInFlight = false;
+  DateTime? _backgroundedAt;
+
+  DateTime _now() => (widget.clock ?? DateTime.now)();
+
+  bool get _enabled => ref.read(appLockEnabledProvider).value ?? false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    ref.listenManual<AsyncValue<bool>>(appLockEnabledProvider, (prev, next) {
+      final enabled = next.value;
+      if (enabled == null || _coldStartApplied) return;
+      _coldStartApplied = true;
+      if (!enabled) return;
+      // Soğuk açılış: tercih okununca bir kez kilitle.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        setState(() => _locked = true);
+        _tryUnlock();
+      });
+    }, fireImmediately: true);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    switch (state) {
+      case AppLifecycleState.paused:
+      case AppLifecycleState.hidden:
+        _backgroundedAt ??= _now();
+      case AppLifecycleState.resumed:
+        final since = _backgroundedAt;
+        _backgroundedAt = null;
+        if (_enabled &&
+            since != null &&
+            _now().difference(since) >= kAppLockGrace) {
+          setState(() => _locked = true);
+        }
+        if (_locked) _tryUnlock();
+      case AppLifecycleState.inactive:
+      case AppLifecycleState.detached:
+        break;
+    }
+  }
+
+  Future<void> _tryUnlock() async {
+    if (_authInFlight || !mounted) return;
+    _authInFlight = true;
+    try {
+      final auth = ref.read(appLockAuthenticatorProvider);
+      final reason = AppLocalizations.of(context)!.appLockReason;
+      if (!await auth.canAuthenticate()) {
+        if (mounted) setState(() => _locked = false);
+        return;
+      }
+      final outcome = await auth.authenticate(reason);
+      if (!mounted) return;
+      if (outcome != AppLockOutcome.failed) {
+        setState(() => _locked = false);
+      }
+    } finally {
+      _authInFlight = false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Offstage(
+          offstage: _locked,
+          child: TickerMode(
+            enabled: !_locked,
+            child: ExcludeSemantics(excluding: _locked, child: widget.child),
+          ),
+        ),
+        if (_locked) _LockScreen(onUnlock: _tryUnlock),
+      ],
+    );
+  }
+}
+
+class _LockScreen extends StatelessWidget {
+  const _LockScreen({required this.onUnlock});
+
+  final VoidCallback onUnlock;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final palette = LifePalette.of(context);
+    return Material(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      child: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(LifeTokens.space5),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.lock_outline, size: 40, color: palette.inkSecondary),
+                const SizedBox(height: LifeTokens.space3),
+                Text(
+                  l10n.appLockTitle,
+                  style: LifeType.h2(context),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: LifeTokens.space2),
+                Text(
+                  l10n.appLockSubtitle,
+                  style: LifeType.caption(context),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: LifeTokens.space4),
+                FilledButton(
+                  onPressed: onUnlock,
+                  child: Text(l10n.appLockUnlock),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

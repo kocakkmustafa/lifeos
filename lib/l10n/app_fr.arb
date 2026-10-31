@@ -196,6 +196,13 @@
     }
   },
   "brainInsightNotCausation": "Corrélation, et non causalité : un signal à observer, pas un diagnostic.",
+  "appLockTitle": "LifeOS est verrouillé",
+  "appLockSubtitle": "Vos données restent chiffrées sur cet appareil. Déverrouillez pour continuer.",
+  "appLockUnlock": "Déverrouiller",
+  "appLockReason": "Déverrouillez LifeOS pour voir vos données",
+  "appLockUnavailable": "Configurez Face ID, Touch ID, une empreinte ou un code de l’appareil pour utiliser le verrouillage.",
+  "appLockSettingTitle": "Verrouillage de l’app",
+  "appLockSettingSub": "Demander Face ID, une empreinte ou le code de l’appareil à l’ouverture de LifeOS.",
   "brainStreakForgivenessNote": "Manquer une journée ne brise pas une habitude : les recherches montrent qu’une seule omission ne vous fait pas repartir de zéro. Reprenez là où vous en étiez.",
   "reengageChannelName": "Rappels bienveillants",
   "reengageChannelDesc": "Une invitation rare et douce à découvrir ce que votre jumeau a appris, sans insistance.",

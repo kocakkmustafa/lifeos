@@ -795,6 +795,48 @@ abstract class AppLocalizations {
   /// **'Correlation, not causation — a signal worth watching, not a diagnosis.'**
   String get brainInsightNotCausation;
 
+  /// No description provided for @appLockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'LifeOS is locked'**
+  String get appLockTitle;
+
+  /// No description provided for @appLockSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data stays encrypted on this device. Unlock to continue.'**
+  String get appLockSubtitle;
+
+  /// No description provided for @appLockUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get appLockUnlock;
+
+  /// Shown by the OS biometric/passcode prompt when unlocking the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock LifeOS to see your data'**
+  String get appLockReason;
+
+  /// No description provided for @appLockUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up Face ID, Touch ID, fingerprint or a device passcode to use App lock.'**
+  String get appLockUnavailable;
+
+  /// No description provided for @appLockSettingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock'**
+  String get appLockSettingTitle;
+
+  /// No description provided for @appLockSettingSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for Face ID, fingerprint or your device passcode when LifeOS opens.'**
+  String get appLockSettingSub;
+
   /// No description provided for @brainStreakForgivenessNote.
   ///
   /// In en, this message translates to:

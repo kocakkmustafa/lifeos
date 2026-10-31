@@ -404,6 +404,30 @@ class AppLocalizationsId extends AppLocalizations {
       'Korelasi, bukan sebab akibat — sinyal yang layak diamati, bukan diagnosis.';
 
   @override
+  String get appLockTitle => 'LifeOS terkunci';
+
+  @override
+  String get appLockSubtitle =>
+      'Datamu tetap terenkripsi di perangkat ini. Buka kunci untuk melanjutkan.';
+
+  @override
+  String get appLockUnlock => 'Buka kunci';
+
+  @override
+  String get appLockReason => 'Buka kunci LifeOS untuk melihat datamu';
+
+  @override
+  String get appLockUnavailable =>
+      'Atur Face ID, Touch ID, sidik jari, atau kode sandi perangkat untuk memakai kunci aplikasi.';
+
+  @override
+  String get appLockSettingTitle => 'Kunci aplikasi';
+
+  @override
+  String get appLockSettingSub =>
+      'Minta Face ID, sidik jari, atau kode sandi perangkat saat LifeOS dibuka.';
+
+  @override
   String get brainStreakForgivenessNote =>
       'Melewatkan satu hari tidak memutus kebiasaan — penelitian menunjukkan bahwa satu kali terlewat tidak membuat Anda mundur. Lanjutkan dari tempat Anda berhenti.';
 

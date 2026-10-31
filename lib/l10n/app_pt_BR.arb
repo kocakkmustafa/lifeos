@@ -196,6 +196,13 @@
     }
   },
   "brainInsightNotCausation": "Correlação, não causalidade — um sinal para acompanhar, não um diagnóstico.",
+  "appLockTitle": "O LifeOS está bloqueado",
+  "appLockSubtitle": "Seus dados continuam criptografados neste dispositivo. Desbloqueie para continuar.",
+  "appLockUnlock": "Desbloquear",
+  "appLockReason": "Desbloqueie o LifeOS para ver seus dados",
+  "appLockUnavailable": "Configure Face ID, Touch ID, digital ou um código do dispositivo para usar o bloqueio do app.",
+  "appLockSettingTitle": "Bloqueio do app",
+  "appLockSettingSub": "Pedir Face ID, digital ou o código do dispositivo ao abrir o LifeOS.",
   "brainStreakForgivenessNote": "Pular um dia não desfaz um hábito — pesquisas mostram que uma única pausa não faz você voltar atrás. Retome de onde parou.",
   "reengageChannelName": "Lembretes gentis",
   "reengageChannelDesc": "Um convite ocasional e gentil para rever o que seu gêmeo aprendeu — sem insistência.",

@@ -404,6 +404,30 @@ class AppLocalizationsEn extends AppLocalizations {
       'Correlation, not causation — a signal worth watching, not a diagnosis.';
 
   @override
+  String get appLockTitle => 'LifeOS is locked';
+
+  @override
+  String get appLockSubtitle =>
+      'Your data stays encrypted on this device. Unlock to continue.';
+
+  @override
+  String get appLockUnlock => 'Unlock';
+
+  @override
+  String get appLockReason => 'Unlock LifeOS to see your data';
+
+  @override
+  String get appLockUnavailable =>
+      'Set up Face ID, Touch ID, fingerprint or a device passcode to use App lock.';
+
+  @override
+  String get appLockSettingTitle => 'App lock';
+
+  @override
+  String get appLockSettingSub =>
+      'Ask for Face ID, fingerprint or your device passcode when LifeOS opens.';
+
+  @override
   String get brainStreakForgivenessNote =>
       'Missing a day doesn\'t break a habit — research shows a single skip doesn\'t set you back. Pick up where you left off.';
 

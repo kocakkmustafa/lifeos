@@ -408,6 +408,30 @@ class AppLocalizationsFr extends AppLocalizations {
       'Corrélation, et non causalité : un signal à observer, pas un diagnostic.';
 
   @override
+  String get appLockTitle => 'LifeOS est verrouillé';
+
+  @override
+  String get appLockSubtitle =>
+      'Vos données restent chiffrées sur cet appareil. Déverrouillez pour continuer.';
+
+  @override
+  String get appLockUnlock => 'Déverrouiller';
+
+  @override
+  String get appLockReason => 'Déverrouillez LifeOS pour voir vos données';
+
+  @override
+  String get appLockUnavailable =>
+      'Configurez Face ID, Touch ID, une empreinte ou un code de l’appareil pour utiliser le verrouillage.';
+
+  @override
+  String get appLockSettingTitle => 'Verrouillage de l’app';
+
+  @override
+  String get appLockSettingSub =>
+      'Demander Face ID, une empreinte ou le code de l’appareil à l’ouverture de LifeOS.';
+
+  @override
   String get brainStreakForgivenessNote =>
       'Manquer une journée ne brise pas une habitude : les recherches montrent qu’une seule omission ne vous fait pas repartir de zéro. Reprenez là où vous en étiez.';
 

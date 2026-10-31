@@ -5,3 +5,4 @@
 "NSSpeechRecognitionUsageDescription" = "LifeOS usa il riconoscimento vocale del sistema per trascrivere il diario vocale e le registrazioni Z-Report. La disponibilità e l'elaborazione dipendono dal dispositivo e dalle impostazioni del sistema operativo. Questa autorizzazione è facoltativa.";
 "NSHealthShareUsageDescription" = "LifeOS legge passi, frequenza cardiaca e relativa variabilità, sonno, allenamenti, peso e ossigeno nel sangue per creare i riepiloghi della salute. I tuoi dati restano crittografati sul dispositivo.";
 "NSHealthUpdateUsageDescription" = "LifeOS legge soltanto da Apple Health per creare i riepiloghi e non vi scrive alcun dato. Questa descrizione è obbligatoria perché il framework sanitario usato dall'app contiene anche API di scrittura.";
+"NSFaceIDUsageDescription" = "LifeOS usa Face ID solo per sbloccare l’app quando il blocco app è attivo. I dati del tuo volto non lasciano mai l’hardware sicuro di Apple.";

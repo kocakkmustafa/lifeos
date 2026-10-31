@@ -375,6 +375,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get brainInsightNotCausation => '这是相关性，而非因果关系——是值得观察的信号，不是诊断。';
 
   @override
+  String get appLockTitle => 'LifeOS 已锁定';
+
+  @override
+  String get appLockSubtitle => '你的数据仍以加密形式保存在此设备上。解锁后继续。';
+
+  @override
+  String get appLockUnlock => '解锁';
+
+  @override
+  String get appLockReason => '解锁 LifeOS 以查看你的数据';
+
+  @override
+  String get appLockUnavailable => '请设置面容 ID、触控 ID、指纹或设备密码以使用应用锁。';
+
+  @override
+  String get appLockSettingTitle => '应用锁';
+
+  @override
+  String get appLockSettingSub => '打开 LifeOS 时要求面容 ID、指纹或设备密码。';
+
+  @override
   String get brainStreakForgivenessNote =>
       '漏掉一天不会破坏习惯——研究表明，偶尔跳过一次不会让你前功尽弃。从上次停下的地方继续即可。';
 
@@ -12456,6 +12477,27 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get brainInsightNotCausation => '这是相关性，而非因果关系——是值得观察的信号，不是诊断。';
+
+  @override
+  String get appLockTitle => 'LifeOS 已锁定';
+
+  @override
+  String get appLockSubtitle => '你的数据仍以加密形式保存在此设备上。解锁后继续。';
+
+  @override
+  String get appLockUnlock => '解锁';
+
+  @override
+  String get appLockReason => '解锁 LifeOS 以查看你的数据';
+
+  @override
+  String get appLockUnavailable => '请设置面容 ID、触控 ID、指纹或设备密码以使用应用锁。';
+
+  @override
+  String get appLockSettingTitle => '应用锁';
+
+  @override
+  String get appLockSettingSub => '打开 LifeOS 时要求面容 ID、指纹或设备密码。';
 
   @override
   String get brainStreakForgivenessNote =>

@@ -399,6 +399,30 @@ class AppLocalizationsAr extends AppLocalizations {
       'ارتباط وليس سببية — إشارة تستحق المتابعة، وليست تشخيصًا.';
 
   @override
+  String get appLockTitle => 'LifeOS مقفل';
+
+  @override
+  String get appLockSubtitle =>
+      'تبقى بياناتك مشفّرة على هذا الجهاز. افتح القفل للمتابعة.';
+
+  @override
+  String get appLockUnlock => 'فتح القفل';
+
+  @override
+  String get appLockReason => 'افتح قفل LifeOS لرؤية بياناتك';
+
+  @override
+  String get appLockUnavailable =>
+      'اضبط Face ID أو Touch ID أو بصمة الإصبع أو رمز مرور الجهاز لاستخدام قفل التطبيق.';
+
+  @override
+  String get appLockSettingTitle => 'قفل التطبيق';
+
+  @override
+  String get appLockSettingSub =>
+      'اطلب Face ID أو بصمة الإصبع أو رمز مرور الجهاز عند فتح LifeOS.';
+
+  @override
   String get brainStreakForgivenessNote =>
       'تفويت يوم لا يفسد العادة؛ تشير الأبحاث إلى أن تفويت مرة واحدة لا يعيدك إلى البداية. تابع من حيث توقفت.';
 

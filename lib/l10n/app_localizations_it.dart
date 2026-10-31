@@ -407,6 +407,30 @@ class AppLocalizationsIt extends AppLocalizations {
       'Correlazione, non causalità: un segnale da osservare, non una diagnosi.';
 
   @override
+  String get appLockTitle => 'LifeOS è bloccata';
+
+  @override
+  String get appLockSubtitle =>
+      'I tuoi dati restano cifrati su questo dispositivo. Sblocca per continuare.';
+
+  @override
+  String get appLockUnlock => 'Sblocca';
+
+  @override
+  String get appLockReason => 'Sblocca LifeOS per vedere i tuoi dati';
+
+  @override
+  String get appLockUnavailable =>
+      'Configura Face ID, Touch ID, impronta o un codice del dispositivo per usare il blocco app.';
+
+  @override
+  String get appLockSettingTitle => 'Blocco app';
+
+  @override
+  String get appLockSettingSub =>
+      'Chiedi Face ID, impronta o il codice del dispositivo all’apertura di LifeOS.';
+
+  @override
   String get brainStreakForgivenessNote =>
       'Saltare un giorno non interrompe un\'abitudine: le ricerche mostrano che una singola pausa non annulla i progressi. Riprendi da dove eri.';
 

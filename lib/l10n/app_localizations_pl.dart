@@ -403,6 +403,30 @@ class AppLocalizationsPl extends AppLocalizations {
       'Korelacja, nie przyczynowość — sygnał wart obserwacji, a nie diagnoza.';
 
   @override
+  String get appLockTitle => 'LifeOS jest zablokowany';
+
+  @override
+  String get appLockSubtitle =>
+      'Twoje dane pozostają zaszyfrowane na tym urządzeniu. Odblokuj, aby kontynuować.';
+
+  @override
+  String get appLockUnlock => 'Odblokuj';
+
+  @override
+  String get appLockReason => 'Odblokuj LifeOS, aby zobaczyć swoje dane';
+
+  @override
+  String get appLockUnavailable =>
+      'Skonfiguruj Face ID, Touch ID, odcisk palca lub kod urządzenia, aby używać blokady aplikacji.';
+
+  @override
+  String get appLockSettingTitle => 'Blokada aplikacji';
+
+  @override
+  String get appLockSettingSub =>
+      'Pytaj o Face ID, odcisk palca lub kod urządzenia przy otwieraniu LifeOS.';
+
+  @override
   String get brainStreakForgivenessNote =>
       'Pominięcie jednego dnia nie przekreśla nawyku — badania pokazują, że pojedyncza przerwa nie cofa postępów. Wróć do miejsca, w którym przerwano.';
 

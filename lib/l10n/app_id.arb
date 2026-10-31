@@ -196,6 +196,13 @@
     }
   },
   "brainInsightNotCausation": "Korelasi, bukan sebab akibat — sinyal yang layak diamati, bukan diagnosis.",
+  "appLockTitle": "LifeOS terkunci",
+  "appLockSubtitle": "Datamu tetap terenkripsi di perangkat ini. Buka kunci untuk melanjutkan.",
+  "appLockUnlock": "Buka kunci",
+  "appLockReason": "Buka kunci LifeOS untuk melihat datamu",
+  "appLockUnavailable": "Atur Face ID, Touch ID, sidik jari, atau kode sandi perangkat untuk memakai kunci aplikasi.",
+  "appLockSettingTitle": "Kunci aplikasi",
+  "appLockSettingSub": "Minta Face ID, sidik jari, atau kode sandi perangkat saat LifeOS dibuka.",
   "brainStreakForgivenessNote": "Melewatkan satu hari tidak memutus kebiasaan — penelitian menunjukkan bahwa satu kali terlewat tidak membuat Anda mundur. Lanjutkan dari tempat Anda berhenti.",
   "reengageChannelName": "Pengingat ringan",
   "reengageChannelDesc": "Ajakan sesekali yang ramah untuk melihat kembali apa yang dipelajari kembaran digital Anda — tanpa mendesak.",

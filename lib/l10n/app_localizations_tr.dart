@@ -406,6 +406,30 @@ class AppLocalizationsTr extends AppLocalizations {
       'Korelasyon, nedensellik değil — teşhis değil, izlemeye değer bir sinyal.';
 
   @override
+  String get appLockTitle => 'LifeOS kilitli';
+
+  @override
+  String get appLockSubtitle =>
+      'Verilerin bu cihazda şifreli duruyor. Devam etmek için kilidi aç.';
+
+  @override
+  String get appLockUnlock => 'Kilidi aç';
+
+  @override
+  String get appLockReason => 'Verilerini görmek için LifeOS kilidini aç';
+
+  @override
+  String get appLockUnavailable =>
+      'Uygulama kilidini kullanmak için Face ID, Touch ID, parmak izi ya da cihaz parolası ayarla.';
+
+  @override
+  String get appLockSettingTitle => 'Uygulama kilidi';
+
+  @override
+  String get appLockSettingSub =>
+      'LifeOS açılırken Face ID, parmak izi ya da cihaz parolası iste.';
+
+  @override
   String get brainStreakForgivenessNote =>
       'Bir günü kaçırmak alışkanlığı bozmaz — araştırmalar tek bir atlamanın süreci geriletmediğini gösteriyor. Kaldığın yerden devam et.';
 

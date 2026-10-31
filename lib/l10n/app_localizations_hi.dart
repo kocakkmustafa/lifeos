@@ -405,6 +405,30 @@ class AppLocalizationsHi extends AppLocalizations {
       'यह सहसंबंध है, कारण का प्रमाण नहीं — ध्यान देने योग्य संकेत है, निदान नहीं।';
 
   @override
+  String get appLockTitle => 'LifeOS लॉक है';
+
+  @override
+  String get appLockSubtitle =>
+      'आपका डेटा इस डिवाइस पर एन्क्रिप्टेड रहता है। जारी रखने के लिए अनलॉक करें।';
+
+  @override
+  String get appLockUnlock => 'अनलॉक करें';
+
+  @override
+  String get appLockReason => 'अपना डेटा देखने के लिए LifeOS अनलॉक करें';
+
+  @override
+  String get appLockUnavailable =>
+      'ऐप लॉक इस्तेमाल करने के लिए Face ID, Touch ID, फ़िंगरप्रिंट या डिवाइस पासकोड सेट करें।';
+
+  @override
+  String get appLockSettingTitle => 'ऐप लॉक';
+
+  @override
+  String get appLockSettingSub =>
+      'LifeOS खुलते समय Face ID, फ़िंगरप्रिंट या डिवाइस पासकोड माँगें।';
+
+  @override
   String get brainStreakForgivenessNote =>
       'एक दिन छूटने से आदत नहीं टूटती — शोध के अनुसार एक बार चूकना आपको पीछे नहीं धकेलता। जहाँ रुके थे, वहीं से आगे बढ़ें।';
 

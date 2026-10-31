@@ -193,6 +193,13 @@
     }
   },
   "brainInsightNotCausation": "Korelasyon, nedensellik değil — teşhis değil, izlemeye değer bir sinyal.",
+  "appLockTitle": "LifeOS kilitli",
+  "appLockSubtitle": "Verilerin bu cihazda şifreli duruyor. Devam etmek için kilidi aç.",
+  "appLockUnlock": "Kilidi aç",
+  "appLockReason": "Verilerini görmek için LifeOS kilidini aç",
+  "appLockUnavailable": "Uygulama kilidini kullanmak için Face ID, Touch ID, parmak izi ya da cihaz parolası ayarla.",
+  "appLockSettingTitle": "Uygulama kilidi",
+  "appLockSettingSub": "LifeOS açılırken Face ID, parmak izi ya da cihaz parolası iste.",
   "brainStreakForgivenessNote": "Bir günü kaçırmak alışkanlığı bozmaz — araştırmalar tek bir atlamanın süreci geriletmediğini gösteriyor. Kaldığın yerden devam et.",
   "reengageChannelName": "Nazik hatırlamalar",
   "reengageChannelDesc": "Twin'inin öğrendiklerine bakmak için nadir, nazik bir davet — asla dırdır değil.",
