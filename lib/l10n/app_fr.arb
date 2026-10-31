@@ -241,6 +241,9 @@
   "yourDataBackupCta": "Sauvegarder vos données",
   "yourDataPolicyCta": "Politique de confidentialité",
   "todayCaptureHint": "Saisissez : « café 45, eau 500, dormi 8 heures »",
+  "todayCaptureVoiceStart": "Racontez votre journée",
+  "todayCaptureVoiceStop": "Arrêter et insérer le texte",
+  "todayCaptureVoiceUnavailable": "La saisie vocale n’est pas disponible sur cet appareil ou dans cette langue. Vous pouvez écrire à la place.",
   "todayCaptureSaved": "{count} entrées enregistrées",
   "@todayCaptureSaved": {
     "placeholders": {
@@ -251,6 +254,8 @@
   "captureSheetUnknown": "non compris — ne sera pas enregistré",
   "captureSheetUnknownLabel": "Non compris",
   "captureSheetLowConfidence": "à vérifier",
+  "captureSheetEdit": "Corriger la valeur",
+  "captureSheetEditInvalid": "Cette valeur ne convient pas à ce type d’entrée.",
   "captureSheetApply": "Ajouter {count} entrées",
   "@captureSheetApply": {
     "placeholders": {

@@ -184,8 +184,11 @@ void main() {
     test('mood accepts every discrete value without rounding', () {
       for (var mood = 1; mood <= 5; mood++) {
         _expectEntry('mood $mood', CaptureType.mood, amount: mood.toDouble());
-        _expectEntry('ruh hali $mood,0', CaptureType.mood,
-            amount: mood.toDouble());
+        _expectEntry(
+          'ruh hali $mood,0',
+          CaptureType.mood,
+          amount: mood.toDouble(),
+        );
       }
     });
     test('fractional and out-of-range mood remain unknown in TR and EN', () {
@@ -244,5 +247,91 @@ void main() {
 
   test('boş girdi → boş liste', () {
     expect(parseQuickCapture('   '), isEmpty);
+  });
+
+  group('F1.4 — sözcükle ruh hâli ve saat aralığıyla uyku', () {
+    test('ruh hâli sözcükleri düşük güvenle 1–5 ölçeğine eşlenir', () {
+      _expectEntry(
+        'ruh halim iyi',
+        CaptureType.mood,
+        amount: 4,
+        confident: false,
+      );
+      _expectEntry(
+        'moralim berbat',
+        CaptureType.mood,
+        amount: 1,
+        confident: false,
+      );
+      _expectEntry(
+        'ruh hali çok kötü',
+        CaptureType.mood,
+        amount: 1,
+        confident: false,
+      );
+      _expectEntry(
+        'ruh hali fena değil',
+        CaptureType.mood,
+        amount: 3,
+        confident: false,
+      );
+      _expectEntry('mood great', CaptureType.mood, amount: 5, confident: false);
+      _expectEntry(
+        'mood very good',
+        CaptureType.mood,
+        amount: 5,
+        confident: false,
+      );
+      _expectEntry('mood ok', CaptureType.mood, amount: 3, confident: false);
+    });
+
+    test('sayı varsa sözcük değil sayı kullanılır; anahtar sözcüksüz sıfat '
+        'ruh hâli sayılmaz', () {
+      _expectEntry('mood 2 but good', CaptureType.mood, amount: 2);
+      _expectEntry('bugün iyi', CaptureType.unknown);
+      _expectEntry('mood', CaptureType.unknown);
+    });
+
+    test('saat aralığı gece yarısını geçerek uyku süresine çevrilir', () {
+      _expectEntry(
+        '23:30-07:00 uyudum',
+        CaptureType.sleep,
+        amount: 7.5,
+        unit: 'saat',
+      );
+      _expectEntry(
+        'slept 23.15–6.45',
+        CaptureType.sleep,
+        amount: 7.5,
+        unit: 'saat',
+      );
+      _expectEntry(
+        'uyku 01:00 - 08:30',
+        CaptureType.sleep,
+        amount: 7.5,
+        unit: 'saat',
+      );
+    });
+
+    test('anlamsız aralık uydurulmaz', () {
+      _expectEntry('uyudum 07:00-07:00', CaptureType.unknown);
+      _expectEntry('uyudum 08:00-07:00', CaptureType.unknown);
+    });
+
+    test('uyku sözcüğü olmadan saat aralığı uyku değildir', () {
+      expect(_one('toplantı 09:00-10:30').type, isNot(CaptureType.sleep));
+    });
+
+    test('çok parçalı anlatıda yeni kurallar diğerlerini bozmaz', () {
+      final out = parseQuickCapture(
+        '23:30-07:00 uyudum, ruh halim iyi, su 500 ml, kahve 45 tl',
+      );
+      expect(out.map((e) => e.type), [
+        CaptureType.sleep,
+        CaptureType.mood,
+        CaptureType.water,
+        CaptureType.expense,
+      ]);
+    });
   });
 }

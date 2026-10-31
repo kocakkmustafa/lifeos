@@ -241,6 +241,9 @@
   "yourDataBackupCta": "Daten sichern",
   "yourDataPolicyCta": "Datenschutzerklärung",
   "todayCaptureHint": "Schreib es auf: „Kaffee 45, Wasser 500, 8 Stunden geschlafen“",
+  "todayCaptureVoiceStart": "Erzähl deinen Tag",
+  "todayCaptureVoiceStop": "Stoppen und Text einfügen",
+  "todayCaptureVoiceUnavailable": "Spracheingabe ist auf diesem Gerät oder in dieser Sprache nicht verfügbar. Du kannst stattdessen tippen.",
   "todayCaptureSaved": "{count} Einträge gespeichert",
   "@todayCaptureSaved": {
     "placeholders": {
@@ -251,6 +254,8 @@
   "captureSheetUnknown": "nicht verstanden — wird nicht gespeichert",
   "captureSheetUnknownLabel": "Nicht verstanden",
   "captureSheetLowConfidence": "bitte prüfen",
+  "captureSheetEdit": "Wert korrigieren",
+  "captureSheetEditInvalid": "Dieser Wert passt nicht zu diesem Eintragstyp.",
   "captureSheetApply": "{count} Einträge hinzufügen",
   "@captureSheetApply": {
     "placeholders": {

@@ -67,8 +67,9 @@ Future<List<CapturedEntry>?> _open(
 }
 
 void main() {
-  testWidgets('fractional mood is blocked and cannot enable Apply',
-      (tester) async {
+  testWidgets('fractional mood is blocked and cannot enable Apply', (
+    tester,
+  ) async {
     await _open(
       tester,
       locale: const Locale('en'),
@@ -77,11 +78,15 @@ void main() {
     expect(find.byIcon(Icons.block), findsNWidgets(2));
     expect(find.text('"mood 3.5"'), findsOneWidget);
     expect(find.text('"ruh hali 4,5"'), findsOneWidget);
-    expect(tester.widget<LifeButton>(find.byType(LifeButton)).onPressed, isNull);
+    expect(
+      tester.widget<LifeButton>(find.byType(LifeButton)).onPressed,
+      isNull,
+    );
   });
 
-  testWidgets('invalid mood is blocked beside a selectable valid integer',
-      (tester) async {
+  testWidgets('invalid mood is blocked beside a selectable valid integer', (
+    tester,
+  ) async {
     await _open(
       tester,
       locale: const Locale('en'),
@@ -89,11 +94,16 @@ void main() {
     );
     expect(find.byIcon(Icons.block), findsOneWidget);
     expect(find.text('Mood · 5'), findsOneWidget);
-    expect(tester.widget<LifeButton>(find.byType(LifeButton)).onPressed,
-        isNotNull);
+    expect(
+      tester.widget<LifeButton>(find.byType(LifeButton)).onPressed,
+      isNotNull,
+    );
     await tester.tap(find.text('Mood · 5'));
     await tester.pump();
-    expect(tester.widget<LifeButton>(find.byType(LifeButton)).onPressed, isNull);
+    expect(
+      tester.widget<LifeButton>(find.byType(LifeButton)).onPressed,
+      isNull,
+    );
   });
 
   testWidgets(
@@ -208,8 +218,9 @@ void main() {
     expect(find.text('ŞUNU ANLADIM'), findsOneWidget);
     expect(find.textContaining('anlaşılmadı — yazılmayacak'), findsOneWidget);
     expect(find.text('kontrol et'), findsOneWidget); // düşük-güven çipi
-    // Başlangıçta yazılabilir 2 parça seçili.
-    expect(find.text('2 kaydı ekle'), findsOneWidget);
+    // F1.3: yalnız güvenli yazılabilir parça seçili; düşük güvenli harcama
+    // kullanıcı ekleyene kadar seçili değil.
+    expect(find.text('1 kaydı ekle'), findsOneWidget);
   });
 
   testWidgets('parça çıkarma sayacı günceller; onay seçilenleri döndürür', (
@@ -237,8 +248,12 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 
-    // Düşük-güvenli harcamayı çıkar.
+    // Düşük-güvenli harcamayı bilerek ekle, sonra suyu çıkar.
+    expect(find.text('1 kaydı ekle'), findsOneWidget);
     await tester.tap(find.textContaining('Harcama'));
+    await tester.pump();
+    expect(find.text('2 kaydı ekle'), findsOneWidget);
+    await tester.tap(find.textContaining('Su'));
     await tester.pump();
     expect(find.text('1 kaydı ekle'), findsOneWidget);
 
@@ -247,7 +262,7 @@ void main() {
 
     expect(captured, isNotNull);
     expect(captured!.length, 1);
-    expect(captured!.single.type, CaptureType.water);
+    expect(captured!.single.type, CaptureType.expense);
   });
 
   testWidgets('iptal null döndürür — hiçbir şey yazılmaz sözleşmesi', (
@@ -278,5 +293,93 @@ void main() {
     await tester.tap(find.text('Vazgeç'));
     await tester.pumpAndSettle();
     expect(captured, isNull);
+  });
+
+  MaterialLocalizations materialOf(WidgetTester tester) =>
+      MaterialLocalizations.of(tester.element(find.byType(AlertDialog)));
+
+  group('F1.3 — satırda düzeltme', () {
+    Future<List<CapturedEntry>?> openAndCapture(
+      WidgetTester tester,
+      List<CapturedEntry> entries,
+      Future<void> Function() interact,
+    ) async {
+      List<CapturedEntry>? captured;
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('tr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: ElevatedButton(
+                  onPressed: () async => captured =
+                      await CaptureConfirmSheet.show(context, entries),
+                  child: const Text('open'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await interact();
+      return captured;
+    }
+
+    testWidgets('düşük güvenli değer düzeltilince seçilir ve güvenli döner', (
+      tester,
+    ) async {
+      const entries = [
+        CapturedEntry(
+          type: CaptureType.mood,
+          raw: 'ruh halim iyi',
+          amount: 4,
+          confident: false,
+        ),
+      ];
+      final out = await openAndCapture(tester, entries, () async {
+        expect(find.text('0 kaydı ekle'), findsOneWidget);
+        await tester.tap(find.byIcon(Icons.edit_outlined));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField), '5');
+        await tester.tap(find.text(materialOf(tester).okButtonLabel));
+        await tester.pumpAndSettle();
+        expect(find.text('1 kaydı ekle'), findsOneWidget);
+        await tester.tap(find.widgetWithText(LifeButton, '1 kaydı ekle'));
+        await tester.pumpAndSettle();
+      });
+      expect(out!.single.amount, 5);
+      expect(out.single.confident, isTrue);
+      expect(out.single.raw, 'ruh halim iyi');
+    });
+
+    testWidgets('geçersiz değer kabul edilmez; iptal hiçbir şeyi değiştirmez', (
+      tester,
+    ) async {
+      const entries = [
+        CapturedEntry(
+          type: CaptureType.sleep,
+          raw: '7 saat uyudum',
+          amount: 7,
+          unit: 'saat',
+        ),
+      ];
+      final out = await openAndCapture(tester, entries, () async {
+        await tester.tap(find.byIcon(Icons.edit_outlined));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField), '30');
+        await tester.tap(find.text(materialOf(tester).okButtonLabel));
+        await tester.pumpAndSettle();
+        expect(find.text('Bu değer bu kayıt türüne uymuyor.'), findsOneWidget);
+        await tester.tap(find.text(materialOf(tester).cancelButtonLabel));
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(LifeButton, '1 kaydı ekle'));
+        await tester.pumpAndSettle();
+      });
+      expect(out!.single.amount, 7);
+    });
   });
 }

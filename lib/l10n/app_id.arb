@@ -241,6 +241,9 @@
   "yourDataBackupCta": "Cadangkan data Anda",
   "yourDataPolicyCta": "Kebijakan privasi",
   "todayCaptureHint": "Ketik: \"kopi 45, air 500, tidur 8 jam\"",
+  "todayCaptureVoiceStart": "Ceritakan harimu",
+  "todayCaptureVoiceStop": "Berhenti dan sisipkan teks",
+  "todayCaptureVoiceUnavailable": "Input suara tidak tersedia di perangkat atau bahasa ini. Kamu bisa mengetik.",
   "todayCaptureSaved": "{count} entri disimpan",
   "@todayCaptureSaved": {
     "placeholders": {
@@ -251,6 +254,8 @@
   "captureSheetUnknown": "tidak dipahami — tidak akan disimpan",
   "captureSheetUnknownLabel": "Tidak dipahami",
   "captureSheetLowConfidence": "periksa ini",
+  "captureSheetEdit": "Perbaiki nilai",
+  "captureSheetEditInvalid": "Nilai ini tidak sesuai untuk jenis entri ini.",
   "captureSheetApply": "Tambah {count} entri",
   "@captureSheetApply": {
     "placeholders": {

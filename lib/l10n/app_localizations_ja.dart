@@ -537,6 +537,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get todayCaptureHint => '入力例：「コーヒー45、水500、8時間寝た」';
 
   @override
+  String get todayCaptureVoiceStart => '一日を話す';
+
+  @override
+  String get todayCaptureVoiceStop => '停止してテキストを入力';
+
+  @override
+  String get todayCaptureVoiceUnavailable =>
+      'このデバイスまたは言語では音声入力を使えません。入力で記録できます。';
+
+  @override
   String todayCaptureSaved(Object count) {
     return '$count件の記録を保存しました';
   }
@@ -552,6 +562,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get captureSheetLowConfidence => '要確認';
+
+  @override
+  String get captureSheetEdit => '値を修正';
+
+  @override
+  String get captureSheetEditInvalid => 'この値はこの記録の種類に合いません。';
 
   @override
   String captureSheetApply(Object count) {

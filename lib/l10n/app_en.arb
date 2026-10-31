@@ -247,6 +247,9 @@
   "yourDataBackupCta": "Back up your data",
   "yourDataPolicyCta": "Privacy policy",
   "todayCaptureHint": "Type it: \"coffee 45, water 500, slept 8 hours\"",
+  "todayCaptureVoiceStart": "Speak your day",
+  "todayCaptureVoiceStop": "Stop and insert the text",
+  "todayCaptureVoiceUnavailable": "Voice input isn't available on this device or language. You can type instead.",
   "todayCaptureSaved": "{count} entries saved",
   "@todayCaptureSaved": {
     "placeholders": {
@@ -257,6 +260,8 @@
   "captureSheetUnknown": "not understood — won't be saved",
   "captureSheetUnknownLabel": "Not understood",
   "captureSheetLowConfidence": "check this",
+  "captureSheetEdit": "Fix value",
+  "captureSheetEditInvalid": "This value doesn't fit this entry type.",
   "captureSheetApply": "Add {count} entries",
   "@captureSheetApply": {
     "placeholders": {

@@ -566,6 +566,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Type it: \"coffee 45, water 500, slept 8 hours\"';
 
   @override
+  String get todayCaptureVoiceStart => 'Speak your day';
+
+  @override
+  String get todayCaptureVoiceStop => 'Stop and insert the text';
+
+  @override
+  String get todayCaptureVoiceUnavailable =>
+      'Voice input isn\'t available on this device or language. You can type instead.';
+
+  @override
   String todayCaptureSaved(Object count) {
     return '$count entries saved';
   }
@@ -581,6 +591,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get captureSheetLowConfidence => 'check this';
+
+  @override
+  String get captureSheetEdit => 'Fix value';
+
+  @override
+  String get captureSheetEditInvalid =>
+      'This value doesn\'t fit this entry type.';
 
   @override
   String captureSheetApply(Object count) {

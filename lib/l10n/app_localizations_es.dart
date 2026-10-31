@@ -570,6 +570,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get todayCaptureHint => 'Escribe: “café 45, agua 500, dormí 8 horas”';
 
   @override
+  String get todayCaptureVoiceStart => 'Cuenta tu día';
+
+  @override
+  String get todayCaptureVoiceStop => 'Detener e insertar el texto';
+
+  @override
+  String get todayCaptureVoiceUnavailable =>
+      'La entrada de voz no está disponible en este dispositivo o idioma. Puedes escribir en su lugar.';
+
+  @override
   String todayCaptureSaved(Object count) {
     return '$count registros guardados';
   }
@@ -585,6 +595,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get captureSheetLowConfidence => 'revisa esto';
+
+  @override
+  String get captureSheetEdit => 'Corregir valor';
+
+  @override
+  String get captureSheetEditInvalid =>
+      'Este valor no corresponde a este tipo de registro.';
 
   @override
   String captureSheetApply(Object count) {
@@ -13326,6 +13343,16 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get todayCaptureHint => 'Escribe: “café 45, agua 500, dormí 8 horas”';
 
   @override
+  String get todayCaptureVoiceStart => 'Cuenta tu día';
+
+  @override
+  String get todayCaptureVoiceStop => 'Detener e insertar el texto';
+
+  @override
+  String get todayCaptureVoiceUnavailable =>
+      'La entrada de voz no está disponible en este dispositivo o idioma. Puedes escribir en su lugar.';
+
+  @override
   String todayCaptureSaved(Object count) {
     return '$count registros guardados';
   }
@@ -13341,6 +13368,13 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get captureSheetLowConfidence => 'revisa esto';
+
+  @override
+  String get captureSheetEdit => 'Corregir valor';
+
+  @override
+  String get captureSheetEditInvalid =>
+      'Este valor no corresponde a este tipo de registro.';
 
   @override
   String captureSheetApply(Object count) {

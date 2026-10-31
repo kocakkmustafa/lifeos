@@ -238,6 +238,9 @@
   "yourDataBackupCta": "Verini yedekle",
   "yourDataPolicyCta": "Gizlilik politikası",
   "todayCaptureHint": "Yaz gitsin: \"kahve 45, su 500, 8 saat uyudum\"",
+  "todayCaptureVoiceStart": "Gününü anlat",
+  "todayCaptureVoiceStop": "Durdur ve metni ekle",
+  "todayCaptureVoiceUnavailable": "Sesli giriş bu cihazda ya da bu dilde kullanılamıyor. Yazarak girebilirsin.",
   "todayCaptureSaved": "{count} kayıt eklendi",
   "@todayCaptureSaved": {
     "placeholders": {
@@ -248,6 +251,8 @@
   "captureSheetUnknown": "anlaşılmadı — yazılmayacak",
   "captureSheetUnknownLabel": "Anlaşılmadı",
   "captureSheetLowConfidence": "kontrol et",
+  "captureSheetEdit": "Değeri düzelt",
+  "captureSheetEditInvalid": "Bu değer bu kayıt türüne uymuyor.",
   "captureSheetApply": "{count} kaydı ekle",
   "@captureSheetApply": {
     "placeholders": {

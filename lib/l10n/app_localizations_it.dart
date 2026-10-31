@@ -571,6 +571,16 @@ class AppLocalizationsIt extends AppLocalizations {
   String get todayCaptureHint => 'Scrivi: «caffè 45, acqua 500, dormito 8 ore»';
 
   @override
+  String get todayCaptureVoiceStart => 'Racconta la tua giornata';
+
+  @override
+  String get todayCaptureVoiceStop => 'Ferma e inserisci il testo';
+
+  @override
+  String get todayCaptureVoiceUnavailable =>
+      'L’input vocale non è disponibile su questo dispositivo o in questa lingua. Puoi scrivere.';
+
+  @override
   String todayCaptureSaved(Object count) {
     return '$count registrazioni salvate';
   }
@@ -586,6 +596,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get captureSheetLowConfidence => 'controlla questo';
+
+  @override
+  String get captureSheetEdit => 'Correggi valore';
+
+  @override
+  String get captureSheetEditInvalid =>
+      'Questo valore non è adatto a questo tipo di voce.';
 
   @override
   String captureSheetApply(Object count) {

@@ -241,6 +241,9 @@
   "yourDataBackupCta": "अपने डेटा का बैकअप लें",
   "yourDataPolicyCta": "गोपनीयता नीति",
   "todayCaptureHint": "लिखें: “कॉफ़ी 45, पानी 500, 8 घंटे सोया”",
+  "todayCaptureVoiceStart": "अपना दिन बताइए",
+  "todayCaptureVoiceStop": "रोकें और टेक्स्ट जोड़ें",
+  "todayCaptureVoiceUnavailable": "इस डिवाइस या भाषा में वॉइस इनपुट उपलब्ध नहीं है। आप टाइप कर सकते हैं।",
   "todayCaptureSaved": "{count} प्रविष्टियाँ सहेजी गईं",
   "@todayCaptureSaved": {
     "placeholders": {
@@ -251,6 +254,8 @@
   "captureSheetUnknown": "समझ नहीं आया — सहेजा नहीं जाएगा",
   "captureSheetUnknownLabel": "समझ नहीं आया",
   "captureSheetLowConfidence": "इसे जाँचें",
+  "captureSheetEdit": "मान सुधारें",
+  "captureSheetEditInvalid": "यह मान इस प्रविष्टि प्रकार के लिए सही नहीं है।",
   "captureSheetApply": "{count} प्रविष्टियाँ जोड़ें",
   "@captureSheetApply": {
     "placeholders": {

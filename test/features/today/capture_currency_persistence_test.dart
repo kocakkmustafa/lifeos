@@ -264,6 +264,11 @@ void main() {
         expect(await tester.runAsync(() => brain.cellCount()), 0);
         await tester.tap(find.text('"coffee 10 USD"'));
         await tester.pump();
+        // F1.3: the low-confidence "coffee 20" price reading starts
+        // unselected; the user adds it explicitly.
+        expect(find.text('Add 2 entries'), findsOneWidget);
+        await tester.tap(find.text('Expense · €20'));
+        await tester.pump();
         expect(find.text('Add 3 entries'), findsOneWidget);
         await approve(tester, 3);
         final entries = finance.listEntriesByDate(day);

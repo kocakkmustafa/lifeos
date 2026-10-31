@@ -241,6 +241,9 @@
   "yourDataBackupCta": "Esegui il backup dei tuoi dati",
   "yourDataPolicyCta": "Informativa sulla privacy",
   "todayCaptureHint": "Scrivi: «caffè 45, acqua 500, dormito 8 ore»",
+  "todayCaptureVoiceStart": "Racconta la tua giornata",
+  "todayCaptureVoiceStop": "Ferma e inserisci il testo",
+  "todayCaptureVoiceUnavailable": "L’input vocale non è disponibile su questo dispositivo o in questa lingua. Puoi scrivere.",
   "todayCaptureSaved": "{count} registrazioni salvate",
   "@todayCaptureSaved": {
     "placeholders": {
@@ -251,6 +254,8 @@
   "captureSheetUnknown": "non compreso — non verrà salvato",
   "captureSheetUnknownLabel": "Non compreso",
   "captureSheetLowConfidence": "controlla questo",
+  "captureSheetEdit": "Correggi valore",
+  "captureSheetEditInvalid": "Questo valore non è adatto a questo tipo di voce.",
   "captureSheetApply": "Aggiungi {count} registrazioni",
   "@captureSheetApply": {
     "placeholders": {

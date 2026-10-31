@@ -241,6 +241,9 @@
   "yourDataBackupCta": "데이터 백업",
   "yourDataPolicyCta": "개인정보 처리방침",
   "todayCaptureHint": "입력해 보세요: ‘커피 45, 물 500, 8시간 수면’",
+  "todayCaptureVoiceStart": "하루를 말해 보세요",
+  "todayCaptureVoiceStop": "중지하고 텍스트 넣기",
+  "todayCaptureVoiceUnavailable": "이 기기나 언어에서는 음성 입력을 사용할 수 없습니다. 직접 입력할 수 있습니다.",
   "todayCaptureSaved": "기록 {count}개를 저장했습니다",
   "@todayCaptureSaved": {
     "placeholders": {
@@ -251,6 +254,8 @@
   "captureSheetUnknown": "이해하지 못함 — 저장되지 않습니다",
   "captureSheetUnknownLabel": "이해하지 못함",
   "captureSheetLowConfidence": "확인해 주세요",
+  "captureSheetEdit": "값 수정",
+  "captureSheetEditInvalid": "이 값은 이 기록 유형에 맞지 않습니다.",
   "captureSheetApply": "기록 {count}개 추가",
   "@captureSheetApply": {
     "placeholders": {
