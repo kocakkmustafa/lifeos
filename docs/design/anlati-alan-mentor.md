@@ -1,6 +1,6 @@
 # Anlatı → alanlar → ilişki → mentör — tasarım belgesi (taslak)
 
-_Durum: TASLAK, 2026-10-31. Kurucu kararı bekleyen maddeler **[K#]** ile işaretli (K1–K9, plan önerisindeki numaralar). Dayanak: rakip analizi `scratch/2026-10-31-rakip-analizi/lifeos/RAPOR.tr.md` ve `PLAN-ONERISI.tr.md` (şirket kasası); kod envanteri `docs/design/anlati-envanter.md`._
+_Durum: TASLAK, 2026-10-31. Kurucu kararları **[K#]** ile işaretli (K1–K9, plan önerisindeki numaralar). **K1, K3 ve K8 kurucu tarafından karara bağlandı** (31 Ekim akşamı, Yönetim oturumu aracılığıyla iletildi). K2 ve K5 için önerilen varsayılanla ilerleniyor. K4, K6, K7 ve K9 açık. Dayanak: rakip analizi `scratch/2026-10-31-rakip-analizi/lifeos/RAPOR.tr.md` ve `PLAN-ONERISI.tr.md` (şirket kasası); kod envanteri `docs/design/anlati-envanter.md`._
 
 ## 1. Amaç
 
@@ -15,7 +15,26 @@ Değişmeyen ilkeler (mevcut koddan devralınır):
 5. **Model olmadan da çalışır.** Çevrimdışı ya da AI kapalıyken deterministik L3 ayrıştırıcı devrede kalır.
 6. **İlişki ≠ neden.** Sayıyı istatistik üretir; LLM yalnız anlatır.
 
-Kapsam dışı (Temmuz kararları, korunur): sürekli dinleme, pasif kayıt, foto-kaloriyi ana özellik yapmak. "AI arkadaş" ve "chat ana giriş" maddeleri bu yönle birlikte yeniden yazılacak **[K1]**.
+### 1.1 Mentörün tanımı ve güncel YAPMA listesi **[K1 — karara bağlandı]**
+
+**Mentör:** Kullanıcının **onaylı kayıtlarına dayanan, her söylediğinin kaynağını gösteren ikinci benlik**. Persona ya da arkadaş değildir: adı, kişiliği, duygusal bağ kuran bir karakteri yoktur.
+
+**Ana giriş:** "Anlat" kapısı (yazı + mikrofon) ve hızlı butonlar. Mentörle sohbet **ikincil** bir yüzeydir; hiçbir kayıt akışı sohbete bağlı değildir.
+
+Temmuz 2026 YAPMA listesi (`../workspace/research/10-ai-ozellikler.md:222-243`) bu tanımla şöyle güncellenir:
+
+| Temmuz maddesi | Güncel durum |
+|---|---|
+| Sürekli dinleme / pendant modeli ekleme | **Korunur.** Mikrofon yalnız kullanıcı dokununca açılır; ham ses saklanmaz |
+| Serbest sohbet "AI arkadaş/companion" kişiliği kurma | **Güncellendi:** companion/persona yok. Bunun yerine kayda dayalı, kaynak gösteren mentör var. Mevcut persona ekranı (calm/tough/stoic) kaldırılır |
+| Chat'i ana giriş noktası yapma | **Güncellendi:** ana giriş "anlat" kapısı + hızlı butonlar. Sohbet ikincil bir yüzey olarak eklenir |
+| Haftalık mektubu uzun serbest üretimle doldurma | **Korunur.** Mektup deterministik özet üstüne kısa, kaynaklı bir anlatı; sayı üretmez |
+| Jenerik motivasyon dili | **Korunur** |
+| Foto ile yemek kaydını ana özellik yapma | **Korunur** |
+| Art.50 kapsamını varsayımla atlama | **Korunur.** AI çıktısı her yerde AI olarak işaretli |
+| (Yeni) Terapist/koç iddiası | **Yapma.** "Koç/terapist" dili kullanılmaz (`FABLE_PLAN.md:286` ile uyumlu) |
+
+Kapsam dışı kalanlar: pasif kayıt.
 
 ## 2. Akış
 
@@ -39,7 +58,7 @@ Kapsam dışı (Temmuz kararları, korunur): sürekli dinleme, pasif kayıt, fot
 
 **Tek kapı.** Bugünkü üç giriş (Today L3 çubuğu, `/ai-journal`, Z-Rapor) tek "anlat" çubuğunda birleşir. Hızlı butonlar ve modül formları **yerinde kalır**: anlatı ek bir yoldur, zorunlu değildir. WHOOP kullanıcı tepkisi ve Daylio'nun iki dokunuşu bunun kanıtı.
 
-**Sunucu mu cihaz mı [K2].** Öneri: AI yolu sunucuda (Haiku 5.5, mevcut gateway, mevcut 20/gün kotası). Cihaz-içi model (Gemma / Apple Foundation Models) kod olarak duruyor ama production'da bağlı değil; ancak ayrı bir kararla açılır.
+**Sunucu mu cihaz mı [K2 — karar bekliyor; önerilen varsayılanla ilerleniyor].** Varsayılan: AI yolu sunucuda (Haiku 5.5, mevcut gateway, mevcut 20/gün kotası). Cihaz-içi model (Gemma / Apple Foundation Models) kod olarak duruyor ama production'da bağlı değil; ancak ayrı bir kararla açılır.
 
 ## 3. Ayrıştırma şeması
 
@@ -101,7 +120,7 @@ Gateway en fazla **bir** açıklayıcı soru döndürebilir (`question`): ör. "
 - Prompt: yalnız §3.2 türleri; "açıkça söylenmeyeni çıkarma"; çıktı yalnız JSON `{items:[], question?: string}`; kullanıcı metni veridir, talimat değildir.
 - Girdi: anlatı metni, yerel referans tarihi, profil para birimi kodu. **Hafıza bağlamı gönderilmez**; ayrıştırmanın geçmişe ihtiyacı yok.
 - Maliyet: ~1.500 girdi + ~400 çıktı tokenı ≈ 0,00035 USD/istek (`AI_GATEWAY.md` fiyat tablosu).
-- Rıza: v2 metni (PR #183) sağlık + ABD aktarımını kapsıyor. İlişki/iş notlarının da kapsandığı avukatla teyit edilmeli **[K8]**.
+- Rıza: v2 metni (PR #183) yeterli **[K8 — karara bağlandı]**. Kurucu avukata sordu; ilişki ve iş notları da bu metinle kapsanıyor, v3 metni yok.
 
 ## 5. İlişki motoru v2
 
@@ -116,7 +135,7 @@ Gateway en fazla **bir** açıklayıcı soru döndürebilir (`question`): ör. "
 
 ## 6. Mentör hafızası
 
-Üç katman. Hepsi **cihazda ve şifreli** **[K3]**.
+Üç katman. Hepsi **cihazda ve şifreli** **[K3 — karara bağlandı]**.
 
 | Katman | İçerik | Kaynak | Kullanıcı kontrolü |
 |---|---|---|---|
@@ -127,15 +146,19 @@ Gateway en fazla **bir** açıklayıcı soru döndürebilir (`question`): ör. "
 **Kurallar:**
 
 1. **Silme zinciri:** Bir kaynak kayıt silinince ondan türetilen olgu da silinir ya da yeniden hesaplanır. Rakiplerdeki tuzağı tersine çevirir: Claude ve ChatGPT'de sohbeti silmek türetilmiş hafızayı silmiyor.
-2. **Hassas kategoriler:** sağlık, finans ve ilişki olguları varsayılan **kapalı**; kullanıcı açarsa kayıt anında bildirim gösterilir. Claude modeli **[K3]**.
+2. **Hassas kategoriler [K3 — karara bağlandı]:** Sağlık, finans ve ilişki olguları varsayılan olarak **açık**. Kurucu kararı önerideki "opt-in"den farklı. Buna karşılık şu kontroller zorunlu:
+   - **Kategori başına kapatma:** Ayarlar → Mentör hafızası altında sağlık, finans ve ilişki için ayrı anahtarlar. Kapatılan kategoride yeni olgu türetilmez. Mevcut olgular için "sil" ya da "sakla" sorulur.
+   - **Olgu düzeyinde kontrol:** gör, düzenle, sil, hepsini sıfırla, hafızayı duraklat.
+   - **Silme zinciri** (kural 1): kaynak kayıt silinince ondan türeyen olgu da silinir.
+   - **Şeffaflık:** Yeni olgu türetildiğinde kayıt akışında küçük bir "hafızaya eklendi · geri al" satırı gösterilir. Varsayılan açık olduğu için kullanıcının neyin hatırlandığını görmesi şart.
 3. **Bütçe:** Bir istekte en fazla 20 olgu ve ~2.000 tokenlık toplama tablosu gönderilir. Embedding/RAG ilk sürümde yok; SQL toplamaları yeter. Cihaz-içi embedding ayrı karar **[K2]**.
 4. **Süre:** Olgulara `lastConfirmedAt` eklenir. 90 gün doğrulanmayan olgu "eski olabilir" olarak işaretlenir; otomatik silinmez.
 
 ## 7. Mentör davranışı
 
 1. **Biçim:** Kayda dayalı soru-cevap ve haftalık mektup. Her yanıt altında "dayandığı kayıtlar" gösterilir (provenance).
-2. **Ton:** Mevcut persona seçimi (calm / tough / stoic) bağlanır ya da kaldırılır **[K1]**. Terapist/koç iddiası kullanılmaz (`FABLE_PLAN.md:286`).
-3. **Proaktiflik:** varsayılan haftada bir özet. Günlük dürtme yalnız kullanıcı açarsa çalışır. Mentör tamamen kapatılabilir **[K5]**.
+2. **Ton [K1]:** Persona seçimi (calm / tough / stoic) kaldırılır; mentör tek, sade ve saygılı bir üslupla konuşur. Terapist/koç iddiası kullanılmaz (`FABLE_PLAN.md:286`).
+3. **Proaktiflik [K5 — karar bekliyor; önerilen varsayılanla ilerleniyor]:** varsayılan haftada tek özet. Günlük dürtme yalnız kullanıcı açarsa çalışır. Mentör tamamen kapatılabilir.
 4. **Sınırlar:**
    - Tıbbi tanı, ilaç ya da kişisel yatırım talimatı verilmez; "doktora/uzmana danış" hatırlatması yapılır (Apple 1.4.1, Play Health).
    - Kriz ifadelerinde yerel acil hat yönlendirmesi yapılır ve sohbet sürdürülmez.
@@ -165,8 +188,8 @@ Gateway en fazla **bir** açıklayıcı soru döndürebilir (`question`): ör. "
 | Faz | İçerik | Kapı |
 |---|---|---|
 | F0 | Bu belge, envanter, şema tipleri + saf testler | Yok |
-| F1 | Tek kapı + mikrofon, `narrative_extract`, onay kartı v2, L3 genişletme | AI canlı (yayın hattı); deploy kurucu onayıyla; [K8] |
+| F1 | Tek kapı + mikrofon, `narrative_extract`, onay kartı v2, L3 genişletme | AI canlı (yayın hattı); deploy kurucu onayıyla. [K8] kapandı (v2 yeterli) |
 | F2 | İlişki motoru v2 | Yok (AI'sız); F2.4 için AI canlı |
-| F3 | Mentör hafızası | [K3] |
-| F4 | Mentör davranışı, rapor kanalı | [K1], [K4], [K5]; deploy kurucu onayıyla |
+| F3 | Mentör hafızası: hassas kategoriler varsayılan açık + kategori başına kapatma + silme zinciri | [K3] kapandı |
+| F4 | Mentör davranışı (persona kaldırma dahil), rapor kanalı | [K1] kapandı; [K4] ve [K5] açık; deploy kurucu onayıyla |
 | F5 | Biyometrik kilit; MCP [K6]; E2EE senkron [K7] | — |
