@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5688,6 +5687,30 @@ class AppLocalizationsId extends AppLocalizations {
       'Dipelajari dari catatanmu · dihapus jika catatan itu dihapus';
 
   @override
+  String get mentorNoticeTitle => 'Mentormu';
+
+  @override
+  String mentorNoticeBody(String sentence, int days) {
+    return '$sentence Berdasarkan $days hari catatanmu.';
+  }
+
+  @override
+  String get settingsMentorNoticeTitle => 'Pemberitahuan mentor';
+
+  @override
+  String get settingsMentorNoticeSub =>
+      'Catatan singkat yang dibuat hanya dari catatan yang kamu konfirmasi, beserta sumbernya. Tidak dikirim jika tidak ada dasarnya.';
+
+  @override
+  String get settingsMentorNoticeDaily => 'Harian';
+
+  @override
+  String get settingsMentorNoticeWeekly => 'Mingguan';
+
+  @override
+  String get settingsMentorNoticeOff => 'Mati';
+
+  @override
   String get settingsMentorSaveButton => 'Pilih gaya';
 
   @override
@@ -11051,7 +11074,8 @@ class AppLocalizationsId extends AppLocalizations {
       locale: localeName,
       other:
           'Anda memiliki $count skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
-      one: 'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
+      one:
+          'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
     );
     return '$_temp0';
   }

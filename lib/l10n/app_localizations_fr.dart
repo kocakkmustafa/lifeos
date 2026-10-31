@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5733,6 +5732,30 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settingsMemoryDerivedMeta =>
       'Appris de vos entrées · supprimé si ces entrées sont supprimées';
+
+  @override
+  String get mentorNoticeTitle => 'Ton mentor';
+
+  @override
+  String mentorNoticeBody(String sentence, int days) {
+    return '$sentence D\'après $days jours de tes entrées.';
+  }
+
+  @override
+  String get settingsMentorNoticeTitle => 'Note du mentor';
+
+  @override
+  String get settingsMentorNoticeSub =>
+      'Une courte note construite uniquement à partir de tes entrées confirmées, avec sa source. Rien n\'est envoyé sans base.';
+
+  @override
+  String get settingsMentorNoticeDaily => 'Quotidienne';
+
+  @override
+  String get settingsMentorNoticeWeekly => 'Hebdomadaire';
+
+  @override
+  String get settingsMentorNoticeOff => 'Désactivée';
 
   @override
   String get settingsMentorSaveButton => 'Choisir un style';

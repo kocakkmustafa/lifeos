@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5651,6 +5650,30 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get settingsMemoryDerivedMeta =>
       'Kayıtlarından öğrenildi · o kayıtlar silinirse silinir';
+
+  @override
+  String get mentorNoticeTitle => 'Mentörün';
+
+  @override
+  String mentorNoticeBody(String sentence, int days) {
+    return '$sentence $days günlük kaydına dayanıyor.';
+  }
+
+  @override
+  String get settingsMentorNoticeTitle => 'Mentör bildirimi';
+
+  @override
+  String get settingsMentorNoticeSub =>
+      'Yalnız onayladığın kayıtlardan kurulan kısa bir not; kaynağıyla. Dayanacak kayıt yoksa gönderilmez.';
+
+  @override
+  String get settingsMentorNoticeDaily => 'Günlük';
+
+  @override
+  String get settingsMentorNoticeWeekly => 'Haftalık';
+
+  @override
+  String get settingsMentorNoticeOff => 'Kapalı';
 
   @override
   String get settingsMentorSaveButton => 'Bir stil seç';

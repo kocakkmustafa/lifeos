@@ -1,0 +1,62 @@
+import 'package:lifeos/l10n/app_localizations.dart';
+
+/// İçgörü etiket ve cümleleri, BuildContext gerektirmeden. Bildirim gibi
+/// widget ağacı dışındaki yüzeyler (FK1 mentör bildirimi) de aynı metni
+/// kullanır; hiçbir dil hardcoded değildir.
+String? canonicalInsightLabel(AppLocalizations l10n, String kind) {
+  switch (kind) {
+    case 'water':
+      return l10n.brainMetricWater;
+    case 'sleep':
+      return l10n.brainMetricSleep;
+    case 'steps':
+      return l10n.brainMetricSteps;
+    case 'mood':
+      return l10n.brainMetricMood;
+    case 'workout':
+      return l10n.brainMetricWorkout;
+    case 'weight':
+      return l10n.brainMetricWeight;
+    case 'caffeine':
+      return l10n.brainMetricCaffeine;
+    case 'screen_time':
+      return l10n.brainMetricScreenTime;
+    case 'meditation':
+      return l10n.brainMetricMeditation;
+    case 'reading':
+      return l10n.brainMetricReading;
+    case 'gratitude':
+      return l10n.brainMetricGratitude;
+    case 'energy':
+      return l10n.brainMetricEnergy;
+    case 'cycle_phase':
+      return l10n.brainMetricCyclePhase;
+    default:
+      return null;
+  }
+}
+
+/// Kanonik etiket; yoksa kullanıcının verdiği tür adı (çevrilmez).
+String insightLabelFor(AppLocalizations l10n, String kind) =>
+    canonicalInsightLabel(l10n, kind) ?? kind;
+
+/// "A arttığında (ertesi gün) B artma/azalma eğiliminde" — nedensellik ima
+/// etmeyen içgörü cümlesi.
+String insightSentenceFor(
+  AppLocalizations l10n, {
+  required String a,
+  required String b,
+  required int lagDays,
+  required bool positive,
+}) {
+  final la = insightLabelFor(l10n, a);
+  final lb = insightLabelFor(l10n, b);
+  if (lagDays > 0) {
+    return positive
+        ? l10n.brainInsightSentenceLaggedPositive(la, lb)
+        : l10n.brainInsightSentenceLaggedNegative(la, lb);
+  }
+  return positive
+      ? l10n.brainInsightSentencePositive(la, lb)
+      : l10n.brainInsightSentenceNegative(la, lb);
+}

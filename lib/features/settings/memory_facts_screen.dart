@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
+import 'package:lifeos/core/services/mentor_notice_preferences.dart';
+import 'package:lifeos/core/services/routine_notification_service.dart';
+import 'package:lifeos/features/brain/domain/mentor_notice.dart';
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart'
     show insightFactSentence;
 import 'package:lifeos/features/brain/domain/memory_fact_classifier.dart';
@@ -595,7 +598,17 @@ class _MemoryControls extends ConsumerWidget {
             .removeDerivedWithSensitive(category);
         await ref.read(memoryFactsProvider.notifier).refresh();
       }
+      _rearmMentorNotice(ref);
     }
+
+    Future<void> setFrequency(MentorNoticeFrequency value) async {
+      await ref.read(mentorNoticePreferencesProvider.notifier).set(value);
+      _rearmMentorNotice(ref);
+    }
+
+    final frequency =
+        ref.watch(mentorNoticePreferencesProvider).value ??
+        MentorNoticeFrequency.daily;
 
     Future<void> reset() async {
       final material = MaterialLocalizations.of(context);
@@ -618,6 +631,7 @@ class _MemoryControls extends ConsumerWidget {
       if (ok != true) return;
       await ref.read(memoryFactsServiceProvider).resetAll();
       await ref.read(memoryFactsProvider.notifier).refresh();
+      _rearmMentorNotice(ref);
     }
 
     return Column(
@@ -644,7 +658,46 @@ class _MemoryControls extends ConsumerWidget {
           icon: const Icon(Icons.restart_alt, size: 18),
           label: Text(l10n.settingsMemoryReset),
         ),
+        const SizedBox(height: 16),
+        Text(
+          l10n.settingsMentorNoticeTitle,
+          style: LifeType.sectionLabel(context),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          l10n.settingsMentorNoticeSub,
+          style: LifeType.caption(context).copyWith(fontSize: 12),
+        ),
+        const SizedBox(height: 8),
+        SegmentedButton<MentorNoticeFrequency>(
+          showSelectedIcon: false,
+          segments: [
+            ButtonSegment(
+              value: MentorNoticeFrequency.daily,
+              label: Text(l10n.settingsMentorNoticeDaily),
+            ),
+            ButtonSegment(
+              value: MentorNoticeFrequency.weekly,
+              label: Text(l10n.settingsMentorNoticeWeekly),
+            ),
+            ButtonSegment(
+              value: MentorNoticeFrequency.off,
+              label: Text(l10n.settingsMentorNoticeOff),
+            ),
+          ],
+          selected: {frequency},
+          onSelectionChanged: (s) => setFrequency(s.single),
+        ),
       ],
     );
   }
+}
+
+/// Bildirim içeriği hafızadan kurulduğu için hafıza ya da sıklık değişince
+/// bekleyen mentör bildirimi yeniden kurulur. Platform/DB yoksa (testler,
+/// erken açılış) sessizce atlanır; bir sonraki açılış yeniden kurar.
+void _rearmMentorNotice(WidgetRef ref) {
+  try {
+    ref.read(routineNotificationServiceProvider).rearmMentorNotice().ignore();
+  } catch (_) {}
 }

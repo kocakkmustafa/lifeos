@@ -197,17 +197,62 @@
   },
   "brainInsightNotCausation": "Correlation, not causation — a signal worth watching, not a diagnosis.",
   "brainInsightSentenceLaggedPositive": "After a day with higher \"{a}\", \"{b}\" tends to be higher the next day.",
-  "@brainInsightSentenceLaggedPositive": {"description": "Insight sentence for a next-day (lag 1) positive association. Never implies causation.", "placeholders": {"a": {}, "b": {}}},
+  "@brainInsightSentenceLaggedPositive": {
+    "description": "Insight sentence for a next-day (lag 1) positive association. Never implies causation.",
+    "placeholders": {
+      "a": {},
+      "b": {}
+    }
+  },
   "brainInsightSentenceLaggedNegative": "After a day with higher \"{a}\", \"{b}\" tends to be lower the next day.",
-  "@brainInsightSentenceLaggedNegative": {"description": "Insight sentence for a next-day (lag 1) negative association. Never implies causation.", "placeholders": {"a": {}, "b": {}}},
+  "@brainInsightSentenceLaggedNegative": {
+    "description": "Insight sentence for a next-day (lag 1) negative association. Never implies causation.",
+    "placeholders": {
+      "a": {},
+      "b": {}
+    }
+  },
   "brainInsightDetailInterval": "95% range for r: {low} to {high}.",
-  "@brainInsightDetailInterval": {"description": "95% confidence interval for the correlation coefficient (Fisher z).", "placeholders": {"low": {}, "high": {}}},
+  "@brainInsightDetailInterval": {
+    "description": "95% confidence interval for the correlation coefficient (Fisher z).",
+    "placeholders": {
+      "low": {},
+      "high": {}
+    }
+  },
   "brainInsightDetailSplit": "Higher \"{a}\" days (n={highDays}): \"{b}\" averaged {highMean} · lower days (n={lowDays}): {lowMean}.",
-  "@brainInsightDetailSplit": {"description": "Plain-language median split: average of b on higher-a days vs lower-a days, with day counts.", "placeholders": {"a": {}, "b": {}, "highDays": {}, "highMean": {}, "lowDays": {}, "lowMean": {}}},
+  "@brainInsightDetailSplit": {
+    "description": "Plain-language median split: average of b on higher-a days vs lower-a days, with day counts.",
+    "placeholders": {
+      "a": {},
+      "b": {},
+      "highDays": {},
+      "highMean": {},
+      "lowDays": {},
+      "lowMean": {}
+    }
+  },
   "brainInsightDetailSplitLagged": "After higher \"{a}\" days (n={highDays}): next-day \"{b}\" averaged {highMean} · after lower days (n={lowDays}): {lowMean}.",
-  "@brainInsightDetailSplitLagged": {"description": "Median split for a next-day pattern: previous-day a vs next-day b.", "placeholders": {"a": {}, "b": {}, "highDays": {}, "highMean": {}, "lowDays": {}, "lowMean": {}}},
+  "@brainInsightDetailSplitLagged": {
+    "description": "Median split for a next-day pattern: previous-day a vs next-day b.",
+    "placeholders": {
+      "a": {},
+      "b": {},
+      "highDays": {},
+      "highMean": {},
+      "lowDays": {},
+      "lowMean": {}
+    }
+  },
   "brainInsightPendingNote": "\"{a}\" × \"{b}\": not enough shared days yet — more needed: {days}.",
-  "@brainInsightPendingNote": {"description": "Honest insufficient-data note: how many more shared days a candidate pair needs. No insight is claimed.", "placeholders": {"a": {}, "b": {}, "days": {}}},
+  "@brainInsightPendingNote": {
+    "description": "Honest insufficient-data note: how many more shared days a candidate pair needs. No insight is claimed.",
+    "placeholders": {
+      "a": {},
+      "b": {},
+      "days": {}
+    }
+  },
   "appLockTitle": "LifeOS is locked",
   "appLockSubtitle": "Your data stays encrypted on this device. Unlock to continue.",
   "appLockUnlock": "Unlock",
@@ -215,7 +260,9 @@
   "appLockUnavailable": "Set up Face ID, Touch ID, fingerprint or a device passcode to use App lock.",
   "appLockSettingTitle": "App lock",
   "appLockSettingSub": "Ask for Face ID, fingerprint or your device passcode when LifeOS opens.",
-  "@appLockReason": {"description": "Shown by the OS biometric/passcode prompt when unlocking the app."},
+  "@appLockReason": {
+    "description": "Shown by the OS biometric/passcode prompt when unlocking the app."
+  },
   "brainStreakForgivenessNote": "Missing a day doesn't break a habit — research shows a single skip doesn't set you back. Pick up where you left off.",
   "reengageChannelName": "Gentle check-ins",
   "reengageChannelDesc": "A rare, kind invitation to look back at what your twin learned — never a nag.",
@@ -2330,6 +2377,23 @@
   "settingsMemoryReset": "Reset memory",
   "settingsMemoryResetConfirm": "Forget everything memory has stored? Learned patterns won't come back on their own.",
   "settingsMemoryDerivedMeta": "Learned from your records · removed if those records are deleted",
+  "mentorNoticeTitle": "Your mentor",
+  "mentorNoticeBody": "{sentence} Based on {days} days of your records.",
+  "@mentorNoticeBody": {
+    "placeholders": {
+      "sentence": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsMentorNoticeTitle": "Mentor notice",
+  "settingsMentorNoticeSub": "A short note built only from your confirmed records, with its source. Nothing is sent when there is nothing to base it on.",
+  "settingsMentorNoticeDaily": "Daily",
+  "settingsMentorNoticeWeekly": "Weekly",
+  "settingsMentorNoticeOff": "Off",
   "settingsMentorSaveButton": "Select a style",
   "settingsMentorSectionLabel": "MENTOR PERSONA",
   "settingsMentorIntroQuote": "Choose a tone. The examples below show each style.",

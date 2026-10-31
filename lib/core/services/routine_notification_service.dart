@@ -9,7 +9,13 @@ import 'package:drift/drift.dart' show OrderingTerm;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
 
+import 'package:lifeos/core/services/memory_category_preferences.dart';
+import 'package:lifeos/core/services/memory_facts_service.dart';
+import 'package:lifeos/core/services/mentor_notice_preferences.dart';
 import 'package:lifeos/core/services/mentor_persona_service.dart';
+import 'package:lifeos/features/brain/domain/mentor_notice.dart';
+import 'package:lifeos/features/brain/presentation/insight_text.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 
@@ -63,6 +69,11 @@ abstract class RoutineNotificationService {
   /// Call after an account/guest change so another owner's due timing is
   /// never kept armed.
   Future<void> rearmFinanceDue();
+
+  /// FK1 / K5 — tek bekleyen mentör bildirimini, onaylı kayıtlardan türemiş
+  /// hafıza olgusundan kurar. Sıklık kapalıysa ya da uygun olgu yoksa
+  /// bekleyen bildirimi iptal eder. Hafıza ya da tercih değişince çağrılır.
+  Future<void> rearmMentorNotice();
 
   /// LIFEOS-P0-03: cancels EVERY scheduled notification this service can
   /// own — every per-routine reminder plus the fixed one-offs
@@ -119,6 +130,11 @@ class NoOpRoutineNotificationService implements RoutineNotificationService {
   @override
   Future<void> rearmFinanceDue() async {
     _log.fine('rearmFinanceDue() — noop');
+  }
+
+  @override
+  Future<void> rearmMentorNotice() async {
+    _log.fine('rearmMentorNotice() — noop');
   }
 
   @override
@@ -180,6 +196,7 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
   /// v2 L5 — varlık vade hatırlatması (en yakın gelecek hatırlatma/garanti/
   /// sigorta tarihi sabahı).
   static const _assetDueNotifId = 900005;
+  static const _mentorNoticeNotifId = 900006;
 
   /// Context-free copy follows the stored UI override, then the device.
   static AppLocalizations _l10n() => lookupAppLocalizations(
@@ -442,6 +459,50 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
       }
     } catch (e) {
       _log.fine('asset-due scheduling skipped: $e');
+    }
+
+    await rearmMentorNotice();
+  }
+
+  @override
+  Future<void> rearmMentorNotice() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final fireAt = mentorNoticeFireTime(
+        now: DateTime.now(),
+        frequency: MentorNoticePreferences.read(prefs),
+      );
+      final enabled = MemoryCategoryPreferences.enabledIn(prefs);
+      final fact = fireAt == null
+          ? null
+          : pickMentorNoticeFact(
+              MemoryFactsService().all(),
+              fireAt: fireAt,
+              enabledSensitive: enabled,
+            );
+      final days = fact == null ? null : mentorNoticeSampleSize(fact);
+      if (fireAt == null || fact == null || days == null) {
+        await AwesomeNotifications().cancel(_mentorNoticeNotifId);
+        _log.fine('mentor notice cancelled (off or nothing grounded)');
+        return;
+      }
+      final l10n = _l10n();
+      final sentence = insightSentenceFor(
+        l10n,
+        a: fact.sourceRefs[0],
+        b: fact.sourceRefs[1],
+        lagDays: fact.lagDays ?? 0,
+        positive: fact.positive!,
+      );
+      await _armOneOff(
+        id: _mentorNoticeNotifId,
+        title: l10n.mentorNoticeTitle,
+        body: l10n.mentorNoticeBody(sentence, days),
+        at: fireAt,
+        label: 'mentor-notice',
+      );
+    } catch (e) {
+      _log.fine('mentor notice scheduling skipped: $e');
     }
   }
 

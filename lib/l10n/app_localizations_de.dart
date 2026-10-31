@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5711,6 +5710,30 @@ class AppLocalizationsDe extends AppLocalizations {
       'Aus deinen Einträgen gelernt · wird gelöscht, wenn diese Einträge gelöscht werden';
 
   @override
+  String get mentorNoticeTitle => 'Dein Mentor';
+
+  @override
+  String mentorNoticeBody(String sentence, int days) {
+    return '$sentence Grundlage: $days Tage deiner Einträge.';
+  }
+
+  @override
+  String get settingsMentorNoticeTitle => 'Mentor-Hinweis';
+
+  @override
+  String get settingsMentorNoticeSub =>
+      'Eine kurze Notiz nur aus deinen bestätigten Einträgen, mit Quelle. Ohne Grundlage wird nichts gesendet.';
+
+  @override
+  String get settingsMentorNoticeDaily => 'Täglich';
+
+  @override
+  String get settingsMentorNoticeWeekly => 'Wöchentlich';
+
+  @override
+  String get settingsMentorNoticeOff => 'Aus';
+
+  @override
   String get settingsMentorSaveButton => 'Stil wählen';
 
   @override
@@ -11107,7 +11130,8 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other:
           'Bei dir könnten $count Vorsorgeuntersuchungen zur Terminvereinbarung anstehen.',
-      one: 'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
+      one:
+          'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
     );
     return '$_temp0';
   }

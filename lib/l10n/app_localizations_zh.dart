@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5451,6 +5450,29 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsMemoryDerivedMeta => '从你的记录中学到 · 这些记录被删除时一并删除';
+
+  @override
+  String get mentorNoticeTitle => '你的导师';
+
+  @override
+  String mentorNoticeBody(String sentence, int days) {
+    return '$sentence 基于你 $days 天的记录。';
+  }
+
+  @override
+  String get settingsMentorNoticeTitle => '导师提醒';
+
+  @override
+  String get settingsMentorNoticeSub => '仅根据你确认过的记录生成的简短提示，并注明来源。没有依据时不会发送。';
+
+  @override
+  String get settingsMentorNoticeDaily => '每天';
+
+  @override
+  String get settingsMentorNoticeWeekly => '每周';
+
+  @override
+  String get settingsMentorNoticeOff => '关闭';
 
   @override
   String get settingsMentorSaveButton => '选择风格';
@@ -17632,6 +17654,29 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get settingsMemoryDerivedMeta => '从你的记录中学到 · 这些记录被删除时一并删除';
+
+  @override
+  String get mentorNoticeTitle => '你的导师';
+
+  @override
+  String mentorNoticeBody(String sentence, int days) {
+    return '$sentence 基于你 $days 天的记录。';
+  }
+
+  @override
+  String get settingsMentorNoticeTitle => '导师提醒';
+
+  @override
+  String get settingsMentorNoticeSub => '仅根据你确认过的记录生成的简短提示，并注明来源。没有依据时不会发送。';
+
+  @override
+  String get settingsMentorNoticeDaily => '每天';
+
+  @override
+  String get settingsMentorNoticeWeekly => '每周';
+
+  @override
+  String get settingsMentorNoticeOff => '关闭';
 
   @override
   String get settingsMentorSaveButton => '选择风格';

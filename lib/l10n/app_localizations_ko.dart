@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5525,6 +5524,30 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsMemoryDerivedMeta => '기록에서 학습됨 · 해당 기록이 삭제되면 함께 삭제됨';
+
+  @override
+  String get mentorNoticeTitle => '나의 멘토';
+
+  @override
+  String mentorNoticeBody(String sentence, int days) {
+    return '$sentence $days일간의 기록을 바탕으로 했어요.';
+  }
+
+  @override
+  String get settingsMentorNoticeTitle => '멘토 알림';
+
+  @override
+  String get settingsMentorNoticeSub =>
+      '확인한 기록만으로 만든 짧은 메모예요. 출처를 함께 보여 주며, 근거가 없으면 보내지 않아요.';
+
+  @override
+  String get settingsMentorNoticeDaily => '매일';
+
+  @override
+  String get settingsMentorNoticeWeekly => '매주';
+
+  @override
+  String get settingsMentorNoticeOff => '끄기';
 
   @override
   String get settingsMentorSaveButton => '말투 선택';

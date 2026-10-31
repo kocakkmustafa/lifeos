@@ -10371,6 +10371,48 @@ abstract class AppLocalizations {
   /// **'Learned from your records · removed if those records are deleted'**
   String get settingsMemoryDerivedMeta;
 
+  /// No description provided for @mentorNoticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your mentor'**
+  String get mentorNoticeTitle;
+
+  /// No description provided for @mentorNoticeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{sentence} Based on {days} days of your records.'**
+  String mentorNoticeBody(String sentence, int days);
+
+  /// No description provided for @settingsMentorNoticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mentor notice'**
+  String get settingsMentorNoticeTitle;
+
+  /// No description provided for @settingsMentorNoticeSub.
+  ///
+  /// In en, this message translates to:
+  /// **'A short note built only from your confirmed records, with its source. Nothing is sent when there is nothing to base it on.'**
+  String get settingsMentorNoticeSub;
+
+  /// No description provided for @settingsMentorNoticeDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get settingsMentorNoticeDaily;
+
+  /// No description provided for @settingsMentorNoticeWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get settingsMentorNoticeWeekly;
+
+  /// No description provided for @settingsMentorNoticeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get settingsMentorNoticeOff;
+
   /// No description provided for @settingsMentorSaveButton.
   ///
   /// In en, this message translates to:

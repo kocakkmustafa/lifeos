@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5718,6 +5717,30 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settingsMemoryDerivedMeta =>
       'Aprendido de tus registros · se borra si se borran esos registros';
+
+  @override
+  String get mentorNoticeTitle => 'Tu mentor';
+
+  @override
+  String mentorNoticeBody(String sentence, int days) {
+    return '$sentence Basado en $days días de tus registros.';
+  }
+
+  @override
+  String get settingsMentorNoticeTitle => 'Aviso del mentor';
+
+  @override
+  String get settingsMentorNoticeSub =>
+      'Una nota breve hecha solo con tus registros confirmados, con su fuente. Si no hay en qué basarla, no se envía.';
+
+  @override
+  String get settingsMentorNoticeDaily => 'Diario';
+
+  @override
+  String get settingsMentorNoticeWeekly => 'Semanal';
+
+  @override
+  String get settingsMentorNoticeOff => 'Desactivado';
 
   @override
   String get settingsMentorSaveButton => 'Selecciona un estilo';
@@ -18515,6 +18538,30 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get settingsMemoryDerivedMeta =>
       'Aprendido de tus registros · se borra si se borran esos registros';
+
+  @override
+  String get mentorNoticeTitle => 'Tu mentor';
+
+  @override
+  String mentorNoticeBody(String sentence, int days) {
+    return '$sentence Basado en $days días de tus registros.';
+  }
+
+  @override
+  String get settingsMentorNoticeTitle => 'Aviso del mentor';
+
+  @override
+  String get settingsMentorNoticeSub =>
+      'Una nota breve hecha solo con tus registros confirmados, con su fuente. Si no hay en qué basarla, no se envía.';
+
+  @override
+  String get settingsMentorNoticeDaily => 'Diario';
+
+  @override
+  String get settingsMentorNoticeWeekly => 'Semanal';
+
+  @override
+  String get settingsMentorNoticeOff => 'Desactivado';
 
   @override
   String get settingsMentorSaveButton => 'Selecciona un estilo';

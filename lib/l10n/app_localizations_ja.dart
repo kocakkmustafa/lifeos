@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5514,6 +5513,29 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsMemoryDerivedMeta => '記録から学習 · その記録を削除すると削除されます';
+
+  @override
+  String get mentorNoticeTitle => 'あなたのメンター';
+
+  @override
+  String mentorNoticeBody(String sentence, int days) {
+    return '$sentence $days日分の記録にもとづいています。';
+  }
+
+  @override
+  String get settingsMentorNoticeTitle => 'メンター通知';
+
+  @override
+  String get settingsMentorNoticeSub => '確認済みの記録だけから作る短いメモ（出典つき）。根拠がない日は送りません。';
+
+  @override
+  String get settingsMentorNoticeDaily => '毎日';
+
+  @override
+  String get settingsMentorNoticeWeekly => '毎週';
+
+  @override
+  String get settingsMentorNoticeOff => 'オフ';
 
   @override
   String get settingsMentorSaveButton => '話し方を選択';

@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5705,6 +5704,30 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settingsMemoryDerivedMeta =>
       'Aprendido com seus registros · apagado se esses registros forem apagados';
+
+  @override
+  String get mentorNoticeTitle => 'O teu mentor';
+
+  @override
+  String mentorNoticeBody(String sentence, int days) {
+    return '$sentence Com base em $days dias dos teus registos.';
+  }
+
+  @override
+  String get settingsMentorNoticeTitle => 'Aviso do mentor';
+
+  @override
+  String get settingsMentorNoticeSub =>
+      'Uma nota curta feita apenas com os teus registos confirmados, com a fonte. Sem base, nada é enviado.';
+
+  @override
+  String get settingsMentorNoticeDaily => 'Diário';
+
+  @override
+  String get settingsMentorNoticeWeekly => 'Semanal';
+
+  @override
+  String get settingsMentorNoticeOff => 'Desligado';
 
   @override
   String get settingsMentorSaveButton => 'Selecione um estilo';
@@ -18485,6 +18508,30 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get settingsMemoryDerivedMeta =>
       'Aprendido com seus registros · apagado se esses registros forem apagados';
+
+  @override
+  String get mentorNoticeTitle => 'Seu mentor';
+
+  @override
+  String mentorNoticeBody(String sentence, int days) {
+    return '$sentence Com base em $days dias dos seus registros.';
+  }
+
+  @override
+  String get settingsMentorNoticeTitle => 'Aviso do mentor';
+
+  @override
+  String get settingsMentorNoticeSub =>
+      'Uma nota curta feita só com seus registros confirmados, com a fonte. Sem base, nada é enviado.';
+
+  @override
+  String get settingsMentorNoticeDaily => 'Diário';
+
+  @override
+  String get settingsMentorNoticeWeekly => 'Semanal';
+
+  @override
+  String get settingsMentorNoticeOff => 'Desligado';
 
   @override
   String get settingsMentorSaveButton => 'Selecione um estilo';

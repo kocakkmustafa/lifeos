@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
 import 'package:lifeos/shared/widgets/ai_text_sharing.dart';
@@ -17,8 +19,11 @@ import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/correlation_candidate.dart';
 import 'package:lifeos/features/brain/domain/insight_service.dart';
 import 'package:lifeos/features/brain/domain/memory_derivation.dart';
+import 'package:lifeos/features/brain/presentation/insight_text.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
+import 'package:lifeos/core/services/routine_notification_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lifeos/features/brain/presentation/ai_report_sheet.dart';
 import 'package:lifeos/features/brain/presentation/twin.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -117,7 +122,8 @@ final brainCrossMetricInsightsProvider = FutureProvider<BrainInsightsView>((
   final scan = await BrainInsightService(
     repo,
   ).scanV2(kinds.toList(), domains: domains);
-  await _syncMentorMemory(ref, scan.insights, domains);
+  // Hafıza türetmesi ekranı bekletmez; hata/yavaşlık içgörüyü etkilemez.
+  unawaited(_syncMentorMemory(ref, scan.insights, domains));
   return BrainInsightsView(
     insights: scan.insights,
     pending: scan.pending,
@@ -136,7 +142,11 @@ Future<void> _syncMentorMemory(
   Map<String, LifeDomain> domains,
 ) async {
   try {
-    final enabled = await ref.read(memoryCategoryPreferencesProvider.future);
+    // Sağlayıcı değil doğrudan okuma: tercih okunamazsa hata catch'te kalır,
+    // sağlayıcı hatası olarak bölgeye sızmaz.
+    final enabled = MemoryCategoryPreferences.enabledIn(
+      await SharedPreferences.getInstance(),
+    );
     final derived = deriveInsightFacts(
       insights,
       domains: domains,
@@ -146,7 +156,11 @@ Future<void> _syncMentorMemory(
     final changed = await ref
         .read(memoryFactsServiceProvider)
         .syncDerived(derived);
-    if (changed > 0) await ref.read(memoryFactsProvider.notifier).refresh();
+    if (changed > 0) {
+      await ref.read(memoryFactsProvider.notifier).refresh();
+      // FK1: bildirim içeriği hafızadan kurulur; yeni olgu bildirime yansısın.
+      ref.read(routineNotificationServiceProvider).rearmMentorNotice().ignore();
+    }
   } catch (_) {
     // Hafıza kutusu kapalı / tercih okunamadı: türetme atlanır.
   }
@@ -158,7 +172,7 @@ Future<void> _syncMentorMemory(
 
 /// Hafıza ekranı gibi içgörü dışı yüzeyler için: kanonik etiket ya da tür.
 String insightMetricLabel(BuildContext context, String kind) =>
-    _canonicalLabel(context, kind) ?? kind;
+    insightLabelFor(AppLocalizations.of(context)!, kind);
 
 /// Türetilmiş hafıza olgusunun yerelleştirilmiş cümlesi (içgörü cümlesiyle
 /// aynı dil; nedensellik ima etmez).
@@ -168,55 +182,16 @@ String insightFactSentence(
   required String b,
   required int lagDays,
   required bool positive,
-}) {
-  final l10n = AppLocalizations.of(context)!;
-  final la = insightMetricLabel(context, a);
-  final lb = insightMetricLabel(context, b);
-  if (lagDays > 0) {
-    return positive
-        ? l10n.brainInsightSentenceLaggedPositive(la, lb)
-        : l10n.brainInsightSentenceLaggedNegative(la, lb);
-  }
-  return positive
-      ? l10n.brainInsightSentencePositive(la, lb)
-      : l10n.brainInsightSentenceNegative(la, lb);
-}
+}) => insightSentenceFor(
+  AppLocalizations.of(context)!,
+  a: a,
+  b: b,
+  lagDays: lagDays,
+  positive: positive,
+);
 
-/// Kanonik metrik anahtarı → yerelleştirilmiş etiket. Hiçbir dil hardcoded
-/// değildir; gösterilen metin AppLocalizations üzerinden gelir.
-String? _canonicalLabel(BuildContext context, String kind) {
-  final l10n = AppLocalizations.of(context)!;
-  switch (kind) {
-    case 'water':
-      return l10n.brainMetricWater;
-    case 'sleep':
-      return l10n.brainMetricSleep;
-    case 'steps':
-      return l10n.brainMetricSteps;
-    case 'mood':
-      return l10n.brainMetricMood;
-    case 'workout':
-      return l10n.brainMetricWorkout;
-    case 'weight':
-      return l10n.brainMetricWeight;
-    case 'caffeine':
-      return l10n.brainMetricCaffeine;
-    case 'screen_time':
-      return l10n.brainMetricScreenTime;
-    case 'meditation':
-      return l10n.brainMetricMeditation;
-    case 'reading':
-      return l10n.brainMetricReading;
-    case 'gratitude':
-      return l10n.brainMetricGratitude;
-    case 'energy':
-      return l10n.brainMetricEnergy;
-    case 'cycle_phase':
-      return l10n.brainMetricCyclePhase;
-    default:
-      return null;
-  }
-}
+String? _canonicalLabel(BuildContext context, String kind) =>
+    canonicalInsightLabel(AppLocalizations.of(context)!, kind);
 
 String _metricLabel(
   BuildContext context,
