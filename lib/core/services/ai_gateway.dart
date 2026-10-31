@@ -7,7 +7,9 @@ import 'package:uuid/uuid.dart';
 enum AiTextTask {
   journalExtract('journal_extract'),
   metricsExtract('metrics_extract'),
-  ask('ask');
+  ask('ask'),
+  // F1.2 — anlatı → çok alanlı öğeler (NarrativeParseResult.fromGatewayJson).
+  narrativeExtract('narrative_extract');
 
   const AiTextTask(this.wire);
   final String wire;

@@ -1,6 +1,10 @@
 // No provider SDK, prompt logging, retry, tool execution or background work.
 // Production and synthetic HTTP tests share this exact request boundary.
-export type Task = "journal_extract" | "metrics_extract" | "ask";
+export type Task =
+  | "journal_extract"
+  | "metrics_extract"
+  | "ask"
+  | "narrative_extract";
 export const CONSENT_VERSION = "ai-text-v1";
 export type Caller = { userId: string; sessionId: string };
 export type Policy = {
@@ -201,6 +205,7 @@ function validResult(task: Task, value: unknown): boolean {
   }
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const v = value as Record<string, unknown>;
+  if (task === "narrative_extract") return validNarrative(v);
   if (task === "metrics_extract") {
     return Object.keys(v).every((k) => k === "metrics") &&
       Array.isArray(v.metrics) &&
@@ -223,6 +228,85 @@ function validResult(task: Task, value: unknown): boolean {
     typeof v.confidence === "number" && Number.isFinite(v.confidence) &&
     v.confidence >= 0 && v.confidence <= 1 && Array.isArray(v.actions) &&
     v.actions.length <= 32 && v.actions.every(validAction);
+}
+
+// F1.2 — mirror of the client registry (lib/domain/narrative/narrative_item.dart,
+// kNarrativeKinds). The client re-validates every item; this gate only keeps a
+// malformed or out-of-schema answer from being returned as a success.
+const narrativeKinds: Record<
+  string,
+  { domain: string; unit?: string; min?: number; max?: number; int?: boolean }
+> = {
+  expense: { domain: "finance", unit: "money", min: 0 },
+  income: { domain: "finance", unit: "money", min: 0 },
+  sleep_hours: { domain: "sleep", unit: "h", min: 0, max: 24 },
+  water_ml: { domain: "nutrition", unit: "ml", min: 0, max: 10000 },
+  caffeine_count: {
+    domain: "nutrition",
+    unit: "count",
+    min: 0,
+    max: 30,
+    int: true,
+  },
+  calories: { domain: "nutrition", unit: "kcal", min: 0, max: 10000 },
+  workout_minutes: { domain: "exercise", unit: "min", min: 0, max: 1440 },
+  steps: { domain: "exercise", unit: "count", min: 0, max: 200000, int: true },
+  study_minutes: { domain: "learning", unit: "min", min: 0, max: 1440 },
+  mood_score: { domain: "mood", unit: "score5", min: 1, max: 5, int: true },
+  energy_score: { domain: "mood", unit: "score5", min: 1, max: 5, int: true },
+  work_note: { domain: "work" },
+  relationship_note: { domain: "relationships" },
+  free_note: { domain: "note" },
+};
+const isoDate = (d: unknown): boolean =>
+  typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d) &&
+  Number.isFinite(Date.parse(d)) &&
+  new Date(d).toISOString().slice(0, 10) === d;
+
+function validNarrative(v: Record<string, unknown>): boolean {
+  if (
+    Object.keys(v).some((k) => !["items", "question"].includes(k)) ||
+    !Array.isArray(v.items) || v.items.length > 32 ||
+    ("question" in v &&
+      (typeof v.question !== "string" || !v.question.trim() ||
+        v.question.length > 280))
+  ) return false;
+  return v.items.every((raw: unknown) => {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return false;
+    const a = raw as Record<string, unknown>;
+    const spec = narrativeKinds[String(a.kind)];
+    if (
+      !spec ||
+      Object.keys(a).some((k) =>
+        ![
+          "domain",
+          "kind",
+          "value",
+          "unit",
+          "text",
+          "date",
+          "confidence",
+          "span",
+        ].includes(k)
+      ) ||
+      a.domain !== spec.domain || !isoDate(a.date) ||
+      typeof a.confidence !== "number" || !(a.confidence >= 0) ||
+      a.confidence > 1 || typeof a.span !== "string" || !a.span.trim() ||
+      a.span.length > 200
+    ) return false;
+    if (spec.unit === undefined) {
+      return typeof a.text === "string" && a.text.trim().length > 0 &&
+        a.text.length <= 280 && !("value" in a) && !("unit" in a);
+    }
+    const x = a.value;
+    return typeof x === "number" && Number.isFinite(x) &&
+      a.unit === spec.unit &&
+      (spec.unit === "money" ? x > 0 : x >= spec.min!) &&
+      (spec.max === undefined || x <= spec.max) &&
+      (!spec.int || Number.isSafeInteger(x)) &&
+      (!("text" in a) ||
+        (typeof a.text === "string" && a.text.length <= 280));
+  });
 }
 
 function validAction(value: unknown): boolean {
@@ -358,7 +442,8 @@ export function createAiGateway(deps: Dependencies) {
       task = body.task as Task;
       if (
         !uuid.test(id) ||
-        !["journal_extract", "metrics_extract", "ask"].includes(task) ||
+        !["journal_extract", "metrics_extract", "ask", "narrative_extract"]
+          .includes(task) ||
         body.policyVersion !== p.version ||
         body.consentVersion !== CONSENT_VERSION || typeof body.text !== "string"
       ) throw new Error("shape");
