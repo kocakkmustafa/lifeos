@@ -27,7 +27,7 @@
 | Alan | Durum | Not |
 |---|---|---|
 | Gizlilik mimarisi | ✅ Sınıf birincisi | SQLCipher + Hive AES-256 + flutter_secure_storage; Supabase auth token `SecureLocalStorage` ile şifreli (doğrulandı `lib/core/services/supabase_service.dart:26`); Sentry `sendDefaultPii:false` + user=null |
-| On-device AI kapsamı | ✅ Rakipsiz | PKG + GraphRAG + Gemma; Z-report (ses+foto), cross-domain korelasyon (r≥0.7), haftalık mektup, mentor persona, AI memory |
+| On-device AI kapsamı | 🟡 Kodda var, production'da kısmen | **Düzeltme 2026-10-31 (develop `e15b62c3`):** cross-domain korelasyon deterministik Pearson ve çalışıyor; Z-Rapor online AI (gateway) arkasında. Cihaz-içi Gemma/GraphRAG production'da stub (`local_ai_service.dart:139-141`). Haftalık mektup deterministik şablon, AI değil. Mentor persona ve AI memory ekranları hiçbir prompt'a bağlı değil. Ayrıntı `docs/design/anlati-envanter.md` |
 | Domain genişliği | ✅ Rakipsiz | Health+Finance+Education+Life+Vehicle tek yerde; kategoride venture-ölçekli eşdeğer yok |
 | Streak felsefesi | ✅ Doğru tasarım | Recovery-aware (active/plannedRest/sick/injured) — Habitica'nın kanıtlı hatasından kaçınıyor |
 | Quick-add hızı | ✅ İyi | Su/kilo 1-2 tap; rutin tamamlama 2-3 tap; pinned tracker'lar |
@@ -113,7 +113,7 @@ Exist kapanmadı ama 12 yılda ~1.000 ödeyen abonede kaldı. Kendi anketlerinin
 | Watch | Streaks/Forest/Habitica | Yok | ❌ | Faz 2 sonu/Faz 3 |
 | Dark mode | Kategori standardı | Yok (light sabit) | ❌ | Faz 2 (karar: Claude Design V2 light-only kararını esnet) |
 | Bildirim | Karakter sesli (Finch) | Gerçek impl ✓, ton nötr | 🟡 | Persona sesiyle yaz; Android exact-alarm davranışını cihazda doğrula |
-| AI insight | Yüzeysel (çoğunda yok) | Cross-domain r≥0.7 + Q&A + mektup | ✅ | Cold-start eşiklerini görünür yap (Bearable: "3+3 gün") |
+| AI insight | Yüzeysel (çoğunda yok) | Cross-domain Pearson (deterministik) + tek soru Q&A (geçmiş gönderilmez) + deterministik mektup (düzeltme 2026-10-31) | 🟡 | Cold-start eşiklerini görünür yap (Bearable: "3+3 gün") |
 | AI→eylem | Structured AI parçalama | Programs+evolver+AI letter | ✅ | Insight kartlarından tek-tap "rutine çevir" |
 | Güvenli tıbbi dil | Bearable playbook | "Not diagnostic" var | 🟡 | Mikrocopy standardı: her korelasyon kartına |
 | Doktor PDF raporu | Exist (kanıtlı talep: %82.5) | Yok | ❌ | Faz 2: düşük maliyet, premium gerekçesi |

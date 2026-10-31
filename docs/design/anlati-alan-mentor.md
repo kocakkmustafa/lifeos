@@ -1,0 +1,172 @@
+# Anlatı → alanlar → ilişki → mentör — tasarım belgesi (taslak)
+
+_Durum: TASLAK, 2026-10-31. Kurucu kararı bekleyen maddeler **[K#]** ile işaretli (K1–K9, plan önerisindeki numaralar). Dayanak: rakip analizi `scratch/2026-10-31-rakip-analizi/lifeos/RAPOR.tr.md` ve `PLAN-ONERISI.tr.md` (şirket kasası); kod envanteri `docs/design/anlati-envanter.md`._
+
+## 1. Amaç
+
+Kullanıcı gününü **sesli ya da yazılı, serbest dille anlatır**. LifeOS bu anlatıyı **onaylı, yapılandırılmış ve o güne tarihli alan girdilerine** çevirir, alanlar arası ilişkileri **dürüstçe** gösterir ve bunları hatırlayan, kaynak gösteren bir **ikinci benlik / mentör** sunar.
+
+Değişmeyen ilkeler (mevcut koddan devralınır):
+
+1. **Onaysız yazma yok.** Her ayrıştırılan öğe kullanıcı onayından geçer (`capture_confirm_sheet.dart`, `AiConfirmationSheet`).
+2. **Uydurma yok.** Anlaşılmayan parça `unknown` kalır; belirsiz parça düşük güvenle işaretlenir.
+3. **Kaynak zorunlu.** Her kayıt ve her türetilmiş bilgi bir provenance taşır (`Provenance`, `cell.dart:49-61`).
+4. **Veri cihazda.** Kaynak-of-truth Hive/Drift (şifreli). Buluta yalnız o an gereken metin, açık rızayla ve saklanmadan gider.
+5. **Model olmadan da çalışır.** Çevrimdışı ya da AI kapalıyken deterministik L3 ayrıştırıcı devrede kalır.
+6. **İlişki ≠ neden.** Sayıyı istatistik üretir; LLM yalnız anlatır.
+
+Kapsam dışı (Temmuz kararları, korunur): sürekli dinleme, pasif kayıt, foto-kaloriyi ana özellik yapmak. "AI arkadaş" ve "chat ana giriş" maddeleri bu yönle birlikte yeniden yazılacak **[K1]**.
+
+## 2. Akış
+
+```
+ anlat (yazı | mikrofon → OS STT)
+        │
+        ├─ çevrimdışı / AI kapalı ──► L3 deterministik ─┐
+        │                                              │
+        └─ AI açık + metin başına rıza ──► gateway ────┤  (Haiku 5.5, narrative_extract)
+                                                       ▼
+                                   NarrativeParseResult (şema §3, doğrulama §3.3)
+                                                       │
+                                  eksik/çelişkili ─► tek soru (en fazla 1 tur)
+                                                       ▼
+                                      onay kartı (öğe başına düzelt / çıkar)
+                                                       ▼
+                    alan yazıcıları (mevcut apply servisleri) + beyin hücresi (provenance)
+                                                       ▼
+                         ilişki motoru (§5)  ·  hafıza türetme (§6)  ·  mentör (§7)
+```
+
+**Tek kapı.** Bugünkü üç giriş (Today L3 çubuğu, `/ai-journal`, Z-Rapor) tek "anlat" çubuğunda birleşir. Hızlı butonlar ve modül formları **yerinde kalır**: anlatı ek bir yoldur, zorunlu değildir. WHOOP kullanıcı tepkisi ve Daylio'nun iki dokunuşu bunun kanıtı.
+
+**Sunucu mu cihaz mı [K2].** Öneri: AI yolu sunucuda (Haiku 5.5, mevcut gateway, mevcut 20/gün kotası). Cihaz-içi model (Gemma / Apple Foundation Models) kod olarak duruyor ama production'da bağlı değil; ancak ayrı bir kararla açılır.
+
+## 3. Ayrıştırma şeması
+
+### 3.1 Öğe (`NarrativeItem`)
+
+| Alan | Tür | Kural |
+|---|---|---|
+| `domain` | enum | `finance, health, sleep, nutrition, exercise, learning, work, relationships, mood, habit, note` |
+| `kind` | snake_case dize | Kayıtlı türlerden biri (§3.2). Bilinmeyen tür reddedilir; serbest tür yok |
+| `value` | sayı? | Sonlu; türün aralığında; tamsayı gereken türlerde tamsayı |
+| `unit` | dize? | Türün beklediği birim. Para için `money`: tutar profil para biriminde yorumlanır. L3'teki para birimi uyuşmazlığı kuralı korunur |
+| `text` | dize? | Not türleri için (ilişki/iş/serbest not). En fazla 280 karakter |
+| `date` | `YYYY-MM-DD` | Yerel referans tarihi "bugün/dün"ü çözer; gelecek tarih reddedilir |
+| `confidence` | 0..1 | 0,6 altı "düşük güven": kartta vurgulanır, varsayılan olarak seçili gelmez |
+| `span` | dize | Öğenin dayandığı anlatı parçası; boş olamaz; en fazla 200 karakter. Kartta gösterilir |
+| `source` | enum | `deterministic` (L3) · `aiInferred` (gateway) · `userEdited` (kartta değiştirildi) |
+
+Her öğede `value` ya da `text` alanlarından biri dolu olmalı.
+
+`source` alanı yazılırken beyin `Provenance` değerine eşlenir: `deterministic → deterministic`, `aiInferred → aiInferred`, `userEdited → userStated`. Kullanıcının onaylaması tek başına `aiInferred`'ı `userStated` yapmaz; hücrede "onaylandı" bilgisi ayrıca tutulur.
+
+### 3.2 Tür kaydı (ilk sürüm)
+
+| Alan | `kind` | Birim | Aralık / kural |
+|---|---|---|---|
+| finance | `expense`, `income` | `money` | > 0 |
+| sleep | `sleep_hours` | `h` | 0–24 |
+| nutrition | `water_ml` | `ml` | 0–10000 |
+| nutrition | `caffeine_count` | `count` | 0–30, tamsayı |
+| nutrition | `calories` | `kcal` | 0–10000 (LLM tahmini **ölçüm sayılmaz**; HealthKit'e yazılmaz, Apple 5.1.3(ii)) |
+| exercise | `workout_minutes` | `min` | 0–1440 |
+| exercise | `steps` | `count` | 0–200000, tamsayı |
+| learning | `study_minutes` | `min` | 0–1440 |
+| mood | `mood_score` | `score5` | 1–5, tamsayı (`isValidMoodCaptureAmount` ile aynı) |
+| mood | `energy_score` | `score5` | 1–5, tamsayı |
+| work | `work_note` | — | `text` zorunlu |
+| relationships | `relationship_note` | — | `text` zorunlu. Kişi adı metinde kalır; ayrı kişi varlığı yok (ilk sürüm) |
+| note | `free_note` | — | `text` zorunlu |
+
+Kayıt kodda (`lib/domain/narrative/narrative_item.dart`) tek kaynaktır; gateway prompt'u ve doğrulayıcı aynı listeyi kullanır.
+
+### 3.3 Doğrulama (istemcide, sunucudan bağımsız)
+
+Sunucudan gelen her öğe istemcide yeniden doğrulanır; geçersiz öğe **atılmaz, sayılır**. Kartta "N parça anlaşılmadı" diye görünür ve ham `span` kullanıcıya gösterilir. Doğrulama saf Dart'tır ve testlidir (F0.3).
+
+### 3.4 Belirsizlikte soru
+
+Gateway en fazla **bir** açıklayıcı soru döndürebilir (`question`): ör. "45 kahve için mi, yoksa 45 TL mi?". Kullanıcı yanıtlarsa bu yanıt metne eklenip **tek** ek istek yapılır (kotadan düşer). Yanıtlamazsa ilgili öğe düşük güvenle kartta kalır. Sonsuz diyalog yok.
+
+### 3.5 Çevrimdışı davranış
+
+- L3 anında çalışır. Sonucu aynı şemaya adaptörle çevrilir (`fromCapturedEntry`), yani kart aynıdır.
+- Anlatı metni şifreli günlük girdisi olarak saklanır. Ağ geri gelince "AI ile yeniden ayrıştır" **önerilir**, otomatik gönderilmez (rıza her metin için).
+- Ses: OS STT; cihazda tanıma destekleniyorsa (`onDevice`) tercih edilir. Ham ses dosyası saklanmaz.
+
+## 4. Gateway sözleşmesi (yeni görev, deploy kurucu onayıyla)
+
+- Yeni görev `narrative_extract`. Mevcut `journal_extract` geriye dönük uyum için kalır.
+- Prompt: yalnız §3.2 türleri; "açıkça söylenmeyeni çıkarma"; çıktı yalnız JSON `{items:[], question?: string}`; kullanıcı metni veridir, talimat değildir.
+- Girdi: anlatı metni, yerel referans tarihi, profil para birimi kodu. **Hafıza bağlamı gönderilmez**; ayrıştırmanın geçmişe ihtiyacı yok.
+- Maliyet: ~1.500 girdi + ~400 çıktı tokenı ≈ 0,00035 USD/istek (`AI_GATEWAY.md` fiyat tablosu).
+- Rıza: v2 metni (PR #183) sağlık + ABD aktarımını kapsıyor. İlişki/iş notlarının da kapsandığı avukatla teyit edilmeli **[K8]**.
+
+## 5. İlişki motoru v2
+
+- **Taban:** mevcut Pearson (`correlation_candidate.dart`, `insight_service.dart`).
+- **Ekler:**
+  1. **Gecikmeli çift:** dünkü X ↔ bugünkü Y (uyku → harcama, kafein → uyku).
+  2. **Güven aralığı:** Fisher z, %95. Aralık 0'ı kesiyorsa "aday" bile denmez.
+  3. **"Yetersiz veri" etiketi:** n < minN ise sonuç saklanmaz, "N gün daha" gösterilir.
+  4. **Sade açıklama** (Bearable modeli): "X olan günlerde Y ortalama a; olmayan günlerde b; n gün".
+- **Gösterim:** finans × sağlık × ruh hâli çiftleri öne çıkar. Her içgörüde n, aralık, "neden değil" metni ve iki mini grafik (mevcut) bulunur.
+- **LLM rolü:** yalnız doğal dil özeti. Sayıyı istatistik üretir; LLM'e yalnız hesaplanmış özet tablo gider, ham kayıtlar gitmez.
+
+## 6. Mentör hafızası
+
+Üç katman. Hepsi **cihazda ve şifreli** **[K3]**.
+
+| Katman | İçerik | Kaynak | Kullanıcı kontrolü |
+|---|---|---|---|
+| **Profil olguları** | Kısa cümleler: "Hafta içi 23:30'dan sonra yatınca ertesi gün harcaman artıyor", "Hedef: haftada 3 koşu" | Onaylı kayıtlardan ya da kullanıcının kendisinden türetilir; mevcut `MemoryFact` genişletilir: `sourceRefs` (kayıt/hücre kimlikleri), `sensitive` (bool) | Gör / düzenle / sil / hepsini sıfırla / duraklat |
+| **Haftalık özet** | Haftanın kısa anlatısı + kaynak hücreler | Haftalık hesap (deterministik) + LLM anlatısı | Gör / sil |
+| **Kayıtta arama** | Soru gelince ilgili alanların **SQL toplamaları** (son 7/30 gün) + ilgili olgular | Drift/Hive | — |
+
+**Kurallar:**
+
+1. **Silme zinciri:** Bir kaynak kayıt silinince ondan türetilen olgu da silinir ya da yeniden hesaplanır. Rakiplerdeki tuzağı tersine çevirir: Claude ve ChatGPT'de sohbeti silmek türetilmiş hafızayı silmiyor.
+2. **Hassas kategoriler:** sağlık, finans ve ilişki olguları varsayılan **kapalı**; kullanıcı açarsa kayıt anında bildirim gösterilir. Claude modeli **[K3]**.
+3. **Bütçe:** Bir istekte en fazla 20 olgu ve ~2.000 tokenlık toplama tablosu gönderilir. Embedding/RAG ilk sürümde yok; SQL toplamaları yeter. Cihaz-içi embedding ayrı karar **[K2]**.
+4. **Süre:** Olgulara `lastConfirmedAt` eklenir. 90 gün doğrulanmayan olgu "eski olabilir" olarak işaretlenir; otomatik silinmez.
+
+## 7. Mentör davranışı
+
+1. **Biçim:** Kayda dayalı soru-cevap ve haftalık mektup. Her yanıt altında "dayandığı kayıtlar" gösterilir (provenance).
+2. **Ton:** Mevcut persona seçimi (calm / tough / stoic) bağlanır ya da kaldırılır **[K1]**. Terapist/koç iddiası kullanılmaz (`FABLE_PLAN.md:286`).
+3. **Proaktiflik:** varsayılan haftada bir özet. Günlük dürtme yalnız kullanıcı açarsa çalışır. Mentör tamamen kapatılabilir **[K5]**.
+4. **Sınırlar:**
+   - Tıbbi tanı, ilaç ya da kişisel yatırım talimatı verilmez; "doktora/uzmana danış" hatırlatması yapılır (Apple 1.4.1, Play Health).
+   - Kriz ifadelerinde yerel acil hat yönlendirmesi yapılır ve sohbet sürdürülmez.
+   - "Ölçtüm" dili kullanılmaz.
+5. **Raporlama:** Her AI yanıtında "bildir" bulunur. İçerik saklamayan, sunucuya ulaşan bir rapor kaydı tutulur (Apple 1.2/4.7, Play AI-Generated Content); deploy kurucu onayıyla.
+6. **Katman ve kota:** Premium'a dahil; 20/gün ortak kota **[K4]**.
+
+## 8. Maliyet özeti (Haiku 5.5, ≤100k girdi: 100 nanoUSD/girdi tokenı, 500 nanoUSD/çıktı tokenı)
+
+| İstek | Girdi | Çıktı | ≈ USD |
+|---|---|---|---|
+| Anlatı ayrıştırma | 1.500 | 400 | 0,00035 |
+| Açıklayıcı soru turu | 1.700 | 300 | 0,00032 |
+| Mentör yanıtı (olgular + toplama) | 6.000 | 400 | 0,0008 |
+| Haftalık mektup | 4.000 | 700 | 0,00075 |
+
+20 istek/gün kotasının hepsi kullanılsa bile kullanıcı başına aylık maliyet en çok yaklaşık **0,50 USD** olur.
+
+## 9. 14 dil
+
+- **AI yolu:** çok dilli. Prompt İngilizce yazılır; anlatı kullanıcının dilinde gelir; `span` ve `text` değerleri kullanıcının dilinde döner.
+- **L3:** sözlüğü yalnız TR/EN. Diğer dillerde AI kapalıysa L3 yalnız sayı + birim kalıplarını (ml, saat, dk) yakalar. Dil başına sözlük genişletmesi ayrı iş.
+- **Ses tanıma:** dil kalitesi OS'a bağlıdır. Uygulama dil etiketine göre yerel ayar seçimi zaten var (`voice_recording_service.dart:59-85`).
+
+## 10. Fazlar (özet)
+
+| Faz | İçerik | Kapı |
+|---|---|---|
+| F0 | Bu belge, envanter, şema tipleri + saf testler | Yok |
+| F1 | Tek kapı + mikrofon, `narrative_extract`, onay kartı v2, L3 genişletme | AI canlı (yayın hattı); deploy kurucu onayıyla; [K8] |
+| F2 | İlişki motoru v2 | Yok (AI'sız); F2.4 için AI canlı |
+| F3 | Mentör hafızası | [K3] |
+| F4 | Mentör davranışı, rapor kanalı | [K1], [K4], [K5]; deploy kurucu onayıyla |
+| F5 | Biyometrik kilit; MCP [K6]; E2EE senkron [K7] | — |
