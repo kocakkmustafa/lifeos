@@ -5756,6 +5756,66 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsMentorNoticeOff => 'Disattivata';
 
   @override
+  String get mentorAskSectionLabel => 'CHIEDI AI TUOI DATI';
+
+  @override
+  String get mentorAskHelper =>
+      'Le risposte vengono solo dai dati confermati, con la fonte sotto. Funziona offline.';
+
+  @override
+  String get mentorAskHint => 'es. come va il mio sonno?';
+
+  @override
+  String get mentorAskButton => 'Chiedi';
+
+  @override
+  String mentorAnswerMetric(
+    String label,
+    String recent,
+    int recentDays,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: media $recent negli ultimi 7 giorni ($recentDays giorni), $baseline nei 30 giorni precedenti ($baselineDays giorni).';
+  }
+
+  @override
+  String mentorAnswerMetricRecentOnly(
+    String label,
+    String recent,
+    int recentDays,
+  ) {
+    return '$label: media $recent negli ultimi 7 giorni ($recentDays giorni); niente di precedente da confrontare.';
+  }
+
+  @override
+  String mentorAnswerMetricBaselineOnly(
+    String label,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: nessun dato negli ultimi 7 giorni; media $baseline nei 30 giorni precedenti ($baselineDays giorni).';
+  }
+
+  @override
+  String mentorAnswerMetricStale(String label) {
+    return '$label: nessun dato negli ultimi 37 giorni.';
+  }
+
+  @override
+  String mentorAnswerSource(int days) {
+    return 'Fonte: $days giorni dei tuoi dati. Un andamento non è una causa.';
+  }
+
+  @override
+  String mentorAnswerNotUnderstood(String list) {
+    return 'Non ho collegato la domanda ai tuoi dati. Hai dati per: $list.';
+  }
+
+  @override
+  String get mentorAnswerNoRecords => 'Non ci sono ancora dati per rispondere.';
+
+  @override
   String get settingsMentorSaveButton => 'Seleziona uno stile';
 
   @override

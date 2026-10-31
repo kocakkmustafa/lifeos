@@ -19,7 +19,9 @@ import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/correlation_candidate.dart';
 import 'package:lifeos/features/brain/domain/insight_service.dart';
 import 'package:lifeos/features/brain/domain/memory_derivation.dart';
+import 'package:lifeos/features/brain/domain/mentor_answer.dart';
 import 'package:lifeos/features/brain/presentation/insight_text.dart';
+import 'package:lifeos/features/brain/presentation/mentor_answer_card.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
@@ -63,12 +65,16 @@ class BrainInsightsView {
   /// kind → günlük değer serisi (sparkline için, tarih ASC).
   final Map<String, List<double>> series;
 
+  /// kind → `YYYY-MM-DD` → değer; FK2 kayda dayalı mentör yanıtı için.
+  final Map<String, Map<String, double>> byKindDay;
+
   const BrainInsightsView({
     required this.insights,
     this.pending = const [],
     required this.labels,
     required this.domains,
     required this.series,
+    this.byKindDay = const {},
   });
 
   static const BrainInsightsView empty = BrainInsightsView(
@@ -130,6 +136,7 @@ final brainCrossMetricInsightsProvider = FutureProvider<BrainInsightsView>((
     labels: labels,
     domains: domains,
     series: series,
+    byKindDay: byKindDay,
   );
 });
 
@@ -276,6 +283,8 @@ class _BrainInsightsBody extends ConsumerStatefulWidget {
 class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
     with BrainPrivateState {
   final TextEditingController _askCtrl = TextEditingController();
+  final TextEditingController _recordsCtrl = TextEditingController();
+  MentorAnswer? _recordsAnswer;
 
   bool _asking = false;
   BrainAnswer? _answer;
@@ -317,7 +326,32 @@ class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
   @override
   void dispose() {
     _askCtrl.dispose();
+    _recordsCtrl.dispose();
     super.dispose();
+  }
+
+  /// FK2: çevrimdışı, kayda dayalı yanıt. Ağ ve AI kullanmaz; sayıyı motor
+  /// üretir, kaynak gün sayısı yanıtın altında yazar.
+  void _askRecords(BrainInsightsView view) {
+    final query = _recordsCtrl.text.trim();
+    if (query.isEmpty) return;
+    final l10n = AppLocalizations.of(context)!;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _recordsAnswer = answerFromRecords(
+        query,
+        byKindDay: view.byKindDay,
+        termsFor: {
+          for (final kind in view.byKindDay.keys)
+            kind: [
+              insightLabelFor(l10n, kind),
+              if (view.labels[kind] != null) view.labels[kind]!,
+            ],
+        },
+        insights: view.insights,
+        today: DateTime.now(),
+      );
+    });
   }
 
   Future<void> _ask() async {
@@ -466,6 +500,38 @@ class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
               onHide: _hideInsight,
             ),
           ),
+
+          // ── Kayıtlarına sor (FK2, çevrimdışı) ─────────────────────
+          if (insightsAsync.asData?.value case final view?) ...[
+            const SizedBox(height: LifeTokens.space6),
+            Text(
+              AppLocalizations.of(context)!.mentorAskSectionLabel,
+              style: LifeType.sectionLabel(context),
+            ),
+            const SizedBox(height: LifeTokens.space3),
+            Text(
+              AppLocalizations.of(context)!.mentorAskHelper,
+              style: LifeType.caption(context),
+            ),
+            const SizedBox(height: LifeTokens.space3),
+            TextField(
+              controller: _recordsCtrl,
+              textInputAction: TextInputAction.search,
+              onSubmitted: (_) => _askRecords(view),
+              decoration: InputDecoration(
+                hintText: AppLocalizations.of(context)!.mentorAskHint,
+                suffixIcon: IconButton(
+                  tooltip: AppLocalizations.of(context)!.mentorAskButton,
+                  icon: const Icon(Icons.arrow_upward_rounded),
+                  onPressed: () => _askRecords(view),
+                ),
+              ),
+            ),
+            if (_recordsAnswer != null) ...[
+              const SizedBox(height: LifeTokens.space4),
+              MentorAnswerCard(answer: _recordsAnswer!, view: view),
+            ],
+          ],
 
           // ── Beyne sor ─────────────────────────────────────────────
           // Online AI only: hidden until the provider is live (2026-10-23).
@@ -1067,6 +1133,7 @@ class _AskField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return TextField(
+      key: const ValueKey('brain-ask-field'),
       controller: controller,
       enabled: enabled,
       minLines: 1,

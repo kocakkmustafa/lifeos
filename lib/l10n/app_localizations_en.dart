@@ -5684,6 +5684,67 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsMentorNoticeOff => 'Off';
 
   @override
+  String get mentorAskSectionLabel => 'ASK YOUR RECORDS';
+
+  @override
+  String get mentorAskHelper =>
+      'Answers come only from records you confirmed, with the source below. Works offline.';
+
+  @override
+  String get mentorAskHint => 'e.g. how is my sleep going?';
+
+  @override
+  String get mentorAskButton => 'Ask';
+
+  @override
+  String mentorAnswerMetric(
+    String label,
+    String recent,
+    int recentDays,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: $recent on average over the last 7 days ($recentDays days), $baseline over the 30 days before ($baselineDays days).';
+  }
+
+  @override
+  String mentorAnswerMetricRecentOnly(
+    String label,
+    String recent,
+    int recentDays,
+  ) {
+    return '$label: $recent on average over the last 7 days ($recentDays days); nothing earlier to compare.';
+  }
+
+  @override
+  String mentorAnswerMetricBaselineOnly(
+    String label,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: no entries in the last 7 days; $baseline on average over the 30 days before ($baselineDays days).';
+  }
+
+  @override
+  String mentorAnswerMetricStale(String label) {
+    return '$label: no entries in the last 37 days.';
+  }
+
+  @override
+  String mentorAnswerSource(int days) {
+    return 'Source: $days days of your records. A pattern is not a cause.';
+  }
+
+  @override
+  String mentorAnswerNotUnderstood(String list) {
+    return 'I couldn\'t link this question to your records. You have records for: $list.';
+  }
+
+  @override
+  String get mentorAnswerNoRecords =>
+      'There are no records yet to answer from.';
+
+  @override
   String get settingsMentorSaveButton => 'Select a style';
 
   @override

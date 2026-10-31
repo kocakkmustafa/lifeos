@@ -5702,6 +5702,66 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsMentorNoticeOff => 'बंद';
 
   @override
+  String get mentorAskSectionLabel => 'अपने रिकॉर्ड से पूछें';
+
+  @override
+  String get mentorAskHelper =>
+      'जवाब सिर्फ़ आपके पुष्टि किए गए रिकॉर्ड से, नीचे स्रोत के साथ। ऑफ़लाइन चलता है।';
+
+  @override
+  String get mentorAskHint => 'जैसे: मेरी नींद कैसी चल रही है?';
+
+  @override
+  String get mentorAskButton => 'पूछें';
+
+  @override
+  String mentorAnswerMetric(
+    String label,
+    String recent,
+    int recentDays,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: पिछले 7 दिनों में औसत $recent ($recentDays दिन), उससे पहले के 30 दिनों में $baseline ($baselineDays दिन)।';
+  }
+
+  @override
+  String mentorAnswerMetricRecentOnly(
+    String label,
+    String recent,
+    int recentDays,
+  ) {
+    return '$label: पिछले 7 दिनों में औसत $recent ($recentDays दिन); तुलना के लिए पहले का डेटा नहीं।';
+  }
+
+  @override
+  String mentorAnswerMetricBaselineOnly(
+    String label,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: पिछले 7 दिनों में कोई रिकॉर्ड नहीं; उससे पहले के 30 दिनों में औसत $baseline ($baselineDays दिन)।';
+  }
+
+  @override
+  String mentorAnswerMetricStale(String label) {
+    return '$label: पिछले 37 दिनों में कोई रिकॉर्ड नहीं।';
+  }
+
+  @override
+  String mentorAnswerSource(int days) {
+    return 'स्रोत: आपके $days दिनों के रिकॉर्ड। पैटर्न कारण नहीं है।';
+  }
+
+  @override
+  String mentorAnswerNotUnderstood(String list) {
+    return 'यह सवाल आपके रिकॉर्ड से नहीं जुड़ पाया। आपके रिकॉर्ड इनमें हैं: $list।';
+  }
+
+  @override
+  String get mentorAnswerNoRecords => 'जवाब देने के लिए अभी कोई रिकॉर्ड नहीं।';
+
+  @override
   String get settingsMentorSaveButton => 'शैली चुनें';
 
   @override

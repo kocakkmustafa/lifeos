@@ -5670,6 +5670,66 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsMentorNoticeOff => 'متوقف';
 
   @override
+  String get mentorAskSectionLabel => 'اسأل سجلاتك';
+
+  @override
+  String get mentorAskHelper =>
+      'الإجابات من السجلات التي أكدتها فقط، مع المصدر أسفلها. تعمل دون اتصال.';
+
+  @override
+  String get mentorAskHint => 'مثال: كيف حال نومي؟';
+
+  @override
+  String get mentorAskButton => 'اسأل';
+
+  @override
+  String mentorAnswerMetric(
+    String label,
+    String recent,
+    int recentDays,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: المتوسط $recent في آخر 7 أيام ($recentDays أيام)، و$baseline في الثلاثين يومًا السابقة ($baselineDays أيام).';
+  }
+
+  @override
+  String mentorAnswerMetricRecentOnly(
+    String label,
+    String recent,
+    int recentDays,
+  ) {
+    return '$label: المتوسط $recent في آخر 7 أيام ($recentDays أيام)؛ لا توجد بيانات سابقة للمقارنة.';
+  }
+
+  @override
+  String mentorAnswerMetricBaselineOnly(
+    String label,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: لا سجلات في آخر 7 أيام؛ المتوسط $baseline في الثلاثين يومًا السابقة ($baselineDays أيام).';
+  }
+
+  @override
+  String mentorAnswerMetricStale(String label) {
+    return '$label: لا سجلات في آخر 37 يومًا.';
+  }
+
+  @override
+  String mentorAnswerSource(int days) {
+    return 'المصدر: $days يومًا من سجلاتك. النمط ليس سببًا.';
+  }
+
+  @override
+  String mentorAnswerNotUnderstood(String list) {
+    return 'لم أستطع ربط السؤال بسجلاتك. لديك سجلات في: $list.';
+  }
+
+  @override
+  String get mentorAnswerNoRecords => 'لا توجد سجلات بعد للإجابة.';
+
+  @override
   String get settingsMentorSaveButton => 'اختيار أسلوب';
 
   @override

@@ -5550,6 +5550,65 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsMentorNoticeOff => '끄기';
 
   @override
+  String get mentorAskSectionLabel => '기록에 묻기';
+
+  @override
+  String get mentorAskHelper => '답은 확인한 기록에서만 만들고 아래에 출처를 보여 줘요. 오프라인에서도 돼요.';
+
+  @override
+  String get mentorAskHint => '예: 요즘 수면은 어때?';
+
+  @override
+  String get mentorAskButton => '묻기';
+
+  @override
+  String mentorAnswerMetric(
+    String label,
+    String recent,
+    int recentDays,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: 최근 7일 평균 $recent ($recentDays일), 그 전 30일 $baseline ($baselineDays일).';
+  }
+
+  @override
+  String mentorAnswerMetricRecentOnly(
+    String label,
+    String recent,
+    int recentDays,
+  ) {
+    return '$label: 최근 7일 평균 $recent ($recentDays일); 비교할 이전 기록이 없어요.';
+  }
+
+  @override
+  String mentorAnswerMetricBaselineOnly(
+    String label,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: 최근 7일 기록 없음; 그 전 30일 평균 $baseline ($baselineDays일).';
+  }
+
+  @override
+  String mentorAnswerMetricStale(String label) {
+    return '$label: 최근 37일 동안 기록이 없어요.';
+  }
+
+  @override
+  String mentorAnswerSource(int days) {
+    return '출처: $days일간의 기록. 패턴은 원인이 아니에요.';
+  }
+
+  @override
+  String mentorAnswerNotUnderstood(String list) {
+    return '이 질문을 기록과 연결하지 못했어요. 기록이 있는 항목: $list.';
+  }
+
+  @override
+  String get mentorAnswerNoRecords => '아직 답할 기록이 없어요.';
+
+  @override
   String get settingsMentorSaveButton => '말투 선택';
 
   @override

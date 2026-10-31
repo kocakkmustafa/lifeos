@@ -5734,6 +5734,67 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsMentorNoticeOff => 'Aus';
 
   @override
+  String get mentorAskSectionLabel => 'FRAG DEINE EINTRÄGE';
+
+  @override
+  String get mentorAskHelper =>
+      'Antworten stammen nur aus bestätigten Einträgen, mit Quelle darunter. Funktioniert offline.';
+
+  @override
+  String get mentorAskHint => 'z. B. wie läuft mein Schlaf?';
+
+  @override
+  String get mentorAskButton => 'Fragen';
+
+  @override
+  String mentorAnswerMetric(
+    String label,
+    String recent,
+    int recentDays,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: im Schnitt $recent in den letzten 7 Tagen ($recentDays Tage), $baseline in den 30 Tagen davor ($baselineDays Tage).';
+  }
+
+  @override
+  String mentorAnswerMetricRecentOnly(
+    String label,
+    String recent,
+    int recentDays,
+  ) {
+    return '$label: im Schnitt $recent in den letzten 7 Tagen ($recentDays Tage); nichts Früheres zum Vergleich.';
+  }
+
+  @override
+  String mentorAnswerMetricBaselineOnly(
+    String label,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: keine Einträge in den letzten 7 Tagen; im Schnitt $baseline in den 30 Tagen davor ($baselineDays Tage).';
+  }
+
+  @override
+  String mentorAnswerMetricStale(String label) {
+    return '$label: keine Einträge in den letzten 37 Tagen.';
+  }
+
+  @override
+  String mentorAnswerSource(int days) {
+    return 'Quelle: $days Tage deiner Einträge. Ein Muster ist keine Ursache.';
+  }
+
+  @override
+  String mentorAnswerNotUnderstood(String list) {
+    return 'Ich konnte die Frage keinem Eintrag zuordnen. Einträge gibt es für: $list.';
+  }
+
+  @override
+  String get mentorAnswerNoRecords =>
+      'Noch keine Einträge, aus denen ich antworten kann.';
+
+  @override
   String get settingsMentorSaveButton => 'Stil wählen';
 
   @override

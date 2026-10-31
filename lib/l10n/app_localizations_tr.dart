@@ -5676,6 +5676,66 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsMentorNoticeOff => 'Kapalı';
 
   @override
+  String get mentorAskSectionLabel => 'KAYITLARINA SOR';
+
+  @override
+  String get mentorAskHelper =>
+      'Yanıt yalnız onayladığın kayıtlardan kurulur; kaynağı altında yazar. Çevrimdışı çalışır.';
+
+  @override
+  String get mentorAskHint => 'ör. uykum nasıl gidiyor?';
+
+  @override
+  String get mentorAskButton => 'Sor';
+
+  @override
+  String mentorAnswerMetric(
+    String label,
+    String recent,
+    int recentDays,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: son 7 günde ortalama $recent ($recentDays gün), önceki 30 günde $baseline ($baselineDays gün).';
+  }
+
+  @override
+  String mentorAnswerMetricRecentOnly(
+    String label,
+    String recent,
+    int recentDays,
+  ) {
+    return '$label: son 7 günde ortalama $recent ($recentDays gün); karşılaştıracak önceki kayıt yok.';
+  }
+
+  @override
+  String mentorAnswerMetricBaselineOnly(
+    String label,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: son 7 günde kayıt yok; önceki 30 günde ortalama $baseline ($baselineDays gün).';
+  }
+
+  @override
+  String mentorAnswerMetricStale(String label) {
+    return '$label: son 37 günde kayıt yok.';
+  }
+
+  @override
+  String mentorAnswerSource(int days) {
+    return 'Kaynak: $days günlük kaydın. Örüntü, neden değildir.';
+  }
+
+  @override
+  String mentorAnswerNotUnderstood(String list) {
+    return 'Bu soruyu kayıtlarından birine bağlayamadım. Kaydın olan alanlar: $list.';
+  }
+
+  @override
+  String get mentorAnswerNoRecords => 'Yanıtlayacak kayıt henüz yok.';
+
+  @override
   String get settingsMentorSaveButton => 'Bir stil seç';
 
   @override

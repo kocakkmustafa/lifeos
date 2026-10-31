@@ -10413,6 +10413,86 @@ abstract class AppLocalizations {
   /// **'Off'**
   String get settingsMentorNoticeOff;
 
+  /// No description provided for @mentorAskSectionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'ASK YOUR RECORDS'**
+  String get mentorAskSectionLabel;
+
+  /// No description provided for @mentorAskHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers come only from records you confirmed, with the source below. Works offline.'**
+  String get mentorAskHelper;
+
+  /// No description provided for @mentorAskHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. how is my sleep going?'**
+  String get mentorAskHint;
+
+  /// No description provided for @mentorAskButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask'**
+  String get mentorAskButton;
+
+  /// No description provided for @mentorAnswerMetric.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {recent} on average over the last 7 days ({recentDays} days), {baseline} over the 30 days before ({baselineDays} days).'**
+  String mentorAnswerMetric(
+    String label,
+    String recent,
+    int recentDays,
+    String baseline,
+    int baselineDays,
+  );
+
+  /// No description provided for @mentorAnswerMetricRecentOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {recent} on average over the last 7 days ({recentDays} days); nothing earlier to compare.'**
+  String mentorAnswerMetricRecentOnly(
+    String label,
+    String recent,
+    int recentDays,
+  );
+
+  /// No description provided for @mentorAnswerMetricBaselineOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: no entries in the last 7 days; {baseline} on average over the 30 days before ({baselineDays} days).'**
+  String mentorAnswerMetricBaselineOnly(
+    String label,
+    String baseline,
+    int baselineDays,
+  );
+
+  /// No description provided for @mentorAnswerMetricStale.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: no entries in the last 37 days.'**
+  String mentorAnswerMetricStale(String label);
+
+  /// No description provided for @mentorAnswerSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: {days} days of your records. A pattern is not a cause.'**
+  String mentorAnswerSource(int days);
+
+  /// No description provided for @mentorAnswerNotUnderstood.
+  ///
+  /// In en, this message translates to:
+  /// **'I couldn\'t link this question to your records. You have records for: {list}.'**
+  String mentorAnswerNotUnderstood(String list);
+
+  /// No description provided for @mentorAnswerNoRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no records yet to answer from.'**
+  String get mentorAnswerNoRecords;
+
   /// No description provided for @settingsMentorSaveButton.
   ///
   /// In en, this message translates to:

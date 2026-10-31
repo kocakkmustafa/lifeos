@@ -5758,6 +5758,67 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsMentorNoticeOff => 'Désactivée';
 
   @override
+  String get mentorAskSectionLabel => 'INTERROGE TES ENTRÉES';
+
+  @override
+  String get mentorAskHelper =>
+      'Les réponses viennent uniquement des entrées confirmées, avec la source en dessous. Fonctionne hors ligne.';
+
+  @override
+  String get mentorAskHint => 'ex. : comment va mon sommeil ?';
+
+  @override
+  String get mentorAskButton => 'Demander';
+
+  @override
+  String mentorAnswerMetric(
+    String label,
+    String recent,
+    int recentDays,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label : $recent en moyenne sur les 7 derniers jours ($recentDays jours), $baseline sur les 30 jours précédents ($baselineDays jours).';
+  }
+
+  @override
+  String mentorAnswerMetricRecentOnly(
+    String label,
+    String recent,
+    int recentDays,
+  ) {
+    return '$label : $recent en moyenne sur les 7 derniers jours ($recentDays jours) ; rien d\'antérieur pour comparer.';
+  }
+
+  @override
+  String mentorAnswerMetricBaselineOnly(
+    String label,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label : aucune entrée sur les 7 derniers jours ; $baseline en moyenne sur les 30 jours précédents ($baselineDays jours).';
+  }
+
+  @override
+  String mentorAnswerMetricStale(String label) {
+    return '$label : aucune entrée sur les 37 derniers jours.';
+  }
+
+  @override
+  String mentorAnswerSource(int days) {
+    return 'Source : $days jours de tes entrées. Une tendance n\'est pas une cause.';
+  }
+
+  @override
+  String mentorAnswerNotUnderstood(String list) {
+    return 'Je n\'ai pas pu relier cette question à tes entrées. Tu as des entrées pour : $list.';
+  }
+
+  @override
+  String get mentorAnswerNoRecords =>
+      'Aucune entrée pour répondre pour l\'instant.';
+
+  @override
   String get settingsMentorSaveButton => 'Choisir un style';
 
   @override

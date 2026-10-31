@@ -5538,6 +5538,65 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsMentorNoticeOff => 'オフ';
 
   @override
+  String get mentorAskSectionLabel => '記録にきく';
+
+  @override
+  String get mentorAskHelper => '答えは確認済みの記録だけから作り、下に出典を示します。オフラインで動きます。';
+
+  @override
+  String get mentorAskHint => '例：睡眠はどう？';
+
+  @override
+  String get mentorAskButton => 'きく';
+
+  @override
+  String mentorAnswerMetric(
+    String label,
+    String recent,
+    int recentDays,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label：直近7日の平均 $recent（$recentDays日）、その前の30日は $baseline（$baselineDays日）。';
+  }
+
+  @override
+  String mentorAnswerMetricRecentOnly(
+    String label,
+    String recent,
+    int recentDays,
+  ) {
+    return '$label：直近7日の平均 $recent（$recentDays日）。比較できる以前の記録はありません。';
+  }
+
+  @override
+  String mentorAnswerMetricBaselineOnly(
+    String label,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label：直近7日の記録なし。その前の30日の平均 $baseline（$baselineDays日）。';
+  }
+
+  @override
+  String mentorAnswerMetricStale(String label) {
+    return '$label：直近37日の記録はありません。';
+  }
+
+  @override
+  String mentorAnswerSource(int days) {
+    return '出典：$days日分の記録。傾向は原因ではありません。';
+  }
+
+  @override
+  String mentorAnswerNotUnderstood(String list) {
+    return 'この質問を記録に結びつけられませんでした。記録がある項目：$list。';
+  }
+
+  @override
+  String get mentorAnswerNoRecords => '答えられる記録がまだありません。';
+
+  @override
   String get settingsMentorSaveButton => '話し方を選択';
 
   @override

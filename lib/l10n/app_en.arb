@@ -2394,6 +2394,83 @@
   "settingsMentorNoticeDaily": "Daily",
   "settingsMentorNoticeWeekly": "Weekly",
   "settingsMentorNoticeOff": "Off",
+  "mentorAskSectionLabel": "ASK YOUR RECORDS",
+  "mentorAskHelper": "Answers come only from records you confirmed, with the source below. Works offline.",
+  "mentorAskHint": "e.g. how is my sleep going?",
+  "mentorAskButton": "Ask",
+  "mentorAnswerMetric": "{label}: {recent} on average over the last 7 days ({recentDays} days), {baseline} over the 30 days before ({baselineDays} days).",
+  "@mentorAnswerMetric": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "recent": {
+        "type": "String"
+      },
+      "recentDays": {
+        "type": "int"
+      },
+      "baseline": {
+        "type": "String"
+      },
+      "baselineDays": {
+        "type": "int"
+      }
+    }
+  },
+  "mentorAnswerMetricRecentOnly": "{label}: {recent} on average over the last 7 days ({recentDays} days); nothing earlier to compare.",
+  "@mentorAnswerMetricRecentOnly": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "recent": {
+        "type": "String"
+      },
+      "recentDays": {
+        "type": "int"
+      }
+    }
+  },
+  "mentorAnswerMetricBaselineOnly": "{label}: no entries in the last 7 days; {baseline} on average over the 30 days before ({baselineDays} days).",
+  "@mentorAnswerMetricBaselineOnly": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "baseline": {
+        "type": "String"
+      },
+      "baselineDays": {
+        "type": "int"
+      }
+    }
+  },
+  "mentorAnswerMetricStale": "{label}: no entries in the last 37 days.",
+  "@mentorAnswerMetricStale": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "mentorAnswerSource": "Source: {days} days of your records. A pattern is not a cause.",
+  "@mentorAnswerSource": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "mentorAnswerNotUnderstood": "I couldn't link this question to your records. You have records for: {list}.",
+  "@mentorAnswerNotUnderstood": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "mentorAnswerNoRecords": "There are no records yet to answer from.",
   "settingsMentorSaveButton": "Select a style",
   "settingsMentorSectionLabel": "MENTOR PERSONA",
   "settingsMentorIntroQuote": "Choose a tone. The examples below show each style.",

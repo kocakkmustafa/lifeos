@@ -5475,6 +5475,65 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsMentorNoticeOff => '关闭';
 
   @override
+  String get mentorAskSectionLabel => '问问你的记录';
+
+  @override
+  String get mentorAskHelper => '回答只来自你确认过的记录，并在下方注明来源。可离线使用。';
+
+  @override
+  String get mentorAskHint => '例如：我最近睡得怎么样？';
+
+  @override
+  String get mentorAskButton => '提问';
+
+  @override
+  String mentorAnswerMetric(
+    String label,
+    String recent,
+    int recentDays,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label：最近 7 天平均 $recent（$recentDays 天），之前 30 天为 $baseline（$baselineDays 天）。';
+  }
+
+  @override
+  String mentorAnswerMetricRecentOnly(
+    String label,
+    String recent,
+    int recentDays,
+  ) {
+    return '$label：最近 7 天平均 $recent（$recentDays 天）；没有更早的数据可比较。';
+  }
+
+  @override
+  String mentorAnswerMetricBaselineOnly(
+    String label,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label：最近 7 天没有记录；之前 30 天平均 $baseline（$baselineDays 天）。';
+  }
+
+  @override
+  String mentorAnswerMetricStale(String label) {
+    return '$label：最近 37 天没有记录。';
+  }
+
+  @override
+  String mentorAnswerSource(int days) {
+    return '来源：你 $days 天的记录。规律不等于原因。';
+  }
+
+  @override
+  String mentorAnswerNotUnderstood(String list) {
+    return '无法把这个问题对应到你的记录。你有记录的项目：$list。';
+  }
+
+  @override
+  String get mentorAnswerNoRecords => '还没有可用于回答的记录。';
+
+  @override
   String get settingsMentorSaveButton => '选择风格';
 
   @override
@@ -17677,6 +17736,65 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get settingsMentorNoticeOff => '关闭';
+
+  @override
+  String get mentorAskSectionLabel => '问问你的记录';
+
+  @override
+  String get mentorAskHelper => '回答只来自你确认过的记录，并在下方注明来源。可离线使用。';
+
+  @override
+  String get mentorAskHint => '例如：我最近睡得怎么样？';
+
+  @override
+  String get mentorAskButton => '提问';
+
+  @override
+  String mentorAnswerMetric(
+    String label,
+    String recent,
+    int recentDays,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label：最近 7 天平均 $recent（$recentDays 天），之前 30 天为 $baseline（$baselineDays 天）。';
+  }
+
+  @override
+  String mentorAnswerMetricRecentOnly(
+    String label,
+    String recent,
+    int recentDays,
+  ) {
+    return '$label：最近 7 天平均 $recent（$recentDays 天）；没有更早的数据可比较。';
+  }
+
+  @override
+  String mentorAnswerMetricBaselineOnly(
+    String label,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label：最近 7 天没有记录；之前 30 天平均 $baseline（$baselineDays 天）。';
+  }
+
+  @override
+  String mentorAnswerMetricStale(String label) {
+    return '$label：最近 37 天没有记录。';
+  }
+
+  @override
+  String mentorAnswerSource(int days) {
+    return '来源：你 $days 天的记录。规律不等于原因。';
+  }
+
+  @override
+  String mentorAnswerNotUnderstood(String list) {
+    return '无法把这个问题对应到你的记录。你有记录的项目：$list。';
+  }
+
+  @override
+  String get mentorAnswerNoRecords => '还没有可用于回答的记录。';
 
   @override
   String get settingsMentorSaveButton => '选择风格';

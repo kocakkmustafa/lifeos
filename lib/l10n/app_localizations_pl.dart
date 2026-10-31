@@ -5718,6 +5718,66 @@ class AppLocalizationsPl extends AppLocalizations {
   String get settingsMentorNoticeOff => 'Wyłączone';
 
   @override
+  String get mentorAskSectionLabel => 'ZAPYTAJ SWOJE WPISY';
+
+  @override
+  String get mentorAskHelper =>
+      'Odpowiedzi pochodzą tylko z potwierdzonych wpisów, ze źródłem poniżej. Działa offline.';
+
+  @override
+  String get mentorAskHint => 'np. jak idzie mój sen?';
+
+  @override
+  String get mentorAskButton => 'Zapytaj';
+
+  @override
+  String mentorAnswerMetric(
+    String label,
+    String recent,
+    int recentDays,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: średnio $recent w ostatnich 7 dniach ($recentDays dni), $baseline w 30 dniach wcześniej ($baselineDays dni).';
+  }
+
+  @override
+  String mentorAnswerMetricRecentOnly(
+    String label,
+    String recent,
+    int recentDays,
+  ) {
+    return '$label: średnio $recent w ostatnich 7 dniach ($recentDays dni); brak wcześniejszych danych do porównania.';
+  }
+
+  @override
+  String mentorAnswerMetricBaselineOnly(
+    String label,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: brak wpisów w ostatnich 7 dniach; średnio $baseline w 30 dniach wcześniej ($baselineDays dni).';
+  }
+
+  @override
+  String mentorAnswerMetricStale(String label) {
+    return '$label: brak wpisów w ostatnich 37 dniach.';
+  }
+
+  @override
+  String mentorAnswerSource(int days) {
+    return 'Źródło: $days dni Twoich wpisów. Wzorzec to nie przyczyna.';
+  }
+
+  @override
+  String mentorAnswerNotUnderstood(String list) {
+    return 'Nie powiązałem pytania z Twoimi wpisami. Masz wpisy dla: $list.';
+  }
+
+  @override
+  String get mentorAnswerNoRecords => 'Nie ma jeszcze wpisów, by odpowiedzieć.';
+
+  @override
   String get settingsMentorSaveButton => 'Wybierz styl';
 
   @override

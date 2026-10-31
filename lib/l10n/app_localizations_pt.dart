@@ -5730,6 +5730,66 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsMentorNoticeOff => 'Desligado';
 
   @override
+  String get mentorAskSectionLabel => 'PERGUNTA AOS TEUS REGISTOS';
+
+  @override
+  String get mentorAskHelper =>
+      'As respostas vêm só de registos que confirmaste, com a fonte em baixo. Funciona offline.';
+
+  @override
+  String get mentorAskHint => 'ex.: como está o meu sono?';
+
+  @override
+  String get mentorAskButton => 'Perguntar';
+
+  @override
+  String mentorAnswerMetric(
+    String label,
+    String recent,
+    int recentDays,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: média de $recent nos últimos 7 dias ($recentDays dias), $baseline nos 30 dias anteriores ($baselineDays dias).';
+  }
+
+  @override
+  String mentorAnswerMetricRecentOnly(
+    String label,
+    String recent,
+    int recentDays,
+  ) {
+    return '$label: média de $recent nos últimos 7 dias ($recentDays dias); nada anterior para comparar.';
+  }
+
+  @override
+  String mentorAnswerMetricBaselineOnly(
+    String label,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: sem registos nos últimos 7 dias; média de $baseline nos 30 dias anteriores ($baselineDays dias).';
+  }
+
+  @override
+  String mentorAnswerMetricStale(String label) {
+    return '$label: sem registos nos últimos 37 dias.';
+  }
+
+  @override
+  String mentorAnswerSource(int days) {
+    return 'Fonte: $days dias dos teus registos. Um padrão não é uma causa.';
+  }
+
+  @override
+  String mentorAnswerNotUnderstood(String list) {
+    return 'Não consegui ligar a pergunta aos teus registos. Tens registos de: $list.';
+  }
+
+  @override
+  String get mentorAnswerNoRecords => 'Ainda não há registos para responder.';
+
+  @override
   String get settingsMentorSaveButton => 'Selecione um estilo';
 
   @override
@@ -18532,6 +18592,66 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get settingsMentorNoticeOff => 'Desligado';
+
+  @override
+  String get mentorAskSectionLabel => 'PERGUNTE AOS SEUS REGISTROS';
+
+  @override
+  String get mentorAskHelper =>
+      'As respostas vêm só de registros que você confirmou, com a fonte embaixo. Funciona offline.';
+
+  @override
+  String get mentorAskHint => 'ex.: como está meu sono?';
+
+  @override
+  String get mentorAskButton => 'Perguntar';
+
+  @override
+  String mentorAnswerMetric(
+    String label,
+    String recent,
+    int recentDays,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: média de $recent nos últimos 7 dias ($recentDays dias), $baseline nos 30 dias anteriores ($baselineDays dias).';
+  }
+
+  @override
+  String mentorAnswerMetricRecentOnly(
+    String label,
+    String recent,
+    int recentDays,
+  ) {
+    return '$label: média de $recent nos últimos 7 dias ($recentDays dias); nada anterior para comparar.';
+  }
+
+  @override
+  String mentorAnswerMetricBaselineOnly(
+    String label,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: sem registros nos últimos 7 dias; média de $baseline nos 30 dias anteriores ($baselineDays dias).';
+  }
+
+  @override
+  String mentorAnswerMetricStale(String label) {
+    return '$label: sem registros nos últimos 37 dias.';
+  }
+
+  @override
+  String mentorAnswerSource(int days) {
+    return 'Fonte: $days dias dos seus registros. Um padrão não é uma causa.';
+  }
+
+  @override
+  String mentorAnswerNotUnderstood(String list) {
+    return 'Não consegui ligar a pergunta aos seus registros. Você tem registros de: $list.';
+  }
+
+  @override
+  String get mentorAnswerNoRecords => 'Ainda não há registros para responder.';
 
   @override
   String get settingsMentorSaveButton => 'Selecione um estilo';

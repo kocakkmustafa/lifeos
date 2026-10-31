@@ -201,7 +201,10 @@ void main() {
       expect(find.text('BEYNE SOR'), findsOneWidget);
       expect(posts, isEmpty);
 
-      await tester.enterText(find.byType(TextField), 'nasıl uyuyorum?');
+      await tester.enterText(
+        find.byKey(const ValueKey('brain-ask-field')),
+        'nasıl uyuyorum?',
+      );
       await tester.tap(find.widgetWithText(LifeButton, 'Beyne sor'));
       await settleAiGateway(tester);
       final l10n = AppLocalizations.of(
@@ -257,7 +260,9 @@ void main() {
     // label; nothing can reach a model and the local model is not used.
     expect(find.text('BEYNE SOR'), findsNothing);
     expect(find.widgetWithText(LifeButton, 'Beyne sor'), findsNothing);
-    expect(find.byType(TextField), findsNothing);
+    expect(find.byKey(const ValueKey('brain-ask-field')), findsNothing);
+    // FK2: kayda dayalı çevrimdışı soru AI değildir; AI kapalıyken de görünür.
+    expect(find.text('KAYITLARINA SOR'), findsOneWidget);
     expect(find.text('sleep ↔ mood'), findsNothing);
     expect(find.textContaining('Güçlü · 1'), findsOneWidget);
     expect(ai.calls, 0);

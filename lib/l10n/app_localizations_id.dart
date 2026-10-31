@@ -5711,6 +5711,66 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsMentorNoticeOff => 'Mati';
 
   @override
+  String get mentorAskSectionLabel => 'TANYA CATATANMU';
+
+  @override
+  String get mentorAskHelper =>
+      'Jawaban hanya dari catatan yang kamu konfirmasi, dengan sumber di bawahnya. Berfungsi offline.';
+
+  @override
+  String get mentorAskHint => 'mis. bagaimana tidurku?';
+
+  @override
+  String get mentorAskButton => 'Tanya';
+
+  @override
+  String mentorAnswerMetric(
+    String label,
+    String recent,
+    int recentDays,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: rata-rata $recent dalam 7 hari terakhir ($recentDays hari), $baseline dalam 30 hari sebelumnya ($baselineDays hari).';
+  }
+
+  @override
+  String mentorAnswerMetricRecentOnly(
+    String label,
+    String recent,
+    int recentDays,
+  ) {
+    return '$label: rata-rata $recent dalam 7 hari terakhir ($recentDays hari); tidak ada data sebelumnya untuk dibandingkan.';
+  }
+
+  @override
+  String mentorAnswerMetricBaselineOnly(
+    String label,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: tidak ada catatan dalam 7 hari terakhir; rata-rata $baseline dalam 30 hari sebelumnya ($baselineDays hari).';
+  }
+
+  @override
+  String mentorAnswerMetricStale(String label) {
+    return '$label: tidak ada catatan dalam 37 hari terakhir.';
+  }
+
+  @override
+  String mentorAnswerSource(int days) {
+    return 'Sumber: $days hari catatanmu. Pola bukan sebab.';
+  }
+
+  @override
+  String mentorAnswerNotUnderstood(String list) {
+    return 'Pertanyaan ini tidak bisa kuhubungkan dengan catatanmu. Kamu punya catatan untuk: $list.';
+  }
+
+  @override
+  String get mentorAnswerNoRecords => 'Belum ada catatan untuk menjawab.';
+
+  @override
   String get settingsMentorSaveButton => 'Pilih gaya';
 
   @override
