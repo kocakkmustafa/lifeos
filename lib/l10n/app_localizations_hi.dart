@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -447,6 +448,30 @@ class AppLocalizationsHi extends AppLocalizations {
   String brainInsightPendingNote(Object a, Object b, Object days) {
     return '\"$a\" × \"$b\": अभी पर्याप्त साझा दिन नहीं — और चाहिए: $days।';
   }
+
+  @override
+  String get appLockTitle => 'LifeOS लॉक है';
+
+  @override
+  String get appLockSubtitle =>
+      'आपका डेटा इस डिवाइस पर एन्क्रिप्टेड रहता है। जारी रखने के लिए अनलॉक करें।';
+
+  @override
+  String get appLockUnlock => 'अनलॉक करें';
+
+  @override
+  String get appLockReason => 'अपना डेटा देखने के लिए LifeOS अनलॉक करें';
+
+  @override
+  String get appLockUnavailable =>
+      'ऐप लॉक इस्तेमाल करने के लिए Face ID, Touch ID, फ़िंगरप्रिंट या डिवाइस पासकोड सेट करें।';
+
+  @override
+  String get appLockSettingTitle => 'ऐप लॉक';
+
+  @override
+  String get appLockSettingSub =>
+      'LifeOS खुलते समय Face ID, फ़िंगरप्रिंट या डिवाइस पासकोड माँगें।';
 
   @override
   String get brainStreakForgivenessNote =>

@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -449,6 +450,30 @@ class AppLocalizationsDe extends AppLocalizations {
   String brainInsightPendingNote(Object a, Object b, Object days) {
     return '„$a“ × „$b“: noch nicht genug gemeinsame Tage — noch benötigt: $days.';
   }
+
+  @override
+  String get appLockTitle => 'LifeOS ist gesperrt';
+
+  @override
+  String get appLockSubtitle =>
+      'Deine Daten bleiben verschlüsselt auf diesem Gerät. Entsperre, um fortzufahren.';
+
+  @override
+  String get appLockUnlock => 'Entsperren';
+
+  @override
+  String get appLockReason => 'Entsperre LifeOS, um deine Daten zu sehen';
+
+  @override
+  String get appLockUnavailable =>
+      'Richte Face ID, Touch ID, Fingerabdruck oder einen Gerätecode ein, um die App-Sperre zu nutzen.';
+
+  @override
+  String get appLockSettingTitle => 'App-Sperre';
+
+  @override
+  String get appLockSettingSub =>
+      'Beim Öffnen von LifeOS nach Face ID, Fingerabdruck oder Gerätecode fragen.';
 
   @override
   String get brainStreakForgivenessNote =>
@@ -11082,8 +11107,7 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other:
           'Bei dir könnten $count Vorsorgeuntersuchungen zur Terminvereinbarung anstehen.',
-      one:
-          'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
+      one: 'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
     );
     return '$_temp0';
   }

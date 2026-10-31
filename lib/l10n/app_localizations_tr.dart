@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -448,6 +449,30 @@ class AppLocalizationsTr extends AppLocalizations {
   String brainInsightPendingNote(Object a, Object b, Object days) {
     return '\"$a\" × \"$b\": henüz yeterli ortak gün yok — gereken ek gün: $days.';
   }
+
+  @override
+  String get appLockTitle => 'LifeOS kilitli';
+
+  @override
+  String get appLockSubtitle =>
+      'Verilerin bu cihazda şifreli duruyor. Devam etmek için kilidi aç.';
+
+  @override
+  String get appLockUnlock => 'Kilidi aç';
+
+  @override
+  String get appLockReason => 'Verilerini görmek için LifeOS kilidini aç';
+
+  @override
+  String get appLockUnavailable =>
+      'Uygulama kilidini kullanmak için Face ID, Touch ID, parmak izi ya da cihaz parolası ayarla.';
+
+  @override
+  String get appLockSettingTitle => 'Uygulama kilidi';
+
+  @override
+  String get appLockSettingSub =>
+      'LifeOS açılırken Face ID, parmak izi ya da cihaz parolası iste.';
 
   @override
   String get brainStreakForgivenessNote =>

@@ -133,6 +133,7 @@ dependencies:
   # (iOS, L9.1 Xcode ortak oturumunda bağlanacak).
   home_widget: ^0.7.0
   cryptography: ^2.9.0
+  local_auth: ^3.0.2
 
 dev_dependencies:
   # Test-only storage seam; pin the already resolved transitive version.

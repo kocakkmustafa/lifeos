@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -417,6 +418,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String brainInsightPendingNote(Object a, Object b, Object days) {
     return '“$a” × “$b”：共同记录的天数还不够——还需要：$days。';
   }
+
+  @override
+  String get appLockTitle => 'LifeOS 已锁定';
+
+  @override
+  String get appLockSubtitle => '你的数据仍以加密形式保存在此设备上。解锁后继续。';
+
+  @override
+  String get appLockUnlock => '解锁';
+
+  @override
+  String get appLockReason => '解锁 LifeOS 以查看你的数据';
+
+  @override
+  String get appLockUnavailable => '请设置面容 ID、触控 ID、指纹或设备密码以使用应用锁。';
+
+  @override
+  String get appLockSettingTitle => '应用锁';
+
+  @override
+  String get appLockSettingSub => '打开 LifeOS 时要求面容 ID、指纹或设备密码。';
 
   @override
   String get brainStreakForgivenessNote =>
@@ -12577,6 +12599,27 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String brainInsightPendingNote(Object a, Object b, Object days) {
     return '“$a” × “$b”：共同记录的天数还不够——还需要：$days。';
   }
+
+  @override
+  String get appLockTitle => 'LifeOS 已锁定';
+
+  @override
+  String get appLockSubtitle => '你的数据仍以加密形式保存在此设备上。解锁后继续。';
+
+  @override
+  String get appLockUnlock => '解锁';
+
+  @override
+  String get appLockReason => '解锁 LifeOS 以查看你的数据';
+
+  @override
+  String get appLockUnavailable => '请设置面容 ID、触控 ID、指纹或设备密码以使用应用锁。';
+
+  @override
+  String get appLockSettingTitle => '应用锁';
+
+  @override
+  String get appLockSettingSub => '打开 LifeOS 时要求面容 ID、指纹或设备密码。';
 
   @override
   String get brainStreakForgivenessNote =>

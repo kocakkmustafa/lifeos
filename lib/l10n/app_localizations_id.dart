@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -446,6 +447,30 @@ class AppLocalizationsId extends AppLocalizations {
   String brainInsightPendingNote(Object a, Object b, Object days) {
     return '\"$a\" × \"$b\": belum cukup hari bersama — masih dibutuhkan: $days.';
   }
+
+  @override
+  String get appLockTitle => 'LifeOS terkunci';
+
+  @override
+  String get appLockSubtitle =>
+      'Datamu tetap terenkripsi di perangkat ini. Buka kunci untuk melanjutkan.';
+
+  @override
+  String get appLockUnlock => 'Buka kunci';
+
+  @override
+  String get appLockReason => 'Buka kunci LifeOS untuk melihat datamu';
+
+  @override
+  String get appLockUnavailable =>
+      'Atur Face ID, Touch ID, sidik jari, atau kode sandi perangkat untuk memakai kunci aplikasi.';
+
+  @override
+  String get appLockSettingTitle => 'Kunci aplikasi';
+
+  @override
+  String get appLockSettingSub =>
+      'Minta Face ID, sidik jari, atau kode sandi perangkat saat LifeOS dibuka.';
 
   @override
   String get brainStreakForgivenessNote =>
@@ -11026,8 +11051,7 @@ class AppLocalizationsId extends AppLocalizations {
       locale: localeName,
       other:
           'Anda memiliki $count skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
-      one:
-          'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
+      one: 'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
     );
     return '$_temp0';
   }

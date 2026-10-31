@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -423,6 +424,28 @@ class AppLocalizationsKo extends AppLocalizations {
   String brainInsightPendingNote(Object a, Object b, Object days) {
     return '\"$a\" × \"$b\": 아직 공통 기록일이 부족합니다 — 더 필요한 일수: $days.';
   }
+
+  @override
+  String get appLockTitle => 'LifeOS가 잠겨 있습니다';
+
+  @override
+  String get appLockSubtitle => '데이터는 이 기기에 암호화된 상태로 유지됩니다. 계속하려면 잠금을 해제하세요.';
+
+  @override
+  String get appLockUnlock => '잠금 해제';
+
+  @override
+  String get appLockReason => '데이터를 보려면 LifeOS 잠금을 해제하세요';
+
+  @override
+  String get appLockUnavailable =>
+      '앱 잠금을 사용하려면 Face ID, Touch ID, 지문 또는 기기 암호를 설정하세요.';
+
+  @override
+  String get appLockSettingTitle => '앱 잠금';
+
+  @override
+  String get appLockSettingSub => 'LifeOS를 열 때 Face ID, 지문 또는 기기 암호를 요청합니다.';
 
   @override
   String get brainStreakForgivenessNote =>

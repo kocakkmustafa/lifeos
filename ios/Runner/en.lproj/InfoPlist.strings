@@ -5,3 +5,4 @@
 "NSSpeechRecognitionUsageDescription" = "LifeOS uses system speech recognition to transcribe your voice journal and Z-Report recordings. Availability and processing depend on your device and operating-system settings. This permission is optional.";
 "NSHealthShareUsageDescription" = "LifeOS reads steps, heart rate and heart rate variability, sleep, workouts, weight, and blood oxygen data to build your health summaries. Your data stays encrypted on your device.";
 "NSHealthUpdateUsageDescription" = "LifeOS only reads from Apple Health to build your summaries — it does not write any data back. This description is required because the health framework the app uses also contains writing APIs.";
+"NSFaceIDUsageDescription" = "LifeOS uses Face ID only to unlock the app when App lock is on. Your face data never leaves Apple’s secure hardware.";

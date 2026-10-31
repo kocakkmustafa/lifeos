@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -449,6 +450,30 @@ class AppLocalizationsPt extends AppLocalizations {
   String brainInsightPendingNote(Object a, Object b, Object days) {
     return '\"$a\" × \"$b\": ainda não há dias em comum suficientes — faltam: $days.';
   }
+
+  @override
+  String get appLockTitle => 'O LifeOS está bloqueado';
+
+  @override
+  String get appLockSubtitle =>
+      'Seus dados continuam criptografados neste dispositivo. Desbloqueie para continuar.';
+
+  @override
+  String get appLockUnlock => 'Desbloquear';
+
+  @override
+  String get appLockReason => 'Desbloqueie o LifeOS para ver seus dados';
+
+  @override
+  String get appLockUnavailable =>
+      'Configure Face ID, Touch ID, digital ou um código do dispositivo para usar o bloqueio do app.';
+
+  @override
+  String get appLockSettingTitle => 'Bloqueio do app';
+
+  @override
+  String get appLockSettingSub =>
+      'Pedir Face ID, digital ou o código do dispositivo ao abrir o LifeOS.';
 
   @override
   String get brainStreakForgivenessNote =>
@@ -13205,6 +13230,30 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String brainInsightPendingNote(Object a, Object b, Object days) {
     return '\"$a\" × \"$b\": ainda não há dias em comum suficientes — faltam: $days.';
   }
+
+  @override
+  String get appLockTitle => 'O LifeOS está bloqueado';
+
+  @override
+  String get appLockSubtitle =>
+      'Seus dados continuam criptografados neste dispositivo. Desbloqueie para continuar.';
+
+  @override
+  String get appLockUnlock => 'Desbloquear';
+
+  @override
+  String get appLockReason => 'Desbloqueie o LifeOS para ver seus dados';
+
+  @override
+  String get appLockUnavailable =>
+      'Configure Face ID, Touch ID, digital ou um código do dispositivo para usar o bloqueio do app.';
+
+  @override
+  String get appLockSettingTitle => 'Bloqueio do app';
+
+  @override
+  String get appLockSettingSub =>
+      'Pedir Face ID, digital ou o código do dispositivo ao abrir o LifeOS.';
 
   @override
   String get brainStreakForgivenessNote =>

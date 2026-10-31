@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -423,6 +424,29 @@ class AppLocalizationsJa extends AppLocalizations {
   String brainInsightPendingNote(Object a, Object b, Object days) {
     return '「$a」×「$b」：共通の日がまだ足りません — あと必要な日数：$days。';
   }
+
+  @override
+  String get appLockTitle => 'LifeOS はロックされています';
+
+  @override
+  String get appLockSubtitle => 'データはこのデバイス上で暗号化されたままです。続けるにはロックを解除してください。';
+
+  @override
+  String get appLockUnlock => 'ロックを解除';
+
+  @override
+  String get appLockReason => 'データを表示するには LifeOS のロックを解除してください';
+
+  @override
+  String get appLockUnavailable =>
+      'アプリロックを使うには、Face ID、Touch ID、指紋、またはデバイスのパスコードを設定してください。';
+
+  @override
+  String get appLockSettingTitle => 'アプリロック';
+
+  @override
+  String get appLockSettingSub =>
+      'LifeOS を開くときに Face ID、指紋、またはデバイスのパスコードを求めます。';
 
   @override
   String get brainStreakForgivenessNote =>

@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -450,6 +451,30 @@ class AppLocalizationsFr extends AppLocalizations {
   String brainInsightPendingNote(Object a, Object b, Object days) {
     return '« $a » × « $b » : pas encore assez de jours communs — encore nécessaires : $days.';
   }
+
+  @override
+  String get appLockTitle => 'LifeOS est verrouillé';
+
+  @override
+  String get appLockSubtitle =>
+      'Vos données restent chiffrées sur cet appareil. Déverrouillez pour continuer.';
+
+  @override
+  String get appLockUnlock => 'Déverrouiller';
+
+  @override
+  String get appLockReason => 'Déverrouillez LifeOS pour voir vos données';
+
+  @override
+  String get appLockUnavailable =>
+      'Configurez Face ID, Touch ID, une empreinte ou un code de l’appareil pour utiliser le verrouillage.';
+
+  @override
+  String get appLockSettingTitle => 'Verrouillage de l’app';
+
+  @override
+  String get appLockSettingSub =>
+      'Demander Face ID, une empreinte ou le code de l’appareil à l’ouverture de LifeOS.';
 
   @override
   String get brainStreakForgivenessNote =>
