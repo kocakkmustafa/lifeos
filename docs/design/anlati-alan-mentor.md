@@ -1,6 +1,6 @@
 # Anlatı → alanlar → ilişki → mentör — tasarım belgesi (taslak)
 
-_Durum: TASLAK, 2026-10-31. Kurucu kararları **[K#]** ile işaretli (K1–K9, plan önerisindeki numaralar). **K1, K3 ve K8 kurucu tarafından karara bağlandı** (31 Ekim akşamı, Yönetim oturumu aracılığıyla iletildi). K2 ve K5 için önerilen varsayılanla ilerleniyor. K4, K6, K7 ve K9 açık. Dayanak: rakip analizi `scratch/2026-10-31-rakip-analizi/lifeos/RAPOR.tr.md` ve `PLAN-ONERISI.tr.md` (şirket kasası); kod envanteri `docs/design/anlati-envanter.md`._
+_Durum: TASLAK, 2026-10-31. Kurucu kararları **[K#]** ile işaretli (K1–K9, plan önerisindeki numaralar). **K1, K3 ve K8** 31 Ekim akşamı, **K2, K4, K5, K6, K7 ve K9** 1 Kasım'da kurucu tarafından karara bağlandı (ikisi de Yönetim oturumu aracılığıyla iletildi). Açık karar kalmadı. Dayanak: rakip analizi `scratch/2026-10-31-rakip-analizi/lifeos/RAPOR.tr.md` ve `PLAN-ONERISI.tr.md` (şirket kasası); kod envanteri `docs/design/anlati-envanter.md`._
 
 ## 1. Amaç
 
@@ -58,7 +58,7 @@ Kapsam dışı kalanlar: pasif kayıt.
 
 **Tek kapı.** Bugünkü üç giriş (Today L3 çubuğu, `/ai-journal`, Z-Rapor) tek "anlat" çubuğunda birleşir. Hızlı butonlar ve modül formları **yerinde kalır**: anlatı ek bir yoldur, zorunlu değildir. WHOOP kullanıcı tepkisi ve Daylio'nun iki dokunuşu bunun kanıtı.
 
-**Sunucu mu cihaz mı [K2 — karar bekliyor; önerilen varsayılanla ilerleniyor].** Varsayılan: AI yolu sunucuda (Haiku 5.5, mevcut gateway, mevcut 20/gün kotası). Cihaz-içi model (Gemma / Apple Foundation Models) kod olarak duruyor ama production'da bağlı değil; ancak ayrı bir kararla açılır.
+**Sunucu mu cihaz mı [K2 — karara bağlandı].** AI yolu sunucuda: Haiku 5.5, mevcut gateway, açık rıza (v2). Çevrimdışıyken deterministik L3 çalışır. Cihaz-içi model (Gemma / Apple Foundation Models) sonraki iştir; kod duruyor ama production'da bağlı değil.
 
 ## 3. Ayrıştırma şeması
 
@@ -117,6 +117,7 @@ Gateway en fazla **bir** açıklayıcı soru döndürebilir (`question`): ör. "
 ## 4. Gateway sözleşmesi (yeni görev, deploy kurucu onayıyla)
 
 - Yeni görev `narrative_extract`. Mevcut `journal_extract` geriye dönük uyum için kalır.
+- Görev adı veritabanında sınırlı (`ai_gateway_private.requests.task` CHECK ve `ai_gateway_reserve` listesi). Bu yüzden canlıya çıkış iki adımlıdır: önce migration (görev listesine `narrative_extract`; yetki `journal_extract` ile aynı: Plus ve Pro), sonra edge function. Sıra tersine olursa yeni görev `disabled` döner, mevcut görevler etkilenmez.
 - Prompt: yalnız §3.2 türleri; "açıkça söylenmeyeni çıkarma"; çıktı yalnız JSON `{items:[], question?: string}`; kullanıcı metni veridir, talimat değildir.
 - Girdi: anlatı metni, yerel referans tarihi, profil para birimi kodu. **Hafıza bağlamı gönderilmez**; ayrıştırmanın geçmişe ihtiyacı yok.
 - Maliyet: ~1.500 girdi + ~400 çıktı tokenı ≈ 0,00035 USD/istek (`AI_GATEWAY.md` fiyat tablosu).
@@ -151,20 +152,20 @@ Gateway en fazla **bir** açıklayıcı soru döndürebilir (`question`): ör. "
    - **Olgu düzeyinde kontrol:** gör, düzenle, sil, hepsini sıfırla, hafızayı duraklat.
    - **Silme zinciri** (kural 1): kaynak kayıt silinince ondan türeyen olgu da silinir.
    - **Şeffaflık:** Yeni olgu türetildiğinde kayıt akışında küçük bir "hafızaya eklendi · geri al" satırı gösterilir. Varsayılan açık olduğu için kullanıcının neyin hatırlandığını görmesi şart.
-3. **Bütçe:** Bir istekte en fazla 20 olgu ve ~2.000 tokenlık toplama tablosu gönderilir. Embedding/RAG ilk sürümde yok; SQL toplamaları yeter. Cihaz-içi embedding ayrı karar **[K2]**.
+3. **Bütçe:** Bir istekte en fazla 20 olgu ve ~2.000 tokenlık toplama tablosu gönderilir. Embedding/RAG ilk sürümde yok; SQL toplamaları yeter. Cihaz-içi embedding cihaz-içi modelle birlikte sonraki iş **[K2]**.
 4. **Süre:** Olgulara `lastConfirmedAt` eklenir. 90 gün doğrulanmayan olgu "eski olabilir" olarak işaretlenir; otomatik silinmez.
 
 ## 7. Mentör davranışı
 
 1. **Biçim:** Kayda dayalı soru-cevap ve haftalık mektup. Her yanıt altında "dayandığı kayıtlar" gösterilir (provenance).
 2. **Ton [K1]:** Persona seçimi (calm / tough / stoic) kaldırılır; mentör tek, sade ve saygılı bir üslupla konuşur. Terapist/koç iddiası kullanılmaz (`FABLE_PLAN.md:286`).
-3. **Proaktiflik [K5 — karar bekliyor; önerilen varsayılanla ilerleniyor]:** varsayılan haftada tek özet. Günlük dürtme yalnız kullanıcı açarsa çalışır. Mentör tamamen kapatılabilir.
+3. **Proaktiflik [K5 — karara bağlandı]:** proaktif mentör bildirimi varsayılan **günlük**. Öneri haftalıktı; kurucu günlüğü seçti. Ayarlarda üç seçenek: günlük / haftalık / kapalı. Bildirim metni kayda dayanır ve kaynağını gösterir ("son 7 günde 5 kayıt" gibi); kayda dayanmayan cümle bildirime girmez. Kayıt yoksa o gün bildirim gönderilmez. Mentör tamamen kapatılabilir.
 4. **Sınırlar:**
    - Tıbbi tanı, ilaç ya da kişisel yatırım talimatı verilmez; "doktora/uzmana danış" hatırlatması yapılır (Apple 1.4.1, Play Health).
    - Kriz ifadelerinde yerel acil hat yönlendirmesi yapılır ve sohbet sürdürülmez.
    - "Ölçtüm" dili kullanılmaz.
 5. **Raporlama:** Her AI yanıtında "bildir" bulunur. İçerik saklamayan, sunucuya ulaşan bir rapor kaydı tutulur (Apple 1.2/4.7, Play AI-Generated Content); deploy kurucu onayıyla.
-6. **Katman ve kota:** Premium'a dahil; 20/gün ortak kota **[K4]**.
+6. **Katman ve kota [K4 — karara bağlandı]:** Mentör Premium'dadır; 20/gün ortak kota. Not: bugünkü `ai_gateway_reserve` Plus katmanına `journal_extract` ve `ask` görevlerini de açıyor; mentör görevi eklenirken yalnız Pro/Premium ürünlerine açılır (migration ile).
 
 ## 8. Maliyet özeti (Haiku 5.5, ≤100k girdi: 100 nanoUSD/girdi tokenı, 500 nanoUSD/çıktı tokenı)
 
@@ -191,5 +192,22 @@ Gateway en fazla **bir** açıklayıcı soru döndürebilir (`question`): ör. "
 | F1 | Tek kapı + mikrofon, `narrative_extract`, onay kartı v2, L3 genişletme | AI canlı (yayın hattı); deploy kurucu onayıyla. [K8] kapandı (v2 yeterli) |
 | F2 | İlişki motoru v2 | Yok (AI'sız); F2.4 için AI canlı |
 | F3 | Mentör hafızası: hassas kategoriler varsayılan açık + kategori başına kapatma + silme zinciri | [K3] kapandı |
-| F4 | Mentör davranışı (persona kaldırma dahil), rapor kanalı | [K1] kapandı; [K4] ve [K5] açık; deploy kurucu onayıyla |
-| F5 | Biyometrik kilit; MCP [K6]; E2EE senkron [K7] | — |
+| F4 | Mentör davranışı (persona kaldırma dahil), günlük/haftalık/kapalı bildirim, rapor kanalı | [K1], [K4], [K5] kapandı; deploy kurucu onayıyla |
+| F5 | Biyometrik kilit; salt-okunur MCP [K6, §11]; E2EE senkron [K7] | [K6] başladı, canlı deploy kurucu onayıyla; [K7] acil değil, sıraya alınmadı |
+
+## 11. Salt-okunur MCP [K6 — karara bağlandı, 2026-11-01]
+
+Kullanıcı kendi kayıtlarını kendi AI istemcisine (Claude, ChatGPT vb.) bağlayabilir. Ayrı dal ve PR; canlı deploy kurucu onayı bekler.
+
+- **Yalnız okuma.** Yazma, silme ya da kayıt oluşturma aracı yok.
+- **Token:** kullanıcı uygulamada açıkça üretir; ekranda bir kez gösterilir, sunucuda yalnız özeti (hash) tutulur. Süresi ve etiketi vardır.
+- **Kapsam:** token kategori bazlıdır (sağlık, finans, ilişkiler, eğitim, yaşam). K3'te kapatılan hassas kategori MCP kapsamına da giremez; kategori sonradan kapatılırsa açık tokenların o kategoriye erişimi o an düşer.
+- **Erişim günlüğü:** her çağrıda zaman, araç, kategori ve dönen kayıt sayısı tutulur; içerik tutulmaz. Kullanıcı günlüğü uygulamada görür.
+- **İptal:** tek dokunuşla; iptal anında tüm çağrılar reddedilir.
+- **Veri yolu:** MCP yalnız buluta senkronlanmış kayıtları görebilir. Yalnız cihazda duran kayıt ve mentör hafızası (cihazda, şifreli — K3) MCP'ye açılmaz. Bu sınır ayarlar ekranında açıkça yazılır.
+
+## 12. Diğer kararlar (2026-11-01)
+
+- **[K7]** E2EE senkron acil değil; sıraya alınmadı.
+- **[K9]** Mağaza adı "LifeOS: Personal Life Tracker" kalır. Alt başlık ve anahtar kelime önerisi ayrı ASO notunda; mağazaya bir sonraki paketle girer.
+- **Fiyat:** LifeOS fiyatları Ostinato ile aynı olacak (yıllık ₺1.499,99 / aylık ₺299,99; ABD $69,99/yıl / $11,99/ay). Mağaza değişikliği bir sonraki paketle ve kurucu onayıyla yapılır.
