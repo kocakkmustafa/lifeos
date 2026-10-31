@@ -527,6 +527,16 @@ class AppLocalizationsIt extends AppLocalizations {
   String get todayCaptureHint => 'Scrivi: «caffè 45, acqua 500, dormito 8 ore»';
 
   @override
+  String get todayCaptureVoiceStart => 'Racconta la tua giornata';
+
+  @override
+  String get todayCaptureVoiceStop => 'Ferma e inserisci il testo';
+
+  @override
+  String get todayCaptureVoiceUnavailable =>
+      'L’input vocale non è disponibile su questo dispositivo o in questa lingua. Puoi scrivere.';
+
+  @override
   String todayCaptureSaved(Object count) {
     return '$count registrazioni salvate';
   }

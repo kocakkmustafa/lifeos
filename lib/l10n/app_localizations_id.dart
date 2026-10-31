@@ -523,6 +523,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get todayCaptureHint => 'Ketik: \"kopi 45, air 500, tidur 8 jam\"';
 
   @override
+  String get todayCaptureVoiceStart => 'Ceritakan harimu';
+
+  @override
+  String get todayCaptureVoiceStop => 'Berhenti dan sisipkan teks';
+
+  @override
+  String get todayCaptureVoiceUnavailable =>
+      'Input suara tidak tersedia di perangkat atau bahasa ini. Kamu bisa mengetik.';
+
+  @override
   String todayCaptureSaved(Object count) {
     return '$count entri disimpan';
   }

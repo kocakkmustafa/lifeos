@@ -495,6 +495,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get todayCaptureHint => '입력해 보세요: ‘커피 45, 물 500, 8시간 수면’';
 
   @override
+  String get todayCaptureVoiceStart => '하루를 말해 보세요';
+
+  @override
+  String get todayCaptureVoiceStop => '중지하고 텍스트 넣기';
+
+  @override
+  String get todayCaptureVoiceUnavailable =>
+      '이 기기나 언어에서는 음성 입력을 사용할 수 없습니다. 직접 입력할 수 있습니다.';
+
+  @override
   String todayCaptureSaved(Object count) {
     return '기록 $count개를 저장했습니다';
   }

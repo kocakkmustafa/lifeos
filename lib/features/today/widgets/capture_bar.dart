@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
@@ -11,6 +13,7 @@ import 'package:lifeos/features/today/data/capture_event_store.dart';
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/presentation/widgets/capture_confirm_sheet.dart';
+import 'package:lifeos/features/z_raporu/domain/services/voice_recording_service.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/shared/design/aurora_glass.dart';
@@ -21,7 +24,10 @@ import 'package:lifeos/shared/design/aurora_glass.dart';
 /// onay-önizleme → gerçek log'lar. Model gerekmez; her cihazda çalışır.
 /// Onaysız hiçbir şey yazılmaz; sonuç snack'i yazılan gerçek sayıyı söyler.
 class CaptureBar extends ConsumerStatefulWidget {
-  const CaptureBar({super.key});
+  const CaptureBar({super.key, this.createVoiceService});
+
+  /// F1.1 — testler için ses servisi fabrikası. Üretimde OS konuşma tanıma.
+  final VoiceRecordingService Function()? createVoiceService;
 
   @override
   ConsumerState<CaptureBar> createState() => _CaptureBarState();
@@ -32,6 +38,9 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
   final _ctrl = TextEditingController();
   bool _busy = false;
   final Set<String> _uncertainDrafts = {};
+  VoiceRecordingService? _voice;
+  bool _listening = false;
+  bool _voiceStarting = false;
   late int _draftRevision;
 
   @override
@@ -56,6 +65,8 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
   @override
   void dispose() {
     BackupLifecycle.changes.removeListener(_ownerChanged);
+    final voice = _voice;
+    if (voice != null) unawaited(voice.dispose());
     _ctrl.dispose();
     super.dispose();
   }
@@ -103,8 +114,12 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
         return; // Cancel preserves the draft and permits a corrected retry.
       }
       final writableCount = parsed
-          .where((e) => e.type != CaptureType.unknown &&
-              e.amount != null && captureCurrencyMatches(e, currencyCode))
+          .where(
+            (e) =>
+                e.type != CaptureType.unknown &&
+                e.amount != null &&
+                captureCurrencyMatches(e, currencyCode),
+          )
           .length;
       // Re-read the actual profile after approval. A changed currency must not
       // reinterpret the approved explicit amount as the new profile currency.
@@ -114,8 +129,9 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
       if (!mounted || !current()) return;
       // Revalidate the WHOLE selected batch before any sink. Skipping only a
       // mismatched finance row could save another row and clear its draft.
-      if (selected.any((entry) =>
-          !captureCurrencyMatches(entry, applyCurrency))) {
+      if (selected.any(
+        (entry) => !captureCurrencyMatches(entry, applyCurrency),
+      )) {
         throw StateError('Capture currency changed before apply');
       }
       applyStarted = true;
@@ -167,6 +183,46 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
     }
   }
 
+  /// F1.1 — konuş → metin alana yazılır → kullanıcı gözden geçirip gönderir.
+  /// Otomatik gönderim yok: ayrıştırma ve zorunlu onay aynı kalır. Ham ses
+  /// saklanmaz; tanıma OS'un sağladığı hizmettir.
+  Future<void> _toggleVoice() async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    if (_listening) {
+      final transcript = (await _voice?.stopListening() ?? '').trim();
+      if (!mounted) return;
+      setState(() => _listening = false);
+      if (transcript.isNotEmpty) {
+        final current = _ctrl.text.trim();
+        _ctrl.text = current.isEmpty ? transcript : '$current, $transcript';
+        _ctrl.selection = TextSelection.collapsed(offset: _ctrl.text.length);
+      }
+      return;
+    }
+    if (_voiceStarting || _busy) return;
+    setState(() => _voiceStarting = true);
+    try {
+      final voice = _voice ??=
+          (widget.createVoiceService ?? VoiceRecordingService.new)();
+      final languageTag = Localizations.localeOf(context).toLanguageTag();
+      final ok =
+          await voice.initialize() &&
+          await voice.startListening(localeId: languageTag) ==
+              SpeechListenResult.requested;
+      if (!mounted) return;
+      if (ok) {
+        setState(() => _listening = true);
+      } else {
+        messenger.showSnackBar(
+          SnackBar(content: Text(l10n.todayCaptureVoiceUnavailable)),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _voiceStarting = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
@@ -192,6 +248,19 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
               textInputAction: TextInputAction.done,
               onSubmitted: (_) => _submit(),
             ),
+          ),
+          IconButton(
+            onPressed: (_busy || _voiceStarting) ? null : _toggleVoice,
+            icon: Icon(
+              _listening ? Icons.stop_circle_outlined : Icons.mic_none_rounded,
+              size: 20,
+              color: _listening
+                  ? LifePalette.of(context).accent
+                  : LifePalette.of(context).inkSecondary,
+            ),
+            tooltip: _listening
+                ? l10n.todayCaptureVoiceStop
+                : l10n.todayCaptureVoiceStart,
           ),
           IconButton(
             onPressed: _busy ? null : _submit,

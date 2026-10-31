@@ -485,6 +485,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get todayCaptureHint => '输入示例：“咖啡 45，饮水 500，睡了 8 小时”';
 
   @override
+  String get todayCaptureVoiceStart => '说说你的一天';
+
+  @override
+  String get todayCaptureVoiceStop => '停止并插入文字';
+
+  @override
+  String get todayCaptureVoiceUnavailable => '此设备或语言不支持语音输入。你可以改为输入文字。';
+
+  @override
   String todayCaptureSaved(Object count) {
     return '已保存 $count 条记录';
   }
@@ -12566,6 +12575,15 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get todayCaptureHint => '输入示例：“咖啡 45，饮水 500，睡了 8 小时”';
+
+  @override
+  String get todayCaptureVoiceStart => '说说你的一天';
+
+  @override
+  String get todayCaptureVoiceStop => '停止并插入文字';
+
+  @override
+  String get todayCaptureVoiceUnavailable => '此设备或语言不支持语音输入。你可以改为输入文字。';
 
   @override
   String todayCaptureSaved(Object count) {

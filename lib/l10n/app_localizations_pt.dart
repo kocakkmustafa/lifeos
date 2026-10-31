@@ -526,6 +526,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get todayCaptureHint => 'Digite: \"café 45, água 500, dormi 8 horas\"';
 
   @override
+  String get todayCaptureVoiceStart => 'Conte seu dia';
+
+  @override
+  String get todayCaptureVoiceStop => 'Parar e inserir o texto';
+
+  @override
+  String get todayCaptureVoiceUnavailable =>
+      'A entrada por voz não está disponível neste dispositivo ou idioma. Você pode digitar.';
+
+  @override
   String todayCaptureSaved(Object count) {
     return '$count registros salvos';
   }
@@ -13198,6 +13208,16 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get todayCaptureHint => 'Digite: \"café 45, água 500, dormi 8 horas\"';
+
+  @override
+  String get todayCaptureVoiceStart => 'Conte seu dia';
+
+  @override
+  String get todayCaptureVoiceStop => 'Parar e inserir o texto';
+
+  @override
+  String get todayCaptureVoiceUnavailable =>
+      'A entrada por voz não está disponível neste dispositivo ou idioma. Você pode digitar.';
 
   @override
   String todayCaptureSaved(Object count) {

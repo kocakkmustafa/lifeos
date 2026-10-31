@@ -999,6 +999,24 @@ abstract class AppLocalizations {
   /// **'Type it: \"coffee 45, water 500, slept 8 hours\"'**
   String get todayCaptureHint;
 
+  /// No description provided for @todayCaptureVoiceStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak your day'**
+  String get todayCaptureVoiceStart;
+
+  /// No description provided for @todayCaptureVoiceStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop and insert the text'**
+  String get todayCaptureVoiceStop;
+
+  /// No description provided for @todayCaptureVoiceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice input isn\'t available on this device or language. You can type instead.'**
+  String get todayCaptureVoiceUnavailable;
+
   /// No description provided for @todayCaptureSaved.
   ///
   /// In en, this message translates to:

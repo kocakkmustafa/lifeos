@@ -235,6 +235,9 @@
   "yourDataBackupCta": "Faça backup dos seus dados",
   "yourDataPolicyCta": "Política de privacidade",
   "todayCaptureHint": "Digite: \"café 45, água 500, dormi 8 horas\"",
+  "todayCaptureVoiceStart": "Conte seu dia",
+  "todayCaptureVoiceStop": "Parar e inserir o texto",
+  "todayCaptureVoiceUnavailable": "A entrada por voz não está disponível neste dispositivo ou idioma. Você pode digitar.",
   "todayCaptureSaved": "{count} registros salvos",
   "@todayCaptureSaved": {
     "placeholders": {

@@ -520,6 +520,16 @@ class AppLocalizationsPl extends AppLocalizations {
   String get todayCaptureHint => 'Wpisz: „kawa 45, woda 500, sen 8 godzin”';
 
   @override
+  String get todayCaptureVoiceStart => 'Opowiedz swój dzień';
+
+  @override
+  String get todayCaptureVoiceStop => 'Zatrzymaj i wstaw tekst';
+
+  @override
+  String get todayCaptureVoiceUnavailable =>
+      'Wprowadzanie głosowe nie jest dostępne na tym urządzeniu lub w tym języku. Możesz pisać.';
+
+  @override
   String todayCaptureSaved(Object count) {
     return 'Zapisano $count wpisów';
   }

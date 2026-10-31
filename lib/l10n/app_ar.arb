@@ -235,6 +235,9 @@
   "yourDataBackupCta": "انسخ بياناتك احتياطيًا",
   "yourDataPolicyCta": "سياسة الخصوصية",
   "todayCaptureHint": "اكتب مثلًا: «قهوة 45، ماء 500، نمت 8 ساعات»",
+  "todayCaptureVoiceStart": "احكِ يومك",
+  "todayCaptureVoiceStop": "أوقف وأدرج النص",
+  "todayCaptureVoiceUnavailable": "الإدخال الصوتي غير متاح على هذا الجهاز أو بهذه اللغة. يمكنك الكتابة بدلًا من ذلك.",
   "todayCaptureSaved": "عدد السجلات المحفوظة: {count}",
   "@todayCaptureSaved": {
     "placeholders": {

@@ -514,6 +514,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get todayCaptureHint => 'اكتب مثلًا: «قهوة 45، ماء 500، نمت 8 ساعات»';
 
   @override
+  String get todayCaptureVoiceStart => 'احكِ يومك';
+
+  @override
+  String get todayCaptureVoiceStop => 'أوقف وأدرج النص';
+
+  @override
+  String get todayCaptureVoiceUnavailable =>
+      'الإدخال الصوتي غير متاح على هذا الجهاز أو بهذه اللغة. يمكنك الكتابة بدلًا من ذلك.';
+
+  @override
   String todayCaptureSaved(Object count) {
     return 'عدد السجلات المحفوظة: $count';
   }

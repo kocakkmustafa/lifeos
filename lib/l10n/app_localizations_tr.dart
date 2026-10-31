@@ -524,6 +524,16 @@ class AppLocalizationsTr extends AppLocalizations {
       'Yaz gitsin: \"kahve 45, su 500, 8 saat uyudum\"';
 
   @override
+  String get todayCaptureVoiceStart => 'Gününü anlat';
+
+  @override
+  String get todayCaptureVoiceStop => 'Durdur ve metni ekle';
+
+  @override
+  String get todayCaptureVoiceUnavailable =>
+      'Sesli giriş bu cihazda ya da bu dilde kullanılamıyor. Yazarak girebilirsin.';
+
+  @override
   String todayCaptureSaved(Object count) {
     return '$count kayıt eklendi';
   }
