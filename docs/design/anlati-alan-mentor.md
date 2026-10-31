@@ -204,7 +204,11 @@ Kullanıcı kendi kayıtlarını kendi AI istemcisine (Claude, ChatGPT vb.) bağ
 - **Kapsam:** token kategori bazlıdır (sağlık, finans, ilişkiler, eğitim, yaşam). K3'te kapatılan hassas kategori MCP kapsamına da giremez; kategori sonradan kapatılırsa açık tokenların o kategoriye erişimi o an düşer.
 - **Erişim günlüğü:** her çağrıda zaman, araç, kategori ve dönen kayıt sayısı tutulur; içerik tutulmaz. Kullanıcı günlüğü uygulamada görür.
 - **İptal:** tek dokunuşla; iptal anında tüm çağrılar reddedilir.
-- **Veri yolu:** MCP yalnız buluta senkronlanmış kayıtları görebilir. Yalnız cihazda duran kayıt ve mentör hafızası (cihazda, şifreli — K3) MCP'ye açılmaz. Bu sınır ayarlar ekranında açıkça yazılır.
+- **Veri yolu — kurucu kararı gerekir.** Senkron kayıtları istemcide şifrelenir (`encrypted_sync_records`, anahtar yalnız cihazda). Sunucu bunları açamaz; bu yüzden sunucudaki bir MCP mevcut senkron verisini okuyamaz. Üç yol var:
+  - **(A) Token taşıyan anahtar (öneri).** Kullanıcı MCP'yi açınca uygulama seçilen kategorilerin özetini (son 90 gün, günlük toplamlar + onaylı kayıtlar) ayrı bir anahtarla şifreler ve yükler. Anahtar yalnız token'ın içindedir; sunucu token özetini ve şifreli özeti tutar. Her MCP çağrısında edge function özeti token'daki anahtarla bellekte açar, kategoriye göre süzer, günlüğe yazar; düz metin saklanmaz. İptal = token ve özet silinir. Özet uygulama her açıldığında yenilenir; bu yüzden en fazla birkaç saat bayat olabilir. Bedeli: çağrı anında sunucu belleği düz metni görür; gizlilik metni ve rıza ekranı bunu açıkça söylemeli.
+  - **(B) Yerel MCP (masaüstü).** Uygulama şifreli bir dışa aktarım dosyası üretir; kullanıcının bilgisayarında çalışan küçük bir MCP sunucusu dosyayı token'daki anahtarla açar. Sunucu hiçbir şey görmez. Bedeli: kullanıcı yerel bir program kurar; yalnız masaüstü AI istemcileriyle çalışır, veri elle yenilenir.
+  - **(C) Düz metin senkron.** Reddedilir: bugünkü "sunucu verini göremez" sözünü bozar.
+- Mentör hafızası (cihazda, şifreli — K3) hiçbir yolda MCP'ye açılmaz.
 
 ## 12. Diğer kararlar (2026-11-01)
 
