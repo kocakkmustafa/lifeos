@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:lifeos/features/today/domain/quick_capture_launch.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
@@ -227,6 +229,20 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
   Widget build(BuildContext context) {
     super.build(context);
     final l10n = AppLocalizations.of(context)!;
+    // FK7: widget / kısayol / hızlı ayar "anlat" isteği. Yalnız çubuk
+    // görünürken (uygulama kilidi açıkken TickerMode etkin) tüketilir.
+    ref.watch(voiceCaptureRequestProvider);
+    final voiceRequests = ref.read(voiceCaptureRequestProvider.notifier);
+    if (voiceRequests.pending &&
+        TickerMode.valuesOf(context).enabled &&
+        !_listening &&
+        !_voiceStarting) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !_listening && voiceRequests.consume()) {
+          unawaited(_toggleVoice());
+        }
+      });
+    }
     return LifeGlass(
       level: GlassLevel.control,
       borderRadius: BorderRadius.circular(LifeTokens.radiusInput),

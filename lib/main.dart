@@ -10,6 +10,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 import 'package:lifeos/app/app.dart';
+import 'package:lifeos/app/router.dart' show router;
 import 'package:lifeos/app/private_data_boundary.dart';
 import 'package:lifeos/core/config/runtime_flags.dart';
 import 'package:lifeos/core/database/database_boot_manager.dart';
@@ -26,6 +27,8 @@ import 'package:lifeos/core/error/error_handler.dart';
 import 'package:lifeos/core/utils/startup_tracker.dart';
 import 'package:lifeos/app/di/health_integration_providers.dart';
 import 'package:lifeos/app/di/home_widget_providers.dart';
+import 'package:lifeos/features/today/domain/quick_capture_launch.dart';
+import 'package:home_widget/home_widget.dart';
 import 'package:lifeos/app/di/provider_credential_providers.dart';
 import 'package:lifeos/app/di/private_data_erasure.dart';
 
@@ -222,6 +225,7 @@ Future<void> main() async {
     // so this never delays first paint; every failure mode inside is
     // caught so it can never crash app launch.
     unawaited(_rehydrateRoutineNotifications(container));
+    _listenQuickCapture(container);
 
     // Do not retain an erased logger or create a new one mid-wipe.
     currentLogger = () => BackupLifecycle.isWiping
@@ -283,6 +287,29 @@ Future<void> main() async {
 /// [DatabaseBootManager] to report [DbBootStatus.success] before touching
 /// the routines table, bounded so a stuck/failed boot (RecoveryScreen)
 /// can't poll forever in the background.
+/// FK7 — widget / kısayol / hızlı ayar "anlat" bağlantısı
+/// (`lifeos://capture?voice=1`): Bugün ekranı açılır, kayıt çubuğu görünür
+/// olunca mikrofon başlar. Hiçbir şey kendiliğinden kaydedilmez.
+void _listenQuickCapture(ProviderContainer container) {
+  void handle(Uri? uri) {
+    if (!isVoiceCaptureUri(uri)) return;
+    container.read(voiceCaptureRequestProvider.notifier).request();
+    router.go('/today');
+  }
+
+  try {
+    unawaited(
+      HomeWidget.initiallyLaunchedFromHomeWidget().then(
+        handle,
+        onError: (_) {},
+      ),
+    );
+    HomeWidget.widgetClicked.listen(handle, onError: (_) {});
+  } catch (_) {
+    // Eklenti yoksa (masaüstü, test) hızlı kayıt bağlantısı yok sayılır.
+  }
+}
+
 Future<void> _rehydrateRoutineNotifications(ProviderContainer container) async {
   try {
     // init() is otherwise only called from the onboarding "enable
