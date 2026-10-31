@@ -132,7 +132,47 @@ final _workoutWords = RegExp(
   caseSensitive: false,
 );
 final _stepsWords = _kw(r'adım|adim|steps?');
-final _moodWords = _kw(r'mood|ruh hali|moral');
+final _moodWords = _kw(r'mood|ruh hali|ruh halim|moral|moralim');
+// F1.4 — sözcükle ruh hâli. Yalnız ruh hâli anahtar sözcüğüyle birlikte ve
+// her zaman DÜŞÜK güvenle (önizleme vurgular, kullanıcı onaylar). Çok
+// sözcüklü kalıplar önce denenir ("çok kötü" "kötü"den önce).
+final List<(RegExp, double)> _moodAdjectives = [
+  (_kw(r'çok kötü|cok kotu|very bad'), 1),
+  (_kw(r'çok iyi|cok iyi|very good'), 5),
+  (_kw(r'fena değil|fena degil|idare eder|not bad|so-so'), 3),
+  (_kw(r'berbat|awful|terrible'), 1),
+  (
+    _kw(r'harika|mükemmel|mukemmel|muhteşem|muhtesem|great|amazing|excellent'),
+    5,
+  ),
+  (_kw(r'kötü|kotu|düşük|dusuk|bad|low'), 2),
+  (_kw(r'iyi|güzel|guzel|good'), 4),
+  (_kw(r'normal|okay|ok|meh'), 3),
+];
+
+double? _moodFromWords(String raw) {
+  for (final (pattern, score) in _moodAdjectives) {
+    if (pattern.hasMatch(raw)) return score;
+  }
+  return null;
+}
+
+// F1.4 — "23:30-07:00 uyudum" / "slept 23.15–6.45": saat aralığından uyku.
+final _clockRange = RegExp(
+  r'(?<![\d.:])([01]?\d|2[0-3])[:.]([0-5]\d)\s*[-–—]\s*([01]?\d|2[0-3])[:.]([0-5]\d)(?![\d.:])',
+);
+
+double? _sleepRangeHours(String raw) {
+  final m = _clockRange.firstMatch(raw);
+  if (m == null) return null;
+  final start = int.parse(m[1]!) * 60 + int.parse(m[2]!);
+  final end = int.parse(m[3]!) * 60 + int.parse(m[4]!);
+  var minutes = end - start;
+  if (minutes <= 0) minutes += 24 * 60; // gece yarısını geçen aralık
+  final hours = minutes / 60;
+  return hours > 0 && hours <= 16 ? hours : null;
+}
+
 // Match the number with its own unit, including attached units and mixed
 // durations. Looking for a unit anywhere in the segment misreads 1h30min.
 final _durationParts = RegExp(
@@ -242,6 +282,18 @@ CapturedEntry _parseSegment(String raw) {
     return CapturedEntry(type: CaptureType.unknown, raw: raw);
   }
   final hasCurrency = _currency.hasMatch(raw);
+  // Saat aralığı "-" içerir; işaretli sayı korumasından ÖNCE ele alınır.
+  if (_sleepWords.hasMatch(raw) && !hasCurrency && _clockRange.hasMatch(raw)) {
+    final hours = _sleepRangeHours(raw);
+    return hours == null
+        ? CapturedEntry(type: CaptureType.unknown, raw: raw)
+        : CapturedEntry(
+            type: CaptureType.sleep,
+            amount: hours,
+            unit: 'saat',
+            raw: raw,
+          );
+  }
   if (_unsupportedCurrency.hasMatch(raw) ||
       _explicitCurrencyCodes(raw).length > 1) {
     return CapturedEntry(type: CaptureType.unknown, raw: raw);
@@ -285,6 +337,17 @@ CapturedEntry _parseSegment(String raw) {
   if (_moodWords.hasMatch(raw)) {
     if (n != null && isValidMoodCaptureAmount(n)) {
       return CapturedEntry(type: CaptureType.mood, amount: n, raw: raw);
+    }
+    if (n == null && !hasCurrency) {
+      final score = _moodFromWords(raw);
+      if (score != null) {
+        return CapturedEntry(
+          type: CaptureType.mood,
+          amount: score,
+          raw: raw,
+          confident: false,
+        );
+      }
     }
     // Invalid explicit mood must not fall through to a currency/water rule.
     return CapturedEntry(type: CaptureType.unknown, raw: raw);
