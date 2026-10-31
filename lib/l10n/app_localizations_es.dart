@@ -5656,6 +5656,28 @@ class AppLocalizationsEs extends AppLocalizations {
       'Estas son tus notas guardadas. Puedes agregarlas o eliminarlas aquí.';
 
   @override
+  String get settingsMemoryCategoriesTitle =>
+      'Lo que la memoria puede aprender';
+
+  @override
+  String get settingsMemoryCategoriesSub =>
+      'Se aprende de tus registros confirmados. Al desactivar una categoría se borra lo aprendido de ella.';
+
+  @override
+  String get settingsMemoryCategoryRelationships => 'Relaciones';
+
+  @override
+  String get settingsMemoryReset => 'Restablecer memoria';
+
+  @override
+  String get settingsMemoryResetConfirm =>
+      '¿Olvidar todo lo guardado? Los patrones aprendidos no volverán por sí solos.';
+
+  @override
+  String get settingsMemoryDerivedMeta =>
+      'Aprendido de tus registros · se borra si se borran esos registros';
+
+  @override
   String get settingsMentorSaveButton => 'Selecciona un estilo';
 
   @override
@@ -18388,6 +18410,28 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get settingsMemoryFooter =>
       'Estas son tus notas guardadas. Puedes agregarlas o eliminarlas aquí.';
+
+  @override
+  String get settingsMemoryCategoriesTitle =>
+      'Lo que la memoria puede aprender';
+
+  @override
+  String get settingsMemoryCategoriesSub =>
+      'Se aprende de tus registros confirmados. Al desactivar una categoría se borra lo aprendido de ella.';
+
+  @override
+  String get settingsMemoryCategoryRelationships => 'Relaciones';
+
+  @override
+  String get settingsMemoryReset => 'Restablecer memoria';
+
+  @override
+  String get settingsMemoryResetConfirm =>
+      '¿Olvidar todo lo guardado? Los patrones aprendidos no volverán por sí solos.';
+
+  @override
+  String get settingsMemoryDerivedMeta =>
+      'Aprendido de tus registros · se borra si se borran esos registros';
 
   @override
   String get settingsMentorSaveButton => 'Selecciona un estilo';

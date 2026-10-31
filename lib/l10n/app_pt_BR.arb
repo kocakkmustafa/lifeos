@@ -2305,6 +2305,12 @@
     }
   },
   "settingsMemoryFooter": "Estas são suas notas salvas. Você pode adicionar ou remover notas aqui.",
+  "settingsMemoryCategoriesTitle": "O que a memória pode aprender",
+  "settingsMemoryCategoriesSub": "Aprende com os registros que você confirmou. Desativar uma categoria apaga o que foi aprendido dela.",
+  "settingsMemoryCategoryRelationships": "Relacionamentos",
+  "settingsMemoryReset": "Redefinir memória",
+  "settingsMemoryResetConfirm": "Esquecer tudo? Os padrões aprendidos não voltarão sozinhos.",
+  "settingsMemoryDerivedMeta": "Aprendido com seus registros · apagado se esses registros forem apagados",
   "settingsMentorSaveButton": "Selecione um estilo",
   "settingsMentorSectionLabel": "PERSONA DO MENTOR",
   "settingsMentorIntroQuote": "Escolha um tom. Os exemplos abaixo mostram cada estilo.",

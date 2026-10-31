@@ -5398,6 +5398,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsMemoryFooter => '这里是你保存的备注，可在此添加或移除。';
 
   @override
+  String get settingsMemoryCategoriesTitle => '记忆可以学习的内容';
+
+  @override
+  String get settingsMemoryCategoriesSub => '从你确认过的记录中学习。关闭某个类别会删除从中学到的内容。';
+
+  @override
+  String get settingsMemoryCategoryRelationships => '人际关系';
+
+  @override
+  String get settingsMemoryReset => '重置记忆';
+
+  @override
+  String get settingsMemoryResetConfirm => '要忘记记忆中的所有内容吗？已学到的规律不会自行恢复。';
+
+  @override
+  String get settingsMemoryDerivedMeta => '从你的记录中学到 · 这些记录被删除时一并删除';
+
+  @override
   String get settingsMentorSaveButton => '选择风格';
 
   @override
@@ -17523,6 +17541,24 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get settingsMemoryFooter => '这里是你保存的备注，可在此添加或移除。';
+
+  @override
+  String get settingsMemoryCategoriesTitle => '记忆可以学习的内容';
+
+  @override
+  String get settingsMemoryCategoriesSub => '从你确认过的记录中学习。关闭某个类别会删除从中学到的内容。';
+
+  @override
+  String get settingsMemoryCategoryRelationships => '人际关系';
+
+  @override
+  String get settingsMemoryReset => '重置记忆';
+
+  @override
+  String get settingsMemoryResetConfirm => '要忘记记忆中的所有内容吗？已学到的规律不会自行恢复。';
+
+  @override
+  String get settingsMemoryDerivedMeta => '从你的记录中学到 · 这些记录被删除时一并删除';
 
   @override
   String get settingsMentorSaveButton => '选择风格';

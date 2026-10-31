@@ -10263,6 +10263,42 @@ abstract class AppLocalizations {
   /// **'These are your saved notes. You can add or remove them here.'**
   String get settingsMemoryFooter;
 
+  /// No description provided for @settingsMemoryCategoriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What memory may learn'**
+  String get settingsMemoryCategoriesTitle;
+
+  /// No description provided for @settingsMemoryCategoriesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Learned from your confirmed records. Turning a category off removes what was learned from it.'**
+  String get settingsMemoryCategoriesSub;
+
+  /// No description provided for @settingsMemoryCategoryRelationships.
+  ///
+  /// In en, this message translates to:
+  /// **'Relationships'**
+  String get settingsMemoryCategoryRelationships;
+
+  /// No description provided for @settingsMemoryReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset memory'**
+  String get settingsMemoryReset;
+
+  /// No description provided for @settingsMemoryResetConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget everything memory has stored? Learned patterns won\'t come back on their own.'**
+  String get settingsMemoryResetConfirm;
+
+  /// No description provided for @settingsMemoryDerivedMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'Learned from your records · removed if those records are deleted'**
+  String get settingsMemoryDerivedMeta;
+
   /// No description provided for @settingsMentorSaveButton.
   ///
   /// In en, this message translates to:

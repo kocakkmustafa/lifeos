@@ -34,6 +34,27 @@ class MemoryFact {
   /// without us losing the receipt that they did).
   final bool deleted;
 
+  /// F3.1 — türetilmiş olgu kimliği (ör. içgörü anahtarı). null = kullanıcı
+  /// olgusu. Aynı anahtar yeniden türetilince güncellenir; kaynak artık bu
+  /// olguyu üretmiyorsa olgu silinir (silme zinciri).
+  final String? derivedKey;
+
+  /// Olgunun dayandığı kaynaklar (metrik türleri / kayıt kimlikleri). Kaynak
+  /// silinince ondan türeyen olgu da silinir.
+  final List<String> sourceRefs;
+
+  /// Hassas kategori: 'health' | 'finance' | 'relationships' (K3: varsayılan
+  /// açık, kategori başına kapatılabilir). null = hassas değil.
+  final String? sensitive;
+
+  /// İçgörü olguları için yerelleştirilmiş gösterim verisi: gecikme (gün) ve
+  /// yön. İçerik ([content]) modele giden kanonik İngilizce cümledir; ekran
+  /// kendi dilinde cümleyi bu alanlardan kurar.
+  final int? lagDays;
+  final bool? positive;
+
+  bool get isDerived => derivedKey != null;
+
   const MemoryFact({
     required this.id,
     required this.content,
@@ -42,6 +63,11 @@ class MemoryFact {
     this.confidence = 1.0,
     this.lastUsedAt,
     this.deleted = false,
+    this.derivedKey,
+    this.sourceRefs = const [],
+    this.sensitive,
+    this.lagDays,
+    this.positive,
   });
 
   factory MemoryFact.fromMap(Map<dynamic, dynamic> raw) {
@@ -53,18 +79,31 @@ class MemoryFact {
       addedAt: raw['addedAt'] as String,
       lastUsedAt: raw['lastUsedAt'] as String?,
       deleted: (raw['deleted'] as bool?) ?? false,
+      derivedKey: raw['derivedKey'] as String?,
+      sourceRefs: [
+        for (final r in (raw['sourceRefs'] as List?) ?? const [])
+          if (r is String) r,
+      ],
+      sensitive: raw['sensitive'] as String?,
+      lagDays: raw['lagDays'] as int?,
+      positive: raw['positive'] as bool?,
     );
   }
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'content': content,
-        'category': category,
-        'confidence': confidence,
-        'addedAt': addedAt,
-        'lastUsedAt': lastUsedAt,
-        'deleted': deleted,
-      };
+    'id': id,
+    'content': content,
+    'category': category,
+    'confidence': confidence,
+    'addedAt': addedAt,
+    'lastUsedAt': lastUsedAt,
+    'deleted': deleted,
+    if (derivedKey != null) 'derivedKey': derivedKey,
+    if (sourceRefs.isNotEmpty) 'sourceRefs': sourceRefs,
+    if (sensitive != null) 'sensitive': sensitive,
+    if (lagDays != null) 'lagDays': lagDays,
+    if (positive != null) 'positive': positive,
+  };
 
   MemoryFact copyWith({
     String? content,
@@ -81,6 +120,11 @@ class MemoryFact {
       addedAt: addedAt,
       lastUsedAt: lastUsedAt ?? this.lastUsedAt,
       deleted: deleted ?? this.deleted,
+      derivedKey: derivedKey,
+      sourceRefs: sourceRefs,
+      sensitive: sensitive,
+      lagDays: lagDays,
+      positive: positive,
     );
   }
 }

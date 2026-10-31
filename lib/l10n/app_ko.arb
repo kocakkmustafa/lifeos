@@ -2305,6 +2305,12 @@
     }
   },
   "settingsMemoryFooter": "저장된 메모입니다. 여기에서 추가하거나 삭제할 수 있습니다.",
+  "settingsMemoryCategoriesTitle": "기억이 배울 수 있는 것",
+  "settingsMemoryCategoriesSub": "확인한 기록에서 배웁니다. 카테고리를 끄면 그 카테고리에서 배운 내용이 삭제됩니다.",
+  "settingsMemoryCategoryRelationships": "관계",
+  "settingsMemoryReset": "기억 초기화",
+  "settingsMemoryResetConfirm": "기억에 저장된 모든 것을 지울까요? 학습된 패턴은 저절로 돌아오지 않습니다.",
+  "settingsMemoryDerivedMeta": "기록에서 학습됨 · 해당 기록이 삭제되면 함께 삭제됨",
   "settingsMentorSaveButton": "말투 선택",
   "settingsMentorSectionLabel": "멘토 페르소나",
   "settingsMentorIntroQuote": "말투를 선택하세요. 아래 예시에서 각 스타일을 확인할 수 있습니다.",

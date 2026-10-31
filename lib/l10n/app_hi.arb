@@ -2304,6 +2304,12 @@
     }
   },
   "settingsMemoryFooter": "ये आपके सहेजे नोट हैं। आप यहाँ इन्हें जोड़ या हटा सकते हैं।",
+  "settingsMemoryCategoriesTitle": "मेमोरी क्या सीख सकती है",
+  "settingsMemoryCategoriesSub": "आपकी पुष्टि की गई प्रविष्टियों से सीखती है। कोई श्रेणी बंद करने पर उससे सीखा गया हट जाता है।",
+  "settingsMemoryCategoryRelationships": "रिश्ते",
+  "settingsMemoryReset": "मेमोरी रीसेट करें",
+  "settingsMemoryResetConfirm": "मेमोरी में सब कुछ भूल जाएँ? सीखे गए पैटर्न अपने-आप वापस नहीं आएँगे।",
+  "settingsMemoryDerivedMeta": "आपकी प्रविष्टियों से सीखा गया · वे प्रविष्टियाँ हटने पर हट जाएगा",
   "settingsMentorSaveButton": "शैली चुनें",
   "settingsMentorSectionLabel": "मार्गदर्शक का व्यक्तित्व",
   "settingsMentorIntroQuote": "लहजा चुनें। नीचे हर शैली के उदाहरण दिए गए हैं।",

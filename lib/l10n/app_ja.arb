@@ -2305,6 +2305,12 @@
     }
   },
   "settingsMemoryFooter": "保存したメモです。ここで追加・削除できます。",
+  "settingsMemoryCategoriesTitle": "記憶が学べること",
+  "settingsMemoryCategoriesSub": "確認済みの記録から学びます。カテゴリをオフにすると、そこから学んだ内容は削除されます。",
+  "settingsMemoryCategoryRelationships": "人間関係",
+  "settingsMemoryReset": "記憶をリセット",
+  "settingsMemoryResetConfirm": "記憶をすべて消去しますか？学んだパターンが自動で戻ることはありません。",
+  "settingsMemoryDerivedMeta": "記録から学習 · その記録を削除すると削除されます",
   "settingsMentorSaveButton": "話し方を選択",
   "settingsMentorSectionLabel": "メンターの話し方",
   "settingsMentorIntroQuote": "話し方を選びましょう。各スタイルの例を下に示しています。",

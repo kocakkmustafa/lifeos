@@ -110,8 +110,9 @@ class BrainInsightService {
       final byDay = <String, double>{};
       for (final c in cells) {
         final v = c.data['value'];
-        if (v is num)
+        if (v is num) {
           byDay[_dayKey(c.occurredAt)] = v.toDouble(); // son kazanır
+        }
       }
       seriesByKind[kind] = byDay;
     }
@@ -180,8 +181,9 @@ class BrainInsightService {
       final byDay = <String, double>{};
       for (final c in cells) {
         final v = c.data['value'];
-        if (v is num)
+        if (v is num) {
           byDay[_dayKey(c.occurredAt)] = v.toDouble(); // son kazanır
+        }
       }
       seriesByKind[kind] = byDay;
     }
@@ -261,8 +263,9 @@ class BrainInsightService {
     }
 
     insights.sort((x, y) {
-      if (x.crossesFinance != y.crossesFinance)
+      if (x.crossesFinance != y.crossesFinance) {
         return x.crossesFinance ? -1 : 1;
+      }
       return y.r.abs().compareTo(x.r.abs());
     });
     pending.sort((x, y) => y.n.compareTo(x.n));

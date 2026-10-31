@@ -2305,6 +2305,12 @@
     }
   },
   "settingsMemoryFooter": "Queste sono le note salvate. Puoi aggiungerle o rimuoverle qui.",
+  "settingsMemoryCategoriesTitle": "Cosa può imparare la memoria",
+  "settingsMemoryCategoriesSub": "Impara dalle voci che hai confermato. Disattivare una categoria elimina ciò che ne è stato appreso.",
+  "settingsMemoryCategoryRelationships": "Relazioni",
+  "settingsMemoryReset": "Reimposta memoria",
+  "settingsMemoryResetConfirm": "Dimenticare tutto? Gli schemi appresi non torneranno da soli.",
+  "settingsMemoryDerivedMeta": "Appreso dalle tue voci · eliminato se quelle voci vengono eliminate",
   "settingsMentorSaveButton": "Seleziona uno stile",
   "settingsMentorSectionLabel": "PERSONALITÀ DEL MENTORE",
   "settingsMentorIntroQuote": "Scegli un tono. Gli esempi qui sotto mostrano ogni stile.",

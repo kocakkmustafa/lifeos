@@ -5598,6 +5598,27 @@ class AppLocalizationsEn extends AppLocalizations {
       'These are your saved notes. You can add or remove them here.';
 
   @override
+  String get settingsMemoryCategoriesTitle => 'What memory may learn';
+
+  @override
+  String get settingsMemoryCategoriesSub =>
+      'Learned from your confirmed records. Turning a category off removes what was learned from it.';
+
+  @override
+  String get settingsMemoryCategoryRelationships => 'Relationships';
+
+  @override
+  String get settingsMemoryReset => 'Reset memory';
+
+  @override
+  String get settingsMemoryResetConfirm =>
+      'Forget everything memory has stored? Learned patterns won\'t come back on their own.';
+
+  @override
+  String get settingsMemoryDerivedMeta =>
+      'Learned from your records · removed if those records are deleted';
+
+  @override
   String get settingsMentorSaveButton => 'Select a style';
 
   @override

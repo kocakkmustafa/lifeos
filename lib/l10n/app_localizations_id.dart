@@ -5625,6 +5625,27 @@ class AppLocalizationsId extends AppLocalizations {
       'Ini adalah catatan tersimpan Anda. Anda dapat menambah atau menghapusnya di sini.';
 
   @override
+  String get settingsMemoryCategoriesTitle => 'Yang boleh dipelajari memori';
+
+  @override
+  String get settingsMemoryCategoriesSub =>
+      'Dipelajari dari catatan yang kamu konfirmasi. Mematikan kategori menghapus yang dipelajari darinya.';
+
+  @override
+  String get settingsMemoryCategoryRelationships => 'Hubungan';
+
+  @override
+  String get settingsMemoryReset => 'Atur ulang memori';
+
+  @override
+  String get settingsMemoryResetConfirm =>
+      'Lupakan semua isi memori? Pola yang dipelajari tidak akan kembali sendiri.';
+
+  @override
+  String get settingsMemoryDerivedMeta =>
+      'Dipelajari dari catatanmu · dihapus jika catatan itu dihapus';
+
+  @override
   String get settingsMentorSaveButton => 'Pilih gaya';
 
   @override

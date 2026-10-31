@@ -2300,6 +2300,12 @@
     }
   },
   "settingsMemoryFooter": "Bunlar kayıtlı notların. Buradan not ekleyebilir veya silebilirsin.",
+  "settingsMemoryCategoriesTitle": "Hafızanın öğrenebilecekleri",
+  "settingsMemoryCategoriesSub": "Onayladığın kayıtlardan öğrenilir. Bir kategoriyi kapatınca ondan öğrenilenler silinir.",
+  "settingsMemoryCategoryRelationships": "İlişkiler",
+  "settingsMemoryReset": "Hafızayı sıfırla",
+  "settingsMemoryResetConfirm": "Hafızadaki her şey unutulsun mu? Öğrenilmiş örüntüler kendiliğinden geri gelmez.",
+  "settingsMemoryDerivedMeta": "Kayıtlarından öğrenildi · o kayıtlar silinirse silinir",
   "settingsMentorSaveButton": "Bir stil seç",
   "settingsMentorSectionLabel": "MENTOR PERSONA",
   "settingsMentorIntroQuote": "Bir ton seç. Aşağıdaki örnekler her üslubu gösterir.",

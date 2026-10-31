@@ -2305,6 +2305,12 @@
     }
   },
   "settingsMemoryFooter": "Dies sind deine gespeicherten Notizen. Du kannst sie hier hinzufügen oder entfernen.",
+  "settingsMemoryCategoriesTitle": "Was das Gedächtnis lernen darf",
+  "settingsMemoryCategoriesSub": "Aus deinen bestätigten Einträgen gelernt. Schaltest du eine Kategorie aus, wird das daraus Gelernte gelöscht.",
+  "settingsMemoryCategoryRelationships": "Beziehungen",
+  "settingsMemoryReset": "Gedächtnis zurücksetzen",
+  "settingsMemoryResetConfirm": "Alles im Gedächtnis vergessen? Gelernte Muster kommen nicht von selbst zurück.",
+  "settingsMemoryDerivedMeta": "Aus deinen Einträgen gelernt · wird gelöscht, wenn diese Einträge gelöscht werden",
   "settingsMentorSaveButton": "Stil wählen",
   "settingsMentorSectionLabel": "MENTOR-PERSÖNLICHKEIT",
   "settingsMentorIntroQuote": "Wähle einen Ton. Die Beispiele unten zeigen die einzelnen Stile.",

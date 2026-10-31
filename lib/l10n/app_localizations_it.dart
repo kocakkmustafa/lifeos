@@ -5670,6 +5670,27 @@ class AppLocalizationsIt extends AppLocalizations {
       'Queste sono le note salvate. Puoi aggiungerle o rimuoverle qui.';
 
   @override
+  String get settingsMemoryCategoriesTitle => 'Cosa può imparare la memoria';
+
+  @override
+  String get settingsMemoryCategoriesSub =>
+      'Impara dalle voci che hai confermato. Disattivare una categoria elimina ciò che ne è stato appreso.';
+
+  @override
+  String get settingsMemoryCategoryRelationships => 'Relazioni';
+
+  @override
+  String get settingsMemoryReset => 'Reimposta memoria';
+
+  @override
+  String get settingsMemoryResetConfirm =>
+      'Dimenticare tutto? Gli schemi appresi non torneranno da soli.';
+
+  @override
+  String get settingsMemoryDerivedMeta =>
+      'Appreso dalle tue voci · eliminato se quelle voci vengono eliminate';
+
+  @override
   String get settingsMentorSaveButton => 'Seleziona uno stile';
 
   @override

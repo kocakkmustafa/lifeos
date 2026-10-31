@@ -5585,6 +5585,27 @@ class AppLocalizationsAr extends AppLocalizations {
       'هذه ملاحظاتك المحفوظة. يمكنك إضافتها أو حذفها هنا.';
 
   @override
+  String get settingsMemoryCategoriesTitle => 'ما يمكن للذاكرة أن تتعلّمه';
+
+  @override
+  String get settingsMemoryCategoriesSub =>
+      'تتعلّم من السجلات التي أكّدتها. إيقاف فئة يحذف ما تعلّمته منها.';
+
+  @override
+  String get settingsMemoryCategoryRelationships => 'العلاقات';
+
+  @override
+  String get settingsMemoryReset => 'إعادة ضبط الذاكرة';
+
+  @override
+  String get settingsMemoryResetConfirm =>
+      'هل تريد نسيان كل ما في الذاكرة؟ لن تعود الأنماط المتعلَّمة من تلقاء نفسها.';
+
+  @override
+  String get settingsMemoryDerivedMeta =>
+      'تعلّمته من سجلاتك · يُحذف إذا حُذفت تلك السجلات';
+
+  @override
   String get settingsMentorSaveButton => 'اختيار أسلوب';
 
   @override

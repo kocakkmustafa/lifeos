@@ -5591,6 +5591,27 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bunlar kayıtlı notların. Buradan not ekleyebilir veya silebilirsin.';
 
   @override
+  String get settingsMemoryCategoriesTitle => 'Hafızanın öğrenebilecekleri';
+
+  @override
+  String get settingsMemoryCategoriesSub =>
+      'Onayladığın kayıtlardan öğrenilir. Bir kategoriyi kapatınca ondan öğrenilenler silinir.';
+
+  @override
+  String get settingsMemoryCategoryRelationships => 'İlişkiler';
+
+  @override
+  String get settingsMemoryReset => 'Hafızayı sıfırla';
+
+  @override
+  String get settingsMemoryResetConfirm =>
+      'Hafızadaki her şey unutulsun mu? Öğrenilmiş örüntüler kendiliğinden geri gelmez.';
+
+  @override
+  String get settingsMemoryDerivedMeta =>
+      'Kayıtlarından öğrenildi · o kayıtlar silinirse silinir';
+
+  @override
   String get settingsMentorSaveButton => 'Bir stil seç';
 
   @override

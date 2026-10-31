@@ -16,6 +16,9 @@ import 'package:lifeos/features/brain/data/hidden_insights_store.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/correlation_candidate.dart';
 import 'package:lifeos/features/brain/domain/insight_service.dart';
+import 'package:lifeos/features/brain/domain/memory_derivation.dart';
+import 'package:lifeos/core/services/memory_category_preferences.dart';
+import 'package:lifeos/core/services/memory_facts_service.dart';
 import 'package:lifeos/features/brain/presentation/ai_report_sheet.dart';
 import 'package:lifeos/features/brain/presentation/twin.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -114,6 +117,7 @@ final brainCrossMetricInsightsProvider = FutureProvider<BrainInsightsView>((
   final scan = await BrainInsightService(
     repo,
   ).scanV2(kinds.toList(), domains: domains);
+  await _syncMentorMemory(ref, scan.insights, domains);
   return BrainInsightsView(
     insights: scan.insights,
     pending: scan.pending,
@@ -123,9 +127,60 @@ final brainCrossMetricInsightsProvider = FutureProvider<BrainInsightsView>((
   );
 });
 
+/// F3.1 — mentör hafızası içgörü taramasıyla eşitlenir: olgular onaylı
+/// kayıtlardan türetilir, kaynağı kaybolan olgu silinir. Hafıza ya da tercih
+/// okunamazsa içgörüler yine gösterilir (hafıza ikincil bir yan üründür).
+Future<void> _syncMentorMemory(
+  Ref ref,
+  List<CrossMetricInsight> insights,
+  Map<String, LifeDomain> domains,
+) async {
+  try {
+    final enabled = await ref.read(memoryCategoryPreferencesProvider.future);
+    final derived = deriveInsightFacts(
+      insights,
+      domains: domains,
+      enabledSensitive: enabled,
+      now: DateTime.now(),
+    );
+    final changed = await ref
+        .read(memoryFactsServiceProvider)
+        .syncDerived(derived);
+    if (changed > 0) await ref.read(memoryFactsProvider.notifier).refresh();
+  } catch (_) {
+    // Hafıza kutusu kapalı / tercih okunamadı: türetme atlanır.
+  }
+}
+
 // ─────────────────────────────────────────────────────────────────────────
 // Etiket + renk + cümle yardımcıları
 // ─────────────────────────────────────────────────────────────────────────
+
+/// Hafıza ekranı gibi içgörü dışı yüzeyler için: kanonik etiket ya da tür.
+String insightMetricLabel(BuildContext context, String kind) =>
+    _canonicalLabel(context, kind) ?? kind;
+
+/// Türetilmiş hafıza olgusunun yerelleştirilmiş cümlesi (içgörü cümlesiyle
+/// aynı dil; nedensellik ima etmez).
+String insightFactSentence(
+  BuildContext context, {
+  required String a,
+  required String b,
+  required int lagDays,
+  required bool positive,
+}) {
+  final l10n = AppLocalizations.of(context)!;
+  final la = insightMetricLabel(context, a);
+  final lb = insightMetricLabel(context, b);
+  if (lagDays > 0) {
+    return positive
+        ? l10n.brainInsightSentenceLaggedPositive(la, lb)
+        : l10n.brainInsightSentenceLaggedNegative(la, lb);
+  }
+  return positive
+      ? l10n.brainInsightSentencePositive(la, lb)
+      : l10n.brainInsightSentenceNegative(la, lb);
+}
 
 /// Kanonik metrik anahtarı → yerelleştirilmiş etiket. Hiçbir dil hardcoded
 /// değildir; gösterilen metin AppLocalizations üzerinden gelir.

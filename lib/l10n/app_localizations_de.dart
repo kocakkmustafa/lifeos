@@ -5648,6 +5648,27 @@ class AppLocalizationsDe extends AppLocalizations {
       'Dies sind deine gespeicherten Notizen. Du kannst sie hier hinzufügen oder entfernen.';
 
   @override
+  String get settingsMemoryCategoriesTitle => 'Was das Gedächtnis lernen darf';
+
+  @override
+  String get settingsMemoryCategoriesSub =>
+      'Aus deinen bestätigten Einträgen gelernt. Schaltest du eine Kategorie aus, wird das daraus Gelernte gelöscht.';
+
+  @override
+  String get settingsMemoryCategoryRelationships => 'Beziehungen';
+
+  @override
+  String get settingsMemoryReset => 'Gedächtnis zurücksetzen';
+
+  @override
+  String get settingsMemoryResetConfirm =>
+      'Alles im Gedächtnis vergessen? Gelernte Muster kommen nicht von selbst zurück.';
+
+  @override
+  String get settingsMemoryDerivedMeta =>
+      'Aus deinen Einträgen gelernt · wird gelöscht, wenn diese Einträge gelöscht werden';
+
+  @override
   String get settingsMentorSaveButton => 'Stil wählen';
 
   @override

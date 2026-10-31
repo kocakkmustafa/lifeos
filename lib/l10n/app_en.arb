@@ -2311,6 +2311,12 @@
     }
   },
   "settingsMemoryFooter": "These are your saved notes. You can add or remove them here.",
+  "settingsMemoryCategoriesTitle": "What memory may learn",
+  "settingsMemoryCategoriesSub": "Learned from your confirmed records. Turning a category off removes what was learned from it.",
+  "settingsMemoryCategoryRelationships": "Relationships",
+  "settingsMemoryReset": "Reset memory",
+  "settingsMemoryResetConfirm": "Forget everything memory has stored? Learned patterns won't come back on their own.",
+  "settingsMemoryDerivedMeta": "Learned from your records · removed if those records are deleted",
   "settingsMentorSaveButton": "Select a style",
   "settingsMentorSectionLabel": "MENTOR PERSONA",
   "settingsMentorIntroQuote": "Choose a tone. The examples below show each style.",

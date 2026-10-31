@@ -5456,6 +5456,26 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsMemoryFooter => '保存したメモです。ここで追加・削除できます。';
 
   @override
+  String get settingsMemoryCategoriesTitle => '記憶が学べること';
+
+  @override
+  String get settingsMemoryCategoriesSub =>
+      '確認済みの記録から学びます。カテゴリをオフにすると、そこから学んだ内容は削除されます。';
+
+  @override
+  String get settingsMemoryCategoryRelationships => '人間関係';
+
+  @override
+  String get settingsMemoryReset => '記憶をリセット';
+
+  @override
+  String get settingsMemoryResetConfirm =>
+      '記憶をすべて消去しますか？学んだパターンが自動で戻ることはありません。';
+
+  @override
+  String get settingsMemoryDerivedMeta => '記録から学習 · その記録を削除すると削除されます';
+
+  @override
   String get settingsMentorSaveButton => '話し方を選択';
 
   @override

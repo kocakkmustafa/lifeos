@@ -2305,6 +2305,12 @@
     }
   },
   "settingsMemoryFooter": "هذه ملاحظاتك المحفوظة. يمكنك إضافتها أو حذفها هنا.",
+  "settingsMemoryCategoriesTitle": "ما يمكن للذاكرة أن تتعلّمه",
+  "settingsMemoryCategoriesSub": "تتعلّم من السجلات التي أكّدتها. إيقاف فئة يحذف ما تعلّمته منها.",
+  "settingsMemoryCategoryRelationships": "العلاقات",
+  "settingsMemoryReset": "إعادة ضبط الذاكرة",
+  "settingsMemoryResetConfirm": "هل تريد نسيان كل ما في الذاكرة؟ لن تعود الأنماط المتعلَّمة من تلقاء نفسها.",
+  "settingsMemoryDerivedMeta": "تعلّمته من سجلاتك · يُحذف إذا حُذفت تلك السجلات",
   "settingsMentorSaveButton": "اختيار أسلوب",
   "settingsMentorSectionLabel": "شخصية المرشد",
   "settingsMentorIntroQuote": "اختر نبرة. توضّح الأمثلة أدناه كل أسلوب.",

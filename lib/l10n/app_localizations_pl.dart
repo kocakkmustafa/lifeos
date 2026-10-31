@@ -5632,6 +5632,27 @@ class AppLocalizationsPl extends AppLocalizations {
       'To Twoje zapisane notatki. Możesz je tutaj dodawać i usuwać.';
 
   @override
+  String get settingsMemoryCategoriesTitle => 'Czego może się uczyć pamięć';
+
+  @override
+  String get settingsMemoryCategoriesSub =>
+      'Uczy się z potwierdzonych wpisów. Wyłączenie kategorii usuwa to, czego się z niej nauczyła.';
+
+  @override
+  String get settingsMemoryCategoryRelationships => 'Relacje';
+
+  @override
+  String get settingsMemoryReset => 'Resetuj pamięć';
+
+  @override
+  String get settingsMemoryResetConfirm =>
+      'Zapomnieć wszystko? Wyuczone wzorce nie wrócą same.';
+
+  @override
+  String get settingsMemoryDerivedMeta =>
+      'Wyuczone z Twoich wpisów · usuwane, gdy te wpisy zostaną usunięte';
+
+  @override
   String get settingsMentorSaveButton => 'Wybierz styl';
 
   @override

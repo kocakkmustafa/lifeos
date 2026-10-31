@@ -2305,6 +2305,12 @@
     }
   },
   "settingsMemoryFooter": "Voici vos notes enregistrées. Vous pouvez en ajouter ou en supprimer ici.",
+  "settingsMemoryCategoriesTitle": "Ce que la mémoire peut apprendre",
+  "settingsMemoryCategoriesSub": "Appris à partir de vos entrées confirmées. Désactiver une catégorie supprime ce qui en a été appris.",
+  "settingsMemoryCategoryRelationships": "Relations",
+  "settingsMemoryReset": "Réinitialiser la mémoire",
+  "settingsMemoryResetConfirm": "Tout oublier ? Les tendances apprises ne reviendront pas d’elles-mêmes.",
+  "settingsMemoryDerivedMeta": "Appris de vos entrées · supprimé si ces entrées sont supprimées",
   "settingsMentorSaveButton": "Choisir un style",
   "settingsMentorSectionLabel": "PERSONNALITÉ DU MENTOR",
   "settingsMentorIntroQuote": "Choisissez un ton. Les exemples ci-dessous présentent chaque style.",

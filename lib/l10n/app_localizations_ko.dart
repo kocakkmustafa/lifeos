@@ -5468,6 +5468,26 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsMemoryFooter => '저장된 메모입니다. 여기에서 추가하거나 삭제할 수 있습니다.';
 
   @override
+  String get settingsMemoryCategoriesTitle => '기억이 배울 수 있는 것';
+
+  @override
+  String get settingsMemoryCategoriesSub =>
+      '확인한 기록에서 배웁니다. 카테고리를 끄면 그 카테고리에서 배운 내용이 삭제됩니다.';
+
+  @override
+  String get settingsMemoryCategoryRelationships => '관계';
+
+  @override
+  String get settingsMemoryReset => '기억 초기화';
+
+  @override
+  String get settingsMemoryResetConfirm =>
+      '기억에 저장된 모든 것을 지울까요? 학습된 패턴은 저절로 돌아오지 않습니다.';
+
+  @override
+  String get settingsMemoryDerivedMeta => '기록에서 학습됨 · 해당 기록이 삭제되면 함께 삭제됨';
+
+  @override
   String get settingsMentorSaveButton => '말투 선택';
 
   @override

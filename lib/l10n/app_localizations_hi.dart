@@ -5616,6 +5616,27 @@ class AppLocalizationsHi extends AppLocalizations {
       'ये आपके सहेजे नोट हैं। आप यहाँ इन्हें जोड़ या हटा सकते हैं।';
 
   @override
+  String get settingsMemoryCategoriesTitle => 'मेमोरी क्या सीख सकती है';
+
+  @override
+  String get settingsMemoryCategoriesSub =>
+      'आपकी पुष्टि की गई प्रविष्टियों से सीखती है। कोई श्रेणी बंद करने पर उससे सीखा गया हट जाता है।';
+
+  @override
+  String get settingsMemoryCategoryRelationships => 'रिश्ते';
+
+  @override
+  String get settingsMemoryReset => 'मेमोरी रीसेट करें';
+
+  @override
+  String get settingsMemoryResetConfirm =>
+      'मेमोरी में सब कुछ भूल जाएँ? सीखे गए पैटर्न अपने-आप वापस नहीं आएँगे।';
+
+  @override
+  String get settingsMemoryDerivedMeta =>
+      'आपकी प्रविष्टियों से सीखा गया · वे प्रविष्टियाँ हटने पर हट जाएगा';
+
+  @override
   String get settingsMentorSaveButton => 'शैली चुनें';
 
   @override

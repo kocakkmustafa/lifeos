@@ -5671,6 +5671,28 @@ class AppLocalizationsFr extends AppLocalizations {
       'Voici vos notes enregistrées. Vous pouvez en ajouter ou en supprimer ici.';
 
   @override
+  String get settingsMemoryCategoriesTitle =>
+      'Ce que la mémoire peut apprendre';
+
+  @override
+  String get settingsMemoryCategoriesSub =>
+      'Appris à partir de vos entrées confirmées. Désactiver une catégorie supprime ce qui en a été appris.';
+
+  @override
+  String get settingsMemoryCategoryRelationships => 'Relations';
+
+  @override
+  String get settingsMemoryReset => 'Réinitialiser la mémoire';
+
+  @override
+  String get settingsMemoryResetConfirm =>
+      'Tout oublier ? Les tendances apprises ne reviendront pas d’elles-mêmes.';
+
+  @override
+  String get settingsMemoryDerivedMeta =>
+      'Appris de vos entrées · supprimé si ces entrées sont supprimées';
+
+  @override
   String get settingsMentorSaveButton => 'Choisir un style';
 
   @override

@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
+import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart'
+    show insightFactSentence;
 import 'package:lifeos/features/brain/domain/memory_fact_classifier.dart';
 import 'package:lifeos/domain/ai/memory_fact.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -353,6 +356,8 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
                       ),
 
                   const SizedBox(height: 28),
+                  const _MemoryControls(),
+                  const SizedBox(height: 18),
                   Container(
                     padding: const EdgeInsets.only(top: 18),
                     decoration: BoxDecoration(
@@ -449,7 +454,15 @@ class _FactRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '"${fact.content}"',
+                  fact.isDerived && fact.sourceRefs.length == 2
+                      ? insightFactSentence(
+                          context,
+                          a: fact.sourceRefs[0],
+                          b: fact.sourceRefs[1],
+                          lagDays: fact.lagDays ?? 0,
+                          positive: fact.positive ?? true,
+                        )
+                      : '"${fact.content}"',
                   style: LifeType.aiVoice(context).copyWith(
                     fontSize: 14,
                     color: LifePalette.of(context).inkPrimary,
@@ -457,7 +470,9 @@ class _FactRow extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  _meta(context, fact),
+                  fact.isDerived
+                      ? AppLocalizations.of(context)!.settingsMemoryDerivedMeta
+                      : _meta(context, fact),
                   style: LifeType.caption(context).copyWith(fontSize: 11),
                 ),
               ],
@@ -547,6 +562,89 @@ class _EmptyState extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// F3.2 / K3 — hassas kategoriler varsayılan açık; kategori başına kapatma
+/// (kapatınca o kategorinin türetilmiş olguları hemen silinir) ve "hepsini
+/// sıfırla". Türetilmiş olgular kaynak kayıtlar silinince kendiliğinden
+/// silinir; bu metin kullanıcıya bunu söyler.
+class _MemoryControls extends ConsumerWidget {
+  const _MemoryControls();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final enabled =
+        ref.watch(memoryCategoryPreferencesProvider).value ??
+        MemoryCategoryPreferences.categories.toSet();
+    final labels = {
+      'health': l10n.settingsDomainHealth,
+      'finance': l10n.settingsDomainFinance,
+      'relationships': l10n.settingsMemoryCategoryRelationships,
+    };
+
+    Future<void> toggle(String category, bool on) async {
+      await ref
+          .read(memoryCategoryPreferencesProvider.notifier)
+          .setEnabled(category, on);
+      if (!on) {
+        await ref
+            .read(memoryFactsServiceProvider)
+            .removeDerivedWithSensitive(category);
+        await ref.read(memoryFactsProvider.notifier).refresh();
+      }
+    }
+
+    Future<void> reset() async {
+      final material = MaterialLocalizations.of(context);
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          content: Text(l10n.settingsMemoryResetConfirm),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(material.cancelButtonLabel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(l10n.settingsMemoryReset),
+            ),
+          ],
+        ),
+      );
+      if (ok != true) return;
+      await ref.read(memoryFactsServiceProvider).resetAll();
+      await ref.read(memoryFactsProvider.notifier).refresh();
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.settingsMemoryCategoriesTitle,
+          style: LifeType.sectionLabel(context),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          l10n.settingsMemoryCategoriesSub,
+          style: LifeType.caption(context).copyWith(fontSize: 12),
+        ),
+        for (final category in MemoryCategoryPreferences.categories)
+          SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero,
+            title: Text(labels[category]!),
+            value: enabled.contains(category),
+            onChanged: (on) => toggle(category, on),
+          ),
+        TextButton.icon(
+          onPressed: reset,
+          icon: const Icon(Icons.restart_alt, size: 18),
+          label: Text(l10n.settingsMemoryReset),
+        ),
+      ],
     );
   }
 }
