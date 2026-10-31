@@ -379,3 +379,21 @@ DateTime? _parseDay(Object? raw) {
   if (parsed.year != y || parsed.month != mo || parsed.day != d) return null;
   return parsed;
 }
+
+/// F1.2 — `narrative_extract` isteğinin metni. Prompt'un "disclosed local
+/// reference date" ve "disclosed currency" dediği iki satır burada yazılır;
+/// anlatı değiştirilmeden altına eklenir. Hafıza bağlamı gönderilmez (§4).
+String narrativeGatewayText({
+  required String narrative,
+  required DateTime today,
+  required String currencyCode,
+}) {
+  final d = DateTime(today.year, today.month, today.day);
+  final iso =
+      '${d.year.toString().padLeft(4, '0')}-'
+      '${d.month.toString().padLeft(2, '0')}-'
+      '${d.day.toString().padLeft(2, '0')}';
+  return 'Local reference date: $iso\n'
+      'Currency: ${currencyCode.trim().toUpperCase()}\n\n'
+      '${narrative.trim()}';
+}

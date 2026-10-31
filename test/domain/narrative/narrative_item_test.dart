@@ -6,6 +6,7 @@ import 'package:lifeos/domain/narrative/narrative_item.dart';
 
 void main() {
   final today = DateTime(2026, 10, 31);
+  _gatewayTextTests();
 
   Map<String, dynamic> item(Map<String, dynamic> overrides) => {
     'kind': 'water_ml',
@@ -225,5 +226,20 @@ void main() {
       );
       expect(narrativeItemFromCapture(entry, today), isNull);
     });
+  });
+}
+
+void _gatewayTextTests() {
+  test('F1.2: gateway metni tarih ve para birimini açıkça yazar', () {
+    final text = narrativeGatewayText(
+      narrative: '  kahve 45, 7 saat uyudum ',
+      today: DateTime(2026, 11, 1, 23, 59),
+      currencyCode: 'try',
+    );
+    expect(
+      text,
+      'Local reference date: 2026-11-01\nCurrency: TRY\n\n'
+      'kahve 45, 7 saat uyudum',
+    );
   });
 }
