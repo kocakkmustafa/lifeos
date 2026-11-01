@@ -68,7 +68,7 @@ class MainActivity : FlutterFragmentActivity() {
             val box = line.boundingBox!!
             val row = rows.lastOrNull()
             val anchor = row?.first()?.boundingBox
-            if (anchor != null &&
+            if (row != null && anchor != null &&
                 kotlin.math.abs(anchor.centerY() - box.centerY()) < minOf(anchor.height(), box.height()) / 2
             ) {
                 row.add(line)
