@@ -37,7 +37,7 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.9
-  flutter_riverpod: ^3.3.2
+  flutter_riverpod: ^3.4.3
   go_router: ^17.3.0
   freezed_annotation: ^3.1.0
   json_annotation: ^4.9.0
@@ -45,7 +45,7 @@ dependencies:
   hive_ce_flutter: ^2.5.0
   uuid: ^4.5.3
   supabase_flutter: ^2.18.3
-  flutter_secure_storage: ^10.3.1
+  flutter_secure_storage: ^11.2.0
   connectivity_plus: ^7.1.1
   http: ^1.2.0
   shared_preferences: ^2.5.4
@@ -122,8 +122,8 @@ dependencies:
   # lib/features/brain/integrations/flutter_gemma_local_ai_service.dart calls
   # the real flutter_gemma API (no longer a stub/skeleton — see that file's
   # header for details). Exact compatible minor lines keep native assets stable.
-  flutter_gemma: ^1.7.0
-  flutter_gemma_litertlm: ^1.6.1
+  flutter_gemma: ^1.11.4
+  flutter_gemma_litertlm: ^1.8.6
   # v2 L6 WP3 — import akışı: dosya seçimi (Fuelio/Daylio/Loop/genel CSV) +
   # Loop'un ZIP export'unu saf-Dart açmak için.
   file_selector: ^1.0.3
