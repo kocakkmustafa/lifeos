@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -894,7 +895,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get brainSettingsDisclaimerPlain =>
-      'Beynin bu cihazda kalır. Öneriler bilgilendirme amaçlıdır; teşhis/yatırım tavsiyesi değildir.';
+      'Beynin bu cihazda kalır; çevrimiçi AI\'a yalnız her istek için onayladığın metin gider. Öneriler bilgilendirme amaçlıdır; teşhis/yatırım tavsiyesi değildir.';
 
   @override
   String get brainSettingsDisclaimer =>
@@ -1124,7 +1125,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get brainZReportSubtitle =>
-      'Akşam birkaç cümleyle gününü anlat — beyin, yalnızca SENİN verinden, cihazında gizli kalarak öğrenir.';
+      'Akşam birkaç cümleyle gününü anlat — beyin yalnızca SENİN verinden öğrenir ve veri cihazında kalır. İşlemek için çevrimiçi AI\'ı kullanırsan yalnız onayladığın metin gönderilir.';
 
   @override
   String get brainZReportVoiceSection => '🎙 SESLİ RAPOR';
@@ -8762,7 +8763,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get healthConnectPrivacyNote =>
-      'Sağlık verileriniz cihazınızda yerel olarak saklanır ve herhangi bir bulut senkronizasyonundan önce şifrelenir. Sağlık verilerinizi asla üçüncü taraflarla paylaşmayız.';
+      'Sağlık verileriniz cihazınızda yerel olarak saklanır ve herhangi bir bulut senkronizasyonundan önce şifrelenir. Sağlık verilerinizi üçüncü taraflarla paylaşmayız. Tek istisna, kullanmayı seçerseniz çevrimiçi AI\'dır: yalnız her istek için onayladığınız metin AI sağlayıcısına gönderilir.';
 
   @override
   String get healthConnectMetricSteps => 'Adımlar';
@@ -12533,7 +12534,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get aiGatewayDescription =>
-      'Çevrimiçi AI her metin için ayrı onay kullanır. Günlük limitler ve kullanılabilirlik sunucuda belirlenir. Manuel kayıt AI olmadan çalışır. Çevrimiçi AI şu anda kullanılamıyor.';
+      'Çevrimiçi AI her metin için ayrı onay kullanır. AI sağlayıcısına yalnız onayladığın metin gönderilir; AI kullanmazsan hiçbir şey paylaşılmaz. Günlük limitler ve kullanılabilirlik sunucuda belirlenir. Manuel kayıt AI olmadan çalışır.';
+
+  @override
+  String get aiGatewayStatusAvailable => 'Çevrimiçi AI kullanılabilir.';
+
+  @override
+  String get aiGatewayStatusUnavailable =>
+      'Çevrimiçi AI şu anda kullanılamıyor.';
 
   @override
   String get aiGatewayUnavailable =>
@@ -12548,11 +12556,21 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String aiShareBody(String provider, String model, int limit) {
-    return 'Bu metin LifeOS üzerinden $provider ($model) sağlayıcısına gönderilecek. Başka kayıtlarınız, ses veya fotoğraf eklenmeyecek. Günlük sınır: $limit AI isteği. Bulut senkronizasyonu ayrı bir tercihtir. Göndermeden önce aşağıdaki metni kontrol edin.';
+    return 'Bu metin, inceleyebileceğin kayıtlara dönüştürülmek ya da sorduğun soruyu yanıtlamak için LifeOS sunucusu üzerinden $provider hizmetine (model: $model) gönderilecek. Metin, yazdığın sağlık veya başka hassas kişisel bilgiler içerebilir; Amerika Birleşik Devletleri\'ne aktarılır ve orada işlenir. Başka kayıt, ses veya fotoğraf eklenmez. LifeOS metni ve AI yanıtını sunucusunda saklamaz; Anthropic bunları kendi ticari şartlarına göre saklar. Anthropic\'in ticari şartlarına göre bunlar model eğitiminde kullanılmaz. Gönderildikten sonra metin geri alınamaz. Günlük sınır: $limit AI isteği. Aşağıdaki metni kontrol et.';
   }
 
   @override
-  String get aiShareSend => 'Bu metni gönder';
+  String get aiShareSend => 'Onaylıyorum, gönder';
+
+  @override
+  String get aiShareConsentLabel =>
+      'Bu metnin, içerebileceği sağlık bilgileri dahil, bu istek için ABD\'de Anthropic tarafından işlenmesine açıkça rıza veriyorum.';
+
+  @override
+  String get aiSharePrivacyLink => 'Gizlilik politikası';
+
+  @override
+  String get aiShareProviderAnthropic => 'Anthropic, PBC (ABD)';
 
   @override
   String get aiAnswerQuestionOnly =>

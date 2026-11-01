@@ -79,7 +79,7 @@ class AiGatewayClient {
   final Object Function() epoch;
   final bool Function() isWiping;
   final Object _owner = Object();
-  static const consentVersion = 'ai-text-v1';
+  static const consentVersion = 'ai-text-v2';
 
   AiGatewaySession _current() {
     if (!enabled || endpoint.scheme != 'https' || publishableKey.isEmpty) {

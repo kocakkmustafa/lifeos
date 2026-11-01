@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -896,7 +897,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get brainSettingsDisclaimerPlain =>
-      'Otak Anda tetap di perangkat ini. Saran bersifat informatif; bukan saran medis atau investasi.';
+      'Otak Anda tetap di perangkat ini; AI daring hanya menerima teks yang Anda setujui untuk setiap permintaan. Saran bersifat informatif; bukan saran medis atau investasi.';
 
   @override
   String get brainSettingsDisclaimer =>
@@ -1128,7 +1129,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get brainZReportSubtitle =>
-      'Pada malam hari, ceritakan hari Anda dalam beberapa kalimat — Otak belajar hanya dari data ANDA, tetap privat di perangkat Anda.';
+      'Pada malam hari, ceritakan hari Anda dalam beberapa kalimat — Otak belajar hanya dari data ANDA, yang tetap ada di perangkat Anda. Jika Anda memakai AI daring untuk memprosesnya, hanya teks yang Anda setujui yang dikirim.';
 
   @override
   String get brainZReportVoiceSection => '🎙 LAPORAN SUARA';
@@ -8827,7 +8828,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get healthConnectPrivacyNote =>
-      'Data kesehatan Anda disimpan secara lokal di perangkat Anda dan dienkripsi sebelum sinkronisasi cloud apa pun. Kami tidak pernah membagikan data kesehatan Anda kepada pihak ketiga.';
+      'Data kesehatan Anda disimpan secara lokal di perangkat Anda dan dienkripsi sebelum sinkronisasi cloud apa pun. Kami tidak membagikan data kesehatan Anda kepada pihak ketiga. Satu-satunya pengecualian adalah AI daring jika Anda memilih menggunakannya: hanya teks yang Anda setujui untuk setiap permintaan yang dikirim ke penyedia AI.';
 
   @override
   String get healthConnectMetricSteps => 'Langkah';
@@ -11142,8 +11143,7 @@ class AppLocalizationsId extends AppLocalizations {
       locale: localeName,
       other:
           'Anda memiliki $count skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
-      one:
-          'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
+      one: 'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
     );
     return '$_temp0';
   }
@@ -12637,7 +12637,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get aiGatewayDescription =>
-      'AI daring menggunakan persetujuan terpisah untuk setiap teks. Server mengendalikan batas harian dan ketersediaan. Pencatatan manual berfungsi tanpa AI. AI daring saat ini tidak tersedia.';
+      'AI daring menggunakan persetujuan terpisah untuk setiap teks. Hanya teks yang Anda setujui yang dikirim ke penyedia AI; jika Anda tidak menggunakan AI, tidak ada yang dibagikan. Server mengendalikan batas harian dan ketersediaan. Pencatatan manual berfungsi tanpa AI.';
+
+  @override
+  String get aiGatewayStatusAvailable => 'AI daring tersedia.';
+
+  @override
+  String get aiGatewayStatusUnavailable => 'AI daring saat ini tidak tersedia.';
 
   @override
   String get aiGatewayUnavailable =>
@@ -12652,11 +12658,21 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String aiShareBody(String provider, String model, int limit) {
-    return 'Teks ini akan dikirim melalui LifeOS ke $provider ($model). Tidak ada catatan tersimpan lain, audio, atau foto yang ditambahkan. Batas harian: $limit permintaan AI. Sinkronisasi cloud adalah pilihan terpisah. Tinjau teks di bawah sebelum mengirim.';
+    return 'Teks ini akan dikirim melalui server LifeOS ke $provider, model $model, untuk diubah menjadi catatan yang dapat Anda tinjau atau untuk menjawab pertanyaan Anda. Teks ini dapat berisi informasi kesehatan atau informasi pribadi sensitif lain yang Anda tulis, dan akan ditransfer ke serta diproses di Amerika Serikat. Tidak ada catatan lain, audio, atau foto yang ditambahkan. LifeOS tidak menyimpan teks maupun balasan AI di servernya; Anthropic menyimpannya sesuai ketentuan komersialnya. Menurut ketentuan komersial Anthropic, keduanya tidak digunakan untuk melatih model. Setelah dikirim, teks tidak dapat ditarik kembali. Batas harian: $limit permintaan AI. Tinjau teks di bawah.';
   }
 
   @override
-  String get aiShareSend => 'Kirim teks ini';
+  String get aiShareSend => 'Saya setuju, kirim';
+
+  @override
+  String get aiShareConsentLabel =>
+      'Saya secara tegas menyetujui teks ini, termasuk informasi kesehatan apa pun di dalamnya, diproses oleh Anthropic di AS untuk permintaan ini.';
+
+  @override
+  String get aiSharePrivacyLink => 'Kebijakan privasi';
+
+  @override
+  String get aiShareProviderAnthropic => 'Anthropic, PBC (AS)';
 
   @override
   String get aiAnswerQuestionOnly =>

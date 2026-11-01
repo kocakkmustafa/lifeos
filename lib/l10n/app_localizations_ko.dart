@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -860,7 +861,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get brainSettingsDisclaimerPlain =>
-      '브레인은 이 기기에 보관됩니다. 제안은 정보 제공용이며, 의료 또는 투자 조언이 아닙니다.';
+      '브레인은 이 기기에 보관되며, 온라인 AI는 요청마다 승인한 텍스트만 받습니다. 제안은 정보 제공용이며, 의료 또는 투자 조언이 아닙니다.';
 
   @override
   String get brainSettingsDisclaimer =>
@@ -1090,7 +1091,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get brainZReportSubtitle =>
-      '저녁에 몇 문장으로 하루를 설명하세요. 브레인은 본인의 데이터만으로 학습하며, 기기에 비공개로 보관됩니다.';
+      '저녁에 몇 문장으로 하루를 설명하세요. 브레인은 본인의 데이터만으로 학습하며, 데이터는 기기에 보관됩니다. 온라인 AI로 처리하면 승인한 텍스트만 전송됩니다.';
 
   @override
   String get brainZReportVoiceSection => '🎙 음성 보고서';
@@ -8574,7 +8575,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get healthConnectPrivacyNote =>
-      '건강 데이터는 기기에 저장되며 클라우드 동기화 전에 암호화됩니다. 건강 데이터를 제3자와 공유하지 않습니다.';
+      '건강 데이터는 기기에 저장되며 클라우드 동기화 전에 암호화됩니다. 건강 데이터를 제3자와 공유하지 않습니다. 유일한 예외는 온라인 AI를 사용하기로 선택한 경우로, 요청마다 승인한 텍스트만 AI 제공업체에 전송됩니다.';
 
   @override
   String get healthConnectMetricSteps => '걸음 수';
@@ -12255,7 +12256,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get aiGatewayDescription =>
-      '온라인 AI에는 텍스트마다 별도의 승인이 필요합니다. 일일 한도와 이용 가능 여부는 서버에서 관리합니다. 수동 기록은 AI 없이 작동합니다. 현재 온라인 AI는 이용할 수 없습니다.';
+      '온라인 AI에는 텍스트마다 별도의 승인이 필요합니다. AI 제공업체에는 승인한 텍스트만 전송되며, AI를 사용하지 않으면 아무것도 공유되지 않습니다. 일일 한도와 이용 가능 여부는 서버에서 관리합니다. 수동 기록은 AI 없이 작동합니다.';
+
+  @override
+  String get aiGatewayStatusAvailable => '온라인 AI를 이용할 수 있습니다.';
+
+  @override
+  String get aiGatewayStatusUnavailable => '현재 온라인 AI는 이용할 수 없습니다.';
 
   @override
   String get aiGatewayUnavailable =>
@@ -12270,11 +12277,21 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String aiShareBody(String provider, String model, int limit) {
-    return '이 텍스트는 LifeOS를 통해 $provider($model)에 전송됩니다. 다른 저장 기록, 음성 또는 사진은 추가되지 않습니다. 일일 한도는 AI 요청 $limit회입니다. 클라우드 동기화는 별도의 선택 사항입니다. 보내기 전에 아래 텍스트를 확인하세요.';
+    return '이 텍스트는 검토할 수 있는 기록으로 변환하거나 질문에 답하기 위해 LifeOS 서버를 거쳐 $provider(모델: $model)에 전송됩니다. 텍스트에는 직접 작성한 건강 정보나 기타 민감한 개인정보가 포함될 수 있으며, 미국으로 이전되어 그곳에서 처리됩니다. 다른 기록, 음성 또는 사진은 추가되지 않습니다. LifeOS는 텍스트와 AI 응답을 서버에 저장하지 않으며, Anthropic은 자사 상업 약관에 따라 이를 보관합니다. Anthropic의 상업 약관에 따르면 이는 모델 학습에 사용되지 않습니다. 전송된 텍스트는 되돌릴 수 없습니다. 일일 한도는 AI 요청 $limit회입니다. 아래 텍스트를 확인하세요.';
   }
 
   @override
-  String get aiShareSend => '이 텍스트 보내기';
+  String get aiShareSend => '동의하고 보내기';
+
+  @override
+  String get aiShareConsentLabel =>
+      '건강 정보를 포함하여 이 텍스트가 이번 요청을 위해 미국에서 Anthropic에 의해 처리되는 것에 명시적으로 동의합니다.';
+
+  @override
+  String get aiSharePrivacyLink => '개인정보 처리방침';
+
+  @override
+  String get aiShareProviderAnthropic => 'Anthropic, PBC(미국)';
 
   @override
   String get aiAnswerQuestionOnly => '질문만을 바탕으로 작성되었습니다. 저장된 기록은 공유되지 않았습니다.';

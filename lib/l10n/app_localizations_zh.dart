@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -840,7 +841,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get brainSettingsResetButton => '重置大脑';
 
   @override
-  String get brainSettingsDisclaimerPlain => '你的大脑数据保留在此设备上。建议仅供参考，不构成医疗或投资建议。';
+  String get brainSettingsDisclaimerPlain =>
+      '你的大脑数据保留在此设备上；在线 AI 只会收到你每次批准的文本。建议仅供参考，不构成医疗或投资建议。';
 
   @override
   String get brainSettingsDisclaimer => '大脑建议基于应用内可用的信息，仅供参考，不构成诊断或投资建议。';
@@ -1062,7 +1064,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get brainZReportTitle => '将一天的记录整理到大脑中';
 
   @override
-  String get brainZReportSubtitle => '晚上用几句话描述你的一天。大脑仅从你自己的数据中学习，信息私密地保留在设备上。';
+  String get brainZReportSubtitle =>
+      '晚上用几句话描述你的一天。大脑仅从你自己的数据中学习，数据保留在设备上。如果你使用在线 AI 处理，只会发送你批准的文本。';
 
   @override
   String get brainZReportVoiceSection => '🎙 语音报告';
@@ -8460,7 +8463,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get healthConnectPrivacyNote =>
-      '健康数据存储在设备本地，并在任何云同步前加密。我们绝不会与第三方共享你的健康数据。';
+      '健康数据存储在设备本地，并在任何云同步前加密。我们不会与第三方共享你的健康数据。唯一的例外是你选择使用在线 AI 时：每次请求只会将你批准的文本发送给 AI 提供方。';
 
   @override
   String get healthConnectMetricSteps => '步数';
@@ -12090,7 +12093,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aiGatewayDescription =>
-      '在线 AI 对每段文本单独征求批准。服务器控制每日限额和可用性。手动记录无需 AI。在线 AI 目前不可用。';
+      '在线 AI 对每段文本单独征求批准。只有你批准的文本才会发送给 AI 提供方；不使用 AI 时不会共享任何内容。服务器控制每日限额和可用性。手动记录无需 AI。';
+
+  @override
+  String get aiGatewayStatusAvailable => '在线 AI 可用。';
+
+  @override
+  String get aiGatewayStatusUnavailable => '在线 AI 目前不可用。';
 
   @override
   String get aiGatewayUnavailable => 'AI 不可用，或会话需要处理。文本已保留，你可以使用手动输入。';
@@ -12103,11 +12112,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String aiShareBody(String provider, String model, int limit) {
-    return '此文本将通过 LifeOS 发送至 $provider（$model）。不会添加其他已存储记录、音频或照片。每日限额：$limit 次 AI 请求。云同步为独立选择。发送前请检查下方文本。';
+    return '此文本将经由 LifeOS 服务器发送至 $provider（模型：$model），用于将其转换为可供你核对的记录或回答你的问题。文本可能包含你写下的健康信息或其他敏感个人信息，并将被传输至美国并在当地处理。不会添加其他记录、音频或照片。LifeOS 不会在其服务器上存储该文本或 AI 回复；Anthropic 依据其商业条款保留这些内容。根据 Anthropic 的商业条款，这些内容不会用于训练模型。文本一经发送便无法撤回。每日限额：$limit 次 AI 请求。请检查下方文本。';
   }
 
   @override
-  String get aiShareSend => '发送此文本';
+  String get aiShareSend => '我同意，发送';
+
+  @override
+  String get aiShareConsentLabel =>
+      '我明确同意 Anthropic 为本次请求在美国处理此文本，包括其中可能含有的健康信息。';
+
+  @override
+  String get aiSharePrivacyLink => '隐私政策';
+
+  @override
+  String get aiShareProviderAnthropic => 'Anthropic, PBC（美国）';
 
   @override
   String get aiAnswerQuestionOnly => '仅根据你的问题回答，未分享已保存的历史记录。';
@@ -13146,7 +13165,8 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get brainSettingsResetButton => '重置大脑';
 
   @override
-  String get brainSettingsDisclaimerPlain => '你的大脑数据保留在此设备上。建议仅供参考，不构成医疗或投资建议。';
+  String get brainSettingsDisclaimerPlain =>
+      '你的大脑数据保留在此设备上；在线 AI 只会收到你每次批准的文本。建议仅供参考，不构成医疗或投资建议。';
 
   @override
   String get brainSettingsDisclaimer => '大脑建议基于应用内可用的信息，仅供参考，不构成诊断或投资建议。';
@@ -13368,7 +13388,8 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get brainZReportTitle => '将一天的记录整理到大脑中';
 
   @override
-  String get brainZReportSubtitle => '晚上用几句话描述你的一天。大脑仅从你自己的数据中学习，信息私密地保留在设备上。';
+  String get brainZReportSubtitle =>
+      '晚上用几句话描述你的一天。大脑仅从你自己的数据中学习，数据保留在设备上。如果你使用在线 AI 处理，只会发送你批准的文本。';
 
   @override
   String get brainZReportVoiceSection => '🎙 语音报告';
@@ -20766,7 +20787,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get healthConnectPrivacyNote =>
-      '健康数据存储在设备本地，并在任何云同步前加密。我们绝不会与第三方共享你的健康数据。';
+      '健康数据存储在设备本地，并在任何云同步前加密。我们不会与第三方共享你的健康数据。唯一的例外是你选择使用在线 AI 时：每次请求只会将你批准的文本发送给 AI 提供方。';
 
   @override
   String get healthConnectMetricSteps => '步数';
@@ -24396,7 +24417,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get aiGatewayDescription =>
-      '在线 AI 对每段文本单独征求批准。服务器控制每日限额和可用性。手动记录无需 AI。在线 AI 目前不可用。';
+      '在线 AI 对每段文本单独征求批准。只有你批准的文本才会发送给 AI 提供方；不使用 AI 时不会共享任何内容。服务器控制每日限额和可用性。手动记录无需 AI。';
+
+  @override
+  String get aiGatewayStatusAvailable => '在线 AI 可用。';
+
+  @override
+  String get aiGatewayStatusUnavailable => '在线 AI 目前不可用。';
 
   @override
   String get aiGatewayUnavailable => 'AI 不可用，或会话需要处理。文本已保留，你可以使用手动输入。';
@@ -24409,11 +24436,21 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String aiShareBody(String provider, String model, int limit) {
-    return '此文本将通过 LifeOS 发送至 $provider（$model）。不会添加其他已存储记录、音频或照片。每日限额：$limit 次 AI 请求。云同步为独立选择。发送前请检查下方文本。';
+    return '此文本将经由 LifeOS 服务器发送至 $provider（模型：$model），用于将其转换为可供你核对的记录或回答你的问题。文本可能包含你写下的健康信息或其他敏感个人信息，并将被传输至美国并在当地处理。不会添加其他记录、音频或照片。LifeOS 不会在其服务器上存储该文本或 AI 回复；Anthropic 依据其商业条款保留这些内容。根据 Anthropic 的商业条款，这些内容不会用于训练模型。文本一经发送便无法撤回。每日限额：$limit 次 AI 请求。请检查下方文本。';
   }
 
   @override
-  String get aiShareSend => '发送此文本';
+  String get aiShareSend => '我同意，发送';
+
+  @override
+  String get aiShareConsentLabel =>
+      '我明确同意 Anthropic 为本次请求在美国处理此文本，包括其中可能含有的健康信息。';
+
+  @override
+  String get aiSharePrivacyLink => '隐私政策';
+
+  @override
+  String get aiShareProviderAnthropic => 'Anthropic, PBC（美国）';
 
   @override
   String get aiAnswerQuestionOnly => '仅根据你的问题回答，未分享已保存的历史记录。';

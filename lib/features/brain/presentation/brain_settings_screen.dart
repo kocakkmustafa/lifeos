@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
@@ -140,9 +141,8 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
             onPressed: () => Navigator.pop(ctx, false),
             child: Text(
               AppLocalizations.of(ctx)!.brainSettingsCancel,
-              style: LifeType.body(
-                ctx,
-              ).copyWith(color: LifePalette.of(context).inkTertiary),
+              style: LifeType.body(ctx)
+                  .copyWith(color: LifePalette.of(context).inkTertiary),
             ),
           ),
           ElevatedButton(
@@ -199,9 +199,13 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
             style: LifeType.sectionLabel(context),
           ),
           const SizedBox(height: LifeTokens.space3),
+          // Status follows the live gateway probe (server policy + provider
+          // key), not a hard-coded "unavailable" sentence.
           _InfoCard(
             icon: Icons.cloud_outlined,
-            message: AppLocalizations.of(context)!.aiGatewayDescription,
+            message:
+                '${AppLocalizations.of(context)!.aiGatewayDescription} '
+                '${watchAiAvailable(ref) ? AppLocalizations.of(context)!.aiGatewayStatusAvailable : AppLocalizations.of(context)!.aiGatewayStatusUnavailable}',
           ),
           const SizedBox(height: LifeTokens.space6),
 
@@ -220,18 +224,16 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
           SizedBox(
             width: double.infinity,
             child: LifeButton.ghost(
-              label: AppLocalizations.of(
-                context,
-              )!.brainSettingsOpenCycleTracking,
+              label: AppLocalizations.of(context)!
+                  .brainSettingsOpenCycleTracking,
               icon: Icons.favorite_border,
               onPressed: () {
                 ref.read(cycleGateOpenController.notifier).state = true;
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(
-                      AppLocalizations.of(
-                        context,
-                      )!.brainSettingsCycleCardOpened,
+                      AppLocalizations.of(context)!
+                          .brainSettingsCycleCardOpened,
                     ),
                   ),
                 );
@@ -252,9 +254,8 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
             ),
             error: (e, _) => _InfoCard(
               icon: Icons.error_outline,
-              message: AppLocalizations.of(
-                context,
-              )!.brainSettingsCellCountReadError('$e'),
+              message: AppLocalizations.of(context)!
+                  .brainSettingsCellCountReadError('$e'),
             ),
             data: (count) => _CellCountView(count: count),
           ),

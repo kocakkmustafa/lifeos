@@ -5,7 +5,7 @@ export type Task =
   | "metrics_extract"
   | "ask"
   | "narrative_extract";
-export const CONSENT_VERSION = "ai-text-v1";
+export const CONSENT_VERSION = "ai-text-v2";
 export type Caller = { userId: string; sessionId: string };
 export type Policy = {
   version: string;

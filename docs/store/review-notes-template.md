@@ -48,8 +48,11 @@ paywall are hidden. Manual entry is unaffected.
 brain) appear for signed-in users and use the company's Claude API
 (Anthropic, Claude Haiku) through the LifeOS server. After an account is created there is a 1-day trial with up to
 20 AI requests; after that, AI is for Premium subscribers only, up to 20
-requests per day. Every request first shows the exact text, provider and model
-("Share this text with AI?") and nothing is sent without "Send this text".
+requests per day. A Sandbox Premium purchase (App Review/TestFlight) counts as
+a subscription. Every request first shows the exact text, the provider
+(Anthropic, PBC, USA), model, purpose, US transfer and privacy policy link
+("Share this text with AI?"), and nothing is sent without the explicit
+"I consent, send" action.
 Saved history, audio and photos are never attached automatically, and every AI
 result is reviewed before anything is saved. Manual entry is unlimited.
 
