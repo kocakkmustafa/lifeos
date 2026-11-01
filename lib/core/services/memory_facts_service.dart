@@ -180,6 +180,85 @@ class MemoryFactsService {
     return true;
   });
 
+  /// F3.1 — türetilmiş olguları kaynağın şu anki haliyle eşitler.
+  ///
+  /// - [derived] içindeki her olgu kimliğine göre yazılır (değiştiyse).
+  /// - Kullanıcının sildiği türetilmiş olgu (soft-delete mezar taşı) geri
+  ///   getirilmez.
+  /// - Önceden türetilmiş olup artık [derived] içinde olmayan olgu KALICI
+  ///   silinir: kaynağı silinmiş, değişmiş ya da kategorisi kapatılmıştır.
+  /// Kullanıcı olgularına dokunmaz. Kutu açık değilse 0 döner.
+  Future<int> syncDerived(List<MemoryFact> derived) => _lifetime.run(() async {
+    final box = _box();
+    if (box == null || !box.isOpen) return 0;
+    var changes = 0;
+    final keep = <String>{};
+    for (final fact in derived) {
+      assert(fact.isDerived, 'syncDerived only accepts derived facts');
+      keep.add(fact.id);
+      final raw = box.get(fact.id);
+      if (raw != null) {
+        final existing = MemoryFact.fromMap(raw);
+        if (existing.deleted) continue; // kullanıcı reddetti
+        if (existing.content == fact.content &&
+            existing.sensitive == fact.sensitive) {
+          continue;
+        }
+        await box.put(
+          fact.id,
+          MemoryFact.fromMap({
+            ...fact.toMap(),
+            'addedAt': existing.addedAt,
+            'lastUsedAt': existing.lastUsedAt,
+          }).toMap(),
+        );
+      } else {
+        await box.put(fact.id, fact.toMap());
+      }
+      changes++;
+    }
+    final stale = [
+      for (final raw in box.values)
+        if (raw['derivedKey'] != null && !keep.contains(raw['id'])) raw['id'],
+    ];
+    for (final id in stale) {
+      await box.delete(id);
+      changes++;
+    }
+    return changes;
+  });
+
+  /// Bir kategori kapatılınca o kategorinin türetilmiş olguları hemen ve
+  /// kalıcı silinir (kategori kapalıyken yeniden türetilmez).
+  Future<int> removeDerivedWithSensitive(String sensitive) =>
+      _lifetime.run(() async {
+        final box = _box();
+        if (box == null || !box.isOpen) return 0;
+        final ids = [
+          for (final raw in box.values)
+            if (raw['derivedKey'] != null && raw['sensitive'] == sensitive)
+              raw['id'],
+        ];
+        for (final id in ids) {
+          await box.delete(id);
+        }
+        return ids.length;
+      });
+
+  /// "Hepsini sıfırla": bütün etkin olgular silinir. Kullanıcı olguları
+  /// mevcut soft-delete düzeniyle; türetilmiş olgular mezar taşıyla
+  /// işaretlenir ki aynı içgörü kendiliğinden geri gelmesin.
+  Future<int> resetAll() => _lifetime.run(() async {
+    final box = _box();
+    if (box == null || !box.isOpen) return 0;
+    var n = 0;
+    for (final fact in _activeFacts(box)) {
+      await box.put(fact.id, fact.copyWith(deleted: true).toMap());
+      n++;
+    }
+    return n;
+  });
+
   /// Convenience text block ready to drop into a Gemini system prompt.
   /// Returns empty string when no facts are stored — keeps the prompt clean.
   Future<String> promptContextBlock() async {

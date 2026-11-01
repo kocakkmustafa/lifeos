@@ -298,8 +298,12 @@ void main() {
           await _flush(tester);
           expect(ai.describing.isCompleted, isTrue);
         } else {
+          // The insights screen also has the offline "ask your records"
+          // field (FK2); the AI question field is the keyed one.
           await tester.enterText(
-            find.byType(TextField).first,
+            target == 'answer' || target == 'late-answer'
+                ? find.byKey(const ValueKey('brain-ask-field'))
+                : find.byType(TextField).first,
             'synthetic-private-draft',
           );
           if (target == 'answer' || target == 'late-answer') {

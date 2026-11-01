@@ -400,6 +400,74 @@ class AppLocalizationsAr extends AppLocalizations {
       'ارتباط وليس سببية — إشارة تستحق المتابعة، وليست تشخيصًا.';
 
   @override
+  String brainInsightSentenceLaggedPositive(Object a, Object b) {
+    return 'بعد يوم يكون فيه \"$a\" أعلى، يميل \"$b\" إلى الارتفاع في اليوم التالي.';
+  }
+
+  @override
+  String brainInsightSentenceLaggedNegative(Object a, Object b) {
+    return 'بعد يوم يكون فيه \"$a\" أعلى، يميل \"$b\" إلى الانخفاض في اليوم التالي.';
+  }
+
+  @override
+  String brainInsightDetailInterval(Object low, Object high) {
+    return 'نطاق 95% لمعامل r: من $low إلى $high.';
+  }
+
+  @override
+  String brainInsightDetailSplit(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return 'أيام \"$a\" الأعلى (n=$highDays): متوسط \"$b\" ‏$highMean · الأيام الأدنى (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightDetailSplitLagged(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return 'بعد أيام \"$a\" الأعلى (n=$highDays): متوسط \"$b\" في اليوم التالي $highMean · بعد الأيام الأدنى (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightPendingNote(Object a, Object b, Object days) {
+    return '\"$a\" × \"$b\": لا توجد أيام مشتركة كافية بعد — المطلوب أيضًا: $days.';
+  }
+
+  @override
+  String get appLockTitle => 'LifeOS مقفل';
+
+  @override
+  String get appLockSubtitle =>
+      'تبقى بياناتك مشفّرة على هذا الجهاز. افتح القفل للمتابعة.';
+
+  @override
+  String get appLockUnlock => 'فتح القفل';
+
+  @override
+  String get appLockReason => 'افتح قفل LifeOS لرؤية بياناتك';
+
+  @override
+  String get appLockUnavailable =>
+      'اضبط Face ID أو Touch ID أو بصمة الإصبع أو رمز مرور الجهاز لاستخدام قفل التطبيق.';
+
+  @override
+  String get appLockSettingTitle => 'قفل التطبيق';
+
+  @override
+  String get appLockSettingSub =>
+      'اطلب Face ID أو بصمة الإصبع أو رمز مرور الجهاز عند فتح LifeOS.';
+
+  @override
   String get brainStreakForgivenessNote =>
       'تفويت يوم لا يفسد العادة؛ تشير الأبحاث إلى أن تفويت مرة واحدة لا يعيدك إلى البداية. تابع من حيث توقفت.';
 
@@ -515,6 +583,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get todayCaptureHint => 'اكتب مثلًا: «قهوة 45، ماء 500، نمت 8 ساعات»';
 
   @override
+  String get todayCaptureVoiceStart => 'احكِ يومك';
+
+  @override
+  String get todayCaptureVoiceStop => 'أوقف وأدرج النص';
+
+  @override
+  String get todayCaptureVoiceUnavailable =>
+      'الإدخال الصوتي غير متاح على هذا الجهاز أو بهذه اللغة. يمكنك الكتابة بدلًا من ذلك.';
+
+  @override
   String todayCaptureSaved(Object count) {
     return 'عدد السجلات المحفوظة: $count';
   }
@@ -530,6 +608,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get captureSheetLowConfidence => 'تحقّق من هذا';
+
+  @override
+  String get captureSheetEdit => 'تصحيح القيمة';
+
+  @override
+  String get captureSheetEditInvalid => 'هذه القيمة لا تناسب نوع الإدخال هذا.';
 
   @override
   String captureSheetApply(Object count) {
@@ -5540,6 +5624,119 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settingsMemoryFooter =>
       'هذه ملاحظاتك المحفوظة. يمكنك إضافتها أو حذفها هنا.';
+
+  @override
+  String get settingsMemoryCategoriesTitle => 'ما يمكن للذاكرة أن تتعلّمه';
+
+  @override
+  String get settingsMemoryCategoriesSub =>
+      'تتعلّم من السجلات التي أكّدتها. إيقاف فئة يحذف ما تعلّمته منها.';
+
+  @override
+  String get settingsMemoryCategoryRelationships => 'العلاقات';
+
+  @override
+  String get settingsMemoryReset => 'إعادة ضبط الذاكرة';
+
+  @override
+  String get settingsMemoryResetConfirm =>
+      'هل تريد نسيان كل ما في الذاكرة؟ لن تعود الأنماط المتعلَّمة من تلقاء نفسها.';
+
+  @override
+  String get settingsMemoryDerivedMeta =>
+      'تعلّمته من سجلاتك · يُحذف إذا حُذفت تلك السجلات';
+
+  @override
+  String get mentorNoticeTitle => 'مرشدك';
+
+  @override
+  String mentorNoticeBody(String sentence, int days) {
+    return '$sentence بناءً على $days يومًا من سجلاتك.';
+  }
+
+  @override
+  String get settingsMentorNoticeTitle => 'تنبيه المرشد';
+
+  @override
+  String get settingsMentorNoticeSub =>
+      'ملاحظة قصيرة مبنية فقط على سجلاتك المؤكدة، مع مصدرها. لا يُرسل شيء إن لم يوجد ما تستند إليه.';
+
+  @override
+  String get settingsMentorNoticeDaily => 'يوميًا';
+
+  @override
+  String get settingsMentorNoticeWeekly => 'أسبوعيًا';
+
+  @override
+  String get settingsMentorNoticeOff => 'متوقف';
+
+  @override
+  String get mentorAskSectionLabel => 'اسأل سجلاتك';
+
+  @override
+  String get mentorAskHelper =>
+      'الإجابات من السجلات التي أكدتها فقط، مع المصدر أسفلها. تعمل دون اتصال.';
+
+  @override
+  String get mentorAskHint => 'مثال: كيف حال نومي؟';
+
+  @override
+  String get mentorAskButton => 'اسأل';
+
+  @override
+  String mentorAnswerMetric(
+    String label,
+    String recent,
+    int recentDays,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: المتوسط $recent في آخر 7 أيام ($recentDays أيام)، و$baseline في الثلاثين يومًا السابقة ($baselineDays أيام).';
+  }
+
+  @override
+  String mentorAnswerMetricRecentOnly(
+    String label,
+    String recent,
+    int recentDays,
+  ) {
+    return '$label: المتوسط $recent في آخر 7 أيام ($recentDays أيام)؛ لا توجد بيانات سابقة للمقارنة.';
+  }
+
+  @override
+  String mentorAnswerMetricBaselineOnly(
+    String label,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: لا سجلات في آخر 7 أيام؛ المتوسط $baseline في الثلاثين يومًا السابقة ($baselineDays أيام).';
+  }
+
+  @override
+  String mentorAnswerMetricStale(String label) {
+    return '$label: لا سجلات في آخر 37 يومًا.';
+  }
+
+  @override
+  String mentorAnswerSource(int days) {
+    return 'المصدر: $days يومًا من سجلاتك. النمط ليس سببًا.';
+  }
+
+  @override
+  String mentorAnswerNotUnderstood(String list) {
+    return 'لم أستطع ربط السؤال بسجلاتك. لديك سجلات في: $list.';
+  }
+
+  @override
+  String get mentorAnswerNoRecords => 'لا توجد سجلات بعد للإجابة.';
+
+  @override
+  String memoryAddedLine(String sentence) {
+    return 'أُضيف إلى الذاكرة: $sentence';
+  }
+
+  @override
+  String get memoryAddedUndo => 'تراجع';
 
   @override
   String get settingsMentorSaveButton => 'اختيار أسلوب';
@@ -12602,4 +12799,41 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get healthCardioFactorSmoking => 'التدخين الحالي';
+
+  @override
+  String get receiptScanAction => 'مسح إيصال';
+
+  @override
+  String get receiptScanRationaleTitle => 'مسح إيصال';
+
+  @override
+  String get receiptScanRationaleBody =>
+      'تُفتح الكاميرا لهذا المسح فقط. يُقرأ الإيصال على جهازك؛ ولا تُحفظ الصورة ولا تُرسل إلى أي مكان. يُعرض عليك المبلغ والتاريخ واسم المتجر الذي يُعثر عليه لتأكيده.';
+
+  @override
+  String get receiptScanContinue => 'متابعة';
+
+  @override
+  String get receiptScanCancel => 'إلغاء';
+
+  @override
+  String get receiptScanUnavailable =>
+      'مسح الإيصالات غير متاح الآن. يمكنك كتابة المبلغ بدلًا من ذلك.';
+
+  @override
+  String get receiptScanNoTotal =>
+      'لم يُعثر على إجمالي في هذا الإيصال. حاول مرة أخرى مع ظهور الإيصال كاملًا، أو اكتب المبلغ.';
+
+  @override
+  String get receiptScanFallbackLabel => 'إيصال';
+
+  @override
+  String receiptScanSheetDated(String date) {
+    return 'تاريخ الإيصال: $date. قُرئت الصورة على جهازك ولم تُحفظ.';
+  }
+
+  @override
+  String receiptScanSheetUndated(String date) {
+    return 'لا يوجد تاريخ واضح على الإيصال، لذا سيُحفظ الإدخال بتاريخ $date. قُرئت الصورة على جهازك ولم تُحفظ.';
+  }
 }

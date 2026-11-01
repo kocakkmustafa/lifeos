@@ -9,6 +9,7 @@ const _keys = {
   'NSSpeechRecognitionUsageDescription',
   'NSHealthShareUsageDescription',
   'NSHealthUpdateUsageDescription',
+  'NSFaceIDUsageDescription',
 };
 
 void main() {

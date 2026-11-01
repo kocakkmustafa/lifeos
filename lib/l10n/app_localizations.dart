@@ -795,6 +795,98 @@ abstract class AppLocalizations {
   /// **'Correlation, not causation — a signal worth watching, not a diagnosis.'**
   String get brainInsightNotCausation;
 
+  /// Insight sentence for a next-day (lag 1) positive association. Never implies causation.
+  ///
+  /// In en, this message translates to:
+  /// **'After a day with higher \"{a}\", \"{b}\" tends to be higher the next day.'**
+  String brainInsightSentenceLaggedPositive(Object a, Object b);
+
+  /// Insight sentence for a next-day (lag 1) negative association. Never implies causation.
+  ///
+  /// In en, this message translates to:
+  /// **'After a day with higher \"{a}\", \"{b}\" tends to be lower the next day.'**
+  String brainInsightSentenceLaggedNegative(Object a, Object b);
+
+  /// 95% confidence interval for the correlation coefficient (Fisher z).
+  ///
+  /// In en, this message translates to:
+  /// **'95% range for r: {low} to {high}.'**
+  String brainInsightDetailInterval(Object low, Object high);
+
+  /// Plain-language median split: average of b on higher-a days vs lower-a days, with day counts.
+  ///
+  /// In en, this message translates to:
+  /// **'Higher \"{a}\" days (n={highDays}): \"{b}\" averaged {highMean} · lower days (n={lowDays}): {lowMean}.'**
+  String brainInsightDetailSplit(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  );
+
+  /// Median split for a next-day pattern: previous-day a vs next-day b.
+  ///
+  /// In en, this message translates to:
+  /// **'After higher \"{a}\" days (n={highDays}): next-day \"{b}\" averaged {highMean} · after lower days (n={lowDays}): {lowMean}.'**
+  String brainInsightDetailSplitLagged(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  );
+
+  /// Honest insufficient-data note: how many more shared days a candidate pair needs. No insight is claimed.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{a}\" × \"{b}\": not enough shared days yet — more needed: {days}.'**
+  String brainInsightPendingNote(Object a, Object b, Object days);
+
+  /// No description provided for @appLockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'LifeOS is locked'**
+  String get appLockTitle;
+
+  /// No description provided for @appLockSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data stays encrypted on this device. Unlock to continue.'**
+  String get appLockSubtitle;
+
+  /// No description provided for @appLockUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get appLockUnlock;
+
+  /// Shown by the OS biometric/passcode prompt when unlocking the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock LifeOS to see your data'**
+  String get appLockReason;
+
+  /// No description provided for @appLockUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up Face ID, Touch ID, fingerprint or a device passcode to use App lock.'**
+  String get appLockUnavailable;
+
+  /// No description provided for @appLockSettingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock'**
+  String get appLockSettingTitle;
+
+  /// No description provided for @appLockSettingSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for Face ID, fingerprint or your device passcode when LifeOS opens.'**
+  String get appLockSettingSub;
+
   /// No description provided for @brainStreakForgivenessNote.
   ///
   /// In en, this message translates to:
@@ -999,6 +1091,24 @@ abstract class AppLocalizations {
   /// **'Type it: \"coffee 45, water 500, slept 8 hours\"'**
   String get todayCaptureHint;
 
+  /// No description provided for @todayCaptureVoiceStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak your day'**
+  String get todayCaptureVoiceStart;
+
+  /// No description provided for @todayCaptureVoiceStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop and insert the text'**
+  String get todayCaptureVoiceStop;
+
+  /// No description provided for @todayCaptureVoiceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice input isn\'t available on this device or language. You can type instead.'**
+  String get todayCaptureVoiceUnavailable;
+
   /// No description provided for @todayCaptureSaved.
   ///
   /// In en, this message translates to:
@@ -1028,6 +1138,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'check this'**
   String get captureSheetLowConfidence;
+
+  /// No description provided for @captureSheetEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix value'**
+  String get captureSheetEdit;
+
+  /// No description provided for @captureSheetEditInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This value doesn\'t fit this entry type.'**
+  String get captureSheetEditInvalid;
 
   /// No description provided for @captureSheetApply.
   ///
@@ -10212,6 +10334,176 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'These are your saved notes. You can add or remove them here.'**
   String get settingsMemoryFooter;
+
+  /// No description provided for @settingsMemoryCategoriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What memory may learn'**
+  String get settingsMemoryCategoriesTitle;
+
+  /// No description provided for @settingsMemoryCategoriesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Learned from your confirmed records. Turning a category off removes what was learned from it.'**
+  String get settingsMemoryCategoriesSub;
+
+  /// No description provided for @settingsMemoryCategoryRelationships.
+  ///
+  /// In en, this message translates to:
+  /// **'Relationships'**
+  String get settingsMemoryCategoryRelationships;
+
+  /// No description provided for @settingsMemoryReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset memory'**
+  String get settingsMemoryReset;
+
+  /// No description provided for @settingsMemoryResetConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget everything memory has stored? Learned patterns won\'t come back on their own.'**
+  String get settingsMemoryResetConfirm;
+
+  /// No description provided for @settingsMemoryDerivedMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'Learned from your records · removed if those records are deleted'**
+  String get settingsMemoryDerivedMeta;
+
+  /// No description provided for @mentorNoticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your mentor'**
+  String get mentorNoticeTitle;
+
+  /// No description provided for @mentorNoticeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{sentence} Based on {days} days of your records.'**
+  String mentorNoticeBody(String sentence, int days);
+
+  /// No description provided for @settingsMentorNoticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mentor notice'**
+  String get settingsMentorNoticeTitle;
+
+  /// No description provided for @settingsMentorNoticeSub.
+  ///
+  /// In en, this message translates to:
+  /// **'A short note built only from your confirmed records, with its source. Nothing is sent when there is nothing to base it on.'**
+  String get settingsMentorNoticeSub;
+
+  /// No description provided for @settingsMentorNoticeDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get settingsMentorNoticeDaily;
+
+  /// No description provided for @settingsMentorNoticeWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get settingsMentorNoticeWeekly;
+
+  /// No description provided for @settingsMentorNoticeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get settingsMentorNoticeOff;
+
+  /// No description provided for @mentorAskSectionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'ASK YOUR RECORDS'**
+  String get mentorAskSectionLabel;
+
+  /// No description provided for @mentorAskHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers come only from records you confirmed, with the source below. Works offline.'**
+  String get mentorAskHelper;
+
+  /// No description provided for @mentorAskHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. how is my sleep going?'**
+  String get mentorAskHint;
+
+  /// No description provided for @mentorAskButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask'**
+  String get mentorAskButton;
+
+  /// No description provided for @mentorAnswerMetric.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {recent} on average over the last 7 days ({recentDays} days), {baseline} over the 30 days before ({baselineDays} days).'**
+  String mentorAnswerMetric(
+    String label,
+    String recent,
+    int recentDays,
+    String baseline,
+    int baselineDays,
+  );
+
+  /// No description provided for @mentorAnswerMetricRecentOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {recent} on average over the last 7 days ({recentDays} days); nothing earlier to compare.'**
+  String mentorAnswerMetricRecentOnly(
+    String label,
+    String recent,
+    int recentDays,
+  );
+
+  /// No description provided for @mentorAnswerMetricBaselineOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: no entries in the last 7 days; {baseline} on average over the 30 days before ({baselineDays} days).'**
+  String mentorAnswerMetricBaselineOnly(
+    String label,
+    String baseline,
+    int baselineDays,
+  );
+
+  /// No description provided for @mentorAnswerMetricStale.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: no entries in the last 37 days.'**
+  String mentorAnswerMetricStale(String label);
+
+  /// No description provided for @mentorAnswerSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: {days} days of your records. A pattern is not a cause.'**
+  String mentorAnswerSource(int days);
+
+  /// No description provided for @mentorAnswerNotUnderstood.
+  ///
+  /// In en, this message translates to:
+  /// **'I couldn\'t link this question to your records. You have records for: {list}.'**
+  String mentorAnswerNotUnderstood(String list);
+
+  /// No description provided for @mentorAnswerNoRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no records yet to answer from.'**
+  String get mentorAnswerNoRecords;
+
+  /// No description provided for @memoryAddedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to memory: {sentence}'**
+  String memoryAddedLine(String sentence);
+
+  /// No description provided for @memoryAddedUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get memoryAddedUndo;
 
   /// No description provided for @settingsMentorSaveButton.
   ///
@@ -22484,6 +22776,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Current smoking'**
   String get healthCardioFactorSmoking;
+
+  /// FK6 receipt scan (on-device OCR, image not kept).
+  ///
+  /// In en, this message translates to:
+  /// **'Scan receipt'**
+  String get receiptScanAction;
+
+  /// FK6 receipt scan (on-device OCR, image not kept).
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a receipt'**
+  String get receiptScanRationaleTitle;
+
+  /// FK6 receipt scan (on-device OCR, image not kept).
+  ///
+  /// In en, this message translates to:
+  /// **'The camera opens only for this scan. The receipt is read on your device; the image is not saved or sent anywhere. The amount, date and merchant it finds are shown for your confirmation.'**
+  String get receiptScanRationaleBody;
+
+  /// FK6 receipt scan (on-device OCR, image not kept).
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get receiptScanContinue;
+
+  /// FK6 receipt scan (on-device OCR, image not kept).
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get receiptScanCancel;
+
+  /// FK6 receipt scan (on-device OCR, image not kept).
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt scanning isn\'t available right now. You can type the amount instead.'**
+  String get receiptScanUnavailable;
+
+  /// FK6 receipt scan (on-device OCR, image not kept).
+  ///
+  /// In en, this message translates to:
+  /// **'No total found on this receipt. Try again with the whole receipt in view, or type the amount.'**
+  String get receiptScanNoTotal;
+
+  /// FK6 receipt scan (on-device OCR, image not kept).
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get receiptScanFallbackLabel;
+
+  /// FK6 receipt scan (on-device OCR, image not kept).
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt date: {date}. The image was read on your device and not kept.'**
+  String receiptScanSheetDated(String date);
+
+  /// FK6 receipt scan (on-device OCR, image not kept).
+  ///
+  /// In en, this message translates to:
+  /// **'No clear date on the receipt, so it will be saved to {date}. The image was read on your device and not kept.'**
+  String receiptScanSheetUndated(String date);
 }
 
 class _AppLocalizationsDelegate

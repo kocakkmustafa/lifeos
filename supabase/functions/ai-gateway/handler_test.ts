@@ -779,3 +779,64 @@ Deno.test("trial admission passes through; exhausted trial is entitlement_requir
   const limited = await createAiGateway(daily.deps)(daily.request());
   assert(limited.status === 429 && daily.state.calls === 0);
 });
+Deno.test("narrative items are schema-checked before output disclosure", async () => {
+  const money = {
+    domain: "finance",
+    kind: "expense",
+    value: 45,
+    unit: "money",
+    date: "2026-11-01",
+    confidence: 0.9,
+    span: "kahve 45",
+  };
+  const note = {
+    domain: "relationships",
+    kind: "relationship_note",
+    text: "Ayşe aradı",
+    date: "2026-11-01",
+    confidence: 0.8,
+    span: "Ayşe aradı",
+  };
+  for (
+    const [result, expected] of [
+      [{ items: [money, note] }, 200],
+      [{ items: [], question: "Kahve mi, 45 TL mi?" }, 200],
+      [{ items: [{ ...money, kind: "rent" }] }, 409],
+      [{ items: [{ ...money, domain: "health" }] }, 409],
+      [{ items: [{ ...money, value: 0 }] }, 409],
+      [{ items: [{ ...money, unit: "TRY" }] }, 409],
+      [{ items: [{ ...money, date: "2026-02-30" }] }, 409],
+      [{ items: [{ ...money, confidence: 1.2 }] }, 409],
+      [{ items: [{ ...money, span: " " }] }, 409],
+      [{ items: [{ ...money, source: "aiInferred" }] }, 409],
+      [{
+        items: [{
+          ...money,
+          kind: "mood_score",
+          domain: "mood",
+          unit: "score5",
+          value: 3.5,
+        }],
+      }, 409],
+      [{ items: [{ ...note, text: "" }] }, 409],
+      [{ items: [{ ...note, value: 1 }] }, 409],
+      [{ items: [], question: "" }, 409],
+      [{ items: [], extra: true }, 409],
+      [{ actions: [] }, 409],
+    ] as const
+  ) {
+    const f = fixture();
+    f.provider.complete = async () => ({
+      result,
+      inputTokens: 20,
+      outputTokens: 10,
+    });
+    const res = await createAiGateway(f.deps)(
+      f.request({ task: "narrative_extract" }),
+    );
+    assert(
+      res.status === expected,
+      `${JSON.stringify(result)} → ${res.status}`,
+    );
+  }
+});

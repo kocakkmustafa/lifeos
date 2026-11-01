@@ -406,6 +406,74 @@ class AppLocalizationsHi extends AppLocalizations {
       'यह सहसंबंध है, कारण का प्रमाण नहीं — ध्यान देने योग्य संकेत है, निदान नहीं।';
 
   @override
+  String brainInsightSentenceLaggedPositive(Object a, Object b) {
+    return 'जिस दिन \"$a\" ज़्यादा हो, उसके अगले दिन \"$b\" अक्सर ज़्यादा रहता है।';
+  }
+
+  @override
+  String brainInsightSentenceLaggedNegative(Object a, Object b) {
+    return 'जिस दिन \"$a\" ज़्यादा हो, उसके अगले दिन \"$b\" अक्सर कम रहता है।';
+  }
+
+  @override
+  String brainInsightDetailInterval(Object low, Object high) {
+    return 'r के लिए 95% दायरा: $low से $high।';
+  }
+
+  @override
+  String brainInsightDetailSplit(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return '\"$a\" ज़्यादा वाले दिन (n=$highDays): \"$b\" का औसत $highMean · कम वाले दिन (n=$lowDays): $lowMean।';
+  }
+
+  @override
+  String brainInsightDetailSplitLagged(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return '\"$a\" ज़्यादा वाले दिनों के बाद (n=$highDays): अगले दिन \"$b\" का औसत $highMean · कम वाले दिनों के बाद (n=$lowDays): $lowMean।';
+  }
+
+  @override
+  String brainInsightPendingNote(Object a, Object b, Object days) {
+    return '\"$a\" × \"$b\": अभी पर्याप्त साझा दिन नहीं — और चाहिए: $days।';
+  }
+
+  @override
+  String get appLockTitle => 'LifeOS लॉक है';
+
+  @override
+  String get appLockSubtitle =>
+      'आपका डेटा इस डिवाइस पर एन्क्रिप्टेड रहता है। जारी रखने के लिए अनलॉक करें।';
+
+  @override
+  String get appLockUnlock => 'अनलॉक करें';
+
+  @override
+  String get appLockReason => 'अपना डेटा देखने के लिए LifeOS अनलॉक करें';
+
+  @override
+  String get appLockUnavailable =>
+      'ऐप लॉक इस्तेमाल करने के लिए Face ID, Touch ID, फ़िंगरप्रिंट या डिवाइस पासकोड सेट करें।';
+
+  @override
+  String get appLockSettingTitle => 'ऐप लॉक';
+
+  @override
+  String get appLockSettingSub =>
+      'LifeOS खुलते समय Face ID, फ़िंगरप्रिंट या डिवाइस पासकोड माँगें।';
+
+  @override
   String get brainStreakForgivenessNote =>
       'एक दिन छूटने से आदत नहीं टूटती — शोध के अनुसार एक बार चूकना आपको पीछे नहीं धकेलता। जहाँ रुके थे, वहीं से आगे बढ़ें।';
 
@@ -524,6 +592,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get todayCaptureHint => 'लिखें: “कॉफ़ी 45, पानी 500, 8 घंटे सोया”';
 
   @override
+  String get todayCaptureVoiceStart => 'अपना दिन बताइए';
+
+  @override
+  String get todayCaptureVoiceStop => 'रोकें और टेक्स्ट जोड़ें';
+
+  @override
+  String get todayCaptureVoiceUnavailable =>
+      'इस डिवाइस या भाषा में वॉइस इनपुट उपलब्ध नहीं है। आप टाइप कर सकते हैं।';
+
+  @override
   String todayCaptureSaved(Object count) {
     return '$count प्रविष्टियाँ सहेजी गईं';
   }
@@ -539,6 +617,13 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get captureSheetLowConfidence => 'इसे जाँचें';
+
+  @override
+  String get captureSheetEdit => 'मान सुधारें';
+
+  @override
+  String get captureSheetEditInvalid =>
+      'यह मान इस प्रविष्टि प्रकार के लिए सही नहीं है।';
 
   @override
   String captureSheetApply(Object count) {
@@ -5571,6 +5656,119 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get settingsMemoryFooter =>
       'ये आपके सहेजे नोट हैं। आप यहाँ इन्हें जोड़ या हटा सकते हैं।';
+
+  @override
+  String get settingsMemoryCategoriesTitle => 'मेमोरी क्या सीख सकती है';
+
+  @override
+  String get settingsMemoryCategoriesSub =>
+      'आपकी पुष्टि की गई प्रविष्टियों से सीखती है। कोई श्रेणी बंद करने पर उससे सीखा गया हट जाता है।';
+
+  @override
+  String get settingsMemoryCategoryRelationships => 'रिश्ते';
+
+  @override
+  String get settingsMemoryReset => 'मेमोरी रीसेट करें';
+
+  @override
+  String get settingsMemoryResetConfirm =>
+      'मेमोरी में सब कुछ भूल जाएँ? सीखे गए पैटर्न अपने-आप वापस नहीं आएँगे।';
+
+  @override
+  String get settingsMemoryDerivedMeta =>
+      'आपकी प्रविष्टियों से सीखा गया · वे प्रविष्टियाँ हटने पर हट जाएगा';
+
+  @override
+  String get mentorNoticeTitle => 'आपका मेंटर';
+
+  @override
+  String mentorNoticeBody(String sentence, int days) {
+    return '$sentence आपके $days दिनों के रिकॉर्ड पर आधारित।';
+  }
+
+  @override
+  String get settingsMentorNoticeTitle => 'मेंटर सूचना';
+
+  @override
+  String get settingsMentorNoticeSub =>
+      'सिर्फ़ आपके पुष्टि किए गए रिकॉर्ड से बना छोटा नोट, स्रोत के साथ। आधार न हो तो कुछ नहीं भेजा जाता।';
+
+  @override
+  String get settingsMentorNoticeDaily => 'रोज़';
+
+  @override
+  String get settingsMentorNoticeWeekly => 'साप्ताहिक';
+
+  @override
+  String get settingsMentorNoticeOff => 'बंद';
+
+  @override
+  String get mentorAskSectionLabel => 'अपने रिकॉर्ड से पूछें';
+
+  @override
+  String get mentorAskHelper =>
+      'जवाब सिर्फ़ आपके पुष्टि किए गए रिकॉर्ड से, नीचे स्रोत के साथ। ऑफ़लाइन चलता है।';
+
+  @override
+  String get mentorAskHint => 'जैसे: मेरी नींद कैसी चल रही है?';
+
+  @override
+  String get mentorAskButton => 'पूछें';
+
+  @override
+  String mentorAnswerMetric(
+    String label,
+    String recent,
+    int recentDays,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: पिछले 7 दिनों में औसत $recent ($recentDays दिन), उससे पहले के 30 दिनों में $baseline ($baselineDays दिन)।';
+  }
+
+  @override
+  String mentorAnswerMetricRecentOnly(
+    String label,
+    String recent,
+    int recentDays,
+  ) {
+    return '$label: पिछले 7 दिनों में औसत $recent ($recentDays दिन); तुलना के लिए पहले का डेटा नहीं।';
+  }
+
+  @override
+  String mentorAnswerMetricBaselineOnly(
+    String label,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: पिछले 7 दिनों में कोई रिकॉर्ड नहीं; उससे पहले के 30 दिनों में औसत $baseline ($baselineDays दिन)।';
+  }
+
+  @override
+  String mentorAnswerMetricStale(String label) {
+    return '$label: पिछले 37 दिनों में कोई रिकॉर्ड नहीं।';
+  }
+
+  @override
+  String mentorAnswerSource(int days) {
+    return 'स्रोत: आपके $days दिनों के रिकॉर्ड। पैटर्न कारण नहीं है।';
+  }
+
+  @override
+  String mentorAnswerNotUnderstood(String list) {
+    return 'यह सवाल आपके रिकॉर्ड से नहीं जुड़ पाया। आपके रिकॉर्ड इनमें हैं: $list।';
+  }
+
+  @override
+  String get mentorAnswerNoRecords => 'जवाब देने के लिए अभी कोई रिकॉर्ड नहीं।';
+
+  @override
+  String memoryAddedLine(String sentence) {
+    return 'मेमोरी में जोड़ा गया: $sentence';
+  }
+
+  @override
+  String get memoryAddedUndo => 'पूर्ववत करें';
 
   @override
   String get settingsMentorSaveButton => 'शैली चुनें';
@@ -12624,4 +12822,41 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get healthCardioFactorSmoking => 'वर्तमान धूम्रपान';
+
+  @override
+  String get receiptScanAction => 'रसीद स्कैन करें';
+
+  @override
+  String get receiptScanRationaleTitle => 'रसीद स्कैन करें';
+
+  @override
+  String get receiptScanRationaleBody =>
+      'कैमरा सिर्फ़ इसी स्कैन के लिए खुलता है। रसीद आपके डिवाइस पर ही पढ़ी जाती है; तस्वीर न सेव होती है, न कहीं भेजी जाती है। मिली हुई राशि, तारीख और दुकान का नाम आपकी पुष्टि के लिए दिखाए जाते हैं।';
+
+  @override
+  String get receiptScanContinue => 'जारी रखें';
+
+  @override
+  String get receiptScanCancel => 'रद्द करें';
+
+  @override
+  String get receiptScanUnavailable =>
+      'रसीद स्कैन अभी उपलब्ध नहीं है। आप राशि टाइप कर सकते हैं।';
+
+  @override
+  String get receiptScanNoTotal =>
+      'इस रसीद पर कुल राशि नहीं मिली। पूरी रसीद फ़्रेम में रखकर फिर से कोशिश करें, या राशि टाइप करें।';
+
+  @override
+  String get receiptScanFallbackLabel => 'रसीद';
+
+  @override
+  String receiptScanSheetDated(String date) {
+    return 'रसीद की तारीख: $date। तस्वीर आपके डिवाइस पर पढ़ी गई और रखी नहीं गई।';
+  }
+
+  @override
+  String receiptScanSheetUndated(String date) {
+    return 'रसीद पर साफ़ तारीख नहीं है, इसलिए प्रविष्टि $date को सेव होगी। तस्वीर आपके डिवाइस पर पढ़ी गई और रखी नहीं गई।';
+  }
 }

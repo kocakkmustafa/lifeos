@@ -382,6 +382,72 @@ class AppLocalizationsKo extends AppLocalizations {
       '인과관계가 아닌 상관관계입니다. 살펴볼 만한 신호이며 진단은 아닙니다.';
 
   @override
+  String brainInsightSentenceLaggedPositive(Object a, Object b) {
+    return '\"$a\"이(가) 높았던 다음 날에는 \"$b\"도 높은 경향이 있습니다.';
+  }
+
+  @override
+  String brainInsightSentenceLaggedNegative(Object a, Object b) {
+    return '\"$a\"이(가) 높았던 다음 날에는 \"$b\"이(가) 낮은 경향이 있습니다.';
+  }
+
+  @override
+  String brainInsightDetailInterval(Object low, Object high) {
+    return 'r의 95% 범위: $low ~ $high.';
+  }
+
+  @override
+  String brainInsightDetailSplit(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return '\"$a\"이(가) 높은 날(n=$highDays): \"$b\" 평균 $highMean · 낮은 날(n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightDetailSplitLagged(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return '\"$a\"이(가) 높은 날의 다음 날(n=$highDays): \"$b\" 평균 $highMean · 낮은 날의 다음 날(n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightPendingNote(Object a, Object b, Object days) {
+    return '\"$a\" × \"$b\": 아직 공통 기록일이 부족합니다 — 더 필요한 일수: $days.';
+  }
+
+  @override
+  String get appLockTitle => 'LifeOS가 잠겨 있습니다';
+
+  @override
+  String get appLockSubtitle => '데이터는 이 기기에 암호화된 상태로 유지됩니다. 계속하려면 잠금을 해제하세요.';
+
+  @override
+  String get appLockUnlock => '잠금 해제';
+
+  @override
+  String get appLockReason => '데이터를 보려면 LifeOS 잠금을 해제하세요';
+
+  @override
+  String get appLockUnavailable =>
+      '앱 잠금을 사용하려면 Face ID, Touch ID, 지문 또는 기기 암호를 설정하세요.';
+
+  @override
+  String get appLockSettingTitle => '앱 잠금';
+
+  @override
+  String get appLockSettingSub => 'LifeOS를 열 때 Face ID, 지문 또는 기기 암호를 요청합니다.';
+
+  @override
   String get brainStreakForgivenessNote =>
       '하루를 건너뛰어도 습관이 무너지지는 않아요. 연구에 따르면 한 번 빠지는 것이 그동안의 노력을 되돌리지는 않습니다. 멈춘 곳에서 다시 시작하세요.';
 
@@ -496,6 +562,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get todayCaptureHint => '입력해 보세요: ‘커피 45, 물 500, 8시간 수면’';
 
   @override
+  String get todayCaptureVoiceStart => '하루를 말해 보세요';
+
+  @override
+  String get todayCaptureVoiceStop => '중지하고 텍스트 넣기';
+
+  @override
+  String get todayCaptureVoiceUnavailable =>
+      '이 기기나 언어에서는 음성 입력을 사용할 수 없습니다. 직접 입력할 수 있습니다.';
+
+  @override
   String todayCaptureSaved(Object count) {
     return '기록 $count개를 저장했습니다';
   }
@@ -511,6 +587,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get captureSheetLowConfidence => '확인해 주세요';
+
+  @override
+  String get captureSheetEdit => '값 수정';
+
+  @override
+  String get captureSheetEditInvalid => '이 값은 이 기록 유형에 맞지 않습니다.';
 
   @override
   String captureSheetApply(Object count) {
@@ -5423,6 +5505,117 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsMemoryFooter => '저장된 메모입니다. 여기에서 추가하거나 삭제할 수 있습니다.';
+
+  @override
+  String get settingsMemoryCategoriesTitle => '기억이 배울 수 있는 것';
+
+  @override
+  String get settingsMemoryCategoriesSub =>
+      '확인한 기록에서 배웁니다. 카테고리를 끄면 그 카테고리에서 배운 내용이 삭제됩니다.';
+
+  @override
+  String get settingsMemoryCategoryRelationships => '관계';
+
+  @override
+  String get settingsMemoryReset => '기억 초기화';
+
+  @override
+  String get settingsMemoryResetConfirm =>
+      '기억에 저장된 모든 것을 지울까요? 학습된 패턴은 저절로 돌아오지 않습니다.';
+
+  @override
+  String get settingsMemoryDerivedMeta => '기록에서 학습됨 · 해당 기록이 삭제되면 함께 삭제됨';
+
+  @override
+  String get mentorNoticeTitle => '나의 멘토';
+
+  @override
+  String mentorNoticeBody(String sentence, int days) {
+    return '$sentence $days일간의 기록을 바탕으로 했어요.';
+  }
+
+  @override
+  String get settingsMentorNoticeTitle => '멘토 알림';
+
+  @override
+  String get settingsMentorNoticeSub =>
+      '확인한 기록만으로 만든 짧은 메모예요. 출처를 함께 보여 주며, 근거가 없으면 보내지 않아요.';
+
+  @override
+  String get settingsMentorNoticeDaily => '매일';
+
+  @override
+  String get settingsMentorNoticeWeekly => '매주';
+
+  @override
+  String get settingsMentorNoticeOff => '끄기';
+
+  @override
+  String get mentorAskSectionLabel => '기록에 묻기';
+
+  @override
+  String get mentorAskHelper => '답은 확인한 기록에서만 만들고 아래에 출처를 보여 줘요. 오프라인에서도 돼요.';
+
+  @override
+  String get mentorAskHint => '예: 요즘 수면은 어때?';
+
+  @override
+  String get mentorAskButton => '묻기';
+
+  @override
+  String mentorAnswerMetric(
+    String label,
+    String recent,
+    int recentDays,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: 최근 7일 평균 $recent ($recentDays일), 그 전 30일 $baseline ($baselineDays일).';
+  }
+
+  @override
+  String mentorAnswerMetricRecentOnly(
+    String label,
+    String recent,
+    int recentDays,
+  ) {
+    return '$label: 최근 7일 평균 $recent ($recentDays일); 비교할 이전 기록이 없어요.';
+  }
+
+  @override
+  String mentorAnswerMetricBaselineOnly(
+    String label,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: 최근 7일 기록 없음; 그 전 30일 평균 $baseline ($baselineDays일).';
+  }
+
+  @override
+  String mentorAnswerMetricStale(String label) {
+    return '$label: 최근 37일 동안 기록이 없어요.';
+  }
+
+  @override
+  String mentorAnswerSource(int days) {
+    return '출처: $days일간의 기록. 패턴은 원인이 아니에요.';
+  }
+
+  @override
+  String mentorAnswerNotUnderstood(String list) {
+    return '이 질문을 기록과 연결하지 못했어요. 기록이 있는 항목: $list.';
+  }
+
+  @override
+  String get mentorAnswerNoRecords => '아직 답할 기록이 없어요.';
+
+  @override
+  String memoryAddedLine(String sentence) {
+    return '기억에 추가됨: $sentence';
+  }
+
+  @override
+  String get memoryAddedUndo => '실행 취소';
 
   @override
   String get settingsMentorSaveButton => '말투 선택';
@@ -12264,4 +12457,41 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get healthCardioFactorSmoking => '현재 흡연';
+
+  @override
+  String get receiptScanAction => '영수증 스캔';
+
+  @override
+  String get receiptScanRationaleTitle => '영수증 스캔';
+
+  @override
+  String get receiptScanRationaleBody =>
+      '카메라는 이번 스캔에만 열립니다. 영수증은 기기에서 읽히며, 이미지는 저장되거나 어디에도 전송되지 않습니다. 찾은 금액, 날짜, 상호는 확인을 위해 표시됩니다.';
+
+  @override
+  String get receiptScanContinue => '계속';
+
+  @override
+  String get receiptScanCancel => '취소';
+
+  @override
+  String get receiptScanUnavailable =>
+      '지금은 영수증 스캔을 사용할 수 없습니다. 금액을 직접 입력할 수 있습니다.';
+
+  @override
+  String get receiptScanNoTotal =>
+      '이 영수증에서 합계를 찾지 못했습니다. 영수증 전체가 보이도록 다시 시도하거나 금액을 입력하세요.';
+
+  @override
+  String get receiptScanFallbackLabel => '영수증';
+
+  @override
+  String receiptScanSheetDated(String date) {
+    return '영수증 날짜: $date. 이미지는 기기에서 읽혔으며 보관되지 않았습니다.';
+  }
+
+  @override
+  String receiptScanSheetUndated(String date) {
+    return '영수증에 날짜가 분명하지 않아 $date 기록으로 저장됩니다. 이미지는 기기에서 읽혔으며 보관되지 않았습니다.';
+  }
 }

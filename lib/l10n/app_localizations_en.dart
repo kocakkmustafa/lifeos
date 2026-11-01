@@ -405,6 +405,74 @@ class AppLocalizationsEn extends AppLocalizations {
       'Correlation, not causation — a signal worth watching, not a diagnosis.';
 
   @override
+  String brainInsightSentenceLaggedPositive(Object a, Object b) {
+    return 'After a day with higher \"$a\", \"$b\" tends to be higher the next day.';
+  }
+
+  @override
+  String brainInsightSentenceLaggedNegative(Object a, Object b) {
+    return 'After a day with higher \"$a\", \"$b\" tends to be lower the next day.';
+  }
+
+  @override
+  String brainInsightDetailInterval(Object low, Object high) {
+    return '95% range for r: $low to $high.';
+  }
+
+  @override
+  String brainInsightDetailSplit(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return 'Higher \"$a\" days (n=$highDays): \"$b\" averaged $highMean · lower days (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightDetailSplitLagged(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return 'After higher \"$a\" days (n=$highDays): next-day \"$b\" averaged $highMean · after lower days (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightPendingNote(Object a, Object b, Object days) {
+    return '\"$a\" × \"$b\": not enough shared days yet — more needed: $days.';
+  }
+
+  @override
+  String get appLockTitle => 'LifeOS is locked';
+
+  @override
+  String get appLockSubtitle =>
+      'Your data stays encrypted on this device. Unlock to continue.';
+
+  @override
+  String get appLockUnlock => 'Unlock';
+
+  @override
+  String get appLockReason => 'Unlock LifeOS to see your data';
+
+  @override
+  String get appLockUnavailable =>
+      'Set up Face ID, Touch ID, fingerprint or a device passcode to use App lock.';
+
+  @override
+  String get appLockSettingTitle => 'App lock';
+
+  @override
+  String get appLockSettingSub =>
+      'Ask for Face ID, fingerprint or your device passcode when LifeOS opens.';
+
+  @override
   String get brainStreakForgivenessNote =>
       'Missing a day doesn\'t break a habit — research shows a single skip doesn\'t set you back. Pick up where you left off.';
 
@@ -523,6 +591,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Type it: \"coffee 45, water 500, slept 8 hours\"';
 
   @override
+  String get todayCaptureVoiceStart => 'Speak your day';
+
+  @override
+  String get todayCaptureVoiceStop => 'Stop and insert the text';
+
+  @override
+  String get todayCaptureVoiceUnavailable =>
+      'Voice input isn\'t available on this device or language. You can type instead.';
+
+  @override
   String todayCaptureSaved(Object count) {
     return '$count entries saved';
   }
@@ -538,6 +616,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get captureSheetLowConfidence => 'check this';
+
+  @override
+  String get captureSheetEdit => 'Fix value';
+
+  @override
+  String get captureSheetEditInvalid =>
+      'This value doesn\'t fit this entry type.';
 
   @override
   String captureSheetApply(Object count) {
@@ -5553,6 +5638,120 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsMemoryFooter =>
       'These are your saved notes. You can add or remove them here.';
+
+  @override
+  String get settingsMemoryCategoriesTitle => 'What memory may learn';
+
+  @override
+  String get settingsMemoryCategoriesSub =>
+      'Learned from your confirmed records. Turning a category off removes what was learned from it.';
+
+  @override
+  String get settingsMemoryCategoryRelationships => 'Relationships';
+
+  @override
+  String get settingsMemoryReset => 'Reset memory';
+
+  @override
+  String get settingsMemoryResetConfirm =>
+      'Forget everything memory has stored? Learned patterns won\'t come back on their own.';
+
+  @override
+  String get settingsMemoryDerivedMeta =>
+      'Learned from your records · removed if those records are deleted';
+
+  @override
+  String get mentorNoticeTitle => 'Your mentor';
+
+  @override
+  String mentorNoticeBody(String sentence, int days) {
+    return '$sentence Based on $days days of your records.';
+  }
+
+  @override
+  String get settingsMentorNoticeTitle => 'Mentor notice';
+
+  @override
+  String get settingsMentorNoticeSub =>
+      'A short note built only from your confirmed records, with its source. Nothing is sent when there is nothing to base it on.';
+
+  @override
+  String get settingsMentorNoticeDaily => 'Daily';
+
+  @override
+  String get settingsMentorNoticeWeekly => 'Weekly';
+
+  @override
+  String get settingsMentorNoticeOff => 'Off';
+
+  @override
+  String get mentorAskSectionLabel => 'ASK YOUR RECORDS';
+
+  @override
+  String get mentorAskHelper =>
+      'Answers come only from records you confirmed, with the source below. Works offline.';
+
+  @override
+  String get mentorAskHint => 'e.g. how is my sleep going?';
+
+  @override
+  String get mentorAskButton => 'Ask';
+
+  @override
+  String mentorAnswerMetric(
+    String label,
+    String recent,
+    int recentDays,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: $recent on average over the last 7 days ($recentDays days), $baseline over the 30 days before ($baselineDays days).';
+  }
+
+  @override
+  String mentorAnswerMetricRecentOnly(
+    String label,
+    String recent,
+    int recentDays,
+  ) {
+    return '$label: $recent on average over the last 7 days ($recentDays days); nothing earlier to compare.';
+  }
+
+  @override
+  String mentorAnswerMetricBaselineOnly(
+    String label,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: no entries in the last 7 days; $baseline on average over the 30 days before ($baselineDays days).';
+  }
+
+  @override
+  String mentorAnswerMetricStale(String label) {
+    return '$label: no entries in the last 37 days.';
+  }
+
+  @override
+  String mentorAnswerSource(int days) {
+    return 'Source: $days days of your records. A pattern is not a cause.';
+  }
+
+  @override
+  String mentorAnswerNotUnderstood(String list) {
+    return 'I couldn\'t link this question to your records. You have records for: $list.';
+  }
+
+  @override
+  String get mentorAnswerNoRecords =>
+      'There are no records yet to answer from.';
+
+  @override
+  String memoryAddedLine(String sentence) {
+    return 'Added to memory: $sentence';
+  }
+
+  @override
+  String get memoryAddedUndo => 'Undo';
 
   @override
   String get settingsMentorSaveButton => 'Select a style';
@@ -12581,4 +12780,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get healthCardioFactorSmoking => 'Current smoking';
+
+  @override
+  String get receiptScanAction => 'Scan receipt';
+
+  @override
+  String get receiptScanRationaleTitle => 'Scan a receipt';
+
+  @override
+  String get receiptScanRationaleBody =>
+      'The camera opens only for this scan. The receipt is read on your device; the image is not saved or sent anywhere. The amount, date and merchant it finds are shown for your confirmation.';
+
+  @override
+  String get receiptScanContinue => 'Continue';
+
+  @override
+  String get receiptScanCancel => 'Cancel';
+
+  @override
+  String get receiptScanUnavailable =>
+      'Receipt scanning isn\'t available right now. You can type the amount instead.';
+
+  @override
+  String get receiptScanNoTotal =>
+      'No total found on this receipt. Try again with the whole receipt in view, or type the amount.';
+
+  @override
+  String get receiptScanFallbackLabel => 'Receipt';
+
+  @override
+  String receiptScanSheetDated(String date) {
+    return 'Receipt date: $date. The image was read on your device and not kept.';
+  }
+
+  @override
+  String receiptScanSheetUndated(String date) {
+    return 'No clear date on the receipt, so it will be saved to $date. The image was read on your device and not kept.';
+  }
 }

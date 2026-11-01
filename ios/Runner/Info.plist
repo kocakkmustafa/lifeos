@@ -66,8 +66,10 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSFaceIDUsageDescription</key>
+	<string>LifeOS uses Face ID only to unlock the app when App lock is on. Your face data never leaves Apple's secure hardware.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>LifeOS uses the camera to analyze meal photos and attach images to your journal entries. This permission is optional.</string>
+	<string>LifeOS uses the camera only when you ask: to scan a receipt (read on your device, never saved or uploaded) or to add a meal photo to your journal. This permission is optional.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>LifeOS uses the microphone for voice journaling and the evening Z-Report. Speech recognition may use services provided by your device and operating system. This permission is optional.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

@@ -409,6 +409,74 @@ class AppLocalizationsEs extends AppLocalizations {
       'Correlación, no causalidad: una señal que vale la pena observar, no un diagnóstico.';
 
   @override
+  String brainInsightSentenceLaggedPositive(Object a, Object b) {
+    return 'Tras un día con \"$a\" más alto, \"$b\" tiende a ser más alto al día siguiente.';
+  }
+
+  @override
+  String brainInsightSentenceLaggedNegative(Object a, Object b) {
+    return 'Tras un día con \"$a\" más alto, \"$b\" tiende a ser más bajo al día siguiente.';
+  }
+
+  @override
+  String brainInsightDetailInterval(Object low, Object high) {
+    return 'Rango del 95 % para r: de $low a $high.';
+  }
+
+  @override
+  String brainInsightDetailSplit(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return 'Días con \"$a\" más alto (n=$highDays): \"$b\" promedió $highMean · días más bajos (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightDetailSplitLagged(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return 'Tras días con \"$a\" más alto (n=$highDays): \"$b\" al día siguiente promedió $highMean · tras días más bajos (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightPendingNote(Object a, Object b, Object days) {
+    return '\"$a\" × \"$b\": aún no hay suficientes días en común — faltan: $days.';
+  }
+
+  @override
+  String get appLockTitle => 'LifeOS está bloqueada';
+
+  @override
+  String get appLockSubtitle =>
+      'Tus datos siguen cifrados en este dispositivo. Desbloquea para continuar.';
+
+  @override
+  String get appLockUnlock => 'Desbloquear';
+
+  @override
+  String get appLockReason => 'Desbloquea LifeOS para ver tus datos';
+
+  @override
+  String get appLockUnavailable =>
+      'Configura Face ID, Touch ID, huella o un código del dispositivo para usar el bloqueo de la app.';
+
+  @override
+  String get appLockSettingTitle => 'Bloqueo de la app';
+
+  @override
+  String get appLockSettingSub =>
+      'Pedir Face ID, huella o el código del dispositivo al abrir LifeOS.';
+
+  @override
   String get brainStreakForgivenessNote =>
       'Omitir un día no rompe un hábito: la investigación indica que saltarse una sola vez no anula el avance. Retoma donde te quedaste.';
 
@@ -527,6 +595,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get todayCaptureHint => 'Escribe: “café 45, agua 500, dormí 8 horas”';
 
   @override
+  String get todayCaptureVoiceStart => 'Cuenta tu día';
+
+  @override
+  String get todayCaptureVoiceStop => 'Detener e insertar el texto';
+
+  @override
+  String get todayCaptureVoiceUnavailable =>
+      'La entrada de voz no está disponible en este dispositivo o idioma. Puedes escribir en su lugar.';
+
+  @override
   String todayCaptureSaved(Object count) {
     return '$count registros guardados';
   }
@@ -542,6 +620,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get captureSheetLowConfidence => 'revisa esto';
+
+  @override
+  String get captureSheetEdit => 'Corregir valor';
+
+  @override
+  String get captureSheetEditInvalid =>
+      'Este valor no corresponde a este tipo de registro.';
 
   @override
   String captureSheetApply(Object count) {
@@ -5611,6 +5696,120 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settingsMemoryFooter =>
       'Estas son tus notas guardadas. Puedes agregarlas o eliminarlas aquí.';
+
+  @override
+  String get settingsMemoryCategoriesTitle =>
+      'Lo que la memoria puede aprender';
+
+  @override
+  String get settingsMemoryCategoriesSub =>
+      'Se aprende de tus registros confirmados. Al desactivar una categoría se borra lo aprendido de ella.';
+
+  @override
+  String get settingsMemoryCategoryRelationships => 'Relaciones';
+
+  @override
+  String get settingsMemoryReset => 'Restablecer memoria';
+
+  @override
+  String get settingsMemoryResetConfirm =>
+      '¿Olvidar todo lo guardado? Los patrones aprendidos no volverán por sí solos.';
+
+  @override
+  String get settingsMemoryDerivedMeta =>
+      'Aprendido de tus registros · se borra si se borran esos registros';
+
+  @override
+  String get mentorNoticeTitle => 'Tu mentor';
+
+  @override
+  String mentorNoticeBody(String sentence, int days) {
+    return '$sentence Basado en $days días de tus registros.';
+  }
+
+  @override
+  String get settingsMentorNoticeTitle => 'Aviso del mentor';
+
+  @override
+  String get settingsMentorNoticeSub =>
+      'Una nota breve hecha solo con tus registros confirmados, con su fuente. Si no hay en qué basarla, no se envía.';
+
+  @override
+  String get settingsMentorNoticeDaily => 'Diario';
+
+  @override
+  String get settingsMentorNoticeWeekly => 'Semanal';
+
+  @override
+  String get settingsMentorNoticeOff => 'Desactivado';
+
+  @override
+  String get mentorAskSectionLabel => 'PREGUNTA A TUS REGISTROS';
+
+  @override
+  String get mentorAskHelper =>
+      'Las respuestas salen solo de registros que confirmaste, con la fuente debajo. Funciona sin conexión.';
+
+  @override
+  String get mentorAskHint => 'p. ej., ¿cómo va mi sueño?';
+
+  @override
+  String get mentorAskButton => 'Preguntar';
+
+  @override
+  String mentorAnswerMetric(
+    String label,
+    String recent,
+    int recentDays,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: media de $recent en los últimos 7 días ($recentDays días), $baseline en los 30 días anteriores ($baselineDays días).';
+  }
+
+  @override
+  String mentorAnswerMetricRecentOnly(
+    String label,
+    String recent,
+    int recentDays,
+  ) {
+    return '$label: media de $recent en los últimos 7 días ($recentDays días); no hay datos anteriores para comparar.';
+  }
+
+  @override
+  String mentorAnswerMetricBaselineOnly(
+    String label,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: sin registros en los últimos 7 días; media de $baseline en los 30 días anteriores ($baselineDays días).';
+  }
+
+  @override
+  String mentorAnswerMetricStale(String label) {
+    return '$label: sin registros en los últimos 37 días.';
+  }
+
+  @override
+  String mentorAnswerSource(int days) {
+    return 'Fuente: $days días de tus registros. Un patrón no es una causa.';
+  }
+
+  @override
+  String mentorAnswerNotUnderstood(String list) {
+    return 'No pude vincular esta pregunta con tus registros. Tienes registros de: $list.';
+  }
+
+  @override
+  String get mentorAnswerNoRecords => 'Aún no hay registros para responder.';
+
+  @override
+  String memoryAddedLine(String sentence) {
+    return 'Añadido a la memoria: $sentence';
+  }
+
+  @override
+  String get memoryAddedUndo => 'Deshacer';
 
   @override
   String get settingsMentorSaveButton => 'Selecciona un estilo';
@@ -12710,6 +12909,43 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get healthCardioFactorSmoking => 'Tabaquismo actual';
+
+  @override
+  String get receiptScanAction => 'Escanear recibo';
+
+  @override
+  String get receiptScanRationaleTitle => 'Escanear un recibo';
+
+  @override
+  String get receiptScanRationaleBody =>
+      'La cámara se abre solo para este escaneo. El recibo se lee en tu dispositivo; la imagen no se guarda ni se envía a ningún lugar. El importe, la fecha y el comercio que encuentre se muestran para que los confirmes.';
+
+  @override
+  String get receiptScanContinue => 'Continuar';
+
+  @override
+  String get receiptScanCancel => 'Cancelar';
+
+  @override
+  String get receiptScanUnavailable =>
+      'El escaneo de recibos no está disponible ahora. Puedes escribir el importe.';
+
+  @override
+  String get receiptScanNoTotal =>
+      'No se encontró un total en este recibo. Inténtalo de nuevo con el recibo completo a la vista o escribe el importe.';
+
+  @override
+  String get receiptScanFallbackLabel => 'Recibo';
+
+  @override
+  String receiptScanSheetDated(String date) {
+    return 'Fecha del recibo: $date. La imagen se leyó en tu dispositivo y no se guardó.';
+  }
+
+  @override
+  String receiptScanSheetUndated(String date) {
+    return 'El recibo no tiene una fecha clara; se guardará el $date. La imagen se leyó en tu dispositivo y no se guardó.';
+  }
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -13116,6 +13352,74 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
       'Correlación, no causalidad: una señal que vale la pena observar, no un diagnóstico.';
 
   @override
+  String brainInsightSentenceLaggedPositive(Object a, Object b) {
+    return 'Tras un día con \"$a\" más alto, \"$b\" tiende a ser más alto al día siguiente.';
+  }
+
+  @override
+  String brainInsightSentenceLaggedNegative(Object a, Object b) {
+    return 'Tras un día con \"$a\" más alto, \"$b\" tiende a ser más bajo al día siguiente.';
+  }
+
+  @override
+  String brainInsightDetailInterval(Object low, Object high) {
+    return 'Rango del 95 % para r: de $low a $high.';
+  }
+
+  @override
+  String brainInsightDetailSplit(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return 'Días con \"$a\" más alto (n=$highDays): \"$b\" promedió $highMean · días más bajos (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightDetailSplitLagged(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return 'Tras días con \"$a\" más alto (n=$highDays): \"$b\" al día siguiente promedió $highMean · tras días más bajos (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightPendingNote(Object a, Object b, Object days) {
+    return '\"$a\" × \"$b\": aún no hay suficientes días en común — faltan: $days.';
+  }
+
+  @override
+  String get appLockTitle => 'LifeOS está bloqueada';
+
+  @override
+  String get appLockSubtitle =>
+      'Tus datos siguen cifrados en este dispositivo. Desbloquea para continuar.';
+
+  @override
+  String get appLockUnlock => 'Desbloquear';
+
+  @override
+  String get appLockReason => 'Desbloquea LifeOS para ver tus datos';
+
+  @override
+  String get appLockUnavailable =>
+      'Configura Face ID, Touch ID, huella o un código del dispositivo para usar el bloqueo de la app.';
+
+  @override
+  String get appLockSettingTitle => 'Bloqueo de la app';
+
+  @override
+  String get appLockSettingSub =>
+      'Pedir Face ID, huella o el código del dispositivo al abrir LifeOS.';
+
+  @override
   String get brainStreakForgivenessNote =>
       'Omitir un día no rompe un hábito: la investigación indica que saltarse una sola vez no anula el avance. Retoma donde te quedaste.';
 
@@ -13234,6 +13538,16 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get todayCaptureHint => 'Escribe: “café 45, agua 500, dormí 8 horas”';
 
   @override
+  String get todayCaptureVoiceStart => 'Cuenta tu día';
+
+  @override
+  String get todayCaptureVoiceStop => 'Detener e insertar el texto';
+
+  @override
+  String get todayCaptureVoiceUnavailable =>
+      'La entrada de voz no está disponible en este dispositivo o idioma. Puedes escribir en su lugar.';
+
+  @override
   String todayCaptureSaved(Object count) {
     return '$count registros guardados';
   }
@@ -13249,6 +13563,13 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get captureSheetLowConfidence => 'revisa esto';
+
+  @override
+  String get captureSheetEdit => 'Corregir valor';
+
+  @override
+  String get captureSheetEditInvalid =>
+      'Este valor no corresponde a este tipo de registro.';
 
   @override
   String captureSheetApply(Object count) {
@@ -18318,6 +18639,120 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get settingsMemoryFooter =>
       'Estas son tus notas guardadas. Puedes agregarlas o eliminarlas aquí.';
+
+  @override
+  String get settingsMemoryCategoriesTitle =>
+      'Lo que la memoria puede aprender';
+
+  @override
+  String get settingsMemoryCategoriesSub =>
+      'Se aprende de tus registros confirmados. Al desactivar una categoría se borra lo aprendido de ella.';
+
+  @override
+  String get settingsMemoryCategoryRelationships => 'Relaciones';
+
+  @override
+  String get settingsMemoryReset => 'Restablecer memoria';
+
+  @override
+  String get settingsMemoryResetConfirm =>
+      '¿Olvidar todo lo guardado? Los patrones aprendidos no volverán por sí solos.';
+
+  @override
+  String get settingsMemoryDerivedMeta =>
+      'Aprendido de tus registros · se borra si se borran esos registros';
+
+  @override
+  String get mentorNoticeTitle => 'Tu mentor';
+
+  @override
+  String mentorNoticeBody(String sentence, int days) {
+    return '$sentence Basado en $days días de tus registros.';
+  }
+
+  @override
+  String get settingsMentorNoticeTitle => 'Aviso del mentor';
+
+  @override
+  String get settingsMentorNoticeSub =>
+      'Una nota breve hecha solo con tus registros confirmados, con su fuente. Si no hay en qué basarla, no se envía.';
+
+  @override
+  String get settingsMentorNoticeDaily => 'Diario';
+
+  @override
+  String get settingsMentorNoticeWeekly => 'Semanal';
+
+  @override
+  String get settingsMentorNoticeOff => 'Desactivado';
+
+  @override
+  String get mentorAskSectionLabel => 'PREGUNTA A TUS REGISTROS';
+
+  @override
+  String get mentorAskHelper =>
+      'Las respuestas salen solo de registros que confirmaste, con la fuente debajo. Funciona sin conexión.';
+
+  @override
+  String get mentorAskHint => 'p. ej., ¿cómo va mi sueño?';
+
+  @override
+  String get mentorAskButton => 'Preguntar';
+
+  @override
+  String mentorAnswerMetric(
+    String label,
+    String recent,
+    int recentDays,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: media de $recent en los últimos 7 días ($recentDays días), $baseline en los 30 días anteriores ($baselineDays días).';
+  }
+
+  @override
+  String mentorAnswerMetricRecentOnly(
+    String label,
+    String recent,
+    int recentDays,
+  ) {
+    return '$label: media de $recent en los últimos 7 días ($recentDays días); no hay datos anteriores para comparar.';
+  }
+
+  @override
+  String mentorAnswerMetricBaselineOnly(
+    String label,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: sin registros en los últimos 7 días; media de $baseline en los 30 días anteriores ($baselineDays días).';
+  }
+
+  @override
+  String mentorAnswerMetricStale(String label) {
+    return '$label: sin registros en los últimos 37 días.';
+  }
+
+  @override
+  String mentorAnswerSource(int days) {
+    return 'Fuente: $days días de tus registros. Un patrón no es una causa.';
+  }
+
+  @override
+  String mentorAnswerNotUnderstood(String list) {
+    return 'No pude vincular esta pregunta con tus registros. Tienes registros de: $list.';
+  }
+
+  @override
+  String get mentorAnswerNoRecords => 'Aún no hay registros para responder.';
+
+  @override
+  String memoryAddedLine(String sentence) {
+    return 'Añadido a la memoria: $sentence';
+  }
+
+  @override
+  String get memoryAddedUndo => 'Deshacer';
 
   @override
   String get settingsMentorSaveButton => 'Selecciona un estilo';
@@ -25417,4 +25852,41 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get healthCardioFactorSmoking => 'Tabaquismo actual';
+
+  @override
+  String get receiptScanAction => 'Escanear recibo';
+
+  @override
+  String get receiptScanRationaleTitle => 'Escanear un recibo';
+
+  @override
+  String get receiptScanRationaleBody =>
+      'La cámara se abre solo para este escaneo. El recibo se lee en tu dispositivo; la imagen no se guarda ni se envía a ningún lugar. El importe, la fecha y el comercio que encuentre se muestran para que los confirmes.';
+
+  @override
+  String get receiptScanContinue => 'Continuar';
+
+  @override
+  String get receiptScanCancel => 'Cancelar';
+
+  @override
+  String get receiptScanUnavailable =>
+      'El escaneo de recibos no está disponible ahora. Puedes escribir el importe.';
+
+  @override
+  String get receiptScanNoTotal =>
+      'No se encontró un total en este recibo. Inténtalo de nuevo con el recibo completo a la vista o escribe el importe.';
+
+  @override
+  String get receiptScanFallbackLabel => 'Recibo';
+
+  @override
+  String receiptScanSheetDated(String date) {
+    return 'Fecha del recibo: $date. La imagen se leyó en tu dispositivo y no se guardó.';
+  }
+
+  @override
+  String receiptScanSheetUndated(String date) {
+    return 'El recibo no tiene una fecha clara; se guardará el $date. La imagen se leyó en tu dispositivo y no se guardó.';
+  }
 }

@@ -25,6 +25,8 @@ import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/shared/design/aurora_glass.dart';
 import 'package:lifeos/features/settings/appearance_preferences.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
+import 'package:lifeos/app/di/app_lock_providers.dart';
+import 'package:lifeos/core/security/app_lock.dart';
 
 /// `/settings` — Claude Design V2.
 ///
@@ -323,6 +325,7 @@ class SettingsScreen extends ConsumerWidget {
             sub: l10n.settingsRowYourDataSub,
             onTap: () => context.push('/settings/your-data'),
           ),
+const _AppLockRow(),
           _Row(
             title: l10n.settingsRowPrivacyTitle,
             sub: l10n.settingsRowPrivacySub,
@@ -720,6 +723,96 @@ class SettingsScreen extends ConsumerWidget {
     } catch (_) {
       showFailure();
     }
+  }
+}
+
+/// F5.1 — uygulama kilidi anahtarı. Açmak da kapatmak da başarılı bir sistem
+/// doğrulaması ister; cihazda doğrulama yoksa anahtar devre dışı görünür.
+class _AppLockRow extends ConsumerStatefulWidget {
+  const _AppLockRow();
+
+  @override
+  ConsumerState<_AppLockRow> createState() => _AppLockRowState();
+}
+
+class _AppLockRowState extends ConsumerState<_AppLockRow> {
+  bool? _available;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    ref.read(appLockAuthenticatorProvider).canAuthenticate().then((ok) {
+      if (mounted) setState(() => _available = ok);
+    });
+  }
+
+  Future<void> _toggle(bool next) async {
+    if (_busy) return;
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+    try {
+      final outcome = await ref
+          .read(appLockAuthenticatorProvider)
+          .authenticate(l10n.appLockReason);
+      if (outcome == AppLockOutcome.unavailable) {
+        // Cihazda doğrulama kalmadıysa kapı zaten açık kalır; kapatmaya
+        // izin ver ki ayar takılı kalmasın. Açmaya izin verme.
+        if (!next) {
+          await ref.read(appLockEnabledProvider.notifier).setEnabled(false);
+        } else {
+          messenger.showSnackBar(
+            SnackBar(content: Text(l10n.appLockUnavailable)),
+          );
+        }
+        if (mounted) setState(() => _available = false);
+        return;
+      }
+      if (outcome != AppLockOutcome.success) return;
+      await ref.read(appLockEnabledProvider.notifier).setEnabled(next);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final enabled = ref.watch(appLockEnabledProvider).value ?? false;
+    final available = _available ?? false;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: LifeGlass(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.appLockSettingTitle,
+                    style: LifeType.h2(context).copyWith(fontSize: 15),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    available || enabled
+                        ? l10n.appLockSettingSub
+                        : l10n.appLockUnavailable,
+                    style: LifeType.caption(context).copyWith(fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+            Switch.adaptive(
+              value: enabled,
+              onChanged: (_busy || !(available || enabled)) ? null : _toggle,
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

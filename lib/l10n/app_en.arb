@@ -196,6 +196,73 @@
     }
   },
   "brainInsightNotCausation": "Correlation, not causation — a signal worth watching, not a diagnosis.",
+  "brainInsightSentenceLaggedPositive": "After a day with higher \"{a}\", \"{b}\" tends to be higher the next day.",
+  "@brainInsightSentenceLaggedPositive": {
+    "description": "Insight sentence for a next-day (lag 1) positive association. Never implies causation.",
+    "placeholders": {
+      "a": {},
+      "b": {}
+    }
+  },
+  "brainInsightSentenceLaggedNegative": "After a day with higher \"{a}\", \"{b}\" tends to be lower the next day.",
+  "@brainInsightSentenceLaggedNegative": {
+    "description": "Insight sentence for a next-day (lag 1) negative association. Never implies causation.",
+    "placeholders": {
+      "a": {},
+      "b": {}
+    }
+  },
+  "brainInsightDetailInterval": "95% range for r: {low} to {high}.",
+  "@brainInsightDetailInterval": {
+    "description": "95% confidence interval for the correlation coefficient (Fisher z).",
+    "placeholders": {
+      "low": {},
+      "high": {}
+    }
+  },
+  "brainInsightDetailSplit": "Higher \"{a}\" days (n={highDays}): \"{b}\" averaged {highMean} · lower days (n={lowDays}): {lowMean}.",
+  "@brainInsightDetailSplit": {
+    "description": "Plain-language median split: average of b on higher-a days vs lower-a days, with day counts.",
+    "placeholders": {
+      "a": {},
+      "b": {},
+      "highDays": {},
+      "highMean": {},
+      "lowDays": {},
+      "lowMean": {}
+    }
+  },
+  "brainInsightDetailSplitLagged": "After higher \"{a}\" days (n={highDays}): next-day \"{b}\" averaged {highMean} · after lower days (n={lowDays}): {lowMean}.",
+  "@brainInsightDetailSplitLagged": {
+    "description": "Median split for a next-day pattern: previous-day a vs next-day b.",
+    "placeholders": {
+      "a": {},
+      "b": {},
+      "highDays": {},
+      "highMean": {},
+      "lowDays": {},
+      "lowMean": {}
+    }
+  },
+  "brainInsightPendingNote": "\"{a}\" × \"{b}\": not enough shared days yet — more needed: {days}.",
+  "@brainInsightPendingNote": {
+    "description": "Honest insufficient-data note: how many more shared days a candidate pair needs. No insight is claimed.",
+    "placeholders": {
+      "a": {},
+      "b": {},
+      "days": {}
+    }
+  },
+  "appLockTitle": "LifeOS is locked",
+  "appLockSubtitle": "Your data stays encrypted on this device. Unlock to continue.",
+  "appLockUnlock": "Unlock",
+  "appLockReason": "Unlock LifeOS to see your data",
+  "appLockUnavailable": "Set up Face ID, Touch ID, fingerprint or a device passcode to use App lock.",
+  "appLockSettingTitle": "App lock",
+  "appLockSettingSub": "Ask for Face ID, fingerprint or your device passcode when LifeOS opens.",
+  "@appLockReason": {
+    "description": "Shown by the OS biometric/passcode prompt when unlocking the app."
+  },
   "brainStreakForgivenessNote": "Missing a day doesn't break a habit — research shows a single skip doesn't set you back. Pick up where you left off.",
   "reengageChannelName": "Gentle check-ins",
   "reengageChannelDesc": "A rare, kind invitation to look back at what your twin learned — never a nag.",
@@ -235,6 +302,9 @@
   "yourDataBackupCta": "Back up your data",
   "yourDataPolicyCta": "Privacy policy",
   "todayCaptureHint": "Type it: \"coffee 45, water 500, slept 8 hours\"",
+  "todayCaptureVoiceStart": "Speak your day",
+  "todayCaptureVoiceStop": "Stop and insert the text",
+  "todayCaptureVoiceUnavailable": "Voice input isn't available on this device or language. You can type instead.",
   "todayCaptureSaved": "{count} entries saved",
   "@todayCaptureSaved": {
     "placeholders": {
@@ -245,6 +315,8 @@
   "captureSheetUnknown": "not understood — won't be saved",
   "captureSheetUnknownLabel": "Not understood",
   "captureSheetLowConfidence": "check this",
+  "captureSheetEdit": "Fix value",
+  "captureSheetEditInvalid": "This value doesn't fit this entry type.",
   "captureSheetApply": "Add {count} entries",
   "@captureSheetApply": {
     "placeholders": {
@@ -2299,6 +2371,115 @@
     }
   },
   "settingsMemoryFooter": "These are your saved notes. You can add or remove them here.",
+  "settingsMemoryCategoriesTitle": "What memory may learn",
+  "settingsMemoryCategoriesSub": "Learned from your confirmed records. Turning a category off removes what was learned from it.",
+  "settingsMemoryCategoryRelationships": "Relationships",
+  "settingsMemoryReset": "Reset memory",
+  "settingsMemoryResetConfirm": "Forget everything memory has stored? Learned patterns won't come back on their own.",
+  "settingsMemoryDerivedMeta": "Learned from your records · removed if those records are deleted",
+  "mentorNoticeTitle": "Your mentor",
+  "mentorNoticeBody": "{sentence} Based on {days} days of your records.",
+  "@mentorNoticeBody": {
+    "placeholders": {
+      "sentence": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsMentorNoticeTitle": "Mentor notice",
+  "settingsMentorNoticeSub": "A short note built only from your confirmed records, with its source. Nothing is sent when there is nothing to base it on.",
+  "settingsMentorNoticeDaily": "Daily",
+  "settingsMentorNoticeWeekly": "Weekly",
+  "settingsMentorNoticeOff": "Off",
+  "mentorAskSectionLabel": "ASK YOUR RECORDS",
+  "mentorAskHelper": "Answers come only from records you confirmed, with the source below. Works offline.",
+  "mentorAskHint": "e.g. how is my sleep going?",
+  "mentorAskButton": "Ask",
+  "mentorAnswerMetric": "{label}: {recent} on average over the last 7 days ({recentDays} days), {baseline} over the 30 days before ({baselineDays} days).",
+  "@mentorAnswerMetric": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "recent": {
+        "type": "String"
+      },
+      "recentDays": {
+        "type": "int"
+      },
+      "baseline": {
+        "type": "String"
+      },
+      "baselineDays": {
+        "type": "int"
+      }
+    }
+  },
+  "mentorAnswerMetricRecentOnly": "{label}: {recent} on average over the last 7 days ({recentDays} days); nothing earlier to compare.",
+  "@mentorAnswerMetricRecentOnly": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "recent": {
+        "type": "String"
+      },
+      "recentDays": {
+        "type": "int"
+      }
+    }
+  },
+  "mentorAnswerMetricBaselineOnly": "{label}: no entries in the last 7 days; {baseline} on average over the 30 days before ({baselineDays} days).",
+  "@mentorAnswerMetricBaselineOnly": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "baseline": {
+        "type": "String"
+      },
+      "baselineDays": {
+        "type": "int"
+      }
+    }
+  },
+  "mentorAnswerMetricStale": "{label}: no entries in the last 37 days.",
+  "@mentorAnswerMetricStale": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "mentorAnswerSource": "Source: {days} days of your records. A pattern is not a cause.",
+  "@mentorAnswerSource": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "mentorAnswerNotUnderstood": "I couldn't link this question to your records. You have records for: {list}.",
+  "@mentorAnswerNotUnderstood": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "mentorAnswerNoRecords": "There are no records yet to answer from.",
+  "memoryAddedLine": "Added to memory: {sentence}",
+  "@memoryAddedLine": {
+    "placeholders": {
+      "sentence": {
+        "type": "String"
+      }
+    }
+  },
+  "memoryAddedUndo": "Undo",
   "settingsMentorSaveButton": "Select a style",
   "settingsMentorSectionLabel": "MENTOR PERSONA",
   "settingsMentorIntroQuote": "Choose a tone. The examples below show each style.",
@@ -5965,5 +6146,55 @@
   "healthCardioFactorSmoking": "Current smoking",
   "@healthCardioFactorSmoking": {
     "description": "lifeos-12 localized domain output (was ARB-external English)."
+  },
+  "receiptScanAction": "Scan receipt",
+  "@receiptScanAction": {
+    "description": "FK6 receipt scan (on-device OCR, image not kept)."
+  },
+  "receiptScanRationaleTitle": "Scan a receipt",
+  "@receiptScanRationaleTitle": {
+    "description": "FK6 receipt scan (on-device OCR, image not kept)."
+  },
+  "receiptScanRationaleBody": "The camera opens only for this scan. The receipt is read on your device; the image is not saved or sent anywhere. The amount, date and merchant it finds are shown for your confirmation.",
+  "@receiptScanRationaleBody": {
+    "description": "FK6 receipt scan (on-device OCR, image not kept)."
+  },
+  "receiptScanContinue": "Continue",
+  "@receiptScanContinue": {
+    "description": "FK6 receipt scan (on-device OCR, image not kept)."
+  },
+  "receiptScanCancel": "Cancel",
+  "@receiptScanCancel": {
+    "description": "FK6 receipt scan (on-device OCR, image not kept)."
+  },
+  "receiptScanUnavailable": "Receipt scanning isn't available right now. You can type the amount instead.",
+  "@receiptScanUnavailable": {
+    "description": "FK6 receipt scan (on-device OCR, image not kept)."
+  },
+  "receiptScanNoTotal": "No total found on this receipt. Try again with the whole receipt in view, or type the amount.",
+  "@receiptScanNoTotal": {
+    "description": "FK6 receipt scan (on-device OCR, image not kept)."
+  },
+  "receiptScanFallbackLabel": "Receipt",
+  "@receiptScanFallbackLabel": {
+    "description": "FK6 receipt scan (on-device OCR, image not kept)."
+  },
+  "receiptScanSheetDated": "Receipt date: {date}. The image was read on your device and not kept.",
+  "@receiptScanSheetDated": {
+    "description": "FK6 receipt scan (on-device OCR, image not kept).",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptScanSheetUndated": "No clear date on the receipt, so it will be saved to {date}. The image was read on your device and not kept.",
+  "@receiptScanSheetUndated": {
+    "description": "FK6 receipt scan (on-device OCR, image not kept).",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   }
 }

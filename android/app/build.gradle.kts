@@ -129,3 +129,9 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // FK6: fiş tarama. Paketli (bundled) ML Kit Latin metin tanıma: model
+    // uygulamayla gelir, Play Hizmetleri'nden indirme ve ağ çağrısı yok.
+    implementation("com.google.mlkit:text-recognition:16.0.1")
+}

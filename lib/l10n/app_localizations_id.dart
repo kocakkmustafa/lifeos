@@ -405,6 +405,74 @@ class AppLocalizationsId extends AppLocalizations {
       'Korelasi, bukan sebab akibat — sinyal yang layak diamati, bukan diagnosis.';
 
   @override
+  String brainInsightSentenceLaggedPositive(Object a, Object b) {
+    return 'Setelah hari dengan \"$a\" lebih tinggi, \"$b\" cenderung lebih tinggi keesokan harinya.';
+  }
+
+  @override
+  String brainInsightSentenceLaggedNegative(Object a, Object b) {
+    return 'Setelah hari dengan \"$a\" lebih tinggi, \"$b\" cenderung lebih rendah keesokan harinya.';
+  }
+
+  @override
+  String brainInsightDetailInterval(Object low, Object high) {
+    return 'Rentang 95% untuk r: $low hingga $high.';
+  }
+
+  @override
+  String brainInsightDetailSplit(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return 'Hari dengan \"$a\" lebih tinggi (n=$highDays): rata-rata \"$b\" $highMean · hari lebih rendah (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightDetailSplitLagged(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return 'Setelah hari dengan \"$a\" lebih tinggi (n=$highDays): rata-rata \"$b\" keesokan harinya $highMean · setelah hari lebih rendah (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightPendingNote(Object a, Object b, Object days) {
+    return '\"$a\" × \"$b\": belum cukup hari bersama — masih dibutuhkan: $days.';
+  }
+
+  @override
+  String get appLockTitle => 'LifeOS terkunci';
+
+  @override
+  String get appLockSubtitle =>
+      'Datamu tetap terenkripsi di perangkat ini. Buka kunci untuk melanjutkan.';
+
+  @override
+  String get appLockUnlock => 'Buka kunci';
+
+  @override
+  String get appLockReason => 'Buka kunci LifeOS untuk melihat datamu';
+
+  @override
+  String get appLockUnavailable =>
+      'Atur Face ID, Touch ID, sidik jari, atau kode sandi perangkat untuk memakai kunci aplikasi.';
+
+  @override
+  String get appLockSettingTitle => 'Kunci aplikasi';
+
+  @override
+  String get appLockSettingSub =>
+      'Minta Face ID, sidik jari, atau kode sandi perangkat saat LifeOS dibuka.';
+
+  @override
   String get brainStreakForgivenessNote =>
       'Melewatkan satu hari tidak memutus kebiasaan — penelitian menunjukkan bahwa satu kali terlewat tidak membuat Anda mundur. Lanjutkan dari tempat Anda berhenti.';
 
@@ -524,6 +592,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get todayCaptureHint => 'Ketik: \"kopi 45, air 500, tidur 8 jam\"';
 
   @override
+  String get todayCaptureVoiceStart => 'Ceritakan harimu';
+
+  @override
+  String get todayCaptureVoiceStop => 'Berhenti dan sisipkan teks';
+
+  @override
+  String get todayCaptureVoiceUnavailable =>
+      'Input suara tidak tersedia di perangkat atau bahasa ini. Kamu bisa mengetik.';
+
+  @override
   String todayCaptureSaved(Object count) {
     return '$count entri disimpan';
   }
@@ -539,6 +617,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get captureSheetLowConfidence => 'periksa ini';
+
+  @override
+  String get captureSheetEdit => 'Perbaiki nilai';
+
+  @override
+  String get captureSheetEditInvalid =>
+      'Nilai ini tidak sesuai untuk jenis entri ini.';
 
   @override
   String captureSheetApply(Object count) {
@@ -5580,6 +5665,119 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get settingsMemoryFooter =>
       'Ini adalah catatan tersimpan Anda. Anda dapat menambah atau menghapusnya di sini.';
+
+  @override
+  String get settingsMemoryCategoriesTitle => 'Yang boleh dipelajari memori';
+
+  @override
+  String get settingsMemoryCategoriesSub =>
+      'Dipelajari dari catatan yang kamu konfirmasi. Mematikan kategori menghapus yang dipelajari darinya.';
+
+  @override
+  String get settingsMemoryCategoryRelationships => 'Hubungan';
+
+  @override
+  String get settingsMemoryReset => 'Atur ulang memori';
+
+  @override
+  String get settingsMemoryResetConfirm =>
+      'Lupakan semua isi memori? Pola yang dipelajari tidak akan kembali sendiri.';
+
+  @override
+  String get settingsMemoryDerivedMeta =>
+      'Dipelajari dari catatanmu · dihapus jika catatan itu dihapus';
+
+  @override
+  String get mentorNoticeTitle => 'Mentormu';
+
+  @override
+  String mentorNoticeBody(String sentence, int days) {
+    return '$sentence Berdasarkan $days hari catatanmu.';
+  }
+
+  @override
+  String get settingsMentorNoticeTitle => 'Pemberitahuan mentor';
+
+  @override
+  String get settingsMentorNoticeSub =>
+      'Catatan singkat yang dibuat hanya dari catatan yang kamu konfirmasi, beserta sumbernya. Tidak dikirim jika tidak ada dasarnya.';
+
+  @override
+  String get settingsMentorNoticeDaily => 'Harian';
+
+  @override
+  String get settingsMentorNoticeWeekly => 'Mingguan';
+
+  @override
+  String get settingsMentorNoticeOff => 'Mati';
+
+  @override
+  String get mentorAskSectionLabel => 'TANYA CATATANMU';
+
+  @override
+  String get mentorAskHelper =>
+      'Jawaban hanya dari catatan yang kamu konfirmasi, dengan sumber di bawahnya. Berfungsi offline.';
+
+  @override
+  String get mentorAskHint => 'mis. bagaimana tidurku?';
+
+  @override
+  String get mentorAskButton => 'Tanya';
+
+  @override
+  String mentorAnswerMetric(
+    String label,
+    String recent,
+    int recentDays,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: rata-rata $recent dalam 7 hari terakhir ($recentDays hari), $baseline dalam 30 hari sebelumnya ($baselineDays hari).';
+  }
+
+  @override
+  String mentorAnswerMetricRecentOnly(
+    String label,
+    String recent,
+    int recentDays,
+  ) {
+    return '$label: rata-rata $recent dalam 7 hari terakhir ($recentDays hari); tidak ada data sebelumnya untuk dibandingkan.';
+  }
+
+  @override
+  String mentorAnswerMetricBaselineOnly(
+    String label,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: tidak ada catatan dalam 7 hari terakhir; rata-rata $baseline dalam 30 hari sebelumnya ($baselineDays hari).';
+  }
+
+  @override
+  String mentorAnswerMetricStale(String label) {
+    return '$label: tidak ada catatan dalam 37 hari terakhir.';
+  }
+
+  @override
+  String mentorAnswerSource(int days) {
+    return 'Sumber: $days hari catatanmu. Pola bukan sebab.';
+  }
+
+  @override
+  String mentorAnswerNotUnderstood(String list) {
+    return 'Pertanyaan ini tidak bisa kuhubungkan dengan catatanmu. Kamu punya catatan untuk: $list.';
+  }
+
+  @override
+  String get mentorAnswerNoRecords => 'Belum ada catatan untuk menjawab.';
+
+  @override
+  String memoryAddedLine(String sentence) {
+    return 'Ditambahkan ke memori: $sentence';
+  }
+
+  @override
+  String get memoryAddedUndo => 'Urungkan';
 
   @override
   String get settingsMentorSaveButton => 'Pilih gaya';
@@ -12643,4 +12841,41 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get healthCardioFactorSmoking => 'Merokok saat ini';
+
+  @override
+  String get receiptScanAction => 'Pindai struk';
+
+  @override
+  String get receiptScanRationaleTitle => 'Pindai struk';
+
+  @override
+  String get receiptScanRationaleBody =>
+      'Kamera hanya terbuka untuk pemindaian ini. Struk dibaca di perangkatmu; gambarnya tidak disimpan dan tidak dikirim ke mana pun. Jumlah, tanggal, dan nama toko yang ditemukan ditampilkan untuk kamu konfirmasi.';
+
+  @override
+  String get receiptScanContinue => 'Lanjut';
+
+  @override
+  String get receiptScanCancel => 'Batal';
+
+  @override
+  String get receiptScanUnavailable =>
+      'Pemindaian struk sedang tidak tersedia. Kamu bisa mengetik jumlahnya.';
+
+  @override
+  String get receiptScanNoTotal =>
+      'Total tidak ditemukan pada struk ini. Coba lagi dengan seluruh struk terlihat, atau ketik jumlahnya.';
+
+  @override
+  String get receiptScanFallbackLabel => 'Struk';
+
+  @override
+  String receiptScanSheetDated(String date) {
+    return 'Tanggal struk: $date. Gambar dibaca di perangkatmu dan tidak disimpan.';
+  }
+
+  @override
+  String receiptScanSheetUndated(String date) {
+    return 'Tanggal pada struk tidak jelas, jadi catatan akan disimpan ke $date. Gambar dibaca di perangkatmu dan tidak disimpan.';
+  }
 }

@@ -408,6 +408,74 @@ class AppLocalizationsDe extends AppLocalizations {
       'Korrelation, keine Ursache — ein beobachtenswertes Signal, keine Diagnose.';
 
   @override
+  String brainInsightSentenceLaggedPositive(Object a, Object b) {
+    return 'Nach einem Tag mit höherem „$a“ ist „$b“ am Folgetag tendenziell höher.';
+  }
+
+  @override
+  String brainInsightSentenceLaggedNegative(Object a, Object b) {
+    return 'Nach einem Tag mit höherem „$a“ ist „$b“ am Folgetag tendenziell niedriger.';
+  }
+
+  @override
+  String brainInsightDetailInterval(Object low, Object high) {
+    return '95-%-Bereich für r: $low bis $high.';
+  }
+
+  @override
+  String brainInsightDetailSplit(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return 'Tage mit höherem „$a“ (n=$highDays): „$b“ im Schnitt $highMean · niedrigere Tage (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightDetailSplitLagged(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return 'Nach Tagen mit höherem „$a“ (n=$highDays): „$b“ am Folgetag im Schnitt $highMean · nach niedrigeren Tagen (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightPendingNote(Object a, Object b, Object days) {
+    return '„$a“ × „$b“: noch nicht genug gemeinsame Tage — noch benötigt: $days.';
+  }
+
+  @override
+  String get appLockTitle => 'LifeOS ist gesperrt';
+
+  @override
+  String get appLockSubtitle =>
+      'Deine Daten bleiben verschlüsselt auf diesem Gerät. Entsperre, um fortzufahren.';
+
+  @override
+  String get appLockUnlock => 'Entsperren';
+
+  @override
+  String get appLockReason => 'Entsperre LifeOS, um deine Daten zu sehen';
+
+  @override
+  String get appLockUnavailable =>
+      'Richte Face ID, Touch ID, Fingerabdruck oder einen Gerätecode ein, um die App-Sperre zu nutzen.';
+
+  @override
+  String get appLockSettingTitle => 'App-Sperre';
+
+  @override
+  String get appLockSettingSub =>
+      'Beim Öffnen von LifeOS nach Face ID, Fingerabdruck oder Gerätecode fragen.';
+
+  @override
   String get brainStreakForgivenessNote =>
       'Ein ausgelassener Tag beendet keine Gewohnheit — Studien zeigen, dass dich ein einmaliges Auslassen nicht zurückwirft. Mach dort weiter, wo du aufgehört hast.';
 
@@ -528,6 +596,16 @@ class AppLocalizationsDe extends AppLocalizations {
       'Schreib es auf: „Kaffee 45, Wasser 500, 8 Stunden geschlafen“';
 
   @override
+  String get todayCaptureVoiceStart => 'Erzähl deinen Tag';
+
+  @override
+  String get todayCaptureVoiceStop => 'Stoppen und Text einfügen';
+
+  @override
+  String get todayCaptureVoiceUnavailable =>
+      'Spracheingabe ist auf diesem Gerät oder in dieser Sprache nicht verfügbar. Du kannst stattdessen tippen.';
+
+  @override
   String todayCaptureSaved(Object count) {
     return '$count Einträge gespeichert';
   }
@@ -543,6 +621,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get captureSheetLowConfidence => 'bitte prüfen';
+
+  @override
+  String get captureSheetEdit => 'Wert korrigieren';
+
+  @override
+  String get captureSheetEditInvalid =>
+      'Dieser Wert passt nicht zu diesem Eintragstyp.';
 
   @override
   String captureSheetApply(Object count) {
@@ -5603,6 +5688,120 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settingsMemoryFooter =>
       'Dies sind deine gespeicherten Notizen. Du kannst sie hier hinzufügen oder entfernen.';
+
+  @override
+  String get settingsMemoryCategoriesTitle => 'Was das Gedächtnis lernen darf';
+
+  @override
+  String get settingsMemoryCategoriesSub =>
+      'Aus deinen bestätigten Einträgen gelernt. Schaltest du eine Kategorie aus, wird das daraus Gelernte gelöscht.';
+
+  @override
+  String get settingsMemoryCategoryRelationships => 'Beziehungen';
+
+  @override
+  String get settingsMemoryReset => 'Gedächtnis zurücksetzen';
+
+  @override
+  String get settingsMemoryResetConfirm =>
+      'Alles im Gedächtnis vergessen? Gelernte Muster kommen nicht von selbst zurück.';
+
+  @override
+  String get settingsMemoryDerivedMeta =>
+      'Aus deinen Einträgen gelernt · wird gelöscht, wenn diese Einträge gelöscht werden';
+
+  @override
+  String get mentorNoticeTitle => 'Dein Mentor';
+
+  @override
+  String mentorNoticeBody(String sentence, int days) {
+    return '$sentence Grundlage: $days Tage deiner Einträge.';
+  }
+
+  @override
+  String get settingsMentorNoticeTitle => 'Mentor-Hinweis';
+
+  @override
+  String get settingsMentorNoticeSub =>
+      'Eine kurze Notiz nur aus deinen bestätigten Einträgen, mit Quelle. Ohne Grundlage wird nichts gesendet.';
+
+  @override
+  String get settingsMentorNoticeDaily => 'Täglich';
+
+  @override
+  String get settingsMentorNoticeWeekly => 'Wöchentlich';
+
+  @override
+  String get settingsMentorNoticeOff => 'Aus';
+
+  @override
+  String get mentorAskSectionLabel => 'FRAG DEINE EINTRÄGE';
+
+  @override
+  String get mentorAskHelper =>
+      'Antworten stammen nur aus bestätigten Einträgen, mit Quelle darunter. Funktioniert offline.';
+
+  @override
+  String get mentorAskHint => 'z. B. wie läuft mein Schlaf?';
+
+  @override
+  String get mentorAskButton => 'Fragen';
+
+  @override
+  String mentorAnswerMetric(
+    String label,
+    String recent,
+    int recentDays,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: im Schnitt $recent in den letzten 7 Tagen ($recentDays Tage), $baseline in den 30 Tagen davor ($baselineDays Tage).';
+  }
+
+  @override
+  String mentorAnswerMetricRecentOnly(
+    String label,
+    String recent,
+    int recentDays,
+  ) {
+    return '$label: im Schnitt $recent in den letzten 7 Tagen ($recentDays Tage); nichts Früheres zum Vergleich.';
+  }
+
+  @override
+  String mentorAnswerMetricBaselineOnly(
+    String label,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: keine Einträge in den letzten 7 Tagen; im Schnitt $baseline in den 30 Tagen davor ($baselineDays Tage).';
+  }
+
+  @override
+  String mentorAnswerMetricStale(String label) {
+    return '$label: keine Einträge in den letzten 37 Tagen.';
+  }
+
+  @override
+  String mentorAnswerSource(int days) {
+    return 'Quelle: $days Tage deiner Einträge. Ein Muster ist keine Ursache.';
+  }
+
+  @override
+  String mentorAnswerNotUnderstood(String list) {
+    return 'Ich konnte die Frage keinem Eintrag zuordnen. Einträge gibt es für: $list.';
+  }
+
+  @override
+  String get mentorAnswerNoRecords =>
+      'Noch keine Einträge, aus denen ich antworten kann.';
+
+  @override
+  String memoryAddedLine(String sentence) {
+    return 'Zum Gedächtnis hinzugefügt: $sentence';
+  }
+
+  @override
+  String get memoryAddedUndo => 'Rückgängig';
 
   @override
   String get settingsMentorSaveButton => 'Stil wählen';
@@ -12705,4 +12904,41 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get healthCardioFactorSmoking => 'Aktuelles Rauchen';
+
+  @override
+  String get receiptScanAction => 'Beleg scannen';
+
+  @override
+  String get receiptScanRationaleTitle => 'Beleg scannen';
+
+  @override
+  String get receiptScanRationaleBody =>
+      'Die Kamera öffnet sich nur für diesen Scan. Der Beleg wird auf deinem Gerät gelesen; das Bild wird weder gespeichert noch irgendwohin gesendet. Gefundener Betrag, Datum und Händler werden dir zur Bestätigung angezeigt.';
+
+  @override
+  String get receiptScanContinue => 'Weiter';
+
+  @override
+  String get receiptScanCancel => 'Abbrechen';
+
+  @override
+  String get receiptScanUnavailable =>
+      'Belegscan ist gerade nicht verfügbar. Du kannst den Betrag stattdessen eintippen.';
+
+  @override
+  String get receiptScanNoTotal =>
+      'Auf diesem Beleg wurde keine Summe gefunden. Versuch es noch einmal mit dem ganzen Beleg im Bild oder tippe den Betrag ein.';
+
+  @override
+  String get receiptScanFallbackLabel => 'Beleg';
+
+  @override
+  String receiptScanSheetDated(String date) {
+    return 'Belegdatum: $date. Das Bild wurde auf deinem Gerät gelesen und nicht behalten.';
+  }
+
+  @override
+  String receiptScanSheetUndated(String date) {
+    return 'Kein eindeutiges Datum auf dem Beleg, daher wird der Eintrag am $date gespeichert. Das Bild wurde auf deinem Gerät gelesen und nicht behalten.';
+  }
 }

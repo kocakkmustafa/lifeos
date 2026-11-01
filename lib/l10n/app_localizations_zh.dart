@@ -376,6 +376,71 @@ class AppLocalizationsZh extends AppLocalizations {
   String get brainInsightNotCausation => '这是相关性，而非因果关系——是值得观察的信号，不是诊断。';
 
   @override
+  String brainInsightSentenceLaggedPositive(Object a, Object b) {
+    return '“$a”较高的第二天，“$b”往往也较高。';
+  }
+
+  @override
+  String brainInsightSentenceLaggedNegative(Object a, Object b) {
+    return '“$a”较高的第二天，“$b”往往较低。';
+  }
+
+  @override
+  String brainInsightDetailInterval(Object low, Object high) {
+    return 'r 的 95% 区间：$low 至 $high。';
+  }
+
+  @override
+  String brainInsightDetailSplit(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return '“$a”较高的日子（n=$highDays）：“$b”平均 $highMean · 较低的日子（n=$lowDays）：$lowMean。';
+  }
+
+  @override
+  String brainInsightDetailSplitLagged(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return '“$a”较高的日子之后（n=$highDays）：次日“$b”平均 $highMean · 较低的日子之后（n=$lowDays）：$lowMean。';
+  }
+
+  @override
+  String brainInsightPendingNote(Object a, Object b, Object days) {
+    return '“$a” × “$b”：共同记录的天数还不够——还需要：$days。';
+  }
+
+  @override
+  String get appLockTitle => 'LifeOS 已锁定';
+
+  @override
+  String get appLockSubtitle => '你的数据仍以加密形式保存在此设备上。解锁后继续。';
+
+  @override
+  String get appLockUnlock => '解锁';
+
+  @override
+  String get appLockReason => '解锁 LifeOS 以查看你的数据';
+
+  @override
+  String get appLockUnavailable => '请设置面容 ID、触控 ID、指纹或设备密码以使用应用锁。';
+
+  @override
+  String get appLockSettingTitle => '应用锁';
+
+  @override
+  String get appLockSettingSub => '打开 LifeOS 时要求面容 ID、指纹或设备密码。';
+
+  @override
   String get brainStreakForgivenessNote =>
       '漏掉一天不会破坏习惯——研究表明，偶尔跳过一次不会让你前功尽弃。从上次停下的地方继续即可。';
 
@@ -486,6 +551,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get todayCaptureHint => '输入示例：“咖啡 45，饮水 500，睡了 8 小时”';
 
   @override
+  String get todayCaptureVoiceStart => '说说你的一天';
+
+  @override
+  String get todayCaptureVoiceStop => '停止并插入文字';
+
+  @override
+  String get todayCaptureVoiceUnavailable => '此设备或语言不支持语音输入。你可以改为输入文字。';
+
+  @override
   String todayCaptureSaved(Object count) {
     return '已保存 $count 条记录';
   }
@@ -501,6 +575,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get captureSheetLowConfidence => '请核对';
+
+  @override
+  String get captureSheetEdit => '更正数值';
+
+  @override
+  String get captureSheetEditInvalid => '此数值不适用于该记录类型。';
 
   @override
   String captureSheetApply(Object count) {
@@ -5355,6 +5435,114 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsMemoryFooter => '这里是你保存的备注，可在此添加或移除。';
+
+  @override
+  String get settingsMemoryCategoriesTitle => '记忆可以学习的内容';
+
+  @override
+  String get settingsMemoryCategoriesSub => '从你确认过的记录中学习。关闭某个类别会删除从中学到的内容。';
+
+  @override
+  String get settingsMemoryCategoryRelationships => '人际关系';
+
+  @override
+  String get settingsMemoryReset => '重置记忆';
+
+  @override
+  String get settingsMemoryResetConfirm => '要忘记记忆中的所有内容吗？已学到的规律不会自行恢复。';
+
+  @override
+  String get settingsMemoryDerivedMeta => '从你的记录中学到 · 这些记录被删除时一并删除';
+
+  @override
+  String get mentorNoticeTitle => '你的导师';
+
+  @override
+  String mentorNoticeBody(String sentence, int days) {
+    return '$sentence 基于你 $days 天的记录。';
+  }
+
+  @override
+  String get settingsMentorNoticeTitle => '导师提醒';
+
+  @override
+  String get settingsMentorNoticeSub => '仅根据你确认过的记录生成的简短提示，并注明来源。没有依据时不会发送。';
+
+  @override
+  String get settingsMentorNoticeDaily => '每天';
+
+  @override
+  String get settingsMentorNoticeWeekly => '每周';
+
+  @override
+  String get settingsMentorNoticeOff => '关闭';
+
+  @override
+  String get mentorAskSectionLabel => '问问你的记录';
+
+  @override
+  String get mentorAskHelper => '回答只来自你确认过的记录，并在下方注明来源。可离线使用。';
+
+  @override
+  String get mentorAskHint => '例如：我最近睡得怎么样？';
+
+  @override
+  String get mentorAskButton => '提问';
+
+  @override
+  String mentorAnswerMetric(
+    String label,
+    String recent,
+    int recentDays,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label：最近 7 天平均 $recent（$recentDays 天），之前 30 天为 $baseline（$baselineDays 天）。';
+  }
+
+  @override
+  String mentorAnswerMetricRecentOnly(
+    String label,
+    String recent,
+    int recentDays,
+  ) {
+    return '$label：最近 7 天平均 $recent（$recentDays 天）；没有更早的数据可比较。';
+  }
+
+  @override
+  String mentorAnswerMetricBaselineOnly(
+    String label,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label：最近 7 天没有记录；之前 30 天平均 $baseline（$baselineDays 天）。';
+  }
+
+  @override
+  String mentorAnswerMetricStale(String label) {
+    return '$label：最近 37 天没有记录。';
+  }
+
+  @override
+  String mentorAnswerSource(int days) {
+    return '来源：你 $days 天的记录。规律不等于原因。';
+  }
+
+  @override
+  String mentorAnswerNotUnderstood(String list) {
+    return '无法把这个问题对应到你的记录。你有记录的项目：$list。';
+  }
+
+  @override
+  String get mentorAnswerNoRecords => '还没有可用于回答的记录。';
+
+  @override
+  String memoryAddedLine(String sentence) {
+    return '已加入记忆：$sentence';
+  }
+
+  @override
+  String get memoryAddedUndo => '撤销';
 
   @override
   String get settingsMentorSaveButton => '选择风格';
@@ -12104,6 +12292,41 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get healthCardioFactorSmoking => '目前吸烟';
+
+  @override
+  String get receiptScanAction => '扫描小票';
+
+  @override
+  String get receiptScanRationaleTitle => '扫描小票';
+
+  @override
+  String get receiptScanRationaleBody =>
+      '相机只为这次扫描打开。小票在你的设备上读取；图片不会保存，也不会发送到任何地方。识别出的金额、日期和商家会先给你确认。';
+
+  @override
+  String get receiptScanContinue => '继续';
+
+  @override
+  String get receiptScanCancel => '取消';
+
+  @override
+  String get receiptScanUnavailable => '小票扫描暂时不可用。你可以直接输入金额。';
+
+  @override
+  String get receiptScanNoTotal => '这张小票上没有找到合计金额。请让整张小票入镜后重试，或直接输入金额。';
+
+  @override
+  String get receiptScanFallbackLabel => '小票';
+
+  @override
+  String receiptScanSheetDated(String date) {
+    return '小票日期：$date。图片已在你的设备上读取，未被保留。';
+  }
+
+  @override
+  String receiptScanSheetUndated(String date) {
+    return '小票上没有清晰的日期，因此将记录在 $date。图片已在你的设备上读取，未被保留。';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -12477,6 +12700,71 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get brainInsightNotCausation => '这是相关性，而非因果关系——是值得观察的信号，不是诊断。';
 
   @override
+  String brainInsightSentenceLaggedPositive(Object a, Object b) {
+    return '“$a”较高的第二天，“$b”往往也较高。';
+  }
+
+  @override
+  String brainInsightSentenceLaggedNegative(Object a, Object b) {
+    return '“$a”较高的第二天，“$b”往往较低。';
+  }
+
+  @override
+  String brainInsightDetailInterval(Object low, Object high) {
+    return 'r 的 95% 区间：$low 至 $high。';
+  }
+
+  @override
+  String brainInsightDetailSplit(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return '“$a”较高的日子（n=$highDays）：“$b”平均 $highMean · 较低的日子（n=$lowDays）：$lowMean。';
+  }
+
+  @override
+  String brainInsightDetailSplitLagged(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return '“$a”较高的日子之后（n=$highDays）：次日“$b”平均 $highMean · 较低的日子之后（n=$lowDays）：$lowMean。';
+  }
+
+  @override
+  String brainInsightPendingNote(Object a, Object b, Object days) {
+    return '“$a” × “$b”：共同记录的天数还不够——还需要：$days。';
+  }
+
+  @override
+  String get appLockTitle => 'LifeOS 已锁定';
+
+  @override
+  String get appLockSubtitle => '你的数据仍以加密形式保存在此设备上。解锁后继续。';
+
+  @override
+  String get appLockUnlock => '解锁';
+
+  @override
+  String get appLockReason => '解锁 LifeOS 以查看你的数据';
+
+  @override
+  String get appLockUnavailable => '请设置面容 ID、触控 ID、指纹或设备密码以使用应用锁。';
+
+  @override
+  String get appLockSettingTitle => '应用锁';
+
+  @override
+  String get appLockSettingSub => '打开 LifeOS 时要求面容 ID、指纹或设备密码。';
+
+  @override
   String get brainStreakForgivenessNote =>
       '漏掉一天不会破坏习惯——研究表明，偶尔跳过一次不会让你前功尽弃。从上次停下的地方继续即可。';
 
@@ -12587,6 +12875,15 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get todayCaptureHint => '输入示例：“咖啡 45，饮水 500，睡了 8 小时”';
 
   @override
+  String get todayCaptureVoiceStart => '说说你的一天';
+
+  @override
+  String get todayCaptureVoiceStop => '停止并插入文字';
+
+  @override
+  String get todayCaptureVoiceUnavailable => '此设备或语言不支持语音输入。你可以改为输入文字。';
+
+  @override
   String todayCaptureSaved(Object count) {
     return '已保存 $count 条记录';
   }
@@ -12602,6 +12899,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get captureSheetLowConfidence => '请核对';
+
+  @override
+  String get captureSheetEdit => '更正数值';
+
+  @override
+  String get captureSheetEditInvalid => '此数值不适用于该记录类型。';
 
   @override
   String captureSheetApply(Object count) {
@@ -17456,6 +17759,114 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get settingsMemoryFooter => '这里是你保存的备注，可在此添加或移除。';
+
+  @override
+  String get settingsMemoryCategoriesTitle => '记忆可以学习的内容';
+
+  @override
+  String get settingsMemoryCategoriesSub => '从你确认过的记录中学习。关闭某个类别会删除从中学到的内容。';
+
+  @override
+  String get settingsMemoryCategoryRelationships => '人际关系';
+
+  @override
+  String get settingsMemoryReset => '重置记忆';
+
+  @override
+  String get settingsMemoryResetConfirm => '要忘记记忆中的所有内容吗？已学到的规律不会自行恢复。';
+
+  @override
+  String get settingsMemoryDerivedMeta => '从你的记录中学到 · 这些记录被删除时一并删除';
+
+  @override
+  String get mentorNoticeTitle => '你的导师';
+
+  @override
+  String mentorNoticeBody(String sentence, int days) {
+    return '$sentence 基于你 $days 天的记录。';
+  }
+
+  @override
+  String get settingsMentorNoticeTitle => '导师提醒';
+
+  @override
+  String get settingsMentorNoticeSub => '仅根据你确认过的记录生成的简短提示，并注明来源。没有依据时不会发送。';
+
+  @override
+  String get settingsMentorNoticeDaily => '每天';
+
+  @override
+  String get settingsMentorNoticeWeekly => '每周';
+
+  @override
+  String get settingsMentorNoticeOff => '关闭';
+
+  @override
+  String get mentorAskSectionLabel => '问问你的记录';
+
+  @override
+  String get mentorAskHelper => '回答只来自你确认过的记录，并在下方注明来源。可离线使用。';
+
+  @override
+  String get mentorAskHint => '例如：我最近睡得怎么样？';
+
+  @override
+  String get mentorAskButton => '提问';
+
+  @override
+  String mentorAnswerMetric(
+    String label,
+    String recent,
+    int recentDays,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label：最近 7 天平均 $recent（$recentDays 天），之前 30 天为 $baseline（$baselineDays 天）。';
+  }
+
+  @override
+  String mentorAnswerMetricRecentOnly(
+    String label,
+    String recent,
+    int recentDays,
+  ) {
+    return '$label：最近 7 天平均 $recent（$recentDays 天）；没有更早的数据可比较。';
+  }
+
+  @override
+  String mentorAnswerMetricBaselineOnly(
+    String label,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label：最近 7 天没有记录；之前 30 天平均 $baseline（$baselineDays 天）。';
+  }
+
+  @override
+  String mentorAnswerMetricStale(String label) {
+    return '$label：最近 37 天没有记录。';
+  }
+
+  @override
+  String mentorAnswerSource(int days) {
+    return '来源：你 $days 天的记录。规律不等于原因。';
+  }
+
+  @override
+  String mentorAnswerNotUnderstood(String list) {
+    return '无法把这个问题对应到你的记录。你有记录的项目：$list。';
+  }
+
+  @override
+  String get mentorAnswerNoRecords => '还没有可用于回答的记录。';
+
+  @override
+  String memoryAddedLine(String sentence) {
+    return '已加入记忆：$sentence';
+  }
+
+  @override
+  String get memoryAddedUndo => '撤销';
 
   @override
   String get settingsMentorSaveButton => '选择风格';
@@ -24205,4 +24616,39 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get healthCardioFactorSmoking => '目前吸烟';
+
+  @override
+  String get receiptScanAction => '扫描小票';
+
+  @override
+  String get receiptScanRationaleTitle => '扫描小票';
+
+  @override
+  String get receiptScanRationaleBody =>
+      '相机只为这次扫描打开。小票在你的设备上读取；图片不会保存，也不会发送到任何地方。识别出的金额、日期和商家会先给你确认。';
+
+  @override
+  String get receiptScanContinue => '继续';
+
+  @override
+  String get receiptScanCancel => '取消';
+
+  @override
+  String get receiptScanUnavailable => '小票扫描暂时不可用。你可以直接输入金额。';
+
+  @override
+  String get receiptScanNoTotal => '这张小票上没有找到合计金额。请让整张小票入镜后重试，或直接输入金额。';
+
+  @override
+  String get receiptScanFallbackLabel => '小票';
+
+  @override
+  String receiptScanSheetDated(String date) {
+    return '小票日期：$date。图片已在你的设备上读取，未被保留。';
+  }
+
+  @override
+  String receiptScanSheetUndated(String date) {
+    return '小票上没有清晰的日期，因此将记录在 $date。图片已在你的设备上读取，未被保留。';
+  }
 }

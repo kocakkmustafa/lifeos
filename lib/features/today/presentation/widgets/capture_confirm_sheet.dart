@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
+import 'package:lifeos/domain/narrative/narrative_item.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -11,7 +12,11 @@ import 'package:lifeos/shared/design/tokens.dart';
 /// Dürüstlük kuralları:
 /// - `unknown`/sayısız parçalar SEÇİLEMEZ ve "anlaşılmadı — yazılmayacak"
 ///   olarak açıkça görünür (sessizce yutulmaz, uydurulmaz).
-/// - Düşük-güvenli yorum sarı "kontrol et" çipiyle vurgulanır.
+/// - Düşük-güvenli yorum sarı "kontrol et" çipiyle vurgulanır ve VARSAYILAN
+///   SEÇİLİ GELMEZ (F1.3; tasarım §3.1): kullanıcı bilerek ekler.
+/// - Değer satırda düzeltilebilir; yeni değer birleşik anlatı şemasının
+///   doğrulamasından geçer (aralık, tamsayı), düzeltilen satır kullanıcı
+///   beyanı sayılır (güvenli) ve seçilir.
 /// - Kullanıcı istemediği parçayı tek dokunuşla çıkarır; onay olmadan
 ///   HİÇBİR ŞEY yazılmaz.
 class CaptureConfirmSheet extends StatefulWidget {
@@ -20,8 +25,13 @@ class CaptureConfirmSheet extends StatefulWidget {
     required this.entries,
     this.currencySymbol = r'$',
     this.currencyCode,
+    this.note,
   });
   final List<CapturedEntry> entries;
+
+  /// Başlığın altında gösterilen kısa bilgi (ör. FK6 fiş tarihi ve
+  /// görüntünün saklanmadığı). Null ise satır yok.
+  final String? note;
 
   /// The symbol and code describe the selected finance profile. Missing or
   /// conflicting explicit currency is visible but cannot be selected.
@@ -34,6 +44,7 @@ class CaptureConfirmSheet extends StatefulWidget {
     List<CapturedEntry> entries, {
     String currencySymbol = r'$',
     String? currencyCode,
+    String? note,
   }) {
     if (BackupLifecycle.isWiping) return Future.value(null);
     final revision = BackupLifecycle.revision;
@@ -62,6 +73,7 @@ class CaptureConfirmSheet extends StatefulWidget {
             entries: entries,
             currencySymbol: currencySymbol,
             currencyCode: currencyCode,
+            note: note,
           );
         },
       ),
@@ -73,10 +85,45 @@ class CaptureConfirmSheet extends StatefulWidget {
 }
 
 class _CaptureConfirmSheetState extends State<CaptureConfirmSheet> {
+  /// Satırda düzeltilen değerler burada tutulur; widget.entries değişmez.
+  late final List<CapturedEntry> _entries = [...widget.entries];
+
   late final Set<int> _selected = {
-    for (var i = 0; i < widget.entries.length; i++)
-      if (_writable(widget.entries[i])) i,
+    for (var i = 0; i < _entries.length; i++)
+      if (_writable(_entries[i]) && _entries[i].confident) i,
   };
+
+  /// Yeni değer bu tür için geçerli mi? Şema doğrulaması tek kaynaktır.
+  bool _validEdit(CapturedEntry e, double value) =>
+      narrativeItemFromCapture(
+        CapturedEntry(type: e.type, raw: e.raw, amount: value, unit: e.unit),
+        DateTime.now(),
+      ) !=
+      null;
+
+  Future<void> _edit(int i) async {
+    final l10n = AppLocalizations.of(context)!;
+    final e = _entries[i];
+    final value = await showDialog<double>(
+      context: context,
+      builder: (_) => _EditValueDialog(
+        title: _typeLabel(l10n, e.type),
+        initial: _num(e.amount!),
+        invalidText: l10n.captureSheetEditInvalid,
+        isValid: (v) => _validEdit(e, v),
+      ),
+    );
+    if (value == null || !mounted) return;
+    setState(() {
+      _entries[i] = CapturedEntry(
+        type: e.type,
+        raw: e.raw,
+        amount: value,
+        unit: e.unit,
+      );
+      _selected.add(i);
+    });
+  }
 
   bool _writable(CapturedEntry e) =>
       e.type != CaptureType.unknown &&
@@ -157,12 +204,16 @@ class _CaptureConfirmSheetState extends State<CaptureConfirmSheet> {
           ),
           const SizedBox(height: LifeTokens.space4),
           Text(l10n.captureSheetTitle, style: LifeType.sectionLabel(context)),
+          if (widget.note case final note?) ...[
+            const SizedBox(height: LifeTokens.space2),
+            Text(note, style: LifeType.caption(context)),
+          ],
           const SizedBox(height: LifeTokens.space2),
           Flexible(
             child: ListView(
               shrinkWrap: true,
               children: [
-                for (var i = 0; i < widget.entries.length; i++)
+                for (var i = 0; i < _entries.length; i++)
                   _row(context, l10n, i),
               ],
             ),
@@ -176,7 +227,7 @@ class _CaptureConfirmSheetState extends State<CaptureConfirmSheet> {
               onPressed: count == 0
                   ? null
                   : () => Navigator.of(context).pop(<CapturedEntry>[
-                      for (final i in _selected) widget.entries[i],
+                      for (final i in _selected) _entries[i],
                     ]),
             ),
           ),
@@ -198,7 +249,7 @@ class _CaptureConfirmSheetState extends State<CaptureConfirmSheet> {
   }
 
   Widget _row(BuildContext context, AppLocalizations l10n, int i) {
-    final e = widget.entries[i];
+    final e = _entries[i];
     final writable = _writable(e);
     final on = _selected.contains(i);
 
@@ -286,9 +337,82 @@ class _CaptureConfirmSheetState extends State<CaptureConfirmSheet> {
                 ],
               ),
             ),
+            if (writable)
+              IconButton(
+                onPressed: () => _edit(i),
+                icon: Icon(
+                  Icons.edit_outlined,
+                  size: 18,
+                  color: LifePalette.of(context).inkSecondary,
+                ),
+                tooltip: l10n.captureSheetEdit,
+              ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Tek sayı düzeltme diyaloğu. Denetleyici diyaloğun kendi ömrüne bağlıdır:
+/// kapanma animasyonu sürerken TextField onu kullanmaya devam eder.
+class _EditValueDialog extends StatefulWidget {
+  const _EditValueDialog({
+    required this.title,
+    required this.initial,
+    required this.invalidText,
+    required this.isValid,
+  });
+
+  final String title;
+  final String initial;
+  final String invalidText;
+  final bool Function(double value) isValid;
+
+  @override
+  State<_EditValueDialog> createState() => _EditValueDialogState();
+}
+
+class _EditValueDialogState extends State<_EditValueDialog> {
+  late final TextEditingController _ctrl = TextEditingController(
+    text: widget.initial,
+  );
+  String? _error;
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final parsed = double.tryParse(_ctrl.text.trim().replaceAll(',', '.'));
+    if (parsed == null || !widget.isValid(parsed)) {
+      setState(() => _error = widget.invalidText);
+      return;
+    }
+    Navigator.of(context).pop(parsed);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final material = MaterialLocalizations.of(context);
+    return AlertDialog(
+      title: Text(widget.title),
+      content: TextField(
+        controller: _ctrl,
+        autofocus: true,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        decoration: InputDecoration(errorText: _error),
+        onSubmitted: (_) => _save(),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(material.cancelButtonLabel),
+        ),
+        TextButton(onPressed: _save, child: Text(material.okButtonLabel)),
+      ],
     );
   }
 }

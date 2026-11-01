@@ -176,6 +176,10 @@ void main() {
         scrollable: vertical,
         maxScrolls: 30,
       );
+      // The row can stop just under the bottom chrome; bring it fully inside
+      // the viewport so the tap targets the real row.
+      await tester.ensureVisible(deleteRow);
+      await tester.pump(const Duration(milliseconds: 50));
       expect(deleteRow.hitTestable(), findsOneWidget);
       await tester.tap(deleteRow.hitTestable());
       for (var frame = 0; frame < 6; frame++) {

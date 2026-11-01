@@ -201,7 +201,10 @@ void main() {
       expect(find.text('BEYNE SOR'), findsOneWidget);
       expect(posts, isEmpty);
 
-      await tester.enterText(find.byType(TextField), 'nasıl uyuyorum?');
+      await tester.enterText(
+        find.byKey(const ValueKey('brain-ask-field')),
+        'nasıl uyuyorum?',
+      );
       await tester.tap(find.widgetWithText(LifeButton, 'Beyne sor'));
       await settleAiGateway(tester);
       final l10n = AppLocalizations.of(
@@ -257,9 +260,60 @@ void main() {
     // label; nothing can reach a model and the local model is not used.
     expect(find.text('BEYNE SOR'), findsNothing);
     expect(find.widgetWithText(LifeButton, 'Beyne sor'), findsNothing);
-    expect(find.byType(TextField), findsNothing);
+    expect(find.byKey(const ValueKey('brain-ask-field')), findsNothing);
+    // FK2: kayda dayalı çevrimdışı soru AI değildir; AI kapalıyken de görünür.
+    expect(find.text('KAYITLARINA SOR'), findsOneWidget);
     expect(find.text('sleep ↔ mood'), findsNothing);
     expect(find.textContaining('Güçlü · 1'), findsOneWidget);
     expect(ai.calls, 0);
+  });
+
+  testWidgets('v2: satır açılınca %95 aralığı ve medyan açıklaması görünür', (
+    tester,
+  ) async {
+    _useTallView(tester);
+    final (repo, index) = await _populated();
+    await tester.pumpWidget(_harness(repo: repo, index: index, ai: _FakeAi()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    await tester.tap(find.text('UYKU × RUH HALI'));
+    await tester.pump();
+
+    expect(find.textContaining('r için %95 aralığı'), findsOneWidget);
+    expect(find.textContaining('yüksek günler (n=4)'), findsOneWidget);
+    expect(find.textContaining('nedensellik değil'), findsWidgets);
+  });
+
+  testWidgets('v2: yetersiz veri dürüstçe söylenir, içgörü uydurulmaz', (
+    tester,
+  ) async {
+    _useTallView(tester);
+    final repo = InMemoryBrainRepository();
+    final index = InMemorySemanticIndex();
+    for (final d in [1, 2, 3]) {
+      for (final kind in ['sleep', 'mood']) {
+        final at = DateTime(2026, 5, d, 21);
+        await repo.upsertCell(
+          Cell(
+            id: '$kind-$d',
+            family: CellFamily.measurement,
+            domain: LifeDomain.health,
+            kind: kind,
+            label: kind,
+            occurredAt: at,
+            recordedAt: at,
+            provenance: Provenance.userStated,
+            data: {'value': 5.0 + d},
+          ),
+        );
+      }
+    }
+    await tester.pumpWidget(_harness(repo: repo, index: index, ai: _FakeAi()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(find.textContaining('gereken ek gün: 2'), findsOneWidget);
+    expect(find.text('UYKU × RUH HALI'), findsNothing);
   });
 }

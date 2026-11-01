@@ -407,6 +407,74 @@ class AppLocalizationsTr extends AppLocalizations {
       'Korelasyon, nedensellik değil — teşhis değil, izlemeye değer bir sinyal.';
 
   @override
+  String brainInsightSentenceLaggedPositive(Object a, Object b) {
+    return '\"$a\" yüksek olan günün ertesinde \"$b\" da yüksek olma eğiliminde.';
+  }
+
+  @override
+  String brainInsightSentenceLaggedNegative(Object a, Object b) {
+    return '\"$a\" yüksek olan günün ertesinde \"$b\" düşük olma eğiliminde.';
+  }
+
+  @override
+  String brainInsightDetailInterval(Object low, Object high) {
+    return 'r için %95 aralığı: $low ile $high arası.';
+  }
+
+  @override
+  String brainInsightDetailSplit(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return '\"$a\" yüksek günler (n=$highDays): \"$b\" ortalaması $highMean · düşük günler (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightDetailSplitLagged(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return '\"$a\" yüksek günlerin ertesi (n=$highDays): \"$b\" ortalaması $highMean · düşük günlerin ertesi (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightPendingNote(Object a, Object b, Object days) {
+    return '\"$a\" × \"$b\": henüz yeterli ortak gün yok — gereken ek gün: $days.';
+  }
+
+  @override
+  String get appLockTitle => 'LifeOS kilitli';
+
+  @override
+  String get appLockSubtitle =>
+      'Verilerin bu cihazda şifreli duruyor. Devam etmek için kilidi aç.';
+
+  @override
+  String get appLockUnlock => 'Kilidi aç';
+
+  @override
+  String get appLockReason => 'Verilerini görmek için LifeOS kilidini aç';
+
+  @override
+  String get appLockUnavailable =>
+      'Uygulama kilidini kullanmak için Face ID, Touch ID, parmak izi ya da cihaz parolası ayarla.';
+
+  @override
+  String get appLockSettingTitle => 'Uygulama kilidi';
+
+  @override
+  String get appLockSettingSub =>
+      'LifeOS açılırken Face ID, parmak izi ya da cihaz parolası iste.';
+
+  @override
   String get brainStreakForgivenessNote =>
       'Bir günü kaçırmak alışkanlığı bozmaz — araştırmalar tek bir atlamanın süreci geriletmediğini gösteriyor. Kaldığın yerden devam et.';
 
@@ -525,6 +593,16 @@ class AppLocalizationsTr extends AppLocalizations {
       'Yaz gitsin: \"kahve 45, su 500, 8 saat uyudum\"';
 
   @override
+  String get todayCaptureVoiceStart => 'Gününü anlat';
+
+  @override
+  String get todayCaptureVoiceStop => 'Durdur ve metni ekle';
+
+  @override
+  String get todayCaptureVoiceUnavailable =>
+      'Sesli giriş bu cihazda ya da bu dilde kullanılamıyor. Yazarak girebilirsin.';
+
+  @override
   String todayCaptureSaved(Object count) {
     return '$count kayıt eklendi';
   }
@@ -540,6 +618,12 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get captureSheetLowConfidence => 'kontrol et';
+
+  @override
+  String get captureSheetEdit => 'Değeri düzelt';
+
+  @override
+  String get captureSheetEditInvalid => 'Bu değer bu kayıt türüne uymuyor.';
 
   @override
   String captureSheetApply(Object count) {
@@ -5546,6 +5630,119 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get settingsMemoryFooter =>
       'Bunlar kayıtlı notların. Buradan not ekleyebilir veya silebilirsin.';
+
+  @override
+  String get settingsMemoryCategoriesTitle => 'Hafızanın öğrenebilecekleri';
+
+  @override
+  String get settingsMemoryCategoriesSub =>
+      'Onayladığın kayıtlardan öğrenilir. Bir kategoriyi kapatınca ondan öğrenilenler silinir.';
+
+  @override
+  String get settingsMemoryCategoryRelationships => 'İlişkiler';
+
+  @override
+  String get settingsMemoryReset => 'Hafızayı sıfırla';
+
+  @override
+  String get settingsMemoryResetConfirm =>
+      'Hafızadaki her şey unutulsun mu? Öğrenilmiş örüntüler kendiliğinden geri gelmez.';
+
+  @override
+  String get settingsMemoryDerivedMeta =>
+      'Kayıtlarından öğrenildi · o kayıtlar silinirse silinir';
+
+  @override
+  String get mentorNoticeTitle => 'Mentörün';
+
+  @override
+  String mentorNoticeBody(String sentence, int days) {
+    return '$sentence $days günlük kaydına dayanıyor.';
+  }
+
+  @override
+  String get settingsMentorNoticeTitle => 'Mentör bildirimi';
+
+  @override
+  String get settingsMentorNoticeSub =>
+      'Yalnız onayladığın kayıtlardan kurulan kısa bir not; kaynağıyla. Dayanacak kayıt yoksa gönderilmez.';
+
+  @override
+  String get settingsMentorNoticeDaily => 'Günlük';
+
+  @override
+  String get settingsMentorNoticeWeekly => 'Haftalık';
+
+  @override
+  String get settingsMentorNoticeOff => 'Kapalı';
+
+  @override
+  String get mentorAskSectionLabel => 'KAYITLARINA SOR';
+
+  @override
+  String get mentorAskHelper =>
+      'Yanıt yalnız onayladığın kayıtlardan kurulur; kaynağı altında yazar. Çevrimdışı çalışır.';
+
+  @override
+  String get mentorAskHint => 'ör. uykum nasıl gidiyor?';
+
+  @override
+  String get mentorAskButton => 'Sor';
+
+  @override
+  String mentorAnswerMetric(
+    String label,
+    String recent,
+    int recentDays,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: son 7 günde ortalama $recent ($recentDays gün), önceki 30 günde $baseline ($baselineDays gün).';
+  }
+
+  @override
+  String mentorAnswerMetricRecentOnly(
+    String label,
+    String recent,
+    int recentDays,
+  ) {
+    return '$label: son 7 günde ortalama $recent ($recentDays gün); karşılaştıracak önceki kayıt yok.';
+  }
+
+  @override
+  String mentorAnswerMetricBaselineOnly(
+    String label,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: son 7 günde kayıt yok; önceki 30 günde ortalama $baseline ($baselineDays gün).';
+  }
+
+  @override
+  String mentorAnswerMetricStale(String label) {
+    return '$label: son 37 günde kayıt yok.';
+  }
+
+  @override
+  String mentorAnswerSource(int days) {
+    return 'Kaynak: $days günlük kaydın. Örüntü, neden değildir.';
+  }
+
+  @override
+  String mentorAnswerNotUnderstood(String list) {
+    return 'Bu soruyu kayıtlarından birine bağlayamadım. Kaydın olan alanlar: $list.';
+  }
+
+  @override
+  String get mentorAnswerNoRecords => 'Yanıtlayacak kayıt henüz yok.';
+
+  @override
+  String memoryAddedLine(String sentence) {
+    return 'Hafızaya eklendi: $sentence';
+  }
+
+  @override
+  String get memoryAddedUndo => 'Geri al';
 
   @override
   String get settingsMentorSaveButton => 'Bir stil seç';
@@ -12541,4 +12738,41 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get healthCardioFactorSmoking => 'Aktif sigara kullanımı';
+
+  @override
+  String get receiptScanAction => 'Fiş tara';
+
+  @override
+  String get receiptScanRationaleTitle => 'Fişi tara';
+
+  @override
+  String get receiptScanRationaleBody =>
+      'Kamera yalnız bu tarama için açılır. Fiş cihazında okunur; görüntü saklanmaz ve hiçbir yere gönderilmez. Bulunan tutar, tarih ve satıcı onayına sunulur.';
+
+  @override
+  String get receiptScanContinue => 'Devam';
+
+  @override
+  String get receiptScanCancel => 'Vazgeç';
+
+  @override
+  String get receiptScanUnavailable =>
+      'Fiş tarama şu an kullanılamıyor. Tutarı yazarak ekleyebilirsin.';
+
+  @override
+  String get receiptScanNoTotal =>
+      'Bu fişte toplam bulunamadı. Fişin tamamı görünecek şekilde yeniden dene ya da tutarı yaz.';
+
+  @override
+  String get receiptScanFallbackLabel => 'Fiş';
+
+  @override
+  String receiptScanSheetDated(String date) {
+    return 'Fiş tarihi: $date. Görüntü cihazında okundu ve saklanmadı.';
+  }
+
+  @override
+  String receiptScanSheetUndated(String date) {
+    return 'Fişte net bir tarih yok; kayıt $date gününe yazılacak. Görüntü cihazında okundu ve saklanmadı.';
+  }
 }
