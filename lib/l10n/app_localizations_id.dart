@@ -5772,6 +5772,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get mentorAnswerNoRecords => 'Belum ada catatan untuk menjawab.';
 
   @override
+  String mentorAnswerNoLink(String a, String b) {
+    return 'Belum ada hubungan yang konsisten antara $a dan $b di catatanmu.';
+  }
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'Ditambahkan ke memori: $sentence';
   }

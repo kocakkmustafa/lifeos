@@ -3778,6 +3778,7 @@
   "mentorAnswerSource": "Źródło: {days} dni Twoich wpisów. Wzorzec to nie przyczyna.",
   "mentorAnswerNotUnderstood": "Nie powiązałem pytania z Twoimi wpisami. Masz wpisy dla: {list}.",
   "mentorAnswerNoRecords": "Nie ma jeszcze wpisów, by odpowiedzieć.",
+  "mentorAnswerNoLink": "W Twoich wpisach nie ma jeszcze stałego związku między {a} a {b}.",
   "memoryAddedLine": "Dodano do pamięci: {sentence}",
   "memoryAddedUndo": "Cofnij",
   "settingsMentorSaveButton": "Wybierz styl",

@@ -2340,6 +2340,7 @@
   "mentorAnswerSource": "स्रोत: आपके {days} दिनों के रिकॉर्ड। पैटर्न कारण नहीं है।",
   "mentorAnswerNotUnderstood": "यह सवाल आपके रिकॉर्ड से नहीं जुड़ पाया। आपके रिकॉर्ड इनमें हैं: {list}।",
   "mentorAnswerNoRecords": "जवाब देने के लिए अभी कोई रिकॉर्ड नहीं।",
+  "mentorAnswerNoLink": "आपके रिकॉर्ड में {a} और {b} के बीच अभी कोई स्थिर संबंध नहीं है।",
   "memoryAddedLine": "मेमोरी में जोड़ा गया: {sentence}",
   "memoryAddedUndo": "पूर्ववत करें",
   "settingsMentorSaveButton": "शैली चुनें",

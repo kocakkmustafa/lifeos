@@ -2341,6 +2341,7 @@
   "mentorAnswerSource": "Fonte: {days} giorni dei tuoi dati. Un andamento non è una causa.",
   "mentorAnswerNotUnderstood": "Non ho collegato la domanda ai tuoi dati. Hai dati per: {list}.",
   "mentorAnswerNoRecords": "Non ci sono ancora dati per rispondere.",
+  "mentorAnswerNoLink": "Nei tuoi dati non c'è ancora un legame costante tra {a} e {b}.",
   "memoryAddedLine": "Aggiunto alla memoria: {sentence}",
   "memoryAddedUndo": "Annulla",
   "settingsMentorSaveButton": "Seleziona uno stile",

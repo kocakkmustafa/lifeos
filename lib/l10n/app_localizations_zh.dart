@@ -5537,6 +5537,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mentorAnswerNoRecords => '还没有可用于回答的记录。';
 
   @override
+  String mentorAnswerNoLink(String a, String b) {
+    return '你的记录中，$a和$b之间还没有稳定的关联。';
+  }
+
+  @override
   String memoryAddedLine(String sentence) {
     return '已加入记忆：$sentence';
   }
@@ -17859,6 +17864,11 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get mentorAnswerNoRecords => '还没有可用于回答的记录。';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return '你的记录中，$a和$b之间还没有稳定的关联。';
+  }
 
   @override
   String memoryAddedLine(String sentence) {

@@ -5796,6 +5796,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Noch keine Einträge, aus denen ich antworten kann.';
 
   @override
+  String mentorAnswerNoLink(String a, String b) {
+    return 'In deinen Einträgen gibt es noch keinen beständigen Zusammenhang zwischen $a und $b.';
+  }
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'Zum Gedächtnis hinzugefügt: $sentence';
   }

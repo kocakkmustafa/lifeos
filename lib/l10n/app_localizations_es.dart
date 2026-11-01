@@ -5804,6 +5804,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get mentorAnswerNoRecords => 'Aún no hay registros para responder.';
 
   @override
+  String mentorAnswerNoLink(String a, String b) {
+    return 'Todavía no hay una relación constante entre $a y $b en tus registros.';
+  }
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'Añadido a la memoria: $sentence';
   }
@@ -18745,6 +18750,11 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get mentorAnswerNoRecords => 'Aún no hay registros para responder.';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return 'Todavía no hay una relación constante entre $a y $b en tus registros.';
+  }
 
   @override
   String memoryAddedLine(String sentence) {

@@ -2341,6 +2341,7 @@
   "mentorAnswerSource": "Sumber: {days} hari catatanmu. Pola bukan sebab.",
   "mentorAnswerNotUnderstood": "Pertanyaan ini tidak bisa kuhubungkan dengan catatanmu. Kamu punya catatan untuk: {list}.",
   "mentorAnswerNoRecords": "Belum ada catatan untuk menjawab.",
+  "mentorAnswerNoLink": "Belum ada hubungan yang konsisten antara {a} dan {b} di catatanmu.",
   "memoryAddedLine": "Ditambahkan ke memori: {sentence}",
   "memoryAddedUndo": "Urungkan",
   "settingsMentorSaveButton": "Pilih gaya",

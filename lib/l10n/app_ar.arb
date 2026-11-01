@@ -2341,6 +2341,7 @@
   "mentorAnswerSource": "المصدر: {days} يومًا من سجلاتك. النمط ليس سببًا.",
   "mentorAnswerNotUnderstood": "لم أستطع ربط السؤال بسجلاتك. لديك سجلات في: {list}.",
   "mentorAnswerNoRecords": "لا توجد سجلات بعد للإجابة.",
+  "mentorAnswerNoLink": "لا توجد بعد علاقة ثابتة بين {a} و{b} في سجلاتك.",
   "memoryAddedLine": "أُضيف إلى الذاكرة: {sentence}",
   "memoryAddedUndo": "تراجع",
   "settingsMentorSaveButton": "اختيار أسلوب",

@@ -5731,6 +5731,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mentorAnswerNoRecords => 'لا توجد سجلات بعد للإجابة.';
 
   @override
+  String mentorAnswerNoLink(String a, String b) {
+    return 'لا توجد بعد علاقة ثابتة بين $a و$b في سجلاتك.';
+  }
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'أُضيف إلى الذاكرة: $sentence';
   }

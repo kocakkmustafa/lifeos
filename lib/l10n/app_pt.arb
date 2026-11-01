@@ -2341,6 +2341,7 @@
   "mentorAnswerSource": "Fonte: {days} dias dos seus registros. Um padrão não é uma causa.",
   "mentorAnswerNotUnderstood": "Não consegui ligar a pergunta aos seus registros. Você tem registros de: {list}.",
   "mentorAnswerNoRecords": "Ainda não há registros para responder.",
+  "mentorAnswerNoLink": "Ainda não há uma relação consistente entre {a} e {b} nos seus registros.",
   "memoryAddedLine": "Adicionado à memória: {sentence}",
   "memoryAddedUndo": "Desfazer",
   "settingsMentorSaveButton": "Selecione um estilo",

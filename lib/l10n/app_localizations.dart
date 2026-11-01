@@ -10493,6 +10493,12 @@ abstract class AppLocalizations {
   /// **'There are no records yet to answer from.'**
   String get mentorAnswerNoRecords;
 
+  /// No description provided for @mentorAnswerNoLink.
+  ///
+  /// In en, this message translates to:
+  /// **'No consistent link between {a} and {b} in your records yet.'**
+  String mentorAnswerNoLink(String a, String b);
+
   /// No description provided for @memoryAddedLine.
   ///
   /// In en, this message translates to:

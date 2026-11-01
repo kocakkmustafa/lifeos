@@ -5817,6 +5817,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get mentorAnswerNoRecords => 'Non ci sono ancora dati per rispondere.';
 
   @override
+  String mentorAnswerNoLink(String a, String b) {
+    return 'Nei tuoi dati non c\'è ancora un legame costante tra $a e $b.';
+  }
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'Aggiunto alla memoria: $sentence';
   }

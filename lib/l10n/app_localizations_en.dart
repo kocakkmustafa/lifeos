@@ -5746,6 +5746,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'There are no records yet to answer from.';
 
   @override
+  String mentorAnswerNoLink(String a, String b) {
+    return 'No consistent link between $a and $b in your records yet.';
+  }
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'Added to memory: $sentence';
   }

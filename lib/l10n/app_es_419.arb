@@ -2341,6 +2341,7 @@
   "mentorAnswerSource": "Fuente: {days} días de tus registros. Un patrón no es una causa.",
   "mentorAnswerNotUnderstood": "No pude vincular esta pregunta con tus registros. Tienes registros de: {list}.",
   "mentorAnswerNoRecords": "Aún no hay registros para responder.",
+  "mentorAnswerNoLink": "Todavía no hay una relación constante entre {a} y {b} en tus registros.",
   "memoryAddedLine": "Añadido a la memoria: {sentence}",
   "memoryAddedUndo": "Deshacer",
   "settingsMentorSaveButton": "Selecciona un estilo",

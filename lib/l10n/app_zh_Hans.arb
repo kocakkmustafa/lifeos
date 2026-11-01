@@ -3777,6 +3777,7 @@
   "mentorAnswerSource": "来源：你 {days} 天的记录。规律不等于原因。",
   "mentorAnswerNotUnderstood": "无法把这个问题对应到你的记录。你有记录的项目：{list}。",
   "mentorAnswerNoRecords": "还没有可用于回答的记录。",
+  "mentorAnswerNoLink": "你的记录中，{a}和{b}之间还没有稳定的关联。",
   "memoryAddedLine": "已加入记忆：{sentence}",
   "memoryAddedUndo": "撤销",
   "settingsMentorSaveButton": "选择风格",

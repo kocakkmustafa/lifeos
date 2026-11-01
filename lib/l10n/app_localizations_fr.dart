@@ -5820,6 +5820,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucune entrée pour répondre pour l\'instant.';
 
   @override
+  String mentorAnswerNoLink(String a, String b) {
+    return 'Pas encore de lien régulier entre $a et $b dans tes entrées.';
+  }
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'Ajouté à la mémoire : $sentence';
   }

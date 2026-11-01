@@ -2471,6 +2471,17 @@
     }
   },
   "mentorAnswerNoRecords": "There are no records yet to answer from.",
+  "mentorAnswerNoLink": "No consistent link between {a} and {b} in your records yet.",
+  "@mentorAnswerNoLink": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
   "memoryAddedLine": "Added to memory: {sentence}",
   "@memoryAddedLine": {
     "placeholders": {

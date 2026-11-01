@@ -2341,6 +2341,7 @@
   "mentorAnswerSource": "Source : {days} jours de tes entrées. Une tendance n'est pas une cause.",
   "mentorAnswerNotUnderstood": "Je n'ai pas pu relier cette question à tes entrées. Tu as des entrées pour : {list}.",
   "mentorAnswerNoRecords": "Aucune entrée pour répondre pour l'instant.",
+  "mentorAnswerNoLink": "Pas encore de lien régulier entre {a} et {b} dans tes entrées.",
   "memoryAddedLine": "Ajouté à la mémoire : {sentence}",
   "memoryAddedUndo": "Annuler",
   "settingsMentorSaveButton": "Choisir un style",

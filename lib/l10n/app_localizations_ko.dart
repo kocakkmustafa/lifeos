@@ -5610,6 +5610,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mentorAnswerNoRecords => '아직 답할 기록이 없어요.';
 
   @override
+  String mentorAnswerNoLink(String a, String b) {
+    return '기록에서 $a와(과) $b 사이에 아직 일관된 연관성이 없어요.';
+  }
+
+  @override
   String memoryAddedLine(String sentence) {
     return '기억에 추가됨: $sentence';
   }

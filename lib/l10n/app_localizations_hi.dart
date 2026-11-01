@@ -5763,6 +5763,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get mentorAnswerNoRecords => 'जवाब देने के लिए अभी कोई रिकॉर्ड नहीं।';
 
   @override
+  String mentorAnswerNoLink(String a, String b) {
+    return 'आपके रिकॉर्ड में $a और $b के बीच अभी कोई स्थिर संबंध नहीं है।';
+  }
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'मेमोरी में जोड़ा गया: $sentence';
   }

@@ -5737,6 +5737,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mentorAnswerNoRecords => 'Yanıtlayacak kayıt henüz yok.';
 
   @override
+  String mentorAnswerNoLink(String a, String b) {
+    return 'Kayıtlarında $a ile $b arasında henüz tutarlı bir bağ yok.';
+  }
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'Hafızaya eklendi: $sentence';
   }

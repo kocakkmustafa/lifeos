@@ -2336,6 +2336,7 @@
   "mentorAnswerSource": "Kaynak: {days} günlük kaydın. Örüntü, neden değildir.",
   "mentorAnswerNotUnderstood": "Bu soruyu kayıtlarından birine bağlayamadım. Kaydın olan alanlar: {list}.",
   "mentorAnswerNoRecords": "Yanıtlayacak kayıt henüz yok.",
+  "mentorAnswerNoLink": "Kayıtlarında {a} ile {b} arasında henüz tutarlı bir bağ yok.",
   "memoryAddedLine": "Hafızaya eklendi: {sentence}",
   "memoryAddedUndo": "Geri al",
   "settingsMentorSaveButton": "Bir stil seç",

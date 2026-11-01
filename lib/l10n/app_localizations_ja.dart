@@ -5598,6 +5598,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mentorAnswerNoRecords => '答えられる記録がまだありません。';
 
   @override
+  String mentorAnswerNoLink(String a, String b) {
+    return '記録の中では、$aと$bの間にまだ一貫したつながりはありません。';
+  }
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'メモリーに追加：$sentence';
   }
