@@ -82,17 +82,26 @@ started after a handler response.
 ## Existing identity, privacy and mobile behavior
 
 Bearer authentication is verified by Supabase Auth and live session ownership is
-rechecked after the SQL lock. Only server-written Production store entitlement
-rows authorize paid AI: Plus/Pro for journal and questions, Pro for metrics.
+rechecked after the SQL lock. Only server-written Production or Sandbox store
+entitlement rows authorize paid AI: Plus/Pro for journal and questions, Pro for
+metrics. Sandbox counts since owner decision 2026-10-30 (migration
+`20261030120000_ai_gateway_count_sandbox_subscribers.sql`): App Review and
+TestFlight purchase in Sandbox, and a reviewer who buys Premium must get the AI
+the paywall promises (Guideline 2.1). The 20 requests per UTC day limit and the
+no-global-ceiling rule are identical for both environments.
 Known current Premium and legacy product IDs retain their existing mapping.
-Free/anonymous/other-owner, expired/refunded/revoked/hold/paused or Sandbox rows
-cannot grant paid use. No client subscription flag, user ID or model is trusted.
+Free/anonymous/other-owner, expired/refunded/revoked/hold/paused rows or rows
+from any other environment cannot grant paid use. No client subscription flag,
+user ID or model is trusted.
 
 Private RLS ledger/RPC access is service-only. Metadata includes IDs, digest,
 policy snapshot, estimated/actual usage, charges, audit references and timestamps;
 no prompt, output, health/finance payload, token or provider key is stored there.
 
-Every inference needs exact-text consent naming provider/model/daily allowance;
+Every inference needs exact-text consent (`ai-text-v2` since 1.6.1(29): names
+Anthropic, PBC (USA), the US transfer, purpose, possible health data, retention
+and training terms, privacy policy link; sent only via the explicit "I consent,
+send" action) naming provider/model/daily allowance;
 journal also discloses its local reference day. Questions share only the question.
 Sync consent is separate. Grants bind text/task/account/session/reset epoch/policy
 and one UUID. Double taps share a terminal Future; no automatic retry occurs.
@@ -168,6 +177,27 @@ Human/live steps, in order:
 Provider references checked 2026-10-16: [model/prices](https://platform.claude.com/docs/en/models/haiku-5-5/overview),
 [count estimate/free endpoint](https://platform.claude.com/docs/en/build-with-claude/token-counting),
 [spend/rate/workspace limits](https://platform.claude.com/docs/en/api/rate-limits).
+
+## Release build define (`ENABLE_AI_GATEWAY`)
+
+The client gateway is compiled out unless the build passes
+`ENABLE_AI_GATEWAY=true` (`lib/core/config/ai_config.dart`, default `false`).
+Without it `checkAvailable()` returns `false` before any network call and every
+AI entry point, paywall/onboarding AI promise stays hidden, whatever the server
+says. With it, visibility follows the server (key + `policy.enabled`).
+
+Store builds must pass it together with the other public defines, for example:
+
+```bash
+flutter build ipa --release --build-name=1.6.1 --build-number=29 \
+  --dart-define-from-file=<public-defines.json> \
+  --dart-define=ENABLE_AI_GATEWAY=true
+```
+
+or add `"ENABLE_AI_GATEWAY": "true"` to the public defines JSON (the file holds
+only public client values; it never contains a provider key). The legacy
+`ENABLE_CLOUD_AI` key is read by nothing. Verify before upload, e.g. by checking
+that the AI entry points appear on TestFlight once the server is enabled.
 
 ## Preserved native acceptance and remaining release scope
 

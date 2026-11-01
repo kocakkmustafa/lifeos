@@ -1,10 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
+import 'package:lifeos/core/config/legal_urls.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:url_launcher/url_launcher.dart';
 
-/// Per-action, exact-text consent. No persisted sync setting can authorize it.
+/// Legal display name for the server-reported provider id. The raw id
+/// (`anthropic`) never reaches the consent copy; unknown ids are shown as is.
+String aiProviderDisplayName(AppLocalizations l10n, String provider) =>
+    provider == 'anthropic' ? l10n.aiShareProviderAnthropic : provider;
+
+Future<void> _openAiPrivacyPolicy() async {
+  final uri = Uri.parse(LegalUrls.privacy);
+  if (await canLaunchUrl(uri)) {
+    await launchUrl(uri, mode: LaunchMode.inAppBrowserView);
+  }
+}
+
+/// Per-action, exact-text consent (consent version
+/// [AiGatewayClient.consentVersion]). No persisted sync setting can authorize
+/// it. The dialog names the provider, the US transfer, the purpose, possible
+/// health data, retention/training terms and the privacy policy; the only
+/// path that sends is the explicit consent action.
 Future<AiTextGrant?> requestAiTextSharing(
   BuildContext context,
   WidgetRef ref,
@@ -32,10 +50,26 @@ Future<AiTextGrant?> requestAiTextSharing(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            l10n.aiShareBody(d.provider, d.model, d.dailyLimit),
+                            l10n.aiShareBody(
+                              aiProviderDisplayName(l10n, d.provider),
+                              d.model,
+                              d.dailyLimit,
+                            ),
                           ),
                           const SizedBox(height: 12),
                           SelectableText(d.text),
+                          const SizedBox(height: 12),
+                          Text(
+                            l10n.aiShareConsentLabel,
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: TextButton(
+                              onPressed: _openAiPrivacyPolicy,
+                              child: Text(l10n.aiSharePrivacyLink),
+                            ),
+                          ),
                         ],
                       ),
                     ),

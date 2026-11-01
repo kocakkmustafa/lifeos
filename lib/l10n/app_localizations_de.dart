@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -816,7 +817,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get brainSettingsDisclaimerPlain =>
-      'Dein Brain bleibt auf diesem Gerät. Vorschläge dienen der Information; sie sind keine medizinische Beratung oder Anlageberatung.';
+      'Dein Brain bleibt auf diesem Gerät; Online-KI erhält nur den Text, den du für die jeweilige Anfrage freigibst. Vorschläge dienen der Information; sie sind keine medizinische Beratung oder Anlageberatung.';
 
   @override
   String get brainSettingsDisclaimer =>
@@ -1049,7 +1050,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get brainZReportSubtitle =>
-      'Beschreibe deinen Tag abends in wenigen Sätzen — Brain lernt nur aus DEINEN Daten und bleibt privat auf deinem Gerät.';
+      'Beschreibe deinen Tag abends in wenigen Sätzen — Brain lernt nur aus DEINEN Daten, die auf deinem Gerät bleiben. Wenn du Online-KI zur Verarbeitung nutzt, wird nur der Text gesendet, den du freigibst.';
 
   @override
   String get brainZReportVoiceSection => '🎙 SPRACHBERICHT';
@@ -8667,7 +8668,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get healthConnectPrivacyNote =>
-      'Deine Gesundheitsdaten werden lokal auf deinem Gerät gespeichert und vor jeder Cloud-Synchronisierung verschlüsselt. Wir geben deine Gesundheitsdaten niemals an Dritte weiter.';
+      'Deine Gesundheitsdaten werden lokal auf deinem Gerät gespeichert und vor jeder Cloud-Synchronisierung verschlüsselt. Wir geben deine Gesundheitsdaten nicht an Dritte weiter. Einzige Ausnahme ist Online-KI, wenn du sie nutzt: Nur der Text, den du für die jeweilige Anfrage freigibst, wird an den KI-Anbieter gesendet.';
 
   @override
   String get healthConnectMetricSteps => 'Schritte';
@@ -11000,8 +11001,7 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other:
           'Bei dir könnten $count Vorsorgeuntersuchungen zur Terminvereinbarung anstehen.',
-      one:
-          'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
+      one: 'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
     );
     return '$_temp0';
   }
@@ -12500,7 +12500,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aiGatewayDescription =>
-      'Online-KI benötigt für jeden Text eine gesonderte Freigabe. Der Server steuert tägliche Limits und Verfügbarkeit. Manuelles Erfassen funktioniert ohne KI. Online-KI ist derzeit nicht verfügbar.';
+      'Online-KI benötigt für jeden Text eine gesonderte Freigabe. Nur der Text, den du freigibst, wird an den KI-Anbieter gesendet; ohne KI-Nutzung wird nichts geteilt. Der Server steuert tägliche Limits und Verfügbarkeit. Manuelles Erfassen funktioniert ohne KI.';
+
+  @override
+  String get aiGatewayStatusAvailable => 'Online-KI ist verfügbar.';
+
+  @override
+  String get aiGatewayStatusUnavailable =>
+      'Online-KI ist derzeit nicht verfügbar.';
 
   @override
   String get aiGatewayUnavailable =>
@@ -12515,11 +12522,21 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String aiShareBody(String provider, String model, int limit) {
-    return 'Dieser Text wird über LifeOS an $provider ($model) gesendet. Andere gespeicherte Aufzeichnungen, Audio oder Fotos werden nicht ergänzt. Tageslimit: $limit KI-Anfragen. Cloud-Synchronisierung ist eine eigene Entscheidung. Prüfe vor dem Senden den Text unten.';
+    return 'LifeOS sendet diesen Text über seinen Server an $provider, Modell $model, um daraus Einträge zu erstellen, die du prüfen kannst, oder um deine Frage zu beantworten. Der Text kann Gesundheitsdaten oder andere sensible persönliche Informationen enthalten, die du geschrieben hast, und wird in die Vereinigten Staaten übermittelt und dort verarbeitet. Andere Aufzeichnungen, Audio oder Fotos werden nicht ergänzt. LifeOS speichert den Text und die KI-Antwort nicht auf seinem Server; Anthropic speichert sie gemäß seinen kommerziellen Bedingungen. Gemäß den kommerziellen Bedingungen von Anthropic werden sie nicht zum Trainieren von Modellen verwendet. Nach dem Senden kann der Text nicht zurückgeholt werden. Tageslimit: $limit KI-Anfragen. Prüfe den Text unten.';
   }
 
   @override
-  String get aiShareSend => 'Diesen Text senden';
+  String get aiShareSend => 'Ich willige ein, senden';
+
+  @override
+  String get aiShareConsentLabel =>
+      'Ich willige ausdrücklich ein, dass dieser Text, einschließlich etwaiger Gesundheitsdaten, für diese Anfrage von Anthropic in den USA verarbeitet wird.';
+
+  @override
+  String get aiSharePrivacyLink => 'Datenschutzerklärung';
+
+  @override
+  String get aiShareProviderAnthropic => 'Anthropic, PBC (USA)';
 
   @override
   String get aiAnswerQuestionOnly =>

@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -808,7 +809,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get brainSettingsDisclaimerPlain =>
-      'Brain pozostaje na tym urządzeniu. Sugestie mają charakter informacyjny; nie są poradami medycznymi ani inwestycyjnymi.';
+      'Brain pozostaje na tym urządzeniu; AI online otrzymuje tylko tekst zatwierdzony przez Ciebie przy każdym żądaniu. Sugestie mają charakter informacyjny; nie są poradami medycznymi ani inwestycyjnymi.';
 
   @override
   String get brainSettingsDisclaimer =>
@@ -1040,7 +1041,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get brainZReportSubtitle =>
-      'Wieczorem opisz swój dzień w kilku zdaniach — Brain uczy się wyłącznie z TWOICH danych, zachowując je prywatnie na urządzeniu.';
+      'Wieczorem opisz swój dzień w kilku zdaniach — Brain uczy się wyłącznie z TWOICH danych, które pozostają na urządzeniu. Jeśli użyjesz AI online do ich przetworzenia, wysyłany jest tylko zatwierdzony przez Ciebie tekst.';
 
   @override
   String get brainZReportVoiceSection => '🎙 RAPORT GŁOSOWY';
@@ -8647,7 +8648,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get healthConnectPrivacyNote =>
-      'Dane zdrowotne są przechowywane lokalnie na urządzeniu i szyfrowane przed synchronizacją w chmurze. Nigdy nie udostępniamy danych zdrowotnych stronom trzecim.';
+      'Dane zdrowotne są przechowywane lokalnie na urządzeniu i szyfrowane przed synchronizacją w chmurze. Nie udostępniamy danych zdrowotnych stronom trzecim. Jedynym wyjątkiem jest AI online, jeśli zdecydujesz się z niego korzystać: do dostawcy AI trafia tylko tekst zatwierdzony przez Ciebie przy każdym żądaniu.';
 
   @override
   String get healthConnectMetricSteps => 'Kroki';
@@ -12489,7 +12490,14 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get aiGatewayDescription =>
-      'AI online wymaga osobnego zatwierdzenia każdego tekstu. Serwer kontroluje dzienne limity i dostępność. Ręczne zapisy działają bez AI. AI online jest obecnie niedostępne.';
+      'AI online wymaga osobnego zatwierdzenia każdego tekstu. Do dostawcy AI trafia tylko zatwierdzony przez Ciebie tekst; jeśli nie używasz AI, nic nie jest udostępniane. Serwer kontroluje dzienne limity i dostępność. Ręczne zapisy działają bez AI.';
+
+  @override
+  String get aiGatewayStatusAvailable => 'AI online jest dostępne.';
+
+  @override
+  String get aiGatewayStatusUnavailable =>
+      'AI online jest obecnie niedostępne.';
 
   @override
   String get aiGatewayUnavailable =>
@@ -12504,11 +12512,21 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String aiShareBody(String provider, String model, int limit) {
-    return 'Ten tekst zostanie wysłany przez LifeOS do $provider ($model). Żadne inne zapisane dane, dźwięk ani zdjęcia nie zostaną dodane. Dzienny limit: $limit żądań AI. Synchronizacja w chmurze to osobny wybór. Przed wysłaniem sprawdź tekst poniżej.';
+    return 'Ten tekst zostanie wysłany przez serwer LifeOS do $provider, model $model, aby zamienić go we wpisy do sprawdzenia lub odpowiedzieć na Twoje pytanie. Tekst może zawierać napisane przez Ciebie informacje o zdrowiu lub inne wrażliwe dane osobowe; zostanie przekazany do Stanów Zjednoczonych i tam przetworzony. Żadne inne zapisy, dźwięk ani zdjęcia nie są dodawane. LifeOS nie przechowuje tekstu ani odpowiedzi AI na swoim serwerze; Anthropic przechowuje je zgodnie ze swoimi warunkami handlowymi. Zgodnie z warunkami handlowymi Anthropic nie są one używane do trenowania modeli. Wysłanego tekstu nie można wycofać. Dzienny limit: $limit żądań AI. Sprawdź tekst poniżej.';
   }
 
   @override
-  String get aiShareSend => 'Wyślij ten tekst';
+  String get aiShareSend => 'Zgadzam się, wyślij';
+
+  @override
+  String get aiShareConsentLabel =>
+      'Wyrażam wyraźną zgodę na przetwarzanie tego tekstu, w tym ewentualnych informacji o zdrowiu, przez Anthropic w USA na potrzeby tego żądania.';
+
+  @override
+  String get aiSharePrivacyLink => 'Polityka prywatności';
+
+  @override
+  String get aiShareProviderAnthropic => 'Anthropic, PBC (USA)';
 
   @override
   String get aiAnswerQuestionOnly =>

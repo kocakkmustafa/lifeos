@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -801,7 +802,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get brainSettingsDisclaimerPlain =>
-      'يبقى عقلك على هذا الجهاز. الاقتراحات معلوماتية، وليست نصائح طبية أو استثمارية.';
+      'يبقى عقلك على هذا الجهاز؛ ولا يتلقى الذكاء الاصطناعي عبر الإنترنت إلا النص الذي توافق عليه في كل طلب. الاقتراحات معلوماتية، وليست نصائح طبية أو استثمارية.';
 
   @override
   String get brainSettingsDisclaimer =>
@@ -1032,7 +1033,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get brainZReportSubtitle =>
-      'في المساء، صِف يومك ببضع جمل — يتعلّم العقل من بياناتك وحدها، مع الحفاظ على خصوصيتها على جهازك.';
+      'في المساء، صِف يومك ببضع جمل — يتعلّم العقل من بياناتك وحدها، وتبقى على جهازك. إذا استخدمت الذكاء الاصطناعي عبر الإنترنت لمعالجتها، فلا يُرسَل إلا النص الذي توافق عليه.';
 
   @override
   String get brainZReportVoiceSection => '🎙 تقرير صوتي';
@@ -8579,7 +8580,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get healthConnectPrivacyNote =>
-      'تُخزَّن بياناتك الصحية محليًا على جهازك وتُشفَّر قبل أي مزامنة سحابية. لا نشارك بياناتك الصحية مع جهات خارجية مطلقًا.';
+      'تُخزَّن بياناتك الصحية محليًا على جهازك وتُشفَّر قبل أي مزامنة سحابية. لا نشارك بياناتك الصحية مع جهات خارجية. الاستثناء الوحيد هو الذكاء الاصطناعي عبر الإنترنت إذا اخترت استخدامه: لا يُرسَل إلى مزوّد الذكاء الاصطناعي إلا النص الذي توافق عليه في كل طلب.';
 
   @override
   String get healthConnectMetricSteps => 'الخطوات';
@@ -12397,7 +12398,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aiGatewayDescription =>
-      'يستخدم الذكاء الاصطناعي عبر الإنترنت موافقة منفصلة لكل نص. يتحكّم الخادم في الحدود اليومية والإتاحة. يعمل التسجيل اليدوي دون ذكاء اصطناعي. الذكاء الاصطناعي عبر الإنترنت غير متاح حاليًا.';
+      'يستخدم الذكاء الاصطناعي عبر الإنترنت موافقة منفصلة لكل نص. لا يُرسَل إلى مزوّد الذكاء الاصطناعي إلا النص الذي توافق عليه؛ وإذا لم تستخدم الذكاء الاصطناعي فلا يُشارَك شيء. يتحكّم الخادم في الحدود اليومية والإتاحة. يعمل التسجيل اليدوي دون ذكاء اصطناعي.';
+
+  @override
+  String get aiGatewayStatusAvailable => 'الذكاء الاصطناعي عبر الإنترنت متاح.';
+
+  @override
+  String get aiGatewayStatusUnavailable =>
+      'الذكاء الاصطناعي عبر الإنترنت غير متاح حاليًا.';
 
   @override
   String get aiGatewayUnavailable =>
@@ -12412,11 +12420,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String aiShareBody(String provider, String model, int limit) {
-    return 'سيُرسَل هذا النص عبر LifeOS إلى $provider ($model). لن تُضاف سجلات محفوظة أخرى أو صوت أو صور. الحد اليومي: $limit من طلبات الذكاء الاصطناعي. المزامنة السحابية خيار منفصل. راجع النص أدناه قبل الإرسال.';
+    return 'سيُرسَل هذا النص عبر خادم LifeOS إلى $provider، النموذج $model، لتحويله إلى سجلات يمكنك مراجعتها أو للإجابة عن سؤالك. قد يتضمن النص معلومات صحية أو معلومات شخصية حساسة أخرى كتبتها، وسيُنقَل إلى الولايات المتحدة ويُعالَج هناك. لن تُضاف سجلات أخرى أو صوت أو صور. لا يخزّن LifeOS النص ولا رد الذكاء الاصطناعي على خادمه؛ وتحتفظ بهما Anthropic وفقًا لشروطها التجارية. ووفقًا للشروط التجارية لـ Anthropic، لا يُستخدمان لتدريب النماذج. بعد الإرسال لا يمكن استرجاع النص. الحد اليومي: $limit من طلبات الذكاء الاصطناعي. راجع النص أدناه.';
   }
 
   @override
-  String get aiShareSend => 'إرسال هذا النص';
+  String get aiShareSend => 'أوافق، أرسل';
+
+  @override
+  String get aiShareConsentLabel =>
+      'أوافق صراحةً على أن تعالج Anthropic هذا النص في الولايات المتحدة لهذا الطلب، بما في ذلك أي معلومات صحية.';
+
+  @override
+  String get aiSharePrivacyLink => 'سياسة الخصوصية';
+
+  @override
+  String get aiShareProviderAnthropic => 'Anthropic, PBC (الولايات المتحدة)';
 
   @override
   String get aiAnswerQuestionOnly =>

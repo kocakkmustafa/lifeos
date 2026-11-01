@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -808,7 +809,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get brainSettingsDisclaimerPlain =>
-      'Your brain stays on this device. Suggestions are informational; they are not medical or investment advice.';
+      'Your brain stays on this device; online AI receives only the text you approve for each request. Suggestions are informational; they are not medical or investment advice.';
 
   @override
   String get brainSettingsDisclaimer =>
@@ -1039,7 +1040,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get brainZReportSubtitle =>
-      'In the evening, describe your day in a few sentences — the brain learns only from YOUR data, staying private on your device.';
+      'In the evening, describe your day in a few sentences — the brain learns only from YOUR data, kept on your device. If you use online AI to process it, only the text you approve is sent.';
 
   @override
   String get brainZReportVoiceSection => '🎙 VOICE REPORT';
@@ -8588,7 +8589,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get healthConnectPrivacyNote =>
-      'Your health data is stored locally on your device and encrypted before any cloud sync. We never share your health data with third parties.';
+      'Your health data is stored locally on your device and encrypted before any cloud sync. We don\'t share your health data with third parties. The only exception is online AI, if you choose to use it: only the text you approve for each request is sent to the AI provider.';
 
   @override
   String get healthConnectMetricSteps => 'Steps';
@@ -12375,7 +12376,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiGatewayDescription =>
-      'Online AI uses a separate approval for each text. The server controls daily limits and availability. Manual logging works without AI. Online AI is currently unavailable.';
+      'Online AI uses a separate approval for each text. Only the text you approve is sent to the AI provider; nothing is shared if you don\'t use AI. The server controls daily limits and availability. Manual logging works without AI.';
+
+  @override
+  String get aiGatewayStatusAvailable => 'Online AI is available.';
+
+  @override
+  String get aiGatewayStatusUnavailable =>
+      'Online AI is currently unavailable.';
 
   @override
   String get aiGatewayUnavailable =>
@@ -12390,11 +12398,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String aiShareBody(String provider, String model, int limit) {
-    return 'This text will be sent through LifeOS to $provider ($model). No other stored records, audio or photos will be added. Daily limit: $limit AI requests. Cloud sync is a separate choice. Review the text below before sending.';
+    return 'LifeOS will send this text through its server to $provider, model $model, to turn it into entries you can review or to answer your question. The text may include health or other sensitive personal information you wrote, and it will be transferred to and processed in the United States. No other records, audio or photos are added. LifeOS does not store the text or the AI reply on its server; Anthropic retains them according to its commercial terms. According to Anthropic\'s commercial terms, they are not used to train models. Once sent, the text cannot be recalled. Daily limit: $limit AI requests. Review the text below.';
   }
 
   @override
-  String get aiShareSend => 'Send this text';
+  String get aiShareSend => 'I consent, send';
+
+  @override
+  String get aiShareConsentLabel =>
+      'I explicitly consent to this text, including any health information, being processed by Anthropic in the USA for this request.';
+
+  @override
+  String get aiSharePrivacyLink => 'Privacy policy';
+
+  @override
+  String get aiShareProviderAnthropic => 'Anthropic, PBC (USA)';
 
   @override
   String get aiAnswerQuestionOnly =>

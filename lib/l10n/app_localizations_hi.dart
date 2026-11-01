@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -810,7 +811,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get brainSettingsDisclaimerPlain =>
-      'आपका ब्रेन इसी डिवाइस पर रहता है। सुझाव केवल जानकारी के लिए हैं; ये चिकित्सा या निवेश की सलाह नहीं हैं।';
+      'आपका ब्रेन इसी डिवाइस पर रहता है; ऑनलाइन AI को हर अनुरोध में केवल वही टेक्स्ट मिलता है जिसकी आप अनुमति देते हैं। सुझाव केवल जानकारी के लिए हैं; ये चिकित्सा या निवेश की सलाह नहीं हैं।';
 
   @override
   String get brainSettingsDisclaimer =>
@@ -1041,7 +1042,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get brainZReportSubtitle =>
-      'शाम को अपने दिन का वर्णन कुछ वाक्यों में करें — ब्रेन केवल आपके डेटा से सीखता है और यह आपके डिवाइस पर निजी रहता है।';
+      'शाम को अपने दिन का वर्णन कुछ वाक्यों में करें — ब्रेन केवल आपके डेटा से सीखता है, जो आपके डिवाइस पर रहता है। अगर आप इसे प्रोसेस करने के लिए ऑनलाइन AI इस्तेमाल करते हैं, तो केवल वही टेक्स्ट भेजा जाता है जिसकी आप अनुमति देते हैं।';
 
   @override
   String get brainZReportVoiceSection => '🎙 आवाज़ की रिपोर्ट';
@@ -8619,7 +8620,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get healthConnectPrivacyNote =>
-      'आपका स्वास्थ्य डेटा डिवाइस पर स्थानीय रूप से रखा जाता है और किसी भी क्लाउड सिंक से पहले एन्क्रिप्ट किया जाता है। हम आपका स्वास्थ्य डेटा तीसरे पक्ष के साथ कभी साझा नहीं करते।';
+      'आपका स्वास्थ्य डेटा डिवाइस पर स्थानीय रूप से रखा जाता है और किसी भी क्लाउड सिंक से पहले एन्क्रिप्ट किया जाता है। हम आपका स्वास्थ्य डेटा तीसरे पक्ष के साथ साझा नहीं करते। एकमात्र अपवाद ऑनलाइन AI है, अगर आप इसका इस्तेमाल चुनते हैं: हर अनुरोध के लिए केवल वही टेक्स्ट AI प्रदाता को भेजा जाता है जिसकी आप अनुमति देते हैं।';
 
   @override
   String get healthConnectMetricSteps => 'कदम';
@@ -12419,7 +12420,13 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get aiGatewayDescription =>
-      'ऑनलाइन AI में हर टेक्स्ट के लिए अलग अनुमति ली जाती है। रोज़ की सीमा और उपलब्धता सर्वर नियंत्रित करता है। AI के बिना भी खुद रिकॉर्ड दर्ज कर सकते हैं। ऑनलाइन AI अभी उपलब्ध नहीं है।';
+      'ऑनलाइन AI में हर टेक्स्ट के लिए अलग अनुमति ली जाती है। AI प्रदाता को केवल वही टेक्स्ट भेजा जाता है जिसकी आप अनुमति देते हैं; AI इस्तेमाल न करने पर कुछ भी साझा नहीं होता। रोज़ की सीमा और उपलब्धता सर्वर नियंत्रित करता है। AI के बिना भी खुद रिकॉर्ड दर्ज कर सकते हैं।';
+
+  @override
+  String get aiGatewayStatusAvailable => 'ऑनलाइन AI उपलब्ध है।';
+
+  @override
+  String get aiGatewayStatusUnavailable => 'ऑनलाइन AI अभी उपलब्ध नहीं है।';
 
   @override
   String get aiGatewayUnavailable =>
@@ -12434,11 +12441,21 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String aiShareBody(String provider, String model, int limit) {
-    return 'यह टेक्स्ट LifeOS के ज़रिए $provider ($model) को भेजा जाएगा। कोई अन्य सहेजा हुआ रिकॉर्ड, ऑडियो या फ़ोटो नहीं जोड़ा जाएगा। रोज़ की सीमा: $limit AI अनुरोध। क्लाउड सिंक अलग विकल्प है। भेजने से पहले नीचे दिया टेक्स्ट जाँचें।';
+    return 'यह टेक्स्ट LifeOS के सर्वर के ज़रिए $provider (मॉडल: $model) को भेजा जाएगा, ताकि इसे ऐसे रिकॉर्ड में बदला जा सके जिन्हें आप जाँच सकें, या आपके सवाल का जवाब दिया जा सके। टेक्स्ट में आपकी लिखी स्वास्थ्य या अन्य संवेदनशील निजी जानकारी हो सकती है, और इसे संयुक्त राज्य अमेरिका भेजकर वहीं प्रोसेस किया जाएगा। कोई अन्य रिकॉर्ड, ऑडियो या फ़ोटो नहीं जोड़ा जाता। LifeOS टेक्स्ट या AI का जवाब अपने सर्वर पर नहीं रखता; Anthropic इन्हें अपनी व्यावसायिक शर्तों के अनुसार रखता है। Anthropic की व्यावसायिक शर्तों के अनुसार, इनका इस्तेमाल मॉडल को प्रशिक्षित करने के लिए नहीं किया जाता। भेजने के बाद टेक्स्ट वापस नहीं लिया जा सकता। रोज़ की सीमा: $limit AI अनुरोध। नीचे दिया टेक्स्ट जाँचें।';
   }
 
   @override
-  String get aiShareSend => 'यह टेक्स्ट भेजें';
+  String get aiShareSend => 'मैं सहमत हूँ, भेजें';
+
+  @override
+  String get aiShareConsentLabel =>
+      'मैं स्पष्ट रूप से सहमति देता/देती हूँ कि इस अनुरोध के लिए यह टेक्स्ट, किसी भी स्वास्थ्य जानकारी सहित, अमेरिका में Anthropic द्वारा प्रोसेस किया जाए।';
+
+  @override
+  String get aiSharePrivacyLink => 'गोपनीयता नीति';
+
+  @override
+  String get aiShareProviderAnthropic => 'Anthropic, PBC (अमेरिका)';
 
   @override
   String get aiAnswerQuestionOnly =>

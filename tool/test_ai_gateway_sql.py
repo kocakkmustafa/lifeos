@@ -43,6 +43,7 @@ def main():
         checks.append(name)
         print('PASS', name, flush=True)
 
+    sandbox_paid = any('count_sandbox' in m.name for m in args.migration)
     users = [str(uuid.uuid4()), str(uuid.uuid4())]
     sessions = [str(uuid.uuid4()), str(uuid.uuid4())]
 
@@ -121,7 +122,13 @@ def main():
         sql(f"update public.subscriptions set status='cancelled',expires_at=clock_timestamp()+interval '1 day' where user_id='{users[0]}';")
         check('cancelled renewal retains unexpired paid period',reserve()[1]['outcome']=='reserved')
         sql(f"update public.subscriptions set environment='Sandbox' where user_id='{users[0]}';")
-        check('sandbox receipt never grants production paid AI',reserve()[1]['outcome']=='entitlement_required')
+        if sandbox_paid:
+            # Owner decision 2026-10-30: App Review/TestFlight buy in Sandbox.
+            check('unexpired sandbox subscription grants paid AI',reserve()[1]['outcome']=='reserved')
+        else:
+            check('sandbox receipt never grants production paid AI',reserve()[1]['outcome']=='entitlement_required')
+        sql(f"update public.subscriptions set environment='Unknown' where user_id='{users[0]}';")
+        check('unknown store environment never grants paid AI',reserve()[1]['outcome']=='entitlement_required')
         sql(f"update public.subscriptions set tier='pro',status='active',environment='Production',"
             f"product_id='com.mustafakaankocak.lifeos.pro.monthly' where user_id='{users[0]}';")
         config()
@@ -456,6 +463,31 @@ def main():
             check('no global ceiling: a NULL budget never yields budget_limit',
                   sql('select total_budget_nano_usd is null from ai_gateway_private.policy;') == 't' and
                   out['outcome'] == 'reserved')
+            if sandbox_paid:
+                # Owner decision 2026-10-30: Sandbox (App Review/TestFlight)
+                # subscriptions are paid; the 20/UTC-day limit still applies.
+                sandbox = account(500)
+                sql(f"insert into public.subscriptions values('{users[sandbox]}','pro','active',clock_timestamp()+interval '30 day',null,"
+                    "'lifeos.premium.monthly','Sandbox');")
+                outs = []
+                for _ in range(21):
+                    req, out = reserve(who=sandbox, version=version)
+                    outs.append(out)
+                    if out.get('lease'):
+                        settle(req, out['lease'], who=sandbox)
+                check('sandbox subscriber after the trial is paid, 20 per day, then daily_limit',
+                      [o['outcome'] for o in outs] == ['reserved'] * 20 + ['daily_limit'] and
+                      all(o.get('plan') == 'paid' for o in outs[:20]))
+                lapsed = account(500)
+                sql(f"insert into public.subscriptions values('{users[lapsed]}','pro','active',clock_timestamp()-interval '1 second',null,"
+                    "'lifeos.premium.yearly','Sandbox');")
+                check('expired sandbox subscription after the trial needs a paywall',
+                      reserve(who=lapsed, version=version)[1]['outcome'] == 'entitlement_required')
+                unknown = account(500)
+                sql(f"insert into public.subscriptions values('{users[unknown]}','pro','active',clock_timestamp()+interval '30 day',null,"
+                    "'unknown.product','Sandbox');")
+                check('sandbox row with an unknown product grants nothing',
+                      reserve(who=unknown, version=version)[1]['outcome'] == 'entitlement_required')
         check('ledger contains no raw prompt/response/credential columns',
               not set(sql("select column_name from information_schema.columns where table_schema='ai_gateway_private' and table_name='requests';").splitlines()) &
               {'prompt', 'text', 'response', 'access_token', 'api_key'})

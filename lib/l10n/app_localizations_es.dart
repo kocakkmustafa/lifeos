@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -816,7 +817,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get brainSettingsDisclaimerPlain =>
-      'Tu Cerebro permanece en este dispositivo. Las sugerencias son informativas; no son consejos médicos ni de inversión.';
+      'Tu Cerebro permanece en este dispositivo; la IA en línea solo recibe el texto que autorizas en cada solicitud. Las sugerencias son informativas; no son consejos médicos ni de inversión.';
 
   @override
   String get brainSettingsDisclaimer =>
@@ -1049,7 +1050,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get brainZReportSubtitle =>
-      'Por la noche, describe tu día en unas frases: el Cerebro aprende solo de TUS datos, que permanecen privados en tu dispositivo.';
+      'Por la noche, describe tu día en unas frases: el Cerebro aprende solo de TUS datos, que se quedan en tu dispositivo. Si usas la IA en línea para procesarlos, solo se envía el texto que autorizas.';
 
   @override
   String get brainZReportVoiceSection => '🎙 REPORTE DE VOZ';
@@ -8678,7 +8679,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get healthConnectPrivacyNote =>
-      'Tus datos de salud se guardan localmente en tu dispositivo y se cifran antes de cualquier sincronización en la nube. Nunca compartimos tus datos de salud con terceros.';
+      'Tus datos de salud se guardan localmente en tu dispositivo y se cifran antes de cualquier sincronización en la nube. No compartimos tus datos de salud con terceros. La única excepción es la IA en línea, si decides usarla: solo se envía al proveedor de IA el texto que autorizas en cada solicitud.';
 
   @override
   String get healthConnectMetricSteps => 'Pasos';
@@ -12504,7 +12505,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get aiGatewayDescription =>
-      'La IA en línea requiere autorización separada para cada texto. El servidor controla los límites diarios y la disponibilidad. El registro manual funciona sin IA. La IA en línea no está disponible actualmente.';
+      'La IA en línea requiere autorización separada para cada texto. Solo se envía al proveedor de IA el texto que autorizas; si no usas la IA, no se comparte nada. El servidor controla los límites diarios y la disponibilidad. El registro manual funciona sin IA.';
+
+  @override
+  String get aiGatewayStatusAvailable => 'La IA en línea está disponible.';
+
+  @override
+  String get aiGatewayStatusUnavailable =>
+      'La IA en línea no está disponible actualmente.';
 
   @override
   String get aiGatewayUnavailable =>
@@ -12519,11 +12527,21 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String aiShareBody(String provider, String model, int limit) {
-    return 'Este texto se enviará a través de LifeOS a $provider ($model). No se agregarán otros registros guardados, audios ni fotos. Límite diario: $limit solicitudes de IA. La sincronización en la nube es una decisión aparte. Revisa el texto de abajo antes de enviarlo.';
+    return 'LifeOS enviará este texto, a través de su servidor, a $provider, modelo $model, para convertirlo en registros que puedas revisar o para responder tu pregunta. El texto puede incluir información de salud u otra información personal sensible que escribiste, y se transferirá a Estados Unidos y se procesará allí. No se agregan otros registros, audios ni fotos. LifeOS no guarda el texto ni la respuesta de la IA en su servidor; Anthropic los conserva según sus términos comerciales. Según los términos comerciales de Anthropic, no se usan para entrenar modelos. Una vez enviado, el texto no se puede recuperar. Límite diario: $limit solicitudes de IA. Revisa el texto de abajo.';
   }
 
   @override
-  String get aiShareSend => 'Enviar este texto';
+  String get aiShareSend => 'Acepto, enviar';
+
+  @override
+  String get aiShareConsentLabel =>
+      'Doy mi consentimiento explícito para que Anthropic procese este texto en EE. UU. para esta solicitud, incluida cualquier información de salud.';
+
+  @override
+  String get aiSharePrivacyLink => 'Política de privacidad';
+
+  @override
+  String get aiShareProviderAnthropic => 'Anthropic, PBC (EE. UU.)';
 
   @override
   String get aiAnswerQuestionOnly =>
@@ -13506,7 +13524,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get brainSettingsDisclaimerPlain =>
-      'Tu Cerebro permanece en este dispositivo. Las sugerencias son informativas; no son consejos médicos ni de inversión.';
+      'Tu Cerebro permanece en este dispositivo; la IA en línea solo recibe el texto que autorizas en cada solicitud. Las sugerencias son informativas; no son consejos médicos ni de inversión.';
 
   @override
   String get brainSettingsDisclaimer =>
@@ -13739,7 +13757,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get brainZReportSubtitle =>
-      'Por la noche, describe tu día en unas frases: el Cerebro aprende solo de TUS datos, que permanecen privados en tu dispositivo.';
+      'Por la noche, describe tu día en unas frases: el Cerebro aprende solo de TUS datos, que se quedan en tu dispositivo. Si usas la IA en línea para procesarlos, solo se envía el texto que autorizas.';
 
   @override
   String get brainZReportVoiceSection => '🎙 REPORTE DE VOZ';
@@ -21368,7 +21386,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get healthConnectPrivacyNote =>
-      'Tus datos de salud se guardan localmente en tu dispositivo y se cifran antes de cualquier sincronización en la nube. Nunca compartimos tus datos de salud con terceros.';
+      'Tus datos de salud se guardan localmente en tu dispositivo y se cifran antes de cualquier sincronización en la nube. No compartimos tus datos de salud con terceros. La única excepción es la IA en línea, si decides usarla: solo se envía al proveedor de IA el texto que autorizas en cada solicitud.';
 
   @override
   String get healthConnectMetricSteps => 'Pasos';
@@ -25194,7 +25212,14 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get aiGatewayDescription =>
-      'La IA en línea requiere autorización separada para cada texto. El servidor controla los límites diarios y la disponibilidad. El registro manual funciona sin IA. La IA en línea no está disponible actualmente.';
+      'La IA en línea requiere autorización separada para cada texto. Solo se envía al proveedor de IA el texto que autorizas; si no usas la IA, no se comparte nada. El servidor controla los límites diarios y la disponibilidad. El registro manual funciona sin IA.';
+
+  @override
+  String get aiGatewayStatusAvailable => 'La IA en línea está disponible.';
+
+  @override
+  String get aiGatewayStatusUnavailable =>
+      'La IA en línea no está disponible actualmente.';
 
   @override
   String get aiGatewayUnavailable =>
@@ -25209,11 +25234,21 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String aiShareBody(String provider, String model, int limit) {
-    return 'Este texto se enviará a través de LifeOS a $provider ($model). No se agregarán otros registros guardados, audios ni fotos. Límite diario: $limit solicitudes de IA. La sincronización en la nube es una decisión aparte. Revisa el texto de abajo antes de enviarlo.';
+    return 'LifeOS enviará este texto, a través de su servidor, a $provider, modelo $model, para convertirlo en registros que puedas revisar o para responder tu pregunta. El texto puede incluir información de salud u otra información personal sensible que escribiste, y se transferirá a Estados Unidos y se procesará allí. No se agregan otros registros, audios ni fotos. LifeOS no guarda el texto ni la respuesta de la IA en su servidor; Anthropic los conserva según sus términos comerciales. Según los términos comerciales de Anthropic, no se usan para entrenar modelos. Una vez enviado, el texto no se puede recuperar. Límite diario: $limit solicitudes de IA. Revisa el texto de abajo.';
   }
 
   @override
-  String get aiShareSend => 'Enviar este texto';
+  String get aiShareSend => 'Acepto, enviar';
+
+  @override
+  String get aiShareConsentLabel =>
+      'Doy mi consentimiento explícito para que Anthropic procese este texto en EE. UU. para esta solicitud, incluida cualquier información de salud.';
+
+  @override
+  String get aiSharePrivacyLink => 'Política de privacidad';
+
+  @override
+  String get aiShareProviderAnthropic => 'Anthropic, PBC (EE. UU.)';
 
   @override
   String get aiAnswerQuestionOnly =>
