@@ -3,8 +3,17 @@ name: Architecture and Honesty Gate
 on:
   pull_request:
     branches: [ develop, main ]
+  # develop commits are already checked by their PR; push only re-checks main.
   push:
-    branches: [ develop, main ]
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+# Replace stale PR runs only; push runs get a unique group and are never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   architecture-check:
